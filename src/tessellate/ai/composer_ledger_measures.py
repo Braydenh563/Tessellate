@@ -9,9 +9,10 @@ import datetime
 import re
 
 from tessellate.ai import composer_figures_when as when, utilities
-from tessellate.ai.composer_figures_words import lasting, plural, say, said
+from tessellate.ai.composer_figures_words import N, lasting, plural, say, said
+from tessellate.core.calendar_words import MONTHS
 
-_N = r"\d+(?:\.\d+)?"
+_N = N[1:-1]  # the figure, with no group of its own
 #: A unit as people spell it, to the calculator's name for it. "in" is left out: it is nearly always the word.
 _UNITS = {
     r"cms?|centi ?met(?:re|er)s?": "cm", r"inch(?:es)?": "in", r"feet|foot|ft": "ft", r"kms?|kilo ?met(?:re|er)s?": "km", r"miles?": "mi",
@@ -20,7 +21,6 @@ _UNITS = {
     r"kmh|km/h|kph": "kmh", r"mph": "mph", r"celsius|celcius|celsuis|centigrade": "c", r"fahrenheit|farenheit|farhenheit|fahrenheight|farenheight|ferenheit": "f",
 }
 _UNIT = "|".join(_UNITS)
-_ONE_UNIT = re.compile(rf"(?:{_UNIT})")
 _PARTS = re.compile(rf"(?<![\d.£])(?P<a>{_N}) ?(?:(?P<big>foot|feet|ft|') ?(?P<b>\d+)(?: ?(?:inches|inch|\"|in\b(?! (?:cm|m|metres?|centi)))(?!\w))?|(?P<st>stones?) (?P<lb>\d+)(?: (?:pounds|lbs?))?(?![\w.]))")
 _AMOUNT = re.compile(rf"(?<![\d.£:])(?P<n>{_N}) ?(?:(?:(?:°|degrees?) ?)?(?P<unit>{_UNIT})|(?P<deg>°|degrees?)(?: ?(?P<scale>c|f)\b)?)(?![\w])")
 _ASKED = re.compile(r"\?|\b(?:what|whats|how|pls|please|convert|wants?|need\w*)\b|\bdo i set\b|\bbut (?:my|the|our) (?:oven|cooker)\b")
@@ -132,23 +132,26 @@ def _fitting(low: str) -> str | None:
     spans = list(re.finditer(_SPAN, low))
     fit = re.search(r"\bfits?\b(?: (?:on|onto|in|into))?(?: (?:a|an|the|my))?", low)
     minutes = re.search(r"\bhow many min\w*\b", low)
-    added = minutes and not fit and len(spans) > 1 and all(low[span.end():].startswith(" on ") for span in spans)  # "3 hours on this and 2 on that"
-    if not spans or not (fit or minutes) or len(spans) != (2 if fit else 1) and not added:
-        return None
     rest = low
     for span in spans:
         rest = rest.replace(span[0], " ", 1)
-    if re.search(r"\d", rest):
+    if not spans or not (fit or minutes) or re.search(r"\d", rest):
         return None
-    took = _took(spans[0])
-    if added:
-        total = sum(_took(span) for span in spans)
-        return f"**{plural(total, 'minute')}**. {' + '.join(str(_took(span)) for span in spans)} = {total}."
-    if not fit:
-        return f"**{plural(took, 'minute')}**. {spans[0][0]} at 60 minutes an hour."
-    if fit.start() < spans[0].start() or spans[1].start() < fit.start():
+    if fit:
+        return _room_for(spans, fit.start(), bool(minutes))
+    if len(spans) == 1:
+        return f"**{plural(_took(spans[0]), 'minute')}**. {spans[0][0]} at 60 minutes an hour."
+    if not all(low[span.end():].startswith(" on ") for span in spans):  # "3 hours on this and 2 on that" adds up
         return None
-    room = _took(spans[1])
+    total = sum(_took(span) for span in spans)
+    return f"**{plural(total, 'minute')}**. {' + '.join(str(_took(span)) for span in spans)} = {total}."
+
+
+def _room_for(spans: list[re.Match], fit: int, minutes: bool) -> str | None:
+    """The first length said against the second, which is what it has to go in."""
+    if len(spans) != 2 or not spans[0].start() <= fit <= spans[1].start():
+        return None
+    took, room = _took(spans[0]), _took(spans[1])
     spare = room - took
     lead = f"{plural(took, 'minute')}, and " if minutes else ""
     if spare < 0:
@@ -161,35 +164,42 @@ def _fitting(low: str) -> str | None:
 _STARTS = re.compile(r"\b(?:start\w*|begin\w*|put\b[^.,?]{0,30}?\b(?:in|on)|goes? (?:in|on)|sets? off|leav\w*|kicks? off|takes? off|departs?)\b[^.,?\d]{0,30}?\bat (?P<h>\d{1,2})(?:[:.](?P<m>\d\d))? ?(?P<half>am|pm)?(?![\w:])")
 
 
+_WHEN_DONE = re.compile(r"\bwhen\b|\bwhat time\b|\bfinish|\bdone\b|\bready\b|\bland\b|\barrive|\b(?:get|be) (?:there|home)\b")
+
+
 def _finishes(low: str) -> str | None:
     """"start the washing at 22:50 and its a 2 and a half hour cycle"."""
     start, spans = _STARTS.search(low), list(re.finditer(_SPAN, low))
-    if not start or len(spans) != 1 or not re.search(r"\bwhen\b|\bwhat time\b|\bfinish|\bdone\b|\bready\b|\bland\b|\barrive|\b(?:get|be) (?:there|home)\b", low):
+    if not start or len(spans) != 1 or not _WHEN_DONE.search(low):
         return None
     if re.search(r"\d", low.replace(start[0], " ", 1).replace(spans[0][0], " ", 1)):
         return None
-    hour, minute = int(start["h"]), int(start["m"] or 0)
-    if hour > 23 or minute > 59:
+    if int(start["h"]) > 23 or int(start["m"] or 0) > 59:
         return None
+    took = _took(spans[0])
+    first = f"{start['h']}{':' + start['m'] if start['m'] else ''}{start['half'] or ''}"
+    shown, day = _end_said(start, took)
+    return f"**{shown}**{day}. That is {first} plus {lasting(took)}."
+
+
+def _end_said(start: re.Match, took: int) -> tuple[str, str]:
+    """The finishing time, written as the start was (am and pm, a 24-hour clock, or bare), and "the next day"."""
+    hour = int(start["h"])
     if start["half"]:
         hour = hour % 12 + 12 * (start["half"] == "pm")
-    began, took = hour * 60 + minute, _took(spans[0])
-    end = began + took
+    end = hour * 60 + int(start["m"] or 0) + took
     day = ", the next day" if end >= 1440 else ""
     h, m = divmod(end % 1440, 60)
     if start["half"]:
-        shown = f"{h % 12 or 12}:{m:02d}{'pm' if h >= 12 else 'am'}"
-    elif hour > 12 or start["h"].startswith("0"):
-        shown = f"{h:02d}:{m:02d}"
-    else:
-        shown, day = f"{(h - 1) % 12 + 1}:{m:02d}", ""
-    first = f"{start['h']}{':' + start['m'] if start['m'] else ''}{start['half'] or ''}"
-    return f"**{shown}**{day}. That is {first} plus {lasting(took)}."
+        return f"{h % 12 or 12}:{m:02d}{'pm' if h >= 12 else 'am'}", day
+    if hour > 12 or start["h"].startswith("0"):
+        return f"{h:02d}:{m:02d}", day
+    return f"{(h - 1) % 12 + 1}:{m:02d}", ""
 
 
 # --- so many days from a date ---------------------------------------------------------------------
 
-_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december")
+_MONTHS = tuple(m.lower() for m in MONTHS[-12:])
 _MONTH = "|".join(f"{m[:3]}(?:{m[3:]})?" for m in _MONTHS)
 _DATE = rf"(?:(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<mon>{_MONTH})|(?P<mon2>{_MONTH}) (?P<d2>\d{{1,2}})(?:st|nd|rd|th)?),? (?P<y>20\d\d)"
 _AFTER = re.compile(rf"(?<![\d.])(?P<n>\d{{1,4}}) ?-?(?P<unit>day|week)s?\b(?: (?:from|after|starting)(?: (?:the|on))?) {_DATE}")
@@ -235,15 +245,22 @@ def _places(low: str) -> list[tuple[int, str]]:
 def _elsewhere(low: str, today: datetime.date) -> str | None:
     low = _clocks(low)
     asked = re.search(r"\b(?:what(?:'s|s| is)? (?:the )?time|what time)\b", low)
+    at, places = _only_time(low), _places(low)
+    if not asked or at is None or len({name for _, name in places}) != 2:
+        return None
+    there = next((name for spot, name in places if spot > asked.start()), "")
+    here = next((name for _, name in places if name != there), "")
+    return when._swapped((at, "12"), here, there, today) if there else None  # noqa: SLF001
+
+
+def _only_time(low: str) -> int | None:
+    """Minutes past midnight of the one clock time said, when it holds every figure in the ask."""
     times = re.findall(r"(?<![\d.:])(\d{1,2})(?::(\d\d))? ?(am|pm)\b|(?<![\d.:])(\d{1,2}):(\d\d)(?![\d:])", low)
-    places = _places(low)
-    if not asked or len(times) != 1 or len({name for _, name in places}) != 2 or len(re.findall(r"\d+", low)) != len([g for g in times[0] if g.isdigit()]):
+    if len(times) != 1 or len(re.findall(r"\d+", low)) != len([g for g in times[0] if g.isdigit()]):
         return None
     hour, minute, half, hour24, minute24 = times[0]
     at = (int(hour) % 12 + 12 * (half == "pm")) * 60 + int(minute or 0) if half else int(hour24) * 60 + int(minute24)
-    there = next((name for spot, name in places if spot > asked.start()), "")
-    here = next((name for _, name in places if name != there), "")
-    return when._swapped((at, "12"), here, there, today) if there and at < 1440 else None  # noqa: SLF001
+    return at if at < 1440 else None
 
 
 def answer(question: str, today: datetime.date) -> str | None:

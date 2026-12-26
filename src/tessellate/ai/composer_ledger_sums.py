@@ -11,10 +11,11 @@ import re
 from dataclasses import dataclass
 
 from tessellate.ai import composer_ledger_measures
-from tessellate.ai.composer_figures_words import said
+from tessellate.ai.composer_figures_words import N, said
 from tessellate.ai.composer_request import Request
+from tessellate.ai.composer_story_sums import _IN_A_YEAR
 
-_N = r"\d+(?:\.\d+)?"
+_N = N[1:-1]  # the figure, with no group of its own
 _MONEY = rf"£?(?:{_N})"
 
 
@@ -86,8 +87,7 @@ def _rate(low: str) -> tuple[str, float | None, str]:
     """(the words without the percentage, the factor on the total, how it reads); no factor when it cannot be read."""
     found = []
     for pattern, group in _RATES:
-        for match in re.finditer(pattern, low):
-            found.append((float(match[group]), match["way"]))
+        found.extend((float(match[group]), match["way"]) for match in re.finditer(pattern, low))
         low = re.sub(pattern, " ", low)
     if "%" in low or len(found) > 1 or found and re.search(r"\b(?:includ\w*|inc|without|excluding|was it)\b", low):
         return low, None, ""
@@ -265,33 +265,39 @@ def _change(story: Story) -> str | None:
 def _left(story: Story) -> str | None:
     held = [e for e in story.entries if e.part == "held"]
     spent = [e for e in story.entries if e.part == "spent"]
-    if not held or not spent or len(held) + len(spent) != len(story.entries) or story.paid or story.heads or story.factor != 1:
-        return None
+    unclear = story.paid or story.heads or story.factor != 1 or len(held) + len(spent) != len(story.entries)
     left = round(sum(e.value for e in held) - sum(e.value for e in spent), 2)
-    if left < 0:
+    if not held or not spent or unclear or left < 0:
         return None
-    noun = next((e.noun for e in held if e.noun), "")
     shown = " + ".join(e.shown for e in held) + " − " + " − ".join(e.shown for e in spent)
-    lead = f"**{_cash(left, story.sign)}{f' {noun}' if noun else ''} left**" if story.sign or noun else f"**{_cash(left, story.sign)}** left"
-    return f"{lead}. {shown} = {_cash(left, story.sign)}."
+    return f"{_left_said(left, held, story.sign)}. {shown} = {_cash(left, story.sign)}."
+
+
+def _left_said(left: float, held: list[Entry], sign: str) -> str:
+    """Money and things are named inside the bold; a bare number stands alone."""
+    noun = next((f" {e.noun}" for e in held if e.noun), "")
+    return f"**{_cash(left, sign)}{noun} left**" if sign or noun else f"**{_cash(left, sign)}** left"
 
 
 def _total(story: Story) -> str | None:
     """The sum of it, with the tip or tax on, and each one's part when heads were counted."""
-    if story.paid or "each" in story.wanted and not story.heads or story.heads and "each" not in story.wanted:
+    if story.paid or ("each" in story.wanted) != bool(story.heads) or _both_ways(story.entries):
         return None
-    if any(e.part == "spent" and e.strong for e in story.entries) and any(e.part == "held" for e in story.entries):
-        return None  # money in and money out: which total is a guess
     total, working = _sum_said(story.entries, story.sign)
     if story.factor != 1:
         total = round(total * story.factor, 2)
         working = f"{working or _cash(sum(e.value for e in story.entries), story.sign)} {story.rate_said} = {_cash(total, story.sign)}"
-    noun = next((f" {e.noun}" for e in story.entries if e.noun), "")
     if story.heads:
         return _shared(story, total, working)
     if not working or not story.wanted and story.factor == 1:
         return None
+    noun = next((f" {e.noun}" for e in story.entries if e.noun), "")
     return f"**{_cash(total, story.sign)}{noun}** in all. {working}."
+
+
+def _both_ways(entries: list[Entry]) -> bool:
+    """Money in and money out in one story: which total is meant is a guess."""
+    return any(e.part == "spent" and e.strong for e in entries) and any(e.part == "held" for e in entries)
 
 
 def _shared(story: Story, total: float, working: str) -> str:
@@ -324,21 +330,16 @@ _FARE = re.compile(rf"(£?{_N}) (?:each way|a single|per single|each trip|a trip
 _TRIPS = re.compile(r"\b(?:thats|that's|that is|so) (\d+) (singles|trips|journeys|rides)\b")
 
 
+_CARD = re.compile(rf"\bput (£?{_N}) (?:on|onto) (?:the|my) card\b|\b(?:have|has|got) (£?{_N}) on (?:the|my) card\b")
+
+
 def _fares(low: str) -> str | None:
     """"3.20 each way ... thats 7 singles ... i put 30 on the card": the restated count must agree with the days."""
     fare, trips = _FARE.search(low), _TRIPS.search(low)
-    card = re.search(rf"\bput (£?{_N}) (?:on|onto) (?:the|my) card\b|\b(?:have|has|got) (£?{_N}) on (?:the|my) card\b", low)
-    if not (fare and trips and card and re.search(r"\bleft\b", low)):
+    card = _CARD.search(low)
+    if not (fare and trips and card and re.search(r"\bleft\b", low)) or not _trips_agree(low, [fare, trips, card], int(trips[1])):
         return None
-    days, extra = re.search(r"(\d+) days a week", low), re.search(r"(\d+) extra", low)
-    count = int(trips[1])
-    spare = [f for f in (fare, trips, card, days, extra) if f]
-    rest = low
-    for found in spare:
-        rest = rest.replace(found[0], " ", 1)
-    if re.search(r"\d", rest) or days and 2 * int(days[1]) + int(extra[1] if extra else 0) != count:
-        return None
-    price, held = float(fare[1].lstrip("£")), float((card[1] or card[2]).lstrip("£"))
+    count, price, held = int(trips[1]), float(fare[1].lstrip("£")), float((card[1] or card[2]).lstrip("£"))
     left = round(held - count * price, 2)
     if left < 0:
         return None
@@ -346,37 +347,51 @@ def _fares(low: str) -> str | None:
     return f"**{_cash(left, sign)} left**. {count} × {_cash(price, sign)} = {_cash(count * price, sign)}, and {_cash(held, sign)} − {_cash(count * price, sign)} = {_cash(left, sign)}."
 
 
+def _trips_agree(low: str, read: list[re.Match], count: int) -> bool:
+    """No figure left over, and the days a week (there and back) with any extras come to the count said."""
+    days, extra = re.search(r"(\d+) days a week", low), re.search(r"(\d+) extra", low)
+    for found in [*read, days, extra]:
+        low = low.replace(found[0], " ", 1) if found else low
+    if re.search(r"\d", low):
+        return False
+    return not days or 2 * int(days[1]) + int(extra[1] if extra else 0) == count
+
+
 # --- the same money over another length of time ---------------------------------------------------
 
-_YEARLY = {"day": 365, "week": 52, "fortnight": 26, "month": 12, "year": 1}
 _EVERY = r"(?:a|an|per|each|every) (day|week|fortnight|month|year)\b"
 _STATED = re.compile(rf"(?P<m>{_MONEY})(?: (?:a|per) go)? {_EVERY}")
 _REPEATED = re.compile(rf"(?P<m>{_MONEY})(?: (?:a|per|each) (?:day|time|go|visit))?[^.?!\d]*?(?P<k>\d+) (?:times|days) {_EVERY}")
+
+
+_NOT_A_RATE = re.compile(r"%|\bsav\w*|\binterest\b|\bhow (?:long|many)\b")
 
 
 def _periods(low: str) -> str | None:
     """"its 950 a month, what a year": one rate, said again over the time asked for."""
     repeated = _REPEATED.search(low)
     found = repeated or _STATED.search(low)
-    if not found or not re.search(r"\b(?:whats?|what's|how much)\b", low) or re.search(r"%|\bsav\w*|\binterest\b|\bhow (?:long|many)\b", low):
+    if not found or not re.search(r"\b(?:whats?|what's|how much)\b", low) or _NOT_A_RATE.search(low):
         return None
     rest = low[:found.start()] + " " + low[found.end():]
     asked = re.findall(_EVERY, rest) + [w[:-2] for w in re.findall(r"\b(yearly|weekly|monthly)\b", rest)]
     if re.search(r"\d|\b(?:over|for|in|after) an? (?:day|week|month|year)\b", rest) or not asked:  # "over a year" is a total
         return None
-    every, count = found.groups()[-1], int(found["k"]) if repeated else 1
-    value, sign = float(found["m"].lstrip("£")), "£" if "£" in low else ""
-    year = value * count * _YEARLY[every]
+    return _over(float(found["m"].lstrip("£")), int(found["k"]) if repeated else 1, found.groups()[-1], dict.fromkeys(asked), "£" if "£" in low else "")
+
+
+def _over(value: float, count: int, every: str, asked: dict, sign: str) -> str | None:
+    year = value * count * _IN_A_YEAR[every]
     lines = []
-    for unit in dict.fromkeys(asked):
+    for unit in asked:
         if unit != every or count > 1:
-            worth = round(year / _YEARLY[unit], 2)
-            about = "about " if abs(year / _YEARLY[unit] - worth) > 1e-9 else ""
+            worth = round(year / _IN_A_YEAR[unit], 2)
+            about = "about " if abs(year / _IN_A_YEAR[unit] - worth) > 1e-9 else ""
             lines.append(f"{about}{_cash(worth, sign)} a {unit}")
     if not lines:
         return None
     times = f"{count} × " if count > 1 else ""
-    return f"**{', '.join(lines)}**. {times}{_cash(value, sign)} a {every} × {_YEARLY[every]} = {_cash(year, sign)} a year."
+    return f"**{', '.join(lines)}**. {times}{_cash(value, sign)} a {every} × {_IN_A_YEAR[every]} = {_cash(year, sign)} a year."
 
 
 # --- an amount of something, shared out ---------------------------------------------------------------
@@ -385,16 +400,18 @@ _HELD_MEASURE = re.compile(rf"(?<![\d.£])({_N}) ?-?(litres?|liters?|l|kg|kilos?
 _INTO = re.compile(r"\b(?:into|in|between) (\d+) (?:bags|glasses|cups|portions|bottles|jars|boxes|pieces|tubs)\b")
 
 
+_ASKED_SMALL = re.compile(r"\bhow (?:many|much) (ml|millilit\w+|grams?|g)\b.*?\beach\b|\bhow (?:many|much) (ml|millilit\w+|grams?|g) (?:in|is) each\b")
+_GUESTS = re.compile(r"\bfor (\d+) (?:kids|children|guests|friends|adults)\b")
+
+
 def _poured(low: str, heads: int) -> str | None:
     """"2.4 litres and 8 people, how many ml each"."""
-    held, asked = _HELD_MEASURE.search(low), re.search(r"\bhow (?:many|much) (ml|millilit\w+|grams?|g)\b.*?\beach\b|\bhow (?:many|much) (ml|millilit\w+|grams?|g) (?:in|is) each\b", low)
+    held, asked = _HELD_MEASURE.search(low), _ASKED_SMALL.search(low)
     if not held or not asked:
         return None
     wet, unit = held[2].startswith("l"), asked[1] or asked[2]
-    into = _INTO.search(low)
-    guests = None if into or heads else re.search(r"\bfor (\d+) (?:kids|children|guests|friends|adults)\b", low)
-    parts = int((into or guests)[1]) if into or guests else heads
-    into = into or guests
+    into = _INTO.search(low) or (None if heads else _GUESTS.search(low))
+    parts = int(into[1]) if into else heads
     rest = low.replace(held[0], " ", 1).replace(into[0] if into else "", " ", 1)
     if wet != unit.startswith("m") or parts < 2 or into and heads or re.search(r"\d", rest):
         return None
