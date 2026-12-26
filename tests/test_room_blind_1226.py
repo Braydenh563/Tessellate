@@ -73,3 +73,17 @@ def test_what_the_note_page_menu_shows_elsewhere_closes_the_page_first():
     assert "notePageClose()" in frontend_text("navigation-tabs.js").replace("?.", "")
     assert "notePageClose?.();" in frontend_text("note-panels.js")
     assert "function toggleInline" in frontend_text("entry-menu.js")
+
+
+def test_a_reopened_answer_made_with_no_model_never_blames_a_model(client, session):
+    """Ask keeps each turn; one with no grounding was recounted as a model's and said "the model's own writing"."""
+    _note(session, "Priya will lend the cabinet.", DAY)
+    session.commit()
+    for question in ("Who lends the cabinet?", "What is the capital of France?"):
+        client.post("/chat/stream", json={"question": question, "notes_only": True}).read()
+    turns = client.get("/ask-history").json()
+    turns = turns["turns"]
+    assert turns
+    for turn in turns:
+        support = client.get(f"/ask-history/{turn['id']}").json()["support"]
+        assert support.get("by_model") is False and not support["low"], (turn["question"], support)

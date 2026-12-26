@@ -458,7 +458,9 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
         yield _event(grounding_event)
     yield from map(_event, model_chips(req.session, t, grounding))
     if req.body.notes_only and t.answer_text and not req.body.peek and not private_turn.active() and not chat_service_parts.inside():
-        _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=t.written_by_app)
+        #: With no model running the app wrote every word, grounding or not: a reopened answer must not say a model did.
+        by_app = t.written_by_app or t.composing or not t.ollama_running
+        _save_ask_turn(req.session, _in_full(req), t.answer_text, prepared, grounding, composed=by_app)
     #: A model that wrote a counted answer's words still gets its panel and its layout
     #: (INBOX 1300 C06, L-chat-633; decision 75: the panel assists, the model leads).
     late = _late_panel(prepared, req.question, t.answer_text, t.sent_kinds)  # else the cited notes' tables and pictures as cards

@@ -78,19 +78,23 @@
     return best(near) || best(units);
   }
 
-  //: A greeting, a lead-in and a question claim nothing, so they are not counted or said to lack a source.
+  //: A greeting, a lead-in, a question, a bracketed aside and the app's own remark about the notes claim nothing, so
+  //: they are not counted or said to lack a source: "1 of 2 sentences" stood under an answer of one.
+  const APP_REMARK = /^(?:there is nothing in (?:these|your) notes about|you were talking about|did you mean)\b/i;
   function claimsSomething(sentence) {
     const text = String(sentence || "").trim();
-    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text)) return false;
+    if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text) || /^\([^()]*\)[.]?$/.test(text) || APP_REMARK.test(text)) return false;
     const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|thanks|thank you|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
   }
 
   //: The line at the foot: how much of the answer came from the notes. "" where the answer used none (the app
   //: says that once, in its own notice) or nothing was counted.
-  function sourcesFootLine({ total, missing, sources, noun = "note" }) {
+  function sourcesFootLine({ total, missing, sources, noun = "note", linked = false }) {
     if (!sources) return "";
     if (missing > 0) return `${missing} of ${total} sentences ${missing === 1 ? "has" : "have"} no source in your notes.`;
+    //: A sentence that links the thing itself has no row, so a count of sources would not be the rows listed.
+    if (linked) return "Every sentence has a source.";
     return `Every sentence came from ${sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`}.`;
   }
 
@@ -199,7 +203,7 @@
     const hit = supportedLine(state.pool, sentence);
     if (!hit) return [];
     const note = state.snapshots.get(hit.key);
-    return [{ kind: note.kind, note_id: note.id, sentence, source: hit.unit.text, start: hit.unit.start, end: hit.unit.end }];
+    return [{ kind: note.kind, note_id: note.id, sentence, source: hit.unit.text, start: hit.unit.start, end: hit.unit.end, found: true }];
   }
 
   const appLink = (nodes, from, to) => nodes
@@ -262,6 +266,17 @@
     els[0].setAttribute("aria-expanded", "false");
     const ids = rows.map((g) => state.rows.get(Kit.citeKey(g.kind, g.note_id))?.li.id).filter(Boolean);
     els[0].setAttribute("aria-describedby", ids.join(" ") || state.none.id);
+  }
+
+  //: A sentence matched by its words wears its row's number as a cited one does, after its last word.
+  function markFound(state) {
+    for (const target of state.answers()) for (const old of target.querySelectorAll(".answer-citation.is-found")) old.remove();
+    const byId = new Map([...state.snapshots.values()].filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
+    for (const { els, rows } of state.sentences) {
+      if (!els.length || !rows.every((g) => g.found)) continue;
+      const marks = rows.map((g) => Object.assign(Kit.citationMarker(g, byId, state.numberFor), { className: "answer-citation is-found" }));
+      els.at(-1).after(...marks);
+    }
   }
 
   // --- the list of sources ------------------------------------------------------------------------------------
@@ -443,10 +458,10 @@
   //: Counted on the page: every sentence that claims something is pressable or a link, and has a source or has none.
   function sayFoot(state) {
     const drawnSentences = state.sentences.filter((sentence) => sentence.els.length);
-    const sources = state.rows.size + new Set(state.links).size;
+    const sources = state.rows.size;
     const nouns = !state.links.length && [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
     //: Until the notes are read, a count would be of a half-looked-up answer.
-    state.foot.textContent = state.pool ? sourcesFootLine({ total: drawnSentences.length + state.links.length, missing: drawnSentences.filter((s) => !s.rows.length).length, sources, noun: nouns }) : "";
+    state.foot.textContent = state.pool ? sourcesFootLine({ total: drawnSentences.length + state.links.length, missing: drawnSentences.filter((s) => !s.rows.length).length, sources, noun: nouns, linked: state.links.length > 0 }) : "";
   }
 
   //: The answer's notes as they are now, readable ones only: a saved copy never lends a word.
@@ -465,6 +480,7 @@
     if (state.section.isConnected) unlight(state);
     wrapSentences(state);
     const fresh = addRows(state, state.sentences.flatMap((sentence) => sentence.rows));
+    markFound(state);
     sayFoot(state);
     return fresh;
   }
