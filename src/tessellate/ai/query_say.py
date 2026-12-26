@@ -108,7 +108,7 @@ _FACTS = {
     "ms": "{name} is {said} long.", "bytes": "{name} is {said}.", "access_count": "You have opened {name} {said} time{s}.", "note": "{name} is in the note {said}.", "location": "{name} is at {said}.", "priority": "{name} is {said} priority.", "birthday": "{name}'s birthday is {said}.",
 }
 #: The same where there is nothing there.
-_WITHOUT = {**dict.fromkeys(("phone", "email", "address", "link"), "There is no {what} for {name}."), "done_at": "No, {name} is not finished.", "priority": "{name} is normal priority."}
+_WITHOUT = {**dict.fromkeys(("phone", "email", "address", "link"), "There is no {what} for {name}."), "done_at": "No, {name} is not finished.", "access_count": "You have not opened {name} yet.", "priority": "{name} is normal priority."}
 
 
 class _Teller:
@@ -288,7 +288,7 @@ class _Teller:
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z")}.get(plan.sort, ("most first", "fewest first"))
+            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first")}.get(plan.sort, ("most first", "fewest first"))
             return f", {pair[0 if plan.down else 1]}"
         if any(c.key == "done" and c.op == "true" for c in plan.conds):
             return ", latest first"
@@ -377,7 +377,8 @@ class _Teller:
         return measured(one, float(value)) if one.type in ("bytes", "ms") else _number(float(value)) if one.number else str(value)
 
     def fact(self, row: dict, one: Field) -> str:
-        name, value, said, what = self.name(row), row.get(one.key), self.value(row, one), one.called[0]
+        name, value, what = self.name(row), row.get(one.key), one.called[0]
+        said = self.value(row, one) or ("0" if one.number and value == 0 else "")
         if one.type == "flag":
             return f"{'Yes' if value else 'No'}, {name} is {'' if value else 'not '}{what}."
         if self.plan.kind == "goal" and one.key in ("steps_done", "left") and row["steps"]:
@@ -396,7 +397,7 @@ class _Teller:
 
     @staticmethod
     def is_there(one: Field, value: object) -> bool:
-        return value not in (None, "", []) and (one.key, value) != ("priority", "normal")
+        return value not in (None, "", []) and (one.key, value) not in (("priority", "normal"), ("access_count", 0))
 
     @staticmethod
     def in_words(one: Field) -> bool:
@@ -426,6 +427,8 @@ class _Teller:
         plan = self.plan
         if finished := self.only_finished():
             return finished
+        if plan.kind == "reminder" and not plan.asks_any and "due_at" in {c.key for c in plan.conds} and {(c.key, c.op) for c in plan.conds} <= {("done", "false"), ("due_at", "ahead")}:
+            return "You have no reminders waiting."
         lacks = [c for c in plan.conds if c.op == "lacks"]
         if lacks and (all_have := self.all_have(lacks)):
             return all_have
@@ -540,7 +543,7 @@ def _asked_sorted(plan: Plan, teller: _Teller) -> str:
         if plan.limit != 1 or plan.group == "each":
             return f"{_asked_plain(plan, teller)}, {'top' if plan.down else 'bottom'} {plan.limit}"
         return f"Which {teller.fields[place].called[0] if place in teller.fields else place} has the {most} {scope}"
-    whole = {"_title": f"{_asked_plain(plan, teller)} in alphabetical order", "next_birthday": "Whose birthday is next", "due_at": f"Next {scope}", "target_date": f"Next {scope}"}
+    whole = {"_title": f"{_asked_plain(plan, teller)} in alphabetical order", "next_birthday": "Whose birthday is next" if plan.limit == 1 else "Birthdays coming up", "due_at": f"Next {scope}", "target_date": f"Next {scope}"}
     if plan.sort in whole:
         return whole[plan.sort]
     n = f"{plan.limit} " if plan.limit and plan.limit > 1 else ("", "second ", "third ", "fourth ", "fifth ")[plan.skip]

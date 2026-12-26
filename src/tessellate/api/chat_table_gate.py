@@ -14,6 +14,8 @@ _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", r
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
 _DUE = re.compile(r"\bdue\b|\boverdue\b", re.I)
 _OF_THOSE = re.compile(r"\b(?:of|which|only|just) (?:those|these|them)\b", re.I)
+_COMPARED = re.compile(r"\W*(?:please |can you )?compare\b", re.I)
+_FINISHED = re.compile(r"\bwhat (?:have i|did i|i)\b.*\b(?:finish(?:ed)?|completed?|ticked|done)\b", re.I)
 _IN_A_PLACE = re.compile(r"\b(?:in|under|from) \w+\W*$", re.I)
 _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
 
@@ -48,6 +50,19 @@ def _kind_is_named(kind: query_answer.query_kinds.Kind, question: str) -> bool:
 def _whats_due(said: query_say.Said, question: str) -> bool:
     """ "What's due tomorrow", which names no reminder: the notes hold dates too."""
     return said.plan.kind == "reminder" and bool(_DUE.search(question)) and not _OF_THOSE.search(question) and not _kind_is_named(query_answer.query_kinds.KINDS["reminder"], question)
+
+
+def _named_by_what_was_done(said: query_say.Said, question: str) -> bool:
+    """ "What have I finished", "compare November and October", which name no reminder and no note: the composer reads
+    the lists ticked in the notes, and the figures the two notes hold."""
+    asked = _FINISHED.search(question) if said.plan.kind == "reminder" else _COMPARED.match(question)
+    return bool(asked) and not _kind_is_named(query_answer.query_kinds.KINDS[said.plan.kind], question)
+
+
+def _last_written(said: query_say.Said, question: str) -> bool:
+    """ "What did I write most recently": what it says, and not only which it is."""
+    plan = said.plan
+    return plan.kind == "note" and (plan.sort, plan.limit) == ("created_at", 1) and not plan.conds and bool(_RECAP.search(question)) and not _NOTES_SAID.search(question)
 
 
 def _all_that_is_open(said: query_say.Said, _question: str) -> bool:
@@ -101,6 +116,8 @@ def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
         return False
     if all(c.op == "within" for c in plan.conds):
         return bool(_RECAP.search(question)) and not _NOTES_SAID.search(question)
+    if all(c.op in ("within", "says") for c in plan.conds) and _RECAP.search(question):
+        return not _NOTES_SAID.search(question)
     return all(c.op == "says" for c in plan.conds)
 
 
@@ -110,7 +127,7 @@ def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
 
 
-_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
+_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _newest_on_a_subject)
 
 
 def handed_to_the_model(said: query_say.Said) -> bool:

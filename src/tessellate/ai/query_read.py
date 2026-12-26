@@ -449,9 +449,10 @@ class _Reading:
         """Each time phrase, held against the date its verb names: "due next week", "finished in May", else the kind's own."""
         if self.before and (moved := self.words.take(_BEFORE_THAT)):
             self._moved(moved)
-        for start, end, phrase in reversed(recognise_windows.find(self.words.text)):
+        for start, end, typed in reversed(recognise_windows.find(self.words.text)):
             lead = self.words.text[:start]
             key = self._dated_by(lead)
+            phrase = self._ahead_of(key, typed)
             if (span := self._span_of(key, phrase, lead)) is None:
                 continue
             if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
@@ -466,6 +467,10 @@ class _Reading:
                 continue
             told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, _MADE.get(self.kind.key, "made") + " ")
             self.add(key, "within", (span[0], span[1]), told + said)
+
+    def _ahead_of(self, key: str, phrase: str) -> str:
+        """ "Due this week" asked at its end is the seven days ahead, and said as such (L-chat-484)."""
+        return "the next seven days" if phrase == "this week" and key == self._due() and self.book.now.weekday() > 4 else phrase
 
     def _span_of(self, key: str, phrase: str, lead: str) -> tuple[date, date] | None:
         """The days a phrase is, of the date it is held against, or None where it says nothing of one."""
@@ -677,11 +682,21 @@ class _Reading:
         return bool(found) and self._sorted("created_at", True)
 
     def _next_birthday(self) -> bool:
-        if "birthday" not in self.fields or not re.search(r"\bbirthdays?\b", self.words.text) or not self.words.take(r"(?:is |are )?(?:the )?(?P<ends>next|soonest|coming up|upcoming|closest)(?: up)?"):
+        """ "Whose birthday is next" is one person; "any birthdays coming up" and "list birthdays" are all of them, the next first."""
+        held = {c.op for c in self.conds if c.key == "birthday"}
+        if "birthday" not in self.fields or not (held == {"has"} or not held and re.search(r"\bbirthdays?\b", self.words.text)):
             return False
-        self.words.take(r"(?:whose |has a |have a |the )?birthdays?(?: is| are| comes?)?")
+        soon = self.words.take(r"(?:is |are )?(?:the )?(?P<ends>next|soonest|coming up|upcoming|closest|nearest|soon)(?: up)?")
+        many = re.search(r"\bbirthdays\b", self.words.text) or soon and soon["ends"] in ("coming up", "upcoming", "soon")
+        if not soon and not many:
+            return False
+        self.words.take(r"(?:whose |has a |have a |is it |the )?(?:anyone(?:'?s)? |any ?body(?:'?s)? )?birthdays?(?: is| are| comes?)?")
         self.named = True
-        return self._sorted("next_birthday", False, tells=("birthday",))
+        if not many:
+            return self._sorted("next_birthday", False, tells=("birthday",))
+        if not held:
+            self.add("birthday", "has", None, "with a birthday")
+        return self._sorted("next_birthday", False, None)
 
     def _ago(self) -> bool:
         """"How old is", "how long since": told as time gone by, of the last one where that is what is asked."""
@@ -843,7 +858,7 @@ def _kinds_said(text: str) -> list[tuple[int, str]]:
             found.append((hit.start() * 100 + at, kind.key))
     if re.search(r"\bfiles?\b", text):
         found.append((99_999, "document"))
-    if _PEOPLE.search(text):
+    if _PEOPLE.search(text) or re.search(r"\bbirthdays\b|\b(?:next|upcoming|soonest) birthday\b|\bbirthday (?:is )?(?:next|soon|coming up)\b", text):
         found.append((99_998, "contact"))
     if re.search(r"\bbookmarked\b", text):
         found.append((99_997, "bookmark"))

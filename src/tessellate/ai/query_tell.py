@@ -75,6 +75,9 @@ def _by_shape(words: _Words, fields: dict[str, Field]) -> list[str]:
 def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
     """The fields the question asks of a thing of this kind, taken out of its words; None when it asks for none."""
     fields = book.fields(kind)
+    #: "Read my goals", "open the standup note": a thing to do with it, and not how often it was done.
+    if re.match(r"(?:please |can you |just )*(?:read|open|view)\b", words.text):
+        return None
     if words.take(_DETAILS):
         return []
     if fields.keys() & {"due_at", "target_date"} and words.take(r"(?:is |are )?(?:overdue|late|past due)"):

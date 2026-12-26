@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.composer_frame import note_words, short_name
 from tessellate.core import clock, filetypes
 from tessellate.core.database import (
-    Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space,
+    Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
 )
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import Document, MediaUpload, Recording, WhiteboardNode, WhiteboardObject, WhiteboardSketch
@@ -231,7 +231,8 @@ def _names(raw: object) -> list[str]:
 
 # --- the rows of each kind
 def _categories(book: Book) -> dict[int, str]:
-    return book.once("categories", lambda: dict(book.session.execute(select(Category.id, Category.name)).all()))  # type: ignore[return-value]
+    """Each category by its name; the row a note not filed yet is given is the lack of one."""
+    return book.once("categories", lambda: dict(book.session.execute(select(Category.id, Category.name).where(Category.name != UNCATEGORISED)).all()))  # type: ignore[return-value]
 
 
 def _spaces(book: Book) -> dict[str, str]:
@@ -252,7 +253,7 @@ def _placed(book: Book, row: dict) -> dict:
 
 
 def _heading(content: str) -> str:
-    """A title, or nothing: an untitled note is called by its first words, and is still untitled."""
+    """The title written as one."""
     first = next(iter((content or "").strip().splitlines()), "")
     return first.lstrip("#").strip() if first.startswith("#") and first.lstrip("#").startswith((" ", "\t")) else ""
 
@@ -305,8 +306,8 @@ def _notes(book: Book) -> list[dict]:
     by_id = {row["id"]: row for row in rows}
     for row in rows:
         content = row["content"]
-        row["title"] = _heading(content)
         row["_title"] = _name(content)
+        row["title"] = _heading(content) or ("" if row["_title"].startswith("“") or row["_title"] == "Untitled" else row["_title"])
         row["words"] = note_words(content)
         row["left"] = _unticked(content)
         row["_open"] = f"#/notes/{row['id']}"

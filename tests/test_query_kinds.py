@@ -242,6 +242,14 @@ def test_a_starter_that_changes_the_notebook_is_never_answered_as_a_list(book, q
     assert chat_extra.table_events(book, question, None, nb.NOW) is None
 
 
+@pytest.mark.parametrize("question", ["who has a birthday soon", "any birthdays coming up", "upcoming birthdays", "list birthdays", "is it anyones birthday soon"])
+def test_birthdays_name_the_contacts_that_have_one_the_next_first(book, question):
+    said = query_answer.answer(question, book, nb.NOW)
+    held = [c for c in nb.CONTACTS if c.birthday]
+    ahead = sorted(held, key=lambda c: (c.birthday[-5:] < nb.NOW.strftime("%m-%d"), c.birthday[-5:]))
+    assert [r["_title"] for r in said.found.rows] == [c.name for c in ahead], said
+
+
 def test_every_count_that_can_be_said_is_a_number_to_the_reader():
     import re
 

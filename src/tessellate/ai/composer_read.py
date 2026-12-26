@@ -349,7 +349,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: of values are written that way (audit 1028 E5).
     #: A script with no spaces is one "word" to `split`: its length is its characters.
     thin = len(text.split()) < 3 and not (composer_frame.NON_LATIN.search(text) and len(text) >= 6)
-    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text)):
+    if not words or (kind == "prose" and thin and not view.terse and not (_short_fact(text) or view.titled and _A_NAME.fullmatch(text))):
         return None
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
@@ -387,7 +387,7 @@ def _short_fact(text: str) -> bool:
     if len(parts) == 2 and re.fullmatch(r"[A-Za-z]{4,}ed", parts[0]) and re.fullmatch(r"[a-z]{6,}", parts[1]):
         return True
     #: "Email amy.chen@uni.example": a label and an address is a property line (L-chat-338).
-    return any(ch.isdigit() for ch in text) or bool(_A_NAME.fullmatch(text)) or ":" in parts[0] or "@" in parts[-1]
+    return any(ch.isdigit() for ch in text) or ":" in parts[0] or "@" in parts[-1]
 
 
 _PICTURE_TEXT_LEAD = 'text in it: "'
