@@ -166,6 +166,20 @@ with its owner named in the entry.
    22:55Z, with pictures of Tree, Treemap and Matrix: "tree graph gets cut off at the top when fitted and is quite to the right. some graphs clash with the zoom buttons. also the matrix is a little hard to read visually" (hub 18: three rows, hub A.)
    23:07Z: "Allow import of new citation styles?? is apa 6 and 7 in there?" (hub 18: APA 6 beside 7, and a style file (CSL) of one's own; hub A, documents.)
    23:08Z: "and for different styles?? repl;icate the ms word referencing, bibiligraphy, references, table of contents, styles etc" (hub 18: Word's References tab and Styles, whole, in the document editor; hub A, documents.)
+   **The owner to the blend's designer directly, 2026-12-26, as the designer gave them to hub 19:** the designer holds all of these (three directions drawn, a walkthrough page the owner marks, then the combined design built).
+   16:33Z: "please use your design eye and use more of the designs I said yes and maybe too because tessellate has a lot of issues when it comes to the controls and docks and layout and stuff and I trust you to go above and beyond. just make sure no featrues are lost is all. idm your designs from the artifact."
+   16:58Z: "Look at Apple design standards"
+   22:17Z: "I dont agree with this button placement. I want you to go through the app and thing really clearly and critically about control element placement. try to follow and be inspired by Apple's design guidelines. also the design screenshots in that artifact you showed me yesterday didnt have the messy controls that tessellate has a problem with."
+   22:18Z: "just make sure you dont remove any features ok lol?"
+   22:43Z: "phone layouts still leave a lot to be desired because of controls and the like"; "but I want the same for computer and tablet and other resolutions too."
+   22:56Z: "tight around words"
+   23:02Z: "ask on phone is wierd and at the top is awkward because it doesnt feel right usability and ux wise"
+   23:03Z: "I need to to be more and more critical and deep with the designs, theyre too care free and not intentionally redesigned opus. please"
+   23:05Z: "do multiple design ideas and iterations and take the best parts from each. I need you to revolutionise the app"; "dont just do a design I need you to go further and further. feel free to use opus agents too"
+   23:22Z: "dont clutter screens too much, think of spacing and goruping and stuff. modern design"
+   23:23Z: "show me all the design iterations and ideas. walk me through them"
+   23:24Z: "and continue merging the hub sessions work and other things you were doing too."
+   Their marks on that page so far, by the designer's word: yes to the tile Dashboard, Library shelves and the phone layout; no to Library as rows; maybe to lines through time and to subjects as folders.
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
