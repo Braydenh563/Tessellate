@@ -32,6 +32,7 @@ import re
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from tessellate.core import clock
 from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile, outside
 from datetime import date, datetime
@@ -576,7 +577,7 @@ def say_day(day: date, today: date | None = None, *, weekday: bool = True, short
     only when it is not `today`'s (the clock's when not given), in the person's date order (L-chat-335, L-general-8501)."""
     said = f"{day:%a} {day.day} {day:%b}" if short else f"{day:%A} {day.day} {day:%B}"
     said = said if weekday else said.split(" ", 1)[1]
-    return localised_days(said + (f" {day.year}" if day.year != (today or date.today()).year else ""))
+    return localised_days(said + (f" {day.year}" if day.year != (today or clock.today()).year else ""))
 
 
 def about_span(days: int) -> str:

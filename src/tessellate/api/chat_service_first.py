@@ -491,8 +491,8 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     "Brief me" writes the briefing here, in the chat, where it is stored with the conversation (L-chat-870)."""
     if briefing.asked(req.question or "") and not follow:
         return [{"type": "answer", "delta": briefing.on_request(req.session, user_now(deps.get_config()))}]
-    if study_review.asked(req.question or "") and not follow:
-        return study_review.events(req.session, user_now(deps.get_config()).date())
+    if study_review.asked(req.question or "") and not follow and (due := study_review.events(req.session, user_now(deps.get_config()).date(), req.question or "")) is not None:
+        return due
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz

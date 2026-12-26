@@ -38,6 +38,7 @@ VERDICT = {
     "src/tessellate/ai/composer_overview.py": "not a reader: `_A_TIME` is a mask that keeps 'my week' from being the subject of a summary; no word becomes a value, recognise reads the window",
     "src/tessellate/ai/general_ask.py": "not a reader: `_NEAR_NOW` is a mask that hands a question about a day near now to the notes; no word becomes a value",
     "src/tessellate/ai/composer_offers.py": "not a reader: `today`, `tonight` are masks that cut a day word off a name or an offered question; no word becomes a value, recognise reads the day of a changed reminder",
+    "src/tessellate/ai/composer_stands_alone.py": "not a reader: `_ALL_TO_DO` is a mask that tells a question about everything to do (\"what's due today\") from one on the last answer; no word becomes a value, recognise reads the day",
     "src/tessellate/ai/composer_smalltalk.py": 'not a reader: `today`, `this morning` are a mask that tells a day told ("today was long") from a question; no word becomes a value',
     "src/tessellate/ai/told_facts.py": 'not a reader: its day, time and amount words are masks that find which words of a note a told fact replaces; no word becomes a value, recognise reads the day',
     "src/tessellate/ai/promises_guess.py": "not a reader: its patterns are masks that tell a guess ('I reckon it takes two weeks') from a plain line; recognise reads the span and the day",
