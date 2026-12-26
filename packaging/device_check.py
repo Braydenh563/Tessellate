@@ -143,31 +143,53 @@ def exe() -> Path:
     return ROOT / "dist" / "Tessellate" / "Tessellate.exe"
 
 
-def app_window(data: Path, port: int):  # noqa: ANN201
-    """The packaged app, launched as the Start Menu does: (process, hwnd) once the page is in the window."""
+def splash_pids() -> list[int]:
+    """The processes drawing scripts/splash.ps1 now."""
+    ask = (
+        "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | "
+        "Where-Object { $_.CommandLine -like '*-File*splash.ps1*' } | ForEach-Object { $_.ProcessId }"
+    )
+    got = subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True, timeout=60).stdout
+    return [int(x) for x in got.split()]
+
+
+def main_window(not_pid: int = 0):  # noqa: ANN201
+    """The app's own window titled Tessellate, from a process other than `not_pid`."""
+    return [w for w in windows_of(title="Tessellate") if w[3][2] - w[3][0] > 600 and w[1] != not_pid]
+
+
+def app_window(data: Path, port: int, stderr=None):  # noqa: ANN001, ANN201
+    """The packaged app, launched as the Start Menu does: (process, hwnd, splash seen) once the page is in the window."""
     env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
     started = time.time()
-    proc = subprocess.Popen([str(exe()), "--desktop"], env=env, cwd=tempfile.gettempdir())
-    wait_for(lambda: health(port), 90, "the server answering /health")
-    main = wait_for(
-        lambda: [w for w in windows_of(title="Tessellate") if w[3][2] - w[3][0] > 600], 60, "a main window titled Tessellate"
-    )
+    proc = subprocess.Popen([str(exe()), "--desktop"], env=env, cwd=tempfile.gettempdir(), stdout=stderr, stderr=stderr)
+    seen: list[int] = []
+
+    def serving() -> bool:
+        if not seen:
+            seen.extend(splash_pids())
+        return health(port)
+
+    wait_for(serving, 90, "the server answering /health")
+    main = wait_for(main_window, 60, "a main window titled Tessellate")
     say(f"window after {time.time() - started:.1f} s: {main[0][3]}")
     time.sleep(8)  # the splash goes and the page draws
-    return proc, main[0][0]
+    return proc, main[0][0], bool(seen)
 
 
 def check_packaged_start_drag() -> str:
     from ctypes import wintypes
 
     data = Path(tempfile.mkdtemp())
-    proc, hwnd = app_window(data, 8771)
+    proc, hwnd, splashed = app_window(data, 8771)
     try:
         u = user32()
         mine = windows_of(pid=next(w[1] for w in windows_of(title="Tessellate")))
         say(f"visible windows of the app: {[(w[2], w[3]) for w in mine]}")
         big = [w for w in mine if w[3][2] - w[3][0] > 100 and w[3][3] - w[3][1] > 100]
-        need(len(big) == 1, f"the splash has not ended: {len(big)} windows are up ({[w[2] for w in big]})")
+        need(len(big) == 1, f"{len(big)} windows of the app are up ({[w[2] for w in big]})")
+        need(splashed, "no splash was seen while starting, so its end proves nothing")
+        need(not splash_pids(), f"the splash has not ended: processes {splash_pids()} still draw it")
         u.ShowWindow(hwnd, 1)
         u.SetForegroundWindow(hwnd)
         # The runner's own console can be on top, and SetForegroundWindow is refused to a background process.
@@ -187,26 +209,160 @@ def check_packaged_start_drag() -> str:
         kill_tree(proc)
 
 
-def check_packaged_restart() -> str:
-    """Start and close five times; error 1411 (class not registered at exit) must not appear."""
+PASSWORD = "testpassword123"
+
+
+def press_restart(port: int) -> None:
+    """Restart, pressed in the page: Settings, About, the button, then the question's own yes."""
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as play:
+        browser = play.chromium.launch(channel="msedge")
+        try:
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(f"http://127.0.0.1:{port}", wait_until="domcontentloaded")
+            page.fill("#lock-password", PASSWORD)
+            page.click("#lock-submit")
+            page.wait_for_timeout(3000)
+            page.evaluate("openSettingsModal('about')")
+            page.click("#about-restart")
+            with page.expect_response(lambda r: r.url.endswith("/system/restart")) as asked:
+                page.click(".confirm-actions button:last-child")
+            need(asked.value.json().get("restarting"), f"the app would not restart: {asked.value.json()}")
+        finally:
+            browser.close()
+
+
+def set_password(port: int) -> None:
+    body = json.dumps({"password": PASSWORD}).encode()
+    setup = urllib.request.Request(f"http://127.0.0.1:{port}/auth/setup", data=body, headers={"Content-Type": "application/json"})
+    urllib.request.urlopen(setup, timeout=60).close()
+
+
+def teardown_errors(texts: dict[str, str]) -> list[str]:
+    """Every line of the captured output and logs that says a window class failed to go, or that Python fell over."""
+    bad = ("Error = 1411", "Failed to unregister class Chrome_WidgetWin", "Traceback")
+    return [f"{name}: {line}" for name, text in texts.items() for line in text.splitlines() if any(b in line for b in bad)]
+
+
+def captured(data: Path, stdio: Path) -> dict[str, str]:
+    return {stdio.name: stdio.read_text(encoding="utf-8", errors="replace"), f"{stdio.stem} app log": logs_of(data)}
+
+
+def prove_1411_is_seen() -> None:
+    """A child writes the line to fd 2, where Chromium writes it, into a file opened as the app's is: it must be found."""
+    stdio = OUT / "planted-stderr.log"
+    line = "[1226/000000.000:ERROR:window_impl.cc(124)] Failed to unregister class Chrome_WidgetWin_0. Error = 1411"
+    with stdio.open("w") as f:
+        subprocess.run([sys.executable, "-c", f"import os; os.write(2, {(line + chr(10)).encode()!r})"], stdout=f, stderr=f, check=True)
+    found = teardown_errors({"planted": stdio.read_text(encoding="utf-8")})
+    need(len(found) == 1, f"a planted 1411 line was not found: {found}")
+
+
+def restart_once(start, data: Path, port: int, round_: int) -> str:  # noqa: ANN001
+    """One fresh start, its native output in a file, Restart pressed, the new window up, then closed."""
+    stdio = OUT / f"{start.__name__}-{round_}-stderr.log"
+    with stdio.open("w") as out:
+        proc = start(data, port, out)
+    old = main_window()[0][1]
+    if round_ == 1:
+        set_password(port)
+    press_restart(port)
+    wait_for(lambda: not health(port), 60, f"press {round_}: the old copy leaving")
+    wait_for(lambda: health(port), 180, f"press {round_}: the new copy answering")
+    new = wait_for(lambda: main_window(not_pid=old), 90, f"press {round_}: the window coming back")[0]
+    time.sleep(8)
+    need(not splash_pids(), f"press {round_}: a splash is still up")
+    user32().PostMessageW(new[0], 0x0010, 0, 0)  # WM_CLOSE
+    wait_for(lambda: not health(port), 60, f"press {round_}: the new copy closing")
+    try:
+        proc.wait(30)
+    except subprocess.TimeoutExpired:
+        kill_tree(proc)
+        raise AssertionError(f"press {round_}: the first copy's process was still running") from None
+    found = teardown_errors(captured(data, stdio))
+    need(not found, f"press {round_}: {found[:5]}")
+    return f"{new[3]}"
+
+
+def packaged(data: Path, port: int, out):  # noqa: ANN001, ANN201
+    return app_window(data, port, out)[0]
+
+
+def restart_five(start, port: int) -> str:  # noqa: ANN001
+    prove_1411_is_seen()
     data = Path(tempfile.mkdtemp())
     # Close must quit, not hide to the tray, or nothing exits and nothing can log 1411.
-    (data / "preferences.json").write_text(json.dumps({"close_to_tray": False}), encoding="utf-8")
+    (data / "preferences.json").write_text(json.dumps({"close_to_tray": False, "show_console_on_startup": False}), encoding="utf-8")
     try:
-        for i in range(5):
-            proc, hwnd = app_window(data, 8772)
-            user32().PostMessageW(hwnd, 0x0010, 0, 0)  # WM_CLOSE
-            try:  # a real exit, not a kill: error 1411 is what Windows says while the window classes go
-                proc.wait(30)
-            except subprocess.TimeoutExpired:
-                kill_tree(proc)
-                raise AssertionError(f"close {i + 1}: the process was still running after 30 s") from None
-            wait_for(lambda: not health(8772), 30, f"the server stopping after close {i + 1}")
+        for i in range(1, 6):
+            restart_once(start, data, port, i)
     finally:
-        (OUT / "restart.log").write_text(logs_of(data), encoding="utf-8")
-    bad = [line for line in logs_of(data).splitlines() if "1411" in line or "Traceback" in line]
-    need(not bad, f"after five launches the log has: {bad[:5]}")
-    return "five launches, each closed to a real exit; no 1411 and no traceback in the log"
+        (OUT / f"restart-{start.__name__}.log").write_text(logs_of(data), encoding="utf-8")
+        port_processes_gone(port)
+    return "Restart pressed in the page five times, the window back each time; no 1411 or traceback in stderr or logs (a planted one is found)"
+
+
+def check_packaged_restart() -> str:
+    return restart_five(packaged, 8772)
+
+
+def source_desktop(data: Path, port: int, out):  # noqa: ANN001, ANN201
+    """start-desktop.bat on the .venv the launcher built, its output in `out`."""
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port))
+    proc = subprocess.Popen(["cmd", "/c", ".\\start-desktop.bat"], cwd=ROOT, env=env, stdout=out, stderr=out, stdin=subprocess.DEVNULL)
+    wait_for(main_window, 900, "a main window titled Tessellate")
+    time.sleep(8)
+    return proc
+
+
+def check_desktop_restart() -> str:
+    return restart_five(source_desktop, 8774)
+
+
+def consoles() -> set[int]:
+    """Visible console windows, the classic one and Windows Terminal."""
+    import ctypes
+
+    u = user32()
+    found = set()
+    for hwnd, *_ in windows_of():
+        name = ctypes.create_unicode_buffer(64)
+        u.GetClassNameW(hwnd, name, 64)
+        if name.value in ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS"):
+            found.add(hwnd)
+    return found
+
+
+def check_desktop_console() -> str:
+    """Restart with the console hidden in Settings brings the window back and no console; shown, a console comes (the control)."""
+    got = {}
+    for shown in (False, True):
+        data = Path(tempfile.mkdtemp())
+        prefs = {"close_to_tray": False, "show_console_on_startup": shown}
+        (data / "preferences.json").write_text(json.dumps(prefs), encoding="utf-8")
+        with (OUT / f"console-{int(shown)}-stderr.log").open("w") as out:
+            proc = source_desktop(data, 8775, out)
+        try:
+            old = main_window()[0][1]
+            set_password(8775)
+            before = consoles()
+            press_restart(8775)
+            wait_for(lambda: not health(8775), 60, "the old copy leaving")
+            wait_for(lambda: health(8775), 180, "the new copy answering")
+            wait_for(lambda: main_window(not_pid=old), 90, "the window coming back")
+            time.sleep(8)
+            got[shown] = len(consoles() - before)
+            shot(f"console-{int(shown)}")
+        finally:
+            (OUT / f"console-{int(shown)}-app.log").write_text(logs_of(data), encoding="utf-8")
+            for w in main_window():
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(w[1])], capture_output=True)
+            port_processes_gone(8775)
+            kill_tree(proc)
+    need(got[True] >= 1, f"with the console shown none appeared, so this cannot see one: {got}")
+    need(got[False] == 0, f"Restart with the console hidden opened {got[False]} console window(s)")
+    return f"new visible console windows after Restart: hidden 0, shown {got[True]}"
 
 
 def check_packaged_mcp() -> str:
