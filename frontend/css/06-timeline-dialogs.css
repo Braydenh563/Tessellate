@@ -3632,7 +3632,8 @@ aside[data-resizable="1"] {
     flex: 1 1 9rem;
     max-width: none;
   }
-  .dock[data-dock-name="timeline"] :is(.dock-menu, #timeline-filter-clear) {
+  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
+  .dock[data-dock-name="timeline"] #timeline-filter-clear {
     order: 1;
   }
   .dock[data-dock-name="timeline"] #timeline-jump-today {

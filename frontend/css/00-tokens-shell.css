@@ -2489,7 +2489,8 @@ p.status {
   align-items: center;
 }
 /* One ink at rest: working, off and checking are told by the glyph; amber and red stay for what needs you. */
-#status-bar :is(.emblem-mark, .ai-status[data-level="ok"]) {
+#status-bar .emblem-mark:is(.emblem-mark),
+#status-bar .ai-status[data-level="ok"] {
   color: var(--muted);
 }
 /* Below 1024 a background task (the filing model warming up adds a spinner and

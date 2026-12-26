@@ -126,7 +126,7 @@
     recordNotification({
       kind: "info",
       title,
-      detail: `Kept closed because ${LAN_HELD_WORDS[held.reason] || "this network is not allowed"}. Other devices in the status bar's ⋯, or Settings, Account & security, Other devices, can trust it.`,
+      detail: `Kept closed because ${LAN_HELD_WORDS[held.reason] || "this network is not allowed"}. Other devices in the status bar's ... menu, or Settings, Account & security, Other devices, can trust it.`,
       key: `lan-held:${key}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });
@@ -149,7 +149,7 @@
     recordNotification({
       kind: "info",
       title,
-      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from Other devices in the status bar's ⋯.",
+      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from Other devices in the status bar's ... menu.",
       key: `lan-off:${date}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });

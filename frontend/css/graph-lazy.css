@@ -1131,7 +1131,8 @@
   max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
   margin: 0;
 }
-.graph-touring :is(.graph-legend-row, .graph-selection-dock) {
+.graph-touring .graph-legend-row,
+.graph-touring .graph-selection-dock {
   visibility: hidden;
 }
 .graph-tour-name {

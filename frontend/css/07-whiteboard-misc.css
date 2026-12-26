@@ -6792,7 +6792,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > :nth-child(n + 2 of button:not(.hidden)) {
+.empty-state > button:nth-child(n + 2 of button:not(.hidden)) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6935,7 +6935,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > :nth-child(n + 2 of details) {
+.help-accordion > details:nth-child(n + 2 of details) {
   border-top: 1px solid var(--divider);
 }
 

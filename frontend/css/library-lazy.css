@@ -15838,14 +15838,19 @@ textarea.field-lines,
   flex: 1 1 auto;
   max-width: none;
 }
-.wb-map-node[data-look="calm"] :is(.wb-map-progress, .wb-map-markers, .wb-map-note, .wb-map-link) {
+.wb-map-node[data-look="calm"] .wb-map-progress,
+.wb-map-node[data-look="calm"] .wb-map-markers,
+.wb-map-node[data-look="calm"] .wb-map-note,
+.wb-map-node[data-look="calm"] .wb-map-link {
   order: 1;
   font-size: var(--text-sm);
 }
-.wb-map-node[data-look="calm"] :is(.wb-map-markers, .wb-map-mark-due) {
+.wb-map-node[data-look="calm"] .wb-map-markers,
+.wb-map-node[data-look="calm"] .wb-map-mark-due {
   color: inherit;
 }
-.wb-map-node[data-look="calm"] :is(.wb-map-mark-due, .wb-map-mark-priority) {
+.wb-map-node[data-look="calm"] .wb-map-mark-due,
+.wb-map-node[data-look="calm"] .wb-map-mark-priority {
   font-size: 1em;
   font-weight: 400;
   white-space: nowrap;
@@ -15905,7 +15910,8 @@ textarea.field-lines,
 }
 /* A topic drawn leftward from its parent keeps its fold on its far side and its adds on the near one: both had the
    right, where its own line comes in. */
-.wb-map-node-mirrored:is(.wb-map-node) > :is(.wb-map-collapse, .wb-map-count) {
+.wb-map-node-mirrored:is(.wb-map-node) > .wb-map-collapse,
+.wb-map-node-mirrored:is(.wb-map-node) > .wb-map-count {
   left: auto;
   right: calc(100% + var(--space-1));
   transform-origin: 100% 50%;
