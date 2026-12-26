@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from tessellate.api import wb_config
+from tessellate.core import names
 from tests._app_js import frontend_text
 
 GOOD = {
@@ -63,7 +64,7 @@ def test_the_sentence_is_ours_and_never_echoes_the_file():
         mutate(cfg)
         with pytest.raises(HTTPException) as err:
             _check(cfg)
-        assert said in err.value.detail and "99" not in err.value.detail and "zzz" not in err.value.detail
+        assert names.fill(said) in err.value.detail and "99" not in err.value.detail and "zzz" not in err.value.detail
 
 
 def test_not_json_and_oversized_are_refused():

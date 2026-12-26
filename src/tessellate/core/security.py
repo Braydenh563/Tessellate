@@ -27,7 +27,7 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
 
-from tessellate.core import egress, netbind
+from tessellate.core import egress, names, netbind
 from tessellate.core.json_body_routes import parses_json
 
 # Loopback spellings that all mean this machine. A person who typed
@@ -853,7 +853,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
         # and without it the honest warning is the one that shows.
         unresolved_local = host in LOOPBACK_HOSTS
         if local_only and not unresolved_local:
-            return False, _LOCKED_REASON.format(host=host), False
+            return False, names.fill(_LOCKED_REASON).format(host=host), False
         return True, "", unresolved_local
 
     is_local = all(
@@ -862,7 +862,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
     if is_local:
         return True, "", True
     if local_only:
-        return False, _LOCKED_REASON.format(host=host), False
+        return False, names.fill(_LOCKED_REASON).format(host=host), False
     return (
         True,
         "This AI server is not on your computer or your own network. Your "
@@ -874,7 +874,7 @@ def check_backend_url(url: str, local_only: bool = False) -> tuple[bool, str, bo
 _LOCKED_REASON = (
     "“{host}” is not on this computer or your own network, and Tessellate is "
     "set to keep the AI local, so your notes are never sent anywhere. To use "
-    "an online AI service anyway, turn off “Keep Atlas on this machine” in "
+    "an online AI service anyway, turn off “{name:keepAtlas}” in "
     "Settings, Models first."
 )
 

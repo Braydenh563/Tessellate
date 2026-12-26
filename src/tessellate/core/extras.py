@@ -286,8 +286,6 @@ NO_PYTHON_FOUND_MESSAGE = (
 #: The two rows the captions helper reads; changing either stops the helper
 #: first (`_release_captions_helper`).
 CAPTIONS_IDS = ("captions", "captionmodel")
-#: The two rows the built-in model runner reads (`ai/llama_process.py`, L-chat-873).
-LOCALLLM_IDS = ("localllm", "localmodel")
 _CAPTIONS_NO_BUILD = (
     "No whisper.cpp build for this computer yet. Captions use the Voice notes "
     "engine when it is installed."
@@ -498,6 +496,7 @@ def _status_row(extra: Extra) -> dict:
     return {
         "id": extra.id,
         "label": extra.label,
+        "says": vars(extra)["label"],  # as it is written, so the page can show either name (names.js)
         "enables": extra.enables,
         "size": extra.size,
         "caveat": _caveat(extra, installed),

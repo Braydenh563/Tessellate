@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import update
 
-from tessellate.core.database import Document, Entry, Recording, Reminder, WhiteboardObject
+from tessellate.core.database import Bookmark, Document, Entry, Goal, Recording, Reminder, WhiteboardObject
 from tests._clock import pin_clock
 from tests.test_char_entity_page import _entity, _note
 
@@ -37,6 +37,10 @@ def library(client, session):
         Recording(title="Kick-off", state="saved", entry_id=note.id),
         Recording(title="Walk", state="saved", segments=json.dumps([{"start": 0, "end": 9, "text": "the seed library needs labels", "speaker": ""}])),
         Recording(title="Birds", state="saved", segments=json.dumps([{"start": 0, "end": 9, "text": "a blackbird", "speaker": ""}])),
+        Goal(title="Open the seed library"),
+        Goal(title="Learn to sew"),
+        Bookmark(url="https://example.org/a", title="How a seed library works"),
+        Bookmark(url="https://example.org/b", title="Bread"),
     ])
     session.commit()
     return {"note": note.id, "unread": unread.id}
@@ -50,6 +54,7 @@ def test_a_name_typed_by_hand_gathers_every_kind_with_no_model(client, session, 
     assert set(_titles(page, "boards")) == {"Launch wall", "Seed library drawers"}
     assert _titles(page, "reminders") == ["Post the seed library form"]
     assert set(_titles(page, "recordings")) == {"Kick-off", "Walk"}
+    assert _titles(page, "goals") == ["Open the seed library"] and _titles(page, "bookmarks") == ["How a seed library works"]
     #: The list says the same number the page does.
     body = client.get("/entities").json()
     assert [(e["name"], e["notes"]) for e in body] == [("seed library", 2)]

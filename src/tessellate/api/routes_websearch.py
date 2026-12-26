@@ -20,7 +20,7 @@ from tessellate.core import deps, egress
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import web_expand, websearch
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -189,7 +189,7 @@ def searxng_status() -> dict:
     return answer
 
 
-@router.post("/websearch/searxng/start", dependencies=[Depends(this_computer_only)])
+@router.post("/websearch/searxng/start", dependencies=[Depends(runs_on_this_computer)])
 def searxng_start(session: Session = Depends(get_session)) -> dict:
     """Run SearXNG for the user and switch web search over to it."""
     from tessellate.search import searxng_docker, searxng_manager, websearch
@@ -222,7 +222,7 @@ def searxng_start(session: Session = Depends(get_session)) -> dict:
     return {"running": True, **result}
 
 
-@router.post("/websearch/searxng/reinstall", dependencies=[Depends(this_computer_only)])
+@router.post("/websearch/searxng/reinstall", dependencies=[Depends(runs_on_this_computer)])
 def searxng_reinstall(session: Session = Depends(get_session)) -> dict:
     """Throw the SearXNG install away and build a fresh one.
 
@@ -253,7 +253,7 @@ def searxng_reinstall(session: Session = Depends(get_session)) -> dict:
     return result
 
 
-@router.post("/websearch/searxng/stop", dependencies=[Depends(this_computer_only)])
+@router.post("/websearch/searxng/stop", dependencies=[Depends(runs_on_this_computer)])
 def searxng_stop(session: Session = Depends(get_session)) -> dict:
     """Stop the managed instance and fall back to DuckDuckGo."""
     from tessellate.search import searxng_manager, websearch

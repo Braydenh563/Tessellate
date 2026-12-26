@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import birthday
 from tessellate.entry import people_names as said
-from tessellate.repo import contacts, other_names
+from tessellate.repo import contact_relations, contacts, other_names
 
 
 def _open(session: Session):
@@ -38,7 +38,8 @@ def cards(session: Session) -> list[dict]:
     for contact, details, fields in _open(session):
         born = birthday.of(contact.birthday, fields)
         kept = [f for f in fields if not (born and str(f["label"]).strip().casefold() in birthday.LABELS and birthday.parse(f["value"]) == born)]
-        out.append({"name": contact.name, "details": details, "fields": kept, "birthday": born, "description": contact.description or ""})
+        related = [(r["kind"], r["name"]) for r in contact_relations.listing(session, contact) if not contact.is_private]
+        out.append({"related": related, "name": contact.name, "details": details, "fields": kept, "birthday": born, "description": contact.description or ""})
     return out
 
 
@@ -98,7 +99,44 @@ def preview(session: Session, found: list[dict]) -> list[dict]:
         seen.add(said.folded(card["name"]))
         status = "repeat" if twice else "new" if match is None else "more" if adds else "same"
         out.append({"card": card, "status": status, "contact_id": match, "name": names.get(match) if match else None, "adds": adds})
+    _links(session, out, by_name)
     return out
+
+
+def _links(session: Session, rows: list[dict], by_name: dict[str, int]) -> None:
+    """Each row's `links`: the `(kind, folded name)` its card names that can be made and are not yet, each pair once
+    (both cards of a pair say it). One with a link to add is "more" though its own words are here."""
+    coming = {said.folded(row["card"]["name"]) for row in rows} | set(by_name)
+    seen: set[frozenset] = set()
+    for row in rows:
+        mine = said.folded(row["card"]["name"])
+        row["links"] = []
+        for kind, name in row["card"].get("related", []):
+            other = said.folded(name)
+            pair = frozenset((mine, other))
+            if row["status"] == "repeat" or kind not in contact_relations.KINDS or other == mine or other not in coming or pair in seen:
+                continue
+            if mine in by_name and other in by_name and contact_relations.between(session, by_name[mine], by_name[other]):
+                continue
+            seen.add(pair)
+            row["links"].append((kind, other))
+        if row["links"] and row["status"] == "same":
+            row["status"] = "more"
+
+
+def link_up(session: Session, rows: list[tuple[int, dict]]) -> list[dict]:
+    """Make the links of the rows taken (`(the contact's id, its preview row)`): what Undo takes off. A private
+    contact is left out, as it is of the file written."""
+    by_name = _held(session)[0]
+    by_name.update({said.folded(row["card"]["name"]): i for i, row in rows})
+    made = []
+    for contact_id, row in rows:
+        for kind, other in row["links"]:
+            one, two = contacts.find(session, contact_id), contacts.find(session, by_name.get(other, 0))
+            if one is None or two is None or one.is_private or two.is_private or contact_relations.between(session, one.id, two.id):
+                continue
+            made.append({"contact": one.id, "relation": contact_relations.link(session, one, two, kind).id})
+    return made
 
 
 def before(session: Session, contact_id: int, changes: dict) -> dict:
