@@ -143,7 +143,9 @@
   //: markdown decorations do.
   function docLiveExtensions(CM) {
     return [docLivePlugin(CM), docMeasureNextFrame.hidden.field(CM),
-      docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM), docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM), docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
+      docTablePipeInput(CM), docTableGripsPlugin(CM), docColumnsField(CM), docColumnsArrowKeymap(CM), docColumnsField.pageBreak(CM),
+      docMermaidField(CM), docMathRender.graphField(CM), docMathRender.chartField(CM), docMathRender.baseField(CM),
+      docMathRender.queryField(CM), docMathRender.sectionsField(CM), docLiveExtensions.dragHandle(CM)];
   }
 
   //: The stretch that differs between two texts: common head length, common tail length.

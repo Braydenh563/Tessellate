@@ -65,15 +65,22 @@ def test_a_zoom_brings_items_on_a_few_a_frame_and_all_of_them_in_the_end() -> No
     script = """
 const wbCullNow = () => {}; const wbItemTransform = () => "t";
 %s
-const make = (ranks) => ranks.map((rank, i) => ({ rank, d: {}, el: { i, on: false, style: {}, classList: { remove() { this.owner.on = true; } } } }))
-  .map((c) => { c.el.classList.owner = c.el; return c; });
+const make = (ranks) => ranks.map((rank) => {
+  const el = { on: false, style: {}, classList: { remove: () => (el.on = true) } };
+  return { rank, d: {}, el };
+});
 const frames = (ranks, zooming) => {
   let left = make(ranks); const out = [];
-  do { wbCullNow.bring(left, zooming); out.push(left.filter((c) => c.el.on).map((c) => c.rank)); left = left.filter((c) => !c.el.on); } while (wbCullNow.more && out.length < 50);
+  do {
+    wbCullNow.bring(left, zooming);
+    out.push(left.filter((c) => c.el.on).map((c) => c.rank));
+    left = left.filter((c) => !c.el.on);
+  } while (wbCullNow.more && out.length < 50);
   return { out, left: left.length };
 };
 const n = (k, v) => Array(k).fill(v);
-console.log(JSON.stringify({ zoom: frames([...n(30, 2), ...n(40, 1), 0], true), pan: frames([...n(30, 2), ...n(40, 1), 0], false), few: frames(n(5, 2), true) }));
+const all = [...n(30, 2), ...n(40, 1), 0];
+console.log(JSON.stringify({ zoom: frames(all, true), pan: frames(all, false), few: frames(n(5, 2), true) }));
 """ % body
     got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True, timeout=30).stdout)
     zoom, pan, few = got["zoom"], got["pan"], got["few"]

@@ -268,11 +268,13 @@ docMeasureNextFrame.misjudged = (view) => {
   }
   if (!worst || worst.off < 2) return "";
   const { node } = view.domAtPos(worst.block.from);
-  const line = node.nodeType === 1 ? node : node.parentElement;
-  const names = [...(line?.querySelectorAll("[class]") || [])].map((el) => el.classList[0]);
+  const lineEl = node.nodeType === 1 ? node : node.parentElement;
+  const names = [...(lineEl?.querySelectorAll("[class]") || [])].map((el) => el.classList[0]);
   const kinds = new Set(names.filter((name) => /^(cm|doc)-/.test(name)));
   const drew = [...kinds].slice(0, 4).join(", ");
-  return `line ${view.state.doc.lineAt(worst.block.from).number} drew ${Math.round(worst.block.height)} px for ${Math.round(worst.guess)} expected${drew && ` (${drew})`}`;
+  const line = view.state.doc.lineAt(worst.block.from).number;
+  const sizes = `drew ${Math.round(worst.block.height)} px for ${Math.round(worst.guess)} expected`;
+  return `line ${line} ${sizes}${drew && ` (${drew})`}`;
 };
 docMeasureNextFrame.plugin = (CM) =>
   (docMeasureNextFrame.mounted ||= CM.view.ViewPlugin.fromClass(
