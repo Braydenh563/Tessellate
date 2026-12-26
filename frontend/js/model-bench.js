@@ -9,6 +9,7 @@
 // same `POST /models/chat-model` the model picker calls.
 
 (() => {
+  lazyScript("/css/bench-lazy.css");
   const benchPoll = { timer: null };
 
   function benchPercent(value) {

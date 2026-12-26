@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-CSS = Path(__file__).resolve().parents[1] / "frontend" / "css" / "01-forms-settings.css"
+CSS = Path(__file__).resolve().parents[1] / "frontend" / "css" / "bench-lazy.css"
 
 
 def test_a_long_model_name_stays_inside_the_sheet():
