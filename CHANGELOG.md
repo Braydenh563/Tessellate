@@ -9,6 +9,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
 - Two new animated backgrounds: Contour lines, a map of hills that slowly move, and Raked sand, a stone garden that is always being raked.
+- A new screensaver, Above the Earth: a space station's round window with the real coasts, towns and moon, and day and night where they are now.
+- A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains.
 - A new screensaver, Train window: a seat in an old carriage with a lamp and tea, and the land going by, with tunnels and other trains. Each journey is another: farmland, a coast with a lighthouse, mountains, a desert or the edge of a city, in one of four carriages.
 - Rain on the window looks out on a street, a harbour, a garden with strings of lights or a high city, and Galaxy and brain starts as orbits, a spiral, a barred spiral, a ring, a cluster or two galaxies meeting. Deep water is a clear lagoon, open blue, green, violet or gold, and begins at another reef, wreck or ruin: another each time.
 - Redrawn backgrounds: Rain has a town's lights behind the glass, Ripples starts with rain on it and light on its bed, Constellation has a river of dust and more stars, Microbes are larger, and fallen leaves lie apart. The moon's seas run together as they do in the sky, and the Watercolour jar holds flowers with stalks.

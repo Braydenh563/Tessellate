@@ -652,24 +652,25 @@ GAPS_TOPICS.append(
             "start the screensaver", "turn off the screensaver", "idle scene", "shuffle the screensavers", "logo on the screensaver", "screensaver settings", "screensaver minutes",
         ),
         "body": (
-            "A quiet scene over the whole window after the lock screen has stood for a while, three minutes unless you change it.\n"
+            "A quiet scene over the whole window after the lock screen has stood a while, three minutes unless you change it.\n"
             "## Start and stop\n"
             "- Press {keys:screensaver}, or Start screensaver in the command palette or Find anything.\n"
             "- Right-click Lock in the top bar, use the App menu on a phone, or the lock screen's own button.\n"
             "- In Chat, say start the lake screensaver, turn the screensaver off, make the screensaver wait ten minutes, change the screensaver every 10 minutes, or reset the screensaver.\n"
-            "- Any key, press, touch or move of the mouse ends it. The first one does nothing else, and you are back where you were.\n"
+            "- Any key, press, touch or move of the mouse ends it, and does nothing else.\n"
             "## Choose the scene\n"
             "- Settings, Appearance, Screensaver has a card for each scene, with a live preview.\n"
             f"{_scenes_said(full='Full scenes', light='Light scenes, for a bright room')}"
-            "- The companion you chose lives in the full scenes and has a day of its own there.\n"
+            "- The companion you chose lives in the full scenes and has its own day there.\n"
             "- Each start is another place: a wood, a road, a sea floor, what a train passes.\n"
+            "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
-            "- Show or hide the time and the app's logo, or shuffle through the scenes you tick.\n- Shuffle goes to another scene every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
+            "- Show or hide the time and the app's logo.\n- Shuffle goes through the scenes you tick, another every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
             "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"
             "- It may also start while the app is open and idle, and lock the app as it starts.\n"
-            "- In the open app it never starts by itself over words you have not saved, a recording or sound, a running timer, a presentation or an open dialog.\n"
+            "- In the open app it never starts by itself over unsaved words, a recording or sound, a running timer, a presentation or an open dialog.\n"
             "- It shows no note, name or reminder."
         ),
         "badge": {"label": "Screensaver", "section": "appearance", "target": "screensaver-preview"},
