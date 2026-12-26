@@ -262,22 +262,29 @@ def _done_lately(session: Session, entity: Entity, notes: dict, names: people_na
     since = clock.aware_utc(clock.utc()) - timedelta(days=DONE_DAYS)
     fresh = {i: e for i, e in notes.items() if e.updated_at and clock.aware_utc(e.updated_at) >= since}
     items = [{**t, "at": clock.aware_utc(fresh[t["entry_id"]].updated_at).isoformat()} for t in _open_tasks(fresh, names, only_named, done=True)]
-    said = {(t["entry_id"], t["text"].casefold()) for t in items}
+    items += _rung_lately(session, notes, names, only_named, parts["reminders"]["items"], items, since)
+    items += rooms.promises_kept(session, says, entity.name if only_named else None, since)
+    return sorted(items, key=lambda item: item["at"], reverse=True)[:DONE_SHOWN]
+
+
+def _rung_lately(
+    session: Session, notes: dict, names: people_names.Names, only_named: bool, saying: list[dict], tasks: list[dict], since: datetime
+) -> list[dict]:
+    """The reminders ticked off since then, on its notes or only saying the name; a ticked task's own is that task."""
+    said = {(t["entry_id"], t["text"].casefold()) for t in tasks}
     rung = [
         {"kind": "reminder", "id": r.id, "entry_id": r.entry_id, "text": r.text, "at": clock.aware_utc(r.done_at).isoformat()}
         for r in reminders_repo.done_on_notes(session, list(notes), since)
         if (r.entry_id, task_lines.shown(r.text).casefold()) not in said and (not only_named or _names_line(r.text, names))
     ]
-    #: And the reminders that only say the name.
     have = {r["id"] for r in rung}
-    tasks = {words for _, words in said}
-    rung += [
+    words = {w for _, w in said}
+    return rung + [
         {"kind": "reminder", "id": r["id"], "entry_id": None, "text": r["title"], "at": r["done_at"]}
-        for r in parts["reminders"]["items"]
-        if r["done_at"] and r["id"] not in have and task_lines.shown(r["title"]).casefold() not in tasks and clock.aware_utc(datetime.fromisoformat(r["done_at"])) >= since
+        for r in saying
+        if r["done_at"] and r["id"] not in have and task_lines.shown(r["title"]).casefold() not in words
+        and clock.aware_utc(datetime.fromisoformat(r["done_at"])) >= since
     ]
-    items += rung + rooms.promises_kept(session, says, entity.name if only_named else None, since)
-    return sorted(items, key=lambda item: item["at"], reverse=True)[:DONE_SHOWN]
 
 
 def _open_tasks(notes: dict, names: people_names.Names, only_named: bool, done: bool = False) -> list[dict]:

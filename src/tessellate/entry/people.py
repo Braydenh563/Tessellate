@@ -194,16 +194,18 @@ def _without_contact(session: Session, everyone: list) -> list:
     #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
     taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
     named = {e.id: (e, n) for e, n in entities_repo.named_with_counts(session)}
-    #: One nothing is linked to is still somebody when a note writes their name: a page typed by hand, then the note.
-    #: Every candidate is looked for in one read: a contact's page asks who there is.
-    linked = taken.keys() | {c.entity_id for c, _ in everyone}
-    unlinked = [e for e in entities_repo.unmerged(session) if e.kind == "person" and e.id not in named and e.id not in linked]
-    texts = references_repo.notes_saying(session, [f"%{references_repo.like_part(mention_key(e.name))}%" for e in unlinked])
-    for e in unlinked:
-        if any(_written(text, mention_key(e.name)) for _, text in texts):
-            named[e.id] = (e, 0)
+    named |= _written_only(session, named.keys() | taken.keys() | {c.entity_id for c, _ in everyone})
     people = [(e, n) for e, n in named.values() if e.kind == "person" and e.id not in taken]
     return sorted(people, key=lambda row: (-row[1], row[0].name.casefold()))
+
+
+def _written_only(session: Session, linked: set) -> dict:
+    """`{id: (person, 0)}` for the people nothing is linked to whose name a note writes."""
+    #: Still somebody: a page typed by hand, then the note. Every candidate is looked for in one read: a
+    #: contact's page asks who there is.
+    unlinked = [e for e in entities_repo.unmerged(session) if e.kind == "person" and e.id not in linked]
+    texts = references_repo.notes_saying(session, [f"%{references_repo.like_part(mention_key(e.name))}%" for e in unlinked])
+    return {e.id: (e, 0) for e in unlinked if any(_written(text, mention_key(e.name)) for _, text in texts)}
 
 
 def offers(session: Session, kept_back: Collection[str]) -> list[dict]:

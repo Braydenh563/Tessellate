@@ -1,4 +1,6 @@
-"""Item 1 and 2 of the blind test of the rooms (2026-12-26)."""
+"""Source text: the fade, lift, fold and column checks are a browser's layout, which these tests have none of.
+
+The blind test of the rooms and of Ask's sources (2026-12-26): the rest is asked of the running server."""
 
 from __future__ import annotations
 

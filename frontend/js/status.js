@@ -1057,9 +1057,12 @@ function toastYield(target = document.activeElement) {
   });
   //: With no pointer a faded notice is gone, and in a sheet its button still took the tap: an Undo is read at the
   //: top of the window instead (after a tick on a name's page). A notice that stays stands aside as before.
-  const lift = covers && area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
-  box.classList.toggle("is-yielding", covers && !lift);
-  if (lift) box.classList.add("is-above");
+  const standAside = () => {
+    const lift = covers && area?.role == "dialog" && [...box.children].some((t) => t.toastUndo) && matchMedia("(hover: none)").matches;
+    box.classList.toggle("is-yielding", covers && !lift);
+    if (lift) box.classList.add("is-above");
+  };
+  standAside();
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
 //: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
