@@ -50,11 +50,6 @@ def _titles(book: Book) -> list[tuple[str, str, dict]]:
     return book.once("names", made)  # type: ignore[return-value]
 
 
-def _owned(words: str) -> str:
-    """A name with an s of its own: "priya's", "priyas"."""
-    return rf"{words}(?:'s|s'|s|')?"
-
-
 def _whole(text: str, book: Book, said: list[str]) -> list[tuple[str, dict, str]]:
     """The things whose whole title stands in the question, those of the kind named first."""
     low = " ".join(text.split())

@@ -19,7 +19,7 @@ from functools import lru_cache
 from tessellate.ai import question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
 from tessellate.core import text_memo
-from tessellate.core.calendar_words import DAY_PARTS
+from tessellate.core.calendar_words import DAY_PARTS, day_said
 
 
 @dataclass(frozen=True)
@@ -252,7 +252,7 @@ _NTH = {"second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fif
 
 def _run_of_days(first: date, last: date, year: int) -> str:
     """ "from 9 November to 15 November", the year said where it is not this one."""
-    shown = [f"{day.day} {day:%B}" + ("" if first.year == last.year == year else f" {day.year}") for day in (first, last)]
+    shown = [day_said(day, date(year, 1, 1)) for day in (first, last)]
     return f"on {shown[0]}" if first == last else f"from {shown[0]} to {shown[1]}"
 
 

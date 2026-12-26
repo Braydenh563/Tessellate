@@ -20,8 +20,9 @@ from datetime import date, datetime, time, tzinfo
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame, notebook_tasks
+from tessellate.ai import notebook_tasks
 from tessellate.ai.notebook_filters import _tags_of
+from tessellate.ai.query_kinds import note_words
 from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
 from tessellate.core import filetypes
@@ -114,7 +115,7 @@ class Book:
                 continue
             at = self.local(made)
             self.facts[ident] = NoteFacts(categories.get(category, UNCATEGORISED), tuple(dict.fromkeys(_tags_of(raw))), title=first_line.of(content))
-            notes.append(Item("note", ident, at, ident, composer_frame.note_words(content)))
+            notes.append(Item("note", ident, at, ident, note_words(content)))
             if _PICTURE.search(content or ""):
                 self.drawn_in.add(ident)
             for mark, text in _boxes(content):
@@ -219,7 +220,7 @@ def _revisions(book: Book, session: Session) -> None:
         select(EntryRevision.entry_id, EntryRevision.created_at, EntryRevision.content).order_by(EntryRevision.entry_id, EntryRevision.id)
     ):
         if note in words:
-            chain.setdefault(note, []).append((book.local(at), composer_frame.note_words(content)))
+            chain.setdefault(note, []).append((book.local(at), note_words(content)))
     made = {item.id: item.at for item in book.all("notes")}
     edits = []
     for note, steps in chain.items():

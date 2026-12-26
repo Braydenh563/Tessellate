@@ -9,7 +9,7 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_frame
+from tessellate.ai.query_kinds import note_words
 from tessellate.ai.notebook_filters import _tags_of
 from tessellate.ai.stat_answer import Measure, StatAnswer, _visible
 from tessellate.core.database import Category, Entry, EntryLink
@@ -51,7 +51,7 @@ _KINDS = {
     "mention": _mentioning,
     "untagged": lambda _s, rows, _n: sum(1 for e in rows if not _tags_of(e.tags)),
     "tags": lambda _s, rows, _n: len({t for e in rows for t in _tags_of(e.tags)}),
-    "words": lambda _s, rows, _n: sum(composer_frame.note_words(e.content) for e in rows),
+    "words": lambda _s, rows, _n: sum(note_words(e.content) for e in rows),
     "unlinked": _unlinked,
     "categories": lambda s, _r, _n: s.scalar(select(func.count(Category.id))) or 0,
     "documents": lambda s, _r, _n: study_repo.plain_document_count(s),
