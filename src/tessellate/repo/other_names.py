@@ -186,7 +186,9 @@ def _notes_count(session: Session, entity: Entity) -> int:
 
 def _bare(session: Session, entity: Entity, name: str) -> bool:
     """A name the notes gave and nobody has said more about: it can only be the same person or a stranger."""
-    return not entity.aliases and said.folded(entity.name) == said.folded(name) and entity.kind in (None, "person") and contact_of(session, entity) is None and entity.id not in contact_people.hidden(session)
+    if entity.aliases or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(name):
+        return False
+    return contact_of(session, entity) is None and entity.id not in contact_people.hidden(session)
 
 
 def _left_over(session: Session, entity: Entity) -> bool:
