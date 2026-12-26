@@ -15,6 +15,7 @@ const ATLAS_CLASSIC_MOODS = {
   calm: "calm", happy: "happy", delighted: "happy", laughing: "happy", proud: "happy", love: "happy", shy: "happy",
   thinking: "thinking", determined: "thinking", curious: "thinking", confused: "thinking",
   surprised: "surprised", worried: "surprised", sad: "sleepy", sleepy: "sleepy", miffed: "thinking", smirk: "happy",
+  focused: "thinking", grateful: "happy", awed: "surprised", cosy: "sleepy", playful: "happy",
 };
 
 function atlasStyle() {

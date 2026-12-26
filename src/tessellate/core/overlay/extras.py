@@ -94,7 +94,7 @@ REACTIONS: dict[str, Reaction] = {
     # the pointer
     "pat": Reaction("pat_happy", "joy", 2.2, "happy", 3.0, True),
     "rub": Reaction("rub_purr", "content", 3.4, "happy", 6.0, True),
-    "poke_giggle": Reaction("poke_giggle", "smile", 1.6, "happy", 4.0, True),
+    "poke_giggle": Reaction("poke_giggle", "giggle", 1.6, "happy", 4.0, True),
     "poke_miffed": Reaction("poke_miffed", "miffed", 2.0, "startled", 4.0, True),
     "poke_curious": Reaction("poke_curious", "curious", 1.8, "", 4.0, True),
     "flip": Reaction("flip_twirl", "joy", 1.6, "happy", 5.0, True),
@@ -117,7 +117,7 @@ REACTIONS: dict[str, Reaction] = {
     "dizzy": Reaction("dizzy_sway", "dizzy", 3.2, "startled", 8.0, True, 2),
     # the screen
     "window_opened": Reaction("glance_window", "curious", 2.0, "", 8.0),
-    "window_closed": Reaction("relief", "content", 1.8, "", 10.0),
+    "window_closed": Reaction("relief", "relieved", 1.8, "", 10.0),
     "app_switched": Reaction("glance_screen", "curious", 1.4, "", 10.0),
     "idle_return": Reaction("welcome_back", "smile", 2.2, "happy", 60.0),
     "hour_chime": Reaction("chime_nod", "smile", 2.0, "", 3000.0),
@@ -126,7 +126,7 @@ REACTIONS: dict[str, Reaction] = {
     "toast": Reaction("perk_up", "surprised", 1.6, "", 20.0),
     "window_dragged": Reaction("watch_drag", "curious", 2.0, "", 10.0),
     "window_maximised": Reaction("perk_up", "surprised", 1.6, "", 10.0),
-    "window_restored": Reaction("relief", "content", 1.8, "", 10.0),
+    "window_restored": Reaction("relief", "relieved", 1.8, "", 10.0),
     # the day and the desk (INBOX 1719 b, 1696 j): dusk, the morning's first input, back from behind a full-screen app,
     # a long run of typing come to rest (`screenwatch`)
     "night_falls": Reaction("dusk_stretch", "content", 3.0, "", 3000.0),
@@ -145,7 +145,7 @@ REACTIONS: dict[str, Reaction] = {
     "search_nothing": Reaction("puzzle_tilt", "confused", 2.0, "", 45.0),
     "search_found": Reaction("nod_done", "smile", 1.4, "", 45.0),
     # the note count passed a round number (`companion_events.counted`): the cheer the downloads use, a face to match
-    "note_milestone": Reaction("cheer", "joy", 2.0, "happy", 3600.0),
+    "note_milestone": Reaction("cheer", "awe", 2.0, "happy", 3600.0),
     # pressed while falling, then standing again (`Extras.watch_catch`, I21 `int.catch_midair`): wide eyes, a clutch, relief
     "caught": Reaction("clutch_relief", "surprised", 1.4, "happy", 20.0),
 }

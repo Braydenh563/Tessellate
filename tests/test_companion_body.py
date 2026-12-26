@@ -215,7 +215,7 @@ def test_atlas_plays_its_own_three_acts() -> None:
     # Only Atlas picks them, and each has its switch in What it does.
     assert "if (spec.atlas && !spec.plain && !nmb.atlasLook) w = 0;" in AV  # `plain` acts (bf83a480) play on any face
     # The same switch covers its tossed star (companion-menu.js's mind, B88c).
-    assert '["atlas", "Atlas juggles stars, reads its map and meditates", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],' in AV
+    assert '["atlas", "Atlas juggles stars, reads its map, meditates, bows, listens and basks", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],' in AV
 
 
 def test_the_large_view_asks_for_an_act() -> None:

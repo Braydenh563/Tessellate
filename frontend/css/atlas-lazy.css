@@ -49,11 +49,17 @@
 .nm-atlas[data-atlas-mood="love"] .atl-cue-love,
 .nm-atlas[data-atlas-mood="worried"] .atl-cue-worried,
 .nm-atlas[data-atlas-mood="miffed"] .atl-cue-miffed,
-.nm-atlas[data-atlas-mood="smirk"] .atl-cue-smirk { opacity: 1; }
+.nm-atlas[data-atlas-mood="smirk"] .atl-cue-smirk,
+.nm-atlas[data-atlas-mood="focused"] .atl-cue-focused,
+.nm-atlas[data-atlas-mood="grateful"] .atl-cue-grateful,
+.nm-atlas[data-atlas-mood="awed"] .atl-cue-awed,
+.nm-atlas[data-atlas-mood="cosy"] .atl-cue-cosy,
+.nm-atlas[data-atlas-mood="playful"] .atl-cue-playful { opacity: 1; }
 .nm-atlas .atl-cue .atl-cue-ink,
 .nm-atlas .atl-cue .atl-cue-blush { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nm-atlas .atl-cue .atl-cue-bold { stroke-width: 3; }
-.nm-atlas .atl-cue .atl-cue-z { stroke: var(--atl-line); stroke-width: 2.1; }
+/* The z keeps Atlas's navy but leans on the page's ink, which follows the theme: the bare outline colour is 1.8:1 on the dark page. */
+.nm-atlas .atl-cue .atl-cue-z { stroke: color-mix(in srgb, var(--atl-line) 40%, var(--ink)); stroke-width: 2.1; }
 .nm-atlas .atl-cue .atl-cue-blush { stroke: var(--atl-heart-c); stroke-width: 2.6; }
 .nm-atlas .atl-cue .atl-cue-ink-fill { fill: var(--ink); }
 .nm-atlas .atl-cue .atl-cue-dot { fill: var(--atl-hi); stroke: var(--ink); stroke-width: 1.1; }
@@ -806,6 +812,11 @@
 #nm-buddy.nmb-act-tap .atl-figure .nmb-arm-l { transform: rotate(-34deg); }
 #nm-buddy.nmb-act-tap .nm-atlas { --atl-lean: -2deg; --atl-tail: -10deg; }
 #nm-buddy.nmb-act-tap .nm-atlas .atl-pupil { --atl-px: 1.2px; --atl-py: 0.2px; }
+/* **Three still ones** (L-general-8500): a bow, hand to heart; a hand to the ear, ears up; a contented bask, eyes shut. */
+#nm-buddy.nmb-act-bow .nm-atlas { --atl-open: 0; --atl-happy: 1; --atl-tilt: 3deg; --atl-head-y: 1.6px; --atl-tail: -6deg; --atl-cheek: 0.7; }
+#nm-buddy.nmb-act-listen .nm-atlas { --atl-crest: -12deg; --atl-tilt: 13deg; --atl-px: 1.6px; --atl-brow-y: -1.4px; --atl-tail: -4deg; }
+#nm-buddy.nmb-act-bask .nm-atlas { --atl-open: 0; --atl-doze: 1; --atl-cheek: 0.75; --atl-tilt: -7deg; --atl-head-y: -0.8px; --atl-tail: 12deg;
+  --atl-glow: 1.3; }
 /* **Four more again** (INBOX 1710, 1711; the catalogue's `act.star_catch`, `act.count_stars`, `act.card_nap`, `act.wave_pointer`, each also the desk's): no prop. A firefly chased with cupped hands, a little star pile counted on the fingers, a nap curled on a note card with the eyes shut, a wave at the pointer. */
 #nm-buddy:is(.nmb-act-firefly, .nmb-act-starpile, .nmb-act-cardnap, .nmb-act-wavepointer) .nm-atlas .atl-iris { translate: none; }
 #nm-buddy.nmb-act-firefly .atl-figure .nmb-arm-r { transform: rotate(-75deg); }
@@ -1417,6 +1428,8 @@
 @keyframes atl-ds-leanedge-tail { 0%, 100% { rotate: 0deg; } 33% { rotate: 7deg; } 66% { rotate: -5deg; } }
 :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) {
   /* L178 loops */
+  & #nm-buddy.nmb-act-bow .nm-atlas { animation: atl-bow 2.2s ease-in-out 1; transform-origin: 50% 80%; }
+  & #nm-buddy.nmb-act-bask .nm-atlas { animation: atl-bask 5s ease-in-out 1; transform-origin: 50% 90%; }
   & #nm-buddy.nmb-act-cloudpillow .atl-ds-cloud { animation: atl-l178-breathe 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
   & #nm-buddy.nmb-act-plane .atl-figure .nmb-arm-r { animation: atl-ds-plane-arm 5s ease-in-out infinite; }
   & #nm-buddy.nmb-act-plane .atl-ds-flight { animation: atl-l178-fly 5s ease-out infinite; }
@@ -1537,3 +1550,6 @@
 /* Standing on the bottom bar the lifted band is cut at the bar's edge (`nameMarkBuddyAloft.rest`), and Atlas's drawn-out
    legs end 10 of its units under the soles' line the perch is measured by: its feet were missing (the owner, 2026-12-25). */
 #nm-buddy[data-perch="bar"][data-pose="stand"] .atl-figure-box { translate: 0 -10px; }
+
+@keyframes atl-bow { 0%, 100% { rotate: 0deg; translate: 0 0; } 30%, 62% { rotate: 9deg; translate: 0 2px; } }
+@keyframes atl-bask { 0%, 100% { scale: 1; } 35% { scale: 1.035; } 65% { scale: 0.995; } }

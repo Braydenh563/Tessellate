@@ -209,6 +209,10 @@
     juggle: { ms: 5400, w: 1.2, cool: 90000, poses: ["stand", "float"], atlas: true },
     map: { ms: 6000, w: 1, cool: 120000, poses: ["stand", "sit", "float"], atlas: true },
     meditate: { ms: 12000, w: 0.8, cool: 180000, poses: ["float"], atlas: true },
+    //: Three still ones (L-general-8500), started by an event (a weight of 0 stays 0): a thank-you bow, a hand to the ear, a contented bask.
+    bow: { ms: 2200, w: 0, cool: 600000, poses: ["stand", "float"], atlas: true },
+    listen: { ms: 3000, w: 0.3, cool: 240000, poses: ["stand", "sit", "float"], atlas: true },
+    bask: { ms: 5000, w: 0, cool: 300000, poses: ["stand", "float"], atlas: true },
   };
   Object.assign(NAME_MARK_BUDDY_ACTS, NMB_ATLAS_ACTS);
   //: **The desk's doings, now the app's too** (INBOX 1696 v, the owner: "I want
@@ -350,7 +354,7 @@
     ["stances", "Stances at rest", Object.keys(NMB_STANCES)],
     ["poses", "Settle into other poses (crouch, lounge, rest, drift)", ["crouch", "lounge", "rest", "drift"]],
     ["glide", "Glide through the air and climb while hanging", ["glide", "climb"]],
-    ["atlas", "Atlas juggles stars, reads its map and meditates", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],
+    ["atlas", "Atlas juggles stars, reads its map, meditates, bows, listens and basks", [...Object.keys(NMB_ATLAS_ACTS), "toss"]],
     ["desk", "Atlas and your companion do the desk companion's routines: workouts, tea, dinner, fishing, a journal, knitting, bubbles, a paper plane, a sketch, a nap, a plant, a puzzle, small gestures and projects", Object.keys(NAME_MARK_BUDDY_ACTS).filter((act) => NAME_MARK_BUDDY_ACTS[act].desk)],
     ["trick", "Do a trick of its own (sparks from a wand, a ghost fading, a splash)", ["trick"]],
     ["think", "Stop to think, or sigh", ["ponder", "sigh"]],

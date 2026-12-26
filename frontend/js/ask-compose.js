@@ -679,6 +679,7 @@
           }
         );
         toast(good ? "Added to your good answers." : "Marked as not good.");
+        if (good) window.atlasOn?.("thanked");
       } catch (error) {
         toast(error.message || voiceLine("failed", "save that rating"), true);
       }
