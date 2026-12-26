@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 91 | 1 | 6 | 17 | 92 |
-| all | 0 | 229 | 4 | 8 | 66 | 233 |
+| general | 0 | 93 | 1 | 6 | 17 | 94 |
+| all | 0 | 231 | 4 | 8 | 66 | 235 |
 
 ## Dispatch
 
@@ -198,6 +198,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6554** `general` open, M: Contacts and bookmarks: the side panel is mostly blank. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 33, 47, 119: 1440x900, two contacts, the detail ends near y 560 in a panel that runs to y 840; frontend/css/inbox-lazy.css:505; fill it (mentions, timeline) or size it to its content
 - [ ] **L-general-6555** `general` open, S: Search and Index models: a model reads in use and not downloaded at once. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 152: BGE Small says "In use" and "Not downloaded" together; frontend/js/embed-choices.js:119; with no files say "Chosen, not downloaded"
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
+- [ ] **L-general-6557** `general` open, S: A reminder for 29 February more than a year ahead gets no date. From roam-sonnet 2026-12-26. Evidence: read_by_rule: 'dentist on 29 february' at 2026-06-15 gives no date; at 2027-03-01 gives 2028-02-29
+- [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
 
 ## Owner calls
 
