@@ -49,7 +49,7 @@
     item.remove();
     list.classList.toggle("hidden", !rows.children.length);
     (surface || box).focus();
-    toast("Linked at the end of your note.");
+    toast(voiceLine("done", "Linked at the end of your note"));
   }
 
   function row(note) {

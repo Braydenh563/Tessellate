@@ -40,6 +40,7 @@ vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8"), {
   noteSurfaceIfAny: () => null,
   citationPeekState: { link: null },
   toast: () => {},
+  voiceLine: (_kind, what) => what,
   Object, Promise, Date, JSON,
 });
 
