@@ -116,6 +116,18 @@ def test_a_hundred_thousand_unclosed_tags_are_read_in_step(opening):
     assert cpu.took < 20
 
 
+def test_a_clip_measures_a_nested_page_once(monkeypatch):
+    """Each element's whole text was read to weigh it, at every level: 500 KB of nested tags took 23 seconds."""
+    from tessellate.core import html_markdown
+
+    read = []
+    whole = html_markdown.text_of
+    monkeypatch.setattr(html_markdown, "text_of", lambda node: read.append(1) or whole(node))
+    got = extract("<div>" * 2000 + "<p>Four words are here." + "<a href='/x'>x</a>" * 50, "https://example.com/")
+    assert "Four words are here." in got["markdown"]
+    assert len(read) < 200  # the nested pages of 2,000 made over 4,000 before
+
+
 def test_a_dropped_part_with_tags_left_open_does_not_take_the_page_with_it():
     body = f"<p>Some words that are the whole of the article. {'More to read. ' * 60}</p>"
     page = f"<nav><ul><li>menu<li>more</ul></nav><ul><li class='advert'>buy<li>kept item</ul>{body}"

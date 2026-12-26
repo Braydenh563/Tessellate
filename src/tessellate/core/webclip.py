@@ -383,55 +383,56 @@ class _Tree(HTMLParser):
         self.cur.children.append(data)
 
 
-def _link_text(node) -> int:
-    if isinstance(node, str):
-        return 0
-    if node.tag == "a":
-        return len(html_markdown.text_of(node))
-    return sum(_link_text(child) for child in node.children)
-
-
-def _score(node: html_markdown.Node) -> float:
-    """How much reading a container holds: the text of its own paragraph-like
+def _scores(root: html_markdown.Node) -> dict[html_markdown.Node, float]:
+    """How much reading each element holds: the text of its own paragraph-like
     children, less what of it is links (a menu is all links). Readability's
-    idea, in its smallest form."""
-    total = 0.0
+    idea, in its smallest form. One pass from the leaves up: measuring each
+    element's whole text on its own took 23 seconds on 500 KB of nested tags."""
+    scores: dict[html_markdown.Node, float] = {}
+
+    def measure(node: html_markdown.Node) -> tuple[int, int]:
+        prose, length, linked = 0, 0, 0
+        for child in node.children:
+            if isinstance(child, str):
+                length += len(child)
+                continue
+            inside, links = measure(child)
+            length += inside
+            linked += links
+            if child.tag in ("p", "pre", "blockquote", "li"):
+                words = len(html_markdown.text_of(child).split())
+                prose += words if words >= 4 else 0
+        if node.tag == "a":
+            linked = length
+        scores[node] = prose * (1 - min(0.9, linked / (length or 1)))
+        return length, linked
+
+    measure(root)
+    return scores
+
+
+def _elements(node: html_markdown.Node):  # noqa: ANN202
+    """Everything in `node`, in the page's order."""
     for child in node.children:
-        if isinstance(child, html_markdown.Node) and child.tag in ("p", "pre", "blockquote", "li"):
-            words = len(html_markdown.text_of(child).split())
-            if words >= 4:
-                total += words
-    text_len = len(html_markdown.text_of(node)) or 1
-    return total * (1 - min(0.9, _link_text(node) / text_len))
+        if isinstance(child, html_markdown.Node):
+            yield child
+            yield from _elements(child)
 
 
 def _main(tree: _Tree) -> html_markdown.Node:
     """`<article>`, else `<main>`, else the container with the most prose."""
-    found: dict[str, html_markdown.Node] = {}
+    scores = _scores(tree.root)
     best, best_score = tree.root, 0.0
-
-    def walk(node: html_markdown.Node) -> None:
-        nonlocal best, best_score
-        for child in node.children:
-            if not isinstance(child, html_markdown.Node):
-                continue
-            if child.tag in ("article", "main") and child.tag not in found:
-                found[child.tag] = child
-            score = _score(child)
-            if score > best_score:
-                best, best_score = child, score
-            walk(child)
-
-    walk(tree.root)
-    if "article" in found and _score_deep(found["article"]) > 0:
-        return found["article"]
-    if "main" in found and _score_deep(found["main"]) > 0:
-        return found["main"]
+    found: dict[str, html_markdown.Node] = {}
+    for node in _elements(tree.root):
+        if node.tag in ("article", "main"):
+            found.setdefault(node.tag, node)
+        if scores[node] > best_score:
+            best, best_score = node, scores[node]
+    for tag in ("article", "main"):
+        if tag in found and any(scores[node] > 0 for node in (found[tag], *_elements(found[tag]))):
+            return found[tag]
     return best
-
-
-def _score_deep(node: html_markdown.Node) -> float:
-    return _score(node) + sum(_score_deep(c) for c in node.children if isinstance(c, html_markdown.Node))
 
 
 def _safe_href(href: str, base: str) -> str:
@@ -462,31 +463,31 @@ def _descendants(node: html_markdown.Node, tag: str):
                 yield from _descendants(child, tag)
 
 
-def _read(page: str, url: str, junk: bool) -> tuple[_Tree, str]:
-    """The parsed page and its main content as markdown."""
+def _read(page: str, url: str, junk: bool) -> tuple[_Tree, html_markdown.Node, str]:
+    """The parsed page, its main content, and that as markdown."""
     tree = _Tree(junk=junk)
     try:
         tree.feed(page)
         tree.close()
     except Exception:  # noqa: BLE001  # a malformed page is still a page
         logger.debug("_read: a malformed page is still a page", exc_info=True)
-    return tree, _writer(url).write(_main(tree))
+    main = _main(tree)
+    return tree, main, _writer(url).write(main)
 
 
 def extract(page: str, url: str) -> dict:
     """`{"title", "markdown", "words", "facts"}` for a page's main content;
     `facts` holds the `site`, `author` and `published` day the page names."""
-    tree, markdown = _read(page, url, junk=True)
+    tree, main, markdown = _read(page, url, junk=True)
     #: A theme can hang a "junk" word on the one wrapper everything sits in
     #: (a `div.site-header-wrapper` around the whole page is common), and the
     #: exemptions above only cover the standard tags. A reading that thin is
     #: taken again without the class filter; the tag filter (nav, header,
     #: footer, aside) still keeps the real chrome out.
     if len(markdown.split()) < _THIN_WORDS:
-        loose_tree, loose = _read(page, url, junk=False)
+        loose_tree, loose_main, loose = _read(page, url, junk=False)
         if len(loose.split()) > len(markdown.split()):
-            tree, markdown = loose_tree, loose
-    main = _main(tree)
+            tree, main, markdown = loose_tree, loose_main, loose
     title = " ".join((tree.og_title or tree.title or "").split())
     if not title:
         first = next(_descendants(main, "h1"), None)
