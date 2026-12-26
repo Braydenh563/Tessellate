@@ -141,8 +141,9 @@
 
   //: The seal for a tab that is being locked under it (vault-unlock.js `leaveTyped`): bound now to the keys in memory,
   //: which go as soon as the lock screen is up. Null when there are none: then nothing can be sealed here.
-  function sealer() {
-    const held = ring, use = lockHere() || held?.use, key = held?.[use], bare = held?.tab?.[0][use];
+  //: `scope`: the lock the words are under already, where they are sealed again.
+  function sealer(scope = null) {
+    const held = ring, use = scope || lockHere() || held?.use, key = held?.[use], bare = held?.tab?.[0][use];
     if (bare) return async (text) => tabSealed(bare, use, text);
     return key ? (text) => sealWith(key, use, text) : null;
   }
@@ -476,7 +477,7 @@
 
   //: One name on the page: the rest hang off it, read once `ensureModule("heldFiles")` has answered.
   Object.assign(heldFilesKeep, { locked, back: heldFilesBack, hold: heldFileHold, letGo: heldFileLetGo, restore: heldFilesRestore, pack: heldFilesPack, unpack: heldFilesUnpack, seal: sealWords, unseal: unsealWords, scope: async () => (await sealing())?.use });
-  Object.assign(heldFilesKeep, { sealer, onlyHere: () => stranded.size > 0 });
+  Object.assign(heldFilesKeep, { sealer, here: lockHere, onlyHere: () => stranded.size > 0 });
   window.heldFilesKeep = heldFilesKeep;
   heldFilesRestore();
 })();

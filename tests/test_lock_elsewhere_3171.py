@@ -141,16 +141,21 @@ def _tab(steps: str, *, key: bool = True) -> dict:
     """The real vault-unlock.js in a page with a few boxes; the seal is a stand-in no plain word survives."""
     source = (JS / "vault-unlock.js").read_text(encoding="utf-8")
     return _node(f"""
-const box = (id, value = "") => ({{ id, value, type: "textarea", closest: () => null, matches: () => true, dispatchEvent() {{}} }});
+const box = (id, value = "") => ({{ id, value, type: "textarea", getAttribute: () => id, focus() {{}}, matches: () => true, dispatchEvent() {{}},
+  closest: (sel) => (sel === ".tab-page" && id !== "a-board-card" ? {{ id: "tab-notes" }} : null) }});
 const page = {{}}; for (const id of ["entry-content", "chat-input", "entry-private"]) page[id] = box(id);
-const card = box("a-board-card");
-const store = new Map(), tab = {{}}, puts = [], toasts = [];
-let server = null, opens = true;
+const card = box("a-board-card"), menu = [], shutNow = {{}};
+let scope = "vault", refuse = false; // the lock of the space open now; whether the server refuses a write
+const openMenuAtPoint = (items) => menu.push(...items), switchTab = async () => {{}};
+const store = new Map(), tab = {{}}, tabStorage = tab, puts = [], toasts = [];
+let server = null, serverHeld = {{}}, opens = true, keyed = {json.dumps(key)};
 const window = globalThis;
 globalThis.Event ||= class {{}}; globalThis.CustomEvent ||= class {{}};
 const document = {{ activeElement: null, getElementById: (id) => page[id] || null, dispatchEvent() {{}} }};
 const $ = (id) => page[id] || null;
-const tabStorage = {{ getItem: (k) => tab[k] ?? null, setItem: (k, v) => (tab[k] = v), removeItem: (k) => delete tab[k] }};
+for (const [name, value] of Object.entries({{ getItem: (k) => tab[k] ?? null, setItem: (k, v) => (tab[k] = v), removeItem: (k) => delete tab[k] }})) {{
+  Object.defineProperty(tab, name, {{ value, writable: true }}); // as in a browser, not among its keys
+}}
 Object.defineProperty(globalThis, "sessionStorage", {{ configurable: true, value: tabStorage }});
 const prefs = {{
   get: (k, f = "") => store.get(k) ?? f, has: (k) => store.has(k), set: (k, v) => store.set(k, String(v)), remove: (k) => store.delete(k),
@@ -158,22 +163,26 @@ const prefs = {{
 }};
 const shut = (text) => Buffer.from(text).toString("base64"), plain = (sealed) => Buffer.from(sealed.box, "base64").toString();
 window.heldFilesKeep = {{
-  sealer: () => ({json.dumps(key)} ? async (text) => ({{ scope: "vault", box: shut(text) }}) : null),
-  unseal: async (sealed) => (opens ? plain(sealed) : null),
+  sealer: (use) => (keyed ? async (text) => ({{ scope: use || scope, box: shut(text) }}) : null),
+  here: () => scope,
+  unseal: async (sealed) => (opens && !shutNow[sealed.scope] ? plain(sealed) : null),
   onlyHere: () => false,
 }};
 const ensureModule = async () => true;
 const toast = (text) => toasts.push(text);
 const SPACE_ALL = "all", createNoteSafely = {{ lock: {{ sync() {{}} }} }};
-const apiJson = async () => ({{ fields: server || {{}} }});
+const apiJson = async (path, options) => (options.method ? api(path, options) : {{ fields: server || {{}}, held: serverHeld }});
 const api = async (path, options = {{}}) => {{
   if (options.method === "DELETE") server = null;
   if (options.method !== "PUT") return;
+  if (refuse) throw new Error("not answering");
   const body = JSON.parse(options.body);
   puts.push(body);
   if (body.fields) server = body.fields;
 }};
 {source}
+const sealedNow = () => [...JSON.parse(tab["sealed-typed"] || "[]"), ...prefs.json("sealedKept", [])].map((one) => [one.scope, JSON.parse(plain(one))]);
+const press = async (words) => {{ menu.length = 0; await typedWords("open"); await menu.find((row) => row.label.includes(words)).run(); }};
 const readable = () => JSON.stringify([Object.fromEntries(store), tab, page, card]);
 (async () => {{
   const out = {{}};
@@ -247,9 +256,195 @@ def test_another_tabs_words_for_a_box_in_use_are_kept_for_later():
     got = _tab("""
 server = { "entry-content": "the other tab's", "chat-input": "asked there" }; page["entry-content"].value = "typed here";
 await typedWords("restore");
+out.locked = readable(); out.sealed = sealedNow();
+page["entry-content"].value = ""; await typedWords("restore");
 """)
-    assert got["page"]["entry-content"] == "typed here" and got["page"]["chat-input"] == "asked there"
-    assert got["server"] == {"entry-content": "the other tab's"}
+    assert got["sealed"] == [["vault", {"entry-content": "the other tab's"}]] and "the other tab's" not in got["locked"]
+    assert got["server"] is None, "the next Lock pressed in any tab writes over what the server holds"
+    assert got["page"]["entry-content"] == "the other tab's" and got["page"]["chat-input"] == "asked there"
+    assert "sealedKept" not in got["kept"]
+
+
+def test_where_nothing_can_be_sealed_the_other_tabs_words_stay_on_the_server():
+    got = _tab("""
+server = { "entry-content": "the other tab's" }; page["entry-content"].value = "typed here";
+await typedWords("restore");
+""", key=False)
+    assert got["page"]["entry-content"] == "typed here" and got["server"] == {"entry-content": "the other tab's"}
+
+
+# --- a seal goes only when its words are back -----------------------------------------
+
+
+def test_words_whose_box_holds_others_stay_sealed_are_said_and_can_be_picked_up():
+    """Both tabs had words in Capture. The one unlocked second showed the first one's, and its own were gone everywhere."""
+    got = _tab("""
+page["entry-content"].value = "kestrel in this tab"; page["chat-input"].value = "asked here";
+await typedWords("leave");
+page["entry-content"].value = "merlin from the other";
+await typedWords("restore");
+out.shown = page["entry-content"].value; out.sealed = sealedNow(); out.said = [...toasts];
+await press("kestrel in this tab"); out.after = sealedNow();
+""")
+    assert got["shown"] == "merlin from the other" and got["page"]["chat-input"] == "asked here"
+    assert got["sealed"] == [["vault", {"entry-content": "kestrel in this tab"}]], "only what still waits"
+    assert any("still wait" in text for text in got["said"])
+    assert got["page"]["entry-content"] == "merlin from the other\n\nkestrel in this tab"
+    assert got["after"] == [] and got["tab"] == []
+
+
+def test_a_second_lock_does_not_write_over_words_waiting_for_their_private_space():
+    """Typed in a private space, whose password was put off; then another lock, in an ordinary space."""
+    got = _tab("""
+scope = "space"; page["chat-input"].value = "kestrel in private";
+await typedWords("leave");
+scope = "vault"; shutNow.space = true; await typedWords("restore");
+page["entry-content"].value = "merlin"; await typedWords("leave");
+out.sealed = sealedNow(); await typedWords("restore"); out.first = [page["entry-content"].value, page["chat-input"].value];
+delete shutNow.space; await typedWords("restore");
+""")
+    assert got["sealed"] == [["space", {"chat-input": "kestrel in private"}], ["vault", {"entry-content": "merlin"}]]
+    assert got["first"] == ["merlin", ""] and got["page"]["chat-input"] == "kestrel in private" and got["tab"] == []
+
+
+def test_what_waits_is_sealed_again_under_its_own_lock():
+    got = _tab("""
+scope = "space"; page["entry-content"].value = "kestrel in private"; page["chat-input"].value = "back at once";
+await typedWords("leave");
+scope = "vault"; page["entry-content"].value = "merlin"; await typedWords("restore"); out.sealed = sealedNow();
+""")
+    assert got["sealed"] == [["space", {"entry-content": "kestrel in private"}]]
+
+
+def test_a_private_edit_the_server_would_not_take_stays_sealed():
+    got = _tab("""
+document.dispatchEvent = () => api.heldAway && (api.heldAway["note:5"] = JSON.stringify({ at: 9, content: "kestrel edit" }));
+await typedWords("leave");
+document.dispatchEvent = () => {};
+refuse = true; await typedWords("restore"); out.sealed = sealedNow().length; out.said = toasts.length;
+refuse = false; serverHeld = { "note:5": JSON.stringify({ at: 4, content: "older" }) }; await typedWords("restore");
+""")
+    assert got["sealed"] == 1 and got["said"] == 1
+    assert json.loads(got["puts"][0]["held"]["note:5"])["content"] == "kestrel edit" and "sealedKept" not in got["kept"]
+
+
+def test_a_newer_private_edit_on_the_server_is_not_written_over():
+    got = _tab("""
+document.dispatchEvent = () => api.heldAway && (api.heldAway["note:5"] = JSON.stringify({ at: 4, content: "kestrel edit" }));
+await typedWords("leave");
+document.dispatchEvent = () => {};
+serverHeld = { "note:5": JSON.stringify({ at: 9, content: "newer" }) }; await typedWords("restore"); out.sealed = sealedNow().length;
+await press("kestrel edit"); out.after = sealedNow().length;
+""")
+    assert got["puts"] == [] and got["sealed"] == 1 and got["after"] == 0
+    assert got["page"]["entry-content"] == "kestrel edit" and got["kept"]["captureDraftPrivate"] == "true"
+
+
+def test_a_kept_copy_waits_while_its_store_holds_other_words_and_not_for_the_same_ones():
+    steps = """
+prefs.set("quickNoteDraft", "kestrel quick");
+await typedWords("leave");
+prefs.set("quickNoteDraft", "%s"); await typedWords("restore"); out.sealed = sealedNow().map((one) => one[1]);
+"""
+    assert _tab(steps % "merlin")["sealed"] == [{"@quickNoteDraft": "kestrel quick"}]
+    assert _tab(steps % "kestrel quick")["sealed"] == []
+
+
+def test_words_that_waited_in_memory_are_sealed_by_the_next_lock_not_replaced():
+    """No key at the first lock; one by the second. The page goes after it, so what waited must be sealed too."""
+    steps = """
+keyed = false; page["entry-content"].value = "kestrel"; out.first = await typedWords("leave");
+page["entry-content"].value = "merlin"; await typedWords("restore");
+keyed = true; out.second = await typedWords("%s"); out.sealed = sealedNow().map((one) => one[1]);
+"""
+    left = _tab(steps % "leave")
+    assert left["first"] is False and left["second"] is True
+    assert sorted(one["entry-content"] for one in left["sealed"]) == ["kestrel", "merlin"]
+    kept = _tab(steps % "keep")
+    assert kept["second"] is True and kept["sealed"] == [{"entry-content": "kestrel"}] and kept["server"] == {"entry-content": "merlin"}
+
+
+def test_a_full_store_leaves_the_old_seal_and_loses_nothing():
+    got = _tab("""
+page["entry-content"].value = "kestrel"; page["chat-input"].value = "asked";
+await typedWords("leave");
+page["entry-content"].value = "merlin"; tabStorage.setItem = () => { throw new Error("full"); };
+await typedWords("restore"); out.sealed = sealedNow().map((one) => one[1]);
+""")
+    assert got["sealed"] == [{"entry-content": "kestrel", "chat-input": "asked"}] and got["page"]["chat-input"] == "asked"
+
+
+def test_private_words_come_back_private():
+    got = _tab("""
+globalThis.noteBoxPrivate = () => true; page["entry-content"].value = "kestrel";
+await typedWords("leave"); prefs.set("captureDraftPrivate", false); await typedWords("restore");
+""")
+    assert got["page"]["entry-content"] == "kestrel" and got["kept"]["captureDraftPrivate"] == "true"
+
+
+# --- the wiring: each of these taken out left every test green ------------------------
+
+
+def test_the_seal_outlives_the_purge_of_the_tab():
+    got = _tab("""
+page["entry-content"].value = "kestrel"; tab["note-filter"] = "merlin";
+await typedWords("leave"); await typedWords("drop");
+""")
+    assert got["tab"] == ["sealed-typed"]
+
+
+def test_a_page_that_opened_is_one_a_lock_can_close():
+    start = _cut(app_js_text(), "function startApp() {", "waits: false });\n")
+    got = _node(f"""
+const lockNow = {{}}, document = {{ getElementById: () => null }};
+{start} }}
+startApp(); console.log(JSON.stringify(lockNow));
+""")
+    assert got == {"open": True, "waits": False}
+
+
+def test_a_private_edit_goes_into_the_seal_once_the_session_is_gone():
+    hold = _cut((JS / "note-edit-kept.js").read_text(encoding="utf-8"), "  async function holdDraft(key, text) {", "\n  }\n")
+    got = _node(f"""
+const sent = [], SPACE_ALL = "all", api = async (path) => {{ sent.push(path); return {{ ok: true, json: () => ({{}}) }}; }};
+{hold}
+(async () => {{
+  api.heldAway = {{}}; const said = await holdDraft("note:5", "kestrel"); const caught = api.heldAway;
+  api.heldAway = null; await holdDraft("note:5", "merlin");
+  console.log(JSON.stringify({{ said, caught, sent }}));
+}})();
+""")
+    assert got == {"said": {"held": True}, "caught": {"note:5": "kestrel"}, "sent": ["/kept-words"]}
+
+
+def test_what_seals_the_words_is_there_before_a_lock():
+    """After one it cannot be fetched: the session is gone."""
+    lines = (JS / "lazy-entries.js").read_text(encoding="utf-8").splitlines()
+    warm = "\n".join(line for line in lines if line.startswith("whenScriptsLoaded().then(() => setTimeout("))
+    got = _node(f"""
+const asked = [], whenScriptsLoaded = () => ({{ then: (work) => work() }}), setTimeout = (work, ms) => work(ms);
+const ensureModule = (name) => asked.push(name);
+{warm}
+console.log(JSON.stringify(asked));
+""")
+    assert {"vault", "heldFiles"} <= set(got)
+
+
+@pytest.mark.parametrize("where", ["sealed-typed", "sealedKept", ""])
+def test_a_page_that_opened_with_no_password_asks_for_the_sealed_words(where):
+    """Another tab was unlocked first; and again when the private spaces open."""
+    source = (JS / "kept-words.js").read_text(encoding="utf-8")
+    asks = _cut(source, "  const typedBack = ", 'document.addEventListener("private-spaces-open", typedBack);')
+    got = _node(f"""
+const heard = {{}}, asked = [], where = {json.dumps(where)}, locked = () => false;
+const document = {{ addEventListener: (name, work) => (heard[name] = work) }}, prefs = {{ has: (key) => key === where }};
+globalThis.window = {{ typedWords: (action) => asked.push(action) }};
+Object.defineProperty(globalThis, "sessionStorage", {{ configurable: true, value: {{ getItem: (key) => (key === where ? "[]" : null) }} }});
+{asks}
+heard["private-spaces-open"]();
+console.log(JSON.stringify(asked));
+""")
+    assert got == (["restore", "restore"] if where else [])
 
 
 def test_two_tabs_document_copies_are_joined_newest_first():

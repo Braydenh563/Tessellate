@@ -79,6 +79,7 @@ MID_TOPICS: list[dict] = [
             "- Every open tab locks together. Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
             "- If the lock screen says they are only in this window, unlock there before you close it.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"
+            "- Waiting marks sealed words whose box holds others: press to add them.\n"
             "## Private notes\n- To make a note private, open its ... menu and press Make private; Make readable undoes it.\n"
             "- Private notes are never sent to the AI, so their menu has no Tag and file, Improve writing or Ask Atlas.\n"
             "- Private documents too; a chat inside an open private space reads it.\n"

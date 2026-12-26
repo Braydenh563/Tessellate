@@ -282,7 +282,7 @@ globalThis.Event = class {{}};
 const boxes = {{}};
 for (const id of ["draft-text", "draft-thoughts"]) boxes[id] = {{ id, value: "", dispatchEvent: () => saveDraftLocally() }};
 boxes["draft-thoughts"].value = {json.dumps(already)};
-document.getElementById = (id) => boxes[id] || null;
+document.getElementById = globalThis.$ = (id) => boxes[id] || null;
 sealed = {{ "draft-text": "{PROBE}", "@desk-from": JSON.stringify({{ from: 7, note: 7, label: "A private note" }}) }};
 await typedWords("restore");
 if (draftFromNote !== 7) throw new Error("source lost: " + draftFromNote);
