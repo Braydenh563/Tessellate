@@ -22,7 +22,10 @@ const idle = [], events = {}, made = [], focused = [];
 let freed = 0, closed = 0, lockHidden = true;
 const tick = () => new Promise((r) => setTimeout(r));
 class El {
-  constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.className = ""; this.listeners = {}; this.dataset = {}; this.textContent = ""; this.offsetTop = 0; this.clientWidth = 80; this.clientHeight = 60; }
+  constructor(tag) {
+    this.tag = tag; this.children = []; this.attrs = {}; this.className = ""; this.listeners = {};
+    this.dataset = {}; this.textContent = ""; this.offsetTop = 0; this.clientWidth = 80; this.clientHeight = 60;
+  }
   get classList() { const el = this; return { add: (c) => (el.className += " " + c), contains: (c) => el.className.split(" ").includes(c) }; }
   setAttribute(k, v) { this.attrs[k] = v; }
   append(...n) { for (const c of n) { if (c.parent) c.parent.children = c.parent.children.filter((o) => o !== c); c.parent = this; this.children.push(c); } }
@@ -61,7 +64,8 @@ function open(chosen = "force") {
   menu.append(row("force", 0), row("subway", 0), label, ...rows);
   enhanceSelect.groups.scenes(label, { value: chosen }, menu);
   const box = menu.children.at(-1);
-  return { box, rows, frames: () => rows.map((r) => r.children[0].children.length), tied: [box.attrs.role, box.attrs["aria-label"], box.children.length, menu.children.length] };
+  const tied = [box.attrs.role, box.attrs["aria-label"], box.children.length, menu.children.length];
+  return { box, rows, tied, frames: () => rows.map((r) => r.children[0].children.length) };
 }
 async function moment() { const work = idle.shift(); if (work) work(); await tick(); }
 async function drain() { await tick(); while (idle.length) await moment(); }
@@ -115,7 +119,11 @@ def test_the_lock_drops_the_pictures_and_shuts_the_menu() -> None:
 def test_left_and_right_move_by_one_and_up_and_down_by_a_row_leaving_at_the_edges() -> None:
     out = _run("""
       const { box, rows } = open();
-      const press = (from, key) => { let kept = true; box.listeners.keydown({ target: rows[from], key, preventDefault: () => (kept = false), stopPropagation() {} }); return kept ? null : focused.at(-1); };
+      const press = (from, key) => {
+        let kept = true;
+        box.listeners.keydown({ target: rows[from], key, preventDefault: () => (kept = false), stopPropagation() {} });
+        return kept ? null : focused.at(-1);
+      };
       out.right = press(0, "ArrowRight"); out.down = press(1, "ArrowDown"); out.up = press(4, "ArrowUp");
       out.above = press(2, "ArrowUp"); out.before = press(0, "ArrowLeft"); out.below = press(4, "ArrowDown"); out.after = press(5, "ArrowRight");
       out.home = press(0, "Home");
