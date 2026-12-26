@@ -1360,12 +1360,13 @@ def _plan_read(session: Session, parsed: dict) -> dict:
 
 
 def _start_meeting(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_meetings import MeetingCreate, create_meeting
     from tessellate.core import deps
     from tessellate.core.config import user_now
+    from tessellate.entry import capture, meetings
 
     now = user_now(deps.get_config())
-    out = create_meeting(MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M")), session)
+    body = meetings.MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M"))
+    out = capture.save(session, meetings.as_note(body)).entry
     return {
         "id": out.id,
         "title": str(args.get("title") or ""),
