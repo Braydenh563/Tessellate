@@ -17,6 +17,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # One line per run: its seconds, the sweep's name, then its env, a `|` token expanded.
+# Sweeps that measure no timing share the box (L-general-7501): LANES of them at
+# once, each lane with its own server and data dir. The rest run after, alone,
+# as they passed to get on the list. A sweep that times anything stays off this.
+SHARED=" errors fontmatrix deepflows contrast "
+LANES="${LANES:-2}"
+
 runs() {
   while read -r name secs env; do
     case "$name" in ""|\#*) continue ;; esac
@@ -31,12 +37,13 @@ runs() {
   done < scratchpad/ui-sweeps/stable.txt
 }
 # SLICE=k/n keeps the k-th of n shares (CI runs one job per share): longest
-# run first, each to the share with the fewest seconds so far, so the shares
-# come out within one run of each other. The runs keep the list's order.
+# run first, each to the share with the fewest seconds so far (a shared run
+# counts 1/LANES of its own), so the shares come out within one run of each
+# other. The runs keep the list's order.
 plan() {
   if [ -z "${SLICE:-}" ]; then runs | cut -d' ' -f2- | sed 's/  */ /g; s/ $//'; return; fi
-  runs | awk -v k="${SLICE%/*}" -v n="${SLICE#*/}" '
-    { secs[NR] = $1; $1 = ""; line[NR] = substr($0, 2) }
+  runs | awk -v k="${SLICE%/*}" -v n="${SLICE#*/}" -v lanes="$LANES" -v shared="$SHARED" '
+    { secs[NR] = index(shared, " " $2 " ") ? $1 / lanes : $1; $1 = ""; line[NR] = substr($0, 2) }
     END {
       for (i = 1; i <= NR; i++) order[i] = i
       for (i = 2; i <= NR; i++) for (j = i; j > 1 && secs[order[j]] > secs[order[j-1]]; j--) { t = order[j]; order[j] = order[j-1]; order[j-1] = t }
@@ -54,30 +61,60 @@ if [ "${1:-}" = "--runs" ]; then
 fi
 
 PORT="${PORT:-8781}"
-DATA="$(mktemp -d)"
+DATA_ROOT="$(mktemp -d)"
 LOGS="${SWEEP_LOGS:-$ROOT/.sweeps}"
 mkdir -p "$LOGS"
-failed=()
+: > "$LOGS/failed"
 
-bash scratchpad/ui-sweeps/serve.sh "$PORT" "$DATA/sweeps" || exit 1
-export BASE="http://127.0.0.1:$PORT"
-# The seeded sweeps (libreader, libreadingfoot) write their readings into the
-# served notebook's database, so they are told where it is.
-export DATA="$DATA/sweeps"
-n=0
-while read -r name env; do
-  n=$((n + 1)); label="$name${env:+ $env}"; log="$LOGS/$n-$name.log"
+# A server per lane: lane i on PORT+i with its own data dir.
+for ((i = 0; i < LANES; i++)); do
+  bash scratchpad/ui-sweeps/serve.sh $((PORT + i)) "$DATA_ROOT/lane$i" || exit 1
+done
+
+# sweep <lane> <number> <name> [VAR=value ...]
+sweep() {
+  local lane="$1" n="$2" name="$3"; shift 3
+  local env="$*" label="$name${*:+ $*}" log="$LOGS/$n-$name.log" start
   start=$(date +%s)
+  # The seeded sweeps (libreader, libreadingfoot) write their readings into the
+  # served notebook's database, so they are told where it is.
+  export DATA="$DATA_ROOT/lane$lane" BASE="http://127.0.0.1:$((PORT + lane))"
   # shellcheck disable=SC2086  # env is VAR=value words by design
-  if env $env timeout 300 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$log" 2>&1; then
+  if env $env \
+      timeout 300 node "scratchpad/ui-sweeps/$name.js" < /dev/null > "$log" 2>&1; then
     echo "pass  $label  $(( $(date +%s) - start ))s"
   else
-    echo "FAIL  $label  $(( $(date +%s) - start ))s (log: $log)"
-    tail -20 "$log"
-    failed+=("$label")
+    printf 'FAIL  %s  %ss (log: %s)\n%s\n' "$label" "$(( $(date +%s) - start ))" "$log" "$(tail -20 "$log")"
+    echo "$label" >> "$LOGS/failed"
   fi
-done < <(plan)
+}
 
-pgrep -f "[u]vicorn.*--port $PORT" | xargs -r kill
+mapfile -t all < <(plan)
+shared=() alone=()
+for i in "${!all[@]}"; do
+  case "$SHARED" in
+    *" ${all[$i]%% *} "*) shared+=("$((i + 1)) ${all[$i]}") ;;
+    *) alone+=("$((i + 1)) ${all[$i]}") ;;
+  esac
+done
+# Each lane takes every LANES-th shared run.
+for ((lane = 0; lane < LANES; lane++)); do
+  (
+    for ((j = lane; j < ${#shared[@]}; j += LANES)); do
+      # shellcheck disable=SC2086  # number, name and env are words
+      sweep "$lane" ${shared[$j]}
+    done
+  ) &
+done
+wait
+for run in "${alone[@]}"; do
+  # shellcheck disable=SC2086
+  sweep 0 $run
+done
+
+for ((i = 0; i < LANES; i++)); do
+  pgrep -f "[u]vicorn.*--port $((PORT + i))\b" | xargs -r kill
+done
+mapfile -t failed < "$LOGS/failed"
 echo "failed: ${failed[*]:-none}"
 [ "${#failed[@]}" = 0 ]
