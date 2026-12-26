@@ -1788,4 +1788,60 @@ npm config set prefix ~/.npm-global
 export PATH="$HOME/.npm-global/bin:$PATH"
 ===
 npm is trying to write where your user may not. These give it a folder of your own; put the `export` line in `~/.bashrc` or `~/.zshrc`. Using a version manager such as nvm also avoids it. Do not use `sudo npm install -g`.
-
+@@ python py-reverse-line
+? one[- ]?liner|\bone line\b
+? revers
+? string|word|text|sentence
+text = "hello"
+reversed_text = text[::-1]
+===
+A slice with a step of -1 reads the string backwards. To reverse the order of the words instead, use `" ".join(text.split()[::-1])`.
+%%%
+assert reversed_text == "olleh"
+@@ regex re-date-iso
+? date
+? \d{4}-\d\d-\d\d|yyyy-mm-dd|\biso\b
+! python
+\b\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])\b
+===
+Four figures of year, then month 01 to 12 and day 01 to 31, with hyphens. It allows 2024-02-31; check real dates with a date library.
+%%%
++ 2024-03-15
++ 1999-12-31
+- 2024-13-01
+- 15/03/2024
+@@ sql sql-raise-price
+? price
+? \d+(?:\.\d+)? ?(?:%|percent|per cent)
+? increase|raise|more|\bup\b|higher|\badd
+UPDATE <<table|products>>
+SET price = price * (1 + <<pct|10>> / 100.0)
+WHERE category = '<<group|books>>';
+===
+The `WHERE` limits it to that category; without it every row is raised. Run `SELECT * FROM <<table|products>> WHERE category = '<<group|books>>';` first to see what it changes.
+%%%
+CREATE TABLE products(price REAL, category TEXT); INSERT INTO products VALUES(10.0,'books'),(10.0,'toys');
+-- then SELECT price FROM products
+-- expect [(11.0,), (10.0,)]
+@@ sql sql-raise-salary
+? salar(?:y|ies)|\bpay\b
+? \d+(?:\.\d+)? ?(?:%|percent|per cent)
+? increase|raise|more|\bup\b|higher
+UPDATE <<table|employees>>
+SET salary = salary * (1 + <<pct|5>> / 100.0)
+WHERE department = '<<group|sales>>';
+===
+The `WHERE` limits it to that department; without it every row is raised. Run `SELECT * FROM <<table|employees>> WHERE department = '<<group|sales>>';` first to see what it changes.
+%%%
+CREATE TABLE employees(salary REAL, department TEXT); INSERT INTO employees VALUES(100.0,'sales'),(100.0,'it');
+-- then SELECT salary FROM employees
+-- expect [(105.0,), (100.0,)]
+@@ javascript js-shuffle
+? shuffle
+? array|list|items
+const items = [1, 2, 3, 4, 5];
+items.sort(() => Math.random() - 0.5);
+===
+Short, and fine for a game or a playlist, but not evenly random. Where fairness matters, swap each item with a random earlier one instead (the Fisher-Yates shuffle).
+%%%
+if (items.length !== 5) throw 1;

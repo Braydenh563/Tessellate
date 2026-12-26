@@ -622,6 +622,8 @@ def asked_clause(question: str, body: str, label: str = "") -> str | None:
 
 def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
     """The habit's weekdays a "when" lead says, or None and the clause that answers the asked verb instead."""
+    if re.match(r"\s*(?:at )?what time\b", question or "", re.I):  # the hour is asked, so the days alone ("Sundays") are no answer
+        return lead, None
     days = _DAYS_PLURAL.search(lead.body)
     #: A habit is weekdays in the plural or more than one ("Tuesdays",
     #: "Monday and Thursday"); "moved to Friday" is one day, said with its

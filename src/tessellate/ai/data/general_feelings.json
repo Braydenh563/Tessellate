@@ -127,6 +127,12 @@
    ]
   },
   {
+   "said": "\\bbirthday\\b.{0,60}\\b(?:nobody|no one|no-one|everyone)\\b.{0,30}\\b(?:remember(?:ed)?|forgot(?:ten)?)\\b|\\b(?:nobody|no one|no-one|everyone)\\b.{0,30}\\b(?:remember(?:ed)?|forgot(?:ten)?)\\b.{0,30}\\bbirthday\\b",
+   "answers": [
+    "Happy birthday. I'm sorry it has felt like it went unnoticed, that hurts.\n\nIt's far more often a busy week than a verdict on you, and you're allowed to say so: message one person and tell them it's today. Then do one thing just for you, on purpose.\n\nWho did you most hope to hear from?"
+   ]
+  },
+  {
    "said": "\\b(?:nobody|no one|no-one|everyone|they all|he|she|they)\\b.*\\b(?:remembered|forgot|forgotten|invited|ignored|left me out|without me|turned up|showed up|came to)\\b|\\b(?:left out|not invited|wasn'?t invited|stood up)\\b",
    "answers": [
     "That hurts, and I'm sorry. It's a lonely feeling to be the one who was missed.\n\nIt's nearly always forgetfulness and not a verdict on you, but you're allowed to say it: tell one person you trust that you were sad about it. Most people are glad of the chance to put it right. And do one nice thing for yourself today, on purpose.\n\nWho did you most hope to hear from?"

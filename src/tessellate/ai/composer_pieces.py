@@ -45,6 +45,8 @@ def birthday(said: str, details: Details) -> str:
     lead = f"Happy {_ordinal(age)} birthday, {who}." if age else f"Happy birthday, {who}."
     older = age and int(age) >= 60
     middle = (f"{age} years, and you're still the one people want in the room." if older else f"{age} suits you." if age else "I hope the day treats you well.")
+    if found := re.search(r"\bwho (?:really )?(?:loves|likes|enjoys|adores|is into) ([a-z' -]{3,30}?)(?=[,.!?]|$)", said, re.I):
+        return _sign(lead, f"{middle} Here's to plenty of {found[1].strip()} in the year ahead, and good company to enjoy it with.", "With love,\\\n[your name]")
     if fact := composer_told.about_them(said):
         loves = re.match(r"you (?:really |just )?(?:love|like|adore|enjoy) (.+)", fact, re.I)
         line = f"I hope today has good food, good company and plenty of {loves[1]}." if loves else f"{upper_first(fact)}, and I wouldn't have you any other way."

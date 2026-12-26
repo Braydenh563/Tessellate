@@ -268,7 +268,10 @@ _RUDE = re.compile(r"\b(?:stupid|dumb|damn|bloody|crap|idiotic?|useless|the hell
 _ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i need you to |i want you to )*(?P<do>[a-z]+)\b(?P<rest>.*)$", re.I)
 
 
-_BLAMED = re.compile(r"\byou (?P<how>never|always|don'?t ever|keep) (?P<what>[^.!?]+)", re.I)
+#: "send me the report now i've been waiting all week": the order and the grumble, run together.
+_RUN_ON = re.compile(r"(?<![.!?,;:]) (?=(?:i've|i'm|i have|i am|we've|we're|it's) )|, (?=(?:you're|you are) )", re.I)
+_FED_UP = re.compile(r"\b(?:sick of|fed up|annoyed|angry|furious|frustrat\w+)\b", re.I)
+_BLAMED = re.compile(r"\byou(?: people| guys| lot)? (?P<how>never|always|don'?t ever|keep) (?P<what>[^.!?]+)", re.I)
 
 
 def _less_blame(text: str) -> str:
@@ -276,7 +279,7 @@ def _less_blame(text: str) -> str:
     found = _BLAMED.search(text)
     if not found:
         return text
-    what = re.split(r",? and (?=it'?s|that|i)", found["what"].strip(" ,"))[0]
+    what = re.split(r",? and (?=it'?s|that|i)", found["what"].strip(" ,"), flags=re.I)[0]
     if found["how"].lower() == "never":
         return f"Could you try to {what} when you can? It would really help me."
     return f"I've noticed that {'you often ' + what if found['how'].lower() != 'keep' else 'this keeps happening: ' + what}. Could we find another way?"
@@ -284,7 +287,9 @@ def _less_blame(text: str) -> str:
 
 def polite(text: str) -> str:
     if (kinder := _less_blame(text)) != text:
-        return _cap(kinder)
+        said = _cap(kinder[kinder.index("Could you try"):] if "Could you try" in kinder else kinder)
+        return f"I've been finding this frustrating. {said}" if _FED_UP.search(text) else said
+    text = _RUN_ON.sub(". ", text) if _ORDER.match(text) and is_verb(text.split()[0].lower()) else text
     out, rushed = [], False
     for sentence in re.split(r"(?<=[.!?])\s+", _softened(text.strip())):
         plain = _RUDE.sub("", sentence.strip().rstrip(".!"))
@@ -311,6 +316,8 @@ def _softened(text: str) -> str:
 
 def _asked(text: str, hurry: bool) -> str:
     when = " when you get a chance" if hurry else ""
+    if hurry and re.search(r"\b(?:overdue|urgent|report|penalt\w+)\b", text, re.I):
+        when = " as soon as you can"
     if not text:
         return ""
     if text.endswith("?"):
@@ -354,13 +361,28 @@ def _tidied(text: str) -> str:
     return mend(_TYPED_RE.sub(lambda m: _TYPED[m[1].lower()], text))[0]
 
 
+#: Bad news as a form letter puts it, and as a person would.
+_GENTLY = tuple((re.compile(p, re.I), r) for p, r in (
+    (r"\b(?:your|the) application (?:was|has been) (?:rejected|unsuccessful|declined)\b", "Thank you for applying. I'm sorry to say your application wasn't successful this time"),
+    (r"\b(?:do not|don't) (?:re-?apply|apply again) (?:for|within) ([\w ]+?)(?=[.!]|$)", r"You're welcome to apply again after \1"),
+    (r"\b(?:your|the) request (?:was|has been|is) (?:denied|refused|rejected)\b", "I'm sorry, we can't agree to your request this time"),
+))
+
+
 def _eased(text: str) -> str:
     """Orders become requests; what is not an order stays, so "friendlier" is not only shorter words."""
+    gentle = text
+    for said, put in _GENTLY:
+        gentle = said.sub(put, gentle)
+    if gentle != text:
+        return gentle
     parts = re.split(r"(?<=[.!?])\s+", text.strip())
     eased = [_asked(calm, calm != p.rstrip(".!")) if (calm := _RUSH.sub("", _RUDE.sub("", p.rstrip(".!"))).strip(" ,")) and _asked(calm, False).endswith("?") and not p.endswith("?") else p for p in parts]
     if eased == parts and re.search(r"\b(?:your order|shipped|will ship|delivery|booking|appointment|we got|received)\b", text, re.I):
         glad = text.strip()
         return f"Good news: {glad if glad.startswith('I ') else glad[:1].lower() + glad[1:]} We're so glad you chose us, and we're here if you need anything."
+    if re.match(r"(?:your |the |this )?(?:payment|invoice|account|rent|bill)\b.*\boverdue\b", text, re.I):
+        eased = [f"Just a friendly reminder that {eased[0][:1].lower()}{eased[0][1:]}", *eased[1:]]
     return f"{' '.join(eased)} Thanks so much." if eased != parts and not re.search(r"\bthank", text, re.I) else text
 
 
@@ -391,6 +413,7 @@ def _spelt_out(text: str) -> str:
 
 #: What someone says at work, and what goes in the email instead.
 _AT_WORK = tuple((re.compile(p, re.I), r) for p, r in (
+    (r"^(?:nah|nope|no)?[,.]? *(?:i )?can'?t do (?:that|it|this)[,.]? *(?:i'?m )?(?:way )?too busy\b\.?", "I'm afraid I can't take that on at the moment, as my workload is full. Could we look at another time, or decide what should come off my list first"),
     (r"^(?:i'?m |i am )?(?:so |well |dead |absolutely )?(?:chuffed(?: to bits| to pieces)?|over the moon|buzzing|stoked|made up|psyched)(?: that| to say)?,? (?=(?:i|we) )", "I am delighted to say that "), (r"\b(?:chuffed(?: to bits| to pieces)?|over the moon|buzzing|stoked)\b", "delighted"),
     (r"(?:^|(?<=[.,;!?] ))(?:its |it's )?been a (?=\w+ (?:few )?(?:days?|weeks?|months?|years?)\b)", "It has been a "), (r"\b(?:mad|mental|crazy|manic|hectic|nuts) (?=(?:few )?(?:days?|weeks?|months?|years?)\b)", "busy "), (r"\b(?:gutted)\b", "disappointed"), (r"\b(?:loads|tons|heaps) of\b", "many"), (r"\bkids\b", "children"), (r"\bmates?\b", "colleagues"),
     (r"\b(?:i )?got (?:swamped|slammed|snowed under)\b", "I have had a heavy workload"), (r"\bi(?:'m| am) (?:swamped|slammed|snowed under)\b", "I have a heavy workload at the moment"), (r"\b(?:my bad|my mistake)\b", "I apologise for the mistake"),
@@ -465,8 +488,23 @@ def _phrase(request: Request, before: str) -> str:
     return re.sub(r"^this(?: phrase| sentence)?$", "", said)
 
 
+_SAME_LANGUAGE = re.compile(r"\btone\b|\b(?:nicely|politely|kindly|gently)\b")
+
+
+def _phrase_answer(held: dict, said: str, key: str, language: str) -> str:
+    """A phrase the app holds, in the one language asked for, or in all it has."""
+    shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
+    if not language:
+        return f"{shown}:\n\n" + _in_each(held["languages"], words)
+    if word := words[held["languages"].index(language)]:
+        return f"{shown} in {language} is **{word}**."
+    return f"I don't have {shown} in {language}. In the languages I do have it in:\n\n" + _in_each(held["languages"], words)
+
+
 def _translated(request: Request) -> str | None:
     """A common phrase in another language; for anything longer, where the offline translator is."""
+    if _SAME_LANGUAGE.search(asked_of(request)):
+        return None  # "translate the tone of this" asks for other words in the same language
     from tessellate.ai.composer_reference import phrases
 
     held, low = phrases(), request.low
@@ -478,12 +516,7 @@ def _translated(request: Request) -> str | None:
     said = _phrase(request, low[:found.start()] if found else low)
     key = said if said in held["phrases"] else held["also"].get(said, "")
     if key and (known or not language):
-        shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
-        if known and not words[held["languages"].index(language)]:
-            return f"I don't have {shown} in {language}. In the languages I do have it in:\n\n" + _in_each(held["languages"], words)
-        if known:
-            return f"{shown} in {language} is **{words[held['languages'].index(language)]}**."
-        return f"{shown}:\n\n" + _in_each(held["languages"], words)
+        return _phrase_answer(held, said, key, language if known else "")
     return _translator(held["languages"]) if said and re.search(r"\btranslat|\bsay\b", low) else None
 
 
@@ -536,7 +569,7 @@ def _passes() -> tuple:
 
     return (
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
-        (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
+        (r"\bpolite|\bnic(?:e|er|ely)\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
         (r"\bopposite\b|\bantonyms?\b", _turned),
         (r"\b(?:longer|expand|lengthen|more detail(?:ed)?|elaborate|flesh)\b", _longer),
@@ -547,7 +580,7 @@ def _passes() -> tuple:
         (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(_tidied(r.given)))),
         (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
         (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(_tidied(r.given))),
-        (r"\b(?:formal|professional|business)\b", lambda r: formal(r.given)),
+        (r"\b(?:formal|professional|business)\b|\bboss (?:would|will|can) accept\b", lambda r: formal(r.given)),
         (r"\b(?:alphabetical|alphabeti[sz]e|sort|in order|ascending|descending|numerical)\b", _sorted),
         (r"\b(?:how many (?:words|letters|characters)|word count|count the (?:words|letters))\b", lambda r: _counted(r.given)),
         (r"\b(?:bullets?|bullet points?|a list|checklist)\b", lambda r: _bulleted(r.given)),
@@ -778,6 +811,18 @@ def _given_after(request: Request) -> str:
     return found[1].strip() if found else ""
 
 
+_LIMIT = re.compile(r"\b(?:under|in|within|max(?:imum)? of|no more than|less than|fewer than) (\d{1,3}) words\b|\b(\d{1,3}) words or (?:less|fewer)\b")
+_GREETING = re.compile(r"^(?:hi|hello|hey)(?: there| all| everyone)?[,!.]? +", re.I)
+_PREAMBLE = re.compile(r"\bi (?:just )?wanted to (?:quickly |just )?(?:say|let you know|tell you)(?: that)? +", re.I)
+
+
+def _within(made: str, asked: str) -> str:
+    """Cut further when a number of words was given and the first pass did not reach it: the greeting and the run-up go."""
+    if not (found := _LIMIT.search(asked)) or len(made.split()) < int(found[1] or found[2]):
+        return made
+    return _cap(_PREAMBLE.sub("", _GREETING.sub("", made)))
+
+
 def asked_of(request: Request) -> str:
     """The asking without the text it brought: the reader takes "for a child of 8" off `low`, so the typed words are read."""
     return " ".join(request.raw.lower().replace(request.given.lower(), " ").split())
@@ -797,7 +842,7 @@ def answer(request: Request) -> str | None:
     asked = asked_of(request)
     for pattern, change in _passes():
         if re.search(pattern, asked, re.I):
-            made = change(request).strip()
+            made = _within(change(request).strip(), asked)
             if made and re.sub(r"\W", "", made) == re.sub(r"\W", "", request.given) and change is not _corrected:
                 return f"{made}\n\nThat is already plain and short, so I left it as it is. A model, connected in Settings, [Models](#/settings/models), can recast it in new words."
             return made or None

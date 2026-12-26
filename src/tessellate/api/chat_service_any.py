@@ -16,7 +16,7 @@ from tessellate.repo import chat_pool as chat_pool_repo, documents, references
 typed_line.AS_TYPED[0] = composer_general.complete_as_typed
 typed_line.AS_SPELT[0] = composer_general.composer_known.prose
 #: Kinds a note could answer better; a sum, a rewrite or a letter is the same whatever the notes hold.
-_NOTES_COULD = frozenset({"teach", "advice", "article", "sides", "near"})
+_NOTES_COULD = frozenset({"teach", "advice", "article", "sides", "near", "cannot"})
 #: Kinds that hold whatever is attached or open: help in an emergency, a feeling, work on text that came with the ask.
 _WHATEVER = frozenset({"urgent", "reword", "feeling"})
 #: Kinds that wait for the app's other readers: only an opening of the encyclopedia, a card near the words, or a reply to very little.

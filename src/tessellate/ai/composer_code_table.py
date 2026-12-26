@@ -47,6 +47,8 @@ _SLOTS: dict[str, str] = {
     "column": r"\b([a-z_]+) column\b|\bcolumn (?:called |named )([a-z_]+)",
     "letter": r"\bcolumn ([a-z])\b",
     "over": r"\b(?:over|above|more than|greater than|bigger than) (\d+(?:\.\d+)?)\b",
+    "pct": r"(\d+(?:\.\d+)?) ?(?:%|percent\b|per cent\b)",
+    "group": r"['\"\u2018\u201c]([a-z][\w ]{0,30}?)['\"\u2019\u201d](?: (?:category|department|team|group))?",
     "name": r"\b(?:file|folder|script) (?:called|named) [\"']?([\w.-]+)",
 }
 #: Words that stand before "table" and name no table.
@@ -162,6 +164,8 @@ def filled(piece: str, said: dict[str, str]) -> str:
 _FENCE = {"excel": "", "regex": "text", "css": "css", "git": "bash", "any": ""}
 
 
+#: A value given to show the shape wanted ("a date like 2024-03-15"): no piece has to hold it.
+_EXAMPLE = re.compile(r"\b(?:like|such as|e\.?g\.?|for example) \S+")
 _NAMED = re.compile(r"\btable(?: is| called| named)? ([a-z_]+)\b|\b([a-z]+_[a-z_]+) column\b|\bcolumn (?:called |named )([a-z_]+)")
 _NOT_NAMES = frozenset("with and of in is are to for that has a an the called named".split())
 
@@ -191,4 +195,4 @@ def _uses(low: str, made: str) -> bool:
         return False
     named = [name for found in _NAMED.finditer(low) for name in found.groups() if name and name not in _NOT_NAMES]
     said = made.lower()
-    return all(n in said for n in re.findall(r"(?<![\w.])\d+(?![\w.])", low)) and all(name in said for name in named)
+    return all(n in said for n in re.findall(r"(?<![\w.])\d+(?![\w.])", _EXAMPLE.sub("", low))) and all(name in said for name in named)

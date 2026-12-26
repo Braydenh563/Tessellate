@@ -175,6 +175,25 @@ def _at_that_rate(low: str) -> str | None:
     return f"**{_money(low, whole)}**. One is {_say(_num(found[3]))} ÷ {_say(_num(found[1]))} = {_say(one)}, so {_say(_num(found[4]))} come to {_say(whole)}."
 
 
+_SHARES = {"half": 0.5, "third": 1 / 3, "quarter": 0.25, "eighth": 0.125}
+_COUNT = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+#: "half a mile", "one and a half cups", "three quarters of an hour": a part of a measure, said the way a recipe says it.
+_A_PART = re.compile(r"\b(?:(?P<whole>\d+|one|two|three|four|five) and )?(?P<n>an?|one|two|three) ?-?(?P<part>half|third|quarter|eighth)s?(?: (?:of )?(?:an? )?)|\b(?P<bare>half|quarter)(?: (?:of )?an? )", re.I)
+_AND_A_HALF = re.compile(r"\b(?:(?P<n>\d+)|an?) (?P<unit>[a-z]+) and a half\b")
+_FRACTION = re.compile(r"(?<![\d/.])(?:(?P<whole>\d+) )?(?P<over>\d{1,2})/(?P<under>[2-9]|1[0-6])(?![\d/])")
+def in_decimals(low: str) -> str:
+    """Fractions and parts of a measure worked out: "3/4 of a cup" is "0.75 cup"."""
+    def part(m: re.Match) -> str:
+        share = _SHARES[m["part"] or m["bare"]] * _COUNT.get(m["n"] or "a", 1)
+        whole = m["whole"] or "0"
+        return f"{(int(whole) if whole.isdigit() else _COUNT[whole]) + share:.4g} "
+
+    low = _AND_A_HALF.sub(lambda m: f"{int(m['n'] or 1) + 0.5} {m['unit']}", low)
+    low = _A_PART.sub(part, low)
+    low = _FRACTION.sub(lambda m: f"{int(m['whole'] or 0) + int(m['over']) / int(m['under']):.4g}", low)
+    return re.sub(r"(\d) (?:of )?an? (?=[a-z])", r"\1 ", low)
+
+
 #: Grams in one level US cup, for the things people ask about.
 _CUPS = {"plain flour": 125, "all purpose flour": 125, "flour": 125, "bread flour": 127, "strong flour": 127, "strong white flour": 127, "wholemeal flour": 113, "whole wheat flour": 113, "cake flour": 114, "self raising flour": 125, "self rising flour": 125, "white sugar": 200, "granulated sugar": 200, "sugar": 200, "caster sugar": 200, "superfine sugar": 200, "brown sugar": 213, "light brown sugar": 213, "dark brown sugar": 213, "icing sugar": 120, "powdered sugar": 120, "confectioners sugar": 120, "butter": 227, "vegetable oil": 218, "oil": 218, "canola oil": 218, "olive oil": 216, "water": 240, "milk": 245, "whole milk": 245, "cream": 238, "heavy cream": 238, "double cream": 238, "thickened cream": 238, "yoghurt": 245, "yogurt": 245, "sour cream": 230, "soured cream": 230, "honey": 340, "maple syrup": 312, "golden syrup": 340, "molasses": 337, "treacle": 337, "cocoa powder": 85, "cocoa": 85, "rolled oats": 90, "oats": 90, "porridge oats": 90, "rice": 185, "white rice": 185, "uncooked rice": 185, "brown rice": 190, "cornflour": 128, "cornstarch": 128, "almond meal": 96, "almond flour": 96, "ground almonds": 96, "desiccated coconut": 112, "shredded coconut": 85, "chocolate chips": 170, "choc chips": 170, "raisins": 150, "sultanas": 150, "walnuts": 120, "chopped walnuts": 120, "almonds": 143, "whole almonds": 143, "peanuts": 145, "cashews": 130, "pecans": 110, "chopped pecans": 110, "peanut butter": 258, "grated parmesan": 100, "parmesan": 100, "grated cheddar": 113, "grated cheese": 113, "shredded cheese": 113, "ricotta": 225, "cream cheese": 232, "breadcrumbs": 108, "dry breadcrumbs": 108, "fresh breadcrumbs": 60, "panko": 50, "panko breadcrumbs": 50, "cornmeal": 173, "polenta": 173, "semolina": 180, "couscous": 175, "quinoa": 170, "barley": 200, "pearl barley": 200, "lentils": 192, "dried lentils": 192, "chickpeas": 180, "dried chickpeas": 180, "rye flour": 105, "chickpea flour": 92, "besan": 92, "gram flour": 92, "rice flour": 160, "blueberries": 148, "strawberries": 150, "chopped strawberries": 150, "raspberries": 125, "chopped onion": 150, "onion": 150, "chopped carrot": 128, "table salt": 292, "salt": 292, "jam": 322, "mayonnaise": 230, "passata": 240, "tomato paste": 262, "tomato puree": 262}
 _GRAMS = re.compile(rf"{_N} ?(?:g|grams?)\b(?: of)? (?P<what>[a-z ]+?)(?:$|[?,.]| in\b| is\b| to\b)|\bcups?\b.*?{_N} ?(?:g|grams?)\b(?: of)? (?P<what2>[a-z ]+)", re.I)
@@ -190,6 +209,7 @@ def _flour(low: str) -> str | None:
     """Grams and cups of an everyday ingredient, each way: a cup is a space, so each thing has its own weight."""
     if "cup" not in low:
         return None
+    low = in_decimals(low)  # "3/4 cup" is 0.75 of one, never 4 cups
     weighed, spooned = _GRAMS.search(low), _IN_CUPS.search(low)
     said = (weighed["what"] or weighed["what2"]) if weighed else (spooned["what"] or spooned["what2"]) if spooned else ""
     if not said or (held := _per_cup(said)) is None:
