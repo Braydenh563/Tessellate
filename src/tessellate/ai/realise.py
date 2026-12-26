@@ -171,7 +171,23 @@ def _shift_words(text: str) -> str:
     for pattern, said in _PHRASE_RES:
         text = pattern.sub(said, text)
     text = _WE_TWO.sub(lambda m: f"{m.group(1)}the two of you", text)
-    return _WORD_RE.sub(lambda m: _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
+    return _WORD_RE.sub(lambda m: m.group(1) if _in_title(m) else _case_like(m.group(1), _WORDS[m.group(1).lower()]), text)
+
+
+#: After "We" or "My" at a sentence's start: "We Are What", "My Life in France". One capital alone is a name ("My Mum").
+_TITLE_NEXT = lazy_compile(r" [A-Z][\w']* (?:(?:in|of|the|a|and|to|for|on) )?[A-Z]")
+
+
+def _in_title(match: re.Match) -> bool:
+    """Whether a capitalised "We" or "My" belongs to a title with no quote marks ("Why We Sleep" was said back as
+    "Why You Sleep"): mid-sentence, where nobody writes the word with a capital, or opening a run of capitals."""
+    word = match.group(1)
+    if word == "I" or not word.istitle():
+        return False
+    before = match.string[: match.start()].rstrip(" \t*_[(#>-")
+    if before and before[-1] not in ".!?:;\n":
+        return True
+    return bool(_TITLE_NEXT.match(match.string, match.end()))
 
 
 def _shift_part(text: str) -> str:

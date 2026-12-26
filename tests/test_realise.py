@@ -202,3 +202,12 @@ def test_a_place_before_and_i_is_not_a_person_beside_the_writer(written, said):
     """Found probing item 8: "I live in Perth and I work at the cafe" was
     said back as "You live in you and Perth work part time at the cafe"."""
     assert realise.shift_person(written) == said
+
+
+def test_a_title_keeps_its_we_and_my():
+    """Audit 1222: "Why We Sleep" was answered as "Why You Sleep"; the person-shift read a title as the writer."""
+    from tessellate.ai.realise import shift_person
+
+    assert shift_person("Priya lent me Why We Sleep, a book about sleep.") == "Priya lent you Why We Sleep, a book about sleep."
+    assert shift_person("We Are What We Eat by Ada. My Life in France.") == "We Are What We Eat by Ada. My Life in France."
+    assert shift_person("My Mum rang me. We went to Rome.") == "Your Mum rang you. You went to Rome."
