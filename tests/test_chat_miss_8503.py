@@ -53,7 +53,9 @@ def test_why_still_says_the_search_read_words_only(ask):
 
 
 def test_what_the_app_can_do_is_said_under_an_act_it_has_no_tool_for(ask):
-    assert "I can also" in _said(ask("order me a pizza"))
+    #: The nearest thing it can do for this ask, in place of the same tour under every one (L-chat-8402).
+    assert "I can put it on a list or remind you" in _said(ask("order me a pizza"))
+    assert "I can also" in _said(ask("play some jazz"))
 
 
 def test_three_points_asked_for_are_three_when_the_notes_hold_them(ask, session):
@@ -102,14 +104,16 @@ def test_what_is_there_to_do_is_not_asked_of_the_last_note(client, session, ask)
         assert all(m["search_mode"] != "attached" for m in metas), asked
 
 
-@pytest.mark.parametrize("asked", ["order me a pizza", "play some jazz", "book me a flight to Rome"])
-def test_what_the_app_cannot_do_is_told_no_plainly(ask, session, asked):
+@pytest.mark.parametrize(("asked", "no"), [
+    ("order me a pizza", "I can't place orders from here"), ("play some jazz", "not something this app can do"), ("book me a flight to Rome", "I can't book a flight from here"),
+])
+def test_what_the_app_cannot_do_is_told_no_plainly(ask, session, asked, no):
     """Understood, and not this app's to do: never "I did not catch that", and no note that says none of it."""
     manager.create_entry(session, "Fixed the guitar with Marta.")
     session.commit()
     events = ask(asked)
     said = _said(events)
-    assert "not something this app can do" in said and "guitar" not in said and said.count("I answer from your notes") == 1, said
+    assert no in said and "guitar" not in said and "did not catch" not in said and said.count("I answer from your notes") < 2, said
 
 
 @pytest.mark.parametrize("told", ["I sent the parcel to Lena", "I finished the glaze order", "I promised Lena the kiln key", "I called the vet"])

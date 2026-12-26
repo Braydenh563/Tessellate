@@ -11,7 +11,7 @@ from collections.abc import Iterator
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
+from tessellate.ai import cite_marks, follow_general, general_ask, intent, librarian, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.sentence_end import sentences
@@ -95,6 +95,20 @@ def carried(question: str, searched: str, history: list[dict] | None) -> bool:
     about the person: their notes answer it, however general its own words are."""
     asked = [str(turn.get("question") or "") for turn in history or []]
     return searched != question and bool(asked) and not general_ask.is_general(asked[-1])
+
+
+def carry_on(body, today, by_model: bool) -> None:  # noqa: ANN001
+    """"And Italy", "another one", "more formal" after an answer that came from no note, put as the whole question it stands
+    for (`ai/follow_general.py`). After one from their notes it is the notebook's own follow-on (`composer_dialogue`)."""
+    turns = asked_before(body)
+    if not turns or body.skill or body.note_ids or body.document_ids or by_model and not body.composer_only:
+        return
+    if (turns[-1].get("frame") or {}).get("note_ids"):
+        return
+    whole, times = follow_general.stands_for(body.question or "", [str(t.get("question") or "") for t in turns], today)
+    if whole:
+        body.raw_question, body.question = body.raw_question or body.question, whole
+        body.attempt += times  # the same ask once more is told another one
 
 
 def example_ask(session: Session, question: str, history: list[dict] | None) -> str:

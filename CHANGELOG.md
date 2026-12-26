@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model carries on from a general answer: "what about France", "and in feet", "another one", "more formal" are read as the whole question they stand for (L-chat-8402).
 - Chat with no model: a misspelt general question ("captial of frnace", "why is the sky bleu") gets the answer of its right spelling, "give me a joke" is told one, and "how big is Jupiter" is answered with its width beside Earth's.
 - Chat with no model: a day a note tells from the day it was written ("tomorrow morning", "in a fortnight", "Friday night", "next month") is answered with its date, its year only when that is another one. What you keep comes before general knowledge ("gift for mum?", "how many invoices do I have"), and every tag, file and link is listed, not the first few.
 - **Chat with no model running answers far more.** Everyday sums told as a story, parts of a measure ("3/4 cup in ml"), code asks, where a word comes from, city days and flashcards from what is built in; a figure worked out from your notes; gift ideas that start from what your note says they like; a plan filled with the steps for that thing; a letter or a listing that uses what you said. A question told at length finds its answer, "it" in a second question is what the first was on, and your notes still come first. A long paste no longer holds the answer up, an everyday word ("what is a ford") is no longer a famous surname, and a question about the law or a dose is no longer guessed at.

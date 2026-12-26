@@ -116,6 +116,7 @@ def _begun(body: ChatRequest, session: Session):  # noqa: ANN202
     for read in (ask_apart.asked_of, composer_ask.plainly_kept):
         if not body.skill and (kept := read(body.question)) != body.question:
             body.question, body.raw_question = kept, body.raw_question or body.question
+    chat_general.carry_on(body, user_now(deps.get_config()).date(), chat_turn.model_may_run())
     return reading
 
 

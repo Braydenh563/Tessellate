@@ -25,8 +25,8 @@ _CLOCK = lazy_compile(r"\s(?:at .+|\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday
 #: Words that take the day bare: "until 20 December", never "until on 20 December".
 _LEADS = lazy_compile(r"\b(?P<w>by|until|till|before|after|from|since|for|to|of|on|around|about|past|than)\s+$", re.I)
 _AT = lazy_compile(r"\bat\s+$", re.I)
-#: Counted in months, no one day is meant; "a couple of weeks" is about that day.
-_IN_MONTHS = lazy_compile(r"\bmonths?\b(?! ago)(?<!the month)|\bmonths? ago\b", re.I)
+#: Counted in months or years, no one day is meant; "a couple of weeks" is about that day.
+_IN_MONTHS = lazy_compile(r"\b(?:month|year)s?\b(?<!the month)", re.I)
 _ABOUT = lazy_compile(r"\b(?:couple|few)\b", re.I)
 #: A capitalised "Tomorrow" mid-list is a title ("Tomorrow and Tomorrow and Tomorrow"), not the day (R9-5).
 _AFTER_A_STOP = ".!?:;-([*\n"
