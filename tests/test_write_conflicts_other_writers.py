@@ -67,9 +67,12 @@ def test_a_tag_edit_from_the_current_tags_goes_through(client):
 
 def test_the_three_writers_send_their_base():
     lightbox = frontend_text("lightbox-view.js")
-    lightbox = lightbox[lightbox.index("const saveFileBtn") :]
-    lightbox = lightbox[: lightbox.index("saveFileBtn.classList.add")]
-    assert "base_hash" in lightbox and "isEditConflict" in lightbox
+    #: The write moved out of the button into `writeFileText` (a5672c9a); the button must still go through it.
+    button = lightbox[lightbox.index("const saveFileBtn") :]
+    assert "await writeFileText(" in button[: button.index("saveFileBtn.classList.add")]
+    write = lightbox[lightbox.index("function writeFileText(") :]
+    write = write[: write.index("\n  }")]
+    assert "base_hash" in write and "isEditConflict" in write
     js = canvas_text()
     graph = js[js.index("async function gcTagNodes(") :]
     graph = graph[: graph.index("pushEntriesPutUndo(")]
