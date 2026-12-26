@@ -239,3 +239,11 @@ def test_a_colon_line_stays_in_its_step_and_numbered_ingredients_are_needs():
     plan = run(r"F.read('1. 225g flour\n2. 2 eggs\n\nMethod\n1. Mix.\n2. Bake.')")
     assert [need["text"] for need in plan["needs"]] == ["225g flour", "2 eggs"]
     assert [step["text"] for step in plan["steps"]] == ["Mix.", "Bake."]
+
+
+def test_the_apps_lock_closes_the_page_of_steps():
+    """Emptied behind the lock and never closed, it left a blank card, its chime and a lit screen."""
+    page = (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
+    shell = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    purge = shell[shell.index("function purgeLockedContent"):shell.index("async function lockNow")]
+    assert 'new Event("notebook-purged")' in purge and '"notebook-purged"' in page

@@ -532,6 +532,7 @@ function purgeLockedContent() {
   for (const el of document.querySelectorAll("[data-holds-notebook], #doc-content, #doc-title")) {
     el.matches("input, textarea") ? (el.value = "") : el.replaceChildren();
   }
+  document.dispatchEvent(new Event("notebook-purged"));
   //: The open conversation's turns live in memory too (INBOX 1747, row 19): a stream still
   //: running is stopped (it filled detached nodes) and the chat starts fresh; a saved one is in the history list.
   try {

@@ -225,10 +225,13 @@
 
   //: The steps on the page, or done a moment ago with "Go back" on offer: a private space that locks takes both.
   let live = null;
-  document.addEventListener("private-spaces-closed", () => {
-    live?.close();
-    live = null;
-  });
+  //: The app's own lock empties the card too (`purgeLockedContent`): the sheet closes, with its chime and its lit screen.
+  for (const lock of ["private-spaces-closed", "notebook-purged"]) {
+    document.addEventListener(lock, () => {
+      live?.close();
+      live = null;
+    });
+  }
 
   async function openFollowAlong(kind, id) {
     if (!id) {
@@ -568,12 +571,6 @@
     Object.assign(page.ui, { card, close });
     card.classList.add("follow-card");
     card.dataset.holdsNotebook = "";
-    //: A lock empties the card (`purgeLockedContent`): the sheet closes with it, and its chime and its lit screen.
-    new MutationObserver((_, watch) => {
-      if (page.ui.main.isConnected) return;
-      watch.disconnect();
-      close();
-    }).observe(card, { childList: true });
     card.append(buildTop(page), buildMain(page), buildFoot(page));
     card.addEventListener("keydown", (event) => onKeys(page, event));
     onSwipe(page.ui.main, page);
