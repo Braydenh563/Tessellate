@@ -648,6 +648,10 @@ _ABOUT = re.compile(
 #: The asking around the words: "can you list my workout stuff please."
 _ASKING = re.compile(r"^(?:(?:can|could|would) you |please |pls )+|(?:\s+(?:please|pls|thanks))?[\s.!,]*$", re.I)
 _LISTED = re.compile(r"^(?:list|show me) .+ (?:stuff|things)$", re.I)
+#: A time, not a subject: "tomorrow morning", "the 3rd", "next Friday".
+_WHEN = re.compile(r"^(?:(?:this|next|last|the) )?(?:today|tonight|tomorrow|yesterday|morning|afternoon|evening|night|week(?:end)?|month|year|"
+                   r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|"
+                   r"\d{1,2}(?:st|nd|rd|th)?)(?: (?:morning|afternoon|evening|night|\d{1,2}(?:st|nd|rd|th)?))?$", re.I)
 _ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording", "reminder")
 _ABOUT_SHOWN = 4
 
@@ -658,7 +662,8 @@ def about(session: Session, typed: str) -> str | None:
     text = " ".join(str(typed or "").replace("?", " ").split())
     text = _ASKING.sub("", text)
     m = _ABOUT.match(text)
-    query = _query(m.group("rest"), None) if m else ""
+    #: "What do I have on tomorrow morning" asks about a time, the agenda's (L-chat-741's list is of a subject).
+    query = _query(m.group("rest"), None) if m and not _WHEN.match(m.group("rest")) else ""
     if not query:
         return None
     #: A subject read as its unit code too (L-chat-741), and a "list my ... stuff" lists notes alone as well.
