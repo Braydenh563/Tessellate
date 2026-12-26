@@ -16,6 +16,8 @@ _PIECE = r"(?:listing|ad|advert|text|message|e-?mail|letter|note|reply|speech|to
 _PLEASE = r"(?:please |pls |can you |could you |so |and |now |just )*"
 #: "im selling a kids bike, 16 inch, red, £30. write me the listing"
 _ASK_LAST = re.compile(rf"^(?P<story>.{{12,}}?)[\s,.;?!-]+{_PLEASE}(?:write|draft|make|do|give|create) (?:me |us )?(?:the|a|an|my|some) (?P<piece>(?:\w+ )?{_PIECE})(?: for (?:it|this|that|me|them|him|her))?$", re.I)
+#: "how many days in a row did I write a note": a question about the writing, and no ask to write.
+_DID_I = re.compile(r"\b(?:did|do|have|had|can|could|should|would|will|to) (?:i|we|you)?$", re.I)
 #: "how do i say sorry to a friend i forgot to ring. draft it"
 _SAY_IT = re.compile(rf"^(?:how (?:do|can|should|would) i|help me|i (?:need|want) to|what do i say to) (?P<what>(?:say|tell|ask|apologi[sz]e|thank|word|break)\b.{{6,}}?)[\s,.;?!-]+{_PLEASE}(?:draft|write|word|type) (?:it|this|that|something|one)(?: (?:out|up))?(?: for me)?$", re.I)
 #: "something to write in a sympathy card, my colleague lost his dad"
@@ -57,7 +59,7 @@ def recast(question: str) -> str:
         what = re.sub(r"^say ", "saying ", found["what"], flags=re.I)
         what = re.sub(r"^(tell|ask|thank|apologi[sz]e|word|break)\b", lambda m: "to " + m[1].lower(), what, flags=re.I)
         return f"write a message {what}"
-    if found := _ASK_LAST.match(said):
+    if (found := _ASK_LAST.match(said)) and not _DID_I.search(found["story"]):
         story = re.sub(r"^(?:a|an|my|our|the) ", "", _SELLING.sub("", found["story"]), flags=re.I) if _SELLING.match(said) else found["story"]
         return f"write a {found['piece']}{' for a ' + story if _SELLING.match(said) else ', ' + story}"
     if found := _IN_A.match(said):

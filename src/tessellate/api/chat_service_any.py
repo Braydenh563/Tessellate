@@ -307,9 +307,31 @@ def _own_quote(session, question: str) -> bool:  # noqa: ANN001
     return bool(_A_QUOTE.search(question)) and any(chat_pool_repo.category_note_ids(session, name, 1) for name in ("quote", "quotes"))
 
 
+#: "why is my bread dense": their own bread, when a note says "dense".
+_WHY_MINE = re.compile(r"^why (?:is|are|was|were|does|do|did) (?:my|our) (?:\w+ ){1,3}(?:so |too |always )*(?P<how>\w{4,})\W*$", re.I)
+
+
+def _nearer_than_a_guess(session, question: str) -> bool:  # noqa: ANN001
+    """Whether a note comes before a card found only by its wording: one whose whole name is in the question ("Banana bread")."""
+    if (mine := _WHY_MINE.match(question)) and _saying(session, mine["how"].lower(), 1):
+        return True
+    words = composer_general.note_words(question)
+    names = (composer_general.note_words(_closing_name(row.content or "")) for word in words for row in _saying(session, word, 30))
+    return any(len(set(name)) > 1 and set(name) <= set(words) for name in names)
+
+
+def _claimed(session, general: composer_general.General, question: str) -> bool:  # noqa: ANN001
+    """Whether the question is about something of theirs, whatever the card says."""
+    if general.loose and general.kind == "advice" and _nearer_than_a_guess(session, question):
+        return True
+    if _INTERESTING.match(question) and chat_pool_repo.containing_text(session, "", 1):
+        return True
+    return _on_their_own(session, question, general.kind) or _reminded_of(session, general, question)
+
+
 def _unless_theirs(req, general: composer_general.General, question: str, held: str, now) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
-    if _INTERESTING.match(question) and chat_pool_repo.containing_text(req.session, "", 1) or _on_their_own(req.session, question, general.kind) or _reminded_of(req.session, general, question):
+    if _claimed(req.session, general, question):
         return None
     about, mentioned = _own_notes(req.session, general)
     if about or general.kind == "advice" and _own_choice(req.session, question) or _own_quote(req.session, question):

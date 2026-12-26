@@ -223,3 +223,20 @@ def test_a_law_question_is_never_guessed(question):
 def test_a_dose_is_left_to_the_leaflet():
     said = composer_general.answer("how much paracetamol can I take", datetime.date(2026, 12, 26)).text
     assert "leaflet" in said and "pharmacist" in said and " mg" not in said
+
+
+@pytest.mark.parametrize("question", ["how many days in a row did I write a note", "how many times have I made a list"])
+def test_a_question_about_writing_is_no_ask_to_write(question):
+    from tessellate.ai import composer_told
+
+    assert composer_told.recast(question) == question
+
+
+def test_a_recipe_of_theirs_comes_before_anyones(client, session):
+    from tessellate.entry import manager
+    from tests.test_meaning_first_719 import _ask
+
+    manager.create_entry(session, "Banana bread\n\nMash 3 bananas. Bake at 175 degrees for 50 minutes.")
+    session.commit()
+    said = "".join(a.get("delta", "") for a in _ask(client, "how hot should the oven be for banana bread").get("answer", []))
+    assert "175" in said and "170C" not in said
