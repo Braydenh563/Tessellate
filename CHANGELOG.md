@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "what's in my bookmarks?" lists them, as "what is in" already did.
 - Chat: "when is the deadline?" answers with the date a note's Deadline or Due line gives, not another of its lines.
 - Chat: "remind me to buy milk after work" and "remind me in the morning to..." set a reminder, instead of answering about when you write.
 - Chat: "push the rent reminder back a day" keeps the time: 9am stays 9am, not 8:59am.
