@@ -336,6 +336,8 @@
       code: true, run: () => docDebugAct("out") },
     { id: "debug-stop", icon: "ph:stop", label: "Stop the run, or debugging", keys: "Shift+F5",
       code: true, run: () => docDebugAct("stop") },
+    { id: "line-numbers", icon: "ph:list-numbers", label: "Show or hide line numbers", keys: "none", words: "line numbers gutter",
+      run: () => docToggleLineNumbers() },
     { id: "code-wrap", icon: "ph:text-align-left", label: "Wrap long lines in a code file", keys: "Alt+Z",
       code: true, run: () => docToggleCodeDraw("codeWrap") },
     { id: "whitespace", icon: "ph:paragraph", label: "Show whitespace in a code file", keys: "none",

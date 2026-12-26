@@ -708,7 +708,7 @@
   setLabel(docGoalRow, "ph:flag Word goal");
   document.getElementById("doc-delete").before(docGoalRow);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
-    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-line-numbers-row", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",

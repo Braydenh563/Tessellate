@@ -556,7 +556,7 @@ PAGE_TOPICS: list[dict] = [
             "- PDF opens the print dialog. A diagram adds .svg, .png and Copy as picture.\n"
             "## Page and code\n- Set page width, text size, line spacing and the toolbar row there.\n"
             "- Page view shows the paper's width and a line where each page ends.\n"
-            "- Code switches are wrap, whitespace, minimap and Vim keys.\n"
+            "- Line numbers is the switch for any document. Code switches are wrap, whitespace, minimap and Vim keys.\n"
             "## Writing switches\n- Dim all but this paragraph, Keep this line centred, Margin reader and Serif for reading are there.\n"
             "- So are Autocorrect, Autocorrect in this document (keeps one document as typed) and Suggest words.\n"
             "- Suggest changes adds Review the next change, Accept all changes and Reject all changes. Read aloud is there too."

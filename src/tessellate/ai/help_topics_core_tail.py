@@ -1147,7 +1147,7 @@ TAIL_TOPICS.extend(
                 "- When more than one document would change, the first press of Replace all asks and the second does it.\n"
                 "- The toast's Undo takes every document back at once.\n"
                 "- A regular expression with a mistake says so before anything runs.\n"
-                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
+                "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right and moves no text. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
                 "- Paste several lines to find them together. In either box Ctrl+Enter starts a new line.\n"
