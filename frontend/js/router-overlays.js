@@ -225,5 +225,5 @@ async function overlayGo(entry) {
 //: because this file arrives right after the start and start-up bytes are capped. Readers check before they paint.
 for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
   const held = prefs.get(key, null);
-  if (held !== null && !CSS.supports("color", held)) prefs.remove(key);
+  if (held !== null && !CSS.supports("background", held)) prefs.remove(key);
 }

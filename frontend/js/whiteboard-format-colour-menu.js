@@ -10,7 +10,6 @@
   //: colours change between opens).
   async function wbOpenColourMenu(input) {
     if (!(await ensureModule("colourPicker"))) {
-      input.dataset.native = "1";
       try { input.showPicker(); } catch { /* no picker: the field stays as it is */ }
       return;
     }

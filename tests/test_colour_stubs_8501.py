@@ -23,10 +23,10 @@ def test_no_settings_control_holds_a_wire_stub_as_if_it_were_the_element():
 
 def test_a_junk_colour_in_the_store_is_dropped_on_load_and_never_painted():
     boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
-    assert 'if (CSS.supports("color", page))' in boot
+    assert 'if (CSS.supports("background", page))' in boot
     early = (JS / "router-overlays.js").read_text(encoding="utf-8")
-    assert '["page-bg", "page-bg-dark", "accent-custom"]' in early and 'CSS.supports("color", held)) prefs.remove(key)' in early
-    assert 'CSS.supports("color", hex)) root.style.setProperty("--page"' in (JS / "settings.js").read_text(encoding="utf-8")
+    assert '["page-bg", "page-bg-dark", "accent-custom"]' in early and 'CSS.supports("background", held)) prefs.remove(key)' in early
+    assert 'CSS.supports("background", hex)) root.style.setProperty("--page"' in (JS / "settings.js").read_text(encoding="utf-8")
 
 
 def test_more_colours_chooses_once_when_the_picker_closes():
@@ -55,3 +55,10 @@ def test_a_look_without_its_rules_keeps_the_one_showing():
     apply = apply[apply.index("function applyPalette") :]
     apply = apply[: apply.index("\n}\n")]
     assert "LOOK.show(" in apply and "dataset.palette" not in apply
+
+
+def test_a_palette_that_did_not_load_is_asked_for_again():
+    """Behaviour: ui-sweeps/colouroffline.js. A failed fetch was kept, so every later palette failed until a reload."""
+    boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
+    assert '.catch(() => "")' in boot and "LOOK.text = null" in boot and "That palette could not load" in boot
+    assert 'if (await ensureModule("ownPalette")) css = LOOK.own.css' in boot

@@ -1146,7 +1146,7 @@ function applyCustomAccent(hex) {
 
 function applyPageBackground(hex) {
   const root = document.documentElement;
-  if (hex && CSS.supports("color", hex)) root.style.setProperty("--page", hex);
+  if (hex && CSS.supports("background", hex)) root.style.setProperty("--page", hex);
   else root.style.removeProperty("--page");
 }
 

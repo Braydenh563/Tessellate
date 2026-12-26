@@ -46,6 +46,56 @@
   }
 
   // LOOK FILE BEGIN
+  settingsLook.lookRules = () => {
+    //: A background is a colour or a gradient; nothing that can fetch (`url(`) or
+    //: reach into the page (`var(`, `attr(`, `env(`).
+    const LOOK_GRADIENT = /^linear-gradient\([#0-9a-zA-Z.,()%\s-]{1,180}\)$/;
+    const oneOf = (list) => (v) => (typeof v === "string" && list.includes(v) ? v : null);
+    const whole = (lo, hi) => (v) => {
+      if (typeof v !== "string" && typeof v !== "number") return null;
+      const text = String(v);
+      return /^\d{1,3}$/.test(text) && Number(text) >= lo && Number(text) <= hi ? String(Number(text)) : null;
+    };
+    const onOff = oneOf(["on", "off"]);
+    return {
+      theme: oneOf(["light", "dark", "system"]),
+      palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
+      "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/.test(v) ? v : null),
+      accent: oneOf(ACCENTS.map((a) => a.name)),
+      "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
+      //: Kept as JSON text: a tab's name to its own accent.
+      "accent-tabs": (v) => {
+        let tabs = null;
+        try {
+          tabs = Object.entries(typeof v === "string" && v.length < 2000 ? JSON.parse(v) || {} : {});
+        } catch {
+          return null;
+        }
+        return tabs.length && tabs.every(([tab, hex]) => /^[a-z][a-z-]{0,30}$/i.test(tab) && typeof hex === "string" && hexRgb.six(hex)) ? JSON.stringify(Object.fromEntries(tabs)) : null;
+      },
+      "page-bg": (v) => {
+        if (typeof v !== "string") return null;
+        if (hexRgb.six(v)) return v.toLowerCase();
+        return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
+      },
+      font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),
+      glass: onOff,
+      "glass-blur": whole(0, 30),
+      "glass-opacity": whole(0, 100),
+      "glass-sheen": onOff,
+      "glass-controls": onOff,
+      "page-wash": onOff,
+      "glass-sheen-strength": whole(0, 100),
+      "bg-style": oneOf(BG_ART_STYLES),
+      "bg-motion": oneOf(["auto", "moving", "still"]),
+      "bg-intensity": whole(20, 100), "bg-hour": oneOf(["look", "now", "passing", "dawn", "day", "dusk", "night"]), "bg-pace": oneOf(["calm", "usual", "lively"]), "bg-colours": oneOf(["look", "theme"]), "bg-sky": oneOf(["any", "clear", "grey", "wet", "mist", "windy"]), "bg-year": oneOf(["now", "spring", "summer", "autumn", "winter"]), "bg-face": oneOf(["any", "hands", "dots", "words", "leaves", "day"]),
+      radius: whole(0, 22),
+      bgArt: onOff,
+      "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
+      "note-font": oneOf(["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]), "code-font": oneOf(["mono", "courier"]),
+    };
+  };
+
   //: One property of `settingsLook`, not a dozen globals: the shared scope is
   //: counted and capped (tests/test_global_scope_ratchet.py).
   settingsLook.lookFile = (() => {
@@ -55,46 +105,6 @@
     //: invalid where it is used, not where it is set, breaks the page far away
     //: (a "NaN" in a custom property takes every shadow with it).
     const LOOK_FILE_KIND = "tessellate-look";
-    //: A background is a colour or a gradient; nothing that can fetch (`url(`) or
-    //: reach into the page (`var(`, `attr(`, `env(`).
-    const LOOK_GRADIENT = /^linear-gradient\([#0-9a-zA-Z.,()%\s-]{1,180}\)$/;
-
-    function lookRules() {
-      const oneOf = (list) => (v) => (typeof v === "string" && list.includes(v) ? v : null);
-      const whole = (lo, hi) => (v) => {
-        if (typeof v !== "string" && typeof v !== "number") return null;
-        const text = String(v);
-        return /^\d{1,3}$/.test(text) && Number(text) >= lo && Number(text) <= hi ? String(Number(text)) : null;
-      };
-      const onOff = oneOf(["on", "off"]);
-      return {
-        theme: oneOf(["light", "dark", "system"]),
-        palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
-        "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/.test(v) ? v : null),
-        accent: oneOf(ACCENTS.map((a) => a.name)),
-        "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
-        "page-bg": (v) => {
-          if (typeof v !== "string") return null;
-          if (hexRgb.six(v)) return v.toLowerCase();
-          return LOOK_GRADIENT.test(v) && !/\b(url|var|attr|env|image)\s*\(/i.test(v) ? v : null;
-        },
-        font: oneOf(["system", "serif", "literata", "mono", "arial", "readable", "lexend", "opendyslexic"]),
-        glass: onOff,
-        "glass-blur": whole(0, 30),
-        "glass-opacity": whole(0, 100),
-        "glass-sheen": onOff,
-        "glass-controls": onOff,
-        "page-wash": onOff,
-        "glass-sheen-strength": whole(0, 100),
-        "bg-style": oneOf(BG_ART_STYLES),
-        "bg-motion": oneOf(["auto", "moving", "still"]),
-        "bg-intensity": whole(20, 100), "bg-hour": oneOf(["look", "now", "passing", "dawn", "day", "dusk", "night"]), "bg-pace": oneOf(["calm", "usual", "lively"]), "bg-colours": oneOf(["look", "theme"]), "bg-sky": oneOf(["any", "clear", "grey", "wet", "mist", "windy"]), "bg-year": oneOf(["now", "spring", "summer", "autumn", "winter"]), "bg-face": oneOf(["any", "hands", "dots", "words", "leaves", "day"]),
-        radius: whole(0, 22),
-        bgArt: onOff,
-        "read-leading": oneOf(["tight", "normal", "roomy"]), "read-measure": oneOf(["narrow", "standard", "wide"]),
-        "note-font": oneOf(["app", "serif", "literata", "readable", "lexend", "opendyslexic", "mono"]), "code-font": oneOf(["mono", "courier"]),
-      };
-    }
 
     function lookFilePayload(values, preset) {
       const out = {};
@@ -112,7 +122,7 @@
         out.error = "That file isn't a Tessellate look.";
         return out;
       }
-      const rules = lookRules();
+      const rules = settingsLook.lookRules();
       for (const [key, value] of Object.entries(data.values)) {
         const name = String(key).slice(0, 30);
         if (!LOOK_KEYS.includes(key)) {
@@ -122,6 +132,11 @@
         const clean = rules[key](value);
         if (clean === null) out.skipped.push(`${name} (value out of range)`);
         else out.values[key] = clean;
+      }
+      //: Your own palette is nothing without the colour it is made from.
+      if (out.values.palette === "own" && !out.values["palette-own"]) {
+        delete out.values.palette;
+        out.skipped.push("palette (its colour is missing)");
       }
       if (data.preset) {
         if (typeof data.preset === "string" && Object.hasOwn(THEME_PRESETS, data.preset)) out.preset = data.preset;

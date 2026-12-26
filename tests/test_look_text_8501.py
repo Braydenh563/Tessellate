@@ -36,6 +36,8 @@ def test_every_theme_and_random_looks_round_trip():
         for (let i = 0; i < 200; i += 1) {
           const values = {};
           for (const key of themes) if (rnd(2)) values[key] = any[key]();
+          //: A look worn as Yours always holds the colour it is made from; without it the palette is refused.
+          if (values.palette === "own") values["palette-own"] ||= any["palette-own"]();
           if (!Object.keys(values).length) values.radius = "4";
           const line = L.text(values, i % 3 ? "" : "ocean");
           const back = L.parse(`Here is mine: ${line} enjoy it`);
