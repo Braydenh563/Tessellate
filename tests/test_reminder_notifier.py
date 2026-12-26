@@ -350,7 +350,6 @@ def test_the_notification_shows_whether_or_not_its_buttons_can_be_heard():
 
 def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
     """The command's error went to DEVNULL: a reminder that never showed left no word anywhere."""
-    import sys
 
     notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "powershell")
     notifier._listen([sys.executable, "-c", "import sys; print('no such app', file=sys.stderr); sys.exit(1)"], {}, 1)
