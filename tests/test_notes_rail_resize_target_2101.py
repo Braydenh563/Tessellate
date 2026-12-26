@@ -1,4 +1,6 @@
-"""The Notes Connections rail's resize handle is itself a 24px target (L-ui-modernisation-2101).
+"""Source text: the drawn boxes are measured by scratchpad/ui-sweeps/gaps.js; these pin the rules that place them.
+
+The Notes Connections rail's resize handle is itself a 24px target (L-ui-modernisation-2101).
 
 It measured 11.2px wide (`.sidebar-resize`'s 0.7rem). The four sidebars' handles are 1.5rem boxes
 with a 2px line drawn inside; the rail's handle, a grid item placed by notes-rail-spy.js, takes the same."""

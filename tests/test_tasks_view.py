@@ -26,7 +26,7 @@ def test_the_sub_tab_and_its_section_are_a_pair():
 
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
-    assert 'LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
+    assert 'LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/pick-row.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"]' in js
     # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
     assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
     #: The event is kept, so its listener can hand back the read it began.

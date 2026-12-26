@@ -20,7 +20,7 @@ EMPTY: dict[str, tuple[str, ...]] = {
     "cowboy": ("The trail is clear, so write the first note.",),
     "monk": ("The page is still, so write the first word.",),
     "sergeant": ("The notebook is empty, so write your first note now.",),
-    "grandparent": ("The notebook is empty, so write the first note, dear.",),
+    "grandparent": ("Let us begin with a first note, dear.",),
     "robot": ("Notebook status is empty, so please enter the first note.",),
     "scientist": ("The lab book is empty, so record the first observation.",),
     "teacher": ("The page is blank, so let's write the first note together.",),
