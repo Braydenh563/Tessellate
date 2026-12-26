@@ -1173,7 +1173,7 @@ MID_TOPICS.extend(
             "body": (
                 "Assistant (beside Run, on a code document) and Snippets (in the ⋯ menu) open the code panel beside the editor, a sheet on a phone.\n"
                 "## Assistant\n- The Assistant tab works on the selected lines, or the whole file: Explain, Fix (the problem at the caret), Write tests, Refactor.\n"
-                "- Or type a question below them. Sent empty, it flags the field.\n"
+                "- Or type a question below them. Sent empty, it flags the field. A how-to about the app also offers How to do that in the app.\n"
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
                 "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the caret and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
