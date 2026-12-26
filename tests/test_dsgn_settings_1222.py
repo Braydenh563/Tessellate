@@ -169,6 +169,30 @@ def test_an_error_on_a_phone_is_moved_never_hidden():
     assert re.search(r"is-yielding:has\(> \.error\) > \.toast\.toast \{\s*opacity: 1;", touch)
 
 
+def test_a_button_the_app_focused_after_a_tap_does_not_hide_the_undo():
+    """Blind trial, 2026-12-26, 390: "Not a guess" moved the focus to the next row's menu, under the notice, and its
+    Undo could not be seen or pressed. The button that was itself tapped still sends the notice away."""
+    body = _function(_js("status.js"), "toastYield")
+    run = """
+    globalThis.innerWidth = 390; globalThis.innerHeight = 844;
+    const rect = (x, y, w, h) => ({ left: x, top: y, right: x + w, bottom: y + h, width: w, height: h });
+    const out = [];
+    for (const own of [false, true]) {
+      const on = new Set();
+      const box = { children: [{ getBoundingClientRect: () => rect(8, 700, 370, 110) }], contains: () => false, offsetHeight: 110,
+        classList: { remove: (...n) => n.forEach((x) => on.delete(x)), toggle: (n, yes) => (yes ? on.add(n) : on.delete(n)) } };
+      globalThis.$ = (id) => (id === "toast-box" ? box : null);
+      const target = { closest: () => null, matches: (s) => s === "button", contains: () => own, getBoundingClientRect: () => rect(330, 720, 44, 44) };
+      globalThis.document = { body: {}, activeElement: target, querySelectorAll: () => [], querySelector: () => null };
+      toastYield.pressed = {};
+      toastYield(target);
+      out.push([...on]);
+    }
+    console.log(JSON.stringify(out));
+    """
+    assert _node(body + run) == [[], ["is-yielding"]]
+
+
 def test_a_phone_has_the_row_menus_sheet_before_the_server_can_go():
     """2931: a row's ⋯ on a phone is drawn by a bundle fetched on first use; offline the press did nothing."""
     assert 'innerWidth < 600 && ensureModule("gestureKit")' in _js("lazy-entries.js")
