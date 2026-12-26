@@ -13,7 +13,7 @@ import json
 import re
 from pathlib import Path
 
-from tessellate.ai import common_words, likeness
+from tessellate.ai import common_words, composer_words_alike as likeness
 from tessellate.core import text_memo
 
 _DATA = Path(__file__).parent / "data"

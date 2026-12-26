@@ -19,7 +19,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, ask_apart, verdicts, vocative, composer_ack, composer_ask, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_ask, composer_general, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
@@ -44,7 +44,7 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
+from tessellate.api import chat_service_any, chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -113,10 +113,10 @@ def _prepare(
 def _begun(body: ChatRequest, session: Session):  # noqa: ANN202
     """The typed line put right, the ask cut from the background it was told with, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn."""
     reading = typed_line.begin(body, session)
-    for read in (ask_apart.asked_of, composer_ask.plainly_kept):
+    for read in (composer_general.asked_of, composer_ask.plainly_kept):
         if not body.skill and (kept := read(body.question)) != body.question:
             body.question, body.raw_question = kept, body.raw_question or body.question
-    chat_general.carry_on(body, user_now(deps.get_config()).date(), chat_turn.model_may_run())
+    chat_service_any.carry_on(body, user_now(deps.get_config()).date(), chat_turn.model_may_run())
     return reading
 
 

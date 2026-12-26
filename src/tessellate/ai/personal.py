@@ -541,6 +541,9 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
     return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up, or open your phone's weather app."
 
 
+#: The weather outside, not a word of a note's ("what did I write about the rain").
+_WEATHER_ASKED = re.compile(r"^\W*(?:what(?:'?s| is| will)|how(?:'?s| is|'?ll| will)|will|is|show)\b.*\b(?:weather|forecast|rain|raining|snow|snowing|temperature (?:today|outside|now|tomorrow))\b"
+                            r"|^\W*(?:the )?(?:weather|forecast)(?: (?:forecast|today|tonight|tomorrow|now|this \w+|for .+|in .+))*\W*$", re.I)
 WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up, or open your phone's weather app."
 
 
@@ -560,3 +563,7 @@ def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = Fal
                 "Turn on web search in [Settings](#/settings/websearch) to look it up.")
     return ("That's general knowledge, and you chose to answer from your notes only, and none of them covers it. "
             "Turn on web search in [Settings](#/settings/websearch) to look it up.")
+
+
+def asks_the_weather(question: str) -> bool:
+    return bool(_WEATHER_ASKED.match(question)) and not re.search(r"\b(?:my|notes?|i|we|between|differen\w+|mean\w*|climate|caused?|made of)\b", question, re.I)

@@ -10,7 +10,7 @@ import re
 
 import pytest
 
-from tessellate.ai.ask_apart import asked_of
+from tessellate.ai.composer_ask_apart import asked_of
 
 NOTES = (
     "Sleep log\nNo coffee after 2pm and phone out of the bedroom. Slept 7 hours three nights running.",

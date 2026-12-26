@@ -102,7 +102,7 @@ _SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds":
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
-_WEEKDAY_OF = lazy_compile(r"^what day(?: of the week)? (?P<verb>is|was|will be|falls on) (?P<what>\S.*)$", re.I)
+_WEEKDAY_OF = lazy_compile(r"^what (?:day(?: of the week)?|weekday) (?P<verb>is|was|will be|falls on|will|does) (?P<what>\S.*?)(?: be| fall(?: on)?)?$", re.I)
 _DIE = lazy_compile(r"^(?:roll|throw)\s+(?:a\s+|one\s+|the\s+)?(?:die|dice|d6)$|^roll\s+(?:an?\s+)?(\d{1,2})?d(\d{1,3})$", re.I)
 _COIN = lazy_compile(r"^(?:flip|toss)\s+a\s+coin$|^heads or tails$", re.I)
 _PICK = lazy_compile(r"^(?:(?:pick|choose|give me)\s+a\s+(?:random\s+)?|(?:a\s+)?random\s+)number\s+(?:between|from)\s+(-?\d{1,6})\s+(?:and|to)\s+(-?\d{1,6})$", re.I)

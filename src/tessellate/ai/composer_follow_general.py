@@ -153,7 +153,8 @@ def _whole(said: str, base: str, today: datetime.date) -> tuple[str, bool]:
 
 #: Kinds that answer a question of fact one way or another.
 _TAUGHT = frozenset({"teach", "article", "advice"})
+_DAYS = frozenset({"clock", "dates"})
 
 
 def _alike(kind: str, other: str) -> bool:
-    return bool(other) and (kind == other or {kind, other} <= _TAUGHT)
+    return bool(other) and (kind == other or {kind, other} <= _TAUGHT or {kind, other} <= _DAYS)

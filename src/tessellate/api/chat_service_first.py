@@ -17,7 +17,6 @@ from tessellate.ai import composer_chat, composer_dialogue, composer_study, comp
 from tessellate.ai import briefing, capability, private_asks
 from tessellate.ai import (
     acts,
-    guide_outside,
     intent,
     starter_acts,
     tool_fallback,
@@ -82,7 +81,7 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
 
 def _no_forecast(req: _StreamRequest) -> list | None:
     """The weather, with web search off: no note and no model knows it, and a small model makes a forecast up."""
-    if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
+    if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not personal.asks_the_weather(req.question or ""):
         return None
     req.drew.add("neither")
     return [{"type": "answer", "delta": personal.WEATHER_REPLY}, *_web_chip(req)]

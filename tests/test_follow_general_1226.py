@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from tessellate.ai import follow_general
+from tessellate.ai import composer_follow_general as follow_general
 
 TODAY = datetime.date(2026, 12, 26)
 LETTER = "write an email to my landlord about a leaking tap"
@@ -31,6 +31,7 @@ LETTER = "write an email to my landlord about a leaking tap"
     (["who wrote romeo and juliet"], "when was it written", "when was romeo and juliet written"),
     (["what does ubiquitous mean"], "and ephemeral", "what does ephemeral mean"),
     (["synonym for happy"], "and sad", "synonym for sad"),
+    (["what day is it today"], "and yesterday", "what day is yesterday"),
     (["is a tomato a fruit"], "and a cucumber", "is a cucumber a fruit"),
     (["how many days until christmas"], "and easter", "how many days until easter"),
     ([LETTER], "make it shorter", LETTER.replace("an email", "a short email")),

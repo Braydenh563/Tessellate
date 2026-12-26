@@ -1,4 +1,4 @@
-"""Build src/tessellate/data/likeness.bin: which English words are used alike, for `ai/likeness.py` (L-chat-8402).
+"""Build src/tessellate/data/likeness.bin: which English words are used alike, for `ai/composer_words_alike.py` (L-chat-8402).
 
     python scripts/build_likeness.py <folder>
 

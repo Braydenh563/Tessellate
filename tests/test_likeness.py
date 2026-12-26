@@ -1,4 +1,4 @@
-"""A question put in other words finds the card written for it, and only that one (L-chat-8402, `ai/likeness.py`)."""
+"""A question put in other words finds the card written for it, and only that one (L-chat-8402, `ai/composer_words_alike.py`)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import datetime
 
 import pytest
 
-from tessellate.ai import composer_general, composer_known, likeness
+from tessellate.ai import composer_general, composer_known, composer_words_alike as likeness
 
 TODAY = datetime.date(2026, 12, 26)
 

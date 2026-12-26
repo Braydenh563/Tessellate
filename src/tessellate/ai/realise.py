@@ -231,6 +231,11 @@ def past_plan(text: str, due: date | None, today: date) -> str:
     return text
 
 
+#: The days a note tells from its own, for the composer as for the lines written here: one reader (`ai/day_pinned.py`).
+pinned = day_pinned.pinned
+says_when = day_pinned.says_when
+
+
 def pin_deictic(text: str, written: date | None, today: date) -> str:
     """"yesterday", "this morning" and "in a fortnight" in a note written before today
     are said as the day they meant ("on 4 November", L-chat-331; `day_pinned`). Unchanged for a note written today or with no day."""

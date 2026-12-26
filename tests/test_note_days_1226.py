@@ -107,3 +107,20 @@ def test_what_they_keep_comes_before_general_knowledge(client, session):
     assert "Keyboard shortcuts" in _ask(client, "what keyboard shortcuts are there")["text"]
     tags = _ask(client, "what tags do I use")["text"]
     assert all(f"tag{i}{c}" in tags for i in range(5) for c in "gm")
+
+
+@pytest.mark.parametrize("text", ["3 October: 5 km in 28 minutes", "Swam 1 km in 25 mins", "Finished the paper in two hours"])
+def test_how_long_a_thing_took_is_no_day(text):
+    from datetime import date
+
+    from tessellate.ai import day_pinned
+
+    assert day_pinned.pinned(text, date(2026, 10, 3), date(2026, 10, 17))[0] == text
+
+
+def test_a_year_away_names_the_month():
+    from datetime import date
+
+    from tessellate.ai import day_pinned
+
+    assert day_pinned.pinned("next one due in a year", date(2026, 11, 10), date(2026, 12, 20))[0] == "next one due in November 2027"

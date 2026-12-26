@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import (
     composer_advise,
+    composer_ask_apart,
     composer_asked,
     composer_code_table,
     composer_details,
@@ -34,7 +35,7 @@ from tessellate.ai import (
     composer_told,
     composer_told_sums,
     composer_weighed,
-    guide_outside,
+    personal,
     question_noise,
 )
 from tessellate.ai.composer_draft_plans import day_named
@@ -644,7 +645,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if len(question) > _A_PASTE:
         return _of_a_paste(question, today, seed)
-    if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question) or guide_outside.asks_the_weather(question):
+    if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question) or personal.asks_the_weather(question):
         return None  # today's sky is no card's to tell (`chat_service_first._no_forecast`)
     if (told := _told_with_its_facts(question, today, seed)) is not None:
         return told
@@ -1045,6 +1046,19 @@ def one_of_theirs(question: str) -> bool:
 
 def unknown(question: str, seed: str = "") -> str:
     return not_held(read(question, seed)) + (NEAREST_BELOW if near_asks(question) else "")
+
+
+#: Read before a turn is routed: the ask cut from what it was told with.
+asked_of = composer_ask_apart.asked_of
+#: The word table the cards are found by, read once before the first ask.
+warm = composer_known.likeness.warm
+
+
+def stands_for(question: str, before: list[str], today: datetime.date) -> tuple[str, int]:
+    """(the whole question a follow-on to a general answer stands for, how many times it was asked before)."""
+    from tessellate.ai import composer_follow_general  # it reads this answerer
+
+    return composer_follow_general.stands_for(question, before, today)
 
 
 def meant(question: str, today: datetime.date, seed: str = "") -> General | None:

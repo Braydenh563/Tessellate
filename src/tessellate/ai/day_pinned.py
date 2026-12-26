@@ -39,6 +39,9 @@ _TOLD_AHEAD = lazy_compile(r"(?:tomorrow|tonight|later today)\b", re.I)
 #: A week, a month or a year told from the note's own day.
 _POINTED = lazy_compile(r"\b(?:this|next|last) (?:week|weekend|month|year)\b(?! of\b)", re.I)
 
+#: "5 km in 28 minutes", "done in 3 hours": how long it took, not when.
+_TOOK = lazy_compile(r"^in\s+(?:\S+\s+){1,3}(?:min(?:ute)?s?|h(?:ou)?rs?|sec(?:ond)?s?)$", re.I)
+
 Say = Callable[[str, date, date], str]
 
 
@@ -58,7 +61,7 @@ def from_its_day(text: str, written: date) -> list:
     """The days in `text` told from the day it was written, last first."""
     return [
         found for found in reversed(_read(text, written))
-        if not _STANDS.search(found.text) and not _in_a_title(text, found) and not _OF_SOMETHING.match(text[found.end:])
+        if not _STANDS.search(found.text) and not _TOOK.match(found.text) and not _in_a_title(text, found) and not _OF_SOMETHING.match(text[found.end:])
         and day_sense.tells_the_day(text, found.start, found.end)
     ]
 

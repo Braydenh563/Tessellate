@@ -9,7 +9,7 @@ import sys
 from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai import day_pinned, factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
+from tessellate.ai import factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
 from tessellate.ai.composer_digest_words import weekday_alone
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
@@ -192,7 +192,7 @@ def _pin(text: str, written: date) -> str:
             return gone[-1]
         return f"{pre}the week of {_day(monday, today)}"
 
-    text, planned = day_pinned.pinned(_PIN.sub(said, text), written, today, _when_gone, gone)
+    text, planned = realise.pinned(_PIN.sub(said, text), written, today, _when_gone, gone)
     return _said_gone(_pin_weekdays(_was_going(text) if planned else text, written, today, gone), gone)
 
 

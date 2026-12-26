@@ -6,7 +6,7 @@ import datetime
 
 import pytest
 
-from tessellate.ai import composer_general, likeness
+from tessellate.ai import composer_general, composer_words_alike as likeness
 from tests._clock import least_cpu
 from tests.test_meaning_first_719 import _ask
 

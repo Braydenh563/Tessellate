@@ -19,7 +19,7 @@ from typing import NamedTuple
 
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import day_pinned, composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
+from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
@@ -1109,8 +1109,8 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
     if missing == "date" and _said_loosely(out, near):
         return True
     _score_, _rank, view, s = max(near, key=lambda n: n[:2])
-    #: "In two weeks", "tomorrow morning": the plain answer says the day it meant (`day_pinned`).
-    if missing == "date" and day_pinned.says_when(s.text, view.written):
+    #: "In two weeks", "tomorrow morning": the plain answer says the day it meant (`ai/day_pinned.py`).
+    if missing == "date" and realise.says_when(s.text, view.written):
         return False
     what = f"{missing} for {subject}" if subject else missing
     line = f"Your notes do not say a {what}. The nearest is {composer_lists._title(view)}: {s.text.strip()}"  # noqa: SLF001

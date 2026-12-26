@@ -182,7 +182,7 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
-    if guide_outside.asks_the_weather(text):
+    if personal.asks_the_weather(text):
         return Choice(NEITHER)
     return _by_whose_it_is(text, lean)
 
