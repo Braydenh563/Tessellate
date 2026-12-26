@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
-| world-class | 0 | 33 | 0 | 0 | 9 | 33 |
+| world-class | 0 | 35 | 0 | 0 | 9 | 35 |
 | general | 0 | 103 | 1 | 0 | 18 | 104 |
-| all | 0 | 245 | 4 | 1 | 67 | 249 |
+| all | 0 | 247 | 4 | 1 | 67 | 251 |
 
 ## Dispatch
 
@@ -222,6 +222,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8605** `general` open, S: The model test names one switch and Settings shows another: check which one it reads and name that. From w-words-1226 (L-general-4517). Evidence: api/routes_bench.py:148 names "What it knows about you"; Settings, Models has its own "Allow the test"
 - [ ] **L-general-8606** `general` open, M: Guide lines that need the feature driven before they can be put plainly: what kind:note does, the Filter options menu, Edit (22, 23 or none), The full scenes, the background jobs list. From w-words-1226 (L-general-4517). Evidence: help_topics_pages.py:59,62,311; help_topics_more_gaps.py:664; help_topics_more_mid_late.py:151 (a tool's code name); help_topics_more_front.py:606; guide_intent.py:227 says reminders and pins happen at once, act_registry.py:137-167 says they wait for a yes
 - [ ] **L-general-7771** `general` open, M: Runner checks still to write: overlay repaint on a look change (L-chat-899), foot offsets and title-bar hang (906, 774), fallback card styles (2760), silent setup with packages ticked (757, 767). From w-winrunner-1226. Evidence: packaging/device_check.py check_overlay; runner screen is virtual, 100 to 175%
+- [ ] **L-world-class-961** `world-class` open, M: World-class row 3: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-3, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Press Restart now from a source install. Built: device-checks run 51936909291; start-and-restart: Restart now from a source start.bat, after the start.bat wait fix Reopened (w-winrunner2): desktop-console not passed on a runner. The port-free wait added to packaging/device_check.py is unrun. For w-winrunner3 (4fd2ba4d, unrun): source_desktop now waits for the port to be free and for /health. desktop-console got 400 at /auth/setup, likely an older copy still serving 8775 (inferred). The temporary branch trigger is removed from device-checks.yml; add it back to run.
+- [ ] **L-world-class-962** `world-class` open, M: World-class row 4: needs a Windows desktop. From BACKLOG audit 2026-12-19, BL-world-class-plan-4, area tests-ci, impact 2. Evidence: row text names a Windows desktop; L-id not in LEDGER Can be done on GitHub runner (windows-desktop): Restart five times and read the logs for error 1411. Built: device-checks run 51936909291; packaged-restart: five real exits, no 1411 Reopened (w-winrunner2): Restart five times not passed, packaged or source (round 2 met the previous copy on its port, run 51951900498). Fix in packaging/device_check.py unrun; if it still fails, the closed app is holding its port. For w-winrunner3 (4fd2ba4d, unrun): app_window and source_desktop wait for a free port. Seen: desktop-restart got connection refused on 8774; packaged-restart timed out on /health after packaged-2-stderr said port 8772 was another program and used 8773. macOS launchers in that run was cancelled, not failed.
 
 ## Owner calls
 - [ ] **L-timeline-3160** `timeline` open, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control. Owner, 2026-12-26: "Fix all five (Recommended)": the tidiest fix for each, nothing removed.
