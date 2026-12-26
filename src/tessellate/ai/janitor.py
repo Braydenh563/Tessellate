@@ -110,6 +110,8 @@ class CentroidMatch:
 
 #: A second category is a near tie, not a runner up (WORLD_CLASS_PLAN "Brief, L-general-695").
 SECOND_MARGIN = 0.04
+#: Fewer notes than this and a category's average is those notes, not what the category is about.
+MEANING_NEEDS = 3
 
 
 @dataclass
@@ -242,6 +244,9 @@ def categorise(
     #: (INBOX 434). Learned from the notes already filed, the moves made by
     #: hand and the categories' names, and abstaining when it is not sure.
     words = lexical_filing.lexical_category(session, content, exclude_entry_id=exclude_entry_id)
+    if words is not None and by_meaning and _far_in_meaning(session, content, words.name, embeddings, exclude_entry_id):
+        logger.info("janitor: a word points to '%s' and the note's meaning does not, so it waits", safe_value(words.name, 60))
+        words = None
     if words is not None:
         logger.info(
             "janitor: filed by your notebook's words -> '%s' (%d%%)",
@@ -506,14 +511,19 @@ def _best_centroid_match(
         labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
     if labelled is None or not labelled.names:
         return None
+    return _with_near_ties(_centroid_scores(content, embeddings, labelled, excluded))
+
+
+def _centroid_scores(content: str, embeddings: EmbeddingService, labelled: _Labelled, excluded: set[str] | None) -> list[CentroidMatch]:
+    """Every category by how close its average note is to `content`, closest first; [] when nothing can be compared."""
     note_vector = embeddings.embed_text(content)
     if note_vector is None:
-        return None
+        return []
 
     import numpy as np
 
     if labelled.rows.shape[1] != note_vector.shape[0]:
-        return None
+        return []
     order = sorted(set(labelled.names))
     index = {name: i for i, name in enumerate(order)}
     groups = np.array([index[name] for name in labelled.names])
@@ -524,11 +534,22 @@ def _best_centroid_match(
         [labelled.rows[groups == i].mean(axis=0) for i in range(len(order))]
     )
 
-    return _with_near_ties(sorted(
+    return sorted(
         (CentroidMatch(name=name, similarity=cosine_similarity(note_vector, centroid.astype("float32")))
          for name, centroid in zip(order, centroids) if not (excluded and name in excluded)),
         key=lambda m: -m.similarity,
-    ))
+    )
+
+
+def _far_in_meaning(session: Session, content: str, name: str, embeddings: EmbeddingService, exclude_entry_id: int | None) -> bool:
+    """Whether the words' category trails the closest one by more than a near tie: a word in its other sense
+    ("two keys cut, one for the shed" is not Garden). A category needs `MEANING_NEEDS` notes to be judged by."""
+    labelled = _labelled_vectors(session, embeddings, exclude_entry_id)
+    if labelled is None or labelled.names.count(name) < MEANING_NEEDS:
+        return False
+    scored = _centroid_scores(content, embeddings, labelled, learning.excluded_categories(session, content))
+    own = next((m.similarity for m in scored if m.name == name), None)
+    return own is not None and scored[0].similarity - own > SECOND_MARGIN
 
 
 def _near_tie(session: Session, content: str, match: CentroidMatch, exclude_entry_id: int | None) -> tuple[str, int, str] | None:
