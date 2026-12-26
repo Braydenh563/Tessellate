@@ -103,3 +103,9 @@ def test_a_new_source_is_written_where_read_will_list_it() -> None:
     escaped = lambda text: text.replace("'", "\\'").replace('"', '\\"')  # noqa: E731
     assert keys(_run(cite % escaped(styled))) == ["abe", "moss", "zed"]
     assert keys(_run(cite % escaped(page))) == ["abe", "zed", "moss"]
+
+
+def test_word_hangs_a_styled_list_of_sources() -> None:
+    """Source text: the .docx is built by the page's library; measured there, w:left and w:hanging 720 (L-documents-9602)."""
+    text = _read("documents-word.js")
+    assert 'planned.style !== "numbers"' in text and "indent: { left: 720, hanging: 720 }" in text
