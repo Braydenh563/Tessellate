@@ -185,7 +185,7 @@
           t.draft?.remove(); // the model's first words replace the composed draft (L-chat-59)
           t.draft = null;
           timeline.answer(delta);
-          statusTo("The model is writing…");
+          if (!t.meta?.composed) statusTo("The model is writing…"); // composed: no model (L-chat-885)
           chatScrollToEnd();
         },
         onAnswerFinal: (event) => event.text && timeline.hasAnswer() && timeline.replaceAnswer(event.text), // the server's trimmed or one-line-lead text stands (L-chat-641)

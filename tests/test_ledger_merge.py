@@ -82,3 +82,12 @@ def test_what_only_a_person_can_settle_stays_a_conflict(merge, ours, theirs):
     code, text = merge(_text({1: "one"}), _text(ours), _text(theirs))
     assert code == 1
     assert "<<<<<<< " in text and ">>>>>>> " in text
+
+
+def test_a_row_is_placed_by_its_neighbours_id_not_its_status(merge):
+    """Ours had made 4 partly, theirs reworded 5 below it: 5 found no place and the whole file got conflict markers."""
+    base = _text({1: "one", 4: "four", 5: "five"})
+    code, text = merge(base, base.replace("`general` open, S: four", "`general` partly, S: four"), _text({1: "one", 4: "four", 5: "five, reworded"}))
+    assert code == 0
+    assert re.findall(r"L-general-(\d+)", text) == ["1", "4", "5"]
+    assert "partly, S: four" in text and "five, reworded" in text
