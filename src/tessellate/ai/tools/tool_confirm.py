@@ -238,22 +238,29 @@ def _board_titles(session: Session, a: dict) -> dict:
         wanted.append((str(a["kind"]), "item_id"))
     for kind, key in wanted:
         try:
-            row_id = int(a[key])
-            if kind in ("board", "map"):
-                board = session.get(Entry, row_id)
-                title = "" if board is None or board.is_private else extract_title(board.content) or ""
-            elif kind == "card":
-                card = session.get(WhiteboardNode, row_id)
-                title = "" if card is None or _private(session, card.board_id) else (_note_title(session, {"note_id": card.entry_id}) or "").strip("“”")
-            else:
-                item = session.get(WhiteboardObject, row_id)
-                data = json.loads(item.data) if item is not None and not _private(session, item.board_id) else {}
-                title = data.get("content") or data.get("text") or ""
-            if str(title).strip():
+            title = _placed_words(session, kind, int(a[key]))
+            if title.strip():
                 found[(kind, str(a[key]))] = _q(title)
         except (KeyError, TypeError, ValueError, AttributeError):  # not named by this call, or a stub session
             continue
     return found
+
+
+def _placed_words(session: Session, kind: str, row_id: int) -> str:
+    """One board, card or topic's own words; empty when it is missing or private."""
+    if kind in ("board", "map"):
+        board = session.get(Entry, row_id)
+        return "" if board is None or board.is_private else extract_title(board.content) or ""
+    if kind == "card":
+        card = session.get(WhiteboardNode, row_id)
+        if card is None or _private(session, card.board_id):
+            return ""
+        return (_note_title(session, {"note_id": card.entry_id}) or "").strip("“”")
+    item = session.get(WhiteboardObject, row_id)
+    if item is None or _private(session, item.board_id):
+        return ""
+    data = json.loads(item.data)
+    return str(data.get("content") or data.get("text") or "")
 
 
 def _private(session: Session, board_id: int | None) -> bool:
