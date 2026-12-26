@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings, Packages: when the list of what Run can do cannot be read, "Running code" says so and offers to try again, instead of a heading over nothing.
 - Names: a note that opens with a picture is no longer named by its markup ("!Fern|360|left") on the Unfinished widget and the Statistics lists, and Settings, Packages lists Running code where its tab says it is.
 - Design: the status bar says less until something changes. Commands, the agent, the Guide, your note count, the tray, other devices and Navigation history are behind one `⋯`, each with its keys, and come back out while they have news: the agent working or waiting for your answer, cards in the tray, a device using the app. Other devices now says when one is. A press on the tray while the app is still loading is no longer lost.
 - Design: a page's title is the largest thing on it: the main tabs lost their box, side panels and skill cards have smaller headings, and the title grew a step.

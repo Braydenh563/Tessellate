@@ -613,7 +613,7 @@ function docRunKeys() {
   ];
 }
 
-//: Whether a type shows Run: the three that run, and the one that says why not.
+//: Whether a type shows Run: `core/runtable.py` says how the page runs it, or why it does not.
 function docRunnable(type) {
   return Boolean(type.run?.page);
 }

@@ -48,7 +48,14 @@
     const list = $("run-types-list");
     if (!list || list.firstChild) return;
     const body = await apiJson("/documents/file-types", { silent: true }).catch(() => null);
-    list.replaceChildren(...(body?.run_summary || []).map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+    if (!body?.run_summary) {
+      //: A heading over nothing reads as "nothing can be run".
+      const failed = document.createElement("li");
+      list.replaceChildren(failed);
+      surfaceFailed(failed, "what Run can do", () => { list.replaceChildren(); packagesRunTypes(); });
+      return;
+    }
+    list.replaceChildren(...body.run_summary.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
   }
 
   async function renderExtras() {
