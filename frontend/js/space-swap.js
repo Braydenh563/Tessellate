@@ -173,6 +173,9 @@
   //: data; the Dashboard rebuilds when its grid has no widget in it.
   const SPACE_PANES = ["dash-grid", "library-grid", "doc-list", "reminder-groups", "timeline-feed"];
 
+  //: The Notes sub-tabs' own lists: a visit to the tab does not read them, so the switch does, on screen or not.
+  const NOTES_PANES = ["questions-list", "goals-list", "tasks-list", "promises-sides"];
+
   //: The open document and board, off the page.
   function spacePutAway() {
     if (typeof docLastTranslateLanguage !== "undefined") docLastTranslateLanguage = "";
@@ -209,7 +212,7 @@
       spaceForget();
       _entriesLoadGeneration += 1; // a load still paging in stops here
       publishNotes(allEntries);
-      for (const pane of SPACE_PANES) $(pane)?.replaceChildren();
+      for (const pane of [...SPACE_PANES, ...NOTES_PANES]) document.getElementById(pane)?.replaceChildren();
       document.querySelectorAll("[data-holds-notebook]:not(input, textarea)").forEach((el) => el.replaceChildren());
     }
   }
@@ -295,7 +298,7 @@
     await spaceReload();
     if (id !== activeSpaceId()) return;
     try {
-      await refreshActiveTab();
+      await Promise.all([refreshActiveTab(), showLazyNotesSection.again()]);
     } catch (error) {
       toast(voiceLine("failed", "load this tab", error.message), true, { retry: refreshActiveTab });
     }
@@ -312,6 +315,7 @@
       const node = $(pane);
       if (node && !node.closest(`#tab-${active}`)) node.replaceChildren();
     }
+    for (const pane of NOTES_PANES) document.getElementById(pane)?.replaceChildren();
     //: A page drawn in the old space arrives again as a first visit does (`pageArrives`), whole, not filling itself in view.
     pageArrives.anew();
     const arrival = seen && pageArrives($(`tab-${active}`), null, { shown: seen });

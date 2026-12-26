@@ -203,6 +203,8 @@ CSS_FILES = [
     CSS_DIR / "sketch-pad.css",
     #: A private chat's empty pane (chat-private.js, `LAZY_MODULES.chatPrivate`, INBOX 1481).
     CSS_DIR / "chat-private-lazy.css",
+    #: A locked private space's own page (private-spaces.js, `LAZY_MODULES.privateSpaces`, L-general-8440).
+    CSS_DIR / "private-spaces-lazy.css",
     #: The Notes sidebar's folds (C43).
     CSS_DIR / "sidebar-folds-lazy.css",
     #: The thrown companion's fates (companion-throw.js loads it, D6).

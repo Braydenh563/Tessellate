@@ -129,7 +129,7 @@ def _summary(entries: list[dict], kind: str = "") -> str:
     source = (JS_DIR / "search.js").read_text(encoding="utf-8")
     helper = source[source.index("const finderSealed =") : source.index("async function finderOffer(")] if "const finderSealed =" in source else ""
     script = f"""
-const allEntries = {json.dumps(entries)}; const finderKind = {json.dumps(kind)};
+const allEntries = {json.dumps(entries)}; const finderKind = {json.dumps(kind)}; const spacesCache = [];
 const nodes = {{ "finder-summary": {{ textContent: "" }}, "finder-results": {{ replaceChildren() {{}}, parentNode: {{ querySelector: () => null }} }} }};
 const document = {{ getElementById: (id) => nodes[id] }};
 const finderRenderFilters = () => {{}}; const finderSorted = () => [{{ id: 1 }}]; const finderResultsRole = () => {{}};

@@ -315,9 +315,9 @@ function finderWhyNothing(query) {
   return `No note, document, board, file, bookmark, reminder or chat holds “${query}”, and no part of the app is called that.${sealed}`;
 }
 
-//: Private notes are never indexed, so no answer about notes is the whole truth when the notebook holds some (W6):
+//: What is private is never indexed, so no answer is the whole truth when the notebook holds some (W6; a private space holds goals, documents and boards too):
 //: beside results as much as without any (b3: a note in an open private space, and "1 result" with no word on it).
-const finderSealed = () => ((finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? "Private notes are not searched." : "");
+const finderSealed = () => (spacesCache.some((s) => s.is_private) ? "Private things are not searched." : (finderKind || "note") === "note" && allEntries.some((e) => e.is_private) ? "Private notes are not searched." : "");
 
 async function finderOffer(button, query) {
   const run = finderState.run;
@@ -382,7 +382,7 @@ async function finderFeatureOffer(query) {
   if (!row) return null;
   const { icon, text } = richPickerSplitLabel(row.label);
   return {
-    label: `${icon || "ph:compass"} Open ${text}`,
+    label: `ph:${icon || "compass"} Open ${text}`,
     run: () => {
       closeFinder();
       row.run();

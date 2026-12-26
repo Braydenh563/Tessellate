@@ -115,7 +115,7 @@
       await refreshEntries(ids);
     };
     const action = pushUndo(`Moved ${batchNoun(ids)} to ${space.name}`, back, again);
-    toastAction(`Moved ${moved.moved} to ${space.name}.`, "Undo", async () => {
+    toastAction(`Moved ${moved.moved} to ${space.name}.${hides(space)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
@@ -167,7 +167,7 @@
     await after?.();
     const words = `Moved ${nounCount(moved.moved, noun)} to ${space.name}`;
     const action = pushUndo(words, back, again);
-    toastAction(`${words}.`, "Undo", async () => {
+    toastAction(`${words}.${hides(space)}`, "Undo", async () => {
       settleUndoFromToast(action);
       await back();
     });
@@ -305,5 +305,47 @@
       error.textContent = err.message;
     }
   }
-  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, moveThingsToSpace, rmSpace });
+
+  //: Said at the move, where it is news: what goes into a private space goes from sight with it.
+  const hides = (space) => (space.is_private ? " Hidden whenever it is locked." : "");
+
+  //: Every space's list and the Notes sub-tab last shown (its goals and tasks carry the spaces' own).
+  const allSpacesAgain = () => activeSpaceId() === SPACE_ALL && Promise.all([loadEntries(), showLazyNotesSection.again()]);
+
+  //: Flip a space in or out of the everything-view. A view filter, not a
+  //: privacy boundary: the space stays completely usable when selected.
+  async function toggleSpaceHidden(id, hidden) {
+    try {
+      await apiJson(`/spaces/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ hidden_from_all: hidden }),
+      });
+      pushRequestUndo(
+        hidden ? "Hid a space from All spaces" : "Showed a space in All spaces",
+        `/spaces/${id}`,
+        "PUT",
+        { hidden_from_all: !hidden },
+        { hidden_from_all: hidden },
+        async () => {
+          await loadSpaces();
+          renderSpaceMenu();
+          await allSpacesAgain();
+        }
+      );
+      await loadSpaces();
+      renderSpaceMenu();
+      toast(
+        hidden
+          ? "Hidden from All spaces. It still opens normally when you pick it."
+          : "Showing in All spaces again."
+      );
+      // The everything-view's contents just changed under whatever is on
+      // screen, so it has to be re-read rather than left stale.
+      await allSpacesAgain();
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "change that space"), true);
+    }
+  }
+
+  Object.assign(window, { batchMoveToSpace, moveNotesToSpace, moveThingsToSpace, rmSpace, toggleSpaceHidden });
 })();

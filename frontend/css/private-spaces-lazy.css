@@ -1,0 +1,22 @@
+/* A locked private space's own page (private-spaces.js `paintShut`): the
+   `.empty-state` recipe standing in for the tabs, whose lists are all empty
+   while it is locked and read as a space with nothing in it. */
+#space-shut {
+  display: none;
+  align-content: center;
+  justify-items: center;
+  min-height: 60vh;
+}
+.space-shut #space-shut {
+  display: grid;
+}
+#space-shut .empty-title {
+  overflow-wrap: anywhere;
+}
+#space-shut .small {
+  margin-top: var(--space-4);
+}
+/* `!important` as `.hidden` has it: the Dashboard's own grid is set under two ids and three classes. */
+.space-shut #app-main > [role="tabpanel"] {
+  display: none !important;
+}
