@@ -1013,7 +1013,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
@@ -1213,7 +1213,7 @@ TOPIC_META: dict[str, dict] = {
     "answer-menu": {"title": "Regenerate, This answer is wrong and Edit", "path": "Chat, the three dots under an answer"},
     "answer-pictures": {"title": "Pictures in answers", "path": "Chat tab, or Ask in the Notes tab, Cites under the answer"},
     "library-skills": {"title": "Skills in the Library", "path": "Library tab, Skills"},
-    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the tray in the status bar"},
+    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the status bar's ⋯, Tray"},
     "ocr-engine": {"title": "Reading text in pictures, and its languages", "path": "The OCR workspace, the reader button"},
     "time-and-recency": {"title": "Dates and recent notes in answers", "path": "Chat tab, or Ask on the Notes tab"},
     "model-downloads": {"title": "Downloading a model", "path": "Settings, Models, Suggested downloads"},

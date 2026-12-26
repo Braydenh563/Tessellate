@@ -52,6 +52,9 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
    (`--sidebar-toggle-top`) and a step under it: `--text-lg`, 600.
 8. **The frame is quieter than the page.** The bars, tabs, side panels and status bar are `--muted` at 400 or 500; the
    chosen one takes the soft ground and no edge. Nothing in the frame is larger or bolder than the page's title.
+9. **The status bar speaks when something changed.** At rest it is one ink, one height, one icon size, no grounds, in
+   three groups `--space-6` apart: state, find, history. What only opens something is a row of its one `⋯` and comes
+   out beside it while it has news (the agent working or asking, cards held, a device connected, an error).
 
 A phone keeps this order in two rows at most: the title with its `?` and `⋯`, then the search. All else in the dock goes
 behind the `⋯` (a worded action through `data-fold-narrow`, a filter or sort by standing in `.dock-arrange`), the filled

@@ -2976,7 +2976,9 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
     exist on a desktop and not on a phone, which Phase 11's decision forbids
     ("nothing is hidden that the desktop has"). The notes count and the
     palette hint, hidden below 720 by the bar's own band, and the clock, a
-    desktop opt-in, are the named exceptions."""
+    desktop opt-in, are the named exceptions. The bar's ⋯ holds nothing of its
+    own (L-ui-modernisation-6975): its rows are the bar's buttons, each checked
+    here by its own id."""
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
     app = app_js_text()
     footer = re.search(r'<footer[^>]*id="status-bar".*?</footer>', html, flags=re.S)
@@ -2990,6 +2992,8 @@ def test_every_status_bar_control_has_a_way_in_on_a_phone() -> None:
         assert f'$("{name}")' in docker, f"{name} is no longer moved into the phone header"
     moved = {"status-back", "status-undo", "ai-status"}
     exceptions = {"status-notes", "status-command", "status-clock"}
+    assert 'bar.querySelectorAll(`[data-tuck="${group}"]`)' in app, "the bar's ⋯ draws rows that are no button of the bar"
+    ids -= {"status-more"}
     # The transient ones bring the bar itself back while they show. The list is
     # `watchStatusBarIdle`'s (a class on the root, which replaced a root-anchored
     # `:has()` that made every DOM write re-match the page: OPEN 813).

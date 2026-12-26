@@ -181,7 +181,7 @@ async function copy(page) {
 
 // Parts 4 and 5: carry a card anywhere, and the tray.
 async function openTray(page) {
-  if (await page.evaluate(() => document.getElementById('obj-tray').classList.contains('hidden'))) { await page.click('#status-tray'); await page.waitForTimeout(500); }
+  if (await page.evaluate(() => document.getElementById('obj-tray').classList.contains('hidden'))) { await page.evaluate(() => document.getElementById('status-tray').click()); await page.waitForTimeout(500); }
 }
 async function trayState(page) {
   return page.evaluate(() => ({ held: OBJ_RENDERERS.tray.sweep.held, badge: document.querySelector('#status-tray .status-tray-count').textContent, label: document.getElementById('status-tray').getAttribute('aria-label'), stored: JSON.parse(sessionStorage.getItem('obj-tray') || '[]').length }));
@@ -189,8 +189,9 @@ async function trayState(page) {
 async function ghostState(page) {
   return page.evaluate(() => ({ ghost: !!document.querySelector('.obj-ghost'), targets: [...document.querySelectorAll('.obj-target')].map((e) => e.id || e.className.split(' ')[0]), tab: document.querySelector('#tab-bar [aria-selected="true"]')?.dataset.tab }));
 }
+//: The tray is in the bar while a card is carried (behind the ⋯ at rest), so its place is read as it is then.
 async function box(page, sel) {
-  return page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+  return page.evaluate((sel) => { const root = document.documentElement; const carried = root.classList.contains('obj-dragging'); root.classList.add('obj-dragging'); const r = document.querySelector(sel).getBoundingClientRect(); root.classList.toggle('obj-dragging', carried); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
 }
 async function carry(page) {
   const notes = SURFACES.notes;

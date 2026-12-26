@@ -2231,6 +2231,15 @@ p.status {
 [data-status-slot].status-slot-off {
   display: none;
 }
+/* **Behind the ⋯ until it has news** (L-ui-modernisation-6975, status-bar.js). A control that only opens something is a
+   row of the ⋯; it is drawn here while its owner says so (`data-live`: a run, a question, a device), while the tray holds
+   cards, and while its own panel is open, which hangs from it. */
+#status-bar [data-tuck]:not([data-live], .has-count, .status-reveal, [aria-haspopup="dialog"][aria-expanded="true"]) {
+  display: none;
+}
+:root.obj-dragging #status-tray:not(.status-slot-off) {
+  display: inline-flex;
+}
 /* The checkboxes that drive it: the same pill toggle as everywhere else,
    wrapped so a narrow settings panel wraps between them. */
 .status-bar-items {
@@ -2267,7 +2276,8 @@ p.status {
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  /* Between the zones: state, find, history. A step of space is the seam, not a drawn line. */
+  gap: var(--space-6);
   /* Exactly --status-bar-h, border included, so the offsets the fixed controls
      compute from it are right rather than nearly right. */
   height: var(--status-bar-h);
@@ -2294,9 +2304,6 @@ p.status {
      bar that changes the height of the window's furniture as its own text
      changes, which is exactly what the header was rebuilt to stop doing. */
   white-space: nowrap;
-}
-.status-spacer {
-  flex: 1 1 auto;
 }
 /* --- the bar's three zones ---------------------------------------------------
    INBOX 307, the owner: "I feel like the navigation and undo/redo buttons keep
@@ -2372,36 +2379,24 @@ p.status {
 .status-zone[data-status-zone="control"] {
   flex: 0 0 auto;
 }/* **The state zone has three states, not nine items** (UI_MODERNISATION
-   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot, the notebook's size
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot
    and the open reminders. Busy (a job or a timer runs): the dot and what
    runs. Attention (reminders due, offline, battery saver): the dot and what
-   needs you. Outside rest the counts give way, so the zone says one thing at
-   a time; a count of none is not drawn (renderStatusBar). */
-#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-notes,
+   needs you. Outside rest the open count gives way, so the zone says one thing
+   at a time; a count of none is not drawn (renderStatusBar). */
 #status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-reminders:not(.status-due) {
   display: none;
 }
 
-/* The seam that says the right end is a different kind of thing: everything
-   left of it opens something, everything right of it moves you or changes what
-   you already have. The same divider `.status-nav` uses one group further in,
-   and for the same reason. */
-.status-zone[data-status-zone="control"] {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--border);
-}
 /* Below 400 the bar scrolls sideways rather than dropping a control (the block
    further down this file), and on a scrolling bar "the right end" is not a
    place anybody can see: it is the part you have to drag the bar to reach. So
    on a phone the order flips and the controls come first, which keeps undo,
    redo and Back visible without a drag, exactly the three that block says a
-   phone has no other route to. The seam goes with them, since the zone is no
-   longer the thing at the end. */
+   phone has no other route to. */
 @media (max-width: 400px) {
   .status-zone[data-status-zone="control"] {
     order: -1;
-    padding-left: 0;
-    border-left: 0;
   }
 }
 .status-item {
@@ -2470,46 +2465,36 @@ p.status {
 .status-item.status-due b {
   color: var(--warn);
 }
+#status-agent[data-live="waiting"] {
+  color: var(--warn);
+}
 .status-task {
   color: var(--accent-text);
 }
 .status-task b {
   color: var(--accent-text);
 }
-.status-key {
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: var(--text-sm);
-  font-family: var(--mono, ui-monospace, monospace);
-  line-height: 1.4;
-}
 /* In the bar the dot is one item among several rather than the only round
    thing in a row of squares, so it comes down to the strip's own height. */
 #status-bar .ai-status {
   width: var(--status-h);
   height: var(--status-h);
+  background: none;
 }
 #status-bar .emblem-mark {
-  flex: 0 0 auto;
+  height: var(--status-h);
+  align-items: center;
 }
-/* Below 1024 the bar had no slack: at 820 its items filled it exactly, and
-   a background task (the filing model warming up adds a spinner and turns
-   "1 run" into "1 running", 62px) pushed the last zone 34px past the window,
-   so the whole page scrolled sideways (errors.js, 2026-10-03). The key hint
-   is the one thing here that is a reminder rather than a control: the
-   button keeps its "Commands" label and its title still names the keys. */
+/* One ink at rest: working, off and checking are told by the glyph; amber and red stay for what needs you. */
+#status-bar :is(.emblem-mark, .ai-status[data-level="ok"]) {
+  color: var(--muted);
+}
+/* Below 1024 a background task (the filing model warming up adds a spinner and
+   turns "1 run" into "1 running", 62px) had pushed the last zone 34px past the
+   window, so the whole page scrolled sideways (errors.js, 2026-10-03).
+   Reminders and the running count keep their icon and number, and their word
+   ("open", "running") goes to the accessibility tree alone. */
 @media (max-width: 1023.98px) {
-  #status-command .status-key {
-    display: none;
-  }
-  /* That alone was not enough at 721 (25px over, busy). Ask, Guide and Find
-     carry an icon each, so below 1024 they show only it; the word stays in
-     the accessibility tree (the visually-hidden recipe, not display: none)
-     so each keeps its name for a screen reader and for voice control, and
-     the title still says what it does. 112px back. Reminders and the
-     running count keep their icon and number, and their word goes the same
-     way ("open", "running"): 721 is where every control is 44px. */
   #status-reminders > b + span,
   #status-activity > b + span {
     position: absolute;
@@ -2522,27 +2507,10 @@ p.status {
   }
 }
 
-/* The status bar's Ctrl K chip against the words beside it (INBOX 494).
-   Its glyphs were dropped here too, 0.1em onto the x-height in DejaVu; they
-   follow the label recipe now (INBOX 592, `.ph-lead` beside `.ph`). */
-@media (min-width: 1024px) {
-  #status-bar .status-key {
-    translate: 0 0.07em;
-  }
-}
 @media (max-width: 599.98px) {
-  /* A phone's scarce dimension is height, and two of these five are the two a
-     phone can least use: the keyboard hint needs a keyboard, and the notebook
-     size is on the dashboard's first screen anyway. What survives is what you
-     cannot get at otherwise, the AI's state, what is waiting, what is
-     running. */
   #status-bar {
     padding-inline: var(--space-5);
     gap: var(--space-2);
-  }
-  #status-notes,
-  #status-command {
-    display: none;
   }
 }
 /* --- the status bar on a small phone --------------------------------------
@@ -3255,13 +3223,8 @@ summary.small.icon-button {
   gap: var(--space-1);
   margin-right: var(--space-2);
 }
-/* A disabled arrow stays visible rather than vanishing: a control that
-   disappears when it has nothing to do shifts everything beside it, and the
-   status bar reshuffling as you navigate is worse than a dimmed arrow. */
-.status-nav .status-item[disabled] {
-  opacity: 0.35;
-  cursor: default;
-}
+/* A disabled arrow stays, dimmed as Undo and Redo are (`.status-item:disabled`): one that vanished would shift everything
+   beside it as you navigate. */
 /* --- boot splash ------------------------------------------------------------
    The pre-paint theme script above stamps colour/palette before first paint
    so the app never flashes the wrong theme; this closes the same gap for

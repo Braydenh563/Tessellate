@@ -176,8 +176,9 @@ GAPS_TOPICS.append({
                  "trust a network", "trust this network", "stop trusting", "forget a network",
                  "turn off other devices", "other devices off", "lan off"),
     "body": (
-        "The wifi icon in the status bar says whether other devices on your network can open the app.\n"
+        "Other devices, in the status bar's ⋯, says whether devices on your network can open the app.\n"
         "## The icon\n- Green is open, amber closed on this network (one you have not trusted, or none), plain off.\n"
+        "- It stands beside the ⋯ while a device is using the app or asking to, or something is wrong.\n"
         "- It shows on this computer only.\n"
         "## The panel\n- Press it, or {keys:lanPanel}, for the switch, the address to type and Trust this network.\n"
         "- Two lists show one row per network, by Wi-Fi name where readable, with its address range.\n"
@@ -198,7 +199,7 @@ GAPS_META.update({
     "searxng": {"title": "SearXNG", "path": "Settings, Web search, SearXNG"},
     "sign-in": {"title": "Signing in", "path": "Settings, Account & security, Signing in and locking"},
     "address-names": {"title": "A name instead of localhost", "path": "Settings, Account & security, Address names"},
-    "lan-networks": {"title": "Other devices and networks", "path": "The wifi icon in the status bar, or Settings, Account & security, Other devices"},
+    "lan-networks": {"title": "Other devices and networks", "path": "The status bar's ⋯, Other devices, or Settings, Account & security, Other devices"},
     "phone": {"title": "On your phone", "path": "Settings, Account & security, Other devices"},
     "two-computers": {"title": "Two computers", "path": "Settings, Import & export", "target": "sync-group"},
     "settings-reset": {"title": "Resetting and moving your settings", "path": "Settings, Import & export, Export your data", "target": "settings-file-group"},
@@ -471,7 +472,7 @@ GAPS_TOPICS.extend([
             "- Paste or drop an image straight onto a board. Everything on a board stays searchable.\n"
             "- A connector follows whatever it joins, even when rotated.\n"
             "## The board list\n- Drag a card, or press Alt+Up or Alt+Down on it, to put the list in your own order. Ctrl+C copies a card.\n"
-            "- The Tray in the status bar holds cards while you change page.\n"
+            "- The Tray in the status bar's ⋯ holds cards while you change page.\n"
             "## The top bar\n- From the left: Boards (back to the list), which board or map to show, Insert, Edit, Arrange, View and Board.\n"
             "- Then Sidebar (shapes, icons, frames, your notes and layers), the Format panel and Present.\n"
             "- Edit has undo, select, duplicate and delete. Board has duplicate, export, clear and help.\n"

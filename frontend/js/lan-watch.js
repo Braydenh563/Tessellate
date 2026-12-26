@@ -37,6 +37,7 @@
     const changed = state.version !== lanWatchState.version;
     lanWatchState.version = state.version;
     lanPaintIcon(lanLookFromWatch(state));
+    $("status-lan")?.toggleAttribute("data-live", lanHasNews(state));
     lanNoticeSwitchedOff(state.switched_off);
     //: Answered in Settings, or gone: its question is over.
     const waiting = new Set((state.pending || []).map((device) => device.id));
@@ -125,7 +126,7 @@
     recordNotification({
       kind: "info",
       title,
-      detail: `Kept closed because ${LAN_HELD_WORDS[held.reason] || "this network is not allowed"}. The wifi icon in the status bar, or Settings, Account & security, Other devices, can trust it.`,
+      detail: `Kept closed because ${LAN_HELD_WORDS[held.reason] || "this network is not allowed"}. Other devices in the status bar's ⋯, or Settings, Account & security, Other devices, can trust it.`,
       key: `lan-held:${key}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });
@@ -148,7 +149,7 @@
     recordNotification({
       kind: "info",
       title,
-      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from the wifi icon in the status bar.",
+      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from Other devices in the status bar's ⋯.",
       key: `lan-off:${date}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });
@@ -172,7 +173,7 @@
   // the bar has no box to anchor to (a phone, or the slot switched off).
 
   //: One look, from either answer: the watch's or `/auth/lan-access`'s.
-  function lanLook({ allow, listening, held, label, error, live, switchedOff }) {
+  function lanLook({ allow, listening, held, label, error, live, switchedOff, inUse }) {
     const where = label || "this network";
     if (!allow) {
       return {
@@ -187,7 +188,14 @@
       return { name: "restart", glyph: "arrow-clockwise", words: "On after the app restarts." };
     }
     if (held) return { name: "closed", glyph: "wifi-x", words: `Closed on ${where}: ${LAN_HELD_WORDS[held] || "it is not trusted"}.` };
-    return { name: "open", glyph: "wifi-high", words: `Open on ${where}. Other devices need your password.` };
+    return { name: "open", glyph: "wifi-high", words: `Open on ${where}. ${inUse ? "A device is using it now." : "Other devices need your password."}` };
+  }
+
+  //: What brings the icon out of the bar's ⋯: a device using the app or asking to, a door shut that the person did not shut,
+  //: a switch that is on and not in effect, and the notice that it switched itself off.
+  function lanHasNews(state) {
+    const shut = state.held && !LAN_QUIET_REASONS.has(state.held.reason);
+    return Boolean(state.in_use || state.pending?.length || shut || state.switched_off || (state.allow_lan && (state.error || !state.serving)));
   }
 
   function lanLookFromWatch(state) {
@@ -197,6 +205,7 @@
       held: state.held?.reason || "",
       label: state.network,
       error: state.error,
+      inUse: state.in_use,
       live: state.live,
       switchedOff: state.switched_off,
     });
