@@ -33,10 +33,11 @@ _ABOUT_ME = lazy_compile(
 )
 
 
-#: "what do I have to do", "what should I do next", "what's due today": everything to do, not what the last note leaves to do.
+#: "what do I have to do", "what should I do next", "what's due today", "what have I promised": everything to do, not what the last note leaves to do.
 _ALL_TO_DO = lazy_compile(
     r"^(?:and |so |ok |okay )*what\s+(?:else\s+)?(?:do|should|must|can|shall)\s+(?:i|we)\s+(?:(?:still\s+)?(?:have|need|got)\s+to\s+)?(?:do|get done)(?:\s+(?:next|now|first))?\W*$"
-    r"|^(?:and |so |ok |okay )*what(?:['’]s|\s+is)\s+(?:due|overdue|on)\s+(?:today|tonight|tomorrow|now|soon|this week|next week|this month)\W*$",
+    r"|^(?:and |so |ok |okay )*what(?:['’]s|\s+is)\s+(?:due|overdue|on)\s+(?:today|tonight|tomorrow|now|soon|this week|next week|this month)\W*$"
+    r"|^(?:and |so |ok |okay )*what\s+(?:have\s+(?:i|we)\s+promised|(?:do|did)\s+(?:i|we)\s+(?:owe|promise))(?:\s+(?:people|anyone|anybody|to do))?\W*$",
     re.I,
 )
 

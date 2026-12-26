@@ -96,7 +96,7 @@ def test_what_is_there_to_do_is_not_asked_of_the_last_note(client, session, ask)
     note = manager.create_entry(session, "The kiln repair is on 14 May.")
     session.commit()
     before = {"question": "when is the kiln repair", "answer": "The kiln repair is on 14 May.", "objects": ["The kiln repair is on 14 May"], "frame": {"note_ids": [note.id], "subject": "the kiln repair", "person": "", "ask": "when is the kiln repair", "dates": [], "window": [], "items": []}}
-    for asked in ("what do I have to do", "what should I do next", "what's due today"):
+    for asked in ("what do I have to do", "what should I do next", "what's due today", "what have I promised"):
         with client.stream("POST", "/chat/stream", json={"question": asked, "use_tools": False, "history": [before]}) as response:
             metas = [e for e in (json.loads(line) for line in response.iter_lines() if line) if e.get("type") == "meta"]
         assert all(m["search_mode"] != "attached" for m in metas), asked
@@ -110,3 +110,16 @@ def test_what_the_app_cannot_do_is_told_no_plainly(ask, session, asked):
     events = ask(asked)
     said = _said(events)
     assert "not something this app can do" in said and "guitar" not in said and said.count("I answer from your notes") == 1, said
+
+
+@pytest.mark.parametrize("told", ["I sent the parcel to Lena", "I finished the glaze order", "I promised Lena the kiln key", "I called the vet"])
+def test_a_thing_done_is_met_and_not_searched_for(ask, told):
+    events = ask(told)
+    assert _said(events).endswith("?") and _chips(events) == ["Save it as a note"] and "kiln takes" not in _said(events), _said(events)
+
+
+def test_remember_i_is_kept_as_remember_that_i_is(client, ask):
+    from tessellate.ai import commands_notes
+
+    assert commands_notes._new_note("remember I owe Tom twenty pounds") == commands_notes._new_note("remember that I owe Tom twenty pounds") != None  # noqa: E711
+    assert commands_notes._new_note("remember I went to Kyoto?") is None
