@@ -30,6 +30,19 @@ NOT_ONE = "A zip here is a document with its pictures: one Markdown file at the 
 TOO_MANY = f"That zip holds more than {MAX_PICTURES} pictures."
 TOO_HEAVY = f"The pictures in that zip are larger than {bounds.FILE_TEXT_MAX // (1024 * 1024)} MB together."
 
+def _picture_sizes(infos: list[zipfile.ZipInfo]) -> list[int]:
+    return [info.file_size for info in infos if Path(info.filename).suffix.lower() in MEDIA]
+
+
+def too_big_to_import(data: bytes, cap: int) -> str | None:
+    """Said by the export that makes a zip `opened` would turn away: the same numbers, from the same names."""
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        pictures = _picture_sizes(archive.infolist())
+    if len(pictures) <= MAX_PICTURES and max(sum(pictures), len(data)) <= cap:
+        return None
+    return f"This zip can't be imported back here: that takes up to {MAX_PICTURES} pictures and {cap // (1024 * 1024)} MB."
+
+
 #: A link into `assets/`, its caption kept. Bounded, so a text of openers is read once.
 _ASSET_LINK = re.compile(
     rf"\]\({ASSET_DIR}/((?:[^()\n\"]|\([^()\n\"]{{0,200}}\)){{1,300}}?)"
@@ -71,10 +84,10 @@ def _read(data: bytes, name: str, cap: int) -> tuple[str, str, dict[str, bytes]]
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             entries = archive.infolist()
-            #: The Markdown and its source beside the pictures.
-            if len(entries) > MAX_PICTURES + 2:
+            files = {info.filename: info for info in entries if not (info.is_dir() or _litter(info.filename))}
+            if len(_picture_sizes(list(files.values()))) > MAX_PICTURES:
                 raise HTTPException(status_code=422, detail=TOO_MANY)
-            files = {info.filename: info for info in entries if not info.is_dir()}
+            files = _unwrapped(files)
             document = _markdown(files)
             text = zipread.member_bytes(archive, document, cap).decode("utf-8-sig")
             title, text = _as_written(archive, files, text, Path(name).stem, cap)
@@ -90,6 +103,20 @@ def _read(data: bytes, name: str, cap: int) -> tuple[str, str, dict[str, bytes]]
     except (*zipread.UNREADABLE, zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
         raise HTTPException(status_code=422, detail=NOT_ONE) from exc
     return title, text, pictures
+
+
+def _litter(path: str) -> bool:
+    """What a Mac or Windows adds when it zips a folder: never part of the document."""
+    name = path.rsplit("/", 1)[-1].lower()
+    return path.startswith("__MACOSX/") or name.startswith("._") or name in (".ds_store", "thumbs.db", "desktop.ini")
+
+
+def _unwrapped(files: dict[str, zipfile.ZipInfo]) -> dict[str, zipfile.ZipInfo]:
+    """A folder zipped whole (unzip, then compress the folder) is read as what is in it."""
+    tops = {path.split("/", 1)[0] for path in files}
+    if len(tops) != 1 or tops == {ASSET_DIR} or not all("/" in path for path in files):
+        return files
+    return {path.split("/", 1)[1]: info for path, info in files.items()}
 
 
 def _markdown(files: dict[str, zipfile.ZipInfo]) -> zipfile.ZipInfo:

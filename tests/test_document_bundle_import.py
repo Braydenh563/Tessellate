@@ -12,7 +12,7 @@ import zipfile
 
 import pytest
 
-from tessellate.api import routes_documents
+from tessellate.api import document_bundle, routes_documents
 from tessellate.core import deps, filetypes
 from tests.test_wiki_rename_safety import _document, _ok, signed_in  # noqa: F401  # `signed_in` is its fixture
 
@@ -252,3 +252,35 @@ def test_a_hidden_source_that_disagrees_with_the_visible_markdown_is_not_read(cl
             altered.writestr(name, "something nobody sees" if name == "assets/.document.md" else bundle.read(name))
     made = _ok(_import(client, "a.zip", buffer.getvalue()))
     assert "nobody sees" not in made["content"] and "about them" in made["content"]
+
+
+@pytest.mark.parametrize("folder", ["", "Plan/"])
+def test_a_zip_made_again_on_a_mac_or_windows_still_imports(client, folder):
+    up = _ok(client.post("/media/upload", files={"file": ("d.png", PNG, "image/png")}))
+    doc, bundle = _bundle(client, "Plan", f"![d]({up['url']})\n")
+    junk = {".DS_Store": b"x", f"__MACOSX/{folder}._Plan.md": b"x", f"{folder}assets/.DS_Store": b"x", f"{folder}assets/Thumbs.db": b"x"}
+    again = _repack(bundle, prefix=folder, extra={**junk, f"{folder}assets/": b""})
+    made = _ok(_import(client, "Plan.zip", again))
+    assert made["title"] == "Plan" and "](/media/" in made["content"]
+
+
+def test_folders_in_the_zip_are_not_counted_as_pictures(client, monkeypatch):
+    monkeypatch.setattr(document_bundle, "MAX_PICTURES", 2)
+    data = _zip(**{"a.md": "x", "assets/": b"", "assets/a/": b"", "assets/b/": b"", "assets/c/": b"", "assets/d.png": PNG})
+    _ok(_import(client, "a.zip", data))
+
+
+@pytest.mark.parametrize("over", ["count", "weight"])
+def test_an_export_that_could_not_come_back_says_so(client, monkeypatch, over):
+    urls = [_ok(client.post("/media/upload", files={"file": (f"{i}.png", PNG + bytes([i]), "image/png")}))["url"] for i in range(3)]
+    doc = _document(client, "Big", "".join(f"![p]({url})" for url in urls))
+    plain = client.get(f"/documents/{doc['id']}/export.zip")
+    assert "x-reimport" not in plain.headers
+    if over == "count":
+        monkeypatch.setattr(document_bundle, "MAX_PICTURES", 2)
+    else:
+        monkeypatch.setattr(routes_documents, "MAX_IMPORT_BYTES", len(PNG) * 2)
+    exported = client.get(f"/documents/{doc['id']}/export.zip")
+    assert exported.status_code == 200 and "can't be imported" in exported.headers["x-reimport"]
+    refused = _import(client, "Big.zip", exported.content)
+    assert refused.status_code in (413, 422), refused.text

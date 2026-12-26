@@ -1156,6 +1156,7 @@ def export_bundle(
     media_dir = deps.get_config().data_dir / "media"
     names = referenced_names(document.content or "")
     data, carried = docexport.bundle(document.title, document.content or "", media_dir, names)
+    said = document_bundle.too_big_to_import(data, MAX_IMPORT_BYTES)
     return Response(
         content=data,
         media_type="application/zip",
@@ -1164,6 +1165,7 @@ def export_bundle(
             #: What travelled, for the frontend's own message and for a test
             #: that wants the answer without opening the archive.
             "X-Assets": str(len(carried)),
+            **({"X-Reimport": said} if said else {}),
         },
     )
 
