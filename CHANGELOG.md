@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The sky screensaver starts sooner: its noise picture is made about twice as fast (first frame, 226 ms to 70 ms of it at 4x CPU).
+
 - Opening a page is a little lighter: the status bar waits for the page to be drawn before deciding what goes behind its ... menu (82 ms to 17 ms of one Library card open at 4x CPU, 2,000 notes).
 
 - Scrolling a long list: the back to top button looks for a clear spot once, after the scroll, with a fraction of the work it did (612 ms to 134 ms of checks in one scroll of 2,000 notes at 4x CPU).
