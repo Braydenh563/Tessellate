@@ -312,6 +312,19 @@
     return fold;
   }
 
+  //: Undo and Redo of a line added to the Inbox note. The note is read whole each time, and one written in
+  //: since is left as it is: putting the old text back would take that writing with it.
+  function pushAdded(id, saved) {
+    const swap = async (from, to) => {
+      const now = await apiJson(`/entries/${id}`);
+      if (now.content !== from) throw new Error("The Inbox note has changed since, so it was left as it is.");
+      await apiJson(`/entries/${id}`, { method: "PUT", body: JSON.stringify({ content: to }) });
+      await refreshEntries([id]).catch(() => {});
+      await told();
+    };
+    pushUndo("Added a task", () => swap(saved.content, saved.before), () => swap(saved.before, saved.content));
+  }
+
   //: A thing to do that has no note goes where Tasks puts one: under the note headed "Inbox", made with the first.
   async function addTask(field) {
     const text = field.value.trim();
@@ -323,11 +336,11 @@
       const inbox = projects.find((project) => project.title.trim().toLowerCase() === "inbox");
       if (inbox) {
         const saved = await apiJson(`/note-tasks/${inbox.entry_id}/add`, { method: "POST", body: JSON.stringify({ text }) });
-        pushEntriesPutUndo("Added a task", [{ id: inbox.entry_id, before: { content: saved.before }, after: { content: saved.content } }], () => told());
+        pushAdded(inbox.entry_id, saved);
         refreshEntries([inbox.entry_id]).catch(() => {});
       } else {
-        const body = JSON.stringify({ content: `# Inbox\n\n- [ ] ${text}`, defer_filing: true });
-        pushEntryCreateUndo(await apiJson("/entries", { method: "POST", body }), "Added a task");
+        const made = await createNoteSafely({ content: `# Inbox\n\n- [ ] ${text}` }, { online: true });
+        pushEntryCreateUndo(made.saved, "Added a task");
       }
     } catch (error) {
       field.value = text;

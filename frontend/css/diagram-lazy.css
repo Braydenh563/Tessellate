@@ -2443,7 +2443,7 @@
 
 @media (min-width: 600px) {
   .dgm-body.dgm-fold-left > .dgm-listcol,
-.dgm-body.dgm-fold-left > .dgm-split-handle,
+  .dgm-body.dgm-fold-left > .dgm-split-handle,
   .dgm-body.dgm-fold-right > .dgm-stage,
   .dgm-body.dgm-fold-right > .dgm-split-handle {
     display: none;

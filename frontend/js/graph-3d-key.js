@@ -29,10 +29,10 @@
     return groups;
   };
   //: The stretch the spiral was busiest in: a month of the years it shows, a day of the weeks, an hour of the days.
-  const STRETCH = {
+  const stretches = () => ({
     year: { month: "long", year: "numeric" }, month: { day: "numeric", month: "short", year: "numeric" }, week: { weekday: "long", day: "numeric", month: "short" },
-    day: { day: "numeric", month: "short", hour: "numeric" }, hour: { hour: "numeric", minute: "2-digit" },
-  };
+    day: { day: "numeric", month: "short", hour: "numeric", ...clockOptions() }, hour: { hour: "numeric", minute: "2-digit", ...clockOptions() },
+  });
 
   //: One thing each scene shows of these notes: `[what it is, which, the notes]`, or nothing where there is nothing to say.
   const FOUND = {
@@ -51,7 +51,7 @@
     },
     city: (list, told) => one("Tallest", most(list, (i) => told[i].words), (i) => told[i].words && nounCount(told[i].words, "word")),
     spiral(list, told) {
-      const words = STRETCH[solid.stair];
+      const words = stretches()[solid.stair];
       if (!words) return one("Latest", most(list, (i) => told[i].at));
       const [when, own] = biggest(grouped(list, (i) => new Date(told[i].at).toLocaleString(undefined, words)));
       if (own.length < 3) return one("Latest", most(list, (i) => told[i].at));

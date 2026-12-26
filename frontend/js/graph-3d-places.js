@@ -280,10 +280,10 @@
     if (kind === "month") return [new Date(y, m, 1), new Date(y, m + 1, 1)];
     return [new Date(y, 0, 1), new Date(y + 1, 0, 1)];
   }
-  const TURN_NAME = {
-    hour: { hour: "numeric", minute: "2-digit" },
+  const turnNames = () => ({
+    hour: { hour: "numeric", minute: "2-digit", ...clockOptions() },
     day: { day: "numeric", month: "short" }, week: { day: "numeric", month: "short" }, month: { month: "short", year: "numeric" }, year: { year: "numeric" },
-  };
+  });
   const BRIEF = 20 * 60000; // notes all written within this have no calendar to stand by
   const CROWD = 8; // nor when a step holds more than this and a third of them: brought in together, they share a date
   //: The stair of notes that share a date: a step to each, in the order written, and the real date where a turn begins.
@@ -308,7 +308,7 @@
     });
     const [first, last] = [nodes[order[0]].at, nodes[order[n - 1]].at];
     const oneDay = new Date(first).toDateString() === new Date(last).toDateString();
-    const when = (ms) => new Date(ms).toLocaleString(undefined, oneDay ? TURN_NAME.hour : { day: "numeric", month: "short", year: "numeric" });
+    const when = (ms) => new Date(ms).toLocaleString(undefined, oneDay ? turnNames().hour : { day: "numeric", month: "short", year: "numeric" });
     const put = (k, text) => signs.push({ at: spot(k, outer + 0.1, level(k) + 0.02), text });
     put(0, `First, ${when(first)}${oneDay ? `, ${new Date(first).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}`);
     let told = when(first);
@@ -374,7 +374,7 @@
     const every = Math.ceil(n / 7);
     starts.forEach(([from], k) => {
       if (k % every) return;
-      signs.push({ at: spot(k + 0.02, inner - 0.12), text: new Date(from).toLocaleDateString(undefined, TURN_NAME[turn.kind]) });
+      signs.push({ at: spot(k + 0.02, inner - 0.12), text: new Date(from).toLocaleDateString(undefined, turnNames()[turn.kind]) });
     });
     return { at, rings: [], faces: mesh.done(), points: spark.done(), lines, signs, stair: turn.kind };
   }

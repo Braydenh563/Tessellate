@@ -43,10 +43,15 @@ def surface_word(question: str) -> str:
 _IN_A_NOTE = lazy_compile(r"\b(?:in|of|on|from)\s+(?:my\s+|the\s+)?\S+(?:\s+\S+)?\s+note\b", re.I)
 
 
+#: "Still open" names a list and is also how one asks after one's own work ("what is still open on the launch"):
+#: the part only where the words say so ("the Still open list"), or a where-question, which is not framed here.
+_STILL_OPEN_ASKED = lazy_compile(r"\bstill open\b(?!\s+(?:list|page|view|tab|widget|do)\b)", re.I)
+
+
 def asks_about_a_part(question: str, notes: list[dict]) -> bool:
     """The question names an app part and no note mentions it: it asks about the app, not the notes."""
     #: "what are my recent notes" asks for notes by age, though "recent notes" is also a Dashboard widget (L-chat-1664).
-    if _IN_A_NOTE.search(question) or note_recency.is_recency_ask(question):
+    if _IN_A_NOTE.search(question) or _STILL_OPEN_ASKED.search(question) or note_recency.is_recency_ask(question):
         return False
     word = surface_word(question)
     return bool(word) and not any(word in f"{n.get('title') or ''} {n.get('content') or ''}".lower() for n in notes)
