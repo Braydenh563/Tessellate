@@ -2956,7 +2956,6 @@
   margin: 0.25rem 0 -0.5rem;
 }
 @media (min-width: 1100px) {
-  :root[data-design="blend"] #dash-submessage,
   :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
     display: flex;
     flex-wrap: nowrap;
@@ -2990,21 +2989,11 @@
 }
 @media (min-width: 1100px) {
   :root[data-design="blend"] #dash-submessage {
-    gap: 0.25rem;
+    gap: 0 1.25rem;
     margin-bottom: 1rem !important;
-    overflow: hidden;
-  }
-  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"],
-  :root[data-design="blend"] #dash-submessage .dash-pattern-words {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   :root[data-design="blend"] #dash-submessage > * {
     flex: none;
-  }
-  :root[data-design="blend"] #dash-submessage > [data-bit="patterns"] {
-    flex: 0 1 auto;
   }
 }
 /* --- it answers on the press ---------------------------------------------------------------------------------------- */
@@ -3113,4 +3102,624 @@
 }
 :root[data-design="blend"] #dash-submessage {
   flex: none;
+}
+
+/* === the other parts of Notes: Capture, Writing room, Ask, Questions, Goals, Tasks, Promises ========================== */
+/* The line already names the part, so the part does not say it again; its own controls stand under the line at the end. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) {
+    padding: 0 2.25rem 2rem;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock {
+    position: static;
+    margin: 0 0 1rem;
+    padding: 0.75rem 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock h2 {
+    font-size: var(--text-h2);
+  }
+  /* A part with one main button of its own beside what it makes: the line's stands back. */
+  :root[data-design="blend"] .blend-main.is-quiet button {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+}
+/* One line for the model that is not there: words and a link, never a box in the page. */
+:root[data-design="blend"] .ai-offline-note.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .ai-offline-note.notice > i {
+  display: none;
+}
+:root[data-design="blend"] .ai-offline-note.notice > .ai-offline-text {
+  flex: 0 1 auto;
+}
+:root[data-design="blend"] .ai-offline-note .ai-offline-split :is(button, summary) {
+  padding-inline: 0.25rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .ai-offline-note .ai-offline-connect {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* Nothing here yet: said where the list would start, in the size of a heading, with no picture over it. */
+:root[data-design="blend"] .empty-state {
+  display: block;
+  max-width: 34rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  text-align: left;
+}
+:root[data-design="blend"] .empty-state > .empty-icon {
+  display: none;
+}
+:root[data-design="blend"] .empty-state > .empty-title {
+  margin: 0 0 0.4rem;
+  font: 600 1.25rem / 1.3 var(--ui-font);
+}
+:root[data-design="blend"] .empty-state > :is(p, button, .row) {
+  margin-inline: 0;
+  justify-content: flex-start;
+}
+
+/* Capture is the page you would open: the same measure, the same voice, and what you already know beside it. */
+:root[data-design="blend"] #capture .note-composer {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] #capture #entry-title {
+  height: auto;
+  padding: 0.25rem 0 0.5rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  font: 600 1.75rem / 1.3 var(--own-words);
+}
+:root[data-design="blend"] #capture #entry-content {
+  min-height: 14rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  font: 400 1.125rem / 1.65 var(--own-words);
+}
+:root[data-design="blend"] #capture .note-toolbar {
+  margin: 0;
+  padding-inline: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #capture .note-composer-foot {
+  padding-inline: 0;
+  border: 0;
+}
+:root[data-design="blend"] #capture .capture-tools-row :is(button, summary):not(.icon-only) > i {
+  display: none;
+}
+:root[data-design="blend"] #capture .capture-tools-row :is(button, summary):not(.icon-only) {
+  padding-inline: 0;
+  margin-right: 1.25rem;
+}
+:root[data-design="blend"] #capture .capture-tools-row > .dock-divider,
+:root[data-design="blend"] #capture .capture-tools-row > [role="separator"] {
+  display: none;
+}
+:root[data-design="blend"] #capture .capture-fields {
+  margin-top: 1rem;
+}
+:root[data-design="blend"] .blend-whisper:empty {
+  display: none;
+}
+:root[data-design="blend"] .blend-whisper h3 {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+}
+@media (max-width: 1099.98px) {
+  :root[data-design="blend"] .blend-whisper {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] #capture:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(0, 18rem);
+    column-gap: 3rem;
+    align-content: start;
+    justify-content: center;
+    padding-top: 2.5rem;
+  }
+  :root[data-design="blend"] #capture > * {
+    grid-column: 1;
+  }
+  :root[data-design="blend"] #capture > .dock {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    z-index: 1;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] #capture > .note-composer {
+    grid-row: 1;
+  }
+  :root[data-design="blend"] #capture > .blend-whisper {
+    grid-column: 2;
+    grid-row: 1 / span 12;
+    padding-top: 0.5rem;
+  }
+}
+
+/* Ask: the question large, then things to ask as lines, not as pills. */
+:root[data-design="blend"] #ask .ask-composer {
+  max-width: 46rem;
+  background: color-mix(in srgb, var(--ink) 5%, var(--ground));
+  border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+  border-radius: 8px;
+  box-shadow: none;
+}
+:root[data-design="blend"] #ask .ask-composer > i {
+  display: none;
+}
+:root[data-design="blend"] #ask #question {
+  font: 400 1.125rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] #ask > .recent {
+  max-width: 46rem;
+  display: grid;
+  gap: 0;
+  margin-top: 1.5rem;
+}
+:root[data-design="blend"] #ask > .recent.hidden {
+  display: none;
+}
+:root[data-design="blend"] #ask > .recent > .chip {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font: 400 1.0625rem / 1.4 var(--own-words);
+}
+:root[data-design="blend"] #ask > .recent > .chip > i {
+  display: none;
+}
+:root[data-design="blend"] #ask > .recent > .chip:hover {
+  text-decoration: underline;
+}
+
+/* Writing room: two pages side by side; what to do with them is a row of words. */
+:root[data-design="blend"] #writing-room .draft-quickstarts {
+  gap: 0.25rem;
+  margin: 0.5rem 0 1rem -0.6rem;
+}
+:root[data-design="blend"] .library-chip {
+  padding-inline: 0.6rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .library-chip > i {
+  display: none;
+}
+:root[data-design="blend"] .library-chip:hover {
+  color: var(--ink);
+}
+:root[data-design="blend"] .library-chip.active {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] #writing-room .draft-body textarea {
+  padding: 1rem;
+  background: color-mix(in srgb, var(--ink) 5%, var(--ground));
+  border: 0;
+  box-shadow: none;
+  font: 400 1.0625rem / 1.6 var(--own-words);
+}
+:root[data-design="blend"] #writing-room .draft-body textarea:focus-visible {
+  outline: 1px solid var(--muted);
+}
+
+/* Tasks and goals: a name, how far, and lines to tick. */
+:root[data-design="blend"] .goals-list {
+  display: block;
+  max-width: 46rem;
+}
+:root[data-design="blend"] .goal-card {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .goal-card .goal-head {
+  padding: 0;
+}
+:root[data-design="blend"] .goal-card .goal-head > button:first-child {
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .goal-card .task-items > li {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .goal-card .list-add {
+  margin: 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* === Find ============================================================================================================= */
+/* One box over the page: your notebook first, commands after; the words that matched are heavier, not blue. */
+:root[data-design="blend"] #palette-overlay {
+  background: rgb(0 0 0 / 0.45);
+}
+:root[data-design="blend"] #palette-card {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.4);
+}
+:root[data-design="blend"] #palette-card .palette-head {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-design="blend"] #palette-card .palette-head .search-field {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] #palette-card #palette-input {
+  height: 2.5rem;
+  background: none;
+  outline: 0;
+  font: 400 1.25rem / 1.4 var(--own-words);
+}
+:root[data-design="blend"] #palette-card .palette-body {
+  padding: 0;
+  gap: 0;
+}
+:root[data-design="blend"] #palette-card .palette-group-header {
+  padding: 0.9rem 0.75rem 0.3rem;
+  color: var(--muted);
+  font: 400 var(--text-sm) / 1.4 var(--ui-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+:root[data-design="blend"] #palette-card .rich-picker-row {
+  padding: 0.4rem 0.75rem;
+  border: 0;
+  border-radius: 0;
+}
+:root[data-design="blend"] #palette-card .rich-picker-row.active {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] #palette-card .rich-picker-tile {
+  width: 1.5rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #palette-card .rich-picker-label {
+  font-weight: 500;
+}
+:root[data-design="blend"] #palette-card mark {
+  color: inherit;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* === Alerts =========================================================================================================== */
+:root[data-design="blend"] .notif-panel {
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+:root[data-design="blend"] .notif-panel .dialog-head-title > i {
+  display: none;
+}
+
+/* === Boards and maps ================================================================================================== */
+:root[data-design="blend"] #library-boards-filter {
+  gap: 0.25rem;
+  margin-left: -0.6rem;
+}
+/* A board's landing is a Library part like the others: same edges, and its bar ends where the line's begins. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-library > #library-view-whiteboard:not(.wb-fullscreen) {
+    width: auto;
+    max-width: none;
+    margin-right: 0;
+  }
+  :root[data-design="blend"] #wb-boards-landing > section > .dock {
+    padding-right: var(--line-end);
+  }
+}
+:root[data-design="blend"] .library-chip.active {
+  background: color-mix(in srgb, var(--ink) 13%, transparent) !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+:root[data-design="blend"] .library-chip:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent));
+}
+/* The part's "?" stands after its controls, not where the name was. */
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-notes section:is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises) > .dock > .dock-identity {
+    flex: 0 0 auto;
+    order: 9;
+  }
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock {
+    justify-content: flex-start;
+  }
+  :root[data-design="blend"] #tab-notes section:is(#writing-room, #ask, #questions, #goals, #promises) > .dock > :not(.dock-identity) {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  :root[data-design="blend"] #tasks > .dock,
+  :root[data-design="blend"] :is(#ask, #tasks) :is(.ai-offline-note, .goals-list) {
+    max-width: 52rem;
+  }
+  :root[data-design="blend"] #capture > .dock {
+    display: contents;
+  }
+  :root[data-design="blend"] #capture > .dock > .dock-identity {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    z-index: 1;
+  }
+  :root[data-design="blend"] #capture > .dock .dock-actions:has(> :not(.hidden, [hidden])) {
+    grid-column: 1;
+    justify-self: end;
+  }
+  :root[data-design="blend"] #capture #entry-title {
+    padding-right: 2.5rem;
+  }
+}
+:root[data-design="blend"] #questions .empty-state,
+:root[data-design="blend"] .dash-list > .empty-state {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  text-align: left;
+}
+:root[data-design="blend"] .questions-lead {
+  margin: 0;
+}
+/* The words you type are yours in the live editor too. */
+:root[data-design="blend"] #capture .note-surface :is(.cm-editor, .cm-content, .cm-line) {
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font-family: var(--own-words);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+:root[data-design="blend"] #capture .note-surface :is(.cm-content, .cm-line) {
+  padding: 0;
+}
+:root[data-design="blend"] #capture .capture-tools-sep,
+:root[data-design="blend"] #capture .capture-tab-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Tasks: the fold is an arrow, adding is a line like the lines above it. */
+:root[data-design="blend"] .goal-card .task-fold,
+:root[data-design="blend"] .goal-card .task-fold:is(:hover, [aria-expanded="true"]) {
+  color: var(--muted);
+  background: none !important;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .goal-card .list-add-form {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] .goal-card .list-add-open {
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .goal-card .task-bar {
+  height: 3px;
+}
+/* Find's foot is one quiet line inside the box. */
+:root[data-design="blend"] #palette-card > :last-child:not(.palette-body) {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] #palette-card .palette-body > * + * {
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .notif-panel .empty-state {
+  min-height: 0;
+}
+:root[data-design="blend"] .blend-main .split-button > :is(button, .split-button-slot, .split-button-slot button),
+:root[data-design="blend"] .blend-main .split-button .menu-wrap > button {
+  height: 2rem;
+  min-height: 2rem;
+}
+:root[data-design="blend"] :is(.empty-state, #questions .empty-state, .dash-list > .empty-state, .notif-panel .empty-state) {
+  align-items: flex-start;
+  justify-content: flex-start;
+  justify-items: start;
+  text-align: left;
+}
+:root[data-design="blend"] .library-chip.active,
+:root[data-design="blend"] .library-chip.active * {
+  color: var(--ink) !important;
+}
+:root[data-design="blend"] .library-chip > span:has(> i) {
+  display: none;
+}
+:root[data-design="blend"] #dash-submessage .dash-pattern-open {
+  margin-left: 0;
+}
+/* Boards: how they are sorted and drawn stands at the end of the row that says which. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #wb-boards-landing > section > .dock {
+    position: relative;
+    overflow: visible;
+  }
+  :root[data-design="blend"] #wb-boards-landing > section > .dock > .dock-arrange {
+    position: absolute;
+    top: calc(var(--bar) - 0.25rem);
+    right: 0;
+    z-index: 2;
+  }
+  :root[data-design="blend"] #library-boards-filter {
+    padding-right: 15rem;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #capture > .dock > .dock-identity {
+    grid-column: 2;
+  }
+}
+/* The streak without the dot that joined it to a sentence no longer there. */
+:root[data-design="blend"] #dash-submessage > [data-bit="streak"] {
+  clip-path: inset(0);
+  text-indent: -0.6em;
+}
+:root[data-design="blend"] .notif-panel .notif-empty {
+  display: block;
+  padding: 0.5rem 0 1.25rem;
+  text-align: left;
+}
+:root[data-design="blend"] .notif-panel .notif-empty-icon {
+  display: none;
+}
+:root[data-design="blend"] .notif-panel .notif-tools {
+  flex-wrap: nowrap;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .notif-panel .notif-tools-acts {
+  margin-left: auto;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .notif-panel .notif-tools :is(button, .select-opener) {
+  padding-inline: 0.4rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #dash-submessage .dash-pattern-words {
+  gap: 0;
+}
+@media (max-width: 599.98px) {
+  /* Back stands before the name of the place it leaves. */
+  :root[data-design="blend"] #top-bar > .header-cluster-nav {
+    order: 1;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+  :root[data-design="blend"] #top-bar > .blend-title {
+    order: 2;
+    flex: 1 1 auto;
+  }
+  :root[data-design="blend"] #top-bar > .header-controls {
+    order: 3;
+    flex: 0 0 auto;
+  }
+  :root[data-design="blend"] #capture #entry-title {
+    padding-right: 2.75rem;
+    font-size: 1.375rem;
+  }
+  :root[data-design="blend"] #capture .note-surface :is(.cm-content, #entry-content),
+  :root[data-design="blend"] #capture #entry-content {
+    padding-right: 2.5rem;
+  }
+  :root[data-design="blend"] #capture .capture-tools-row > button.ghost {
+    width: auto;
+    min-height: 2.75rem;
+    margin-right: 0.75rem;
+    font-size: var(--text-base) !important;
+  }
+  :root[data-design="blend"] #capture .capture-commit-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    white-space: nowrap;
+    gap: 0.25rem 0.5rem;
+    background: var(--ground);
+  }
+  :root[data-design="blend"] #capture .capture-commit-row > .capture-space-hint {
+    grid-column: 1 / -1;
+  }
+  :root[data-design="blend"] #capture .capture-commit-row > button {
+    width: auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    margin: 0;
+    padding-inline: 0.75rem;
+  }
+  :root[data-design="blend"] .notif-panel .notif-tools {
+    flex-wrap: wrap;
+  }
 }

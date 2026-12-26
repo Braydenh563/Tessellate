@@ -152,7 +152,8 @@ blend.shell = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     if (!blend.wide.matches) return;
-    const part = tab === "library" && document.querySelector("#library-subtabs > .active")?.id;
+    const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
+    main.classList.toggle("is-quiet", BLEND_OWN.includes(part));
     const here = BLEND_MAIN[part] ? part : tab;
     const at = document.querySelector(BLEND_MAIN[here] || "none");
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
@@ -181,11 +182,14 @@ blend.shell = () => {
     blend.shell.place();
   };
   blend.shell.fit();
-  new MutationObserver(() => blend.shell.place()).observe($("library-subtabs"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  const parted = new MutationObserver(() => blend.shell.place());
+  for (const id of ["library-subtabs", "notes-subtabs"]) parted.observe($(id), { subtree: true, attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
 };
-const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-skills": "#skills-add-new" } };
+const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
+//: These have a main button of their own beside what they make, so the line's stands back.
+const BLEND_OWN = ["capture", "writing-room", "ask"];
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
 //: on All and the filter, so every row in it does the same thing.
 blend.side = () => {
@@ -699,18 +703,64 @@ blend.excerpt = (note, most = 96, near = null) => {
   const words = (best ? said.slice(best) : lines).join(" ");
   return words.length > most ? `${words.slice(0, most).replace(/\s+\S*$/, "")}…` : words;
 };
+//: One past note as it stands beside your words: its name, what it says, why it is here.
+blend.gloss = (note, reason, near) => {
+  const a = blend.el("a", "blend-gloss");
+  a.href = `#/notes/${note.id}`;
+  a.style.setProperty("--subject", categoryDotColour(note.subject || ""));
+  a.append(blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
+  if (reason) a.append(blend.el("span", "", reason));
+  a.addEventListener("click", (e) => (e.preventDefault(), blend.open({ id: note.id })));
+  return a;
+};
+//: **Past notes beside what you are writing.** By rule, on this machine: a word counts for more the fewer notes hold it; a
+//: note is shown when it shares two such words, or one that is in its name. After a pause, at most three, and nothing you
+//: are typing moves. The words shared are the reason, so a wrong one can be seen to be wrong.
+blend.whisper = () => {
+  const field = $("entry-content");
+  if (blend.whisper.on || !field) return;
+  blend.whisper.on = true;
+  const beside = blend.el("aside", "blend-beside blend-whisper");
+  beside.setAttribute("aria-label", "From your notes");
+  $("capture").append(beside);
+  let later = 0, shown = "";
+  const tell = async () => {
+    const text = `${$("entry-title").value} ${field.value}`;
+    const said = new Set(blend.words(text));
+    const data = said.size && (await blend.read().catch(() => null));
+    const held = data ? blend.whisper.find(said, data.notes) : [];
+    const key = held.map((h) => h.note.id + h.shared.join()).join();
+    if (key === shown) return;
+    shown = key;
+    const full = new Map((text.match(/[\p{L}\p{N}]{4,}/gu) || []).map((w) => [w.toLowerCase().slice(0, 6), w]));
+    beside.replaceChildren(...(held.length ? [blend.el("h3", "", "What you already know")] : []), ...held.map((h) => blend.gloss(h.note, `Also says ${h.shared.map((w) => full.get(w)).slice(0, 3).join(", ")}`, said)));
+  };
+  const soon = () => (clearTimeout(later), (later = setTimeout(tell, 600)));
+  for (const f of [field, $("entry-title")]) f.addEventListener("input", soon);
+  soon();
+};
+blend.whisper.find = (said, notes) => {
+  if (blend.whisper.of !== notes) {
+    const held = new Map();
+    blend.whisper.rows = notes.map((note) => ({ note, name: new Set(blend.words(note.name)), words: new Set(blend.words(`${note.name} ${note.text}`)) }));
+    for (const row of blend.whisper.rows) for (const w of row.words) held.set(w, (held.get(w) || 0) + 1);
+    Object.assign(blend.whisper, { of: notes, held });
+  }
+  const weight = (w) => Math.log(notes.length / blend.whisper.held.get(w));
+  return blend.whisper.rows
+    .map((row) => {
+      const shared = [...said].filter((w) => row.words.has(w) && weight(w) > 1.2).sort((a, b) => weight(b) - weight(a));
+      const named = shared.filter((w) => row.name.has(w));
+      return { note: row.note, shared, score: shared.length > 1 || named.length ? shared.reduce((n, w) => n + weight(w) * (row.name.has(w) ? 2 : 1), 0) : 0 };
+    })
+    .filter((row) => row.score)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+};
 blend.beside = (entry, data, back) => {
   const out = [];
   const near = new Set(blend.words(data.byId.get(entry.id)?.text || entry.content));
-  const gloss = (note, reason) => {
-    const a = blend.el("a", "blend-gloss");
-    a.href = `#/notes/${note.id}`;
-    a.style.setProperty("--subject", categoryDotColour(note.subject || ""));
-    a.append(blend.el("b", "", note.name), blend.el("q", "", blend.excerpt(note, 96, near)));
-    if (reason) a.append(blend.el("span", "", reason));
-    a.addEventListener("click", (e) => (e.preventDefault(), blend.open({ id: note.id })));
-    return a;
-  };
+  const gloss = (note, reason) => blend.gloss(note, reason, near);
   const due = data.due.filter((r) => r.note === entry.id);
   if (due.length) {
     out.push(blend.el("h3", "", "Coming up"), ...due.slice(0, 3).map((r) => {
@@ -792,6 +842,7 @@ blend.note.page = () => {
   return page;
 };
 blend.notes = () => {
+  blend.whisper();
   if (!blend.two.matches || !blend.note.page() || blend.note.id) return;
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
