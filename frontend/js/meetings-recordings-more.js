@@ -179,7 +179,7 @@
         makeMenuItem("ph:closed-captioning Subtitles (VTT)", "Download the transcript with its times as a WebVTT file", () => downloadFromApi(`/recordings/${rec.id}/transcript.vtt`, `${name}.vtt`))
       );
     }
-    items.push(makeMenuItem("ph:trash Delete", "Put it in the bin", () => binRecording(rec)));
+    items.push(makeMenuItem("ph:trash Move to bin", "Put it in the bin", () => binRecording(rec)));
     return items;
   }
 

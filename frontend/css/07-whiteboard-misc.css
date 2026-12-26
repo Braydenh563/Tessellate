@@ -9230,6 +9230,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     box-shadow: var(--shadow-lg);
     padding-inline: var(--space-6);
   }
+  /* The page's own button sits under an open drawer, not over it. */
+  body:has(.sidebar-sheet-open) .dock-fab,
   .dock-fab.bar-in-sight {
     visibility: hidden;
   }

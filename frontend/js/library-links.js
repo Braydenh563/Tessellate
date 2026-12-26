@@ -225,7 +225,7 @@
         //: A menu row is gone by the time a copy could flash it, so it says so in a toast.
         if (await copyToClipboard(bookmark.url)) toast("Address copied.");
       }),
-      { ...row("danger", "ph:trash Delete", "Move this bookmark to the bin", () => deleteBookmarksWithUndo([bookmark])), danger: true },
+      { ...row("danger", "ph:trash Move to bin", "Move this bookmark to the bin", () => deleteBookmarksWithUndo([bookmark])), danger: true },
     ].filter(Boolean);
   }
 
