@@ -48,7 +48,7 @@
 /* What is not a count (disk used, words written) sits at the foot of the All dock's more menu: it was a line of its own
    between the dock and the chips, read once a month and in the way every day. */
 .library-overview:not(:empty) {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-5); /* the rows' text column */
 }
 
 #library-empty-text {

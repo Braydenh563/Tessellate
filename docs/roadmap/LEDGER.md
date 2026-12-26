@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
-| ui-modernisation | 0 | 28 | 0 | 0 | 10 | 28 |
+| ui-modernisation | 0 | 36 | 0 | 0 | 10 | 36 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 87 | 1 | 7 | 17 | 88 |
-| all | 0 | 206 | 4 | 10 | 66 | 210 |
+| all | 0 | 214 | 4 | 10 | 66 | 218 |
 
 ## Dispatch
 
@@ -105,6 +105,14 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3262** `ui-modernisation` open, L: The design as a whole: research, then general improvement, then the small places. From owner, 2026-12-26. Evidence: "the design is a lot of small places and niche things is still wrong. on a wider stance I thing the desing still needs a lot of overall general improvement so do research on that as well". "clean it up to be a proper usable app professionaly built". Research with sources, findings against docs/DESIGN.md, then surface by surface, measured in both themes and on glass
 - [ ] **L-ui-modernisation-6550** `ui-modernisation` open, L: One way of moving: every open, close, switch, load and drag uses the same few motions. From owner, 2026-12-26. Evidence: Owner, 2026-12-22 to 26: transitions, skeletons and page loads 'professionally and mordernly handled', 'transitions should hide lag'. After L-general-6500 to 6503 and the tab rows: list every motion in the app with its length and curve, reduce to the few tokens in docs/DESIGN.md, and measure that nothing jumps (layout shift 0) and a press answers inside 100 ms at 4x slowdown.
 - [ ] **L-ui-modernisation-8350** `ui-modernisation` open, M: Midnight palette says 'lamplight gold' over a gold accent: check against the no-gold taste, as Parchment was (6503). From w-smallui-1226. Evidence: frontend/js/settings.js:1547, accent #9a6a00 light #f2c14e dark
+- [ ] **L-ui-modernisation-8351** `ui-modernisation` open, M: The chat actions menu wraps 'Compress the earlier messages'. From w-smallui-1226. Evidence: menus.js 1440 and 390: row 40.5px beside 34.5px, text about 3px off its column
+- [ ] **L-ui-modernisation-8352** `ui-modernisation` open, M: The capture category list puts two rows off the column. From w-smallui-1226. Evidence: menus.js: 'Personal' and 'Uncategorised' rows offset 24.9px from the others
+- [ ] **L-ui-modernisation-8353** `ui-modernisation` open, M: Focus ring missing on some keyboard stops. From w-smallui-1226. Evidence: focusring.js light: 17 of 318 stops without a ring (capture text and tags, chat input, buddy face, timeline row title, code editor), lowest 3.56:1
+- [ ] **L-ui-modernisation-8354** `ui-modernisation` open, M: Two active toggles lose their fill on hover. From w-smallui-1226. Evidence: focusbox.js: timeline view feed button and the reminders active filter
+- [ ] **L-ui-modernisation-8355** `ui-modernisation` open, M: Focus rings clipped by horizontal scrollers. From w-smallui-1226. Evidence: clip685.js 1440: Writing room 3 rings and 1 border, Library Bookmarks 4, Contents 4, Documents Outline 1, chat skills panel 1; .draft-quickstarts, #bookmark-group-chips, .library-subtabs, .library-filters, .contents-rail, .doc-sidebar-section
+- [ ] **L-ui-modernisation-8356** `ui-modernisation` open, M: Phone targets under 44px on Notes and Dashboard. From w-smallui-1226. Evidence: phone.js 390: ghost buttons 44x32 (six) and dashboard buttons 34x44, 39.6x44; touch.js passed, so confirm which boxes are real targets
+- [ ] **L-ui-modernisation-8357** `ui-modernisation` open, M: Notes sidebar reported clipped at 390. From w-smallui-1226. Evidence: errors.js 390: aside#sidebar.sidebar-panel 855>710 on five Notes sub-tabs; not checked whether it is the off-canvas drawer
+- [ ] **L-ui-modernisation-8358** `ui-modernisation` open, M: Board arrowhead list section labels sit left of the column. From w-smallui-1226. Evidence: menus.js: -50.8px in the arrowhead select; connect picker label 3px; shapes picker 12px from its opener
 
 ## timeline
 
