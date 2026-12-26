@@ -144,7 +144,7 @@
   //: A picture that would not decode says so, and while the vault is shut a sealed one
   //: says that instead of "deleted" (L-general-790, locked-picture.js).
   function lightboxPictureBroken(lb, item) {
-    lb.broken.textContent = `Couldn't load "${lb.nameOf(item)}", the file may have been deleted.`;
+    lb.broken.textContent = `Couldn't load “${lb.nameOf(item)}”. The file may have been deleted.`;
     if (vaultOpen === true) return;
     lazyScript("/js/locked-picture.js").then((loaded) => loaded && lockedPictureLightbox(lb, lb.img.getAttribute("src")));
   }
@@ -312,7 +312,7 @@
           if (payload.edit_message) editNotes.push(`Read-only: ${payload.edit_message}`);
         }
         if (!body.trim()) {
-          if (noPages) emptyStage("Opening this PDF here needs the PDF pages package.", "pdfpages");
+          if (noPages) emptyStage("Opening this PDF here needs the “Read scanned PDFs” package.", "pdfpages");
           else emptyStage(payload.message || "There's no readable text in this file.", payload.extra);
           return;
         }

@@ -1115,7 +1115,7 @@ def attempt_binary_install(timeout: int = BINARY_INSTALL_TIMEOUT) -> tuple[bool,
     if not available:
         return False, (
             "Couldn't find a package manager to install Tesseract "
-            "automatically on this system, install it by hand (see "
+            "automatically on this system. Install it by hand (see "
             "INSTALL.md)."
         )
 
@@ -1137,6 +1137,6 @@ def attempt_binary_install(timeout: int = BINARY_INSTALL_TIMEOUT) -> tuple[bool,
         last_error = error or last_error
 
     return False, (
-        f"Couldn't install Tesseract automatically ({last_error or 'unknown error'}) "
-        ", install it by hand (see INSTALL.md)."
+        f"Couldn't install Tesseract automatically ({last_error or 'unknown error'})"
+        ". Install it by hand (see INSTALL.md)."
     )
