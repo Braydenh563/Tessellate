@@ -18,7 +18,6 @@ import pytest
 
 JS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-layout.js").read_text(encoding="utf-8")
 REGIONS = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "graph-canvas-regions.js").read_text(encoding="utf-8")
-#: Lane AF moved the arc fit from `frameTree` into `arcFrame`, just above it.
 BODY = JS[JS.index("function arcFrame(") : JS.index("function fillTracePickers")]
 
 

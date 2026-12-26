@@ -16,20 +16,11 @@ import subprocess
 import pytest
 
 from tests._app_js import frontend_text
+from tests.test_ai_status_error_reachable import _function
 
 
 def _dash() -> str:
     return frontend_text("dashboard.js")
-
-
-def _function(src: str, name: str) -> str:
-    start = src.index(f"function {name}(")
-    depth, i = 0, src.index("{", start)
-    while True:
-        depth += {"{": 1, "}": -1}.get(src[i], 0)
-        i += 1
-        if depth == 0:
-            return src[start:i]
 
 
 def test_the_reminders_widget_draws_its_text_as_inline_markdown():
