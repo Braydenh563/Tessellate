@@ -251,6 +251,7 @@
     { id: "fold-level-less", group: "View", icon: "ph:minus-circle", label: "Show one less level", keys: "Alt+-", surface: "map", needs: "lessLevel", run: () => wbMapFoldToLevel({ by: -1 }) },
     { id: "present-build", group: "View", icon: "ph:steps", label: "Build up branch by branch", keys: "", surface: "map", run: wbClickId("wb-map-build") },
     { id: "insert-parent", group: "Item", icon: "ph:arrow-elbow-left-up", label: "Insert a parent topic", keys: "Ctrl+Enter", surface: "map", needs: "topic", run: () => wbMapInsertParent(wbSelectedMapNode()?.id) },
+    { id: "branch-line", group: "Item", icon: "ph:line-segment", label: "Branch line: style, shape, width and arrowhead", menu: "Branch line…", keys: "Alt+Shift+L", surface: "map", needs: "topic", run: () => wbSyncMapStrip.openLines() },
     { id: "move-under", group: "Item", icon: "ph:arrow-bend-right-down", label: "Move under…", keys: "M", surface: "map", needs: "topic", run: () => wbMapMoveUnder(wbSelectedMapNode()?.id) },
     { id: "sort-az", group: "Item", icon: "ph:sort-ascending", label: "Sort branches A to Z", keys: "", surface: "map", needs: "topic", run: () => wbMapSortChildren(wbSelectedMapNode()?.id, 1) },
     { id: "sort-za", group: "Item", icon: "ph:sort-descending", label: "Sort branches Z to A", keys: "", surface: "map", needs: "topic", run: () => wbMapSortChildren(wbSelectedMapNode()?.id, -1) },
