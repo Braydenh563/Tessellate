@@ -3968,9 +3968,9 @@ i.category-mark:not([data-emoji=""])::before {
   width: var(--control-h);
 }
 
-.doc-dock .doc-dock-menu-btn:hover,
-.doc-dock-menu[open] > .doc-dock-menu-btn,
-.doc-dock .doc-dock-menu-btn:is(:focus-visible, :has(:focus-visible)) {
+.doc-dock .doc-dock-menu-btn:is(.icon-only, .icon-button):hover,
+.doc-dock-menu[open] > .doc-dock-menu-btn:is(.icon-only, .icon-button),
+.doc-dock .doc-dock-menu-btn:is(.icon-only, .icon-button):is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
   border-color: var(--accent);
 }

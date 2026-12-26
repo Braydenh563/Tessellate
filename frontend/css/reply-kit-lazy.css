@@ -635,13 +635,13 @@ button.ghost.disclosure-row.calc-log-toggle {
   border-radius: var(--radius-md);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button) {
+.long-fold[open] > .fold-summary {
   border: 0;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
   padding: var(--space-2) var(--space-3);
 }
 
-.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button):not(:hover, :focus-visible) {
+.long-fold[open] > .fold-summary:not(:hover, :focus-visible) {
   background: transparent;
 }
 

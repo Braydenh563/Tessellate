@@ -5702,7 +5702,7 @@ select {
    into its flow instead. The highlight bleeds `--space-3` into the group's
    padding on both sides, so the '?' stays on the column's right edge and
    the fill ends where it started. */
-#settings-modal .settings-group > summary:not(.icon-only):not(.icon-button) {
+#settings-modal .settings-group > summary {
   gap: var(--space-2);
   width: auto;
   margin-inline: calc(-1 * var(--space-3));
@@ -6634,7 +6634,7 @@ select {
   margin-bottom: var(--space-4);
 }
 
-#settings-modal .settings-section > details.settings-fold > summary {
+#settings-modal .settings-section > details.settings-fold:not(.settings-group) > summary {
   padding-inline-end: var(--space-6);
 }
 

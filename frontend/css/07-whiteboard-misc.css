@@ -1108,12 +1108,7 @@ textarea.drag-over {
    inset as the rows under it, and the row stretches its two controls to
    one height. */
 #graph-options .graph-options-fold > summary {
-  padding-inline: var(--space-3);
   border-radius: var(--radius-sm);
-}
-
-#settings-modal .settings-group > summary {
-  padding-inline-end: 0;
 }
 
 /* A group label that sits straight in the pane (Personas' "Dashboard
@@ -2911,17 +2906,21 @@ button.dialog-head-btn.icon-only {
    section was the one thing on the page that stayed completely inert under
    the cursor. That is the "still missing affordance" report in its most
    literal form: it is a control that looks like a line of text.
-   Deliberately quiet: a resting surface would turn every collapsed section
-   into a button-looking slab and compete with the real buttons inside them
-   - so the feedback appears only under the pointer, the same shape used for
-   an unselected segmented-control option. `list-item` display is preserved
-   so the browser's own disclosure triangle stays where it is. */
-summary:not(.icon-only):not(.icon-button) {
+   At rest it wears `button.ghost`'s quiet recipe (01-forms-settings.css), a
+   faint tint and the measured hairline: a disclosure that looks like a line
+   of text is a control nobody finds. The rule is as light as the element, so
+   a family says what its summary is in its own rule, whatever the class:
+   the answer folds (`.fold-summary`, `.chat-sources-summary`) are flat, a
+   heading of a folded section is bare, and none is named here. `list-item`
+   display is preserved so the browser's own triangle stays where it is. */
+summary {
+  background: var(--btn-quiet-bg);
+  border: 1px solid var(--ghost-btn-border);
   border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
   transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out);
 }
-summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):hover,
-summary:not(.icon-only):not(.icon-button):not(.story-mode-btn):is(:focus-visible, :has(:focus-visible)) {
+summary:where(:hover, :focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
 }
@@ -3354,8 +3353,7 @@ input[type="url"]:hover:not(:focus) {
    of information, stacked in one card.
    "2 steps" and "1 tool" are the third site of the bug item 2 records:
    they are `<summary class="chip skill-fact">` elements, and
-   `summary:not(.icon-only):not(.icon-button)` (07-whiteboard-misc.css:3640)
-   outranks `.chip` at 0,2,1 against 0,1,0, so the summary rule's tonal fill,
+   the summary rule outranked `.chip` then, so its tonal fill,
    its edge and its button padding all landed on top of the chip recipe. The
    markup asked for a chip and got a button, silently.
    These two are genuinely clickable (they expand the step and tool lists in
@@ -3464,26 +3462,18 @@ input[type="url"]:hover:not(:focus) {
    not actually raise. Hover and focus already answer it on demand. So the
    rule is: a *lone* control with no ground gets one; a control that is one
    of a labelled set, where selection is carried by fill, does not. */
-/* The summary selectors below also carry the `.fold-summary` exclusion of the disclosure rule further
-   down (`summary:not(...):not(.fold-summary, ...)`): without it that rule ties them on weight, wins on
-   order and draws the strip's menu opener as a filled pill (Capture's "More", the owner: "looks out of
-   place"; at rest fill 0.10 and a 0.4 white rim beside buttons with neither). */
-.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
+/* A strip's worded menu opener, bare like the buttons beside it. Not Capture's "More" (`.fold-summary`),
+   which keeps the room 05-sidebars-themes.css gives it. */
+.doc-toolbar summary:not(.fold-summary, .chat-sources-summary) {
   padding: var(--space-1) var(--space-2);
   background: none;
   border: 1px solid transparent;
 }
 
-/* The fill is `--ghost-btn-bg`, and the rim stays transparent: these are the
-   same selectors as the rest rule above, carrying the same `:not()` chains
-   for the same specificity reason, so they have to say the bar recipe's
-   hover as well or the strip's menu openers keep an accent tint its buttons
-   no longer have. The reasoning for the recipe itself, and the measurements
-   that found this the last surface off it, are on the matching rule in
-   05-sidebars-themes.css. */
-.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):hover,
-.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):focus-visible,
-.doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
+/* The bar recipe's hover (05-sidebars-themes.css says why): a neutral fill, and no edge. */
+.doc-toolbar summary:not(.fold-summary, .chat-sources-summary):hover,
+.doc-toolbar summary:not(.fold-summary, .chat-sources-summary):focus-visible,
+.doc-toolbar .doc-toolbar-menu[open] > summary:not(.fold-summary, .chat-sources-summary) {
   background: var(--ghost-btn-bg);
   border-color: transparent;
   color: var(--ink);
@@ -3507,35 +3497,20 @@ input[type="url"]:hover:not(:focus) {
    doubles the bar's visual weight. Like `.seg button`, the class is on the
    *parent*, so it cannot be another `:not()` up there and is this override
    instead.
-   The selectors below carry the `:not()` chains of the rules they are
-   correcting, and that is deliberate rather than cargo-culted: a plain
-   `.doc-toolbar summary` is (0,1,1) and loses to
-   `summary:not(.icon-only):not(.icon-button)` at (0,3,1): measured, after a
-   first attempt that read as correct and changed nothing on screen. Matching
-   the chain and adding the ancestor is what actually wins, honestly, without
-   an `!important`. */
+   The strip's own rule below is what flattens them. */
 
-/* The fill is `--ghost-btn-bg`, and the rim stays transparent: these are the
-   same selectors as the rest rule above, carrying the same `:not()` chains
-   for the same specificity reason, so they have to say the bar recipe's
-   hover as well or the strip's menu openers keep an accent tint its buttons
-   no longer have. The reasoning for the recipe itself, and the measurements
-   that found this the last surface off it, are on the matching rule in
-   05-sidebars-themes.css. */
-
-/* Hover is the only state that fills. Restated because the flat rule above
-   outranks 07-whiteboard-misc.css's `summary:…:hover` and would otherwise
-   take the pointer feedback away with the resting fill. */
-.help-accordion details > summary:not(.icon-only):not(.icon-button):hover,
-.settings-group > summary:not(.icon-only):not(.icon-button):hover,
-.settings-fold > summary:not(.icon-only):not(.icon-button):hover,
-.advanced-css > summary:not(.icon-only):not(.icon-button):hover,
-.task-log > summary:not(.icon-only):not(.icon-button):hover,
-.help-accordion details > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)),
-.settings-group > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)),
-.settings-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)),
-.advanced-css > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)),
-.task-log > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+/* Hover is the only state that fills. Said again because the flat rule for these headings
+   (further down) outweighs the plain summary's hover. */
+.help-accordion details > summary:hover,
+.settings-group > summary:hover,
+.settings-fold > summary:hover,
+.advanced-css > summary:hover,
+.task-log > summary:hover,
+.help-accordion details > summary:is(:focus-visible, :has(:focus-visible)),
+.settings-group > summary:is(:focus-visible, :has(:focus-visible)),
+.settings-fold > summary:is(:focus-visible, :has(:focus-visible)),
+.advanced-css > summary:is(:focus-visible, :has(:focus-visible)),
+.task-log > summary:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
 /* The small "×" that detaches a chip: a faint disc, so it reads as a button
@@ -3552,18 +3527,6 @@ input[type="url"]:hover:not(:focus) {
 .unlink:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg-hover);
   color: var(--error);
-}
-/* A disclosure row reads as a control at rest, not only under the pointer.
-   Not the answer folds (`.fold-summary`: Grounded in, Why this answer,
-   Thinking; `.chat-sources-summary`: Sources), which sit in a card that
-   already frames them and are flat: Sources was the one boxed pill among
-   them (INBOX 1350, "feels out of place"). */
-summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary, .story-mode-btn) {
-  /* `button.ghost`'s quiet recipe (01-forms-settings.css): a faint tint and
-     the measured hairline, grey only under the pointer. */
-  background: var(--btn-quiet-bg);
-  border: 1px solid var(--ghost-btn-border);
-  padding: var(--space-2) var(--space-3);
 }
 /* --- a settings row where nothing squashes anything else -----------------
    Reported with a screenshot of Settings, Web search: "ui elements are
@@ -8834,12 +8797,12 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    goes to the far end, where a disclosure's state reads without moving the
    word, and the summary gives its inset back so every name stands on the
    section's own edge. */
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
+#graph-options .graph-options-fold > summary {
   padding-inline: 0;
   border: 0;
 }
 
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button)::before {
+#graph-options .graph-options-fold > summary::before {
   order: 1;
   margin-left: auto;
   color: var(--muted);
@@ -8847,8 +8810,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 
 /* With no inset a hover fill would hug the word; the head and the panel's
    menu rows answer the pointer in ink instead. */
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
-#graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
+#graph-options .graph-options-fold > summary:hover,
+#graph-options .graph-options-fold > summary:is(:focus-visible, :has(:focus-visible)) {
   background: none;
   color: var(--accent-text);
 }
@@ -8857,7 +8820,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    it did when the '?' was inside the head, and while the keyboard is on it
    (the twin inside the one `:has()`, so the rule is still one unkeyed
    selector for tests/test_has_invalidation.py, not two). */
-.fold-help-wrap:has(> .fold-help:is(:hover, :focus-visible)) > details > summary:not(.icon-only):not(.icon-button) {
+.fold-help-wrap:has(> .fold-help:is(:hover, :focus-visible)) > details > summary {
   background: var(--ghost-btn-bg);
   border-radius: var(--radius-sm);
 }
@@ -9630,17 +9593,13 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    is a heading with a chevron, and a fill there is the third box in a stack
    of three. The rule below names the second set; every other summary in the
    app keeps the resting fill.
-   Specificity, since it is not obvious: the rule being overridden is
-   `summary:not(.icon-only):not(.icon-button)`, which is (0,2,1) - the two
-   `:not()`s each count as a class. A container class plus the element is
-   (0,1,2) and loses. Each selector below carries the two `:not()`s of its
-   own plus a container class, so it lands at (0,3,1) or better and wins on
-   weight rather than on which file happens to be later. */
-.help-accordion details > summary:not(.icon-only):not(.icon-button),
-.settings-group > summary:not(.icon-only):not(.icon-button),
-.settings-fold > summary:not(.icon-only):not(.icon-button),
-.advanced-css > summary:not(.icon-only):not(.icon-button),
-.task-log > summary:not(.icon-only):not(.icon-button) {
+   The plain summary's rule is as light as the element, so naming the family
+   is enough. */
+.help-accordion details > summary,
+.settings-group > summary,
+.settings-fold > summary,
+.advanced-css > summary,
+.task-log > summary {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -9663,16 +9622,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    already uses. `1px solid transparent` rather than `none` so the geometry
    does not move on hover and `[data-contrast="on"]` can colour the edge back
    in. */
-/* The second selector is the same one again with the two `:not()`s the rule
-   it overrides carries. `summary:not(.icon-only):not(.icon-button)`
-   (07-whiteboard-misc.css) is (0,2,1); `.dock > * > details > summary` is
-   (0,1,3) and loses on class count, which is why the *labelled* menu openers
-   ("Filter", "View", "Options") kept the tonal fill through a first pass
-   while the icon-only ⋯ - excluded from that rule - did not. Restating the
-   selector with the exclusions makes it (0,3,3) and settles both. */
 .dock > * > button.ghost,
 .dock > * > details > summary,
-.dock > * > details > summary:not(.icon-only):not(.icon-button),
 .dock > * > .menu-wrap > button.ghost,
 .dock .dock-link {
   border: 1px solid transparent;
@@ -9690,9 +9641,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
 .dock > * > button.ghost:focus-visible,
 .dock > * > details > summary:hover,
 .dock > * > details > summary:focus-visible,
-.dock > * > details > summary:not(.icon-only):not(.icon-button):hover,
-.dock > * > details > summary:not(.icon-only):not(.icon-button):focus-visible,
-.dock > * > details[open] > summary:not(.icon-only):not(.icon-button),
 .dock > * > details[open] > summary,
 .dock > * > .menu-wrap > button.ghost:hover,
 .dock .dock-link:hover,

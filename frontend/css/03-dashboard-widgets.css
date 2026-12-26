@@ -3979,12 +3979,8 @@ button.answer-figure-open {
    names. Only the room is restated here, because a fold in a popover list
    is a row among rows and the Settings screen's `--space-3` block padding
    plus a `0.5rem` margin would stand a head taller than every
-   `.graph-option-row` beside it.
-
-   The `:not()`s are not decoration: the rule being matched here is
-   `.settings-fold > summary:not(.icon-only):not(.icon-button)`, which is
-   (0,3,1), and a container class plus the element would lose to it. */
-.graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button) {
+   `.graph-option-row` beside it. */
+.graph-options .graph-options-fold > summary {
   min-height: max(var(--control-h), var(--target-min));
   margin: 0;
   padding: 0;
@@ -3996,10 +3992,6 @@ button.answer-figure-open {
    fold keeps its rows on the same rhythm as the rest of the panel. */
 .graph-options details.graph-options-fold {
   display: block;
-}
-
-.graph-options .graph-options-fold[open] > summary {
-  margin-bottom: var(--space-1);
 }
 
 .graph-options .graph-options-fold > :not(summary) + :not(summary) {

@@ -340,12 +340,8 @@
   color: var(--muted);
   font-size: var(--text-sm);
   /* The resting tonal fill and hairline come from the app's own
-     `summary:not(.icon-only):not(.icon-button)` rule (07-whiteboard-misc.css)
-     and are deliberately left alone: that rule exists because a disclosure
-     that looks like a line of text is a control nobody finds, and this is the
-     same object in a different place. Overriding it here would need a
-     two-class selector to beat that one, which is the shape of a decision
-     being quietly remade. */
+     `summary` rule (07-whiteboard-misc.css) and are deliberately left alone:
+     a disclosure that looks like a line of text is a control nobody finds. */
 }
 
 .library-image-reading > summary::-webkit-details-marker {
@@ -5765,8 +5761,7 @@ textarea.has-gutter {
 /* **The fold on a picture card is a chip, not a bar** (INBOX 118: the
    full-width tinted disclosure "is the heaviest element on the card").
    The decision it is bent around is not being remade: a `<summary>` rests
-   with a ground and a hairline (`summary:not(.icon-only):not(.icon-button)`,
-   07-whiteboard-misc.css) because "a disclosure that looks like a line of
+   with a ground and a hairline (`summary`, 07-whiteboard-misc.css) because "a disclosure that looks like a line of
    text is a control nobody finds", and that holds here too. What the owner
    is looking at is not the ground, it is the *span* of it. Measured at 1440
    dark on a 180.3px tile: the bar ran 159.1px by 32.8px, so a control
@@ -5777,10 +5772,9 @@ textarea.has-gutter {
    below the prose it belongs to rather than over it. `max-width: 100%` and
    no `nowrap`: past the card's width the label wraps rather than clipping,
    which is what a 390px card does not need and a narrow tile might.
-   (0,3,1) against that rule's (0,2,1), and later in the cascade, so it wins
-   on specificity rather than on file order alone. Images only: the fold on a
+   Images only: the fold on a
    Files row heads a full-width row and stays a full-width bar. */
-.library-image-card-fold > summary:not(.icon-only):not(.icon-button) {
+.library-image-card-fold > summary {
   width: fit-content;
   max-width: 100%;
   font-size: var(--text-sm);
@@ -9233,7 +9227,6 @@ Every other embed in this editor draws an *object* through the renderer
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) 0;
   font-size: var(--text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -14641,7 +14634,7 @@ textarea.field-lines,
 }
 /* **More**: a section's settings that are set once and left, on the app's fold recipe (`details.settings-fold`) at a
    row's height, as the graph's options panel has it. */
-.wb-format .wb-fmt-more > summary:not(.icon-only):not(.icon-button) {
+.wb-format .wb-fmt-more > summary {
   min-height: max(var(--control-h-lg), var(--target-min));
   margin: 0;
   padding: 0;

@@ -266,12 +266,12 @@
 .monitor-runs > .agent-run-row:last-child {
   border-bottom: 0;
 }
-/* Named past the app's own summary button (`summary:not(.icon-only)...`, 07-whiteboard-misc.css), whose box made every row a card. */
-.activity-scroll :is(.agent-run-row, .activity-row > details) > summary:not(.icon-only):not(.icon-button) {
+/* Not the plain summary's box, which made every row a card. */
+.activity-scroll :is(.agent-run-row, .activity-row > details) > summary {
   border: 0;
   background: none;
 }
-.activity-scroll :is(.agent-run-row, .activity-row > details) > summary:not(.icon-only):not(.icon-button):is(:hover, :focus-visible) {
+.activity-scroll :is(.agent-run-row, .activity-row > details) > summary:is(:hover, :focus-visible) {
   background: var(--row-hover-bg);
 }
 
@@ -303,7 +303,6 @@
   grid-template-columns: 1rem minmax(0, 1fr);
   column-gap: var(--space-3);
   align-items: center;
-  padding: var(--space-2) var(--space-1);
   border-radius: var(--radius-md);
   cursor: pointer;
   list-style: none;

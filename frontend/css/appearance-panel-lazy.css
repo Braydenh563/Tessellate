@@ -119,7 +119,7 @@
   min-width: 0;
   white-space: normal;
 }
-#appearance-panel .settings-group > summary:not(.icon-only):not(.icon-button) {
+#appearance-panel .settings-group > summary {
   gap: var(--space-2);
   width: auto;
   margin-inline: calc(-1 * var(--space-3));
@@ -199,7 +199,7 @@
 #appearance-panel details.settings-group[data-fold-key][open] > summary {
   margin-bottom: var(--space-4);
 }
-#appearance-panel .settings-section > details.settings-fold > summary {
+#appearance-panel .settings-section > details.settings-fold:not(.settings-group) > summary {
   padding-inline-end: var(--space-6);
 }
 #appearance-panel details.settings-group[data-fold-key] {
@@ -229,9 +229,6 @@
 #appearance-panel .settings-section > h3,
 #appearance-panel .settings-section > .row > h3 {
   padding-left: calc(1rem + 1px);
-}
-#appearance-panel .settings-group > summary {
-  padding-inline-end: 0;
 }
 #appearance-panel .settings-section > h3 {
   padding-inline-start: 0;
@@ -337,32 +334,32 @@
   color: var(--accent-text);
   font-weight: 500;
   padding-inline: var(--space-3);
-  margin-inline-start: var(--action-hang, calc(-1 * var(--space-3)));
+  margin-inline-start: calc(-1 * var(--space-3));
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main):is(:hover, :focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section > .row, p, .entry-actions) > button.ghost {
-  --action-hang: 0;
+  margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
   :is(.settings-section, .settings-group, .settings-pane-title) .dock-actions > button.ghost.settings-fold-all {
-  --action-hang: 0;
+  margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group) .setting-row > .setting-control > button.ghost {
-  --action-hang: 0;
+  margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
-  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost {
-  --action-hang: 0;
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) :not(.hidden, [hidden], script, template) ~ button.ghost:not(.icon-only) {
+  margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
   :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost {
-  --action-hang: 0;
+  margin-inline-start: 0;
 }
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel)
   :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost {
-  --action-hang: auto;
+  margin-inline-start: auto;
 }
 #appearance-panel :is(.check-row, .setting-check, .checkbox-label).setting-modified::before {
   inset-inline-start: calc(var(--space-3) - var(--setting-bar-inset));
