@@ -20,6 +20,7 @@ from tessellate.ai import (
     composer_known,
     composer_maths,
     composer_maths_figures,
+    composer_origins,
     composer_pieces,
     composer_reword,
     composer_reword_more,
@@ -212,6 +213,11 @@ def _felt(request: Request, today: datetime.date) -> General | None:
     return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
 
 
+def _origin(request: Request, today: datetime.date) -> General | None:
+    held = composer_origins.origin(request.low)
+    return General(_credited(held[0]), "define", held[1]) if held else None
+
+
 def _idiom(request: Request, today: datetime.date) -> General | None:
     """"what does the phrase bite the bullet mean": the meaning of a common saying, which no dictionary of single words holds."""
     if request.act == "write" or not re.search(r"\bmean|\b(?:the|a|this) (?:phrase|saying|expression|idiom|proverb)\b", request.low):
@@ -259,7 +265,7 @@ def _one(request: Request, today: datetime.date) -> General | None:
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
-    for writer in (_piece, _quick, _idiom, _coded, *_ORDER[request.act], _reread):
+    for writer in (_piece, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
             return made
     return None

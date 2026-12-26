@@ -110,3 +110,10 @@ def test_a_two_line_note_is_enough_to_quiz_on():
     #: A decimal is one value: "1.2 bar" was blanked as "____.2 bar".
     assert "1.2" in [c.a for c in study.cards("# Boiler\n\nServiced on 3 March 2026 by Raj. Pressure should sit at 1.2 bar.", facts=True)]
     assert study.cards("# Day\n\nFelt good today. Walked in the park. Went home by the river.", facts=True) == []
+
+
+def test_where_a_word_comes_from_is_the_words_history():
+    assert "sal, salt" in said("where does the word salary come from, something about salt?")
+    assert "Earl of Sandwich" in said("why is it called a sandwich")
+    assert "don't hold the history of “blorptastic”" in said("where does the word blorptastic come from")
+    assert "seabirds" in said("where do penguins come from")
