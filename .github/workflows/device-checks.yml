@@ -38,9 +38,9 @@ jobs:
       matrix:
         include:
           - part: screen
-            checks: splash hotkey parse-memory overlay overlay-looks fullscreen bat-marks scale-150 splash fullscreen scale-175 splash fullscreen
+            checks: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang fullscreen bat-marks scale-150 splash fullscreen scale-175 splash fullscreen
           - part: start
-            checks: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways
+            checks: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways companion-card
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,6 +141,10 @@ jobs:
           Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
           if ($smoke -ne 0) { throw "the note from v0.4.1 is not there after the upgrade (see the FAIL lines)" }
           "- PASS upgrade-from-v0.4.1: the note written in MemoryMap AI 0.4.1 is in the upgraded app; data folder $notes" >> $env:GITHUB_STEP_SUMMARY  # brand: keep
+      - name: Setup with two packages picked installs them at the first start
+        if: always()
+        shell: bash
+        run: python packaging/device_check.py --out out setup-packages
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

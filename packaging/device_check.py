@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -858,6 +859,298 @@ def check_wayland_row() -> str:
     need(line and not status["supported"], f"the app says the key is supported: {status}")
     need(said == status["reason"] and off, f"the row reads {said!r} (status says {status['reason']!r}), controls disabled: {off}")
     return f"headless weston: the row reads {said!r}, both controls disabled"
+
+
+def grab(box: tuple[int, int, int, int]):  # noqa: ANN201
+    """The screen inside `box`, layered windows (the companion's) included."""
+    from PIL import ImageGrab
+
+    return ImageGrab.grab(bbox=box, include_layered_windows=True, all_screens=True).convert("RGB")
+
+
+def drawn_box(with_it, without) -> tuple[int, int, int, int] | None:  # noqa: ANN001
+    """Where two pictures of the same spot clearly differ: what a window drew there, its soft shadow left out."""
+    from PIL import ImageChops
+
+    return ImageChops.difference(with_it, without).convert("L").point(lambda v: 255 if v > 48 else 0).getbbox()
+
+
+def drawn_on_screen(hwnd: int, hide, show) -> tuple[int, int, int, int]:  # noqa: ANN001
+    """The screen rectangle a see-through window's own pixels cover, read with it up and with it hidden."""
+    box = rect_of(hwnd)
+    up = grab(box)
+    hide()
+    time.sleep(0.4)
+    bare = grab(box)
+    show()
+    time.sleep(0.4)
+    drawn = drawn_box(up, bare)
+    need(drawn, f"nothing is drawn in {box}")
+    return box[0] + drawn[0], box[1] + drawn[1], box[0] + drawn[2], box[1] + drawn[3]
+
+
+def overlay_hwnd() -> int:
+    import ctypes
+
+    from tessellate.core.overlay import host
+
+    u = user32()
+    u.FindWindowW.restype = ctypes.c_void_p
+    return u.FindWindowW(host.CLASS_NAME, None)
+
+
+def check_overlay_repaint() -> str:
+    """A new look chosen from the companion's own menu is on the screen within a second, where it stood (L-chat-899)."""
+    from types import SimpleNamespace
+
+    os.environ["TESSELLATE_DATA_DIR"] = str(data_folder(desktop_companion=True))
+    from tessellate.core import desk_companion as dc
+
+    chosen = {"look": "masculine"}
+
+    def app_window_says(script: str) -> str:
+        """The app window's half: it takes the choice and answers with the look it now draws."""
+        if script != dc.LOOK_SCRIPT:
+            chosen["look"] = "feminine"
+            return "ok"
+        return json.dumps({"locked": False, "look": chosen["look"], "who": "atlas", "size": 1, "motion": None})
+
+    main_page = SimpleNamespace(evaluate_js=app_window_says, show=lambda: None, hide=lambda: None)
+    companion = dc.attach(SimpleNamespace(create_window=lambda *_a, **_k: None, screens=[]), main_page, lambda _s: None, lambda: "http://127.0.0.1/")
+    try:
+        companion.main_hidden = True
+        companion.sync()
+        need(companion.runner is not None and companion.shown, f"the figure is not up: {companion.overlay_why}")
+        time.sleep(5)
+        old = overlay_hwnd()
+        box = rect_of(old)
+        was = drawn_on_screen(old, companion.runner.hide, companion.runner.show)
+        before = grab(box)
+        started = time.time()
+        said = companion.choose_companion("atlas:feminine")
+        need(said == "ok" and companion.look == "feminine", f"the choice was answered {said!r}, look {companion.look}")
+
+        def new_look_is_up() -> bool:
+            now = overlay_hwnd()
+            return bool(now) and rect_of(now)[3] - rect_of(now)[1] != box[3] - box[1] and drawn_box(grab(box), before) is not None
+
+        while not new_look_is_up():
+            need(time.time() - started < 10, "the new look never reached the screen")
+        took = time.time() - started
+        new = overlay_hwnd()
+        shot("overlay-new-look", rect_of(new))
+        now_at = drawn_on_screen(new, companion.runner.hide, companion.runner.show)
+        moved = abs((now_at[0] + now_at[2]) - (was[0] + was[2])) // 2
+        need(took <= 1.0, f"the new look took {took:.2f} s to reach the screen")
+        need(moved <= 12, f"the figure moved {moved} px sideways when its look changed: {was} to {now_at}")
+        return f"the new look was on the screen {took:.2f} s after the choice, {moved} px from where it stood"
+    finally:
+        companion.close()
+
+
+class _Midway(random.Random):
+    """The engine's dice for one request: the first title bar in reach, taken by its middle."""
+
+    def random(self) -> float:
+        return 0.0
+
+    def uniform(self, a: float, b: float) -> float:
+        return (a + b) / 2
+
+    def randrange(self, *_a, **_k) -> int:  # noqa: ANN002, ANN003
+        return 0
+
+
+def ask_to_hang(runner) -> None:  # noqa: ANN001
+    """One request, on the engine's own thread, for the trip it otherwise takes by chance: hang from a window's title bar."""
+    engine = runner.engine
+    menu = engine._command
+
+    def hang(name: str, now: float) -> bool:
+        engine._command = menu
+        runner._scan(now, force=True)
+        engine._free_for_command(now)
+        dice, engine.rng = engine.rng, _Midway()
+        try:
+            engine._hang(now)
+        finally:
+            engine.rng = dice
+        return engine.hang_on is not None
+
+    engine._command = hang
+    need(runner.command("wave"), "the request was refused")
+
+
+def trips(runner, seconds: float) -> dict[str, int]:  # noqa: ANN001
+    """How often the figure began each kind of move while watched."""
+    seen: dict[str, int] = {}
+    last = runner.engine.state
+    end = time.time() + seconds
+    while time.time() < end:
+        now = runner.engine.state
+        if now != last:
+            seen[now] = seen.get(now, 0) + 1
+        last = now
+        time.sleep(0.03)
+    return seen
+
+
+def check_overlay_feet_hang() -> str:
+    """Its feet on a window's edge, a hang from a title bar that moves, and a caret beside it in the corner: no loop (906, 774)."""
+    from tessellate.core.overlay import win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    u = user32()
+    pad_proc = subprocess.Popen(["notepad.exe"])
+    runner = None
+    try:
+        pad = wait_for(lambda: windows_of(title="Untitled - Notepad"), 30, "a real window to stand on")[0][0]
+        u.ShowWindow(pad, 1)
+        u.MoveWindow(pad, 200, 330, 600, 300, True)
+        runner = OverlayRunner(w=win32.load(), on_died=lambda: None, reduced=False, roam_windows=True)
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(4)
+        mine = overlay_hwnd()
+        engine = runner.engine
+        perch_on(runner, mine, pad)
+        wait_for(lambda: engine.perch is not None and engine.state in ("stand", "sit"), 30, "the figure standing on the window")
+        time.sleep(1.5)
+        drawn = drawn_on_screen(mine, runner.hide, runner.show)
+        gap = rect_of(pad)[1] - drawn[3]
+        say(f"standing ({engine.state}): drawn {drawn}, the window's top edge {rect_of(pad)[1]}")
+        shot("overlay-feet", (drawn[0] - 40, drawn[1] - 40, drawn[2] + 40, drawn[3] + 40))
+        need(abs(gap) <= 4, f"its feet are {gap} px above the window's edge (minus: sunk into it)")
+
+        ask_to_hang(runner)
+        wait_for(lambda: engine.state == "hang", 60, "the figure hanging")
+        need(engine.hang_on is not None, "it hangs from the screen's top, not the title bar")
+        need(rect_of(pad)[0] <= (rect_of(mine)[0] + rect_of(mine)[2]) // 2 <= rect_of(pad)[2], f"it hangs at {rect_of(mine)}, beside {rect_of(pad)}")
+        shot("overlay-hang")
+        u.MoveWindow(pad, 330, 300, 600, 300, True)  # the title bar is somewhere new
+        moved = trips(runner, 40)
+        need(moved.get("hang", 0) <= 2 and moved.get("warp", 0) <= 4, f"it looped after the title bar moved: {moved} in 40 s")
+
+        # The corner loop: a caret beside the figure on the taskbar's line made it step aside once a second.
+        floor = engine.current_monitor().area[3]
+        right = engine.current_monitor().area[2]
+        u.MoveWindow(pad, right - 420, floor - 150, 420, 150, True)
+        u.ShowWindow(pad, 6)
+        u.ShowWindow(pad, 9)
+        u.SetForegroundWindow(pad)
+        wait_for(lambda: engine.caret is not None, 20, "the engine reading Notepad's caret")
+        corner = trips(runner, 30)
+        need(corner.get("warp", 0) <= 4, f"it kept stepping aside from the caret in the corner: {corner} in 30 s")
+        return f"feet {gap} px from the window's edge; hung from its title bar, then {moved} in 40 s after it moved; {corner} in 30 s with a caret in the corner"
+    finally:
+        if runner is not None:
+            runner.stop()
+        kill_tree(pad_proc)
+
+
+#: The app itself, with the see-through figure refused as it is where layered windows fail.
+CARD_APP = """import sys
+from tessellate.core.overlay import runner
+runner.OverlayRunner.start = lambda self, timeout=10.0: False
+sys.argv = ["tessellate", "--desktop", "--hidden-relaunch"]
+from tessellate.__main__ import main
+main()
+"""
+
+
+def check_companion_card() -> str:
+    """The fallback card in the real app: see-through, no taskbar button, and the log says why it is used (L-general-2760)."""
+    port = 8778
+    data = data_folder(desktop_companion=True, close_to_tray=False)
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+    u = user32()
+    python = str(ROOT / ".venv" / "Scripts" / "python.exe")
+    with (OUT / "companion-card.log").open("w") as log:
+        subprocess.Popen([python, "-c", CARD_APP], cwd=ROOT, env=env, stdout=log, stderr=log)
+        window = wait_for(main_window, 120, "a main window titled Tessellate")[0]
+        wait_for(lambda: health(port), 60, "the server answering /health")
+        time.sleep(8)
+        u.ShowWindow(window[0], 6)  # minimised: the companion is due
+        card = wait_for(lambda: windows_of(title="Tessellate companion"), 60, "the companion's card")[0]
+        time.sleep(8)  # its page draws
+        ex = u.GetWindowLongW(card[0], -20) & 0xFFFFFFFF
+        need(ex & 0x80 and not ex & 0x40000, f"the card has a taskbar button: extended style {ex:#x}")
+        box = rect_of(card[0])
+        shot("companion-card", (box[0] - 40, box[1] - 40, box[2] + 40, box[3] + 40))
+        up = grab(box)
+        u.ShowWindow(card[0], 0)
+        time.sleep(0.5)
+        bare = grab(box)
+        u.ShowWindow(card[0], 8)  # shown again, without the focus
+        need(drawn_box(up, bare), "the card draws nothing")
+        w, h = up.size
+        spots = [(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)]
+        solid = [p for p in spots if max(abs(a - b) for a, b in zip(up.getpixel(p), bare.getpixel(p), strict=True)) > 12]
+        need(not solid, f"the card is not see-through at {solid} of {w}x{h}: {[up.getpixel(p) for p in solid]}")
+        said = re.search(r"the overlay could not start \((.+?)\), using the card window instead", logs_of(data))
+        need(said, "the log does not say why the card is used")
+    end_app(port)
+    return f"the real app's card {w}x{h}: its four corners show the desktop, tool window without a taskbar button; the log says {said[1]!r}"
+
+
+def signed_in(port: int):  # noqa: ANN201
+    """A caller for the app on `port`, signed in with the checks' password: path in, JSON out."""
+    import http.cookiejar
+
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    base = f"http://127.0.0.1:{port}"
+
+    def ask(path: str, body: dict | None = None):  # noqa: ANN202
+        data = json.dumps(body).encode() if body is not None else None
+        with opener.open(urllib.request.Request(base + path, data=data, headers={"Content-Type": "application/json"}), timeout=60) as r:
+            return json.load(r)
+
+    first = bool(ask("/auth/status").get("setup_required"))
+    token = ask("/auth/setup" if first else "/auth/unlock", {"password": PASSWORD}).get("token")
+    if token:
+        opener.addheaders = [("X-Auth-Token", token)]
+    return ask
+
+
+def check_setup_packages() -> str:
+    """Setup with two packages asked for: the app installs them at its first start, as one job the bell shows (757, 767)."""
+    wanted = ["documents", "pdfpages"]
+    setup = max((ROOT / "dist" / "installer").glob("Tessellate-Setup-*.exe"), key=lambda p: p.stat().st_mtime)
+    folder = Path(tempfile.mkdtemp()) / "Tessellate"
+    done = subprocess.run(
+        [str(setup), "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", f"/DIR={folder}", f"/EXTRAS={','.join(wanted)}"], timeout=600,
+    )
+    need(done.returncode == 0, f"Setup exited {done.returncode}")
+    roaming = Path(os.environ["APPDATA"])
+    picks = [p for p in roaming.glob("*/pending-extras.txt") if p.read_text(encoding="utf-8").strip() == ",".join(wanted)]
+    need(len(picks) == 1, f"Setup left the picks in {picks}, not in one data folder")
+    FOLDERS.append(picks[0].parent)
+    port = 8779
+    env = {k: v for k, v in os.environ.items() if k != "TESSELLATE_DATA_DIR"}
+    subprocess.Popen([str(folder / "Tessellate.exe"), "--desktop"], env=dict(env, TESSELLATE_PORT=str(port)), cwd=tempfile.gettempdir())
+    wait_for(lambda: health(port), 90, "the installed app answering /health")
+    ask = signed_in(port)
+    bell: set[str] = set()
+    steps: list[str] = []
+
+    def over() -> dict | None:
+        tasks = ask("/tasks")
+        bell.update(line for line in re.findall(r'"(Installing 2 packages[^"]*)"', json.dumps(tasks["tasks"])))
+        now = ask("/extras?sizes=false")
+        if now["step"] and now["step"] not in steps:
+            steps.append(now["step"])
+        items = now["bulk"].get("items") or []
+        return now if items and not now["bulk"]["running"] else None
+
+    ended = wait_for(over, 420, "the packages' job ending")
+    say(f"the bell showed {sorted(bell)}; steps {steps}")
+    here = {e["id"]: e["installed"] for e in ended["extras"] if e["id"] in wanted}
+    need(all(here.get(x) for x in wanted), f"not installed: {here}; {ended['bulk']}; {ended['log'][-5:]}")
+    need(bell, "the bell never listed the job")
+    need(len(steps) >= 2, f"the progress never moved: {steps}")
+    need(not picks[0].exists(), "the picks are still waiting after the install")
+    end_app(port)
+    return f"Setup's two picks installed at the first start; the bell showed {sorted(bell)[0]!r} through {len(steps)} steps; no pick left waiting"
 
 
 def check_overlay() -> str:
