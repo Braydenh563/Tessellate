@@ -22,7 +22,7 @@ _ABOUT = (
     (lazy_compile(
         r"\b(?:party|parties|cinema|movies?|film|theatre|theater|opera|ballet|musical|date with|takeaway|babysit(?:ting|ter)?|sunset)\b"
     ), range(1, 10), "pm"),
-    (lazy_compile(rf"\b(?:call|ring|phone|facetime|skype) {_KIN}\b"), range(5, 9), "pm"),
+    (lazy_compile(rf"\b(?:call|ring|phone|facetime|skype) {_KIN}\b"), range(5, 8), "pm"),
     (lazy_compile(r"\b(?:hallowe'?en|guy fawkes|(?:new year'?s?|christmas|xmas) eve)\b"), range(5, 9), "pm"),
 )
 #: "Email the band about the gig at 9", "buy glasses before the party": a job done for the evening, not the evening.

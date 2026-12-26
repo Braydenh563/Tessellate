@@ -446,17 +446,18 @@
 
     //: The reminder's repeat for those days, and back again (null for a rule this form has no days for).
     //: `rest` is what else the rule says (days left out, a last day), set in Reminders: kept when the alarm changes.
-    const REST = /;(?:X-SKIP|UNTIL)=[^;]*/g;
-    const restOf = (rule) => (rule?.match(REST) || []).join("") || undefined;
-
     function repeat(days, rest) {
       if (!days.length) return "none";
       if (rest) return `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}${rest}`;
       return days.length === 7 ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}`;
     }
 
+    function restOf(rule) {
+      return (rule?.match(/;(?:X-SKIP|UNTIL)=[^;]*/g) || []).join("") || undefined;
+    }
+
     function daysOf(full, at) {
-      const rule = full?.replace(REST, "");
+      const rule = full?.replace(restOf(full) ?? "", "");
       if (!rule || rule === "none") return [];
       if (rule === "daily" || rule === "FREQ=DAILY") return [0, 1, 2, 3, 4, 5, 6];
       if (rule === "weekly" || rule === "FREQ=WEEKLY") return [at.getDay()];
@@ -486,12 +487,12 @@
       return `${day} at ${face(new Date(at))}, in ${left}`;
     }
 
-    return { next, repeat, daysOf, daysWords, when, face, local, hhmm };
+    return { next, repeat, daysOf, restOf, daysWords, when, face, local, hhmm };
   })();
 
   //: And the list: what each press does to the reminder and the row.
   Object.assign(utilityOps.alarm, (() => {
-    const { next, repeat, daysOf, local, hhmm } = utilityOps.alarm;
+    const { next, repeat, daysOf, restOf, local, hhmm } = utilityOps.alarm;
     //: Bumped by every write, so a read that started before one is taken again.
     let writes = 0;
     const space = () => String(activeSpaceId());
