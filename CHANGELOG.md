@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tags: the list under a tags box never covers Save (on a phone it did, so the press took a tag), and Enter or the keyboard's Done on an empty box closes it.
 - Timeline: a document whose first line is its title shows the line after it (and one that is only a title no longer says it is empty); a plain board opens as a board, not as a map.
 - Design: the design guide gained the rules behind the coming clean-up: the frame is quieter than the page, the accent only for the main button, what is chosen and links, rows at rest show a name and one line, every page shares one frame, nothing is said twice.
 - Constellation: each category is a figure of its own shape in its own place, which a new note no longer reshuffles; a brighter star is a newer note; a long name is never cut by the sky's edge, and a phone's sky has no empty row.

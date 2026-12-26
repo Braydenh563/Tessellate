@@ -892,6 +892,7 @@ button.map-chip:focus-visible {
 }
 .tag-suggest {
   position: fixed;
+  margin: 0; /* the card's own would lift it off the field when anchored above */
   display: flex;
   flex-direction: column;
   padding: 0;
