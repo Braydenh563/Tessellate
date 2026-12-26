@@ -374,7 +374,7 @@
     book.labelsPriority = 0;
     //: Only the ranked head becomes items (L-graph-97), and no dot off the canvas is named (audit c3).
     const seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX).filter((node) => beside || seen(node));
-    return { items: [], at: 0, seatable, labelRank, forceHits, landmarkIds };
+    return { items: [], made: 0, at: new Map(), seatable, labelRank, forceHits, landmarkIds };
   }
 
   //: A name's own place: its treemap cell, beside its dot (the plate clears the dot at any zoom), or under it.
@@ -387,10 +387,11 @@
 
   //: The queue's names as boxes, or null when `pause` says the slice is spent: `held` keeps the queue and
   //: the place reached. Cutting and measuring a few hundred names was one 98 ms task on 3,000 notes settling.
+  //: `held.at` takes where each named dot stood when its box was made, which `gcSeatMoved` carries the box from.
   function gcLabelItems(f, labelled, drawn, book, size, beside, held = {}, pause = () => false) {
     const { s, k } = f;
     if (!held.items) {
-      Object.assign(held, gcLabelQueue(f, labelled, drawn, book, beside), { stood: new Map() });
+      Object.assign(held, gcLabelQueue(f, labelled, drawn, book, beside));
       if (pause()) return null;
     }
     const { items, seatable, labelRank, forceHits, landmarkIds } = held;
@@ -410,11 +411,11 @@
       if (pause()) return null;
     }
     const rooms = held.rooms;
-    let done = held.at;
+    let done = held.made;
     for (const node of seatable) {
       if (done-- > 0) continue;
-      held.at += 1;
-      held.stood.set(node.id, [node.x, node.y]);
+      held.made += 1;
+      held.at.set(node.id, [node.x, node.y]);
       let text = GC.gcLabelText(node, s, rooms && rooms.get(node));
       // `measureText` is cheap but not free at a few hundred labels a frame,
       // and the answer only changes when the text or the zoom does. The zoom
@@ -465,7 +466,7 @@
         rest,
       });
       //: Asked after every name: one with a room cut not counted yet walks every preview (`gcLabelTail`).
-      if (held.at < seatable.length && pause()) return null;
+      if (held.made < seatable.length && pause()) return null;
     }
     return items;
   }
@@ -583,8 +584,7 @@
       job.held ||= {};
       job.items = gcLabelItems(f, job.labelled, job.drawn, job.book, job.size, job.beside, job.held, pause);
       if (!job.items) return false;
-      //: Where each named dot stood as its box was made (the dots move between slices); `gcSeatMoved` carries from it.
-      job.at = job.held.stood;
+      job.at = job.held.at;
       if (pause()) return false;
     }
     if (!job.discs) {

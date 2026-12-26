@@ -243,6 +243,7 @@
     { id: "unlink-library", group: "Library", icon: "ph:link-break", label: "Unlink from the library", keys: "", surface: "board", needs: "libraryLinked", run: () => ensureModule("boardSide").then(() => wbFmtState.libraryMore.copies.unlink()) },
     { id: "save-branch", group: "Library", icon: "ph:tree-structure", label: "Save this branch to the library…", keys: "Ctrl+Shift+S", surface: "map", needs: "topic", run: () => wbSaveBranchToLibrary() },
     { id: "boundary-set", group: "Edit", icon: "ph:selection", label: "Draw a boundary round the selected topics", keys: "", surface: "map", needs: "topicset", run: () => wbMapLazy.boundaryDraw() },
+    { id: "join-loose", group: "Edit", icon: "ph:tree-structure", label: "Make loose cards branches", keys: "", surface: "map", run: () => ensureModule("boardFloats").then(() => wbFloats.offer()) },
     { id: "fold-level-1", group: "View", icon: "ph:list-dashes", label: "Show the trunks only", keys: "Alt+1", surface: "map", run: () => wbMapFoldToLevel(1) },
     { id: "fold-level-2", group: "View", icon: "ph:list-dashes", label: "Show two levels", keys: "Alt+2", surface: "map", run: () => wbMapFoldToLevel(2) },
     { id: "fold-level-3", group: "View", icon: "ph:list-dashes", label: "Show three levels", keys: "Alt+3", surface: "map", run: () => wbMapFoldToLevel(3) },

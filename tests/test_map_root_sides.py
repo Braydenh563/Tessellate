@@ -45,7 +45,8 @@ def _run(body: str):
     source = frontend_text("whiteboard-map.js") + frontend_text("whiteboard-map-record.js")  # L-whiteboard-49: the Undo-recorded commands moved to whiteboard-map-record.js
     match = re.search(r"^function wbMapFreshPlace\(row, parent\) \{.*?^\}", source, re.S | re.M)
     assert match, "wbMapFreshPlace is gone from whiteboard-map.js"
-    out = subprocess.run(["node", "-e", STUBS + match.group(0) + body], capture_output=True, text=True, check=True).stdout
+    trunk = re.search(r"^function wbMapPlaceTrunk\(.*?^\}", source, re.S | re.M)
+    out = subprocess.run(["node", "-e", STUBS + trunk.group(0) + "\n" + match.group(0) + body], capture_output=True, text=True, check=True).stdout
     return json.loads(out)
 
 
@@ -71,3 +72,13 @@ const b = { id: 5, parent_id: 3, x: 0, y: 0, width: 200 }; wbMapFreshPlace(b, NO
 process.stdout.write(JSON.stringify([a.x < 124, b.x > 676]));
 """)
     assert got == [True, True]
+
+
+def test_the_first_topic_starts_in_the_middle_of_the_view():
+    got = _run("""
+const wbViewCentre = () => [700, 450];
+NODES = [];
+const first = { id: 9, parent_id: null, x: 0, y: 0, width: 100 }; wbMapFreshPlace(first, null);
+process.stdout.write(JSON.stringify([first.x, first.y]));
+""")
+    assert got == [650, 430], "at the board's zero it stood in the corner under the sidebar"

@@ -204,8 +204,6 @@ async function renderSkillsDashboard() {
   );
   workers.append(workersHead, workersHint, masterRow, jobsHint, workersRow);
   workers.open = false;
-  container.appendChild(workers);
-
   // --- the skills themselves --------------------------------------------------
   //: The search box is markup now, in this sub-tab's dock, because a Library
   //: sub-tab's search belongs in its head row beside the title like the other
@@ -228,7 +226,14 @@ async function renderSkillsDashboard() {
   // Appended *outside* the grid: the previous version put its empty state
   // inside a grid whose cards went somewhere else entirely, so an empty
   // library rendered as a blank page.
-  container.append(grid, empty);
+  //: That no model is connected is said once, above the list (DESIGN.md), not on each card.
+  const offline = document.createElement("div");
+  offline.id = "skills-offline";
+  offline.className = "ai-offline-note notice hidden";
+  offline.dataset.offlineLine = "Needs a model: most skills here.";
+  //: The workers are set once and left, so they follow the skills.
+  container.append(offline, grid, empty, workers);
+  renderAiOfflineNotice(offline, offline.dataset.offlineLine);
 
   skillCardsCache = skills.map((skill) => ({ skill, lastRun: lastRuns.get(skill.name) }));
   renderSkillCards(search ? search.value : "");
@@ -291,6 +296,8 @@ async function renderSkillLogs() {
     clear.disabled = !skillLogs.length;
     clear.title = skillLogs.length ? "Clear this log" : "Nothing to clear yet";
   }
+
+  $("skills-sidebar")?.restFolded?.(!skillLogs.length);
 
   if (!skillLogs.length) {
     logList.innerHTML =

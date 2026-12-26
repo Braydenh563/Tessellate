@@ -26,6 +26,45 @@
     box.prepend(head);
   }
 
+  //: **A pane does not say its name twice** (L-ui-modernisation-8250): the chosen row of the list beside it
+  //: (the jump list on a phone) already does, so the pane's first h3 is marked `.jump-echo` and clipped, still a
+  //: heading to a screen reader. An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
+  //: Below 820px a title with its '?' stays: the '?' sits right after the words it explains (DESIGN.md).
+  const narrowPane = matchMedia("(max-width: 819.98px)");
+  narrowPane.addEventListener("change", () => window.echoSettingsPaneTitle?.(currentSettingsSection));
+  function echoSettingsPaneTitle(name) {
+    //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
+    //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
+    const head = document.querySelector(`#settings-${CSS.escape(name)} h3`);
+    const label = document.querySelector(`#settings-nav [data-section="${CSS.escape(name)}"]`)?.textContent.trim().toLowerCase();
+    const want = head && !head.closest("summary") && !(narrowPane.matches && head.parentElement.querySelector(":scope > [data-help-for]"))
+      && head.textContent.trim().toLowerCase() === label && head;
+    for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
+    want && want.classList.toggle("jump-echo", true);
+  }
+
+  //: The head of a pane stands over its jump row (L-ui-modernisation-8250), so what is under it keeps clear of it:
+  //: the width of what the head still shows, as `--pane-head-w`. Watched, so "Collapse all" or "Reset 2 changes"
+  //: arriving moves the room with it. Call again after adding a control to the head.
+  const headRoom = new WeakMap();
+  function watchPaneHead(box) {
+    const dock = box?.querySelector(":scope > .dock.settings-pane-title");
+    if (!dock) return;
+    let job = headRoom.get(box);
+    if (!job) {
+      job = {
+        read: () => [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
+          .reduce((sum, el) => sum + (el.offsetWidth ? el.offsetWidth + 8 : 0), 0),
+        write: (width) => {
+          box.classList.toggle("pane-head-over", width > 0);
+          observeSize.vars(box, { "--pane-head-w": `${width}px` });
+        },
+      };
+      headRoom.set(box, job);
+    }
+    for (const el of dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")) observeSize(el, job);
+  }
+
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
   //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
@@ -265,6 +304,8 @@
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
     if (!help || !slot || !slot.checkVisibility()) return null;
+    //: A clipped head (`fold-echo`) has no slot to stand over: the '?' keeps the group's corner, from the stylesheet.
+    const clipped = slot.closest("summary").offsetWidth <= 2;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
@@ -274,9 +315,9 @@
     const top = `${(at.top - box.top) / scale}px`;
     const left = `${(at.left - box.left) / scale}px`;
     return () => {
-      help.style.top = top;
-      help.style.left = left;
-      help.style.right = "auto";
+      help.style.top = clipped ? "" : top;
+      help.style.left = clipped ? "" : left;
+      help.style.right = clipped ? "" : "auto";
     };
   }
 
@@ -441,7 +482,7 @@
         $("currency-rates-save").addEventListener("click", () => saveCurrencyRates());
         $("currency-rates-update").addEventListener("click", () => updateCurrencyRates());
         $("currency-rates-bank").addEventListener("click", () => saveCurrencyRates({ bank: true }));
-        $("currency-rates-reset").addEventListener("click", () => saveCurrencyRates({ reset: true }));
+        $("currency-rates-reset").addEventListener("click", () => resetCurrencyRates());
       }
       try {
         currencyRatesPaint(await apiJson("/utilities/rates", { silent: true }));
@@ -494,10 +535,38 @@
       }
     }
 
-    //: Save rates; `reset` is Back to built-in rates, `bank` drops the person's own where the bank has one.
-    async function saveCurrencyRates({ reset = false, bank = false } = {}) {
+    //: Back to built-in rates: each rate of the person's own, and the bank's as one, can be kept.
+    async function resetCurrencyRates() {
+      try {
+        const before = await apiJson("/utilities/rates", { silent: true });
+        const items = Object.keys(before.own).map((code) => ({
+          key: code, label: `${code}, your rate`, detail: `${before.rates[code]} from ${saidDay(before.own[code])}`,
+        }));
+        if (before.bank) items.push({ key: "bank", label: "The European Central Bank's rates", detail: `From ${saidDay(before.bank.date)}` });
+        const picked = await askReset("Back to built-in rates", items, { same: "These are already the built-in rates." });
+        if (!picked) return;
+        currencyRatesWrong("");
+        let after;
+        if (picked.length === items.length) after = await writeCurrencyRates("", "DELETE");
+        else {
+          const table = structuredClone(before.table);
+          for (const code of picked) {
+            delete table.rates?.[code];
+            delete table.dates?.[code];
+          }
+          if (picked.includes("bank")) delete table.bank;
+          after = await writeCurrencyRates("/table", "PUT", { table });
+        }
+        currencyRatesUndo("Back to built-in rates", "Currency rates reset.", before, after);
+      } catch (error) {
+        currencyRatesWrong(error.message);
+      }
+    }
+
+    //: Save rates; `bank` drops the person's own where the bank has one.
+    async function saveCurrencyRates({ bank = false } = {}) {
       const status = $("currency-rates-status");
-      const typed = !reset && !bank;
+      const typed = !bank;
       const parsed = typed ? currencyRatesParse($("currency-rates-text").value) : {};
       if (parsed.error) return currencyRatesWrong(parsed.error, "currency-rates-text");
       if (typed && !$("currency-rates-date").value) return currencyRatesWrong("Say the date your rates are from.", "currency-rates-date");
@@ -510,12 +579,10 @@
         const before = await apiJson("/utilities/rates", { silent: true });
         const over = currencyRatesOver(before);
         const rates = bank ? Object.fromEntries(Object.keys(before.own).filter((code) => !over.includes(code)).map((code) => [code, before.rates[code]])) : parsed.rates;
-        const after = reset
-          ? await writeCurrencyRates("", "DELETE")
-          : await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
-        const [label, message] = reset
-          ? ["Back to built-in rates", "Currency rates are the built-in ones."]
-          : bank ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`] : ["Save currency rates", "Saved the currency rates."];
+        const after = await writeCurrencyRates("", "PUT", { date: typed ? $("currency-rates-date").value : today(), rates });
+        const [label, message] = bank
+          ? ["Use the bank's rates", `${over.join(", ")} now ${over.length === 1 ? "uses" : "use"} the European Central Bank's rates.`]
+          : ["Save currency rates", "Saved the currency rates."];
         currencyRatesUndo(label, message, before, after);
       } catch (error) {
         currencyRatesWrong(error.message);
@@ -533,5 +600,5 @@
   }
 
   openSettingsModal.section = sectionAhead; //: the one the gear opens on, made ready with the window
-  Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection: openSettingsSection, renderJobOverview });
+  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection: openSettingsSection, renderJobOverview });
 })();

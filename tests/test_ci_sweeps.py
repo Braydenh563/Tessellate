@@ -13,6 +13,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 SWEEPS = ROOT / "scratchpad" / "ui-sweeps"
 
@@ -91,6 +93,37 @@ def test_a_long_sweep_runs_as_shards_each_well_under_the_timeout() -> None:
         assert secs <= 240, name  # seconds per run
 
 
+def test_the_runs_that_time_nothing_share_the_box_and_the_rest_run_alone(tmp_path: Path) -> None:
+    """L-general-7501: the job was 30 minutes a slice, one sweep after another on
+    a 4-core runner. Two shared runs overlap, each on its own lane's server; a
+    timed one starts only when both are done; a red one is still named."""
+    import shutil
+    import subprocess
+
+    if shutil.which("node") is None:
+        pytest.skip("node is not installed")
+    sweeps = tmp_path / "scratchpad" / "ui-sweeps"
+    sweeps.mkdir(parents=True)
+    (tmp_path / "scripts").mkdir()
+    shutil.copy(ROOT / "scripts" / "ci_sweeps.sh", tmp_path / "scripts")
+    (sweeps / "serve.sh").write_text("exit 0\n", encoding="utf-8")
+    (sweeps / "stable.txt").write_text("errors 9s\nfontmatrix 9s\nanimcost 9s\n", encoding="utf-8")
+    stub = (
+        "const fs = require('fs'); const name = require('path').basename(__filename, '.js');\n"
+        "const log = (w) => fs.appendFileSync('seen', `${name} ${w} ${Date.now()} ${process.env.BASE}\\n`);\n"
+        "log('start'); setTimeout(() => { log('end'); process.exit(name === 'fontmatrix' ? 1 : 0); }, 1500);\n"
+    )
+    for name in ("errors", "fontmatrix", "animcost"):
+        (sweeps / f"{name}.js").write_text(stub, encoding="utf-8")
+    done = subprocess.run(["bash", "scripts/ci_sweeps.sh"], cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 1 and "failed: fontmatrix" in done.stdout, done.stdout + done.stderr
+    seen = {(a, b): (int(c), d) for a, b, c, d in (line.split() for line in (tmp_path / "seen").read_text().splitlines())}
+    assert seen["errors", "start"][0] < seen["fontmatrix", "end"][0]
+    assert seen["fontmatrix", "start"][0] < seen["errors", "end"][0]
+    assert seen["errors", "start"][1] != seen["fontmatrix", "start"][1]
+    assert seen["animcost", "start"][0] >= max(seen["errors", "end"][0], seen["fontmatrix", "end"][0])
+
+
 def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:
     """The whole list is over an hour of runs, so CI runs it as SLICES jobs:
     `SLICE=k/n` keeps the k-th share, balanced by each line's seconds. The
@@ -103,10 +136,13 @@ def test_the_slices_split_the_runs_and_each_fits_the_job() -> None:
     n = len(re.search(r"slice: \[([0-9, ]+)\]", job).group(1).split(","))
     assert f"SLICE: ${{{{ matrix.slice }}}}/{n}" in job
     assert "ui-sweep-logs-${{ matrix.slice }}" in job  # one artifact per slice
+    script = (ROOT / "scripts" / "ci_sweeps.sh").read_text(encoding="utf-8")
+    shared = re.search(r'^SHARED=" (.*) "$', script, re.M).group(1).split()
+    lanes = int(re.search(r'^LANES="\$\{LANES:-(\d+)\}"$', script, re.M).group(1))
     got = []
     for k in range(1, n + 1):
         part = _plan(env={"SLICE": f"{k}/{n}"})
-        assert sum(secs[r[0]] for r in part) <= 35 * 60, (k, part)
+        assert sum(secs[r[0]] / (lanes if r[0] in shared else 1) for r in part) <= 25 * 60, (k, part)
         got += part
     assert sorted(map(tuple, got)) == sorted(map(tuple, runs))
 

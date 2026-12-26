@@ -63,7 +63,8 @@
     const want = sourceTerms(sentence);
     if (!want.size) return null;
     const units = sourceUnits(content);
-    const near = Number.isInteger(start) && Number.isInteger(end) ? units.filter((u) => u.start < end && u.end > start) : [];
+    const [from, to] = [start, end].map((place) => (Number.isInteger(place) ? textPlace(String(content || ""), place) : null));
+    const near = from !== null && to !== null ? units.filter((u) => u.start < to && u.end > from) : [];
     const best = (list) => {
       let found = null;
       for (const unit of list) {

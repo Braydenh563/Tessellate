@@ -488,9 +488,10 @@
     //: where it could say which forty words of note 4. The card is the
     //: place for it rather than a tooltip: it is already the thing that
     //: says what this source is, and a tooltip cannot hold a paragraph.
+    const held = entry?.content || "";
     const passage =
       Number.isInteger(g.start) && Number.isInteger(g.end) && g.end > g.start
-        ? (entry?.content || "").slice(g.start, g.end)
+        ? held.slice(textPlace(held, g.start), textPlace(held, g.end))
         : "";
     if (passage) {
       for (const name of ["mouseenter", "focus"]) {

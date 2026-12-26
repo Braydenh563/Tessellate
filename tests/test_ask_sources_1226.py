@@ -26,6 +26,8 @@ def run(expression: str):
         pytest.skip("node is not installed")
     #: The page's one reader of a task line, the boot script's own block.
     lists = (ROOT / "frontend" / "js" / "markdown.js").read_text().split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
+    places = (ROOT / "frontend" / "js" / "chat-attach.js").read_text(encoding="utf-8")
+    lists += places[places.index("function textPlace(") : places.index("//: A toggle that is on says so")]
     script = (
         lists + "\nglobalThis.window = { AnswerKit: {} }; globalThis.lazyScript = () => {}; globalThis.onViewportResize = () => {}; globalThis.document = { addEventListener() {} }; globalThis.plainText = (t) => t;\n"
         f"require({json.dumps(str(SOURCE))});\n"

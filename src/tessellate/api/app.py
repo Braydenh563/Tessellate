@@ -959,14 +959,14 @@ def _warm_routes(app) -> None:
                 lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
             asyncio.run(app(scope, receive, send))
             warm_static(rest=afterunlock.hold_for_calm)
-            _warm_words()
+            _warm_code()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
     jobs.thread("route warm", warm)
 
 
-def _warm_words() -> None:
+def _warm_code() -> None:
     """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
     topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
     the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
@@ -977,7 +977,7 @@ def _warm_words() -> None:
         return
     spelling.warm_in_background()
     with afterunlock.turn():
-        warm_reads.words()
+        warm_reads.warm_code()
     with afterunlock.turn():
         taxonomy.topic_hits("golf and a dentist")
 

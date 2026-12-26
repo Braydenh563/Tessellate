@@ -162,5 +162,5 @@ def test_the_word_warm_up_reads_no_note_and_leaves_the_notes_to_the_unlock(monke
     from tessellate.ai import warm_reads
 
     monkeypatch.setitem(warm_reads._DONE, "ran", False)
-    warm_reads.words()
+    warm_reads.warm_code()
     assert warm_reads._DONE["ran"] is False
