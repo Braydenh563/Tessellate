@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from tests import _js_scope
-from tests._app_js import index_html_text, frontend_text
+from tests._app_js import index_html_text, frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -32,7 +32,7 @@ def test_a_thread_is_a_counted_filter_chip():
 
 
 def test_the_bundle_loads_it_after_ask_compose_and_answer_kit_calls_it():
-    app = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    app = lazy_modules_source()
     assert re.search(r'askCompose: \[[^\]]*"/js/ask-compose\.js", "/js/ask-digest\.js", "/js/ask-browser\.js"\]', app)
     kit = frontend_text("answer-kit.js")
     assert "digestMore.threads(support.threads)" in kit

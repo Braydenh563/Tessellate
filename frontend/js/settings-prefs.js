@@ -117,9 +117,12 @@ async function renderPrefs() {
     if (el.options.length !== regions.length + 1 || regions.some((r, i) => el.options[i + 1].value !== r.value)) {
       el.replaceChildren(new Option("Most states (default)", ""), ...regions.map((r) => new Option(r.name, r.value)));
     }
-    el.value = regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "";
+    //: A bare country is one named for "except bank holidays" where the browser gives none: shown, so it can be cleared.
+    const named = /^[A-Z]{2}$/.test(prefsCache.holiday_region || "") && !regions.length ? prefsCache.holiday_region : "";
+    if (named) el.add(new Option(new Intl.DisplayNames([], { type: "region" }).of(named), named));
+    el.value = named || (regions.some((r) => r.value === prefsCache.holiday_region) ? prefsCache.holiday_region : "");
     el.onchange = (event) => setPreference("holiday_region", event.target.value);
-    el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length);
+    el.closest("#pref-holiday-region-row")?.classList.toggle("hidden", !regions.length && !named);
   });
   paintUserMarks();
   //: The fields now hold what the server holds, so nothing is unsaved: this
@@ -321,7 +324,7 @@ function syncEmbeddingPickerState(offline) {
   //: An empty select says nothing: with Ollama off it drew as a blank 46px
   //: box beside a pale Apply button. It names why it is empty instead.
   if (!picker.options.length || picker.options[0].dataset.placeholder) {
-    const note = down ? "Needs Ollama running" : "No embedding models installed";
+    const note = down ? "Needs Ollama running" : "No {name:searchModels|low} installed";
     let option = picker.options[0];
     if (!option) {
       option = document.createElement("option");
@@ -329,7 +332,7 @@ function syncEmbeddingPickerState(offline) {
       option.dataset.placeholder = "1";
       picker.appendChild(option);
     }
-    option.textContent = note;
+    appName.put(option, note);
   }
   picker.title = down
     ? "Ollama is not running"

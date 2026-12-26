@@ -6,6 +6,8 @@ file at a time, and documents.js calls setDocView at its top level (page error
 "setDocView is not defined", documents.js:235). It waits for the whole library bundle."""
 from pathlib import Path
 
+from tests._app_js import lazy_modules_source
+
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
@@ -16,5 +18,5 @@ def test_the_view_never_fetches_documents_js_alone():
 
 
 def test_surface_precedes_documents_js_in_the_bundle():
-    bundle = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    bundle = lazy_modules_source()
     assert bundle.index('"/js/documents-surface.js"') < bundle.index('"/js/documents.js",')

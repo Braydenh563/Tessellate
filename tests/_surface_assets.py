@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tessellate.core import names
+
 FRONTEND_DIR = Path(__file__).resolve().parents[1] / "frontend"
 SURFACES_DIR = FRONTEND_DIR / "surfaces"
 
@@ -34,8 +36,15 @@ def inline_surfaces(page: str) -> str:
     return _FETCHED.sub(
         lambda m: (
             m.group(1)
-            + (FRONTEND_DIR / m.group(2).lstrip("/")).read_text(encoding="utf-8")
+            + named((FRONTEND_DIR / m.group(2).lstrip("/")).read_text(encoding="utf-8"))
             + m.group(3)
         ),
         page,
     )
+
+
+def named(markup: str) -> str:
+    """Markup with its names written in, as `appName.dress` leaves it for a person on the plain ones (names.js)."""
+    for part, attribute in (("title", "title"), ("label", "aria-label"), ("about", "aria-description")):
+        markup = re.sub(rf'data-say-{part}="([^"]*)"', lambda m, a=attribute: f'{m[0]} {a}="{names.fill(m[1])}"', markup)
+    return re.sub(r'(<[^<>]*\bdata-say="([^"]*)"[^<>]*>)(?=</)', lambda m: m[1] + names.fill(m[2]), markup)

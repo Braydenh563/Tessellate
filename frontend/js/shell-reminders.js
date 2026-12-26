@@ -898,7 +898,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
-    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
+    .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
@@ -1060,7 +1060,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);

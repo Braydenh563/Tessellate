@@ -21,7 +21,7 @@ from tessellate.ai.promises_read import MINE, THEIRS, who_key
 from tessellate.api import routes_entities
 from tessellate.entry import meeting_people
 from tessellate.entry import people_names as said
-from tessellate.repo import contacts, other_names
+from tessellate.repo import contact_relations, contacts, other_names
 from tessellate.repo import entities as entities_repo
 
 #: Rows of each on the page; the pages they come from list them all.
@@ -116,7 +116,7 @@ def _in_common(session: Session, page: dict) -> list[dict]:
 def between(session: Session, page: dict) -> dict:
     """`page` with `meetings`, `promises`, `named_with` and `in_common`."""
     if page["locked"]:
-        return {**page, "meetings": [], "promises": [], "named_with": [], "in_common": []}
+        return {**page, "meetings": [], "promises": [], "named_with": [], "in_common": [], "relations": [], "relation_kinds": []}
     names = [page["name"], page.get("entity_name") or "", *page["also_called"]]
     return {
         **page,
@@ -124,6 +124,8 @@ def between(session: Session, page: dict) -> dict:
         "promises": open_promises(session, names),
         "named_with": _named_with(session, page["entity_id"]),
         "in_common": _in_common(session, page),
+        "relations": contact_relations.listing(session, contacts.get(session, page["id"])),
+        "relation_kinds": contact_relations.kinds(),
     }
 
 
@@ -139,6 +141,7 @@ WAYS = {
     "note": "Named in the same note",
     "event": "Same event",
     "promise": "Same promise",
+    "linked": "Linked by you",
 }
 #: A hub's own words, then a line to it: `{v}` the value, `{n}` the people, `{o}` the others.
 _HUB_SAYS = {
@@ -228,9 +231,14 @@ def _promise_groups(session: Session, people: list[_Person]) -> list[_Group]:
     return groups
 
 
+def _linked_groups(session: Session, people: list[_Person]) -> list[_Group]:
+    pairs = contact_relations.open_pairs(session, {p.contact.id for p in people})
+    return [_Group("linked", f"linked:{a}:{b}", said_as, [a, b]) for a, b, said_as in pairs]
+
+
 def _groups(session: Session, people: list[_Person]) -> list[_Group]:
     traits = [g for g in _trait_groups(people) if len(g.members) > 1]
-    return [*traits, *_event_groups(session, people), *_promise_groups(session, people)]
+    return [*traits, *_event_groups(session, people), *_promise_groups(session, people), *_linked_groups(session, people)]
 
 
 def _named_pairs(session: Session, people: list[_Person]) -> Counter:
@@ -257,6 +265,8 @@ def _pair_why(way: str, values: list[str]) -> str:
         return f"Both in “{values[0]}”" if count == 1 else f"In {count} events together"
     if way == "promise":
         return "In the same promise" if count == 1 else f"In {count} promises together"
+    if way == "linked":
+        return values[0]
     said = {"company": "Both work at {}", "tag": "Both tagged {}", "email": "Both have email at {}", "address": "Same address: {}", "field": "Both have {}"}
     return said[way].format(", ".join(values))
 

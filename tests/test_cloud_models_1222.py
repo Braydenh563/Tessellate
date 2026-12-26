@@ -12,7 +12,7 @@ import pytest
 from tessellate.ai import cloud_models, model_manager, ollama_client, openai_client
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.ai.openai_client import OpenAICompatClient
-from tessellate.core import deps
+from tessellate.core import deps, names
 
 SAID = [{"role": "user", "content": "a private thought"}]
 REMOTE = "https://ollama.com:443"
@@ -82,7 +82,7 @@ def test_nothing_is_sent_to_a_cloud_model(sent, client, way, model):
     with pytest.raises(OllamaError) as refused:
         WAYS[way](CLIENTS[client](), model)
     assert not sent
-    assert model in str(refused.value) and "Keep Atlas on this machine" in str(refused.value)
+    assert model in str(refused.value) and names.say("keepAtlas") in str(refused.value)
 
 
 @pytest.mark.parametrize("client", CLIENTS)

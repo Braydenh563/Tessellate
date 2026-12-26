@@ -25,7 +25,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
-from tessellate.ai import event_times
+from tessellate.ai import event_times, recognise_reminders, repeat_exceptions
 from tessellate.core import ics_series, ics_zones, ring_times
 
 #: A bigger file is not a reminders export; the cap keeps a stray upload of a
@@ -71,7 +71,9 @@ class IcsReminder:
     #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
     skips: str | None = None
     override_id: int | None = None
-    #: This app's own export says the repeat was the word "monthly".
+    #: This app's own export names the stored repeat when an RRULE cannot say it, and the RRULE it wrote beside it.
+    own_rule: str = ""
+    own_written: str = ""
     was_monthly: bool = False
     #: The zones the file describes itself, by TZID (one dict for the whole file).
     zones: dict = field(default_factory=dict)
@@ -268,6 +270,9 @@ def _apply_ours(event: IcsReminder, name: str, value: str) -> bool:
         event.override_id = _own_id(value)
     elif name == "X-TESSELLATE-REPEAT":
         event.was_monthly = value.lower() == "monthly"
+        event.own_rule = value if recognise_reminders.STORED_RULE.fullmatch(value) else ""
+    elif name == "X-TESSELLATE-RRULE":
+        event.own_written = value.upper()
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.lower()
     else:
@@ -405,7 +410,7 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if event.instead_of:  # one time of a series, on its own
         event.rule, event.own_id, event.once = "", event.override_id, event.from_here_on
         return ""
-    if not (event.rule or event.added):
+    if not (event.rule or event.added) or _own_repeat(event, anchor, others, local, now):
         return ""
     start = event.due_at
     series, cut, out = _series(event, anchor, others, local, now, work)
@@ -421,6 +426,25 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if event.recurring != "none":
         event.skips = _skips(event, out, anchor, others, local, now)
     return ""
+
+
+def _own_repeat(event: IcsReminder, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> bool:  # noqa: ANN001
+    """This app's own series, put back as it was stored while the file's RRULE is still the one written for it; False
+    otherwise. The file's EXDATEs hold the holidays too, which the rule leaves out by itself, so only the days it would
+    have rung on are kept as skips."""
+    if not (event.own_id and event.own_rule and event.rule == event.own_written):
+        return False
+    event.recurring = event.own_rule
+    #: "The 28th to the 31st, the last of them" and "the last day" both name the day the repeat means.
+    days = re.search(r"BYMONTHDAY=([\d,-]+)", event.own_written)
+    if days and event.recurring.startswith("FREQ=MONTHLY") and "BYMONTHDAY" not in event.recurring:
+        day = 31 if days[1] == "-1" else int(days[1].split(",")[-1])
+        event.repeat_day = day if day > 28 else None
+    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others)]}
+    parts = dict(part.split("=", 1) for part in event.recurring.split(";"))
+    kept = event_times.skipped(_skips(event, out, anchor, others, local, now))
+    event.skips = event_times.kept_skips({day: to for day, to in kept.items() if to or not repeat_exceptions.skipped(day, parts)})
+    return True
 
 
 def _skips(event: IcsReminder, out: set, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> str | None:  # noqa: ANN001

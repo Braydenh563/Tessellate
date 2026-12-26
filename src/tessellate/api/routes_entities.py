@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
@@ -172,7 +173,7 @@ PAGE_MONTHS = 24
 PAGE_MONTH_NOTES = 3
 PAGE_LINKS = 12
 #: A markdown task line, the shape the editor writes (`entry/meetings.py`).
-_TASK = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\][ \t]*(.*)$")
+_TASK = re.compile(task_line.head() + r"[ \t]*(.*)$")
 
 
 def _names_line(line: str, names: people_names.Names) -> bool:
