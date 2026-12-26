@@ -15,6 +15,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
 - Keyboard: deleting or archiving a chat moves focus to the next chat.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
+- Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Chat, Ask, the popup agent and the Guide each answer a question about your notes or about the app, say which they used (From your notes, From the app), and offer the other when either could fit. The Guide opens its list of help topics.

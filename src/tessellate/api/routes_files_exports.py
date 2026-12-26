@@ -1,6 +1,6 @@
 """File routes for the exports folder, media renames and captions, saving a picture to the library and reading a picture: the rest of the files routes.
 
-Moved out of `routes_files.py` whole (L-world-class-914, a pure move); `routes_files.router` includes this module's router, so the paths and the gate (`ROUTER_ROWS`) are the ones they had. Names tests patch on `routes_files` are read through it (`_base`).
+`routes_files.router` includes this module's router, so the paths and the gate (`ROUTER_ROWS`) are the ones they had. Names tests patch on `routes_files` are read through it (`_base`).
 """
 
 from __future__ import annotations
