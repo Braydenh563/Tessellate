@@ -738,5 +738,6 @@
     return items;
   }
 
-  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, focusTodaySeconds, renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
+  Object.assign(window, { adaptPace, dashActionRow, dashQuickItems, focusChime, focusTodaySeconds });
+  Object.assign(window, { renderFocusTimerWidget, renderRandomNoteWidget, renderTagCloudWidget });
 })();

@@ -261,7 +261,9 @@ def _things(sheet: Sheet) -> Built:
 def _space(sheet: Sheet) -> Built:
     """What the pictures, files and recordings take, and the largest of them."""
     figures = [sheet.figure("storage", "of pictures, files and recordings")]
-    listed = [{"kind": item.kind, "id": item.id, "title": item.title, "side": size(item.weight)} for item in sorted(sheet.desk.items("storage", sheet.period), key=lambda one: (-one.weight, str(one.id)))[:5] if item.weight] if sheet.wants("largest") else []
+    held = sheet.desk.items("storage", sheet.period) if sheet.wants("largest") else []
+    large = [item for item in sorted(held, key=lambda one: (-one.weight, str(one.id)))[:5] if item.weight]
+    listed = [{"kind": item.kind, "id": item.id, "title": item.title, "side": size(item.weight)} for item in large]
     return [], figures, [], [{"key": "largest", "title": "Largest", "rows": listed} if len(listed) > 1 else None]
 
 
@@ -360,4 +362,5 @@ def quiet_categories(desk: Desk, least: int, days: int) -> list[tuple[datetime, 
         held[name] = held.get(name, 0) + 1
         if item.at:
             last[name] = max(item.at, last.get(name, item.at))
-    return sorted((at, name, held[name]) for name, at in last.items() if held[name] >= least and name != stats_book.UNCATEGORISED and (desk.now - at).days >= days)
+    kept = [name for name in last if held[name] >= least and name != stats_book.UNCATEGORISED]
+    return sorted((last[name], name, held[name]) for name in kept if (desk.now - last[name]).days >= days)

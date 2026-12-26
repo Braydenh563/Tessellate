@@ -69,7 +69,8 @@ function dashDayBars(rows, one, says) {
   chart.className = "dash-day-bars";
   chart.setAttribute("role", "img");
   const peak = Math.max(...rows.map((row) => row.value), 1);
-  const named = rows.map(({ label, value }) => [new Date(`${label}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }), nounCount(value, one)].join(", "));
+  const day = (label) => new Date(`${label}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const named = rows.map(({ label, value }) => `${day(label)}, ${nounCount(value, one)}`);
   chart.setAttribute("aria-label", `${says}: ${named.join("; ")}`);
   rows.forEach(({ label, value }, i) => {
     const bar = document.createElement("span");

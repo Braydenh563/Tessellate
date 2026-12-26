@@ -370,7 +370,8 @@ def _promises(book: Book, session: Session, state: str) -> list[Item]:
 def _opened(book: Book, session: Session) -> None:
     """How often each note was opened, a row for each note and day (`entry/opens.py`), and all the times one was used:
     opened, or read for an answer (`Entry.access_count`), which has no days."""
-    days = [(note, date.fromisoformat(day), n) for note, day, n in session.execute(select(EntryOpen.entry_id, EntryOpen.day, EntryOpen.count)) if note in book.facts]
+    rows = session.execute(select(EntryOpen.entry_id, EntryOpen.day, EntryOpen.count))
+    days = [(note, date.fromisoformat(day), n) for note, day, n in rows if note in book.facts]
     book.put("opened", (Item("note", note, datetime.combine(day, time(12), book.zone), note, n or 0) for note, day, n in sorted(days, key=lambda row: row[1])))
     used = dict(session.execute(select(Entry.id, Entry.access_count).where(Entry.access_count > 0)).all())
     book.put("used", (replace(item, weight=used[item.id]) for item in book.all("notes") if item.id in used))
@@ -559,7 +560,10 @@ def value(thing: Thing, found: list[Item]) -> int:
 
 
 #: Every table a list is read from: a write to any of them is a new book.
-_READ = (Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem, Document, Attachment, MediaUpload, Recording, Conversation, EntryOpen, ReviewCard)
+_READ = (
+    Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem,
+    Document, Attachment, MediaUpload, Recording, Conversation, EntryOpen, ReviewCard,
+)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}
 _BOOKS_MAX = 4
 
