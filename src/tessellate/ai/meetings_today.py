@@ -21,10 +21,6 @@ def among(meetings: list[Meeting], day: date) -> list[Meeting]:
     return sorted((m for m in meetings if m.starts.date() == day), key=lambda m: m.starts)
 
 
-def on(session: Session, day: date) -> list[Meeting]:
-    return among(meeting_people.every(session), day)
-
-
 def is_its_own(session: Session, reminder, meetings: list[Meeting]) -> bool:  # noqa: ANN001
     """Whether a reminder is one of these meetings' own, which its row already says."""
     return any(reminder.entry_id == m.id and meeting_reminder.is_of(reminder, m.content) for m in meetings)
@@ -38,24 +34,25 @@ def _time(meeting: Meeting) -> str:
     return f"{meeting.starts:%H:%M}" if ":" in meeting.at else ""
 
 
-def _still_open(session: Session, meeting: Meeting) -> str:
-    last = meeting_people.last_time(meeting, people.known(session), meeting_people.every(session))
+def _still_open(meeting: Meeting, directory: people.Directory, every: list[Meeting]) -> str:
+    last = meeting_people.last_time(meeting, directory, every)
     left = [task_lines.said(a["text"]) for a in shape.action_items(last.content) if not a["done"]] if last else []
     more = f", and {len(left) - OPEN_SHOWN} more" if len(left) > OPEN_SHOWN else ""
     return f". Still open from last time: {'; '.join(left[:OPEN_SHOWN])}{more}" if left else ""
 
 
-def briefing(session: Session, meetings: list[Meeting]) -> list[str]:
+def briefing(session: Session, meetings: list[Meeting], every: list[Meeting]) -> list[str]:
     """The briefing's part: a line each, with its time, who is coming and what the last one left open."""
     if not meetings:
         return []
-    rows = [f"- [{m.title}](#/notes/{m.id}){', ' + _time(m) if _time(m) else ''}{_who(m)}{_still_open(session, m)}" for m in meetings]
+    directory = people.known(session)
+    rows = [f"- [{m.title}](#/notes/{m.id}){', ' + _time(m) if _time(m) else ''}{_who(m)}{_still_open(m, directory, every)}" for m in meetings]
     return ["**Meetings today**", *rows]
 
 
 def digest(session: Session, day: date, most: int) -> list[dict]:
     """The dashboard's lines: each meeting's title opens its note."""
-    meetings = on(session, day)
+    meetings = among(meeting_people.every(session), day)
     lines = [
         {"part": "meetings", "kind": "meeting", "links": [m.title], "source": {"entry_id": m.id},
          "text": f"{m.title}{' at ' + _time(m) if _time(m) else ''}{_who(m)}."}

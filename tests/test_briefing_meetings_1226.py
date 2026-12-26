@@ -6,7 +6,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tessellate.ai import briefing
+from tessellate.ai import briefing, meetings_today
+from tessellate.entry import meeting_people, people
 from tests._clock import pin_clock
 
 NOW = datetime(2026, 12, 28, 8, 0)
@@ -85,3 +86,16 @@ def test_another_reminder_is_said_on_the_day_and_time_the_user_set_it(client, se
     assert "Bring the maps" not in _said(session)
     said = briefing.compose(session, NOW.replace(day=29), NOW)[1]
     assert "**Due today**\n- Bring the maps (09:00)" in said and "Overdue" not in said
+
+
+def test_the_meetings_are_read_once_however_many_the_day_holds(client, session, monkeypatch):
+    for hour in (9, 10, 11):
+        client.post("/meetings", json={"title": f"Sync {hour}", "when": f"2026-12-28 {hour:02d}:00", "attendees": ["Sam"]})
+    reads = []
+    every, known = meeting_people.every, people.known
+    monkeypatch.setattr(meeting_people, "every", lambda s: reads.append("meetings") or every(s))
+    monkeypatch.setattr(people, "known", lambda s: reads.append("people") or known(s))
+    for run in (lambda: meetings_today.digest(session, NOW.date(), 4), lambda: briefing.compose(session, NOW, NOW - timedelta(days=1))):
+        reads.clear()
+        run()
+        assert reads.count("meetings") == 1 and reads.count("people") <= 1, reads

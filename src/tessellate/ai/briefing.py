@@ -102,7 +102,7 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
         .order_by(Entry.updated_at.desc())
         .limit(50)
     ).all()
-    out = meetings_today.briefing(session, meetings)
+    out = meetings_today.briefing(session, meetings, every)
     if today:
         out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
     if overdue:
