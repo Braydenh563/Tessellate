@@ -198,7 +198,7 @@ blend.side = () => {
     if (e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
   });
-  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Filter";
+  for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Search";
   return side;
 };
 
@@ -206,25 +206,18 @@ blend.side = () => {
 blend.menu = (opener, fill) => {
   const was = $("blend-more-menu");
   if (was) return was.hidePopover();
-  const menu = blend.el("div", "blend-more-menu");
+  const items = [];
+  let group = 1;
+  fill((icon, word, real) => real && items.push({ label: `${icon.replace("ph ph-", "ph:")} ${word}`, group, disabled: Boolean(real.disabled), run: () => real.disabled || (menu.hidePopover(), real.click()) }), () => group++);
+  //: The rows, their arrow keys and typing to one are the app's menu; the popover, its look and its place are the blend's.
+  const menu = kebabMenu(items, opener.textContent.trim() || "More").querySelector(".action-menu");
+  menu.className = "blend-more-menu";
   menu.id = "blend-more-menu";
   menu.popover = "auto";
-  menu.setAttribute("role", "menu");
-  fill((icon, word, real) => {
-    if (!real) return;
-    const b = blend.el("button", "", blend.el("i", icon), word);
-    b.type = "button";
-    b.disabled = Boolean(real.disabled);
-    b.setAttribute("role", "menuitem");
-    b.addEventListener("click", () => (menu.hidePopover(), real.click()));
-    menu.append(b);
-  }, () => menu.append(document.createElement("hr")));
-  menu.addEventListener("keydown", (e) => {
-    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-    e.preventDefault();
-    const all = [...menu.querySelectorAll("button:enabled")];
-    all.at((all.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)) % all.length)?.focus();
-  });
+  for (const row of menu.querySelectorAll(".menu-item")) row.classList.remove("menu-item", "menu-item-unavailable");
+  for (const line of menu.querySelectorAll(".menu-sep")) line.replaceWith(document.createElement("hr"));
+  //: The app's Escape closes its own menus, and keeps the popover from closing itself.
+  menu.addEventListener("keydown", (e) => e.key === "Escape" && menu.hidePopover());
   menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), opener.focus()));
   document.body.append(menu);
   menu.showPopover();
@@ -232,7 +225,7 @@ blend.menu = (opener, fill) => {
   const r = opener.getBoundingClientRect();
   if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto", transformOrigin: "bottom left" });
   else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto", transformOrigin: "top right" });
-  menu.querySelector("button:enabled")?.focus();
+  menu.querySelector('button:not([aria-disabled="true"])')?.focus();
 };
 //: Everything the two bars held as a picture, by its name.
 blend.more = (opener) => blend.menu(opener, (put, rule) => {

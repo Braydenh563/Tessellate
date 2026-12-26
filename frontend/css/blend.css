@@ -441,7 +441,7 @@
   :root[data-design="blend"] .blend-more-menu > button:hover {
     background: color-mix(in srgb, var(--ink) 9%, transparent);
   }
-  :root[data-design="blend"] .blend-more-menu > button:disabled {
+  :root[data-design="blend"] .blend-more-menu > button[aria-disabled="true"] {
     opacity: 0.45;
   }
   :root[data-design="blend"] .blend-more-menu i {
