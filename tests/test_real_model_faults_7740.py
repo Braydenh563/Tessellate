@@ -42,7 +42,7 @@ def handed(ai_client, fake_ollama, monkeypatch):
 def test_what_a_named_person_was_paid_is_read_from_the_note_on_them(handed, ask):
     sent = handed(ask)
     #: The app reads "charged 85 pounds" as money paid and hands over the sum with its note.
-    assert "You paid £85, going by Plumber" in sent, sent[-600:]
+    assert "You paid Sam £85" in sent and "going by Plumber" in sent, sent[-600:]
     assert "210 cm" not in sent and "1150 pounds" not in sent, "a sofa and the rent say nothing of Sam"
 
 
@@ -225,6 +225,8 @@ UNTOLD = "Your notes hold amounts, but I could not tell which were spent on the 
     (PAID, "You paid Sam £85, going by your Plumber note.", True),
     (PAID, "Based on the app's logic, you paid £85.", False),
     (PAID, "You paid £85. The notes don't mention Sam directly, but the link is clear.", False),
+    (PAID, "You paid £85 for a service, but there is no mention of Sam at all.", False),
+    (PAID, "You paid the plumber £85, so I can't tell you what went to Sam.", False),
     (UNTOLD, "I can't tell from your notes which amounts were for the new tyres.", True),
     (UNTOLD, "The app has already worked out exactly how much you paid for the new tyres.", False),
     (UNTOLD, "It is in the data block.", False),

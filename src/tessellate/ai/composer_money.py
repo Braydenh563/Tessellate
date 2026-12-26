@@ -398,6 +398,15 @@ def _note_name(view) -> str:  # noqa: ANN001
     return f"“{bare}…”" if cut else bare
 
 
+def _payee(asked: str, item: Item) -> str:
+    """"Sam " when the person asked about is named beside the amount, so the sum says who it went to: a small model given
+    "You paid £85, going by Plumber" answered that no note mentions Sam."""
+    for name in re.findall(r"\b[A-Z][\w'-]+", asked):
+        if re.search(rf"\b{re.escape(name)}\b.*\b(?:charged|billed)\b|\b(?i:paid|gave) {re.escape(name)}\b", item.sentence.text):
+            return f"{name} "
+    return ""
+
+
 def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, float]:
     """The total said once, by note or by label within one note, and the total."""
     by_note: dict[str, float] = {}
@@ -408,7 +417,7 @@ def _spent_line(items: list, symbol: str, on: str, when: str) -> tuple[str, floa
     if len(items) == 1:
         name = next(iter(by_note))
         what = "" if items[0].label == name else on if re.search(r"\byou\b", items[0].label, re.I) else f" for {items[0].label}"  # a clause label: the asked thing
-        return f"You paid {_money(symbol, total)}{what}, going by {name}.", total
+        return f"You paid {_payee(on, items[0])}{_money(symbol, total)}{what}, going by {name}.", total
     if len(by_note) == 1:
         by_label: dict[str, float] = {}
         for item in items:

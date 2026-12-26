@@ -586,7 +586,9 @@ def _denies_facts(prose: str, facts: str, question: str) -> bool:
 
 #: The app's workings named in a reply: the person sees one answer, not a block the app handed over.
 _WORKINGS = re.compile(r"\b(?:the |this )?app(?:'s)? (?:logic|has|have|already|says?|worked|calculated|solved)\b|\b(?:data|facts?) ?blocks?\b|\bthe ?block\b", re.I)
-_NOTES_LACK = re.compile(r"\b(?:notes?|notebook|records?) (?:\w+ )?(?:do not|does not|don't|doesn't|never) (?:\w+ )?(?:mention|say|tell|show|include|list|give|contain|cover|specify|record)\b", re.I)
+_NOTES_LACK = re.compile(
+    r"\b(?:notes?|notebook|records?) (?:\w+ )?(?:do not|does not|don't|doesn't|never) (?:\w+ )?(?:mention|say|tell|show|include|list|give|contain|cover|specify|record)\b"
+    r"|\bno (?:mention|record)\b|\b(?:can't|cannot|can not|couldn't|unable to) (?:\w+ )?(?:tell|say|find|determine|confirm)\b", re.I)
 
 
 def _talks_round(prose: str, facts: str, question: str) -> bool:
