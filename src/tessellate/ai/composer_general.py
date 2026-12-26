@@ -16,6 +16,7 @@ from tessellate.ai import (
     composer_advise,
     composer_ask_apart,
     composer_asked,
+    composer_blanks,
     composer_code_said,
     composer_code_table,
     composer_details,
@@ -671,6 +672,16 @@ def _told_with_its_facts(question: str, today: datetime.date, seed: str) -> Gene
     if urgent(question) is not None or not (held := composer_occasion.answer(question, today, seed) or composer_weighed.answer(question)):
         return None
     return General(held[0], held[1], read(question, seed).object)
+
+
+def with_their_notes(made: General, question: str, today: datetime.date, seed: str, holding) -> General:  # noqa: ANN001
+    """A draft with what a note says put where it left a blank; `holding` gives the notes' texts for a name."""
+    if made.kind != "draft" or not (name := composer_blanks.wanted(question, made.text)):
+        return made
+    texts = holding(name)
+    if asked := composer_blanks.likes(question, name, texts) if "poem" in question.lower() else "":
+        return answer(asked, today, seed) or made
+    return replace(made, text=composer_blanks.owed(made.text, name, texts))
 
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:

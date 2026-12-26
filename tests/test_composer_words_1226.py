@@ -240,3 +240,59 @@ def test_what_no_note_holds_gets_no_verdict(client, session, ask):
     _notes(client, DAYS)
     said = _ask(client, ask)["text"]
     assert not said.startswith(("No.", "Yes", "Only just")) and "allergic" not in said, said
+
+
+@pytest.mark.parametrize(
+    "ask, has",
+    [
+        ("fix the grammar: we was going to booked it but she didnt had cash", "We were going to book it but she didn't have cash."),
+        ("fix the grammar: they wants to planned a trip", "to plan a trip"),
+        ("fix the grammar: he didnt went and i need to sent it", "didn't go and I need to send it"),
+        ("make this more polite: send the invoice by Monday or there will be trouble", "send the invoice by Monday?"),
+        ("rewrite politely: return my drill tonight or else", "return my drill tonight?"),
+        ("make this nicer: pay me by the 3rd or i'll have to report you", "pay me by the 3rd?"),
+        ("write an out of office for 4-5 march", "away from 4 to 5 March and will be back on Monday 8 March"),
+        ("write an out of office from 12 to 13 april", "back on Wednesday 14 April"),
+        ("write a text cancelling lunch because the car broke down", "Sorry, I need to cancel lunch because the car broke down."),
+        ("write a message cancelling drinks as i have a cold", "cancel drinks because I have a cold"),
+        ("write a thank you note to uncle raj for the atlas", "Dear Uncle Raj"),
+        ("write a message asking Sara for the 30 pounds", "Hi Sara,"),
+        ("write an email to Ms Adler saying the shower has stopped working", "Repair request"),
+        ("write a birthday poem for my gran who loves knitting", "knitting"),
+        ("write a birthday poem for my gran who loves knitting", "way it lights your face"),
+    ],
+)
+def test_a_rewrite_or_a_piece_says_what_the_ask_gives(ask, has):
+    assert has in _general(ask), _general(ask)
+
+
+@pytest.mark.parametrize(
+    "ask, keeps",
+    [
+        ("rewrite politely: call the bank or post the form", "or post the form"),
+        ("fix the grammar: i want to bed early", "to bed"),
+        ("write a letter cancelling my dinner club membership", "membership"),
+    ],
+)
+def test_what_is_no_threat_or_plan_is_left_alone(ask, keeps):
+    assert keeps in _general(ask), _general(ask)
+
+
+OWED = ["Lending\nOmar owes me £18 for the train. I owe Mei £5.", "Gran\nGran loves crosswords and hates fuss."]
+
+
+def test_the_sum_and_the_reason_come_from_the_note(client, session):
+    _notes(client, OWED)
+    said = _ask(client, "write a message asking omar for the money he owes me")["text"]
+    assert "Hi Omar," in said and "£18 for the train" in said, said
+
+
+def test_nothing_is_filled_that_no_note_says(client, session):
+    _notes(client, OWED)
+    said = _ask(client, "write a message asking mei for the money she owes me")["text"]
+    assert "[amount]" in said and "£" not in said, said
+
+
+def test_a_poem_takes_what_they_like_from_a_note(client, session):
+    _notes(client, OWED)
+    assert "crosswords" in _ask(client, "write a birthday poem for gran")["text"]

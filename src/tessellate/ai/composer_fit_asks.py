@@ -39,7 +39,8 @@ def _say(out, line: str, view, sentence) -> None:  # noqa: ANN001
 def _in_date(out, thing: str, where: str, views: list) -> bool:  # noqa: ANN001
     """The day it runs out against the day the trip starts, both as the notes give them."""
     last = thing.split()[-1]
-    ends = [(v, s, d) for v in views for s in v.sentences if last in s.text.lower() and (mark := _ENDS.search(s.text)) and (d := _DAY.search(s.text, mark.end()))]
+    ends = [(v, s, d) for v in views for s in v.sentences
+            if last in s.text.lower() and (mark := _ENDS.search(s.text)) and (d := _DAY.search(s.text, mark.end()))]
     named = [v for v in views if re.search(rf"\b{re.escape(where)}\b", " ".join([v.title or "", *(s.text for s in v.sentences)]), re.I)]
     trips = [(v, s, d) for v in named for s in v.sentences if not _ENDS.search(s.text) and (d := _DAY.search(s.text))]
     when = lambda d: d[0][0].lower() + d[0][1:] if d["part"] else d[0]  # noqa: E731  ("late October", mid-sentence)

@@ -58,8 +58,9 @@ def _poem(said: str) -> str | None:
         return None
     loves = _listed(found["loves"])[:4]
     kin = found["kin"].capitalize()
-    age = f"{found['age']} years, and look at you,  \nstill the one we come to see." if found["age"] else "Here's a verse to say out loud  \nthe things we ought to say."
-    return "\n\n".join([f"## For {kin}", f"{age}", *map(_verse, loves), f"Happy {'birthday, ' if found['age'] else 'days, '}{kin}.  \nWith all our love."])
+    born = bool(found["age"] or re.search(r"\bbirthday\b", said, re.I))
+    age = f"{found['age'] + ' years' if found['age'] else 'Another year'}, and look at you,  \nstill the one we come to see." if born else "Here's a verse to say out loud  \nthe things we ought to say."
+    return "\n\n".join([f"## For {kin}", f"{age}", *map(_verse, loves), f"Happy {'birthday, ' if born else 'days, '}{kin}.  \nWith all our love."])
 
 
 def _toast(said: str) -> str | None:

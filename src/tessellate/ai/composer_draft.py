@@ -396,7 +396,7 @@ def riddle(ask: Ask) -> str | None:
 
 _LETTER = (
     r"\be-?mails?\b|\bletter\b|\bmessage\b|\bsms\b|\btext (?:to|my|him|her|"
-    r"them|telling|asking|saying|reminding|thanking|inviting)\b|\bnote to\b|\b(?:thank[- ]?you|sick) (?:note|card)\b|\bresignation\b"
+    r"them|telling|asking|saying|reminding|thanking|inviting|cancel(?:ling)?)\b|\bnote to\b|\b(?:thank[- ]?you|sick) (?:note|card)\b|\bresignation\b"
     r"|\bcomplaint\b|\bapology\b|\binvit(?:ation|e)\b|\bcondolences?\b|"
     r"\bcongratulations\b|\breferee\b|\breference request\b|\bleave request\b|\bsick day\b"
     r"|\b(?:farewell|goodbye|new year|get well) (?:message|note|card|wish)|\bhappy new year\b|\bout[- ]of[- ]office\b|\bspeech\b(?! about)|"

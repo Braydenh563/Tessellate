@@ -5,12 +5,14 @@ A fact that was not given is a short [square-bracket] blank and never made up, b
 
 from __future__ import annotations
 
+import datetime
 import re
 import zlib
 from dataclasses import dataclass
 
 from tessellate.ai import composer_told
-from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY
+from tessellate.core import config
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER, WEEKDAY_ANY, WEEKDAYS_LOWER
 
 #: The most of the person's own words that is ever echoed back in one part.
 CAP = 200
@@ -207,7 +209,7 @@ def relation(ask: Ask) -> str:
 def name_of(ask: Ask) -> str:
     """A person's name: after "to", "for" or the asking verb, or after the relation ("my friend Sam")."""
     for pattern in (
-        r"\b(?:to|for|email|text|message|tell|thank|thanking|invite|congratulate|dear) (?=(?!my |the |our )([A-Za-z][a-z'-]{1,20})\b)",
+        r"\b(?:to|for|email|text|message|tell|ask|asking|thank|thanking|invite|congratulate|dear) (?=(?!my |the |our )([A-Za-z][a-z'-]{1,20})\b)",
         r"\bmy (?:[a-z]+ )?(?:friend|colleague|boss|teacher|landlord|neighbour|mate|brother|sister) ([A-Z][a-z'-]{1,20})\b",
     ):
         for found in re.finditer(pattern, ask.text):
@@ -248,6 +250,9 @@ def greeting(ask: Ask) -> str:
         lead = "Dear" if ask.has(r"\bformal\b|\bletter\b") or who in ("landlord", "professor", "client") else "Hi"
         return f"{lead} {name}"
     hello = _RELATIONS.get(who, "Hi [name]")
+    #: "aunt meera": the relation and their name are what they are called.
+    if who in ("aunt", "uncle", "auntie", "grandma", "grandpa", "cousin") and (known := re.search(rf"\b{who} (?!(?:for|about|that|to|saying|and|who|on|in|please)\b)([a-z][a-z'-]{{1,20}})\b", ask.low)):
+        return f"Dear {who.capitalize() + ' ' if who != 'cousin' else ''}{known[1].capitalize()}"
     if ask.has(r"\bformal\b"):
         return hello.replace("Hi ", "Dear ", 1).replace("Hey ", "Dear ", 1)
     return hello
@@ -388,12 +393,33 @@ def _new_year(ask: Ask) -> Letter:
 _COVERS = re.compile(r"\b(?:and )?([A-Z][a-z'-]{1,20}) (?:covers|is covering|will (?:cover|handle|deal with|look after)|is handling|handles|looks after) (?:the |my )?([\w ]{3,30}?)(?=$|[,.]| and\b| while\b)")
 
 
+#: "21-22 january", "from 3 to 7 May": the days away, so the day back is the next working one after the last.
+_SPAN_AWAY = re.compile(rf"\b(?P<first>\d{{1,2}})(?:st|nd|rd|th)?(?: (?P<m1>{'|'.join(MONTHS_LOWER)}))? ?(?:-|\u2013|to|until|and) ?(?P<last>\d{{1,2}})(?:st|nd|rd|th)? (?P<m2>{'|'.join(MONTHS_LOWER)})\b", re.I)
+
+
+def _back_after(found: re.Match) -> tuple[str, str]:
+    """(the days away as said, the first working day after them)."""
+    today = config.loaded_user_now().date()
+    month = MONTHS_LOWER.index(found["m2"].lower()) + 1
+    try:
+        last = datetime.date(today.year, month, int(found["last"]))
+        last = last.replace(year=last.year + 1) if last < today else last
+    except ValueError:
+        return "", ""
+    back = last + datetime.timedelta(days=1)
+    while back.weekday() > 4:
+        back += datetime.timedelta(days=1)
+    first = f"{found['first']}{' ' + found['m1'].capitalize() if found['m1'] else ''}"
+    return f"from {first} to {int(found['last'])} {found['m2'].capitalize()}", f"{WEEKDAYS_LOWER[back.weekday()].capitalize()} {back.day} {MONTHS_LOWER[back.month - 1].capitalize()}"
+
+
 def _away(ask: Ask) -> Letter:
-    until = ask.when() or "[return date]"
+    days, back = _back_after(span) if (span := _SPAN_AWAY.search(ask.text)) else ("", "")
+    until = back or ask.when() or "[return date]"
     cover = (ask.find(r"\b(?:go(?:es)?|contact|speak|talk|ask|email|call|ring|directed|sent?|forwarded)(?: \w+){0,2}? (?:to )?([a-z][a-z'-]{1,20})$") or ask.find(r"\burgent\b.*?\b(?:to|contact|ask|email|call|ring) ([a-z][a-z'-]{1,20})\b") or ask.find(r"\b(?:contact|email|call|ring) (?!me\b|my\b|us\b|the\b|for\b)([a-z][a-z'-]{1,20})\b") or "[name]").removeprefix("to ")
     cover = cover if cover.startswith("[") else upper_first(cover)
     body = [
-        f"Thanks for your message. I'm away at the moment and will be back on {until}.",
+        f"Thanks for your message. I'm away {days or 'at the moment'} and will be back on {until}.",
         f"I'll reply when I return. If it's urgent, please contact {cover} at [email].",
     ]
     if found := _COVERS.search(ask.text):
@@ -401,9 +427,17 @@ def _away(ask: Ask) -> Letter:
     return Letter("Out of office", body, "Kind regards", "Hello")
 
 
+#: What is called off with a friend, as against a subscription ended with a company.
+_PLANS = r"(?:dinner|lunch|brunch|breakfast|drinks|coffee|plans|catch[- ]?up|meet[- ]?up|visit|date|cinema|movie night|game|walk)(?!\s+(?:club|membership|subscription|plan|delivery|box))"
+
+
 def _cancel(ask: Ask) -> Letter:
     what = ask.find(r"\bcancel(?:ling)? (?:my |the |our |a |an )?([\w ]{3,40}?)(?= because| as\b| from\b| on\b|$|[,.])") or "[what you're cancelling]"
     why = reason(ask)
+    if plan := re.search(rf"\b{_PLANS}\b", what, re.I):
+        when = f" {ask.when()}" if ask.when() else ""
+        sorry = [f"Sorry, I need to cancel {plan[0].lower()}{when}{f' because {why}' if why else ''}.", "Can we find another time?"]
+        return Letter(f"Cancelling {plan[0].lower()}", sorry, "Thanks")
     body = [
         f"I'd like to cancel my {what}, starting {ask.when() or 'as soon as possible'}{f', because {why}' if why else ''}.",
         ("Please confirm that it has been cancelled and that no further payments will be taken. My account details are [account or member number]."),
@@ -923,11 +957,12 @@ _KINDS = (
     (r"\bcongrat", _congrats),
     (
         r"\b(?:repair|landlord|landlady)\b.*\b(?:broken|leak|blocked|heater|heating|"
-        r"fix|repair|mould|no hot water|faulty)|\b(?:broken|leaking|faulty)\b|\brepair\b",
+        r"fix|repair|mould|no hot water|faulty)|\b(?:broken|leaking|faulty)\b|\brepair\b"
+        r"|\b(?:fan|boiler|heating|heater|oven|cooker|shower|toilet|tap|radiator|fridge|freezer|washing machine|dishwasher|lights?|window|lock|sink|drain|buzzer)\b.*\b(?:stopped working|not working|isn'?t working|won'?t (?:work|turn on|close|open|lock))\b",
         _repair,
     ),
     (r"\bapolog|\bsorry\b", _apology),
-    (r"\b(?:remind\w*|chas\w+)\b.*\b(?:pay|owe|invoice|rent|money)|\bpayment reminder\b|\bowes? me\b", _payment),
+    (r"\b(?:remind\w*|chas\w+)\b.*\b(?:pay|owe|invoice|rent|money)|\bpayment reminder\b|\bowes? me\b|\bask(?:ing)? [a-z]+ for (?:the |my )?(?:money|[£$€]\s?\d|\d+ (?:pounds|dollars|euros|bucks)\b)", _payment),
     (r"\bsay(?:ing)? no\b|\bdeclin|\bturn(?:ing)? down\b|\bcan(?:'t|not) make\b", _decline),
     (r"\binvit", _invite),
     (r"\bmeeting (?:request|invite)\b|\b(?:request|ask|set up|schedule|arrange)\w* .*\bmeeting\b|\bask\w* .*\bto meet\b", _meeting),

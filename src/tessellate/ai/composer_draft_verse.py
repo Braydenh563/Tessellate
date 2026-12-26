@@ -179,6 +179,9 @@ def _at_that_hour(ask: Ask, quad: list) -> bool:
 def poem(ask: Ask) -> str:
     subject = subject_of(ask)
     theme = theme_of(ask, subject) or _theme_for(ask, subject)
+    #: "A birthday poem for mum" is about the birthday, not a poem on mothers.
+    if ask.has(r"\bbirthday\b") and "birthday" in tables()["themes"]:
+        theme = "birthday"
     quads = _quads(theme, subject)
     wanted = _lines_wanted(ask)
     quads = _with_their_love(ask, theme, quads)
