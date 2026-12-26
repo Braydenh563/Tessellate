@@ -57,5 +57,7 @@ def test_search_terms_drop_only_the_askers_own_thinking():
 def test_the_capability_line_is_said_once_and_only_with_no_answer(client, session):
     manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
     session.commit()
-    assert _said(client, "what is the weather").count("I answer from your notes") == 1
+    #: Under an act the app has no tool for; the weather line says its own limit and no tour (L-chat-8503, "no stock lines").
+    assert _said(client, "order me a pizza").count("I answer from your notes") == 1
+    assert "I answer from your notes" not in _said(client, "what is the weather")
     assert "I answer from your notes" not in _said(client, "when is the dentist")

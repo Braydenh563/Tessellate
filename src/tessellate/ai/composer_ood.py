@@ -187,6 +187,12 @@ def _barely_shared(question: str, result: dict, notes: list[dict]) -> bool:
     return len(words) >= 3 and sum(1 for w in words if re.search(rf"\b{w}", shown)) <= 1
 
 
+def _says_any(question: str, result: dict, notes: list[dict]) -> bool:
+    """Whether the shown notes hold a word of what was asked for."""
+    shown = _shown_text(result, notes)
+    return any(re.search(rf"\b{w}", shown) for w in re.findall(r"[a-z]{3,}", question.lower()) if w not in _SMALL_WORDS | {"some", "any", "you", "please"})
+
+
 def _without_second_no(parts: list) -> list:
     """The answer with any paragraph after the first that only says nothing was found dropped:
     one fallback per answer, the lead's own line is the floor (L-chat-557)."""
@@ -214,6 +220,8 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
     if shown and found == "world" and _barely_shared(question, result, notes):
         #: "who won the world cup" is not near "1 cup flour": one shared word of three is no closest note (L-chat-470).
         shown, result = False, {**result, "grounding": [], "parts": [("template", PHRASES["ood_world"])]}
+    if shown and found == "act" and not _says_any(NOT_AN_ACT.sub("", " ".join(question.split()), count=1), result, notes):
+        shown, result = False, {**result, "grounding": []}  # "play some music" is not near a note on a guitar
     parts = _without_second_no(_lead_parts(found, shown, howto, result))
     #: What the app can do answers "order me a pizza"; under "who is Zed" it is a tour nobody asked for (L-chat-8503).
     if found == "act":

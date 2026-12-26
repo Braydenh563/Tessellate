@@ -9,6 +9,7 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises, promises_read
+from tessellate.core import task_line
 from tessellate.repo import promises as rows
 
 _SMALL = frozenset(
@@ -70,7 +71,7 @@ def said(content: str, quotes: list[str]) -> str:
     """`content` as it is handed to an answer: "(done)" after each job that is, a ticked box excepted, which says so."""
     for quote in quotes:
         at = content.find(quote)
-        if at < 0 or re.search(r"\[[xX]\][^\n]*$", content[:at]):
+        if at < 0 or task_line.DONE_TASK.match(content[content.rfind("\n", 0, at) + 1 : at]):
             continue
         end = at + len(quote.rstrip(" .!"))
         content = content[:end] + DONE + content[end:]

@@ -756,7 +756,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     own words when the note holds them, and lets go when they are another note's
     (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
-    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
+    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q) or composer_stands_alone.stands_alone(q):
         return _NOT_THIS
     if re.search(r"\b[A-Z][a-z]|\d", q[1:]) or rec.without_windows(q) != q or _PRONOUN.search(q):
         return _NOT_THIS
