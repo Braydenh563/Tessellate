@@ -255,7 +255,7 @@ MORE_TOPICS: list[dict] = [
             "- All looks lists every theme; chips list Calm, Warm, Cool, Vivid or High contrast ones.\n"
             "- To try a look first, press the eye on its card, then Apply or Cancel.\n"
             "- Random theme picks one; you can save your own. Show new looks lists more, still being tried.\n"
-            "- Export look and Import look move one between devices as JSON, with Undo.\n"
+            "- Export look and Import look move one as JSON.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, Accent per tab and Page background.\n"
             "- Dark mode palette gives dark mode its own.\n"
             "- Build a scheme makes your own palette, Yours, from a colour, a picture or words (rainy library).\n"

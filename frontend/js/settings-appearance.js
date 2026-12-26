@@ -761,7 +761,7 @@
     const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
     const worn = (key) => key !== "palette-own" || [appearancePref("palette"), appearancePref("palette-dark")].includes("own");
     //: What would show without it: a reset row left "normal" stored, and the note still counted it.
-    const usual = (key) => [own[key], themeValue(key) ?? (key in own ? null : APPEARANCE_DEFAULTS[key])];
+    const usual = (key) => [own[key], key in own ? themeValue(key) : themeValue(key) ?? APPEARANCE_DEFAULTS[key]];
     return OVERRIDABLE_KEYS.filter((key) => {
       const value = prefs.get(key, null);
       return value !== null && worn(key) && !usual(key).some((same) => same != null && String(same) === String(value));

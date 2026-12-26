@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FITS_AT_390 = {
     "activity-tabs",
     "wb-template-kind",
+    # The glass sample's One and Two (2026-12-26): 148 of 148 px at 390 and at 320.
+    "glass-sample-tabs",
     # Two words on the lock's card (2026-12-22): 343 of 343 px at 390, 273 of 273 at 320.
     "lock-forgot-kinds",
     "note-picker-sources",

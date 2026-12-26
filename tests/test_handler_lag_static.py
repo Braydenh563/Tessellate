@@ -279,7 +279,7 @@ def test_the_cards_of_appearance_are_built_once():
     swatches = src.split("function renderAppearance() {", 1)[1].split("renderCustomThemes();", 1)[0]
     assert "replaceChildren" not in swatches and "if (!holder.childElementCount) {" in swatches
     #: A card is a switch, so what it does is asked when it is pressed, not when it was built.
-    assert 'applyThemePreset(name === activeThemePreset() ? "" : name, true)' in src
+    assert 'chooseTheme(name === activeThemePreset() ? "" : name)' in src
 
 
 def test_the_timeline_s_day_goes_to_its_top_only_after_a_scroll():
