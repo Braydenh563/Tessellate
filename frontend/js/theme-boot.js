@@ -151,6 +151,11 @@ const LOOK = {
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
   // included, is kept.
+  //: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load.
+  for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
+    const held = localStorage.getItem(key);
+    if (held !== null && !CSS.supports("color", held)) localStorage.removeItem(key);
+  }
   const themePreset = localStorage.getItem("themePreset");
   const preset = THEMES[themePreset ?? "utilitarian"] || {};
   const pref = (key, fallback) =>

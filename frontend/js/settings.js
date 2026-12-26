@@ -681,7 +681,7 @@ function applyEffectiveAccent() {
   //: notebook's accent and goes through the same contrast-safe `accentTone` as a custom one.
   const tab = prefs.get("activeTab", null);
   const own = prefs.json("accent-tabs", {})[tab === "documents" ? "library" : tab];
-  const custom = (typeof own === "string" && hexRgb(own) ? own : null) || prefs.get("accent-custom", null);
+  const custom = [own, prefs.get("accent-custom", null)].find((v) => typeof v === "string" && hexRgb(v));
   // Only a *stored* accent is a deliberate choice; a theme never sets one.
   const chosen = prefs.get("accent", null);
   //: "indigo" is the stored name of Default, which is no accent: the palette's
@@ -1170,7 +1170,7 @@ function applyCustomAccent(hex) {
 
 function applyPageBackground(hex) {
   const root = document.documentElement;
-  if (hex) root.style.setProperty("--page", hex);
+  if (hex && CSS.supports("color", hex)) root.style.setProperty("--page", hex);
   else root.style.removeProperty("--page");
 }
 

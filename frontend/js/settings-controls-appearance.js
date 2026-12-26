@@ -336,12 +336,16 @@
       show(before);
     };
   };
-  const accent = wire("accent-custom");
-  accent.addEventListener("input", () => applyCustomAccent(accent.value));
-  accent.addEventListener("change", () => setCustomAccent(accent.value));
-  accent.colourSnapshot = storedColour("accent-custom", setCustomAccent);
   //: Words sit on the accent: the ink of the mode showing (it is toned for each mode on its own).
-  accent.colourJudge = { kind: "words", on: { light: accentInk(false), dark: accentInk(true) } };
+  const accentJudge = { kind: "words", on: { light: accentInk(false), dark: accentInk(true) } };
+  //: The value, snapshot and judge are the element's own: `wire` is a listener stub, so these wait for the pane.
+  onSurface("settings-appearance", () => {
+    const accent = $("accent-custom");
+    accent.addEventListener("input", () => applyCustomAccent(accent.value));
+    accent.addEventListener("change", () => setCustomAccent(accent.value));
+    accent.colourSnapshot = storedColour("accent-custom", setCustomAccent);
+    accent.colourJudge = accentJudge;
+  });
   wire("accent-custom-clear").addEventListener("click", () => setCustomAccent(null));
   //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
   function renderAccentTabs() {
@@ -384,7 +388,7 @@
       //: Previewed while the popover is dragged, written when it settles.
       input.addEventListener("input", () => { if (prefs.get("activeTab", null) === tab) applyCustomAccent(input.value); });
       input.addEventListener("change", () => { clear.hidden = false; save(tab, input.value); });
-      input.colourJudge = accent.colourJudge;
+      input.colourJudge = accentJudge;
       input.colourSnapshot = () => {
         const before = prefs.json("accent-tabs", {})[tab];
         return () => {
@@ -399,15 +403,17 @@
   }
   document.addEventListener("appearance-rendered", renderAccentTabs);
   renderAccentTabs();
-  const pageBg = wire("page-bg-custom");
-  pageBg.addEventListener("input", () => applyPageBackground(pageBg.value));
-  pageBg.addEventListener("change", () => {
-    prefs.set("page-bg", pageBg.value);
-    applyPageBackground(pageBg.value);
+  onSurface("settings-appearance", () => {
+    const pageBg = $("page-bg-custom");
+    pageBg.addEventListener("input", () => applyPageBackground(pageBg.value));
+    pageBg.addEventListener("change", () => {
+      prefs.set("page-bg", pageBg.value);
+      applyPageBackground(pageBg.value);
+    });
+    pageBg.colourSnapshot = storedColour("page-bg", applyPageBackground);
+    //: One colour for both themes, with the words of each written on it.
+    pageBg.colourJudge = { kind: "page", mode: "both" };
   });
-  pageBg.colourSnapshot = storedColour("page-bg", applyPageBackground);
-  //: One colour for both themes, with the words of each written on it.
-  pageBg.colourJudge = { kind: "page", mode: "both" };
   wire("page-bg-clear").addEventListener("click", () => {
     prefs.remove("page-bg");
     prefs.remove("page-bg-dark");

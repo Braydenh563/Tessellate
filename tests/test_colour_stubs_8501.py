@@ -1,0 +1,25 @@
+"""`wire(id)` in the settings controls is a listener stub, not the element (settings-controls.js).
+
+Held in a variable and given `.value` or a property, it reads `undefined` and the property never reaches the input:
+custom accent and page background saved nothing (and "undefined") that way. Behaviour: ui-sweeps/colourpicks.js.
+"""
+
+from pathlib import Path
+
+JS = Path(__file__).parent.parent / "frontend" / "js"
+
+
+def test_no_settings_control_holds_a_wire_stub_as_if_it_were_the_element():
+    held = [
+        f"{path.name}:{n}"
+        for path in sorted(JS.glob("settings-controls*.js"))
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if "= wire(" in line
+    ]
+    assert not held, held
+
+
+def test_a_junk_colour_in_the_store_is_dropped_on_load_and_never_painted():
+    boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
+    assert '["page-bg", "page-bg-dark", "accent-custom"]' in boot and 'CSS.supports("color", held)' in boot
+    assert 'CSS.supports("color", hex)) root.style.setProperty("--page"' in (JS / "settings.js").read_text(encoding="utf-8")
