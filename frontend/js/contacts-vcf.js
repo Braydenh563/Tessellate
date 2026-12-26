@@ -4,8 +4,8 @@
   const DETAIL_WORDS = { phone: "phone", email: "email", address: "address", link: "link", details: "contact details", birthday: "birthday", description: "description", fields: "fields" };
 
   function rowSays(row) {
-    if (row.status === "new") return [...row.card.details.map((d) => d.value), "New"].join(" · ");
     const links = row.links ? [row.links === 1 ? "1 link" : `${row.links} links`] : [];
+    if (row.status === "new") return [...row.card.details.map((d) => d.value), ...links, "New"].join(" · ");
     if (row.status === "more") return `Adds ${[...row.adds.map((k) => DETAIL_WORDS[k] || k), ...links].join(", ")} to ${row.name}`;
     return row.status === "same" ? `Already here as ${row.name}` : "Twice in this file";
   }

@@ -364,17 +364,18 @@ def _passage(entry: Entry, names: set[str]) -> str:
     """The words around the first place the note names them; "" when its title already says all of it."""
     raw = entry.content or ""
     #: Only a window round the name is cleaned of marks: whole long notes, thirty of them, took 80ms.
-    low = raw.lower()
-    first = min((at for name in names if (at := low.find(name.lower())) >= 0), default=0)
+    #: The name as a word: "Al" is not found in "Also".
+    named = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, names)) or '(?!)'})(?!\w)", re.I)
+    hit = named.search(raw)
+    first = hit.start() if hit else 0
     opens = max(0, first - 2 * PASSAGE_CHARS)
     closes = first + 3 * PASSAGE_CHARS
     words = " ".join(strip_inline_markdown(wiki_plain(raw[opens:closes])).split())
     #: The row's link already says the title, so the passage starts after it.
     if not opens:
         words = words.removeprefix(_title(entry)).lstrip(" .:")
-    low = words.lower()
-    found = [at for name in names if (at := low.find(name.lower())) >= 0]
-    start = max(0, min(found, default=0) - PASSAGE_LEAD)
+    hit = named.search(words)
+    start = max(0, (hit.start() if hit else 0) - PASSAGE_LEAD)
     cut = words[start : start + PASSAGE_CHARS]
     more = closes < len(raw) or start + PASSAGE_CHARS < len(words)
     return ("…" if start or opens else "") + cut.strip() + ("…" if more else "")

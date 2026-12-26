@@ -613,6 +613,7 @@
 /* "Named in" under both columns, each note with the words around the name (L-general-6554). */
 .contact-page-body > .contact-named-in { grid-column: 1 / -1; }
 .contact-section > .inbox-row:has(> .contact-passage) { flex-wrap: wrap; }
+.contact-passage mark { padding: 0 0.12em; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
 .contact-section > .inbox-row > .contact-passage {
   flex: 0 0 100%;
   display: -webkit-box;

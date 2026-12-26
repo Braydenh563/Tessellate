@@ -1,7 +1,7 @@
-"""A bookmark's page is as tall as what it says (L-general-7551): the pane was as tall as the window, two
-thirds of it blank for a link with no text, note or mention.
+"""Source text: the height is a stylesheet's and no test here lays a page out; measured in the running app.
 
-Source text: the height is a stylesheet's and no test here lays a page out; measured in the running app.
+A bookmark's page is as tall as what it says (L-general-7551): the pane was as tall as the window, two
+thirds of it blank for a link with no text, note or mention.
 """
 
 from pathlib import Path

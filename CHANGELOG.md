@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: the link offered for a typed name stays out of code and markup, offers a name that is also an everyday word only where it reads as a name, and works with a phone's suggested words and in comment replies.
 - Contacts: the offer is reached with Alt+Enter, shown on it and rebindable; Tab indents as before. Pressing it in a board comment no longer closes the comment.
 - Contacts: undoing a join never writes over a link made since, and a new goal's and list's name takes "@".
+- Contacts: their name is marked in Named in, and the note opens at that place.
 - Bookmarks: the page beside the list is as tall as what it says.
 - Contacts: links between two contacts travel between paired computers and come back from a contacts (.vcf) file and from a backup's Look inside.
 - Contacts: making, joining and parting leave no private name in the activity log, and when the first of two contacts with one name is made private or binned, the other takes the notes that name them.
