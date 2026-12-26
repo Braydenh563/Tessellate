@@ -1,7 +1,6 @@
 """The search models the app offers: every built-in and Ollama choice, one table.
 
-Moved out of `embedmodels.py` whole (LEDGER 2900, a pure move, as `extras_table.py`
-was); `embedmodels` imports the names back. Data only.
+`embedmodels` imports the names back. Data only.
 """
 
 from __future__ import annotations

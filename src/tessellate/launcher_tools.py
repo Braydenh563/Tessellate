@@ -1,6 +1,6 @@
 """The launcher's command-line tools (MCP, markdown export, password reset, repair), the start-up splash and the console-window helpers.
 
-Moved out of `__main__.py` whole (L-world-class-914, a pure move); `__main__` imports every name back. Imports nothing from `__main__`: it must not (`python -m tessellate` runs that file as `__main__`).
+`__main__` imports every name back. Imports nothing from `__main__`: it must not (`python -m tessellate` runs that file as `__main__`).
 """
 
 from __future__ import annotations

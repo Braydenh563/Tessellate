@@ -1,6 +1,5 @@
 // skills.js: skills, the composer's nudges, agent tools, sharing, saving a
-// file, batch operations. Moved out of app.js on 2026-09-26 as one contiguous
-// range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic
+// file, batch operations. A classic
 // script sharing app.js's globals. Lazy since L-general-153 (bundle `skills`,
 // lazy-entries.js): what boot reads synchronously is in skills-boot.js.
 

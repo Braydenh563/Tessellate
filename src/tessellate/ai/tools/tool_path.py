@@ -1,6 +1,6 @@
 """The read tool for "how are these two notes related": the chain between them (§9).
 
-Moved from `tool_read.py` (module line cap); the body is unchanged. Imports run
+The body is unchanged. Imports run
 one way: this file reads `tool_read`'s preview width, never the other way round.
 """
 
