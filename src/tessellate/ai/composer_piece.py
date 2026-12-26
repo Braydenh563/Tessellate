@@ -138,6 +138,8 @@ def _filed_under(view, prose: list, name: str, subject: set[str]) -> list:  # no
 def _around(prose: list, at: int, subject: set[str]) -> list:
     """The sentence at `at` with the one it leans on and the one that leans on it: "Priya signs it off" is nothing without
     the sentence that says what."""
+    if not at and subject & set(composer._words((re.match(r"[^:.]{2,40}(?=:\s)", prose[0].text) or [""])[0])):  # noqa: SLF001
+        return prose[:OPENS]  # "Japan trip: Tokyo 4 nights. Flights booked for 10 March." is all of the trip
     before = prose[at - 1:at] if at and _LEANS.search(prose[at].text) else []
     after = [s for s in prose[at + 1:at + 2] if _PRONOUN.match(s.text) or _LEANS.search(s.text) or subject & set(s.words)]
     return [*before, prose[at], *after]
@@ -246,10 +248,18 @@ def _paragraph(group: list[_Part], name: str, repeats: dict[int, list[_Part]]) -
     return text, rows
 
 
+def _told_of(members: list, name: str, subject: set[str], say) -> list[list[_Part]]:  # noqa: ANN001
+    """What each note says of the subject. None when a document or a map is among them: those are told by name and by
+    what they are (tests/test_records_followups_1213.py)."""
+    if any(getattr(v, "kind", "note") != "note" for v in members):
+        return []
+    return [found for v in members if not _bare(v) and (found := _parts(v, name, subject, say))]
+
+
 def piece(members: list, name: str, say) -> tuple[list[str], list[str], list[dict]] | None:  # noqa: ANN001
     """`(paragraphs, the ones a press away, the grounding rows)`, or None when the notes say too little for one."""
     subject = subject_words(name)
-    notes = [found for v in members if not _bare(v) and (found := _parts(v, name, subject, say))]
+    notes = _told_of(members, name, subject, say)
     if len(notes) < 2:
         return None
     notes, repeats = _said_once(notes)

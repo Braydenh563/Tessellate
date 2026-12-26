@@ -215,7 +215,7 @@ def framed(question: str, result: dict, notes: list[dict]) -> dict:
         #: "who won the world cup" is not near "1 cup flour": one shared word of three is no closest note (L-chat-470).
         shown, result = False, {**result, "grounding": [], "parts": [("template", PHRASES["ood_world"])]}
     parts = _without_second_no(_lead_parts(found, shown, howto, result))
-    #: What the app can do answers "order me a pizza"; under "who is Zed" it is a tour nobody asked for (L-chat-8503).
-    if found == "act":
+    #: What the app can do answers "order me a pizza" and the weather; under "who is Zed" it is a tour nobody asked for (L-chat-8503).
+    if found == "act" or result.get("shape") == "utility":
         parts = [*parts, ("template", "\n\n" if shown else " "), ("template", PHRASES["ood_capability"])]
     return {**result, "parts": parts, "text": realise.parts_text(parts, recognise._reads_month_first(None)), "out_of_domain": found, "steps_unsaid": howto}

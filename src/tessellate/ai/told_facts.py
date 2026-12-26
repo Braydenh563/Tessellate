@@ -33,6 +33,7 @@ _NOT_A_THING = frozenset(
     "wen whn wehn hwen wat waht whta wut hwat wher whre wich whcih hwo hw wy whos whats wheres whens hows "
     "one ones first second third last other latter former thing things everything something nothing anything all none both some any no yes not".split()
 )
+_COUNTS = frozenset("two three four five six seven eight nine ten".split())
 #: "nope i dont need that", "you've got that wrong": said to Atlas, and no fact.
 _SPEAKERS = frozenset("i ive im you youve youre dont".split())
 #: The app's own things: "the van note is wrong" is about the note, not about the van.
@@ -68,7 +69,8 @@ def _names_a_thing(subject: str) -> bool:
     if words[0] in _NOT_A_THING or set(words[:3]) & _SPEAKERS or set(words) & _OWN_THINGS or "about" in words:
         return False
     named = [w for w in words if w not in _ARTICLES]
-    return bool(named) and named[0] not in _NOT_A_THING
+    #: "My two runs side by side": how many there are names nothing.
+    return bool(set(named) - _COUNTS) and named[0] not in _NOT_A_THING
 
 
 def _halves(sentence: str) -> list[str]:
