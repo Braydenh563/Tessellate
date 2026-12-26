@@ -41,13 +41,16 @@ def _no_such_figure(question: str, unread: query_answer.Unread) -> bool:
     return bool(what and _A_FIGURE.match(question) and re.search(rf"\b(?:how many|average|mean|median|total|sum of) (?:number of )?{what}\b(?! (?:notes?|entries)\b)|\b(?:have|has|with|without|no) (?:an? |the |any )?{what}\b", question, re.I))
 
 
-def _told_of_one(said: query_say.Said) -> bool:
+_HOW_MANY = re.compile(r"\bhow many\b", re.I)
+
+
+def _told_of_one(said: query_say.Said, question: str) -> bool:
     """A board's words and boxes, what a note has left to do and what links to it, are read by the readers that know a card from a drawing."""
     if said.plan.kind == "board":
         return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
     if said.plan.kind == "note" and said.plan.tells == ("links",):
-        #: The composer says the first few with their reasons; more than that, only the table names every one.
-        return len(said.found.rows[0].get("links") or ()) <= composer_links.LINKS_MAX
+        #: The composer says the first few with their reasons; how many there are, and every one of a long list, only the table says.
+        return not _HOW_MANY.search(question) and len(said.found.rows[0].get("links") or ()) <= composer_links.LINKS_MAX
     return said.plan.kind == "note" and said.plan.tells == ("left",)
 
 
@@ -248,9 +251,10 @@ def _none_of_it_then(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and not (found or plan.agg == "count" and not plan.group or plan.sort) and "says" in {c.op for c in plan.conds} <= {"says", "within"}
 
 
-def _changes_counted(_said: query_say.Said, question: str) -> bool:
-    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row."""
-    return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat|open)\w*", question, re.I))
+def _changes_counted(question: str) -> bool:
+    """ "How many times have I edited the launch plan": the history of its edits, which is no field of its row; how
+    often it was opened is one."""
+    return bool(re.search(r"\bhow (?:often|many times)\b.*\b(?:edit|chang|revis|updat)\w*", question, re.I))
 
 
 _LIBRARY = frozenset({"document", "file", "image"})
@@ -307,12 +311,12 @@ def _shown_in_ask(said: query_say.Said) -> bool:
 
 def left_to_the_composer(said: query_say.Said, question: str, *, ask: bool = False) -> bool:
     """The questions the composer answers better than a table does. In the Ask box it has no list of its own to show."""
-    if _changes_counted(said, question):
+    if _changes_counted(question):
         return True
     if ask and _SHOWN.match(question) and _shown_in_ask(said):
         return False
     if said.plan.agg == "tell":
-        return _told_of_one(said) or _a_name_it_holds(said, question) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
+        return _told_of_one(said, question) or _a_name_it_holds(said, question) or _birthday_not_kept(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):
         return True
     on_a_subject = _notes_on_a_subject(said, question)

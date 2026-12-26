@@ -134,7 +134,8 @@ def _its_list(view) -> list[_Part]:  # noqa: ANN001
     if not items:
         return []
     content = str(view.note.get("content") or "")
-    said = [content[s.start:s.end].strip().rstrip(".") or s.text for s in items]  # as typed: the reader gives each a capital
+    #: As typed: the reader gives each a capital. A table's row is read without its bars ("Marek £7,200").
+    said = [s.text if s.cells else content[s.start:s.end].strip().rstrip(".") or s.text for s in items]
     if len(said) > ITEMS + 1:
         said = [*said[:ITEMS], f"{realise.count_word(len(said) - ITEMS)} more"]
     whole = replace(items[0], text="; ".join(s.text for s in items), end=items[-1].end)
