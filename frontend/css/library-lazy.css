@@ -7017,6 +7017,23 @@ input.doc-title-input::placeholder {
 .doc-statusbar-spacer {
   flex: 1 1 auto;
 }
+/* "Treat as Python", once, in the bar's empty room (L-documents-8501). On a phone only the file type stays beside it. */
+.doc-python-offer {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+@media (hover: hover) {
+  .doc-python-offer > button {
+    min-height: 0;
+    height: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  .doc-statusbar:has(> .doc-python-offer) > :not(.doc-python-offer, .doc-statusbar-spacer, #doc-type-slot) {
+    display: none;
+  }
+}
 
 @media (hover: none) {
 .doc-dictionary-remove {

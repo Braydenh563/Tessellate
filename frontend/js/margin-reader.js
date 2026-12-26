@@ -103,7 +103,8 @@
     const note = marginNote();
     if (note) return marginNoteParagraph(note.textarea);
     const view = marginDocView();
-    //: A code file, a diagram or a table is not prose, and Read has no caret.
+    //: A code file, a diagram or a table is not prose (nor is a page offered as Python), and Read has no caret.
+    if ($("doc-python-offer")) return null;
     if (!view || !currentDoc || $("doc-margin-reader").classList.contains("hidden") || !view.dom.offsetParent) return null;
     const doc = view.state.doc;
     let first = doc.lineAt(view.state.selection.main.head).number;

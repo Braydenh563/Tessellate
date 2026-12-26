@@ -1096,6 +1096,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Run (Ctrl+Shift+Enter, beside Format) runs a code document in a sandbox with no network and none of your notes but those you pick.\n"
+                "- A document whose text is Python, or named .py, offers Treat as Python once, in the bar at its foot. The x keeps it as it is.\n"
                 "## Which files run\n" + "".join(f"- {line}\n" for line in runtable.summary()) +
                 "## Run code\n- The Output panel under the editor shows what it prints, and its errors and their lines. Line N goes to the line.\n"
                 "- JavaScript runs as it is (JSX becomes React.createElement calls). TypeScript runs with types removed, not checked.\n"
