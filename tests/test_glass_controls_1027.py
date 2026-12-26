@@ -22,41 +22,64 @@ from tests._app_js import index_html_text
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "frontend" / "css" / "glass-controls-lazy.css").read_text(encoding="utf-8")
 INDEX = index_html_text()
-GUARD = ':root:not([data-glass="off"])[data-glass-controls="on"] '
+GUARD = ':root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"])'
 
 
-def _rules():
-    css = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
-    return [(m.group(1).strip(), m.group(2)) for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css)]
+def _css():
+    return re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+
+
+def _top_level():
+    """(selector, body) of each rule at the top level, the media queries opened."""
+    out, depth, start, head = [], 0, 0, ""
+    css = re.sub(r"@media[^{]*\{(.*?\n)\}", r"\1", _css(), flags=re.S)
+    for i, ch in enumerate(css):
+        if ch == "{":
+            if not depth:
+                head, start = css[start:i].strip(), i + 1
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if not depth:
+                out.append((head, css[start:i]))
+                start = i + 1
+    return out
 
 
 def test_every_rule_is_glass_only_while_the_glass_look_and_the_switch_are_on():
-    rules = _rules()
-    assert rules
-    for selector, _body in rules:
-        #: One selector per rule: the glass lint splits on commas, so a list
-        #: (or a comma inside :not()) would be read as several.
-        assert "," not in selector, selector
-        assert selector.startswith(GUARD), selector
+    """Every top-level block is the guard itself; everything else is nested in one (CSS nesting)."""
+    top = _top_level()
+    assert top
+    assert [s for s, _b in top if s != GUARD] == []
     #: A control never blurs (DESIGN.md, Glass): it sits on glass that already has. tests/test_glass_layers_9051.py
     #: holds that for every sheet; here, the chip is still the card's own tint.
-    assert not [b for _s, b in rules if "backdrop-filter" in b]
-    assert any("color-mix(in srgb, var(--card) 80%, transparent)" in b for _s, b in rules)
+    assert "backdrop-filter" not in _css()
+    assert "color-mix(in srgb, var(--card) 80%, transparent)" in _css()
 
 
 def test_a_chip_leaves_menu_openers_and_chosen_buttons_alone():
-    selectors = " ".join(s for s, _b in _rules())
     #: Kebab openers are dressed once, in 07-whiteboard-misc.css (test_ui_recipes).
-    assert ".kebab-opener" not in selectors
-    assert ':not([aria-haspopup="menu"])' in selectors
+    assert ".kebab-opener" not in _css()
+    assert '[aria-haspopup="menu"]' in _css()
+    #: A chosen button keeps a fill of its own, the accent through the glass, not the rest state's.
     for state in (".active", '[aria-pressed="true"]', '[aria-expanded="true"]'):
-        assert f":not({state})" in selectors
+        assert state in _css()
+
+
+def test_every_state_is_drawn_and_the_light_follows_only_a_mouse():
+    css = _css()
+    for state in (":is(:hover:enabled, :focus-visible)", ":active:not(:disabled)", ":disabled", "[data-glass-lit]:hover"):
+        assert state in css, state
+    assert "@media (hover: hover) and (pointer: fine)" in css
+    script = (ROOT / "frontend" / "js" / "glass-controls.js").read_text(encoding="utf-8")
+    for guard in ('event.pointerType === "touch"', "reducedMotionWanted()", "uiMotion === \"off\"", "passive: true", "requestAnimationFrame"):
+        assert guard in script, guard
 
 
 def test_the_sheet_is_lazy_not_a_boot_link():
     assert "glass-controls-lazy.css" not in INDEX
     entries = (ROOT / "frontend" / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    assert 'glassControls: ["/css/glass-controls-lazy.css"]' in entries
+    assert 'glassControls: ["/css/glass-controls-lazy.css", "/js/glass-controls.js"]' in entries
 
 
 def test_the_switch_has_a_row_a_default_a_reset_and_a_help_line():

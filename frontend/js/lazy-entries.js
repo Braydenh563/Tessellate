@@ -223,8 +223,8 @@ Object.assign(LAZY_MODULES, {
   dashArt: ["/css/dash-art-lazy.css", "/js/dash-art-still.js", "/js/dash-art-sky.js", "/js/dash-art-touch.js", "/js/dash-art.js"],
   //: The Appearance quick panel (appearance-panel.js, INBOX 1435).
   appearancePanel: ["/css/appearance-panel-lazy.css", "/css/appearance-panel-own-lazy.css", "/js/appearance-panel.js"],
-  //: Settings, Appearance, Glass controls: the icon buttons' glass, fetched only while the switch is on.
-  glassControls: ["/css/glass-controls-lazy.css"],
+  //: Settings, Appearance, Glass controls: the controls. glass and the light on it, fetched only while the switch is on.
+  glassControls: ["/css/glass-controls-lazy.css", "/js/glass-controls.js"],
   //: Ask, Chat and the Guide's screen context (screen-context.js's header).
   screenContext: ["/js/screen-context.js"],
   //: Word-style equation fields, MathLive and its glue (math-field.js's header; INBOX 1473 a):

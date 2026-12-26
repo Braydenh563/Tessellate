@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
 - Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.
 - Looks: the pop-out Appearance panel opens with the theme in use in view.

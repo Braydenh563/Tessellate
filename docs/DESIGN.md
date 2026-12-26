@@ -274,6 +274,9 @@ Glass belongs to the Classic looks and is off by default. A surface reads the sa
   hidden: Thick (milky, tinted by the accent, light pooled along the top, a shaded lower edge), Frosted (widest
   blur, grain, matt rim), Light (thin, saturated behind, bright hairline), Clear (no frost, a lens rim, words on a
   faint plate). The dials scale a kind; `data-glass-kind` is the nearest one to them (`glass-material.js`).
+- **Glass controls** (`glass-controls-lazy.css`): one material with no blur (fill from `--card`, top light,
+  hairline, `--shadow-sm`). Rest, lit (pointer or focus, the light follows a mouse), pressed (sinks, light to the
+  lower edge), chosen (accent through the glass), disabled and the ring are each told apart.
 - A card that holds a sticky bar keeps its own glass on `::before`, since a blur inside a blurred box smears
   nothing. A dock at the top of a card is that card's head, never a box in it.
 

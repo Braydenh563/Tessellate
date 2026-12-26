@@ -1,19 +1,95 @@
-/* Glass controls (Settings, Appearance; INBOX 1409). Fetched only while the
-   switch is on (`glassControls` in lazy-entries.js), so the boot CSS does not
-   pay for it. The image tile's chip look, the one recipe: 80% panel, the clear
-   glass filter, a hairline, an ink glyph. Every rule needs the glass look on
-   (`data-glass` is "off" with the setting off and in Performance mode), so
-   with glass off nothing here matches. One selector per rule with chained
-   :not(): the glass lint splits a selector on commas. A menu's opener is left
-   to a component file (08-consistency.css until UI plan 13b), which dresses it once, and a button the person has
-   chosen (active, pressed, open) keeps its own fill. */
-:root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]) {
-  border-color: var(--divider);
-  color: var(--ink);
+/* Glass controls (Settings, Appearance; INBOX 1409). Fetched only while the switch is on (`glassControls` in
+   lazy-entries.js), so the boot CSS does not pay for it. Every control is one material: a translucent fill from the
+   card, light along the top, a hairline and a small contact shadow; no blur of its own, it sits on glass that has
+   already (DESIGN.md, Glass). Six states, each told from the others: rest, under the pointer or the keyboard (lights
+   up, and the light follows the pointer: glass-controls.js), pressed (sinks, the light goes to the lower edge),
+   chosen (tinted by the accent, never a flat slab), disabled (no light), and the app's focus ring. Everything is
+   inside the one guard, so with glass off, Performance mode or high contrast nothing here matches. */
+:root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
+  /* The neutral controls: a ghost button with words or a glyph, a drop-down, a search box. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip, .search-field-input) {
+    border: 1px solid var(--divider);
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+      var(--shadow-sm);
+  }
+  & button.ghost.icon-only:not(.dialog-head button):not([aria-haspopup="menu"]) {
+    color: var(--ink);
+  }
+
+  /* Lights up: a brighter pane with a pool of light where the pointer is. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip):is(:hover:enabled, :focus-visible) {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 13%, var(--card)));
+  }
+
+  /* Pressed: it sinks (01-forms-settings.css scales it 0.97) and the light moves to the lower edge. */
+  & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button), .select-opener, .chip-interactive, button.chip):active:not(:disabled) {
+    box-shadow:
+      inset 0 2px 4px color-mix(in srgb, var(--ink) 24%, transparent),
+      inset 0 -1px 0 var(--glass-highlight);
+  }
+
+  /* Chosen: the accent seen through the glass. */
+  & button.ghost:is(.active, .is-on, [aria-pressed="true"], [aria-expanded="true"]):not([aria-haspopup="menu"]):not(.status-item, .dialog-head button, .disclosure-row) {
+    border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+    background: color-mix(in srgb, var(--accent) 24%, color-mix(in srgb, var(--card) 80%, transparent));
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent),
+      var(--shadow-sm);
+  }
+
+  & :where(button, .select-opener, .chip-interactive):disabled {
+    box-shadow: none;
+    border-color: var(--divider);
+  }
+
+  /* The filled button stays the clearest thing: the accent itself, lit from above. */
+  & button:where(:not([class], [role], [aria-haspopup], .seg > *, [role="tablist"] > *, [role="group"] > *, nav *)):not(:active) {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 38%, transparent),
+      inset 0 -1px 0 color-mix(in srgb, black 18%, transparent),
+      var(--shadow-accent-glow);
+  }
+
+  /* A segmented control and the app's tabs: a well of glass, and the chosen one a lens that slides in it
+     (shell-reminders.js `glideStrip`). The page's underline tabs keep their line. */
+  & :where(.seg, .segmented-control) {
+    background-color: color-mix(in srgb, var(--card) 60%, transparent);
+    box-shadow:
+      inset 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent),
+      inset 0 -1px 0 var(--glass-highlight);
+  }
+  & :where(.seg, .segmented-control, #settings-nav),
+  & #tab-bar {
+    --glide-fill: color-mix(in srgb, var(--accent) 22%, light-dark(color-mix(in srgb, white 80%, transparent), color-mix(in srgb, var(--ink) 10%, transparent)));
+    --glide-ring: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px color-mix(in srgb, var(--accent) 44%, transparent), var(--shadow-sm);
+  }
+
+  /* A switch: a track you can see into, and a bead of a knob. */
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only)) {
+    box-shadow: inset 0 1px 3px color-mix(in srgb, var(--ink) 30%, transparent);
+  }
+  & :where(.checkbox-label > input[type="checkbox"]:not(.sr-only))::before {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, white 70%, transparent),
+      var(--shadow-sm);
+  }
+
+  /* A menu is a pane that floats: the kind's own rim around it, and its rows light up like the buttons do. */
+  & :where(.kebab-menu, .action-menu, .select-list, .context-menu) {
+    box-shadow: var(--glass-rim), var(--glass-shadow);
+  }
 }
-/* The chip's fill only at rest: under the pointer or keyboard focus the
-   ghost button's own hover-and-focus rule (01-forms-settings.css) fills it,
-   so hover and focus stay one state without a comma here. */
-:root:not([data-glass="off"])[data-glass-controls="on"] button.ghost.icon-only:not(.dialog-head-btn):not(.active):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:hover:enabled):not(:focus-visible) {
-  background: color-mix(in srgb, var(--card) 80%, transparent);
+
+/* The pool of light follows a mouse, never a finger, and nothing moves for anyone who asked for no motion. */
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
+    & :where(button, .select-opener, .chip-interactive)[data-glass-lit]:hover:enabled {
+      background-image: radial-gradient(7rem circle at var(--lit-x) var(--lit-y), light-dark(color-mix(in srgb, white 55%, transparent), color-mix(in srgb, white 14%, transparent)), transparent 68%);
+    }
+  }
 }

@@ -472,7 +472,7 @@ HELP_TOPICS: list[dict] = [
             "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
             "- Thick is a milky slab, Frosted a matt sandblast, Light a thin bright sheet, Clear no frost and a lens edge.\n"
             "- Change either for a kind of your own. Lower Opacity shows more of the background.\n"
-            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
+            "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts buttons, switches, search boxes and tabs in the same glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"
             "- Auto switches it on at 2 cores or 4 GB or fewer, and On or Off overrides that.\n"
             "## Open it beside the app\n- The Appearance panel holds the same settings: Pop out, {keys:palette}, Appearance, or right-click the theme button.\n"
