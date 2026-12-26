@@ -12,9 +12,9 @@ links, its files, its reminders, its promises.
 from __future__ import annotations
 
 import re
+import threading
 from collections import Counter
 from collections.abc import Callable, Iterable
-import threading
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time, tzinfo
 
