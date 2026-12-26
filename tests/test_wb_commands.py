@@ -14,6 +14,7 @@ from tests._help_text import help_chat_text
 import re
 from pathlib import Path
 from tests._app_js import index_html_text
+from tessellate.core import names
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = frontend_text("whiteboard-commands.js")
@@ -23,7 +24,9 @@ BOARD = frontend_text("whiteboard.js")
 
 
 def _table() -> dict:
-    block = COMMANDS[COMMANDS.index("const WB_COMMANDS = [") : COMMANDS.index("\n];\n", COMMANDS.index("const WB_COMMANDS = ["))]
+    #: `appName.live` fills a row's `{name:key}` when it is read, so the rows are read with the plain names.
+    start = COMMANDS.index("const WB_COMMANDS = appName.live([")
+    block = names.fill(COMMANDS[start : COMMANDS.index("\n]);\n", start)])
     rows = {}
     for line in block.splitlines():
         found = re.search(r'\{ id: "([\w-]+)"', line)
@@ -49,7 +52,7 @@ def test_every_menu_row_says_what_its_command_says() -> None:
     wrong = []
     for command, inner in rows:
         assert command in table, f"data-wb-cmd={command!r} is not in WB_COMMANDS"
-        words = re.search(r"<span>([^<]+)</span>", inner).group(1)
+        words = re.search(r'<span(?: data-say="[^"]+")?>([^<]+)</span>', inner).group(1)
         key = re.search(r"<kbd>([^<]+)</kbd>", inner) or re.search(r'<kbd (data-keys)="(\w+)"></kbd>', inner)
         said = "" if not key else key.group(1) if key.re.groups == 1 else f"data-keys={key.group(2)}"
         if words != table[command]["menu"]:
@@ -108,7 +111,9 @@ def test_the_narrow_menu_uses_the_desktop_words_the_guide_names() -> None:
     table = _table()
     more = COMMANDS[COMMANDS.index("function wbInitMoreMenu") :]
     #: The whole function, not its first 900 characters: the base's Rack row and group notes grew its head.
-    assert "command.menu || command.label" in more[: more.index("\n}\n")]
+    #: `says` is the row's menu words, else its label (`appName.live`, names.js).
+    assert "${command.icon} ${command.says}`" in more[: more.index("\n}\n")]
+    assert "row.says = row.menu || row.label;" in (ROOT / "frontend" / "js" / "names.js").read_text(encoding="utf-8")
     for command, words in (("clear", "Clear everything on it"), ("export", "Export…"), ("add-to-note", "Add to a note…"), ("delete-board", "Delete this board")):
         assert table[command]["menu"] == words, command
     assert "Write this map as a document" not in (ROOT / "frontend" / "js" / "whiteboard-map.js").read_text(encoding="utf-8")
