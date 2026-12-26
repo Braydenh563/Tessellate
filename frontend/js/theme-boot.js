@@ -92,7 +92,9 @@ const LOOK = {
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,
   wear(palette, css) {
     const flat = LOOK.lazy.test(palette) || /^(utilitarian|paper|mono)$/.test(palette);
-    document.documentElement.toggleAttribute("data-flat", flat);
+    const root = document.documentElement.dataset;
+    if (flat) root.flat = "";
+    else delete root.flat;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
