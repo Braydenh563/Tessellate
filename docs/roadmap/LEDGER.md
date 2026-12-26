@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 30 | 4 | 1 | 21 | 34 |
+| chat | 0 | 33 | 4 | 1 | 21 | 37 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 31 | 0 | 0 | 23 | 31 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 59 | 6 | 0 | 21 | 65 |
-| all | 0 | 152 | 15 | 1 | 107 | 167 |
+| general | 0 | 63 | 6 | 0 | 21 | 69 |
+| all | 0 | 159 | 15 | 1 | 107 | 174 |
 
 ## Dispatch
 
@@ -90,6 +90,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
 - [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
 - [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
+- [ ] **L-chat-9652** `chat` open, M: Asked the latest on a person, Chat gives a debt a later note paid. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: note 'Paid Priyanka the $45 today', asked 'what's the latest with Priyanka?': 'You owe Priyanka $45'; 'how much do I still need to pay Priyanka?' was right
+- [ ] **L-chat-9653** `chat` open, M: A question over a week lists days a later note moved or called off (moved_on.ledger is not read there). From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'what am I doing this week?' listed a dentist moved to Jan 4, a lunch called off and a rehearsal moved to Jan 1; asked one at a time, dentist and rehearsal were right
+- [ ] **L-chat-9654** `chat` open, S: A new answer's citation says 'Edited since this answer. Open the note to check.'. From roam-1226-blind-tester-2. Evidence: tester, seen in two asks on a note never edited
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Worker bigfiles 2026-12-26 (4x, 250-topic map and 300-item board): a tool pick was 177 to 196 ms on the map and 85 to 88 on the board, three causes, each a write that styled every item: `:has()` asked of `#wb-canvas-view`, `[data-current-tool]` asked about every item, and the tool's cursor inherited by all of them (45 of the last 55 ms); now no task over 50 on either (about 16 ms of work on the map). Pan: none over 50 on either. Zoom out: the topics it brings on are drawn a few a frame (`wbCullNow.bring`), worst step 57 to 83 ms (6 runs) to 53 to 64 (6), paired in one page; the 300-item board none over 50. What stands in the way of 50 there, by trace: at 0.14 zoom a wheel step that brings nothing on is already 37 ms (Layerize 19 to 20, HitTest 4 to 5), and 12 topics add 16 ms of style and 6 to 10 of paint. tests/test_tool_pick_1226.py. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.. Decided 2026-12-26 (hub A, left to us by the owner): a board above a measured size (try 150 items) opens in stages, the cards in the window first; smaller boards open as now
@@ -225,6 +228,10 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
 - [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
 - [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
+- [ ] **L-general-9651** `general` open, M: A thing lent is still owed after a note says it was dropped back. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Duncan dropped the drill back this morning', then 'did Duncan give my drill back?': 'Not yet'; Promises still lists it
+- [ ] **L-general-9652** `general` open, S: A called-off lunch is missed by ai/moved_on.py; a hallway colour changed from blue to grey is missed too. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'Lunch with Rosalind on Wednesday is called off, she has the flu'; Reminders and Dashboard still offer the Dec 30 lunch, and neither note is marked
+- [ ] **L-general-9653** `general` open, S: A reminder for a debt a later note paid offers no tick. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: 'pay her' reminder stays open while Promises says 'You are square with everyone.'
+- [ ] **L-general-9654** `general` open, S: The notification badge counts more than its panel shows. From roam-1226-blind-tester-2. Evidence: tester, not reproduced: badge 9, later 18, panel showed three entries
 
 ## Owner calls
 
