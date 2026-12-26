@@ -33,9 +33,9 @@ if TYPE_CHECKING:
 
 _NOTE_LINK = re.compile(r"#/notes/(\d+)")
 _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
-#: The columns a note card says itself: rows of these are cards. Not its words: a list with that column was asked for or
-#: ranked by the figure ("my longest notes"), and a figure is read down a table.
-_CARD_COLUMNS = {"date", "title", "category", "tags"}
+#: The columns a note card says itself (title, date, category, words, tags): rows of these are cards, unless they are
+#: ranked by a figure ("my longest notes"), which is read down a table.
+_CARD_COLUMNS = {"date", "title", "category", "words", "tags"}
 _WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
 #: What a counted row's figure is, by the answer's kind; any other kind's is a count.
@@ -158,11 +158,12 @@ def _rows_block(session: Session, result: dict) -> dict | None:
 def _card_ids(result: dict, columns: list[dict], rows: list[dict]) -> list[int]:
     """The rows' note ids when every row is a note said in a card's own columns, else none."""
     ids = [r["_note"] for r in rows if isinstance(r.get("_note"), int)]
-    cardable = result.get("table") == "notes" and len(ids) == len(rows) and {c["key"] for c in columns} <= _CARD_COLUMNS
+    cardable = result.get("table") == "notes" and not result.get("ranked") and len(ids) == len(rows) and {c["key"] for c in columns} <= _CARD_COLUMNS
     return ids if cardable else []
 
 
 def _records_table(result: dict, columns: list[dict], rows: list[dict]) -> dict:
+    columns = sorted(columns, key=lambda c: c["key"] == result.get("ranked"))  # the figure they are ranked by ends each row
     cols = [{"key": c["key"], "label": str(c.get("header") or c["key"]), **({"align": "end"} if c.get("type") == "number" else {})} for c in columns]
     noun = result.get("noun") or ["row", "rows"]
     kinds = {c["key"]: c.get("type") for c in columns}

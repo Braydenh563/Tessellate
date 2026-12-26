@@ -176,6 +176,7 @@ def result(said: Said, book: query_kinds.Book) -> dict:
     keys = _columns(plan, kind, fields)
     headers = {"date": "date", "number": "number", "bytes": "number", "ms": "number"}
     out["columns"] = [{"key": "title", "header": "Name", "type": "text"}, *({"key": _KEY.get(k, k), "header": fields[k].called[0].capitalize(), "type": headers.get(fields[k].type, "text")} for k in keys)]
+    out["ranked"] = _KEY.get(plan.sort, plan.sort) if plan.sort in keys and headers.get(fields[plan.sort].type) == "number" else ""
     listed = found.rows if not plan.agg or plan.agg == "tell" else []
     out["rows"] = [{"title": r["_title"], **{_KEY.get(k, k): _plain(r.get(k)) for k in keys}, "_note": r["id"] if kind.key == "note" else None, "_link": r["_open"]} for r in listed]
     return out

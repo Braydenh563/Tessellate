@@ -43,6 +43,7 @@ class Result:
     groups: list[dict] = field(default_factory=list)
     sentence: str = ""
     text: str = ""
+    ranked: str = ""  # the number column the rows are sorted by ("my longest notes")
 
 
 def _day(value: object) -> date | None:
@@ -356,6 +357,7 @@ def run(q: Query, sources: dict[str, Source], fetch: Fetch, today: date) -> Resu
     if q.only in src.flag_nouns:
         src = replace(src, noun=src.flag_nouns[q.only])
     res = Result(table=src.name, noun=src.noun, agg=q.agg, group=q.group)
+    res.ranked = q.sort if q.sort in src.columns and src.columns[q.sort].type == "number" else ""
     if src.say and not _general(q):
         res.text = src.say(q, fetch, today) or ""
         res.sentence = res.text.split("\n", 1)[0]
@@ -418,7 +420,7 @@ def published(res: Result) -> dict:
     """The result as plain JSON: what the chat event carries for the layouts (L-chat-633)."""
     return {
         "table": res.table, "noun": list(res.noun), "sentence": res.sentence, "total": res.total, "value": res.value, "agg": res.agg,
-        "group": res.group, "groups": res.groups,
+        "group": res.group, "groups": res.groups, "ranked": res.ranked,
         "columns": [{"key": k, "header": h, "type": t} for k, h, t in zip(res.columns, res.headers, res.types, strict=True)],
         "rows": [{k: _plain(r.get(k)) for k in (*res.columns, "_note", "_link")} for r in res.rows],
     }
