@@ -78,6 +78,8 @@ with its owner named in the entry.
     closed; duplicates are joined, a new row needs its hub's yes), then "focus on finishing the things with the smallest counts to
     get them out of the way and push harder to finish the rest of the open items" (documents, timeline, whiteboard, graph, mindmap
     emptied first).
+    **The owner, ~11:45Z:** "after everything is closed you know the drill, more audits, more free roam agents, more optimisation, design improvement, redesign, removing slop code and slop design, improving ux, optimising, refining, polishing until there is nothing left to polish or wrong. keep testing in windows as well."
+    (the rounds of HANDOVER's "After the last open row", repeated until one finds nothing; every round also runs on Windows).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
