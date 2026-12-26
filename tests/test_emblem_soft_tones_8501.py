@@ -1,4 +1,4 @@
-"""The mark on the new flat looks and your own keeps the accent's lightness and chroma.
+"""Source text: node runs the shipped functions cut from phone-shell.js; the mark keeps the accent's strength on flat looks.
 
 Turning favicon.svg's indigo by hue alone (HSL, saturation and lightness kept) made a neon mark on Moss, Heather and
 Seaglass. Node runs the shipped functions."""
