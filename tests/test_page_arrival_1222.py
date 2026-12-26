@@ -214,8 +214,8 @@ def test_tab_waits_at_the_door_of_a_page_that_is_still_coming():
 
 
 def test_the_settings_window_waits_for_its_switches_and_the_timeline_for_its_days():
-    assert "renderPrefs.arrives(name, read)" in frontend_text("js/settings-sections.js")
-    assert '?.wait(Promise.all([read, name === "general" && renderPrefs.regions()' in frontend_text("js/settings-prefs.js")
+    fill = frontend_text("js/settings-sections.js")
+    assert "if (read) comes(read);" in fill and 'if (name === "general") comes(renderPrefs.regions());' in fill
     assert "[renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work));" in frontend_text("js/timeline.js")
 
 

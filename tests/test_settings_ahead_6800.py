@@ -18,7 +18,7 @@ SRC = (JS_DIR / "settings-sections.js").read_text(encoding="utf-8")
 def _run(body: str):
     start = SRC.index("  const SECTIONS_READ_AHEAD = ")
     rule = SRC[start : SRC.index('  document.getElementById("settings-nav")?.addEventListener("pointerover"', start)]
-    head = SRC[SRC.index("  function fillSettingsSection(name) {") : SRC.index("    collapseLongSettingHints(pane);")]
+    head = SRC[SRC.index("  function fillSettingsSection(name, filling = null) {") : SRC.index("    collapseLongSettingHints(pane);")]
     script = (
         """
 let now = 0, currentSettingsSection = "general", asked = [], built = [], open = true;
@@ -27,6 +27,10 @@ const $ = (id) => (panes[id] ??= { id, dataset: {}, classList: { contains: () =>
 const surfaceBuild = (name) => built.push(name);
 const enhanceAllSelects = () => {}, ensureSettingsPaneTitle = () => {}, ensureSettingsFoldAll = () => {};
 const pageArrives = { over: () => null };
+let prefsDirty = false, prefsSaveInFlight = null;
+const renderPrefs = async (kept) => { asked.push(kept ? "fields, from the answer kept" : "fields"); };
+renderPrefs.regions = async () => {};
+const loadPreferences = { ahead: () => (asked.push("/preferences"), (loadPreferences.kept = Promise.resolve({}))) };
 """
         + rule
         + head
@@ -59,13 +63,25 @@ open = false; sectionAhead("general"); said.push(built.at(-1));
     assert said == [["tools", "tools"], ["settings-tools"], "settings-general"], "shut, the one it opens on is made ready"
 
 
-def test_a_section_that_fills_every_field_is_built_but_never_read_by_a_passing_pointer():
+def test_a_section_that_fills_every_field_asks_ahead_and_writes_only_at_the_press():
     """`renderPrefs` writes to every open field: a word being typed in one pane would go as the pointer crossed the list."""
-    said = _run('sectionAhead("preferences"); currentSettingsSection = "logs"; sectionAhead("tools"); const said = [asked, built];')
-    assert said == [[], ["settings-preferences", "settings-tools"]]
-    ahead = set(re.findall(r'"(\w+)"', SRC.split("const SECTIONS_READ_AHEAD = ", 1)[1].split(";", 1)[0]))
-    fills_all = set(re.findall(r'"(\w+)"', re.search(r"const read = \[([^\]]*)\]", SRC)[1]))
-    assert ahead and not ahead & fills_all
+    said = _run("""
+sectionAhead("preferences"); const said = [[...asked]];
+await openSettingsSection("preferences"); said.push([...asked]);
+prefsDirty = true; asked = []; sectionAhead("personas"); said.push([...asked]);
+openSettingsSection("personas"); said.push([...asked]);
+""")
+    assert said[0] == ["/preferences", "preferences"], "asked for, nothing written"
+    assert said[1] == ["/preferences", "preferences", "fields, from the answer kept"]
+    assert said[2] == [], "a change is still to be saved: it waits for the press"
+    assert said[3] == ["fields", "personas"]
+
+
+def test_no_section_is_read_while_the_log_is_open_and_a_crossing_pointer_builds_nothing():
+    assert _run('currentSettingsSection = "logs"; sectionAhead("tools"); const said = [asked, built];') == [[], ["settings-tools"]]
+    assert "clearTimeout(sectionAhead.rests)" in SRC and "sectionAhead.rests = setTimeout(sectionAhead, 40, name)" in SRC
+    ahead, fills_all = (set(re.findall(r'"(\w+)"', SRC.split(f"const {name} = ", 1)[1].split(";", 1)[0])) for name in ("SECTIONS_READ_AHEAD", "SECTIONS_OF_PREFS"))
+    assert ahead and fills_all and not ahead & fills_all
 
 
 def test_the_gear_under_the_pointer_brings_the_whole_window_a_step_at_a_time():

@@ -50,10 +50,6 @@ renderPrefs.regions = () =>
     renderPrefs.regions.asked = null; // asked again on the next open
     throw error;
   }));
-//: The window arrives with its switches as they are saved, not on the page's own defaults for a moment.
-renderPrefs.arrives = (name, read) => {
-  if (read) pageArrives.over(document.getElementById(`settings-${name}`))?.wait(Promise.all([read, name === "general" && renderPrefs.regions().catch(() => {})]));
-};
 //: When reminders ring (L-general-4740), drawn again after a change, its Undo and its Redo.
 renderPrefs.ring = () => {
   const quiet = prefsCache.quiet_hours;
@@ -68,7 +64,8 @@ renderPrefs.ringChanged = () => {
   loadReminders();
   checkDueReminders();
 };
-async function renderPrefs() {
+//: `kept`: the answer asked for while the pointer was on its way (`loadPreferences.ahead`), unless a save came after it.
+async function renderPrefs(kept) {
   //: The optional-package notices for what this pane's switches use (extra-notice.js).
   SURFACES.fill("xn-documents", (el) => extraNoticeMount(el, "documents", { fresh: true }));
   SURFACES.fill("xn-semantic", (el) => extraNoticeMount(el, "semantic"));
@@ -80,7 +77,7 @@ async function renderPrefs() {
   //: deepflows sweep).
   if (prefsDirty) await savePrefs({ quiet: true });
   if (prefsSaveInFlight) await prefsSaveInFlight.catch(() => {});
-  prefsCache = await apiJson("/preferences");
+  prefsCache = await ((kept && kept === loadPreferences.kept) ? kept : apiJson("/preferences"));
   for (const [id, prop, read] of PREFS_FILLS) {
     SURFACES.fill(id, (el) => {
       const value = read();

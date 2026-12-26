@@ -37,9 +37,11 @@
 
   //: **A section is built, and what it reads is asked for, while the pointer is on its way to its row** (L-ui-modernisation-6800):
   //: a first visit took 170 to 300 ms from the press, of building and of waiting for the answer. The press takes what is
-  //: already on its way (`openSettingsSection`). Only sections that write to themselves alone are read ahead: the ones filled by
-  //: `renderPrefs` write to every open field, so a word being typed would be lost to a passing pointer.
-  const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing"];
+  //: already on its way (`openSettingsSection`). A section read ahead writes to itself alone; those `renderPrefs` fills write to
+  //: every open field, so for them the preferences are asked for and the press does the writing: a passing pointer never loses a
+  //: word being typed. With a change still to be saved they wait for the press.
+  const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing", "models", "shortcuts", "about", "help"];
+  const SECTIONS_OF_PREFS = ["preferences", "general", "searchindex", "personas", "account"];
   function sectionAhead(name) {
     const first = !$(`settings-${name}`)?.dataset.arrived;
     const shown = name === currentSettingsSection && !$("settings-modal").classList.contains("hidden");
@@ -49,9 +51,14 @@
     enhanceAllSelects(pane);
     ensureSettingsPaneTitle(pane, name);
     ensureSettingsFoldAll(pane);
-    if (!SECTIONS_READ_AHEAD.includes(name) || currentSettingsSection === "logs") return;
+    const ofPrefs = SECTIONS_OF_PREFS.includes(name);
+    if (!(ofPrefs ? !prefsDirty && !prefsSaveInFlight : SECTIONS_READ_AHEAD.includes(name)) || currentSettingsSection === "logs") return;
     sectionAhead.works = [];
-    fillSettingsSection(name);
+    if (name === "help") {
+      renderTourReplay();
+      window.renderHelpTopics?.(true);
+    }
+    fillSettingsSection(name, ofPrefs && loadPreferences.ahead());
     sectionAhead.kept = { name, at: performance.now(), work: Promise.all(sectionAhead.works) };
   }
   sectionAhead.works = [];
@@ -59,16 +66,20 @@
     const early = sectionAhead.kept;
     sectionAhead.kept = null;
     sectionAhead.works = [];
-    return early?.name === name && performance.now() - early.at < 4000 ? early.work : fillSettingsSection(name);
+    const ofPrefs = SECTIONS_OF_PREFS.includes(name);
+    if (early?.name !== name || performance.now() - early.at > 4000) return fillSettingsSection(name, ofPrefs && renderPrefs());
+    return ofPrefs ? Promise.all([early.work, renderPrefs(loadPreferences.kept).catch(() => {})]) : early.work;
   }
   document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
     const name = event.target.closest?.("[data-section]")?.dataset.section;
-    if (name) setTimeout(sectionAhead, 0, name);
+    clearTimeout(sectionAhead.rests); //: a pointer that only crosses the list builds nothing
+    if (name) sectionAhead.rests = setTimeout(sectionAhead, 40, name);
   });
 
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
-  function fillSettingsSection(name) {
+  //: `filling`: for a section `renderPrefs` fills, that work, or only the answer it will need when the section is read ahead.
+  function fillSettingsSection(name, filling = null) {
     const pane = $(`settings-${name}`);
     //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
     const comes = (work) => {
@@ -83,8 +94,9 @@
     // the only one that has to be told it is no longer being looked at.
     if (name !== "logs") closeLogs();
     if (name === "logs") renderLogs();
-    const read = ["preferences", "general", "searchindex", "personas", "account"].includes(name) && renderPrefs().catch(() => {});
-    renderPrefs.arrives(name, read);
+    const read = filling && filling.catch(() => {});
+    if (read) comes(read);
+    if (name === "general") comes(renderPrefs.regions());
     if (name === "websearch") comes(renderWebSearch());
     //: Personas draws from the read above, not a second GET of the same document (INBOX 1696 f).
     if (name === "personas") comes(renderPersonas(read));
