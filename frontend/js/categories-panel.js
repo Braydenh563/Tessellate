@@ -211,29 +211,9 @@
       name.textContent = `${meta.name} `;
       name.title = meta.name;
       main.setAttribute("aria-label", `${meta.name}, ${nounCount(meta.count, "note")}`);
-      main.append(categoryMark(meta.name), name, manageCountButton(meta.count, () => showCategoryNotes(meta.name)));
-      li.appendChild(main);
-      if (meta.name !== "Uncategorised") {
-        const menu = kebabMenu(categoryMenuItems(meta, { inPanel: true }), `Actions for ${meta.name}`);
-        menu.classList.add("manage-cat-menu");
-        menu.setAttribute("role", "gridcell");
-        menu.addEventListener("click", (event) => event.stopPropagation());
-        menu.addEventListener("keydown", (event) => {
-          event.stopPropagation();
-          //: Left from the ⋯ goes back to the row's first cell, as Right
-          //: came here (`wireManageCategoryKeys`).
-          if (event.key === "ArrowLeft" && event.target === menu.querySelector(":scope > button")) {
-            event.preventDefault();
-            main.focus();
-          }
-        });
-        li.appendChild(menu);
-      } else {
-        const spacer = document.createElement("span");
-        spacer.className = "manage-cat-spacer";
-        spacer.setAttribute("role", "gridcell");
-        li.appendChild(spacer);
-      }
+      main.append(categoryMark(meta.name), name);
+      const items = meta.name === "Uncategorised" ? null : categoryMenuItems(meta, { inPanel: true });
+      manageRowTail(li, main, meta.count, () => showCategoryNotes(meta.name), items, meta.name);
       //: A click selects (with Ctrl or Shift it adds to the selection); a
       //: double click shows the category's notes.
       li.addEventListener("click", (event) => {
