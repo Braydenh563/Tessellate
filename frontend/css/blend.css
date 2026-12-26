@@ -1939,7 +1939,6 @@
 }
 /* One kind of switch: the chosen word is solid, wherever a few choices stand in a row. */
 :root[data-design="blend"] .seg.seg {
-  border-radius: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -6218,14 +6217,14 @@
   white-space: nowrap;
 }
 :root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item) {
-  background: none;
+  background: color-mix(in srgb, var(--ground) 14%, transparent);
   border: 0;
   box-shadow: none;
   color: var(--ground);
   font-size: var(--text-base);
 }
 :root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item, :disabled):hover {
-  background: color-mix(in srgb, var(--ground) 18%, transparent);
+  background: color-mix(in srgb, var(--ground) 26%, transparent);
 }
 @media (max-width: 599.98px) {
   :root[data-design="blend"] .library-contextbar.selectbar.selectbar {

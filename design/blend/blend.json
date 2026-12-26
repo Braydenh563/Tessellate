@@ -1,20 +1,342 @@
-[
+{
+ "themes": [
+  "dark",
+  "light"
+ ],
+ "screens": [
   {
-    "screen": "Dashboard",
-    "now": "dash-now-{theme}-{width}.webp",
-    "blend": "dash-blend-{theme}-{width}.webp",
-    "changed": "The boxed greeting is one sentence made from your own notes: what you wrote last and what is next, each a link. Five boxed shortcuts are five words. The main picture is every subject as a line through time, now marked, reminders ahead of it. Widgets are the same widgets without boxes.",
-    "costs": "The picture reads up to 500 notes when Dashboard opens. A large notebook needs a light route that returns only names, subjects and dates.",
-    "lost": "The constellation is not shown by default; Customise still has it. The streak and the reminder count are gone from the top.",
-    "ideas": ["Letter's opening sentence", "Lines", "Set A's rail and focus rules"]
+   "screen": "The frame",
+   "widths": [
+    1366
+   ],
+   "changed": "Three stacked bars and a foot become one rail with every place named and one line that holds this page's name, its controls, Find and the one thing it makes. Library keeps 203 px of bars today and 56 now; Notes 163 and 56.",
+   "kept": "The seven places in their order and by their names, the emblem, spaces, Alt and a letter, themes and palettes.",
+   "costs": "92 px of width, always. A page's rarer controls are one press further away, by name, in one menu.",
+   "lost": "The Local badge, the theme switch, focus mode, the lock and shut down leave the bar for More, by name.",
+   "ideas": [
+    "shell",
+    "keys",
+    "small-bar"
+   ],
+   "now": "frame-now-{theme}-{width}.webp",
+   "blend": "frame-blend-{theme}-{width}.webp"
   },
   {
-    "screen": "Notes with a note open",
-    "now": "note-now-{theme}-{width}.webp",
-    "blend": "note-blend-{theme}-{width}.webp",
-    "changed": "The list is dense rows, the open note is a page in a reading face, and beside it stand the notes it links to, in their own words, with the reason for each link. Categories open from All notes. J and K move, E edits.",
-    "costs": "Categories are one press away instead of always on screen.",
-    "lost": "Nothing removed. Cards and gallery are still in the view menu.",
-    "ideas": ["Gloss's note page", "Rows' density and single keys", "Set A's rail"]
+   "screen": "Dashboard",
+   "changed": "One sentence made from your own notes, each part a link, says what you wrote and what is next. One box writes a note, asks or reminds. Beside it every note is a tile, in its subject's colour, bright when new and settling with age.",
+   "kept": "The greeting and its menu, every widget and Customise, the constellation (press Sky), Quick access (press New).",
+   "costs": "It reads up to 500 notes when Dashboard opens. A large notebook needs a light route with names, subjects and dates only.",
+   "lost": "The boxed shortcuts and the reminder count in the greeting; New and the sentence say both.",
+   "ideas": [
+    "today",
+    "C14-brief",
+    "C06-whisper",
+    "week"
+   ],
+   "now": "dash-now-{theme}-{width}.webp",
+   "blend": "dash-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Notes with a note open",
+   "changed": "The list is dense rows, the open note is a page in a reading face, and what you already know stands level with the line it bears on, in your own words, with the reason. Point at either and both light.",
+   "kept": "Every filter, sort, view, selection and menu row; cards and gallery; the editor and all its tools.",
+   "costs": "Categories are one press away (All notes) instead of always on screen.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "C06-whisper",
+    "new-letter",
+    "small-notes",
+    "P29-type"
+   ],
+   "now": "note-now-{theme}-{width}.webp",
+   "blend": "note-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "A subject's room",
+   "changed": "New. Press a subject anywhere and get everything about it: its notes as a strip of tiles, what is still open, pictures, people, boards, files and chats, and where to start.",
+   "kept": "Filtering the list by a category does what it did; the room is what stands beside it.",
+   "costs": "It reads notes, tasks, contacts and Library once each when first opened.",
+   "lost": "Nothing.",
+   "ideas": [
+    "C05-room",
+    "loops",
+    "new-lines"
+   ],
+   "now": null,
+   "blend": "room-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Chat, ready to ask",
+   "changed": "It opens with whole questions made from your own subjects, not a slogan and three cards.",
+   "kept": "Every chat, folder, persona, skill, attachment and switch; Atlas by name.",
+   "costs": "None at start: the questions come from notes already read.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "ask",
+    "small-chat"
+   ],
+   "now": "chat-now-{theme}-{width}.webp",
+   "blend": "chat-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Chat with an answer",
+   "changed": "The question is a heading, the answer is text in a reading measure, and each claim's source stands beside it.",
+   "kept": "Evidence, copying, editing, branches, reminders you can tick from the answer.",
+   "costs": "None.",
+   "lost": "The bubbles.",
+   "ideas": [
+    "ask",
+    "small-chat"
+   ],
+   "now": "answer-now-{theme}-{width}.webp",
+   "blend": "answer-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Library",
+   "changed": "One column of kinds instead of a strip of tabs and a row of pills. Rows of one height start with a picture or a kind.",
+   "kept": "Every kind, both views, filters, selection, the bin.",
+   "costs": "The column takes 216 px at 820 and up.",
+   "lost": "The numbers beside some kinds; each kind says how many at its own head.",
+   "ideas": [
+    "P03-find",
+    "small-notes"
+   ],
+   "now": "lib-now-{theme}-{width}.webp",
+   "blend": "lib-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "A document",
+   "changed": "Your words in the serif on the page's own ground, one line of tools, the list of documents beside it.",
+   "kept": "Every tool, mode, export, check and side panel.",
+   "costs": "None.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "finished",
+    "small-selected"
+   ],
+   "now": "doc-now-{theme}-{width}.webp",
+   "blend": "doc-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Timeline",
+   "changed": "Each subject is a line through time, dotted ahead of now and solid behind it, with a ring where something happened.",
+   "kept": "Feed, Table and Calendar, day pages, kinds, options, the scrubber.",
+   "costs": "The lanes are drawn with the rows in view, so a long feed costs no more.",
+   "lost": "The boxes round each row.",
+   "ideas": [
+    "new-lines",
+    "week"
+   ],
+   "now": "time-now-{theme}-{width}.webp",
+   "blend": "time-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Reminders",
+   "changed": "Rows with a tick, the words, when, and the note it came from. Nothing boxed, nothing said twice.",
+   "kept": "The quick box, the calendar, repeats, priorities, snooze, selection, every menu row.",
+   "costs": "None.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "loops",
+    "today"
+   ],
+   "now": "rem-now-{theme}-{width}.webp",
+   "blend": "rem-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Tasks",
+   "changed": "Each project is a heading with its progress; adding is a line like the lines above it.",
+   "kept": "Every filter, project and menu row.",
+   "costs": "None.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "loops"
+   ],
+   "now": "tasks-now-{theme}-{width}.webp",
+   "blend": "tasks-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Capture",
+   "changed": "A page you start typing on, with its tools under it by name.",
+   "kept": "Every tool, template, tag, space, privacy and draft.",
+   "costs": "None.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "C06-whisper"
+   ],
+   "now": "capture-now-{theme}-{width}.webp",
+   "blend": "capture-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Graph",
+   "changed": "The picture runs to the window's edge; its controls stand on one line and the subjects are its legend.",
+   "kept": "The scene as it is, and every setting.",
+   "costs": "None.",
+   "lost": "The boxes round the controls.",
+   "ideas": [
+    "finished"
+   ],
+   "now": "graph-now-{theme}-{width}.webp",
+   "blend": "graph-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Settings",
+   "changed": "A page in the same frame, not a box over it: sections, settings, and this page's parts.",
+   "kept": "Every setting, search, back and forward, docking and popping out.",
+   "costs": "None.",
+   "lost": "Nothing removed.",
+   "ideas": [
+    "finished"
+   ],
+   "now": "set-now-{theme}-{width}.webp",
+   "blend": "set-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "People",
+   "changed": "A person is a page: who they are, how to reach them, what happened, where they are named. A field is a line you press.",
+   "kept": "Every field, link, merge and export.",
+   "costs": "None.",
+   "lost": "The form.",
+   "ideas": [
+    "contact",
+    "small-phone"
+   ],
+   "now": null,
+   "blend": "contacts-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
+  },
+  {
+   "screen": "Find",
+   "changed": "One box for everything: your notebook first, with the words that matched, then the commands.",
+   "kept": "Every command and shortcut; each page's own search.",
+   "costs": "None.",
+   "lost": "Nothing.",
+   "ideas": [
+    "P03-find"
+   ],
+   "now": null,
+   "blend": "find-blend-{theme}-{width}.webp",
+   "widths": [
+    1366,
+    390
+   ]
   }
-]
+ ],
+ "order": [
+  {
+   "step": 1,
+   "name": "Type and grounds",
+   "what": "Two faces, nothing under 14 px, one ground, quiet lines. No layout moves.",
+   "undo": "Remove one section of blend.css."
+  },
+  {
+   "step": 2,
+   "name": "The frame",
+   "what": "Rail, line, one main button in one corner, More by name.",
+   "undo": "blend.shell gives every borrowed control back."
+  },
+  {
+   "step": 3,
+   "name": "Rows",
+   "what": "Notes, Library, Reminders and Tasks as rows without boxes.",
+   "undo": "One section each in blend.css."
+  },
+  {
+   "step": 4,
+   "name": "The page",
+   "what": "An open note and an open document as a page in your own voice.",
+   "undo": "One section."
+  },
+  {
+   "step": 5,
+   "name": "What you already know",
+   "what": "Past notes level with the line they bear on.",
+   "undo": "blend.reached is not called."
+  },
+  {
+   "step": 6,
+   "name": "The sentence, the box and the tiles",
+   "what": "Dashboard.",
+   "undo": "The widgets are untouched beneath it."
+  },
+  {
+   "step": 7,
+   "name": "Ask",
+   "what": "Questions from your own subjects, sources beside the answer.",
+   "undo": "One section and one function."
+  },
+  {
+   "step": 8,
+   "name": "Rooms",
+   "what": "A subject's name opens its room.",
+   "undo": "The name filters the list again."
+  },
+  {
+   "step": 9,
+   "name": "Lanes",
+   "what": "Subjects as lines on Timeline.",
+   "undo": "One function."
+  },
+  {
+   "step": 10,
+   "name": "Keys on Alt",
+   "what": "Hold Alt and every key shows itself.",
+   "undo": "One listener."
+  }
+ ]
+}

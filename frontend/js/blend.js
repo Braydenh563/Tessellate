@@ -189,28 +189,7 @@ blend.shell = () => {
     document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + everyPart.offsetWidth + 32}px`);
     if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
   };
-  //: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
-  const word = (id, press) => {
-    const b = blend.el("button", "blend-word hidden");
-    Object.assign(b, { id, type: "button", tabIndex: -1 });
-    b.addEventListener("click", press);
-    $("top-bar").append(b);
-    return b;
-  };
-  const ask = () => [...document.querySelectorAll(".tab-page:not(.hidden) .graph-help-toggle")].find((b) => b.offsetWidth && b.closest(".dock, .blend-page-bar, .dash-dock"));
-  const help = word("blend-help", () => setTimeout(() => ask()?.click()));
-  //: A list is for reading until you say you are choosing: its tick boxes come with this, and with the first tick.
-  const pick = word("blend-select", () => {
-    if (!document.body.classList.toggle("blend-picking")) for (const box of document.querySelectorAll(".tab-page:not(.hidden) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked")) box.click();
-    blend.shell.phoneHead();
-  });
-  blend.shell.phoneHead = () => {
-    if (blend.wide.matches) return;
-    help.classList.toggle("hidden", !ask());
-    pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
-    pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
-    $("top-bar").classList.toggle("has-make", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth));
-  };
+  blend.shell.phoneHead = blend.phoneHead();
   blend.shell.show = (tab, row = side) => {
     if (!tab?.offsetWidth || row.scrollWidth <= row.clientWidth) return;
     row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 });
@@ -259,6 +238,30 @@ blend.shell.all = (row, name) => {
   b.setAttribute("aria-haspopup", "menu");
   b.setAttribute("aria-label", name);
   return b;
+};
+//: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
+blend.phoneHead = () => {
+  const word = (id, press) => {
+    const b = blend.el("button", "blend-word hidden");
+    Object.assign(b, { id, type: "button", tabIndex: -1 });
+    b.addEventListener("click", press);
+    $("top-bar").append(b);
+    return b;
+  };
+  const ask = () => [...document.querySelectorAll(".tab-page:not(.hidden) .graph-help-toggle")].find((b) => b.offsetWidth && b.closest(".dock, .blend-page-bar, .dash-dock"));
+  const help = word("blend-help", () => setTimeout(() => ask()?.click()));
+  //: A list is for reading until you say you are choosing: its tick boxes come with this, and with the first tick.
+  const pick = word("blend-select", () => {
+    if (!document.body.classList.toggle("blend-picking")) for (const box of document.querySelectorAll(".tab-page:not(.hidden) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked")) box.click();
+    blend.shell.phoneHead();
+  });
+  return () => {
+    if (blend.wide.matches) return;
+    help.classList.toggle("hidden", !ask());
+    pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
+    pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
+    $("top-bar").classList.toggle("has-make", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth));
+  };
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.

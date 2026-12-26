@@ -24,17 +24,24 @@ wherever a subject appears it is that colour. Everything else is type on one gro
 - **One rail, one line, one ground.** The rail (92 px) names every place. The line (56 px) holds, left to right: what this
   is, its own controls, Find, and one main button. The main button is always in the same corner and is what this page makes:
   New note, New document, New skill, Upload.
-- A place with kinds in it (Library) or sections (Settings) lists them in one column beside the rail, by name, with counts.
-  Never a row of pills, never both.
+- A place with kinds in it (Library) or sections (Settings) lists them in one column beside the rail, by name.
+  How many there are is said once, at the head of the kind you chose. Never a row of pills, never both.
 - Settings and an open document are pages in the same frame, not boxes over it. A dialog is for one short decision.
 - Two panes at most, three when the third is what you already know about the second.
 
 | Width | Frame |
 | --- | --- |
-| under 600 | The line at the top, five places at the foot with words, one pane, the main button at your thumb. |
+| under 600 | One head and one line of tools. The head: emblem, the page's name, Find, "…", and + for what this page makes. Five places at the foot, with words. One pane. |
 | 600 to 819 | Rail and line, one pane. |
-| 820 to 1099 | Rail, line, two panes; a page's controls on a second row. |
-| 1100 and up | Everything on one line. |
+| 820 to 1099 | Rail, line, two panes; a page's controls on a second row. A control that has a picture everyone knows drops its word before anything wraps. |
+| 1100 and up | Everything on one line. Where the page has a search of its own, Find is its glass and its key. |
+| 600 and up, 540 tall or less | A phone held sideways: no emblem, tighter rail, the opening sentence at reading size, the composer one line, the week strip folded into the month. |
+
+- **A phone is not a small window.** Its head carries what the bar's ends carry elsewhere: Alerts, Select and How this
+  page works are named rows in "…". Parts of a page are one sliding line of words with a chevron at its end that lists them
+  all. A row's whole width opens it. At 320 px a time control keeps to one line and the box's Send is its arrow.
+- **A bar says less before it wraps**, in this order: the help glyph, the second-rank words, the count. Never the name, never
+  the main button.
 
 ## 3. Type
 
@@ -71,6 +78,11 @@ wherever a subject appears it is that colour. Everything else is type on one gro
 - A control is a word. A glyph alone only for the seven everyone knows: close, back, more, search, help, settings, bell.
 - One "…" a page, holding what is used less than weekly, every row by name. Nothing is reachable only by hovering.
 - Every action has a pointer way and a key way, and the menu row shows the key.
+- **One look per kind of control.** Selects, page searches and second-rank buttons are a quiet fill with no line. A box you
+  write in keeps its line. The main button is the only solid accent on a page.
+- **Three marks for "this one":** solid ink, the place you are in, today, and what you have selected; a 13% fill, one chosen
+  among few; an underline in ink, the part of a page you are on.
+- Tab goes rail, line, list, page, beside. Escape closes the nearest thing and puts you back on what opened it.
 - Enter does the obvious thing; the button beside the field says which.
 
 ## 8. What each habit is replaced by
@@ -80,7 +92,7 @@ wherever a subject appears it is that colour. Everything else is type on one gro
 | A boxed hero: emblem, name, greeting, counts | One sentence from your own notes, each part a link |
 | Cards of shortcuts with captions | One box you write in, and a New menu |
 | A picture before every heading | The heading |
-| Pills and rows of filters | One column of names with counts, one Filter field |
+| Pills and rows of filters | One column of names, one Filter field |
 | A tinted, outlined, chosen card | A 13% fill |
 | A helper sentence under a heading | A better heading; the rest behind "?" |
 | Three bars plus boxed panels | One rail, one line, one ground |
@@ -116,7 +128,25 @@ words, with where it came from.
 | Code | Tool names as words on the line; output below, the same ground, no second colour scheme. |
 | Map | Branches in subject colours, words at 14 or more, no boxes round words, controls in one "…". |
 
-## 11. What a picture must pass
+## 11. Lists, places and times
+
+- **A row starts with what it is:** a picture if it has one, else its kind's glyph. Then its name, one line of its words, its
+  subject in its colour, and when. The date gives way to the row's buttons only while they are used, never for good.
+- **Subjects as lanes** (Timeline): a coloured line each, named at the head, dotted ahead of now and solid behind it, with a
+  ring where something happened. "Now" is a word on a line, not only a line.
+- **Tiles age.** A new note's tile is vivid and settles toward the ground over weeks. A dot is something due. Pointing at a
+  subject lights its patch; its name opens its room.
+- **Days are calendar days:** two reminders on the same Monday are both "in 2 days".
+- A name you wrote is never cut where a second line fits. A question you asked is shown whole.
+
+## 12. How it is made
+
+- One layer: `blend.css` and `blend.js`, loaded only when the look is chosen. Every control in it is the app's own, moved,
+  not copied, so a feature added to the app appears here without work.
+- One watcher (`blend.watch`) for everything the layer reacts to. Do not add another observer.
+- Widths are the app's three (600, 820, 1100), and a panel asks its own container.
+
+## 13. What a picture must pass
 
 Contrast 4.5 to 1 for all words. Targets 32 px, 44 on touch. No sideways scroll from 360 up. No new long task on a change
 of place. The look loads only when chosen, so the boot limit does not move. Then: could a stranger say what this page is for
