@@ -1,4 +1,4 @@
-"""One text column in a dock menu (L-ui-modernisation-6501).
+"""Source text: the two inset rules are CSS; the column itself was measured in the running app (L-ui-modernisation-6501).
 
 A command row inside a section was inset twice (the section's padding and its
 own), 12.8px right of the section's label; a note straight in the list was not
