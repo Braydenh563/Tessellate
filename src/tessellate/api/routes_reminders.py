@@ -26,7 +26,7 @@ from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, netbind, reminder_feed, reminder_token, ring_times, textdecode
 from tessellate.core.config import on_users_clock
-from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
+from tessellate.core.database import paper_private, PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
 from tessellate.entry.reminders import Priority, Recurring, ReminderUpdate
@@ -122,8 +122,9 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
 
 def _to_out(session: Session, reminder) -> dict:
     entry_preview = None
-    #: About a private note: the lock screen's list (INBOX 1553) leaves such a reminder out.
-    private = False
+    #: About a private note or document: the lock screen's list (INBOX 1553), the pickers and "Ask Atlas" leave
+    #: such a reminder out (L-chat-7406).
+    private = paper_private(session, reminder.document_id)
     target_kind, target_title = _target(session, reminder)
     if reminder.entry_id is not None:
         entry = reminder_repo.its_note(session, reminder)

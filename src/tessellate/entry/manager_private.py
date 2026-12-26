@@ -264,8 +264,8 @@ def scrub_tool_details(session: Session, entry_id: int) -> int:
     return scrubbed
 
 
-def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
-    """A note's reminders follow it: their words are sealed or written back, their search rows go or
+def reminders_follow(session: Session, owner_id: int, private: bool, column: str = "entry_id") -> None:
+    """A note's or document's (`column`) reminders follow it: their words are sealed or written back, their search rows go or
     come back, and sealing takes the words out of the activity log. A locked list or notification
     says "A private reminder", as in a private space.
     """
@@ -276,7 +276,7 @@ def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:
     from tessellate.entry.bin import including_binned
 
     with including_binned(session):  # a binned reminder still holds its words
-        rows = session.scalars(select(Reminder).where(Reminder.entry_id == entry_id)).all()
+        rows = session.scalars(select(Reminder).where(getattr(Reminder, column) == owner_id)).all()
     for row in rows:
         if private:
             seal_row(row, every_column=True)
@@ -428,7 +428,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if entry.is_board:
             private_board.unseal_board_items(session, entry, key)
         private_board.seal_card_threads(session, entry, key, seal=False)
-    _reindex_reminders(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
+    reminders_follow(session, entry.id, private)  # L-general-638: the copies made from a reminder's words follow the note
     # SEC-A2: its files' search rows follow the note (a private note's files
     # are not indexed, `search/index._attachment_row`).
     search_index = importlib.import_module("tessellate.search.index")
