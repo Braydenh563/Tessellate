@@ -50,6 +50,11 @@ _HELD_BACK = frozenset({"meta", "answer", "answer_final", "grounding", "groundin
 _CARRIED = 2000
 
 
+def several(question: str) -> bool:
+    """Whether one message asks more than one question, each answered from its own source."""
+    return len(asked_parts(question or "")) > 1
+
+
 def parts(req) -> list[tuple[str, str]]:  # noqa: ANN001  # a _StreamRequest
     """`(said, asked)` for each ask of a turn of two or more, else []. `asked`
     is what that part's turn is given: the person's words, or "list my

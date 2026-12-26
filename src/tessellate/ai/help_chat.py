@@ -1312,6 +1312,20 @@ HELP_BLOCK_MAX_TOPICS = 2
 HELP_BLOCK_MAX_CHARS = 1400
 
 
+#: The frame's words; never a subject.
+_FRAME = frozenset(
+    "how do does can should would i you we one the a an my to where are is what which there way can it its in on of for "
+    "work works working use using used make get find see say says said keyboard shortcut shortcuts key keys hotkey possible "
+    "note notes do this that app tessellate from with and but than into about at by as be was were will your our "
+    "their them they me us so if then just also".split()
+)
+
+
+def content_words(question: str) -> list[str]:
+    """What a question is about, its framing words left out."""
+    return [w for w in re.findall(r"[a-z]+", question.lower()) if w not in _FRAME and len(w) > 2]
+
+
 def names_app(question: str) -> bool:
     """Whether a how-to the notes could not answer plainly names a part of the
     app: a keyword of several words ("connect a model"), or two keywords of

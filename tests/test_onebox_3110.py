@@ -53,6 +53,44 @@ def test_either_box_answers_the_open_half_and_says_what_it_used(notebook, surfac
         assert got["source"]["label"] == onebox.LABELS[got["used"]]
 
 
+#: What people ask a notebook every day. The fixed set held none of these, and 25 of the 61 went to the app's help
+#: with a model up ("what is due this week"), since the help has a topic on each word.
+OF_THE_NOTEBOOK = [
+    "what is due this week", "what is due today", "what's overdue", "any reminders today", "what is on today", "what is on friday",
+    "what's happening tomorrow", "anything due", "what did I write this week", "what did I write yesterday", "latest notes", "recent notes",
+    "what is pinned", "what tasks are open", "open tasks", "what is left to do", "which tasks are done", "how many notes are there",
+    "how many reminders this week", "which notes are tagged work", "what categories are there", "what tags are there",
+    "which documents mention rent", "notes about bread", "what is the plan for the launch", "what is the wifi password", "who is Sam",
+    "when is the meeting", "where is the key", "what is the budget", "what changed this month", "what meetings are next week",
+    "birthdays this month", "show pinned notes", "what is in the bin", "which notes link to bread", "list my boards",
+    "what boards are there", "what is on the timeline for march", "give me a quiz", "what goals are open", "what questions are open",
+    "what was decided", "summary of last week", "is anything due on monday", "how long is the bread proving", "how do I make bread",
+    "how should I start the essay", "what is the recipe", "which files are there", "what habits are there", "what did we agree",
+    "how much did the boiler cost", "what is the code for the gate", "what is the tag for work notes", "when did the backup run",
+    "what recordings are there", "what is the weather", "week plan", "plan my week", "what should I do next", "what should I focus on",
+    "what is important", "what is unfinished",
+]
+OF_THE_APP = [
+    "what is a space", "what is the graph", "what is agent mode", "how do I pin a note", "how does search work", "what is a review",
+    "where are reminders", "what is the composer", "can I export to pdf", "does it work offline", "is there a dark mode", "what is a skill",
+    "what are the shortcuts", "how are notes filed", "what is the timeline for", "how do reminders work", "can I sync to my phone",
+]
+
+
+@pytest.mark.parametrize("seeded", [False, True], ids=["empty", "seeded"])
+def test_what_the_notebook_holds_now_is_never_the_apps_to_answer(client, session, seeded):
+    if seeded:
+        box.seed(session)
+    assert [q for q in OF_THE_NOTEBOOK if question_source.choose(session, q).used == "app"] == []
+    assert [q for q in OF_THE_APP if question_source.choose(session, q).used != "app"] == []
+
+
+@pytest.mark.parametrize("question", ["what about running?", "why are they linked?", "what does the second one say", "can you turn them on"])
+def test_words_for_what_was_shown_last_stay_with_the_notes(client, session, question):
+    assert question_source.choose(session, question, "notes", "what did I write about the gym?").used == "notes"
+    assert question_source.choose(session, question).used == "notes"
+
+
 def test_an_answer_from_the_settings_names_no_note_as_its_source(notebook):
     """The notebook holds a model railway, which the search behind the turn finds."""
     got = box.chat(notebook, "which model are you using?")

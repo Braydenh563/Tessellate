@@ -33,8 +33,6 @@ LABELS = {
     BOTH: "From your notes and the app",
     NEITHER: "Not from your notes or the app",
 }
-#: A question, or a follow-on said as one, not a bare name.
-_ASKS = re.compile(r"^\W*(?:and |so |but |also |then )?(?:how|what|where|when|why|which|who|can|could|do|does|is|are|will|should|would)\b", re.I)
 _DELTA = {"answer", "answer_final"}
 
 
@@ -97,7 +95,7 @@ def _the_guides(req: _StreamRequest) -> bool:
     if req.choice.used != APP or setting_asks.names_one(req.question) or not _app_topics(req):
         return False
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
-    if not req.choice.sure and not _ASKS.match(req.question):
+    if not req.choice.sure and not question_source.ASKS.match(req.question):
         return False
     #: After any other turn the follow-on readers take "it" in "how do I make flashcards for it" for the last note.
     return bool(req.choice.before or req.history) or not (req.body.composer_only or req.body.answer_from == "notes" or not req.ollama.is_running())
@@ -257,10 +255,12 @@ def guide(body, question: str, session, helped: Callable[[str], Iterator[dict]])
     if help_chat.social_reply(question) or (_is_act(question) and not guide_lead.asks_notes(question)):
         yield from helped(question)
         return
+    from tessellate.api import chat_service_parts
+
     last = next((t for t in reversed(body.history) if t.role == "assistant"), None)
     before = next((t.content for t in reversed(body.history) if t.role == "user"), "")
     choice = question_source.choose(session, question, last.used if last else None, before, lean=APP)
-    if len(question_source.parts(question)) < 2 and _stays(choice, question):
+    if _stays(choice, question) and not chat_service_parts.several(question):
         yield from _helped(choice, helped)
         return
     yield from _chat_as_guide(body, choice.question if choice.question else question, session)

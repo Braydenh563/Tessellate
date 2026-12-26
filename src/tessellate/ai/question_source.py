@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import app_howto, composer_guide, guide_lead, guide_outside, help_chat, intent, personal, question_noise, setting_asks
+from tessellate.ai import app_howto, guide_lead, guide_outside, help_chat, intent, personal, question_noise, setting_asks
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -35,8 +35,8 @@ USED = (NOTES, APP, BOTH, NEITHER)
 #: The offer's own words, and a way to say it outright: "..., in my notes", "..., in the app".
 IN_NOTES, IN_APP = "in my notes", "in the app"
 _SAID = lazy_compile(r"[\s,]+(?:in|from|using) (?:(?P<notes>my notes|my notebook)|(?:the |this )?(?P<app>app|app's help|help))\s*[?.!]*$", re.I)
-#: The app named outright. Not "atlas" or "help" alone: both are words of a note.
-_THE_APP = lazy_compile(r"\b(?:(?:the|this) app|tessellate|memorymap|the guide)\b", re.I)
+#: The app named outright, or its shortcuts. Not "atlas" or "help" alone: both are words of a note.
+_APP_BY_NAME = lazy_compile(r"\b(?:(?:the|this) app|tessellate|memorymap|the guide|(?:shortcut|hotkey)s?)\b", re.I)
 #: A question of the asker's own things, whatever words of the app's it borrows.
 _OF_MINE = lazy_compile(r"\b(?:what|when|where|who|which|how (?:much|many|long|far|old|often))\b.*\b(?:my|our|i|we|i've|i'm)\b", re.I)
 _HOW_I = lazy_compile(r"^\W*how (?:do|can) i\b", re.I)
@@ -44,8 +44,27 @@ _HOW_I = lazy_compile(r"^\W*how (?:do|can) i\b", re.I)
 _LEANS = lazy_compile(r"^\W*(?:and|also|what about|how about|but|so|then|or)\b|\b(?:it|its|that|this|they|them|their|those|these|one|ones|there|too|instead|else)\b", re.I)
 
 
-#: A request that names no part of the app is for the notes: "summarise everything".
-_DO = lazy_compile(r"^\W*(?:please )?(?:summari[sz]e|list|find|show|tell|give|write|draft|rewrite|translate|compare|explain)\b", re.I)
+#: "What about running?" is the last question again, of another thing.
+_WHAT_ABOUT = lazy_compile(r"^\W*(?:(?:and|or|but|so|then|ok|okay) )*(?:what|how) about\b", re.I)
+#: "Does it work offline", asked first, is asked of the app.
+_IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|need|cost|sync|support|use)\b", re.I)
+#: Words for what was shown last: "why are they linked", "what does the second one say".
+_POINTS = lazy_compile(r"\b(?:it|its|they|them|their|those|these|ones?)\b|\b(?:this|that)\b(?! (?:day|week|weekend|month|year|morning|afternoon|evening)\b)", re.I)
+#: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
+#: "how many reminders this week", "latest notes", "when did the backup run".
+_STATE = lazy_compile(
+    r"\b(?:over)?due\b|\b(?:today|tonight|tomorrow|yesterday)\b|\b(?:this|next|last) (?:week|weekend|month|year)\b|\bmy (?:day|week|month)\b"
+    r"|^\W*(?:the )?(?:latest|newest|recent|open|pinned|overdue|unfinished|upcoming)\b"
+    r"|^\W*(?:what|which)\b.*\b(?:is|are|'s) (?:there|left|new|open|pinned|done|unfinished|important|happening)\b"
+    r"|^\W*what(?:'s| is| are) (?:on|in|left|new)\b|^\W*how many\b(?!.*\bcan\b)|^\W*how much (?:did|was|were)\b|^\W*when (?:did|was|were|is|are|will)\b",
+    re.I)
+#: "Where is the key": the person's own thing, unless it is the app's own name for a part ("where is the timeline").
+_WHERE_THE = lazy_compile(r"^\W*where(?:'s| is| are) the (?P<what>[\w -]+?)\W*$", re.I)
+#: A question, or a follow-on said as one. Anything else ("quiz me", "summarise everything", "create a table with a
+#: price column") is a request, which Chat's own readers do.
+ASKS = lazy_compile(
+    r"^\W*(?:and |so |but |also |then |ok |okay |hey |please )*(?:tell me |explain |show me )?"
+    r"(?:how|what|where|when|why|which|who|whose|can|could|do|does|did|is|are|am|will|should|would|has|have)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -80,35 +99,46 @@ def _held(session: Session, words: list[str]) -> tuple[int, bool]:
     source a reply names would say what it holds."""
     from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
 
-    def says(word: str):  # noqa: ANN202
-        stem = word[:-1] if len(word) > 4 and word.endswith("s") else word
-        return Entry.content.ilike(f"%{like_escape(stem)}%", escape=LIKE_ESCAPE)
+    stems = [word[:-1] if len(word) > 4 and word.endswith("s") else word for word in dict.fromkeys(words)][:8]
 
-    def found(*tests) -> bool:  # noqa: ANN002
-        return session.scalar(select(Entry.id).where(Entry.is_deleted == False, Entry.is_private == False, *tests).limit(1)) is not None  # noqa: E712
+    def found(*said: str) -> bool:
+        tests = [Entry.content.ilike(f"%{like_escape(stem)}%", escape=LIKE_ESCAPE) for stem in said]
+        #: As a word: "mode" is not in a note about a model railway.
+        whole = [re.compile(rf"\b{re.escape(stem)}(?:e?s|ing|e?d)?\b", re.I) for stem in said]
+        notes = session.scalars(select(Entry.content).where(Entry.is_deleted == False, Entry.is_private == False, *tests).limit(50))  # noqa: E712
+        return any(all(one.search(text or "") for one in whole) for text in notes)
 
-    each = [says(word) for word in dict.fromkeys(words)][:8]
-    return sum(found(test) for test in each), bool(each) and found(*each)
+    return sum(found(stem) for stem in stems), bool(stems) and found(*stems)
+
+
+def _names_a_part(what: str) -> bool:
+    """Whether `what` is the app's own name for one of its parts, not only a word its help uses."""
+    said = set(re.findall(r"\w+", what.lower()))
+    return any(said <= set(re.findall(r"\w+", f"{topic['id'].replace('_', ' ')} {(topic.get('badge') or {}).get('label', '')}".lower())) for topic in help_chat.topics_for(what))
 
 
 def _of_the_app(text: str) -> bool:
     """The question names the app, its model, a setting or a shortcut: nothing in a note answers it."""
     return bool(
-        setting_asks.names_one(text) or guide_lead.yes_no(text) or _THE_APP.search(text)
-        or intent.classify(text) == intent.ABOUT_APP or re.search(r"\b(?:keyboard )?(?:shortcut|hotkey)s?\b", text, re.I)
+        setting_asks.names_one(text) or (guide_lead.yes_no(text) and not _STATE.search(text)) or _APP_BY_NAME.search(text)
+        or intent.classify(text) == intent.ABOUT_APP
     )
 
 
 def _by_words(session: Session, text: str, lean: str) -> Choice:
     """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
+    if lean == NOTES and not ASKS.match(text) and not (setting_asks.names_one(text) or _APP_BY_NAME.search(text)):
+        return Choice(NOTES)
     if _of_the_app(text):
         return Choice(APP)
+    if not _HOW_I.match(text) and (_STATE.search(text) or (lean == NOTES and _POINTS.search(text) and not _IT_THE_APP.match(text))):
+        return Choice(NOTES)
+    if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
+        return Choice(NOTES, sure=False)
     #: "How do I chat with my notes" asks how, whatever it is about.
     if guide_lead.asks_notes(text) or (personal.about_own_notes(text) and not _HOW_I.match(text)):
         return Choice(NOTES)
-    if lean == NOTES and _DO.match(text) and not help_chat.names_app(text):
-        return Choice(NOTES)
-    words = composer_guide._content(text)  # noqa: SLF001
+    words = help_chat.content_words(text)
     held, together = _held(session, words)
     asks_how = bool(guide_outside.HOW_TO_APP.match(text)) and not (_OF_MINE.search(text) and not re.match(r"^\W*(?:how|where) (?:do|does|can) (?:i|my)\b", text, re.I))
     topics = help_chat.topics_for(text)
@@ -125,7 +155,7 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
 
 
 def _leans(text: str) -> bool:
-    return bool(_LEANS.search(text)) or len(composer_guide._content(text)) < 2  # noqa: SLF001
+    return bool(_LEANS.search(text)) or len(help_chat.content_words(text)) < 2
 
 
 def choose(session: Session, question: str, used: str | None = None, before: str = "", lean: str = NOTES) -> Choice:
@@ -137,20 +167,17 @@ def choose(session: Session, question: str, used: str | None = None, before: str
             whole = said["notes"] and not bare.endswith(",") and "," not in said[0]
             return Choice(NOTES if said["notes"] else APP, question=question.strip() if whole else bare)
     text = read_as(question)
+    if _WHAT_ABOUT.match(text) and not _of_the_app(text):
+        talk = used if used in (NOTES, APP) else lean
+        return Choice(talk, sure=talk == NOTES, question=" ".join(question.split()), before=before if talk == APP else "")
     choice = replace(_by_words(session, text, lean), question=" ".join((question or "").split()))
     if used not in (NOTES, APP) or choice.used == used:
         return replace(choice, before=before) if used == APP and choice.used == APP and _leans(text) else choice
     #: The words say one thing and the talk another: the talk wins only where the words lean on it.
-    if _leans(text) and (not choice.sure or (used == APP and _held(session, composer_guide._content(text))[0] == 0 and not guide_lead.asks_notes(text))):  # noqa: SLF001
+    of_the_app = used == APP and not _STATE.search(text) and not guide_lead.asks_notes(text)
+    if _leans(text) and (not choice.sure or (of_the_app and (_POINTS.search(text) or not _held(session, help_chat.content_words(text))[0]))):
         return Choice(used, sure=False, question=choice.question, before=before if used == APP else "")
     return choice
-
-
-def parts(question: str) -> list[str]:
-    """The questions one message asks, each answered from its own source."""
-    from tessellate.ai.composer import asked_parts
-
-    return asked_parts(question or "")
 
 
 def about_the_app(choice: Choice, tab: str | None = None) -> str:
