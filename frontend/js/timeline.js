@@ -1007,7 +1007,7 @@ function paintTimeline() {
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
-  $("timeline-jump-today")?.classList.toggle("hidden", nothingLoaded);
+  $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);

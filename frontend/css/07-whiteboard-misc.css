@@ -14680,7 +14680,7 @@ input[type="file"]:active::file-selector-button {
 
 .dash-widget:is([data-widget="boards"], [data-widget="art"], [data-widget="capture"], [data-widget="stats"]) .dash-body,
 .dash-widget:is([data-widget="tag-cloud"], [data-widget="night"]) .dash-body,
-.dash-widget:is([data-widget="recent-notes"], [data-widget="most-opened"], [data-widget="most-linked"]) .dash-body {
+.dash-widget:is([data-widget="most-opened"], [data-widget="most-linked"], [data-widget="recent-notes"]) .dash-body {
   max-height: none;
 }
 
