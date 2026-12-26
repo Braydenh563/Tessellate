@@ -303,3 +303,14 @@ def test_a_floating_time_keeps_its_clock_time_across_a_clock_change(client, monk
     monkeypatch.setattr(config, "loaded_user_now", lambda: SUITE_NOW.astimezone(ZoneInfo("Europe/London")))
     _upload(client, _event_ics("SUMMARY:New year walk", "DTSTART:20310106T090000"), tz=60)
     assert _by_text(client, "New year walk")["due_at"].startswith("2031-01-06T09:00")
+
+
+def test_a_repeat_leaves_at_its_clock_time_not_a_fixed_utc_one(client):
+    """A weekly 9 o'clock written in UTC is 8 or 10 in another calendar once the clocks change."""
+    client.put("/preferences", json={"timezone": "Europe/London"})
+    for text, extra in (("Committee", {"recurring": "FREQ=WEEKLY;UNTIL=20301231"}), ("Once", {})):
+        client.post("/reminders", json={"text": text, "due_at": "2030-07-01T08:00:00+00:00", **extra})
+    body = client.get("/reminders/export.ics").text
+    assert "DTSTART:20300701T090000\r\n" in body and "DTEND:20300701T091500\r\n" in body
+    assert "RRULE:FREQ=WEEKLY;UNTIL=20301231T235959\r\n" in body
+    assert "DTSTART:20300701T080000Z\r\n" in body  # a one-off is a moment

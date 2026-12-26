@@ -341,6 +341,10 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         google["recur"] = f"RRULE:FREQ={rule}"
     elif reminder.recurring.startswith("FREQ="):
         google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
+    #: The zone a repeat keeps its clock time in; without it the event repeats at one UTC time all year.
+    zone = str(deps.get_config().get_preference("timezone", "") or "")
+    if "recur" in google and zone:
+        google["ctz"] = zone
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",

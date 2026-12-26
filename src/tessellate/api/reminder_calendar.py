@@ -78,9 +78,9 @@ _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
 ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 
-def calendar_rule(rule: str) -> str:
+def calendar_rule(rule: str, utc: bool = True) -> str:
     """A stored rule as a calendar takes it: its last day as a moment, the kind of value the event's start is."""
-    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z", rule)
+    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z" if utc else r"\1T235959", rule)
 
 
 def ics_text(value: str) -> str:
@@ -118,7 +118,12 @@ def ics_span(reminder) -> list[str]:
         first, till = (loaded_users_clock(at).replace(tzinfo=None) for at in (reminder.due_at, end))
         if event_times.whole_day(first, till):
             return [f"DTSTART;VALUE=DATE:{first:%Y%m%d}", f"DTEND;VALUE=DATE:{till + timedelta(days=1):%Y%m%d}"]
-    return [f"DTSTART:{ics_time(reminder.due_at)}", f"DTEND:{ics_time(end or reminder.due_at + timedelta(minutes=15))}"]
+    till = end or reminder.due_at + timedelta(minutes=15)
+    if reminder.recurring == "none":
+        return [f"DTSTART:{ics_time(reminder.due_at)}", f"DTEND:{ics_time(till)}"]
+    #: A repeat is at a time on the clock, not a moment: written with no zone ("floating", RFC 5545 3.3.5), another
+    #: calendar keeps nine o'clock across a clock change, and the rule's days are the days the person meant.
+    return [f"{name}:{loaded_users_clock(clock.aware_utc(at)):%Y%m%dT%H%M%S}" for name, at in (("DTSTART", reminder.due_at), ("DTEND", till))]
 
 
 def ics_event(session: Session, reminder, stamp: str) -> list[str]:
@@ -141,7 +146,7 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
     if rule:
         lines.append(f"RRULE:FREQ={rule}")
     elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{calendar_rule(reminder.recurring)}")
+        lines.append(f"RRULE:{calendar_rule(reminder.recurring, utc=False)}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [
