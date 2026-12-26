@@ -206,8 +206,8 @@
     //: only for a hang inside that one socket call; anything that stalls it before or between chunks
     //: has nothing to catch it. `STREAM_IDLE_TIMEOUT_MS` is longer than the backend's own 120s per
     //: chunk, so a real recovery message from it always wins; this is for when nothing ever arrives.
-    //: How it was made (B30), the "waiting" beat (L-chat-357), the next step (audit 1028 E52), what it drew on (L-general-3110).
-    const told = { why: onWhy, waiting: onWaiting, tip: onTip, source: onSource };
+    //: How it was made (B30), the "waiting" beat (L-chat-357), what it drew on (L-general-3110).
+    const told = { why: onWhy, waiting: onWaiting, source: onSource };
     await api.ndjson(response, (event) => {
         if (event.type === "meta") onMeta(event);
         //: The first byte the server flushes, before retrieval (routes_chat.py,
@@ -228,6 +228,8 @@
         else if (event.type in told) told[event.type]?.(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
         else if (event.type === "offer" && onOffer) onOffer(event);
+        //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
+        else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);
         else if (event.type === "run_skill" && onRunSkill) onRunSkill(event);
         else if (event.type === "run_plan" && onRunPlan) onRunPlan(event);

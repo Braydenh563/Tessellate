@@ -80,7 +80,7 @@ def lines(req: _StreamRequest, run: Callable[[_StreamRequest], Iterator[str]], s
 
 def _placed(req: _StreamRequest) -> _StreamRequest:
     last = _last(req.history)
-    choice = question_source.choose(req.session, req.question, last.get("used"), str(last.get("question") or ""))
+    choice = question_source.choose(req.session, req.question, last.get("used") or (NOTES if last.get("frame") else None), str(last.get("question") or ""))
     asked = choice.question
     if choice.used == APP and (read := question_source.read_as(asked)) != asked and setting_asks.names_one(read):
         asked = read  # "wich model r u using" is read by its words, which a slip hides (`setting_asks`)
@@ -131,6 +131,10 @@ def app_events(req: _StreamRequest) -> list[dict]:
     asked = _asked_of_the_app(req)
     said = app_howto.said(asked)
     return [{"type": "answer", "delta": said["text"]}, *([{"type": "offer", "offer": said["offer"]}] if said["offer"] else [])]
+
+
+def of_neither(req: _StreamRequest) -> bool:
+    return req.choice is not None and req.choice.used == NEITHER
 
 
 def instead_of_a_miss(req: _StreamRequest) -> list[dict] | None:
@@ -188,7 +192,7 @@ class _Seen:
         choice = self.req.choice
         if choice is None or "answer" not in self.kinds or self.kinds & _NO_ANSWER or "web_sources" in self.kinds:
             return ""
-        if not intent.needs_retrieval(intent.classify(self.req.question)) and choice.used != APP:
+        if not intent.needs_retrieval(intent.classify(self.req.question)) and choice.used not in (APP, NEITHER):
             return ""
         #: A question about the app that the help has nothing on was looked for in the notes, and says so.
         return NOTES if choice.used == APP and not (choice.sure and _app_topics(self.req)) else choice.used

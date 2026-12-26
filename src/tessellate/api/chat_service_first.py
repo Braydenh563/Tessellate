@@ -32,7 +32,7 @@ from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answ
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
 from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
-from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_events_or_down
+from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_chip, _web_events_or_down, _world_reply
 
 
 def _cs():  # noqa: ANN202
@@ -68,15 +68,22 @@ def _early_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     return _torn_events(req, prepared) if bare else None
 
 
+def _not_a_miss(req: _StreamRequest) -> list | None:
+    """With no note found and no model: the app's help, a to-do list, or a question about the world said as one. A year
+    in it ("who won the world cup in 1998") had it searched as a day of the notes and missed."""
+    if (events := onebox.instead_of_a_miss(req) or _to_do_events(req)) is not None:
+        return events
+    said = _world_reply(req, {}, missed=True, follow=None) if onebox.of_neither(req) else ""
+    return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
+
+
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
     """The events for a notes question the app answers itself (web, nothing
     found, or composed), or None when a model streams the answer."""
     if (early := _early_events(req, prepared, ollama_running)) is not None:
         return early
     if not prepared["notes"] and not req.images_raw:
-        if not ollama_running and (helped := onebox.instead_of_a_miss(req)) is not None:
-            return helped
-        return (None if ollama_running else _to_do_events(req)) or _no_notes_events(req, ollama_running, prepared)
+        return (None if ollama_running else _not_a_miss(req)) or _no_notes_events(req, ollama_running, prepared)
     if _composed(req, ollama_running) or not ollama_running:
         return _composed_events(req, prepared, ollama_running)
     return None

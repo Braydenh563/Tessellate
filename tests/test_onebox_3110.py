@@ -195,6 +195,18 @@ def test_every_surface_draws_the_source_and_sends_it_back():
     assert "sourceUsed = (message) => message.by?.source?.used" in js  # a reopened chat
 
 
+#: The classes behind the misses the held-back half showed on its one blind run (2026-12-26: 31 of 36).
+@pytest.mark.parametrize("ask", [box.chat, box.guide], ids=["chat", "guide"])
+def test_what_the_held_back_half_showed(client, session, ask):
+    box.seed(session)
+    for question in ("how do I change a tyre?", "will it rain on Saturday?", "who won the world cup in 2006?"):
+        got = ask(client, question)
+        assert got["used"] == "neither", (question, got)
+    first = ask(client, "how do I turn on dark mode?")
+    then = ask(client, "where is that?", first["history"])
+    assert then["used"] == "app" and "Appearance" in then["text"], then
+
+
 def test_a_reopened_chat_still_says_what_a_reply_drew_on(client):
     """The page sent it with the turn and the save dropped it, so a reload lost the words and what a follow-on keeps to."""
     def saved(source) -> dict:

@@ -50,6 +50,8 @@ _WHAT_ABOUT = lazy_compile(r"^\W*(?:(?:and|or|but|so|then|ok|okay) )*(?:what|how
 _IT_THE_APP = lazy_compile(r"^\W*(?:does|do|can|will) (?:it|this) (?:work|run|need|cost|sync|support|use)\b", re.I)
 #: Words for what was shown last: "why are they linked", "what does the second one say".
 _POINTS = lazy_compile(r"\b(?:it|its|they|them|their|those|these|ones?)\b|\b(?:this|that)\b(?! (?:day|week|weekend|month|year|morning|afternoon|evening)\b)", re.I)
+#: "How do I change a tyre": the thing a how-to is on.
+_ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an? (?P<thing>\w+)\W*$", re.I)
 #: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
 #: "how many reminders this week", "latest notes", "when did the backup run".
 _STATE = lazy_compile(
@@ -139,6 +141,8 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
     if _HOW_I.match(text):
         #: "How do I chat with my notes" asks how, whatever it is about.
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
+    if guide_outside.asks_the_weather(text):
+        return Choice(NEITHER)
     if _STATE.search(text) or (lean == NOTES and _points_back(text)):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
@@ -156,6 +160,8 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return settled
     words = help_chat.content_words(text)
     held, together = _held(session, words)
+    if not held and _foreign(text):
+        return Choice(NEITHER)
     topics = help_chat.topics_for(text)
     fits = bool(topics) and _help_has(text, words, topics[0])
     if fits and (helped := _by_the_help(text, lean, held, together)) is not None:
@@ -165,6 +171,12 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
     if guide_outside.about_the_world(text):
         return Choice(NEITHER)
     return Choice(APP if lean == APP else NOTES, sure=lean == APP or not topics)
+
+
+def _foreign(text: str) -> bool:
+    """A how-to on a thing the help never names ("how do I change a tyre"), whatever its verb is."""
+    asked = _ON_A_THING.match(text)
+    return bool(asked) and not help_chat.topics_for(asked["thing"]) and not guide_outside.names_part_of_help(asked["thing"])
 
 
 def _help_has(text: str, words: list[str], topic: dict) -> bool:
@@ -225,8 +237,15 @@ def choose(session: Session, question: str, used: str | None = None, before: str
     return replace(choice, question=asked, before=before if leans else "")
 
 
+def _a_slot(text: str) -> bool:
+    """"What temperature", "what room": two or three words that ask the last answer's note for one more fact."""
+    return len(text.split()) < 4 and not _of_the_app(text)
+
+
 def _in_the_talk(session: Session, text: str, choice: Choice, talk: str) -> Choice:
     """The choice for words that lean on the last answer: where they say one thing and the talk another, the talk wins."""
+    if talk == NOTES and _a_slot(text):
+        return Choice(NOTES)
     if choice.used == talk or (choice.sure and not (talk == APP and _keeps_to_the_app(session, text))):
         return choice
     return Choice(talk, sure=False)
@@ -236,7 +255,7 @@ def about_the_app(choice: Choice, tab: str | None = None) -> str:
     """The question as the help is asked it: "it" said as what the last answer about the app was about ("can I export
     it" after a mind map), where the help has something on that."""
     about = _subject(choice.before) if choice.before else ""
-    named = re.sub(r"\b(?:it|one|them)\b", about, choice.question, count=1, flags=re.I) if about else choice.question
+    named = re.sub(r"\b(?:it|one|them|that|this|those|these)\b", about, choice.question, count=1, flags=re.I) if about else choice.question
     return named if named != choice.question and help_chat.topics_for(named, tab) else choice.question
 
 
