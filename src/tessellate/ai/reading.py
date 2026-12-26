@@ -427,7 +427,7 @@ _AGAIN = r"^(?:and |ok |okay )?(?:same again|again|do (?:that|it) again|one more
 #: spaces and an unqualified tail keep these linear (CodeQL).
 _SAME_FOR = r"^(?:and |ok |okay |now |then )?(?:(?:the )?same (?:for|on)|what about|how about|and for|and on) (?P<x>.+)$"
 _PRONOUN = (r"^(?:and |then |now |ok |okay |also |please )*(?P<verb>delete|bin|pin|unpin|open|summarise|summarize|rename|move|tag)"
-            r"\s+(?:that one|this one|the note|it|that)\b(?P<rest>.*)$")
+            r"\s+(?:that one|this one|that note|this note|the note|it|that)\b(?P<rest>.*)$")
 _OTHER = r"\bthe other(?: one| note)?\b"
 _TOO = r"^(?:and |also )?(?:the )?(?P<x>.+?)(?: note)? (?:too|as well)$"
 #: A sentence that names its own note ("delete the note about lentil soup")
@@ -597,12 +597,16 @@ def cited_follow(text: str, turns: list[dict] | None, now: datetime) -> str | No
     return _follow_referent(raw, raw.lower().rstrip("?."), turns) if turns and raw else None
 
 
+_POINTER = re.compile(r"(?:the |that |this )?(?:it|that|this|them|those|these|one|note)(?: ones?| notes?)?")
+
+
 def _turn_object(turn: dict, now: datetime) -> str | None:
     """What a turn was about: the object its words named (an act's note or a
     question's subject), else the first object its answer named."""
     got = _turn_read(str(turn.get("text") or ""), now)
     about = got.slots.get("about") or got.slots.get("subject")
-    if about:
+    #: "show me that note" names nothing of its own: the turn before it does.
+    if about and not _POINTER.fullmatch(str(about).strip().lower()):
         return str(about)
     objects = turn.get("objects") or []
     return str(objects[0]) if objects else None
