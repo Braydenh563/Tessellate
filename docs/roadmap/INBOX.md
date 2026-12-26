@@ -84,6 +84,8 @@ with its owner named in the entry.
     look-ups until now; from now a cloud worker with several rows runs up to two of its own, `agent_common.md`).
     **The owner, ~11:55Z:** "make sure everything is done to be the most token efficient and most productive, I dont want any usage
     wasted" (the rule "No usage wasted" in `agent_common.md`).
+    **The owner, ~12:00Z:** "and rememeber to archive sessions that are no longer needed and are finished to free up space" (a
+    worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
