@@ -47,11 +47,11 @@ def without_old_soupsieve(lock: str) -> str:
 
 def with_wheel_hashes(lock: str, extra) -> str:  # noqa: ANN001
     """Add the hashes of the wheels an entry takes from its own index: uv resolves against PyPI only."""
-    if not extra.wheel_hashes:
-        return lock
-    head = re.compile(rf"^{re.escape(extra.packages[0])}[^\n]*\\\n", re.M)
-    added = "".join(f"    --hash=sha256:{digest} \\\n" for digest in extra.wheel_hashes if digest not in lock)
-    return head.sub(lambda found: found[0] + added, lock, count=1)
+    for pin, digests in extra.lock_pins:
+        head = re.compile(rf"^{re.escape(pin)} \\\n", re.M)
+        added = "".join(f"    --hash=sha256:{digest} \\\n" for digest in digests if digest not in lock)
+        lock = head.sub(lambda found, added=added: found[0] + added, lock, count=1)
+    return lock
 
 
 def holding(upgrades: list[str], folder: Path = OUT) -> set[str]:
@@ -75,7 +75,8 @@ def main(argv: list[str] | None = None) -> None:
                     continue
                 out = OUT / f"{extra.id}.txt"
                 source = Path(tmp) / f"{extra.id}.in"
-                source.write_text("\n".join(extra.packages) + "\n", encoding="utf-8")
+                wanted_lines = [pin for pin, _digests in extra.lock_pins] or extra.packages
+                source.write_text("\n".join(wanted_lines) + "\n", encoding="utf-8")
                 beside = ["-c", str(OUT / f"{TOGETHER[extra.id]}.txt")] if extra.id in TOGETHER else []
                 subprocess.run(  # noqa: S603  # fixed args, no shell
                     ["uv", "pip", "compile", "-q", str(source), "-c", str(constraints), *beside, "--universal",

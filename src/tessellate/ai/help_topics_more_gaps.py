@@ -309,6 +309,23 @@ GAPS_TOPICS.append({
 })
 GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 
+#: L-chat-3668: saved quizzes and flashcards come back for spaced review.
+GAPS_TOPICS.append({
+    "id": "study-review",
+    "keywords": ("due for review", "review queue", "spaced repetition", "what should i review"),
+    "body": (
+        "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
+        "## Review\n- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "- A new set is due the next day.\n"
+        "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
+        "- A weaker quiz comes back tomorrow.\n"
+        "## Your sets\n- The Library card says when a set is next due.\n"
+        "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["study-review"] = {"title": "Spaced review", "path": "Chat"}
+
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",
@@ -324,10 +341,12 @@ GAPS_TOPICS.append({
         "## Matching records\n- Matching records lists more than notes, such as documents, boards, recordings, reminders, contacts and saved chats.\n"
         "- Also diagrams, code files, mind maps, files, images, bookmarks, goals, spaces, saved searches and templates.\n"
         "- A card needs every word of the question in it, or a citation; its kind shows and it opens.\n"
+        "- A linked note counts when its words, tags or category name the topic.\n"
         "- With the search model on, documents, files, images, recordings, bookmarks, reminders and goals also match by meaning.\n"
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"
+        "- List my gym stuff names notes, documents, boards, files and reminders.\n"
         "- A reminder, goal, document, board, file, picture, recording, bookmark or contact named is a link.\n"
         "- A reminder card shows when it is due, with Done and Tomorrow, also in Chat's Sources."
     ),
@@ -361,16 +380,25 @@ GAPS_META["document-ai-ask"] = {"title": "Ask a question about a document", "pat
 #: L-documents-251: footnotes, citations, References, the signature block and the print setup's page options.
 GAPS_TOPICS.append({
     "id": "document-notes",
-    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block"),
+    "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
     "body": (
-        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same.\n"
-        "## Footnotes and citations\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
+        "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
+        "## Citations\n- Citation asks what to cite: a source used here before, anything in the app, or a new one.\n"
+        "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
+        "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
         "- Citation by key lists keys already used and takes a new one.\n"
         "- It puts [@key] at the cursor, and an empty [@key]: line at the end if the key has no source.\n"
+        "- Write [@key, p. 12] to name a page, and [-@key] when the sentence already names the author.\n"
         "- References adds or refreshes a numbered ## References list at the end, in the order keys are first cited.\n"
         "- A cited key with no source reads key (no source yet).\n"
+        "## Citation styles\n- Insert, Citation style (also the citations row in Properties) has Numbered notes, APA, Harvard, MLA or Chicago.\n"
+        "- The style writes each citation in the sentence and the list at the end, in Read, print, Word and Markdown files.\n"
+        "- Choosing another style rewrites them all; what you typed stays as it is.\n"
+        "- A source is one line: [@lee-2020]: Lee, Kim; Ito, Ren (2020). \"Short naps\". In Sleep, 12(3), 44-59. <https://address>.\n"
+        "- Any other wording is kept and listed as typed.\n"
         "## Signature and printing\n- Signature block adds a line to sign on, a name line and today's date; a picture of a signature is the ordinary Image row.\n"
         "- What stands in the margins of a print (the title, the page number, a different first page) is under printing a document."
     ),

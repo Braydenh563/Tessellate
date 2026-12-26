@@ -29,10 +29,17 @@ the model itself differs (the plan's gate: within two points on a rerun).
 **Bounded.** A wall-clock budget and a stop event are checked between every
 task, so a slow model or an impatient person never leaves a run that cannot
 end; the report says which ended it (`stopped`: "stopped", "budget" or "").
+
+**In rounds.** Every model takes the first `ROUND_ITEMS` notes, then every
+model the next, so a run the budget ends has still compared all of them on the
+same notes: the rounds all of them finished are scored and the rest dropped.
+One 3B model on four processor cores needs the whole half hour for forty notes
+(measured 2026-12-26), so model after model left two of them with no score.
 """
 
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import random
@@ -67,6 +74,9 @@ MIN_NOTES = 6
 DEFAULT_BUDGET_SECONDS = 30 * 60
 #: Each model gets this many tool tasks (the plan's "five scripted").
 TOOL_TASKS = 5
+#: Notes a model takes before the next one does: enough to rank on, few
+#: enough that swapping models costs little beside the calls.
+ROUND_ITEMS = 10
 #: Failures kept per model per task kind: enough to see a pattern, few
 #: enough to read.
 FAILURES_PER_TASK = 3
@@ -378,9 +388,10 @@ def _filing_step(session, provider, model, items, categories, score, tick) -> No
             score._fail(Failure("filing", item.entry_id, "File this note", item.category, got))
 
 
-def _answer_step(provider, model, items, score, tick, clock) -> None:  # noqa: ANN001
-    """Each question asked beside distractors; scored on citing the right block."""
-    for index, item in enumerate(items):
+def _answer_step(provider, model, items, part, score, tick, clock) -> None:  # noqa: ANN001
+    """Each question of this part asked beside distractors; scored on citing the right block."""
+    for index in part:
+        item = items[index]
         tick(model)
         others = [o for o in items if o.entry_id != item.entry_id]
         distractors = [others[(index + k) % len(others)] for k in (0, 1)] if len(others) >= 2 else others
@@ -408,8 +419,8 @@ def _answer_step(provider, model, items, score, tick, clock) -> None:  # noqa: A
 
 
 def _tool_step(provider, model, items, score, tick) -> None:  # noqa: ANN001
-    """The first TOOL_TASKS notes looked up through the find_note tool."""
-    for item in items[:TOOL_TASKS]:
+    """Each of these notes looked up through the find_note tool."""
+    for item in items:
         tick(model)
         ask = f"Look up my notes about “{item.terms[0]}” with the find_note tool."
         try:
@@ -433,6 +444,27 @@ def _tool_step(provider, model, items, score, tick) -> None:  # noqa: ANN001
             score._fail(Failure("tools", item.entry_id, ask, f"find_note({item.terms[0]})", got))
 
 
+def _report(scores: list[ModelScore], items: list[Item], stopped: str, rounds: bool, seconds: float) -> dict:
+    """The saved report, best model first; `rounds` says every model finished at least one."""
+    rows = [s.as_dict() for s in scores if s.filing or s.citation or s.tools]
+    rows.sort(key=lambda r: (r["stopped"], -(r["score"] or 0), r["answer_ms"] if r["answer_ms"] is not None else 1e12))
+    compared = not stopped or (stopped == "budget" and rounds)
+    return {
+        "models": rows,
+        #: No recommendation from a run a person stopped, nor from one that
+        #: ended before every model had finished a round: a model cut off
+        #: after ten tasks has not been compared with the rest.
+        #: And none from a run where nothing scored: the first row of a table
+        #: of zeros is the model that failed first (audit HR8: "Recommended,
+        #: Filing 0%, Answers 0%, Tools 0%").
+        "recommended": rows[0]["model"] if compared and rows and rows[0]["score"] >= RECOMMEND_FLOOR else None,
+        "items": len(items),
+        "set": fingerprint(items),
+        "stopped": stopped,
+        "seconds": round(seconds, 1),
+    }
+
+
 def run(
     session: Session,
     provider,  # noqa: ANN001  # the configured Provider, duck-typed for the fakes
@@ -449,7 +481,9 @@ def run(
     started = clock()
     total = len(models) * (len(items) * 2 + min(TOOL_TASKS, len(items)))
     done = 0
-    scores: list[ModelScore] = []
+    scores = [ModelScore(model) for model in models]
+    whole: list[ModelScore] = []  # the scores as they stood after the last round every model finished
+    measured = len(items)
     stopped = ""
 
     def tick(model: str) -> None:
@@ -463,31 +497,23 @@ def run(
         done += 1
 
     tick.stopped = lambda: stop is not None and stop.is_set()  # type: ignore[attr-defined]
+    begin = 0
+    running = scores[0] if scores else ModelScore("")
     try:
-        for model in models:
-            score = ModelScore(model)
-            scores.append(score)
-            _filing_step(session, provider, model, items, categories, score, tick)
-            _answer_step(provider, model, items, score, tick, clock)
-            _tool_step(provider, model, items, score, tick)
+        for begin in range(0, len(items), ROUND_ITEMS):
+            part = range(begin, min(begin + ROUND_ITEMS, len(items)))
+            for score in scores:
+                running = score
+                _filing_step(session, provider, score.model, items[begin:part.stop], categories, score, tick)
+                _answer_step(provider, score.model, items, part, score, tick, clock)
+                _tool_step(provider, score.model, items[begin:min(part.stop, TOOL_TASKS)], score, tick)
+            whole = copy.deepcopy(scores)
     except _Stop as halt:
         stopped = halt.reason
-        if scores:
-            scores[-1].cut = True
+        if whole:
+            scores, measured = whole, begin
+        else:
+            running.cut = True
         logger.info("bench: %s after %d of %d tasks", halt.reason, done, total)
 
-    rows = [s.as_dict() for s in scores if s.filing or s.citation or s.tools]
-    rows.sort(key=lambda r: (r["stopped"], -(r["score"] or 0), r["answer_ms"] if r["answer_ms"] is not None else 1e12))
-    return {
-        "models": rows,
-        #: No recommendation from a run that did not finish: a model that
-        #: was cut off after ten tasks has not been compared with the rest.
-        #: And none from a run where nothing scored: the first row of a table
-        #: of zeros is the model that failed first (audit HR8: "Recommended,
-        #: Filing 0%, Answers 0%, Tools 0%").
-        "recommended": rows[0]["model"] if rows and not stopped and rows[0]["score"] >= RECOMMEND_FLOOR else None,
-        "items": len(items),
-        "set": fingerprint(items),
-        "stopped": stopped,
-        "seconds": round(clock() - started, 1),
-    }
+    return _report(scores, items[:measured], stopped, bool(whole), clock() - started)

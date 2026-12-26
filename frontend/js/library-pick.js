@@ -167,7 +167,7 @@
 
   //: The shown source is read first; the others after it, one at a time, so each tab carries its count (what matches the
   //: words typed, or everything) and opens at once. A slow fetch that lands after the tab changed paints nothing.
-  //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row for the words
+  //: `all` offers every kind the app keeps, under one tab that holds them together. `typed(words)` is a row (or a few) for the words
   //: as they stand (an address to link, a source to cite), first in every tab; `query` is what the field starts with.
   function pickLibraryItemDialog(message, { sources = null, exclude = null, all = false, typed = null, query = "" } = {}) {
     const named = LIBRARY_PICK_SOURCES.filter((source) =>
@@ -210,8 +210,7 @@
         counts();
         if (mine !== token || active !== source) return;
         const items = reader.first(source, term).map((found) => pickItem(found, source === EVERYTHING));
-        const own = typed?.(term);
-        if (own) items.unshift(own);
+        items.unshift(...[typed?.(term) || []].flat());
         if (!items.length && !reader.ready(source)) return box.loading("Loading what you keep…");
         const empty = typeof source.icon === "function" ? source.empty : source.icon;
         box.fill(items, term, pickerEmpty(source === EVERYTHING ? "things" : source.label.toLowerCase(), term, empty, source.hint));

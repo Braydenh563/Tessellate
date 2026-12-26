@@ -5,7 +5,6 @@ of them, a note of "Label number" lines is added up and compared line by line,
 from __future__ import annotations
 
 import datetime as dt
-from datetime import date
 
 import pytest
 
@@ -71,7 +70,7 @@ def test_function_words_are_not_the_search_term(word):
 
 @pytest.mark.parametrize("phrase", ["2025", "in 2025", "during 2025"])
 def test_a_bare_year_is_a_time_window(phrase):
-    assert recognise.span(phrase, date(2026, 11, 10), "past") == (date(2025, 1, 1), date(2025, 12, 31), "year")
+    assert recognise.span(phrase, dt.date(2026, 11, 10), "past") == (dt.date(2025, 1, 1), dt.date(2025, 12, 31), "year")
     assert phrase == "2025" or recognise.find(f"what did I do {phrase}")
 
 

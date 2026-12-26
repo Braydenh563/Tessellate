@@ -31,7 +31,7 @@ CANCELLING = {
     "graph-canvas-card.js": 1,  # the hover card forwards a wheel to the canvas zoom and keeps the page still under it
     "graph.js": 2,
     "library-ocr-wire.js": 2,
-    "lightbox-doc.js": 1,  # two fingers on a PDF zoom its pages, not the whole app; one finger is left to scroll them
+    "lightbox-doc.js": 1,  # two fingers on a PDF zoom its pages, not the whole app; one finger is left to scroll
     "lightbox-view.js": 1,
     "math-editor.js": 1,
     "obj-drag.js": 1,

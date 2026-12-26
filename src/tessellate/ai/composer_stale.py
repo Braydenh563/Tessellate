@@ -27,8 +27,7 @@ _FOR_GYM = lazy_compile(r"(\b(?:done|did|do|doing|trained)\b[^“”]*?) for (?:
 
 
 def _day_said(written: date, today: date) -> str:
-    year = f" {written.year}" if written.year != today.year else ""
-    return realise.localised_days(f"{written.day} {written.strftime('%B')}{year}")
+    return realise.say_day(written, today, weekday=False)
 
 
 def _unstale(body: str) -> str:

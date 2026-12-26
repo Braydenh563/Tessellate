@@ -46,17 +46,33 @@
   //: and picture, and the sources beside them, cut to the pane they scroll in, so one scrolled out of sight blocks nothing.
   //: Five pixels wider at the sides than drawn: the hair and the ribbon sway that far out of its shape.
   const NMB_CHAT_WORDS = "#chat-messages .msg, #chat-messages .msg-meta, #tab-chat .chat-source-card";
-  function nameMarkBuddyChatBoxes(words = NMB_CHAT_WORDS) {
+  function nameMarkBuddyChatBoxes() {
     const pane = nameMarkBuddyShown(document.getElementById("chat-messages"));
     if (!pane) return [];
     const boxes = [];
-    for (const el of document.querySelectorAll(words)) {
+    for (const el of document.querySelectorAll(NMB_CHAT_WORDS)) {
       const box = nameMarkBuddyShown(el);
       if (!box) continue;
       const inside = el.closest("#chat-messages");
       const top = inside ? Math.max(box.top, pane.top) : box.top;
       const bottom = inside ? Math.min(box.bottom, pane.bottom) : box.bottom;
       if (bottom > top) boxes.push({ left: box.left - 5, right: box.right + 5, top, bottom });
+    }
+    return boxes;
+  }
+
+  //: The messages seen in the chat's pane, newest first, each cut to the pane:
+  //: read from the bottom up and stopped at the first one above it.
+  function nameMarkBuddyMessages() {
+    const pane = nameMarkBuddyShown(document.querySelector("#chat-messages"));
+    if (!pane) return [];
+    const msgs = document.querySelectorAll("#chat-messages .msg");
+    const boxes = [];
+    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+      const box = nameMarkBuddyShown(msgs[i]);
+      if (box && box.top < pane.bottom && box.bottom > pane.top) {
+        boxes.push({ left: box.left, right: box.right, top: Math.max(box.top, pane.top), bottom: Math.min(box.bottom, pane.bottom) });
+      } else if (boxes.length) break; // one column: nothing further up is in the pane
     }
     return boxes;
   }
@@ -74,11 +90,11 @@
     const boxes = nameMarkBuddyPopups();
     boxes.push(...nameMarkBuddyControlBoxes(tab), ...nameMarkBuddyAttention());
     for (const root of nameMarkBuddyFloaters()) nameMarkBuddyControlsIn(root, boxes);
-    //: **The chat's latest message is never covered** (INBOX 443): it is
-    //: what the reader is reading, an answer still being written included, so
-    //: it is read live; the others are kept with the controls (`nameMarkBuddyChatBoxes`).
+    //: **No chat message is ever covered** (INBOX 443, L-general-8510), read live: an answer still being written grows.
+    //: Its time, picture and sources are kept with the controls, and so is the room its hair sways in at a bubble's sides
+    //: (`nameMarkBuddyChatBoxes`). The words check alone let its legs hang over a bubble's empty edge.
     if (tab === "chat") {
-      boxes.push(...nameMarkBuddyChatBoxes("#chat-messages .msg:last-of-type"));
+      boxes.push(...nameMarkBuddyMessages());
       //: **Nor the composer below its top edge** (lane CB, the owner: it sat on
       //: the bottom bar with its body over the composer's strip, in the gap
       //: between controls, so no control box saw it). The top 24px stay free:

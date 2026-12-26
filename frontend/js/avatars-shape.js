@@ -120,7 +120,7 @@
     },
   };
   function nameMarkBuddyShapeAt1(x, y, pose, legs = "") {
-    if (legs === "peek") return [{ left: x + 8, top: y + NMB_SEAT - 36, right: x + 56, bottom: y + NMB_SEAT }];
+    if (legs === "peek") return [{ left: x + 8, top: y + NMB_SEAT - 36 + (nmb.sink || 0), right: x + 56, bottom: y + NMB_SEAT }];
     const drop = pose === "hang" ? NMB_DROP : 0;
     let bottom = y + drop + NMB_FEET;
     //: Standing or sitting tucked, it touches the edge it is on and nothing

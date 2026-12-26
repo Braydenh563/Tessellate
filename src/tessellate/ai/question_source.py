@@ -68,6 +68,11 @@ _STATE = lazy_compile(
     re.I)
 #: "Where is the key": the person's own thing, unless it is the app's own name for a part ("where is the timeline").
 _WHERE_THE = lazy_compile(r"^\W*where(?:'s| is| are) the (?P<what>[\w -]+?)\W*$", re.I)
+#: What opens a question of a thing: "when", "where are", "how much was".
+_ASKS_OF_A_THING = lazy_compile(r"^\W*(?:when|where|what|which|who|how (?:much|many|old|long|big|tall|far|often))\b", re.I)
+#: Before "'s" these own nothing of a person's: "today's notes", "what's new"; after an article it is a part of the app.
+_NOBODY = frozenset("what where when who which how that there here it let today yesterday tomorrow tonight week month year tessellate atlas".split())
+_ARTICLES = frozenset(("a", "an", "the", "this", "each", "every"))
 #: A question, or a follow-on said as one. Anything else ("quiz me", "summarise everything", "create a table with a
 #: price column") is a request, which Chat's own readers do.
 ASKS = lazy_compile(
@@ -179,12 +184,25 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
         return Choice(NOTES) if guide_lead.asks_notes(text) else None
     if guide_outside.asks_the_weather(text):
         return Choice(NEITHER)
+    return _by_whose_it_is(text, lean)
+
+
+def _by_whose_it_is(text: str, lean: str) -> Choice | None:
+    """The notes, where the question is of what the notebook holds or of what somebody owns."""
     #: "Which tag is biggest" is a figure of the notebook, not how tags work.
-    if _of_their_state(text, lean):
+    if _of_their_state(text, lean) or _of_someones(text):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)
     return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
+
+
+def _of_someones(text: str) -> bool:
+    """A thing somebody owns is the person's own, whatever word of the help's it borrows: "when does Jo's passport
+    expire", "where are my sister's keys", and not "a note's history"."""
+    words = text.lower().replace("\u2019", "'").split()
+    owned = (w[:-2] not in _NOBODY and before not in _ARTICLES for before, w in zip(["", *words], words[:-1], strict=False) if w.endswith("'s"))
+    return bool(_ASKS_OF_A_THING.match(text)) and any(owned)
 
 
 def _points_back(text: str) -> bool:
@@ -212,7 +230,7 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return Choice(NOTES, sure=together or not fits)
     if guide_outside.about_the_world(text):
         return Choice(NEITHER)
-    return Choice(APP if lean == APP else NOTES, sure=lean == APP or not topics)
+    return Choice(APP if lean == APP else NOTES, sure=lean == APP or not fits)
 
 
 def _foreign(text: str) -> bool:

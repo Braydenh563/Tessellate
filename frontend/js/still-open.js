@@ -73,7 +73,7 @@
       dropLabel: "ph:archive-box Move to Someday", dropTitle: "Not now: Tasks keeps it under Someday", dropSaid: (name) => `Moved ${name} to Someday, in Tasks.`,
     },
     promise: {
-      done: (send, row) => send("POST", `/promises/${row.id}${zone()}`, { state: "done" }), undone: word("/promises", "open"),
+      done: (send, row) => send("POST", `/promises/${row.id}`, { state: "done" }), undone: word("/promises", "open"),
       //: One written as a task is parked with it, or it would only come back as the task.
       drop: async (send, row) => {
         await word("/promises", "dropped")(send, row);
