@@ -443,6 +443,115 @@ def check_launchers() -> str:
     return "start --help, --doctor, --shortcut, doctor and uninstall --dry-run all exit 0"
 
 
+def port_processes_gone(port: int) -> None:
+    """End whatever still serves `port`: a restart leaves a process this script never started."""
+    if WINDOWS:
+        script = f"Get-NetTCPConnection -LocalPort {port} -State Listen | ForEach-Object {{ taskkill /F /T /PID $_.OwningProcess }}"
+        subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True)
+    else:
+        subprocess.run(["bash", "-c", f"lsof -ti tcp:{port} | xargs kill -9"], capture_output=True)
+
+
+def check_start_and_restart() -> str:
+    """A fresh checkout: the launcher builds .venv and serves, then "Restart now" brings a new copy up."""
+    data = tempfile.mkdtemp()
+    env = dict(os.environ, TESSELLATE_DATA_DIR=data)
+    cmd = ["cmd", "/c", ".\\start.bat", "--no-browser"] if WINDOWS else ["bash", "./start.sh", "--no-browser"]
+    with (OUT / "start-full.log").open("w") as log:
+        proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+        try:
+            wait_for(lambda: health(8000), 900, "the launcher's server answering on 8000")
+            base = "http://127.0.0.1:8000"
+            body = json.dumps({"password": "testpassword123"}).encode()
+            setup = urllib.request.Request(base + "/auth/setup", data=body, headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(setup, timeout=60) as reply:
+                token = json.load(reply)["token"]
+            restart = urllib.request.Request(base + "/system/restart", data=b"{}", method="POST", headers={"X-Auth-Token": token})
+            with urllib.request.urlopen(restart, timeout=60) as reply:
+                say(f"restart: {reply.read()[:200]}")
+            wait_for(lambda: not health(8000), 60, "the old copy leaving")
+            wait_for(lambda: health(8000), 180, "the new copy answering")
+            version = subprocess.run(
+                [str(ROOT / ".venv" / ("Scripts/python.exe" if WINDOWS else "bin/python")), "--version"], capture_output=True, text=True
+            ).stdout.strip()
+            return f"the launcher built .venv ({version}) and served; Restart now stopped it and a new copy answered"
+        finally:
+            port_processes_gone(8000)
+            kill_tree(proc)
+
+
+def check_start_desktop() -> str:
+    """start-desktop.bat on the .venv the launcher built: the window opens and drags."""
+    data = Path(tempfile.mkdtemp())
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data))
+    with (OUT / "start-desktop.log").open("w") as log:
+        proc = subprocess.Popen(["cmd", "/c", ".\\start-desktop.bat"], cwd=ROOT, env=env, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+        try:
+            main = wait_for(
+                lambda: [w for w in windows_of(title="Tessellate") if w[3][2] - w[3][0] > 600], 900, "a main window titled Tessellate"
+            )[0]
+            time.sleep(15)
+            shot("start-desktop")
+            profile = sorted(p.name for p in data.iterdir())
+            (OUT / "data-folder.txt").write_text("\n".join(profile), encoding="utf-8")
+            return f"window {main[3]}; data folder holds {profile}"
+        finally:
+            (OUT / "start-desktop-app.log").write_text(logs_of(data), encoding="utf-8")
+            kill_tree(proc)
+            for w in windows_of(title="Tessellate"):
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(w[1])], capture_output=True)
+
+
+# ---- the installer button on Linux (needs github.com, which the build box is refused) ----
+
+
+def check_searxng_install() -> str:
+    """Web search's Install button: POST start, the archive comes from github.com, SearXNG runs and answers."""
+    data = Path(tempfile.mkdtemp())
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), PYTHONPATH=str(ROOT / "src"))
+    cmd = [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", "8773"]
+    token = ""
+
+    def call(method: str, path: str, body: dict | None = None):  # noqa: ANN202
+        headers = {"Content-Type": "application/json", **({"X-Auth-Token": token} if token else {})}
+        request = urllib.request.Request(
+            f"http://127.0.0.1:8773{path}", data=None if body is None else json.dumps(body).encode(), headers=headers, method=method
+        )
+        with urllib.request.urlopen(request, timeout=120) as reply:
+            return json.load(reply)
+
+    def status() -> dict:
+        try:
+            return call("GET", "/websearch/searxng/status")
+        except OSError:
+            return {}
+
+    with (OUT / "searxng-server.log").open("w") as log:
+        proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
+        try:
+            wait_for(lambda: health(8773), 90, "the server answering /health")
+            token = call("POST", "/auth/setup", {"password": "testpassword123"})["token"]
+            call("PUT", "/preferences", {"web_search_enabled": True})
+            say(f"start: {call('POST', '/websearch/searxng/start', {})}")
+
+            def ready() -> bool:
+                now = status()
+                need(not now.get("install_error"), f"install failed: {now.get('install_error')}")
+                return bool(now.get("responding"))
+
+            wait_for(ready, 900, f"SearXNG answering; last status {status()}")
+            hits = call("GET", "/websearch?q=Tessellate+tiling&provider=searxng")
+            (OUT / "searxng-answer.json").write_text(json.dumps(hits, indent=2), encoding="utf-8")
+            return f"installed and answering; a web question returned {len(hits.get('results', []))} results (engines' rate limits decide this number)"
+        finally:
+            (OUT / "searxng-status.json").write_text(json.dumps(status(), indent=2), encoding="utf-8")
+            try:
+                call("POST", "/websearch/searxng/stop", {})
+            except OSError:
+                pass
+            kill_tree(proc)
+
+
 def main() -> int:
     global OUT
     parser = argparse.ArgumentParser()
