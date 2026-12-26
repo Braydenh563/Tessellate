@@ -81,6 +81,9 @@ CALLED_FLOOR = {
     "holidays": 1,
     "inflect": 2,
     "rapidfuzz": 1,
+    #: L-general-8511: a calendar file's repeats walked, and Outlook's zone names.
+    "dateutil": 1,
+    "cldrzones": 2,
     "stencils": 7,
     "mammoth": 2,
     #: initialize, render and parse, in the diagram frame (mermaid-frame.js).
@@ -91,6 +94,8 @@ CALLED_FLOOR = {
     "docx": 12,
     #: The whiteboard pen and marker: getStroke (whiteboard-ink-more.js).
     "perfectfreehand": 1,
+    #: L-general-7650: the bundle's entry offers AES-GCM's two calls and nothing else.
+    "nobleciphers": 2,
     #: Brief 83: the Translate worker, a download extra (its WASM engine is not vendored).
     "translate": 11,
 }
@@ -99,7 +104,9 @@ CALLED_FLOOR = {
 #: Libraries whose every counted capability is in use, each with why that is
 #: real rather than a reader counting everything as called.
 FULLY_USED = {
+    "nobleciphers": "bundled by build.sh with the two calls held-files.js makes",
     "stencils": "every board-library set is offered in the shape library",
+    "cldrzones": "a table read both ways: by Windows name and by its display words",
     "jsbeautify": "its three formatters and the selection are all reached from Format",
     "atkinson": "only the four faces the Readable font draws were vendored",
     "lexend": "only the files Font and Note text draw were vendored",

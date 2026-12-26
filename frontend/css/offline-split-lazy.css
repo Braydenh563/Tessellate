@@ -44,15 +44,6 @@
   border-color: var(--ghost-btn-border-hover);
 }
 
-/* In the composer the offer is a line of quiet text: Send is the card's one
-   framed action. */
-.chat-dock .ai-offline-split > .split-button-main,
-.chat-dock .ai-offline-split .menu-wrap > .split-button-caret {
-  border-color: transparent;
-  background: none;
-  font-size: var(--text-sm);
-}
-
 /* In a dashboard card the action sits under the words. */
 #dash-grid .ai-offline-note > .ai-offline-split {
   grid-area: 2 / 2 / 3 / 3;
@@ -63,7 +54,6 @@
 #dash-grid .ai-offline-split > .split-button-main {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent-text);
 }
 
 @media (max-width: 599.98px) {
@@ -81,11 +71,5 @@
     font-weight: 600;
     /* Ink, not the accent: the accent was 3.96:1 on the quiet fill in dark at 390. */
     color: var(--ink);
-  }
-
-  /* In the composer the button has no frame, so its label lines up with the
-     words above it: pulled left by its own padding and border (L-ui-modernisation-3102). */
-  .chat-dock .ai-offline-note.notice > .ai-offline-split {
-    margin-inline-start: calc(-1 * (var(--space-5) + 1px));
   }
 }

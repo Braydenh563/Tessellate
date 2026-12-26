@@ -415,7 +415,7 @@ def test_a_resize_before_the_first_board_open_does_not_read_the_unbuilt_canvas()
     js = frontend_text("whiteboard.js")
     body = js[js.index("function wbCanvasOriginRect() {") :][:500]
     assert 'wbInstances.container()?.getBoundingClientRect() ?? null' in body
-    assert "if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height });" in js
+    assert "if (rect) wbCullNow(undefined, { width: rect.width, height: rect.height }, zooming === true);" in js
 
 
 def test_unlocking_does_not_build_the_notes_pane_to_look_at_its_strip():

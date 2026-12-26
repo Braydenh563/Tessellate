@@ -29,8 +29,12 @@ def _consistency() -> str:
 
 
 def test_1435_notes_column_does_not_overflow_its_grid() -> None:
-    bodies = _rules(_consistency(), "#tab-notes .layout > .tab-main")
-    assert any(re.search(r"margin-right:\s*0\b", b) for b in bodies)
+    # The column reaches the page's own gutter and no further (L-ui-modernisation-6953): the scrollbar stands there,
+    # and `#tab-notes` has nothing to scroll sideways (measured at 1440, 1024 and 390).
+    shell = (CSS_DIR / "00-tokens-shell.css").read_text(encoding="utf-8")
+    rule = shell.split("#tab-notes .layout > .tab-main,\n.tab-page > .library-view-section,\n#wb-boards-landing {", 1)[1].split("}", 1)[0]
+    assert "margin-right: calc(-1 * var(--page-gutter));" in rule
+    assert not any("margin-right" in b for b in _rules(_consistency(), "#tab-notes .layout > .tab-main")), "one rule"
 
 
 def test_1278_quicklinks_strip_does_not_overflow_its_group_on_phones() -> None:

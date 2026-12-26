@@ -86,7 +86,7 @@ function drawSidebar() {
     if (meta && category !== "Uncategorised") {
       const actions = document.createElement("span");
       actions.className = "category-actions";
-      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`, { vertical: true });
+      const menu = kebabMenu(categoryMenuItems(meta), `Actions for ${category}`);
       menu.addEventListener("click", (event) => event.stopPropagation());
       actions.appendChild(menu);
       li.appendChild(actions);

@@ -45,6 +45,7 @@
     watch();
     toast("Private spaces unlocked.");
     await reread();
+    document.dispatchEvent(new CustomEvent("private-spaces-open")); // words sealed under this lock come back (kept-words.js)
     return true;
   }
 

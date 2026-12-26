@@ -493,7 +493,7 @@
           ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
           : state.step;
       }
-    });
+    }, checkForUpdate.last?.apply_tag);
     if (!ok) {
       // Failed (offline, GitHub unreachable, no asset), never leave the
       // button stuck disabled over a real network error someone can just
@@ -544,12 +544,15 @@
       return;
     }
     select.innerHTML = "";
+    select.dataset.current = result.current;
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.tag === `v${result.current}` || release.version === result.current
-        ? `${release.name} (current)`
-        : release.name;
+      option.dataset.older = release.older ? "1" : "";
+      option.dataset.cannotOpen = release.cannot_open;
+      const mark = release.older ? (release.cannot_open ? " (older, cannot open this notebook)" : " (older)") : release.version === result.current ? " (current)" : "";
+      //: The tag first: it is what installs, and a release's name can say anything.
+      option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
@@ -563,10 +566,21 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const { cannotOpen } = select.selectedOptions[0].dataset;
+    const older = Boolean(select.selectedOptions[0].dataset.older);
+    //: Not newer, the running version again included: only this press may ask for it.
+    const notNewer = older || tag === `v${select.dataset.current}`;
+    if (notNewer && cannotOpen) {
+      status.textContent = cannotOpen;
+      return;
+    }
     if (
       !(await confirmDialog(
-        `Download and install ${tag} now? Tessellate will close once the installer starts.`,
-        { confirmLabel: "Install" }
+        older
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}. Your notes stay, and features added since then will be missing. ` +
+              "Tessellate will close once the installer starts."
+          : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
+        { confirmLabel: older ? "Install older version" : "Install" }
       ))
     ) {
       return;
@@ -577,7 +591,7 @@
       status.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    }, tag);
+    }, tag, notNewer);
     if (!ok) {
       button.disabled = false;
       select.disabled = false;
@@ -1168,9 +1182,7 @@
     backendFieldsDirty = true;
     // Switching the dropdown should re-suggest that backend's usual address
     // rather than leave the other one's sitting there looking authoritative.
-    const defaults = (modelStatus && modelStatus.provider_default_base_urls) || {};
-    $("llm-base-url").value = "";
-    $("llm-base-url").placeholder = defaults[$("llm-provider-select").value] || "Default address";
+    renderBackendPicker({ ...modelStatus, provider: $("llm-provider-select").value, base_url: "" }, true);
   });
 
   wire("utility-model-apply").addEventListener("click", applyUtilityModel);
@@ -1424,6 +1436,23 @@
   //: A backend switch is a step (L-ui-modernisation-320): Undo sets the
   //: provider and address before it, Redo this one; the form follows both.
   //: `to` is that undo or redo, which is not a step of its own.
+  //: What Connect found, as a labelled line. Built-in has no address, so its line is the server's own reason.
+  function backendAnswer(body) {
+    if (body.reachable) {
+      const where = body.provider === "builtin" ? "the built-in model" : `${body.base_url}: ${nounCount(body.installed_models.length, "model")} available`;
+      return `ph:plugs-connected Connected to ${where}.`;
+    }
+    if (body.provider === "builtin") return `ph:plugs Saved. ${body.unreachable_hint}`;
+    return `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`;
+  }
+
+  //: The undo line, in the picker's own words rather than the setting's stored value.
+  function backendChanged(provider, baseUrl) {
+    const name = $("llm-provider-select").querySelector(`option[value="${provider}"]`).textContent.split(" (")[0];
+    const where = provider === "builtin" ? "" : ` at ${baseUrl || "its default address"}`;
+    return `The model server is now ${name}${where}.`;
+  }
+
   async function applyBackendChoice(to = null) {
     if (to) [$("llm-provider-select").value, $("llm-base-url").value] = [to.provider, to.base_url];
     const provider = $("llm-provider-select").value, baseUrl = $("llm-base-url").value.trim();
@@ -1440,12 +1469,7 @@
       // The setting is saved either way, you set the address, then you start
       // the server: so this reports what was found rather than treating an
       // unreachable server as a rejected setting.
-      setLabel(
-        note,
-        body.reachable
-          ? `ph:plugs-connected Connected to ${body.base_url}: ${nounCount(body.installed_models.length, "model")} available.`
-          : `ph:plugs Saved, but nothing is answering at ${body.base_url} yet. Start the model server, then press Connect.`
-      );
+      setLabel(note, backendAnswer(body));
       // This app's headline promise is that notes stay on the machine. A backend
       // somewhere else is allowed, someone may want it, but never quietly, so
       // the warning is loud and stays until the address changes.
@@ -1459,7 +1483,7 @@
     }
     if (to || !was || (before.provider === provider && before.base_url === baseUrl)) return;
     const now = { provider, base_url: baseUrl };
-    offerUndo("Changed the model server", `The model server is now ${provider} at ${baseUrl || "its default address"}.`, () => applyBackendChoice(before), () => applyBackendChoice(now));
+    offerUndo("Changed the model server", backendChanged(provider, baseUrl), () => applyBackendChoice(before), () => applyBackendChoice(now));
   }
 
   // ---- from chat.js (search-boot-1005): saveModelContextWindow ----

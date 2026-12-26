@@ -128,6 +128,7 @@ function renderLibrary(options) {
       columns.push(col);
     }
     grid.append(...columns);
+    rowActions.sameOnEvery(grid, items.map((item) => libraryCard.age(item))); // `.library-card-when`
     // Same incremental renderer the Notes list uses. The Library holds notes, documents, images, chats and
     // skills together, so it is the one list that can be larger than any single collection in the app.
     //: In columns, card i goes to column i mod n and the renderer is handed an empty fragment for it, so a

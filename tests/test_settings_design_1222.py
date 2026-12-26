@@ -150,11 +150,15 @@ def test_a_head_of_no_height_does_not_float_its_buttons_over_the_page():
     assert "position: static" in rule and "height: 0" in rule
 
 
-def test_packages_has_a_page_title_and_three_groups():
+def test_packages_has_a_page_title_and_its_groups():
     """Its one fold wore the page's name, so the page had no head, no jump row and no Collapse all."""
     pane = _pane("extras")
     assert pane.index('data-dock-name="settings-extras"') < pane.index('id="extras-tabs"') < pane.index('id="extras-bundles"')
-    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[1]) == ["bundles", "packages", "dictation"]
+    #: "Running code" joined with core/runtable.py's summary (L-general-4516): three groups became four.
+    groups = ["bundles", "packages", "dictation", "run"]
+    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[1]) == groups
+    #: The jump row names them in the order they stand on the page.
+    assert re.findall(r'data-fold-key="extras-(\w+)"', pane.split("</nav>", 1)[0]) == groups
 
 
 def test_the_three_longest_help_texts_stay_short():

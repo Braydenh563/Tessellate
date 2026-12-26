@@ -582,7 +582,7 @@ async function renderTimeline() {
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
-  if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
+  if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
   //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
@@ -614,7 +614,7 @@ async function renderTimeline() {
   timelineRows.sort((a, b) => b.when - a.when);
   timelineById = new Map(timelineRows.map((row) => [row.key, row]));
   timelineOpenKey = null;
-  if (timelineFilter && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter))) {
+  if (timelineFilter && !timelineRows.some((row) => timelineRowGroups(row).includes(timelineFilter)) && !timelineFilterOnCalendar()) {
     // A filter naming a category that is not in the new range would hide
     // everything with no way to tell why.
     timelineFilter = null;
@@ -812,11 +812,17 @@ function timelineCountLine(shown, loaded, tail) {
   const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
   return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
-//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover.
+//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover; nothing counted, the page's name.
 timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>
-  $("timeline-count").replaceChildren(...(count ? [Object.assign(document.createElement("strong"), { textContent: count })] : []), rest);
+  $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
+  //: Only a page of the range is in: a phone's bar has room for the range's own count and cut this to "299 of ...", so
+  //: how far it has read is its own piece, left off there (06-timeline-dialogs.css). A filter's "12 of 299" stays whole.
+  const strong = $("timeline-count").firstChild;
+  const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
+  const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
+  if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 
@@ -952,9 +958,23 @@ function fillTimelineBandOptions() {
     option.textContent = `${name} (${count})`;
     select.appendChild(option);
   }
-  if (timelineFilter && !counts.has(timelineFilter)) timelineFilter = null;
+  if (timelineFilter && !counts.has(timelineFilter)) {
+    if (timelineFilterOnCalendar()) select.appendChild(new Option(timelineFilter, timelineFilter));
+    else timelineFilter = null;
+  }
   select.value = timelineFilter || "";
   syncTimelineFilterChip();
+}
+
+//: The calendar reads its own days, so a year's key can name a category the feed's range does not hold: that filter is
+//: kept while the calendar shows it.
+const timelineFilterOnCalendar = () => timelineViewMode() === "calendar" && window.timelineCal?.rows.some((row) => timelineRowGroups(row).includes(timelineFilter));
+
+//: The one way the filter is set: the Options menu, the chip that clears it and the year's key (timeline-cal-year.js).
+function timelineShowOnly(name) {
+  timelineFilter = name || null;
+  fillTimelineBandOptions();
+  paintTimeline();
 }
 
 // The filter, said out loud in the dock's find zone rather than only inside a
@@ -973,11 +993,11 @@ function syncTimelineFilterChip() {
 // rather than dim: a dimmed row still takes its space, still answers Ctrl+F
 // and still has to be read past, which is why the old view's search was
 // reported as doing nothing useful.
-function timelineVisibleRows(from = timelineRows) {
+function timelineVisibleRows(from = timelineRows, only = timelineFilter) {
   const query = ($("timeline-search").value || "").trim().toLowerCase();
   let rows = from;
-  if (timelineFilter) {
-    rows = rows.filter((row) => timelineRowGroups(row).includes(timelineFilter));
+  if (only) {
+    rows = rows.filter((row) => timelineRowGroups(row).includes(only));
   }
   if (query) {
     rows = rows.filter((row) =>
@@ -1007,7 +1027,7 @@ function paintTimeline() {
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
-  $("timeline-jump-today")?.classList.toggle("hidden", nothingLoaded);
+  $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);
@@ -1268,7 +1288,7 @@ async function timelineDayPages(first, end) {
 
 //: A day's name for a screen reader and a tooltip, with whether it has a page (`null`: not known, so not said).
 function timelineDayLabel(key, has) {
-  const long = new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const long = clockOptions.day(new Date(`${key}T00:00:00`), { weekday: "long", day: "numeric", month: "long" });
   return { long, label: has === null ? long : `${long}, ${has ? "has a page" : "no page yet"}` };
 }
 
@@ -1575,8 +1595,8 @@ function timelineSetRowOpen(row, on) {
 //: of it in those calls. A formatter made with the same locale and options
 //: formats identically, so the text is unchanged.
 const TIMELINE_ROW_TIME = clockOptions.formatter({ hour: "numeric", minute: "2-digit" });
-const TIMELINE_ROW_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
-TIMELINE_ROW_DAY.named = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+const TIMELINE_ROW_DAY = clockOptions.days({ day: "numeric", month: "short" });
+TIMELINE_ROW_DAY.named = clockOptions.days({ weekday: "short", day: "numeric", month: "short" });
 const TIMELINE_ROW_WRITTEN = clockOptions.formatter({
   year: "numeric", month: "numeric", day: "numeric",
   hour: "numeric", minute: "numeric", second: "numeric",

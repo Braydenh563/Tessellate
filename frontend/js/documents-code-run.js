@@ -96,7 +96,7 @@ function docProblemsRender() {
 
 //: The console's language: Python for a .py file, JavaScript for the rest.
 function docConsoleLang() {
-  return DOC_RUN_KINDS[docFileType().ext] === "python" ? "python" : "js";
+  return docRunWay(docFileType().ext).page === "python" ? "python" : "js";
 }
 
 //: Evaluate one line (D8) in what the last run left: the worker's global for JavaScript (a fresh one when nothing has

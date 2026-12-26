@@ -38,10 +38,11 @@
   //: nothing pulled, or the chosen chat model is not among what it has.
   function askAiOffCause() {
     const s = modelStatus || {};
-    const server = s.provider && s.provider !== "ollama" ? "The model server" : "Ollama";
+    const server = { openai: "The model server", builtin: "The built-in model" }[s.provider] || "Ollama";
     //: A fresh install chose no provider: say what Ask does, not that Ollama failed (deep audit 1212 AI row 15).
     if (s.chat_model_chosen === false && s.ollama_running === false) return "No model is set up, so Ask answers from your notes alone.";
     //: Settings, Models' own words (routes_models.py), so the cause reads the same in both places (L-ui-modernisation-492).
+    if (s.ollama_running === false && s.provider === "builtin") return s.unreachable_hint || `${server} is not answering.`;
     if (s.ollama_running === false) return s.base_url ? `Nothing answered at ${s.base_url}.` : `${server} is not answering.`;
     if (!(s.installed_models || []).length) return `${server} is answering but has no models installed.`;
     return `The chat model “${s.chat_model || "none chosen"}” is not installed.`;
@@ -113,8 +114,7 @@
   //: as it is rather than broken apart. Called after every paint, so a
   //: sentence already wrapped is skipped.
   //: Its sheet comes with this file, through the lazy loader that stamps it
-  //: (app.js `lazyScript`); naming it in `LAZY_MODULES` would grow app.js past
-  //: its gzip ratchet (`test_static_compression.py`).
+  //: (app.js `lazyScript`).
 
   function markSaidSentences(targets, sentences) {
     for (const g of sentences || []) {
@@ -1083,6 +1083,7 @@
     let groundedInsights = []; // the lines it volunteered (decision 73)
     let answerWhy = []; // how it was made (B30)
     let answerOffer = null; // a counted answer's offer (decision 70)
+    let turnUsed = {}; // what the answer drew on (L-general-3110)
     let answerTip = ""; // the pick-up line, under the answer as in Chat (audit 1028 E52)
     const answerPanels = [], answerActs = []; // the app's panels under the answer (INBOX 1300 C06); an act's card, run in place (L-chat-392)
     let composedNext = []; // a composed answer's own next questions (INBOX 725)
@@ -1225,6 +1226,7 @@
         onOffer: (event) => {
           answerOffer = event.offer || null;
         },
+        onSource: (source) => { turnUsed = { used: source.used }; setAnsweredBy.from(answerMeta, source).catch(() => {}); },
         onTip: (event) => { answerTip = event.text || ""; },
         //: Drawn with the foot, once the answer's text is final.
         onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); }, onConfirm: (event) => answerActs.push(event),
@@ -1276,7 +1278,7 @@
       if (!hinted) {
         //: The notes this answer cited ride with the turn, as Chat's do, so
         //: "how much does it cost" after an Ask answer names what "it" was.
-        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}), ...(turnHeld ? { held: turnHeld } : {}) });
+        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}), ...(turnHeld ? { held: turnHeld } : {}), ...turnUsed });
         show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
         //: What the ⋯ keeps (B12): the answer as written, and the notes it cites.
         askKept = {
@@ -1373,7 +1375,7 @@
     //: "Atlas" heads the answer; the chip says where it came from (CHAT_PLAN
     //: decisions 36 and 76, amended 2026-12-05): "Composer, from your notes" with no model, "Atlas, <model>" with one.
     if (meta.composed) setAnsweredBy("Composer, from your notes", "The composer answered from your notes, with no model: every sentence comes from a note", "notes");
-    else if (meta.answered_by) setAnsweredBy(`Atlas, ${meta.answered_by}`, `Atlas answered with ${meta.answered_by}`);
+    else if (meta.answered_by) setAnsweredBy(`Atlas, ${shortModelName(meta.answered_by)}`, `Atlas answered with ${meta.answered_by}`);
     else if (meta.ollama_running === false) {
       setAnsweredBy("chat model offline", "The chat model is not running, so nothing answered this");
     } else setAnsweredBy("", "");

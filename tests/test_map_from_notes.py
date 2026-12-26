@@ -139,7 +139,7 @@ def test_the_route_refuses_nothing_to_map(client):
 
 def test_topic_text_is_linear_on_bracket_runs():
     """CodeQL (PR 192): "[" or "[](" repeated made the link pattern quadratic."""
-    from tessellate.api.routes_map_from_notes import _topic_text
+    from tessellate.entry.map_from_note import _topic_text
     from tests._clock import cpu_time
 
     assert _topic_text("see [the plan](http://x) and ![img](a.png)") == "see the plan and img"

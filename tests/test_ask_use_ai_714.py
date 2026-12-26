@@ -56,7 +56,8 @@ def test_the_pill_is_gone_and_one_switch_stands_in_the_input_row():
     assert "disabled" not in inner and "checked" not in inner
     assert "<span>AI</span>" in inner
     assert controls.index('id="ask-use-ai"') < controls.index('id="ask-mode-select"')
-    assert header.index("ask-header-actions") < header.index('data-help-for="ask-source-help"')
+    # The `?` follows the title it explains, before the actions (L-ui-modernisation-6953; was at the far end).
+    assert header.index("<h2") < header.index('data-help-for="ask-source-help"') < header.index("dock-actions")
 
 
 def test_the_help_popover_names_the_switch_and_says_what_off_means():

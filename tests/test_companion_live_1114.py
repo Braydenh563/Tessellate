@@ -118,6 +118,18 @@ def test_under_the_system_reduce_hint_the_calm_loops_run_and_cost_next_to_nothin
     assert calm["recalcPerMin"] < 400
 
 
+def test_a_burst_of_stars_restyles_itself_and_not_the_figure(live: dict) -> None:
+    """L-general-3601. Beside the figure in the band, the stars took its place as the last child: 947 parts as they came and 931 as they went."""
+    burst = live["calm"]["burst"]
+    assert 1 <= burst["come"] < 60, burst
+    assert burst["go"] < 60, burst
+
+
+def test_a_move_that_hides_the_figure_a_moment_does_not_pause_its_loops(live: dict) -> None:
+    """L-general-3601. The class that pauses the loops off screen restyles 921 parts each way; a figure gone for good still gets it."""
+    assert live["calm"]["gone"] == {"first": True, "turnsAfterAMove": 0, "pausedWhenGone": True, "back": True, "nan": False}
+
+
 def test_the_desk_page_rests_after_two_quiet_seconds_and_wakes_on_input(live: dict) -> None:
     """L744. The desk page at 1280x800, headless: before the rest rule it ran 2,150 to 3,500 restyles a minute with every loop going (3,366 and 69 running animations on the row); at rest 48 to 640 (150 in this run) and 0 to 4 running animations; a pointer move plays them all again."""
     desk = live["desk"]

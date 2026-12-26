@@ -113,8 +113,8 @@ vm.runInContext(require("fs").readFileSync({json.dumps(str(JS / "meaning.js"))},
 
 
 def test_every_search_box_calls_the_layer():
-    app = (JS / "app.js").read_text(encoding="utf-8")
-    bundles = app[app.index("const LAZY_MODULES") :]
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    bundles = entries[entries.index("const LAZY_MODULES") :]
     assert '"/js/meaning.js", "/js/settings-find.js"' in bundles
     assert '"/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js"' in bundles
     for name in ("settings-find.js", "app-palette.js", "manual.js"):

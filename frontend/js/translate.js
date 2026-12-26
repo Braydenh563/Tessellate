@@ -1,6 +1,6 @@
 // translate.js: Translate this, the offline translator's sheet (WORLD_CLASS_PLAN
 // 28.5 row 10, Brief 83). The owner, 2026-10-10: "What about ai free
-// translations?" Loaded on first use by `LAZY_MODULES.translate` (app.js) from
+// translations?" Loaded on first use by `LAZY_MODULES.translate` (lazy-entries.js) from
 // the palette row "Translate this" (settings-panes.js).
 //
 // The passage is what was selected when the palette opened (a note, a

@@ -49,7 +49,7 @@ STOP_SECONDS = 2.0
 
 _lock = threading.Condition()
 #: `ticket` counts wakes; `done` is the last ticket a finished pass had read.
-_state: dict = {"attached": False, "running": False, "ticket": 0, "done": 0, "error": ""}
+_state: dict = {"attached": False, "running": False, "ticket": 0, "done": 0, "error": "", "server": None}
 _wake: dict = {"loop": None, "event": None}
 
 
@@ -64,6 +64,14 @@ def running() -> bool:
 
 def last_error() -> str:
     return str(_state["error"] or "")
+
+
+def in_use() -> bool:
+    """Another device has the app open now: it holds a connection, or made one
+    a moment ago (a page between two requests holds none)."""
+    from tessellate.core import lantrust
+
+    return bool(getattr(getattr(_state["server"], "server_state", None), "connections", None)) or lantrust.used_lately()
 
 
 def wake() -> int:
@@ -247,7 +255,7 @@ class Listener:
             )
         )
         self.failed_at = 0.0
-        _set(running=True, error="")
+        _set(running=True, error="", server=self.server)
         lantrust.touch_version()
         log.info("Other devices: LAN mode is on (port %s).", lan_port)
         return True
@@ -274,7 +282,7 @@ class Listener:
         lancert.set_live_context(None)
         netbind.set_lan_port(None)
         netbind.set_current(netbind.LOOPBACK)
-        _set(running=False)
+        _set(running=False, server=None)
         lantrust.touch_version()
         log.info("Other devices: LAN mode is off (%s open connection(s) closed).", dropped)
 

@@ -11,16 +11,20 @@
  of nine controls at two heights, a labelled View select, Today,
  Options (a panel of three more selects under the strip), a labelled
  Highlight field, a count and help. Now the four zones: identity
- (Timeline, the count as the Graph's `.dock-chip`), find (the highlight field),
+ (the count as the title, then the `?`), find (the highlight field),
  arrange (the view as an icon segment, the app's one control for
  "how am I looking at this", and one Options menu holding bucket,
- bands and range), actions (Today, help, Add as the one filled control).
+ bands and range), actions (Today, Add as the one filled control).
  `#timeline-view` stays as the hidden native select every handler
  reads, driven by the segment. -->
       <div class="dock" data-dock-name="timeline" role="toolbar" aria-label="Timeline controls">
         <div class="dock-identity">
-          <h2 class="visually-hidden">Timeline</h2>
-          <span id="timeline-count" class="dock-chip"></span>
+          <h2 id="timeline-count" class="dock-chip"><strong>Timeline</strong></h2>
+          <button type="button" id="timeline-help" data-help-for="timeline-intro" class="icon-only ghost small graph-help-toggle"
+            title="About the timeline" aria-label="About the timeline"
+            aria-controls="timeline-intro" aria-expanded="false">
+            <i class="ph ph-question" aria-hidden="true"></i>
+          </button>
         </div>
         <div class="dock-group dock-find">
           <!-- "Find", not "highlight": it filters the rows now rather than
@@ -145,11 +149,6 @@
         </div>
         <div class="dock-actions">
           <button id="timeline-jump-today" class="ghost small" type="button" title="Jump to today">Today</button>
-          <button type="button" id="timeline-help" data-help-for="timeline-intro" class="icon-only ghost small graph-help-toggle"
-            title="About the timeline" aria-label="About the timeline"
-            aria-controls="timeline-intro" aria-expanded="false">
-            <i class="ph ph-question" aria-hidden="true"></i>
-          </button>
           <!-- The tab's one filled button in all three views (TIMELINE_PLAN decision 33): the calendar's own add sheet. -->
           <button id="timeline-add" class="small" type="button" title="Add a reminder or an event"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add</button>
         </div>

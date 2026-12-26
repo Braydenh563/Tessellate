@@ -181,6 +181,16 @@
     document.addEventListener("selectstart", objDragNoNative, true);
     g.ghost = objGhostMake(g.ref);
     document.body.append(g.ghost);
+    //: The grabbing cursor over everything comes from pointer capture, not a `body *` rule: `cursor` inherits, so
+    //: that rule restyled the whole page at pick-up and again at drop (L-general-3501). The ghost holds it and
+    //: takes it away with it; the wheel and the drop's hit test are not captured. A finger has no cursor.
+    if (!g.touch) {
+      try {
+        g.ghost.setPointerCapture(g.id);
+      } catch {
+        //: The button is already up, or the pointer is not one the browser knows.
+      }
+    }
     OBJ_MODES[g.mode].begin(g);
     objDragSchedule(g);
   }

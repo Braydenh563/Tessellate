@@ -368,6 +368,11 @@ class DatabaseManager(IndexesMixin):
         if busy and busy[0]:
             logging.getLogger(__name__).warning("Could not empty the write-ahead log at start: another reader holds it")
 
+    def make_search_tables(self) -> None:
+        """The search tables made from the notes where a repair took them out (`filecheck.mend_index`)."""
+        self._ensure_fts5()
+        self._ensure_search_index()
+
     def _ensure_search_index(self) -> None:
         """The index that covers every kind (`search/index.py`), built once.
 

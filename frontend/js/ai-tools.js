@@ -519,6 +519,7 @@ const MIRRORED_UI_EXTRAS = [
   "graph-colour",
   "graph-view-names",
   "graph-size",
+  "graph-orbits",
   "graph-lines",
   "graph-options-open",
   "graph-trace-open",

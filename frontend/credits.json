@@ -24,6 +24,16 @@
      "source": "https://github.com/vacanza/holidays"
     },
     {
+     "name": "python-dateutil",
+     "licence": "Apache-2.0 or BSD-3-Clause",
+     "source": "https://github.com/dateutil/dateutil"
+    },
+    {
+     "name": "Unicode CLDR windowsZones",
+     "licence": "Unicode License v3",
+     "source": "https://github.com/unicode-org/cldr"
+    },
+    {
      "name": "inflect",
      "licence": "MIT",
      "source": "https://github.com/jaraco/inflect"
@@ -104,6 +114,11 @@
      "source": "https://github.com/antijingoist/opendyslexic"
     },
     {
+     "name": "Patrick Hand",
+     "licence": "SIL OFL 1.1",
+     "source": "https://fonts.google.com/specimen/Patrick+Hand"
+    },
+    {
      "name": "Emoji data",
      "licence": "MIT",
      "source": "https://github.com/milesj/emojibase"
@@ -127,6 +142,11 @@
      "name": "perfect-freehand",
      "licence": "MIT",
      "source": "https://github.com/steveruizok/perfect-freehand"
+    },
+    {
+     "name": "noble-ciphers",
+     "licence": "MIT",
+     "source": "https://github.com/paulmillr/noble-ciphers"
     },
     {
      "name": "Mammoth",

@@ -1,5 +1,5 @@
 // row-window.js: `windowRows`, the one windowed list Notes and the Timeline both draw into.
-// Moved out of notes-list.js whole (its size cap, L-world-class-873); a classic boot script
+// A classic boot script
 // loaded just before it, so every caller finds it.
 
 (() => {
@@ -377,7 +377,8 @@
       }
       queue.wake();
       clearTimeout(timer);
-      timer = setTimeout(settle, 300);
+      //: After a frame: beside whatever else had just written to the page, its reads laid all of it out (45 ms of a first Notes at 4x).
+      timer = setTimeout(() => afterFrames(settle, 1), 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
     function add(list, more, now = () => false) {
       const items = lists.get(list) || [];

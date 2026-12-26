@@ -371,7 +371,7 @@ TAIL_TOPICS.extend(
                 "- Save a selection, a shape, a style, a sticky or text preset, a palette of its colours, or on a mind map a branch.\n"
                 "- Board, Save this board as a template keeps the whole board.\n"
                 "- New board then offers your templates beside the built-in ones.\n"
-                "- The library's ⋮ makes a new library, imports a library file and exports one.\n"
+                "- The library's ⋯ makes a new library, imports a library file and exports one.\n"
                 "- A placed item is a copy until you choose Update from the library or Place linked.\n"
                 "- Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back).\n"
                 "## Agent and export\n- In Agent mode the assistant can search the library and place from it, draw shapes and frames, and move, edit or delete what is on a board, asking first.\n"
@@ -757,7 +757,7 @@ TAIL_TOPICS.extend(
                 "- Each press adds one dot (up to 99), counted on the top-right corner.\n"
                 "- {keys:palette}, Take a vote dot off, removes one; Clear all vote dots empties the board; one Undo takes back a press.\n"
                 "- React with a stamp adds a thumb, heart, star, tick, question or flame chip under the item.\n"
-                "- A press on it takes yours back, as on a mind map topic.\n"
+                "- A press on it takes yours back, as on a mind map topic; right-click or hold it to remove counts.\n"
                 "## Group and ask\n- Group by theme… sorts selected stickies into named themes, showing the notes that back each.\n"
                 "- Tick themes to keep and rename them; each becomes a frame holding its stickies, in one Undo step.\n"
                 "- With no model running the stickies are grouped by the words they share.\n"
@@ -932,7 +932,7 @@ TAIL_TOPICS.extend(
                 "## Menu, ring, bar and size\n- Right-click a topic for its menu. On touch, hold it for the ring: Add child, Add beside, Fold, Delete, Move under, Cross-link and More.\n"
                 "- Hold Alt on the ring to remove instead of add.\n"
                 "- Double-click a line to label it.\n"
-                "- A selected topic's bar has colour, text size (S to XL), Text, Shape and Branch line, each with previews and a reset.\n"
+                "- A selected topic's bar (by it, or along the foot on a phone) has colour, size, Text, Shape and Branch line, with resets.\n"
                 "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
                 "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
                 "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"
@@ -1472,11 +1472,11 @@ TAIL_TOPICS.extend(
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
                 "## Lines and legend\n- Press a line for what it is, its reason, how sure and its two notes.\n"
-                "- A small diamond on a line means it has a reason. A link also has Edit reason, Two-way and Remove.\n"
+                "- Point at a note: a dot marks its links that have a reason. A link also has Edit reason, Two-way and Remove.\n"
                 "- Press a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
-                "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
-                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
+                "- It also does Link to one, Unlink (all undoable) and Mind map.\n"
+                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline, Subway, Galaxy or Brain.\n"
                 "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Web only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
                 "- Legend hides the key.\n"
                 "## The other sections\n- Show has Similar notes, People and places, Documents, Boards, Tags, Attachments, Goals, Reminders, Bookmarks, Recordings, Unwritten links and Hide unlinked.\n"
@@ -1680,7 +1680,7 @@ TAIL_TOPICS.extend(
                 "- A bar over the list shows the same notes as a Table with their properties, or lit on the graph. Sort lists each property too.\n"
                 "- The table's last row rolls up each column: Count, Sum, Min and Max, or Earliest and Latest for dates.\n"
                 "- On the graph, View, Colour, Note type paints each note by its type.\n"
-                "- A type's ⋮ in Note types has Colour, and Icon puts an emoji or icon beside its name."
+                "- A type's ⋯ in Note types has Colour, and Icon puts an emoji or icon beside its name."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -1878,6 +1878,7 @@ TAIL_TOPICS.extend(
                 "feed view",
                 "table view",
                 "calendar view",
+                "year view",
                 "month view",
                 "week view",
                 "reschedule",
@@ -1888,11 +1889,12 @@ TAIL_TOPICS.extend(
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
                 "## Views\n- Feed shows newest first, the date before each title. Table shows every column, sortable.\n"
-                "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
+                "- Calendar shows a year, a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
                 "- Below a tablet's width the calendar is a month with a dot under each day that holds something. Press a day for it and what follows.\n- Contacts' birthdays show each year; press one for the person.\n"
                 "- Public holidays for your browser's region are named in each day.\n"
+                "## A year in colour\n- Year colours each day by its main category, deeper the more it holds.\n- Press a category for only its days, a month or a day to open it.\n- On a phone the button beside the month shows the year.\n"
                 "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"

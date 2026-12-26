@@ -1,10 +1,21 @@
 // shortcut-sheet.js: the list of shortcuts a person can change, in the sheet and in Settings, and changing one.
-// Moved out of reveal-targets.js for the file size cap (L624); in the reveal bundle, with shortcut-fixed.js.
+// In the reveal bundle, with shortcut-fixed.js.
 (() => {
   // The same list is mounted twice, in the ? overlay and in Settings →
   // Keyboard shortcuts. Rendering both from one function is what keeps them
   // from drifting apart; two copies of this logic is how one of them goes stale.
   const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
+
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
 
   // While rebinding, this handler runs before everything else and swallows the
   // keypress: otherwise pressing Ctrl+K to rebind it would also open the
@@ -170,5 +181,16 @@
     //: Thirty-five rows: typed to (row 1643, `listFilter`; the sets' names leave while it is, in the stylesheet).
     listFilter(list, { label: "Filter shortcuts", rows: ":scope > li[data-shortcut]" })?.refresh();
   }
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
+
   Object.assign(window, { captureShortcutKey, renderShortcutList });
 })();

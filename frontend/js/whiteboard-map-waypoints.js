@@ -447,30 +447,14 @@ function wbSyncMapEdgeHandles() {
   if (id && cache instanceof Map) {
     for (const [key, held] of cache) {
       if (key.slice(key.indexOf(":") + 1) !== id) continue;
-      const handle = held.wrap.querySelector(".wb-map-edge-handle") || wbRenderMapEdges.grips(held.wrap);
+      const handle = wbRenderMapEdges.grips(held.wrap);
       if (handle) want.add(handle);
     }
   }
-  //: The line's own `<g>` carries the class too: the two end grips are shown by
-  //: it, where a `:has()` on the handle made every class write on the board
-  //: re-match two hundred lines (OPEN 813).
-  for (const handle of group.querySelectorAll(".wb-map-edge-handle.is-shown")) {
-    if (!want.has(handle)) wbMapEdgeShown(handle, false);
+  for (const host of wbInstances.layer("wb-overlay-zoom-group")?.querySelectorAll(":scope > .wb-map-edge-grips") || []) {
+    if (!want.has(host._wbHandle)) wbMapEdgeShown(host._wbHandle, false);
   }
   for (const handle of want) if (!handle.classList.contains("is-shown")) wbMapEdgeShown(handle, true);
-  //: **The selected topic's lines are drawn last** (K31): SVG takes the
-  //: pointer in paint order, and a sibling line sharing a leg (an elbow's
-  //: trunk, a stack of topics under one another) lay over this line's end
-  //: grips, so they could be seen and not pressed. Moved only when not
-  //: already at the end; the next render puts the tree order back first.
-  const wraps = new Set([...want].map((handle) => handle.parentNode).filter(Boolean));
-  let at = group.lastElementChild;
-  let last = 0;
-  while (at && wraps.has(at)) {
-    last += 1;
-    at = at.previousElementSibling;
-  }
-  if (last < wraps.size) for (const wrap of wraps) group.appendChild(wrap);
   //: **The selected topic's own lines lend their middle to its grips**
   //: (MINDMAP_PLAN 15, row 3): their mid-line `+` sat under the add row and
   //: the waypoint handle (`deepen72a.js`, 4 overlaps at 1440, 8 at 390), so a

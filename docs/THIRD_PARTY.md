@@ -15,11 +15,13 @@ under `src/tessellate/vendor/` or `frontend/vendor/` is missing from this page.
 
 ## Python packages (`requirements.txt`)
 
-Installed with pip, not vendored; each licence is in the package's own metadata. All MIT, AGPL-compatible, each added with its first use (L-chat-64).
+Installed with pip, not vendored; each licence is in the package's own metadata. All AGPL-compatible, each added with its first use (L-chat-64).
 
 | Library | Files | Version | Licence | Source | Used by |
 | --- | --- | --- | --- | --- | --- |
 | holidays | the `holidays` package | 0.109 | MIT | https://github.com/vacanza/holidays | `ai/recognise_holidays.py`, the dates of Easter, Good Friday, Boxing Day, Thanksgiving and the days one country keeps (Anzac Day, Diwali, Memorial Day and others) |
+| python-dateutil | the `dateutil` package | 2.9 or later | Apache-2.0 or BSD-3-Clause | https://github.com/dateutil/dateutil | `core/ics_series.py`, walking a calendar file's repeats |
+| Unicode CLDR windowsZones | `core/ics_zones.py` (the default zone of each Windows name) | tzdata 2021a | Unicode License v3 | https://github.com/unicode-org/cldr | reading Outlook's time zone names |
 | inflect | the `inflect` package | 7.6.0 | MIT | https://github.com/jaraco/inflect | `ai/realise.py`, plurals and "a" or "an" in counted nouns and in the chat digests |
 | rapidfuzz | the `rapidfuzz` package | 3.14.6 | MIT | https://github.com/rapidfuzz/RapidFuzz | `ai/object_acts.py` and `ai/close_names.py`, the close names a missing tag, category, filter or greeting name finds; near names in the suggestions inbox and the category tidy |
 
@@ -50,6 +52,7 @@ in `frontend/vendor/PROVENANCE.json`, written from this table by
 | Mermaid | `mermaid/` | 12.4.1 (`mermaid.min.js`, unchanged from the npm package; `mermaid/VERSION.txt`) | MIT (`mermaid/LICENSE`) | https://mermaid.js.org | drawing every ```` ```mermaid ```` fence (flowchart, sequence, class, state, ER, Gantt, pie, mind map, timeline and the rest) in documents and chat, inside a sandboxed same-origin frame loaded on first use (`mermaid-frame.js`) |
 | MathLive | `mathlive/` | 0.111.1 (`mathlive.min.js` and `fonts/`, unchanged from the npm package; `mathlive/VERSION.txt`) | MIT (`mathlive/LICENSE`) | https://github.com/arnog/mathlive | the Word-style equation field: click a drawn equation to edit it, and the equation editor's field and LaTeX toggle, loaded on demand by `math-field.js` |
 | perfect-freehand | `perfect-freehand/` | 1.2.3 (`perfect-freehand.min.js`, the npm CommonJS build wrapped as a classic script by `build.sh`; `perfect-freehand/VERSION.txt`) | MIT (`perfect-freehand/LICENSE`) | https://github.com/steveruizok/perfect-freehand | the whiteboard's smoothed, pressure-aware pen and marker strokes, loaded with the board scripts |
+| noble-ciphers | `noble-ciphers/` | 2.5.0 (`noble-gcm.min.js`, its AES-GCM alone, bundled by `build.sh` from `package.json`) | MIT (`noble-ciphers/LICENSE`) | https://github.com/paulmillr/noble-ciphers | sealing the words being typed when a tab is locked, where the browser gives a page no Web Crypto (plain http from another device), loaded on demand by `held-files.js` |
 | Mammoth | `mammoth/` | 1.13.0 (`mammoth.browser.min.js`) | BSD-2-Clause (`mammoth/LICENSE`) | https://github.com/mwilliamson/mammoth.js | reading a .docx imported into the Library, loaded on demand by `documents-word.js` |
 | docx | `docx/` | 9.10.0 (`dist/index.iife.js` minified) | MIT (`docx/LICENSE`) | https://github.com/dolanmiu/docx | writing a document as .docx (Download as Word), loaded on demand by `documents-word.js` |
 | Spelling second opinion | `spelling/` | nspell, the en_AU and en_GB-ise Hunspell dictionaries, SCOWL frequency lists; see `spelling/build.sh` | nspell MIT, dictionaries and lists SCOWL (`spelling/LICENSE`, section below) | https://github.com/wooorm/nspell | the second opinion on Harper's word lints (INBOX 1731) |

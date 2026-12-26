@@ -11,8 +11,6 @@
   display: grid;
   align-content: start;
   gap: var(--space-4);
-  /* As tall as the window leaves it, so the hairline runs the page and not the words. */
-  height: max(24rem, calc(100dvh - 17rem));
   /* Room at every edge for a focus ring, which the scroller would cut. */
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-5);
   overflow-y: auto;

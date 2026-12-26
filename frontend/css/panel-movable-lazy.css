@@ -324,7 +324,7 @@ dialog[data-panel-moved]::backdrop {
 }
 .minimised-pill-x:hover,
 .minimised-pill-x:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
   color: var(--ink);
 }
 .minimised-pill button:focus-visible {

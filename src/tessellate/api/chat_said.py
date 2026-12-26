@@ -582,7 +582,7 @@ def _help_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> l
     ):
         return None
     helped = composer.compose(req.question, [], voice="help")
-    return [{"type": "answer", "delta": helped["text"]}] if helped["shape"] == "help" else None
+    return [{"type": "answer", "delta": helped["text"], "from": "app"}] if helped["shape"] == "help" else None
 
 
 def _asks_only_a_time(question: str) -> bool:

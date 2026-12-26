@@ -142,11 +142,20 @@
   //: just changed, and the render calls it for every node, and both get the
   //: same result by construction rather than by two lists of properties being
   //: kept in step.
+  //: The calm look's own paint (`[data-look="calm"]`): on each topic, so a copy of one (the drag layer, an export, a
+  //: preview) carries it; `data-sized` is a box somebody drew, which its words fill.
+  function wbPaintMapNodeLook(node, d) {
+    if (wbMapLevelLooks.calm()) node.dataset.look = "calm";
+    else delete node.dataset.look;
+    node.toggleAttribute("data-sized", Boolean(d.data?.sized || d.data?.image));
+  }
+
   function wbPaintMapNodeStyle(node, d) {
     //: The map's theme underneath the node's own choices (§13e): this is the
     //: one place a topic's look is turned into classes and attributes, so it is
     //: the one place the theme has to be resolved for a topic to inherit it.
     const data = wbMapThemedData(d);
+    wbPaintMapNodeLook(node, d);
     node.classList.toggle("wb-map-bold", Boolean(data.bold));
     node.classList.toggle("wb-map-italic", Boolean(data.italic));
     //: A core idea (MINDMAP_PLAN.md item 177). A class rather than a data
@@ -190,9 +199,9 @@
     if (box) {
       box.hidden = !task;
       if (task) {
-        box.setAttribute("aria-checked", task === "done" ? "true" : "false");
+        box.setAttribute("aria-checked", String(task === "done"));
         box.title = task === "done" ? "Done: press to mark it not done" : "Press to mark it done";
-        box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");
+        box.setAttribute("aria-label", appendPlainText.taskName(task === "done", wbMapLabel(d)));
         const glyph = box.querySelector("i");
         if (glyph) glyph.className = task === "done" ? "ph ph-check-square" : "ph ph-square";
       }
@@ -277,12 +286,13 @@
       if (note) {
         noteMark.title = `Note: ${noteNamePlain(note, 80)}`;
         noteMark.setAttribute("aria-label", "Open the note behind this topic");
+        noteMark.ariaLabel += `: ${wbMapLabel(d)}`;
       }
     }
-    wbMapPaintLinkMark(node, data);
+    wbMapPaintLinkMark(node, data, d);
   }
 
-  function wbMapPaintLinkMark(node, data) {
+  function wbMapPaintLinkMark(node, data, d) {
     const href = typeof data.link === "string" ? data.link : "";
     const link = wbMapCache.part(node, "link", Boolean(href));
     if (link) {
@@ -291,6 +301,7 @@
         const app = href.startsWith("#/");
         link.title = `Open ${app ? appAddressLabel(href) : href}`;
         link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");
+        link.ariaLabel += `: ${wbMapLabel(d)}`;
       }
     }
   }
@@ -379,7 +390,8 @@
     grip.setPointerCapture?.(event.pointerId);
     const move = (moveEvent) => {
       width = Math.max(WB_MAP_NODE_MIN_W, startW + (moveEvent.clientX - startX) / k);
-      height = Math.max(WB_MAP_NODE_MIN_H, startH + (moveEvent.clientY - startY) / k);
+      //: A calm topic is one line of words, under the floor: the first pixel of a drag must not make it jump.
+      height = Math.max(Math.min(WB_MAP_NODE_MIN_H, startH), startH + (moveEvent.clientY - startY) / k);
       width = Math.round(width);
       height = Math.round(height);
       font = moveEvent.shiftKey
@@ -449,6 +461,10 @@
   const WB_MAP_RIBBON_STEPS = 24;
   const WB_MAP_RIBBON_WIDE = 6.5;
   const WB_MAP_RIBBON_THIN = 2;
+  //: The calm look's ends (decision 49): eight main branches at the wide end
+  //: above, thickened, met at the centre as one rope. A branch is still
+  //: heavier than what grows from it, by less.
+  const WB_MAP_RIBBON_CALM = Object.freeze({ main: [3.5, 2], rest: [2, 1.75] });
 
   //: **Per-branch thickness** (MINDMAP_PLAN.md item 177, "connection line
   //: styles: per-branch thickness, dash and arrowhead"). A multiplier rather
@@ -513,8 +529,9 @@
     const bodyEnd = arrow ? 0.84 : 1;
     const left = [];
     const right = [];
-    const halfAt = (t) => weight * (WB_MAP_RIBBON_THIN
-      + (WB_MAP_RIBBON_WIDE - WB_MAP_RIBBON_THIN) * (1 - t) * (1 - t)) / 2;
+    const [wideEnd, thinEnd] = !wbMapLevelLooks.calm() ? [WB_MAP_RIBBON_WIDE, WB_MAP_RIBBON_THIN]
+      : WB_MAP_RIBBON_CALM[wbMapLevelOf(child) === 1 ? "main" : "rest"];
+    const halfAt = (t) => weight * (thinEnd + (wideEnd - thinEnd) * (1 - t) * (1 - t)) / 2;
     //: More samples on a longer branch (INBOX 609): one per 40 units of chord
     //: past the 24 a short branch has always had, so the spline below is never
     //: asked to bridge a long stretch of a changing width on two points.

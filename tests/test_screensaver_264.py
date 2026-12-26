@@ -35,7 +35,8 @@ def test_every_file_a_scene_names_is_there_and_every_file_there_is_named():
     drawn = {name for scene in listed for name in scene["files"]}
     shared = set(re.findall(r'"([a-z0-9-]+)"', re.search(r"LAZY_MODULES\.screensaverDraw = \[([^\]]+)\]", ENTRIES)[1]))
     there = {path.stem.removeprefix("screensaver-") for path in (ROOT / "frontend/js").glob("screensaver-*.js")}
-    assert drawn | shared | {"list", "control", "settings"} == there
+    #: `worker` is the thread a place behind the app is drawn in (bg-art-scenes.js names it).
+    assert drawn | shared | {"list", "control", "settings", "worker"} == there
 
 
 def test_power_rule_one_frame_loop_that_hidden_quiet_and_reduced_motion_never_enter():

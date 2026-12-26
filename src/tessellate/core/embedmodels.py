@@ -30,7 +30,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import importlib.util
-import json
 import logging
 import os
 import re
@@ -52,6 +51,7 @@ from tessellate.core.embedmodels_table import (  # noqa: F401  (re-exported: cal
     EmbedModel,
     OnnxBuild,
 )
+from tessellate.core.jsontext import json_file_dict
 
 logger = logging.getLogger("tessellate.embedmodels")
 
@@ -512,11 +512,7 @@ def snapshot_path(repo: str) -> Path | None:
 
 
 def _read_json(path: Path) -> dict:
-    try:
-        parsed = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return json_file_dict(path)
 
 
 def pooling_of(snapshot: Path) -> str:

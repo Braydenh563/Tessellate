@@ -84,3 +84,27 @@ def test_the_formal_pass_keeps_quotes_and_meaning(typed, made):
 
 def test_make_concise_says_where_spelling_is_mended():
     assert "Proofread" in composer_edit.improved_by_rule("Come in order to eat.")["said"]
+
+
+@pytest.mark.parametrize(
+    "typed, made",
+    [("I buyed milk.", "I bought milk."), ("She goed home and thinked about it.", "She went home and thought about it."),
+     ("We catched the bus.", "We caught the bus."), ("He teached the class.", "He taught the class."),
+     ("They runned and swimmed.", "They ran and swam."), ("I bringed it.", "I brought it."), ("She telled me.", "She told me."),
+     ("I have buyed it.", "I have bought it."), ("It has breaked.", "It has broken."), ("We had taked the car.", "We had taken the car."),
+     ("I has went to the shop yesterday.", "I went to the shop yesterday."), ("We have saw it last week.", "We saw it last week."),
+     ("She has ate two days ago.", "She ate two days ago."), ("I have went there since last week.", "I have gone there since last week."),
+     ("I has went. Yesterday was long.", "I have gone. Yesterday was long.")],
+)
+def test_a_regularised_verb_and_a_finished_time_are_put_right(typed, made):
+    """L-chat-3665: "buyed" stayed, and "has went ... yesterday" became "have gone ... yesterday"."""
+    assert proofread.proofread(typed)[0] == made
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["The seed singed and the ringed bird waked.", "The leaded window was hanged.", "He putted on the green and felt teared up.",
+     "She lighted the lamp."],
+)
+def test_a_real_word_that_looks_regularised_stays(line):
+    assert proofread.proofread(line)[0] == line

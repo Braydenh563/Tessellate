@@ -1,5 +1,5 @@
 // app-features.js: the rows "Tools and features" lists, the palette's registry and the Quick access row that reads it,
-// as data the first screen never needs. Lazy (app.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
+// as data the first screen never needs. Lazy (lazy-entries.js `LAZY_MODULES.appPalette`, `quickAccess`), so `paletteFeatureRows`,
 // `openFeatures` and `paletteAbouts` (below) wait for it. Not a `LAZY_ENTRY_POINTS` stand-in: callers read the array at once.
 //: What the palette caught from the field it was opened over (`paletteCaught`,
 //: app-palette.js, lazy): nothing yet when that file is not in, so a caller
@@ -167,7 +167,7 @@ function featureCatalog() {
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
       { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any item on the map to edit its text and tags there.", reveal: "graph-edit" },
-      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline or Subway, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
+      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline, Subway, or Galaxy and Brain in 3D, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
       { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
@@ -578,7 +578,7 @@ function paletteCommands() {
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
     //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
-    { label: "ph:question Ask the Guide", reveal: "atlas-help", keywords: "guide help how do i how does where is question", about: "Ask how anything in the app works; it answers from the app's own help." },
+    { label: "ph:question Ask the Guide", reveal: "atlas-help", keywords: "guide help how do i how does where is question", about: "Ask how anything in the app works, or what your notes say." },
     //: The tour's third door (the e2e flow pass): the Dashboard's first-run
     //: tile and Settings, Help were the only two (tests/test_palette_synonyms.py).
     { label: "ph:compass Take the guided tour", keywords: "tour walkthrough guide how to start show me around", about: "A short walk round the app, pointing at the real controls.", act: () => openTour("basics") },

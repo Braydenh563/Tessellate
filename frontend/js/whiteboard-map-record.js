@@ -20,9 +20,20 @@
     return wbMapSetThemeNow(...args);
   });
 
+  //: **A topic as wide as its words gets its box back with a look that draws boxes** (L-mindmap-6600): Classic's
+  //: padding inside the calm look's width broke "People" over two lines. One request for the lot.
+  const wbMapHuggedTopics = () => (wbState.objects || []).filter((o) => wbMapNodeSize.hugs(o) && o.width < WB_MAP_NODE_W);
+  async function wbMapBoxTopics(topics) {
+    for (const topic of topics) topic.width = WB_MAP_NODE_W;
+    await wbSaveMany(topics.map((item) => ({ kind: "object", item })));
+  }
+
   async function wbMapSetThemeNow(patch) {
     const boardId = window.currentBoardId;
     if (!boardId || !wbIsMap()) return false;
+    patch = wbMapLevelLooks.patch(wbMapTheme(), patch);
+    const hugged = wbMapHuggedTopics();
+    const calm = wbMapLevelLooks.calm();
     try {
       await apiJson(`/whiteboard/boards/${boardId}`, {
         method: "PUT",
@@ -34,6 +45,7 @@
         else theme[key] = value;
       }
       window.wbMapState = { ...window.wbMapState, theme };
+      if (hugged.length && !wbMapNodeSize.hugs(hugged[0])) await wbMapBoxTopics(hugged);
       //: A palette is a name here and its colours are the server's, so a new
       //: one is read back with the tree rather than looked up in a second copy.
       if ("palette" in patch) await wbRefreshMapState();
@@ -41,7 +53,7 @@
       renderWhiteboardNow();
       window.wbFormatSyncSoon?.();
       //: New gaps mean new places: the whole map, laid out again.
-      if ("spacing" in patch && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
+      if (("spacing" in patch || calm !== wbMapLevelLooks.calm()) && wbMapLayout() !== "free") await wbMapTidy({ quiet: true });
       const selected = wbSelectedMapNode();
       if (selected) wbSyncMapStrip(selected);
       return true;

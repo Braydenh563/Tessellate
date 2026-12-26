@@ -2,7 +2,7 @@
 // a card each with its progress, its items ticked off in place, an add line
 // and a menu (rename, target day, finish, delete with Undo).
 //
-// Lazy (app.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
+// Lazy (lazy-entries.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
 // Questions view: nothing here runs until the Goals sub-tab is shown, which
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 
@@ -217,7 +217,7 @@
   //: A step is the Tasks row (list-kit.js's drawn check, `.task-row`), its words a label for the box, its remove in the row's hover actions.
   //: **A day the words name is offered, never taken** (L-general-4705): one press makes it the target or the reminder.
   function dayOffer(iso, verb, run) {
-    const day = new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+    const day = clockOptions.day(new Date(`${iso}T00:00:00`), { day: "numeric", month: "short" });
     const chip = smallButton(`ph:calendar-plus ${day}`, `${verb} on ${day}`, run);
     chip.classList.add("goal-day-offer");
     return chip;
@@ -366,24 +366,9 @@
     return li;
   }
 
+  //: No button: both creators are in the dock over it (DESIGN.md, "At rest": a thing is said once).
   function emptyState(key) {
-    const [glyph, heading, sentence] = EMPTY[key] || EMPTY[""];
-    const li = listEmpty(glyph, heading, sentence);
-    //: The action sits in the empty state itself (L-ui-modernisation-475), the `.empty-state` recipe's one action:
-    //: the same two creators as the dock, so a first goal is one press from the blank page. Quiet: the dock's is the filled one.
-    const actions = [];
-    if (key !== "done" && key !== "list") actions.push(["goal", "ph:target New goal"]);
-    if (key !== "done" && key !== "goal") actions.push(["list", "ph:list-checks New list"]);
-    for (const [kind, label] of actions) {
-      const add = document.createElement("button");
-      add.type = "button";
-      add.className = "ghost small";
-      add.dataset.emptyAction = `new-${kind}`;
-      setLabel(add, label);
-      add.addEventListener("click", () => makeOne(kind));
-      li.appendChild(add);
-    }
-    return li;
+    return listEmpty(...(EMPTY[key] || EMPTY[""]));
   }
 
   function refocus(list, spot) {
@@ -512,6 +497,8 @@
   function initGoalsView() {
     if (goalsView.ready || !$("goals")) return;
     goalsView.ready = true;
+    //: The page is called what its tab is called, read from the tab (L-ui-modernisation-6962).
+    $("goals-heading").textContent = document.querySelector('#notes-subtabs [data-section="goals"]').textContent;
     const show = $("goals-show");
     show.addEventListener("change", () => {
       goalsView.state = show.value === "done" ? "done" : "open";

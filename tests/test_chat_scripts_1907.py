@@ -148,3 +148,109 @@ def test_vague_conversation(chat, turns):
         if span is None:
             continue
         assert span.lower() in chat.seen(got), f"{ask!r} -> {got['text'][:200]!r}"
+
+
+#: A follow-on that leans on the last act: what is said, then the one step the last turn proposes and a value in it.
+LEANS = [
+    (["pin the groceries note", "and the wifi one too"], "pin_note", "wifi"),
+    (["pin the groceries note", "yes please", "and the wifi one too"], "pin_note", "wifi"),
+    (["pin the groceries note", "yes please", "same for the wifi note", "yes please", "and the rent one as well"], "pin_note", "rent"),
+    (["tag my rent note housing", "yes please", "and the landlord note too"], "tag_note", "landlord"),
+    (["delete the groceries note", "no don't", "delete it"], "delete_note", "groceries"),
+    (["delete the groceries note", "no don't", "archive it instead"], "archive_note", "groceries"),
+    (["create a category Bills", "yes please", "move the rent note there"], "edit_note", "bills"),
+    (["make a mind map called Uni", "yes please", "add a node Exams to it"], "add_map_node", "exams"),
+    (["note: my chemistry exam is on 29 December", "yes please", "remind me the day before"], "set_reminder", "2026-12-28"),
+]
+
+
+@pytest.mark.parametrize("said,step,holds", LEANS, ids=[" / ".join(s) for s, _, _ in LEANS])
+def test_leans_on_the_last_act(chat, session, said, step, holds):
+    from tessellate.core.database import Entry
+
+    for line in said:
+        last = chat.say(line)
+    assert [s["name"] for s in last["steps"]] == [step], last["text"]
+    arguments = last["steps"][0]["arguments"]
+    note = " ".join(session.get(Entry, i).content for i in [arguments.get("note_id"), *arguments.get("note_ids", [])] if i)
+    assert holds in f"{json.dumps(arguments)} {note}".lower()
+
+
+def test_what_is_on_it_reads_the_note_just_changed(chat):
+    chat.say("add a line to the groceries note: bread")
+    chat.say("yes please")
+    got = chat.say("what's on it now")
+    assert "bread" in chat.seen(got) and "eggs" in chat.seen(got)
+    assert "wifi" not in chat.seen(got)
+
+
+def test_nothing_is_guessed_when_no_act_came_before(chat):
+    """The same words after a question keep the reading they had."""
+    chat.say("when is my dentist appointment?")
+    assert not chat.say("and the wifi one too")["steps"]
+    assert not chat.say("move the rent note there")["steps"]
+
+
+def test_a_private_note_is_not_read_out_as_it(chat, session):
+    from tessellate.core.database import Entry
+
+    chat.say("add a line to the groceries note: bread")
+    done = chat.say("yes please")
+    assert done
+    session.get(Entry, chat.history[-1]["frame"]["note_ids"][0]).is_private = True
+    session.commit()
+    assert "spinach" not in chat.seen(chat.say("what's on it now"))
+
+
+#: The thing is made in the chat, then each act on it is said, turned down, said again and agreed.
+CONVERSATIONS = {
+    "map": ["make a mind map called Trips", "add the node Paris to the Trips mind map", "add the node Rome to the Trips mind map",
+            "add the node Beach under Paris on the Trips mind map", "link Paris to Rome on the Trips mind map"],
+    "document": ["write a document called Harbor report: The survey costs 400 euros.", "replace 400 euros with 450 euros in the Harbor report document",
+                 "add Check the tide tables to the Harbor report document", "rename the document Harbor report to Harbor survey", "delete the document Harbor survey"],
+    "goal": ["make a goal called Learn Spanish", "add grammar to the Learn Spanish goal", "tick grammar on the Learn Spanish goal", "make the Learn Spanish goal long term",
+             "link the rent note to the Learn Spanish goal", "rename the goal Learn Spanish to Learn Italian", "finish the Learn Italian goal", "delete the Learn Italian goal"],
+    "category": ["create a category Work", "move the rent note to Work", "rename the category Work to Job", "create a category Office", "merge category Office into Job", "delete the category Job"],
+    "tag": ["tag the wifi note gym", "remove the tag gym from the wifi note", "tag the wifi note gym", "rename the tag gym to fitness", "delete the tag fitness"],
+    "reminder": ["remind me to call Sam on Friday at 9am", "rename the reminder Call Sam to Ring Sam", "move the Ring Sam reminder to Monday at 10", "snooze the Ring Sam task until Friday", "mark the reminder Ring Sam done"],
+    "board": ["start a board called Kitchen", "duplicate the Kitchen board", "rename the Kitchen board to Kitchen renovation"],
+    "whiteboard": ["draw a rectangle that says Launch on the whiteboard", "change the Launch shape on the whiteboard to say Ship it", "move the Ship it shape on the whiteboard to the right",
+                   "take the Ship it shape off the whiteboard", "put the Ship it shape back on the whiteboard"],
+    "links": ["link the rent note to the landlord note", "unlink the rent note from the landlord note"],
+    "contact": ["add a contact Genevieve 0412 000 111", "call Genevieve Gen", "log a call with Genevieve: asked about the lease", "stop calling Genevieve Gen"],
+    "template": ["make a template called Lab report", "add a section called Discussion to the Lab report template", "delete the Lab report template"],
+    "note": ["archive the wifi note", "unarchive the wifi note", "delete the wifi note", "restore the wifi note", "put the wifi note on the whiteboard"],
+}
+
+
+@pytest.mark.parametrize("name", CONVERSATIONS)
+def test_a_thing_is_made_then_acted_on(chat, name):
+    for ask in CONVERSATIONS[name]:
+        first = chat.say(ask)
+        assert first["steps"], f"{ask}: {first['text']}"
+        assert chat.say("no thanks")["text"].startswith("Cancelled:")
+        assert [s["name"] for s in chat.say(ask)["steps"]] == [s["name"] for s in first["steps"]]
+        done = chat.say("yes please")
+        assert any(e.get("type") == "act" and e.get("done") for e in done["events"]), f"{ask}: {done['text']}"
+
+
+#: Acts whose own example (`act_registry`) needs nothing made first, said as the registry words them.
+ALONE = """
+reminder unpin append create_category edit_text set_theme board_shape check_learned archive new_note link counter
+board_library make_diagram chat_sort meeting remember make_document chat_group contact_add make_template fact_edit pin rename set_name
+make_board make_skill make_goal set_setting seed_examples
+""".split()
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_an_acts_own_example_is_a_conversation(chat, part):
+    from tessellate.ai import act_registry
+
+    for intent in ALONE[part::4]:
+        ask = act_registry.ACTS[intent].example
+        first = chat.say(ask)
+        assert first["steps"], f"{ask}: {first['text']}"
+        assert chat.say("no thanks")["text"].startswith("Cancelled:")
+        assert [s["name"] for s in chat.say(ask)["steps"]] == [s["name"] for s in first["steps"]]
+        done = chat.say("yes please")
+        assert any(e.get("type") == "act" and e.get("done") for e in done["events"]), f"{ask}: {done['text']}"

@@ -215,6 +215,16 @@
     }
   }
 
+  //: What a move throws off (the poof's stars, puffs, rings) goes in a holder of its own, in the band before any of it is: put
+  //: straight in the band, each took the figure's place as its last child, and that alone restyled its whole drawing,
+  //: 931 parts each time one came or went (L-general-3601); in here, 7.
+  function nameMarkBuddyFxHolder() {
+    const fx = document.createElement("span");
+    fx.className = "nmb-fx";
+    fx.setAttribute("aria-hidden", "true");
+    return fx;
+  }
+
   function nameMarkBuddyBuild() {
     const buddy = document.createElement("div");
     buddy.id = "nm-buddy";
@@ -308,6 +318,7 @@
     const band = document.createElement("div");
     band.id = "nm-buddy-band";
     band.appendChild(buddy);
+    band.appendChild(nameMarkBuddyFxHolder());
     document.documentElement.appendChild(band);
     nmb.band = band;
     nameMarkBuddyLockSync();

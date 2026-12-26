@@ -125,7 +125,7 @@ def test_a_drawn_shape_hands_the_cursor_back_to_the_tool():
     src = _wb_js()
     enter = src.split('.attr("class", "sketch-group")')[1][:400]
     assert '.style("cursor"' not in enter, "an inline cursor written once, at creation, outlives the tool"
-    rule = re.search(r'#whiteboard-container:not\(\[data-current-tool="select"\]\):not\(\[data-current-tool="pan"\]\)\s*:is\(([^)]*)\)\s*\{\s*cursor: inherit;', WB_CSS)
+    rule = re.search(r'#whiteboard-container\.wb-tool-makes\.wb-tool-makes\s*:is\(([^)]*)\)\s*\{\s*cursor: inherit;', WB_CSS)
     # the path and hit band inherit it from their group, which has no cursor of its own now
     assert rule and ".sketch-group" in rule.group(1)
     assert re.search(r'\[data-current-tool="select"\][^{]*\.sketch-group[^{]*\{\s*cursor: pointer', LAZY_CSS)

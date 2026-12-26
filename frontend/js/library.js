@@ -288,6 +288,7 @@ function filterLibraryImagesGallery() {
   const noun = libraryMediaKind === "files" ? "file" : "image";
   nounCount.dock("library-media", images.length, noun, undefined, ofKind.length);
   grid.replaceChildren();
+  rowActions.sameOnEvery(grid, images.map((image) => relativeTime(image.created_at))); // `.library-image-age`, `.library-file-when`
   filterLibraryImagesGallery.listed = images; // the preview pane (file-preview.js) reads it as it loads
   filterLibraryImagesGallery.drawn?.(images);
   if (!ofKind.length) {
@@ -1237,6 +1238,7 @@ filterLibraryImagesGallery.steps = {
     frame.className = "library-image-frame";
     frame.append(img, MediaBusy.host(MediaBusy.keyOf(image)), this.corner(t));
     const facts = metaLine([image.created_at ? `Added ${relativeTime(image.created_at)}` : "", usageFact || (image.usage_incomplete ? "use unknown" : "")], "library-image-meta");
+    if (image.created_at) facts.firstChild.className = "library-image-age";
     if (links.length) facts.lastChild.title = `Used ${links.map((use) => use.label).join(", ")}. Open the menu to go there`;
     else if (image.usage_incomplete) facts.lastChild.title = "A locked note could not be checked";
     fields.replaceChildren(t.captionField);

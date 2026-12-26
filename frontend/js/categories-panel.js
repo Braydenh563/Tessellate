@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.categories in app.js): the Manage categories
+// Lazily loaded (LAZY_MODULES.categories in lazy-entries.js): the Manage categories
 // panel and its merge, split, delete and new-category flows run only when
 // the panel or a category's menu is used, so they stay off the boot
 // scripts' gzip budget (tests/test_static_compression.py).
@@ -214,7 +214,7 @@
       main.append(categoryMark(meta.name), name, manageCountButton(meta.count, () => showCategoryNotes(meta.name)));
       li.appendChild(main);
       if (meta.name !== "Uncategorised") {
-        const menu = kebabMenu(categoryMenuItems(meta, { inPanel: true }), `Actions for ${meta.name}`, { vertical: true });
+        const menu = kebabMenu(categoryMenuItems(meta, { inPanel: true }), `Actions for ${meta.name}`);
         menu.classList.add("manage-cat-menu");
         menu.setAttribute("role", "gridcell");
         menu.addEventListener("click", (event) => event.stopPropagation());
@@ -299,7 +299,7 @@
       names.className = "manage-suggest-names";
       names.textContent = text;
       names.title = title;
-      const wrap = rowActions(actions, `Actions for ${text}`);
+      const wrap = rowActions(actions, `Actions for ${text}`, { answer: true });
       el.append(names, wrap);
       box.appendChild(el);
     };

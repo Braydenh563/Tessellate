@@ -73,25 +73,81 @@
     renderAppearance();
   });
 
-  //: **A look slider paints at the pace the machine keeps**: one step restyles the whole window, 65 to 120 ms of it here
-  //: and up to 750 on the owner's (the log of 2026-12-23), and that long frame held the thumb too. A step that came
-  //: cheap is painted at once; after a dear one the next waits until the thumb rests, and its number still moves.
-  const DEAR_FRAME_MS = 50, THUMB_REST_MS = 70;
+  //: **A look slider keeps the thumb's sixty frames, and stores its number once, on release.** A step on the page's own root
+  //: restyles all that is on screen, 20 to 45 ms at best and 750 ms on the owner's (the log of 2026-12-23). So a step is
+  //: drawn at once where it costs nothing: its number, the Glass sample and the background's opacity (`look.live`). The rest
+  //: of the page follows in the same frame while that is cheap, and once the thumb rests while it is not.
+  const CHEAP_FRAME_MS = 6, THUMB_REST_MS = 70;
   function paced(apply) {
-    let due = 0, cost = 0;
+    let asked = false, timer = 0, cost = 0, last = 0;
     const run = () => {
-      due = 0;
-      const from = performance.now();
+      clearTimeout(timer);
+      asked = false;
+      timer = 0;
+      const start = performance.now();
       apply();
-      afterFrames(() => setTimeout(() => (cost = performance.now() - from)), 1);
+      setTimeout(() => (cost = performance.now() - start)); // the task after this frame: its style, layout and paint are in
     };
-    return () => {
-      clearTimeout(due);
-      if (cost < DEAR_FRAME_MS) run();
-      else due = setTimeout(run, THUMB_REST_MS);
+    const step = () => {
+      const gap = Math.min(performance.now() - last, 400); // a slow screen's steps come slowly too: rest is two of them missed
+      last = performance.now();
+      if (cost < CHEAP_FRAME_MS) {
+        if (!asked) afterFrames(() => asked && run(), 1);
+        asked = true;
+      } else {
+        clearTimeout(timer);
+        timer = setTimeout(run, gap < 400 ? Math.max(THUMB_REST_MS, gap * 2) : THUMB_REST_MS);
+      }
     };
+    return Object.assign(step, { now: run });
   }
   const paintLook = paced(() => applyAppearance());
+  //: `appearancePref` reads what is held first, so everything drawn meanwhile is the value under the thumb.
+  const { held } = settingsLook;
+  //: What the sample draws from a root number: the tokens resolve on the root, so the sample gets their text with the number changed.
+  const DRAWN_FROM = {
+    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-clear"], (v) => `${v}px`, (v) => `blur(${v})`],
+    "glass-opacity": ["--glass-opacity", ["--card"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
+    "glass-sheen-strength": ["--glass-sheen-strength", ["--glass-catch"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
+  };
+  const look = {
+    root: null,
+    live(id, value) {
+      const sample = $("glass-sample");
+      if (id === "bg-intensity") {
+        for (const drawn of [sample, ...document.querySelectorAll(".bg-art-canvas")]) drawn.style.setProperty("--bg-art-opacity", value / 100);
+      }
+      const [name, tokens, text, used] = DRAWN_FROM[id] || [];
+      if (!name) return;
+      //: Read once a drag, before anything is written: a later read would settle the page's style again.
+      if (!look.root) {
+        const now = getComputedStyle(document.documentElement);
+        look.root = Object.fromEntries([name, ...tokens].map((token) => [token, now.getPropertyValue(token).trim()]));
+      }
+      for (const token of tokens) sample.style.setProperty(token, look.root[token].replaceAll(used(look.root[name]), used(text(value))));
+    },
+    done() {
+      look.root = null;
+      $("glass-sample").removeAttribute("style");
+      for (const canvas of document.querySelectorAll(".bg-art-canvas")) canvas.style.removeProperty("--bg-art-opacity");
+    },
+  };
+  function lookSlider(id, step) {
+    wire(id).addEventListener("input", (e) => {
+      step(e.target.value);
+      look.live(id, Number(e.target.value));
+      paintLook();
+    });
+    wire(id).addEventListener("change", () => {
+      for (const [key, value] of Object.entries(held)) {
+        delete held[key];
+        if (value === null) prefs.remove(key);
+        else prefs.set(key, value);
+      }
+      look.done();
+      paintLook.now();
+    });
+  }
 
   wire("glass-toggle").addEventListener("change", (e) => {
     const turningOn = e.target.checked && appearancePref("glass") !== "on";
@@ -119,14 +175,12 @@
     if (e.target.checked) glassWake();
     applyAppearance();
   });
-  wire("glass-sheen-strength").addEventListener("input", (e) => {
-    const none = Number(e.target.value) === 0;
+  lookSlider("glass-sheen-strength", (value) => {
+    const none = Number(value) === 0;
     //: 0 is the shine off, which is where it starts, so the strength behind it goes back to its own default too.
-    if (none) prefs.remove("glass-sheen-strength");
-    else prefs.set("glass-sheen-strength", e.target.value);
-    prefs.set("glass-sheen", none ? "off" : "on");
+    held["glass-sheen-strength"] = none ? null : value;
+    held["glass-sheen"] = none ? "off" : "on";
     if (!none) glassWake();
-    paintLook();
     renderGlassRows();
   });
   //: A ready-made glass sets its two dials, and a clear one a background strong enough to see. It asks nothing back,
@@ -216,14 +270,13 @@
     prefs.set("ui-motion", e.target.checked ? "on" : "off");
     applyAppearance();
   });
-  wire("bg-intensity").addEventListener("input", (e) => {
-    prefs.set("bg-intensity", e.target.value);
+  lookSlider("bg-intensity", (value) => { // the picture's opacity follows the thumb; its density waits for the release
+    held["bg-intensity"] = value;
     // Using it while the art is off turns the art on (`.dependent-off`, settings.js).
     if (!bgArtOn()) {
       toggleBgArt(true);
       renderAppearance();
     }
-    paintLook(); // the picture's opacity follows the thumb; its density waits for the release
     renderGlassRows(); // its number here and beside the glass
   });
   //: Density is how many things are drawn, which only a rebuild changes: once, on release, not on every step of a drag.
@@ -232,23 +285,17 @@
     startBgArt();
   });
   // Corner rounding + glass blur: live sliders over CSS custom properties.
-  wire("radius-slider").addEventListener("input", (e) => {
-    prefs.set("radius", e.target.value);
-    $("radius-value").textContent = `${e.target.value}px`;
-    paintLook();
+  lookSlider("radius-slider", (value) => {
+    held.radius = value;
+    $("radius-value").textContent = `${value}px`;
   });
-  wire("glass-blur").addEventListener("input", (e) => {
-    prefs.set("glass-blur", e.target.value);
-    glassWake();
-    paintLook();
-    renderGlassRows();
-  });
-  wire("glass-opacity").addEventListener("input", (e) => {
-    prefs.set("glass-opacity", e.target.value);
-    glassWake();
-    paintLook();
-    renderGlassRows();
-  });
+  for (const key of ["glass-blur", "glass-opacity"]) {
+    lookSlider(key, (value) => {
+      held[key] = value;
+      glassWake();
+      renderGlassRows();
+    });
+  }
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
   // Ctrl+/- shortcut and the command palette cannot disagree about the range,
   // the step, or where the value is stored.
@@ -265,10 +312,9 @@
       });
     }
   });
-  wire("shadow-intensity").addEventListener("input", (e) => {
-    prefs.set("shadow-intensity", e.target.value);
-    $("shadow-intensity-value").textContent = `${e.target.value}%`;
-    paintLook();
+  lookSlider("shadow-intensity", (value) => {
+    held["shadow-intensity"] = value;
+    $("shadow-intensity-value").textContent = `${value}%`;
   });
   // Custom accent + page background.
   // A pick whose button words would read under 4.5:1 in the mode showing is
@@ -314,6 +360,11 @@
     const holder = $("accent-tabs");
     if (!holder) return;
     const chosen = prefs.json("accent-tabs", {});
+    //: Built again only when a tab, a pick or the accent beneath them has changed, not on every press in the page.
+    const names = tabBarOrder.names();
+    const key = JSON.stringify([names, chosen, currentAccentHex()]);
+    if (renderAccentTabs.drawn === key && holder.childElementCount) return;
+    renderAccentTabs.drawn = key;
     const save = (tab, hex) => {
       const next = { ...prefs.json("accent-tabs", {}) };
       if (hex) next[tab] = hex;
@@ -324,7 +375,7 @@
       if (bgArtOn()) startBgArt();
       renderBrandLogo();
     };
-    holder.replaceChildren(...tabBarOrder.names().map((tab) => {
+    holder.replaceChildren(...names.map((tab) => {
       const label = document.querySelector(`#tab-bar [data-tab="${tab}"] .tab-label`).textContent.trim();
       const row = document.createElement("div");
       row.className = "row setting-control";

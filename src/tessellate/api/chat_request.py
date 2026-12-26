@@ -23,10 +23,10 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.ai import act_follow, slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
-from tessellate.api.schemas import EntryOut, TurnFrame
+from tessellate.entry.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
@@ -70,6 +70,10 @@ def _linked_labels(answer: str) -> list[str]:
     return labels[:5]
 
 
+#: What a reply says it drew on (`ai/question_source.USED`).
+Used = Literal["notes", "app", "both", "neither"]
+
+
 class ChatTurn(BaseModel):
     question: str = Field(max_length=bounds.TURN_TEXT_MAX)
     answer: str = Field(max_length=bounds.TURN_TEXT_MAX)
@@ -95,6 +99,8 @@ class ChatTurn(BaseModel):
     offer_id: str | None = Field(default=None, max_length=40)
     #: The chat's held directives after this turn ("pirate", "uk", "-uk"), echoed back (`ai/chat_directives.py`).
     held: list[Annotated[str, Field(max_length=60)]] | None = Field(default=None, max_length=12)
+    #: What that answer drew on ("notes", "app", "both", "neither"), echoed back so a follow-on keeps to it (`api/onebox.py`).
+    used: Used | None = None
 
     @model_validator(mode="after")
     def _objects_from_links(self):  # noqa: ANN202
@@ -467,6 +473,11 @@ def take_up_offer(req: _StreamRequest) -> bool:
     now = config.user_now(deps.get_config())
     offered = composer_talk.accepted_offer(req.question, req.history, now)
     req.offer_yes = offered is not None and consent.says(req.question) == "yes"
+    if offered is None and not req.body.note_ids and (leaned := act_follow.read(req.session, req.question, req.history, now)):
+        req.question, note_id = leaned
+        if note_id is not None:
+            req.body.note_ids, req.body.attached_notes_only = [note_id], True
+        return True
     cited = offered or frame_refs.read(req.session, req.question, req.history) or composer_talk.cited_question(req.question, req.history, now)
     made = None if cited is not None else frame_refs.note_act(req.session, req.question, req.history, req.body.note_ids, now)  # "it" by id (L-chat-944); True: no follow-on rewrite
     req.question = made or (cited and _bind_cited(req.session, req.body, cited)) or req.question
@@ -513,6 +524,9 @@ def _apply_open(session: Session, body: ChatRequest) -> None:
     if composer_digest_sentences.about_this(body.question):
         if _apply_open_this(session, body):
             return
+    elif composer_digest_sentences.names_open_surface(body.question) and _open_surface(session, body):
+        #: "On this map, when do I water?" is answered from that map alone.
+        body.attached_notes_only = True
     elif body.open_note_id and (composer_open.kind(body.question) or composer_open.subjectless(body.question)):
         _apply_open_note_ask(session, body)
     else:
@@ -840,6 +854,12 @@ class _StreamRequest:
     offer_yes: bool = False
     #: The note a held offer makes (`composer_talk.held_offer`); the yes is its consent.
     offer_note: str = ""
+    #: Where the question is answered from (`question_source.Choice`), and what the paths that answered say they drew on
+    #: ("app", "neither"); a set, so a copy of the request made on the way adds to the same one.
+    choice: object | None = None
+    #: The help topics each wording of this turn's question reaches, looked up once a turn (`api/onebox.py`).
+    app_topics: dict = field(default_factory=dict)
+    drew: set[str] = field(default_factory=set)
 
     def tip_events(self) -> list[dict]:
         return [{"type": "tip", "text": self.tip}] if self.tip else []

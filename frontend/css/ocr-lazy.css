@@ -701,7 +701,7 @@
 
 @media (hover: hover) {
   .ocr-live-word:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--ghost-btn-bg);
   }
 }
 

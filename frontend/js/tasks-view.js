@@ -3,7 +3,7 @@
 // the boxes), sub-tasks under their task, Someday for what is parked, and a
 // task's due time from the reminder that says its words.
 //
-// Lazy (app.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
+// Lazy (lazy-entries.js `LAZY_MODULES.tasksView`, with goals-lazy.css for the card and
 // the nesting), like the Goals view: nothing here runs
 // until the Tasks sub-tab is shown, which fires `tasks:show` after
 // `ensureModule("tasksView")`. The note's text is the record, so every write
@@ -49,7 +49,7 @@
   }
 
   const zone = () => `?tz_offset_minutes=${-new Date().getTimezoneOffset()}`;
-  const dayOf = (at) => parseServerTime(at).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const dayOf = (at) => clockOptions.day(parseServerTime(at), { weekday: "short", day: "numeric", month: "short" });
 
   //: A tick, from a row or the sheet. A repeating task stays open: the server rolls its reminder on and says when.
   const tickTask = (project, task, done) => change(() => loadReminders.tickTask(project, task, done), "tick that");
@@ -571,10 +571,9 @@
     const [glyph, heading, sentence] = tasksView.find ? ["ph-magnifying-glass", "No tasks match", "Clear the search, or change which tasks show."] : EMPTY[tasksView.show];
     const li = listEmpty(glyph, heading, sentence);
     if (tasksView.show === "open" && !tasksView.find) {
-      const first = smallButton("ph:plus New task", "Write your first task", () => { tasksView.compose = true; loadTasks(); });
       const bring = smallButton("ph:file-arrow-up Bring in a list", "From Todoist, or a CSV with a name, a date and a project", () => revealFeature("set-import-tasks"));
       const row = part("div", "row empty-actions");
-      row.append(first, bring);
+      row.append(bring);
       li.append(row);
     }
     return li;

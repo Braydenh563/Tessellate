@@ -2,7 +2,7 @@
 // down, widgets should stay where they are positioned if not being edited". The grid packed itself
 // (`row dense`), so one card growing (a Convert result, the heatmap's first paint) sent others to new columns.
 // Grows three cards and scrolls the page; no card may change column, and no two cards in a column may overlap.
-// Second phase (was dashhang.js, INBOX 513): the stats request is held open, so Stats and Streak end on
+// Second phase (was dashhang.js, INBOX 513): the two requests their counts come from are held open, so Stats and Streak end on
 // Retry, never "Loading…" for good, and Retry draws them.
 // Third phase (L-ui-modernisation-402): with the widget requests held, the grid's loading outline scrolls with
 // the page by the grid's own delta. Fourth (L-ui-modernisation-403): with widget data 2 s late, each card's
@@ -13,11 +13,12 @@ const { boot, fillLock } = require('./lib.js');
   await page.setViewportSize({ width: +process.env.W || 1600, height: +process.env.H || 820 });
   await page.evaluate(() => {
     window.__realFetch = window.fetch;
-    window.fetch = (u, o) => String(u).includes('/insights/stats')
+    window.fetch = (u, o) => /[/]insights[/]stats|[/]statistics[/]widgets/.test(String(u))
       ? new Promise((_, rej) => o?.signal?.addEventListener('abort', () => rej(new DOMException('aborted', 'AbortError'))))
       : window.__realFetch(u, o);
     //: The boot's own render left a request in flight that `fetchDashStats` would share for 2 s.
     dashStatsInflight = null;
+    clearApiCache();
     prefsCache.dashboard_layout = { order: [...DASH_DEFAULT_SHOWN, 'calculator', 'stopwatch', 'alarm', 'convert', 'stats', 'streak'], hidden: [] };
     switchTab('dashboard'); renderDashboard();
   });

@@ -85,6 +85,8 @@
                 <option value="tessellation">Tessellation</option>
                 <option value="matrix">Matrix</option>
                 <option value="subway">Subway</option>
+                <option value="galaxy">Galaxy</option>
+                <option value="brain">Brain</option>
               </optgroup>
             </select>
           </div>
@@ -128,6 +130,8 @@
                 </div>
                 <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
                   title="See the path between two notes"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace how two notes connect</button>
+                <button id="graph-tour3d" class="doc-dock-menu-item" type="button" hidden
+                  title="Visit the best linked notes"><i class="ph ph-compass ph-lead" aria-hidden="true"></i> Take a tour</button>
                 <button id="link-suggest-btn" class="doc-dock-menu-item" type="button"
                   title="Suggest links" aria-description="Let Atlas suggest links between notes that mean similar things"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Suggest links</button>
                 <button id="graph-view-save" class="doc-dock-menu-item" type="button"
@@ -213,6 +217,14 @@
                 title="Cells or hexes" aria-description="Cells grow with Size; Hexes are one size and deepen in colour with it">
                 <option value="cells">Cells</option>
                 <option value="hexes">Hexes</option>
+              </select>
+            </div>
+            <!-- What sets a note's orbit in the Galaxy; shown under that layout only (`setGraphPhysicsEnabled`). -->
+            <div class="graph-option-row" id="graph-orbits-row" hidden>
+              <label for="graph-orbits" id="graph-orbits-label">Orbits</label>
+              <select id="graph-orbits" class="ghost small" aria-labelledby="graph-orbits-label" title="What puts a note nearer the centre">
+                <option value="links">Most links</option>
+                <option value="age">Newest</option>
               </select>
             </div>
             <!-- INBOX 693: how the Force layout arranges itself; dimmed under other layouts (`setGraphPhysicsEnabled`). -->

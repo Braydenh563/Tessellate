@@ -198,7 +198,8 @@ def title_of(content: str, *, size: int = 80) -> str:
     public door): its heading, else its first line with a list or checkbox
     marker, emphasis and links off, cut at a sentence when the line has two and
     at a word with an ellipsis past `size` (`realise.cut_title`, audit 1029 C9)."""
-    for line in manager_text.unpictured(properties.strip(str(content or ""))).splitlines():
+    #: Every picture written in, `![alt](url)` too: the alt read "!Fern|360|left" as a name (the Unfinished widget).
+    for line in manager_text.unpictured(properties.strip(str(content or "")), manager_text.PICTURE).splitlines():
         if not line.strip():
             continue
         heading = _HEADING.match(line)

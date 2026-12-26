@@ -5,9 +5,12 @@ See `repo/__init__.py` for the rules every repository keeps.
 
 from __future__ import annotations
 
-from sqlalchemy import func, select, text
+import sqlite3
+
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import filecheck
 from tessellate.core.database import Attachment, Entry, MediaUpload
 
 
@@ -55,5 +58,9 @@ def note_count(session: Session) -> int:
     )
 
 
-def integrity_rows(session: Session) -> list[str]:
-    return [str(row[0]) for row in session.execute(text("PRAGMA integrity_check")).fetchall()]
+def integrity_faults(session: Session) -> tuple[list[str], list[str]]:
+    """The whole check as (damage to the notebook, faults of a search index), also for a file the check cannot read."""
+    try:
+        return filecheck.check(session.connection().connection.driver_connection, full=True)
+    except sqlite3.DatabaseError:
+        return ["the file could not be read"], []

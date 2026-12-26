@@ -108,7 +108,7 @@ self.onmessage = async (e) => {
       try {
         ended = String(debug(String(e.data.source || ""), emit, exchange, Number(e.data.lineOffset) || 0,
           String(e.data.stdin || ""), JSON.stringify(e.data.breaks || []), JSON.stringify(e.data.watches || []),
-          e.data.tests ? emitTest : null));
+          e.data.tests ? emitTest : undefined));
         //: A file of tests debugged (row 563) ends with its totals, as Run's does.
         const held = p.globals.get("_MM_DEBUG_TESTS");
         const totals = e.data.tests ? held.get(0) : null;
@@ -125,7 +125,7 @@ self.onmessage = async (e) => {
     } else {
       const runner = p.globals.get("_mm_run");
       try {
-        runner(String(e.data.source || ""), emit, Number(e.data.lineOffset) || 0, String(e.data.stdin || ""), shared ? ask : null);
+        runner(String(e.data.source || ""), emit, Number(e.data.lineOffset) || 0, String(e.data.stdin || ""), shared ? ask : undefined);
       } finally { runner.destroy(); }
     }
     post({ t: "done" });

@@ -166,8 +166,9 @@ const show = (o) => console.log("    " + JSON.stringify(o));
   check("a topic that was never told otherwise follows the map's size",
     after.leaf.fontSize > before.leaf.fontSize + 3,
     `${before.leaf.fontSize}px to ${after.leaf.fontSize}px`);
+  //: Words with no box is what a small topic draws until the map is given a look (`WB_MAP_HIERARCHIES.calm`).
   check("and its box and its weight",
-    after.leaf.shape === "pill" && after.leaf.bold === true && before.leaf.shape === "",
+    after.leaf.shape === "pill" && after.leaf.bold === true && before.leaf.shape === "none",
     `shape "${before.leaf.shape}" to "${after.leaf.shape}", bold ${before.leaf.bold} to ${after.leaf.bold}`);
   check("and the branch line into it, which is a ribbon and is redrawn thicker",
     before.leafEdge.ribbon && after.leafEdge.ribbon

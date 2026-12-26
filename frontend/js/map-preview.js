@@ -194,8 +194,27 @@
 
   //: A map's centre has no branch colour: its block is painted in the accent, as the canvas paints it.
   const mapPreviewCentre = (board, item) => !item.color && board.type === "map" && item.kind === "topic";
-  const mapPreviewBlockClass = (board, item, grey) => (item.color ? "board-minimap-branch" : mapPreviewCentre(board, item) ? "board-minimap-root" : grey);
-  const mapPreviewInk = (board, item) => (item.color ? mapPreviewOnColour(item.color) : mapPreviewCentre(board, item) ? "root" : null);
+  //: The calm look's three weights, as the canvas draws them (`CALM_SHAPES`): a solid centre, tinted main branches,
+  //: and deeper topics that are words with no box, which are a line of text's worth of ink here.
+  const MAP_PREVIEW_LOOKS = { tint: "board-minimap-branch board-minimap-tint", plain: "board-minimap-words" };
+  const MAP_PREVIEW_WORDS_TALL = 0.36;
+  const mapPreviewLook = (board, item) => (board.type === "map" && item.kind === "topic" ? MAP_PREVIEW_LOOKS[item.shape] : null);
+  const mapPreviewPlain = (board, item) => mapPreviewLook(board, item) === MAP_PREVIEW_LOOKS.plain;
+  const mapPreviewTall = (board, item, h) => (mapPreviewPlain(board, item) ? h * MAP_PREVIEW_WORDS_TALL : h);
+  //: The words themselves, in place of the line that stood for them.
+  const mapPreviewSayWords = (board, row) => {
+    if (mapPreviewPlain(board, row.item)) row.dot.remove();
+  };
+  //: A link between two topics is quieter than the tree it crosses, as on the canvas.
+  const mapPreviewQuietLink = (board, item, mark, unit) => {
+    if (board.type !== "map" || !String(item.shape || "").startsWith("line")) return;
+    mark.setAttribute("stroke-width", String(round2(0.8 * unit)));
+    mark.classList.add("board-minimap-link");
+  };
+  const mapPreviewBlockClass = (board, item, grey) =>
+    mapPreviewLook(board, item) || (item.color ? "board-minimap-branch" : mapPreviewCentre(board, item) ? "board-minimap-root" : grey);
+  const mapPreviewInk = (board, item) =>
+    (mapPreviewLook(board, item) ? null : item.color ? mapPreviewOnColour(item.color) : mapPreviewCentre(board, item) ? "root" : null);
   //: A map of one topic: its name is the card's own heading, so it is not printed beside the block as well.
   const mapPreviewAlone = (board, items) => board.type === "map" && items.length === 1;
 
@@ -244,7 +263,7 @@
   function mapPreviewEdge(NS, px, py, edge) {
     const curve = document.createElementNS(NS, "path");
     curve.setAttribute("class", "board-minimap-edge");
-    // Centre to centre, as the server sends them.
+    // End to end, as the server sends them (`_edge_ends`).
     const x1 = px(edge.x1);
     const y1 = py(edge.y1);
     const x2 = px(edge.x2);
@@ -557,6 +576,7 @@
         // not shipped, which is the one thing `preview_items` deliberately
         // leaves out.
         const mark = mapPreviewSketch(NS, nx, ny, size.w, size.h, item.shape, unit);
+        mapPreviewQuietLink(board, item, mark, unit);
         if (item.color) mark.setAttribute("stroke", item.color);
         else mark.classList.add("board-minimap-sketch-accent");
         svg.appendChild(mark);
@@ -581,9 +601,11 @@
       // grey classes declare `fill`, which would win.
       dot.setAttribute("class", mapPreviewBlockClass(board, item, grey));
       dot.setAttribute("x", String(round2(nx)));
-      dot.setAttribute("y", String(round2(ny)));
+      const tall = mapPreviewTall(board, item, size.h);
+      dot.setAttribute("y", String(round2(ny + (size.h - tall) / 2)));
+      drawn[drawn.length - 1].dot = dot;
       dot.setAttribute("width", String(round2(size.w)));
-      dot.setAttribute("height", String(round2(size.h)));
+      dot.setAttribute("height", String(round2(tall)));
       // Rounded like the node it stands for, and rounded by its own size rather
       // than by a fixed 1.5: the block is drawn at a different number of viewBox
       // units on every board shape now, so a constant radius was a sharp corner
@@ -688,6 +710,7 @@
         let x = 0;
         let y = 0;
         if (fits) {
+          mapPreviewSayWords(board, row);
           shown = item.label;
           x = row.x + row.w / 2;
           y = row.y + row.h / 2 + fontUnits * 0.36;

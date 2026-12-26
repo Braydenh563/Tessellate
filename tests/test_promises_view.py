@@ -79,3 +79,13 @@ def test_a_name_is_wide_enough_to_press_and_stays_inside_its_row():
     css = frontend_text("css/promises-lazy.css")
     rule = css[css.index(".promise-head .promise-who {") :].split("}")[0]
     assert "min-width: var(--target-min)" in rule and "* -1" not in rule
+
+
+def test_due_guesses_are_asked_in_the_open_view_only_with_four_answers_and_an_undo():
+    """Source text: drawn by the browser, and there is no unit harness for this view."""
+    view = frontend_text("promises-view.js")
+    assert 'view.state === "open" && !view.person && asked && (asked.due.length || asked.score)' in view
+    for state in ("right", "wrong", "partly", "dropped"):
+        assert f'["{state}", "ph:' in view
+    assert 'offerUndo(label, said, () => send("clear").then(() => load()).then(back_to)' in view
+    assert 'focusBack(guessRows(), item.id, ".guess-answers button")' in view

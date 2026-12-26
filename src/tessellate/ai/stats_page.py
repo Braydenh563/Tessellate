@@ -1,84 +1,50 @@
-"""The Statistics page's figures, charts and lists for one stretch of days (owner, 2026-12-22), and the things each of
-them counts (`listed`).
+"""The Statistics page for one stretch of days (owner, 2026-12-22 and 2026-12-26), and the things each of its figures
+counts (`listed`): what it says first (`stats_lead.py`), then a part for each question a person asks of it: when, how
+much, about what, what is growing, how it is connected, what is finished.
 
 Everything here is counted by `stats_book.items`, and carries the address of the items it counted (`opens`), so what a
-press opens is what the number was made of. A section with nothing in it for these days is one line, and one the
-notebook has nothing for at all is not sent. No figure is scored: each is a count, with the count of the days before.
+press opens is what the number was made of. The dashboard's widgets read the same keys of the same builders
+(`stats_widgets.py`). A part with nothing in it for these days is one line, and one the notebook has nothing for at all
+is not sent. No figure is scored: each is a count, with the count of the days before.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
-from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from collections import Counter
+from collections.abc import Callable, Iterable
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_book, stats_group, stats_period
+from tessellate.ai import stats_book, stats_lead, stats_period
 from tessellate.ai.activity_new import runs
 from tessellate.ai.stats_book import THINGS, Item, Narrow
+from tessellate.ai.stats_lead import ENOUGH
 from tessellate.ai.stats_period import ALL, Period
-from tessellate.ai.stats_phrase import Desk, opens, question, rows, sentence, size
+from tessellate.ai.stats_phrase import Desk, opens, question, sentence, size
 from tessellate.ai.stats_read import Ask
 from tessellate.ai.stats_say import titles
+from tessellate.ai.stats_sheet import Sheet, began, best_day, chart, figure, heat, most, n_of, note_list, over_time, plain, ranking, share, words_a_day
 
-#: A calendar map of days is a year at most: 53 whole weeks, as the dashboard's is.
-HEAT_DAYS = 371
-#: Bars of a ranking, and the rows of a list, before "show all" opens the rest.
-TOP = 8
-#: Fewer notes than this by the hour or the weekday is a scatter of ones, not a habit.
-ENOUGH = 8
 #: A subject is rising or falling when its notes moved by this many.
 MOVED = 2
-
-
-@dataclass
-class Sheet:
-    """One page being counted: the desk, its period and the one before it, if the notebook reaches back that far."""
-
-    desk: Desk
-    period: Period
-    back: Period | None
-
-    def n(self, key: str, narrow: Narrow = Narrow(), period: Period | None = None) -> int:
-        return self.desk.count(key, period or self.period, narrow)
-
-    def figure(self, key: str, label: str, narrow: Narrow = Narrow()) -> dict:
-        n = self.n(key, narrow)
-        return _figure(self.desk, key, label, n, self.period, narrow, self.desk.count(key, self.back, narrow) if self.back else None)
-
-    def standing(self, key: str, label: str) -> dict:
-        """How things stand now, whatever days the page is on: nothing to set it against."""
-        whole = stats_period.named(ALL, self.desk.today)
-        return {**_figure(self.desk, key, label, self.desk.count(key, whole), whole, Narrow(), None), "standing": True}
-
-    def bars(self, key: str, by: str, narrow: Narrow = Narrow(), period: Period | None = None) -> list[stats_group.Bar]:
-        return stats_group.grouped(self.desk.book, self.desk.session, key, period or self.period, narrow, by, self.desk.first_day)
-
-
-def _figure(desk: Desk, key: str, label: str, n: int, period: Period, narrow: Narrow, before: int | None) -> dict:
-    thing = THINGS[key]
-    one, _, many = label.partition("|")
-    return {
-        "key": key, "label": one if n == 1 or not many else many, "value": n, "before": before, "opens": opens(key, period, narrow),
-        "shown": size(n) if thing.measure == "bytes" else "", "shown_before": size(before) if thing.measure == "bytes" and before else "",
-        "said": f"{sentence(desk, key, period, narrow, n)}.",
-    }
+#: A category is left alone when it has this many notes or more and none for this many days.
+QUIET_NOTES, QUIET_DAYS = 3, 30
 
 
 def page(session: Session, now: datetime, period: Period, first_day: int = 0, whole: bool = True) -> dict:
     """What the page draws for `period`; without `whole`, its headline and the ask box's starters."""
     desk = Desk(stats_book.book(session, now), session, now, first_day)
     sheet = Sheet(desk, period, _reaches_back(desk, period))
-    sections = [made for key, title, thing_keys, build in (_SECTIONS if whole else ()) if (made := _section(sheet, key, title, thing_keys, build))]
     return {
         "period": {
-            "from": period.first.isoformat() if period.first else "", "to": period.last.isoformat(), "since": (_began(desk) or desk.today).isoformat(),
+            "from": period.first.isoformat() if period.first else "", "to": period.last.isoformat(), "since": (began(desk) or desk.today).isoformat(),
             "days": stats_period.span_words(period, desk.today) if period.grain != ALL else _since(desk),
             "against": stats_period.against_words(period, desk.today, first_day) if sheet.back else "",
         },
-        "headline": _headline(sheet),
-        "sections": sections,
+        "say": stats_lead.lead(sheet),
+        "headline": headline(sheet),
+        "sections": sections(sheet) if whole else [],
         "archived": desk.book.archived,
         "ask": starters(desk, period),
     }
@@ -86,26 +52,21 @@ def page(session: Session, now: datetime, period: Period, first_day: int = 0, wh
 
 def _reaches_back(desk: Desk, period: Period) -> Period | None:
     """The days before, where there was a notebook then: "up from 0" of a notebook not begun is not a change."""
-    back = period.before() if period.grain != ALL else None
-    began = _began(desk)
-    return back if back and began and began <= back.last else None
-
-
-def _began(desk: Desk) -> date | None:
-    return min((item.at.date() for item in desk.book.all("notes") if item.at), default=None)
+    back, start = period.before() if period.grain != ALL else None, began(desk)
+    return back if back and start and start <= back.last else None
 
 
 def _since(desk: Desk) -> str:
-    began = _began(desk)
-    return f"Since {stats_period.day_words(began)}" if began else ""
+    start = began(desk)
+    return f"Since {stats_period.day_words(start)}" if start else ""
 
 
-def _worth(figures: Iterable[dict]) -> list[dict]:
+def _worth(figures: Iterable[dict | None]) -> list[dict]:
     """The figures with something to say: a nothing that was nothing before is left out."""
-    return [one for one in figures if one["value"] or one["before"]]
+    return [one for one in figures if one and (one["value"] or one["before"])]
 
 
-#: What each count is called under its number: "one|many".
+#: What each count is called beside its number: "one|many".
 _HEAD = (
     ("notes", "note|notes"), ("words", "word written|words written"), ("days", "day written on|days written on"),
     ("words_added", "word added to older notes|words added to older notes"), ("links", "link made|links made"),
@@ -113,128 +74,99 @@ _HEAD = (
 )
 
 
-def _headline(sheet: Sheet) -> list[dict]:
+def headline(sheet: Sheet) -> list[dict]:
     made = [sheet.figure(key, label) for key, label in _HEAD]
-    return [made[0], *_worth(made[1:])] if sheet.desk.book.all("notes") else _worth(made)
+    return [one for one in made[:1] if one and sheet.desk.book.all("notes")] + _worth(made[1:])
 
 
-def _section(sheet: Sheet, key: str, title: str, things: tuple[str, ...], build) -> dict | None:  # noqa: ANN001
-    """One section, or None where the notebook has none of what it is about."""
+def sections(sheet: Sheet) -> list[dict]:
+    """The parts of the page the notebook has something for."""
+    return [made for key, title, things, build in _SECTIONS if (made := _section(sheet, key, title, things, build))]
+
+
+Built = tuple[list[stats_lead.Part], list[dict | None], list[dict | None], list[dict | None]]
+
+
+def _section(sheet: Sheet, key: str, title: str, things: tuple[str, ...], build: Callable[[Sheet], Built]) -> dict | None:
+    """One part, or None where the notebook has none of what it is about."""
     if not any(sheet.desk.items(thing, None) for thing in things):
         return None
-    figures, charts, lists = build(sheet)
-    out = {"key": key, "title": title, "figures": _worth(figures), "charts": [c for c in charts if c], "lists": [one for one in lists if one]}
+    say, figures, charts, lists = build(sheet)
+    out = {"key": key, "title": title, "say": say, "figures": _worth(figures), "charts": [c for c in charts if c], "lists": [one for one in lists if one]}
     out["note"] = "" if out["figures"] or out["charts"] or out["lists"] else "Nothing here for these days."
+    if out["note"]:
+        out["say"] = []
     return out
 
 
-# --- the charts --------------------------------------------------------------------
+def _line(sheet: Sheet, say: Callable[[Sheet], list[stats_lead.Part]]) -> list[stats_lead.Part]:
+    """A part's words, on the page alone: a widget's few figures are read without them."""
+    return say(sheet) if sheet.only is None else []
 
 
-def _chart(sheet: Sheet, key: str, by: str, title: str, narrow: Narrow = Narrow(), least: int = 3) -> dict | None:
-    """One count over time or the clock, where there is a shape to see: three marks or more and two of them not empty."""
-    bars = sheet.bars(key, by, narrow)
-    if len(bars) < least or sum(1 for bar in bars if bar.value) < 2:
+# --- when ----------------------------------------------------------------------------
+
+
+def _run(sheet: Sheet, name: str, label: str, now: bool = False) -> dict | None:
+    """The longest run of days with a note, or the one going now: whatever days the page is on, and not ended by a day
+    that is not over, so nothing written yet today does not break it."""
+    if not sheet.wants(name):
         return None
-    thing = THINGS[key]
-    kind = "line" if by in stats_group.TIMES and len(bars) > 31 else "bar"
-    chart = {"key": f"{key}-{by}", "title": title, "kind": kind, "by": by, "unit": [thing.one, thing.many], "rows": rows(key, bars, by)}
-    if by == "day":
-        #: A bar's name is its day, so the chart says once what a bar opens (`opens`) and not its date three times over.
-        chart |= {"opens": opens(key, None, narrow), "rows": [{"label": row["label"], "value": row["value"]} for row in chart["rows"]]}
-    return chart
-
-
-def _over_time(sheet: Sheet, key: str, noun: str) -> dict | None:
-    """The bars a stretch reads best in: its days, its weeks, its months or its years."""
-    first = sheet.period.first or _began(sheet.desk) or sheet.period.last
-    length = (sheet.period.last - first).days + 1
-    by = "day" if length <= 31 else "week" if length <= 120 else "month" if length <= 366 * 4 else "year"
-    return _chart(sheet, key, by, f"{noun} by {by}")
-
-
-def _heat(sheet: Sheet) -> dict | None:
-    """Every day as a square. A stretch its own bars can show (31 days or fewer) is drawn in the year that ends with it,
-    so the page always has the year it sits in (owner, 2026-12-24); a longer one than a year is its last year."""
-    year = sheet.period.last - timedelta(days=HEAT_DAYS - 1)
-    first = max(sheet.period.first or _began(sheet.desk) or sheet.period.last, year)
-    short = (sheet.period.last - first).days < 31
-    first = year if short else first
-    days = Period(first, sheet.period.last)
-    counts = [0] * days.days
-    for item in sheet.desk.items("notes", days):
-        counts[(item.at.date() - first).days] += 1
-    if sum(1 for n in counts if n) < 2:
-        return None
-    cut = sheet.period.first != first and (_began(sheet.desk) or first) < first
-    return {"key": "notes-days", "title": "Notes on each day" + (", the year to then" if short else ", the last year of it" if cut else ""), "from": first.isoformat(), "counts": counts}
-
-
-def _ranking(sheet: Sheet, by: str, title: str) -> dict | None:
-    """The most used categories, tags or names, most first; a lone one says nothing a count does not."""
-    bars = sheet.bars("notes", by)
-    if len(bars) < 2:
-        return None
-    named = stats_group.NAMES[by]
-    return {"key": named, "title": title, "kind": "bars", "unit": ["note", "notes"], "rows": rows("notes", bars[:TOP], by), "total": len(bars), "opens": opens(named, sheet.period)}
-
-
-# --- the sections -------------------------------------------------------------------
-
-Built = tuple[list[dict], list[dict | None], list[dict | None]]
-
-
-def _run(sheet: Sheet) -> list[dict]:
-    """The longest run of days with a note, and the one going now if it is not that one."""
-    days = {item.at.date() for item in sheet.desk.items("notes", sheet.period) if item.at}
-    spans = [Period(first, last) for first, last in runs(days)]
+    days = sheet.desk.items("notes", None if now else sheet.period)
+    spans = [Period(first, last) for first, last in runs({item.at.date() for item in days if item.at})]
+    if now:
+        spans = [one for one in spans if (sheet.desk.today - one.last).days <= 1]
     best = max(spans, key=lambda one: (one.days, one.last), default=None)
-    if best is None or best.days < 2:
-        return []
-    now = next((one for one in spans if (sheet.desk.today - one.last).days <= 1 and one != best and one.days > 1), None)
-    named = [("run", "days in a row, the longest", best)] + ([("run_now", "days in a row now", now)] if now else [])
-    return [{**_figure(sheet.desk, "days", label, one.days, one, Narrow(), None), "key": key} for key, label, one in named]
+    if best is None or not now and best.days < sheet.few:
+        return None
+    return {**figure(sheet.desk, "days", label, best.days, best, Narrow(), None), "key": name, "standing": now}
 
 
-def _overview(sheet: Sheet) -> Built:
-    """The page at a glance: the year's days, and the share each category has (`share`: drawn as a ring beside its bars)."""
-    shares = _ranking(sheet, "category", "Categories")
-    if shares:
-        shares |= {"share": True, "whole": sheet.n("notes")}
-    return _run(sheet), [_heat(sheet), shares], []
+def _when(sheet: Sheet) -> Built:
+    figures = [_run(sheet, "run_now", "day in a row now|days in a row now", now=True), _run(sheet, "run", "day in a row, the longest|days in a row, the longest"),
+               best_day(sheet, "notes", "busiest", "the busiest day")]
+    charts = [heat(sheet)]
+    if len(sheet.notes()) >= ENOUGH:
+        charts += [chart(sheet, "notes", "weekday", "Notes by day of the week"), chart(sheet, "notes", "hour", "Notes by time of day")]
+    return _line(sheet, stats_lead.when), figures, charts, []
+
+
+# --- how much ------------------------------------------------------------------------
 
 
 def _writing(sheet: Sheet) -> Built:
-    charts = [_over_time(sheet, "notes", "Notes"), _over_time(sheet, "words", "Words written")]
-    if len(sheet.desk.items("notes", sheet.period)) >= ENOUGH:
-        charts += [_chart(sheet, "notes", "weekday", "Notes by day of the week"), _chart(sheet, "notes", "hour", "Notes by time of day")]
-    figures = [sheet.figure("edited", "note edited|notes edited")]
-    longest = sorted(sheet.desk.items("notes", sheet.period), key=lambda item: (-item.weight, item.id))[:3]
-    return figures, charts, [_notes_list(sheet, "Longest notes", longest, "word")]
+    figures = [words_a_day(sheet), best_day(sheet, "words", "best_day", "the fullest day"), sheet.figure("edited", "note edited|notes edited")]
+    longest = note_list(sheet, "longest", "Longest notes", lambda: most(sheet.notes(), 3), lambda item: n_of(item.weight, "word"))
+    return [], figures, [over_time(sheet, "words", "Words written"), over_time(sheet, "notes", "Notes")], [longest]
 
 
-def _notes_list(sheet: Sheet, title: str, found: list[Item], unit: str) -> dict | None:
-    if len(found) < 2:
-        return None
-    named = titles(found, sheet.desk.session)
-    return {"title": title, "rows": [{"kind": item.kind, "id": item.id, "title": name or "Untitled", "side": _n_of(item.weight, unit)} for item, name in zip(found, named, strict=True)]}
-
-
-def _n_of(n: int, unit: str) -> str:
-    return f"{n:,} {unit}{'' if n == 1 else 's'}"
+# --- about what ----------------------------------------------------------------------
 
 
 def _subjects(sheet: Sheet) -> Built:
     figures = [sheet.figure("categories", "category|categories"), sheet.figure("tags", "tag|tags"), sheet.figure("people", "person named|people named"),
                sheet.figure("places", "place named|places named"), sheet.figure("untagged", "note with no tag|notes with no tag")]
-    charts = [_ranking(sheet, by, title) for by, title in (("tag", "Tags"), ("person", "People"), ("place", "Places"))]
-    return figures, charts, [_moved(sheet, 1, "Written about more"), _moved(sheet, -1, "Written about less")]
+    shares = ranking(sheet, "category", "Categories")
+    if shares:  # drawn as a ring beside its bars: a note has one category, so these are parts of a whole
+        shares |= {"share": True, "whole": sheet.n("notes")}
+    return _line(sheet, stats_lead.subjects), figures, [shares, *(ranking(sheet, by, title) for by, title in (("tag", "Tags"), ("person", "People"), ("place", "Places")))], []
 
 
-def _moved(sheet: Sheet, way: int, title: str) -> dict | None:
+# --- what is growing, and what is left alone -------------------------------------------
+
+
+def _growing(sheet: Sheet) -> Built:
+    moved = {way: _moved(sheet, way) for way in (1, -1)}
+    lists = [{"key": f"moved{way}", "title": title, "moved": True, "rows": moved[way]} if moved[way] else None for way, title in ((1, "Written about more"), (-1, "Written about less"))]
+    opened = note_list(sheet, "opened", "Opened most", lambda: most(sheet.desk.items("opened", sheet.period), sheet.top), lambda item: n_of(item.weight, "time"))
+    used = note_list(sheet, "used", "Come back to most, in all", lambda: most(sheet.desk.items("used", None), sheet.top), lambda item: n_of(item.weight, "time"))
+    return _line(sheet, lambda one: stats_lead.grew(one, moved)), [sheet.standing("to_check", "filing to check|filings to check")], [], [*lists, _quiet(sheet), opened, used]
+
+
+def _moved(sheet: Sheet, way: int) -> list[dict]:
     """Categories and tags with more notes than in the days before, or fewer, the most moved first."""
-    if sheet.back is None:
-        return None
+    if sheet.back is None or not sheet.wants("moved"):
+        return []
     found = []
     for by in ("category", "tag"):
         now, then = ({bar.label: bar for bar in sheet.bars("notes", by, period=one)} for one in (sheet.period, sheet.back))
@@ -243,46 +175,106 @@ def _moved(sheet: Sheet, way: int, title: str) -> dict | None:
             if (a - b) * way >= MOVED:
                 narrow = (now.get(name) or then[name]).narrow
                 found.append((-abs(a - b), name.casefold(), {"title": name, "by": by, "value": a, "before": b, "opens": opens("notes", sheet.period, narrow)}))
-    return {"title": title, "moved": True, "rows": [row for *_, row in sorted(found, key=lambda one: one[:2])][:5]} if found else None
+    return [row for *_, row in sorted(found, key=lambda one: one[:2])][:5]
+
+
+def _quiet(sheet: Sheet) -> dict | None:
+    """The categories with nothing new for a month or more, the longest first: what is left alone, as of today."""
+    if not sheet.wants("quiet"):
+        return None
+    whole, rows = stats_period.named(ALL, sheet.desk.today), []
+    for at, name, n in quiet_categories(sheet.desk, QUIET_NOTES, QUIET_DAYS)[:5]:
+        said = f"{n_of(n, 'note')}, the last on {stats_period.day_words(at.date(), at.year != sheet.desk.today.year)}"
+        rows.append({"title": name, "side": said, "value": n, "opens": opens("notes", whole, Narrow(category=name))})
+    return {"key": "quiet", "title": "Nothing new for a month", "rows": rows} if rows else None
+
+
+# --- how it is connected ---------------------------------------------------------------
 
 
 def _joined(sheet: Sheet) -> Built:
-    figures = [sheet.figure("linked", "note with a link|notes with a link"), sheet.figure("unlinked", "note with no link|notes with no link")]
-    most = sorted((i for i in sheet.desk.items("linked", sheet.period) if i.weight > 1), key=lambda item: (-item.weight, item.id))[:5]
-    return figures, [], [_notes_list(sheet, "Most linked", most, "link")]
+    whole = stats_period.named(ALL, sheet.desk.today)
+    linked, notes = (sheet.n(key, period=whole) for key in ("linked", "notes"))
+    percent = share(linked, notes)
+    figures = [
+        {**plain("connected", "of all notes have a link", percent, f"{percent}% of all your notes have a link.", shown=f"{percent}%"), "standing": True} if sheet.wants("connected") else None,
+        sheet.figure("linked", "note with a link|notes with a link"), sheet.figure("unlinked", "note with no link|notes with no link"),
+        sheet.standing("loose", "note with no link and no tag|notes with no link and no tag"),
+    ]
+    hubs = note_list(sheet, "most_linked", "Most linked", lambda: most(sheet.desk.items("linked", sheet.period), sheet.top, over=sheet.few - 1), lambda item: n_of(item.weight, "link"))
+    loose = note_list(sheet, "loose_oldest", "No link and no tag the longest", lambda: sheet.desk.items("loose", None)[:3], _day_of(sheet))
+    return _line(sheet, stats_lead.connected), figures, [], [hubs, loose]
+
+
+def _day_of(sheet: Sheet) -> Callable[[Item], str]:
+    return lambda item: stats_period.day_words(item.at.date(), item.at.year != sheet.desk.today.year) if item.at else ""
+
+
+# --- what is finished --------------------------------------------------------------------
 
 
 def _doing(sheet: Sheet) -> Built:
     figures = [
-        sheet.figure("reminders", "reminder made|reminders made"), sheet.figure("reminders_on_time", "done on time"), sheet.figure("reminders_late", "done late"),
-        sheet.standing("reminders_open", "open now"), sheet.standing("reminders_overdue", "overdue now"),
-        sheet.figure("tasks_done", "task ticked|tasks ticked"), sheet.figure("tasks_open", "task still open|tasks still open"),
-        sheet.figure("goals", "goal set|goals set"), sheet.figure("goals_done", "goal finished|goals finished"), sheet.figure("steps_done", "goal step done|goal steps done"),
-        sheet.figure("promises", "promise recorded|promises recorded"), sheet.figure("promises_kept", "promise kept|promises kept"),
+        sheet.figure("reminders_done", "reminder done|reminders done"), sheet.figure("reminders_on_time", "done on time"), sheet.figure("reminders_late", "done late"),
+        sheet.figure("reminders", "reminder made|reminders made"), sheet.standing("reminders_open", "reminder open now|reminders open now"),
+        sheet.standing("reminders_overdue", "overdue now"), sheet.standing("reminders_due", "reminder due today|reminders due today", Period(sheet.desk.today, sheet.desk.today, "day"), "reminders_today"),
+        sheet.figure("tasks_done", "task ticked|tasks ticked"), sheet.standing("tasks_open", "task open now|tasks open now"),
+        sheet.figure("goals_done", "goal finished|goals finished"), sheet.figure("steps_done", "goal step done|goal steps done"), sheet.figure("goals", "goal set|goals set"),
+        sheet.figure("promises_kept", "promise kept|promises kept"), sheet.figure("promises", "promise recorded|promises recorded"),
+        sheet.standing("cards_due", "review card due now|review cards due now"), sheet.standing("cards", "review card in all|review cards in all"),
     ]
-    return figures, [_over_time(sheet, "reminders_done", "Reminders done")], []
+    return _line(sheet, stats_lead.finished), figures, [over_time(sheet, "reminders_done", "Reminders done")], [_goals(sheet), _left(sheet)]
+
+
+def _goals(sheet: Sheet) -> dict | None:
+    """The goals still open, each with how many of its steps are done, as its card says it."""
+    if not sheet.wants("goals_open"):
+        return None
+    rows = []
+    for item in reversed(sheet.desk.items("goals_open", None)):
+        far = sheet.desk.book.progress[item.id]
+        said = f"{far['done']:,} of {far['total']:,} done" if far["total"] else "No steps yet"
+        rows.append({"kind": "goal", "id": item.id, "title": item.title, "percent": far["percent"], "side": said})
+    return {"key": "goals_open", "title": "Goals still open", "rows": rows[: sheet.top], "total": len(rows)} if rows else None
+
+
+def _left(sheet: Sheet) -> dict | None:
+    """The notes with boxes still to tick, the closest to finished first: a list with one box left is the one worth
+    showing, not the one barely started."""
+    if not sheet.wants("unfinished"):
+        return None
+    left, done = (Counter(item.id for item in sheet.desk.items(key, None) if item.kind == "note") for key in ("tasks_open", "tasks_done"))
+    notes = {item.id: item for item in sheet.desk.items("notes", None) if item.id in left}
+    ranked = sorted(notes.values(), key=lambda item: (left[item.id], -done[item.id], -int(item.id)))[: sheet.top]
+    return note_list(sheet, "unfinished", "Notes with tasks left", lambda: ranked, lambda item: f"{left[item.id]:,} left of {left[item.id] + done[item.id]:,}", least=1)
+
+
+# --- the rest --------------------------------------------------------------------------
 
 
 def _things(sheet: Sheet) -> Built:
     named = (("documents", "document|documents"), ("code", "code file|code files"), ("boards", "board|boards"), ("maps", "mind map|mind maps"), ("pictures", "picture|pictures"),
              ("files", "file|files"), ("recordings", "recording|recordings"), ("minutes", "minute recorded|minutes recorded"), ("chats", "chat|chats"))
-    return [sheet.figure(key, label) for key, label in named], [], []
+    return [], [sheet.figure(key, label) for key, label in named], [], []
 
 
 def _space(sheet: Sheet) -> Built:
     """What the pictures, files and recordings take, and the largest of them."""
-    largest = sorted(sheet.desk.items("storage", sheet.period), key=lambda item: (-item.weight, str(item.id)))[:5]
-    listed = [{"kind": item.kind, "id": item.id, "title": item.title, "side": size(item.weight)} for item in largest if item.weight]
-    return [sheet.figure("storage", "of pictures, files and recordings")], [], [{"title": "Largest", "rows": listed} if len(listed) > 1 else None]
+    figures = [sheet.figure("storage", "of pictures, files and recordings")]
+    held = sheet.desk.items("storage", sheet.period) if sheet.wants("largest") else []
+    large = [item for item in sorted(held, key=lambda one: (-one.weight, str(one.id)))[:5] if item.weight]
+    listed = [{"kind": item.kind, "id": item.id, "title": item.title, "side": size(item.weight)} for item in large]
+    return [], figures, [], [{"key": "largest", "title": "Largest", "rows": listed} if len(listed) > 1 else None]
 
 
-#: Key, title, the things it is about (none of them in the notebook: no section), and what builds it.
+#: Key, title, the things it is about (none of them in the notebook: no part), and what builds it.
 _SECTIONS = (
-    ("overview", "At a glance", ("notes",), _overview),
-    ("writing", "Writing", ("notes",), _writing),
-    ("subjects", "What it is about", ("notes",), _subjects),
-    ("links", "How it is connected", ("links",), _joined),
-    ("doing", "Reminders, tasks and goals", ("reminders", "tasks_open", "tasks_done", "goals", "promises"), _doing),
+    ("writing", "How much you write", ("notes",), _writing),
+    ("overview", "When you write", ("notes",), _when),
+    ("subjects", "What you write about", ("notes",), _subjects),
+    ("growing", "Growing and left alone", ("notes",), _growing),
+    ("links", "How it is connected", ("notes",), _joined),
+    ("doing", "What you finished", ("reminders", "tasks_open", "tasks_done", "goals", "promises", "cards"), _doing),
     ("things", "Documents, boards and files", ("documents", "code", "boards", "maps", "pictures", "files", "recordings", "chats"), _things),
     ("space", "Storage", ("storage",), _space),
 )
@@ -300,7 +292,7 @@ def listed(session: Session, now: datetime, key: str, period: Period, narrow: Na
     thing = THINGS[key]
     shown = _newest(found) if found and found[0].kind not in _DRAWN else found[::-1] if key == "days" else found
     part = shown[offset : offset + LISTED]
-    named = titles(part, session)
+    named = titles(part, desk)
     n = stats_book.value(thing, found)
     return {
         "total": len(found), "value": n, "said": f"{sentence(desk, key, period, narrow, n)}.", "more": offset + len(part) < len(found),
@@ -312,6 +304,10 @@ def listed(session: Session, now: datetime, key: str, period: Period, narrow: Na
 _DRAWN = {"tag": "tag", "category": "category", "name": "name", "day": ""}
 
 
+#: The things whose items weigh something a row says, and in what.
+_WEIGHED = {"linked": "link", "opened": "time", "used": "time"}
+
+
 def _newest(found: list[Item]) -> list[Item]:
     return sorted(found, key=lambda item: (item.at is not None, item.at.timestamp() if item.at else 0), reverse=True)
 
@@ -320,12 +316,12 @@ def _row(item: Item, title: str, key: str, period: Period, narrow: Narrow) -> di
     row = {"kind": item.kind, "id": item.id, "note": item.note, "title": title or "Untitled", "at": item.at.isoformat() if item.at else "", "side": ""}
     if item.kind == "day":
         day = date.fromisoformat(str(item.id))
-        return {**row, "title": "", "side": _n_of(item.weight, "note"), "opens": opens("notes", Period(day, day, "day"), narrow)}
+        return {**row, "title": "", "side": n_of(item.weight, "note"), "opens": opens("notes", Period(day, day, "day"), narrow)}
     if item.kind in _DRAWN:
-        return {**row, "side": _n_of(item.weight, "note"), "opens": {**opens("notes", period, narrow), _DRAWN[item.kind]: str(item.id)}}
-    said = {"words": lambda: _n_of(item.weight, "word"), "bytes": lambda: size(item.weight), "minutes": lambda: _n_of(round(item.weight / 60000), "minute")}
+        return {**row, "side": n_of(item.weight, "note"), "opens": {**opens("notes", period, narrow), _DRAWN[item.kind]: str(item.id)}}
+    said = {"words": lambda: n_of(item.weight, "word"), "bytes": lambda: size(item.weight), "minutes": lambda: n_of(round(item.weight / 60000), "minute")}
     side = said.get(THINGS[key].measure)
-    return {**row, "side": side() if side else _n_of(item.weight, "link") if key == "linked" else ""}
+    return {**row, "side": side() if side else n_of(item.weight, _WEIGHED[key]) if key in _WEIGHED else ""}
 
 
 # --- questions to begin with -------------------------------------------------------------
@@ -347,8 +343,8 @@ def starters(desk: Desk, period: Period) -> list[str]:
     if desk.count("notes", month) and desk.count("notes", month.before()):
         asks.append(Ask(op="compare", periods=(month, stats_period.unit_before(month))))
     asks.append(Ask(op="end", by="weekday", periods=(year,)) if desk.count("notes", year) >= ENOUGH else Ask(op="longest"))
-    if quiet := _quiet_category(desk):
-        asks.append(Ask(op="last", since=True, narrows=(Narrow(category=quiet),)))
+    if quiet := quiet_categories(desk, 3, 14):
+        asks.append(Ask(op="last", since=True, narrows=(Narrow(category=quiet[0][1]),)))
     if desk.items("reminders_done", None):
         asks.append(Ask(things=("reminders_done",)))
     tags = desk.items("tags", None)
@@ -357,8 +353,8 @@ def starters(desk: Desk, period: Period) -> list[str]:
     return [question(ask, today, desk.first_day) for ask in asks[:4]]
 
 
-def _quiet_category(desk: Desk) -> str:
-    """The category with three notes or more that has gone longest without one."""
+def quiet_categories(desk: Desk, least: int, days: int) -> list[tuple[datetime, str, int]]:
+    """The categories with `least` notes or more and none for `days`: (its last note's time, its name, its notes)."""
     last: dict[str, datetime] = {}
     held: dict[str, int] = {}
     for item in desk.items("notes", None):
@@ -366,5 +362,5 @@ def _quiet_category(desk: Desk) -> str:
         held[name] = held.get(name, 0) + 1
         if item.at:
             last[name] = max(item.at, last.get(name, item.at))
-    kept = [(at, name) for name, at in last.items() if held[name] > 2 and name != stats_book.UNCATEGORISED and (desk.now - at).days > 13]
-    return min(kept)[1] if kept else ""
+    kept = [name for name in last if held[name] >= least and name != stats_book.UNCATEGORISED]
+    return sorted((last[name], name, held[name]) for name in kept if (desk.now - last[name]).days >= days)

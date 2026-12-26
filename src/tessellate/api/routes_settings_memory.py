@@ -1,6 +1,6 @@
 """The memory stream: the standing instructions the AI saved, listed, switched off, answered and forgotten.
 
-Moved out of `routes_settings.py` whole (L-world-class-914, a pure move); mounted in app.py beside that module's router.
+Mounted in app.py beside that module's router.
 """
 
 

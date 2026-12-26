@@ -1,6 +1,6 @@
 """Add to today's note by chat (CHAT_PLAN X10, acts-1108): "add buy milk to
 today's note" is a confirm card that appends a bullet to the daily note, locked
-to the text it read (`edit_conflicts.content_hash`), so a note edited in between
+to the text it read (`core.content_hash`), so a note edited in between
 is refused rather than overwritten. A question about the daily note is never the
 act. Every provider runs against a fake transport (CLAUDE.md section 4)."""
 

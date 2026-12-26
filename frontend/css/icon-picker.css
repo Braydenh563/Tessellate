@@ -85,8 +85,10 @@
 }
 
 .icon-picker-tile:hover,
-.icon-picker-tile.active,
 .icon-picker-tile:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
+}
+.icon-picker-tile.active {
   background: var(--accent-soft);
 }
 
@@ -162,7 +164,7 @@
 }
 
 .icon-picker-tone:hover {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .icon-picker-tone[aria-checked="true"] {

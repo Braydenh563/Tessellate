@@ -343,6 +343,12 @@
     order: 3;
     flex: 1 1 100%;
   }
+  .chat-half h3.answer-head:has(> .reply-from) > .answer-model {
+    flex: 0 1 auto;
+  }
+  .chat-half h3.answer-head > .reply-from {
+    order: 3;
+  }
   #ask .chat-half > h3.panel-head:not(.answer-head) {
     display: none;
   }
@@ -370,7 +376,7 @@
   padding: 0;
   list-style: none;
 }
-.act-picks li + li {
+.act-picks li:nth-child(n + 2) {
   margin-top: var(--space-1);
 }
 .act-picks .note-picker-text {

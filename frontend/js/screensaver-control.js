@@ -126,10 +126,26 @@
   //: The files a scene is drawn by: the shared ones, the companion's, and its own.
   async function fetchScene(id) {
     const { files: own, from } = scenes().find((scene) => scene.id === id);
+    //: It stands on the graph's own shapes, with none of the graph's drawing.
+    LAZY_MODULES["screensaver-galaxy"] ??= ["/js/graph-3d-shape.js", "/js/screensaver-galaxy.js"];
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
   }
+  //: The same as addresses, for a scene drawn in a thread of its own (screensaver-worker.js): nobody is in it, and of the
+  //: bundle one stands on it needs the backgrounds that are drawn.
+  const ALONE = { bgArt: ["bg-art", "bg-art-nature"] };
+  function filesOf(id) {
+    const { files: own, from } = scenes().find((scene) => scene.id === id);
+    const shared = LAZY_MODULES.screensaverDraw.filter((file) => !file.endsWith("-companion.js"));
+    const more = [...(ALONE[from] || []), ...own.map((name) => `screensaver-${name}`)].map((name) => `/js/${name}.js`);
+    return [...shared, ...more].map((file) => file + lazyAssetStamp(file));
+  }
+  //: While Settings is scrolled every scene holds its picture (screensaver.js): each adds what holds it.
+  const held = (window.screensaverHeld = new Set());
+  document.addEventListener("scroll", ({ target }) => {
+    if (held.size && target.closest?.("#settings-modal, #appearance-panel")) held.forEach((hold) => hold());
+  }, { capture: true, passive: true });
   //: The ones ticked for the shuffle; all but the battery savers until some are.
   const ticked = (rec) => {
     const own = rec.mix.split(" ").filter((id) => CHOICES.scene.includes(id));
@@ -465,9 +481,10 @@
   }
 
   // --- the notebook constellation ----------------------------------------------
-  //: The lock screen cannot ask for the notes, so the sky's shape is kept while that scene is chosen: numbers only (how
+  //: The lock screen cannot ask for the notes, so the sky's shape is kept while a scene drawn from it is chosen: numbers only (how
   //: long, linked to which, each category's colour), never a word, a name or a date. Taken again twice a day.
-  const hasSky = (rec) => rec.scene === "sky" || (rec.shuffle && ticked(rec).includes("sky"));
+  const OF_NOTES = ["sky", "galaxy"];
+  const hasSky = (rec) => OF_NOTES.includes(rec.scene) || (rec.shuffle && ticked(rec).some((id) => OF_NOTES.includes(id)));
   async function skyKeep(rec) {
     if (!hasSky(rec) || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
     await ensureModule("dashArt");
@@ -516,6 +533,7 @@
     battery,
     ticked,
     fetch: fetchScene,
+    files: filesOf,
     //: **A place's small picture is a file, not a drawing** (the owner, 2026-12-24): drawn live, each card cost the scene's
     //: code, its shaders and a frame, one after another. scripts/render_scene_cards.js makes them. True when it is there.
     card: async ({ canvas, id, hour }) => {

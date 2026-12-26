@@ -56,13 +56,15 @@
   function foldZoneIntoMenu(dock, menu, fold) {
     const inRow = dock.querySelector(":scope > .dock-arrange");
     const inMenu = menu.querySelector(":scope > .dock-arrange");
-    nameFoldedButton(menu, fold && Boolean(inRow || inMenu));
+    //: `data-fold-word`: a zone that sorts nothing says what it holds (Ask's model).
+    const own = (inRow || inMenu)?.dataset.foldWord;
+    nameFoldedButton(menu, fold && !own && Boolean(inRow || inMenu));
     if (fold && inRow) {
       inRow.replaceWith(dockArrangeSlot(dock));
       inRow.classList.add("dock-arrange-folded");
       const label = dockArrangeLabel(menu);
       //: Only what is in it: a dock whose zone is a view switch alone sorts nothing.
-      label.textContent = inRow.querySelector("select") ? "Sort and view" : "View";
+      label.textContent = own || (inRow.querySelector("select") ? "Sort and view" : "View");
       label.after(inRow);
     } else if (!fold && inMenu) {
       inMenu.classList.remove("dock-arrange-folded");

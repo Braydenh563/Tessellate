@@ -36,6 +36,27 @@ CANVAS_TOPICS: list[dict] = [
         "badge": {"label": "Graph", "tab": "graph"},
     },
     {
+        #: L-graph-2803: the graph's two 3D views, the Galaxy and the Brain.
+        "id": "graph-3d-views",
+        "keywords": (
+            "3d graph", "3d view of my notes", "3d map", "galaxy layout", "brain layout", "notes as a galaxy", "notes on a brain", "brain view",
+            "turn the graph round", "orbits on the graph", "tour of the graph", "take a tour of my notes", "galaxy view",
+        ),
+        "body": (
+            "Galaxy and Brain show your notes in 3D, under Layout on the Graph tab.\n"
+            "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
+            "- Orbits, in Options, puts the newest notes in the middle instead.\n"
+            "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
+            "## Move about\n- Drag to turn it, and use the wheel or two fingers to zoom. The arrow keys go from note to note.\n"
+            "- Point at a note to light its links and see its card. Press it to read it.\n"
+            "- Search, the legend, filters and colours work as on the other layouts.\n"
+            "## Tour\n- Take a tour, in the graph's ⋯ menu, visits the best-linked notes one by one.\n"
+            "## Good to know\n- With reduced motion or Performance mode nothing glides or turns by itself.\n"
+            "- A screen reader gets the map as a list. The Galaxy and brain screensaver shows the same shapes without a word."
+        ),
+        "badge": {"label": "Graph", "tab": "graph"},
+    },
+    {
         #: L-graph-105: the three gestures were in no help; the controls topic had no room for them (here: the front file is at its cap).
         "id": "graph-select",
         "keywords": (
@@ -115,7 +136,7 @@ CANVAS_TOPICS: list[dict] = [
             "- The map makes room for all three when it is laid out, and the exports keep them.\n"
             "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
             "- Press a stamp on the topic to add yours, or again to take it back.\n"
-            "- Each stamp's three-dot menu has Remove one and Clear all, and Undo brings either back.\n"
+            "- Right-click a stamp (or hold it, or press Shift+F10 on it) for Remove one and Clear all; Undo brings either back.\n"
             "- Clear the stamps, in the topic's menu, takes them all off."
         ),
         "badge": {"label": "Library", "tab": "library"},

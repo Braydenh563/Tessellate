@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -90,7 +90,7 @@ from tessellate.ai.ollama_client import (
     OllamaError,
     ToolsUnsupportedError,
 )
-from tessellate.ai.provider import tools_unsupported_message
+from tessellate.ai.provider import SaidError, tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
 from tessellate.core import private_turn
 
@@ -571,6 +571,7 @@ def _model_died_events(
         "type": "answer",
         "delta": f"{prefix}{librarian.model_error_message(agent_model, exc)}",
         "offline": True,
+        "why": exc.line if isinstance(exc, SaidError) else "",
     }
     yield from card.end_round(TURN_ROW_RUNNING, "failed", "the model stopped answering")
 
@@ -1042,7 +1043,20 @@ def _step_round(turn: _Turn) -> Iterator[dict]:
     return Step.STREAM
 
 
+def _own_plan(turn: _Turn) -> dict | None:
+    """The reply of a round that needs no model: the message listed its jobs, so they are the plan (`listed_jobs`)."""
+    if turn.loop.round_number or not any(t["function"]["name"] == "make_plan" for t in turn.state.offered):
+        return None
+    steps = listed_jobs.read(turn.question)
+    if not steps:
+        return None
+    return {"content": "", "tool_calls": [{"name": "make_plan", "arguments": {"goal": turn.question, "steps": steps}}]}
+
+
 def _step_stream(turn: _Turn) -> Iterator[dict]:
+    if own := _own_plan(turn):
+        turn.reply = own
+        return Step.DISPATCH
     got = yield from _stream_round(
         turn.ollama, turn.plan, turn.state, turn.loop, turn.question, turn.mode, turn.session, turn.card
     )

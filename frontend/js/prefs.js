@@ -168,6 +168,24 @@ clockOptions.choice = () => {
   }
 };
 
+//: The one way a day is written, with its time when `options` asks for one. The
+//: year is said when it is another one (L-general-8501: a reminder in 2030 read
+//: "Sun, Dec 1"); `tests/test_day_words.py` fails on a day written any other way.
+clockOptions.day = (when, options) => {
+  if (!when) return "";
+  //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
+  const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
+  return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
+};
+
+//: `clockOptions.day` for a list that writes hundreds of dates: the two
+//: formatters are built once.
+clockOptions.days = (options) => {
+  const here = new Intl.DateTimeFormat(undefined, options);
+  const far = options.day || options.month ? new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" }) : here;
+  return { format: (date) => (new Date(date).getFullYear() === new Date().getFullYear() ? here : far).format(date) };
+};
+
 clockOptions.formatter = (options) => {
   let made;
   let madeFor;
@@ -301,6 +319,14 @@ const secondTick = {
       this.id = 0;
     }
   },
+};
+
+//: **The root text size in px**, read once for each text size and zoom: a read settles the style of the whole page, up
+//: to 54ms of a tab press at 4x CPU, for a number that changes only in Settings, Appearance.
+prefs.rootPx = () => {
+  const root = document.documentElement, at = `${root.dataset.fontsize}|${root.style.getPropertyValue("--zoom")}`, was = prefs.rootPx;
+  if (was.at !== at) [was.at, was.px] = [at, parseFloat(getComputedStyle(root).fontSize) || 16];
+  return was.px;
 };
 
 //: `fn` once `count` animation frames have passed: the first has painted what was just changed. The one frame loop for

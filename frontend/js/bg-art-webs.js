@@ -214,7 +214,6 @@
           // under two pixels across, is squares in one path per twinkle step
           // (four fills, not a hundred image copies); the nearer two are soft
           // dot sprites, with halos on the near layer.
-          if (ctx.dark) g.globalCompositeOperation = "lighter";
           g.fillStyle = farFill;
           for (let i = lFrom[0]; i < lTo[0]; i++) {
             const tw = Math.sin(tk * 9 * stw[i] + sph[i]);
@@ -272,7 +271,6 @@
             g.globalAlpha = 1;
             if (meteor.life > 34) meteor.on = false;
           }
-          g.globalCompositeOperation = "source-over";
         },
       };
     },
