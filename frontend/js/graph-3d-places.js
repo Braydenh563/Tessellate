@@ -369,10 +369,14 @@
       mesh.face(bed(k, m + 1), bed(k + 1, m + 1), bed(k + 1, m), TONE.floor);
     }
     const roll = dice(47);
+    //: The surface is a film of water with light on it, and motes hang below it, fewer the deeper.
+    const film = 420;
     for (let k = 0; k < 2200; k += 1) {
       const [r, a, t] = [Math.sqrt(roll()) * 1.06, roll() * TAU, roll()];
-      const high = k < 900;
-      snow.put([Math.cos(a) * r, high ? TOP + (roll() - 0.5) * 0.012 : BED + (TOP - BED) * t, Math.sin(a) * r], high ? TONE.light : TONE.water, high ? 0.011 : 0.007, high ? 0.5 : 0.12 + 0.3 * t);
+      const [sheet, high] = [k < film, k < 900];
+      const y = high ? TOP + (roll() - 0.5) * 0.012 : BED + (TOP - BED) * Math.sqrt(t);
+      const [tint, size, alpha] = sheet ? [TONE.water, 0.075, 0.2] : high ? [TONE.light, 0.011, 0.5] : [TONE.water, 0.009, 0.2 + 0.35 * t];
+      snow.put([Math.cos(a) * r, y, Math.sin(a) * r], tint, size, alpha);
     }
     return { at, rings: [], faces: mesh.done(), points: snow.done(), lines, signs };
   }
