@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Phone: with two notices stacked, a tap on the front one's button was lost ("+1 more" grew the card under the finger); it is taken the first time.
 - Phone: a favourite in the Library no longer prints its title over its preview, and a reminder's long linked note stops at the card with an ellipsis.
 - Left open past midnight, the dashboard, Timeline, Reminders and Library move on to the new day; "Tomorrow" stayed beside a reminder due today until you changed tab. A tick box or button left focused no longer holds it back.
 - Documents: the "with pictures" zip can be imported again, giving back the title and text as they were (your own heading, comments and picture captions included, unless the Markdown was edited, when what you see in it is what comes in; a re-zipped export with Windows line ends reads the same); it was refused with "Can't read a .zip". One zipped again on a Mac or Windows imports too, and an export too big to come back says so. It is held to a saved document's limits, to 50 MB of pictures together, and brings in all or nothing. Captioned pictures now travel in the export too.
