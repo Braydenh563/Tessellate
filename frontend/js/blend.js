@@ -1422,12 +1422,19 @@ blend.answer = (msg) => {
   const aside = blend.el("aside", "blend-sources");
   aside.setAttribute("aria-label", "From your notes");
   //: A source wears the number its citation wears in the answer; one the answer never cites wears none.
-  const numbers = new Map([...msg.querySelectorAll(".answer-citation")].map((c) => [String(c.dataset.noteId), c.textContent.trim()]));
+  //: Counted from 1 in the order they are met: what was read and not used leaves no gap (1, 4).
+  const numbers = new Map();
+  for (const c of msg.querySelectorAll(".answer-citation")) {
+    const of = String(c.dataset.noteId);
+    if (!numbers.has(of)) numbers.set(of, String(numbers.size + 1));
+    const link = c.querySelector(".answer-citation-link") || c;
+    if (link.textContent.trim() !== numbers.get(of)) link.textContent = numbers.get(of);
+  }
   const row = (card) => {
     const words = card.querySelector(".chat-source-snippet")?.textContent.trim();
     const kind = card.querySelector(".chat-source-meta, .record-meta");
     const number = numbers.get((card.dataset.obj || card.dataset.cite || "").split(":").pop()) || "";
-    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", number && `${number} `, blend.el("span", "", card.querySelector(".chat-source-title, .entry-title")?.textContent.trim() || "Note")));
+    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", blend.el("i", "blend-cite", number), blend.el("span", "", card.querySelector(".chat-source-title, .entry-title")?.textContent.trim() || "Note")));
     b.type = "button";
     b.dataset.number = number;
     const subject = card.querySelector("[data-category-dot]")?.dataset.categoryDot;
@@ -1689,6 +1696,7 @@ blend.people = () => blend.person($("library-view-contacts"));
 //: **A note's row in the Library is its first line, then what it goes on to say**: the app runs the two together as one bold
 //: name when a note has no title of its own.
 blend.library = () => {
+  blend.shelves();
   for (const name of $("library-grid").querySelectorAll(".library-note:not([data-named]) > .library-card-top > .library-card-title")) {
     const card = name.closest(".library-card");
     card.dataset.named = "";
@@ -1705,6 +1713,81 @@ blend.library = () => {
     words.textContent = first;
   }
 };
+//: All of the Library opens on what has a face: the last pages, boards and pictures, each shelf's name the way to the
+//: rest of it. The list the tab already read is all it needs. A search, a filter, another kind or cards put it away.
+blend.shelves = () => {
+  const grid = $("library-grid");
+  let all = $("blend-shelves");
+  if (!all) grid.before((all = Object.assign(blend.el("div", ""), { id: "blend-shelves" })));
+  const kinds = [
+    ["docs", ["document"], blend.shelves.page],
+    ["boards", ["board", "map"], blend.shelves.board],
+    ["images", ["image"], blend.shelves.picture],
+  ];
+  const asked = $("library-search").value.trim() || document.querySelector("#library-view-documents .dock-filter-clear:not(.hidden)");
+  const on = libraryKind === "all" && !asked && libraryCurrentPage === 1 && grid.classList.contains("library-list");
+  const has = kinds.map(([, of]) => libraryItems.filter((i) => of.includes(i.kind)).sort((a, b) => b.updated_at.localeCompare(a.updated_at)));
+  all.hidden = !on || !has.some((of) => of.length);
+  const drawn = JSON.stringify([blend.dark(), has.map((of) => of.slice(0, 6).map((i) => [i.id, i.updated_at, i.title]))]);
+  if (all.hidden || all.dataset.drawn === drawn) return;
+  all.dataset.drawn = drawn;
+  all.replaceChildren(
+    ...kinds.flatMap(([part, , face], k) => {
+      if (!has[k].length) return [];
+      const tab = $(`library-subtab-${part}`);
+      const shelf = blend.el("section", "blend-shelf");
+      const more = blend.el("button", "blend-shelf-name", tab.textContent.trim());
+      more.type = "button";
+      more.append(blend.el("span", "muted", String(has[k].length)));
+      more.addEventListener("click", () => tab.click());
+      const row = blend.el("div", "blend-shelf-row");
+      row.append(...has[k].slice(0, 6).map((item) => blend.shelves.face(item, face)));
+      shelf.append(more, row);
+      return [shelf];
+    }),
+    blend.el("h2", "blend-shelf-rest", "Everything"),
+  );
+};
+blend.shelves.face = (item, face) => {
+  const tile = blend.el("button", "blend-face");
+  tile.type = "button";
+  const name = libraryCard.called(item);
+  tile.setAttribute("aria-label", `Open ${name}`);
+  if (item.kind !== "image") Object.assign(tile.dataset, { obj: `${item.kind}:${item.id}`, objTitle: name });
+  tile.addEventListener("click", () => openLibraryItem(item));
+  tile.append(...face(item, name));
+  return tile;
+};
+blend.shelves.page = (item, name) => {
+  const page = blend.el("span", "blend-page-face");
+  const code = !["md", "txt", null, undefined].includes(item.file_type);
+  const words = item.preview.startsWith(`${name} · `) ? item.preview.slice(name.length + 3) : item.preview;
+  page.append(blend.el("b", "", name), blend.el("span", code ? "is-code" : "", words || "Nothing written yet"));
+  return [page, blend.el("span", "blend-face-says", [item.detail, libraryCard.age(item)].filter(Boolean).join(", "))];
+};
+blend.shelves.pictured = (src, name, item) => {
+  const picture = Object.assign(blend.el("img", "blend-face-picture"), { alt: "", loading: "lazy", decoding: "async" });
+  if (src) picture.src = src;
+  const says = blend.el("span", "blend-face-says");
+  says.append(blend.el("b", "", name), libraryCard.age(item));
+  return [picture, says];
+};
+blend.shelves.board = (item, name) => {
+  const bare = blend.el("span", "blend-face-picture is-bare");
+  bare.append(Object.assign(blend.el("i", item.kind === "map" ? "ph ph-tree-structure" : "ph ph-chalkboard"), { ariaHidden: "true" }));
+  const parts = blend.shelves.pictured("", name, item);
+  //: A picture is kept in each look the board was seen in, so the other look stands in; one never opened shows its sign.
+  //: Asked for off the page: the app marks a picture that fails on it as one gone from a note.
+  const looks = blend.dark() ? ["dark", "light"] : ["light", "dark"];
+  const [picture] = parts;
+  const ask = () => looks.length && (picture.src = `/media/board-thumb/${item.id}?look=${looks.shift()}`);
+  picture.loading = "eager";
+  picture.addEventListener("error", ask);
+  picture.addEventListener("load", () => bare.replaceWith(picture));
+  ask();
+  return [bare, parts[1]];
+};
+blend.shelves.picture = (item, name) => blend.shelves.pictured(mediaSrc(item.thumb_attachment_id ? `/files/${item.thumb_attachment_id}` : item.thumb_url), name, item);
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);

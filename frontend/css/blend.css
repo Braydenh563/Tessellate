@@ -3950,19 +3950,19 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
-  :root[data-design="blend"] #tab-library .library-view-section > section.card > .dock {
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
     align-items: center;
   }
-  :root[data-design="blend"] #tab-library .library-view-section > section.card > .dock > .dock-find {
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > .dock-find {
     flex: 1 1 10rem;
     order: -1;
     width: auto;
     min-width: 0;
   }
-  :root[data-design="blend"] #tab-library .library-view-section > section.card > .dock > :not(.dock-find) {
+  :root[data-design="blend"] #tab-library .library-view-section > .card.card > .dock > :not(.dock-find) {
     flex: 0 0 auto;
     width: auto;
   }
@@ -6937,4 +6937,371 @@
 /* One blue for the main action, wherever it stands. */
 :root[data-design="blend"] :is(#chat-send, #save-btn, .blend-box-go, .dock-fab.dock-fab, .dock-fab.dock-fab > .split-button-main):not(:disabled):not(:hover) {
   background-color: var(--accent);
+}
+/* A tablet held upright: the tiles lie along the foot of the page, and the words above them have its whole width. */
+@media (min-width: 820px) and (max-width: 1099.98px) and (orientation: portrait) {
+  :root[data-design="blend"] #tab-dashboard {
+    padding-right: 2.25rem;
+  }
+  :root[data-design="blend"] #tab-dashboard.tab-page {
+    padding-bottom: 38dvh;
+  }
+  :root[data-design="blend"] body > .blend-floor {
+    inset: auto 0 0 var(--rail);
+    width: auto;
+    height: 36dvh;
+    border-top: 1px solid var(--line);
+  }
+}
+/* What was written since yesterday is named once: the two titles and the count of the rest stand under Recently added. */
+:root[data-design="blend"] #dash-grid:has(> [data-widget="recent-notes"]) .digest-day-lines > li:not(:first-child) {
+  display: none;
+}
+/* The part of the year in view is the bright edge; nothing lies over the dates. */
+:root[data-design="blend"] .timeline-scrubber-window {
+  background: none;
+}
+/* A tag you have not taken is an offer, and reads as one. */
+:root[data-design="blend"] .entry-meta .suggested-tag .ph-text::before {
+  content: "Add #";
+  font-weight: 400;
+}
+/* Favourites stand first in the list, and say why. */
+:root[data-design="blend"] #tab-notes #entry-list > li.is-favourite-row:not(.is-editing, .is-writing) > .entry-title::before {
+  content: "\2605";
+  content: "\2605" / "";
+  margin-right: 0.35em;
+  color: var(--muted);
+  font-weight: 400;
+}
+/* === shelves: what has a face shows it ================================================================================ */
+:root[data-design="blend"] #blend-shelves:not([hidden]) {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 1.5rem 2rem;
+  padding: 0.75rem 0 0;
+  container-type: inline-size;
+}
+:root[data-design="blend"] :is(.blend-shelf:first-child, .blend-shelf-rest) {
+  grid-column: 1 / -1;
+}
+:root[data-design="blend"] .blend-shelf:nth-child(2):nth-last-child(2) {
+  grid-column: 1 / -1;
+}
+:root[data-design="blend"] .blend-shelf-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--target-min);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+:root[data-design="blend"] .blend-shelf-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+:root[data-design="blend"] .blend-shelf-rest {
+  margin: 0.5rem 0 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* One row of each, as many as fit; the rest are behind the name. */
+:root[data-design="blend"] .blend-shelf-row {
+  display: grid;
+  grid-template: auto / repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  grid-auto-rows: 0;
+  gap: 0 1rem;
+  margin: 0.25rem -4px 0;
+  padding: 4px 4px 0;
+  overflow: hidden;
+}
+:root[data-design="blend"] .blend-shelf:not(:first-child) > .blend-shelf-row {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+}
+:root[data-design="blend"] .blend-face {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+:root[data-design="blend"] :is(.blend-page-face, .blend-face-picture) {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+:root[data-design="blend"] .blend-page-face {
+  display: block;
+  aspect-ratio: 4 / 3;
+  padding: 0.9rem 1rem 0;
+  background: color-mix(in srgb, var(--ink) 4%, var(--ground));
+  font: 0.875rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"][data-mode="light"] .blend-page-face {
+  background: #fff;
+}
+:root[data-design="blend"] .blend-page-face > b {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+:root[data-design="blend"] .blend-page-face > span {
+  display: block;
+  color: color-mix(in srgb, var(--ink) 78%, var(--ground));
+  mask-image: linear-gradient(#000 3.5rem, transparent 6.5rem);
+}
+:root[data-design="blend"] .blend-page-face > .is-code {
+  font-family: var(--mono, ui-monospace, monospace);
+  white-space: pre;
+}
+:root[data-design="blend"] .blend-face-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+:root[data-design="blend"] .blend-face-picture.is-bare {
+  color: var(--muted);
+  font-size: 1.75rem;
+}
+:root[data-design="blend"] .blend-face-says {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] .blend-face-says > b {
+  display: block;
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+:root[data-design="blend"] .blend-face:hover :is(.blend-page-face, .blend-face-picture) {
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* On a phone a shelf is pushed along with the thumb. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #blend-shelves:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  :root[data-design="blend"] .blend-shelf-row.blend-shelf-row {
+    grid: auto / auto-flow 13rem;
+    margin-inline: -1rem -1.8rem;
+    padding-inline: 1rem 1.8rem;
+    overflow-x: auto;
+    scroll-padding-inline: 1rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  :root[data-design="blend"] .blend-face {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #library-view-documents > .library-controls {
+    overflow: visible;
+  }
+}
+/* Documents, as pages: the same leaf as on the shelf, its facts under it. */
+:root[data-design="blend"] #library-docs-list.library-docs-cards {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 1.5rem 1rem;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-item.doc-list-item {
+  position: relative;
+  isolation: isolate;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-item::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 2rem;
+  background: color-mix(in srgb, var(--ink) 4%, var(--ground));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  content: "";
+}
+:root[data-design="blend"][data-mode="light"] #library-docs-list.library-docs-cards .doc-list-item::before {
+  background: #fff;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-item:is(:hover, :focus-within)::before {
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-icon {
+  display: none;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-top {
+  position: absolute;
+  inset: 0.5rem auto auto 0.5rem;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-title.doc-list-title {
+  grid-area: 1 / 1;
+  padding-right: 1.5rem;
+  font: 600 1rem / 1.3 var(--own-words);
+}
+/* The whole page opens it. */
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-title::after {
+  position: absolute;
+  inset: 0 0 2rem;
+  content: "";
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards :is(.doc-list-top, .doc-list-menu) {
+  z-index: 1;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page {
+  grid-area: 2 / 1;
+  block-size: 7rem;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page-lines {
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  color: color-mix(in srgb, var(--ink) 78%, var(--ground));
+  font-size: 0.875rem;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page-lines:not(.doc-list-page-lines-code) {
+  font-family: var(--own-words);
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-meta {
+  grid-area: 3 / 1;
+  justify-content: start;
+  margin-inline: -1rem;
+  line-height: 1.6rem;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #library-docs-list.library-docs-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 0.75rem;
+  }
+  :root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-item.doc-list-item {
+    padding: 0.75rem 0.75rem 0;
+  }
+  :root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-meta {
+    margin: 0 1.75rem 0 -0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-title.doc-list-title {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    white-space: normal;
+  }
+  :root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-menu {
+    inset: auto -0.75rem -0.5rem auto;
+  }
+  :root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page {
+    block-size: 6.5rem;
+  }
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page-leaf {
+  mask-image: linear-gradient(#000 45%, transparent 96%);
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-page-lines {
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-size {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-design="blend"] #library-docs-list.library-docs-cards .doc-list-when {
+  flex: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .dock-fab.split-button.split-button > .split-button-main.split-button-main {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    min-width: 0;
+    height: auto;
+  }
+  :root[data-design="blend"] #blend-shelves:not([hidden]) {
+    margin-top: -1rem;
+  }
+}
+/* === one box to ask in ================================================================================================ */
+/* The words and what goes with them share one edge; the tools are quiet until the pointer is on them. */
+:root[data-design="blend"] .chat-dock {
+  gap: 0;
+}
+:root[data-design="blend"] .chat-dock > .chat-composer,
+:root[data-design="blend"] .chat-dock > .chat-composer:focus-within {
+  border-bottom: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .chat-dock > .chat-dock-bar {
+  padding: 0 0.35rem 0.35rem;
+  background: var(--field, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+:root[data-design="blend"] .chat-dock:has(.chat-composer:focus-within) > .chat-dock-bar {
+  border-color: var(--ink);
+}
+:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .active) {
+  color: var(--muted);
+}
+:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .active):is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--ink);
+}
+:root[data-design="blend"] #chat-mode-seg#chat-mode-seg {
+  overflow: visible;
+}
+:root[data-design="blend"] .chat-dock > #chat-offline {
+  margin-top: 0.4rem;
+}
+:root[data-design="blend"] .blend-cite:not(:empty) {
+  margin-right: 0.4em;
+  color: var(--accent-text);
+  font-style: normal;
+}
+:root[data-design="blend"] .chat-dock > .chat-dock-bar {
+  margin-top: 0;
+}
+/* The way to every chat stands under the list it finishes, at the list's own edge. */
+:root[data-design="blend"] #chat-sidebar .chat-all-link {
+  justify-content: start;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .chat-dock-bar button:not(#chat-send).ghost,
+  :root[data-design="blend"] .chat-dock-bar #chat-mode-seg > button {
+    padding-inline: 0.4rem;
+  }
+  :root[data-design="blend"] .chat-dock > .chat-dock-bar {
+    gap: 0 0.125rem;
+  }
+  :root[data-design="blend"] #tab-chat .chat-toolbar.dock {
+    margin: 0 -0.75rem -0.75rem;
+    padding: 0;
+  }
+  :root[data-design="blend"] #chat-messages > .msg.user + .msg.assistant {
+    margin-top: -0.5rem;
+  }
 }

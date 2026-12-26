@@ -457,11 +457,11 @@ const LIBRARY_VIEW_KEY = "libraryView";
 
 //: A phone with no saved choice takes rows on every tab (a card is one to a screen's width there, L-whiteboard-102).
 //: Every Rows/Cards switch is a `button[data-library-view]`; they share the one stored choice.
-//: The blend starts everything in rows, read in order, and boards as pictures (`of`), until one is chosen.
+//: The blend starts everything in rows, read in order, and what has a face (`of`: boards, documents) as that, until one is chosen.
 function libraryView(of = "") {
   const saved = prefs.get(LIBRARY_VIEW_KEY, null);
+  if (saved == null && document.documentElement.dataset.design === "blend") return of ? "grid" : "list";
   if (saved == null && window.matchMedia("(max-width: 600px)").matches) return "list";
-  if (saved == null && document.documentElement.dataset.design === "blend") return of === "boards" ? "grid" : "list";
   return saved === "list" ? "list" : "grid";
 }
 
@@ -476,13 +476,13 @@ function renderLibraryView() {
   //: on the Boards sub-tab has to come back pressed on the All sub-tab, or
   //: the two read as unrelated controls that happen to look the same.
   //: The Documents list follows the same choice, as one class on its list (the rows are the same elements).
-  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", current === "grid");
+  document.getElementById("library-docs-list")?.classList.toggle("library-docs-cards", libraryView("docs") === "grid");
   //: The two grids too, before their placeholders: those took the look of the last draw, or none, and changed shape as the
   //: rows came (owner, 2026-12-23: "a lot of skeleton loaders were wrong ... due to wrong or different view").
   document.getElementById("library-grid")?.classList.toggle("library-list", current === "list" || libraryKind === "activity");
   document.getElementById("library-boards-grid")?.classList.toggle("library-list", libraryView("boards") === "list");
   for (const button of document.querySelectorAll("button[data-library-view]")) {
-    const active = button.dataset.libraryView === (button.closest("#library-view-whiteboard") ? libraryView("boards") : current);
+    const active = button.dataset.libraryView === (button.closest("#library-view-whiteboard, #library-view-docs") ? libraryView("faces") : current);
     button.classList.toggle("active", active);
     button.setAttribute("aria-pressed", String(active));
   }
