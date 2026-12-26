@@ -631,7 +631,7 @@ def _missed(ctx: Ctx, topic: str, rounds: int, history: list[dict]) -> list[int]
     deck = _deck(topic, ctx, int(head.group("total")), rounds, _retry_of(head), spec)[1]
     reply = " ".join(str(history[at + 1].get("question") or "").split()) if at + 1 < len(history) else ""
     card = next((c for c in deck if c.q == _asked_question(answer, head)), None)
-    numbers = _numbers(head, "missed") + ([int(head.group("n"))] if card and _missed_last(reply, card) else [])
+    numbers = _numbers(head, "missed") + ([int(head.group("n"))] if card and _missed_last(reply, card, deck, spec, answer) else [])
     return _places(ctx, topic, rounds, [deck[k - 1] for k in numbers if 0 < k <= len(deck)], spec)
 
 
@@ -642,12 +642,14 @@ def _places(ctx: Ctx, topic: str, rounds: int, cards: list[study.Card], spec: st
     return sorted({place[c.q] for c in cards if c.q in place})
 
 
-def _missed_last(reply: str, card: study.Card) -> bool:
+def _missed_last(reply: str, card: study.Card, deck: list[study.Card], spec: str, asked: str) -> bool:
     """Whether the reply after the run's last question missed it: a stop, a
     repeat or a hint is not an answer, so not a miss."""
     if not reply or _STOP.match(reply) or _AGAIN.match(reply) or _HINT.match(reply):
         return False
-    return bool(_SKIP.match(reply)) or study.grade(reply, card) not in ("right", "close")
+    #: Graded as the run graded it: a pick by its number or by true or false, else the words.
+    verdict = _picked(reply, card, deck, spec) or study.grade(_chosen(reply, asked), card)
+    return bool(_SKIP.match(reply)) or verdict not in ("right", "close")
 
 
 _RETRY = lazy_compile(r"^(?:ok(?:ay)?[, ]+|please[, ]+)*(?:retry|redo|try again|go over|quiz me (?:again )?on|ask me)\b.*\b(?:missed|wrong)\b", re.I)

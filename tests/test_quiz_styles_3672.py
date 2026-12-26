@@ -25,6 +25,8 @@ def say(client):
         history.append({"question": question, "answer": reply["text"]})
         return reply["text"], [a for e in reply.get("offer", []) for a in e["offer"].get("asks", [])]
 
+    #: The same place answered another way: nothing is added to the history.
+    ask.again = lambda question: _chat(client, question, history)["text"]
     return ask
 
 
@@ -84,3 +86,18 @@ def test_a_finished_quiz_made_multiple_choice_starts_again_with_options(say):
     say("stop")
     text, _ = say("make it multiple choice")
     assert "question 1 of" in text and len(_options(text)) >= 2, text
+
+
+@pytest.mark.parametrize("style", ["multiple choice", "true or false"])
+def test_a_right_pick_on_the_last_question_is_not_offered_for_retry(say, style):
+    """The last pick was graded again as typed words, so a right "2" or "false" still counted as a miss."""
+    text, _ = say(f"quiz me on the Kyoto ideas note, {style}")
+    total = int(re.search(r"question 1 of (\d+)", text).group(1))
+    for _n in range(total - 1):
+        text, _ = say("skip")
+    #: One of the picks on offer is right: try each, from the same place.
+    picks = ["1", "2", "3"] if style == "multiple choice" else ["true", "false"]
+    ends = [say.again(pick) for pick in picks]
+    right = [end for end in ends if f"you got 1 of {total}" in end]
+    assert right, ends
+    assert f"retry the {total - 1} you missed" in right[0], right[0]
