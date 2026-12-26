@@ -29,14 +29,14 @@ def names_said(ok: list, title) -> str:  # noqa: ANN001
 def like_recurring(session, text: str, recurring: str) -> str:  # noqa: ANN001
     """The words of an open reminder that repeats the same way and holds every word of `text` ("feed mossy" in
     "Feed Mossy rainwater"), else "": the repeat said twice is pointed out."""
-    from tessellate.ai import study
+    from tessellate.ai import reminder_private, study
     from tessellate.core.database import Reminder
 
     wanted = set(study.content_stems(text))
     if not wanted or recurring in ("", "none"):
         return ""
-    rows = session.scalars(select(Reminder.text).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.recurring == recurring).limit(200)).all()
-    return next((t for t in rows if wanted <= set(study.content_stems(t or ""))), "")
+    rows = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.deleted_at.is_(None), Reminder.recurring == recurring).limit(200)).all()
+    return next((r.text for r in reminder_private.nameable(session, rows) if wanted <= set(study.content_stems(r.text or ""))), "")
 
 
 def asked_which(parsed: dict, entries: list, resolve) -> tuple[list, str]:  # noqa: ANN001

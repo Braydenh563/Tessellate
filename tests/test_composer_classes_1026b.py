@@ -73,19 +73,20 @@ P_SOURCE_RANK = [
 #: Class Q, a count narrowed by any filter says the filtered number, and a
 #: filter value the notebook lacks says so (work list 3). (question, must)
 Q_COUNTS = [
+    #: Said by the one table reader since 2026-12-26 (L-chat-3660): "No tag here is called “work”", "3 notes in Uni with no links".
     #: The words are the Statistics page's since 2026-12-22 (one count, one sentence); the figures are as they were.
     ("how many notes are not linked", r"\b7 (?:unlinked notes|notes with no link)"),
     ("how many notes are unlinked", r"\b7 (?:unlinked notes|notes with no link)"),
     ("how many notes have no links", r"\b7 (?:unlinked notes|notes with no link)"),
     ("how many orphan notes do I have", r"\b7 (?:unlinked notes|notes with no link)"),
     ("how many notes aren't linked to anything", r"\b7 (?:unlinked notes|notes with no link)"),
-    ("how many notes are tagged work", r"no tag called work"),
-    ("how many notes have the tag work", r"no tag called work"),
-    ("how many notes tagged work", r"no tag called work"),
+    ("how many notes are tagged work", r"no tag (?:here is )?called “?work"),
+    ("how many notes have the tag work", r"no tag (?:here is )?called “?work"),
+    ("how many notes tagged work", r"no tag (?:here is )?called “?work"),
     ("how many notes are in Work", r"no category called Work.*Hobbies"),
     ("how many notes are in Hobbies", r"\b2 notes in Hobbies"),
-    ("how many uni notes are not linked", r"\b3 (?:unlinked notes in Uni|notes with no link in Uni)"),
-    ("how many notes have a tag", r"no notes with a tag"),
+    ("how many uni notes are not linked", r"\b3 (?:unlinked notes in Uni|notes with no link in Uni|notes in Uni with no links)"),
+    ("how many notes have a tag", r"no notes with (?:a tag|tags)"),
     #: L-chat-636 (2026-12-13) made "boards" every board, whiteboards and mind maps ("Three boards",
     #: tests/test_lane_k_paraphrases_l636.py); the narrowed count is now asked as whiteboards.
     ("how many whiteboards do I have", r"\b(?:1|one) (?:white)?board\b"),

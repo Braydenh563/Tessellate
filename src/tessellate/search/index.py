@@ -814,9 +814,13 @@ def _bookmark_row(mark) -> Row | None:  # noqa: ANN001
 
 
 def _on_private_note(rem) -> bool:  # noqa: ANN001
-    """A reminder on a private note is not indexed: its words are the note's, in the clear (L-general-638)."""
-    from tessellate.core.database import Entry
+    """A reminder on a private note or document is not indexed: its words are the note's, in the clear (L-general-638)."""
+    from tessellate.core.database import Document, Entry
 
+    paper, held = getattr(rem, "document_id", None), object_session(rem)
+    #: Off the table itself: a session that reads for the AI is shown no private document, so it could not say.
+    if paper and held is not None and held.scalar(select(Document.__table__.c.is_private).where(Document.__table__.c.id == paper)):
+        return True
     entry_id = getattr(rem, "entry_id", None)
     session = object_session(rem) if entry_id else None
     entry = session.get(Entry, entry_id) if session is not None else None

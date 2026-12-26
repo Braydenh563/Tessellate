@@ -82,7 +82,7 @@ def test_z10_one_word_count_for_longest_and_longer(ask):
     longest = _said(ask, "what is my longest note")
     longer = _said(ask, "which is longer, the Lisbon trip or the Tokyo trip")
     count = composer_frame.note_words(next(c for c, _tags, _days in seed_1030.NOTES if c.startswith("# Lisbon trip")))
-    assert f"about {count} words" in longest and f"{count} words against" in longer, (count, longest, longer)
+    assert f", {count} words" in longest and f"{count} words against" in longer, (count, longest, longer)
 
 
 def test_z44_a_snippet_has_no_markup_and_is_cut_at_a_word():

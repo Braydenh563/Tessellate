@@ -6,7 +6,6 @@ import pytest
 
 from tests import _seed_1031c as seed_c
 
-WORDS = {8: "eight", 9: "nine", 10: "ten"}
 OLD = 30  # notes older than the newest 400, all with an unticked box
 NEW = 410
 
@@ -26,7 +25,7 @@ def test_uncategorised_phrasings_list_the_notes_with_no_category(client, session
     free = sum(1 for i in range(10) if i % 5 != 1)
     said, _ = seed_c.asker(client, monkeypatch)(q)
     assert "notes about uncategorised" not in said.lower()
-    assert f"You have {WORDS.get(free, free)} notes in Uncategorised." in said, said
+    assert f"You have {free} notes with no category" in said, said
     assert "Personal" not in said
 
 
@@ -41,7 +40,7 @@ def test_archived_uncategorised_notes_stay_out(client, session, monkeypatch):
     session.commit()
     free = sum(1 for i in range(10) if i % 5 != 1)
     said, _ = seed_c.asker(client, monkeypatch)("uncategorised notes")
-    assert f"You have {WORDS.get(free, free)} notes in Uncategorised." in said, said
+    assert f"You have {free} notes with no category" in said, said
     assert "Gone" not in said
 
 

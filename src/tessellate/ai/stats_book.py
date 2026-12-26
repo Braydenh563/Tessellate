@@ -230,7 +230,8 @@ def _revisions(book: Book, session: Session) -> None:
 
 
 def _reminders(book: Book, session: Session) -> None:
-    private_docs = set(session.scalars(select(Document.id).where(Document.is_private.is_(True))))
+    #: Off the table itself: a session that reads for the AI is shown no private document (`core/ai_reads.py`).
+    private_docs = set(session.scalars(select(Document.__table__.c.id).where(Document.__table__.c.is_private.is_(True))))
     hidden = set(session.scalars(select(Entry.id).where(Entry.is_private.is_(True))))
     made, done, late, on_time, still, overdue = [], [], [], [], [], []
     for r in session.scalars(select(Reminder).order_by(Reminder.due_at, Reminder.id)):

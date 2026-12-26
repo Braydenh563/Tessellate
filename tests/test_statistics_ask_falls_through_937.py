@@ -48,14 +48,14 @@ def test_a_count_on_a_day_is_chats_count(seeded):
     """The words around it are each box's own; the number is one reader's (`stats_say.reply`)."""
     question = "how many notes did I write on tuesday"
     answer = stats_ask.ask(question, seeded, NOW, {"features": [], "unused_days": 90})
-    assert answer.value == 2 and answer.text == "You wrote 2 notes yesterday."
+    assert answer.value == 2 and answer.text == "You wrote 2 notes on Tuesday."
     assert stats_say.reply(question, seeded, NOW)[1].value == 2
 
 
 def test_the_miss_line_names_what_it_counts(seeded):
     answer = stats_ask.ask("what colour is the sky", seeded, NOW, {"features": [], "unused_days": 90})
     assert answer.kind == "none"
-    for counted in ("day", "streak", "tags"):
+    for counted in ("notes", "tags", "reminders", "files"):
         assert counted in answer.text
 
 

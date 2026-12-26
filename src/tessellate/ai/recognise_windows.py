@@ -85,7 +85,7 @@ def spoken_counts() -> dict[str, int]:
     """Every count a length can be said in, up to "a hundred and ninety-nine" (L-general-3760)."""
     small = {w: _NW_VALUE[w] for w in _NW_UNITS + _NW_TENS}
     small |= {f"{t}{gap}{o}": _NW_VALUE[t] + _NW_VALUE[o] for t in _NW_TENS for o in _NW_ONES for gap in " -"}
-    return small | {f"{h} hundred and {w}": 100 + n for h in ("a", "one") for w, n in small.items()}
+    return small | {f"{h} hundred{f' and {w}' if w else ''}": 100 + n for h in ("a", "one") for w, n in {"": 0, **small}.items()}
 
 
 _NUMBERS = {
@@ -246,7 +246,7 @@ _AMOUNT_RE = rf"(\d{{1,3}}|a couple of|a few|a|an|{NUMBER_WORD_PATTERN})"
 _LEAD_IN = r"(?:(?:in|during|over|throughout|through) )?"
 _PART_OF_MONTH = (
     r"(?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th|last|final|latter|back) (?:week|half) of "
-    r"(?:(?:this|next|last) (?:month|year)|" + _MONTH_RE + _YEAR_NAMED + r")"
+    r"(?:(?:this|next|last) (?:month|year)|" + _MONTH_RE + _YEAR_NAMED + r"|(?:19|20)\d{2})"
 )
 _SEASON_RE = r"(spring|summer|autumn|fall|winter)"
 _SEASON_FIND = (
@@ -278,14 +278,16 @@ _MONTH_POINTED = r"(?<!the )(?:(?:last|next) |this (?!mar|may\b))" + _MONTH_RE +
 #: "before 20 March last year", "until June this year").
 _EDGE_INNER = (*_SEASON_FIND[1:], r"(?:the )?" + _SEASON_RE, _PART_OF_MONTH, _PART_WORD, *_DAY_FORMS, _MONTH_YEAR, _MONTH_POINTED, _MONTH_RE,
                r"(?:last|this|next) (?:week|month|year)", r"\d{1,2}(?:st|nd|rd|th) of (?:next|this|last) month")
+#: "Before 2026" is of the years gone, and not of 2026; "after 2000 words" is of no year.
+_YEAR_ALONE = r"(?:19|20)\d{2}(?![\d-]| ?(?:words?|characters?|letters?|notes?|times?|steps?|km|kg|mb|kb|dollars?|calories|people)\b)"
 #: "from March 20th": the month is the day's, not a window of its own.
 _NOT_A_DAY = r"(?! (?:the )?\d{1,2}(?:st|nd|rd|th)?\b)"
 #: "from 20 November" on its own is open-ended, the same as "since 20 November" (a range has "to" or "until" after it).
 _OPEN_FROM = r"(?:\d{1,2}(?:st|nd|rd|th)? (?:of )?" + _MONTH_RE + r"|" + _MONTH_RE + r" \d{1,2}(?:st|nd|rd|th)?)"
 _EDGES = (
     r"from " + _OPEN_FROM + r"\b(?! (?:(?:of )?(?:\d{4}|(?:this|last|next) year)|to|until|till|and)\b)(?!\s*[-\u2013])",
-    r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r")",
-    r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
+    r"(?:before|until|till|after) (?:the )?(?:" + "|".join(_EDGE_INNER) + r"|" + _YEAR_ALONE + r"|(?:" + HOLIDAY_NAMES + r")\b)",
+    r"since (?:the )?(?:" + "|".join((*_EDGE_INNER, _YEAR_ALONE, _WEEKDAY_RE, r"yesterday", r"\d{4}-\d{2}-\d{2}", _SINCE_PART)) + r")",
 )
 
 #: A unit of days around a named day ("the week of 11 November") or a named month: the whole phrase
@@ -592,13 +594,16 @@ def _span_edge(text: str, a: date, tense: str | None) -> Any:
     word, rest = found.groups()
     #: "since the weekend" keeps its "the"; "since the 15th" and "since the
     #: first of march" read without it.
-    inner = span(rest, a, "past") or span(re.sub(r"^the ", "", rest), a, "past")
+    side = "future" if tense == "future" and word != "since" else "past"
+    inner = span(rest, a, side) or span(re.sub(r"^the ", "", rest), a, side)
     if inner is None:
         return None
     first, last, grain = inner
     if word == "since":
         return (first, a, grain) if first <= a else None
     if word == "after":
+        if last >= a and side == "future":
+            return last + timedelta(days=1), date.max, "day"
         return (last + timedelta(days=1), a, "day") if last < a else None
     if word == "before":
         return (_EPOCH_DAY, first - timedelta(days=1), "day") if first > _EPOCH_DAY else None
@@ -968,7 +973,7 @@ def _span_holiday(text: str, a: date, tense: str | None) -> Any:
 _WEEK_NUMBER = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 _PART_OF_MONTH_RX = lazy_compile(
     r"(?:the )?(first|second|third|fourth|1st|2nd|3rd|4th|last|final|latter|back) (week|half) of "
-    r"(?:(this|next|last) (month|year)|" + _MONTH_RE + r"(?: (\d{4}))?)"
+    r"(?:(this|next|last) (month|year)|" + _MONTH_RE + r"(?: (\d{4}))?|((?:19|20)\d{2}))"
 )
 
 
@@ -1005,9 +1010,9 @@ def _span_part_of_period(text: str, a: date, tense: str | None) -> Any:
     found = _PART_OF_MONTH_RX.fullmatch(re.sub(r"^(?:in|during|over|throughout|through) ", "", text))
     if not found:
         return _MISS
-    nth, unit, which, whole, month, year = found.groups()
-    if whole == "year":
-        part = _part_of_year(a.year + _SHIFT[which], nth, unit)
+    nth, unit, which, whole, month, year, alone = found.groups()
+    if whole == "year" or alone:
+        part = _part_of_year(int(alone) if alone else a.year + _SHIFT[which], nth, unit)
         return None if part is None else (part[0], part[1], unit)
     named = which is None and year is None
     first = _shift_months(a.replace(day=1), _SHIFT[which]) if which else _month_span(_MONTHS[month], a, tense, int(year) if year else None)[0]

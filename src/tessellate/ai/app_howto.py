@@ -50,6 +50,11 @@ _SMALL = frozenset("the a an my some this that it its me with for to of in on an
 #: Three-letter words that name no thing, for the readings where a short word may be the thing ("eye contact").
 _SHORT_SMALL = _SMALL | frozenset("app see old new now any one two you your our put fix let ask who why how was are did has had can not off way".split())
 
+#: The app's keys, asked for by name: "what keyboard shortcuts are there", "whats the shortcut for a new note".
+_KEYS = lazy_compile(
+    _LEAD + r"(?:(?:what|which)(?:'?s| is| are)?|show me|list|is there)\s+(?:me\s+)?(?:all\s+)?(?:the |a |an |my |any )?(?:keyboard\s+|key\s+)?(?:short ?cuts?|hot ?keys?|keys)"
+    r"(?:\s+(?:are there|can i use|do you have|does (?:the|this) app have|exist))?(?:\s+(?:for|to)\s+[^?.!]+?)?\W*$", re.I)
+
 #: The tools a vague ask is pointed to: the Guide's topics, in its own order.
 STARTER_TOPICS = ("capture", "ask-chat", "skills", "reminders")
 #: Skills: the answer offers to run the ones that need no model.
@@ -72,6 +77,8 @@ def asked(question: str) -> tuple[str, str] | None:
     #: "start a new chat" is the Chat tool, not notes that say "start" (L-chat-480).
     if _NEW_CHAT.match(text):
         return "how", "start a new chat"
+    if _KEYS.match(text):
+        return "how", "keyboard shortcuts"
     for kind, frame in (("how", _HOW), ("use", _USE)):
         if m := frame.match(text):
             rest = re.sub(r"[?.!\s]+$", "", text[m.end():]).strip()

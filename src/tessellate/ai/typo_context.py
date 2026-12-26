@@ -243,18 +243,25 @@ def lean(typed: str, readings: list[str], before: str, after_raw: str, sentence:
     ctx = CTX.get()
     words = sentence if isinstance(sentence, Counter) else seen(sentence)
     left, right, low = _plain(before), _plain(after_raw), typed.lower()
+    if real:
+        readings = [w for w in readings if left.removesuffix("s") != w]  # "notes not about bread": nobody writes "notes note"
     pool = list(dict.fromkeys([low, *readings])) if real else list(readings)
     ahead = {low: _COMMON_LEAD if low in _STAYS else _TYPED_LEAD} if real else {}
-    hits = {w: _hits(w, left, right, after_raw, words) for w in pool}
+    own = _own_cues({w: _hits(w, left, right, after_raw, words) for w in pool})
     scored = {
-        w: _score(hits[w].difference(*(hits[o] for o in pool if o != w)), w, ctx) + _pair_fit(w, left, right, ctx) + ahead.get(w, 0.0)
+        w: _score(own[w], w, ctx) + _pair_fit(w, left, right, ctx) + ahead.get(w, 0.0)
         for w in pool
     }
     ranked = sorted(pool, key=lambda w: (-scored[w], pool.index(w)))
     best, other = [*ranked, None][:2]
-    if real and best != low and _stays(low, hits[best] or _pair_fit(best, left, right, ctx)):
+    if real and best != low and _stays(low, own[best] or _pair_fit(best, left, right, ctx)):
         return low, None
     return best, (other if _worth_offering(scored, best, other, low) else None)
+
+
+def _own_cues(hits: dict) -> dict:
+    """A cue two readings share says nothing: "not in Garden" and "note in Garden" both stand before "in"."""
+    return {w: mine.difference(*(theirs for o, theirs in hits.items() if o != w)) for w, mine in hits.items()}
 
 
 def _stays(low: str, cue) -> bool:  # noqa: ANN001

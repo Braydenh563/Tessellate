@@ -651,6 +651,16 @@ button.stats-tile.is-link:is(:focus-visible, :has(:focus-visible)) {
   font-size: var(--text-body);
 }
 
+.stats-turn > .stats-rows,
+.stats-turn-list {
+  max-width: 44rem;
+  margin: var(--space-2) 0 0;
+}
+
+.stats-turn-list {
+  padding-left: var(--space-5);
+}
+
 .stats-turn-more {
   display: flex;
   flex-direction: column;
