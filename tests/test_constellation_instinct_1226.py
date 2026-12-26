@@ -187,10 +187,11 @@ def test_a_category_is_not_named_under_the_buttons_on_the_sky():
         + """
 const at = (bars) => { let x = null; const ctx = Object.assign(pen(), { drawImage(c, left) { x = left; } });
   dashArtStill.sky.artLabels(ctx, [{ name: "Health", x: 250, y: 500, ry: 40, hue: 200, count: 9, room: 200 }], { view: { ...plain2, open: [362, 600], bars }, strength: 1, lit: () => 1, dark: true, font: "x", scale: 1, rim: "#000" }); return x; };
-out.free = at([]); out.beside = at([{ x: 210, y: 535, w: 150, h: 54 }]);
+out.free = at([]); const zoom = { x: 210, y: 535, w: 150, h: 54 }; out.beside = at([zoom]); out.between = at([zoom, { x: 4, y: 440, w: 180, h: 150 }]);
 """
     )
     assert out["beside"] < out["free"] and out["beside"] > 0
+    assert out["between"] < -60, "nor a piece of it between those and the key"
 
 
 def test_how_many_notes_are_linked_stands_in_the_panel_and_is_the_way_down_to_them():

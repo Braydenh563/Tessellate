@@ -674,8 +674,10 @@
     const middle = view.sx(c.x) - w / 2;
     //: Nor under what stands on the sky (`bars`: a phone's zoom buttons lay over the last category's name).
     const y = view.sy(c.y + c.ry);
-    const under = view.bars?.find((bar) => bar.x > w && middle < bar.x + bar.w && middle + w > bar.x && y + 24 > bar.y && y < bar.y + bar.h);
-    if (under) return Math.min(middle, under.x - w);
+    const covers = (at) => view.bars?.find((bar) => at < bar.x + bar.w && at + w > bar.x && y + 24 > bar.y && y < bar.y + bar.h);
+    const under = covers(middle);
+    //: Beside it, or, with no room there either (the key open), not in pieces between the two.
+    if (under) return under.x > w && !covers(under.x - w) ? under.x - w : -2 * w;
     const [from, to] = c.left === undefined ? [middle, middle] : [view.sx(c.left) + 2, view.sx(c.right) - w - 2];
     const at = to < from ? (from + to) / 2 : Math.min(to, Math.max(from, middle));
     //: Nor by the edge of what is in the open, while any of its own stars could be: past that it goes with them.
