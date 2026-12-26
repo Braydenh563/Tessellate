@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A companion redrawn while it rests (the screensaver ending, on a busy machine) is let go: it no longer stays in memory, and the new figure's loops rest with it.
 - Companions: never resting over a chat message or, on a phone, over Send (it sinks behind the bar instead), and at the largest size their head is no longer cut by the window's edge.
 - A date in another year shows its year everywhere (cards, reminders, timeline, chat answers), a reminder years away says "in 4 years", and the calendar import says what came in and what was left out in whole sentences.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.

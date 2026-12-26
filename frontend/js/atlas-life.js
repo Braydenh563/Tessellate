@@ -622,10 +622,10 @@
       //: **Resting, the beat ends** (L184: 17.6 to 42 ms a minute of beats that drew nothing). Input calls the waker; a
       //: class, a pose or a mood wakes it through the rig's observer (`atlasRigWake`, `atlasTailWake`).
       if (atlasTailCalm.resting(box, tail.state)) {
-        atlasTailCalm.rest.wake.add((tail.wake ||= () => {
+        atlasTailCalm.rest.wake.add((tail.wake ||= Object.assign(() => {
           atlasTailCalm.rest.wake.delete(tail.wake);
           atlasTailWake(box);
-        }));
+        }, { box })));
         return;
       }
       tail.raf = setTimeout(() => atlasTailFrame(tail, performance.now()), ATLAS_TAIL_REST_BEAT_MS);
@@ -826,11 +826,15 @@
       atlasTailCalm.flat?.soon(box.closest("#nm-buddy"));
     } else if (resting && r.held) {
       //: A spell begun or ended while resting replaced loops by its CSS: the ones its end brought back start running.
+      //: A figure redrawn during the rest (L-general-8556) is let go: its loops and wakers held the whole of it, and the new one's ran on.
+      const redrawn = r.held.some(r.gone);
+      if (redrawn) r.held = r.held.filter((a) => !r.gone(a));
+      r.wake?.forEach((wake) => wake.box?.isConnected === false && r.wake.delete(wake));
       const host = box.closest("#nm-buddy, #desk-pet");
       const now = acts(host);
       //: A gesture over, the eased looks it held play on (not frozen mid-crossfade, L-general-1780); the endless loops stay held.
       if (!host.hasAttribute?.("data-board-moving")) r.held = r.held.filter((a) => !a.transitionProperty || a.effect?.getComputedTiming().iterations === Infinity || (a.play(), false));
-      if (now !== r.heldActs) {
+      if (now !== r.heldActs || redrawn) {
         r.heldActs = now;
         const fresh = loops(host, host.hasAttribute?.("data-board-moving"));
         for (const a of fresh) a.pause();
@@ -844,12 +848,13 @@
     }
     return resting;
   };
+  atlasTailCalm.rest.gone = (a) => a.effect?.target?.isConnected === false;
   atlasTailCalm.rest.acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
   //: Whether `sync` would ask for or start animations now: each such question settles the page's style first.
   atlasTailCalm.rest.asks = (box, state) => {
     const r = atlasTailCalm.rest;
     if (atlasTailCalm.resting(box, state) !== !!r.held) return true;
-    return !!r.held && r.acts(box.closest("#nm-buddy, #desk-pet")) !== r.heldActs;
+    return !!r.held && (r.acts(box.closest("#nm-buddy, #desk-pet")) !== r.heldActs || r.held.some(r.gone));
   };
   //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass restyled its
   //: two loops too (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll holds it (`.is-held`) until the pointer
