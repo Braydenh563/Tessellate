@@ -75,7 +75,10 @@ function pushEntriesPutUndo(label, changes, after) {
       for (const change of key === "after" ? [...changes].reverse() : changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
     } catch (error) {
       if (error.detail?.code !== "edit_conflict") throw error;
-      throw Object.assign(new Error(`Not ${key === "before" ? "undone" : "redone"}: the note was edited since.`), { refused: true });
+      const said = `Not ${key === "before" ? "undone" : "redone"}: the note was edited since.`;
+      //: A refusal by design, so its notice offers no log or report (status.js).
+      toast.refused.add(said);
+      throw Object.assign(new Error(said), { refused: true });
     }
     await refreshEntries(changes.map((change) => change.id)).catch(() => {});
     await after?.(key);

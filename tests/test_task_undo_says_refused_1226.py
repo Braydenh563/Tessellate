@@ -56,7 +56,7 @@ def test_the_tasks_views_undo_and_redo_send_the_hash_of_the_text_they_replace():
 def test_a_refused_undo_says_so_and_leaves_the_stack():
     put = _function(frontend_text("undo-kit.js"), "function pushEntriesPutUndo(")
     out = _node(
-        "let step; const pushUndo = (label, undo, redo) => (step = { undo, redo }); const refreshEntries = async () => {};\n"
+        "let step; const pushUndo = (label, undo, redo) => (step = { undo, redo }); const refreshEntries = async () => {}; const toast = { refused: new Set() };\n"
         "const api = async () => { throw Object.assign(new Error('x'), { status: 409, detail: { code: 'edit_conflict' } }); };\n"
         f"{put}\n"
         "pushEntriesPutUndo('x', [{ id: 1, before: {}, after: {} }]);\n"
