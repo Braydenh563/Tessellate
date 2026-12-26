@@ -1,4 +1,4 @@
-"""The offline reference: what a word means, what a thing is, a country's facts, with no model and no network (L-chat-3671).
+"""The offline reference: what a word means, what a thing is, a country's facts, with no model and no network (L-chat-8402).
 
 Three files made by `scripts/build_reference.py` and shipped with the app: WordNet's senses of about 38,000 words, the
 openings of about 12,800 Simple English Wikipedia articles, and Wikidata's country facts. Nothing here is the person's:
@@ -129,3 +129,46 @@ def country(name: str) -> tuple[str, dict] | None:
 WORD_CREDIT = "*From the built-in dictionary (WordNet), not your notes.*"
 COUNTRY_CREDIT = "*General knowledge, not from your notes: Wikidata, as the app shipped.*"
 PEOPLE_CREDIT = "*General knowledge, not from your notes: Wikidata and the UN's World Population Prospects 2024.*"
+
+
+@functools.lru_cache(maxsize=1)
+def phrases() -> dict:
+    """The phrasebook: everyday phrases, each in every language it holds."""
+    return json.loads((Path(__file__).parent / "data" / "general_phrases.json").read_text(encoding="utf-8"))
+
+
+@functools.lru_cache(maxsize=1)
+def _said_abroad() -> dict[str, tuple[str, str]]:
+    held, table = phrases(), {}
+    for phrase, words in held["phrases"].items():
+        for language, word in zip(held["languages"], words):
+            for form in re.split(r"\s*[/(,]\s*|\)", word or ""):
+                if form.strip():
+                    table.setdefault(form.strip(" ?.¿¡").lower(), (language, phrase))
+    return table
+
+
+def foreign(said: str) -> str | None:
+    """"what does gracias mean": the phrasebook read from the other side."""
+    held = _said_abroad().get(said.strip(" ?.\"'“”").lower())
+    return f"“{said[:1].upper()}{said[1:]}” is {held[0]} for **{held[1]}**." if held else None
+
+
+@functools.lru_cache(maxsize=1)
+def _capitals() -> dict[str, str]:
+    return {str(city).lower(): str(city) for row in countries().values() for city in [row.get("capital")] if city}
+
+
+def name_of(said: str) -> str:
+    """A place or a person's name with its capitals ("eiffel tower" is "Eiffel Tower"); "" for a common word."""
+    if found := country(said):
+        return found[0] if len(found[0].split()) == len(said.split()) else ""
+    if said in _capitals():
+        return _capitals()[said]
+    held = article(said, mend=False)
+    if held is None or held.title.lower() != said or held.title == said:
+        return ""
+    words = held.title.split()
+    if len(words) > 1:
+        return held.title if all(w[0].isupper() for w in words) else ""
+    return "" if senses(said)[0] == said or re.search(rf"\b{re.escape(said)}\b", held.text) else held.title

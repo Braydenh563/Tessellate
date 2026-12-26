@@ -1,8 +1,60 @@
 {
  "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
  "cards": [
-{"said": "^(?:you'?re|youre|ur|u r|you are) (?:(?:just |really |so |the |a |an |absolutely |such a )+)?(?:best|awesome|amazing|great|brilliant|legend|star|lifesaver|genius|helpful|smart|wonderful|incredible)[\\s!.]*$", "answers": ["Thank you, that's kind. What's next?", "That's good to hear. I'm here for the next one.", "Thanks. You asked it well, which is half of it."]},
-{"said": "^(?:that|this|it|you) (?:didn'?t|did not|wasn'?t|was not|isn'?t|is not|weren'?t|are not|aren'?t) (?:really |very |at all )?(?:help(?:ful|ing|ed)?|useful)(?: at all| me)?[\\s!.]*$", "answers": ["Sorry about that. Which part missed: was it the wrong subject, too little, or not what you meant? Say it in other words and I'll have another go.", "Sorry, that one missed. Tell me what you were hoping for, in a few words, and I'll try again."]},
+  {
+   "said": "\\b(?:i (?:just |have |'?ve )?(?:got|been|was) (?:dumped|ghosted)|(?:he|she|they|my (?:boyfriend|girlfriend|partner|ex|husband|wife)) (?:just )?(?:dumped|left|broke up with|cheated on) me|we (?:just )?broke up|(?:my|a) (?:breakup|break-up)|i'?m heartbroken)\\b",
+   "answers": [
+    "I'm sorry. That hurts, and it's allowed to hurt.\n\nFor tonight, keep it small: eat something, tell one person you trust, and put your phone out of reach so you don't write to them at 2am. You don't have to understand it yet.\n\nDo you want to talk about what happened, or would a distraction help more?",
+    "I'm really sorry. Being left knocks the air out of you, whatever the reasons were.\n\nNothing needs deciding today. Let a friend sit with you, sleep if you can, and leave the messages unsent until morning.\n\nWhat's the hardest bit right now?"
+   ],
+   "asks": [
+    "How do I get over a breakup"
+   ]
+  },
+  {
+   "said": "\\b(?:can'?t|cannot|cant|can not) (?:stop|quit) (?:over ?thinking|thinking|worrying)\\b|\\b(?:i'?m|im|i keep|always|i) (?:over ?thinking|over ?think)\\b|\\bmy (?:mind|brain|head) (?:won'?t|wont|will not) (?:stop|shut up|switch off|slow down)\\b",
+   "answers": [
+    "That's exhausting. Going round and round feels like solving it, but it's mostly the same three thoughts taking turns.\n\n1. Write them down, all of them, as they come. On paper they stop needing to be held.\n2. Mark the ones you can do something about, and give each one small next step.\n3. For the rest, pick a time tomorrow to worry about them, 15 minutes, and send them there when they turn up early.\n\nThen do something with your hands: wash up, walk, shower. What is it circling around?"
+   ],
+   "asks": [
+    "How do I calm down quickly",
+    "Help me make a decision"
+   ]
+  },
+  {
+   "said": "\\b(?:can'?t|cannot|cant|can not|couldn'?t|unable to) (?:get to |fall a?|fall back to )?sleep\\b|\\b(?:i'?m|im) (?:wide |still )?awake\\b.*\\b(?:am|night|sleep)\\b|\\bwhy can'?t i sleep\\b",
+   "answers": [
+    "That's miserable, especially when you can hear the clock.\n\n1. If you've been lying there more than 20 minutes, get up. Sit somewhere dim with something dull until you feel sleepy, then go back.\n2. Turn the clock away and leave your phone in another room.\n3. If your head is busy, write tomorrow's list on paper so you can stop holding it.\n4. In bed, breathe in for four and out for six, and let your jaw and shoulders go loose.\n\nOne bad night is survivable: get up at your usual time, and tonight will be easier. If it goes on for more than a few weeks, a doctor can help."
+   ],
+   "asks": [
+    "How do I sleep better"
+   ]
+  },
+  {
+   "said": "\\bproud of (?:myself|me)\\b|\\bi (?:just |finally |actually )?(?:ran|finished|completed|managed|did|swam|climbed|cycled|baked|built|wrote|quit) (?:.{2,60}) (?:for the first time|my first)\\b|\\bi (?:just |finally )?(?:ran|finished|completed) my first\\b",
+   "answers": [
+    "You should be. A first is the hardest one there is, because until then you're only guessing that you can.\n\nWrite down how it felt while it's fresh. What made the difference this time?",
+    "Well done, that's a real one. You set out to do it and you did it.\n\nEnjoy it for a bit before you think about the next. How do you feel?"
+   ],
+   "asks": [
+    "What should I aim for next"
+   ]
+  },
+  {
+   "said": "^(?:you'?re|youre|ur|u r|you are) (?:(?:just |really |so |the |a |an |absolutely |such a )+)?(?:best|awesome|amazing|great|brilliant|legend|star|lifesaver|genius|helpful|smart|wonderful|incredible)[\\s!.]*$",
+   "answers": [
+    "Thank you, that's kind. What's next?",
+    "That's good to hear. I'm here for the next one.",
+    "Thanks. You asked it well, which is half of it."
+   ]
+  },
+  {
+   "said": "^(?:that|this|it|you) (?:didn'?t|did not|wasn'?t|was not|isn'?t|is not|weren'?t|are not|aren'?t) (?:really |very |at all )?(?:help(?:ful|ing|ed)?|useful)(?: at all| me)?[\\s!.]*$",
+   "answers": [
+    "Sorry about that. Which part missed: was it the wrong subject, too little, or not what you meant? Say it in other words and I'll have another go.",
+    "Sorry, that one missed. Tell me what you were hoping for, in a few words, and I'll try again."
+   ]
+  },
   {
    "said": "\\b(?:nervous|scared|anxious|worried|terrified|stressed) (?:about|for|of) (?:my |the |a |an |this )?(?:\\w+ )?(?:presentation|speech|talk|interview|exam|test|date|performance|audition|meeting)\\b",
    "answers": [
