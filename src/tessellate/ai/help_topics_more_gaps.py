@@ -647,8 +647,9 @@ def _scenes_said(**named: str) -> str:
     lines = []
     for group, said in named.items():
         names = [scene["name"] for scene in screensaver_asks.SCENES.values() if scene["group"] == group]
-        for start in range(0, len(names), 12):
-            lines.append(f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n")
+        lines.extend(
+            f"- {'And' if start else said}: {', '.join(names[start : start + 12])}.\n" for start in range(0, len(names), 12)
+        )
     return "".join(lines)
 
 

@@ -7760,8 +7760,16 @@ def test_a_worded_button_stands_on_a_fill_or_is_a_blue_link() -> None:
     tier = next(body for selector, body in _rules(forms) if selector.startswith(":where(.card) button.ghost:where(:not(:is(dialog") and "button.ghost.quiet" in selector)
     assert "background: var(--btn-fill)" in tier and "color: var(--ink)" in tier, "the quiet tier lost its fill"
     fills = re.findall(r"--btn-fill:\s*([^;]+);", "\n".join(css_all.values()))
-    shares = [re.fullmatch(r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)", fill) for fill in fills]
-    assert fills and all(shares) and all(int(share[1]) >= 8 for share in shares), f"a fill too faint to see: {fills}"
+    #: On a light page's glass over a background the ink's share was a grey patch (the owner, 2026-12-26), so there the fill
+    #: is a brighter place in the pane: white, by half or more. A mix of the two is held to both.
+    ink = r"color-mix\(in srgb, var\(--ink\) (\d+)%, transparent\)"
+    white = r"rgba\(255, 255, 255, (0\.\d+)\)"
+    for fill in fills:
+        inks, whites = re.findall(ink, fill), re.findall(white, fill)
+        rest = re.sub(rf"{ink}|{white}|color-mix\(in srgb, |var\(--solid\)|[ ,)]", "", fill)
+        assert not rest and (inks or whites), f"a fill of something else: {fill}"
+        assert all(int(share) >= 8 for share in inks) and all(float(share) >= 0.5 for share in whites), f"a fill too faint to see: {fill}"
+    assert re.fullmatch(ink, fills[0]), "at rest the fill is the look's own ink"
     offenders = []
     for name, css in css_all.items():
         for selector, body in _rules(css):

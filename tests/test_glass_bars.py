@@ -14,6 +14,9 @@ from tests._app_js import frontend_text
 
 CSS = Path("frontend/css/glass-bars-lazy.css").read_text(encoding="utf-8")
 RULES = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
+#: Its colours are in the themes' sheet, with the page's others.
+COLOURS = re.sub(r"/\*.*?\*/", "", Path("frontend/css/05-sidebars-themes.css").read_text(encoding="utf-8"), flags=re.S)
+OVER_ART = ':root[data-bg-art="on"]:not([data-glass="off"]):not([data-contrast="on"])'
 
 
 def test_every_rule_waits_for_glass_and_steps_back_for_high_contrast():
@@ -125,13 +128,13 @@ def test_frosted_is_paler_than_thick_in_the_dark():
 
 def test_light_glass_over_a_background_is_bright_glass():
     """The owner, 2026-12-26: "I dont like the look of the baclgrounds and glass aesthetic on the light theme"."""
-    light = RULES.split('&[data-bg-art="on"]:not([data-mode="dark"]) {')[1]
+    light = COLOURS.split(OVER_ART + ':not([data-mode="dark"]) {')[1]
     assert "--glass-filter: blur(var(--glass-blur)) saturate(135%) brightness(1.06)" in light
-    fields = re.search(r'&\[data-bg-art="on"\]:not\(\[data-mode="dark"\], (.*?)\) \{(.*?)\}', RULES, re.S)
+    fields = re.search(re.escape(OVER_ART) + r':not\(\[data-mode="dark"\], (.*?)\) \{(.*?)\}', COLOURS, re.S)
     assert fields[1] == "[data-flat]", "every flat palette keeps its own panes, not only the first three"
     assert "--glass-border:" in fields[2] and "--glass-border:" not in light.split("}")[0], "and its own borders"
     assert "--field-inset: rgba(255, 255, 255" in fields[2] and "--btn-fill: rgba(255, 255, 255" in fields[2]
-    assert "--solid: clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)" in RULES, "solid at full Opacity"
+    assert "--solid: clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%)" in COLOURS, "solid at full Opacity"
     assert re.search(r'&\[data-bg-art="on"\] \.dash-head \{\s*backdrop-filter: var\(--glass-filter\)', RULES)
 
 
