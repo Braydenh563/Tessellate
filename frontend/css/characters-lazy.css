@@ -357,12 +357,12 @@ svg.nm-figure .nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }
 #nm-buddy:not([data-atlas-figure]):is([data-pose="hang"], .nm-buddy-dragging, .nmb-act-stretch, .nmb-act-yawn, .nmb-act-cheer)
   .nm-figure .nmb-arm-r.nmc-tailarm.nmk { opacity: 0; }
 /* A claw, a tail, a tentacle and a sloth's long arm have their own way with every act a pair of arms is turned for: a share of the angle
-   (`swing`, avatars-kinds.js), about their own root, and a wag where a hand would wave. The whole turn laid them over the face. `--nmd-own` is
-   set only while an act holds the arms (companion-doings-lazy.css), so nothing stays half raised after it.
+   (`swing`, avatars-kinds.js), about their own root, and a wag where a hand would wave. The whole turn laid them over the face. The
+   angle is read only while an act holds the arms (companion-doings-lazy.css), so nothing stays half raised after it.
    The id twice, since some eighty rules turn an arm. */
 #nm-buddy#nm-buddy:not([data-atlas-figure]) .nm-figure .nmb-arm.nmc-ownswing {
   animation: none;
-  transform: rotate(var(--nmd-own));
+  transform: none;
 }
 :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"])
   #nm-buddy#nm-buddy:not([data-atlas-figure]):is(.nmb-act-wave, .nmb-act-wavepointer, .nmb-act-dance, .nmb-act-clap, .nmb-act-cheer) .nm-figure .nmb-arm.nmc-ownswing {

@@ -164,7 +164,7 @@ def test_a_claw_a_tail_and_a_long_arm_have_their_own_way_with_an_act(kinds) -> N
     assert ".nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }" in css
     assert ".nmb-arm.nmc-ownswing {" in css and ".nmc-raised.nmc-ownswing" in css
     # Set only while an act holds the arms, so nothing stays half raised after it.
-    assert "--nmd-own: var(--nmd-a);" in (ROOT / "frontend" / "css" / "companion-doings-lazy.css").read_text(encoding="utf-8")
+    assert "#nm-buddy#nm-buddy &.nmc-ownswing { transform: rotate(var(--nmd-a)); }" in (ROOT / "frontend" / "css" / "companion-doings-lazy.css").read_text(encoding="utf-8")
     wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
     holds = wear[wear.index("function nmHolds") : wear.index("const nmWingGrown")]
     assert "nmHandArt(ctx" in holds
