@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 183 | 4 | 8 | 66 | 187 |
+| general | 0 | 81 | 1 | 5 | 17 | 82 |
+| all | 0 | 184 | 4 | 8 | 66 | 188 |
 
 ## Dispatch
 
@@ -153,6 +153,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6365** `general` open, L: Deep audits, again and again, until a round finds nothing. From owner, 2026-12-26. Evidence: After the open rows: "the full suite of deep audits with bot opus and sonnet5.6 again, then fix all the findings. and then Ill want to do that again until there is nothing left to find and no issues left". The deep-audit skill; ensure full functionality of everything
 - [ ] **L-general-6366** `general` open, L: Speed by flame graph: rank where the time goes, fix the worst, measure each. From owner, 2026-12-26. Evidence: Owner sent a reel's method: py-spy or cProfile for the server, a performance trace for the page, pytest --durations and job timings for CI (80 min); a ranked list; one bottleneck an agent, looking for 10 times and not 10%; every change benchmarked before and after and kept only if the number moved. "speed up everuthing" Server half read 2026-12-26 at 2,000 notes: 237 read routes timed; of the 31 timed again right after a save all but three are under 160 ms (tidy 622, projection 364, duplicates 266, kept until the next write); a save 54 to 37 ms (repeat check). No 10 times left there: the page and CI are what is left.
 - [ ] **L-general-6367** `general` open, L: Free-roam agents, Opus and Sonnet, left to their own devices. From owner, 2026-12-26. Evidence: "free roam opus and sonnet agents that are left to their own devices to do whatever they want with the repo". Own branch each, an open brief, reviewed before a merge; no feature removed
+- [ ] **L-general-6462** `general` open, S: The companion window's put-back-on-top call is never made. From slop audit 2026-12-26 (L-general-6364). Evidence: reassert in core/overlay/host.py:225 and x11.py:428 posts topmost and has no caller in src or tests. Find out whether the companion's window can lose its place on top (Windows, X11) and nothing puts it back: call it there with a test, or remove it.
 
 ## Owner calls
 
