@@ -1861,7 +1861,7 @@
   background-image: var(--lanes-image);
   background-position: var(--lanes-place);
   background-repeat: no-repeat;
-  background-size: 4px 100%;
+  background-size: 3px 100%;
   pointer-events: none;
 }
 :root[data-design="blend"] #timeline-feed .is-ahead::before {
@@ -1938,7 +1938,8 @@
   border-color: var(--ink);
 }
 /* One kind of switch: the chosen word is solid, wherever a few choices stand in a row. */
-:root[data-design="blend"] .seg {
+:root[data-design="blend"] .seg.seg {
+  border-radius: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -4270,23 +4271,11 @@
   }
 }
 @media (max-width: 599.98px) {
-  /* A picture in a list shows itself, small, at the row's end; every row has its rule. */
+  /* Every row has its rule. */
   :root[data-design="blend"] #library-view-documents .library-list > .library-card.library-card.library-card {
     position: relative;
     border-top: 1px solid var(--line);
     padding-top: 0.5rem;
-  }
-  :root[data-design="blend"] #library-view-documents .library-list > .library-card.library-image > .library-card-thumb.library-card-thumb {
-    display: block;
-    position: absolute;
-    top: 50%;
-    right: 3.25rem;
-    translate: 0 -50%;
-    width: 3.5rem;
-    aspect-ratio: 4 / 3;
-    height: auto;
-    object-fit: cover;
-    border-radius: var(--radius-sm);
   }
   :root[data-design="blend"] .library-list .library-card-tick:not(:checked) {
     opacity: 0.7;
@@ -5234,7 +5223,7 @@
     order: 2;
   }
 }
-@media (min-width: 600px) and (max-width: 899.98px) {
+@media (min-width: 600px) and (max-width: 1099.98px) {
   :root[data-design="blend"] #tab-library .dock :is(button, .dock-title) {
     white-space: nowrap;
   }
@@ -5259,7 +5248,7 @@
     --lane-step: 9px;
   }
   :root[data-design="blend"] #timeline-feed :is(.timeline-bucket-head, .timeline-row)::before {
-    background-size: 3px 100%;
+    background-size: 2px 100%;
   }
 }
 @media (max-width: 1099.98px) {
@@ -5336,10 +5325,12 @@
 :root[data-design="blend"] .blend-beside:has(> .blend-none:only-child) {
   display: none;
 }
-@media (min-width: 600px) and (max-width: 899.98px) {
-  :root[data-design="blend"] #tab-timeline .dock .dock-search,
-  :root[data-design="blend"] #tab-timeline .dock .dock-search input {
-    width: 8rem;
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #tab-timeline .dock .dock-search.dock-search {
+    flex: 1 1 8rem;
+    width: auto;
+    min-width: 8rem;
+    max-width: 16rem;
   }
   :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock {
     column-gap: 0.35rem;
@@ -5347,7 +5338,7 @@
 }
 @media (min-width: 1100px) {
   :root[data-design="blend"] #timeline-feed .timeline-row.timeline-row[data-key] {
-    grid-template-columns: 6rem minmax(0, 40rem) minmax(max-content, 1fr);
+    grid-template-columns: 6rem minmax(0, 27rem) minmax(max-content, 1fr);
   }
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
@@ -5420,10 +5411,13 @@
 :root[data-design="blend"] .note-page-list .meeting-card.meeting-open > .meeting-glance {
   color: var(--muted);
 }
-/* The row being read has no strip over its date (its page has the actions), so its date stays. */
+/* No row has a strip over its date here (its page has the actions), so the date stays under the pointer. */
 @media (min-width: 820px) {
   :root[data-design="blend"] #entry-list.is-rows.is-rows > li.is-open-note.is-open-note:not(:has(textarea)) > .entry-meta.entry-meta > .entry-date.entry-date {
     display: block;
+  }
+  :root[data-design="blend"] #entry-list#entry-list > li:not(:has(textarea)) > .entry-meta > .entry-date {
+    visibility: visible;
   }
 }
 :root[data-design="blend"] :is(.blend-page-list, .note-page-list) .note-heading {
@@ -5801,26 +5795,49 @@
     text-overflow: ellipsis;
   }
 }
-/* The narrowest phones, and any phone with its text made large. */
-@media (max-width: 359.98px) {
+/* The narrowest phones, and any phone with its text made large, give up air and pictures before words. */
+@media (max-width: 599.98px) {
   :root[data-design="blend"] #top-bar {
-    gap: 0;
-    padding-inline: 0.25rem;
+    gap: clamp(0px, 100vw - 22.5rem, 0.5rem);
+    padding-inline: clamp(0.25rem, 100vw - 21.75rem, 0.75rem);
   }
   :root[data-design="blend"] #top-bar :is(.space-switcher-caret, .header-cluster-end > :empty) {
     display: none;
+  }
+  :root[data-design="blend"] #top-bar > .header-cluster-nav {
+    margin-left: clamp(-0.9rem, (100vw - 22.4rem) * 99, 0rem);
+  }
+  :root[data-design="blend"] #tab-reminders .notif-blocked.notif-blocked,
+  :root[data-design="blend"] #tab-timeline .timeline-daystrip-head.timeline-daystrip-head {
+    flex-wrap: nowrap;
+  }
+  /* The arrow's own point, not its box, stands at the page's edge. */
+  :root[data-design="blend"] #tab-timeline .timeline-daystrip-head.timeline-daystrip-head {
+    gap: 0;
+  }
+  :root[data-design="blend"] #timeline-days-earlier {
+    margin-left: -0.75rem;
+  }
+  :root[data-design="blend"] #tab-reminders .notif-blocked > .notif-say {
+    flex: 1 1 0;
+    min-width: 5.5rem;
+  }
+  :root[data-design="blend"] #tab-reminders .notif-blocked > .notif-how {
+    padding-inline: 0.6rem;
   }
   :root[data-design="blend"] #top-bar .header-controls {
     gap: 0;
   }
   :root[data-design="blend"] #top-bar .blend-title {
-    font-size: var(--text-base);
+    font-size: clamp(1rem, 5vw, var(--text-lg));
   }
   :root[data-design="blend"] #capture .capture-commit-row > button {
-    padding-inline: 0.6rem;
+    padding-inline: clamp(0.6rem, 100vw - 21.75rem, 0.8rem);
   }
   :root[data-design="blend"] #capture .capture-commit-row > button > i {
-    display: none;
+    max-width: clamp(0px, (100vw - 22.4rem) * 99, 1.5rem);
+    margin-right: clamp(-0.4rem, (100vw - 22.4rem) * 99, 0rem);
+    overflow: hidden;
   }
 }
 /* The greeting keeps no room for the menu that stands at the end of its line. */
@@ -5841,7 +5858,7 @@
     border-radius: 0;
   }
 }
-@media (max-width: 359.98px) {
+@media (max-width: 599.98px) {
   :root[data-design="blend"] .dash-head,
   :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
     gap: 0;
@@ -5849,9 +5866,6 @@
   :root[data-design="blend"] .dash-head :is(.dash-dock, .dock-actions) {
     flex: none;
     flex-wrap: nowrap;
-  }
-  :root[data-design="blend"] #dash-greeting.dash-greeting {
-    font-size: var(--text-base);
   }
 }
 /* The whole of a row that runs past the edge, at its end. */
@@ -5961,7 +5975,7 @@
 :root[data-design="blend"] .blend-page-bar > :is(.blend-made, .blend-edit) {
   white-space: nowrap;
 }
-@container blend-bar (max-width: 26rem) {
+@container blend-bar (width < 26rem) {
   :root[data-design="blend"] .blend-roomy {
     display: none;
   }
@@ -5987,7 +6001,7 @@
 :root[data-design="blend"] body:not([data-tab="notes"]) .blend-line > .blend-all.blend-all {
   display: none;
 }
-@media (max-width: 359.98px) {
+@media (max-width: 599.98px) {
   :root[data-design="blend"] #phone-tab-dock > button {
     flex: 1 1 auto;
     padding-inline: 0;
@@ -6000,9 +6014,459 @@
     white-space: normal;
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 1100px) {
   :root[data-design="blend"] #graph-card .dock .search-field {
     flex: 0 1 13rem;
     width: 13rem;
+  }
+}
+/* An empty box is empty: a tick drawn before the press says it is already chosen. */
+:root[data-design="blend"] :is(.library-card-tick, .doc-list-tick, .library-tile-tick, .select-check):not(:checked)::after {
+  content: none;
+}
+@media (min-width: 600px) and (hover: hover) {
+  :root[data-design="blend"] #library-grid.library-list .library-card-tick.library-card-tick {
+    translate: calc(-50% - 0.45rem) -50%;
+  }
+}
+/* A quiet button's words start where the text around it starts. */
+:root[data-design="blend"] #dash-submessage .dash-pattern-ask {
+  margin-left: -0.5rem;
+}
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #dash-customise {
+    margin-left: -1.05rem;
+  }
+}
+:root[data-design="blend"] #sheet-contact button.ghost:not(.icon-only) {
+  border-color: transparent;
+}
+/* A narrow window gives its width to the question: the length list gives way, and Ask stays in its corner. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] #tab-notes #ask.ask.card {
+    padding-inline: 0.25rem;
+  }
+  :root[data-design="blend"] .ask-controls .select-shell {
+    flex: 0 1 7rem;
+    width: 7rem;
+    min-width: 0;
+  }
+  :root[data-design="blend"] .ask-controls > #ask-btn {
+    margin-left: auto;
+  }
+}
+@media (max-width: 819.98px) {
+  :root[data-design="blend"] .ai-offline-note.ai-offline-note .ai-offline-split {
+    margin: 0 auto 0 0;
+  }
+  :root[data-design="blend"] .ai-offline-note.ai-offline-note .ai-offline-connect {
+    padding-left: 0;
+    text-decoration-line: underline;
+  }
+}
+/* === a phone has one head =============================================================================================== */
+/* Left to right: your spaces, back, where you are, Find, the menu, and what this page makes. A button floating over the
+   list hid the row under it, whatever the row was; in the head it covers nothing and never moves. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #top-bar .notif-wrap > #notif-btn,
+  :root[data-design="blend"] #top-bar .space-switcher-caret {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar .space-switcher-btn.space-switcher-btn {
+    width: 2.75rem;
+  }
+  :root[data-design="blend"] #top-bar .notif-wrap {
+    width: 0;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #top-bar.has-make {
+    padding-right: 3.75rem;
+  }
+  :root[data-design="blend"] .dock-fab.dock-fab.dock-fab {
+    top: calc(env(safe-area-inset-top, 0px) + 0.5625rem);
+    right: 0.75rem;
+    bottom: auto;
+    display: grid;
+    gap: 0;
+    place-content: center;
+    place-items: center;
+    width: 2.5rem;
+    min-width: 0;
+    height: var(--control-h-touch);
+    min-height: 0;
+    padding: 0;
+    border-radius: var(--radius);
+    box-shadow: none;
+    font-size: 0;
+    line-height: 0;
+    z-index: calc(var(--layer-dock) + 4);
+  }
+  :root[data-design="blend"] .dock-fab.dock-fab .ph {
+    display: block;
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  :root[data-design="blend"] .dock-fab.split-button.split-button > .split-button-main {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    border-radius: inherit;
+    font-size: 0;
+  }
+  :root[data-design="blend"] .dock-fab.split-button > :not(.split-button-main) {
+    display: none;
+  }
+  :root[data-design="blend"] #notes-new-note.dock-fab.bar-in-sight {
+    visibility: visible;
+  }
+  /* A month is one press on its name; the week under it said the same days again. */
+  :root[data-design="blend"] #timeline-daystrip-days {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-timeline .dock-arrange {
+    display: contents;
+  }
+  :root[data-design="blend"] #timeline-view-seg {
+    order: -3;
+    margin-right: auto;
+  }
+  :root[data-design="blend"] #timeline-kinds-menu {
+    order: -2;
+  }
+  :root[data-design="blend"] #timeline-options-menu {
+    order: -1;
+  }
+  :root[data-design="blend"] #tab-timeline .dock[data-dock-name] {
+    gap: 0.5rem 0;
+  }
+  :root[data-design="blend"] #tab-timeline .dock-find > .search-field {
+    flex: 1 1 60%;
+  }
+  :root[data-design="blend"] body:not(.blend-picking) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):not(:checked, .is-choosing *) {
+    display: none;
+  }
+  /* The page's "?" is in the head's menu; it keeps its place so its card opens from the head. */
+  :root[data-design="blend"] .tab-page :is(.dock, .blend-page-bar, .dash-dock) .graph-help-toggle.graph-help-toggle {
+    position: fixed;
+    top: 0.5rem;
+    right: 0.75rem;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+:root[data-design="blend"] #top-bar > .blend-word {
+  display: none;
+}
+:root[data-design="blend"] .blend-starts > button > span {
+  overflow: visible;
+  white-space: normal;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] body:not(.blend-picking) #library-view-documents .library-card:not(.library-image) > :is(.library-card-preview, .library-card-meta) {
+    margin-left: 0;
+  }
+  :root[data-design="blend"] .blend-starts > button {
+    grid-template-columns: 4.5rem 1fr;
+  }
+  :root[data-design="blend"] .blend-starts > button > span {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #timeline-jump-today {
+    order: 9;
+    margin-left: auto;
+  }
+  :root[data-design="blend"] #timeline-options > #timeline-year {
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+}
+/* On a phone the composer's tools are one line: what to add, who answers, and an arrow to send. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .chat-dock-controls > .chat-dock-controls-spacer {
+    display: none;
+  }
+  :root[data-design="blend"] .chat-dock-bar > #chat-send {
+    display: grid;
+    gap: 0;
+    place-content: center;
+    width: var(--target-min);
+    min-width: 0;
+    padding: 0;
+    font-size: 0;
+    line-height: 0;
+  }
+  :root[data-design="blend"] .chat-dock-bar > #chat-send::after {
+    content: "\e08e";
+    font: 1.25rem/1 "Phosphor";
+  }
+}
+/* While you are choosing, the bar that acts on what you chose is ink: the page is in another state, and says so once. */
+:root[data-design="blend"] .library-contextbar.selectbar.selectbar {
+  min-height: var(--control-h-row);
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  color: var(--ground);
+}
+:root[data-design="blend"] .library-contextbar.selectbar.selectbar .library-selected-count {
+  color: inherit;
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+:root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ground);
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item, :disabled):hover {
+  background: color-mix(in srgb, var(--ground) 18%, transparent);
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .library-contextbar.selectbar.selectbar {
+    flex-wrap: nowrap;
+    gap: 0;
+    padding-inline: 0.75rem 0;
+  }
+  :root[data-design="blend"] .library-contextbar.selectbar.selectbar > .library-contextbar-end {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-left: auto;
+  }
+}
+:root[data-design="blend"] .library-contextbar.selectbar.selectbar button.ghost:not(.menu-item) > .ph {
+  color: inherit;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .dock-fab.ghost.ghost.ghost {
+    background: var(--accent);
+    border: 0;
+    color: var(--on-accent);
+  }
+}
+/* What a row is stands at its start: a picture shows itself there, everything else its kind. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #library-view-documents .library-list > .library-card.library-card.library-card {
+    grid-template-columns: 2.5rem 0 minmax(0, 1fr) 2.75rem;
+  }
+  :root[data-design="blend"] #library-view-documents .library-list > .library-card .library-card-icon.library-card-icon {
+    grid-area: 1 / 1;
+    align-self: center;
+    font-size: 1.25rem;
+    line-height: 1;
+  }
+  :root[data-design="blend"] #library-view-documents .library-list > .library-card > .library-card-meta {
+    grid-column: 2 / 4;
+  }
+  :root[data-design="blend"] #library-view-documents .library-list > .library-image > .library-card-thumb.library-card-thumb {
+    display: block;
+    position: absolute;
+    grid-area: 1 / 1 / 4 / 2;
+    top: 0.25rem;
+    left: 0;
+    width: 2rem;
+    height: 2rem;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+  :root[data-design="blend"] :is(#library-view-documents .library-image, .blend-picking #library-view-documents .library-card) .library-card-icon.library-card-icon,
+  :root[data-design="blend"] .blend-picking #library-view-documents .library-image > .library-card-thumb.library-card-thumb {
+    display: none;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #library-grid.library-list > .library-image > .library-card-thumb.library-card-thumb {
+    grid-area: 1 / 1;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 0;
+  }
+  :root[data-design="blend"] #library-grid.library-list > .library-image .library-card-icon.library-card-icon {
+    visibility: hidden;
+  }
+  :root[data-design="blend"] #library-grid.library-list:is(.is-choosing, *) > .library-image:is(:hover, :focus-within, .is-choosing > *) > .library-card-thumb.library-card-thumb {
+    visibility: hidden;
+  }
+}
+/* A document is your own words, so it is set in their face, reading or writing; a code file stays in its own. */
+:root[data-design="blend"] .doc-serif:not(.doc-is-code) :is(#doc-preview, #doc-editor .cm-content, #doc-editor .cm-line:not([class*="cm-md-code"], [class*="cm-md-fence"])) {
+  font-family: var(--own-words);
+}
+:root[data-design="blend"] .doc-serif:not(.doc-is-code) #doc-preview :is(pre, code, kbd) {
+  font-family: var(--mono, monospace);
+}
+:root[data-design="blend"] #tab-documents #doc-view-seg.seg {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  gap: 0.25rem;
+}
+:root[data-design="blend"] #tab-documents #doc-view-seg.seg > button {
+  min-height: var(--target-min);
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-documents .doc-main > .doc-dock.dock.dock {
+    min-height: var(--bar);
+    align-items: center;
+  }
+}
+/* On a phone a document has one line of its own: its list, its name, writing or reading, and the rest. Back is the head's. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-documents .doc-main > .doc-dock.dock.dock {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
+  }
+  :root[data-design="blend"] #tab-documents .doc-dock > .dock-nav {
+    order: -1;
+  }
+  :root[data-design="blend"] #tab-documents .doc-dock > .doc-dock-identity.doc-dock-identity {
+    order: 0;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #tab-documents .doc-dock > .doc-actions.doc-actions {
+    flex: none;
+    width: auto;
+  }
+  :root[data-design="blend"] #tab-documents #doc-back {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-documents #doc-view-seg.seg {
+    gap: 0;
+  }
+  :root[data-design="blend"] #tab-documents #doc-view-seg.seg > button {
+    gap: 0;
+    width: var(--target-min);
+    padding: 0;
+    font-size: 0;
+  }
+  :root[data-design="blend"] #tab-documents #doc-view-seg.seg > button > .ph {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+}
+:root[data-design="blend"] #tab-documents .doc-view-cluster.doc-view-cluster {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .tabs-line.tabs-line > button:is(.active, [aria-selected="true"]) {
+  --tab-line: var(--ink);
+  border-bottom-color: var(--ink);
+  box-shadow: none;
+}
+:root[data-design="blend"] :is(#doc-prose-status, #doc-prose) .ph {
+  display: inline-block;
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] #tab-documents .doc-main > .doc-dock.dock.dock {
+    flex-wrap: nowrap;
+  }
+  :root[data-design="blend"] #tab-documents .doc-dock > .doc-dock-identity.doc-dock-identity {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #tab-documents .doc-dock > .doc-actions.doc-actions {
+    flex: none;
+    width: auto;
+  }
+}
+/* A page with a search of its own has that one box: Find anything keeps its glass and its keys beside it. */
+@media (min-width: 1100px) {
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) .blend-find {
+    width: auto;
+  }
+  :root[data-design="blend"] body:is([data-tab="library"], [data-tab="reminders"], [data-tab="timeline"], [data-tab="graph"]) .blend-find > :not(i, kbd) {
+    display: none;
+  }
+}
+/* The add button beside the box waits, quiet, until there is something in the box to add. */
+:root[data-design="blend"] #reminder-magic-row:has(> #reminder-magic:placeholder-shown) > #reminder-magic-add {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border-color: transparent;
+  color: var(--ink);
+}
+/* The line across the lanes says what it is. */
+:root[data-design="blend"] #timeline-feed .timeline-row.is-now > .timeline-row-when::before {
+  content: "Now";
+  position: absolute;
+  top: -0.7rem;
+  right: 0;
+  padding-left: 0.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.3;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] :is(#tab-timeline, #tab-reminders, #tab-library) .dock .dock-search.dock-search {
+    flex: 1 1 11rem;
+    width: auto;
+    min-width: 11rem;
+    max-width: 22rem;
+  }
+  /* The place you are in is said by its tile; heavier letters only pushed the word against the tile's edge. */
+  :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active .tab-label {
+    font-weight: 500;
+  }
+}
+/* The Dashboard's own controls end where its column ends, over the box, not in the middle of the bar. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] .dash-head > .dash-dock {
+    margin-left: auto;
+  }
+}
+/* A chosen part is underlined in ink wherever parts stand in a row. */
+:root[data-design="blend"] .tabs-line.tabs-line > button:is(.active, [aria-selected="true"])::after {
+  background: var(--ink);
+}
+@media (max-width: 599.98px) {
+  /* Capture is named by its tab; its own heading is for a reader of the page aloud. */
+  :root[data-design="blend"] #capture > .dock > .dock-identity > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] #capture > .dock.dock {
+    min-height: 0;
+    height: 0;
+    padding: 0;
+    border: 0;
+  }
+  /* The ways to begin are one line that slides, and the count stands with them. */
+  :root[data-design="blend"] #capture .capture-tools-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+  :root[data-design="blend"] #capture .capture-tools-row > button {
+    flex: none;
+  }
+  :root[data-design="blend"] #capture #entry-count:empty {
+    display: none;
+  }
+  /* Ask begins clear of the parts above it, and the notes' own bar starts at the page's edge. */
+  :root[data-design="blend"] #browse > .blend-room {
+    padding-top: 0.75rem;
+  }
+  :root[data-design="blend"] #browse > .blend-room ~ .dock.dock {
+    margin-inline: 0;
+    padding-inline: 0;
   }
 }

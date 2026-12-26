@@ -1376,7 +1376,9 @@ function relativeWhen(iso) {
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
   const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"] : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : [mins / 43200, "month"];
-  const value = Math.round(amount);
+  //: A day is a calendar one: two reminders on the same Monday are both "in 2 days", whatever the hour (blend, 2026-12-26).
+  const midnight = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const value = unit === "day" ? Math.abs(Math.round((midnight(when) - midnight(new Date())) / 86400000)) : Math.round(amount);
   const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
   return diff >= 0 ? `in ${label}` : `${label} ago`;
 }

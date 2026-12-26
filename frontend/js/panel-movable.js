@@ -101,6 +101,15 @@
     const south = zone === "bottom" || zone === "bl" || zone === "br";
     return { left: east ? sr - inset - w : sx + inset, top: south ? sb - inset - h : sy + inset, width: w, height: h };
   }
+  //: What the app's own bars take off `safe`. A bar runs along an edge: one that stands down the side takes its width, not
+  //: the window's height, and one drawn out of sight (one pixel, for a screen reader) takes nothing.
+  function panelSafeBars(safe, bar, foot, tabs, vw, ignore) {
+    const across = (r) => r && r.width > r.height;
+    const aside = (r) => r && r.height > r.width && r.left < vw / 2 && ignore !== "left";
+    if (across(bar)) safe.top = Math.max(safe.top, Math.round(bar.bottom));
+    if (across(foot)) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
+    for (const side of [bar, tabs]) if (aside(side)) safe.left = Math.max(safe.left, Math.round(side.right));
+  }
   //: The window minus the top bar, the status bar, a side tab rail, a sidebar
   //: and the panels docked to a side, read when a drag starts or a dock is
   //: fitted, never per move. `except` is the panel being placed; what it draws
@@ -122,13 +131,7 @@
     const bar = bars ? barBox("top-bar") : seen("top-bar");
     const foot = bars ? barBox("status-bar") : seen("status-bar");
     const tabs = seen("tab-bar");
-    //: A bar runs along an edge. One that stands down the side takes its width, not the window's height, and one drawn out
-    //: of sight (one pixel, for a screen reader) takes nothing.
-    const across = (r) => r && r.width > r.height;
-    if (across(bar)) safe.top = Math.max(safe.top, Math.round(bar.bottom));
-    else if (bar && bar.width < vw / 2 && ignore !== "left") safe.left = Math.max(safe.left, Math.round(bar.right));
-    if (across(foot)) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
-    if (tabs && tabs.height > tabs.width && tabs.left < vw / 2 && ignore !== "left") safe.left = Math.max(safe.left, Math.round(tabs.right));
+    panelSafeBars(safe, bar, foot, tabs, vw, ignore);
     const sides = [...document.querySelectorAll("aside.sidebar-panel")].filter((el) => !(except && el.contains(except)));
     const docked = [...document.querySelectorAll(".panel-movable-on")].filter((el) => el !== except && PANEL_STATE.get(el)?.dock);
     for (const el of [...sides, ...docked]) {

@@ -35,6 +35,21 @@ const blend = {
     parent?.appendChild(node);
     return node;
   },
+  //: **One watcher for the whole layer**: `act` gets the changes at `root` that its own options ask for.
+  watched: [],
+  watch(root, options, act) {
+    blend.watched.push({ root, options, act });
+    const all = blend.watched.filter((w) => w.root === root).map((w) => w.options);
+    const attributeFilter = all.flatMap((o) => o.attributeFilter || []);
+    blend.watcher ||= new MutationObserver(blend.changed);
+    blend.watcher.observe(root, { childList: all.some((o) => o.childList), subtree: all.some((o) => o.subtree), ...(attributeFilter.length ? { attributes: true, attributeFilter } : {}) });
+  },
+  changed(changes) {
+    for (const { root, options, act } of blend.watched) {
+      const mine = changes.filter((c) => (c.type === "childList" ? options.childList : options.attributeFilter?.includes(c.attributeName)) && (c.target === root || (options.subtree && root.contains(c.target))));
+      if (mine.length) act(mine);
+    }
+  },
   dayStart: (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()),
   dayGap: (a, b) => Math.round((blend.dayStart(b) - blend.dayStart(a)) / 86400000),
   clock: (d) => d.toLocaleTimeString([], { hour: "numeric", ...(d.getMinutes() ? { minute: "2-digit" } : {}), ...clockOptions() }),
@@ -157,6 +172,7 @@ blend.shell = () => {
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
+    afterFrames(blend.shell.phoneHead, 1);
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
@@ -172,6 +188,28 @@ blend.shell = () => {
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
     document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + everyPart.offsetWidth + 32}px`);
     if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
+  };
+  //: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
+  const word = (id, press) => {
+    const b = blend.el("button", "blend-word hidden");
+    Object.assign(b, { id, type: "button", tabIndex: -1 });
+    b.addEventListener("click", press);
+    $("top-bar").append(b);
+    return b;
+  };
+  const ask = () => [...document.querySelectorAll(".tab-page:not(.hidden) .graph-help-toggle")].find((b) => b.offsetWidth && b.closest(".dock, .blend-page-bar, .dash-dock"));
+  const help = word("blend-help", () => setTimeout(() => ask()?.click()));
+  //: A list is for reading until you say you are choosing: its tick boxes come with this, and with the first tick.
+  const pick = word("blend-select", () => {
+    if (!document.body.classList.toggle("blend-picking")) for (const box of document.querySelectorAll(".tab-page:not(.hidden) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked")) box.click();
+    blend.shell.phoneHead();
+  });
+  blend.shell.phoneHead = () => {
+    if (blend.wide.matches) return;
+    help.classList.toggle("hidden", !ask());
+    pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
+    pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
+    $("top-bar").classList.toggle("has-make", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth));
   };
   blend.shell.show = (tab, row = side) => {
     if (!tab?.offsetWidth || row.scrollWidth <= row.clientWidth) return;
@@ -201,10 +239,9 @@ blend.shell = () => {
     blend.shell.place();
   };
   blend.shell.fit();
-  const parted = new MutationObserver(() => blend.shell.place());
-  for (const id of ["library-subtabs", "notes-subtabs"]) parted.observe($(id), { subtree: true, attributes: true, attributeFilter: ["class"] });
-  parted.observe(document.body, { attributes: true, attributeFilter: ["class"] });
-  for (const id of ["library-view-whiteboard", "wb-canvas-view"]) $(id) && parted.observe($(id), { attributes: true, attributeFilter: ["class"] });
+  const parted = { attributes: true, attributeFilter: ["class"] };
+  for (const id of ["library-subtabs", "notes-subtabs"]) blend.watch($(id), { ...parted, subtree: true }, () => blend.shell.place());
+  for (const part of [document.body, $("library-view-whiteboard"), $("wb-canvas-view")]) part && blend.watch(part, parted, () => blend.shell.place());
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => afterFrames(blend.shell.fit, 1));
 };
@@ -681,7 +718,7 @@ blend.dashboard = async () => {
     page.querySelector(".dash-head").after(open, blend.box(), $("dash-submessage"));
     //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
     blend.two.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
-    new MutationObserver(() => blend.floor.sky()).observe($("dash-grid"), { childList: true });
+    blend.watch($("dash-grid"), { childList: true }, () => blend.floor.sky());
     observeSize(floor, { write: () => blend.dashboard.data && blend.floor(floor, blend.dashboard.data) });
   }
   const data = await blend.read();
@@ -1200,7 +1237,7 @@ blend.note.page = () => {
     blend.note(Number(li.dataset.id));
   });
   let jumped = typeof lastOpenedEntryId === "number" ? lastOpenedEntryId : null;
-  new MutationObserver(() => {
+  blend.watch(list, { childList: true }, () => {
     //: A note reached from elsewhere (a search, a link, the graph) is the page too: `flashEntry` says which.
     if (typeof lastOpenedEntryId === "number" && lastOpenedEntryId !== jumped) return blend.note((jumped = lastOpenedEntryId));
     if (blend.room.turned()) return;
@@ -1214,7 +1251,7 @@ blend.note.page = () => {
     const asked = li?.querySelector(".inline-action");
     if (asked && open) had?.remove(), open.append(asked);
     else if (had) blend.note(blend.note.id);
-  }).observe(list, { childList: true });
+  });
   return page;
 };
 blend.notes = () => {
@@ -1258,7 +1295,7 @@ blend.nameRow = (li) => {
   }
   if (!blend.offFirstLine(content)) content.classList.add("is-said");
 };
-blend.rows = new MutationObserver(() => {
+blend.rows = () => {
   $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
   if (!blend.two.matches) blend.room.turned();
   //: On a phone the editor fills the screen; saved or let go, it gives way to the note it was opened from.
@@ -1268,15 +1305,15 @@ blend.rows = new MutationObserver(() => {
   const back = blend.rows.of && !blend.wide.matches && document.querySelector(`#entry-list > li[data-id="${blend.rows.of}"]`);
   blend.rows.of = null;
   if (back && document.body.dataset.tab === "notes") back.click();
-});
+};
 //: On a phone a note reached from elsewhere (a search, a link, the map) opens as its page, as a tap on its row does.
-blend.reached = new MutationObserver((changes) => {
+blend.reached = (changes) => {
   if (blend.wide.matches) return;
   const li = changes.map((c) => c.target).find((n) => n.matches("li.is-opened:not(.is-editing)") && !n.dataset.reached);
   if (!li) return;
   li.dataset.reached = "";
   setTimeout(() => (delete li.dataset.reached, li.click()), 120);
-});
+};
 // --- Chat --------------------------------------------------------------------------------------------------------------
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
 //: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
@@ -1351,23 +1388,21 @@ blend.starts = async (empty) => {
   const box = blend.el("div", "blend-starts");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Try asking");
-  //: The heading and a row read as one sentence: "Ask Atlas about" "Launch risks". The whole question is what is sent.
-  const row = (subject, about, question, colour) => {
-    const b = blend.el("button", "", blend.el("b", "", subject), blend.el("span", "", about));
+  //: A row is the question it sends, word for word.
+  const row = (subject, question, colour) => {
+    const b = blend.el("button", "", blend.el("b", "", subject), blend.el("span", "", question));
     b.type = "button";
-    b.title = question;
     if (colour) b.style.setProperty("--subject", colour), b.classList.add("has-subject");
     b.addEventListener("click", () => sendChatMessage(question));
     box.append(b);
   };
-  if (due.length) row("This week", "what is due", "What's due this week?");
-  for (const [subject, own] of [...groups].filter(([name]) => name).sort((a, b) => b[1].length - a[1].length).slice(0, 7)) {
-    //: The newest with something still to tick is worth asking after; else the newest.
-    const last = own.at(-1);
+  if (due.length) row("This week", "What is due this week?");
+  for (const [subject, own] of [...groups].filter(([name]) => name).sort((a, b) => b[1].length - a[1].length).slice(0, 4)) {
+    //: The newest with something still to tick is worth asking after; else the subject itself.
     const open = own.slice(-6).reverse().find((n) => /\[ \]/.test(n.text || ""));
-    row(subject, open ? `what is left on ${open.name}` : last.name, open ? `What is left on ${open.name}?` : `What do I know about ${last.name}?`, categoryDotColour(subject));
+    row(subject, open ? `What is left on ${open.name}?` : `What do I know about ${subject}?`, categoryDotColour(subject));
   }
-  title.textContent = title.textContent.replace(/^(Explore your notebook|Chat) with (.+)$/, "Ask $2 about");
+  title.textContent = title.textContent.replace(/^(Explore your notebook|Chat) with (.+)$/, "Ask $2");
   title.after(box);
   empty.classList.add("has-starts");
 };
@@ -1393,7 +1428,7 @@ blend.chat = () => {
     }
     for (const msg of list.querySelectorAll(".msg.assistant")) blend.answer(msg);
   };
-  new MutationObserver(() => (soon ||= setTimeout(all, 150))).observe(list, { childList: true, subtree: true });
+  blend.watch(list, { childList: true, subtree: true }, () => (soon ||= setTimeout(all, 150)));
   for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) list.addEventListener(type, blend.cited);
   all();
 };
@@ -1459,8 +1494,13 @@ blend.timeline = async () => {
   mark();
   if (blend.timeline.on) return;
   blend.timeline.on = true;
+  //: On a phone Today stands with the month it brings you back to, and the year is one of the options.
+  if (!blend.wide.matches) {
+    $("timeline-days-later").after($("timeline-jump-today"));
+    $("timeline-options").prepend($("timeline-year").nextElementSibling || "", $("timeline-year"));
+  }
   const marking = { write: () => blend.timeline.mark() };
-  new MutationObserver(() => resizeNextFrame(marking)).observe(feed, { childList: true, subtree: true });
+  blend.watch(feed, { childList: true, subtree: true }, () => resizeNextFrame(marking));
 };
 blend.dark = () => document.documentElement.dataset.mode === "dark";
 
@@ -1475,8 +1515,7 @@ blend.named = (sheet) => {
   const list = new Intl.ListFormat("en", { type: "disjunction" }).format(names);
   parts.at(-1).after(blend.el("p", "blend-none", `Its notes hold nothing yet for ${list}.`));
 };
-blend.body = new MutationObserver(async (changes) => {
-  if (changes.some((c) => c.type === "attributes")) blend.arrive();
+blend.body = async (changes) => {
   const added = changes.flatMap((c) => [...c.addedNodes]);
   added.filter((n) => n.dataset?.sheet === "contact").forEach(blend.person);
   added.filter((n) => n.dataset?.sheet === "entity").forEach(blend.named);
@@ -1496,8 +1535,8 @@ blend.body = new MutationObserver(async (changes) => {
   if (card) blend.unfilled(card), blend.closer(card);
   beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(card, entry)));
   blend.level(list, beside, blend.name(entry));
-});
-blend.body.observe(document.body, { childList: true });
+};
+blend.watch(document.body, { childList: true }, (changes) => blend.body(changes));
 document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?.("#entry-list li[data-id]")?.dataset.id || blend.note.tapped), true);
 document.addEventListener("notebook-written", () => {
   blend.data = null;
@@ -1530,10 +1569,10 @@ blend.person = (host) => {
   body.prepend(about);
   if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
 };
-blend.people = new MutationObserver(() => blend.person($("library-view-contacts")));
+blend.people = () => blend.person($("library-view-contacts"));
 //: **A note's row in the Library is its first line, then what it goes on to say**: the app runs the two together as one bold
 //: name when a note has no title of its own.
-blend.library = new MutationObserver(() => {
+blend.library = () => {
   for (const name of $("library-grid").querySelectorAll(".library-note:not([data-named]) > .library-card-top > .library-card-title")) {
     const card = name.closest(".library-card");
     card.dataset.named = "";
@@ -1549,19 +1588,19 @@ blend.library = new MutationObserver(() => {
     said.prepend(rest.join(" · ").replace(/…$/, "") + " ");
     words.textContent = first;
   }
-});
+};
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
   return whenScriptsLoaded().then(() => {
     blend.arrive();
-    blend.body.observe(document.body, { childList: true, attributes: true, attributeFilter: ["data-tab"] });
+    blend.watch(document.body, { attributes: true, attributeFilter: ["data-tab"] }, () => blend.arrive());
     blend.keys();
-    blend.rows.observe($("entry-list"), { childList: true, subtree: true });
-    blend.reached.observe($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true });
+    blend.watch($("entry-list"), { childList: true, subtree: true }, blend.rows);
+    blend.watch($("entry-list"), { attributes: true, attributeFilter: ["class"], subtree: true }, blend.reached);
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
-    blend.library.observe($("library-grid"), { childList: true });
-    blend.people.observe($("library-view-contacts"), { childList: true, subtree: true });
+    blend.watch($("library-grid"), { childList: true }, blend.library);
+    blend.watch($("library-view-contacts"), { childList: true, subtree: true }, blend.people);
     blend.person($("library-view-contacts"));
   });
 };

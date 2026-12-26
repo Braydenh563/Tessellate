@@ -419,6 +419,8 @@ function finderRender() {
   let lastKind = null;
   //: "In Default space" under every row says nothing when every row says it (L-chat-959).
   const oneSpace = rows.length > 1 && /^In /.test(rows[0].where || "") && rows.every((row) => row.where === rows[0].where);
+  //: Where a hit lives, unless every note is in the one space.
+  const whereSaid = (hit) => (oneSpace || (sameSpace && / space$/.test(hit.where || "")) ? "" : hit.where);
   const groupHead = (hit) => {
     const head = document.createElement("p");
     head.className = "finder-group muted";
@@ -498,8 +500,7 @@ function finderRender() {
     //: things you could press, and two of them under every row turned the
     //: list into a field of badges. Reported with a screenshot.
     //: Where it lives first (L-general-179): the space, or the note a file hangs on.
-    const spaceSaid = sameSpace && / space$/.test(hit.where || ""); // every note is in the one space
-    const reasons = [spaceSaid || oneSpace ? "" : hit.where, ...(hit.explain || [])].filter(Boolean);
+    const reasons = [whereSaid(hit), ...(hit.explain || [])].filter(Boolean);
     if (reasons.length) {
       const why = document.createElement("span");
       why.className = "finder-why muted";

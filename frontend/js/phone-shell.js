@@ -732,7 +732,7 @@ initBottomTabBar();
 const PHONE_STATUS_ROWS = [
   { id: "status-forward", label: "ph:caret-right Forward" },
   { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
-  //: The blend's phone header keeps Back and hands Undo to this menu: with both, the menu itself was pushed off the edge.
+  //: The blend's phone header is where you are, Find and New: its Undo, Alerts and the page's own "?" are rows here.
   ...(document.documentElement.dataset.design === "blend" ? [{ id: "status-undo", label: "ph:arrow-counter-clockwise Undo" }] : []),
   { id: "status-redo", label: "ph:arrow-clockwise Redo" },
   { id: "status-task", label: "ph:gear Background tasks" },
@@ -744,6 +744,7 @@ const PHONE_STATUS_ROWS = [
   //: Local chip's verdict, row 1641).
   { id: "privacy-chip", label: "ph:shield-check Privacy record", live: true },
 ];
+if (document.documentElement.dataset.design === "blend") PHONE_STATUS_ROWS.unshift({ id: "notif-btn", label: "ph:bell Alerts" }, { id: "blend-select", label: "ph:check-square Select", live: true }, { id: "blend-help", label: "ph:question How this page works" });
 
 function initPhoneHeaderMore() {
   const home = document.querySelector("#top-bar .header-cluster-end");
@@ -1607,6 +1608,7 @@ const FAB_IDS = [
   "timeline-add",
   "notes-new-note",
   "reminders-new",
+  ...(document.documentElement.dataset.design === "blend" ? ["chat-new-head"] : []),
 ];
 
 function floatPrimaryActions(floating) {
@@ -1640,7 +1642,7 @@ function initPrimaryFab() {
   const query = window.matchMedia(PHONE_FAB);
   floatPrimaryActions(query.matches);
   query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
-  for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+  for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph", "chat"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 
 initPrimaryFab();

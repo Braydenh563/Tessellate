@@ -135,11 +135,13 @@
   }
 
   //: The one reader of typed dates and times: `{date, time}`, or a 422 with the words to say.
-  const dateFieldRead = (text, past = false, options = {}) => apiJson("/reminders/when", {
-    method: "POST",
-    body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), past }),
-    ...options,
-  });
+  function dateFieldRead(text, past = false, options = {}) {
+    return apiJson("/reminders/when", {
+      method: "POST",
+      body: JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset(), past }),
+      ...options,
+    });
+  }
 
   //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found.
   function dateFieldTyped(placeholder, take, past = false) {
