@@ -81,7 +81,7 @@ ROWS = [
     ("define mulch", r"layer of material", r"do not mention|“define”"),
     ("what is mulch", r"layer of material", r"do not mention"),
     # --- facts the notes hold, and small talk ---------------------------------
-    ("when is the dentist", r"21st", r""),
+    ("when is the dentist", r"21 October", r""),  # its date, told from the note's own day (2026-12-26)
     ("what is the harbor launch plan", r"14 November", r""),
     ("what are the three gates", r"beta feedback", r""),
     ("hello", r"\?|help|look|find|ask", r"couldn't find"),
