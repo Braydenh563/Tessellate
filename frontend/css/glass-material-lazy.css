@@ -58,7 +58,7 @@
 
 /* Accent words on a lit pane, or on an accent wash over one, read 3.9 to 4.1:1 in the dark: they lean to the ink, still in the accent. */
 :root:not([data-glass="off"]):not([data-contrast="on"]) :is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name) {
-  color: color-mix(in srgb, var(--accent-text) 60%, var(--ink));
+  color: color-mix(in srgb, var(--accent-text) 50%, var(--ink));
 }
 
 /* High contrast promises solid panels and no blur, so every tier that reads a token stops here. */
