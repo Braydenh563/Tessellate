@@ -17,6 +17,7 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.core import deps, first_line, zipread
 from tessellate.core.database import MediaUpload
 from tessellate.core.docexport import ASSET_DIR, BUNDLE_SOURCE
@@ -26,6 +27,8 @@ from tessellate.repo import uploads as uploads_repo
 #: The most pictures one document brings; a zip of thousands is an archive, not a document.
 MAX_PICTURES = 200
 NOT_ONE = "A zip here is a document with its pictures: one Markdown file at the top, pictures in assets."
+TOO_MANY = f"That zip holds more than {MAX_PICTURES} pictures."
+TOO_HEAVY = f"The pictures in that zip are larger than {bounds.FILE_TEXT_MAX // (1024 * 1024)} MB together."
 
 #: A link into `assets/`, its caption kept. Bounded, so a text of openers is read once.
 _ASSET_LINK = re.compile(
@@ -70,7 +73,7 @@ def _read(data: bytes, name: str, cap: int) -> tuple[str, str, dict[str, bytes]]
             entries = archive.infolist()
             #: The Markdown and its source beside the pictures.
             if len(entries) > MAX_PICTURES + 2:
-                raise HTTPException(status_code=422, detail=f"That zip holds more than {MAX_PICTURES} pictures.")
+                raise HTTPException(status_code=422, detail=TOO_MANY)
             files = {info.filename: info for info in entries if not info.is_dir()}
             document = _markdown(files)
             text = zipread.member_bytes(archive, document, cap).decode("utf-8-sig")
@@ -82,8 +85,7 @@ def _read(data: bytes, name: str, cap: int) -> tuple[str, str, dict[str, bytes]]
                     try:
                         pictures[path] = zipread.member_bytes(archive, files[path], left)
                     except zipread.MemberTooLarge as exc:
-                        detail = f"The pictures in that zip are larger than {cap // (1024 * 1024)} MB together."
-                        raise HTTPException(status_code=413, detail=detail) from exc
+                        raise HTTPException(status_code=413, detail=TOO_HEAVY) from exc
                     left -= len(pictures[path])
     except (*zipread.UNREADABLE, zipread.MemberTooLarge, zipread.MemberUnreadable) as exc:
         raise HTTPException(status_code=422, detail=NOT_ONE) from exc

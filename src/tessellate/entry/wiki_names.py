@@ -99,6 +99,16 @@ def _swapper(session: Session, old: str, new: str) -> Callable[[str], str]:
 _LINK_TARGET = re.compile(r"\[\[\s*([^\[\]|#\n]+?)\s*(?=[#|\]])")
 
 
+def _writing(session: Session, like: str) -> list[str]:
+    """The text of everything that could hold a link: notes, documents, board text boxes, and private ones once unlocked."""
+    holders = [*references_repo.entries_holding(session, like), *documents_repo.writing(session, like)]
+    texts = [row.content for row in holders]
+    if vault.key() is not None:
+        texts += [readable_content(row) for row in references_repo.sealed_entries(session)]
+        texts += [row.content for row in documents_repo.sealed(session)]
+    return texts + [text for box in _board_texts(session) for text in box]
+
+
 def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]:  # noqa: ANN001
     """{short link as written: what to write instead}, for a note whose opening line `old` became `new`.
 
@@ -108,13 +118,7 @@ def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]: 
     words = old.split()
     if isinstance(item, Document) or item.is_board or item.is_private or not words:
         return {}
-    like = f"%[[%{like_part(words[0])}%"
-    holders = [*references_repo.entries_holding(session, like), *documents_repo.writing(session, like)]
-    texts = [row.content for row in holders]
-    if vault.key() is not None:
-        texts += [readable_content(row) for row in references_repo.sealed_entries(session)]
-        texts += [row.content for row in documents_repo.sealed(session)]
-    texts += [text for box in _board_texts(session) for text in box]
+    texts = _writing(session, f"%[[%{like_part(words[0])}%")
     broken = {name for text in texts for name in _LINK_TARGET.findall(text or "") if _broken(old, new, name)}
     #: Only those this note answered: an exact name, or an older note starting with the words, comes first.
     ours = [name for name in broken if all(_later_prefix(other, item) for other in _answering(session, name))]

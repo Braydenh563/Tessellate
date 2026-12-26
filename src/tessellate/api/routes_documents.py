@@ -586,7 +586,7 @@ def create_document(
 #: Kept as its own name rather than imported, because these two limits answer
 #: different questions: how big a picture may be, and how big a document may
 #: be: and a future change to one should not silently move the other.
-MAX_IMPORT_BYTES = 50 * 1024 * 1024
+MAX_IMPORT_BYTES = bounds.FILE_TEXT_MAX
 
 
 class ContentItem(BaseModel):
