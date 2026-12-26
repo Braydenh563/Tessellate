@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Updates: the Update button installs the version it showed you; if that one is no longer listed, nothing is installed.
 - Starting up: the desktop window draws its page sooner (the server now starts while the window is coming up), and a first ever start installs less and compiles only what it uses, so it takes about a fifth less time.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
