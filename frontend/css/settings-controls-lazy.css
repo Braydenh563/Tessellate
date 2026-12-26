@@ -1048,7 +1048,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: var(--space-1);
   }
-  .privacy-switches > li > :nth-child(2) {
+  .privacy-switches > li > .account-fact-label + span {
     grid-row: 2;
     grid-column: 1 / -1;
   }
@@ -1377,7 +1377,8 @@
   font-size: var(--text-lg);
   font-weight: 500;
 }
-.switch-table tbody tr:last-child > * {
+.switch-table tbody tr:last-child > td,
+.switch-table tbody tr:last-child > th {
   border-bottom: 0;
 }
 

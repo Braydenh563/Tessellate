@@ -2300,7 +2300,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li:nth-child(n + 2)::before {
+.chat-trail-list > li:not(:first-child)::before {
   content: "\e13a"; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
@@ -3998,7 +3998,13 @@ button.answer-figure-open {
   margin-bottom: var(--space-1);
 }
 
-.graph-options .graph-options-fold > :nth-child(n + 3) {
+.graph-options .graph-options-fold > .graph-option-row,
+.graph-options .graph-options-fold > .graph-toggle-grid,
+.graph-options .graph-options-fold > .graph-filter-head,
+.graph-options .graph-options-fold > .graph-filter-chips,
+.graph-options .graph-options-fold > .graph-group-add-row,
+.graph-options .graph-options-fold > .graph-groups,
+.graph-options .graph-options-fold > .doc-dock-menu-item {
   margin-top: var(--space-1);
 }
 
