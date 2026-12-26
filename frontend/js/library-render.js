@@ -77,7 +77,7 @@ function renderLibrary(options) {
     const shown = (k) => libraryBaseItems.filter((i) => i.kind === k).length;
     cutNote.classList.toggle("hidden", Boolean(query) || !cut.length);
     cutNote.textContent = cut.length
-      ? `Showing the newest ${cut
+      ? `Showing ${cut
           .map((k) => `${shown(k)} of ${libraryTruncated[k]} ${LIBRARY_KINDS.find((x) => x.key === k)?.label.toLowerCase() || k}`)
           .join(", ")}. Search to reach the rest.`
       : "";

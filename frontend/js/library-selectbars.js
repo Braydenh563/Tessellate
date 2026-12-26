@@ -51,6 +51,7 @@ onDomReady(() => onSurface("library", () => {
         const target = document.getElementById(targetId), arrival = pageArrives.part(target, sections);
         let drawing = null;
         for (const id of sections) document.getElementById(id)?.classList.toggle("hidden", id !== targetId);
+        scrollTopUpdate?.(); // the arrow answers for the section now showing, not the scrolled one just left
 
         //: **A sub-tab shown a moment ago is not fetched again** (the owner: "it can be a bit glitchy and
         //: flashy switching somewhat fast through the library subtabs"): every press re-fetched and rebuilt

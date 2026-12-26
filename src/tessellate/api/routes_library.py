@@ -38,10 +38,10 @@ from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
 from tessellate.entry import meetings
-from tessellate.entry.manager import shown_tags
-from tessellate.entry.manager_text import display_title, extract_title, remove_title
+from tessellate.entry.manager import note_is_sealed, shown_tags
+from tessellate.entry.manager_text import display_title
 from tessellate.api import bounds, library_found, study_sets
-from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
+from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url, title_and_preview
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.entry import kept_bin
@@ -241,19 +241,14 @@ def _archive(session: Session) -> list[dict]:
     items = []
     for entry in rows:
         content = entry.content or ""
-        # Same fix as `_notes()` below, for the same reason: a note that wrote
-        # its own heading should be titled by that heading, not by a 60-char
-        # clip of the raw content, which quoted the heading into the title
-        # *and* opened the preview line with it again right underneath.
-        own_title = extract_title(content) if content else None
-        preview_source = remove_title(content) if own_title else content
+        title, preview_source = title_and_preview(content)
         thumb_id = thumb_by_entry.get(entry.id)
         items.append(
             {
                 "kind": "archived",
                 "subtype": "note",
                 "id": entry.id,
-                "title": own_title or (_clip(content)[:60] or "Empty note"),
+                "title": title,
                 "preview": _clip(preview_source),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": "in the bin",
@@ -405,13 +400,12 @@ def _shelved_chats(session: Session) -> list[dict]:
 
 def _shelved_note(entry, thumb_id: int | None) -> dict:  # noqa: ANN001
     content = entry.content or ""
-    own_title = extract_title(content) if content else None
-    preview_source = remove_title(content) if own_title else content
+    title, preview_source = title_and_preview(content)
     return {
         "kind": "shelved",
         "subtype": "note",
         "id": entry.id,
-        "title": own_title or (_clip(content)[:60] or "Empty note"),
+        "title": title,
         "preview": _clip(preview_source),
         "updated_at": entry.archived_at.isoformat(),
         "detail": "archived",
@@ -474,23 +468,11 @@ def _shelved(session: Session) -> list[dict]:
 def _note_item(entry, category: str | None, thumb_id: int | None) -> dict:  # noqa: ANN001
     private = bool(getattr(entry, "is_private", False))
     text = "" if private else (entry.content or "")
-    # A note that gave itself a heading, Capture's "Optional title"
-    # field, or an AI-generated title, is titled by that heading,
-    # verbatim. The old title was a 60-character clip of the raw
-    # content instead, which (for a titled note) quoted the heading
-    # *and* however many words of the body fit in what was left, then
-    # the preview line underneath opened with the same heading text
-    # again: a note titled "Car insurance renewal" read as "Car
-    # insurance renewal Renew the car..." over "Car insurance renewal
-    # Renew the car insurance before...". Titleless notes are
-    # unaffected: `extract_title` returns None for them, same fallback
-    # as before.
-    own_title = extract_title(text) if text else None
-    preview_source = remove_title(text) if own_title else text
+    title, preview_source = title_and_preview(text, "Private note" if private else "Empty note")
     return {
         "kind": _entry_kind(entry),
         "id": entry.id,
-        "title": own_title or ((_clip(text)[:60] if text else "Private note") or "Empty note"),
+        "title": title,
         "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
         "updated_at": entry.created_at.isoformat(),
         "detail": category or UNCATEGORISED,
@@ -536,7 +518,18 @@ def _notes(session: Session, q: str = "") -> list[dict]:
     entirely would make the Library quietly disagree with the notebook's own
     total, and showing their text would defeat the encryption.
     """
-    rows = library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT)
+    return _note_items(session, library_repo.notes(session, _like(q) if q else None, PER_KIND_LIMIT))
+
+
+def _notes_and_meetings(session: Session) -> list[dict]:
+    """The newest notes and the meetings older than them: the Meetings chip lists the meetings there are."""
+    rows = list(library_repo.notes(session, None, PER_KIND_LIMIT))
+    held = {row[0].id for row in rows}
+    rows += [row for row in library_repo.meeting_notes(session, PER_KIND_LIMIT, private=not note_is_sealed(True)) if row[0].id not in held]
+    return _note_items(session, rows)
+
+
+def _note_items(session: Session, rows: list) -> list[dict]:
     # A sketch is a note whose actual content is an Attachment, not text, the
     # caption is all `preview` had to show, which is why a sketch card in the
     # Library read as a bare title with nothing under it. One bulk query for
@@ -572,10 +565,9 @@ def _highlights(session: Session, q: str = "") -> list[dict]:
     items: list[dict] = []
     for entry in rows:
         text = entry.content or ""
-        own_title = extract_title(text)
-        source = own_title or (_clip(text)[:60] or "Untitled note")
+        source = title_and_preview(text, "Untitled note")[0]
         for passage in note_highlights.passages(text):
-            if wanted and wanted not in passage.lower() and wanted not in (own_title or "").lower():
+            if wanted and wanted not in passage.lower() and wanted not in source.lower():
                 continue
             items.append(
                 {
@@ -697,14 +689,12 @@ def _drafts(session: Session) -> list[dict]:
     for entry, category in rows:
         private = bool(getattr(entry, "is_private", False))
         text = "" if private else (entry.content or "")
-        own_title = extract_title(text) if text else None
-        preview_source = remove_title(text) if own_title else text
+        title, preview_source = title_and_preview(text, "Private note" if private else "Empty draft")
         items.append(
             {
                 "kind": "draft",
                 "id": entry.id,
-                "title": own_title
-                or ((_clip(text)[:60] if text else "Private note") or "Empty draft"),
+                "title": title,
                 "preview": "" if private else meetings.blank_preview(text) or _clip(preview_source, NOTE_PREVIEW_CHARS),
                 "updated_at": entry.created_at.isoformat(),
                 "detail": category or UNCATEGORISED,
@@ -857,7 +847,7 @@ def library(
     q = q.strip()
     found = library_found.hits_by_source(session, q)  # L-general-178: one engine for what LIKE cannot read
     files = library_repo.attached_files(session, PER_KIND_LIMIT, found.get("attachment_images", {}) if q else ())
-    notes = _notes(session, q)
+    notes = _notes(session, q) if q else _notes_and_meetings(session)
     items = (
         notes
         + _found_boards(session, found, {item["id"] for item in notes})
@@ -886,6 +876,7 @@ def library(
     totals = _totals(session)
     truncated = {kind: n for kind, n in totals.items() if n > PER_KIND_LIMIT}
     counts.update({kind: n for kind, n in totals.items() if n or kind in counts})
+    counts["meeting"] = library_repo.meeting_total(session, private=not note_is_sealed(True))
     overview = _overview(session, items)
     overview.update(notes=totals["note"], documents=totals["document"], chats=totals["chat"])
     return {

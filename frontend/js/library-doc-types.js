@@ -571,7 +571,6 @@ function libraryDockCount(shown, query) {
 
 libraryDockCount.of = function (key) {
   if (key === "all") return libraryEverything;
-  if (key === "meeting") return libraryItems.filter((i) => i.kind === "note" && (i.tags || []).includes("meeting")).length;
   return libraryCounts[key] || 0;
 };
 
@@ -604,7 +603,7 @@ function renderLibraryFilters() {
   // the "Everything" view itself (see renderLibrary()'s own comment on
   // why: it would be 93%+ log on a real notebook), so a count that
   // included it disagreed with what pressing the chip actually shows.
-  const out = ["activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
+  const out = ["meeting", "activity", "draft", "highlight", "shelved", ...($("library-show-binned")?.checked ? [] : ["archived"])];
   const everything = Object.entries(libraryCounts).reduce((sum, [key, n]) => sum + (out.includes(key) ? 0 : n), 0);
   libraryEverything = everything;
   for (const kind of LIBRARY_KINDS) {

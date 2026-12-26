@@ -1444,6 +1444,7 @@ sheet-host[hidden] {
 }
 
 .sheet-card-page > .note-page-list > li {
+  background: transparent; /* the page is the note's ground: a card's tone here ran to the words' own edge */
   border: 0;
   padding-inline: 0;
 }
