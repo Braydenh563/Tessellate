@@ -357,6 +357,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
       message.picture_alts || null
     );
   }
+  if (message.related?.length) ensureModule("replyKit").then(() => renderRelatedElsewhere(handles.groundingHolder, message.related)).catch(() => {});
   placeAnswerFigures(handles.bubble?.querySelectorAll(".bubble-answer"), message, lastQuestionText);
   renderToolConfirm.saved(handles, message);
   //: The chart the answer drew, again (L-chat-380); the live path's own recipe.

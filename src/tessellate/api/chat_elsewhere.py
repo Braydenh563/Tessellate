@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import clock_words, note_rank, realise
 from tessellate.ai.reminder_private import reminder_texts
+from tessellate.api import chat_cited, chat_related
 from tessellate.api.chat_related import MOST
 from tessellate.core import deps
 from tessellate.core.calendar_words import day_said
@@ -56,6 +57,25 @@ def _related_elsewhere(session: Session, question: str, chat_id: int | None = No
         if holds * 2 >= len(words):
             found.append((-holds, {"kind": kind, "id": ref, "label": label, "reason": reason}))
     return [item for _, item in sorted(found, key=lambda pair: pair[0])[:MOST]]
+
+
+def shown_again(session: Session, messages: list[dict], chat_id: int) -> None:
+    """Put the rows a saved answer showed back on it, read again now: a turn keeps only which things they were, so one
+    since binned, made private or unlinked is not named by an old chat (L-chat-8506)."""
+    asked = ""
+    for message in messages:
+        if message.get("role") == "user":
+            asked = message.get("content") or ""
+        if were := {(row.get("kind"), row.get("id")) for row in message.pop("related", None) or []}:
+            message["related"] = _again(session, message, asked, were, chat_id)
+
+
+def _again(session: Session, message: dict, asked: str, were: set[tuple], chat_id: int) -> list[dict]:
+    notes = {ref for kind, ref in were if kind == "note"}
+    if not notes:
+        return [row for row in _related_elsewhere(session, asked, chat_id) if (row["kind"], row["id"]) in were]
+    cited = {nid for kind, nid in chat_cited._cited_ids({"grounding": message.get("sentence_grounding")}) if kind == "entry"}
+    return chat_related.items(session, cited, chat_cited.note_name, asked, only=notes) if cited else []
 
 
 #: What each kind brings: (kind, id, what it is called, its text, why it is worth opening).

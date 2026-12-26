@@ -99,9 +99,14 @@ def _linked_notes(session: Session, result: dict, asked: str, shown: frozenset[i
     return linked_to(session, {nid for kind, nid in _cited_ids(result) if kind == "entry"}, asked, shown)
 
 
+def note_name(content: str) -> str:
+    """What a row of the related notes calls one."""
+    return _closing_name(content) or "Untitled note"
+
+
 def linked_to(session: Session, cited: set[int], asked: str = "", shown: frozenset[int] = frozenset()) -> list[dict]:
     """The same row for a set of notes, asked by the panel beside a chat (`GET /chat/related`)."""
-    return chat_related.items(session, cited, lambda text: _closing_name(text) or "Untitled note", asked, shown) if cited else []
+    return chat_related.items(session, cited, note_name, asked, shown) if cited else []
 
 
 _CHECKLIST = task_line.TASK

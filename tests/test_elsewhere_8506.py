@@ -265,3 +265,31 @@ def test_a_reason_is_stored_whole_or_not_at_all():
     assert links._clean_reason(long) == "Both are about moving to Denver in March"
     assert links._clean_reason("The kiln " + "and the glaze " * 10) == ""
     assert links._is_vague_reason("Both notes reference a student") and not links._is_vague_reason("Both mention Sarah")
+
+
+def test_a_reopened_chat_shows_the_rows_again_as_they_are_now(client, session):
+    """The section was gone from a chat opened again (the second first-time tester)."""
+    cited, linked, private = (manager.create_entry(session, text) for text in ("Harbor plan\nShips in May.", "Pricing\nThree tiers.", "Diary\nHush."))
+    for other in (linked, private):
+        session.add(EntryLink(source_entry_id=cited.id, target_entry_id=other.id, reason="Pricing sign-off is the third gate"))
+    session.commit()
+    chat = client.post("/conversations", json={
+        "question": "When does Harbor ship?", "answer": "In May.", "sentence_grounding": [{"sentence": "In May.", "note_id": cited.id}],
+        "related": [{"kind": "note", "id": linked.id, "label": "never kept"}, {"kind": "note", "id": private.id}],
+    }).json()
+    assert "never kept" not in session.get(Conversation, chat["id"]).messages
+    private.is_private = True
+    session.commit()
+    rows = client.get(f"/conversations/{chat['id']}").json()["messages"][1]["related"]
+    assert [row["id"] for row in rows] == [linked.id] and "third gate" in rows[0]["reason"] and rows[0]["label"] == "Pricing"
+
+
+def test_a_reopened_answer_with_nothing_to_say_draws_no_section(client, session):
+    chat = client.post("/conversations", json={"question": "Hi", "answer": "Hello."}).json()
+    assert "related" not in client.get(f"/conversations/{chat['id']}").json()["messages"][1]
+
+
+def test_the_page_saves_and_draws_them_again():
+    assert "t.related = event.items" in (JS / "chat-turn-stream.js").read_text(encoding="utf-8")
+    assert "related: t.related?.map" in (JS / "chat-turn.js").read_text(encoding="utf-8")
+    assert "renderRelatedElsewhere(handles.groundingHolder, message.related)" in (JS / "chat-list.js").read_text(encoding="utf-8")

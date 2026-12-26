@@ -55,12 +55,13 @@ def no_panel(result: dict) -> bool:
 
 def items(
     session: Session, cited: set[int], named: Callable[[str], str], asked: str = "", shown: frozenset[int] = frozenset(),
+    only: set[int] | None = None,
 ) -> list[dict]:
     """The notes worth a look beside `cited`, best first, each with its `reason`; `named(text)` is what a note is called.
     One in `shown` is on the screen already. Among equals, the one that speaks to `asked` goes first, then the newest
     link; beside an answer from several notes, a link that neither speaks to it nor comes from a note that
-    does is left out: it is about one of the others."""
-    links, texts = _readable(session, cited, shown)
+    does is left out: it is about one of the others. `only` are the ones a saved answer showed."""
+    links, texts = _readable(session, cited, shown, only)
     names = {n: named(text) for n, text in texts.items()}
     people = _few_named(session, set(names))
     kinds = relation_types.kinds(session) if links else {}
@@ -72,9 +73,11 @@ def items(
     return [{"kind": "note", "id": other, "label": names[other], "reason": why} for other, (_, _, why) in picked]
 
 
-def _readable(session: Session, cited: set[int], shown: frozenset[int]) -> tuple[list[Link], dict[int, str]]:
+def _readable(
+    session: Session, cited: set[int], shown: frozenset[int], only: set[int] | None,
+) -> tuple[list[Link], dict[int, str]]:
     """The links to notes not on the screen, with what both ends say; a private note or a board is neither."""
-    links = [link for link in linked(session, cited) if link.other not in shown][:_READ]
+    links = [link for link in linked(session, cited) if link.other not in shown and (only is None or link.other in only)][:_READ]
     texts = visible_notes.note_texts(session, {n for link in links for n in (link.other, link.mine)})
     return [link for link in links if link.other in texts and link.mine in texts], texts
 
