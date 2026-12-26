@@ -629,14 +629,15 @@
   //: A cluster's name and count as a picture, its rim and letters drawn once and copied each frame: outlining the
   //: letters was half of what a frame cost (222 of 402 ms in the first 2.6 s of a load at 4x CPU).
   //: Not kept while a font is still coming, or the name would stay in the one before it. `c.cut` is whether it lost letters.
-  function artSign(c, { rim, dark, font, scale, plain }) {
-    const key = plain ? "plainSign" : "sign";
-    if (c[key]?.scale === scale) return c[key];
+  //: `c.onDay` is the count on a past day (dash-art-view.js `under`); unset, it is today's.
+  function artSign(c, { rim, dark, font, scale }) {
+    const said = c.onDay ?? c.count;
+    if (c.sign?.scale === scale && c.sign.said === said) return c.sign;
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const write = () => (ctx.font = `600 ${LABEL_PX}px ${font}`);
     write();
-    const count = c.count && !plain ? `  ${c.count}` : "";
+    const count = said === undefined || said === "" ? "" : `  ${said}`;
     const counted = count && ctx.measureText(count).width;
     const words = artFit(ctx, c.name, c.room - counted);
     c.cut = words !== c.name;
@@ -655,8 +656,8 @@
     ctx.fillText(words, 4, h / 2);
     ctx.fillStyle = artCss(c.hue, dark ? 30 : 30, dark ? 72 : 34, 1);
     ctx.fillText(count, 4 + named, h / 2);
-    const sign = { canvas, w, h, scale };
-    if (document.fonts?.status !== "loading") c[key] = sign;
+    const sign = { canvas, w, h, scale, said };
+    if (document.fonts?.status !== "loading") c.sign = sign;
     return sign;
   }
 
