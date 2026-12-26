@@ -155,6 +155,7 @@ HELP_TOPICS: list[dict] = [
             "The Graph tab shows your notes as a map, with links and threads drawn between them. Show, Similar notes in Options adds lines between notes with a similar meaning.\n"
             "## Look around\n- Contacts, beside Options, maps people instead of notes.\n- Search highlights matches, dragging rearranges, and the legend toggles categories on and off.\n"
             "- A screen reader finds the matches in a hidden list.\n"
+            "- The ? by the count explains it; a big map's names follow its dots.\n"
             "- The corner strip zooms out, in and fits, and arrow keys move along it. Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits.\n"
             "- A hub's lines run straight and faint until you point at it.\n"
             "## Search the map\n- The Graph's search box reads filters as well as words: \"connected to Harbor\", \"untouched since June\", \"tagged work\".\n"
