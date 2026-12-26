@@ -8,11 +8,12 @@
   const P = screensaverPaint;
   const L = screensaverPaint.life;
   const { css, tone, mix, ease } = P;
+  const { SIZES, chandelier, furnished, looked, painters } = P.library;
   //: Metres; the eye is at about nought. FLOOR, under the gallery and on it, where the vault begins, and one bay.
   const [FLOOR, UNDER, DECK, SPRING, BAY] = [-1.5, 1.12, 1.27, 3.2, 3];
   const [END, WALK, LENS] = [BAY * 4, 0.95, 0.8];
   const f = (v) => v.toFixed(3);
-  const HALL_FS = `in vec2 at; out vec4 o; uniform sampler2D noise, shelf, stone; uniform vec2 view, eye, look, room; uniform vec3 lampC, skyTop, skyLow, wood, rugC, rugD; uniform float time, go, windows, night, lamps, sunX, weather, gable, weaveN, roofN, ladder;
+  const HALL_FS = `in vec2 at; out vec4 o; uniform sampler2D noise, shelf, stone; uniform vec2 view, eye, look, room; uniform vec3 lampC, skyTop, skyLow, wood, rugC, rugD; uniform float time, go, windows, night, lamps, sunX, weather, gable, weaveN, roofN, ladder, ladders;
 const float FL = ${f(FLOOR)}, UN = ${f(UNDER)}, DK = ${f(DECK)}, SP = ${f(SPRING)}, BAY = ${f(BAY)}, END = ${f(END)}, MT = -0.12;
 float hash(float n){ return fract(sin(n * 91.7 + 3.1) * 4371.3); }
 float line(float d, float w, float px){ return smoothstep(w + px, w - px, d); }
@@ -62,11 +63,12 @@ void main(){
   k = (END - 0.64 - go) / max(rd.z, 0.01); { vec2 h = ro.xy + rd.xy * k; if (k < t && abs(h.x) < 1.42 && h.y > MT && h.y < MT + 0.07) { t = k; m = 9; n = vec3(0.0, 0.0, -1.0); } }
   k = (END - 0.5 - go) / max(rd.z, 0.01); { vec2 h = ro.xy + rd.xy * k; if (k < t && abs(h.x) < 1.25 && h.y < MT) { t = k; m = 8; n = vec3(0.0, 0.0, -1.0); } }
   for (int i = 0; i < 5; i++) { vec2 oc = vec2(ro.x - s * E, go - float(i) * BAY); float a = dot(rd.xz, rd.xz), b = dot(oc, rd.xz); float y = ro.y - rd.y * b / a; float rad = y < UN ? 0.085 + 0.045 * smoothstep(FL + 0.3, FL + 0.24, y) + 0.05 * smoothstep(UN - 0.22, UN - 0.02, y) : 0.055 + 0.04 * smoothstep(SP - 0.3, SP, y); float d = b * b - a * (dot(oc, oc) - rad * rad); if (d < 0.0) continue; k = (-b - sqrt(d)) / a; if (k > 0.2 && k < t && y < SP + 0.1) { t = k; m = 10; vec3 h = ro + rd * k; n = vec3((h.x - s * E) / rad, 0.0, (h.z - float(i) * BAY) / rad); cover = k < tr ? 0.0 : cover; } }
-  if (s * ladder > 0.0) { k = (W - 0.4 - s * ro.x) / ax; vec3 h = ro + rd * k; float u = h.z - abs(ladder); float px = k * 0.0011 / ax; if (k < t && h.y < UN && u > -0.02 && u < 0.5) { float g = max(line(min(abs(u), abs(u - 0.48)), 0.022, px), line(abs(fract(h.y * 3.4) - 0.5) / 3.4, 0.014, px)); if (g > 0.5) { t = k; m = 11; n = vec3(-s, 0.0, 0.0); } } }
+  for (int i = 0; i < 2; i++) { float up = float(i), lo = mix(FL, DK, up), top = mix(UN - 0.16, SP - 0.24, up); k = (W - 0.1 - 0.2 * (top - ro.y) - s * ro.x) / max(ax - 0.2 * rd.y, 0.001); vec3 h = ro + rd * k; if (k > t || k < 0.0 || h.y < lo || h.y > top + 0.12) continue;
+    float b = floor(h.z / BAY), r = hash(b * 3.0 + s * 1.7 + up * 9.0 + ladder); if (r > ladders || glazed(b, s, up)) continue; float u = h.z - b * BAY - 0.35 - 1.7 * fract(r * 37.0), px = k * 0.0011 / ax; if (u < -0.03 || u > 0.47) continue; float g = max(line(min(abs(u), abs(u - 0.44)), 0.024, px), line(abs(fract((h.y - lo) * 3.4) - 0.5) / 3.4, 0.015, px)); if (g > 0.5) { t = k; m = 11; n = vec3(-s, 0.0, 0.0); if (k < tr) cover = 0.0; } }
   if (cover > 0.5) { t = tr; m = 4; n = vec3(-s, 0.0, 0.0); }
   vec3 hit = ro + rd * t; float z = hit.z; float bay = floor(z / BAY); float u = fract(z / BAY); float px = t * 0.0011 / max(abs(dot(n, rd)), 0.12); vec3 base = wood; vec3 glow = vec3(0.0); float shade = 1.0; float own = 0.0; float gloss = 0.0;
   if (m == 1) {
-    base = texture(stone, fract(vec2(hit.x, z) * 0.25)).rgb; gloss = 1.0; float far = END - z; vec2 q = abs(vec2(hit.x, z - 7.2)) - vec2(1.5, 3.3); float d = max(q.x, q.y); float weave = 0.82 + 0.3 * texture(noise, vec2(hit.x, z) * 1.7).a;
+    { vec2 w = vec2(hit.x, z) * 0.25; base = textureGrad(stone, vec2(fract(w.x), 0.02 + 0.96 * abs(fract(w.y * 0.5) * 2.0 - 1.0)), dFdx(w), dFdy(w)).rgb; } gloss = 1.0; float far = END - z; vec2 q = abs(vec2(hit.x, z - 7.2)) - vec2(1.5, 3.3); float d = max(q.x, q.y); float weave = 0.82 + 0.3 * texture(noise, vec2(hit.x, z) * 1.7).a;
     vec2 g = abs(fract(vec2(hit.x, z - 7.2) * 0.72 + 0.5) - 0.5); float gem = weaveN < 0.5 ? abs(g.x + g.y - 0.26) * 3.0 : weaveN < 1.5 ? abs(length(g) - 0.24) * 4.0 : abs(fract((z + abs(fract(hit.x * 2.0) - 0.5) * 0.4) * 1.5) - 0.5); gem = max(line(gem, 0.2, px * 2.0), line(length(g), 0.07, px) * step(weaveN, 1.5));
     vec3 rug = mix(rugC, rugD, max(max(line(abs(d + 0.16), 0.045, px), line(abs(d + 0.27), 0.012, px)), max(gem * 0.6 * line(d, -0.32, px), line(abs(fract((hit.x + z) * 5.0) - 0.5) * 0.2, 0.03, px) * line(abs(d + 0.075), 0.03, px) * 0.8))); float on = line(d, 0.0, px); shade = 1.0 - 0.35 * (1.0 - on) * smoothstep(0.1, 0.0, d); base = mix(base, rug * weave, on); gloss = 1.0 - on;
     float fr = step(0.0, abs(q.y)) * line(abs(q.y - 0.05), 0.045, px) * step(q.x, 0.0) * line(abs(fract(hit.x * 26.0) - 0.5), 0.3, px * 20.0); base = mix(base, rugD * 0.9, fr);
@@ -77,6 +79,7 @@ void main(){
     if (glazed(bay, s, up)) { float d = arch(a, mix(0.75, 0.6, up)); float moul = d - rad; base = wood * (0.9 + 0.25 * texture(noise, vec2(z * 0.4, hit.y * 2.0)).r); shade = 1.0 + 0.3 * line(abs(moul - 0.05), 0.02, px) - 0.35 * line(abs(moul - 0.09), 0.012, px); vec2 pn = abs(vec2(a.x, hit.y - mix(-1.18, 1.44, up))) - vec2(1.15, 0.11); shade -= 0.35 * line(abs(max(pn.x, pn.y)), 0.01, px); if (d < rad) { base = casement(a, r, rad, mix(0.75, 0.6, up), px, s, own); }
       float w = abs(a.x) - 0.72 - 0.05 * cos(hit.y * 1.6); if (up < 0.5 && w > 0.0 && w < 0.34 && hit.y < 0.98 && hit.y > -1.42) { float fold = sin(w * 74.0 + hit.y * 0.8); base = mix(rugC, wood, 0.12) * (0.95 + 0.3 * fold); own = 0.0; shade = 1.0 - 0.3 * smoothstep(0.7, 0.98, hit.y); base = mix(base, rugD, line(abs(hit.y + 0.45), 0.035, px)); } if (up < 0.5) base = mix(base, vec3(0.8, 0.6, 0.3), line(abs(hit.y - 1.0), 0.016, px) * step(abs(a.x), 1.18)); }
     else base = up > 0.5 ? bookcase(q, r, DK, SP - DK, 6.0, 0.0, px, bay * 5.0 + s + 30.0, shade) : bookcase(q, r, FL, UN - FL, 6.0, 0.48, px, bay * 5.0 + s, shade);
+    if (own == 0.0 && !glazed(bay, s, up)) { float rail = abs(hit.y - mix(UN - 0.16, SP - 0.24, up)); base = mix(base, vec3(0.86, 0.64, 0.32), line(rail, 0.016, px)); shade = mix(shade, 0.9, line(rail, 0.016, px)) * (1.0 - 0.35 * line(abs(rail - 0.03), 0.014, px)); }
     float post = min(u, 1.0 - u) * BAY; if (post < 0.13) { base = wood * 1.05; own = 0.0; shade = 0.75 + 0.35 * smoothstep(0.0, 0.03, abs(fract(post * 14.0) - 0.5)); } shade *= up > 0.5 ? 1.0 : 0.55 + 0.45 * smoothstep(0.0, 0.5, UN - hit.y); shade *= 0.7 + 0.3 * smoothstep(0.0, 0.35, hit.y - mix(FL, DK, up));
   } else if (m == 3) { float v = (hit.y - UN) / (DK - UN); base = wood * 1.15 * (0.85 + 0.3 * texture(noise, vec2(z * 0.4, v * 0.3)).r); shade = 0.75 + 0.4 * smoothstep(0.2, 0.9, v) - 0.4 * line(abs(v - 0.3), 0.05, px * 6.0); float dent = line(abs(fract(z * 9.0) - 0.5) , 0.28, px * 9.0) * step(v, 0.22); shade += 0.35 * dent; base = mix(base, vec3(0.86, 0.64, 0.32), line(abs(v - 0.62), 0.045, px * 6.0) * 0.8); }
   else if (m == 4) { float v = hit.y - DK; base = wood * 1.3; shade = 0.8 + 0.4 * smoothstep(0.76, 0.84, v); }
@@ -150,162 +153,14 @@ void main(){
   //: Boards for the floor, waxed.
   const floor = (own) => (ctx, roll, w, h) => P.boards(ctx, 0, 0, w, h, { colour: own.wood.map((v) => v * 215), roll, wide: w / 8 });
 
-  //: What stands in the room, each painted from the front, and how tall it is in metres.
-  const round = (ctx, x, y, w, h, r, colour) => { const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, css(tone(colour, 1.16))); g.addColorStop(1, css(tone(colour, 0.72))); P.shape(ctx, g, () => ctx.roundRect(x, y, w, h, r)); };
-  const seat = (cloth, throwOn, buttons) => (ctx, roll) => {
-    const seam = css(tone(cloth, 0.5), 0.8);
-    for (const x of [46, 186]) P.shape(ctx, css([66, 42, 30]), () => { ctx.moveTo(x, 214); ctx.lineTo(x + 14, 214); ctx.lineTo(x + 10, 238); ctx.lineTo(x + 4, 238); });
-    //: The back, with its wings; the hollow of it; then the seat, the arms, and what was left on them.
-    const back = ctx.createLinearGradient(40, 0, 206, 60);
-    back.addColorStop(0, css(tone(cloth, 1.12))); back.addColorStop(1, css(tone(cloth, 0.72)));
-    P.shape(ctx, back, () => { ctx.moveTo(34, 130); ctx.bezierCurveTo(28, 80, 26, 40, 46, 30); ctx.bezierCurveTo(70, 6, 176, 6, 198, 30); ctx.bezierCurveTo(218, 40, 216, 80, 210, 130); ctx.lineTo(204, 190); ctx.lineTo(40, 190); });
-    const hollow = ctx.createRadialGradient(116, 74, 10, 122, 90, 92);
-    hollow.addColorStop(0, css(tone(cloth, 1.08))); hollow.addColorStop(1, css(tone(cloth, 0.62)));
-    P.shape(ctx, hollow, () => { ctx.moveTo(56, 150); ctx.bezierCurveTo(50, 90, 48, 46, 72, 36); ctx.bezierCurveTo(100, 24, 146, 24, 172, 36); ctx.bezierCurveTo(196, 46, 194, 90, 188, 150); });
-    if (buttons) for (const [x, y] of [[88, 58], [122, 54], [156, 58], [104, 86], [140, 86], [88, 114], [122, 112], [156, 114]]) {
-      P.line(ctx, [[x, y], [x - 17, y + 28]], 1.2, seam); P.line(ctx, [[x, y], [x + 17, y + 28]], 1.2, seam);
-      P.disc(ctx, x, y, 3.4, css(tone(cloth, 0.5))); P.disc(ctx, x - 0.8, y - 0.8, 1.4, css(tone(cloth, 1.3)));
-    }
-    round(ctx, 48, 134, 148, 50, 18, tone(cloth, 1.1));
-    P.line(ctx, [[56, 172], [122, 177], [188, 172]], 1.6, seam);
-    round(ctx, 42, 180, 160, 42, 8, tone(cloth, 0.84));
-    for (let i = 0; i < 20; i += 1) P.disc(ctx, 50 + i * 7.6, 216, 1.5, css([206, 160, 92]));
-    for (const x of [14, 184]) {
-      round(ctx, x, 104, 46, 120, 20, tone(cloth, 0.96));
-      const curl = ctx.createRadialGradient(x + 18, 118, 2, x + 23, 124, 25);
-      curl.addColorStop(0, css(tone(cloth, 1.35))); curl.addColorStop(1, css(tone(cloth, 0.72)));
-      P.disc(ctx, x + 23, 124, 22, curl);
-      P.line(ctx, [[x + 23, 146], [x + 23, 216]], 1.4, seam);
-    }
-    ctx.save(); ctx.translate(126, 120); ctx.rotate(0.2);
-    round(ctx, -31, -29, 62, 56, 14, throwOn);
-    for (let i = -2; i < 3; i += 1) P.line(ctx, [[i * 12, -25], [i * 12, 23]], 2, css(tone(throwOn, 0.8), 0.8));
-    ctx.restore();
-    //: A blanket over one arm, with its fringe.
-    if (roll() < 0.6) { round(ctx, 176, 100, 56, 78, 10, tone(throwOn, 0.94)); for (let i = 0; i < 9; i += 1) { P.line(ctx, [[180 + i * 6, 176], [179 + i * 6, 188]], 1.6, css(tone(throwOn, 0.8))); if (i % 3 === 0) P.line(ctx, [[178, 112 + i * 7], [230, 112 + i * 7]], 3, css(tone(cloth, 0.7), 0.55)); } }
-  };
-  //: A desk somebody has only just got up from: a green lamp, a book left open, a cup, letters in a heap.
-  const desk = (ctx, roll) => {
-    const timber = [122, 78, 50];
-    for (const x of [22, 312]) { round(ctx, x, 122, 26, 112, 3, tone(timber, 0.8)); P.disc(ctx, x + 13, 232, 9, css(tone(timber, 0.7))); }
-    round(ctx, 14, 112, 332, 34, 3, timber);
-    for (const x of [50, 142, 234]) { ctx.strokeStyle = css(tone(timber, 0.55)); ctx.lineWidth = 1.6; ctx.strokeRect(x, 118, 78, 22); P.disc(ctx, x + 39, 129, 3.4, css([216, 168, 92])); }
-    round(ctx, 4, 100, 352, 14, 4, tone(timber, 1.3));
-    let y = 100;
-    for (let i = 0; i < 4 + Math.floor(roll() * 3); i += 1) { const wide = roll.of(50, 72); y -= 11; round(ctx, 24 + roll.near(5), y, wide, 10, 2, roll.pick([[132, 62, 54], [66, 98, 104], [196, 150, 84], [86, 104, 74]])); }
-    P.shape(ctx, css([244, 234, 210]), () => { ctx.moveTo(122, 98); ctx.quadraticCurveTo(144, 80, 166, 92); ctx.quadraticCurveTo(190, 80, 212, 98); });
-    for (let i = 0; i < 4; i += 1) for (const s of [-1, 1]) P.line(ctx, [[166 + s * 6, 93 - i * 0.6 + i], [166 + s * (32 - i), 88 + i * 2.6]], 0.8, css([120, 104, 90], 0.7));
-    P.line(ctx, [[166, 92], [166, 99]], 1.6, css([150, 120, 96]));
-    round(ctx, 224, 82, 17, 18, 4, [226, 220, 206]); ctx.strokeStyle = css([210, 202, 188]); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(242, 90, 5, -1.4, 1.4); ctx.stroke();
-    P.shape(ctx, css([196, 150, 78]), () => ctx.ellipse(294, 98, 23, 5, 0, 0, P.TAU));
-    P.line(ctx, [[294, 98], [294, 52]], 4, css([204, 160, 86]));
-    const g = ctx.createLinearGradient(0, 30, 0, 56); g.addColorStop(0, "#4d9a72"); g.addColorStop(1, "#a9e0ae");
-    P.shape(ctx, g, () => { ctx.moveTo(258, 56); ctx.quadraticCurveTo(262, 30, 294, 30); ctx.quadraticCurveTo(326, 30, 330, 56); });
-    P.line(ctx, [[262, 57], [326, 57]], 3, "#fff3c8");
-  };
-  //: A ring of lights on a chain.
-  const chandelier = (ctx) => {
-    const brass = css([176, 132, 70]);
-    P.line(ctx, [[130, 0], [130, 86]], 3, css([112, 84, 52]));
-    for (const s of [-1, 1]) for (const x of [38, 104]) P.line(ctx, [[130, 40], [130 + s * x * 0.5, 92], [130 + s * x, 128]], 2.4, brass);
-    ctx.strokeStyle = brass; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(130, 130, 108, 17, 0, 0, P.TAU); ctx.stroke();
-    ctx.strokeStyle = css([232, 192, 118]); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(130, 128, 108, 17, 0, 0, Math.PI); ctx.stroke();
-    for (let i = 0; i < 10; i += 1) {
-      const a = (i + 0.5) / 10 * P.TAU;
-      const [x, y] = [130 + Math.cos(a) * 108, 128 + Math.sin(a) * 17];
-      round(ctx, x - 3, y - 21, 6, 20, 1, [246, 234, 208]);
-      const g = ctx.createRadialGradient(x, y - 29, 0, x, y - 28, 11); g.addColorStop(0, "#fffbe8"); g.addColorStop(0.5, "rgba(255,206,120,0.9)"); g.addColorStop(1, "rgba(255,170,80,0)");
-      ctx.fillStyle = g; ctx.fillRect(x - 12, y - 42, 24, 26);
-    }
-    P.disc(ctx, 130, 152, 7, brass);
-  };
-  const plant = (ctx, roll) => {
-    const [n, tall, fat] = [Math.floor(roll.of(12, 20)), roll.of(0.75, 1.1), roll.of(0.6, 1.2)];
-    for (let i = 0; i < n; i += 1) {
-      const a = -Math.PI / 2 + roll.near(1.5);
-      const long = roll.of(80, 150) * tall;
-      const [x, y] = [100 + Math.cos(a) * long * 0.66, 190 + Math.sin(a) * long];
-      P.line(ctx, [[100, 196], [100 + (x - 100) * 0.4, 190 + (y - 190) * 0.62], [x, y]], 2.4, css([70, 96, 58]));
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-      P.shape(ctx, css(tone([92, 138, 80], roll.of(0.7, 1.25))), () => ctx.ellipse(0, 0, roll.of(20, 34), roll.of(9, 15) * fat, 0, 0, P.TAU));
-      ctx.restore();
-    }
-    const pot = roll.pick([[188, 108, 78], [92, 118, 132], [206, 196, 178]]);
-    P.shape(ctx, css(pot), () => { ctx.moveTo(66, 188); ctx.lineTo(134, 188); ctx.lineTo(124, 238); ctx.lineTo(76, 238); });
-    P.shape(ctx, css(tone(pot, 1.12)), () => ctx.roundRect(61, 180, 78, 14, 4));
-  };
-  const table = (ctx, roll) => {
-    P.line(ctx, [[80, 140], [80, 226]], 9, css([98, 64, 42]));
-    P.line(ctx, [[48, 236], [80, 220], [112, 236]], 8, css([98, 64, 42]));
-    P.shape(ctx, css([134, 90, 58]), () => ctx.ellipse(80, 138, 62, 10, 0, 0, P.TAU));
-    for (let i = 0; i < 3; i += 1) P.shape(ctx, css(roll.pick([[132, 62, 54], [66, 98, 104], [196, 150, 84]])), () => ctx.roundRect(88 - i * 2, 122 - i * 11, 42, 10, 2));
-    P.line(ctx, [[54, 134], [54, 88]], 5, css([170, 128, 70]));
-    const g = ctx.createLinearGradient(0, 40, 0, 92); g.addColorStop(0, "#ffe9b8"); g.addColorStop(1, "#ffc878");
-    P.shape(ctx, g, () => { ctx.moveTo(38, 42); ctx.lineTo(70, 42); ctx.lineTo(88, 92); ctx.lineTo(20, 92); });
-  };
-  const globe = (ctx, roll) => {
-    for (const x of [40, 120]) P.line(ctx, [[80, 170], [x, 236]], 8, css([92, 60, 40]));
-    P.line(ctx, [[80, 160], [80, 214]], 9, css([110, 72, 46]));
-    const g = ctx.createRadialGradient(62, 70, 6, 80, 92, 66); g.addColorStop(0, "#bcd3cc"); g.addColorStop(1, "#4c7580");
-    P.disc(ctx, 80, 92, 58, g);
-    ctx.save(); ctx.beginPath(); ctx.arc(80, 92, 58, 0, P.TAU); ctx.clip();
-    for (let i = 0; i < 8; i += 1) P.shape(ctx, css([206, 178, 118], 0.9), () => ctx.ellipse(roll.of(26, 134), roll.of(44, 140), roll.of(8, 24), roll.of(6, 16), roll() * 3, 0, P.TAU));
-    ctx.restore();
-    ctx.strokeStyle = css([190, 146, 80]); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(80, 92, 65, -1.2, 1.9); ctx.stroke();
-  };
-  const pile = (ctx, roll) => {
-    let y = 118;
-    for (let i = 0; i < 7; i += 1) {
-      const [wide, thick] = [roll.of(84, 124), roll.of(11, 17)];
-      y -= thick;
-      round(ctx, 80 - wide / 2 + roll.near(9), y, wide, thick - 1, 3, tone(roll.pick([[132, 62, 54], [66, 98, 104], [196, 150, 84], [86, 104, 74], [206, 190, 158]]), roll.of(0.8, 1.15)));
-    }
-  };
-  const clock = (ctx) => {
-    round(ctx, 20, 60, 80, 330, 4, [116, 72, 46]);
-    round(ctx, 10, 380, 100, 34, 4, [104, 64, 42]);
-    P.shape(ctx, css([128, 80, 50]), () => { ctx.moveTo(8, 96); ctx.lineTo(8, 44); ctx.quadraticCurveTo(60, -12, 112, 44); ctx.lineTo(112, 96); });
-    P.disc(ctx, 60, 58, 36, css([196, 152, 86]));
-    P.disc(ctx, 60, 58, 31, css([246, 236, 212]));
-    for (let i = 0; i < 12; i += 1) P.disc(ctx, 60 + Math.sin(i * P.TAU / 12) * 25, 58 - Math.cos(i * P.TAU / 12) * 25, i % 3 ? 1.4 : 2.6, css([70, 50, 40]));
-    P.shape(ctx, css([44, 28, 22]), () => ctx.roundRect(36, 124, 48, 210, 6));
-  };
-  const cat = (fur) => (ctx) => {
-    const dark = css(tone(fur, 0.72));
-    P.shape(ctx, css(fur), () => ctx.ellipse(84, 66, 62, 32, 0, 0, P.TAU));
-    P.line(ctx, [[142, 76], [122, 95], [70, 96], [48, 88]], 13, dark);
-    P.disc(ctx, 40, 68, 23, css(tone(fur, 1.08)));
-    for (const x of [24, 46]) P.shape(ctx, css(tone(fur, 0.9)), () => { ctx.moveTo(x - 6, 52); ctx.lineTo(x + 2, 36); ctx.lineTo(x + 11, 50); });
-    for (const x of [30, 48]) P.line(ctx, [[x - 5, 68], [x, 71], [x + 5, 68]], 1.8, css([50, 38, 36]));
-    P.disc(ctx, 39, 75, 2.2, css([206, 130, 120]));
-    for (const x of [78, 96, 114]) P.line(ctx, [[x, 36], [x + 5, 50]], 5, css(tone(fur, 0.78), 0.8));
-  };
-  const SIZES = { seat: [244, 240, 1.25], desk: [360, 242, 1.28], plant: [200, 240, 1.5], table: [160, 240, 0.98], globe: [160, 240, 1.1], pile: [160, 120, 0.5], clock: [120, 416, 2.1], cat: [160, 104, 0.3] };
-  const CLOTHS = [[164, 78, 62], [92, 124, 108], [186, 138, 74], [98, 112, 150], [132, 92, 118], [150, 104, 76]];
-  const THROWS = [[226, 190, 120], [214, 214, 200], [150, 178, 168], [204, 130, 104]];
-  const FURS = [[222, 158, 96], [128, 122, 122], [232, 222, 206], [92, 78, 72]];
   const RUGS = [[[0.55, 0.2, 0.17], [0.86, 0.68, 0.42]], [[0.2, 0.34, 0.38], [0.84, 0.74, 0.54]], [[0.42, 0.27, 0.38], [0.86, 0.72, 0.6]], [[0.3, 0.38, 0.25], [0.88, 0.78, 0.52]], [[0.74, 0.62, 0.46], [0.46, 0.24, 0.2]]];
   function pictures(own, look, things) {
-    const draws = { seat: seat(look.cloth, look.throwOn, look.buttons), plant, table, globe, pile, clock, desk, cat: cat(look.fur) };
+    const draws = painters(look);
     return [
       ["shelf", 1024, 512, shelves(own), { share: 1 }], ["stone", 256, 256, floor(own), { share: 1 }],
       ...[...new Set(things.map(([name]) => name))].map((name) => [name, SIZES[name][0], SIZES[name][1], draws[name], { share: 1.4 }]),
       ["lamp", 260, 164, chandelier, { share: 1.4 }],
     ];
-  }
-  //: Another room every time: who faces whom by the fire, what is along the walls, and where the cat has settled.
-  function furnished(roll, wide) {
-    const flip = roll() < 0.5 ? 1 : -1;
-    const edge = wide - WALK - 0.45; // as far out as the columns let a thing stand
-    const chair = ["seat", 1.5 * flip, 9 + roll.near(0.3)];
-    const things = [chair, ["table", (edge + 0.35) * flip, 9.4]];
-    if (roll() < 0.75) things.push(["seat", -1.5 * flip, 9.1 + roll.near(0.4)]);
-    //: One big thing near by, and what stands between it and the fire.
-    things.push([roll() < 0.6 ? "desk" : "seat", -(edge - 0.15) * flip, 5.4 + roll.near(0.3)]);
-    const stock = ["plant", "globe", "pile", "clock", "plant"].sort(() => roll() - 0.5);
-    [[1, 5.1], [1, 7], [-1, 7.3], [-1, 10.6]].filter(() => roll() < 0.85).forEach(([side, z], i) => things.push([stock[i], side * flip * (edge + 0.2), z + roll.near(0.25)]));
-    things.push(roll() < 0.35 ? ["cat", chair[1], chair[2] - 0.05, 0.52] : ["cat", roll.near(0.7), roll.of(6.6, 8.2), 0]); // on the chair, of course
-    return things.sort((a, b) => b[2] - a[2]);
   }
   //: Without a graphics card's shader: the same room, its books in strips along the walls as far as the window and the fire.
   function flat(ctx, k, { S, own, values, seen }) {
@@ -345,18 +200,18 @@ void main(){
     const { roll, cells } = kit;
     const own = roll.pick(WOODS);
     const dark = P.darkly(kit, true);
-    const look = { cloth: roll.pick(CLOTHS), throwOn: roll.pick(THROWS), fur: roll.pick(FURS), buttons: roll() < 0.6 };
+    const look = looked(roll);
     const [rugC, rugD] = roll.pick(RUGS);
     const room = [roll.of(3.1, 3.7), roll.of(1, 1.8)];
     const S = {
-      go: 0.6, eye: [0, 0], look: [0, 0], p: roll() * 9, things: furnished(roll, room[0]),
+      go: 0.6, eye: [0, 0], look: [0, 0], p: roll() * 400, things: furnished(roll, room[0], WALK),
       motes: L.list(kit.run.behind ? 20 : 46, () => ({ x: roll.near(2.3), y: roll.of(-1.1, 2.1), z: roll.of(3.4, 11), p: roll() * 9 })),
     };
     const values = {
       view: kit.size, eye: S.eye, look: S.look, room, lampC: own.lamp, wood: own.wood, rugC, rugD, go: 0, windows: roll.pick([0.34, 0.5, 0.67]) + roll() * 0.01, lamps: dark ? 1.25 : 0.6,
-      gable: Math.floor(roll() * 3), weaveN: Math.floor(roll() * 3), roofN: Math.floor(roll() * 3), ladder: roll.pick([1, -1]) * (roll.pick([3, 6]) + roll.of(0.6, 1.9)), ...outsideNow(roll, dark, ["dusk", "dawn"].includes(kit.rec.hour)),
+      gable: Math.floor(roll() * 3), weaveN: Math.floor(roll() * 3), roofN: Math.floor(roll() * 3), ladder: roll.of(0, 40), ladders: roll.of(0.3, 0.62), ...outsideNow(roll, dark, ["dusk", "dawn"].includes(kit.rec.hour)),
     };
-    const shade = dark ? [0.86, 0.72, 0.6] : [0.96, 0.92, 0.86];
+    const shade = dark ? [0.76, 0.62, 0.52] : [0.96, 0.92, 0.86];
     //: Where a point of the room is on the screen, and how big a metre is there.
     function seen(k, x, y, z) {
       const s = LENS / Math.max(0.4, z) * k.size[1];
@@ -389,27 +244,38 @@ void main(){
       }
       stage.sprite(k.sheet, cells.disc, x + Math.sin(t * Math.PI) * 0.055 * m, y + 1.12 * m, 0.11 * m, 0.11 * m, 0, [0.86, 0.66, 0.34], 1);
     }
+    //: The cup is still warm.
+    function steam(stage, k, x, y, m, t) {
+      for (let i = 0; i < 4; i += 1) { const u = (t * 0.16 + i / 4) % 1; stage.sprite(k.sheet, cells.glow, x + Math.sin(u * 5 + i * 2 + t * 0.3) * m * 0.035, y - u * m * 0.42, m * (0.07 + u * 0.13), m * (0.12 + u * 0.1), 0, [0.9, 0.88, 0.86], 0.2 * Math.sin(u * Math.PI)); }
+    }
     function furnish(stage, k, t) {
-      for (const [name, x, z, up = 0] of S.things) {
+      for (const [name, x, z, up, way] of S.things) {
         const [sx, sy, s] = seen(k, x, FLOOR + up, z - S.go);
         const [wide, high, tall] = SIZES[name];
         const size = tall * s * (name === "cat" ? 1 + 0.025 * Math.sin(t * 1.3) : 1);
         stage.sprite(k.sheet, cells.glow, sx, sy, size * wide / high * 1.25, s * 0.3, 0, [0.05, 0.02, 0.02], 0.55);
-        stage.sprite({ picture: k.pictures[name], name }, whole, sx, sy - size * 0.47, size * wide / high, size, 0, shade, 1);
+        const rock = name === "rocker" ? Math.sin(t * 1.25) * 0.035 : 0; // about where it stands
+        stage.sprite({ picture: k.pictures[name], name }, whole, sx + Math.sin(rock) * size * 0.47, sy - size * 0.47, way * size * wide / high, size, rock, shade, 1);
         if (name === "table") stage.sprite(k.sheet, cells.glow, sx - s * 0.1, sy - size * 0.72, s * 1.3, s * 1.2, 0, own.lamp, 0.5 * values.lamps, 1);
-        if (name === "desk") stage.sprite(k.sheet, cells.glow, sx + s * 0.6, sy - size * 0.7, s * 1.5, s * 1.2, 0, [0.9, 1, 0.66], 0.42 * values.lamps, 1);
+        if (name === "standing") stage.sprite(k.sheet, cells.glow, sx, sy - size * 0.82, s * 2.2, s * 2, 0, own.lamp, 0.5 * values.lamps, 1);
+        if (name === "desk") steam(stage, k, sx + way * s * 0.28, sy - size * 0.68, s, t);
+        if (name === "desk") stage.sprite(k.sheet, cells.glow, sx + way * s * 0.6, sy - size * 0.7, s * 1.5, s * 1.2, 0, [0.9, 1, 0.66], 0.42 * values.lamps, 1);
         if (name === "clock") told(stage, k, sx, sy - size * 0.83, s, t);
       }
     }
     return {
       world: false, line: 620, S,
-      //: A step nearer the fire and a step back, slower than breathing: nobody is being taken anywhere.
+      //: Somebody taking the room in: across to one wall and back to the other, a few steps nearer the fire, and now and then
+      //: up on their toes. Slower than breathing, always round again to where it began, and half as far behind a page.
       camera(k) {
         const t = k.t + S.p;
-        S.go = values.go = 1.7 + 0.9 * Math.sin(t * 0.035);
-        S.eye[0] = Math.sin(t * 0.047) * 0.4;
-        S.eye[1] = 0.1 + Math.sin(t * 0.06) * 0.06;
-        S.look[0] = -S.eye[0] * 0.07;
+        const far = kit.run.behind ? 0.5 : 1;
+        const rise = ease(0.2, 1, Math.sin(t * 0.029 + 1)) * far;
+        S.go = values.go = 1.7 + 0.9 * Math.sin(t * 0.043);
+        S.eye[0] = Math.sin(t * 0.061) * 0.85 * far;
+        S.eye[1] = 0.1 + Math.sin(t * 0.06) * 0.05 + rise * 0.62; // never as high as the gallery floor: it is only made to be seen from under
+        S.look[0] = Math.sin(t * 0.061 + 0.5) * 0.3 * far;
+        S.look[1] = -rise * 0.1;
       },
       light: () => ({ amb: [1, 1, 1], key: [0, 0, 0], air: own.wood, rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] }),
       paint: () => pictures(own, look, S.things),

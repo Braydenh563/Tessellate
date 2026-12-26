@@ -14,7 +14,7 @@
   const LANDS = [
     { beds: [[186, 112, 80], [208, 142, 98], [164, 92, 72], [222, 170, 124], [178, 104, 76], [198, 128, 90], [150, 84, 70]], bush: [104, 112, 70], shape: "mesas" },
     { beds: [[222, 206, 184], [204, 178, 160], [236, 224, 204], [190, 160, 150], [226, 200, 170], [212, 194, 184], [176, 150, 148]], bush: [122, 126, 92], shape: "mesas" },
-    { beds: [[122, 148, 82], [150, 168, 92], [202, 186, 108], [104, 134, 78], [176, 176, 100], [136, 122, 78], [92, 122, 76]], bush: [84, 112, 62], shape: "hills" },
+    { beds: [[112, 166, 78], [142, 188, 86], [226, 200, 98], [88, 146, 74], [178, 200, 96], [168, 132, 86], [76, 130, 72]], bush: [58, 106, 52], shape: "hills" },
     { beds: [[112, 120, 138], [92, 104, 124], [82, 108, 96], [132, 138, 152], [74, 100, 88], [100, 112, 128], [88, 110, 100]], bush: [58, 86, 74], shape: "peaks" },
   ];
   //: How a balloon is sewn: which of its colours is at gore `g` of twelve and `v` of the way down.
@@ -83,36 +83,114 @@
     ctx.globalCompositeOperation = "source-atop";
   }
 
-  //: Country that was never cut: hills with their fields on them, or mountains with the snow still on.
-  function heights({ beds, bush, shape }, { tall, floor }) {
-    const steep = shape === "peaks";
+  //: One hill of a farmed country: its fields go over it and away, so they are wide at its foot and narrow at its top; the sun is
+  //: on one shoulder and the other is in its own shade.
+  function mound(ctx, roll, [x, y], half, foot, { beds, bush }) {
+    const high = foot - y;
+    const lean = roll.near(0.2);
+    const top = (u) => foot - high * Math.cos(Math.min(1, Math.abs(u - lean * (1 - u * u))) * Math.PI / 2) ** 1.3;
+    const field = roll.pick([5, 6, 7]);
+    const at = (u, v) => [x + half * u * (0.62 + 0.38 * v) + half * lean * 0.5 * (1 - v), mix(top(u * 0.94), foot + high * 0.2, v ** 1.25)];
+    const hedge = css(tone(bush, 0.78), 0.85);
+    ctx.save();
+    ctx.beginPath();
+    for (let i = -24; i <= 24; i += 1) ctx.lineTo(x + half * i / 24, top(i / 24));
+    ctx.lineTo(x + half, foot + high * 0.3); ctx.lineTo(x - half, foot + high * 0.3);
+    ctx.clip();
+    ctx.fillStyle = css(beds[0]);
+    ctx.fillRect(x - half, y - 20, half * 2, high * 1.4 + 40);
+    const rows = 6;
+    for (let r = 0; r < rows; r += 1) for (let u = -1.6 + roll() * 0.3; u < 1.6;) {
+      const wide = roll.of(1.4, 3) / field;
+      const [v0, v1, skew] = [r / rows, (r + 1) / rows, roll.near(0.05)];
+      const edge = (v, by) => Array.from({ length: 7 }, (_, i) => at(u + by + wide * i / 6, v));
+      const plot = [...edge(v0, 0), ...edge(v1, skew).reverse()];
+      const crop = tone(roll.pick(beds), roll.of(0.9, 1.12));
+      P.shape(ctx, css(crop), () => plot.forEach((one) => ctx.lineTo(...one)));
+      //: Some are ploughed, or sown in rows.
+      if (roll() < 0.45) for (let i = 1; i < 9; i += 1) P.line(ctx, [at(u + wide * i / 9, v0), at(u + skew + wide * i / 9, v1)], 1.6, css(tone(crop, 0.88), 0.8));
+      P.line(ctx, edge(v0, 0), 1.6 + r * 0.5, hedge);
+      P.line(ctx, [at(u, v0), at(u + skew, v1)], 1.4 + r * 0.4, hedge);
+      if (roll() < 0.5) { const [tx, ty] = at(u + wide * roll(), v0); P.broadleaf(ctx, tx, ty + 3, roll.of(9, 15) + r * 2, { roll, many: 0.4, colour: bush }); }
+      if (roll() < 0.07) { const [hx, hy] = at(u + wide * 0.5, mix(v0, v1, 0.6)); for (const [dx, k] of [[0, 1], [17, 0.75]]) { P.shape(ctx, css([236, 224, 202]), () => ctx.rect(hx + dx - 7 * k, hy - 9 * k, 14 * k, 9 * k)); P.shape(ctx, css([178, 92, 70]), () => { ctx.moveTo(hx + dx - 9 * k, hy - 8 * k); ctx.lineTo(hx + dx, hy - 16 * k); ctx.lineTo(hx + dx + 9 * k, hy - 8 * k); }); } }
+      u += wide;
+    }
+    const light = ctx.createLinearGradient(x - half, y, x + half, y + high * 0.5);
+    light.addColorStop(0, "rgba(255,240,190,0.2)"); light.addColorStop(0.45, "rgba(255,240,190,0)"); light.addColorStop(1, "rgba(30,50,70,0.36)");
+    ctx.fillStyle = light;
+    ctx.fillRect(x - half, y - 20, half * 2, high * 1.4 + 40);
+    ctx.restore();
+    //: A wood along part of the top, as there always is.
+    if (roll() < 0.6) { const from = roll.near(0.4); for (let i = 0; i < 12; i += 1) { const u = from + i * 0.022; P.broadleaf(ctx, x + half * u, top(u) + 4, roll.of(16, 27), { roll, many: 0.4, colour: tone(bush, roll.of(0.85, 1.1)) }); } }
+  }
+  //: Country that was never cut: hill over hill with their fields on them.
+  function hills(land, { tall, floor }) {
     return (ctx, roll, w, h) => {
-      const [swell, rough] = [P.wave(roll, steep ? 0.0016 : 0.0009, steep ? 4 : 2), P.wave(roll, 0.05, 4)];
-      const top = (x) => (floor * 0.75 + tall * (steep ? (1 - Math.abs(swell(x))) ** 1.6 * 1.25 + rough(x) * 0.09 : 0.5 + 0.42 * swell(x))) * (0.5 + 0.5 * P.inner(x, w, 60, 420));
-      P.shape(ctx, css(beds[0]), () => { ctx.moveTo(0, h); for (let x = 0; x <= w; x += 4) ctx.lineTo(x, h - top(x)); ctx.lineTo(w, h); });
+      const all = [];
+      for (let x = 260; x < w - 260; x += roll.of(170, 330)) all.push([[x, h - floor * 0.5 - tall * roll.of(0.25, 1) * (0.5 + 0.5 * P.inner(x, w, 260, 560))], Math.min(x, w - x, roll.of(360, 560))]);
+      for (const [at, half] of all.sort((a, b) => a[0][1] - b[0][1])) mound(ctx, roll, at, half, h - floor * 0.1, land);
       ctx.globalCompositeOperation = "source-atop";
-      if (steep) {
-        for (let i = 0; i < w / 4; i += 1) { const x = roll() * w; const y = h - top(x); P.line(ctx, [[x, y], [x + roll.near(26), y + roll.of(40, 200)]], roll.of(3, 16), css(tone(roll.pick(beds), roll.of(0.7, 1.2)), 0.36)); }
-        const snow = h - floor * 0.75 - tall * 0.52;
-        for (let x = 0; x < w; x += 5) { const y = h - top(x); const down = Math.max(0, snow - y) * (0.72 + 0.4 * rough(x * 3)); if (down > 2) P.shape(ctx, css(top(x + 6) > top(x) ? [244, 247, 252] : [196, 208, 230]), () => { ctx.moveTo(x, y - 1); ctx.lineTo(x + 6, h - top(x + 6) - 1); ctx.lineTo(x + 6, y + down); ctx.lineTo(x, y + down * 0.9); }); }
-      } else {
-        //: Fields: strips across the slope, each its own crop, with a hedge between.
-        for (let row = 0; row < 9; row += 1) for (let x = -60; x < w;) {
-          const wide = roll.of(90, 260);
-          const at = (px, r) => h - top(Math.min(w, Math.max(0, px))) + 8 + r ** 1.35 * 15;
-          const field = () => { ctx.moveTo(x, at(x, row)); for (let i = 1; i <= 6; i += 1) ctx.lineTo(x + wide * i / 6, at(x + wide * i / 6, row)); for (let i = 6; i >= 0; i -= 1) ctx.lineTo(x + wide * i / 6 + 26, at(x + wide * i / 6 + 26, row + 1)); };
-          P.shape(ctx, css(tone(roll.pick(beds), roll.of(0.88, 1.1))), field);
-          for (let i = 0; i < wide / 9; i += 1) P.disc(ctx, x + i * 9, at(x + i * 9, row), roll.of(1.5, 4.5), css(tone(bush, roll.of(0.7, 1.1))));
-          x += wide;
-        }
+      dim(ctx, w, h, floor);
+      P.feather(ctx, w, h, 100);
+    };
+  }
+  const stood = (roll, many, w, y, from, to) => L.list(many, () => roll.of(100, w - 100)).map((x) => [x, y(x) + roll.of(from, to)]).sort((a, b) => a[1] - b[1]);
+  function dim(ctx, w, h, floor) {
+    const shade = ctx.createLinearGradient(0, h - floor, 0, h);
+    shade.addColorStop(0, "rgba(60,60,90,0)"); shade.addColorStop(1, "rgba(60,60,90,0.4)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "source-over";
+  }
+
+  //: One mountain: a side the sun is on and a side it is not, met in a crooked ridge, with spurs coming off it and the snow
+  //: lying lower in the gullies than on the ribs.
+  function mountain(ctx, roll, [x, y], half, foot, beds) {
+    const deep = foot - y;
+    const down = (reach, rough) => { let off = 0; return L.list(15, (i) => { off += roll.near(rough) * (i ? 1 : 0); return [x + reach * (i / 14) ** 1.08 + off, y + deep * i / 14]; }); };
+    const ridge = down(half * roll.near(0.24), half * 0.045);
+    const rock = tone(roll.pick([beds[0], beds[1], beds[3]]), roll.of(0.92, 1.08));
+    const line = roll.of(0.3, 0.46); // how far down the snow lies
+    for (const side of [-1, 1]) {
+      const lit = side < 0;
+      const edge = down(half * side * roll.of(0.85, 1.15), half * 0.035);
+      const face = tone(rock, lit ? 1.12 : 0.74);
+      P.shape(ctx, css(face), () => { edge.forEach((p) => ctx.lineTo(...p)); [...ridge].reverse().forEach((p) => ctx.lineTo(...p)); });
+      const across = (i, u) => ridge[i].map((n, k) => n + (edge[i][k] - n) * u);
+      //: Spurs: each a rib with its own small dark side.
+      const ribs = L.list(5, (i) => [1 + i * 2, roll.of(0.25, 0.8)]);
+      for (const [i, u] of ribs) {
+        const [from, to, back] = [across(i, u * 0.35), across(Math.min(14, i + 5), u), across(Math.min(14, i + 5), Math.min(1, u + 0.24))];
+        P.shape(ctx, css(tone(face, lit ? 0.84 : 0.86), 0.8), () => { ctx.moveTo(...from); ctx.lineTo(...to); ctx.lineTo(...back); });
+        P.shape(ctx, css(tone(face, lit ? 1.12 : 1.16), 0.6), () => { ctx.moveTo(...from); ctx.lineTo(...to); ctx.lineTo(...across(Math.min(14, i + 5), Math.max(0, u - 0.2))); });
       }
-      const shade = ctx.createLinearGradient(0, h - floor, 0, h);
-      shade.addColorStop(0, "rgba(60,60,90,0)"); shade.addColorStop(1, "rgba(60,60,90,0.4)");
-      ctx.fillStyle = shade;
-      ctx.fillRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "source-over";
-      const stand = L.list(steep ? 70 : 34, () => roll.of(100, w - 100)).map((x) => [x, h - top(x) + roll.of(steep ? 90 : 10, steep ? 230 : 130)]).sort((a, b) => a[1] - b[1]);
-      for (const [x, y] of stand) steep ? P.pine(ctx, x, y, roll.of(26, 60), { roll }) : P.broadleaf(ctx, x, y, roll.of(10, 24), { roll, many: 0.4, colour: bush });
+      const teeth = L.list(9, (i) => {
+        const v = clamp(line * (i % 2 ? roll.of(1.1, 1.5) : roll.of(0.62, 0.92)), 0, 0.95) * 14;
+        const [a, b] = [across(Math.floor(v), i / 8), across(Math.floor(v) + 1, i / 8)];
+        return a.map((n, k) => mix(n, b[k], v % 1));
+      });
+      const until = (path, end) => path.filter((p) => p[1] < end[1]);
+      P.shape(ctx, css(lit ? [246, 248, 252] : [176, 192, 220]), () => {
+        until(ridge, teeth[0]).forEach((p) => ctx.lineTo(...p)); teeth.forEach((p) => ctx.lineTo(...p)); until(edge, teeth[8]).reverse().forEach((p) => ctx.lineTo(...p));
+      });
+      //: The ribs show through the snow as a fold in it.
+      for (const [i, u] of ribs.slice(0, 2)) P.shape(ctx, css(lit ? [206, 218, 238] : [150, 168, 202], 0.75), () => { ctx.moveTo(...across(i, u * 0.3)); ctx.lineTo(...across(i + 2, u * 0.75)); ctx.lineTo(...across(i + 2, u * 0.75 + 0.16)); });
+    }
+  }
+  //: A range of them, the far ones first, and the wood that comes up to their knees.
+  function peaks({ beds, bush }, { tall, floor }) {
+    return (ctx, roll, w, h) => {
+      const foot = h - floor * 0.35;
+      const all = [];
+      const close = floor < 150; // the nearest ground is the foot of them: woods, and no peak of its own
+      for (let x = 330; !close && x < w - 330; x += roll.of(120, 300)) { const high = tall * roll.of(0.45, 1.15) * (0.45 + 0.55 * P.inner(x, w, 200, 500)); all.push([[x, foot - floor * 0.4 - high], (high + floor * 0.4) * roll.of(0.75, 1.05)]); }
+      for (const [at, half] of all.sort((a, b) => a[0][1] - b[0][1])) mountain(ctx, roll, at, half, foot, beds);
+      const swell = P.wave(roll, 0.004, 3);
+      const wood = (x) => foot - floor * (close ? 0.2 + 0.5 * swell(x) : 0.16 + 0.12 * swell(x)) * P.inner(x, w, 60, 300);
+      P.shape(ctx, css(tone(bush, 0.92)), () => { ctx.moveTo(0, h); for (let x = 0; x <= w; x += 6) ctx.lineTo(x, wood(x)); ctx.lineTo(w, h); });
+      ctx.globalCompositeOperation = "source-atop";
+      dim(ctx, w, h, floor);
+      for (const [x, y] of stood(roll, Math.round(w / 14), w, wood, 6, floor * 0.4)) P.pine(ctx, x, y, roll.of(20, 46) * (close ? 2.1 : 1), { roll });
       P.feather(ctx, w, h, 100);
     };
   }
@@ -161,7 +239,7 @@
     const asked = { dawn: "dawn", day: "day", dusk: "dusk", night: "night" }[kit.rec.hour];
     const colours = roll.pick(SETS);
     const land = roll.pick(LANDS);
-    const ground = (size) => (land.shape === "mesas" ? mesas : heights)(land, size);
+    const ground = (size) => ({ mesas, hills, peaks })[land.shape](land, size);
     const odd = roll() < 0.4;
     const names = Object.keys(SEWN).filter((name) => name !== "cat").map((name) => [roll(), name]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, name], i) => (odd && i === 4 ? "cat" : name));
     const most = kit.run.small ? 9 : kit.run.behind ? 11 : 17;

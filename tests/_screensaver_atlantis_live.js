@@ -30,6 +30,8 @@ function tools() {
     return { kit, scene, small, go, look, close: () => { scene.stop(); layer.remove(); } };
   };
   window.unlike = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 18) n += 1; return n / (a.length / 4); };
+  //: The windows are in the great buildings, and a city opens on its avenue, which is kept clear of them: some way on, past the next one.
+  window.amongHouses = (one) => { one.kit.cam.x += 7680; };
   //: How much of the picture is lit in the gold of the windows.
   window.gold = (a) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (a[i] > a[i + 2] + 25 && a[i] > 80) n += 1; return n / (a.length / 4); };
 }
@@ -76,6 +78,7 @@ async function plan() {
 async function night() {
   const one = await open1(7, 'night');
   one.kit.halt(); one.small();
+  amongHouses(one);
   one.kit.place.camera = () => {};
   //: A whole tide, there and back: how much gold there is every four seconds.
   const lit = [];
@@ -91,6 +94,7 @@ async function still() {
   await nap(900);
   const stands = one.kit.t === t;
   one.small();
+  amongHouses(one);
   const view = one.look();
   const tones = new Set();
   for (let i = 0; i < view.length; i += 4) tones.add(`${view[i] >> 4},${view[i + 1] >> 4},${view[i + 2] >> 4}`);

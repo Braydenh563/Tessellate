@@ -127,3 +127,32 @@ def test_a_background_knows_day_from_night_with_no_page_at_every_hour_it_can_be_
     """"Now" and "Passing" were in no list of hours, so the scene asked a page that a drawing thread does not have."""
     run = subprocess.run(["node", "-e", DARKLY, str(JS), str(clock)], capture_output=True, text=True, timeout=60, check=True)
     assert json.loads(run.stdout) == {"auto": late, "passing": late, "dawn": False, "day": False, "dusk": True, "night": True, "undefined": late}
+
+
+ROOMS = """
+const fs = require('fs'), vm = require('vm');
+const box = { console, Math, Array, Object, Number, String, Float32Array, Uint32Array, Map, Set, document: { createElement: () => ({}) } };
+box.window = box; vm.createContext(box);
+for (const f of ['paint', 'library-things']) vm.runInContext(fs.readFileSync(process.argv[1] + '/screensaver-' + f + '.js', 'utf8'), box);
+const { dice, library } = box.screensaverPaint;
+const room = (seed) => library.furnished(dice(seed), 3.4, 0.95);
+const rooms = Array.from({ length: 300 }, (_, i) => room(i * 7919 + 1));
+const drawn = Object.keys(library.painters(library.looked(dice(3))));
+console.log(JSON.stringify({ rooms, drawn, sizes: Object.keys(library.SIZES), same: JSON.stringify(room(5)) === JSON.stringify(room(5)) }));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_the_library_is_furnished_another_way_each_time() -> None:
+    done = subprocess.run(["node", "-e", ROOMS, str(JS)], capture_output=True, text=True, timeout=60, check=False)
+    assert done.returncode == 0, done.stderr[-800:]
+    seen = json.loads(done.stdout)
+    sets = [tuple(sorted(thing[0] for thing in room)) for room in seen["rooms"]]
+    assert seen["same"] and len(set(sets)) > 200, len(set(sets))
+    assert set(seen["drawn"]) == set(seen["sizes"]) == {name for one in sets for name in one}  # each piece is painted, and is met
+    for room, names in zip(seen["rooms"], sets, strict=True):
+        twice = {name for name in names if names.count(name) > 1}
+        assert twice <= {"seat"}, twice
+        assert {"cat", "dog"} & set(names)  # it is never a room with nobody in it
+        assert all(abs(x) < 3.4 and 4 <= z <= 11 and way in (1, -1) for _, x, z, _, way in room), room
+        assert [thing[2] for thing in room] == sorted((thing[2] for thing in room), reverse=True)  # the far ones first

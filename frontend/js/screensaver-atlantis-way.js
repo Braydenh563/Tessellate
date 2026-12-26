@@ -71,7 +71,7 @@
     const nearest = () => Math.round((kit.cam.x + 800 - first) / EVERY);
     const along = (n, deep, side = 0) => 800 + (first + n * EVERY + side - 800 - kit.cam.x) * deep;
     //: How much of a beat is at a depth now: it leaves the palace, and is a street wide by the time it gets here.
-    const beat = (deep) => { if (kit.run.quiet) return 0.4; const go = (kit.t % BEAT) / 5.5 * 6.4; const gap = 6.2 - deep - go; return gap > 0 ? Math.exp(-gap * gap * 7) : Math.exp(gap * 1.1); };
+    const beat = (deep) => { if (kit.run.quiet) return 0.8; const go = (kit.t % BEAT) / 5.5 * 6.4; const gap = 6.2 - deep - go; return gap > 0 ? Math.exp(-gap * gap * 7) : Math.exp(gap * 1.1); };
     const lit = () => 0.3 + 0.7 * look.dark;
     const seen = (x, room) => x > -room && x < kit.size[0] + room;
     function hall(stage, pic, n) {

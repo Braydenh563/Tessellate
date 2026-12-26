@@ -183,10 +183,10 @@
     function drip(stage, k, t) {
       const one = S.drip;
       if (t < one.at) return;
-      if (!one.from) Object.assign(one, { from: t, x: roll.of(0.08, 0.92) * k.size[0], foot: roll.of(LINE + 40, 930) });
+      if (!one.from) Object.assign(one, { from: t, x: roll.of(0.08, 0.92) * k.size[0] + k.cam.x, foot: roll.of(LINE + 40, 930) });
       const y = 90 + 420 * (t - one.from) ** 2;
-      if (y < one.foot) stage.sprite(k.sheet, cells.disc, one.x, y, 3, 14, 0, own.worms, 0.8);
-      else { S.rings.add(one.x + k.cam.x, one.foot, 0.9, 150); Object.assign(one, { from: 0, at: t + roll.of(1.4, 7) }); }
+      if (y < one.foot) stage.sprite(k.sheet, cells.disc, one.x - k.cam.x, y, 3, 14, 0, own.worms, 0.8);
+      else { S.rings.add(one.x, one.foot, 0.9, 150); Object.assign(one, { from: 0, at: t + roll.of(1.4, 7) }); }
     }
     return {
       endless: true, line: LINE, S, going: 11, world: { sky: ["clear"], hour: "night" }, light: () => light,
