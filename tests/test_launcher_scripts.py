@@ -1538,3 +1538,22 @@ class TestStartShPicksATestedPython:
         text = _read(ROOT / "start.sh")
         assert text.count("$(mm_find_python)") == 2
         assert "PYTHON=python3" not in text and "py=python3" not in text
+
+
+class TestBatMarksSurviveDelayedExpansion:
+    """`[!]` under delayed expansion: `^^!` unquoted, `^!` inside quotes. Real cmd printed `[ESC` for the unquoted `^!`
+    on eight lines of start.bat (device-checks run 51946324547); packaging/device_check.py bat-marks runs each on Windows."""
+
+    def test_every_mark_in_every_bat_has_the_carets_its_quoting_needs(self):
+        wrong, seen = [], 0
+        for bat in sorted(ROOT.glob("*.bat")):
+            for number, line in enumerate(_read(bat).splitlines(), 1):
+                if line.lstrip().lower().startswith("rem"):
+                    continue
+                for mark in re.finditer(r"\[(\^*)!\]", line):
+                    seen += 1
+                    quoted = line[: mark.start()].count('"') % 2 == 1
+                    if mark.group(1) != ("^" if quoted else "^^"):
+                        wrong.append(f"{bat.name}:{number} {line.strip()[:60]}")
+        assert seen >= 9, "the marks moved: this check no longer sees them"
+        assert not wrong, "\n".join(wrong)

@@ -671,7 +671,7 @@ if not exist "%VENV_PY%" (
     set "MM_FAIL_FIX=Run start.bat --doctor to see what is wrong, or read the log below."
     goto :fail
   )
-  echo  !ESC![1;33m[^!]!ESC![0m The environment looks broken - rebuilding it automatically...
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - rebuilding it automatically...
   call :log "self-repair: .venv has no working interpreter, rebuilding"
   rmdir /s /q ".venv" >nul 2>nul
   set "MM_AUTO_REPAIRED=1"
@@ -756,8 +756,8 @@ if "!NEED_INSTALL!"=="1" (
     set "MM_PIP_NET=0"
     findstr /I /C:"could not resolve" /C:"unable to access" /C:"timed out" /C:"connection refused" /C:"connection reset" /C:"network is unreachable" /C:"could not connect" /C:"newconnectionerror" /C:"max retries exceeded" /C:"proxy" /C:"ssl" /C:"getaddrinfo" "!MM_PIP_LOG!" >nul 2>nul
     if not errorlevel 1 set "MM_PIP_NET=1"
-    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[^!]!ESC![0m No internet - skipping dependency update.
-    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[^!]!ESC![0m Could not update dependencies:
+    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[^^!]!ESC![0m No internet - skipping dependency update.
+    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[^^!]!ESC![0m Could not update dependencies:
     if "!MM_PIP_NET!"=="0" type "!MM_PIP_LOG!" 2>nul
     del /q "!MM_PIP_LOG!" >nul 2>nul
     "%VENV_PY%" -c "import tessellate" >nul 2>nul
@@ -804,7 +804,7 @@ if errorlevel 1 (
     set "MM_FAIL_FIX=Run start.bat --reinstall to rebuild it from scratch, or read the log below."
     goto :fail
   )
-  echo  !ESC![1;33m[^!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
   call :log "self-repair: the app fails to import, reinstalling dependencies"
   del /q ".venv\.mm_installed" >nul 2>nul
   set "MM_AUTO_REPAIRED=1"
@@ -824,7 +824,7 @@ if defined MM_DESKTOP (
   echo        Checking desktop window support...
   "%VENV_PY%" -m pip install --quiet --timeout 5 --retries 0 pywebview
   if errorlevel 1 (
-    echo  !ESC![1;33m[^!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
+    echo  !ESC![1;33m[^^!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
     call :status !MM_STEP_WINDOW! "Desktop window" "Not available, using a browser tab" "done"
     set "MM_DESKTOP="
   ) else (
@@ -833,7 +833,7 @@ if defined MM_DESKTOP (
     REM  or the app be closed, so it is installed with the window. Best effort:
     REM  without it the window just closes for real on the X button.
     "%VENV_PY%" -m pip install --quiet --timeout 5 --retries 0 pystray Pillow
-    if errorlevel 1 echo  !ESC![1;33m[^!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
+    if errorlevel 1 echo  !ESC![1;33m[^^!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
   )
 )
 
@@ -961,7 +961,7 @@ endlocal
 exit /b 0
 
 :cancelled
-echo  !ESC![1;33m[^!]!ESC![0m Cancelled - stopping before the next step.
+echo  !ESC![1;33m[^^!]!ESC![0m Cancelled - stopping before the next step.
 call :log "cancelled from the splash"
 endlocal
 exit /b 0
@@ -1481,7 +1481,7 @@ REM  tray with it; SQLite's journal keeps the notebook whole.
 REM  The splash would sit over the question; closing it shows the console.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 echo.
-echo  !ESC![1;33m[^!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
+echo  !ESC![1;33m[^^!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
 echo         It may have frozen, or still be closing.
 choice /C SC /N /T 60 /D C /M "        Press S to stop it and start again, or C to cancel: "
 if errorlevel 2 (

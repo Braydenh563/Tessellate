@@ -840,7 +840,8 @@ def check_bat_marks() -> str:
         # "warn" is what the `if /i "%~1"=="warn"` line is called with.
         got = subprocess.run(["cmd", "/c", str(probe), "warn"], capture_output=True, timeout=60).stdout
         words = "X" if stored else line.split("[0m ", 1)[1].replace("!MM_PORT!", "8000")
-        want = f"  {ESC}[1;33m[!]{ESC}[0m {words}\r\n".encode()
+        lead = "  " if stored else " "  # `echo` takes one of the two spaces as its separator
+        want = f"{lead}{ESC}[1;33m[!]{ESC}[0m {words}\r\n".encode()
         say(f"{name}:{n} {got!r}")
         if got != want:
             bad.append(f"{name}:{n} printed {got!r}, not {want!r}")
