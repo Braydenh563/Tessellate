@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 102 | 1 | 1 | 18 | 103 |
-| all | 0 | 252 | 4 | 2 | 67 | 256 |
+| general | 0 | 101 | 1 | 1 | 18 | 102 |
+| all | 0 | 251 | 4 | 2 | 67 | 255 |
 
 ## Dispatch
 
@@ -206,7 +206,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
 - [ ] **L-general-8400** `general` open, S: The companion window's put-back-on-top call is never made. From slop audit 2026-12-26 (L-general-6364). Evidence: reassert in core/overlay/host.py:225 and x11.py:428 posts topmost and has no caller in src or tests. Find out whether the companion's window can lose its place on top (Windows, X11) and nothing puts it back: call it there with a test, or remove it.
 - [ ] **L-general-8401** `general` open, S: A document's plain-text export has no way in from the app. From slop audit 2026-12-26 (L-general-6364). Evidence: GET /documents/{id}/export.txt (api/routes_documents.py:1095) is named by its own tests only (tests/test_doc_export_formats_l316.py): no menu item, page script or help line. Give plain text a place in the document's export menu, or ask the owner before removing the route: someone's own tool may call it.
-- [ ] **L-general-7553** `general` open, S: A contact's Named in passage is marked only by the words: make the name itself stand out, and open the note at that place. From w-contacts-1226.
 - [ ] **L-general-6557** `general` open, S: A reminder for 29 February more than a year ahead gets no date. From roam-sonnet 2026-12-26. Evidence: read_by_rule: 'dentist on 29 february' at 2026-06-15 gives no date; at 2027-03-01 gives 2028-02-29
 - [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
 - [ ] **L-general-7350** `general` open, S: Back with a question up over the manual or Statistics closes the page, not the question. From roam agent 2026-12-26. Evidence: frontend/js/router-overlays.js routerBackHook returns early when the history entry is Manual or Statistics, so a question dialog open over them stays while Back closes the page (read in code, not reproduced)
