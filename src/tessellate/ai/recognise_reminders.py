@@ -211,8 +211,9 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     for start, end in sorted(cuts, reverse=True):
         rest = _without_lead(rest[:start], rest[end:]) + " " + rest[end:]
     rest = _EMPTY_BRACKETS.sub(" ", rest)
-    rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
-    rest = _trim_dangling(rest)
+    #: "Tomorrow: dentist 2pm!" leaves "dentist !".
+    rest = re.sub(r" (?=[!?](?:\s|$))", "", re.sub(r"\s+", " ", rest)).strip(" ,.;:-")
+    rest = _trim_dangling(strip_lead(rest))
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
@@ -612,8 +613,9 @@ def what_to_ask(text: str, now: datetime) -> str:
 
 
 #: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
-_WAKE = lazy_compile(r"^(?:please )?wake me(?: up)?,? (?=(?:at|on|by|every|in|tomorrow|today|this|next)\b)(?P<when>.+)$", re.I)
-_BARE_HOUR = lazy_compile(r"\bat (1[0-2]|[1-9])(?=$|[ ,.])(?! ?(?:[ap]\.?m|o'?clock|:))", re.I)
+_WAKE = lazy_compile(r"^(?:please )?wake(?: me(?: up)?| up),? (?=(?:at|on|by|every|in|tomorrow|today|this|next|\d)\b|\d)(?P<when>.+)$", re.I)
+#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning.
+_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[0-2]|[1-9])|(?:at )?(?:1[0-2]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
 
 
 def wake_me(text: str) -> str:

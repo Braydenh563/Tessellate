@@ -1,7 +1,4 @@
-"""Find anything's quick answer reads as text, on the list's own inset.
-
-Source text: what draws it is the browser, so the words are all there is here.
-"""
+"""Source text: the browser draws Find anything's quick answer, so what draws it is all there is to check."""
 
 from pathlib import Path
 
@@ -22,5 +19,5 @@ def test_the_answer_has_the_list_inset():
 
 def test_a_sum_is_worked_out_with_the_calculator_route():
     js = app_js_text()
-    body = js.split("async function finderAnswerLine", 1)[1].split("const run = ++finderState.run", 1)[0]
+    body = js.split("async function finderAnswerLine", 1)[1].split("async function finderSearch", 1)[0]
     assert "/utilities/work?q=" in body and "copyToClipboard" in body

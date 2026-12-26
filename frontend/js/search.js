@@ -97,55 +97,55 @@ function finderActions(query) {
   });
 }
 
-async function finderSearch(append = false) {
-  //: The composed one-line answer above the results when the query is a
-  //: question (CHAT_PLAN composer everywhere, row 4); asked after the results
-  //: are drawn so it never holds them up, and dropped if a newer search runs.
-  async function finderAnswerLine(query, run) {
-    const line = document.getElementById("finder-answer");
-    if (!line) return;
-    line.classList.add("hidden");
-    line.replaceChildren();
-    //: A sum, a share, a unit or a date question is worked out, as Ctrl+K does; words with no number never reach the server.
-    if (/\d|\b(?:christmas|noon|midnight|days? until|days? till|time is it)\b|[√]/i.test(query) && query.length <= 120) {
-      const worked = await apiJson(`/utilities/work?q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
-      if (run !== finderState.run) return;
-      if (worked?.answer) {
-        const said = document.createElement("span");
-        said.textContent = worked.answer;
-        const copy = document.createElement("button");
-        copy.type = "button";
-        copy.className = "ghost small finder-answer-open";
-        copy.textContent = "Copy";
-        copy.addEventListener("click", () => {
-          copyToClipboard(worked.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
-        });
-        line.append(said, copy);
-        line.classList.remove("hidden");
-        return;
-      }
-    }
-    if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
-    const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
-    if (run !== finderState.run || !got || !got.answer) return;
-    const text = document.createElement("span");
-    appendInline(text, got.answer.text);
-    line.appendChild(text);
-    const id = (got.answer.sources || [])[0];
-    if (id) {
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "ghost small finder-answer-open";
-      open.textContent = "Open the note";
-      open.addEventListener("click", () => {
-        closeFinder();
-        openThing("note", id, { terms: finderState.terms() });
+//: The composed one-line answer above the results when the query is a
+//: question (CHAT_PLAN composer everywhere, row 4); asked after the results
+//: are drawn so it never holds them up, and dropped if a newer search runs.
+async function finderAnswerLine(query, run) {
+  const line = document.getElementById("finder-answer");
+  if (!line) return;
+  line.classList.add("hidden");
+  line.replaceChildren();
+  //: A sum, a share, a unit or a date question is worked out, as Ctrl+K does; words with no number never reach the server.
+  if (/\d|\b(?:christmas|noon|midnight|days? until|days? till|time is it)\b|[√]/i.test(query) && query.length <= 120) {
+    const worked = await apiJson(`/utilities/work?q=${encodeURIComponent(query)}`, { silent: true }).catch(() => null);
+    if (run !== finderState.run) return;
+    if (worked?.answer) {
+      const said = document.createElement("span");
+      said.textContent = worked.answer;
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "ghost small finder-answer-open";
+      copy.textContent = "Copy";
+      copy.addEventListener("click", () => {
+        copyToClipboard(worked.answer.replace(/\.$/, "")).then((ok) => ok && toast(voiceLine("done", "Copied the answer")));
       });
-      line.appendChild(open);
+      line.append(said, copy);
+      line.classList.remove("hidden");
+      return;
     }
-    line.classList.remove("hidden");
   }
+  if (!/\?\s*$|^(?:what|when|where|who|why|how|which|do|does|did|is|are|can)\s/i.test(query)) return;
+  const got = await apiJson(`/read/answer?q=${encodeURIComponent(query)}&tz_offset_minutes=${-new Date().getTimezoneOffset()}`, { silent: true }).catch(() => null);
+  if (run !== finderState.run || !got || !got.answer) return;
+  const text = document.createElement("span");
+  appendInline(text, got.answer.text);
+  line.appendChild(text);
+  const id = (got.answer.sources || [])[0];
+  if (id) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ghost small finder-answer-open";
+    open.textContent = "Open the note";
+    open.addEventListener("click", () => {
+      closeFinder();
+      openThing("note", id, { terms: finderState.terms() });
+    });
+    line.appendChild(open);
+  }
+  line.classList.remove("hidden");
+}
 
+async function finderSearch(append = false) {
   const run = ++finderState.run;
   finderState.page = append ? finderState.page + 1 : 1;
   const query = finderQuery.trim();
