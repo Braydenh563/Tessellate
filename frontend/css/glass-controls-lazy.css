@@ -15,14 +15,27 @@
       inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
       var(--shadow-sm);
   }
-  & button.ghost.icon-only:not(.dialog-head button):not([aria-haspopup="menu"]) {
+  /* The icon buttons' chip is spelled out: the app's flat rest for them (`background: none`, 01-forms-settings.css)
+     carries a long chain of `:not()`s that a `:where()` list loses to. */
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled) {
+    border: 1px solid var(--divider);
     color: var(--ink);
+    background: color-mix(in srgb, var(--card) 80%, transparent);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
+      var(--shadow-sm);
+  }
+  & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:active):is(:hover, :focus-visible) {
+    border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 5%, var(--card)));
   }
 
   /* Lights up: a brighter pane with a pool of light where the pointer is. */
   & :where(button.ghost:not(.quiet, .place-link, .disclosure-row, .status-item, .dialog-head button, [aria-haspopup="menu"]), .select-opener, .chip-interactive, button.chip):is(:hover:enabled, :focus-visible) {
     border-color: color-mix(in srgb, var(--ink) 26%, transparent);
-    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 13%, var(--card)));
+    color: var(--ink);
+    background-color: light-dark(color-mix(in srgb, white 62%, var(--card)), color-mix(in srgb, var(--ink) 5%, var(--card)));
   }
 
   /* Pressed: it sinks (01-forms-settings.css scales it 0.97) and the light moves to the lower edge. */
@@ -63,10 +76,26 @@
       inset 0 1px 3px color-mix(in srgb, var(--ink) 12%, transparent),
       inset 0 -1px 0 var(--glass-highlight);
   }
-  & :where(.seg, .segmented-control, #settings-nav),
-  & #tab-bar {
-    --glide-fill: color-mix(in srgb, var(--accent) 22%, light-dark(color-mix(in srgb, white 80%, transparent), color-mix(in srgb, var(--ink) 10%, transparent)));
-    --glide-ring: inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px color-mix(in srgb, var(--accent) 44%, transparent), var(--shadow-sm);
+  /* The lens under the chosen one is the accent itself, lit from above and rimmed: its words are `--on-accent`
+     (00-tokens-shell.css), so a pale tint left them near white on white, and it has to be the clearest thing in the
+     bar. The flat looks keep their soft fill and dark words; Settings' own list keeps its soft ground too. */
+  &:not([data-flat]) :where(.seg, .segmented-control),
+  &:not([data-flat]) #tab-bar {
+    --glide-fill: linear-gradient(color-mix(in srgb, white 10%, transparent), transparent 55%), color-mix(in srgb, var(--accent-surface) 94%, transparent);
+    --glide-ring: inset 0 1px 0 var(--glass-highlight), inset 0 -1px 0 color-mix(in srgb, black 20%, transparent), var(--shadow-sm);
+  }
+
+  /* Words on glass take the full ink: the muted grey fell under 4.5:1 once the pane lit (painted sweep). The
+     chosen one keeps its accent ground clean of the press veil. */
+  & :where(.seg, .segmented-control) > :where(button, label):not(.active) {
+    color: var(--ink);
+  }
+  & :where(.seg, .segmented-control) > button:not(.active):is(:hover:enabled, :focus-visible) {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  &:not([data-flat]) #tab-bar button.active,
+  &:not([data-flat]) :where(.seg, .segmented-control) > button.active {
+    background-image: none;
   }
 
   /* A switch: a track you can see into, and a bead of a knob. */
@@ -88,8 +117,9 @@
 /* The pool of light follows a mouse, never a finger, and nothing moves for anyone who asked for no motion. */
 @media (hover: hover) and (pointer: fine) {
   :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
-    & :where(button, .select-opener, .chip-interactive)[data-glass-lit]:hover:enabled {
-      background-image: radial-gradient(7rem circle at var(--lit-x) var(--lit-y), light-dark(color-mix(in srgb, white 55%, transparent), color-mix(in srgb, white 14%, transparent)), transparent 68%);
+    /* Neutral controls only: over a filled one the pool washed its words out (2.49:1, painted sweep). */
+    & :where(button.ghost, .select-opener, .chip-interactive)[data-glass-lit]:hover:enabled {
+      background-image: radial-gradient(7rem circle at var(--lit-x) var(--lit-y), light-dark(color-mix(in srgb, white 55%, transparent), color-mix(in srgb, white 5%, transparent)), transparent 68%);
     }
   }
 }

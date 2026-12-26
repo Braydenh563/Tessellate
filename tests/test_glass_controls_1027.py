@@ -107,3 +107,13 @@ def test_the_guide_knows_the_switch():
 
     body = " ".join(t["body"] for t in help_chat.HELP_TOPICS if t["id"] == "themes" or t.get("badge", {}).get("section") == "appearance")
     assert "Glass controls" in body
+
+
+def test_the_chosen_lens_is_the_accent_its_words_were_made_for():
+    """A 22% tint under `--on-accent` words drew the chosen tab near white on white (owner's shots, 9051). Painted:
+    every state of every control 4.5:1 or more, thick and frosted, light and dark (sweep paint-9051, 0 fails)."""
+    css = _css()
+    lens = css[css.index("--glide-fill:") : css.index("--glide-ring:")]
+    assert "var(--accent-surface) 94%" in lens
+    assert "#settings-nav" not in css, "its words are dark: it keeps its soft ground"
+    assert "&:not([data-flat]) #tab-bar" in css

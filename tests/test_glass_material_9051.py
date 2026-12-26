@@ -7,6 +7,7 @@ pairs differ by 19 to 70 of 255 (sweep glass-9051, 2026-12-26), where Thick and 
 from __future__ import annotations
 
 import itertools
+import re
 from pathlib import Path
 
 import numpy as np
@@ -70,3 +71,14 @@ def test_a_persons_own_dials_still_scale_a_kind():
     for kind in ("thick", "frosted"):
         full, low = tokens(kind, "light"), tokens(kind, "light", opacity=0.3)
         assert colour(low["--pane-fill"], low)[3] < colour(full["--pane-fill"], full)[3]
+
+
+def test_the_grain_is_texture_not_a_tint_and_reaches_every_pane():
+    """A grey wash at a quarter strength made the side columns warm grey beside a navy list (owner's shots, 9051): the
+    grain is faint, in sRGB, and no pseudo-element sits inside `:is()`, where Chromium drops it."""
+    css = Path("frontend/css/glass-material-lazy.css").read_text(encoding="utf-8")
+    assert "color-interpolation-filters='sRGB'" in css
+    matrix = [float(v) for v in re.search(r"feColorMatrix values='([^']+)'", css).group(1).split()]
+    assert matrix[-5:-1] == [0, 0, 0, 0] and matrix[-1] <= 0.1, matrix
+    assert not re.findall(r":is\([^{}]*::(?:before|after)", css)
+    assert "#tab-notes #browse::before" in css
