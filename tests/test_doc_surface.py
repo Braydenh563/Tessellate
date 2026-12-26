@@ -133,7 +133,9 @@ def test_the_bundle_is_loaded_on_demand_and_not_at_boot():
         "document; documents.js injects it the first time one is opened"
     )
     assert "function loadCodeMirror" in body, "loadCodeMirror() is missing"
-    assert "/vendor/codemirror/codemirror.min.js" in body
+    # The path is named in LAZY_MODULES.docEngine now (offline-keep.js keeps the same file); documents.js reads it there.
+    assert "const DOC_CM_BUNDLE = LAZY_MODULES.docEngine[0];" in body
+    assert 'LAZY_MODULES.docEngine = ["/vendor/codemirror/codemirror.min.js"];' in frontend_text("lazy-entries.js")
 
 
 def test_the_block_live_renderer_is_gone():

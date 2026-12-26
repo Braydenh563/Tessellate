@@ -12,7 +12,7 @@
   function keptList() {
     lazyAssetStamp(); // fills `assetStampMap`
     const stamped = Object.keys(assetStampMap).map((file) => file + lazyAssetStamp(file));
-    const surfaces = [...SURFACES.values()].map((entry) => entry.tpl?.dataset?.src).filter(Boolean);
+    const surfaces = SURFACES.sources();
     const vendored = Object.values(LAZY_MODULES).flat().filter((file) => file.startsWith("/vendor/"));
     return [...new Set([...stamped, ...surfaces, ...vendored])];
   }

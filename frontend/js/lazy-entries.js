@@ -993,36 +993,10 @@ function lazyBundleRuns(files) {
     return { js, url: `/bundle.js?f=${js.map((f) => f.slice(4))}&h=${(h >>> 0).toString(36)}` };
   });
 }
-//: **A bundle the Library's warm is still fetching is not asked for twice** (L-whiteboard-145): a board opened
-//: while `libraryWarmDocEngine`'s `fetch` was in flight inserted the same url as a script, and the cache does not
-//: join the two, so 300 KB came down twice. The insertion waits for that fetch, then reads the cache.
-function lazyFiles(files) {
-  const warm = lazyBundleRuns(files).map((run) => lazyFiles.warm.get(run.url)).filter(Boolean);
-  if (warm.length) {
-    const later = Promise.all(warm).then(() => lazyFiles(files));
-    return files.map((f, i) => later.then((loads) => loads[i]));
-  }
-  const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
-  const gate = lazyFiles.whole(files);
-  return files.map((f) => {
-    if (gate && !lazyFileLoads.has(f) && !lazyFiles.early.has(f)) return lazyFiles.after(gate, f, first.get(f));
-    return lazyFiles.run(f, first.get(f));
-  });
-}
-lazyFiles.run = (f, run) => {
-  if (run) {
-    const one = lazyScript(run.url, 1);
-    for (const g of run.js) lazyFileLoads.set(g, one);
-    one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
-  }
-  return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
-};
-//: **A bundle runs whole or not at all.** Its classic scripts name each other, so the ones that arrived when another
-//: did not (the server gone a moment after a load) ran in pieces and threw (`mdRunFormat is not defined`). Every
-//: request a bundle still needs is preloaded first, the script tags then read those bytes, and one failure runs none:
-//: `ensureModule` answers false, and its caller says the usual sentence. One request is whole by itself, so it
-//: is not held back. A bundle sharing a file that is still waiting waits on that gate too, which keeps the order.
-//: `early` runs ahead of its bundle on purpose and only starts fetches (documents-warm.js's header).
+//: **A bundle runs whole or not at all**: its classic scripts name each other, and a half-run one threw
+//: (`mdRunFormat is not defined`). Two or more requests are preloaded first, the tags then read those bytes, and one
+//: failure runs none, so `ensureModule` answers false. A bundle sharing a waiting file waits on that gate too.
+//: `early` runs ahead on purpose and only starts fetches (documents-warm.js).
 lazyFiles.early = new Set(["/js/documents-warm.js"]);
 lazyFiles.gates = new Map(); // file: its bundle's gate, while it waits
 lazyFiles.whole = (files) => {
@@ -1045,17 +1019,42 @@ lazyFiles.preload = (url) =>
     el.onerror = () => (el.remove(), resolve(false));
     document.head.appendChild(el);
   });
-//: The file's place in `lazyFileLoads` is taken now, so nobody else asks for it, and given back to `lazyScript` when
-//: the gate opens; the gate's callbacks run in this order, so the tags keep the bundle's.
-lazyFiles.after = (gate, f, run) => {
+//: The file's place in `lazyFileLoads` is taken now and given back when the gate opens, in the bundle's order.
+lazyFiles.after = (gate, f, run, start) => {
   const names = run ? run.js : [f];
   const load = gate.then((ok) => {
     for (const g of names) (lazyFileLoads.delete(g), lazyFiles.gates.delete(g));
-    return ok ? lazyFiles.run(f, run) : false;
+    return ok ? start(f) : false;
   });
   for (const g of names) (lazyFileLoads.set(g, load), lazyFiles.gates.set(g, gate));
   return load;
 };
+//: **A bundle the Library's warm is still fetching is not asked for twice** (L-whiteboard-145): a board opened
+//: while `libraryWarmDocEngine`'s `fetch` was in flight inserted the same url as a script, and the cache does not
+//: join the two, so 300 KB came down twice. The insertion waits for that fetch, then reads the cache.
+function lazyFiles(files) {
+  const warm = lazyBundleRuns(files).map((run) => lazyFiles.warm.get(run.url)).filter(Boolean);
+  if (warm.length) {
+    const later = Promise.all(warm).then(() => lazyFiles(files));
+    return files.map((f, i) => later.then((loads) => loads[i]));
+  }
+  const first = new Map(lazyBundleRuns(files).map((run) => [run.js[0], run]));
+  const gate = lazyFiles.whole(files);
+  const start = (f) => {
+    const run = first.get(f);
+    if (run) {
+      const one = lazyScript(run.url, 1);
+      for (const g of run.js) lazyFileLoads.set(g, one);
+      one.then((ok) => ok || run.js.forEach((g) => lazyFileLoads.get(g) == one && lazyFileLoads.delete(g)));
+    }
+    return lazyScript.modules?.has(f) ? lazyScript.module(f) : lazyScript(f);
+  };
+  return files.map((f) => {
+    if (lazyFiles.gates.has(f)) return lazyFileLoads.get(f); // taken by a waiting bundle
+    if (gate && !lazyFileLoads.has(f) && !lazyFiles.early.has(f)) return lazyFiles.after(gate, f, first.get(f), start);
+    return start(f);
+  });
+}
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
 lazyFiles.warm = new Map();
 lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);

@@ -192,7 +192,7 @@ Object.defineProperty(globalThis, 'navigator', { value: { connection: { saveData
 globalThis.setTimeout = (fn, ms) => later.push([fn, ms]);
 const assetStampMap = { '/js/a.js': '1', '/css/b.css': '2' };
 const lazyAssetStamp = (f) => (f ? `?v=${assetStampMap[f]}` : '');
-const SURFACES = new Map([['library', { tpl: { dataset: { src: '/surfaces/library.html?v=3' } } }], ['nested', { tpl: null }]]);
+const SURFACES = { sources: () => ['/surfaces/library.html?v=3'] };
 const LAZY_MODULES = { graph: ['/vendor/d3.v7.min.js', '/js/a.js'], other: ['/vendor/d3.v7.min.js'] };
 eval(fs.readFileSync(FILE, 'utf8'));
 (async () => {
@@ -218,4 +218,5 @@ def test_it_is_lazy_and_a_tab_whose_code_did_not_arrive_stops_there():
     assert "offline-keep.js" not in (FRONTEND / "index.html").read_text(encoding="utf-8")
     assert '"/js/offline-keep.js"' in (JS / "lazy-entries.js").read_text(encoding="utf-8")
     tabs = (JS / "navigation-tabs.js").read_text(encoding="utf-8")
-    assert "if (lazy && !(await ensureModule(lazy))) return arrival?.end(), lazyLoadFailed();" in tabs
+    assert "if (!(await tabCodeArrived(lazy, arrival))) return;" in tabs
+    assert "(await ensureModule(lazy)) || (arrival?.end(), lazyLoadFailed(), false)" in tabs

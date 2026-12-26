@@ -33,7 +33,11 @@ def test_it_keeps_the_paced_warms_gate():
 
 
 def test_the_fetched_editor_path_is_the_one_the_documents_file_loads():
-    assert 'const DOC_CM_BUNDLE = "/vendor/codemirror/codemirror.min.js";' in frontend_text("documents.js")
+    # The path moved to LAZY_MODULES.docEngine (offline-keep.js reads it there too); same claim, both ends.
+    assert "const DOC_CM_BUNDLE = LAZY_MODULES.docEngine[0];" in frontend_text("documents.js")
+    path = "/vendor/codemirror/codemirror.min.js"
+    assert f'LAZY_MODULES.docEngine = ["{path}"];' in frontend_text("lazy-entries.js")
+    assert f'preload("{path}");' in frontend_text("documents-warm.js")
 
 
 def test_the_view_is_mounted_empty_in_idle_after_the_editor_has_loaded():

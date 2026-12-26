@@ -157,6 +157,8 @@ const SURFACES = Object.assign(new Map(), {
   },
 
   //: What was read ahead and is not in the page yet, the rest of a page being put in piece by piece included.
+  //: The surfaces kept in files of their own (offline-keep.js).
+  sources: () => [...SURFACES.values()].map((entry) => entry.tpl?.dataset?.src).filter(Boolean),
   unplaced: () => [...SURFACES.values()].flatMap((entry) => [entry.frag, ...(entry.slice ?? []).map((one) => one.rest)]).filter(Boolean),
 
   //: **Parse ahead, in idle time.** Keeping a surface as text moved its parse from the boot to its first open: at 4x

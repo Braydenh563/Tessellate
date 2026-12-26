@@ -42,12 +42,15 @@ def test_a_vendored_library_never_goes_into_the_bundle_and_runs_first():
     #: The loader moved to lazy-entries.js as lazyBundleRuns (a vendor file splits a run, L-general-156); the claim is the same.
     start = app.index("function lazyBundleRuns(files) {")
     region = app[start : app.index("\n}\n", app.index("function lazyFiles(", start)) + 3]
+    #: Two requests are preloaded before any tag goes in (a bundle runs whole or not at all), so the page stand-in
+    #: answers each preload and the calls are read after it; the split and the order are what is checked.
     out = _node(
         "const calls = []; const lazyFileLoads = new Map(); const lazyAssetStamp = () => '';\n"
         "const lazyScript = (f) => (calls.push(f), Promise.resolve(true));\n"
+        "const document = { createElement: () => ({ remove() {} }), head: { appendChild: (el) => setImmediate(el.onload) } };\n"
         + region
-        + "\nlazyFiles.warm = new Map();  // the Library's warm fetches a script waits on (L-whiteboard-145); none here\nlazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js']);\n"
-        "console.log(JSON.stringify(calls));"
+        + "\nlazyFiles.warm = new Map();  // the Library's warm fetches a script waits on (L-whiteboard-145); none here\n"
+        "Promise.all(lazyFiles(['/vendor/d3/d3.min.js', '/js/a.js', '/js/b.js', '/js/c.js', '/js/d.js'])).then(() => console.log(JSON.stringify(calls)));"
     )
     assert out[0] == "/vendor/d3/d3.min.js"
     assert out[1].startswith("/bundle.js?f=a.js,b.js,c.js,d.js&h=")

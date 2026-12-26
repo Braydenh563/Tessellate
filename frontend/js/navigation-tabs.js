@@ -188,6 +188,9 @@ const leaveNotePage = (name) => {
   if (name !== prefs.get("activeTab", null) && typeof notePageClose !== "undefined") notePageClose?.();
 };
 
+//: A tab whose code did not arrive says so once, and nothing below calls into it.
+const tabCodeArrived = async (lazy, arrival) => !lazy || (await ensureModule(lazy)) || (arrival?.end(), lazyLoadFailed(), false);
+
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
   //: Boards are a page of the Library, with no tab of their own: "Open the whiteboard" still says the old name.
@@ -264,8 +267,7 @@ async function switchTab(name) {
   const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
   if (lazyPage) (lazyPage.inert = true, tabFirstRead(name));
   try {
-    //: The tab's code did not arrive: said once, and nothing below calls into it.
-    if (lazy && !(await ensureModule(lazy))) return arrival?.end(), lazyLoadFailed();
+    if (!(await tabCodeArrived(lazy, arrival))) return;
   } catch (error) {
     arrival?.end();
     throw error;
