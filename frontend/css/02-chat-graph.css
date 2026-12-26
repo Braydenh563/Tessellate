@@ -157,7 +157,7 @@
    wrong property looks so obviously correct that it is worth naming once. */
 /* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
 textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body p, .msg-body li, .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body blockquote, .msg-body td, .msg-body th,
-.conv-name, .chat-title, .said, .notes-rail-subject { unicode-bidi: plaintext; }
+.conv-name, .chat-title, .said, .notes-rail-subject, .dash-greeting { unicode-bidi: plaintext; }
 
 .msg-body {
   white-space: pre-wrap;
@@ -4048,6 +4048,7 @@ details[open] > .fold-summary::after {
 .chat-title::after {
   content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   font-family: Phosphor, sans-serif;
+  unicode-bidi: isolate; /* an Arabic name ending in a number was split round the pencil */
   font-style: normal;
   font-weight: normal;
   color: var(--muted);

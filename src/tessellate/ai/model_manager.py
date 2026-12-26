@@ -15,7 +15,7 @@ import os
 import re
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -895,6 +895,7 @@ class Job:
     error: str = ""
     cancel_requested: bool = False  # cooperative stop (tasks manager)
     idle: int = 0  # seconds a download has gone without a byte (L-chat-813)
+    layers: dict[str, tuple[int, int]] = field(default_factory=dict)  # a pull's files by digest: (total, done)
 
     def as_dict(self) -> dict:
         return {
@@ -1210,10 +1211,15 @@ def _apply_pull_update(client: OllamaClient, job: Job, update: dict) -> None:
     if update.get("error"):
         raise OllamaError(update["error"])
     if update.get("total"):
-        if int(update["total"]) != job.total:
+        #: Ollama counts each of a model's files on its own, the licence and the template after the weights: shown as sent,
+        #: 726 MB of 726 MB became "0 MB of 0 MB" while it finished. The job counts all the files met so far.
+        layer = str(update.get("digest") or "")
+        total, done = job.layers.get(layer, (0, 0))
+        if int(update["total"]) != total:
             _check_room(client, int(update["total"]) - int(update.get("completed") or 0))
-        job.total = int(update["total"])
-        job.done = int(update.get("completed", job.done))
+        job.layers[layer] = (int(update["total"]), int(update.get("completed", done)))
+        job.total = sum(size for size, _ in job.layers.values())
+        job.done = sum(got for _, got in job.layers.values())
 
 
 def _run_pull(client: OllamaClient, name: str, job: Job) -> None:

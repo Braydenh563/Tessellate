@@ -77,3 +77,10 @@ def test_the_icon_font_draws_every_glyph_inside_its_advance() -> None:
             glyphs[cmap[code]].draw(pen)
             xmin, _, xmax, _ = pen.bounds
             assert 0 <= xmin and xmax <= glyphs[cmap[code]].width, (face, cls, pen.bounds)
+
+
+def test_a_link_leaves_a_gap_between_its_icon_and_its_words():
+    """"What can you change?" stood 0px from its compass: a link is no flex box, and buttons zero the icon's own margin."""
+    css = "".join(path.read_text(encoding="utf-8") for path in sorted(CSS.glob("*.css")))
+    rule = css[css.index(":is(.linklike, .link-button) > .ph-lead {") :][:120]
+    assert "margin-inline-end: 0.35em" in rule
