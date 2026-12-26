@@ -385,6 +385,13 @@ def _to_study(ask: Ask) -> list[str]:
     return [f"Topic {i}" for i in range(1, topics + 1)] if topics and named[0].startswith("Exam ") else named
 
 
+def _hours_a_day(ask: Ask, days: int) -> str:
+    """The time they said they have, in blocks and in all."""
+    found = ask.find(r"\b(\d{1,2}) hours? (?:a|per|each) day\b")
+    working = days - days // 7
+    return f"\n\nAt {found} hours a day, give each of the two blocks half: about {int(found) * working} hours over the {days} days." if found else ""
+
+
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
     days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0) or 7 * bool(re.search(r"\bnext week\b", ask.low))
@@ -393,7 +400,7 @@ def study(ask: Ask, today: datetime.date) -> str:
         left = (on - today).days - 1
         days, weeks = left if left <= 21 else 0, min(16, max(1, left // 7))
     if days:
-        return _by_day(named, days, today)
+        return _by_day(named, days, today) + _hours_a_day(ask, days)
     rows = []
     for week in range(weeks):
         start = today + datetime.timedelta(days=1 + 7 * week)

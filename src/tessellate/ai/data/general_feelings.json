@@ -9,6 +9,30 @@
    ]
   },
   {
+   "said": "\\b(?:didn'?t|did not) get (?:the|that) (?:job|role|place|promotion)\\b|\\b(?:got )?(?:rejected|turned down)\\b.{0,40}\\b(?:job|role|interview|application)|\\b(?:another|third|fourth) rejection\\b",
+   "answers": [
+    "I'm sorry, that's deflating, and it stings more when it keeps happening.\n\nA no is about that post, that day and who else applied. It is not a finding that something is wrong with you, and getting interviews at all says your application works.\n\nWhen you're ready, ask them for one thing you could do better. Would it help to go over how the interviews have felt?"
+   ]
+  },
+  {
+   "said": "\\bfirst (?:day|week|shift)\\b.{0,60}\\b(?:nerv\\w+|sick|scared|anxious|worried|terrified|dreading)\\b|\\b(?:nerv\\w+|scared|anxious|dreading)\\b.{0,60}\\bfirst (?:day|week|shift)\\b",
+   "answers": [
+    "Those nerves are normal. They mean it matters to you, and they usually ease within the first hour.\n\nTonight, set out your clothes and check how you'll get there. Tomorrow, nobody expects you to know anything: write names down and ask the same question twice if you need to.\n\nWhat's the bit you're most nervous about?"
+   ]
+  },
+  {
+   "said": "\\b(?:group chat|plans|night out|party)\\b.{0,40}\\bwithout me\\b|\\bwithout me\\b.{0,80}\\b(?:photos?|pictures?|nobody|no one)\\b",
+   "answers": [
+    "That really can hurt, finding out from the outside.\n\nPhotos don't say how it came about: it may have been thrown together, or there may be something to sort out. Rather than guess, ask one friend you trust, lightly, something like \"looked like a good Saturday, give me a shout next time\".\n\nIs there one of them you'd feel safe asking?"
+   ]
+  },
+  {
+   "said": "\\b(?:lost my temper|shouted|snapped|yelled)\\b.{0,60}\\b(?:\\d+[- ]year[- ]old|son|daughter|kids?|child|toddler|little one)\\b|\\b(?:worst|bad|terrible|awful) (?:parent|mum|mom|dad)\\b",
+   "answers": [
+    "I'm sorry, that's a horrible feeling at the end of a day. Shouting isn't what you wanted, and feeling this bad shows how much you care. It doesn't make you the worst parent.\n\nThe repair matters most. Say it simply: \"I shouted and that was wrong. It wasn't your fault. I love you.\" Next time, try stepping into another room for ten breaths before you answer.\n\nWhat had the day been like before it happened?"
+   ]
+  },
+  {
    "said": "\\b(?:had|having|been|what|was|such|today|it'?s|this is|one of those) (?:(?:the|a|an|my|just|really|such|quite|honestly|literally) ){0,3}(?:worst|awful|terrible|horrible|rubbish|crap|shit|shitty|bad|rough|long|hard|horrid|dreadful) (?:\\w+ )?(?:day|week|morning|night|shift|month)\\b(?! of (?:the|last|my))|\\b(?:got|been|being|was|were) (?:shouted|yelled|screamed|sworn) at\\b",
    "answers": [
     "That sounds like a horrible one, and you got through all of it.\n\nNothing to fix tonight. Kettle on, shoes off, and tomorrow starts from nought. If you'd like to tell me the worst bit, go ahead, I'm not going to give you a list.",

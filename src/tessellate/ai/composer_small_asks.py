@@ -430,6 +430,8 @@ def _game_asked(request: Request, low: str) -> str | None:
     if re.fullmatch(r"(?:say|tell me) (?:something|anything) (?:really |a bit )?(?:weird|random|strange|odd|silly)(?: please)?", low):
         return choose(request, _ODD, "odd")
     if re.search(r"\b(?:20|twenty) questions\b", low):
+        if re.search(r"\bi(?:'ve| have|ve)? (?:already )?(?:thought of|got) (?:something|one)\b", low):
+            return "Good, keep it in your head. First question: is it alive, or was it ever alive?"
         return f"You're on, in one round: I can't keep a secret across many messages, so here is your first clue. {choose(request, _A_CLUE_GAME, 'clue')} What am I?"
     return None
 
