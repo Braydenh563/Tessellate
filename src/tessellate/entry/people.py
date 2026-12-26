@@ -13,13 +13,14 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Collection, Iterable, Iterator
 from dataclasses import dataclass, replace
+from functools import cached_property
 from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
-from tessellate.core.database import Contact, Entry
-from tessellate.entry import by_address, private_space, wiki_names
+from tessellate.core.database import Contact, Entity, Entry
+from tessellate.entry import by_address, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -90,6 +91,19 @@ class Directory:
         held = self._tiers[tier].setdefault(_fold(name), [])
         if person not in held:
             held.append(person)
+
+    @cached_property
+    def _by_word(self) -> dict[str, set[Person]]:
+        """Each word of anybody's names, and whose names hold it."""
+        held: dict[str, set[Person]] = {}
+        for person in self.people:
+            for word in {word for name in person.names for word in _fold(name).split()}:
+                held.setdefault(word, set()).add(person)
+        return held
+
+    def alone(self, person: Person) -> list[str]:
+        """Their names of one word that nobody else kept here has in a name: written as a name, such a word is theirs."""
+        return [n for n in map(mention_key, person.names) if " " not in n and not self._by_word.get(n.lower(), set()) - {person}]
 
     def _called(self, name: str) -> tuple[list[Person], int]:
         folded = _fold(name)
@@ -179,8 +193,17 @@ def _without_contact(session: Session, everyone: list) -> list:
     """`(person, notes naming them)` for the people the notes name who have no contact, most named first."""
     #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
     taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
-    named = [(e, n) for e, n in entities_repo.named_with_counts(session) if e.kind == "person" and e.id not in taken]
-    return sorted(named, key=lambda row: (-row[1], row[0].name.casefold()))
+    named = {e.id: (e, n) for e, n in entities_repo.named_with_counts(session)}
+    #: One nothing is linked to is still somebody when a note writes their name: a page typed by hand, then the note.
+    #: Every candidate is looked for in one read: a contact's page asks who there is.
+    linked = taken.keys() | {c.entity_id for c, _ in everyone}
+    unlinked = [e for e in entities_repo.unmerged(session) if e.kind == "person" and e.id not in named and e.id not in linked]
+    texts = references_repo.notes_saying(session, [f"%{references_repo.like_part(mention_key(e.name))}%" for e in unlinked])
+    for e in unlinked:
+        if any(_written(text, mention_key(e.name)) for _, text in texts):
+            named[e.id] = (e, 0)
+    people = [(e, n) for e, n in named.values() if e.kind == "person" and e.id not in taken]
+    return sorted(people, key=lambda row: (-row[1], row[0].name.casefold()))
 
 
 def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
@@ -194,6 +217,10 @@ def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
     return [row for row in rows if row["key"] not in kept_back][:MOST_OFFERED]
 
 
+def _so_many(notes: int) -> str:
+    return "1 note" if notes == 1 else f"{notes} notes"
+
+
 def known(session: Session) -> Directory:
     """Contacts by name, then the people the notes name who have no contact, most named first."""
     everyone = contacts_repo.everyone(session)
@@ -203,7 +230,7 @@ def known(session: Session) -> Directory:
     ]
     people.sort(key=lambda p: (p.name.casefold(), p.contact))
     people += [
-        Person(None, e.id, e.name, _unique([e.name, *(e.aliases or [])]), "1 note" if n == 1 else f"{n} notes")
+        Person(None, e.id, e.name, _unique([e.name, *(e.aliases or [])]), _so_many(n))
         for e, n in _without_contact(session, everyone)
     ]
     return Directory(people)
@@ -216,10 +243,14 @@ def listing(session: Session, limit: int) -> dict:
     shown = {c.id for c, _ in _shown(session, everyone)}
     hidden = [c for c, _ in everyone if c.id not in shown]
     is_open = vault.key() is not None
+    people = known(session).people[:limit]
+    #: How many notes, as their page and the list of names count them.
+    counts = note_counts(session, entities_repo.by_ids(session, [p.entity for p in people if not p.contact]).values())
     return {
         "people": [
-            {"contact": p.contact, "entity": p.entity, "name": p.name, "names": list(p.names), "detail": p.detail}
-            for p in known(session).people[:limit]
+            {"contact": p.contact, "entity": p.entity, "name": p.name, "names": list(p.names),
+             "detail": p.detail if p.contact else _so_many(counts.get(p.entity, 0))}
+            for p in people
         ],
         "sealed": [{"contact": c.id, "name": c.name} for c in hidden] if is_open else [],
         "unchecked": bool(hidden) and not is_open,
@@ -256,16 +287,18 @@ class Holds:
 
     names: tuple[str, ...]
     marked: bool = True
+    #: A person's one-word names that count with no `@` (`Directory.alone`).
+    plain: tuple[str, ...] = ()
 
     def patterns(self) -> set[str]:
-        """LIKE patterns no text saying the name escapes: a person's `@` and first word, and a name of two words."""
+        """LIKE patterns no text saying the name escapes: a person's `@` and first word, a name of two words, and a word of theirs alone."""
         names = [name for name in map(mention_key, self.names) if name]
         marked = {f"%@{references_repo.like_part(name.split(' ', 1)[0])}%" for name in names if self.marked}
-        return marked | {f"%{references_repo.like_part(name)}%" for name in names if " " in name or not self.marked}
+        return marked | {f"%{references_repo.like_part(name)}%" for name in names if " " in name or name in self.plain or not self.marked}
 
     def words(self) -> list[str]:
         """What a board's words are searched for, before its text is read."""
-        return ["@", *(name for name in self.names if " " in name)] if self.marked else list(self.names)
+        return ["@", *(name for name in self.names if " " in name or name in self.plain)] if self.marked else list(self.names)
 
 
 def _holding(holds: Holds, read) -> list:  # noqa: ANN001  # read(like) -> rows with an id
@@ -276,18 +309,31 @@ def _means(directory: Directory, person: Person, text: str | None) -> bool:
     return any(p == person for _, _, p in directory.spans(text or ""))
 
 
+def _written(text: str, name: str) -> bool:
+    """Whether the text writes the word as a name: a capital, the whole word, and not after an `@` or `#`."""
+    return any(text[at].isupper() and text[max(0, at - 1):at] not in ("@", "#") for at, _ in people_names.spans(text, name))
+
+
 def _naming(directory: Directory, person: Person) -> Callable[[str | None], bool]:
-    """Whether a text mentions them or says their full name in plain words: what their page lists and a question about
-    them reads. A name of one word ("Sam" is any Sam) and one somebody else has too count only with their `@`."""
+    """Whether a text mentions them or says their name in plain words: what their page lists and a question about
+    them reads. A full name counts in any case; a name of one word where it is written as a name, unless somebody else
+    kept here has that word in theirs ("Sam" is then any Sam, and counts only with their `@`)."""
     others = {_fold(name) for p in directory.people if p != person for name in p.names}
     full = [name for name in map(mention_key, person.names) if " " in name and _fold(name) not in others]
     plain = re.compile(rf"(?<![\w@#])(?:{'|'.join(map(re.escape, full))})(?!-?\w)", re.IGNORECASE) if full else None
-    return lambda text: _means(directory, person, text) or bool(plain and plain.search(text or ""))
+    alone = directory.alone(person)
+
+    def reads(text: str | None) -> bool:
+        return (_means(directory, person, text) or bool(plain and plain.search(text or ""))
+                or any(_written(text or "", name) for name in alone))
+
+    return reads
 
 
 def _notes(session: Session, directory: Directory, person: Person, reads: Callable | None = None) -> list[Entry]:
-    reads = reads or _naming(directory, person)
-    rows = _holding(Holds(person.names), lambda like: references_repo.entries_holding(session, like))
+    holds, says = _reader(directory, person)
+    reads = reads or says
+    rows = _holding(holds, lambda like: references_repo.entries_holding(session, like))
     return [row for row in rows if not row.is_board and reads(row.content)]
 
 
@@ -350,13 +396,77 @@ def elsewhere(session: Session, holds: Holds, says: Callable[[str | None], bool]
 
 
 def _reader(directory: Directory, person: Person | None) -> tuple[Holds, Callable[[str | None], bool]]:
-    return (Holds(person.names), _naming(directory, person)) if person else (Holds(()), lambda text: False)
+    if person is None:
+        return Holds(()), lambda text: False
+    return Holds(person.names, plain=tuple(directory.alone(person))), _naming(directory, person)
 
 
-def reader_of(session: Session, entity_id: int) -> tuple[Holds, Callable[[str | None], bool]]:
-    """How this person is looked for in a text; nobody at all for one who is kept back as private."""
+def _by_words(entity: Entity) -> tuple[Holds, Callable[[str | None], bool]]:
+    """A place, a project or a thing is found as it is written, any case."""
+    names = people_names.Names(people_names.names_of(entity), person=False)
+    return Holds(tuple(names.names), marked=False), lambda text: names.first(text) is not None
+
+
+def readers(session: Session) -> Callable[[Entity], tuple[Holds, Callable[[str | None], bool]]]:
+    """How each name is looked for in a text, with the people read once. Nobody at all for a person who is kept back as
+    private; one a page was made for and no note names yet is read as the rest are."""
     directory = known(session)
-    return _reader(directory, _find(directory, entity=entity_id))
+    kept = {contact.entity_id for contact, _ in contacts_repo.everyone(session)}
+
+    def of(entity: Entity) -> tuple[Holds, Callable[[str | None], bool]]:
+        if entity.kind != "person":
+            return _by_words(entity)
+        person = _find(directory, entity=entity.id)
+        if person is not None or entity.id in kept:
+            return _reader(directory, person)
+        person = Person(None, entity.id, entity.name, _unique(people_names.names_of(entity)))
+        return _reader(Directory([*directory.people, person]), person)
+
+    return of
+
+
+def shared_word(session: Session, entity_id: int) -> str | None:
+    """The mention that always means this person, when their one-word name is somebody else's word too; else None."""
+    directory = known(session)
+    person = _find(directory, entity=entity_id)
+    if person is None:
+        return None
+    name = mention_key(person.name)
+    return directory.written(person) if " " not in name and name not in directory.alone(person) else None
+
+
+def mark_of(session: Session, entity_id: int) -> str | None:
+    """The mention that means exactly this person, for a note written on their page."""
+    directory = known(session)
+    person = _find(directory, entity=entity_id)
+    return directory.written(person) if person else None
+
+
+def note_sets(session: Session, entities: Iterable[Entity], within: set[int]) -> dict[int, set[int]]:
+    """The notes of `within` that each name is in: those linked to it and those whose words say it. The one count the
+    list of names, a name's page, the `@` menu and a note's Connections all give."""
+    entities = list(entities)
+    found: dict[int, set[int]] = {entity.id: set() for entity in entities}
+    if not found:
+        return found
+    for entity_id, note_id in entities_repo.mention_pairs(session, list(within)):
+        if entity_id in found:
+            found[entity_id].add(note_id)
+    texts = [(i, text, text.casefold()) for i, text in references_repo.notes_saying(session, ["%"], within)]
+    of = readers(session)
+    for entity in entities:
+        holds, says = of(entity)
+        have = found[entity.id]
+        #: A text without a name's first word says it in no way, and that is looked for far faster than the name is read.
+        for first in {mention_key(name).split(" ", 1)[0].casefold() for name in holds.names if mention_key(name)}:
+            have.update([i for i, text, low in texts if first in low and i not in have and says(text)])
+    return found
+
+
+def note_counts(session: Session, entities: Iterable[Entity]) -> dict[int, int]:
+    entities = list(entities)
+    visible = entities_repo.visible_note_ids(session) if entities else set()
+    return {entity_id: len(ids) for entity_id, ids in note_sets(session, entities, visible).items()}
 
 
 def _bare(row: dict) -> dict:

@@ -167,6 +167,7 @@
     const main = document.createElement("div");
     main.className = "room-main";
     main.append(
+      ...(page.shared ? [entityShared(page)] : []),
       ...entityNew(page),
       ...entitySection("Open items", entityOpenRows(page)),
       ...entitySection("Promises", parts.promises.items.map(entityPromiseRow), parts.promises.total),
@@ -194,6 +195,13 @@
       ...entitySection("Also called", [alsoCalled(page, `/entities/${page.id}`)]),
     );
     body.replaceChildren(main, side);
+  }
+
+  function entityShared(page) {
+    const line = document.createElement("p");
+    line.className = "muted room-shared";
+    line.textContent = `Somebody else kept here has “${page.name}” in their name, so only @${page.name} and full names count.`;
+    return line;
   }
 
   //: Rows a part shows before "Show all", so eight parts fit one screen.
@@ -253,7 +261,7 @@
     for (const other of names) {
       const b = other.id
         ? smallButton(`${other.name} · ${other.notes}`, `Open ${other.name}: named together in ${nounCount(other.notes, "note")}`, () => openEntityPage(other.id))
-        : smallButton(other.name, `Everything about ${other.name}`, () => openRoom(other.name));
+        : smallButton(other.name, `Everything about ${other.name}`, () => openRoom(other.name, undefined, "person"));
       if (other.kind !== "person") b.prepend(entityIcon(other.kind));
       related.appendChild(b);
     }
@@ -298,9 +306,7 @@
       const said = box.value.trim();
       if (!said || save.disabled) return;
       save.disabled = true;
-      //: A note that does not say the name would not be on this page: the name goes in front, in the note's own words.
-      const names = [page.name, ...page.aliases].map((name) => name.toLowerCase());
-      const content = names.some((name) => said.toLowerCase().includes(name)) ? said : `${page.name}: ${said}`;
+      const content = entityNoteWords(page, said);
       try {
         await ensureModule("quickNote");
         const done = await createNoteSafely({ content });
@@ -318,6 +324,25 @@
       box.focus();
     });
     return form;
+  }
+
+  //: A note written here is on this page whatever its words. A person's is named by their mention, which always counts
+  //: ("Will", "Sam" among two Sams): in place of the name where it is written alone, else in front.
+  function entityNoteWords(page, said) {
+    const names = [page.name, ...page.aliases];
+    if (!page.mark) {
+      const named = names.some((name) => new RegExp(`(?<![\\w-])${escapeForFind(name)}(?![\\w-])`, "i").test(said));
+      return named ? said : `${page.name}: ${said}`;
+    }
+    if (said.includes("@")) {
+      const marked = names.some((name) => new RegExp(`@${escapeForFind(name)}(?![\\w-])`, "i").test(said));
+      if (marked) return said;
+    }
+    for (const name of names) {
+      const alone = new RegExp(`(?<![\\w@#\\[-])${escapeForFind(name)}(?![\\w-])(?! \\p{Lu})`, "u");
+      if (alone.test(said)) return said.replace(alone, () => page.mark);
+    }
+    return `${page.mark}: ${said}`;
   }
 
   function entityMentionRow(m) {
@@ -536,8 +561,8 @@
   }
 
   /** The page of a name typed by hand, made if there is none. `close` shuts what it was typed in, once there is a page. */
-  async function openRoom(name, close) {
-    const make = () => apiJson("/entities", { method: "POST", body: JSON.stringify({ name }) });
+  async function openRoom(name, close, kind) {
+    const make = () => apiJson("/entities", { method: "POST", body: JSON.stringify({ name, kind }) });
     const room = await make().catch((e) => {
       toast(e.message, true);
       return null;

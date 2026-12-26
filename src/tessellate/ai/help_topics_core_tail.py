@@ -1722,6 +1722,7 @@ TAIL_TOPICS.extend(
                 "## On the page\n- New since lists what was added or changed since you last opened it.\n"
                 "- Open items holds unticked tasks and reminders, soonest first; on a person's page, the ones that name them. Tick one there.\n"
                 "- Promises and Questions are the open ones that say it. Mentioned in is every note that does.\n"
+                "- A person's one-word name counts written with its capital. When somebody else kept here has that word too, only @ mentions and full names count.\n"
                 "- Beside them: its people, documents, boards, recordings, goals, bookmarks, what it is named with, linked notes and dates.\n"
                 "- Claims, What changed and Timeline are folded: press Show.\n"
                 "- When a model found the name, the line under it says which, and when.\n"

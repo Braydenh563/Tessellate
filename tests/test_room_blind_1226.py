@@ -1,0 +1,53 @@
+"""Item 1 and 2 of the blind test of the rooms (2026-12-26)."""
+
+from __future__ import annotations
+
+from tests.test_rooms_1226 import DAY, _note
+
+
+def _priya(client, session, *texts):
+    for text in texts:
+        _note(session, text, DAY)
+    session.commit()
+    return client.post("/entities", json={"name": "Priya", "kind": "person"}).json()
+
+
+def _listed(client, entity_id):
+    return next(e["notes"] for e in client.get("/entities").json() if e["id"] == entity_id)
+
+
+def test_a_one_word_person_counts_wherever_it_is_written_as_a_name(client, session):
+    made = _priya(client, session, "Priya will lend the cabinet.", "Seed swap with Priya and Tom.", "priya is not written as a name here.")
+    later = _note(session, "Priya prefers the hall.", DAY)
+    session.commit()
+    page = client.get(f"/entities/{made['id']}").json()
+    assert page["notes"] == 3 and later.id in {m["id"] for m in page["mentions"]}
+    assert _listed(client, made["id"]) == 3 and page["shared"] is False
+    chips = client.get(f"/entries/{later.id}/connections").json()["names"]
+    assert [c["name"] for c in chips] == ["Priya"]
+
+
+def test_two_people_with_the_word_leave_only_marked_and_full_names(client, session):
+    made = _priya(client, session, "Priya will lend the cabinet.")
+    client.post("/contacts", json={"name": "Priya Shah"})
+    plain = _note(session, "Priya came over.", DAY)
+    marked = _note(session, "[[@Priya]] brought the jam.", DAY)
+    session.commit()
+    page = client.get(f"/entities/{made['id']}").json()
+    ids = {m["id"] for m in page["mentions"]}
+    assert page["shared"] is True and page["mark"] == "[[@Priya]]"
+    assert plain.id not in ids and marked.id in ids
+    assert _listed(client, made["id"]) == page["notes"]
+
+
+def test_a_private_note_and_a_private_contact_lend_no_word(client, session):
+    made = _priya(client, session, "Priya will lend the cabinet.")
+    hidden = _note(session, "Priya again.", DAY, private=True)
+    session.commit()
+    page = client.get(f"/entities/{made['id']}").json()
+    assert hidden.id not in {m["id"] for m in page["mentions"]} and page["notes"] == _listed(client, made["id"]) == 1
+
+
+def test_a_date_or_what_somebody_prefers_is_no_other_name(client, session):
+    made = _priya(client, session, "Priya prefers Tuesdays.", "Priya goes by June.", "Everyone calls her Monday. Priya.", "Priya prefers Mornings.")
+    assert client.get(f"/entities/{made['id']}").json()["offered_names"] == []

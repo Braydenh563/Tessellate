@@ -28,7 +28,7 @@ from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import names_let_go, people_names, task_lines
+from tessellate.entry import names_let_go, people, people_names, task_lines
 from tessellate.entry.manager import log_action
 from tessellate.entry.manager_text import plain_label
 from tessellate.entry.mentions import sentence_around
@@ -80,10 +80,11 @@ def list_entities(
     limit: int = Query(default=LIST_MAX, ge=1, le=LIST_MAX),
     session: Session = Depends(get_session),
 ) -> list[dict]:
-    """Every entity some visible note names, most named first. Counted in
-    SQL (audit 1028 K31: every mention row was read and counted in Python on
-    each call, whatever the limit)."""
-    rows = [_row(entity, count) for entity, count in entities_repo.named_with_counts(session)]
+    """Every entity some visible note names, most named first, each with the
+    notes its page counts: linked to it, or saying it (`people.note_sets`)."""
+    named = entities_repo.unmerged(session)
+    counts = people.note_counts(session, named)
+    rows = [_row(entity, counts[entity.id]) for entity in named if counts[entity.id]]
     rows.sort(key=lambda r: (-r["notes"], r["name"].casefold()))
     response.headers["X-Total-Count"] = str(len(rows))
     return rows[:limit]
@@ -145,15 +146,12 @@ def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
 
 def related_rows(session: Session, entity: Entity, note_ids: list[int]) -> list[dict]:
     """The other names in these notes, most shared notes first."""
-    related: Counter[int] = Counter()
-    for other, _entry_id in entities_repo.mention_pairs(session, note_ids):
-        if other != entity.id:
-            related[other] += 1
-    others = entities_repo.by_ids(session, list(related))
+    others = {e.id: e for e in entities_repo.unmerged(session) if e.id != entity.id}
+    shared = people.note_sets(session, others.values(), set(note_ids))
+    related = {entity_id: len(ids) for entity_id, ids in shared.items() if ids}
     return [
         {**_row(others[i], n), "notes": n}
         for i, n in sorted(related.items(), key=lambda kv: (-kv[1], others[kv[0]].name.casefold()))
-        if i in others and others[i].merged_into is None
     ][:PAGE_RELATED]
 
 
@@ -189,6 +187,9 @@ def entity_page(
         **_row(entity, len(notes)),
         "also_called": (called := other_names.of_entity(session, entity)),
         "offered_names": other_names.offered(session, entity, called),
+        #: One of their words is somebody else's too, so the page says what counts.
+        "shared": people.shared_word(session, entity.id) is not None,
+        "mark": people.mark_of(session, entity.id) if entity.kind == "person" else None,
         "mentions": mentions,
         "related": related_rows(session, entity, note_ids),
         "dates": dates,
@@ -387,9 +388,9 @@ def names_in_note(session: Session, entry: Entry) -> list[dict]:
     (B4: a page reachable from the mention). A private note lends no names."""
     if entry.is_private:
         return []
-    ids = entities_repo.entity_ids_in_note(session, entry.id)
+    said = {entity_id for entity_id, ids in people.note_sets(session, entities_repo.unmerged(session), {entry.id}).items() if ids}
     named = {}
-    for entity_id in ids:
+    for entity_id in entities_repo.entity_ids_in_note(session, entry.id) | said:
         try:
             live = _live(session, entity_id)
         except HTTPException:

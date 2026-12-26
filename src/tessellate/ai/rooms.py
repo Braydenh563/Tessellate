@@ -36,16 +36,8 @@ MOST_LOOKED = 400
 
 
 def reader(session: Session, entity: Entity) -> tuple[people.Holds, Reads]:
-    """How this name is looked for: what a database can search by, and whether a text says it. A person's is the
-    `@` reader's (one word is any Sam); one kept back as private is never looked for."""
-    if entity.kind == "person":
-        return people.reader_of(session, entity.id)
-    return _by_words(entity)
-
-
-def _by_words(entity: Entity) -> tuple[people.Holds, Reads]:
-    names = people_names.Names(people_names.names_of(entity), person=False)
-    return people.Holds(tuple(names.names), marked=False), lambda text: names.first(text) is not None
+    """How this name is looked for: what a database can search by, and whether a text says it (`people.readers`)."""
+    return people.readers(session)(entity)
 
 
 def saying(session: Session, holds: people.Holds, says: Reads) -> set[int]:
@@ -108,8 +100,7 @@ def for_name(session: Session, name: str, kind: str | None) -> tuple[Entity | No
     made = entity is None
     if made:
         entity = entities_repo.make(session, name, kind)
-    #: A person typed by hand is every note that says the word now; from then on "Sam" is any Sam again.
-    holds, says = _by_words(entity) if made else reader(session, entity)
+    holds, says = reader(session, entity)
     note_ids = saying(session, holds, says)
     if not note_ids and not any(part["total"] for part in gather(session, entity, set(), holds, says).values()):
         session.rollback()
