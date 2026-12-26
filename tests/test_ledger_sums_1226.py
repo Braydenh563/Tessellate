@@ -87,6 +87,8 @@ SUMS = [
     ("the trial is 30 days from 15th march 2027 when does it end", [r"14 April 2027"]),
     ("its 9am in london, what time is it for my friend in tokyo", [r"6(:00)? ?pm"]),
     ("meeting is half past 2 in the afternoon in new york, what time is that in london", [r"7:30 ?pm"]),
+    ("i had 50, spent 20, then got 10 from dad, whats left", [r"\b40\b"]),
+    ("i had £20, sold my old lamp for £15 and spent £8, whats left", [r"£27"]),
     ("if its noon in paris whats the time in sydney", [r"10(:00)? ?pm"]),
     # a second set, written after the reader and scored before any fix (17 of 30, none answered wrongly)
     ('ordered 3 pizzas at £9.99 each and paid with two twenties, whats my change', [r'10\.03']),
@@ -138,6 +140,13 @@ LEFT_ALONE = [
     "remind me to pay the 40 pounds on friday",
     "the meeting is at 3 and i have 2 kids, can you help",
     "i need to lose 10 pounds before june",
+    # each of these was once answered, and wrongly
+    "we had 4 coffees at £3 each but i only paid for mine, how much do i owe",
+    "me and 3 mates each paid £12, whats the total",
+    "i had 3 pints at £5 each and my mate had 2, whats the total",
+    "rent is 900 a month split between 3 of us, what do i pay a year",
+    "i had £100, bought shoes for £40 and returned a £15 top, whats left",
+    "2 nights at £80 a night plus £30 breakfast each day, total?",
     'i bought a coat for £80 last week and its lovely',
     'how much have i spent on the car this year',
 ]

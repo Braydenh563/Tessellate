@@ -135,7 +135,7 @@ _LINES = (
     re.compile(rf"(?<![\d.£:])(?P<n>{_N}) (?:[a-z'-]+ ){{0,5}}?(?:for|costing|cost) (?P<p>{_MONEY}){_PER}"),
     re.compile(rf"(?<![\d.£:])(?P<n>{_N}) (?:[a-z'-]+ ){{0,4}}?(?P<p>{_MONEY}) (?:each|apiece)\b"),
 )
-_HELD = re.compile(r"\b(?:got paid|paid me|gave me|sent me|earn\w*|made|won|i(?:'ve| have)? got(?! (?:a|an|the|some)\b)|(?:had|have)(?! (?:a|an|the|some|to)\b)|start\w* with|budget|i get(?! (?:a|an|the|there|home|back)\b)|in (?:the|my) (?:account|bank|wallet|purse|jar|pot)|(?:on|onto) (?:the|my) card|put|loose|more|extra|tips?)\b")
+_HELD = re.compile(r"\b(?:got paid|paid me|gave me|sent me|earn\w*|made|won|i(?:'ve| have)? got(?! (?:a|an|the|some)\b)|(?:had|have)(?! (?:a|an|the|some|to)\b)|start\w* with|budget|i get(?! (?:a|an|the|there|home|back)\b)|in (?:the|my) (?:account|bank|wallet|purse|jar|pot)|(?:on|onto) (?:the|my) card|put|got(?= £?\d)|found|received|topped up|sold(?=[^\d]*\bfor\b)|loose|more|extra|tips?)\b")
 _GONE = re.compile(r"\b(?:spent|spend|gave|owed?|went|took|sold|drank|ate|used|lost|bought)\b")
 _OUT = re.compile(r"\b(?:bill|cost\w*|for|was|is|are|came|comes|quot\w*|says|rent|paid|pay|on)\b")
 #: A figure counting these is no amount of money or things.
@@ -162,8 +162,12 @@ def _line(clause: str, sign: str) -> Entry | None:
 _TAKEN_OFF = re.compile(rf"\bvoucher off\b|\bcoupon\b|£{_N} off\b|£{_N} (?:voucher|discount) off\b")
 
 
+#: A figure said per head ("each paid 12"): multiplied by the heads, never split between them.
+_PER_HEAD = re.compile(rf"{_N} (?:each|apiece)\b|\beach (?:paid|pays?|put|spent|gave|had|got|chipped|day|night|morning|week)\b")
+
+
 def _single(clause: str, sign: str, before: str) -> Entry | None:
-    if _NOT_AN_AMOUNT.search(clause):
+    if _NOT_AN_AMOUNT.search(clause) or _PER_HEAD.search(clause):
         return None
     value = float(re.search(_N, clause)[0])
     if _TAKEN_OFF.search(clause):
@@ -203,6 +207,9 @@ def _entries(low: str, sign: str, counting: bool) -> list[Entry] | None:
         if not entry.noun and "×" not in entry.shown and _A_COUNT.search(clause) and not (counting or _PRODUCT.search(low)):
             return None
         made.append(entry)
+    #: "3 pints at £5 and my mate had 2": two more pints, not two pounds.
+    if sign and any("×" in e.shown for e in made) and re.search(rf"\b(?:had|has|ate|drank|bought|got|wants?)(?: another)? (?<!£){_N} ?(?:$|[.,;?]| and )", low):
+        return None
     return made or None
 
 
@@ -216,7 +223,7 @@ _ASKS = {
 }
 _ASKING = re.compile(r"\?|\b(?:what|whats|how much|how many)\b|\b(?:change|total|left|each)\W*$")
 #: Words that change a sum in a way no reader here follows.
-_UNREAD = re.compile(r"\b(?:refund\w*|except|free|half price|thirds?|quarters?|some (?:money|of)|a few|already|only|each other|bogof|deposit|owes? (?:me|us)|lent|borrow\w*|another|twice as|double|instead|other half|the rest|back (?:to|from)|(?:gave|sent|paid) (?:me )?[^,.]*? back)\b")
+_UNREAD = re.compile(r"\b(?:refund\w*|except|free|half price|thirds?|quarters?|some (?:money|of)|a few|already|only|each other|bogof|deposit|owes? (?:me|us)|lent|borrow\w*|another|returned|returning|no|not|didn'?t|doesn'?t|don'?t|isn'?t|wasn'?t|won'?t|without|apart from|twice as|double|instead|other half|the rest|back (?:to|from)|(?:gave|sent|paid) (?:me )?[^,.]*? back)\b")
 
 
 def _wanted(low: str) -> set[str]:
@@ -400,6 +407,8 @@ _PRICED_BY = re.compile(rf"(?P<p>£{_N}) (?:a|per) (?P<u>night|ticket|game|lesso
 
 
 def _story(low: str) -> str | None:
+    if len(set(re.findall(r"\b(?:a|per|each|every) (week|fortnight|month|year)\b", low))) > 1:
+        return None  # a rate over one length of time asked over another is `_periods`, or nothing
     low = _PRICED_BY.sub(r"\g<n> \g<u>s at \g<p> a \g<u> \g<mid>", low)  # the price said before the count
     wanted = _wanted(low)
     text, heads = _people(low)

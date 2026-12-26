@@ -68,7 +68,7 @@ _EACH = (
 
 def _times(low: str) -> str | None:
     found = next((m for pattern in _EACH if (m := pattern.search(low))), None)
-    if not found or len(re.findall(r"\d[\d,.]*", low)) != 2 or "%" in low:
+    if not found or len(re.findall(r"\d[\d,.]*", low)) != 2 or "%" in low or re.search(r"\b(?:only|but|free|owe)\b", low):
         return None
     first, second = _num(found[1]), _num(found[2])
     return f"**{_money(low, first * second)}**. {_say(first)} × {_say(second)} = {_say(first * second)}."
