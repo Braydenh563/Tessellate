@@ -1,4 +1,5 @@
-"""A repeat the store keeps always has a day to fall on, starts when it was said to, and leaves in a calendar file on
+"""Source text: only for the two menu labels, which a browser draws (seen at 1366 and 390); every other test here runs the
+code. A repeat the store keeps always has a day to fall on, starts when it was said to, and leaves in a calendar file on
 the person's own clock."""
 
 from datetime import date, datetime, timedelta, timezone

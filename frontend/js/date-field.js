@@ -136,7 +136,7 @@
 
   //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found. `shown` gives the day the
   //: field holds, which a clock typed alone keeps.
-  function dateFieldTyped(placeholder, take, past = false, shown = null) {
+  function dateFieldTyped(placeholder, take, past, shown) {
     const typed = document.createElement("input");
     typed.type = "text";
     typed.placeholder = placeholder;
@@ -150,7 +150,7 @@
       try {
         take(await apiJson("/reminders/when", {
           method: "POST",
-          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past, day: shown?.() || null }),
+          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past, day: shown() || null }),
         }));
       } catch (error) {
         status.textContent = error.message || "I couldn't read a date or time from that.";

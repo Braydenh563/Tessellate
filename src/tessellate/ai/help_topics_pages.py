@@ -722,7 +722,8 @@ PAGE_TOPICS: list[dict] = [
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
             "- A reminder naming a person or topic your notes know offers Brief: promises, then their last notes.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
-            "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them. Their page cannot take every repeat; the menu says so, and the .ics file has it all.\n"
+            "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
+            "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it skipped."
         ),
     },

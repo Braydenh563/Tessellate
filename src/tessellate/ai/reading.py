@@ -318,18 +318,22 @@ def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
     return bare_hours.other_half(raw, clocks, due.hour) if due else None
 
 
+def _read_event(raw: str, now: datetime, locale: str, known) -> Reading:  # noqa: ANN001
+    """A line on the calendar's sheet, which has a day and a time of its own: only a doubt is asked (`event_span`)."""
+    slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
+    ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
+    if slots["clock_said"] and slots["end_at"] is None and (half := _half(raw, spans, slots["due_at"])):
+        slots["half"] = half
+    return Reading("event", slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
+
+
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
     if tense != "past":
         with bare_hours.heard_in(raw):
             spans = rec.spans_to_come(spans, now)
     if surface == "event":
-        #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
-        slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)
-        ask, confirm = slots.pop("ask", ""), slots.pop("confirm", "")
-        if slots["clock_said"] and slots["end_at"] is None and (half := _half(raw, spans, slots["due_at"])):
-            slots["half"] = half
-        return Reading(surface, slots, spans, SCORES["ambiguous" if ask or confirm else "act"], "reminder", question=ask or confirm or None)
+        return _read_event(raw, now, locale, known)
     slots, used = _reminder_slots(raw, spans, now, locale, known, tense)
     _repeat_slots(slots, spans)
     spans = _limit_told(raw, spans, str(slots.get("recurring") or ""))

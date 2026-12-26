@@ -124,7 +124,7 @@ def test_no_network_and_no_app_imports():
     # already loaded, if there is one, and imports none of the app itself, so the same holds.
     assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
     # Which half of the day a bare hour is in (2026-12-26): one rule for the reader and the note dates, words only.
-    assert imported("src/tessellate/core/bare_hours.py") <= {"__future__", "re", "contextlib", "contextvars", "tessellate.core.lazyre"}
+    assert imported("src/tessellate/core/bare_hours.py") <= {"__future__", "re", "contextlib", "contextvars", "datetime", "tessellate.core.lazyre"}
     words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock", "tessellate.core.bare_hours"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words

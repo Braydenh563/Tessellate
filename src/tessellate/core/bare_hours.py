@@ -80,6 +80,7 @@ def hour24(hour: int, meridiem: str | None, evening: bool = False) -> int:
     return hour + 12 if half == "pm" or (half is None and hour <= 6) else hour
 
 
+_PART_SAID = lazy_compile(r"\b(?:morning|afternoon|evening|night|tonight)\b", re.I)
 #: The morning said outright, in a clock's own words or beside it.
 _MORNING = lazy_compile(r"\d\s?a\.?m\b|\bmorning\b|\b0\d[:.]|noon|midday|midnight", re.I)
 
@@ -97,7 +98,7 @@ def other_half(text: str, spans: list[tuple[int, int]], hour: int) -> dict | Non
     """The one press that puts a guessed half right: where in `text` "am" or "pm" goes, and the words of the press
     ({"at", "add", "words"}), for the clock read as `hour` (24-hour) in one of `spans`. None when the half was said, no
     single bare hour is it, or the other half is the small hours (nobody means 3 in the morning by "at 3")."""
-    if hour % 12 < 6 or re.search(r"\b(?:morning|afternoon|evening|night|tonight)\b", text, re.I):
+    if hour % 12 < 6 or _PART_SAID.search(text):
         return None
     bare = [m for start, end in spans for m in _BARE.finditer(text, start, end) if int(m["h"]) == hour % 12]
     led = [m for m in bare if _LED.search(text[:m.start()])] or bare

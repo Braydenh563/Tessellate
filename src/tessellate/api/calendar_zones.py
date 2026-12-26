@@ -10,10 +10,10 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from tessellate.ai.recognise_windows import _WEEKDAY_CODES
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
 
-_CODES = ("MO", "TU", "WE", "TH", "FR", "SA", "SU")
 #: How many years on a zone's own rule must hold for it to be said as one rule rather than date by date.
 _YEARS = 5
 
@@ -97,7 +97,7 @@ def _yearly(walls: list[datetime]) -> str | None:
         nth = (first.day - 1) // 7 + 1
     else:
         return None
-    return f"RRULE:FREQ=YEARLY;BYMONTH={first.month};BYDAY={nth}{_CODES[first.weekday()]}"
+    return f"RRULE:FREQ=YEARLY;BYMONTH={first.month};BYDAY={nth}{_WEEKDAY_CODES[first.weekday()]}"
 
 
 def _part(at: tuple, *more: str) -> list[str]:

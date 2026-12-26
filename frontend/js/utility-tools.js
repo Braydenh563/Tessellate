@@ -448,8 +448,7 @@
     //: `rest` is what else the rule says (days left out, a last day), set in Reminders: kept when the alarm changes.
     function repeat(days, rest) {
       if (!days.length) return "none";
-      if (rest) return `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}${rest}`;
-      return days.length === 7 ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}`;
+      return days.length === 7 && !rest ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}${rest ?? ""}`;
     }
 
     function restOf(rule) {
