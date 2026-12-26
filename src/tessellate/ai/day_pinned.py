@@ -15,15 +15,16 @@ from datetime import date, datetime, time
 
 from tessellate.ai import day_sense
 from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTH_ALT, WEEKDAY_ALT, day_said, month_said
+from tessellate.core.calendar_words import MONTH_ALT, MONTHS_SHORT, WEEKDAY_ALT, day_said, month_said
 from tessellate.core.lazyre import lazy_compile
 
+_SHORT = "|".join(MONTHS_SHORT)
 #: A date said in full stands on any day: a month's name, a year, figures with a stroke, a weekday (`_pin_weekdays`).
-_STANDS = lazy_compile(rf"\b(?:{MONTH_ALT})\b|\d{{4}}|\d[/.-]\d|^(?:at )?(?:(?:\d{{1,2}}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight) )?(?:(?:on|this|next|last|by) )*(?:{WEEKDAY_ALT})\b", re.I)
+_STANDS = lazy_compile(rf"\b(?:{MONTH_ALT}|{_SHORT})\b|\d{{4}}|\d[/.-]\d|^(?:at )?(?:(?:\d{{1,2}}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight) )?(?:(?:on|this|next|last|by|coming) )*(?:{WEEKDAY_ALT})\b", re.I)
 _PART = lazy_compile(r"\b(?P<part>morning|afternoon|evening|night|tonight)\b", re.I)
 _CLOCK = lazy_compile(r"\s(?:at .+|\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight)$", re.I)
-#: Words that take the day bare: "until 20 December", never "until on 20 December".
-_LEADS = lazy_compile(r"\b(?P<w>by|until|till|before|after|from|since|for|to|of|on|around|about|past|than)\s+$", re.I)
+#: Words that take the day bare: "until 20 December", never "until on 20 December"; "Wednesday the 11th" is "Wednesday 11 November".
+_LEADS = lazy_compile(rf"\b(?P<w>{WEEKDAY_ALT}|by|until|till|before|after|from|since|for|to|of|on|around|about|past|than)\s+$", re.I)
 _AT = lazy_compile(r"\bat\s+$", re.I)
 #: Counted in months or years, no one day is meant; "a couple of weeks" is about that day.
 _IN_MONTHS = lazy_compile(r"\b(?:month|year)s?\b(?<!the month)", re.I)

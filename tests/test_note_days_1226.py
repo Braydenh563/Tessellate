@@ -130,3 +130,13 @@ def test_a_year_away_names_the_month():
 def test_an_hour_before_a_weekday_leaves_it_the_weekday_it_is(text):
     """The habit's weekday is `_pin_weekdays`' to read, and stays one."""
     assert realise.pinned(text, WRITTEN, date(2027, 2, 1)) == (text, False)
+
+
+@pytest.mark.parametrize(("text", "said"), [
+    ("Plumber coming Wednesday the 23rd, 8am", "Wednesday 23 December"),
+    ("Meet on Friday the 18th at noon", "on Friday 18 December"),
+    ("Quiz on Friday, 18 Dec", "Friday, 18 Dec"),
+])
+def test_a_weekday_and_its_day_are_said_once(text, said):
+    got = _pin(text, date(2026, 12, 17))
+    assert said in got and got.count("Dec") == 1, got
