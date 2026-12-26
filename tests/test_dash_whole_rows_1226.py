@@ -1,4 +1,6 @@
-"""No Quick access tile stands alone under the others, and a Dashboard list ends at a whole row (L-timeline-3160).
+"""Source text: how many tiles fit a row is the browser's layout, and this suite has no browser.
+
+No Quick access tile stands alone under the others, and a Dashboard list ends at a whole row (L-timeline-3160).
 
 Measured at 820 with the five starting tiles: four and one, New meeting alone.
 Recently added's body was 456px of 508 below 820, cut through a line."""
