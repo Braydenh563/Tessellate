@@ -60,6 +60,23 @@ def test_a_reminder_years_away_is_said_in_years():
     assert out == "in 2 months|in 7 months|in 11 months|in 1 year|in 4 years|4 years ago"
 
 
+def test_the_calendar_import_says_what_came_in_and_what_did_not():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    text = JS["reminder-edit.js"]
+    body = text[text.index("function reminderImportWords(") :].split("\n  }\n", 1)[0] + "\n}\n"
+    script = (
+        "const nounCount = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;\n" + body +
+        "const row = (reason) => ({ reason });"
+        "console.log(reminderImportWords({ added: [1, 2, 3], updated: [], skipped: [row('line 13: already past'), row('x')] }));"
+        "console.log(reminderImportWords({ added: [], updated: [], skipped: [] }));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out[0] == "Imported 3 reminders. Left out 2 reminders: line 13, already past, and 1 more."
+    assert out[1] == "That calendar has no reminders."
+
+
 #: A date in words made any other way. A time alone (`toLocaleTimeString`), a sortable key (`"sv"`, `"en-CA"`), a zone name, a span
 #: (`formatRange`, whose options name the year) and the clock's own parts (`formatToParts`) are not dates said on their own.
 OTHER_WAY = re.compile(r"toLocaleDateString\((?!\"(?:sv|en-CA|en-GB)\")|new Intl\.DateTimeFormat\((?!.*(?:formatRange|formatToParts|resolvedOptions))|\.toLocaleString\([^)\n]*(?:day|month|weekday|dateStyle)")
