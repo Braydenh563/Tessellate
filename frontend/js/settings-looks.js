@@ -350,7 +350,7 @@
     if (!themes.length) {
       const empty = document.createElement("p");
       empty.className = "muted empty-line";
-      empty.textContent = "Nothing saved yet: set the app up how you like it, then save it here.";
+      empty.textContent = "Nothing saved yet.";
       box.appendChild(empty);
       return;
     }

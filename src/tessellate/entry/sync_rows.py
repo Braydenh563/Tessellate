@@ -69,6 +69,13 @@ class Kind:
     returns = False
     #: Whether a row can be put on notes and documents beside its owner (`attached`).
     attaches = False
+    #: What the list sends those under and where the last sync's are kept: one each per kind, or one kind's would be
+    #: taken for the other's (both are keyed by sid).
+    told_under, kept_under = "on", "attached"
+
+    def speaks_of(self, on: str, listed: dict) -> bool:
+        """Whether the other computer's list, saying nothing of `on`, means it was taken off there."""
+        return True
     #: Where under the data folder its files are, for a kind whose rows have one (`filename`).
     folder = ""
     #: The parts of a line that `owners` gives.
@@ -252,7 +259,7 @@ def export(session: Session, data_dir: Path, names: Any, kind: Kind) -> dict[str
         # What an older version does not read, under a name of its own: it would trip over a reminder in `gone`.
         more = {"purged": ended if kind.binned else [],
                 "home": [{"sid": here.named(i), "had": had.get(here.named(i), [])} for i in shut],
-                "on": {here.named(i): sorted(attached.get(i, [])) for i in here.held} if kind.attaches else {}}
+                "on": {}, kind.told_under: {here.named(i): sorted(attached.get(i, [])) for i in here.held} if kind.attaches else {}}
     gone = [] if kind.binned else ended
     return {"format": FORMAT, "rows": rows, "gone": gone, "digest": digest([rows, gone]), "more": more, "more_digest": digest(more)}
 
@@ -330,14 +337,14 @@ class _Told(NamedTuple):
     unknown: set[str | None]
 
 
-def _more(answer: dict) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
-    """(purged, home, on), all empty from a version that sends none."""
+def _more(answer: dict, under: str) -> tuple[list[dict], list[dict], dict[str, list[str]]]:
+    """(purged, home, on), all empty from a version that sends none. `under`: the kind's own key for `on`."""
     more = answer.get("more")
     if more is None:
         return [], [], {}
     if not isinstance(more, dict) or answer.get("more_digest") != digest(more):
         raise SegmentError(DAMAGED)
-    purged, home, on = (more.get(k) for k in ("purged", "home", "on"))
+    purged, home, on = more.get("purged"), more.get("home"), more.get(under, {})
     if not isinstance(purged, list) or not isinstance(home, list) or not isinstance(on, dict):
         raise SegmentError(DAMAGED)
     return purged, home, on
@@ -364,7 +371,7 @@ def _placed(on: dict) -> dict[str, list[str]]:
     return {sid: v for sid, v in on.items() if isinstance(v, list) and all(isinstance(x, str) for x in v) and storable([sid, v])}
 
 
-def _checked(answer: object) -> _Told | None:
+def _checked(answer: object, under: str = Kind.told_under) -> _Told | None:
     """The other computer's rows and the ones it deleted or shut away; None from an older version, which sends none."""
     if answer is None:
         return None
@@ -373,7 +380,7 @@ def _checked(answer: object) -> _Told | None:
     rows, gone = answer.get("rows"), answer.get("gone")
     if not isinstance(rows, list) or not isinstance(gone, list) or answer.get("digest") != digest([rows, gone]):
         raise SegmentError(DAMAGED)
-    purged, home, on = _more(answer)
+    purged, home, on = _more(answer, under)
     gone = [*gone, *purged]
     good = [list(filter(_in_order, rows)), list(filter(_named, gone)), list(filter(_named, home))]
     placed = _placed(on)
@@ -528,9 +535,11 @@ class _Apply:
             if local is None or (local not in self.here.held and local in self.here.ids):
                 continue
             mine, was = set(have.get(local, [])), set(base.get(sid, []))
-            put = {x for x in set(theirs) - mine - was if self.kind.attach(self.session, self.names, local, x, True)}
-            for x in (mine & was) - set(theirs):
+            for x in (mine & was) - set(theirs):  # first: a link whose kind changed is one off and one on
+                if not self.kind.speaks_of(x, on):
+                    continue
                 self.kind.attach(self.session, self.names, local, x, False)
+            put = {x for x in set(theirs) - mine - was if self.kind.attach(self.session, self.names, local, x, True)}
             out[sid] = sorted(set(theirs) & (mine | put | was))
         return out
 
@@ -652,13 +661,13 @@ def _twins(here: _Here, listed: set[str]) -> dict[str, int]:
 
 def _attached(data_dir: Path, peer: str, apply: _Apply, body: _Told) -> object:
     """The base the next sync compares what rows are attached to with; another kind's list leaves it alone."""
-    before = sync_state.peer(data_dir, peer).get("attached")
+    before = sync_state.peer(data_dir, peer).get(apply.kind.kept_under)
     return apply.attach(body.on, before if isinstance(before, dict) else {}, body.unknown) if body.on else before
 
 
 def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object, kind: Kind, link: Any = None) -> dict[str, int]:  # noqa: PLR0913
     """The other computer's rows into this notebook; counts. In the caller's `acting_as` and every space."""
-    body, report = _checked(answer), {"applied": 0, "same": 0, "conflicts": 0, "damaged": 0}
+    body, report = _checked(answer, kind.told_under), {"applied": 0, "same": 0, "conflicts": 0, "damaged": 0}
     if body is None:
         return report
     report["damaged"] = body.damaged
@@ -675,5 +684,5 @@ def pull(session: Session, data_dir: Path, names: Any, peer: str, answer: object
         on = _attached(data_dir, peer, apply, body)
         session.commit()
         base = {sid: was for sid, was in apply.base.items() if sid in listed or None in body.unknown or apply.here.local(sid) is not None}
-    sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base}, attached=on)
+    sync_state.save_peer(data_dir, peer, rows={**kept, kind.name: base}, **{kind.kept_under: on})
     return report

@@ -24,10 +24,8 @@ def test_an_end_is_kept(said, rule):
     assert not {"until", "times", "for"} & set(read["text"].lower().split())
 
 @pytest.mark.parametrize("said", [
-    #: "until march" and "except 25 december" are kept since L-general-6351 (test_repeat_left_out_l6351).
-    "take bins out weekly until summer",
     "take pills every day for a few days",
-    "take bins out every friday except bank holidays",
+    "take bins out every friday except school holidays",
     "standup every weekday until 1 march except term time",
 ])
 def test_what_cannot_be_kept_is_still_asked(said):
@@ -45,4 +43,5 @@ def test_ticking_the_last_one_finishes_it(client):
     assert made.status_code in (200, 201), made.text
     done = client.put(f"/reminders/{made.json()['id']}", json={"done": True})
     assert done.status_code == 200 and done.json()["done"] is True
-    assert "T235959Z" in client.get(f"/reminders/{made.json()['id']}/export.ics").text
+    #: A repeat leaves at clock times with no zone, so its end is written the same way (RFC 5545 3.3.10).
+    assert "UNTIL=20900108T235959\r\n" in client.get(f"/reminders/{made.json()['id']}/export.ics").text

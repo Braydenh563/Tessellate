@@ -175,7 +175,8 @@ async function renderActivityWidget(body) {
 //: you changed it since, what cannot be undone), then the same plan applied.
 function activityActorName(actor) {
   if (actor === "system:filing") return "the auto-filer";
-  if (actor === "system:librarian") return "Atlas's background pass";
+  //: Every caller puts it in a sentence: "Undo what Atlas, in the background, did".
+  if (actor === "system:librarian") return appName.technical() ? `the ${appName.low("atlasBackground")}` : `${appName("atlasBackground")},`;
   if (actor.startsWith("ai:")) return `Atlas (${actor.slice(3).split("@")[0].replace(/_/g, " ")})`;
   return historyActorLabel(actor) || actor;
 }

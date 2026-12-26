@@ -129,29 +129,15 @@ def configure_holiday_region(value: str | None) -> None:
     _SAVED_REGION["value"] = str(value or "")
 
 
+def saved_holiday_region() -> str:
+    return _SAVED_REGION["value"]
+
+
 def region_subdiv(country: str | None, saved: str | None = None) -> str | None:
     """The saved subdivision when it is one of `country`'s, else None: a region picked under another locale's country
     is stale, never applied (Tasmania is a state of Australia and a region of New Zealand)."""
     code, _, subdiv = (_SAVED_REGION["value"] if saved is None else saved).partition("-")
     return subdiv if country and code == country and subdiv else None
-
-
-#: The browser's locale as last reported (`season_locale`), for a surface that was sent none (chat's tool).
-_SAVED_LOCALE = {"value": ""}
-
-
-def configure_holiday_locale(value: str | None) -> None:
-    _SAVED_LOCALE["value"] = str(value or "")
-
-
-def holiday_token(locale: str | None) -> str | None:
-    """Whose public holidays a repeat leaves out, as "NZ" or "AU-QLD": the locale's country, else the saved region's,
-    else the saved locale's."""
-    country = country_of(locale) or _SAVED_REGION["value"].partition("-")[0] or country_of(_SAVED_LOCALE["value"])
-    if not country or _calendar_of(country, ()) is None:
-        return None
-    state = region_subdiv(country)
-    return f"{country}-{state}" if state else country
 
 
 def _calendar_of(country: str, years, subdiv: str | None = None):  # noqa: ANN001, ANN202

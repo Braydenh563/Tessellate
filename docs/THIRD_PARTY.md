@@ -15,11 +15,13 @@ under `src/tessellate/vendor/` or `frontend/vendor/` is missing from this page.
 
 ## Python packages (`requirements.txt`)
 
-Installed with pip, not vendored; each licence is in the package's own metadata. All MIT, AGPL-compatible, each added with its first use (L-chat-64).
+Installed with pip, not vendored; each licence is in the package's own metadata. All AGPL-compatible, each added with its first use (L-chat-64).
 
 | Library | Files | Version | Licence | Source | Used by |
 | --- | --- | --- | --- | --- | --- |
 | holidays | the `holidays` package | 0.109 | MIT | https://github.com/vacanza/holidays | `ai/recognise_holidays.py`, the dates of Easter, Good Friday, Boxing Day, Thanksgiving and the days one country keeps (Anzac Day, Diwali, Memorial Day and others) |
+| python-dateutil | the `dateutil` package | 2.9 or later | Apache-2.0 or BSD-3-Clause | https://github.com/dateutil/dateutil | `core/ics_series.py`, walking a calendar file's repeats |
+| Unicode CLDR windowsZones | `core/ics_zones.py` (the default zone of each Windows name) | tzdata 2021a | Unicode License v3 | https://github.com/unicode-org/cldr | reading Outlook's time zone names |
 | inflect | the `inflect` package | 7.6.0 | MIT | https://github.com/jaraco/inflect | `ai/realise.py`, plurals and "a" or "an" in counted nouns and in the chat digests |
 | rapidfuzz | the `rapidfuzz` package | 3.14.6 | MIT | https://github.com/rapidfuzz/RapidFuzz | `ai/object_acts.py` and `ai/close_names.py`, the close names a missing tag, category, filter or greeting name finds; near names in the suggestions inbox and the category tidy |
 

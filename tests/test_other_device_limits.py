@@ -15,6 +15,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from tessellate.core import passwords
 from tessellate.api import routes_auth
 from tessellate.core import netbind
 
@@ -122,7 +123,7 @@ def test_a_short_old_pin_cannot_open_the_notebook_to_the_network(app, session):
     here = TestClient(app)
     here.post("/auth/setup", json={"password": PASSWORD})
     user = session.query(User).one()
-    user.password_hash = routes_auth._hash_password("1234")
+    user.password_hash = passwords.hash_password("1234")
     session.commit()
     here = _signed_in_with(here, "1234")
     answer = here.post("/auth/lan-access", json={"enabled": True, "current_password": "1234"})

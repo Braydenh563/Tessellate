@@ -598,6 +598,12 @@
     return paletteText(row.label).replace(/(^|\s)ph:[\w-]+\s*/g, " ").trim();
   }
 
+  //: Words are read from their first letter; mid-word only from four letters on: "mum" found Minimum similarity
+  //: and "ai" found every line with "again" or "email".
+  function paletteHolds(text, word) {
+    return /^[a-z]{1,3}$/.test(word) ? new RegExp(`(^|[^\\p{L}\\p{N}])${word}`, "u").test(text) : text.includes(word);
+  }
+
   function paletteScore(row, phrase, words, things = null) {
     const label = paletteName(row);
     //: 5: the place these words name in full, one or many ("reminder" is Go to
@@ -609,12 +615,12 @@
     //: `row.was` is the name the place had before, still the one people say (L-ui-modernisation-2868).
     if ([place].concat(row.was || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
     if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
-    if (label.includes(phrase)) return 3;
+    if (paletteHolds(label, phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
-    if (named.includes(phrase) || words.every((w) => named.includes(w))) return 2;
+    if (paletteHolds(named, phrase) || words.every((w) => paletteHolds(named, w))) return 2;
     if (things && meaningHolds(things, named)) return 2;
     const about = `${named} ${paletteText(row.about).replace(/ for example: .*/, "")} ${paletteText(row.body)}`;
-    if (words.every((w) => about.includes(w)) || (things && meaningHolds(things, about))) return 1;
+    if (words.every((w) => paletteHolds(about, w)) || (things && meaningHolds(things, about))) return 1;
     //: All but one of two or more things in its name ("what the ai remembers
     //: about me" is What it remembers): loose, so three at most, last.
     return things && things.length > 1 && meaningMissing(things, named) <= 1 ? 1 : 0;

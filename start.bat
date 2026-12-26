@@ -107,6 +107,7 @@ set "MM_REINSTALL=0"
 set "MM_ACTION="
 set "MM_BAD_FLAG="
 set "MM_RESTART_ARG="
+set "MM_RESTART_PID="
 
 :parse_args
 if "%~1"=="" goto :parse_done
@@ -188,6 +189,9 @@ REM  app waits for it to go (restart_app in __main__.py). Restart now goes
 REM  through this script like any other start, so it repairs and updates too.
 if /i "%~1"=="--restart-after" (
   set "MM_RESTART_ARG=--restart-after %~2"
+  set "MM_RESTART_PID=%~2"
+  REM  The open page waits for the new copy and reloads itself: no second tab.
+  set "MM_NO_BROWSER=1"
   shift
   shift
   goto :parse_args
@@ -360,7 +364,11 @@ if not defined MM_CHILD if "!MM_ACTION!"=="" (
   REM  card can offer to open it; -LauncherPath so Try again re-runs this
   REM  exact script; -DataDir for the tip that answers "where are my notes".
   REM  All three are optional on the splash's side: it degrades to saying so.
-  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
+  REM  -WindowStyle Hidden hides the console this script shares with it, so it is
+  REM  passed only when Settings says to hide the console. The dot stands for a quote.
+  set "MM_HIDE_CONSOLE="
+  if defined MM_DESKTOP findstr /R /C:"show_console_on_startup.: *false" "!MM_DATA_DIR!\preferences.json" >nul 2>nul && set "MM_HIDE_CONSOLE=-WindowStyle Hidden"
+  if exist "scripts\splash.ps1" start "" /b powershell -NoProfile -ExecutionPolicy Bypass !MM_HIDE_CONSOLE! -File "scripts\splash.ps1" -StatusFile "!MM_SPLASH_FILE!" -IconPath "!MM_HOME!frontend\icon.ico" -LogPath "!MM_LOG!" -LauncherPath "!MM_SELF!" -DataDir "!MM_DATA_DIR!" >nul 2>nul
 )
 REM  The seed line, so the splash has a step list to draw the moment it
 REM  opens rather than an empty panel for the first second.
@@ -391,6 +399,10 @@ REM  starts rather than left to surface as a traceback four minutes in. A
 REM  subset of --doctor on purpose: the rest of that table costs network
 REM  round trips, and nobody wants to wait for an Ollama probe to open their
 REM  notebook.
+REM  A restart waits for the copy it replaces to be gone first: while that one
+REM  still answered, the port check below read it as already running, opened it
+REM  and exited, and then nothing was left running.
+if defined MM_RESTART_PID call :wait_for_old_copy
 call :port_check
 set "MM_PORT_CANCELLED="
 if defined MM_PORT_STUCK call :port_stop_stuck
@@ -403,6 +415,8 @@ if defined MM_PORT_BUSY (
   goto :fail
 )
 
+REM  Asked once, not again by the relaunch after an update.
+if defined MM_CHILD goto :preflight_disk_done
 REM  Disk is only checked once there is a Python to ask. cmd's own way of
 REM  reading free space is DIR's English "bytes free" footer, which is the
 REM  wrong thing to fail a launch on: on a localised Windows it would read
@@ -569,6 +583,9 @@ if not defined MM_SELF (
   call :log "self-update relaunch skipped: MM_SELF was empty"
   goto :after_update
 )
+REM  git's own tidying was part of the pull, and on Windows it held the start
+REM  up. It runs beside the start instead, when git says there is enough.
+if "!MM_GIT_STATUS!"=="0" start "" /b /low git gc --auto --quiet >nul 2>nul
 call "!MM_SELF!" !MM_ARGS!
 set "MM_RC=!errorlevel!"
 endlocal & exit /b %MM_RC%
@@ -608,7 +625,9 @@ if not exist "%VENV_PY%" (
   call :status !MM_STEP_PYTHON! "Python" "Building the environment" "active"
   echo  !ESC![1;38;5;73m[1/4]!ESC![0m First-time setup - looking for Python to build the environment...
   set "PYTHON="
-  py -3 --version >nul 2>nul && set "PYTHON=py -3"
+  REM  A tested version first: `py -3` is the newest installed, tested or not.
+  for %%M in (13 12 11) do if not defined PYTHON py -3.%%M --version >nul 2>nul && set "PYTHON=py -3.%%M"
+  if not defined PYTHON py -3 --version >nul 2>nul && set "PYTHON=py -3"
   if not defined PYTHON (
     python --version >nul 2>nul && set "PYTHON=python"
   )
@@ -661,7 +680,7 @@ if not exist "%VENV_PY%" (
     set "MM_FAIL_FIX=Run start.bat --doctor to see what is wrong, or read the log below."
     goto :fail
   )
-  echo  !ESC![1;33m[!]!ESC![0m The environment looks broken - rebuilding it automatically...
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - rebuilding it automatically...
   call :log "self-repair: .venv has no working interpreter, rebuilding"
   rmdir /s /q ".venv" >nul 2>nul
   set "MM_AUTO_REPAIRED=1"
@@ -673,36 +692,40 @@ call :bail_if_cancelled
 if defined MM_CANCELLED goto :cancelled
 
 REM --- 2. Install / update dependencies -------------------------------
-REM  A marker file skips the slow reinstall unless requirements.txt has
-REM  changed since the last good install.
-set "NEED_INSTALL=1"
-if exist ".venv\.mm_installed" (
-  for %%A in ("requirements.txt") do set "REQ_TIME=%%~tA"
-  set /p LAST_TIME=<".venv\.mm_installed"
-  if "!REQ_TIME!"=="!LAST_TIME!" set "NEED_INSTALL=0"
+REM  scripts\ready.py reads what is in .venv and answers in a moment: pip
+REM  runs only when something this version names is really missing or too
+REM  old, whatever changed in requirements.txt or its file time. It also
+REM  points .venv at this folder after a move or a rename, which needs no
+REM  build and no internet. Its exit code: 1 parts missing, 4 all there once
+REM  for this same list and now not, 8 the window's own packages missing. 2 is
+REM  Python's own word for a file it cannot open, and counts as 1.
+set "MM_NEEDS="
+set "MM_NEEDS_FILE=%TEMP%\mm_needs_%RANDOM%.txt"
+set "MM_READY_ARGS="
+if defined MM_DESKTOP set "MM_READY_ARGS=--window"
+"%VENV_PY%" "scripts\ready.py" !MM_READY_ARGS! >"!MM_NEEDS_FILE!" 2>nul
+set "MM_READY=!errorlevel!"
+set /p MM_NEEDS=<"!MM_NEEDS_FILE!"
+del /q "!MM_NEEDS_FILE!" >nul 2>nul
+if not defined MM_NEEDS set "MM_NEEDS=Installing, this can take a few minutes"
+set /a "MM_NEED_PARTS=MM_READY & 3"
+set /a "MM_NEED_WINDOW=MM_READY & 8"
+set /a "MM_NEED_REPAIR=MM_READY & 4"
+call :log "ready: !MM_READY!, !MM_NEEDS!"
+
+REM  It was all there for this same list, so a package was removed or broken
+REM  since: repaired once, with no prompt, and said if that did not help.
+if not "!MM_NEED_REPAIR!"=="0" (
+  if defined MM_AUTO_REPAIRED goto :still_broken
+  echo  !ESC![1;33m[^^!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
+  call :log "self-repair: a package is missing, reinstalling dependencies"
+  set "MM_AUTO_REPAIRED=1"
 )
 
-REM  The marker only answers "have requirements.txt changed?". The question
-REM  that matters at launch is "can this venv actually import the app?", and
-REM  those come apart the moment the project folder is renamed or moved:
-REM  `pip install -e .` records an ABSOLUTE path into the venv, so the old
-REM  path stops resolving while requirements.txt keeps its timestamp. The
-REM  marker then says "up to date", the reinstall is skipped, and the launch
-REM  dies with "No module named memorymap" - reported after a rename from
-REM  MemoryMap-AI-v0 to MemoryMap-AI. Asking the venv directly costs one
-REM  interpreter start and catches a move, a rename, and a half-deleted venv.
-if "!NEED_INSTALL!"=="0" (
-  "%VENV_PY%" -c "import tessellate" >nul 2>nul
-  if errorlevel 1 (
-    echo  !ESC![1;38;5;73m[2/4]!ESC![0m The app folder moved since it was installed - relinking it...
-    set "NEED_INSTALL=1"
-  )
-)
-
-if "!NEED_INSTALL!"=="1" (
-  call :status !MM_STEP_DEPS! "Dependencies" "Installing, this can take a few minutes" "active"
+if not "!MM_NEED_PARTS!"=="0" (
+  call :status !MM_STEP_DEPS! "Dependencies" "!MM_NEEDS!" "active"
   echo  !ESC![1;38;5;73m[2/4]!ESC![0m Installing dependencies - this can take a few minutes for heavy AI models.
-  echo         First setup only: this needs the internet once. After that Tessellate works offline.
+  echo         This needs the internet. After it, Tessellate works offline.
   echo         pip's own progress prints below as it happens:
 
   REM  `--timeout 5 --retries 0` makes pip give up on a dead connection in
@@ -733,27 +756,35 @@ if "!NEED_INSTALL!"=="1" (
   REM  logging failed - but the traceback reads as a real crash.
   set "MM_PIP_LOG=%TEMP%\mm_pip_install_%RANDOM%.log"
   set "PIP_FAILED=0"
-  "%VENV_PY%" -m pip install --upgrade pip --timeout 5 --retries 0 2>"!MM_PIP_LOG!"
-  if errorlevel 1 set "PIP_FAILED=1"
-  "%VENV_PY%" -m pip install -r requirements.txt --prefer-binary --timeout 5 --retries 0 2>>"!MM_PIP_LOG!"
+  "%VENV_PY%" -m pip install -r requirements.txt --prefer-binary --disable-pip-version-check --timeout 5 --retries 0 2>"!MM_PIP_LOG!"
   if errorlevel 1 set "PIP_FAILED=1"
 
-  "%VENV_PY%" -m pip install -e . --timeout 5 --retries 0 2>>"!MM_PIP_LOG!"
-  if errorlevel 1 set "PIP_FAILED=1"
+  REM  A repair, or an install that failed, is proved by loading the whole
+  REM  app. That was part of every start; any other start that cannot load
+  REM  says so in its own window and is repaired by the next one.
+  REM  The app itself, not `import tessellate`: that is a five-line package
+  REM  and loads whatever is missing beneath it.
+  set "MM_PROVE="
+  if "!PIP_FAILED!"=="1" set "MM_PROVE=1"
+  if not "!MM_NEED_REPAIR!"=="0" set "MM_PROVE=1"
+  set "MM_LOADS=1"
+  if defined MM_PROVE (
+    "%VENV_PY%" -c "import tessellate.api.app" >nul 2>nul
+    if errorlevel 1 set "MM_LOADS=0"
+  )
 
   if "!PIP_FAILED!"=="1" (
     if defined MM_LOG type "!MM_PIP_LOG!" >> "!MM_LOG!" 2>nul
     set "MM_PIP_NET=0"
     findstr /I /C:"could not resolve" /C:"unable to access" /C:"timed out" /C:"connection refused" /C:"connection reset" /C:"network is unreachable" /C:"could not connect" /C:"newconnectionerror" /C:"max retries exceeded" /C:"proxy" /C:"ssl" /C:"getaddrinfo" "!MM_PIP_LOG!" >nul 2>nul
     if not errorlevel 1 set "MM_PIP_NET=1"
-    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[!]!ESC![0m No internet - skipping dependency update.
-    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[!]!ESC![0m Could not update dependencies:
+    if "!MM_PIP_NET!"=="1" echo  !ESC![1;33m[^^!]!ESC![0m No internet - skipping dependency update.
+    if "!MM_PIP_NET!"=="0" echo  !ESC![1;33m[^^!]!ESC![0m Could not update dependencies:
     if "!MM_PIP_NET!"=="0" type "!MM_PIP_LOG!" 2>nul
     del /q "!MM_PIP_LOG!" >nul 2>nul
-    "%VENV_PY%" -c "import tessellate" >nul 2>nul
-    if errorlevel 1 (
+    if "!MM_LOADS!"=="0" (
       call :status !MM_STEP_DEPS! "Dependencies" "Could not install" "failed"
-      set "MM_FAIL_MSG=First-time setup needs an internet connection to install dependencies."
+      set "MM_FAIL_MSG=Some packages Tessellate needs are missing, and getting them needs an internet connection."
       set "MM_FAIL_FIX=Connect and run this again. start.bat --doctor shows what could not be reached."
       goto :fail
     ) else (
@@ -762,7 +793,8 @@ if "!NEED_INSTALL!"=="1" (
     )
   ) else (
     del /q "!MM_PIP_LOG!" >nul 2>nul
-    for %%A in ("requirements.txt") do echo %%~tA>".venv\.mm_installed"
+    if "!MM_LOADS!"=="0" goto :still_broken
+    "%VENV_PY%" "scripts\ready.py" --installed >nul 2>nul
     call :status !MM_STEP_DEPS! "Dependencies" "Installed" "done"
   )
 ) else (
@@ -772,49 +804,18 @@ if "!NEED_INSTALL!"=="1" (
 call :bail_if_cancelled
 if defined MM_CANCELLED goto :cancelled
 
-REM --- 2b. Prove it, don't just infer it - repair once if it's wrong ---
-REM  The marker above only answers "did requirements.txt's timestamp
-REM  change?", nothing about right now: a package removed by hand (an
-REM  antivirus quarantine, a disk-cleanup tool) leaves NEED_INSTALL at 0
-REM  and this is the only place left that notices before the traceback
-REM  does, at step 4, with no repair and no explanation.
-REM
-REM  `import tessellate` alone is not enough - it is a five-line package
-REM  with no submodule imports of its own, so it stays importable no
-REM  matter which real dependency is gone. `tessellate.api.app` is the
-REM  actual entry point start.bat's own launch line loads, so importing it
-REM  here walks the real chain and catches a missing python-dotenv,
-REM  requests, cryptography or any other transitive dependency the shallow
-REM  check would have let straight through to a bare traceback.
-"%VENV_PY%" -c "import tessellate.api.app" >nul 2>nul
-if errorlevel 1 (
-  if defined MM_AUTO_REPAIRED (
-    call :status !MM_STEP_DEPS! "Dependencies" "Still broken after a repair" "failed"
-    set "MM_FAIL_MSG=The virtual environment is broken and reinstalling the dependencies did not fix it."
-    set "MM_FAIL_FIX=Run start.bat --reinstall to rebuild it from scratch, or read the log below."
-    goto :fail
-  )
-  echo  !ESC![1;33m[!]!ESC![0m The environment looks broken - reinstalling the dependencies automatically...
-  call :log "self-repair: the app fails to import, reinstalling dependencies"
-  del /q ".venv\.mm_installed" >nul 2>nul
-  set "MM_AUTO_REPAIRED=1"
-  call "!MM_SELF!" !MM_ARGS!
-  set "MM_RC=!errorlevel!"
-  endlocal & exit /b %MM_RC%
-)
-
 REM  pywebview is optional and only needed for the app window, so it is
-REM  installed on demand rather than for everyone. Cheap after the first
-REM  time - pip exits immediately when it is already present. Same
-REM  `--timeout`/`--retries` as step 2, since this runs even when
-REM  NEED_INSTALL was 0 - it's the one bit of network work that isn't
-REM  skipped just because everything else is already installed.
+REM  installed on demand rather than for everyone, and pip is started only
+REM  when it is not there yet: asking pip was a second or two of every start.
 if defined MM_DESKTOP (
-  call :status !MM_STEP_WINDOW! "Desktop window" "Checking window support" "active"
-  echo        Checking desktop window support...
-  "%VENV_PY%" -m pip install --quiet --timeout 5 --retries 0 pywebview
-  if errorlevel 1 (
-    echo  !ESC![1;33m[!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
+  set "MM_WINDOW_FAILED="
+  if not "!MM_NEED_WINDOW!"=="0" (
+    call :status !MM_STEP_WINDOW! "Desktop window" "Adding what the window needs" "active"
+    "%VENV_PY%" -m pip install --quiet --disable-pip-version-check --timeout 5 --retries 0 pywebview
+    if errorlevel 1 set "MM_WINDOW_FAILED=1"
+  )
+  if defined MM_WINDOW_FAILED (
+    echo  !ESC![1;33m[^^!]!ESC![0m pywebview would not install - offline, or a real error - opening a browser tab instead.
     call :status !MM_STEP_WINDOW! "Desktop window" "Not available, using a browser tab" "done"
     set "MM_DESKTOP="
   ) else (
@@ -822,8 +823,10 @@ if defined MM_DESKTOP (
     REM  The tray icon (Open / Quit) is what lets a hidden window be reopened
     REM  or the app be closed, so it is installed with the window. Best effort:
     REM  without it the window just closes for real on the X button.
-    "%VENV_PY%" -m pip install --quiet --timeout 5 --retries 0 pystray Pillow
-    if errorlevel 1 echo  !ESC![1;33m[!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
+    if not "!MM_NEED_WINDOW!"=="0" (
+      "%VENV_PY%" -m pip install --quiet --disable-pip-version-check --timeout 5 --retries 0 "pystray>=0.19.5,<0.20" Pillow
+      if errorlevel 1 echo  !ESC![1;33m[^^!]!ESC![0m pystray or Pillow would not install - no system tray icon this run.
+    )
   )
 )
 
@@ -884,20 +887,13 @@ if defined MM_DESKTOP (
   echo  !ESC![1;38;5;73mYour notes:!ESC![0m   !MM_DATA_DIR!
   echo  !ESC![1;38;5;73mNext time:!ESC![0m    open a terminal there and run start.bat again
   echo.
-  REM  Wait a moment, then open the browser - done with the venv Python
-  REM  rather than `timeout` and `start`.
-  REM
-  REM  `timeout` is an EXTERNAL program (System32\timeout.exe), not a cmd
-  REM  builtin, so it fails with "'timeout' is not recognized as an internal
-  REM  or external command" on any machine whose PATH has lost System32 -
-  REM  which a badly-behaved installer or a hand-edited PATH does more often
-  REM  than you would think. It also refuses to run at all when its input is
-  REM  redirected. Reported in use.
-  REM
-  REM  `%VENV_PY%` is an absolute path this script has already created and
-  REM  checked, so it needs nothing on PATH at all, and `webbrowser` picks the
-  REM  default browser the same way `start` does.
-  if "!MM_NO_BROWSER!"=="0" start "" /b "%VENV_PY%" -c "import time, webbrowser; time.sleep(3); webbrowser.open('!MM_URL!')"
+  REM  The app's own Python opens the tab as soon as the server beside it
+  REM  answers. An absolute path this script has already created and checked, so
+  REM  it needs nothing on PATH (`timeout` is an external program and has been
+  REM  missing in use), and the address it opens shows the app that the tab is
+  REM  on this computer, whatever an ad blocker adds (core/launch_proof.py).
+  REM  Not on a restart: the tab that asked for it comes back by itself.
+  if "!MM_NO_BROWSER!"=="0" if not defined MM_RESTART_ARG start "" /b "%VENV_PY%" -m tessellate --open-tab "!MM_URL!"
   REM  The last step, ticked. In desktop mode this line is deliberately
   REM  absent: __main__.py's loading window inherits the same file and owns
   REM  the Start step until the server answers, so ticking it here would put
@@ -912,6 +908,7 @@ if defined MM_DESKTOP (
   if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
   "%VENV_PY%" -m tessellate !MM_RESTART_ARG!
 )
+set "MM_APP_EXIT=!errorlevel!"
 
 echo.
 REM  The backstop. Every ordinary path already deleted this, but an error
@@ -922,6 +919,13 @@ REM  killed outright and never runs this line at all.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 call :log "the app has stopped"
 echo  Tessellate has stopped.
+REM  Closed, quit or restarted on purpose: this window has nothing left to say,
+REM  and holding it left one more console on the desktop at every Restart. It
+REM  waits for a key only when the app ended with an error, which is above.
+if "!MM_APP_EXIT!"=="0" (
+  endlocal
+  exit /b 0
+)
 pause
 endlocal
 goto :eof
@@ -946,15 +950,27 @@ if defined MM_DESKTOP if exist ".venv\Scripts\python.exe" (
   endlocal
   exit /b 0
 )
-if "!MM_NO_BROWSER!"=="0" start "" "!MM_URL!"
+if "!MM_NO_BROWSER!"=="0" (
+  if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -m tessellate --open-tab "!MM_URL!"
+  ) else (
+    start "" "!MM_URL!"
+  )
+)
 endlocal
 exit /b 0
 
 :cancelled
-echo  !ESC![1;33m[!]!ESC![0m Cancelled - stopping before the next step.
+echo  !ESC![1;33m[^^!]!ESC![0m Cancelled - stopping before the next step.
 call :log "cancelled from the splash"
 endlocal
 exit /b 0
+
+:still_broken
+call :status !MM_STEP_DEPS! "Dependencies" "Still broken after a repair" "failed"
+set "MM_FAIL_MSG=The virtual environment is broken and reinstalling the dependencies did not fix it."
+set "MM_FAIL_FIX=Run start.bat --reinstall to rebuild it from scratch, or read the log below."
+goto :fail
 
 :fail
 REM  Every hard stop in this script comes through here, so a failure always
@@ -1043,7 +1059,8 @@ set "MM_DOCTOR_FAILED="
 REM  1. Python. Version AND path: "I installed Python" and "this script can
 REM  find Python" are different facts, and the second is the one that matters.
 set "MM_PY="
-py -3 --version >nul 2>nul && set "MM_PY=py -3"
+for %%M in (13 12 11) do if not defined MM_PY py -3.%%M --version >nul 2>nul && set "MM_PY=py -3.%%M"
+if not defined MM_PY py -3 --version >nul 2>nul && set "MM_PY=py -3"
 if not defined MM_PY (
   python --version >nul 2>nul && set "MM_PY=python"
 )
@@ -1389,6 +1406,16 @@ REM  is waited for (up to five more tries, about 25 seconds: a copy closing
 REM  lets go of the port, a busy one answers); another program is not, and
 REM  keeps the old message.
 call :port_pid_is_ours
+REM  A holder that ended while it was being asked about has let the port go:
+REM  look again, rather than call a copy that just closed another program.
+if not defined MM_PORT_OURS if !MM_PORT_WAITS! LSS 5 (
+  tasklist /FI "PID eq !MM_PORT_PID!" /NH 2>nul | findstr /C:" !MM_PORT_PID! " >nul 2>nul
+  if errorlevel 1 (
+    set /a MM_PORT_WAITS+=1
+    ping -n 2 127.0.0.1 >nul 2>nul
+    goto :port_check_again
+  )
+)
 if not defined MM_PORT_OURS exit /b 0
 if !MM_PORT_WAITS! GEQ 5 (
   set "MM_PORT_STUCK=1"
@@ -1399,6 +1426,16 @@ if !MM_PORT_WAITS! EQU 1 echo  !ESC![1;38;5;73m[..]!ESC![0m Tessellate is alread
 call :log "port !MM_PORT! held by Tessellate (pid !MM_PORT_PID!), not answering, wait !MM_PORT_WAITS!"
 ping -n 3 127.0.0.1 >nul 2>nul
 goto :port_check_again
+
+:wait_for_old_copy
+set /a MM_WAITED=0
+:wait_for_old_again
+tasklist /FI "PID eq !MM_RESTART_PID!" /NH 2>nul | findstr /C:" !MM_RESTART_PID! " >nul 2>nul
+if errorlevel 1 exit /b 0
+set /a MM_WAITED+=1
+if !MM_WAITED! GEQ 30 exit /b 0
+ping -n 2 127.0.0.1 >nul 2>nul
+goto :wait_for_old_again
 
 REM  The port is held by something that is not a Tessellate answering on it
 REM  (INBOX 1641, the owner: "it should be able to auto go to another port").
@@ -1460,7 +1497,7 @@ REM  tray with it; SQLite's journal keeps the notebook whole.
 REM  The splash would sit over the question; closing it shows the console.
 if defined MM_SPLASH_FILE del /q "!MM_SPLASH_FILE!" >nul 2>nul
 echo.
-echo  !ESC![1;33m[!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
+echo  !ESC![1;33m[^^!]!ESC![0m Tessellate is already running on port !MM_PORT! but is not answering.
 echo         It may have frozen, or still be closing.
 choice /C SC /N /T 60 /D C /M "        Press S to stop it and start again, or C to cancel: "
 if errorlevel 2 (
@@ -1488,7 +1525,7 @@ REM  or a bracket in it cannot be re-parsed as a command separator.
 set "MM_ROW_MARK=  !ESC![1;38;5;73m[ok]!ESC![0m"
 if /i "%~1"=="x" set "MM_ROW_MARK=  !ESC![1;31m[x] !ESC![0m"
 if /i "%~1"=="x" set "MM_DOCTOR_FAILED=1"
-if /i "%~1"=="warn" set "MM_ROW_MARK=  !ESC![1;33m[!]!ESC![0m "
+if /i "%~1"=="warn" set "MM_ROW_MARK=  !ESC![1;33m[^!]!ESC![0m "
 set "MM_ROW_LABEL=%~2              "
 set "MM_ROW_LABEL=!MM_ROW_LABEL:~0,14!"
 set "MM_ROW_VALUE=%~3"
@@ -1517,7 +1554,10 @@ REM  the Python side instead, where it's one `.strip('"')` and not a
 REM  cmd.exe quoting puzzle.
 :pull_main
 REM  Fast-forward the branch this checkout is on: the "main" channel.
-git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 pull --ff-only > "!MM_GIT_LOG!" 2>&1
+git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 -c gc.auto=0 -c maintenance.auto=false fetch --quiet > "!MM_GIT_LOG!" 2>&1
+set "MM_GIT_STATUS=!errorlevel!"
+if not "!MM_GIT_STATUS!"=="0" exit /b 0
+git -c gc.auto=0 merge --ff-only --no-stat "@{u}" > "!MM_GIT_LOG!" 2>&1
 set "MM_GIT_STATUS=!errorlevel!"
 exit /b 0
 
@@ -1525,7 +1565,7 @@ exit /b 0
 REM  Fast-forward to the newest release tag and no further: the "stable"
 REM  channel. `--sort=-v:refname` is git's own version ordering, so v1.10.0
 REM  comes before v1.9.0 rather than after it the way a plain sort has it.
-git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 fetch --tags --quiet origin > "!MM_GIT_LOG!" 2>&1
+git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=5 -c gc.auto=0 -c maintenance.auto=false fetch --tags --quiet origin > "!MM_GIT_LOG!" 2>&1
 set "MM_GIT_STATUS=!errorlevel!"
 if not "!MM_GIT_STATUS!"=="0" exit /b 0
 set "MM_LATEST_TAG="
@@ -1538,7 +1578,7 @@ if not defined MM_LATEST_TAG (
   set "MM_GIT_STATUS=1"
   exit /b 0
 )
-git merge --ff-only "!MM_LATEST_TAG!" > "!MM_GIT_LOG!" 2>&1
+git -c gc.auto=0 merge --ff-only --no-stat "!MM_LATEST_TAG!" > "!MM_GIT_LOG!" 2>&1
 set "MM_GIT_STATUS=!errorlevel!"
 exit /b 0
 

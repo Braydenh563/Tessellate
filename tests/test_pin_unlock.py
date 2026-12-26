@@ -13,6 +13,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from tessellate.core import passwords
 from tessellate.api import routes_auth
 from tessellate.core import deps, lantrust, pinstore, vault
 
@@ -329,7 +330,7 @@ def test_a_record_from_another_vault_opens_nothing(client, fake):
     session = deps.get_db().session()
     try:
         user = routes_auth._get_user(session)
-        user.password_hash = routes_auth._hash_password("someone else's passphrase")
+        user.password_hash = passwords.hash_password("someone else's passphrase")
         session.commit()
     finally:
         session.close()

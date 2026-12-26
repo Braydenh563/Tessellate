@@ -43,7 +43,7 @@ _stop = jobruns.stop_asked
 def _label(kind: str) -> str:
     from tessellate.core import jobruns
 
-    return jobruns.KINDS.get(kind, kind)
+    return jobruns.kind_label(kind) or kind
 
 
 def schedule(kind: str) -> str:
@@ -106,12 +106,12 @@ def stop_requested(kind: str) -> bool:
 
 
 def _night_shift() -> None:
-    from tessellate.api import routes_night
+    from tessellate.ai import night_run
     from tessellate.core import deps
 
     session = deps.get_db().session()
     try:
-        routes_night.run_now(routes_night.RunBody(), session)
+        night_run.run_now(session)
     finally:
         session.close()
 

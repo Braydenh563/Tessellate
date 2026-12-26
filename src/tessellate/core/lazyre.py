@@ -43,3 +43,15 @@ class LazyPattern:
 
 def lazy_compile(pattern: str, flags: int = 0) -> LazyPattern:
     return LazyPattern(pattern, flags)
+
+
+def outside(pattern, said, text: str) -> str:
+    """`text` with `said` run over everything `pattern` does not match; its matches kept as written."""
+    out: list[str] = []
+    last = 0
+    for match in pattern.finditer(text):
+        out.append(said(text[last : match.start()]))
+        out.append(match.group(0))
+        last = match.end()
+    out.append(said(text[last:]))
+    return "".join(out)

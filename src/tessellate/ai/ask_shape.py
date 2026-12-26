@@ -15,6 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.core.request_words import ASK_LEAD
 from tessellate.ai import ask_claim, ask_compare, ask_focus, study
 
@@ -37,7 +38,7 @@ _WHY = re.compile(rf"{ASK_LEAD}(?:why|how come) (?:(?:is|are|was|were|did|do|doe
 _GUESS = re.compile(r"\b(?:probably|perhaps|maybe|likely|possibly|might be|may be|must have|may have|might have|i (?:think|suspect|reckon|guess)|looks like|seems|thanks to|down to|blame)\b", re.I)
 _STATED = re.compile(r"\b(?:because|due to|the reason|owing to|caused by)\b", re.I)
 _CHOICE = frozenset("choos chose chosen pick decid decis decision select opt went".split())
-_TASK = re.compile(r"^\s*[-*+]\s*\[(?P<x>[ xX])\]\s*(?P<text>\S.*)$")
+_TASK = re.compile(task_line.named())
 _HEAD = re.compile(r"^\s*#{1,6}\s+(?P<text>\S.*?)\s*#*\s*$")
 _NOT = re.compile(r"\b(?:not|never|badly|wrong|poorly|(?:did|do|does|was|were|is|are|have|has|had|ca|wo|could|would)n['’]?t)\b", re.I)
 _SMALL = frozenset("what which was were is are did does do had have has the a an my our your on in of for at from to about and i we it".split())
@@ -66,7 +67,7 @@ def _checklist(notes: list[Row], thing: str, words: ask_claim.Words, *, done: bo
         return None
     note_id, content = note
     tasks = [m for m in map(_TASK.match, content.splitlines()) if m]
-    asked = [m["text"].strip() for m in tasks if (m["x"] != " ") == done]
+    asked = [m[2].strip() for m in tasks if (m[1] != " ") == done]
     what, name = ("done" if done else "still to do"), f"[{study.note_title(content, size=60)}](#/notes/{note_id})"
     if not asked:
         return f"{'Nothing is ticked yet' if done else 'Nothing is left to do'} in your {name} note: {len(tasks)} item{'s' if len(tasks) != 1 else ''}, {'none' if done else 'all'} done.", note_id, thing

@@ -209,7 +209,7 @@ EXPECTED = {
         '"That SVG was not exported from a board here, so it has no board inside it. Insert it as a picture instead."',
     ],
     'whiteboard-library.js': [
-        '"That file is too large to be a library (8 MB at most)."',
+        "`That file is too large to be a library (${mb} MB at most).`",
         '"That file is not a Tessellate library."',
     ],
     'whiteboard-map-marks.js': [

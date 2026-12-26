@@ -72,8 +72,8 @@ loopback), which is why the loopback publish matters.
 
 **LAN caveat.** Changing the mapping to `8000:8000` puts the notebook, over
 plain http, on every network the host is on. Do not do that. For other devices,
-keep the loopback publish and put a reverse proxy with TLS (Caddy, nginx,
-Traefik) in front. Then set `TESSELLATE_ALLOWED_HOSTS` to the public name the
+keep the loopback publish, take `TESSELLATE_PUBLISHED_ON_LOOPBACK` out and put
+a reverse proxy with TLS (Caddy, nginx, Traefik) in front. Then set `TESSELLATE_ALLOWED_HOSTS` to the public name the
 proxy forwards (`notes.example.com`, several comma-separated, names only), or
 the app answers 421. The "Allow other devices" switch does not apply in a
 container; use the port mapping and the proxy instead. Set a strong password
@@ -127,30 +127,22 @@ bridge subnet if Connect fails.
 
 The tool server answers at `http://localhost:8000/mcp` on the same port, so an
 MCP client on the host connects with nothing else installed and nothing leaving
-the machine. `compose.yaml` sets `TESSELLATE_PUBLISHED_ON_LOOPBACK=1`: because
-the port is published on the host's loopback only, a request from the Docker
-bridge's private address is taken as this computer for the tool server. Make a
-link and its Undo ask for more: the container's own gateway, and `localhost` in
-the address bar. A public or forwarded address never is. Other controls
-that act on the computer, Offline lock among them, still treat the host's browser
-as another device.
-Remove that line if you change the port mapping, and the tool server then
-refuses the host unless LAN mode is on.
+the machine.
 
-1. Open Settings, Tools it can use, Use these tools from another app.
-2. Choose which notes the app may reach: fill Categories or Tags
-   (comma-separated), or leave both empty for the whole notebook. Tick This app
-   can add and change notes only if it should write.
-3. Either press Make a link and paste the snippet into the client (an
-   `Authorization: Bearer` header), or give the client the address
-   `http://localhost:8000/mcp` and let it sign in with OAuth: its page waits,
-   the sign-in shows under Waiting to sign in with a short code, and you press
-   Approve, with your password, once the codes match.
+## Controls that act on the computer
 
-Revoke ends a link or a sign-in at once. A remote client such as claude.ai has
-to reach the address itself, so it needs the reverse proxy above (with the name
-in `TESSELLATE_ALLOWED_HOSTS`); the sign-in is still approved in Settings, by a
-signed-in device. The full security model is in [MCP.md](MCP.md#over-http).
+`compose.yaml` sets `TESSELLATE_PUBLISHED_ON_LOOPBACK=1`. With it, the host's
+own browser gets the controls the app keeps for the computer it runs on (tool
+links, offline lock, web search, restores, a PIN). Those that run a program or
+open a window (package installs, SearXNG, outside MCP programs, the updater)
+stay off and say so: they would act inside the container. A request counts
+only if it comes from the container's gateway address, carries no forwarding
+header, and names `localhost`, `127.0.0.1` or `[::1]`. Take the line out when
+you publish the port any wider or put a reverse proxy in front: a device that
+forges its `Host` header, or a proxy that names nothing, gets those controls
+too. Setting `TESSELLATE_ALLOWED_HOSTS` turns this off by itself. With host
+networking or macvlan, take the line out. Other containers on the same machine
+may reach the published port as the host does (Docker Desktop).
 
 ## Check a build on your machine
 

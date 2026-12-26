@@ -9,10 +9,11 @@ the reading of an answer are in `tests/_onebox.py`; these hold the counts it rea
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
-from tessellate.ai import help_chat, question_source
+from tessellate.ai import help_chat, question_source, setting_asks
 from tessellate.api import onebox, onebox_guide
 from tessellate.entry import manager
 from tests import _onebox as box
@@ -111,6 +112,29 @@ def test_the_price_line_of_the_help_leaves_a_price_in_a_note_to_the_note(client,
         assert question_source.choose(session, question).used == "app", question
 
 
+def test_no_model_is_asked_to_make_up_the_weather(modelled):
+    """A 1.5B model answered "partly cloudy, around 18 degrees" with no note and no web to read it from."""
+    client, prompts = modelled
+    said = box.chat(client, "what is the weather tomorrow?")
+    assert "general knowledge rather than something in your notes" in said["text"] and said["used"] == "neither"
+    assert not prompts
+
+
+def test_a_model_running_right_now_is_read_from_the_settings():
+    """The state of the model here, and not the help's line on which answers one writes."""
+    asked = "is a model running right now?"
+    assert setting_asks.names_one(asked)
+    assert "A model is connected: Qwen" in setting_asks.events(asked, None, True, name="Qwen")[0]["delta"]
+
+
+@pytest.mark.parametrize("typed", ["how much is the kichen budgt", "wen is mums brithday"])
+def test_the_guides_turn_puts_a_slip_right_before_it_looks(modelled, typed):
+    """Chat did, and the Guide's turn of Chat went round it."""
+    client, prompts = modelled
+    assert box.guide(client, typed)["used"] == "notes"
+    assert re.search("kitchen budget|birthday", prompts[-1])
+
+
 def test_a_pasted_list_keeps_its_lines(client, session):
     """The choice reads the words on one line; the turn reads them as typed."""
     said = box.chat(client, "make this a flowchart:\n1. Unplug the router\n2. Wait thirty seconds\n3. Plug it in")["text"]
@@ -154,6 +178,22 @@ def test_with_a_model_up_the_settings_answer_what_the_settings_hold(modelled):
     meta = next(e for e in got["events"] if e["type"] == "meta")
     assert not prompts and "Settings, Models" in got["text"] and "Heads up" not in got["text"]
     assert meta["composed"] and meta["answered_by"] is None and meta["raw_results"] == []
+
+
+@pytest.mark.parametrize("asked", ["which model are you using?", "do you send my notes anywhere?"])
+def test_the_guide_answers_the_model_and_privacy_here_from_the_settings_too(modelled, asked):
+    """The help has a topic on each, which says how it works in general and not what is set on this computer."""
+    client, prompts = modelled
+    said, chat = box.guide(client, asked), box.chat(client, asked)
+    #: "do you send my notes anywhere" has no help topic in those words, and was labelled "From your notes".
+    assert said["used"] == chat["used"] == "app", (said["used"], chat["used"])
+    assert said["text"] == chat["text"] and not any("kitchen" in p.lower() for p in prompts), said["text"]
+
+
+def test_a_question_in_the_guide_that_fits_either_offers_the_other(notebook):
+    before = [{"role": "user", "content": "how do I back up my notes?"}, {"role": "assistant", "content": "Export.", "used": "app"}]
+    done = box.guide(notebook, "and how do I restore one?", before)["events"][-1]
+    assert done["asks_to"] == "guide" and done["asks"][0].endswith(f", {question_source.IN_NOTES}?"), done
 
 
 def test_the_guide_names_the_model_that_wrote_its_answer(modelled):
@@ -240,3 +280,18 @@ def test_a_reopened_chat_still_says_what_a_reply_drew_on(client):
     assert saved({"used": "app", "label": "Anything"})["source"] == {"used": "app", "label": onebox.LABELS["app"]}
     for wrong in ({"used": "elsewhere"}, "app", {"used": ["app"]}, None):
         assert "source" not in saved(wrong), wrong
+
+
+def test_the_guides_turn_says_how_it_read_a_slip_and_offers_the_words_as_typed(notebook):
+    """Chat opens an answer with the word it read for a slip and offers the line as typed; its turn for the Guide did too."""
+    typed = "how much is the kichen budgt"
+    got = box.guide(notebook, typed)
+    assert got["used"] == "notes"
+    assert "how much is the kitchen budget" in got["text"].split("\n")[0].lower(), got["text"]
+    assert "As typed: " + typed in got["events"][-1]["asks"], got["events"][-1]
+
+
+def test_a_line_asked_again_as_typed_keeps_its_spelling_in_the_guide(modelled):
+    client, prompts = modelled
+    box.guide(client, "As typed: how much is the kichen budgt")
+    assert "kichen budgt" in prompts[-1]

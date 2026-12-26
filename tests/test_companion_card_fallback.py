@@ -54,3 +54,56 @@ def test_a_missing_native_handle_is_a_warning_once(monkeypatch, caplog):
         assert scr.window_handle(window) is None
         assert scr.window_handle(window) is None
     assert sum("no native handle" in r.getMessage() for r in caplog.records) == 1
+
+
+class _User32:
+    """The three calls `key_out_ground` makes, on one window whose extended style is kept."""
+
+    def __init__(self, style):
+        self.style, self.keyed = style, None
+        self.GetWindowLongPtrW = lambda handle, index: self.style  # noqa: N802
+        self.SetWindowLongPtrW = lambda handle, index, value: setattr(self, "style", value)  # noqa: N802
+
+    def SetLayeredWindowAttributes(self, handle, colour, alpha, flags):  # noqa: N802
+        self.keyed = (handle, colour, alpha, flags)
+        return 1
+
+
+def test_the_cards_own_ground_is_painted_and_keyed_out(monkeypatch):
+    """pywebview's `transparent` left WinForms' grey as a solid box behind the figure (Windows, 2026-12-26)."""
+    import ctypes
+    import sys
+
+    from tessellate.core import desk_companion_screen as scr
+
+    user32 = _User32(scr.companion_ex_style(0))
+    monkeypatch.setattr(scr.sys, "platform", "win32")
+    monkeypatch.setattr(ctypes, "windll", types.SimpleNamespace(user32=user32), raising=False)
+    monkeypatch.setitem(sys.modules, "System", types.SimpleNamespace(Action=lambda fn: fn))
+    monkeypatch.setitem(sys.modules, "System.Drawing", types.SimpleNamespace(ColorTranslator=types.SimpleNamespace(FromHtml=lambda c: c)))
+    monkeypatch.setattr(scr, "window_handle", lambda window: 7)
+    form = types.SimpleNamespace(BackColor="Control", BeginInvoke=lambda fn: fn())
+    assert scr.key_out_ground(types.SimpleNamespace(native=form), "#010203") is True
+    assert form.BackColor == "#010203"
+    assert user32.keyed == (7, 0x030201, 255, scr.LWA_COLORKEY)
+    assert user32.style == scr.companion_ex_style(0) | scr.WS_EX_LAYERED, "the tool window's own styles were lost"
+
+
+def test_the_card_is_keyed_before_it_is_shown_and_the_quick_panel_is_not(prefs, monkeypatch):  # noqa: F811
+    for overlay in (False, True):
+        order = []
+        webview = FakeWebview()
+        companion = dc.attach(webview, FakeWindow(), lambda s="": None, lambda: "http://h/p.html", overlay_factory=None)
+        monkeypatch.setattr(dc, "key_out_ground", lambda window, colour, order=order: order.append(colour) or True)
+        companion.panel = overlay
+        prefs[dc.PREF] = True
+        real = webview.create_window
+        monkeypatch.setattr(webview, "create_window", lambda *a, real=real, order=order, **k: _noted(real(*a, **k), order))
+        companion._sync_card(True)  # noqa: SLF001
+        assert order == (["show"] if overlay else [dc.KEY_COLOUR, "show"])
+
+
+def _noted(window, order):
+    real = window.show
+    window.show = lambda: (order.append("show"), real())
+    return window

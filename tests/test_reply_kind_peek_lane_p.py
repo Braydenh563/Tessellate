@@ -13,6 +13,7 @@ import pytest
 
 from tests._app_js import frontend_text
 from tests.test_router import _run
+from tests._js_run import function, run
 
 PEEK = frontend_text("js/citation-peek.js")
 THINGS = frontend_text("js/things.js")
@@ -78,11 +79,30 @@ def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
 
 
 def test_the_router_opens_a_library_item_as_its_card_does():
-    #: The same door now takes the items with a list of their own (owner, 2026-12-22), so the pattern names more kinds.
-    assert 'const item = /^(image|file|recording|reminder|goal|bookmark|contact):(\\d+)$/.exec(entry.section || "");' in ROUTER
-    assert "if (boot) await openCitationPeek.restore(item[1], item[2]);" in ROUTER and "return await routerOpen(entry, true);" in ROUTER
-    assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
-    assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK
+    source = function("router.js", "routerOpen") + "\n" + function("citation-peek.js", "itemDoor")
+    stands = """
+    const did = []; let routerReplacing = false;
+    const document = { body: { dataset: { tab: "dashboard" } } }, ensureModule = async (m) => did.push(m);
+    const openCitationPeek = { restore: (k, id) => did.push(["restore", k, id]), openAddress: (a) => did.push(["open", a]) };
+    const openHistoryEntry = (e) => did.push(["history", e.section]), openUpload = (id) => did.push(["upload", id]);
+    const openLibraryItem = (item) => did.push(["item", item.id]), itemGone = (w) => () => did.push(["gone", w]);
+    """
+    seen = run(source, stands, """
+    const out = [];
+    for (const [section, boot] of [["file:3", true], ["recording:4", false], ["image:5", false], ["board:6", false]]) {
+      did.length = 0; await routerOpen({ tab: "library", section }, boot); out.push([...did]);
+    }
+    //: The card's own Open button is the same item's door.
+    did.length = 0; await itemDoor("file", 3, "a", { id: 3 })(); out.push([...did]);
+    return out;
+    """)
+    assert seen == [
+        ["replyKit", ["restore", "file", "3"]],
+        ["replyKit", ["open", "#/library/recording/4"]],
+        ["replyKit", ["open", "#/library/image/5"]],
+        [["history", "board:6"]],
+        ["libraryList", ["item", 3]],
+    ]
 
 
 @pytest.mark.parametrize(("list_", "kind", "glyph"), [

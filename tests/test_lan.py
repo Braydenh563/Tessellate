@@ -975,7 +975,15 @@ def _print_log_tail(log: Path) -> None:
     print("server.log tail:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-60:]))
 
 
-def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Path]:
+#: One machine plays both parts here, and the app knows its own addresses and never makes itself wait (2f41236b).
+#: For a test whose phone is this machine's network address, that one answer is "no, another device".
+_PHONE_HERE = (
+    "from tessellate.api import routes_auth; routes_auth._from_own_address = lambda _request: False; "
+    "from tessellate.__main__ import main; main()"
+)
+
+
+def _start(tmp_path: Path, preferences: dict, *, phone_here: bool = False) -> tuple[subprocess.Popen, int, Path]:
     """The real launcher. The HTTPS port other devices use is `port + 1000`,
     pinned through `TESSELLATE_LAN_PORT` (see `_lan_port`)."""
     data = tmp_path / "data"
@@ -991,7 +999,7 @@ def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Pa
         "TESSELLATE_LAN_PORT": str(_lan_port(port)),
     }
     proc = subprocess.Popen(  # noqa: S603  # our own launcher, fixed argv
-        [sys.executable, "-m", "tessellate"],
+        [sys.executable, *(("-c", _PHONE_HERE) if phone_here else ("-m", "tessellate"))],
         cwd=str(tmp_path),
         env=env,
         stdout=log.open("w"),
@@ -1076,7 +1084,7 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         assert status == 200
     finally:
         _stop(proc)
-    proc, port, log = _start(tmp_path, prefs)
+    proc, port, log = _start(tmp_path, prefs, phone_here=True)
     try:
         cert = tmp_path / "data" / "lan-tls" / "cert.pem"
         lan = _Http(network_address, _lan_port(port), cafile=cert)

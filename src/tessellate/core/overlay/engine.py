@@ -1217,8 +1217,8 @@ class Engine(WarpMixin, CommandsMixin, HangMixin, RoamMixin, FlightMixin, InputM
         if self.mind.shift_due(now, self.var_rng):
             self.shift_at = now  # A4: the same lean and settle as a sit's, the window does not move
         self._spell_beat_due(now)
-        if self.act in bh.YIELD_TO_SIT and now - self.last_active >= IDLE_SIT:
-            self.state_until = now  # a long seated act gives way to the ten-minute sit
+        if self.act in bh.YIELD_TO_SIT and now - self.last_active >= IDLE_SIT and not self._in_spell_act():
+            self.state_until = now  # a long act gives way to the ten-minute sit; a spell runs its minutes
         if now >= self.state_until:
             self._enter("stand", now)
             self.ex.after_act(now)

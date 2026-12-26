@@ -137,6 +137,7 @@
     { key: "read-leading", id: "read-leading" },
     { key: "read-measure", id: "read-measure" },
     { key: "contrast", id: "contrast-toggle", on: "on", base: "off" },
+    { key: "technical-names", id: "technical-names-toggle", on: "on", base: "off" },
     { key: "motion", id: "motion-seg", seg: "motionChoice" },
     { key: "ui-motion", id: "ui-motion-toggle", on: "on", off: "off" },
     { key: "reply-motion", id: "reply-motion-toggle", on: "on", off: "off", base: "on" },
@@ -184,6 +185,7 @@
     { key: "hideBigModels", id: "suggested-hide-big", on: "1", base: "0" },
     { key: "ask-answer-from", id: "ask-answerer-select", base: "ai" },
     { key: "searchSuggest", id: "pref-search-suggest", on: "on", base: "on" },
+    { key: "nameOffer", id: "pref-name-offer", on: "on", base: "on" },
     { key: "singleKeys", id: "pref-single-keys", on: "on", base: "on" },
     { key: "simpleMode", id: "pref-simple-mode", on: "1", base: "0" },
     { key: "read-aloud-voice", id: "pref-read-aloud-voice", base: "browser" },
@@ -499,7 +501,7 @@
     button.hidden = !changed.length;
     button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
     button.title = "Put changed settings back to default";
-    button.setAttribute("aria-description", "Every changed setting in this section goes back to its default.");
+    button.setAttribute("aria-description", "Puts changed settings in this section back to default. You choose which.");
   }
 
   // --- resetting ------------------------------------------------------------------
@@ -534,6 +536,8 @@
   //: One reset for a row and for a pane: every row named goes to its default, with one Undo over the lot.
   function resetSettingRows(rows, label, message) {
     const put = (which) => {
+      //: The controls' own saves raise no notice or Undo of their own: each replaced this one's and put back one row.
+      settingsLook.hush = Date.now() + 3000;
       for (const { row, was, base } of kept) putSettingRow(row, which === "was" ? was : base);
       scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
     };
@@ -547,8 +551,44 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  function resetSettingSection(pane) {
-    const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+  //: **A pane's reset names what it will put back, each one to untick** (L-general-6355; Appearance's `askResetSections`).
+  function askSettingRows(rows) {
+    return new Promise((resolve) => {
+      const make = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
+      const overlay = make("div", "modal-overlay confirm-overlay");
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("aria-labelledby", "reset-rows-name");
+      const title = make("h3", "confirm-title", "Reset settings");
+      title.id = "reset-rows-name";
+      const list = make("div", "reset-sections");
+      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
+      const boxes = rows.map((row) => {
+        const label = make("label", "checkbox-label");
+        const box = Object.assign(make("input", ""), { type: "checkbox", checked: true });
+        label.append(box, make("span", "", settingRowName(row, settingRowEl(row))));
+        list.append(label);
+        return box;
+      });
+      const ticked = () => rows.filter((_, at) => boxes[at].checked);
+      const go = smallButton("Reset", "Reset the ticked settings", () => close(ticked()), false);
+      go.classList.add("danger");
+      list.addEventListener("change", () => { go.disabled = !ticked().length; });
+      const cancel = smallButton("Cancel", "Cancel", () => close(null));
+      const actions = make("div", "row confirm-actions");
+      actions.append(cancel, go);
+      const card = make("div", "card modal-card confirm-card");
+      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, actions);
+      overlay.append(card);
+      open(confirmDialog.host());
+      cancel.focus();
+    });
+  }
+
+  async function resetSettingSection(pane) {
+    let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+    if (rows.length > 1) rows = await askSettingRows(rows);
+    if (!rows?.length) return;
     if (rows.length === 1) return resetSettingRow(rows[0]);
     resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
   }
@@ -751,12 +791,12 @@
     await paintSync(() => apiJson("/sync/pair", { method: "DELETE" }));
   }
 
-  //: For a notebook folder copied to a second computer (both have the one sync id): a new id here, and the
+  //: For a notebook folder copied to a second computer (both have the one sync ID): a new id here, and the
   //: other computers pair again. Notes already shared may reach them once more, as copies.
   async function syncReset() {
     const ok = await confirmDialog(
-      "Make a new sync id for this notebook? Computers paired with it will need to pair again, and notes already shared may reach them a second time.",
-      { confirmLabel: "Make a new id" },
+      "Make a new sync ID for this notebook? Computers paired with it will need to pair again, and notes already shared may reach them a second time.",
+      { confirmLabel: "Make a new ID" },
     );
     if (ok) await paintSync(() => apiJson("/sync/reset", { method: "POST" }));
   }

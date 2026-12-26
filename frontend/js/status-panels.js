@@ -223,7 +223,7 @@ function openModelOffer(control) {
   panel.setAttribute("aria-label", "Needs a model");
   const why = document.createElement("p");
   why.textContent = `${control.dataset.needsModel}, and no model is connected. ${control.dataset.modelOffer}`.trim();
-  const setUp = smallButton("ph:plugs Connect a model", "Open Settings at Models, where a local or remote model is connected", () => {
+  const setUp = smallButton("ph:plugs Connect a model", "Open Settings, Models, where a local or remote model is connected", () => {
     entry.close();
     openSettingsModal("models");
   });

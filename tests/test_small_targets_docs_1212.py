@@ -59,9 +59,10 @@ def test_a_typed_fence_opens_the_language_menu_but_a_closing_fence_or_a_paste_do
     opens = _js("editor.js").split("editorHandleInput.fenceOpens = ")[1].split("\n};\n")[0]
     assert "typed && editorTokenAt(textarea, \"```\")" in opens and "% 2 === 0" in opens
     handle = editor.split("function editorHandleInput(")[1].split("\n}\n")[0]
-    assert 'editorHandleInput.fenceOpens(textarea, typed)) editorOpenMenu(textarea, "```")' in handle
+    assert 'editorHandleInput.fenceOpens(textarea, typed)) return editorOpenMenu(textarea, "```")' in handle
     assert 'isUserEvent("input.type")' in _js("documents-view.js").split("editorHandleInput(docSurface()")[1].split(";")[0]
-    assert 'event.inputType === "insertText"' in _js("editor-boot.js")
+    #: Typed, composed and replaced text count; a paste's own input type is not among them.
+    assert '/^insert(?:Text|CompositionText|ReplacementText)$/.test(event.inputType)' in _js("editor-boot.js")
 
 
 def test_small_targets_come_from_the_target_token():

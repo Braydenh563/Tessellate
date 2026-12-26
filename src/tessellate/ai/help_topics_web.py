@@ -69,6 +69,7 @@ MCP_LINKS: dict = {
         "- An app such as claude.ai can sign in with OAuth, waiting under Waiting to sign in.\n"
         "- From any signed-in device, check the short code, press Approve and type your password.\n"
         "- It works only on this computer unless other devices are allowed, and nothing goes elsewhere.\n"
+        "- In Docker, the browser on the computer running it counts as this computer, except to run programs (docs/DOCKER.md).\n"
         "- An agent with a shell and no MCP client can run tessellate tool NAME --json.\n"
         "- Copy skill copies a SKILL.md for it."
     ),
@@ -98,7 +99,7 @@ MODEL_BLIND: dict = {
     "keywords": ("blind comparison", "compare two models", "a or b", "which answer is better", "vote between models"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "{keys:palette}, Compare two models blind (or Settings, Models, Test my models) pits two installed models.\n"
+        "{keys:palette}, Compare two models blind (or Settings, Models, {name:testModels}) pits two installed models.\n"
         "- Each has its own answer length and optional instruction.\n"
         "- Type a prompt or take one from the sample groups, and read two answers marked A and B.\n"
         "- Vote for A, for B or for neither and only then are the names shown; the scores add up per model under the sheet.\n"
@@ -111,9 +112,9 @@ LLAMA_ENGINE: dict = {
     "keywords": ("llama-server", "llama.cpp", "gguf", "local engine", "download the engine", "one click engine"),
     "badge": {"label": "Models", "section": "models"},
     "body": (
-        "{keys:palette}, Local engine llama-server: Download fetches llama.cpp's server once.\n"
-        "- It comes from the address your release file names, kept only if it checks out.\n"
-        "- Nothing downloads without that file, and the Offline lock refuses it.\n"
+        "{keys:palette}, Local engine llama-server: paste the release's address and SHA-256, then Download.\n"
+        "- llama.cpp's server is fetched once from that address, and kept only if it checks out.\n"
+        "- Nothing downloads without an address and SHA-256, and the Offline lock refuses it.\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }
@@ -123,7 +124,7 @@ LLAMA_ENGINE_META = {
 }
 MODEL_BLIND_META = {
     "title": "Compare two models blind",
-    "path": "Settings, Models, Test my models",
+    "path": "Settings, Models, {name:testModels}",
     "target": "bench-box",
 }
 MCP_OUTSIDE: dict = {
@@ -188,7 +189,7 @@ EXTRA_TOPICS: list[dict] = [
         "badge": {"label": "Account & security", "section": "account"},
         "body": (
             "Settings, Account & security, Password and recovery: type your current password, the new one twice, and press Change password.\n"
-            "- It needs at least 8 characters, and an easy one gets a warning.\n"
+            "- It needs at least {limit:password_min} characters, and an easy one gets a warning.\n"
             "- Private notes move across to the new password.\n"
             "- It asks for the current one because an unlocked screen does not prove you know it."
         ),

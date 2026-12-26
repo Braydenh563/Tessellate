@@ -137,8 +137,9 @@ def _safety_copy_before_migrating(cfg, current: tuple[str, ...], db_path: Path) 
     try:
         if set(current) == set(ScriptDirectory.from_config(cfg).get_heads()):
             return
-        from tessellate.core import backup
+        from tessellate.core import backup, startup_status
 
+        startup_status.set_phase(startup_status.COPYING)
         backup.backup_now(db_path, db_path.parent, origin="update")
     except Exception:  # noqa: BLE001
         _logger.warning("Could not take a safety copy before migrating", exc_info=True)
@@ -258,9 +259,14 @@ def _ensure_alembic_baseline(db_path: Path) -> None:
             else:
                 from alembic.script import ScriptDirectory
 
-                current = _settle_version_rows(ScriptDirectory.from_config(cfg), db_path, current)
+                from tessellate.core import startup_status
+
+                script = ScriptDirectory.from_config(cfg)
+                current = _settle_version_rows(script, db_path, current)
                 if current:
                     _safety_copy_before_migrating(cfg, current, db_path)
+                    waiting = 0 if set(current) == set(script.get_heads()) else len(list(script.iterate_revisions("heads", current)))
+                    cfg.attributes["on_step"] = startup_status.counted(waiting)  # migrations/env.py
                     command.upgrade(cfg, "head")
         finally:
             root_logger.handlers = saved_root_handlers

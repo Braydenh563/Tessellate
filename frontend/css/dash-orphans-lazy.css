@@ -73,13 +73,14 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.digest-widget > :empty {
+.digest-widget > div:empty {
   display: none;
 }
 .digest-widget .eyebrow {
   margin: 0 0 var(--space-2);
 }
-.digest-week > :is(p, ul) {
+.digest-week > p,
+.digest-week > ul {
   margin-block: 0 var(--space-2);
 }
 .digest-week ul {

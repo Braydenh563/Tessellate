@@ -86,9 +86,22 @@
    20 ms the companion keeps its sway, breath and blink and drops the
    planets' own light and swirl and every drift on the nebula, hair, hem and
    rings (about half of its 65 animations at rest; 4.9 s of main thread per
-   5 s at 4x CPU became 2.2 s). Away (`nmb-away`: faded out and hidden, as on
+   5 s at 4x CPU became 2.2 s). Dozing (`data-atlas-idle`, "Always alive"
+   30 s without input, L-general-3500): the same loops, the planets' light
+   paused rather than hidden so nothing pops. Away (`nmb-away`: faded out and hidden, as on
    every tab but its own, see `atlasMotionOK`): not drawn, so nothing of it
    runs. Carried or thrown, as above. */
+[data-atlas-idle] .atl-figure-box .atl-orbit-arm,
+[data-atlas-idle] .atl-figure-box .atl-orbiter,
+[data-atlas-idle] .atl-figure-box .atl-orbiter-glow,
+[data-atlas-idle] .atl-figure-box .atl-orbiter-swirl,
+[data-atlas-idle] .atl-figure-box .atl-lw-neb,
+[data-atlas-idle] .atl-figure-box .atl-lw-neb-front,
+[data-atlas-idle] .atl-figure-box .atl-lw-tail,
+[data-atlas-idle] .atl-figure-box .atl-lw-hair,
+[data-atlas-idle] .atl-figure-box .atl-lw-lower,
+[data-atlas-idle] .atl-figure-box .atl-lw-root,
+[data-atlas-idle] .atl-figure-box .atl-ring-spin,
 :root[data-atlas-lite] .atl-figure-box .atl-orbit-arm,
 :root[data-atlas-lite] .atl-figure-box .atl-orbiter,
 :root[data-atlas-lite] .atl-figure-box .atl-lw-neb,

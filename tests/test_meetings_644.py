@@ -309,3 +309,12 @@ def test_the_sheet_refuses_a_note_that_is_not_a_meeting():
 
     js = frontend_text("js/meetings.js")
     assert "if (data.is_meeting === false)" in js and "isn't a meeting" in js
+
+
+def test_an_action_for_the_other_side_of_a_clock_change_keeps_its_time(client) -> None:
+    """Asked in summer (the suite's August), nine o'clock in January is nine o'clock."""
+    client.put("/preferences", json={"timezone": "Europe/London"})
+    note = _make(client)
+    line = client.get(f"/entries/{note['id']}/meeting").json()["actions"][0]["line"]
+    made = client.post(f"/entries/{note['id']}/meeting/remind", json={"line": line, "when": "6 January at 9am", "tz_offset_minutes": 60}).json()
+    assert made["due_at"].startswith("2027-01-06T09:00"), made

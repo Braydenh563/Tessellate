@@ -641,6 +641,20 @@
       $("reminders-more-menu").removeAttribute("open");
       $("reminders-import-ics-file").click();
     });
+    //: Whole sentences, and nothing said about what did not happen (L-general-8501).
+    const icsImportSaid = ({ added, updated, once, skipped }) => {
+      const said = [];
+      if (added.length) said.push(`${nounCount(added.length, "reminder")} came in.`);
+      if (updated.length) said.push(`${nounCount(updated.length, "reminder")} ${updated.length === 1 ? "was" : "were"} brought up to date.`);
+      const more = (list, did) => (list.length > 1 ? ` ${list.length - 1} more ${list.length === 2 ? "was" : "were"} ${did}.` : "");
+      if (once.length) said.push(`"${once[0].text.slice(0, 60)}" came in once: its repeat cannot be kept.${more(once, "brought in the same way")}`);
+      if (skipped.length) {
+        const { line, text, reason } = skipped[0];
+        const what = text ? `"${text.slice(0, 60)}"` : `Line ${line}`;
+        said.push(`${what} was left out: ${reason.replace(/^line \d+: /, "")}.${more(skipped, "left out")}`);
+      }
+      return said.join(" ") || "That file has no reminders in it.";
+    };
     $("reminders-import-ics-file").addEventListener("change", async (event) => {
       const file = event.target.files?.[0];
       event.target.value = "";
@@ -656,8 +670,7 @@
         return;
       }
       loadReminders();
-      const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const message = icsImportSaid(result);
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();

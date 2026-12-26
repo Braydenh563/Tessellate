@@ -139,7 +139,7 @@ _WEATHER_LINES = {
     "fair": ("It sounds like a good one. I hope you get outside for a bit.", "Nice. Worth getting some air if you can."),
 }
 _WEATHER_PRO = {
-    "hot": ("The heat sounds uncomfortable. Please keep hydrated.",),
+    "hot": ("The heat sounds uncomfortable. Keep hydrated.",),
     "cold": ("That sounds cold. I hope you can stay warm.",),
     "wet": ("I hope you are able to stay dry.",),
     "fair": ("That sounds pleasant.",),

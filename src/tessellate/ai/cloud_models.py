@@ -13,7 +13,7 @@ from collections.abc import Callable
 from urllib.parse import urlsplit
 
 from tessellate.ai.provider import ProviderError
-from tessellate.core import deps
+from tessellate.core import deps, names
 
 #: Ollama's own port: a server there is one without asking. On any other port a `/v1` address may be Ollama too
 #: (`OLLAMA_HOST`, a tunnel, a container), and its models are the same as at its `/api` one.
@@ -30,7 +30,7 @@ _clients: dict[str, object] = {}
 
 _REFUSED = (
     "“{model}” runs on Ollama's servers, not on this computer, and Tessellate is set to keep the AI local, so "
-    "nothing is sent to it. Pick another model in Settings, Models, or turn off “Keep Atlas on this machine” there."
+    "nothing is sent to it. Pick another model in Settings, Models, or turn off “{{name:keepAtlas}}” there."
 )
 _ALLOWED = "“{model}” runs on Ollama's servers. Your notes and questions are sent to it over the internet."
 
@@ -59,7 +59,7 @@ def warning(base_url: str, model: str, local_only: bool) -> tuple[str, bool] | N
     machine. Read from the name and what the model list said, so a status poll costs no request."""
     if not (_NAMED.search(model.strip()) or (_server(base_url), _bare(model)) in _seen):
         return None
-    return ((_REFUSED if local_only else _ALLOWED).format(model=model), local_only)
+    return (names.fill((_REFUSED if local_only else _ALLOWED).format(model=model)), local_only)
 
 
 def forget() -> None:
@@ -100,5 +100,5 @@ def refuse(base_url: str, model: str, show: Callable[[str], dict] | None = None)
     """Raise, before anything is sent, when `model` is one of them and the AI is kept on this machine."""
     config = deps.peek_config()
     if (config is None or config.get_preference("local_only_ai", True)) and runs_elsewhere(base_url, model, show):
-        raise ProviderError(_REFUSED.format(model=model))
+        raise ProviderError(names.fill(_REFUSED.format(model=model)))
 

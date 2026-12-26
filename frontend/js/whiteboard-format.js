@@ -1114,7 +1114,7 @@
       const file = e.target.files?.[0];
       e.target.value = "";
       if (!file || !file.type?.startsWith("image/")) return;
-      if (file.size > 50 * 1024 * 1024) return toast("That picture is over 50 MB. Pick a smaller one.");
+      if (file.size > prefs.limits.upload_mb * 1024 * 1024) return toast(`That picture is over ${prefs.limits.upload_mb} MB. Pick a smaller one.`);
       try {
         const url = await wbInstances.outbox.upload(file); // offline: kept on this tab, sent with the save (L-whiteboard-118)
         await wbFmtApply("replace", () => ({ url }), "Picture replaced.");

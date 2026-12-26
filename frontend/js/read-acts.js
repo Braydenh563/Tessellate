@@ -126,7 +126,7 @@
   }
   const dayOf = (key) => new Date(`${key}T09:00:00`);
   async function remindOn(key, said) {
-    const answer = await promptDialog(`Remind me on ${dayOf(key).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
+    const answer = await promptDialog(`Remind me on ${clockOptions.day(dayOf(key), { day: "numeric", month: "long" })}`, said.slice(0, 200), { confirmLabel: "Set reminder" });
     const text = String(typeof answer === "string" ? answer : answer?.text || "").trim();
     if (!text) return;
     await lazyScript("/js/shell-reminders-late.js");

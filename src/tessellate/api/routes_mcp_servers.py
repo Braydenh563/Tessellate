@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import mcp_tools
 from tessellate.ai.tools._common import ToolError
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only
 from tessellate.core import egress
 
 router = APIRouter(prefix="/mcp-servers", tags=["mcp"], dependencies=[Depends(this_computer_only)])
@@ -38,7 +38,7 @@ def list_servers() -> dict:
     return {"servers": [mcp_tools.public(row) for row in mcp_tools.load()], "offline_lock": egress.offline_lock()}
 
 
-@router.post("")
+@router.post("", dependencies=[Depends(runs_on_this_computer)])
 def add_server(body: NewServer) -> dict:
     return _wrap(lambda: mcp_tools.public(mcp_tools.add(body.name, body.command)))
 
@@ -49,7 +49,7 @@ def remove_server(name: str) -> dict:
     return {"ok": True}
 
 
-@router.post("/{name}/refresh")
+@router.post("/{name}/refresh", dependencies=[Depends(runs_on_this_computer)])
 async def refresh_server(name: str) -> dict:
     return await run_in_threadpool(lambda: _wrap(lambda: mcp_tools.public(mcp_tools.refresh(name))))
 

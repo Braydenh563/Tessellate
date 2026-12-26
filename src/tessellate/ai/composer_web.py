@@ -21,6 +21,7 @@ import re
 from urllib.parse import urlparse
 
 from tessellate.ai import page_analysis
+from tessellate.core import names
 
 _URL = re.compile(r"(?:https?://|www\.)[^\s<>\"“”]+", re.I)
 _TRAIL = ".,;:!?)]}>'\"”’"
@@ -86,7 +87,9 @@ DOCKER_ONE_LINER = "docker run -d --name searxng -p 8888:8080 -v searxng:/etc/se
 START_LABEL = "Start SearXNG"
 SETUP_LABEL = "Set it up in Settings"
 PANEL_LABEL = "Open the web panel"
-PROVIDER_LABEL = "Use another provider"
+#: The token is the button's, so it follows the switch; the reply's own words hold the plain name (`line`), which is
+#: what a saved chat, a copy, an export and the model's history read.
+PROVIDER_LABEL = "{name:otherSearch}"
 #: The chip under a search that could not run (L217): it sends this text, and the chat reads it as the earlier question asked of the notes alone (`chat_extra.notes_instead`).
 NOTES_INSTEAD = "Search my notes instead"
 
@@ -97,7 +100,7 @@ def down_buttons(*, can_start: bool) -> dict:
     app can, set it up, open the web panel, or pick another provider. The first
     is the offer; the rest are its `also`, one line each."""
     setup = {"kind": "open", "surface": "settings:websearch", "label": SETUP_LABEL}
-    rest = [{"kind": "open", "surface": "web-panel", "label": PANEL_LABEL}, {"kind": "open", "surface": "settings:websearch", "label": PROVIDER_LABEL}, {"kind": "ask", "label": "", "asks": [NOTES_INSTEAD]}]
+    rest = [{"kind": "open", "surface": "web-panel", "label": PANEL_LABEL}, {"kind": "open", "surface": "settings:websearch", "label": PROVIDER_LABEL, "line": names.plain(PROVIDER_LABEL)}, {"kind": "ask", "label": "", "asks": [NOTES_INSTEAD]}]
     if can_start:
         return {"kind": "searxng-start", "label": START_LABEL, "also": [setup, *rest]}
     return {**setup, "also": rest}
@@ -131,13 +134,13 @@ def start_reply(*, can_start: bool) -> dict:
     head = (
         "SearXNG is not running. The first button starts it from here."
         if can_start
-        else "SearXNG does not start from this app. Set it up in Settings, or use another search service."
+        else names.plain("SearXNG does not start from this app. Set it up in Settings, or {name:otherSearch|low}.")
     )
     return {"text": f"{head}\n\n{_button_lines(offer)}", "offer": offer}
 
 
 def _button_lines(offer: dict) -> str:
-    return "\n\n".join(label for label in [offer["label"], *(o["label"] for o in offer["also"])] if label)
+    return "\n\n".join(one.get("line") or one["label"] for one in [offer, *offer["also"]] if one["label"])
 
 
 def search_down(reason: str, searxng_url: str, provider: str, *, can_start: bool = False) -> dict:

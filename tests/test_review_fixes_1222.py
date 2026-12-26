@@ -8,6 +8,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from tests._app_js import documents_text, frontend_text, index_html_text
+import re
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEW = frontend_text("lightbox-view.js")
@@ -90,9 +92,28 @@ def test_trace_is_an_action_and_takes_a_searched_note():
 
 def test_the_legend_keys_every_line_and_ring_the_map_draws():
     """The variants sat in a sheet loaded before `.legend-line`, so a reasoned link's key drew grey like a plain one's."""
-    assert GRAPH_CSS.index("\n.legend-line {") < GRAPH_CSS.index("\n.legend-line-reasoned {")
-    legend = _js("graph-canvas-key.js")
-    #: In a block of its own since the key's line wears a category's colour (2026-12-24).
-    assert legend.index("if (reasoned) {") < legend.index('swatch("reasoned", "Link with a reason");')
-    #: A favourite has no mark on the map (the owner, 2026-12-24), so the key says nothing of one.
-    assert "Favourite" not in legend
+    #: A cascade rule: each variant is one class, so it must come after the base in the same sheet.
+    rules = [m.group(1) for m in re.finditer(r"^\.(legend-line(?:-\w+)?)(?:::\w+)? \{", GRAPH_CSS, re.M)]
+    assert rules[0] == "legend-line" and "legend-line-reasoned" in rules, rules
+    kinds = re.search(r"^ *const GC_KEY_BROKEN = \[.*?\];", _js("graph-canvas-key.js"), re.M | re.S)[0]
+    source = kinds + "\n" + function("graph-canvas-key.js", "gcLegendEdgeKey")
+    stands = """
+    const words = [], classes = [];
+    const element = () => ({ style: {}, setAttribute() {}, append(...kids) { words.push(...kids.filter((k) => typeof k === "string" && k.trim())); } });
+    const document = { getElementById: () => ({ querySelectorAll: () => [] }), createElement: () => {
+      const el = element(); Object.defineProperty(el, "className", { set(v) { classes.push(...v.split(" ")); } }); return el; } };
+    const gcKeyFact = element, graphLayoutIsComputed = () => false, GC = { gcEdgeStyle: () => ({ dash: [4, 2], colour: "muted" }) };
+    """
+    drawn, said = run(source, stands, """
+    const nodes = [{ id: 1, category: "a", favourite: true, is_favourite: true }, { id: 2, category: "b" }];
+    const kinds = ["similar", "thread", "map", "tagged", "comention", "unresolved"].map((kind) => ({ kind, source: 1, target: 2 }));
+    gcLegendEdgeKey({ nodes, edges: [...kinds, { kind: "link", source: 1, target: 2 },
+      { kind: "link", reason: "both", link_type: "contradicts", source: 1, target: 2 }] });
+    return [classes, words];
+    """)
+    assert said == ["Link", "Link with a reason", "Similar", "Reply", "On a board", "Has the tag", "Named together",
+                    "Not written yet", "Contradicts", "Between categories"]
+    #: A favourite has no mark on the map (the owner, 2026-12-24), so the key says nothing of one (the list above).
+    assert "legend-line-reasoned" in drawn, "a reasoned link's key is drawn as a plain one's"
+    styled = {name for name in drawn if name.startswith("legend-line-") and name not in ("legend-line-link", "legend-line-broken")}  # plain, and styled in place
+    assert styled <= set(rules), f"a key line with no rule of its own draws as a plain link: {styled - set(rules)}"

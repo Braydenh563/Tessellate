@@ -180,6 +180,7 @@ class XConn:
         self._gc: dict[int, Any] = {}
         self._rr_event_base: int | None = None
         self._shape_cache: dict[bytes, int] = {}
+        self._through: set[int] = set()  # windows no click reaches
         self._last: dict[int, tuple[bytes, int, int]] = {}
         self._cursors: dict[int, int] = {}
         self.compositor = False
@@ -518,9 +519,20 @@ class XConn:
                 oldest = next(iter(self._shape_cache))
                 self.x.XFreePixmap(self.dpy, self._shape_cache.pop(oldest))
             self._shape_cache[key] = pix
-        shape.XShapeCombineMask(self.dpy, win, SHAPE_INPUT, 0, 0, pix, SHAPE_SET)
+        takes = pix
+        if win in self._through:  # an empty input shape: every click goes to what is under it
+            none = c.create_string_buffer((width + 7) // 8 * height)
+            takes = int(self.x.XCreateBitmapFromData(self.dpy, win, none, width, height))
+        shape.XShapeCombineMask(self.dpy, win, SHAPE_INPUT, 0, 0, takes, SHAPE_SET)
+        if takes != pix:
+            self.x.XFreePixmap(self.dpy, takes)
         if not self.compositor:  # nothing blends the clear pixels: cut the picture itself
             shape.XShapeCombineMask(self.dpy, win, SHAPE_BOUNDING, 0, 0, pix, SHAPE_SET)
+
+    def click_through(self, win: int) -> None:
+        """No click reaches `win`: its input shape is left empty at every present."""
+        with self.lock:
+            self._through.add(win)
 
     def move(self, win: int, x: int, y: int) -> None:
         with self.lock:

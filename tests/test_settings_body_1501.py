@@ -137,9 +137,9 @@ def test_every_boot_sweep_over_the_body_is_rerun_at_the_build():
     # What the page ran over every control at boot, for the controls that now
     # arrive late (the four a before/after snapshot of every section found).
     assert "window.initHelpToggles?.(host);" in BODY_JS
-    # The dock-menu, chord and title sweeps moved into `surfaceBuild` itself, over the stamped host, so every
+    # The dock-menu and title sweeps moved into `surfaceBuild` itself, over the stamped host, so every
     # surface gets them (row 21 review); `test_surface_templates` holds that shape.
-    for sweep in ("hideClosedDockMenuLists", "localizeStaticChords", "stampShortcutTitles"):
+    for sweep in ("hideClosedDockMenuLists", "stampShortcutTitles"):
         assert f"window.{sweep}?.(host);" in BODY_JS
     assert 'onSurface("settings-general", syncNotifBlocked);' in frontend_text("status.js")
 

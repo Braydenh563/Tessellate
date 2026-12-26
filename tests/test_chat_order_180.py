@@ -17,6 +17,7 @@ from tessellate.ai.tools import tool_chats
 from tessellate.ai.tools._common import ToolError
 from tessellate.core import chat_view, deps
 from tessellate.core.database import Conversation
+from tests._app_js import day_words_js
 
 JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 
@@ -129,6 +130,7 @@ def _ordering_script(body: str) -> str:
     stub = (
         "const RECENT_CHATS_SHOWN = 8; const parseServerTime = (t) => (t ? new Date(t) : null);"
         "let chatView = { sort: 'recent', group: 'none', pinned: true };"
+        "const clockOptions = () => ({});" + day_words_js()
     )
     return stub + source[start : source.index("//: A group's heading row")] + ";" + body
 

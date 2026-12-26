@@ -16,13 +16,15 @@ import subprocess
 
 import pytest
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, day_words_js
 
 HARNESS = r"""
 const timelineRenders = { n: 0, pagingFor: 0, total: null };
 let timelineDensity = {}, timelineNextCursor = null, timelineRows = [], timelineById = new Map(), timelineOpenKey = null, timelineFilter = null;
 const pending = [];
 const pageArrives = { over: () => null }; // the tab is on screen already
+const clockOptions = () => ({});
+__DAY_WORDS__
 const apiJson = (url) => new Promise((resolve) => pending.push({ url, resolve }));
 const loadMapBoardIndex = async () => {};
 let range = "30";
@@ -52,6 +54,7 @@ const timelineScrollToToday = () => {};  // the scroll after a paint, table or f
   process.stdout.write(JSON.stringify({ painted, rows: timelineRows.map((r) => r.key) }));
 })();
 """
+HARNESS = HARNESS.replace("__DAY_WORDS__", day_words_js())
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")

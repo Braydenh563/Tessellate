@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import random
 
+import pytest
+
 from tessellate.core.overlay import engine as eng, engine_consts
 from tessellate.core.overlay.engine import Engine, Monitor
 
@@ -178,6 +180,22 @@ def test_sits_then_sleeps_when_nobody_touches_it() -> None:
     assert eng.IDLE_SIT <= first_sit < eng.IDLE_SIT + 5
     # a sleeper breathes in place now (INBOX 1670, 15:40Z): its wake is the next breath step, never faster than 12 a second
     assert out.wake_ms is None or eng.REST_DRAW_MS <= out.wake_ms <= eng.POLL_QUIET_MS
+
+
+@pytest.mark.parametrize("name", ["read_book", "knit_starlight", "lounge_beanbag", "cloud_pillow", "stargaze_awake"])
+def test_a_long_act_gives_way_to_the_ten_minute_sit(name) -> None:
+    """One begun just before ten minutes untouched ends there; the same act as a spell runs its own minutes."""
+    for spell, ends in ((None, 5.0), ({"act": name, "len": 60.0}, 50.0)):
+        e, _ = make()
+        t = eng.IDLE_SIT - 2.0
+        e.update(t)
+        e.last_active, e.spell, e.spell_len = 0.0, spell, 60.0
+        e._start_act(name, t)
+        began = t
+        while e.state == "act" and t < began + 100:
+            t += 0.5
+            e.update(t)
+        assert (t - began <= ends) == (spell is None), (t - began, spell)
 
 
 def test_sleeping_breathes_in_place_at_most_twelve_wakes_a_second() -> None:

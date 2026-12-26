@@ -80,7 +80,7 @@ WORKED_OUT = {
     "night_runs": "a log", "entry_opens": "a log", "job_runs": "a log", "job_run_log": "a log", "activity_runs": "a log",
     "jobs": "this install's queue", "audit_log": "a log", "stays_home": "this install's sync",
     "board_libraries": "counted as its items", "board_library_marks": "favourites of built-in items",
-    "contact_interactions": "counted as its contact", "contact_notes": "counted as its contact",
+    "contact_interactions": "counted as its contact", "contact_notes": "counted as its contact", "contact_relations": "counted as its contact",
     "goal_items": "counted as its goal", "goal_notes": "counted as its goal", "goal_links": "counted as its goal",
 }
 

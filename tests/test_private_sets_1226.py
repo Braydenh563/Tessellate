@@ -248,9 +248,9 @@ def test_the_revision_leaves_an_older_vault_unchecked_and_goes_back(tmp_path):
     con.execute("CREATE TABLE vault (id INTEGER PRIMARY KEY, created_at DATETIME)")
     con.execute("INSERT INTO vault (created_at) VALUES ('2026-01-01')")
     con.commit()
-    command.stamp(config, "b3d8f1a6c2e4")
+    command.stamp(config, "c9e4a7b2f5d8")
     command.upgrade(config, "d4f7b2a9c6e1")
     assert con.execute("SELECT created_at, answers_checked_at FROM vault").fetchall() == [("2026-01-01", None)]
-    command.downgrade(config, "b3d8f1a6c2e4")
+    command.downgrade(config, "c9e4a7b2f5d8")
     assert con.execute("SELECT * FROM vault").fetchall() == [(1, "2026-01-01")]
     con.close()

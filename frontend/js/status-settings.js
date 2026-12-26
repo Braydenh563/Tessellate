@@ -239,11 +239,11 @@
     if (!note) return;
     const resolved = status.utility_model_resolved || status.chat_model || "";
     const reasons = {
-      routing_off: `Background jobs run on ${resolved}, the chat model, because “Use the utility model for background jobs” is off.`,
+      routing_off: `Background jobs run on ${resolved}, the chat model, because “Use the {name:backgroundModel|low} for background jobs” is off.`,
       unset: `Background jobs run on ${resolved}, the chat model, until you choose another.`,
       chosen: `Background jobs run on ${resolved}.`,
     };
-    note.textContent = resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "";
+    appName.put(note, resolved ? reasons[status.utility_model_reason] || `Background jobs run on ${resolved}.` : "");
   }
 
   function renderVisionModelPicker(status) {
@@ -305,7 +305,7 @@
     fillModelSelect(
       $("pref-autonomous-model"),
       names,
-      { value: "", label: fallback ? `Same as utility model (currently ${fallback})` : "Same as utility model" },
+      { value: "", label: `Same as {name:backgroundModel|low}${fallback ? ` (currently ${fallback})` : ""}` },
       (window.prefsCache && window.prefsCache.autonomous_tasks_model) || ""
     );
   }

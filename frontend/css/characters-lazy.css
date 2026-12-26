@@ -4701,7 +4701,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 }
 
 /* A portrait is the head and shoulders: at 40px the rings were lines across the face and the ribbon a shape over it. */
-.atl-portrait :is(.atl-ring, .atl-band, .atl-astral, .atl-tail) {
+.atl-portrait .atl-ring,
+.atl-portrait .atl-band,
+.atl-portrait .atl-astral,
+.atl-portrait .atl-tail {
   display: none;
 }
 

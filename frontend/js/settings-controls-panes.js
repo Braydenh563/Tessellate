@@ -324,7 +324,7 @@
           { value: "", label: `Inherited: ${row.inherits}` },
           row.composer && featureModels.option(),
           { value: featureModels.follow.chat, label: "Same as chat model" },
-          { value: featureModels.follow.utility, label: "Same as utility model" },
+          { value: featureModels.follow.utility, label: "Same as {name:backgroundModel|low}" },
         ],
         featureModels.chosen(row)
       );

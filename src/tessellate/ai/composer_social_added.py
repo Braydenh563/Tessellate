@@ -63,6 +63,6 @@ PROFESSIONAL_ADDED: dict[str, list] = {
  'compliment': ['Thank you. Is there anything else you would like to review?',
                 'I appreciate the feedback. What would you like to review next?'],
  'insult': ['My apologies if the results were unhelpful. How may I improve the search?',
-            'I will strive to do better. Please rephrase the question and I will look again.'],
+            'I will strive to do better. Rephrase the question and I will look again.'],
  'emotion': ['Understood. How may I assist you with your notes?',
              'Noted. What would you like to review today?']}

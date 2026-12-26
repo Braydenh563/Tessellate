@@ -905,7 +905,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
-    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
+    .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
@@ -1067,7 +1067,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);
@@ -1257,7 +1257,7 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/X-SKIP=(M\d+,)*(?!M\d)/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      label: `ph:google-logo Add to Google Calendar${/;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
@@ -1355,7 +1355,7 @@ function reminderTarget(reminder) {
 //: The one way a reminder's time is written, in its row and in every toast about it ("Tue, Dec 8, 8:43 AM"; L-ui-modernisation-361).
 function reminderDueText(value) {
   const when = value instanceof Date ? value : parseServerTime(value);
-  return when?.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+  return clockOptions.day(when, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
 }
 
 function relativeWhen(iso) {
@@ -1364,7 +1364,8 @@ function relativeWhen(iso) {
   const diff = when.getTime() - Date.now();
   const mins = Math.abs(diff) / 60000;
   if (mins < 0.75) return diff >= 0 ? "now" : "just now";
-  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"] : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : [mins / 43200, "month"];
+  const [amount, unit] = mins < 60 ? [mins, "minute"] : mins < 1440 ? [mins / 60, "hour"]
+    : mins < 10080 ? [mins / 1440, "day"] : mins < 86400 ? [mins / 10080, "week"] : mins < 496800 ? [mins / 43200, "month"] : [mins / 525960, "year"];
   const value = Math.round(amount);
   const label = `${value} ${unit}${value === 1 ? "" : "s"}`;
   return diff >= 0 ? `in ${label}` : `${label} ago`;
@@ -1492,7 +1493,7 @@ function updateDueReadout() {
     return;
   }
   const minutes = Math.round((when.getTime() - Date.now()) / 60000);
-  const pretty = when.toLocaleString([], {
+  const pretty = clockOptions.day(when, {
     weekday: "short",
     day: "numeric",
     month: "short",

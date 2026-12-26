@@ -248,7 +248,7 @@
   function aboutFacts(health) {
     const started = health?.started_at ? new Date(health.started_at) : null;
     const startedText = started && !Number.isNaN(started.getTime())
-      ? started.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
+      ? clockOptions.day(started, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", ...clockOptions() })
       : "Not available right now";
     const motion = aboutMotionText();
     return [

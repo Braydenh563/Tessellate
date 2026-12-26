@@ -120,7 +120,7 @@ function confirmDialog(message, options = {}) {
 //: `required: true` (L-general-135): a rename or a name is never blank. Save and Enter then keep the dialog open
 //: with "Type a name first" on the field (spaces count as blank), and Cancel and Escape still answer "".
 //: `leave`: the answer of Cancel, Escape and the backdrop. null where an emptied field means something (Cancel unfiled a bookmark).
-function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "" } = {}) {
+function promptDialog(message, initial = "", { confirmLabel = "Save", segment = null, cancelLabel = "Cancel", type = "text", required = false, check = null, leave = "", mention = false } = {}) {
   return new Promise((resolve) => {
     const overlay = document.createElement("div");
     overlay.className = "modal-overlay confirm-overlay";
@@ -144,6 +144,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
     input.type = type;
     input.value = initial;
     input.setAttribute("aria-label", message);
+    //: "@" names a contact in it (mention.js), for a name that is drawn where mentions are read.
+    if (mention) input.dataset.mention = "";
 
     //: The optional segmented control. `.seg`, the app's own recipe: the same one the Library's Cards/Rows switch and the dashboard's range pickers use: so this is a control the user has already met.
     let chosen = segment?.value ?? segment?.options?.[0]?.value ?? null;
@@ -171,6 +173,8 @@ function promptDialog(message, initial = "", { confirmLabel = "Save", segment = 
         //: unchanged day before ai/when answered, took the Enter that picks a day or opens the calendar, and an Escape
         //: that only meant to shut the calendar cancelled the whole dialog.
         const inPanel = !!event.target.closest?.(".timeline-monthpop");
+        //: Already taken (the "@" list's Enter and Escape, editor-selection-bar.js, which answers first).
+        if (event.defaultPrevented) return true;
         if (event.key !== "Enter") return inPanel;
         if (inPanel || event.target.closest?.("button")) return true;
         // preventDefault, not just stopPropagation: close() hands focus back to

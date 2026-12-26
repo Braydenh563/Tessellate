@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import recognise_reminders, reminder_detail
+from tessellate.ai import event_times, recognise_reminders, reminder_detail
 from tessellate.ai.reminder_parser import PRIORITIES
 from tessellate.core import clock
 from tessellate.core.database import Document, Entry, Reminder
@@ -20,6 +20,11 @@ from tessellate.repo import reminders
 
 _TIMES = ("due_at", "end_at", "deleted_at", "done_at")
 _COUNTS = {"alert_minutes": 43200, "repeat_day": 31}
+
+
+def _skips_of(line: dict) -> str | None:
+    """The days a synced series leaves out, as the store keeps them: only what reads as one."""
+    return event_times.kept_skips(event_times.skipped(json.dumps(line.get("skip_dates") or [])))
 
 
 class Reminders(Kind):
@@ -49,7 +54,8 @@ class Reminders(Kind):
                 "people": reminder_detail.as_list(json.loads(row.people or "[]")), "kind": row.kind or "reminder",
                 "done": bool(row.done), "priority": row.priority or "normal", "importance": row.importance or "normal",
                 "recurring": row.recurring or "none", **{k: getattr(row, k) for k in _COUNTS},
-                **{k: iso(getattr(row, k)) for k in _TIMES}}
+                **{k: iso(getattr(row, k)) for k in _TIMES},
+                **({"skip_dates": json.loads(row.skip_dates)} if row.skip_dates else {})}
 
     def values(self, line: dict) -> dict[str, Any]:
         text, times = str(line.get("text") or "").strip()[:500], {k: clock.naive_utc(when(line.get(k))) for k in _TIMES}
@@ -64,6 +70,7 @@ class Reminders(Kind):
             "importance": reminder_detail.importance_of(line.get("importance")),
             "recurring": recognise_reminders.kept_repeat(str(line.get("recurring") or "none")),
             **{k: n if type(n) is int and 0 < n <= _COUNTS[k] else None for k, n in counts.items()},
+            "skip_dates": _skips_of(line),
             # `done` stamps `done_at` with now, so the time it was ticked is set after it.
             "done": line.get("done") is True, **times}
 

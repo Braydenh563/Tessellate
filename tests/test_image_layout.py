@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 from tests._js_scope import unwrapped
 
-from tests._app_js import JS_DIR, LAZY_PIECES, app_js_text
+from tests._app_js import JS_DIR, LAZY_PIECES, app_js_text, lazy_modules_source
 from tests._app_js import frontend_text
 
 LAYOUT = unwrapped((JS_DIR / "image-layout.js").read_text(encoding="utf-8"))
@@ -24,13 +24,12 @@ LAYOUT = unwrapped((JS_DIR / "image-layout.js").read_text(encoding="utf-8"))
 DOCUMENTS = (JS_DIR / "documents.js").read_text(encoding="utf-8") + "\n" + (JS_DIR / "documents-embeds.js").read_text(encoding="utf-8")
 NOTES_LIST = frontend_text("notes-list.js")
 TIMELINE_DETAIL = (JS_DIR / "timeline-detail.js").read_text(encoding="utf-8")
-APP = (JS_DIR / "app.js").read_text(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_the_module_is_lazy_and_loads_before_the_document_editor():
     assert "image-layout.js" in LAZY_PIECES
-    bundle = re.search(r"library: \[(.*?)\n  \],", APP, re.S).group(1)
+    bundle = re.search(r"library: \[(.*?)\n  \],", lazy_modules_source(), re.S).group(1)
     assert bundle.index("/js/image-layout.js") < bundle.index("/js/documents.js")
 
 

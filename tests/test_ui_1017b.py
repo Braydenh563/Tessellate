@@ -12,6 +12,7 @@ from tests._js_scope import unwrapped
 
 from tests._app_js import frontend_text
 from tests._app_js import index_html_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = index_html_text()
@@ -35,21 +36,47 @@ def test_b01_first_steps_stay_reachable_from_customise_and_the_bell():
 
 def test_b05_connect_a_model_is_a_split_button_with_a_hide_row():
     """The caret half holds Hide these notices, the Settings preference, so the
-    switch need not be found in Settings, Models.
-
-    Source text: the split button is built in the page by a notice that needs a missing model; this keeps its two halves.
+    switch need not be found in Settings, Models. Run: the notice is drawn, the
+    lazy split wraps its button, and the menu's row hides and brings back.
     """
-    status = frontend_text("status.js")
-    body = status[status.index("function renderAiOfflineNotice(") :].split("\n}\n")[0]
-    assert "aiOfflineSplit(link)" in body
-    js = (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
-    split = js[js.index("function aiOfflineSplit(") :]
-    assert "split-button-main" in split and "split-button-caret" in split
-    assert "kebabMenu(" in split and "Hide these notices" in split
-    hide = js[js.index("function hideAiOfflineNotices(") :].split("\n  }\n")[0]
-    assert '"hideOfflineNotice"' in hide and "Show them again" in hide
+    source = function("status-banners.js", "renderAiOfflineNotice") + "\n" + (ROOT / "frontend" / "js" / "offline-split.js").read_text(encoding="utf-8")
+    stands = """
+    const window = globalThis, AI_OFFLINE_HINT = "Connect a model", aiIsOff = () => true, aiOfflineNoticeHidden = () => false;
+    const element = () => {
+      const names = new Set();
+      const el = { kids: [], isConnected: true, dataset: {}, parentElement: null,
+        classList: { add: (...c) => c.forEach((x) => names.add(x)), remove: (...c) => c.forEach((x) => names.delete(x)),
+          contains: (c) => names.has(c), toggle() {} },
+        get className() { return [...names].join(" "); }, set className(v) { names.clear(); v.split(" ").forEach((x) => names.add(x)); },
+        setAttribute() {}, addEventListener() {}, querySelector: () => el.kids[0],
+        append(...kids) { kids.forEach((k) => { k.parentElement = el; el.kids.push(k); }); },
+        replaceChildren() { el.kids.length = 0; },
+        replaceWith(other) { const at = el.parentElement.kids.indexOf(el); el.parentElement.kids[at] = other; other.parentElement = el.parentElement; } };
+      return el;
+    };
+    const document = { createElement: element }, setLabel = () => {}, openSettingsModal = () => {};
+    const lazyScript = () => Promise.resolve(true), stored = {}, prefs = { set: (k, v) => (stored[k] = v) };
+    const box = element(), checkbox = {}, $ = () => checkbox, syncModelGatedControls = () => {}, toasts = [];
+    const toastAction = (said, label, run) => toasts.push({ label, run });
+    let rows; const kebabMenu = (items) => { rows = items; const menu = element(); menu.append(element()); return menu; };
+    """
+    seen = run(source, stands, """
+    const notice = element();
+    renderAiOfflineNotice(notice, "No model connected.");
+    await new Promise((r) => setTimeout(r));
+    const split = notice.kids.find((k) => k.classList.contains("split-button"));
+    const [main, slot] = split.kids, caret = slot.kids[0].kids[0];
+    const halves = [main.classList.contains("split-button-main"), main.textContent, caret.classList.contains("split-button-caret")];
+    rows[0].run();
+    const hidden = [stored.hideOfflineNotice, checkbox.checked, toasts[0].label];
+    toasts[0].run();
+    return [halves, rows[0].label, hidden, [stored.hideOfflineNotice, checkbox.checked], split.classList.contains("ai-offline-split")];
+    """)
+    assert seen[0] == [True, "Connect a model", True]
+    assert "Hide these notices" in seen[1]
+    assert seen[2] == ["on", True, "Show them again"] and seen[3] == ["off", False] and seen[4]
     css = (ROOT / "frontend" / "css" / "offline-split-lazy.css").read_text(encoding="utf-8")
-    assert ".ai-offline-split" in css
+    assert re.search(r"\.ai-offline-split[^{}]*\{", css), "the pair has no rule of its own"
 
 
 def test_b76_the_drafting_spinner_is_on_the_atlas_side():

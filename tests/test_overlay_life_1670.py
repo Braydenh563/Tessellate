@@ -426,14 +426,15 @@ def hour(gait: str, seed: int, secs: float = 3600.0):
 
 @pytest.mark.parametrize("gait", ["float", "walk"])
 def test_it_stays_home_and_makes_only_a_few_trips_an_hour(gait: str) -> None:
-    # Seeds 1, 2 and 4: the stand's breath now follows the walk (E3, `STAND_BREATH`), which moves every later wake of a seeded hour, so the
-    # pointer stream (drawn once per wake) and the spells it triggers move too; seed 3 of the floater took a long spell at a prop spot
-    # (away 0.35 of the hour, walking and trips unchanged), as seed 5 did before the change (0.25). The bar is the same.
-    for seed in (1, 2, 4):
-        trips, moving, away = hour(gait, seed)
+    # L-general-2540: over twelve seeds. One seed's share of time away is luck (a long spell at a prop spot took one floater to
+    # 0.35), so the mean holds "by its home spot most of the time" and no seed may stray far. Measured: mean 0.144 and 0.130, most 0.204.
+    hours = [hour(gait, seed) for seed in range(1, 13)]
+    for seed, (trips, moving, _away) in enumerate(hours, 1):
         assert trips <= 4, (gait, seed, trips)  # "a few an hour at most"
         assert moving <= 0.06, (gait, seed, moving)
-        assert away <= 0.25, (gait, seed, away)  # most of the time by its home spot
+    away = [h[2] for h in hours]
+    assert sum(away) / len(away) <= 0.25, (gait, away)
+    assert max(away) <= 0.30, (gait, away)
 
 
 def test_it_waits_rather_than_passing_under_a_busy_pointer() -> None:

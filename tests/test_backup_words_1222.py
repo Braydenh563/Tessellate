@@ -65,3 +65,20 @@ def test_after_a_restore_the_last_backup_is_the_one_in_the_list(run, copy, said)
 
 def test_with_no_copy_the_jobs_own_record_stands():
     assert _kit("lastRun(null, [{origin: 'restore', created_at: '2026-11-16T00:00:00Z'}])") is None
+
+
+@pytest.mark.parametrize(("why", "asked"), [("bin", "/contacts/7"), ("gone", "/contacts/7?unmade=true")])
+def test_undo_of_bringing_back_a_binned_contact_returns_it_to_the_bin(why, asked):
+    """Only one that was gone altogether is removed for good; `unmade` on a binned one would lose it and its log."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = (
+        "const window = {}; const SPACE_ALL = 'all'; const said = [];\n"
+        "const apiJson = async (path, init) => said.push(`${init.method} ${path}`);\n"
+        + (JS / "settings-backups.js").read_text(encoding="utf-8")
+        + f"\nwindow.BackupsKit.takeOut({{kind: 'contact', id: 7, why: '{why}', files: []}}).then(() => process.stdout.write(JSON.stringify(said)));"
+    )
+    done = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == [f"DELETE {asked}"]

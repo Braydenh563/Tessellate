@@ -263,8 +263,8 @@ def test_changing_an_alarm_keeps_the_days_its_reminder_leaves_out():
     """L-general-6351: set in Reminders, "weekdays, not on public holidays" lost its holidays at the alarm's next change."""
     got = _api(
         "await A().set('07:30', 'Work', [1, 2, 3, 4, 5]);"
-        "rows.get(1).recurring = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;X-SKIP=NZ;UNTIL=20271231';"
+        "rows.get(1).recurring = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;HOLIDAYS=NZ;UNTIL=20271231';"
         "const [row] = await A().read(); await A().set('08:00', 'Work', row.days, row);"
         "out({days: row.days, rule: rows.get(1).recurring});"
     )
-    assert (got["days"], got["rule"]) == ([1, 2, 3, 4, 5], "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;X-SKIP=NZ;UNTIL=20271231")
+    assert (got["days"], got["rule"]) == ([1, 2, 3, 4, 5], "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;HOLIDAYS=NZ;UNTIL=20271231")

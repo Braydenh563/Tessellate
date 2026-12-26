@@ -34,6 +34,8 @@ const PREFS_SCHEMA = {
   zoom: { default: "100", version: 1 },
   //: "on" hides the status bar until the pointer meets the foot, at any size (also hidden under 650px tall; syncStatusHide).
   "status-autohide": { default: "off", version: 1 },
+  //: "on" shows the technical name of a thing, the plain one in its tooltip (names.js).
+  "technical-names": { default: "off", version: 1 },
   "graph-spread": { default: "50", version: 1 },
   "graph-gravity": { default: "50", version: 1 },
   //: Interface animations: "on" (the default) or "off". Its absence must
@@ -53,6 +55,19 @@ function prefsStore() {
 }
 
 const prefs = {
+  //: The server's limits, sizes and counts (`core/limits.py`, sent by `/auth/status`), for every
+  //: message that names one. Words in the page hold `{name}` in a `data-limit-*` template.
+  limits: {},
+  useLimits(status) {
+    const limits = status?.limits ?? prefs.limits;
+    //: Settings is built later than the first call, so it is filled when it arrives.
+    if (limits !== prefs.limits) onSurface("settings", () => prefs.useLimits());
+    prefs.limits = limits;
+    const say = (words) => words.replace(/\{([a-z_]+)\}/g, (m, name) => prefs.limits[name] ?? m);
+    for (const el of document.querySelectorAll("[data-limit-text]")) el.textContent = say(el.dataset.limitText);
+    for (const el of document.querySelectorAll("[data-limit-placeholder]")) el.placeholder = say(el.dataset.limitPlaceholder);
+    return status;
+  },
   //: Counts writes, so a reader may keep a value until it moves (docGutterPref).
   writes: 0,
   //: The stored string, the schema's default, or `fallback`, in that order.
@@ -168,6 +183,24 @@ clockOptions.choice = () => {
   }
 };
 
+//: The one way a day is written, with its time when `options` asks for one. The
+//: year is said when it is another one (L-general-8501: a reminder in 2030 read
+//: "Sun, Dec 1"); `tests/test_day_words.py` fails on a day written any other way.
+clockOptions.day = (when, options) => {
+  if (!when) return "";
+  //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
+  const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
+  return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
+};
+
+//: `clockOptions.day` for a list that writes hundreds of dates: the two
+//: formatters are built once.
+clockOptions.days = (options) => {
+  const here = new Intl.DateTimeFormat(undefined, options);
+  const far = options.day || options.month ? new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" }) : here;
+  return { format: (date) => (new Date(date).getFullYear() === new Date().getFullYear() ? here : far).format(date) };
+};
+
 clockOptions.formatter = (options) => {
   let made;
   let madeFor;
@@ -219,8 +252,12 @@ const SHORTCUT_MAC = /mac|iphone|ipad/i.test(
   (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "",
 );
 
+//: Which names the server's words use (names.js); the companion's and the capture window's requests send it too.
+const namesHeader = () => prefs.get("technical-names") === "on" && { "X-Names": "technical" };
+
 //: What every request says: who asks, in which space (the server scopes each read to it), and the
-//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py). `api()`
+//: person's own shortcuts, so an answer names the keys they set (core/shortcut_keys.py), and calls
+//: things by the names they chose (core/names.py). `api()`
 //: sends it; a call that replaces `api()`'s headers (a FormData body must not carry its JSON
 //: Content-Type) starts from it: one with the token alone filed an import in the wrong space.
 function authHeaders() {
@@ -228,6 +265,7 @@ function authHeaders() {
     "X-Auth-Token": authToken(),
     "X-Workspace-ID": activeSpaceId(),
     "X-Shortcuts": (SHORTCUT_MAC ? "mac " : "") + encodeURIComponent(prefs.get("keyboardShortcuts", "")),
+    ...namesHeader(),
   };
 }
 const SHORTCUT_SOURCE = { table: () => ({}) };
