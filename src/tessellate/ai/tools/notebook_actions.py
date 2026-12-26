@@ -115,7 +115,7 @@ def _note_named(session: Session, args: dict):  # noqa: ANN202
 
 
 def _export_note(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_entries import safe_filename
+    from tessellate.core.safe_filename import safe_filename
     from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
 
     entry = _note_named(session, args)
@@ -139,7 +139,7 @@ MAX_EXPORT_NOTES = 500
 def _export_notes(session: Session, args: dict) -> dict:
     """Several notes as the Markdown zip the Notes selection's Export writes (`build_markdown_export`), saved to the exports folder.
     Private and binned notes never go in: the same `_visible` rule every reading tool starts from."""
-    from tessellate.api.routes_entries import safe_filename
+    from tessellate.core.safe_filename import safe_filename
     from tessellate.api.routes_files_exports import SaveFileBody, save_generated_file
     from tessellate.api.routes_settings_transfer import build_markdown_export
     from tessellate.core.database import Entry

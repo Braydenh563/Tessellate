@@ -21,7 +21,8 @@ from fastapi.responses import StreamingResponse
 
 from tessellate.api import document_files, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 

@@ -18,7 +18,8 @@ from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import bounds, chat_pinned, paging
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
 from tessellate.api.edit_conflicts import (
     content_hash,
