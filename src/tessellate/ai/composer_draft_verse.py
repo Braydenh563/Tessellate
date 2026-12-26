@@ -170,6 +170,12 @@ def _quads(theme: str, subject: str) -> list[list[str]]:
     return tables()["themes"][theme]["quads"] if theme else [[line.replace("{s}", subject) for line in q] for q in tables()["general_quads"]]
 
 
+def _at_that_hour(ask: Ask, quad: list) -> bool:
+    """A verse set at night, when the ask says night: "the sea at night" is not the morning tide."""
+    dark = r"\b(?:night|nights|moon|stars?|dark)\b"
+    return bool(re.search(dark, ask.low) and re.search(dark, " ".join(quad), re.I))
+
+
 def poem(ask: Ask) -> str:
     subject = subject_of(ask)
     theme = theme_of(ask, subject) or _theme_for(ask, subject)
@@ -177,7 +183,7 @@ def poem(ask: Ask) -> str:
     wanted = _lines_wanted(ask)
     quads = _with_their_love(ask, theme, quads)
     count = min(len(quads), max(1, -(-wanted // 4))) if wanted else 2 if ask.has(r"\b(?:short|little|quick|tiny|two verses|2 verses)\b") else 3
-    keep = sorted(shuffled(range(len(quads)), ask.seed, ask.low)[:count])
+    keep = sorted(sorted(shuffled(range(len(quads)), ask.seed, ask.low), key=lambda i: not _at_that_hour(ask, quads[i]))[:count])
     heading = _heading(ask, subject if not theme or _is_name(subject) else "", theme)
     if len(quads) > 3 and quads[0] is not quads[-1] and len(quads) > len(_quads(theme, subject)):
         keep = sorted({*keep[:-1], len(quads) - 1})  # the verse about what they love is the point of the ask

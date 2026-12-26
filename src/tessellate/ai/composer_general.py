@@ -19,7 +19,9 @@ from tessellate.ai import (
     composer_known,
     composer_maths,
     composer_maths_figures,
+    composer_pieces,
     composer_reword,
+    composer_reword_more,
     composer_small_asks,
     composer_story_sums,
     composer_teach,
@@ -67,10 +69,15 @@ _SAID_TO = re.compile(r"^(?:(?:ask|tell|text|email|message) (?:my|our|the) (?:bo
 _TROUBLE_OF_ANYONES = re.compile(r"^(?:my|our) (?:[\w-]+ ){1,3}?(?:keeps?|won'?t|can'?t|doesn'?t|isn'?t|aren'?t|dies|stopped|says|plays|leaks?|smells?|hurts?|makes|has gone|has stopped|got|gets|(?:is|are) (?:going|turning|making|not|too|so|always|constantly|broken|stuck|blocked|leaking|dying|\w+ing))\b", re.I)
 
 
+def _written_fresh(request: Request) -> bool:
+    """Written from the ask itself ("my grandad", "flashcards about"), or by the drafter, which knows the notebook's writing."""
+    return composer_pieces.answer(request, datetime.date.min) is not None or request.act == "write" and request.opener not in ("give me", "i need")
+
+
 def of_the_notebook(request: Request) -> bool:
     """The person's own record, or a question whose subject is in the talk before it."""
-    if request.act == "write" and request.opener not in ("give me", "i need"):
-        return False  # the drafter knows which writing is the notebook's
+    if _written_fresh(request):
+        return False
     if _IN_CODE.search(request.low) and not re.search(r"\b(?:notes?|notebook|my doc\w*)\b", request.low):
         return False  # "delete log files older than a week in bash"
     if _TROUBLE_OF_ANYONES.match(request.low) and not _HELD.search(request.low):
@@ -137,8 +144,13 @@ def _quick(request: Request, today: datetime.date) -> General | None:
     return General(made, "draft") if made else None
 
 
+def _piece(request: Request, today: datetime.date) -> General | None:
+    made = composer_pieces.answer(request, today)
+    return General(made, "draft") if made else None
+
+
 def _reworded(request: Request, today: datetime.date) -> General | None:
-    made = composer_reword.answer(request)
+    made = composer_reword_more.answer(request) or composer_reword.answer(request)
     return General(made, "reword") if made else None
 
 
@@ -238,7 +250,7 @@ def _one(request: Request, today: datetime.date) -> General | None:
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
-    for writer in (_quick, _idiom, _coded, *_ORDER[request.act], _reread):
+    for writer in (_piece, _quick, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
             return made
     return None
@@ -507,6 +519,15 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(question)
+    return _asked_piece(question, today, seed) or _found(question, today, seed)
+
+
+def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
+    """A piece written from the ask's own details comes before any card about its subject; never before the crisis line."""
+    return None if urgent(question) else _piece(read(question, seed), today)
+
+
+def _found(question: str, today: datetime.date, seed: str) -> General | None:
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None

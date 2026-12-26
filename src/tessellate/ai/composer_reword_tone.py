@@ -25,24 +25,6 @@ def excited(request) -> str:  # noqa: ANN001
     return " ".join(parts) + (" Can't wait!" if len(parts) == 1 else "")
 
 
-_HEDGES = re.compile(
-    r"\b(?:sorry(?: to (?:bother|ask)(?: you)?)?,? but|i'?m no expert,? but|i was (?:just )?wondering (?:if|whether)|i (?:just )?(?:think|feel like|feel that|guess|suppose|believe|reckon)(?: that)?(?=\s)|"
-    r"in my opinion|if that makes sense|if you (?:want|like|don'?t mind|think so)|if that(?:'s| is) ok(?:ay)?|if possible|maybe|perhaps|possibly|probably|kind of|sort of|just|a (?:little )?bit|hopefully|somewhat)\b,?\s*", re.I)
-
-
-def confident(text: str) -> str:
-    made = _HEDGES.sub("", text.replace("’", "'"))
-    made = re.sub(r"(?i)^\s*(?:you (?:could|can|would|might) )(send|share|call|check|help|reply|let|tell|give|review|confirm)\b([^.?!]*)\?", r"please \1\2.", made)
-    if made != text:
-        made = re.sub(r"\b(I|we|you|they|he|she|it) (?:could|might|may)(?= (?:be|have)\b)", r"\1 would", made, flags=re.I)
-        made = re.sub(r"\b(we|i|you|they|it) (?:could|might|may)\b", r"\1 can", made, flags=re.I)
-        made = re.sub(r"\bmight want to\b", "should", made, flags=re.I)
-    made = re.sub(r"\bi would like to\b", "I want to", made, flags=re.I)
-    made = re.sub(r"\s+([,.;:!?])", r"\1", " ".join(made.split()))
-    made = re.sub(r",(?=[.!?]|$)", "", made).strip(" ,")
-    return base._stop(base._cap(re.sub(r"\bi\b", "I", made)))  # noqa: SLF001
-
-
 #: long words a child may not know -> plain ones
 _PLAIN = tuple((re.compile(rf"\b{a}\b", re.I), b) for a, b in (pair.split(":") for pair in (
     "the process by which:the way|organisms:living things|organism:living thing|chlorophyll-containing:green|convert:change|converts:changes|converted:changed|chemical energy:food|light energy:light|utili[sz]e:use|utili[sz]es:uses|"
