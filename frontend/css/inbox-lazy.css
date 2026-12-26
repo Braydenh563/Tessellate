@@ -658,7 +658,7 @@
   flex: 1 1 auto;
   min-width: 0;
   min-height: var(--target-min);
-  margin-inline: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--space-2)) 0;
   padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-md);
