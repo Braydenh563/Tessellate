@@ -33,7 +33,7 @@
   const TIMELINE_CAL_FIRST_HOUR = 8;
   const TIMELINE_CAL_SPANS = ["month", "week", "day"];
   const TIMELINE_CAL_SPAN_STORE = "timeline-cal-span";
-  const TIMELINE_CAL_REPEAT = "This is a coming time of a repeat. Move its next one, and the rest follow.";
+  const TIMELINE_CAL_REPEAT = "This is a later repeat. Move its next one, and the rest follow.";
   const TIMELINE_CAL_DRAG = "application/x-memorymap-calendar";
   //: Long enough for a double click, short enough that one press still feels
   //: like it opened the day.
@@ -632,7 +632,11 @@
     const time = timelineCalClock(row);
     //: One line has room for when it starts and its name; the end is in the tooltip, the block and the card.
     const start = time && row.end ? TIMELINE_CAL_TIME.format(row.when) : time;
-    const item = smallButton(`${timelineCalGlyph(row)} ${row.title}`, row.span ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}` : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${row.repeat ? ", a coming time of a repeat" : row.reminded ? ", with a reminder" : ""}`, () => timelineCalOpenRow(row, item));
+    const extra = row.repeat ? ", a later repeat" : row.reminded ? ", with a reminder" : "";
+    const hint = row.span
+      ? `Continues, ${TIMELINE_ROW_FULL_DATE.span(row.from, row.until)}: ${row.title}`
+      : row.also ? `Also on this day: ${row.title}` : `${row.title}${time ? `, ${time}` : ""}${extra}`;
+    const item = smallButton(`${timelineCalGlyph(row)} ${row.title}`, hint, () => timelineCalOpenRow(row, item));
     if (start) item.querySelector(".ph-text")?.prepend(Object.assign(document.createElement("span"), { className: "timeline-cal-start", textContent: `${start} ` }));
     item.classList.toggle("is-also", Boolean(row.also));
     const timed = row.kind === "reminder" || row.placedBy === "meeting";

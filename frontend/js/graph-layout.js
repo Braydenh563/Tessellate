@@ -136,7 +136,7 @@ function setGraphPhysicsEnabled(layoutKind) {
     radial: ["graph-gravity", "graph-spread"],
     arc: ["graph-spread"],
   }[layoutKind] || [];
-  const why = "Only applies to the Web layout: this layout's positions come from the filing hierarchy, not physics.";
+  const why = "Only applies to the Web layout: this layout places notes by where they are filed, so these settings do nothing here.";
   box.classList.toggle("is-disabled", !live.length);
   box.classList.toggle("is-partial", Boolean(live.length) && !applies);
   for (const id of ["graph-gravity", "graph-spread", "graph-link-force"]) {

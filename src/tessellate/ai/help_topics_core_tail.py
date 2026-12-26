@@ -183,7 +183,7 @@ TAIL_TOPICS.extend(
                 "- The slide is a view: nothing on the slide can be moved, picked or edited, and no handles or connection dots show.\n"
                 "- A soft outline marks what the pointer or Tab is on. O turns the outline off or on, as does the bar's menu.\n"
                 "## Speaker notes\n- N or the note button in the bar opens the presenter view: notes for this page, the next page's title and a timer.\n"
-                "- Notes are kept on the frame and saved when you click away. Click the timer to restart it.\n"
+                "- Notes are kept on the frame and saved when you click away. Press the timer to restart it.\n"
                 "- A page's menu, Speaker notes, starts presenting there with the box open.\n"
                 "- Maps have no pages, so no notes."
             ),
@@ -213,7 +213,7 @@ TAIL_TOPICS.extend(
                 "- Put back restores the whole board as it was then. The second button restores only what was selected when History opened.\n"
                 "- Either is one Undo step and is in the history too.\n"
                 "- The text button says in a sentence what changed between that version and now (your local model words it when one runs; private notes are never named).\n"
-                "- Esc, or the slider's right end, comes back to now; the number beside it (3 of 12) types in to jump.\n"
+                "- Esc, or the slider's right end, comes back to now; you can type in the number beside it (3 of 12) to jump.\n"
                 "- Changes older than ninety days may be kept only in summary, and such a moment cannot be shown.\n"
                 "## Snapshots and undo\n- Board, Snapshots… names the board as it is now (Snapshot and the time unless you type a name).\n"
                 "- Each shows its picture, and Restore puts the board back as one Undo step.\n"
@@ -265,7 +265,7 @@ TAIL_TOPICS.extend(
                 "- Study timetable, Habit tracker, Goal setting, Project plan, Reading list, Exam readiness and Daily plan.\n"
                 "- Each frame is a tinted panel with its title and a hint inside its top.\n"
                 "- Drag the title to move the frame and what is in it, and double-click it to rename.\n"
-                "## A map's twenty-seven\n- A map's twenty-seven include Lecture notes, Revision plan, Exam preparation, Research project, Brainstorm, Decision and Weekly review.\n"
+                "## A map's twenty-seven\n- They include Lecture notes, Revision plan, Exam preparation, Research project, Brainstorm, Decision and Weekly review.\n"
                 "- Also Project plan, SWOT map, Study topic, Book notes and Meeting, each drawn in its own shape.\n"
                 "- A new map that is still just its root offers the same templates as pictures, Start from a template; the X hides it for that map."
             ),
@@ -322,7 +322,7 @@ TAIL_TOPICS.extend(
                 "A board's sidebar (the Sidebar button in its top bar, or the rail on its left edge) has four tabs.\n"
                 "## Tabs\n- They are Library, Notes, Layers and Pages.\n"
                 "- A mind map's sidebar has Library, This map (facts, look, open every fold, lay out again) and Outline.\n"
-                "- The Library starts with Templates (38 for boards, 27 for maps; see Board and map templates).\n"
+                "- The Library starts with Templates for boards and for maps (see Board and map templates).\n"
                 "- Pages lists frames in presentation order. Drag a row or press Alt+Up and Alt+Down to reorder.\n"
                 "- Enter goes to the frame, P presents from it, double-click or F2 renames it, and ⋯ has more.\n"
                 "- Layers starts with named layers. + adds one holding the selection, and its eye and lock act on all of it.\n"
@@ -331,7 +331,7 @@ TAIL_TOPICS.extend(
                 "## The Library\n- Built-in sets cover General shapes, Callouts, Flowchart, UML, Entity relationship, Wireframe, BPMN, C4, Arrows, Frames and 1,530 icons.\n"
                 "- Five draw.io sets add 196 shapes with their own connection points.\n"
                 "- Then come Favourites, Recent and your own libraries. Search finds any by name or tag.\n"
-                "- Click a tile or press Enter to place it, drag it where you like, or Shift+Enter to join it to the selection.\n"
+                "- Press a tile or Enter to place it, drag it where you like, or Shift+Enter to join it to the selection.\n"
                 "- F stars it, and Shift+F10 or right-click opens its menu (rename, tags, duplicate, move, delete).\n"
                 "- Saving your own is in Saving to the library."
             ),
@@ -376,7 +376,7 @@ TAIL_TOPICS.extend(
                 "- Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back).\n"
                 "## Agent and export\n- In Agent mode the assistant can search the library and place from it, draw shapes and frames, and move, edit or delete what is on a board, asking first.\n"
                 "- A PNG export joins the image library only when the export dialog's Save to says Image library or Both.\n"
-                "- It opens on Whole board when nothing is selected. Board, Show hints brings the first-steps card back.\n"
+                "- The export dialog opens on Whole board when nothing is selected. Board, Show hints brings the first-steps card back.\n"
                 "## Shape sets\n- For diagrams, UML has class, interface, enumeration and package boxes with the six relations.\n"
                 "- Entity relationship has entities, attributes and crow's foot lines.\n"
                 "- Wireframe has window, button, input, checkbox, dropdown, image, navigation bar and card.\n"
@@ -542,11 +542,11 @@ TAIL_TOPICS.extend(
                 "show the length",
             ),
             "body": (
-                "Connectors can bend, join at chosen points, and come in from diagram files.\n"
+                "Connectors bend, join at chosen points, and come in from diagram files.\n"
                 "## Bend a line\n- Every connector takes bends: drag the small ring mid-run, or double-click the line, to add one.\n"
-                "- Drag a bend to move it and double-click it to take it out.\n"
+                "- Drag a bend to move it, double-click to take it out.\n"
                 "- A straight line runs through its bends, a curved one curves through them, and an elbow turns at right angles.\n"
-                "- Entity relation and Isometric take no bends. Changing the line shape keeps them.\n"
+                "- Entity relation and Isometric take no bends. Changing the line shape keeps a line's bends.\n"
                 "- Drag a connector's label by its words to slide it along the line; Format sets its size, colour, bold, a chip and a second label.\n"
                 "- Drag a connector's end square onto a shape to re-point it, or onto another connector's line to hang on it.\n"
                 "## Connect\n- With Select, pointing at a shape, card or text box shows its connection points.\n"
@@ -685,7 +685,7 @@ TAIL_TOPICS.extend(
                 "- A Mermaid mindmap comes in as a tree of boxes (a map imports it whole), and a frame's right-click, Copy as Mermaid, copies the connectors inside it.\n"
                 "- An EMF cannot be drawn here, so it lands as a note with its size and a link to the original.\n"
                 "- Open it in Inkscape or LibreOffice and save a PNG or SVG.\n"
-                "- Files over the size cap or with XML entities are refused.\n"
+                "- Files that are too big, or that define XML entities, are refused.\n"
                 "## Configuration\n- In the same place, Export board configuration saves default styles, grid, paper, palettes and hidden libraries as JSON.\n"
                 "- Import board configuration applies one after a check.\n"
                 "- It is data only; no plugin code runs.\n"
@@ -761,7 +761,7 @@ TAIL_TOPICS.extend(
                 "## Group and ask\n- Group by theme… sorts selected stickies into named themes, showing the notes that back each.\n"
                 "- Tick themes to keep and rename them; each becomes a frame holding its stickies, in one Undo step.\n"
                 "- With no model running the stickies are grouped by the words they share.\n"
-                "- With the chat drafts a question for you to send: Summarise this frame or Explain this link.\n"
+                "- Summarise this frame and Explain this link draft a chat question for you to send.\n"
                 "- Stickies to a mind map opens the themes as a new map.\n"
                 "## Timer\n- Workshop timer… opens 1, 3, 5, 10, 15 or 30 minutes.\n"
                 "- A clock under the top bar counts down and says when time is up; its X stops it.\n"
@@ -817,7 +817,7 @@ TAIL_TOPICS.extend(
                 "- Attach as one object puts the first page on the board as one picture; double-click it to open the whole file.\n"
                 "- Either way the pictures resize and move like any other.\n"
                 "## If it cannot\n- Escape places nothing.\n"
-                "- Without the Read scanned PDFs extra (Settings, Packages) the file becomes a card with its name that still opens."
+                "- Without the Read scanned PDFs package (Settings, Packages) the file becomes a card with its name that still opens."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -851,7 +851,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "In the Library, a board or map card's ... menu has Suggest a name.\n"
-                "- The model writes one from what is on the board when it runs; without one, the board's own words are cut to a name, a map's centre topic first.\n"
+                "- With a model running, it writes one from what is on the board. Without one, the name comes from the board's own words, a map's centre topic first.\n"
                 "- It renames at once, and Undo puts the old name back."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -921,7 +921,7 @@ TAIL_TOPICS.extend(
                 "Build a map by keyboard with a topic selected.\n"
                 "## Add and move\n- Tab adds a child, Enter adds a topic right after it and Shift+Enter right before it. Typing names it.\n"
                 "- Ctrl+D copies it as the next sibling. Ctrl+Shift and arrows move it among siblings; Shift+Tab outdents.\n"
-                "- Ctrl+Enter gives it a new parent, M (Move under…) re-parents it, and the arrow keys walk the tree.\n"
+                "- Ctrl+Enter gives it a new parent, M (Move under…) moves it under another topic, and the arrow keys walk the tree.\n"
                 "- Delete removes the topic and everything under it.\n"
                 "## Rename and view\n- F2 or double-click renames; while typing, Enter or Esc keeps the name, Shift+Enter breaks the line.\n"
                 "- While typing, Tab adds a child, Alt+Enter the next, and / and [[ add links.\n"
@@ -1002,9 +1002,9 @@ TAIL_TOPICS.extend(
                 "- The sidebar's Outline tab (the list at the board's left) lists the map with each topic's markers.\n"
                 "- F2 renames, Shift+Enter adds a topic, and Tab and Shift+Tab move it in and out a level.\n"
                 "## Markers and tasks\n- A topic's menu, Content, Markers sets priority (1 to 5), progress, a flag, start and due days and up to six icons.\n"
-                "- Its Gantt chart draws a bar per topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
+                "- The map's Gantt chart draws a bar for each topic with both days. Audio note attaches a recording; its mic mark plays it.\n"
                 "- Filter by marker dims topics without the chosen markers, and Dim all but the selected branch keeps its path.\n"
-                "- A topic's menu makes it a task. Tick its box, and every topic above counts the done ones (1/2).\n"
+                "- A topic's menu makes it a task. Tick its box, and topics above count those done (1/2).\n"
                 "- Markdown exports write tasks as checkboxes: [ ] and [x].\n"
                 "- Its Number the branches numbers every topic by its place (1, 1.1, 1.2), and the Markdown and OPML exports keep the numbers.\n"
                 "## Notes and comments\n- A topic's menu adds a note behind it: its mark opens it; on a topic that is one of your notes, Edit the note's text… changes the note itself.\n"
@@ -1046,7 +1046,7 @@ TAIL_TOPICS.extend(
                 "- The palette starts a five minute brainstorm timer.\n"
                 "## Import\n- Start from a template, or import OPML, FreeMind, XMind, Markdown, Mermaid or a text outline (it opens as a tree).\n"
                 "- Paste an indented list onto a topic to add it as that topic's branch.\n"
-                "- Topics from a recording for one topic per transcript line, or let local AI propose a map from notes you pick.\n"
+                "- Topics from a recording for one topic per transcript line, or let the local AI propose a map from notes you pick.\n"
                 "- Add, Branches from my notes… finds up to five children, each saying which note it came from.\n"
                 "- On a topic that is one of your notes, Add, Expand from my notes… offers its headings and linked notes (no model needed).\n"
                 "- Suggestions appear faded: Tab takes one, Enter adds the taken ones, Escape drops them, and {keys:undo} takes them back.\n"
@@ -1083,9 +1083,9 @@ TAIL_TOPICS.extend(
                 "find in every document",
             ),
             "body": (
-                "Keys and controls for writing in a document.\n"
+                "Keys for writing in a document.\n"
                 "## Start and find commands\n- {keys:newDocument} starts a document. In one, ? shows the commands that have keys.\n"
-                "- {keys:palette} lists every document command. On selected text it links to anything you keep, or an address.\n"
+                "- {keys:palette} lists every command. On selected text it links to anything you keep, or an address.\n"
                 "## Format and structure\n- {keys:save} saves. Ctrl+B is bold, Ctrl+I italic, Ctrl+U underline, Ctrl+E inline code, Ctrl+Shift+S strike through.\n"
                 "- Ctrl+1, Ctrl+2, Ctrl+3 or Ctrl+Alt+1 to 6 make headings. Ctrl+Shift+8, Ctrl+Shift+7 and Ctrl+Shift+9 make bulleted, numbered and task lists.\n"
                 "- Ctrl+; , Ctrl+Shift+; , Ctrl+' , Alt+= and Ctrl+Shift+' open emoji, icon, symbol, equation and calculator.\n"
@@ -1095,14 +1095,14 @@ TAIL_TOPICS.extend(
                 "## Find and move around\n- Ctrl+F finds and Ctrl+H (Mac: Cmd+Option+F) replaces. F3 or Ctrl+G next, Shift+Enter previous.\n"
                 "- Ctrl+Alt+G goes to a line, and Ctrl+Shift+F finds in every document.\n"
                 "- The sidebar's Outline lists the headings, and they fold.\n"
-                "## Views and focus\n- In Edit, Live renders, Source is markdown, Split adds a preview, Plain is text. Or Read.\n"
+                "## Views and focus\n- In Edit, Live shows formatting as you type, Source shows Markdown, Split adds a preview and Plain is text only. Read is the other view.\n"
                 "- Focus mode (F11, the corners button, or the ⋯ menu on a phone) hides all but the page.\n"
                 "- Its bar has the title, save state, Sidebar and Exit.\n"
                 "- The Formatting button, Ctrl+Shift+X or More menu, Show formatting toolbar, shows or hides the toolbar.\n"
                 "## Tables, copy and paste\n- In a Live table the arrows keep the column, Enter goes down, Ctrl+Enter leaves the table, and pasted sheet rows fill cells.\n"
                 "- Right-click a cell for the table's menu (move, sort, filter, sum, select); the grips on its edges select, drag and add rows and columns.\n"
                 "- Pasting from the web or Word keeps headings, bold, italics, lists and links; Ctrl+Shift+V pastes plain text.\n"
-                "- With nothing selected, Ctrl+C and Ctrl+X copy and cut the whole line, and pasting that line puts it above the one you are on."
+                "- With nothing selected, Ctrl+C and Ctrl+X copy and cut the whole line, and pasting it puts it above your line."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -1146,7 +1146,7 @@ TAIL_TOPICS.extend(
                 "- Untick a document to leave it out.\n"
                 "- When more than one document would change, the first press of Replace all asks and the second does it.\n"
                 "- The toast's Undo takes every document back at once.\n"
-                "- A pattern that does not read says so before anything runs.\n"
+                "- A regular expression with a mistake says so before anything runs.\n"
                 "## Find in one document\n- The find panel (Ctrl+F) floats at the editor's top right. The arrow opens Replace.\n"
                 "- The magnifier opens it too, as does Find and replace in the ⋯ menu on a phone.\n"
                 "- Every match is marked. Enter, F3 or Ctrl+G goes to the next, and Shift+Enter or Ctrl+Shift+G to the previous.\n"
@@ -1181,10 +1181,9 @@ TAIL_TOPICS.extend(
                 "- Settings, General, Writing and the dictionary dialog can turn off whole groups of grammar suggestions, under Kinds of suggestion.\n"
                 "- Those groups are style and readability, punctuation, capital letters and word choice. Spelling and repeated words stay on.\n"
                 "## Your dictionary\n- \"Add to dictionary\" sits beside \"Ignore this one\" in a note box and in a document, and keeps the word in your notebook.\n"
-                "- Added words are stored with your notebook, so they survive a cleared cache and match in every window and tab.\n"
+                "- Added words are stored with your notebook, so they survive Clear app cache and match in every window and tab.\n"
                 "- Import takes a .txt file with one word per line and adds to the list. It never removes a word.\n"
                 "- The spelling preference (Settings, General, Writing; or the document dictionary dialog) starts as this computer's language.\n"
-                "- Until you choose, the spelling follows this computer's language.\n"
                 "- Autocorrect in a document is set per document, in the editor's ⋯ menu.\n"
                 "- In notes, chat and titles, autocorrect is one switch in Settings, General, Writing."
             ),
@@ -1204,12 +1203,12 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "In a document's Live view (and a note's edit box), markdown shows only where you are working.\n"
-                "## When marks show\n- A formatted phrase shows its markdown only while the caret is in it or next to it. The rest of the line stays rendered.\n"
+                "## When marks show\n- A formatted phrase shows its markdown only while the cursor is in it or next to it. The rest of the line stays rendered.\n"
                 "- That covers bold, italic, code, strike through, highlight, colour, superscript, subscript, underline, links, wiki links and equations.\n"
-                "- Every caret and selection counts.\n"
-                "- A heading, list or quote shows its mark while the caret is on its line, and a code block while the caret is in it.\n"
+                "- With several cursors or selections, each one counts.\n"
+                "- A heading, list or quote shows its mark while the cursor is on its line, and a code block while the cursor is in it.\n"
                 "- Source view shows all of it.\n"
-                "## Code and links\n- A fenced block that names a language (python, js, html, css, sql and more) is coloured as that language.\n"
+                "## Code and links\n- A code block that names a language (python, js, html, css, sql and more) is coloured as that language.\n"
                 "- It indents, closes brackets and suggests words as that language does. Typing a name after the opening fence lists the languages.\n"
                 "- The block's corner shows its title (title=\"fit.py\" on the fence) or language; press it to pick another language.\n"
                 "- Ctrl+click (Command on a Mac) opens a link, and holding the key thickens its underline.\n"
@@ -1234,7 +1233,7 @@ TAIL_TOPICS.extend(
                 "text only",
             ),
             "body": (
-                "A Paste options chip appears at the caret after a paste that changed form.\n"
+                "A Paste options chip appears at the cursor after a paste that was converted.\n"
                 "## The chip\n- That means a web page or Word copy turned to Markdown, several lines, a spreadsheet's rows or a web address.\n"
                 "- Press Ctrl, then a letter or the arrows and Enter: Keep formatting, Text only, Match surrounding, or read the same text as a table, checklist, quote or code block.\n"
                 "- One Ctrl+Z undoes the choice; Esc or typing closes the chip.\n"
@@ -1290,13 +1289,13 @@ TAIL_TOPICS.extend(
                 "make this a to-do",
             ),
             "body": (
-                "Turn into changes the block at the caret, or every line you have selected.\n"
+                "Turn into changes the block at the cursor, or every line you have selected.\n"
                 "## Change a block\n- It makes a paragraph, heading 1 to 3, bulleted, numbered or to-do list, quote, callout or code block.\n"
                 "- The old marker comes off first.\n"
-                "- Select text and press Turn into, first on a document's selection bar and a button on a note's formatting bar.\n"
+                "- Select text and press Turn into. It comes first on a document's selection bar and is a button on a note's formatting bar.\n"
                 "- Or press Turn into on a phone's formatting bar, or choose it in the palette ({keys:palette}).\n"
                 "## Undo and limits\n- One Ctrl+Z puts the block back.\n"
-                "- A caret inside a code block is left alone.\n"
+                "- With the cursor inside a code block, nothing changes.\n"
                 "- The / menu's Edit group tightens or summarises the selected words and continues a list, with no model; Ctrl+Z puts the original back."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1383,7 +1382,7 @@ TAIL_TOPICS.extend(
                 "- With no model connected, AI edit says why when pressed and offers Connect a model.\n"
                 "- Footnotes show as numbered notes at the foot in Read view, print and the HTML download.\n"
                 "- A page break starts a new printed or PDF page. Use the / menu's Page break, or \\newpage on its own line.\n"
-                "## Writing checks\n- Spelling uses your own dictionary, and grammar is checked on this machine.\n"
+                "## Writing checks\n- Spelling uses your own dictionary, and grammar is checked on this computer.\n"
                 "- An accessibility check flags a skipped heading level, an image with no description, or link text like \"click here\".\n"
                 "- Suggest changes makes tracked changes, accepted or rejected one at a time or all at once.\n"
                 "- There is also Read aloud (Esc stops), autocorrect and word suggestions (Tab accepts).\n"
@@ -1426,7 +1425,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Callouts: type / in a document or a note and pick Note, Tip, Warning or another kind.\n"
-                "## Edit a callout\n- The box is tinted by its kind and its icon names it; click the icon to change the kind or to make the box fold.\n"
+                "## Edit a callout\n- The box is tinted by its kind and its icon names it; press the icon to change the kind or to make the box fold.\n"
                 "- A box or toggle that folds has an arrow by its title: press it to fold what is inside and to open it again.\n"
                 "- The first line, after the icon, is the title. The lines under it are the body, and an empty body says what goes there.\n"
                 "- Source view shows the markdown: > [!tip] Title.\n"
@@ -1466,15 +1465,15 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "Keys, dragging, selecting and the gear's Options on the graph.\n"
-                "## Keys\n- Click the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
+                "## Keys\n- Press the map. Arrow keys move between notes, N steps to the next connected note, Enter opens one, Shift+F10 its menu.\n"
                 "- Plus and minus zoom, 0 fits the whole map (Ctrl too), Shift and the arrows pan, and Esc leaves.\n"
                 "## Mouse\n- Drag a note to move it; double-click pins it, again frees.\n"
                 "- Hold Alt and drop one note onto another to link them. Double-click empty space to add a note.\n"
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
-                "## Lines and legend\n- Click a line for what it is, its reason, how sure and its two notes.\n"
+                "## Lines and legend\n- Press a line for what it is, its reason, how sure and its two notes.\n"
                 "- A small diamond on a line means it has a reason. A link also has Edit reason, Two-way and Remove.\n"
-                "- Click a legend colour to hide that category.\n"
+                "- Press a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links.\n"
                 "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline, Subway, Galaxy or Brain.\n"
@@ -1530,9 +1529,9 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The finer switches in the graph's Options.\n"
-                "## Show and Display\n- Show adds Tags (a node per tag), Attachments (a node per file or picture) and Unwritten links.\n"
-                "- Goals, Reminders, Bookmarks and Recordings add those joined to the map. A click opens one.\n"
-                "- An unwritten link is a faint node for a [[name]] no note answers to. A click writes it, linked.\n"
+                "## Show and Display\n- Show adds Tags (a dot per tag), Attachments (a dot per file or picture) and Unwritten links.\n"
+                "- Goals, Reminders, Bookmarks and Recordings add those joined to the map. Press one to open it.\n"
+                "- An unwritten link is a faint dot for a [[name]] that no note is called. Pressing it writes that note, linked.\n"
                 "- Display holds Labels, Show details on hover (Esc hides it), Label backgrounds (off at first) and Curved links.\n"
                 "- It also has Cluster glow, Arrows (off at first), Fit on view change, Text fade and Link thickness.\n"
                 "- Arrows put a spark on each link. Pointing at a note sends one, unless motion is reduced.\n"
@@ -1545,11 +1544,11 @@ TAIL_TOPICS.extend(
                 "- File as a category files its notes under one category. The pencil renames it, and the arrow restores it.\n"
                 "- The card's dots hold Merge with and Remove topic, and the legend's Reset topic edits undoes both.\n"
                 "- Drag a topic's name to move all its notes together. They stay put until Unpin all.\n"
-                "- Double-click the name to rename, or click it for its card.\n"
+                "- Double-click the name to rename, or press it for its card.\n"
                 "- A note's card and its panel show its topic; pressing it opens the graph on that topic.\n"
                 "## Filter and colour\n- Filter has a chip per kind of link (press to take those off) and per property value (press to light them).\n"
                 "- Colour: Note type paints each note its type's colour. Person, Project, Meeting, Book and Place are built in.\n"
-                "- On a traced path arrows show the way, a click on a dashed route reads it, and +2 on a step means two more reasons."
+                "- On a traced path arrows show the way, pressing a dashed route reads it, and +2 on a step means two more reasons."
             ),
             "badge": {"label": "Graph", "tab": "graph"},
         },
@@ -1576,7 +1575,7 @@ TAIL_TOPICS.extend(
                 "Every section of the graph's Options has a ? beside its name, saying what each control does.\n"
                 "- The sections are View, Show, Filter, Groups, Display and Physics.\n"
                 "## Physics\n- Physics shapes the Web layout; Gravity and Spread shape Tree and Radial, and Spread the Arc.\n"
-                "- Its Tidy spacing (off by default) keeps dots off the lines but a large notebook settles slower.\n"
+                "- Its Tidy spacing (off by default) keeps dots off the lines but a large notebook settles more slowly.\n"
                 "- In Tree a solid line files a note and a dashed one runs to a reply.\n"
                 "## The panel\n- All but View fold away. Time is under Filter, the Minimap under Display and Unpin all in the ⋯ menu.\n"
                 "- Reset to defaults puts them all back.\n"
@@ -1715,14 +1714,14 @@ TAIL_TOPICS.extend(
             "body": (
                 "Atlas notes the people, places, projects, organisations and things your notes name, each with a kind.\n"
                 "## Open a page\n- Show, People and places on the Graph draws them, and two named together in two notes or more are joined.\n"
-                "- Click one there, or open People and things from the command palette.\n"
+                "- Press one there, or open People and things from the command palette.\n"
                 "- A name under a note's Connections, People and projects it names, opens its page too.\n"
                 "## On the page\n- Also called lists the other names it goes by: Add a name, or its × to remove one.\n"
                 "- Open items lists a project's unticked tasks and reminders, or the tasks that name a person.\n"
-                "- Claims lists each sentence naming it, with its note and who found it. Click one to open the note there.\n"
+                "- Claims lists each sentence naming it, with its note and who found it. Press one to open the note there.\n"
                 "- What changed lists claims an edit added, changed or dropped, with the day.\n"
                 "- There is a Timeline of its notes by month, every note naming it with the sentence, and the dates they mention.\n"
-                "- Linked notes are joined to its notes without naming it, and it shows what it is named with.\n"
+                "- Linked notes lists notes that link to its notes without naming it. The page also shows what it is named with.\n"
                 "- The line under its name says which model found it, and when.\n"
                 "## Rename, merge, mention\n- The ⋯ sets the Kind, Renames it or Merges it into another, moving every mention.\n"
                 "- Undo in the toast, or {keys:undo}, splits the two back as they were.\n"
@@ -1775,7 +1774,7 @@ TAIL_TOPICS.extend(
                 "- Arrows move, Space or Enter ticks; Enter in the search box is Done.\n"
                 "- Text over 20,000 characters stays in the box.\n"
                 "## Messages and header\n- Each message's menu can copy it, edit your question, regenerate from here, save as note or read aloud.\n"
-                "- The header names the model (press to switch) and shows how full its context is.\n"
+                "- The header names the model (press to switch) and shows how much of its reading room is used.\n"
                 "- On a wide window an answer's sources stand beside it; Sources beside the chat in the more menu shows them again.\n"
                 "- Its ⋯ menu forks the chat, compresses earlier messages or exports Markdown.\n"
                 "## Check an answer\n- The numbered marks in an answer are its sources. Hover or focus one to preview its note.\n"
@@ -1839,7 +1838,7 @@ TAIL_TOPICS.extend(
                 "- {keys:inlineAi} asks Atlas to write at the cursor, and selected text shows an actions menu ({keys:selectionActions}).\n"
                 "## Keys in the list\n- Anywhere: {keys:newNote} new note, {keys:todaysNote} today's note, {keys:recordMeeting} record a meeting.\n"
                 "- In the list, Up and Down move note to note and Tab walks that note's buttons.\n"
-                "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and operators such as tag:work, with no AI.\n"
+                "## Filter the list\n- The filter box takes an exact \"quoted phrase\" and typed filters such as tag:work, with no AI.\n"
                 "- is:review lists filings to check: those marked Check this, and notes left in Uncategorised.\n"
                 "- Each has Accept, Refile and Split, and the dashboard's Categories widget counts them.\n"
                 "- before: leaves its own day out unless Settings, Search and index, Search boxes counts it.\n"
@@ -1867,7 +1866,7 @@ TAIL_TOPICS.extend(
                 "## Add things\n- New and Create use the words in the search box as the name.\n- Boards & maps has New (a whiteboard, a mind map, a template or a file), Map from notes and Import outline. Images takes uploads.\n"
                 "- Documents' more menu has Import a file and New diagram.\n"
                 "- Create's picker saves a note typed in its top field on Enter, and Undo takes it back.\n"
-                "- A picture's date taken and place show under it in the viewer, from its EXIF.\n"
+                "- A picture's date taken and place show under it in the viewer, from the details saved in the file.\n"
                 "- A card's menu rates it 0 to 5 stars or flags it. A filter shows only those, and sort can use it."
             ),
             "badge": {"label": "Library", "tab": "library"},
@@ -1894,13 +1893,13 @@ TAIL_TOPICS.extend(
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
                 "- Below a tablet's width the calendar is a month with a dot under each day that holds something. Press a day for it and what follows.\n- Contacts' birthdays show each year; press one for the person.\n"
                 "- Public holidays for your browser's region are named in each day.\n"
-                "## Filter and group\n- Pick the bucket: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
+                "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
                 "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date shows an arrow chip.\n"
                 "## Rows and strips\n- Arrow keys walk the rows, Home and End jump to the ends, Enter opens a row and Esc closes it.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
-                "- The density strip beside the feed shows how much was written when: click or drag it.\n"
+                "- The density strip beside the feed shows how much was written when: press or drag it.\n"
                 "- On a wide window the day in view is beside the feed. Hidden, The day beside the feed in Options shows it.\n"
                 "- Above the feed, the calendar strip shows the last seven days with a dot under each day that has a page. It runs on while something is ahead.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."

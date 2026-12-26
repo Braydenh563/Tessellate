@@ -483,7 +483,7 @@ function renderLogErrorBadge() {
     link.appendChild(badge);
   }
   badge.textContent = logErrorsSinceOpened > 99 ? "99+" : String(logErrorsSinceOpened);
-  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: click`;
+  badge.title = `${nounCount(logErrorsSinceOpened, "error")} since last look: press`;
 }
 
 // --- theme ----------------------------------------------------------------------
@@ -1838,7 +1838,7 @@ function noticePerfMode() {
   if (typeof toastAction !== "function") return;
   prefs.set("perf-noticed", "yes");
   toastAction(
-    "Performance mode is on for this machine: flat panels, no animations.",
+    "Performance mode is on for this computer: flat panels, no animations.",
     "Change",
     () => openSettingsModal("appearance", "perf-mode"),
     { go: { settings: "appearance", focus: "perf-mode" } }

@@ -107,10 +107,10 @@ async function wbMapTransplant(d, targetId, alone, { via = "drag", before = null
   //: second moved it.
   //: The outline's Tab says nothing: the row moving in is the answer.
   if (via !== "outline") toast(via === "link"
-    ? `Connected to "${wbMapLabel(target)}" as a branch.`
+    ? `Connected to “${wbMapLabel(target)}” as a branch.`
     : alone
-      ? `Moved this topic under "${wbMapLabel(target)}", its branches stayed.`
-      : `Moved this branch under "${wbMapLabel(target)}".`);
+      ? `Moved this topic under “${wbMapLabel(target)}”. Its branches stayed.`
+      : `Moved this branch under “${wbMapLabel(target)}”.`);
   return true;
 }
 
@@ -225,7 +225,7 @@ function wbMapLinkCue(source, target) {
   const el = wbInstances.query(`.wb-object[data-id="${target.id}"]`);
   el?.classList.add(plan ? "wb-map-link-cue-branch" : "wb-map-link-cue-cross");
   wbMapLinkCueState = { id: target.id, kind };
-  const name = (node) => `"${(wbMapLabel(node) || "Untitled").slice(0, 40)}"`;
+  const name = (node) => `“${(wbMapLabel(node) || "Untitled").slice(0, 40)}”`;
   wbAnnounce(plan
     ? `Release to put ${name(plan.child)} under ${name(plan.parent)}.`
     : `Release to cross-link ${name(source)} and ${name(target)}.`);

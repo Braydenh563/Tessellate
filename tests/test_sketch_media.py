@@ -190,7 +190,7 @@ def test_a_skill_run_is_recorded(client):
     assert rows[0]["action"] == "ran"
     assert "Tidy my tags" in rows[0]["detail"]
     assert "completed" in rows[0]["detail"]
-    assert "3 step(s)" in rows[0]["detail"]
+    assert "3 steps" in rows[0]["detail"]
 
 
 def test_a_stopped_run_says_where_it_stopped(client):

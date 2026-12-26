@@ -858,7 +858,7 @@
   //: a data URL; one that cannot be fetched keeps its address, so a missing
   //: picture costs that picture and never the export.
   async function wbInlineSvgImages(svg) {
-    if (!(await ensureModule("pictureFrame"))) throw new Error("The picture writer could not be loaded. Try again.");
+    if (!(await ensureModule("pictureFrame"))) throw new Error("The part that saves files could not be loaded. Try again.");
     const unescapeAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
     const urls = [...new Set([...svg.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]))].filter((u) => !u.startsWith("data:"));
     let out = svg;
@@ -920,7 +920,7 @@
       xmind: { suffix: "xmind", said: "an XMind map" },
     };
     const chosen = formats[format] || formats.markdown;
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => wbExportMapText(format)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => wbExportMapText(format)] });
     await saveFile(saveFile.picture.name(title, chosen.suffix, "Mind map"), blob);
     //: `saveFile` says where it went; a second "exported" toast said the same again (L-whiteboard-116).
   }
@@ -1315,7 +1315,7 @@
     {
       value: "svg", label: "SVG", scopes: ["selection", "whole"], titled: true,
       group: "Picture", about: "Sharp at any size",
-      note: "Vector, so it stays sharp at any size.",
+      note: "Stays sharp however large you make it.",
       run: (scope) => wbExportSvg(scope),
     },
     {

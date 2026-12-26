@@ -460,7 +460,7 @@
     //: With no page to draw, its pane was an empty grey half: the notice and the text have the room.
     $("ocr-page-pane").parentElement.classList.toggle("is-words", undrawn);
     if (!undrawn || message.querySelector("button")) return;
-    message.append(" ", smallButton("ph:package Open Settings, Packages", "Install the PDF pages package", () => openSettingsModal("extras")));
+    message.append(" ", smallButton("ph:package Open Settings, Packages", "Install “Read scanned PDFs”", () => openSettingsModal("extras")));
   }
 
   //: One rail item per page of a document, built from the page count the region

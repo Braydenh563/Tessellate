@@ -470,7 +470,7 @@
 
     const when = pass.finished_at ? whenText(pass.finished_at) : "";
     $("autonomous-review-title").textContent =
-      `What the last run changed, ${changes.length} thing(s)` + (when ? `, ${when}` : "");
+      `What the last run changed, ${nounCount(changes.length, "thing")}` + (when ? `, ${when}` : "");
     list.replaceChildren(...changes.map((change) => changeRow(change)));
   }
 

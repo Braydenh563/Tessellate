@@ -109,7 +109,7 @@ async function answerFilingOffer(entry, body, undo, label, done) {
 answerFilingOffer.items = (offer) => [
   ...(offer.title ? [{
     key: "title", label: `ph:plus Title: ${offer.title}`, name: `Use the title ${offer.title}`,
-    title: `Use "${offer.title}" as the title`, take: { take_title: true },
+    title: `Use “${offer.title}” as the title`, take: { take_title: true },
     drop: { drop_title: true }, undo: { restore_title: true }, done: "Title added.", dropped: "Won't suggest this title again.",
     dismissName: "Dismiss the title", dismissTitle: "Don't suggest a title for this note",
   }] : []),
@@ -117,7 +117,7 @@ answerFilingOffer.items = (offer) => [
     const kind = (link.type_label || "Related").toLowerCase();
     return {
       key: `link-${link.id}`, label: `ph:link Link: ${link.name}`, name: `Link to ${link.name} as ${kind}`,
-      title: `Link to "${link.name}" as ${kind}. ${link.why}.`, take: { take_link: link.id },
+      title: `Link to “${link.name}” as ${kind}. ${link.why}.`, take: { take_link: link.id },
       drop: { drop_link: link.id }, undo: { restore_link: link.id }, done: `Linked to ${link.name}.`,
       dropped: `Won't suggest linking ${link.name} again.`, dismissName: `Dismiss the link to ${link.name}`,
       dismissTitle: `Don't suggest linking ${link.name}`,

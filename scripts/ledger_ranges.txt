@@ -26,6 +26,8 @@ claude/w-lagpress-1226 8150
 agent/smallfix-1226 8500
 claude/hub-b-1226 8400
 claude/w-deslop-1226 8450
+claude/w-words-1226 8100
+claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
 claude/hub-a-1226 8600
 claude/w-maprows-1226 8650
@@ -34,3 +36,4 @@ claude/w-speed-1226 8750
 claude/w-roam-1226 8800
 claude/w-pagesone-1226 8850
 claude/w-pagestwo-1226 8900
+claude/hub-1219-ledger 8500

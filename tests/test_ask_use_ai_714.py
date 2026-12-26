@@ -78,7 +78,7 @@ def test_the_switch_keeps_the_stored_choice_and_names_the_cause_when_no_model_ru
     assert "if (!modelStatus) return;" in COMPOSE
     # The three causes, each from the status, the first with the server's URL.
     assert "is not answering" in COMPOSE and "s.base_url" in COMPOSE
-    assert "has no models pulled" in COMPOSE
+    assert "has no models installed" in COMPOSE
     assert 'is not installed' in COMPOSE and "s.chat_model" in COMPOSE
     assert "data-answer-from" not in COMPOSE
 

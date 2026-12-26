@@ -113,7 +113,7 @@
                 <span id="chat-private-mark" class="chat-usage chat-private-mark" hidden
                   title="Private chat" aria-description="Private chat: nothing here is saved or remembered"><i class="ph ph-ghost" aria-hidden="true"></i> Private</span>
                 <span id="chat-turns" class="chat-usage" hidden
-                  title="Exchanges in this chat" aria-description="How many exchanges are in this conversation"></span>
+                  title="Questions asked in this chat" aria-description="How many questions and answers this chat holds"></span>
                 <!-- **How full the model's window is, for the thread rather
   than for one message.** Odysseus keeps this in its chat
   header for the reason that matters on a local model: the
@@ -131,7 +131,7 @@
   month picker is. -->
                 <button type="button" id="chat-context" class="chat-usage chat-context-pill" hidden
                   aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-context-pop"
-                  title="Context window use" aria-description="How full the model's context window is: open for what fills it"></button>
+                  title="How much the model can read at once" aria-description="How full the model's context window is. Press to see what fills it"></button>
                 <div id="chat-context-pop" class="chat-context-pop hidden" role="dialog" aria-label="What fills the context window">
                   <p id="chat-context-pop-total" class="chat-context-pop-total"></p>
                   <div class="chat-context-pop-bar" aria-hidden="true"><span id="chat-context-pop-fill"></span></div>
@@ -337,7 +337,7 @@
               aria-label="Message" placeholder="Ask your notes anything"></textarea>
             <button type="button" id="chat-clear" class="ghost icon-only small field-clear hidden" title="Clear" aria-label="Clear"><i class="ph ph-eraser" aria-hidden="true"></i></button>
             <button id="chat-emoji" class="ghost icon-only" type="button" title="Emoji or symbol (Ctrl+;)" aria-label="Insert an emoji or symbol"><i class="ph ph-smiley" aria-hidden="true"></i></button>
-            <button id="mic-chat" class="ghost icon-only" title="Dictate your question (local Whisper)" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>
+            <button id="mic-chat" class="ghost icon-only" title="Dictate your question" aria-label="Dictate your question"><i class="ph ph-microphone" aria-hidden="true"></i></button>
             </div>
             <!-- Agent with no model (INBOX 840): one muted line, shown the first
   time Agent is chosen while no model answers; `setChatMode`
@@ -467,7 +467,7 @@
                 
                 <label class="muted tools-toggle checkbox-label agent-toggle hidden"
                   data-shortcut="agentMode"
-                  title="Agent mode" aria-description="Agent mode: Atlas can use tools, search and read your notes, open web pages, create, tag, link and organise. Destructive actions always ask you first.">
+                  title="Agent mode" aria-description="Agent mode: Atlas can use tools, search and read your notes, open web pages, create, tag, link and organise. It always asks before it deletes or overwrites anything.">
                   <input type="checkbox" id="tools-toggle">
                   <span class="agent-toggle-label"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent mode</span>
                 </label>
@@ -525,7 +525,7 @@
                   <button data-chat-mode="agent" type="button"
                     data-needs-model="Agent mode needs a model, or the Needle extra, to call tools"
                     data-model-offer="Ask the Librarian answers from your notes without one."
-                    title="Agent mode: ask the Librarian" aria-description="Agent mode. Ask the Librarian to do something: it can use tools, search and read your notes, open web pages, create, tag, link and organise. Destructive actions always ask you first."
+                    title="Agent mode: ask the Librarian" aria-description="Agent mode. Ask the Librarian to do something: it can use tools, search and read your notes, open web pages, create, tag, link and organise. It always asks before it deletes or overwrites anything."
                     aria-label="Agent mode"><i class="ph ph-strategy ph-lead" aria-hidden="true"></i> Agent</button>
                 </div>
                 <!-- Who answers and how long (the owner, 2026-12-13: "quick

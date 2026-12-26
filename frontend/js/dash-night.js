@@ -9,7 +9,7 @@
   function nightRunSummary(run) {
     const read = `Read ${nounCount(run.scanned, "note")}`;
     const when = relativeTime(run.finished_at || run.started_at);
-    const stopped = run.stopped_reason === "budget" ? "stopped at its budget, carries on next time" : "";
+    const stopped = run.stopped_reason === "budget" ? "stopped at its limit and will carry on next time" : "";
     return [read, when, stopped].filter(Boolean).join(" · ");
   }
 

@@ -476,8 +476,8 @@
       //: AI filter on a document with forty hand edits is a lie about the
       //: document rather than a fact about the filter.
       const [title, line] = {
-        ai: ["No AI edits yet", "An edit from AI edit is listed here with the text it replaced."],
-        named: ["No named versions yet", "Name this version keeps the text as it stands now."],
+        ai: ["No AI edits yet", "Changes made with AI editing are listed here, with the text they replaced."],
+        named: ["No named versions yet", "“Name this version” keeps the text as it stands now."],
       }[docHistoryFilter] || ["No earlier versions yet", "This document has not been changed since it was made."];
       empty.querySelector(".empty-title").textContent = title;
       empty.querySelector(".muted").textContent = line;

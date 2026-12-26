@@ -668,7 +668,7 @@
     const scheme = harmonyScheme(base, kind, resolvedTheme() === "dark");
     const note = $("harmony-note");
     if (!scheme) {
-      note.textContent = "That colour didn't parse: try picking it again.";
+      note.textContent = "Couldn't read that colour. Pick it again.";
       return;
     }
     prefs.set("accent-custom", scheme.accent);

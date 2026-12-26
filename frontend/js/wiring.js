@@ -1140,7 +1140,7 @@ function renderPlanToggle() {
   button.setAttribute("aria-pressed", planModeOn);
   button.classList.toggle("active", planModeOn);
   button.title = planModeOn
-    ? "Plan mode is on: click to turn off"
+    ? "Plan mode is on: press to turn off"
     : `Plan mode: ${aiNameNow()} shows the steps first`;
 }
 

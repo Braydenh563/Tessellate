@@ -60,7 +60,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Backgrounds: quiet text straight on the page keeps 4.5:1 over every animated background at any Intensity, in both themes (at 85 and 100 it fell as low as 1.0 over Constellation and Microbes, 1.45 over Bubbles and 2.6 over Waves and Aurora). Only the colours too strong for the words are turned down; at the default Intensity the pictures look as they did.
 - Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still lists older releases, marked, and says when one cannot open this notebook in place of installing it (0.8.0 and before stop at the start on it; no note is touched). A release whose tag is no version is skipped, where one such tag hid them all, and only the installer's exact file name is taken.
 - Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
+- Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
+- Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
@@ -72,6 +74,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
+- Code panel: asking how to do something in the app now offers the app's own steps and a button to the place, beside the answer about the file.
+- Dashboard and Timeline tidied: five Quick access tiles share one row on a narrow window, Recently added is no longer cut through a row on a phone, the clock look sheet leaves the tab bar in reach, and an empty Timeline no longer shows a lone Today.
+- Timeline: a document that opens with a property block previews its first words, not "---".
+- Whiteboard: a text box is never too short for its words (a larger size used to slice them), and the Hand face is a bundled handwriting font, not a serif where Windows and Mac fonts are missing.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
 - A change the server refuses says why; some buttons did nothing when it failed.
 - Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.

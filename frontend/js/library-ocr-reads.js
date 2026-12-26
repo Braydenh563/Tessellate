@@ -289,7 +289,7 @@ const ocrTileSteps = {
     if (modelStatus && modelStatus.tesseract_available === false) {
       ocrBtn.disabled = true;
       ocrBtn.title = "Unavailable: no reader installed";
-      ocrBtn.setAttribute("aria-description", "Unavailable: no OCR reader is installed. Install RapidOCR in Settings, Packages.");
+      ocrBtn.setAttribute("aria-description", "Unavailable: no text reader is installed. Install RapidOCR in Settings, Packages.");
       ocrBtn.setAttribute("aria-label", ocrBtn.title);
     }
     ocrBtn.addEventListener("click", async (event) => {

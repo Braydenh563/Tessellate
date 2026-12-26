@@ -31,6 +31,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
+from tessellate.ai import day_digest
 from tessellate.api import reminder_events
 from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
@@ -319,7 +320,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "words": cjk.word_count(document.content),
             "links": 0,
             #: A private document keeps its opening line, title or not: skipping it would show one line more.
-            "preview": _clip(_first_line(document.content or "", "" if document.is_private else document.title)),
+            "preview": _clip(_opening_line(document.content or "", "" if document.is_private else document.title or "")),
             "title": document.title or "Untitled",
             "file_type": document.file_type,
         }
@@ -745,17 +746,20 @@ def _cut_page(
     return placed, has_more, next_cursor
 
 
-def _first_line(text: str, title: str | None = "") -> str:
-    """The opening line of a document, as its one-line preview: its title is
-    already the row's title, so an opening line that only says it again is
-    passed over (L-ui-modernisation-6969), as are the property block and a
-    rule, which are not words (L-timeline-6600)."""
-    body = note_properties.strip(text)
-    lines = (s for line in body.splitlines() if (s := line.strip().lstrip("#").strip()).strip("-*_= "))
-    first = next(lines, "")
-    if title and first.strip(" *_`").casefold() == title.strip(" *_`").casefold():
-        return next(lines, "")
-    return first
+def _opening_line(text: str, title: str) -> str:
+    """A document's one-line preview: the first words after its property block,
+    by the rule the day digest quotes by, passing an opening line that only
+    repeats the row's title, a heading or not (L-ui-modernisation-6969;
+    L-timeline-6600: the preview read "---")."""
+    lines = note_properties.strip(text).split("\n")
+    name = title.strip(" *_`").casefold()
+    for index, line in enumerate(lines):
+        if not line.strip():
+            continue
+        if name and line.strip().lstrip("#").strip(" *_`").casefold() == name:
+            lines = lines[index + 1 :]
+        break
+    return day_digest._first_line("\n".join(lines))  # noqa: SLF001
 
 
 def _with_placement(query: Select) -> tuple[Select, object, object]:

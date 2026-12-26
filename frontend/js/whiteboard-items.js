@@ -1391,6 +1391,25 @@
     });
   }
 
+  //: **A text box never cuts its words** (L-whiteboard-2507). Typing grows a box (`wbGrowBoxToWords`), but a
+  //: bigger size or another face from the Format panel, or a box made elsewhere, left the one line it held sliced
+  //: across. Drawn as tall as the words here; the height is saved with the box's next real write. A note folds
+  //: its long text on purpose, and a sticker is sized by its box. Reads first, then writes: one layout.
+  function wbFitTextBoxes(objectUpdate) {
+    const short = [];
+    objectUpdate.each(function (d) {
+      if (d.kind !== "text" || d.data.sticky || d.data.sticker) return;
+      const fit = wbTextFitHeight(this);
+      if (fit > (d.height || this.offsetHeight) + 1) short.push([this, d, fit]);
+    });
+    for (const [el, d, fit] of short) {
+      d.height = fit;
+      el.style.height = `${fit}px`;
+    }
+    //: A face still on its way (the bundled hand) is measured again once it is here.
+    if (document.fonts.status === "loading") document.fonts.ready.then(() => wbFitTextBoxes(objectUpdate));
+  }
+
   function renderWbObjects(canvas, stackRank = wbStackRanks()) {
     wbScheduleStickyDates();
     const objDrag = wbObjectDrag();
@@ -1511,6 +1530,7 @@
 
     renderWhiteboard.parts.phases.step(() => {
       if (mapIndex) wbMeasureMapNodes(objectUpdate, repainted);
+      wbFitTextBoxes(objectUpdate);
       if (wbAddGate.renderHold) wbAddGate.renderHold.moves.push(...movesLater);
       else for (const [el, place] of movesLater) el.style.transform = place;
     });

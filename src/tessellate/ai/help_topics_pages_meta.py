@@ -127,7 +127,7 @@ PAGE_LEADS: dict[str, str] = {
     "board-picture-format": "Crop, adjust or save a picture that is on a board.",
     "mind-map-ring": "Do anything to a topic from its menu, or its ring on touch.",
     "graph-lines": "Read the dots, lines and colours on the graph.",
-    "graph-show": "Extra nodes, filters, groups and physics.",
+    "graph-show": "More dots, filters, groups and physics.",
     "reminder-after": "What happens after a reminder falls due, and calendar files.",
     "desktop-window": "Choose what closing the window does, and whether a console shows beside it.",
 }

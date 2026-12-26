@@ -343,7 +343,7 @@
         publishDraft(entry);
       });
       draftChip.title =
-        "A draft: click to publish it";
+        "A draft: press to publish it";
       addState(draftChip);
     }
   }

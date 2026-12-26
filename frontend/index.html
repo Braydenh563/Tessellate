@@ -98,7 +98,7 @@
          Written into the markup rather than by boot-guard.js because it
          must be there before first paint and must survive a script that
          never runs, which is the case boot-guard.js itself exists for. -->
-    <p class="boot-splash-tip">Your notes never leave this machine.</p>
+    <p class="boot-splash-tip">Your notes never leave this computer.</p>
   </div>
 
   <!-- Keyboard users can jump straight past the chrome. -->
@@ -216,7 +216,7 @@
             </span>
             <span class="notif-head-actions dialog-head-actions">
               <button id="notif-mute-toggle" class="ghost small icon-only dialog-head-btn" aria-pressed="false" type="button"
-                title="Mute all but reminders" aria-description="Mute notifications except reminders. Nothing fires while Tessellate is closed, it has no background service, by design."
+                title="Mute all but reminders" aria-description="Mute notifications except reminders. Nothing rings while Tessellate is closed."
                 aria-label="Mute notifications except reminders"><i class="ph ph-bell-slash" aria-hidden="true"></i></button>
               <button id="notif-close" class="ghost small icon-only dialog-head-btn" type="button"
                 title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
@@ -868,7 +868,7 @@
     <!-- Enter in the name field creates the space: the controls belong to this form by `form=`, so the dialog's layout is untouched. -->
     <form id="space-create-form" class="hidden"></form>
     <label for="space-create-name">Name</label>
-    <input type="text" id="space-create-name" form="space-create-form" placeholder="e.g. Work" maxlength="60" autocomplete="off">
+    <input type="text" id="space-create-name" form="space-create-form" placeholder="Such as Work" maxlength="60" autocomplete="off">
     <label id="space-create-icon-label">Icon</label>
     <div id="space-create-icon-picker" class="space-icon-picker" role="group" aria-labelledby="space-create-icon-label"></div>
     <input type="hidden" id="space-create-icon" value="ph-folder">
@@ -941,8 +941,8 @@
       </span>
     </div>
     <p class="muted">
-      Documents save as you type. They live in your notebook's database file
-      on this machine, with your notes:
+      Documents save as you type. They are kept in your notebook's file
+      on this computer, with your notes:
     </p>
     <code id="doc-storage-path" class="storage-path">…</code>
     <p class="muted">
@@ -966,7 +966,7 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="doc-template-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-    <p class="muted">A starting shape, not a form, every line is yours to change. Today's date is filled in.</p>
+    <p class="muted">Every line is yours to change. Today's date is filled in.</p>
     <!-- The list and a picture of the page the chosen row makes
          (`showDocTemplatePreview`, documents.js). The picture is the same
          text the button would create, rendered, so it cannot describe a
@@ -1185,7 +1185,7 @@
         <button type="button" class="icon-only ghost small dialog-head-btn" data-close-dialog="doc-ai-history-dialog" title="Close (Esc)" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
       </span>
     </div>
-      <p class="muted">Every AI edit accepted into this document. Revert any of them, it's recorded too, so nothing here is ever lost.</p>
+      <p class="muted">Every AI edit you accepted into this document. You can revert any of them, and the revert is listed too.</p>
       <ul id="doc-ai-history-list" class="doc-ai-history-list"></ul>
       <p id="doc-ai-history-empty" class="muted empty-line hidden">No AI edits yet.</p>
       <div class="row right space-dialog-actions">
@@ -1244,7 +1244,7 @@
     </div>
     <form id="goal-new-form" novalidate>
       <label for="goal-new-name">Name</label>
-      <input type="text" id="goal-new-name" required maxlength="200" placeholder="e.g. Learn Spanish" autocomplete="off">
+      <input type="text" id="goal-new-name" required maxlength="200" placeholder="Such as Learn Spanish" autocomplete="off">
       <div class="task-field-pair"><div class="task-field">
       <label for="goal-new-term">Term (optional)</label>
       <select id="goal-new-term">
@@ -2579,7 +2579,7 @@
       </div>
       <label class="meeting-title-label" for="meeting-title">What is this recording?</label>
       <input type="text" id="meeting-title" maxlength="120" class="meeting-title"
-        placeholder="e.g. Tuesday standup, Lecture 4, thermodynamics"
+        placeholder="Such as Tuesday standup, Lecture 4, thermodynamics"
         aria-label="A name for this recording">
       <!-- The microphone in use, and its controls folded under it (V2): the
   same set as Settings, General, Microphone. -->

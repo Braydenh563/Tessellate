@@ -503,7 +503,7 @@
     }
     if (!done.length) return;
     offerCategoryUndo(
-      `Merged ${nounCount(done.length, "category", "categories")} into "${target.name}".${await queriesFollow(done)}`,
+      `Merged ${nounCount(done.length, "category", "categories")} into “${target.name}”.${await queriesFollow(done)}`,
       async () => {
         for (const result of done) {
           await refileCategory(result, result.from);
@@ -563,7 +563,7 @@
       const result = await apiJson(`/categories/${meta.id}/merge`, { method: "POST", body: JSON.stringify({ into: target.id }) });
       if (activeCategory === meta.name) activeCategory = result.into;
       offerCategoryUndo(
-        `Merged "${result.from}" into "${result.into}".${await queriesFollow([result])}`,
+        `Merged “${result.from}” into “${result.into}”.${await queriesFollow([result])}`,
         () => refileCategory(result, result.from),
         () => refileCategory(result, result.into)
       );
@@ -583,7 +583,7 @@
       const result = await apiJson(`/categories/${meta.id}${into}`, { method: "DELETE" });
       if (activeCategory === meta.name) activeCategory = null;
       offerCategoryUndo(
-        `Deleted "${result.name}". ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
+        `Deleted “${result.name}”. ${meta.count ? `Its notes are in ${result.into || "Uncategorised"}.` : "It held no notes."}${await queriesFollow([result])}`,
         () => refileCategory(result, result.name),
         async () => {
           await loadCategories();
@@ -704,7 +704,7 @@
             close();
             const moved = result.moved_ids;
             offerCategoryUndo(
-              `Moved ${nounCount(moved.length, "note")} from "${result.from}" into "${result.name}".`,
+              `Moved ${nounCount(moved.length, "note")} from “${result.from}” into “${result.name}”.`,
               () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: moved, category: result.from }) }),
               () => apiJson("/categories/move", { method: "POST", body: JSON.stringify({ entry_ids: moved, category: result.name }) })
             );
@@ -734,8 +734,8 @@
     const target = categoryMeta.get(name);
     if (target) {
       const ok = await confirmDialog(
-        `"${name}" already exists. Merge "${currentName}" into it?\n\n` +
-          `Its notes, documents and files move across, nothing is deleted. "${name}" would then ` +
+        `“${name}” already exists. Merge “${currentName}” into it?\n\n` +
+          `Its notes, documents and files move across and nothing is deleted. “${name}” would then ` +
           `hold ${target.count + meta.count} notes.`,
         { confirmLabel: "Merge", danger: false }
       );
@@ -760,7 +760,7 @@
       };
       const follow = await queriesFollow([result]);
       offerCategoryUndo(
-        (result.merged ? `Merged "${currentName}" into "${name}".` : `Renamed "${currentName}" to "${name}".`) + follow,
+        (result.merged ? `Merged “${currentName}” into “${name}”.` : `Renamed “${currentName}” to “${name}”.`) + follow,
         () => (result.merged
           ? refileCategory(Object.assign(result, { moved_ids: ids }), currentName)
           : renameTo(name, currentName)),
@@ -851,7 +851,7 @@
         const learned = result.learned || [];
         const taught = learned.length ? ` Learned: ${learned[0].topic} goes to ${learned[0].category}.` : "";
         offerCategoryUndo(
-          `Moved ${nounCount(previous.length, "note")} to "${category}".${taught}`,
+          `Moved ${nounCount(previous.length, "note")} to “${category}”.${taught}`,
           async () => {
             await restoreCategoryMoves(previous);
             for (const row of learned) await apiJson(`/learned/corrections/${row.id}`, { method: "DELETE" });

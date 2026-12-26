@@ -9321,6 +9321,23 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     flex-wrap: nowrap;
   }
 }
+/* Five tiles where five 11rem tracks do not fit: the fifth sat alone on a second row (at 820), so they stand icon
+   over words in five equal columns. Under 600px the phone grid below says how they look. */
+.dash-quicklinks {
+  container: quick-access / inline-size;
+}
+@container quick-access (min-width: 600px) and (max-width: 1099.98px) {
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  #dash-quicklinks .launch-row-start:not(.quick-edit-row):has(> :nth-child(5):last-child) > .quick-action {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}
 /* --- Quick access on a phone -------------------------------------------------
    An app-like grid, the icon over a two-line name: every action is on screen
    at once (the sideways strip showed two and a cut third) in one row of up to

@@ -85,7 +85,7 @@ onSurface("library", () => {
     const ok = await confirmDialog(
       `Delete ${nounCount(chosen.length, "item")}?\n\n` +
         (permanent
-          ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be destroyed permanently.`
+          ? `${permanent} of them ${permanent === 1 ? "is" : "are"} already in the bin and will be deleted for good.`
           : "Notes, documents, pictures and files go to the bin. A chat leaves the Library, and Undo brings it back.")
     );
     if (!ok) return;

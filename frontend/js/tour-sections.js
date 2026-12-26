@@ -75,7 +75,7 @@
         {
           target: "#ai-status",
           side: "top",
-          title: "Atlas, on this machine",
+          title: "Atlas, on this computer",
           text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
@@ -474,11 +474,11 @@
           side: "bottom",
           tab: "reminders",
           title: "Say it in words",
-          text: "Type a reminder as a sentence, call mum tomorrow evening, and the local model sets the time.",
+          text: "Type a sentence such as “call mum tomorrow evening” and the time is read from it.",
           // Below 1100 the form is a sheet that New reminder opens (app.js,
           // `openReminderCompose`), so the card points at the door to it.
           or: "#reminders-new",
-          orText: "Add a reminder opens the form: type one as a sentence and the local model sets the time.",
+          orText: "Add a reminder opens the form: type one as a sentence and the time is read from it.",
         },
         {
           target: "#reminder-presets-menu",

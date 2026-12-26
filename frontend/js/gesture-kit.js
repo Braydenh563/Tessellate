@@ -132,7 +132,7 @@
       //: is that Ollama is not running, and "unknown" with no reason sends
       //: people looking at the wrong thing.
       failed.textContent =
-        "The backend didn't answer. This needs the model runner to be up, everything else in this panel comes from it.";
+        "The model server didn't answer. Start it, then open this panel again.";
       panel.appendChild(failed);
       return;
     }
@@ -159,7 +159,7 @@
       fact(
         "Used here",
         `${compactTokens(spec.usable_context)} tokens`,
-        "What this app actually runs it at, often lower on purpose, to leave room for the key/value cache"
+        "What this app actually runs it at, often lower on purpose, to save memory"
       );
     }
     //: Tri-state, and rendered as three states. `null` means this backend does
@@ -471,7 +471,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
     } catch {
-      toast("Microphone access was blocked, allow it in your browser.", "info");
+      toast("Microphone access was blocked. Allow it in your browser.", "info");
       return;
     }
     //: **The button's resting label, read once and kept.** Reported: the word

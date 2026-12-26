@@ -125,7 +125,7 @@ libraryDocsScroll.item = function (doc) {
           }], 0);
         }),
         ...libraryNewDocument.actions(doc, () => { libraryDocsSelection.delete(doc.id); return renderLibraryDocuments(); }),
-    ], "document", doc.title, doc.id), `Actions for "${doc.title || "Untitled"}"`);
+    ], "document", doc.title, doc.id), `Actions for “${doc.title || "Untitled"}”`);
     menu.classList.add("doc-list-menu");
     menu.addEventListener("click", (event) => event.stopPropagation());
     // `kebabMenu()` moves its own list out of the clipping panel; wiring that here too would reparent it twice.

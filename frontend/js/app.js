@@ -171,7 +171,7 @@ function refuseStagedUrls(body, path, method) {
   if (path === "/preferences" && method === "PUT") loadPreferences.known(body);
   if (typeof body !== "string" || !STAGED_IN_BODY.test(body)) return;
   throw new Error(
-    "That still holds an image that hasn't finished uploading: try saving again in a moment."
+    "An image there hasn't finished uploading. Try saving again in a moment."
   );
 }
 
@@ -450,7 +450,7 @@ function showLockScreen(setupMode) {
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
+    ? "A notebook that runs on this computer. Your notes stay here. It goes online only when you ask: downloads, web search, update checks."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's

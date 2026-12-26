@@ -746,7 +746,7 @@ function docDebugOn() {
 }
 
 //: Why Debug does not start in a window that could run the file (the table's `no_debug` covers the other types).
-const DOC_DEBUG_ISOLATION = "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.";
+const DOC_DEBUG_ISOLATION = "Debug does not work in this window. Run still works.";
 
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the
 //: stack and the watches. The line is lit and brought into view; the caret

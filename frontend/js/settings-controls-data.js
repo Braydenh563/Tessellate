@@ -103,7 +103,7 @@
       aiBox.checked = aiReady;
       aiBox.disabled = !aiReady;
       useAi.append(aiBox, document.createTextNode(
-        aiReady ? " let Atlas write the merged note" : " Atlas is not running: notes will be joined"
+        aiReady ? " let Atlas write the merged note" : " Atlas is not running. The notes will be joined"
       ));
       card.dataset.aiBoxId = aiBox.id;
       row.append(merge, useAi);
@@ -173,7 +173,7 @@
     }
     if (
       !(await confirmDialog(
-        "Restore this backup? Your current notebook is snapshotted first, then replaced by the one in the file."
+        "Restore this backup? Your current notebook is backed up first, then replaced by the one in the file."
       ))
     )
       return;

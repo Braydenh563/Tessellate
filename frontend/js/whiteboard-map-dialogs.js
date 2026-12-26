@@ -121,9 +121,9 @@ wbMapThemeDialog.saved = function () {
   const saveLook = smallButton("ph:floppy-disk Save look", "Keep this map's look under a name, to apply to another map", async () => {
     const name = String((await promptDialog("What should this look be called?", "", { confirmLabel: "Save the look" })) ?? "").trim().slice(0, 40);
     if (!name) return;
-    const saved = readLooks();
-    if (!(name in saved) && Object.keys(saved).length >= 20) {
-      toast("Twenty saved looks is the most: forget one first.", "info");
+    const saved = readLooks(), LOOKS_MAX = 20;
+    if (!(name in saved) && Object.keys(saved).length >= LOOKS_MAX) {
+      toast(`There is room for ${LOOKS_MAX} saved looks. Forget one first.`, "info");
       return;
     }
     saved[name] = JSON.parse(JSON.stringify(wbMapTheme()));

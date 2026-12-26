@@ -251,7 +251,7 @@
       artUnnamed = !notes;
       notes ||= []; //: the stars come from the counts then, unnamed; the caption says so
     } catch {
-      if (run === artRun) artFailed(body, "The note counts this picture is drawn from didn't arrive.");
+      if (run === artRun) artFailed(body, "The note counts for this picture didn't load.");
       return;
     }
     if (run !== artRun) return;

@@ -48,7 +48,7 @@ const DOC_GRAMMAR_FILES = [
 
 async function docGrammarWhy() {
   const found = [];
-  if (typeof WebAssembly !== "object") found.push("this browser has no WebAssembly");
+  if (typeof WebAssembly !== "object") found.push("this browser is too old to run it, so update it");
   for (const file of DOC_GRAMMAR_FILES) {
     try {
       //: `api()` throws on a refusal and carries its status, so a 404 here reads as one.

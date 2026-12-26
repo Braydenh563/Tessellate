@@ -213,7 +213,7 @@
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
       } catch {
-        toast("Microphone access was blocked, allow it in your browser.", "info");
+        toast("Microphone access was blocked. Allow it in your browser.", "info");
         return false;
       }
     }
@@ -245,7 +245,7 @@
       ctx.close().catch(() => {});
       if (!opts.stream) stream.getTracks().forEach((t) => t.stop());
       apiJson(`/voice/captions/${started.id}/stop`, { method: "POST", body: JSON.stringify({ save: false }), silent: true }).catch((e) => console.warn("The caption take was not stopped:", e.message));
-      const why = `Live captions couldn't start the microphone tap. ${error.message || ""}`.trim();
+      const why = `Live captions couldn't start listening to the microphone. ${error.message || ""}`.trim();
       if (opts.quiet) return why;
       toast(why, "info");
       return false;

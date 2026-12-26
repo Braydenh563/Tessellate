@@ -17,7 +17,7 @@ def _lines(is_local, web) -> list[str]:
 
 
 def test_nothing_is_sent_anywhere_only_when_nothing_is():
-    line = "Everything here runs on your machine, nothing is sent anywhere."
+    line = "Everything here runs on your computer. Nothing is sent anywhere."
     assert line in _lines(True, False)
     assert not any("nothing is sent" in said for case in ((True, True), (False, False), (None, False)) for said in _lines(*case))
 

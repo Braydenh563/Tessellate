@@ -467,7 +467,6 @@ def test_the_diagram_kinds_are_in_the_guide_in_the_controls_words() -> None:
                   "On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it"):
         assert words in body, words
     assert "diagram-kinds" in TOPIC_META and "diagram-kinds" in dict(HELP_GROUPS)["Documents and code"]
-    assert "next topic" in str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-blocks"))
     kinds = (FRONTEND / "js" / "diagram-kinds.js").read_text(encoding="utf-8")
     for label in ("Branch", "Leaf", "Section", "Period", "Event", "Actor", "Participant", "Message", "Reply", "Async", "Lost", "Note", "Loop", "Alt", "Opt"):
         assert f'name: "{label}"' in kinds, label
@@ -586,7 +585,7 @@ def test_the_diagram_tab_chain_the_starter_and_the_keys_chip_are_in_the_guide() 
     kinds = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "diagram-kinds"))
     assert "Hand-drawn look, under Look in the ... menu" in kinds and "press it again to take it back" in kinds
     assert '"ph:pencil-line Hand-drawn look"' in embed and "setLook(!hand)" in embed
-    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "left blank, it is the kind and first label, such as Flowchart: Start"):
+    for words in ("In Source, Tab indents and Shift+Tab takes it back", "Escape leaves the text", "A red line number", "Title names the document Done makes", "Left blank, it is the kind and first label, such as Flowchart: Start"):
         assert words in reading, words
     assert "In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture" in reading
 
@@ -720,7 +719,7 @@ def test_the_viewer_page_number_is_a_typeable_field_in_the_guide() -> None:
     from tessellate.ai.help_chat import HELP_TOPICS
 
     body = str(next(t["body"] for t in HELP_TOPICS if t["id"] == "image-viewer"))
-    for words in ("'Page 3 of 12' is a field too", "type 7 and Enter", "pinch to zoom"):
+    for words in ("“Page 3 of 12” is a field too", "type 7 and Enter", "pinch to zoom"):
         assert words in body, words
     view = frontend_text("lightbox-view.js")
     for label in ('label: "Page number"', "Page ${v} of ${lb.docPageCount}", "setDocPage(n - 1)"):
@@ -993,7 +992,7 @@ def test_the_notes_cards_gallery_is_in_the_guide_and_the_toggle_title():
 
     topic = next(t for t in help_chat.HELP_TOPICS if t["id"] == "card-content")
     for words in ("three views", "Cards (one column of whole notes, the default)", "Gallery: as many columns",
-                  "17rem", "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
+                  "one on a phone", "newest at the top left", "parent's column", "arrow keys"):
         assert words in topic["body"], words
     assert {"notes as cards", "notes gallery", "masonry", "gallery view"} <= set(topic["keywords"])
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")

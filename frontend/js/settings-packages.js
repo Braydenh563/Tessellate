@@ -686,7 +686,7 @@
       return;
     }
     const ok = await confirmDialog(
-      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need indexing again.`,
+      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need reading again.`,
       { confirmLabel: "Download" }
     );
     if (ok) await packagesPost(`/extras/${extra.id}/newer`);
@@ -699,10 +699,10 @@
     const ok = await confirmDialog(
       extra.kind === "download"
         ? `Install “${extra.label}”?\n\n${extra.size}, downloaded once from ` +
-            `${extra.source} and checked against its pinned checksum. ` +
+            `${extra.source} and checked to be the genuine file. ` +
             "After that it works offline, with no restart."
         : `Install “${extra.label}”?\n\n${extra.size}. It is downloaded from ` +
-            "PyPI to this machine, and Tessellate needs a restart afterwards " +
+            "PyPI to this computer, and Tessellate needs a restart afterwards " +
             "before the feature works.",
       { confirmLabel: "Install", danger: false }
     );
@@ -713,7 +713,7 @@
   async function packagesReinstallOne(extra) {
     const ok = await confirmDialog(
       `Reinstall ${extra.label}?\n\nUse this if the feature is switched ` +
-        "on but not working, it downloads the package again from " +
+        "on but not working. It downloads the package again from " +
         "scratch rather than trusting what is already there."
     );
     if (!ok) return;
@@ -723,7 +723,7 @@
   async function packagesRemoveOne(extra) {
     const ok = await confirmDialog(
       `Remove ${extra.label}?\n\nThe feature it turns on stops working. ` +
-        "Only the package itself is removed, anything it pulled in is " +
+        "Only the package itself is removed. Anything it pulled in is " +
         "left alone, since something else may be using it."
     );
     if (!ok) return;
@@ -754,7 +754,7 @@
       ? " A package from PyPI needs a restart of Tessellate before its feature works."
       : "";
     const message = {
-      install: `Install ${count}?\n\n${names}\n\nEach is downloaded to this machine, one after another; one that fails does not stop the rest.${restart}`,
+      install: `Install ${count}?\n\n${names}\n\nEach is downloaded to this computer, one after another; one that fails does not stop the rest.${restart}`,
       reinstall: `Reinstall ${count}?\n\n${names}\n\nEach is downloaded again from scratch rather than trusting what is already there, one after another.${restart}`,
       uninstall: `Remove ${count}?\n\n${names}\n\nThe features they turn on stop working. Only the packages themselves are removed; anything they pulled in is left alone, since something else may be using it.`,
     }[action];

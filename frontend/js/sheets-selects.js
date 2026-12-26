@@ -632,7 +632,7 @@ function listFilter(list, { label, threshold = 12, rows = ":scope > li", inside 
       }
       if (match) shown += 1;
     }
-    empty.textContent = `Nothing here matches "${input.value.trim()}".`;
+    empty.textContent = `Nothing here matches “${input.value.trim()}”.`;
     empty.classList.toggle("hidden", !needle || shown > 0);
     if (empty.parentElement !== list) list.append(empty);
     else if (empty.nextElementSibling) list.append(empty);

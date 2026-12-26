@@ -103,6 +103,17 @@ with its owner named in the entry.
     things to try; told to the running one and both hubs; L-general-6367).
     **The owner, ~12:13Z:** "keep progressing and dont get stuck" (both hubs told what stood still: 400 with a conflict and four
     reds since 10:42Z, one session that never started; smaller landings, more often).
+    **The owner, ~12:57Z:** "Also opus, I want to see what improvements you can make to the generated companions and avatars. Can
+    you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars?? Can you make any
+    optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours?? Do more
+    pls." (three Opus workers, now: L-general-8500, L-ui-modernisation-8500, L-ui-modernisation-8501.)
+    **The owner, ~13:03Z:** "Also I'm curious, if left to their own devices, what design changes overall and globally and for each
+    feature and screen would sonnet and opus make?? Like for full redesigns, smaller redesigns, changes in UX, accessibility, style etc.
+    should we see what they each come up with and decide what to implement?" (yes: L-ui-modernisation-8502, from the head that holds 400.)
+    **The owner, ~13:04Z:** "Should we draft up some designs?" (yes, L-ui-modernisation-8502.) "Mane for the name change make it like
+    a toggle to use simple names or not or maybe use simple names but put it in the tool tips or smth? Or vice versa?" (decided: plain
+    names shown, the technical name in the tooltip, one switch in Settings to swap them; L-general-8600, hub B.) "Keep going I'm still
+    at gym so impress me"
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even

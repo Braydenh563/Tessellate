@@ -444,7 +444,7 @@ def set_lan_access(
         session, "edited", "user", user.id,
         f"allow other devices on this network: {'on' if body.enabled else 'off'}"
         + ("" if live else " (from the next launch)")
-        + (f", {ended} other device(s) signed out" if ended else ""),
+        + (f", {ended} other device{'' if ended == 1 else 's'} signed out" if ended else ""),
     )
     session.commit()
     return _lan_state(config, request)

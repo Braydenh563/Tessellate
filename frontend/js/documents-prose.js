@@ -714,7 +714,7 @@
       ]);
       toast(picked ? "Selection copied with its formatting." : "Document copied with its formatting.", "info");
     } catch {
-      toast("The browser would not let the app write to the clipboard.", "info");
+      toast("The browser would not let the app copy. Select the text and copy it yourself.", "info");
     }
   }
 
