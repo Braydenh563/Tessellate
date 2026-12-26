@@ -544,5 +544,83 @@
   "proposed": "design/c-phone-swipe.webp",
   "width": 390,
   "theme": "light"
+ },
+ {
+  "id": "C14-brief",
+  "screen": "Meetings and contacts",
+  "kind": "concept",
+  "title": "Before you meet: one page on a person",
+  "gain": "You walk in knowing what you owe and what was said.",
+  "cost": "M",
+  "loses": "Nothing; an extra view.",
+  "now": "design/now-contact-1366l.webp",
+  "proposed": "design/c-brief.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "C15-ledger",
+  "screen": "Trust",
+  "kind": "concept",
+  "title": "What changed today, with why and Undo",
+  "gain": "You can see and reverse everything the app filed for you.",
+  "cost": "M",
+  "loses": "Some quietness; needs every automatic change logged.",
+  "now": "design/now-notes-1366l.webp",
+  "proposed": "design/c-ledger.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "C16-privacy",
+  "screen": "Privacy",
+  "kind": "concept",
+  "title": "What leaves this computer",
+  "gain": "The offline promise becomes something you can check.",
+  "cost": "S",
+  "loses": "Nothing.",
+  "now": "design/now-settings-1366l.webp",
+  "proposed": "design/c-privacy.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "C17-rewind",
+  "screen": "History",
+  "kind": "concept",
+  "title": "Rewind the notebook and bring a sentence back",
+  "gain": "Lost wording is recoverable by date, not by menu.",
+  "cost": "L",
+  "loses": "Disk space for history.",
+  "now": "design/now-timeline-1366l.webp",
+  "proposed": "design/c-rewind.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "C18-print",
+  "screen": "Paper",
+  "kind": "concept",
+  "title": "Print the week",
+  "gain": "A sheet for the fridge or a pocket, with room to write.",
+  "cost": "S",
+  "loses": "Nothing.",
+  "now": "design/now-reminders-1366l.webp",
+  "proposed": "design/c-print.webp",
+  "width": 1366,
+  "theme": "light"
+ },
+ {
+  "id": "C19-focus",
+  "screen": "Focus",
+  "kind": "concept",
+  "title": "One thing on the screen",
+  "gain": "The next task with the note it came from, and nothing else.",
+  "cost": "S",
+  "loses": "Overview while focusing.",
+  "now": "design/now-dashboard-1366l.webp",
+  "proposed": "design/c-focus.webp",
+  "width": 1366,
+  "theme": "light"
  }
 ]

@@ -14,4 +14,4 @@
 
 **Limits.** Pictures are mocks except P28 and P29 (restyled live app). No real model was connected. Not driven: screen reader, Writing room, Questions, Goals, Tasks, Promises, Images, Files, Recordings, Skills, Bookmarks, Contents, present mode.
 
-**Concepts (C01 to C13), further out.** I would prototype C06 margin whisper (cheapest, most distinctive), C05 rooms and C01 one page a day. C11 and C02 are optional modes at most.
+**Concepts (C01 to C19), further out.** I would prototype C06 margin whisper (cheapest, most distinctive; clickable in prototypes/margin-whisper.html), C05 rooms and C01 one page a day. C11 and C02 are optional modes at most.
