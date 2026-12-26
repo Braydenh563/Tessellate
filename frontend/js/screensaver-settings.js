@@ -231,6 +231,7 @@
     draw();
   });
   control("reset").addEventListener("click", async () => {
+    if (!(await resetAsk.one(control("reset"), Object.keys(prefs.json("screensaver", {})).length))) return;
     const was = await screensaverDo("reset");
     toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
   });

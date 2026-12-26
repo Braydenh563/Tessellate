@@ -1705,6 +1705,10 @@
   margin: 0;
 }
 
+@media (pointer: coarse) {
+  .reset-sections > .checkbox-label { min-height: var(--target-min); }
+}
+
 .reset-sections > .checkbox-label > small {
   margin-inline-start: auto;
 }

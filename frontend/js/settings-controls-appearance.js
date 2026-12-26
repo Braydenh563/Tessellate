@@ -526,6 +526,11 @@
     // Still vs moving is decided in setup, so the sketch has to be rebuilt.
     if (bgArtOn()) startBgArt();
   });
+  //: Nothing is drawn anew: the picture comes level, or leans at the next move.
+  wire("bg-lean").addEventListener("change", (e) => {
+    prefs.set("bg-lean", e.target.checked ? "on" : "off");
+    window.BgArtKit?.parallax?.level();
+  });
   // Custom CSS (advanced).
   wire("custom-css-apply").addEventListener("click", () => {
     const css = $("custom-css").value;
@@ -684,17 +689,19 @@
 
   wire("sampling-reset").addEventListener("click", async () => {
     const was = { ...(samplingState?.overrides || {}) };
+    if (!(await resetAsk.one($("sampling-reset"), Object.keys(was).length))) return;
+    const put = (overrides) => async () => {
+      await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides }) });
+      await loadSamplingSettings();
+    };
     try {
-      await apiJson("/models/sampling", {
-        method: "PUT",
-        body: JSON.stringify({ overrides: {} }),
-      });
-      if (Object.keys(was).length) pushRequestUndo("Reset the sampling settings", "/models/sampling", "PUT", { overrides: was }, { overrides: {} }, loadSamplingSettings);
-      toast("Back to what each model recommends.");
+      await put({})();
+      if (Object.keys(was).length) offerUndo("Reset the sampling settings", "Back to what each model recommends.", put(was), put({}));
+      else toast("Back to what each model recommends.");
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
+      await loadSamplingSettings();
     }
-    await loadSamplingSettings();
   });
 
   //: The persona hint's "(Atlas)" follows the name too.
@@ -719,13 +726,10 @@
 
   // Drop the manual layer, keeping the chosen theme, the counterpart to
   // "reset the theme" below.
-  function clearManualOverrides() {
-    for (const key of manualOverrides()) prefs.remove(key);
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyThemePreset(activeThemePreset());
-    renderAppearance();
-    toast("Your manual changes are cleared, the theme is showing on its own.");
+  async function clearManualOverrides() {
+    const keys = manualOverrides();
+    if (!(await resetAsk.one($("theme-clear-overrides"), keys.length, { title: "Clear my changes", name: "Changes on top of the theme" }))) return;
+    resetAsk.drop(keys, "Clear my changes", "Your manual changes are cleared, the theme is showing on its own.");
   }
 
   function applyContrast(on) {
@@ -738,10 +742,7 @@
   // default because I want my own colours instead" does exactly that, rather
   // than wiping the colours too (user request).
   function resetThemeOnly() {
-    prefs.remove("themePreset");
-    applyThemePreset("");
-    renderAppearance();
-    toast("Theme reset to the app default. Your own changes are still applied.");
+    resetAsk.drop(["themePreset"], "Reset theme", "Theme reset to the app default. Your own changes are still applied.");
   }
 
   function nearLogBottom() {

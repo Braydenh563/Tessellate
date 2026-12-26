@@ -7,6 +7,7 @@
 // 1. **Changed from its default, said so.** A row whose control holds anything
 //    but its default carries `.setting-modified` (a bar at its edge) and a
 //    reset button; a pane with changed rows gets "Reset N" in its title bar.
+//    "Reset N" asks which of the page's sections go back, above one change.
 //    A reset sets the control and fires its own event, so the save is the one
 //    the control already makes: there is no second way to write a setting.
 // 2. **Where it is kept, said so.** A look setting the notebook does not keep
@@ -159,6 +160,7 @@
     { key: "bgArt", id: "bg-art-toggle", on: "on", base: "off" },
     { key: "bg-style", id: "bg-art-style", seg: "bgStyle" },
     { key: "bg-motion", id: "bg-motion" },
+    { key: "bg-lean", id: "bg-lean", on: "on", off: "off", base: "on" },
     { key: "bg-intensity", id: "bg-intensity" },
     { key: "bg-intensity", id: "glass-bg" },
     { key: "bg-turn", id: "bg-turn" },
@@ -292,7 +294,8 @@
     }
     if (row.look) {
       //: A look setting with nothing stored is the theme's or the default.
-      if (row.by) return appearancePref(row.by) === "on";
+      //: A dial that a switch turns on (`by`): the switch stored on where the look starts it off.
+      if (row.by && prefs.get(row.by, null) === "on" && (themeValue(row.by) ?? APPEARANCE_DEFAULTS[row.by]) !== "on") return true;
       const stored = prefs.get(row.key, null);
       if (stored == null) return false;
       return row.ui !== undefined || !sameSettingValue(String(stored), String(lookBase(row)));
@@ -490,7 +493,7 @@
     const bar = pane.querySelector(":scope > .settings-pane-title, :scope > .dock");
     let button = pane.querySelector(".settings-reset-section");
     if (!bar) return;
-    if (!button && changed.length) {
+    if (!button && (changed.length || pane.id === "settings-appearance")) {
       button = document.createElement("button");
       button.type = "button";
       button.className = "ghost small settings-reset-section";
@@ -499,8 +502,12 @@
       window.watchPaneHead?.(pane);
     }
     if (!button) return;
-    button.hidden = !changed.length;
-    button.textContent = changed.length === 1 ? "Reset 1 change" : `Reset ${changed.length} changes`;
+    //: Appearance counts what its reset would ask about, the colours and the screensaver among it.
+    const count = pane.id === "settings-appearance" ? resetAsk.changes().reduce((sum, change) => sum + change.count, 0) : changed.length;
+    //: A focused button that leaves takes the focus with it: the page's own entry in the list gets it.
+    if (!count && document.activeElement === button) document.querySelector("#settings-nav button.active")?.focus();
+    button.hidden = !count;
+    button.textContent = count === 1 ? "Reset 1 change" : `Reset ${count} changes`;
     button.title = "Put changed settings back to default";
     button.setAttribute("aria-description", "Puts changed settings in this section back to default. You choose which.");
   }
@@ -552,46 +559,19 @@
     resetSettingRows([row], `Reset ${name}`, `Back to default: ${name}.`);
   }
 
-  //: **A pane's reset names what it will put back, each one to untick** (L-general-6355; Appearance's `askResetSections`).
-  function askSettingRows(rows) {
-    return new Promise((resolve) => {
-      const make = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
-      const overlay = make("div", "modal-overlay confirm-overlay");
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-labelledby", "reset-rows-name");
-      const title = make("h3", "confirm-title", "Reset settings");
-      title.id = "reset-rows-name";
-      const list = make("div", "reset-sections");
-      const { close, open } = dialogLife(overlay, (answer) => resolve(answer || null));
-      const boxes = rows.map((row) => {
-        const label = make("label", "checkbox-label");
-        const box = Object.assign(make("input", ""), { type: "checkbox", checked: true });
-        label.append(box, make("span", "", settingRowName(row, settingRowEl(row))));
-        list.append(label);
-        return box;
-      });
-      const ticked = () => rows.filter((_, at) => boxes[at].checked);
-      const go = smallButton("Reset", "Reset the ticked settings", () => close(ticked()), false);
-      go.classList.add("danger");
-      list.addEventListener("change", () => { go.disabled = !ticked().length; });
-      const cancel = smallButton("Cancel", "Cancel", () => close(null));
-      const actions = make("div", "row confirm-actions");
-      actions.append(cancel, go);
-      const card = make("div", "card modal-card confirm-card");
-      card.append(title, make("p", "muted", "Untick anything you want to keep."), list, actions);
-      overlay.append(card);
-      open(confirmDialog.host());
-      cancel.focus();
-    });
-  }
-
+  //: A pane's reset: the changed rows under the page's own headings, asked about before more than one goes back.
   async function resetSettingSection(pane) {
-    let rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
-    if (rows.length > 1) rows = await askSettingRows(rows);
-    if (!rows?.length) return;
-    if (rows.length === 1) return resetSettingRow(rows[0]);
-    resetSettingRows(rows, `Reset ${rows.length} settings`, `${rows.length} settings are back to their defaults.`);
+    if (pane.id === "settings-appearance") return resetAppearance();
+    const rows = settingRowsIn(pane).filter((row) => settingRowEl(row)?.classList.contains("setting-modified"));
+    if (!rows.length) return;
+    const sectionOf = (row) => resetAsk.section($(row.id));
+    const names = [...new Set(rows.map(sectionOf))];
+    const sections = names.map((name) => ({ key: name, name, count: rows.filter((row) => sectionOf(row) === name).length }));
+    const picked = await resetAsk.ask(resetAsk.title(pane), sections);
+    if (!picked?.length) return;
+    const chosen = rows.filter((row) => picked.includes(sectionOf(row)));
+    if (chosen.length === 1) return resetSettingRow(chosen[0]);
+    resetSettingRows(chosen, `Reset ${chosen.length} settings`, `${chosen.length} settings are back to their defaults.`);
   }
 
   // --- when to paint --------------------------------------------------------------
@@ -614,6 +594,8 @@
       const repaint = () => scheduleSettingRowsPaint(currentSettingsSection, [30, 500]);
       modal?.addEventListener("change", repaint);
       modal?.addEventListener("input", repaint);
+      document.addEventListener("appearance-changed", repaint);
+      document.addEventListener("screensaver-changed", repaint);
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });
@@ -835,7 +817,7 @@
   SURFACES.wire("sync-reset", "click", syncReset);
   SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
-  Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
+  Object.assign(window, { paintSettingRow, settingDefaults, settingIsModified, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.
   paintSettingRow.sweep = { SETTING_ROWS, LOOK_ROWS, DEVICE_ROWS, OWN_ROWS, settingRowEl, settingRowName, settingNow, settingsFileSnapshot, importSettingsFile };
 })();

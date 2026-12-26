@@ -172,7 +172,7 @@ async function choices(page) {
   await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);
-  await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200);
+  await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200); await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(300); // more than one change: it asks
   out.reset = await page.evaluate(() => ['bg-style', 'bg-face', 'bg-mix', 'bg-turn'].filter((key) => prefs.has(key)));
   out.off = await page.evaluate(() => document.getElementById('bg-reset').disabled);
   out.notices = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((one) => one.textContent.trim()));
@@ -211,7 +211,10 @@ async function quiet(page) {
         const ms = performance.now() - t1;
         it.wake(false); asleep = go(ahead + 10 * 60000);
         it.wake(true); it.stop();
-        out[id] = { runs, frames, first: +first.toFixed(1), perSecond: +(ms / 600).toFixed(4), asleep, left: due.size };
+        //: Where the last of them lie at the foot: how near two of them come, 1 being edge to edge.
+        const lie = id === 'leaf' ? [...layer.querySelectorAll('.screensaver-view > *')].slice(-9).map((el) => [Number(el.style.transform.match(/translate\((-?[\d.]+)px/)[1]) + el.offsetWidth / 2, el.offsetWidth]).sort((a, b) => a[0] - b[0]) : [];
+        const beside = lie.length ? [Math.min(...lie.slice(1).map(([x, wide], i) => (x - lie[i][0]) / ((wide + lie[i][1]) / 2))), lie.length] : null;
+        out[id] = { beside, runs, frames, first: +first.toFixed(1), perSecond: +(ms / 600).toFixed(4), asleep, left: due.size };
       } finally { window.setTimeout = RealSet; window.clearTimeout = realClear; window.requestAnimationFrame = realFrame; window.Date = RealDate; layer.remove(); }
     }
     return out;
@@ -245,13 +248,61 @@ async function apart(page) {
     }
     await alone(false);
   }
-  //: The window made smaller is told to the thread, once.
-  await page.evaluate(() => { const real = Worker.prototype.postMessage; window.toldSizes = []; Worker.prototype.postMessage = function (data, ...rest) { if (data?.act === 'size') window.toldSizes.push(data.value); return real.call(this, data, ...rest); }; });
-  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForFunction(() => window.toldSizes.length, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => window.toldSizes); await page.setViewportSize({ width: 1440, height: 900 });
+  //: The window made smaller is told to the thread, once: counted by thread, as the last place may still be fading out on a busy machine.
+  await page.evaluate(() => { const real = Worker.prototype.postMessage; window.toldSizes = []; Worker.prototype.postMessage = function (data, ...rest) { if (data?.act === 'size') window.toldSizes.push([this, data.value]); return real.call(this, data, ...rest); }; });
+  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForFunction(() => window.toldSizes.length, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => [...Map.groupBy(window.toldSizes, ([thread]) => thread).values()].map((told) => told.map(([, size]) => size))); out.sizedThreads = threads(); await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => stopBgArt()); await page.waitForTimeout(800); out.stopped = threads();
   //: A browser that cannot hand a canvas to a thread has it drawn on the page, as before.
   await page.evaluate(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; }); await show('meadow');
   out.without = [await up('meadow'), threads()];
+  return out;
+}
+
+//: The nebula's steepest step from one of its own dots to the next, and how light Marbled paper is as a screensaver.
+async function looks(page) {
+  const out = {};
+  for (const mode of ['dark', 'light']) {
+    await page.evaluate((mode) => { prefs.set('theme', mode); prefs.set('bgArt', 'on'); prefs.set('bg-style', 'constellation'); applyAppearance(); startBgArt.drawn = null; startBgArt(); }, mode);
+    await page.waitForFunction((mode) => document.documentElement.dataset.mode === mode && document.querySelector('#bg-art-canvas:not(.is-leaving)')?.style.backgroundImage, mode);
+    const river = await page.evaluate(async () => {
+      const image = new Image(); image.src = document.querySelector('#bg-art-canvas').style.backgroundImage.slice(5, -2); await image.decode();
+      const { width: w, height: h } = image; const g = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d'); g.drawImage(image, 0, 0);
+      const dots = g.getImageData(0, 0, w, h).data; const steps = [];
+      for (let y = 0; y < h; y += 1) for (let x = 1; x < w; x += 1) steps.push(Math.abs(dots[(y * w + x) * 4 + 3] - dots[(y * w + x) * 4 - 1]));
+      return steps.sort((a, b) => a - b)[Math.floor(steps.length * 0.99)];
+    });
+    //: How much of the sky is bright star, and how much of its fullest 40 pixels square mycelium covers, the worst of six.
+    const bright = await page.evaluate(() => {
+      const el = document.querySelector('#bg-art-canvas:not(.is-leaving)'); const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data; let n = 0;
+      for (let i = 0; i < d.length; i += 4) n += (d[i] + d[i + 1] + d[i + 2]) * d[i + 3] > 150 * 255 ? 1 : 0;
+      return n / (el.width * el.height) * 1e5;
+    });
+    const full = await page.evaluate(async () => {
+      let most = 0;
+      for (let turn = 0; turn < 6; turn += 1) {
+        const el = document.createElement('canvas'); [el.width, el.height] = [1440, 900]; const g = el.getContext('2d');
+        const p = { width: 1440, height: 900, drawingContext: g, canvas: el, random: (a, b) => (a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a)), clear: () => g.clearRect(0, 0, 1440, 900) };
+        const style = BgArtKit.BG_ART_BUILDERS.mycelium(p, { dark: true, baseHue: 220, density: 1, seedText: `grown ${turn}`, start: turn * 999, still: true });
+        style.init(); style.settle();
+        const d = g.getImageData(0, 0, 1440, 900).data;
+        for (let y = 0; y + 40 <= 900; y += 20) for (let x = 0; x + 40 <= 1440; x += 20) {
+          let n = 0; for (let b = 0; b < 40; b += 1) for (let a = 0; a < 40; a += 1) n += d[((y + b) * 1440 + x + a) * 4 + 3] > 40 ? 1 : 0;
+          most = Math.max(most, n / 1600);
+        }
+      }
+      return most;
+    });
+    await page.evaluate(async () => { await screensaverDo('set', { scene: 'marble' }); await screensaverDo('start'); });
+    await page.waitForSelector('body > .screensaver [data-ready], body > .screensaver[data-ready]', { state: 'attached' }); await page.waitForTimeout(2500);
+    const shot = (await page.screenshot()).toString('base64');
+    const paper = await page.evaluate(async (shot) => {
+      const image = new Image(); image.src = `data:image/png;base64,${shot}`; await image.decode();
+      const g = Object.assign(document.createElement('canvas'), { width: 32, height: 20 }).getContext('2d'); g.drawImage(image, 0, 0, 32, 20);
+      return g.getImageData(0, 0, 32, 20).data.reduce((sum, v, i) => sum + (i % 4 < 3 ? v : 0), 0) / (32 * 20 * 3);
+    }, shot);
+    out[mode] = { river, bright, full, paper: Math.round(paper), ink: await page.evaluate(() => document.querySelector('body > .screensaver [data-ink]')?.dataset.ink) };
+    await page.evaluate(() => screensaverDo('end')); await page.waitForFunction(() => !document.querySelector('body > .screensaver'));
+  }
   return out;
 }
 
@@ -261,7 +312,7 @@ async function apart(page) {
   page.setDefaultTimeout(15000);
   const [ids, mode] = PART.split(':');
   await page.evaluate(() => ensureModule('bgArt')); await page.waitForFunction(() => window.BgArtKit?.quiet && window.screensaverDo);
-  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : PART === 'apart' ? await apart(page) : await styles(page, ids.split(','), mode);
+  const out = PART === 'choices' ? await choices(page) : PART === 'quiet' ? await quiet(page) : PART === 'apart' ? await apart(page) : PART === 'looks' ? await looks(page) : await styles(page, ids.split(','), mode);
   await browser.close();
   console.log(JSON.stringify({ [PART]: out, errors }));
 })().catch((err) => { console.error(err); process.exit(1); });

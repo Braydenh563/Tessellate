@@ -57,7 +57,7 @@ def test_resetting_shortcuts_waits_for_the_lazy_list():
     # Review finding: renderShortcutList lives in reveal-targets.js, which the
     # reset button can beat to a ReferenceError.
     src = _src("shortcut-run.js")
-    body = src[src.index("function resetShortcuts()") :]
+    body = src[src.index("function resetShortcuts(") :]
     body = body[: body.index("\n}\n")]
     #: The wait is now the lazy entry point's stand-in (app.js
     #: LAZY_ENTRY_POINTS), which loads the bundle before the call; a bare call

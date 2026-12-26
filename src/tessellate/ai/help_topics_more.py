@@ -130,7 +130,8 @@ MORE_TOPICS: list[dict] = [
         "body": (
             "Reset changed settings, and move your settings between computers.\n"
             "## Reset\n- A changed setting shows a bar at its left edge and a reset button that puts back that one.\n"
-            "- Reset N changes, in the section's title bar, puts back every changed setting in that section.\n"
+            "- Reset N changes, in the page's title bar, and a section's own reset ask which sections to put back when more than one setting changed.\n"
+            "- Untick a section to keep it. One changed setting goes straight back, with Undo.\n"
             "- Performance mode, Text size, Density, Zoom and the companion's size stay on each device: a small screen (On this device) marks them.\n"
             "- A phone and a computer each have their own zoom. Colours, fonts and the rest follow you to every browser.\n"
             "## Move your settings\n- They are in Settings, Import & export, Export your data.\n"
@@ -199,17 +200,17 @@ MORE_TOPICS: list[dict] = [
         "id": "background-art",
         "keywords": (
             "animated background", "background animation", "moving background", "wallpaper", "background style", "fireflies",
-            "rain background", "lightest background", "background cost", "wander", "drift", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
+            "rain background", "lightest background", "background cost", "wander", "drift", "contour lines", "raked sand", "marbled paper", "marbling", "pen strokes", "paused background", "screensaver as a background", "lake background", "shuffle backgrounds", "rotate backgrounds",
         ),
         "body": (
             "Settings, Appearance, Animated background: Style has three groups of cards, lightest first in each.\n"
             "## Choose\n- Each card has a preview and its cost, Light, Medium or Heavy. Picking one turns the background on.\n"
-            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
+            "- Wander draws pen strokes that walk and fade; Drift is slow colour noise.\n- Contour lines is a map whose hills move, Raked sand a stone garden being raked, Marbled paper inks on water.\n- Nearly still ones, such as Clock faces, are drawn once a minute or less. Places, such as the lake, use the most power.\n"
             "- Shuffle backgrounds shows another each time the app opens, every 15 minutes, each hour or each day, from the ones you tick. Next background moves on now.\n"
             "- View background, or {keys:viewBackground}, hides all but the bottom bar. Exit, any key or a press brings the app back.\n"
             "- Draw another gives a new picture, Use as screensaver takes it there, and Reset to default undoes it all.\n"
             "## Tune\n- A place also has its hour, weather, season, colours and pace, and Clock faces has the face.\n"
-            "- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
+            "- Lean with the mouse moves near things more than far ones.\n- Movement sets how much it moves, Intensity how strong it is, and Page background in Colour the colour under it.\n"
             "- Paused for 20 seconds (hidden window, idle, covered), it becomes a picture of itself until you come back.\n"
             "- Performance mode, Battery-efficient mode and Motion off all stop it."
         ),
