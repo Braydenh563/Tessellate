@@ -9,7 +9,11 @@ and the help that says all of it.
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 from tessellate.ai import help_topics_more
 from tests._js_scope import unwrapped, canvas_text
@@ -117,3 +121,29 @@ def test_deleting_a_locked_space_asks_for_the_password_and_sends_again():
     assert "answered.status === 423" in body
     assert 'privateSpaces("unlock")' in body
     assert '(await privateSpaces("unlock"))) answered = await send();' in body
+
+
+def test_a_move_into_a_locked_space_asks_for_the_password_and_goes_on():
+    """The server's 423 was a toast for a file and "They are all in Vault already." for a note, which had not moved."""
+    if not shutil.which("node"):
+        pytest.skip("node is not installed")
+    code = """
+const fs = require("fs"), said = [];
+let locked = true, yes = true;
+Object.assign(globalThis, { window: globalThis, SPACE_ALL: "all", spacesCache: [], activeSpaceId: () => "default",
+  nounCount: (n, w) => `${n} ${w}`, batchNoun: (ids) => `${ids.length} note`, refreshEntries: async () => {}, pushUndo: () => ({}),
+  toast: (w) => said.push(w), toastAction: (w) => said.push(w), confirmDialog: async () => false,
+  privateSpaces: async () => { said.push("asked"); if (yes) locked = false; return yes; },
+  apiJson: async () => { if (locked) throw Object.assign(new Error("Unlock first."), { status: 423 }); return { moved: 1, from: { default: [1], 1: "default" }, linked: [] }; } });
+eval(fs.readFileSync("frontend/js/batch-space.js", "utf8"));
+(async () => {
+  const vault = { id: "v", name: "Vault", is_private: true };
+  await moveNotesToSpace([1], vault);
+  locked = true; yes = false;
+  await moveNotesToSpace([1], vault);
+  console.log(said.join("|"));
+})();
+"""
+    done = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60, cwd=ROOT)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.strip() == "asked|Moved 1 to Vault.|asked|Unlock first."

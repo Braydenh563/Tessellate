@@ -69,11 +69,10 @@ def test_opening_a_note_by_its_number_names_it_by_title(session):
 
 
 def test_the_reminder_labels_name_the_words_not_the_number(session):
-    from datetime import datetime
 
     from tessellate.core.database import Reminder
 
-    row = Reminder(text="Call the dentist", due_at=datetime(2030, 1, 2, 9, 0))
+    row = Reminder(text="Call the dentist", due_at=dt.datetime(2030, 1, 2, 9, 0))
     session.add(row)
     session.commit()
     from tessellate.ai import task_acts

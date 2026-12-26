@@ -22,11 +22,11 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
 
+from tessellate.ai.realise import say_day
 from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core import deps
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
-from tessellate.core.calendar_words import localised_days
 from tessellate.entry import meeting_people
 
 logger = logging.getLogger("tessellate.briefing")
@@ -120,7 +120,7 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
     if today:
         out += ["**Due today**"] + [f"- {texts[r.id]} ({at:%H:%M})" for r, at in today]
     if overdue:
-        out += ["**Overdue**"] + [f"- {texts[r.id]} ({localised_days(f'{at.day} {at:%B}')})" for r, at in overdue[:10]]
+        out += ["**Overdue**"] + [f"- {texts[r.id]} ({say_day(at, slot.date(), weekday=False)})" for r, at in overdue[:10]]
     out += _changed(session, since, changed_label)
     return out or ["Nothing is due and no notes changed."]
 
@@ -149,7 +149,7 @@ def on_request(session, now: datetime) -> str:  # noqa: ANN001
 def compose(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> tuple[str, str]:  # noqa: ANN001
     """(title, markdown body) of the briefing for `slot`."""
     #: The day by hand: `%-d` is not a strftime code on Windows. No "Good morning": the time is the person's choice.
-    day = localised_days(f"{slot:%A} {slot.day} {slot:%B}")
+    day = say_day(slot)
     return f"Briefing, {day}", "\n".join([f"Here is {day}.", ""] + _lines(session, slot, since, changed_label))
 
 

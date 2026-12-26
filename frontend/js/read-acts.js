@@ -76,7 +76,7 @@
     return Math.max(0, at);
   }
 
-  const NOT_WORDS = "a, button, input, select, textarea, summary, iframe, svg, canvas, .code-bar, .chip, .read-run, .doc-props, .note-embed, .doc-embed-host";
+  const NOT_WORDS = "a, button, input, select, textarea, summary, iframe, svg, canvas, .code-bar, .chip, .read-run, .doc-props, .note-embed, .doc-embed-host, .doc-cite-list, .md-footnotes";
   function editThere(event) {
     const preview = $("doc-preview");
     if (docView !== "rendered" || isShelved() || docFileType().ext === "mmd" || !(event.target instanceof Element) || event.target.closest(NOT_WORDS)) return;

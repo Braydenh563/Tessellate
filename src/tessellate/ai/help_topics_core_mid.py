@@ -216,7 +216,7 @@ MID_TOPICS: list[dict] = [
             "If Atlas does not answer, the message says why, with Try again and Settings, Models. Models there says whether a model is connected.\n"
             "## First steps\n- Start Ollama (or LM Studio, or a llama.cpp server), pick a model and press Connect.\n"
             "- With no model, Ask and Chat still answer from your notes.\n"
-            "- Drafting, skills marked needs a model, and Agent mode without the Needle package wait for one.\n"
+            "- Drafting, skills marked needs a model, and Agent mode without “{name:pkgTools}” wait for one.\n"
             "- Settings, Logs shows last errors; this is what to send when you report a problem.\n"
             "- A finished task's Logs, in Background tasks, opens them filtered to it.\n"
             "- After an update, if something looks broken, open Settings, Import & export, {name:refreshFiles}.\n"

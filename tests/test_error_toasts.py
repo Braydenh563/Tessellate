@@ -265,6 +265,9 @@ FAULTS = {
     'timeline-detail.js': {
         'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
     },
+    "captions.js": {
+        "message": "the captions helper never started or stopped, so words that were heard could not be read",
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },
@@ -333,6 +336,7 @@ FAULTS = {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'app.js': {
+        '"Part of the app did not load."': 'a file of the app threw while loading, so its control is dead',
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
@@ -397,6 +401,9 @@ FAULTS = {
     },
     'documents-links-panels.js': {
         '"The links panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'documents-cite.js': {
+        '"The form could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-block-ids.js': {
         '"The block references could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',

@@ -419,6 +419,7 @@
       atlasTailCalm.rest.pacer?.();
       if ((m.at === 0 || m.slow) && m.targets) step();
     };
+    m.wake.box = rig.box;
     atlasTailCalm.rest.wake.add(m.wake);
   };
 })();

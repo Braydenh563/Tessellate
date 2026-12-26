@@ -123,7 +123,9 @@ def test_no_network_and_no_app_imports():
     # The person's zone (2026-12-23): a pasted time that names its own zone is put on their clock. It asks the config
     # already loaded, if there is one, and imports none of the app itself, so the same holds.
     assert imported("src/tessellate/core/clock.py") <= {"__future__", "sys", "datetime"}
-    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock"}
+    # Which half of the day a bare hour is in (2026-12-26): one rule for the reader and the note dates, words only.
+    assert imported("src/tessellate/core/bare_hours.py") <= {"__future__", "re", "contextlib", "contextvars", "datetime", "tessellate.core.lazyre"}
+    words = {"tessellate.core.calendar_words", "tessellate.core.listing", "tessellate.core.clock", "tessellate.core.bare_hours"}
 
     # contextlib and contextvars (2026-10-27): the call's locale for season words
     # rides a ContextVar; both are stdlib with no I/O, so the intent stands.
@@ -161,7 +163,7 @@ def test_no_network_and_no_app_imports():
     assert imported("src/tessellate/core/text_memo.py") <= {"__future__", "collections", "collections.abc", "functools", "threading", "typing"}
     windows = imported("src/tessellate/ai/recognise_windows.py")
     assert windows <= {"__future__", "re", "datetime", "typing", "contextlib", "contextvars", "tessellate.core.lazyre", "tessellate.ai.recognise_around", "tessellate.ai.recognise_holidays", "tessellate.ai.recognise_years"}, windows
-    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading"}
+    assert imported("src/tessellate/core/lazyre.py") <= {"__future__", "re", "threading", "collections.abc", "collections"}
 
 
 def test_the_unit_table_has_150_units():
