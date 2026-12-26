@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.
 - The command palette has "Export your notes" (download, take out, copy): "download my notes" used to find only the search-model download.

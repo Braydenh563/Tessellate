@@ -175,7 +175,7 @@ def test_the_link_picker_says_files_and_recordings_and_lets_a_lone_picture_speak
 
 def _peek(entry: dict) -> dict:
     script = _base() + _pictures() + _grab("citation-peek.js", r"^const CITATION_PEEK_CONTEXT.*?;$") + "\n" + "".join(
-        _fn("citation-peek.js", name) for name in ("citationTitleEnd", "citationPeekText", "citationPeekNote", "citationPeekHeld", "citationPeekPicture", "openCitationPeek")
+        _fn("citation-peek.js", name) for name in ("citationTitleEnd", "wholeCut", "citationPeekText", "citationPeekNote", "citationPeekHeld", "citationPeekPicture", "openCitationPeek")
     ) + f"""
 const noteNamePlain = (content) => String(content).split("\\n")[0];
 const plainText = (text) => notePreviewText(text).replace(/\\s+/g, " ").trim();

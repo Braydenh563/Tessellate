@@ -383,15 +383,8 @@ function plainText(md) {
 //: JavaScript as two, so a place taken as it came ended a highlight inside the emoji and both halves were drawn as
 //: "�" (the owner, 2026-12-26). A place past the end is given back past it: the text has changed since.
 function textPlace(text, place) {
-  let at = 0;
-  let left = place;
-  for (; left > 0 && at < text.length; left -= 1) at += text.codePointAt(at) > 0xffff ? 2 : 1;
-  return at + left;
-}
-
-//: A cut the page chooses itself, moved back off the middle of an emoji.
-function wholeCut(text, at) {
-  return at > 0 && at < text.length && text.codePointAt(at - 1) > 0xffff ? at - 1 : at;
+  const held = [...text].slice(0, place);
+  return held.join("").length + place - held.length;
 }
 
 //: A toggle that is on says so to a screen reader as well as to the eye: the

@@ -29,6 +29,11 @@
     return at > 0 && first && named && (first === named || named.startsWith(first) || first.startsWith(named)) ? at + 1 : 0;
   }
 
+  //: A cut the page chooses itself, moved back off the middle of an emoji.
+  function wholeCut(text, at) {
+    return at > 0 && at < text.length && text.codePointAt(at - 1) > 0xffff ? at - 1 : at;
+  }
+
   function citationPeekText(content, start, end, title = "") {
     const text = String(content || "");
     const lead = citationTitleEnd(text, title);

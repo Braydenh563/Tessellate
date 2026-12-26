@@ -1,4 +1,6 @@
-"""A place the server counts in a note lands on the same letter in the page (the owner, 2026-12-26: "random ? emojis").
+"""Source text: the last check reads the files for a cut no page run would reach; the rest is run in node.
+
+A place the server counts in a note lands on the same letter in the page (the owner, 2026-12-26: "random ? emojis").
 
 Python counts an emoji as one character and JavaScript as two, so a passage ending in one was marked only up to its
 first half, and both halves were drawn as "�".
@@ -25,7 +27,7 @@ def _run(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    shared = "".join(_fn("chat-attach.js", n) + "\n" for n in ("textPlace", "wholeCut"))
+    shared = _fn("chat-attach.js", "textPlace") + "\n"
     return json.loads(subprocess.run([node, "-e", shared + script], capture_output=True, text=True, timeout=30, check=True).stdout)
 
 
@@ -45,7 +47,7 @@ def test_the_source_card_draws_whole_emojis():
     text = "😔" * 200 + "It rained. " + "😔" * 200
     start = text.index("It rained.")
     parts = "const plainText = (t) => t.replace(/\\s+/g, ' ').trim();" + "".join(
-        _fn("citation-peek.js", n) + "\n" for n in ("citationTitleEnd", "citationPeekText")
+        _fn("citation-peek.js", n) + "\n" for n in ("citationTitleEnd", "wholeCut", "citationPeekText")
     )
     for context in (160, 161):
         drawn = _run(
