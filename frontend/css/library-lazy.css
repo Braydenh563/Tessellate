@@ -7091,7 +7091,7 @@ input.doc-title-input::placeholder {
      sideways rather than growing the row and shifting the writing down. */
   white-space: nowrap;
 }
-.doc-crumbs-list li + li::before {
+.doc-crumbs-list li:not(:first-child)::before {
   content: "\203A";
   color: var(--muted);
   opacity: 0.7;
@@ -7215,7 +7215,7 @@ input.doc-title-input::placeholder {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.doc-focus-facts > span + span:not(:empty)::before {
+.doc-focus-facts > span:not(:first-child, :empty)::before {
   content: "\00B7";
   margin-inline-end: var(--space-2);
 }
@@ -8200,7 +8200,7 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-diff-flow del.diff-removed {
   text-decoration: line-through;
 }
-.doc-diff-change > del + ins {
+.doc-diff-change > .diff-removed + ins {
   margin-inline-start: 0.2em;
 }
 .doc-diff-flow .doc-diff-flow-toggle {

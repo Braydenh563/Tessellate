@@ -648,7 +648,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
    separator the sidebar's own "21 min ago · 1 turn" line uses, so the two
    readings of "how big is this thread" are drawn the same way. */
 /* Between shown chips only (INBOX 1495). */
-.chat-subline>:not([hidden], [role="dialog"])~:not([hidden], [role="dialog"])::before {
+.chat-subline > :is(.chat-usage, .chat-compressed):not([hidden]) ~ .chat-usage:not([hidden])::before,
+.chat-subline > :is(.chat-usage, .chat-compressed):not([hidden]) ~ .chat-compressed:not([hidden])::before {
   content: "\B7";
   /* Its own box, so a chip's underline stops at its words. */
   display: inline-block;
@@ -4792,7 +4793,7 @@ i.category-mark:not([data-emoji=""])::before {
 
 /* A unit after a field ("days") is part of the label's sentence, so it takes
    the label's size: it was the body's 16px beside 14.7px labels. */
-#settings-modal .settings-group .row > input + span.muted {
+#settings-modal .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 

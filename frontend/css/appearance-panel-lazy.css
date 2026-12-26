@@ -207,7 +207,7 @@
 #appearance-panel .settings-group > p.muted {
   font-size: var(--text-md);
 }
-#appearance-panel .settings-group .row > input + span.muted {
+#appearance-panel .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 #appearance-panel :is(.settings-group, .settings-fold)
@@ -357,7 +357,8 @@
 :root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: 0;
 }
-:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
+:root:not([data-contrast="on"]) :is(#appearance-panel, #appearance-panel) :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice
+  > button.ghost:first-of-type:not(:first-child):not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .split-button-main) {
   margin-inline-start: auto;
 }
 #appearance-panel :is(.check-row, .setting-check, .checkbox-label).setting-modified::before {

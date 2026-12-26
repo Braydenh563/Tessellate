@@ -2218,11 +2218,11 @@ dialog[data-panel-moved]::backdrop {
    heads that is a circle rather than a control-height button, and this rule
    set its height alone, which drew it as an oval (INBOX 179, reported
    twice). Its own size lives with the recipe in 07-whiteboard-misc.css. */
-/* After the heading by sibling rather than `.row:has(> h2) button`: that
-   `:has()` with a classless rightmost compound restyled the whole page on
-   every DOM insertion anywhere (audit FEAT-02). */
-:is(#capture, #writing-room, #ask) > .row > h2 ~ button:not(.graph-help-toggle),
-:is(#capture, #writing-room, #ask) > .row > h2 ~ * button:not(.graph-help-toggle) {
+/* The row by its class, neither `.row:has(> h2) button` (audit FEAT-02) nor
+   `h2 ~ button`: both restyled the page on every insertion anywhere
+   (tests/test_css_sibling_reach_8554.py). */
+:is(#capture, #writing-room, #ask) > .row.space-between > button:not(.graph-help-toggle),
+:is(#capture, #writing-room, #ask) > .row.space-between > * button:not(.graph-help-toggle) {
   height: var(--control-h-lg);
   padding-block: 0;
   margin: 0;
@@ -5368,7 +5368,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span + span:not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:not(:first-child, :empty)::before {
     content: none;
   }
 }
@@ -6774,7 +6774,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > button + button {
+.empty-state > button:not(:first-of-type) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6917,7 +6917,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > details + details {
+.help-accordion > details:not(:first-child) {
   border-top: 1px solid var(--divider);
 }
 
@@ -8868,8 +8868,10 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
    the row's gap is: a tight dock sets the property, never `gap` (at 390 the
    graph's two icons sat at 0px). */
-.dock-actions > :is(.icon-only, .dock-more, [class*="help"])
-  + :is(.icon-only, .dock-more, [class*="help"]) {
+.dock-actions > :is(.icon-only, .dock-more, .graph-help-toggle, .help-body) + .icon-only,
+.dock-actions > :is(.icon-only, .dock-more, .graph-help-toggle, .help-body) + .dock-more,
+.dock-actions > :is(.icon-only, .dock-more, .graph-help-toggle, .help-body) + .graph-help-toggle,
+.dock-actions > :is(.icon-only, .dock-more, .graph-help-toggle, .help-body) + .help-body {
   margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
@@ -11071,7 +11073,7 @@ body .chip.item-label,
   flex: none;
 }
 
-.notice > :not(button) + button {
+.notice > button:first-of-type:not(:first-child) {
   margin-inline-start: auto;
 }
 

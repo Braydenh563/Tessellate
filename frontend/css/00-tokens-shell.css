@@ -2510,8 +2510,8 @@ p.status {
      the title still says what it does. 112px back. Reminders and the
      running count keep their icon and number, and their word goes the same
      way ("open", "running"): 721 is where every control is 44px. */
-  #status-reminders > b + span,
-  #status-activity > b + span {
+  #status-reminders:has(> b) > span:last-child,
+  #status-activity:has(> b) > span:last-child {
     position: absolute;
     width: 1px;
     height: 1px;
