@@ -428,9 +428,14 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
   let blockLine = 0;
   let listLine = 0;
   let stamped = 0;
+  //: Each block runs the way its own first letter does, a list's bullets with it: an Arabic answer had them on the left.
+  const stamp = (el, at) => {
+    el.dataset.srcLine = String(at);
+    if (/^(P|H\d|[UO]L|BLOCKQUOTE|TABLE)$/.test(el.tagName)) el.dir = "auto";
+  };
   const stampNewBlocks = () => {
     while (stamped < container.childElementCount) {
-      container.children[stamped].dataset.srcLine = String(blockLine);
+      stamp(container.children[stamped], blockLine);
       stamped += 1;
     }
   };
@@ -438,7 +443,7 @@ function renderMarkdown(container, text, depth = 0, base = 0) {
   const closeList = () => {
     const list = lists.open[0]?.el;
     if (!list) return;
-    list.dataset.srcLine = String(listLine);
+    stamp(list, listLine);
     container.appendChild(list);
     stamped = container.childElementCount;
     lists.open.length = 0;

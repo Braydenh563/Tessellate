@@ -33,3 +33,21 @@ def test_undo_is_done_when_the_card_shows_it(seen: dict) -> None:
 def test_a_draw_waits_for_a_row_menu_to_close(seen: dict) -> None:
     """A save landing just after Make private took the menu being read (deepflows, 2 of 14 runs at 1440)."""
     assert seen["menu"] == {"keptWhileOpen": True, "drawnOnceClosed": True}, seen["menu"]
+
+def test_a_note_new_at_the_top_is_built_with_the_draw(seen: dict) -> None:
+    assert seen["newTop"] is True
+
+
+def test_the_tidy_offer_never_pushes_the_rows_being_read(seen: dict) -> None:
+    assert seen["offer"] == {"movedBy": 0, "underHand": 0, "onReturn": 1}, seen["offer"]
+
+
+def test_a_card_that_fits_is_drawn_once(seen: dict) -> None:
+    """A press on "Show more" was lost: the card read its whole note a second later, dropped the button and shrank."""
+    got = seen["drawnOnce"]
+    assert got["first"] == got["later"] and got["first"][1] is False, got
+
+
+def test_a_phone_chip_line_is_drawn_once(seen: dict) -> None:
+    got = seen["phone"]
+    assert got["offers"] and got["first"] == got["later"], got

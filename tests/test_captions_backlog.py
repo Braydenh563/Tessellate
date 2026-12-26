@@ -16,6 +16,7 @@ import array
 import json
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 import pytest
@@ -74,6 +75,24 @@ def test_stop_reads_the_words_still_waiting(monkeypatch):
     assert session.transcript() == ""
     session.flush()
     assert session.transcript() == "the last words"
+
+
+def test_stop_waits_for_a_helper_still_starting(monkeypatch):
+    """A short dictation stopped before the model was loaded lost every word."""
+    up = threading.Event()
+    monkeypatch.delenv("TESSELLATE_CAPTIONS_URL", raising=False)
+    monkeypatch.setattr(captions.captions_process, "url", lambda: "")
+    monkeypatch.setattr(captions, "_own_helper", lambda: up.wait(5) and "http://127.0.0.1:1")
+    monkeypatch.setattr(captions, "infer", lambda pcm, audio_ctx=0: "said early")
+    session = captions.Session()
+    captions._warm(session)
+    session.feed(_voice(2000))
+    assert session.warming
+    stop = threading.Thread(target=session.flush)
+    stop.start()
+    up.set()
+    stop.join(10)
+    assert session.transcript() == "said early"
 
 
 def _block(start: str) -> str:

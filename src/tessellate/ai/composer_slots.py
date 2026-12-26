@@ -22,7 +22,7 @@ from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
 from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
-from tessellate.ai import composer_named_days, composer_slot_words
+from tessellate.ai import composer_named_days, composer_covers, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
@@ -1261,7 +1261,7 @@ def _old(out, rest: list[str], views: list, today: date, raw: str = "") -> bool:
             day, s = got
             n = (today - day).days
             line = f"Your {subject} is {realise.numbered(n, 'day')} old, started on {composer_lists._day(day, today)}"  # noqa: SLF001
-            line += f", about {n // 30} months." if n >= 60 else "."
+            line += f", {realise.about_span(n)}." if n >= 60 else "."
             out.lines.append(line)
             composer_lists._cite(out, view, s, line)  # noqa: SLF001
             return True
@@ -1281,6 +1281,8 @@ def answer(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     if _pair_subject(q) is not None and _pair(out, q, views, today):
         return True
     if _counted(out, q, views) or _state(out, " ".join(q.lower().split()).rstrip("?.!"), views, today):
+        return True
+    if composer_covers.answer(out, q, views):
         return True
     tokens = composer_slot_words.tokens(q)
     shaped = _by_words(out, tokens, views, today, q)

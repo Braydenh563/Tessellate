@@ -405,6 +405,22 @@ def _standing(turns: list[dict]) -> list[dict]:
 _NOT_THIS: Any = object()
 
 
+#: "What else have I saved about Priya?", as a chip says it and as it is typed.
+_ELSE = lazy_compile(r"^\W*(?:and\s+)?(?:what|anything)\s+else\b(?:.{0,40}?\s(?:about|on))\s+(?P<t>[^?.!]{2,60})[?.! ]*$", re.I)
+
+
+def _follow_else(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
+    """"What else have I saved about Priya?" straight after an answer about her asks for what that answer left out
+    (L-chat-8503); after any other it is a question of its own."""
+    asked = _ELSE.match(text)
+    named = set(subject_terms(asked["t"])) if asked else set()
+    #: After "when is Priya's birthday" alone, the rest is all of Priya; with "who is Priya" before it, that was told.
+    at = next((i for i in range(len(turns) - 1, -1, -1) if named and set(subject_terms(str(turns[i].get("question") or ""))) == named), None)
+    if at is None:
+        return _NOT_THIS
+    return _follow_more("more", str(turns[at].get("question") or ""), turns[at], turns[:at + 1])
+
+
 def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     if not _MORE.match(text):
         return _NOT_THIS
@@ -762,7 +778,7 @@ def _follow_slot(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     own words when the note holds them, and lets go when they are another note's
     (`chat_service_scope._framed_scope`)."""
     q = " ".join(text.split()).rstrip("?.! ")
-    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q):
+    if not _ASKS_SLOT.match(q) or len(q.split()) > _SLOT_WORDS_MAX or _OWNED.search(q) or _APP_NOUNS.search(q) or _COMPARES.search(q) or composer_stands_alone.stands_alone(q):
         return _NOT_THIS
     if re.search(r"\b[A-Z][a-z]|\d", q[1:]) or rec.without_windows(q) != q or _PRONOUN.search(q):
         return _NOT_THIS
@@ -882,7 +898,7 @@ def _follow_other(text: str, previous: str, last: dict, turns: list[dict]) -> An
 
 #: "and the flights", "also the hotel?": a part of the thing the turn before named, with no verb.
 _HELD_PART = lazy_compile(r"^(?:(?:what|how) about\s+)?(?:(?:the|my|our)\s+)?(?P<part>(?!(?:it|that|this|them|those|these|else|more)\b)[a-z][a-z'-]{3,})\s*[?.!]?\s*$")
-_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our)\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
+_AND_PART = lazy_compile(r"^(?:and|also)\s+(?:(?:the|my|our|(?P<whose>her|his|their))\s+)?(?P<part>[a-z][a-z'-]*(?: [a-z][a-z'-]*)?)\s*[?.!]?\s*$")
 
 
 def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
@@ -903,6 +919,8 @@ def _follow_part(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     start = source.lower().find(subject.lower())
     article = re.search(r"\b(?:the|my|our)\s+$", source[:start], re.I)
     named = (article.group(0).strip() + " " if article else "") + subject
+    if got.groupdict().get("whose"):  # "and her birthday?" was "What are the her birthday for Priya?"
+        return FollowOn(f"What is {named}'s {got.group('part')}?", previous, "", "part")
     return FollowOn(f"What are the {got.group('part')} for {named}?", previous, "", "part")
 
 
@@ -937,7 +955,7 @@ def _follow_now(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
 
 
 _FOLLOW_READERS = (
-    _follow_far_off, _follow_shift, _follow_more, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
+    _follow_far_off, _follow_shift, _follow_more, _follow_else, _follow_item, _follow_ordinal, _follow_other, _follow_correction, _follow_length, _follow_window, _follow_meant,
     _follow_then, _follow_there, _follow_bare, _follow_part, _follow_swap, _follow_which, _follow_first, _follow_now, _follow_pronoun, _follow_slot,
 )
 

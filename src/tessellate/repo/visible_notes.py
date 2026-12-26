@@ -60,6 +60,12 @@ def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
     return list(session.scalars(query).all())
 
 
+def texts(session: Session) -> list:
+    """(id, content, tags, created_at) of every visible note, boards left out: what a question reads the whole notebook
+    for. Columns, not entries: a turn reads this several times, and 2,000 entries took 60 ms to build each time."""
+    return list(session.execute(select(Entry.id, Entry.content, Entry.tags, Entry.created_at).where(*_visible(), Entry.is_board == False)))  # noqa: E712
+
+
 def content_of(session: Session, note_id: int) -> str | None:
     """The text of one visible note (not a board either: the note tools' floor), or None."""
     return session.scalar(

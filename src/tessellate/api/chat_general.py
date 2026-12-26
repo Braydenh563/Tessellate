@@ -15,7 +15,7 @@ from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask
 from tessellate.api import chat_recent
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.core.sentence_end import SENTENCE_GAP
+from tessellate.core.sentence_end import SENTENCE_GAP, sentences
 
 #: A general question whose model said nothing.
 NOTHING_SAID = "The model gave no answer to that. Ask again, or pick another model."
@@ -213,6 +213,17 @@ def noted(prepared: dict, t) -> frozenset[int]:  # noqa: ANN001
     return cite_marks.noted_in(prepared.get("notes") or []) | frozenset(t.touched_note_ids)
 
 
+#: What the notebook holds. "I've added two worked examples" and "I saved the day" change nothing in it.
+_HELD = re.compile(r"\b(?:notes?|notebook|reminders?|to-?dos?|tasks?|tags?|categor(?:y|ies)|boards?|mind ?maps?|documents?)\b", re.IGNORECASE)
+
+
+def _claims(said: str) -> list[dict]:
+    """The heads-up when a sentence of a taught answer says something of the notebook's was made or changed."""
+    text = " ".join(s for s in sentences(said) if _HELD.search(s))
+    return agent.claim_notice(text, agent.unsupported_claims(text, set()), False)
+
+
+
 def taught(kind: str, events, question: str = "") -> Iterator[dict]:  # noqa: ANN001
     """The model's events, then the app's one line saying a general answer is not from the notes. None under an answer
     that only says nothing was found, which claims no knowledge, nor under the app's own line for a model that failed. A
@@ -227,7 +238,7 @@ def taught(kind: str, events, question: str = "") -> Iterator[dict]:  # noqa: AN
     text = "".join(said).strip()
     if kind != intent.GENERAL or not text or failed:
         return
-    if notice := agent.claim_notice(text, agent.unsupported_claims(text, set())):
+    if notice := _claims(text):
         yield from notice  # "I created a note titled Jokes", from a turn that has no tools
     elif not fact_check.says_nothing_found(text, question):
         yield {"type": "answer", "delta": f"\n\n{general_ask.mark_for(question)}"}

@@ -134,7 +134,7 @@ def _arc(days: list[date], texts: list[str]) -> str:
     months = (days[-1].year - days[0].year) * 12 + days[-1].month - days[0].month
     if any(_SEMESTER.search(t) for t in texts) and 2 <= months <= 6:
         return "one semester"
-    return {0: "", 1: "a month or so"}.get(months, f"about {months} months") if months > 0 else ""
+    return {0: "", 1: "a month or so"}.get(months, realise.about_span((days[-1] - days[0]).days)) if months > 0 else ""
 
 
 def plan(days: list[date], texts: list[str]) -> Plan | None:

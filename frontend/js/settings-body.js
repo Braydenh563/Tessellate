@@ -333,6 +333,7 @@ function surfaceBuild(name, late = false) {
   window.hideClosedDockMenuLists?.(host);
   window.markHeldBack?.(host);
   window.stampShortcutTitles?.(host);
+  if (typeof prefs !== "undefined") prefs.limitWords(host);
   //: A dialog that is a bottom sheet on a phone (the meeting dialog) gets its classes now.
   //: After the running script, never inside it: a surface built during boot (Chat as the
   //: last tab) reached phone-shell.js before its `const PHONE_TABS` and broke the boot.
