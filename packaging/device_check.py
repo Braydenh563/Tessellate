@@ -431,8 +431,8 @@ def check_scale_150() -> str:
     return set_scale(150, 1920, 1080)
 
 
-def check_scale_200() -> str:
-    return set_scale(200, 3840, 2160)
+def check_scale_175() -> str:
+    return set_scale(175, 2560, 1600)  # the runner's display offers no 200%
 
 
 def system_dpi() -> int:
