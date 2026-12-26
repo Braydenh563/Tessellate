@@ -91,7 +91,7 @@ def test_with_a_model_the_same_answer_is_facts(goals):
     assert "Finish Tessellate" in said and "0 of 5" in said, events
 
 
-def test_the_dashboard_has_an_opt_in_goals_widget():
+def test_the_dashboard_has_an_opt_in_goals_widget(client, goals):
     """Owner: goals "could maybe do with a dashboard widget". Opt-in, as every
     widget added after the dashboard shipped (INBOX 270)."""
     from pathlib import Path
@@ -100,7 +100,18 @@ def test_the_dashboard_has_an_opt_in_goals_widget():
     assert 'goals: { title: "ph:target Goals"' in js
     assert re.search(r'DASH_OPT_IN = \[[^\]]*"goals"', js)
     body = js[js.index("DASH_WIDGETS.goals.render = async function renderGoalsWidget"):][:1800]
-    assert "/goals?kind=goal&state=open" in body and "of ${total} done" in body and 'run: "goals"' in body
+    #: Its figures moved to the Statistics page's `goals_open` (038cb4a25, one route for the dashboard): what the old
+    #: `/goals?kind=goal&state=open` and "X of Y done" held is asked of that route.
+    assert "(await dashFigures()).all.goals_open?.rows" in body and 'run: "goals"' in body
+    assert "meta: goal.side" in body and "value: goal.percent" in body
+    goals_repo.create(goals, "Old goal", items=[{"text": "a", "done": True}])
+    done = goals_repo.create(goals, "Done goal")
+    done.done_at = NOW
+    goals.commit()
+    rows = client.get("/statistics/widgets").json()["all"]["goals_open"]["rows"]
+    assert {row["title"]: row["side"] for row in rows} == {
+        "Finish Snipdeck": "No steps yet", "Finish Tessellate": "0 of 5 done", "Old goal": "1 of 1 done"}
+    assert {row["title"]: row["percent"] for row in rows}["Old goal"] == 100
     assert 'goals: () => showNotesSection("goals"' in js
 
 
