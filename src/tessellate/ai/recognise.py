@@ -1053,6 +1053,11 @@ def _reads_month_first(locale: str | None) -> bool:
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
 
 
+def locale_reads(locale: str) -> dict:
+    """What "From my language and region" comes to for this browser, for Settings to name (`locale_reads`)."""
+    return {"month_first": locale.lower() in _MONTH_FIRST, "south": hemisphere_of(locale) == "south"}
+
+
 #: Every sentence that says a day asks here for its order (L-general-5503).
 reads_month_first[0] = lambda: _reads_month_first(None)
 

@@ -175,6 +175,9 @@ function clockOptions() {
 
 //: `prefsCache` is a `let` in settings-panes.js, not a window property, and
 //: is in its temporal dead zone until that script has run.
+//: What "From my language and region" comes to here, for Settings to say.
+clockOptions.regionHour12 = () => new Intl.DateTimeFormat([], { hour: "numeric" }).resolvedOptions().hour12;
+
 clockOptions.choice = () => {
   try {
     return prefsCache?.time_format || "auto";
