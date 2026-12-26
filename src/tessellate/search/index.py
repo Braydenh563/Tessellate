@@ -51,6 +51,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import zlib
 from collections.abc import Callable, Iterable, Iterator
 
 from sqlalchemy import event, select, text
@@ -58,6 +59,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
+from tessellate import __version__
 from tessellate.core import clock, txguard
 from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
@@ -75,7 +77,7 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     register,
     sealed_sql,
 )
-from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
+from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, reconcile_split_kinds, register_kinds
 
 #: Loaded for its session hooks alone (what a saved document is owed): no name in it is used here.
 importlib.import_module("tessellate.search.document_rows")
@@ -1034,6 +1036,35 @@ def reconcile_private_files(session: Session) -> bool:
             _write(connection, source, ref_id, None)
             stale.add(ref_id)
     return bool(stale)
+
+
+#: Bump when a row's shape changes in a way a `reconcile_*` puts right and no source or slot moves with it.
+INDEX_SHAPE = 1
+
+
+def _reconcile_stamp() -> int:
+    """What the start repairs below were last run for: the release, the row shape and the sources."""
+    sources = ",".join(f"{name}:{source.slot}" for name, source in sorted(_SOURCES.items()))
+    return zlib.crc32(f"{__version__}|{INDEX_SHAPE}|{sources}|{','.join(_LATE_SOURCES)}".encode())
+
+
+def reconciled(connection) -> bool:  # noqa: ANN001
+    """True when the start repairs have run here for this release: they put right what an older one wrote."""
+    connection.exec_driver_sql("CREATE TABLE IF NOT EXISTS index_stamp (v INTEGER NOT NULL)")
+    return connection.exec_driver_sql("SELECT v FROM index_stamp").scalar() == _reconcile_stamp()
+
+
+def stamp_reconciled(session: Session) -> None:
+    connection = session.connection()
+    connection.exec_driver_sql("DELETE FROM index_stamp")
+    connection.exec_driver_sql("INSERT INTO index_stamp VALUES (?)", (_reconcile_stamp(),))
+
+
+def reconcile(session: Session) -> None:
+    """Every start repair, in the order they need (split kinds before the sources that refill them)."""
+    for repair in (reconcile_boards, reconcile_split_kinds, reconcile_sources, reconcile_private_files,
+                   reconcile_note_files, reconcile_filed):
+        repair(session)
 
 
 _register_all()

@@ -350,6 +350,7 @@ class DatabaseManager(IndexesMixin):
         self._session_factory = sessionmaker(
             bind=self.engine, expire_on_commit=False
         )
+        self._crashed = crashed
         self._ensure_search_index()
         self._ensure_default_spaces()
         if crashed:
@@ -395,26 +396,14 @@ class DatabaseManager(IndexesMixin):
             #: Every start: a notebook from before has it off.
             for table in ("search_index", "entries_fts"):
                 importlib.import_module("tessellate.search.index_store").secure_delete(connection, table)
-        if not created:
-            # A table from before maps had their own kind, or before a
-            # board's row held the words on it: a diff over the boards, a
-            # read-only no-op once it has run (`reconcile_boards`).
-            with self.session() as session:
-                # Either may write; `or` would skip the second once the first did.
-                boards = search_index.reconcile_boards(session)
-                split = importlib.import_module("tessellate.search.index_kinds").reconcile_split_kinds(session)
-                late = search_index.reconcile_sources(session)
-                private_files = search_index.reconcile_private_files(session)
-                note_files = search_index.reconcile_note_files(session)
-                filed = search_index.reconcile_filed(session)
-                if boards or split or late or private_files or note_files or filed:
-                    session.commit()
-            return
-        # Only on the one startup that creates the table: every write after
-        # this keeps itself in step (see the module's `after_flush` hook), so
-        # this is a migration, not a recurring cost.
+            #: The repairs for older rows run once per release, and again after a crash.
+            if search_index.reconciled(connection) and not (created or self._crashed):
+                return
         with self.session() as session:
-            search_index.rebuild(session)
+            # A table just made has never been filled; after that every write keeps itself in step
+            # (the module's `after_flush` hook).
+            (search_index.rebuild if created else search_index.reconcile)(session)
+            search_index.stamp_reconciled(session)
             session.commit()
 
     def _ensure_default_spaces(self) -> None:
