@@ -6,10 +6,12 @@ repeating that instruction to the person. The app can say what waits itself; a s
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 import tessellate.ai.acts  # noqa: F401  # the runner the turn reads acts with
-from tessellate.ai import agent, agent_turn
+from tessellate.ai import agent, agent_turn, turn_claims
 from tessellate.core import deps
 from tessellate.entry import manager
 from tests.test_agent_small_model import _Models, _Recorder
@@ -45,6 +47,21 @@ def test_one_act_ends_at_its_card(app_state, fake_embeddings, asked):
 def test_more_to_do_goes_on(app_state, fake_embeddings, asked):
     rounds, _said, cards = _turn(asked, SMALL, [[_delete(0)], [_delete(1)]])
     assert rounds > 1 and len(cards) == 2
+
+
+@pytest.mark.parametrize(("asked", "over"), [
+    ("tag both of my trip notes with hiking", True),
+    ("tag my two trip notes with hiking", True),
+    ("tag my three trip notes with hiking", False),
+    ("tag my trip notes with hiking", False),
+])
+def test_a_card_that_holds_the_number_asked_for_is_the_whole_act(app_state, asked, over):
+    tier = SimpleNamespace(narrow_toolbox=True)
+    call = {"name": "tag_note", "arguments": {"note_ids": [1, 2], "add_tag": "hiking"}}
+    assert turn_claims.ends_at_its_card(asked, tier, None, [call], 1) is over
+    one = {"name": "tag_note", "arguments": {"note_id": 1, "tags": "hiking"}}
+    assert turn_claims.ends_at_its_card(asked, tier, None, [one], 1) is False
+    assert turn_claims.ends_at_its_card(asked, tier, None, [one, one], 2) is over
 
 
 def test_a_large_model_writes_its_own_ending(app_state, fake_embeddings):

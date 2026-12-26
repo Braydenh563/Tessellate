@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai import general_ask
+from tessellate.ai import general_ask, quoted_words
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -840,6 +840,7 @@ def _note_line(i: int, note: dict, notes: list[dict], question: str, render=lamb
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
         f"{_match_info_hint(note.get('match_info'))}"
         f"{_shown_hint(note, notes)}"
+        f"{quoted_words.hint(question, str(note.get('content') or ''))}"
         f"{_tags_files_hint(note)} "
         # No tools on this path by definition, it is the plain librarian
         # prompt: so notes get the larger allowance and an honest marker.

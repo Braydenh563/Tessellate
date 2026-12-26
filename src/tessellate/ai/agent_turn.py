@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
+from tessellate.ai import context, fence, followup_context, librarian, memory, quoted_words, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
     SETTLE_NUDGE,
@@ -98,7 +98,7 @@ def _now_hint() -> str:
     return now_hint
 
 
-def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None) -> str:
+def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", named: set | None = None, question: str = "") -> str:
     """The `My notes:` block of the agent user message, trimmed to the budget and honest about what was cut.
 
     `named` holds the ids the last answer already named on a follow-up that needs no new retrieval; those go in short (L-chat-825)."""
@@ -133,7 +133,7 @@ def _notes_section(notes: list[dict], budget: "context.ContextBudget | None", na
         f"{' (attached by me)' if note.get('attached') else ''}"
         f"{' (pinned by me)' if note.get('pinned') else ''}"
         f"{' (not a match: linked to one of the above)' if note.get('connected') else ''}"
-        f"{librarian._match_info_hint(note.get('match_info'))} "
+        f"{librarian._match_info_hint(note.get('match_info'))}{quoted_words.hint(question, str(note.get('content') or ''))} "
         f"{render(note)}"
         for i, note in enumerate(notes, start=1)
     )
@@ -210,7 +210,7 @@ def build_agent_messages(
         past = context.fit_history(past, budget.history_chars)
     messages.extend(past)
 
-    body = _notes_section(notes, budget, followup_context.named_ids(question, notes, history))
+    body = _notes_section(notes, budget, followup_context.named_ids(question, notes, history), question)
     user_message = {
         "role": "user",
         "content": f"{librarian._app_help(question)}{body}My request: {question}",
@@ -918,6 +918,16 @@ _IMPERATIVE = re.compile(
 )
 
 
+#: The same, with verbs that are as often about words as about notes ("change this sentence", "make a joke"): one starts a
+#: sentence, and the thing it acts on is the notebook's.
+_ON_THE_NOTEBOOK = re.compile(
+    r"(?:^|[.!;,]\s+|\b(?:so|and|then)\s+)(?:please\s+|now\s+|can you\s+)?"
+    r"(?:make|delete|remove|throw\s+(?:away|out)|bin|trash|archive|restore|change|replace|swap|update|edit|combine|merge|join)\b"
+    r"[^.?!:;]*\b(?:notes?|reminders?|tags?|categor(?:y|ies)|tasks?|documents?|boards?)\b",
+    re.IGNORECASE,
+)
+
+
 def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     """Whether the first round of a small model's turn must be a tool call.
 
@@ -935,7 +945,7 @@ def _requires_a_call(question: str, plan: "_TurnPlan") -> bool:
     #: A web ask (L-chat-826) or a named move (L-chat-1904), even as a question: both were answered in prose.
     if toolwords.named_tools(text) & {t["function"]["name"] for t in plan.offered}:
         return True
-    if text.endswith("?") or not _IMPERATIVE.match(text):
+    if text.endswith("?") or not (_IMPERATIVE.match(text) or _ON_THE_NOTEBOOK.search(text)):
         return False
     offered = {t["function"]["name"] for t in plan.offered}
     return bool(offered & _WRITE_TOOLS)
