@@ -114,7 +114,7 @@
       const band = [head ? head[3] : GAP, Math.min(innerHeight - (modal ? GAP : 0), ...foot.map((r) => r[1]))];
       //: As wide as the page (a phone's sheet), the panel has no beside: the toast goes above it, where a look tried on
       //: keeps its Apply and Cancel.
-      const on = panels().filter((r) => over(card, r));
+      const on = modal ? [] : panels().filter((r) => over(card, r));
       const at = on.length ? top(card, on, band) : inSettings(modal, card, band, top(card, keepClear(modal).filter(Boolean), band));
       if (at !== null) {
         box.dataset.placed = "1";

@@ -54,7 +54,7 @@ def test_themes_and_palettes_each_say_what_they_change():
 
 
 def test_every_card_is_drawn_from_the_looks_own_tokens():
-    for where, text in (("themes", body("renderThemePresets")), ("palettes", body("renderPaletteGrid")), ("saved", LOOKS)):
+    for where, text in (("themes", body("renderThemePresets")), ("palettes", body("buildPaletteGrid")), ("saved", LOOKS)):
         assert "miniPage(" in text, where
     for gone in ("theme-dot", "themeSwatch", "saved-look-dot"):
         assert gone not in with_pieces("settings.js") + with_pieces("settings-controls.js") and gone not in LAZY_CSS, gone
@@ -117,7 +117,7 @@ def test_a_preview_wears_the_card_and_null_puts_yours_back():
         """
         const settingsLook = {};
         const accents = [];
-        const applyAppearance = () => {}, applyThemeChoice = () => {}, applyPalette = () => {};
+        const activePalette = () => "moss", applyAppearance = () => {}, applyThemeChoice = () => {}, applyPalette = () => {};
         const appearancePref = () => "";
         const applyEffectiveAccent = () => accents.push("yours");
         const applyCustomAccent = (hex) => accents.push(hex);
@@ -131,6 +131,9 @@ def test_a_preview_wears_the_card_and_null_puts_yours_back():
         });
         """,
     )
+    # Every card wears one palette in both modes: the reader's own for dark mode is lifted while it is tried on.
+    for step in said[:-1]:
+        assert step[1].pop("palette-dark") == "", step
     assert said == [
         ["fjord", {}, "yours"], ["", {"palette": "sage"}, None], ["", {"palette": "own"}, None],
         ["", {"palette": "moss", "accent-custom": "#336699"}, "#336699"], ["", {}, "yours"],

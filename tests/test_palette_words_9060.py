@@ -1,4 +1,6 @@
-"""A palette said in words, and how much of its colour the page carries (L-ui-modernisation-8501).
+"""Source text: the shipped lexicon is run in node, and its wiring to the page is read.
+
+A palette said in words, and how much of its colour the page carries (L-ui-modernisation-8501).
 
 No model: own-palette.js holds the words, node runs the shipped file, tests/_colour_model.py measures what it makes."""
 

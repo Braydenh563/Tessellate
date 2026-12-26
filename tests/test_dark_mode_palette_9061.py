@@ -1,4 +1,6 @@
-"""One palette by day, another in dark mode (L-ui-modernisation-8501): kept, shared, reset, previewed and painted first."""
+"""Source text: the order of the paint, the keys and the stylesheet is the behaviour; each was measured in the app.
+
+One palette by day, another in dark mode (L-ui-modernisation-8501): kept, shared, reset, previewed and painted first."""
 
 from __future__ import annotations
 

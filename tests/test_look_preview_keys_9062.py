@@ -1,4 +1,6 @@
-"""A look tried on is kept or taken off by keyboard and on a phone (blind test, 2026-12-26; L-ui-modernisation-8501)."""
+"""Source text: the order of the paint, the keys and the stylesheet is the behaviour; each was measured in the app.
+
+A look tried on is kept or taken off by keyboard and on a phone (blind test, 2026-12-26; L-ui-modernisation-8501)."""
 
 from __future__ import annotations
 
