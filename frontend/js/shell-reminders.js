@@ -1260,7 +1260,7 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      label: `ph:google-logo Add to Google Calendar${reminder.google_once ? " (once, no repeat)" : /;(?:HOLIDAYS|NOTON)=/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
       run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
