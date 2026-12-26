@@ -46,7 +46,7 @@ def test_full_screen_popups_stack_above_the_page():
     from tests._layers import resolve_z, z_in
 
     full = ':root[data-fullscreen~="documents"] '
-    rules = [(names.strip(), body) for names, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", LAZY_CSS, flags=re.S))]
+    rules = [(names.strip(), body) for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", LAZY_CSS, flags=re.S))]
     stacked = [(names, body) for names, body in rules if names.count(full) > 1 and all(line.strip().startswith(full) for line in names.split(",\n"))]
     assert stacked, "the focus-mode stacking rule is gone"
     names, body = stacked[0]

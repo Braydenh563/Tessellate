@@ -1,4 +1,6 @@
-"""The app never goes back to its loading screen by itself (the owner, 2026-12-26: "sometimes the app just randomly goes
+"""Source text: a browser's worker taking over cannot be staged here; no script may listen for it.
+
+The app never goes back to its loading screen by itself (the owner, 2026-12-26: "sometimes the app just randomly goes
 to a loading screen then goes back to normal"): a service worker taking over used to load the page again."""
 
 from __future__ import annotations

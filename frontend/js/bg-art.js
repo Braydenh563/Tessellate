@@ -1155,13 +1155,13 @@
       bgArtLeaving.add(gone);
       if (!cross || !el.isConnected) { gone(); continue; }
       el.classList.add("is-leaving");
-      const fade = el.animate({ opacity: 0 }, { duration: BG_CROSS_MS, easing: "ease-in-out", fill: "forwards" });
+      const fade = el.animate({ opacity: 0 }, { duration: BG_CROSS_MS, fill: "forwards" });
       fade.finished.then(gone, gone);
     }
     if (now) for (const gone of [...bgArtLeaving]) gone();
     bgArtRetiring = [];
     const up = document.querySelectorAll(".bg-art-canvas:not(.is-leaving)");
-    if (cross) for (const el of up) el.animate({ opacity: [0] }, { duration: BG_CROSS_MS, easing: "ease-in-out", direction: "reverse" });
+    if (cross) for (const el of up) el.animate({ opacity: [0] }, { duration: BG_CROSS_MS, direction: "reverse" });
     window.BgArtKit.words?.(up[0] || null); // quiet text a shade stronger over any of them
   }
 

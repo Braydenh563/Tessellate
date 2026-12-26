@@ -1,4 +1,6 @@
-"""The animated background by a sentence (the owner, 2026-12-25: "shuffle the bg pls" had Chat stumped). Done at once
+"""Source text: one line reads that the page has a doer for each act the server names; everything else asks the app.
+
+The animated background by a sentence (the owner, 2026-12-25: "shuffle the bg pls" had Chat stumped). Done at once
 by the page, in Chat with and without a model; a note about a background is still a note."""
 
 from __future__ import annotations

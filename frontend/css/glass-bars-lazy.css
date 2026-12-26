@@ -5,12 +5,6 @@
    under 10px: page words pass right behind these words, so they have to stay a smear (`tests/test_glass_bars.py`). */
 :root:not([data-glass="off"]):not([data-contrast="on"]) {
   --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.45) * 100%), transparent);
-  /* A window holds whole pages of words over a dimmed page: more ground than a bar, and more again in the light, where
-     the dimming showed through as grey under grey words. */
-  --window-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.82) * 100%), transparent);
-  &[data-mode="dark"] {
-    --window-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.55) * 100%), transparent);
-  }
   --bar-blur: blur(max(var(--glass-blur), 10px)) saturate(140%);
 
   /* The last is a folded sidebar opened by hover or focus: it floats over the page, so it is a pane too. */
@@ -36,11 +30,16 @@
 
   /* **A window is a pane as well** (the owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like
      the settings"): dialogs and the panel beside the page, on a screen wide enough for one to float. Settings and the
-     Appearance panel follow the dials further down than this (settings-controls-lazy.css). */
+     Appearance panel follow the dials further down than this (settings-controls-lazy.css). A window holds whole pages of
+     words over a dimmed page: more ground than a bar, and more again in the light, where the dimming showed through as
+     grey under grey words. */
   @media (min-width: 600px) {
     :where(.card.modal-card, .card.space-dialog):not(.appearance-panel) {
-      background: var(--window-ground);
+      background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.82) * 100%), transparent);
       backdrop-filter: var(--bar-blur);
+    }
+    &[data-mode="dark"] :where(.card.modal-card, .card.space-dialog):not(.appearance-panel) {
+      background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.55) * 100%), transparent);
     }
   }
 
@@ -52,7 +51,8 @@
     box-shadow: none;
   }
   #tab-notes .notes-subtabs[data-scrolled="1"] {
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     box-shadow: none;
   }
 

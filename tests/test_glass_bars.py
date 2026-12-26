@@ -58,8 +58,7 @@ def test_a_strip_with_nothing_behind_it_draws_no_slab():
 def test_dialogs_are_glass_with_more_ground_than_a_bar():
     """The owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like the settings". At a bar's
     45% a light window was mid grey under grey words; 82% in the light and 55% in the dark read (Statistics, both themes)."""
-    assert "background: var(--window-ground)" in _rule(":where(.card.modal-card, .card.space-dialog)")
-    floors = re.findall(r"--window-ground:[^;]*max\(var\(--glass-opacity\), ([\d.]+)\)", RULES)
+    floors = re.findall(r":where\(\.card\.modal-card, \.card\.space-dialog\)[^{]*\{\s*background:[^;]*max\(var\(--glass-opacity\), ([\d.]+)\)", RULES)
     assert floors == ["0.82", "0.55"]
 
 

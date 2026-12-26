@@ -208,7 +208,7 @@ def _rename(question: str, history: list[dict]) -> Reading:
     return f"rename the {last.title} note to {found.group('x')}", None
 
 
-def read(question: str, history: list[dict] | None, now: datetime | None = None) -> Reading:
+def read(question: str, history: list[dict] | None, now: datetime | None = None, moves: follow_dates.Moves = follow_dates.still) -> Reading:
     """(the sentence the question stands for, the line that asks which), either or neither.
     With `now`, a day counted from or moved off the one just shown is read too (`follow_dates`)."""
     history = history or []
@@ -220,12 +220,12 @@ def read(question: str, history: list[dict] | None, now: datetime | None = None)
             return said, ask
     if now is None:
         return None, None
-    return follow_dates.read(question, history, now, shown(str(history[-1].get("answer") or "")))
+    return follow_dates.read(question, history, now, shown(str(history[-1].get("answer") or "")), moves)
 
 
-def ask(session: Session, question: str, history: list[dict] | None, now: datetime) -> str | None:
+def ask(session: Session, question: str, history: list[dict] | None, now: datetime, moves: follow_dates.Moves) -> str | None:
     """The line that asks which: a list just shown, or two live things sharing the framed one's title
     (`frame_refs`, L-chat-932). One door for the composer, which counts its imports (`test_composer_boundary`)."""
     from tessellate.ai import frame_refs
 
-    return read(question, history, now)[1] or frame_refs.ask(session, question, history)
+    return read(question, history, now, moves)[1] or frame_refs.ask(session, question, history)

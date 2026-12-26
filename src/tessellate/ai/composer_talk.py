@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, follow_items, intent, realise, slash, slash_more
+from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
 from tessellate.ai import recognise_questions
 from tessellate.ai.realise import numbered
 
@@ -285,7 +285,7 @@ def reply(session: Session, question: str, history: list[dict], today: date, *, 
     said = _clean(question).rstrip("?!. ")
     if not said:
         return None
-    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9))):
+    if asks := follow_items.ask(session, question, history, datetime.combine(today, time(9)), composer_shift.moves):
         return [{"type": "answer", "delta": asks}]
     if (again := _kind_corrected(session, said, history, today)) is not None:
         return again
@@ -359,7 +359,7 @@ def accepted_offer(question: str, history: list[dict] | None, now: datetime | No
     call the plumber"), else None. An offer with no act behind it is not guessed at.
     An instruction after a list or an act ("remove milk", "make it 6") is the act on
     what that answer showed (`follow_items`)."""
-    if history and (said := follow_items.read(question, history, now)[0]):
+    if history and (said := follow_items.read(question, history, now, composer_shift.moves)[0]):
         return said
     if not history or not is_yes(question):
         return None

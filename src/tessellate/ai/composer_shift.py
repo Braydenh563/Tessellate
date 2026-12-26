@@ -168,3 +168,9 @@ def _that_unit(text: str, previous: str, today: date) -> str | None:
 def follow(text: str, previous: str, last: dict, today: date) -> str | None:
     """The plain question `text` stands for after `previous`, or None."""
     return _shifted(text, previous, today) or _that_week(text, last, today) or _around(text, previous, today) or _that_unit(text, previous, today)
+
+
+def moves(text: str, history: list[dict], today: date) -> bool:
+    """Whether "and the day before?" moves the day the last question named ("what did I write yesterday")."""
+    turn = (history or [{}])[-1]
+    return follow(text, asked_plainly(str(turn.get("question") or "").strip()), turn, today) is not None

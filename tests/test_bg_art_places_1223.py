@@ -173,7 +173,7 @@ def test_the_choices_that_follow_reach_the_picture(live: dict) -> None:
 def test_reset_and_undo_and_the_way_to_the_screensaver_and_back(live: dict) -> None:
     seen = live["choices"]
     assert seen["reset"] == [] and seen["off"]
-    assert seen["undone"] == ["moon", "dots"]
+    assert seen["undone"] == ["moon", "dots"], seen["notices"]
     assert seen["saver"] == "moon" and seen["behind"] == ["windows", "windows"]
 
 

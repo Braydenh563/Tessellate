@@ -14,14 +14,16 @@ Every date word is read by `ai/recognise.py`: `day_apart` for the span,
 from __future__ import annotations
 
 import re
-from datetime import datetime
+from collections.abc import Callable
+from datetime import date, datetime
 
 from tessellate.core import ring_times
 from tessellate.core.calendar_words import MONTHS, day_said
-from tessellate.ai import clock_words, composer_shift, phrasing, realise, recognise
+from tessellate.ai import clock_words, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
 
 Reading = tuple[str | None, str | None]
+Moves = Callable[[str, list[dict], date], bool]
 
 _PLAIN = re.compile(r"\[([^\]]+)\]\([^)]*\)|[*_`]+")
 _FROM_NOTE = re.compile(r"\bfrom your (?P<title>.+?) note\b|\[\*\*(?P<bold>[^*\]]+)\*\*\]", re.I)
@@ -41,6 +43,10 @@ _DATED_UNTITLED = (
     "I can remind you on {day}. What should the reminder say?",
     "{day} it is. What is the reminder for?",
 )
+
+
+def still(*_: object) -> bool:
+    return False
 
 
 def _day(at: datetime, now: datetime) -> str:
@@ -123,18 +129,11 @@ def _gone(at: datetime, target: datetime, now: datetime) -> str:
     return f"That is {_day(target, now)}, counting back from {_day(at, now)}: {when}.{nearer}"
 
 
-def _moves_the_question(said: str, history: list[dict], now: datetime) -> bool:
-    """Whether "and the day before?" moves the day the last question named ("what did I write yesterday"): asked, not set."""
-    turn = (history or [{}])[-1]
-    previous = composer_shift.asked_plainly(str(turn.get("question") or "").strip())
-    return composer_shift.follow(said, previous, turn, now.date()) is not None
-
-
-def _relative(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001
+def _relative(question: str, history: list[dict], last, now: datetime, moves: Moves) -> Reading:  # noqa: ANN001
     """"remind me the day before", "and a week before that"."""
     said = " ".join(question.split())
     found = _REMIND.match(said)
-    if found is None and not (last is not None and last.kind == "reminder") and _moves_the_question(said, history, now):
+    if found is None and not (last is not None and last.kind == "reminder") and moves(said, history, now.date()):
         return None, None
     found = found or _AND_SPAN.match(said)
     rest = found.group("rest") if found else ""
@@ -145,8 +144,12 @@ def _relative(question: str, history: list[dict], last, now: datetime) -> Readin
     anchor = _anchor(history, last, now)
     if anchor is None:
         return None, None
+    return _apart_from(anchor, recognise_questions.day_apart(rest, anchor[0]), said, subject, history, now)
+
+
+def _apart_from(anchor: tuple, target: datetime, said: str, subject: str, history: list[dict], now: datetime) -> Reading:
+    """The day so far from `anchor`, as the reminder it asks for: a reminder's own words, the note's, or the subject said."""
     at, what, title, is_reminder = anchor
-    target = recognise_questions.day_apart(rest, at)
     if is_reminder:
         return f"remind me to {what} on {_day(target, now)} at {_clock(target)}", None
     if target.date() <= now.date():
@@ -178,10 +181,8 @@ def _moved(question: str, history: list[dict], last, now: datetime) -> Reading: 
     return f"move the reminder {what} to {_day(to, now)} at {_clock(to)}", None
 
 
-def read(question: str, history: list[dict], now: datetime, last) -> Reading:  # noqa: ANN001
-    """(the sentence the question stands for, the line that asks), either or neither."""
-    for reader in (_relative, _moved):
-        said, ask = reader(question, history, last, now)
-        if said or ask:
-            return said, ask
-    return None, None
+def read(question: str, history: list[dict], now: datetime, last, moves: Moves = still) -> Reading:  # noqa: ANN001
+    """(the sentence the question stands for, the line that asks), either or neither. `moves` says whether the
+    words move the day the last question named (`composer_shift.moves`): asked, not set."""
+    said, ask = _relative(question, history, last, now, moves)
+    return (said, ask) if said or ask else _moved(question, history, last, now)

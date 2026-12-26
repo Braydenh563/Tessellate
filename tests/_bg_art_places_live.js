@@ -161,6 +161,7 @@ async function choices(page) {
   await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200);
   out.reset = await page.evaluate(() => ['bg-style', 'bg-face', 'bg-mix', 'bg-turn'].filter((key) => prefs.has(key)));
   out.off = await page.evaluate(() => document.getElementById('bg-reset').disabled);
+  out.notices = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((one) => one.textContent.trim()));
   await page.evaluate(() => [...document.querySelectorAll('.toast button')].filter((one) => /Undo/.test(one.textContent)).at(-1).click()); await wait(200);
   out.undone = [await pref('bg-style'), await pref('bg-face')];
   //: The other way: the screensaver's scene behind the app.

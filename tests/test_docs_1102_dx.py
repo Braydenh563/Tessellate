@@ -130,7 +130,7 @@ def test_dx8_print_drops_the_renderers_chrome_and_keeps_blocks_whole():
     picture's note printed on paper, and a table's bar printed a page before
     the table. Print and the Word export drop the same chrome."""
     paper = (ROOT / "frontend/css/print-lazy.css").read_text(encoding="utf-8")
-    lists = re.findall(r"([^{}]+)\{\s*break-inside: avoid;", re.sub(r"/\*.*?\*/", "", paper, flags=re.S))
+    lists = re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{\s*break-inside: avoid;", re.sub(r"/\*.*?\*/", "", paper, flags=re.S))
     keep = {line.strip() for rule in lists for line in rule.split(",\n")}
     assert ".print-flow :where(img):is(img, .print-task-words > .print-box)" in keep
     for block in (".code-block", ".md-table-block", ".callout", ".md-mermaid"):

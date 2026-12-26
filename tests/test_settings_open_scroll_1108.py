@@ -1,4 +1,6 @@
-"""L-general-1108: a Settings open wrote `scroller.scrollTop = 0` on every
+"""Source text: the layout inside the press was measured in a devtools trace; here the order of its lines is kept.
+
+L-general-1108: a Settings open wrote `scroller.scrollTop = 0` on every
 pane show, which laid the just-shown window out inside the press (79 ms style
 and 17 ms layout at 4x, 2,000 notes, a devtools trace naming settings.js:136).
 The reset now runs only when the pane's scroller has moved, as read in its own

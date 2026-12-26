@@ -1,4 +1,6 @@
-"""The graph page, tried by an auditor who did not build it (2026-12-22): zoom, fit, keys and the phone.
+"""Source text: the graph's rules are canvas and CSS, measured in a browser once; what can run is run in node here.
+
+The graph page, tried by an auditor who did not build it (2026-12-22): zoom, fit, keys and the phone.
 
 The measured half (driven at 1440, 1024 and 390 on 75, 500 and 2,000 notes) is in GRAPH_PLAN; here are the
 rules behind it, read from the source or run in node."""

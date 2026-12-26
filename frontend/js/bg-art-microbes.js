@@ -105,6 +105,17 @@
     }
   }
 
+  const FORMS = ["coccus", "bacillus", "vibrio", "diatom", "amoeba", "flagellate"];
+  const MOVES = ["drift", "flock", "orbit", "lissajous", "colony"];
+  const GLOWS = ["none", "steady", "pulse"];
+  const TRAILS = ["none", "dots", "wake"];
+  const PHASE_RATE = { vibrio: 0.3, flagellate: 0.22, amoeba: 0.05 };
+  // Every body circles a home of its own, where it started. One point for a species, read from noise that is
+  // near a half most of the time, gathered them all in the middle.
+  const homeAt = (at, span, edge) => bgClamp(at, span * edge, span * (1 - edge));
+  // Out by one side, in by the other.
+  const roundEdge = (at, span) => (at < -30 ? at + span + 60 : at > span + 30 ? at - span - 60 : at);
+
   Object.assign(BG_ART_BUILDERS, {
 
     // An ecosystem grown from a name (the helixlabs idea, see bgArtGenome).
@@ -119,10 +130,6 @@
     // of typed arrays; division takes the next free slot and a death swaps
     // the last slot into its place, so nothing is allocated per frame.
     microbes(p, ctx) {
-      const FORMS = ["coccus", "bacillus", "vibrio", "diatom", "amoeba", "flagellate"];
-      const MOVES = ["drift", "flock", "orbit", "lissajous", "colony"];
-      const GLOWS = ["none", "steady", "pulse"];
-      const TRAILS = ["none", "dots", "wake"];
       const HL = 7; // wake points kept per organism
       const CELL = 80;
       let W = 0, H = 0, cap = 0, n = 0, frameNo = 0, owe = 0;
@@ -147,20 +154,13 @@
         HN[i] = 0; HH[i] = 0;
         settleAt(i, x, y);
       };
-      // **Every body has a home of its own** (owner, 2026-12-25: "congregate around the middle"). A species used to
-      // circle one point read from `bgFlowFill`, the mean of two noises, which is near a half most of the time: so
-      // near the middle of the page. A home is where the body started; `sp.cx` only sways the species about it.
-      const settleAt = (i, x, y) => {
-        HOX[i] = bgClamp(x, W * 0.04, W * 0.96);
-        HOY[i] = bgClamp(y, H * 0.06, H * 0.94);
-      };
+      const settleAt = (i, x, y) => { HOX[i] = homeAt(x, W, 0.04); HOY[i] = homeAt(y, H, 0.06); };
       const copySlot = (dst, src) => {
         for (let f = 0; f < FIELDS.length; f++) FIELDS[f][dst] = FIELDS[f][src];
         HX.copyWithin(dst * HL, src * HL, src * HL + HL);
         HY.copyWithin(dst * HL, src * HL, src * HL + HL);
       };
 
-      const PHASE_RATE = { vibrio: 0.3, flagellate: 0.22, amoeba: 0.05 };
       // The flagella of the bodies of species `si` whose opacity rounds to `q` quarters, added to the current path
       // in the quarter-pixel space (`p.quarter`, set by the frame): whole numbers, so no coordinate is boxed, and
       // the body is named by its index, so no fractional argument is passed. Two flagella while it divides.
@@ -336,13 +336,9 @@
           if (mag > lim) { dx = (dx / mag) * lim; dy = (dy / mag) * lim; }
           VX[i] += (dx - VX[i]) * 0.06;
           VY[i] += (dy - VY[i]) * 0.06;
-          let nx = x + VX[i], ny = y + VY[i];
-          const wx = nx < -30 ? W + 60 : nx > W + 30 ? -W - 60 : 0;
-          const wy = ny < -30 ? H + 60 : ny > H + 30 ? -H - 60 : 0;
-          if (wx !== 0 || wy !== 0) {
-            nx += wx; ny += wy;
-            HN[i] = 0; // a wake kept across the jump drew a line over the whole page (owner, 2026-12-25)
-          }
+          const nx = roundEdge(x + VX[i], W), ny = roundEdge(y + VY[i], H);
+          // A wake kept across the jump drew a line over the whole page (owner, 2026-12-25).
+          if (nx !== x + VX[i] || ny !== y + VY[i]) HN[i] = 0;
           X[i] = nx; Y[i] = ny;
           // A rod or a flagellate points where it swims; a round or radial body turns slowly on its own.
           if (sp.turns) {

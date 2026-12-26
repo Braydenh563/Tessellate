@@ -704,6 +704,8 @@
     });
     $("bg-reset").addEventListener("click", () => {
       const was = BG_KEYS.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+      //: One notice with one Undo: the settings' own ("Background style: wander to moon") would stack a second.
+      Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: "Background" });
       for (const key of BG_KEYS) prefs.remove(key);
       restartBackground();
       toast("The background is back to its defaults.", false, { action: ["Undo", () => { for (const [key, value] of was) prefs.set(key, value); restartBackground(); }] });

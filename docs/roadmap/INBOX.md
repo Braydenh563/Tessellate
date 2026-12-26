@@ -35,7 +35,10 @@ with its owner named in the entry.
 
 ## Open items
 
-1926. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
+1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
+    **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
+    the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
+    L-ui-modernisation-3262. N4 is fixed. N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
     N1 "cant change between models and composer now" (the sheet is empty with no server; no lasting "Composer, no model").
     N2 "these look selected?" (the Model select draws "Model: off" and "Connect a model" both as chosen).
     N3 "there is still a lot of lag" (tab switches 190 to 450 ms, an Appearance press 984 ms, the backdrop switch 678 ms,
@@ -52,6 +55,12 @@ with its owner named in the entry.
     C-E raw note numbers in prose. C-F 37 s for a word of small talk, 56 s for "what can you do?", 2 min with notes. C-G an odd
     greeting line, an empty Evidence chip, the long raw model name twice. C-H "can you also add a copy/save chat transcription
     with thinking and sources included option in chats??". C-I Stop on a model's answer writes another without the model.
+    N10 "and the glass in the graph top dock doesnt look right". N11 "transitions between tabs and subtabs need to be
+    smoother or animated in a way to hide and not have ui layout glitches". N12 "also the desktop companion still cant be
+    anything but atlas" (their build is older than the fix).
+    N13, next hub: "statistics still needs a better improvement. is this in it?" (the dashboard's Writing pace card: every
+    figure the dashboard shows belongs on the Statistics page too). N14, next hub: "the composer needs to be able to do more
+    things and needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail".
     S "the files tab and probably other pages skeleton loaders are wrong and out of date" (2026-12-25).
 1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
     (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one

@@ -391,18 +391,20 @@
   const rowPeekSource = (kind, id, label) =>
     ROW_READS[kind](id).then((row) => ({ kind, open: () => openOwnRow(kind, id), ...row, title: row.title || label }), () => null);
 
+  async function documentPeekSource(id, label) {
+    const doc = await apiJson(`/documents/${id}`).catch(() => null);
+    const type = String(doc?.file_type || "").toLowerCase();
+    const kind = type === "mmd" ? "diagram" : PROSE_TYPES.includes(type) ? "document" : "code";
+    return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
+  }
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
     const [, path, word, list, rawId] = PEEKED.exec(href) || [];
     if (!path) return null;
     const id = Number(rawId);
     if (list) return rowPeekSource(ROW_KINDS[list], id, label);
-    if (path === "docs") {
-      const doc = await apiJson(`/documents/${id}`).catch(() => null);
-      const type = String(doc?.file_type || "").toLowerCase();
-      const kind = type === "mmd" ? "diagram" : PROSE_TYPES.includes(type) ? "document" : "code";
-      return { kind, title: doc?.title || label, content: doc?.content || "", made: doc?.created_at, edited: doc?.updated_at, open: () => openDocumentFromNote(id) };
-    }
+    if (path === "docs") return documentPeekSource(id, label);
     const item = await kindLibraryItem(word, id, label);
     const kind = item?.kind === "map" || item?.kind === "file" ? item.kind : word;
     let content = item?.preview || "";

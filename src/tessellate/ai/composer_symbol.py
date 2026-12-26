@@ -45,7 +45,7 @@ def answer(ctx: Ctx) -> Reply | None:
         for asks in _ASKS:
             if (found := asks.match(text.strip())) and (char := _symbol(found["c"])):
                 #: "- what is this" is a list row or a quote being asked about, not a question about the dash.
-                if found.start("c") == 0 and char in "-*•>#–—" and not re.search(rf"\b{_KIND}\b", text, re.I):
+                if found.start("c") == 0 and char in "-*\u2022>#\u2013\u2014" and not re.search(rf"\b{_KIND}\b", text, re.I):
                     continue
                 sort = unicodedata.category(char)
                 name = unicodedata.name(char).lower()
