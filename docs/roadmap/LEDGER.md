@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 0 | 0 | 0 | 2 | 0 |
 | mindmap | 0 | 2 | 0 | 0 | 7 | 2 |
-| ui-modernisation | 0 | 13 | 4 | 0 | 23 | 17 |
+| ui-modernisation | 0 | 12 | 4 | 0 | 23 | 16 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 57 | 6 | 0 | 21 | 63 |
-| all | 0 | 127 | 15 | 1 | 106 | 142 |
+| all | 0 | 126 | 15 | 1 | 106 | 141 |
 
 ## Dispatch
 
@@ -485,7 +485,6 @@ Start with the orient skill and CLAUDE.md. Read "## Plan session briefs" at the 
 - [ ] **L-general-8553** `general` partly, M: The first dashboard frame took 2.5 s in the owner's log. From owner lag log 2026-12-24, split from L-general-6460 by w-lagrest-1226. Evidence: Longest block of a page start at 4x CPU, 1,888 notes, 1920x1080: 61 to 86 ms with a drawn companion, 425 ms first ever with 250 notes. A 2.5 s first dashboard frame is not reproduced here; no real GPU or Windows in the container Now (w-speedthree-1226): the server half of the first dashboard answers in 5.0 s from 6.3 for the whole burst (L-general-5706 has the routes); the frame itself is still not reproduced, so this stays open for a trace from the owner's PC.
 - [ ] **L-general-8555** `general` open, M: Lag: a text size press is 400 to 445 ms at 4x. From split from L-general-6850 by w-lagrest-1226, 2026-12-26. Evidence: 4x CPU, 1,888 notes, 1920x1080, Settings on Appearance with its folds open: press to painted frame 402 to 445 ms (about 100 at 1x), of it 130 ms one style pass of 1,745 elements, 45 to 76 ms layout, 70 ms the folds near the view (content-visibility puts them in a pass of their own), the rest paint. Every size on the page is in rem, so one whole pass is the least; what is left to try is fewer elements drawn behind the Settings window
 - [ ] **L-general-8556** `general` open, S: Screensaver: with two runs of its browsers at once, each start leaves about 960 nodes behind. From w-lagrest-1226, 2026-12-26. Evidence: tests/test_screensaver_1222.py::test_a_start_leaves_nothing_behind with -n 2 (two whole runs of the file's browsers at once on four cores) read 959 nodes and 29 listeners a start on c9440ff7 and 963 and 32 on this branch, in all three such runs; run once by itself it passes. Its rest part alone does not show it at 4x CPU beside ten busy loops, nor at 5x: 0 nodes a start and no waker left in atlasTailCalm.rest.wake, so it is not the waker named in the test. Next: a heap snapshot taken inside the failing run
-- [ ] **L-ui-modernisation-9500** `ui-modernisation` open, S: Notes hidden with Not this can be seen and brought back after the toast has gone. From worker w-whisper, first-time tester 2026-12-26. Evidence: frontend/js/margin-reader.js marginSavePlace: kept in the browser's prefs, forty places, no list
 - [ ] **L-whiteboard-9602** `whiteboard` open, S: A new map's notice keeps its old name, and Placed offers no Undo. From blind tester, w-stillopen 2026-12-26. Evidence: The created notice still says Untitled map 1 after the map is renamed; Placed (a note put on a map) has no Undo button, though Ctrl+Z works
 - [ ] **L-whiteboard-9600** `whiteboard` open, S: Two neighbouring map topics' add and link buttons lie over each other. From blind tester, w-stillopen 2026-12-26. Evidence: Seen at 1440 and 390 on a map of 4 branches: the template + and the link button of one topic lie over the next topic's when both are shown. Files: frontend/js/whiteboard-map-*.js, the map node's handles
 - [ ] **L-whiteboard-9601** `whiteboard` open, S: On a phone the topic toolbar hides a branch. From blind tester, w-stillopen 2026-12-26. Evidence: 390 wide, after Make them branches: the selected topic's floating toolbar stands over one new branch until the map is tapped. Placement should ask for free space as board-floats.js stand() does

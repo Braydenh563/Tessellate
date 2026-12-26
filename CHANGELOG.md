@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Margin notes hidden with Not this are listed in Settings, Learned from your notes, each with Show again.
 - A note that is only an embed is named in lists by what it embeds, not by its raw ![[ ]] mark.
 - The constellation says each category's count on a past day too, under its name.
 - Editors: a line written right to left (Arabic, Hebrew) is laid out from the right in documents, code files and note boxes, with its bullet, quote bar and indent guides on that side (L-documents-7840).
