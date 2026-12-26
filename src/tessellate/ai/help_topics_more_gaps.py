@@ -363,11 +363,12 @@ GAPS_TOPICS.append({
     "id": "document-notes",
     "keywords": ("footnote", "footnotes", "renumber footnotes", "references list", "bibliography", "citation by key", "signature block", "citation style", "apa", "harvard", "mla", "chicago", "cite a page", "reference list"),
     "body": (
-        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation by key, References and Signature block, and the command palette has the same.\n"
-        "## Footnotes and citations\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
+        "In a document, Insert (the / menu) has Footnote, Renumber footnotes, Citation, Citation by key, References and Signature block, and the command palette has the same.\n"
+        "## Footnotes\n- Footnote (Ctrl+Alt+E) puts a numbered mark after the selection and its empty text at the end.\n"
         "- It renumbers numbered footnotes in reading order. Named ones such as [^note] and anything in code are left alone.\n"
         "- Renumber footnotes does that on demand.\n"
-        "- Citation asks what to cite (a source cited here before, anything kept in the app, or words you type), then opens a form: title, authors, date, where it is, the page. It shows how the source will read.\n"
+        "## Citations\n- Citation asks what to cite: a source used here before, anything in the app, or a new one.\n"
+        "- Its form takes the title, authors, date, place and page, and shows how the source will read.\n"
         "- In Edit, press a citation or its source to change it. A clipped page fills in its author, day and site.\n"
         "- Citation by key lists keys already used and takes a new one.\n"
         "- It puts [@key] at the cursor, and an empty [@key]: line at the end if the key has no source.\n"

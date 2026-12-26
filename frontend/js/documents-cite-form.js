@@ -125,13 +125,8 @@
       const card = document.createElement("form");
       card.className = "card modal-card confirm-card prompt-card cite-card";
       card.noValidate = true;
-      const head = document.createElement("div");
-      head.className = "row confirm-head";
-      const name = document.createElement("h3");
-      name.className = "confirm-title";
-      name.textContent = title;
-      name.id = named;
-      head.append(name);
+      const head = dialogHead(title, () => close(null));
+      head.querySelector(".dialog-head-title").id = named;
 
       let kind = kindOf(start);
       const it = {
@@ -186,14 +181,20 @@
         if (dateIn(it.date.input.value) === null) return refuse(it.date, "Type a year, or a day such as 4 March 2020");
         close({ facts, page: cited(), style: picked.value });
       };
-      const { close, open: show } = dialogLife(overlay, resolve, { leave: null });
+      //: A form left by Escape or a press outside is kept, and the next new source starts from it.
+      const done = (answer) => {
+        const facts = read();
+        open.left = !answer && (facts.title || facts.authors.length) && Engine.write(facts) !== Engine.write(start) ? facts : null;
+        resolve(answer);
+      };
+      const { close, open: show } = dialogLife(overlay, done, { leave: null });
       const kinds = promptSegmentField({ label: "", options: KINDS.map((one) => ({ value: one.id, label: one.name })) }, "Kind of source", kind, (value) => {
         kind = value;
         paint();
       });
       const grid = document.createElement("div");
       grid.className = "cite-fields";
-      grid.append(...[it.title, it.authors, it.date, it.where, it.detail, it.url, ...(citing ? [it.page] : [])].map((one) => one.label));
+      grid.append(...[it.title, it.authors, it.date, it.where, it.url, it.detail, ...(citing ? [it.page] : [])].map((one) => one.label));
       for (const one of [it.title, it.authors, it.url]) one.label.classList.add("is-wide");
       const actions = document.createElement("div");
       actions.className = "row confirm-actions";
@@ -207,6 +208,8 @@
         accept();
       });
       card.addEventListener("input", paint);
+      //: The app's own dropdown over the select says "change" and never "input".
+      picked.addEventListener("change", paint);
       card.append(head, kinds, grid, preview, actions);
       overlay.append(card);
       paint();
@@ -237,13 +240,15 @@
     const typed = (term) => [
       ...[...lines.values()].filter((line) => line.said.toLowerCase().includes(term.toLowerCase())).slice(0, 5)
         .map((line) => ({ icon: "ph:quotes", label: (entries.get(line.key) || line.said).replace(/[*<>]/g, ""), about: "Cited in this document", value: { kind: "cited", key: line.key } })),
-      ...(term ? [{ icon: /^https?:\/\//i.test(term) ? "ph:globe" : "ph:plus", label: term, about: "A new source", value: { kind: "typed", text: term } }] : []),
+      term
+        ? { icon: /^https?:\/\//i.test(term) ? "ph:globe" : "ph:plus", label: term, about: "A new source", value: { kind: "typed", text: term } }
+        : { icon: "ph:plus", label: "A new source", about: "Type its title, authors and date", value: { kind: "typed", text: "" } },
     ];
     const chosen = await pickLibraryItemDialog("Cite a source", { all: true, typed });
     if (!chosen) return;
     const again = chosen.kind === "cited" ? lines.get(chosen.key) : null;
     const source = again ? again.said : chosen.kind === "typed" ? chosen.text : pickLibraryItemDialog.markdown(chosen);
-    const facts = factsOf(source, chosen.row?.content ? propsOf(chosen.row.content) : {});
+    const facts = (!source && open.left) || factsOf(source, chosen.row?.content ? propsOf(chosen.row.content) : {});
     const answer = await open(facts, { title: "Cite a source", confirm: "Cite", style: Engine.styleOf(text).id });
     if (!answer) return;
     let next;
@@ -281,5 +286,5 @@
     restyle(answer.style);
   }
 
-  window.docCiteForm = { KINDS, cite, edit, factsOf, keyFor, open, told };
+  docCite.source = { KINDS, cite, edit, factsOf, keyFor, open, told };
 })();

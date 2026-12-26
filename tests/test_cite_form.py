@@ -84,3 +84,14 @@ def test_a_written_source_opens_as_it_was_saved() -> None:
 def test_a_citation_in_words_stands_before_the_full_stop(text: str, at: int, style: str, made: str) -> None:
     got = _js(f"placed({json.dumps(text)}, {at}, {json.dumps(style)})")
     assert got["text"][: got["at"]] + "^" + got["text"][got["at"] :] == made
+
+
+def test_what_a_tester_who_had_never_seen_the_form_ran_into() -> None:
+    form = (JS / "documents-cite-form.js").read_text(encoding="utf-8")
+    #: The dropdown over the select says "change" alone, so the preview stayed on the last style.
+    assert 'picked.addEventListener("change", paint)' in form
+    #: A new source is on offer before a word is typed, and a form left by Escape is not lost.
+    assert 'label: "A new source"' in form
+    assert "open.left = !answer" in form and "(!source && open.left)" in form
+    commands = (JS / "documents-commands.js").read_text(encoding="utf-8")
+    assert 'label: "Cite a source"' in commands

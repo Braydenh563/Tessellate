@@ -231,7 +231,7 @@
   //: The form for a source (documents-cite-form.js), fetched the first time one is opened.
   async function form(then) {
     if (!(await lazyScript("/js/documents-cite-form.js"))) return toast("The form could not be loaded.", true, { action: ["Try again", () => form(then)] });
-    return then(window.docCiteForm);
+    return then(docCite.source);
   }
 
   const edit = (key, from = -1) => form((it) => it.edit(key, from));

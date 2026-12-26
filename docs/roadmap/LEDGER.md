@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
 | chat | 0 | 41 | 0 | 1 | 21 | 41 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
-| documents | 0 | 6 | 0 | 0 | 2 | 6 |
+| documents | 0 | 8 | 0 | 0 | 2 | 8 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 67 | 3 | 0 | 21 | 70 |
-| all | 0 | 166 | 10 | 1 | 106 | 176 |
+| all | 0 | 168 | 10 | 1 | 106 | 178 |
 
 ## Dispatch
 
@@ -110,6 +110,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-documents-9600** `documents` open, M: Citing a saved link fills in only its name and address: keep the author, day and site its page names (additive Bookmark column), as a clipped note already does. From free roam opus5, 2026-12-26. Evidence: routes_bookmarks.py _fetch keeps title, text and picture and drops webclip.extract's facts
 - [ ] **L-documents-9601** `documents` open, S: The source form does not read a pasted BibTeX or RIS entry, nor fill from a DOI. From free roam opus5, 2026-12-26. Evidence: documents-cite-form.js factsOf reads one line only
 - [ ] **L-documents-9602** `documents` open, S: A Word file's reference list has no hanging indent. From free roam opus5, 2026-12-26. Evidence: documents-word.js writes the list as plain paragraphs
+- [ ] **L-documents-9603** `documents` open, S: Edit shows a styled document's sources in the order they were cited, and Read in alphabetical order. From free roam opus5, 2026-12-26, two blind testers. Evidence: documents-cite.js draws each [@key]: line where it stands; Read, print and Word sort theirs
+- [ ] **L-documents-9604** `documents` open, S: The document toolbar has no visible way to cite a source. From free roam opus5, 2026-12-26, two blind testers. Evidence: both testers looked for a Cite button and guessed /cit; it is in the slash menu and the command palette only
 
 ## mindmap
 - [ ] **L-mindmap-36** `mindmap` blocked-hardware, M: Map pick-up at 500 topics under 50 ms: trace recalc and hit tests on the first move. From BACKLOG audit 2026-12-19, BL-11-14, area performance, impact 2. Evidence: Measured 72 to 92 ms after two attempts; L-mindmap-26 not open Traced 2026-12-20 (500 topics, unthrottled): single pick-up median 116 ms, branch 61 ms; first move about 56 ms main thread: d3 handler 19 ms (wbMapEdgeContext 3.2, rigidEdge 2.4 to 5, querySelectorAll 4, getBoundingClientRect 2.6), drag hit test forcing 14.4 ms (style 3, layout 3, prepaint 7), paint 6, layerize 6.6, commit 6; will-change: translate on #wb-html-layer made no difference. Worker graph9 2026-12-21: not attempted; needs a measured 4x trace loop with repeated failed attempts behind it, and no change was made (boot bytes at 0 headroom unchanged). Worker graph10 2026-12-21: not reached (context limit after the graph and boot traces); no change. Worker graph11 2026-12-21: mapperf booked the hover onto the topic with the press and first move (hover 14 to 23 ms at 500 topics, 1x); now its own step, as the pan's is. After: branch pick-up 37 to 49 ms over 5 runs (under 50); the first single pick-up 47 to 111 ms (median 70), the first drag after the open, so first-use costs (cold code, first style of the drag classes, idle warms) land in it. Press plus first move profiled: JS about 25 ms, none over 4 ms (wbMapBranchDragOrigin 9.6 incl. wbCaptureBulkMoveOrigin 8.6, wbMapEdgeContext 3.7); the rest is hit tests (9 ms traced), style, prepaint and paint of the 500-topic DOM. Next: trace the first single pick-up against a second one on the same board to name the first-use cost. Worker visual2 2026-12-21: at 500 topics 1x after the L-mindmap-49 cuts, pick-up drag 118/108 ms, branch 55/63 (2 runs); a trace of the drag's first step has main thread 70 ms: JS 20, Layerize 20, LayoutView::HitTest 13, paint 6, style 5. The JS is no longer the bulk; the layerize and hit test of 500 topics are the renderer's, measured on a software raster here, so the under-50 ms target needs a reading on the owner's hardware. Checked 2026-12-21 (w-hw-rest): not doable here; it needs a real GPU raster; Chromium here is software-rasterised (drawImage and layerize cost differ by an order), so a number measured here cannot decide the row.
