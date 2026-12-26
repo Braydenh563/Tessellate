@@ -53,6 +53,7 @@ def deictic_day(word: str, written: date) -> date:
 HOLIDAYS = {
     "christmas": (12, 25), "christmas day": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
     "new year's day": (1, 1), "new years day": (1, 1), "new year day": (1, 1), "new year's eve": (12, 31), "new years eve": (12, 31),
+    "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14),
 }
 
 
