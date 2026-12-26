@@ -6859,7 +6859,7 @@ select {
    so the tick stood on a line of its own over the title: 86px a row, half of
    it an empty box (measured 44x44 at 390). Its target stays whole and draws a
    1.25rem box in it, as the Reminders list's does (reminders-lazy.css). */
-.dash-list li:has(> .dash-check) {
+.dash-list li:has(> :is(.dash-check, .date-ahead-mark)) {
   display: flex;
   align-items: center;
   padding: 0 var(--space-2) 0 0;
@@ -6890,7 +6890,7 @@ select {
   background: var(--accent);
   border-color: var(--accent);
 }
-.dash-list li > .dash-check + .dash-list-text {
+.dash-list li > :is(.dash-check, .date-ahead-mark) + .dash-list-text {
   flex: 1 1 0;
   justify-content: center;
   min-height: var(--target-min);
@@ -6907,4 +6907,5 @@ select {
 .dash-list li > .date-ahead-mark {
   --inset: calc((var(--target-min) - 2.75rem) / 2);
   margin-inline: var(--inset) calc(var(--inset) + var(--space-1));
+  align-self: center;
 }

@@ -69,7 +69,7 @@
     const open = () => openThing("note", date.entry_id);
     //: A one-line note is its own name: said twice it only made the row longer.
     const same = date.note_title.toLowerCase().includes(date.text.toLowerCase());
-    const note = chip(`${thingIcon("note")} ${same ? "Open the note" : date.note_title}`, "link", open);
+    const note = chip(same ? "Open the note" : `Note: ${date.note_title}`, "link", open);
     note.title = `Open “${date.note_title}”`;
     facts.append(Object.assign(document.createElement("span"), { className: "entry-date", textContent: when(date) }), note);
     main.append(words, facts);
