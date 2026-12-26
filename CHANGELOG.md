@@ -18,6 +18,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
+- Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
+- Starting up no longer re-checks the whole search index before the app is ready: on 2,000 notes the database opens in about 55 ms instead of 550, and the check (now about 140 ms) runs behind the lock screen. The route modules no longer nest the app's start-up 146 deep (under 1 ms back).
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).

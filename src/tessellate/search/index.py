@@ -960,14 +960,23 @@ def reconcile_filed(session: Session) -> bool:
 
     if _table_missing(session):
         return False
+    from tessellate.core.database import Entry
+
     connection, stale = session.connection(), []
     for model in Filed.__subclasses__():
-        for obj in session.scalars(select(model).where(model.tags.not_in(("", "[]")) | model.properties.not_in(("", "{}")))):
+        filed = session.scalars(select(model).where(model.tags.not_in(("", "[]")) | model.properties.not_in(("", "{}")))).all()
+        #: A file's row asks its note; held here, they are one read rather than one each.
+        owners = {i for obj in filed if (i := getattr(obj, "entry_id", None)) is not None}
+        notes = session.scalars(select(Entry).where(Entry.id.in_(owners))).all() if owners else []
+        for obj in filed:
             for source in _BY_MODEL.get(model, ()):
                 row = source.read(obj)
+                if row is None:
+                    continue
                 held = connection.exec_driver_sql("SELECT tags, body FROM search_rows WHERE rowid = ?", (_rowid(source, obj.id),)).first()
-                if row is not None and (held is None or tuple(held) != (row.tags, row.body)):
+                if held is None or tuple(held) != (row.tags, row.body):
                     stale.append((source, obj.id, row))
+        del notes  # until here the session's identity map may not drop them
     _write_many(connection, stale)
     return bool(stale)
 
@@ -985,20 +994,36 @@ def reconcile_note_files(session: Session) -> bool:
     from tessellate.core.database import Entry
 
     connection = session.connection()
-    owners = [int(i) for (i,) in connection.exec_driver_sql(
-        "SELECT DISTINCT entry_id FROM attachments WHERE coalesce(caption, '') != '' OR coalesce(ocr_text, '') != '' "
-        "OR coalesce(vision_ocr_text, '') != '' OR id IN (SELECT source_id FROM page_reads WHERE kind = 'attachment')"
-    ).all()]
     source = _SOURCES["notes"]
     changed = bool(bare)
-    for owner in owners:
+    for owner in _notes_missing_file_words(connection, source):
         entry = session.get(Entry, owner)
         row = source.read(entry) if entry is not None else None
         held = connection.exec_driver_sql("SELECT body FROM search_rows WHERE rowid = ?", (_rowid(source, owner),)).first()
+        #: Compared still: words past `FILE_WORDS_CAP` are never in the row, and are no reason to write it.
         if row is not None and held is not None and held[0] != row.body:
             _write(connection, source, owner, row)
             changed = True
     return changed
+
+
+def _notes_missing_file_words(connection, source: Source) -> list[int]:  # noqa: ANN001
+    """The notes whose row lacks a reading one of their files holds, asked in one query: reading every note
+    with a file to compare it cost 196 ms of each start on 500 of them (L-general-7503)."""
+    def lacks(column: str) -> str:
+        word = f"trim(coalesce({column}, ''), char(9, 10, 13, 32))"
+        return f"({word} != '' AND instr(r.body, {word}) = 0)"
+
+    of_file = " OR ".join(map(lacks, ("a.caption", "a.ocr_text", "a.vision_ocr_text")))
+    of_page = " OR ".join(map(lacks, ("p.text", "p.caption")))
+    return [
+        int(i)
+        for (i,) in connection.exec_driver_sql(
+            "SELECT DISTINCT a.entry_id FROM attachments a JOIN search_rows r ON r.rowid = a.entry_id + ? "  # noqa: S608  # fixed names
+            f"WHERE {of_file} OR EXISTS (SELECT 1 FROM page_reads p WHERE p.kind = 'attachment' AND p.source_id = a.id AND ({of_page}))",
+            (source.slot * SLOT_STRIDE,),
+        ).all()
+    ]
 
 
 def reconcile_private_files(session: Session) -> bool:
