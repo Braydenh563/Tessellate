@@ -39,7 +39,7 @@
       const parent = index.byId.get(d.parent_id);
       if (parent) parentBox = `${parent.x}:${parent.width ?? ""}:${d.x}`;
     }
-    return `${base}|${d.data?.sized ? d.height : ""}|${wbMapLabel(d)}|${ctx.colors?.get(d.id) || ""}` +
+    return `${base}|${d.data?.sized ? d.height : ""}|${wbMapLabel(d)}|${ctx.colors?.get(d.id) || wbMapCache.accentInk}` +
       `|${children}|${buried}|${d.parent_id ?? ""}|${parentBox}|${ctx.layout}|${d._bl || ""}|${ctx.theme}` +
       `|${ctx.fills?.get(d.id) ?? ""}|${wbMapLevelOf(d) ?? ""}` +
       //: The tasks under it (MINDMAP_PLAN.md decision 15): a child ticked

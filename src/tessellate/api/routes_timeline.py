@@ -41,10 +41,13 @@ from tessellate.repo import goals as goals_repo
 from tessellate.api import timeline_photos, timeline_repeats
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
+from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.documents import Document
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
+from tessellate.entry import manager_purge
 from tessellate.entry import manager_text
+from tessellate.entry.holds import holds
 from tessellate.entry import properties as note_properties
 
 from tessellate.api.timeline_bands import _bands, _clip
@@ -178,6 +181,7 @@ def _place_notes(
     links: dict,
     meetings: dict | None = None,
     every: dict | None = None,
+    held: dict | None = None,
 ) -> None:
     """One feed row per note, placed by the date the note is *about*.
 
@@ -221,6 +225,7 @@ def _place_notes(
             when = {"at": at.isoformat()}
         placed.append(
             {
+                **_holds_field(entry, text, held),
                 "id": entry.id,
                 #: **Identity across four kinds.** Note 3 and document 3 are
                 #: two different things, and a view that keys its rows, its
@@ -259,6 +264,19 @@ def _place_notes(
                 "preview": _clip(text),
             }
         )
+
+
+def _holds_of(session: Session, entries: list) -> tuple[dict, set]:
+    """What `_holds_field` reads for a page: its notes' attachments and which pictures are sketches, a query each."""
+    attachments = manager_purge.attachments_for_entries_bulk(session, [entry.id for entry in entries])
+    return attachments, uploads_repo.sketches_shown(session, (entry.content for entry in entries))
+
+
+def _holds_field(entry, text: str, held: tuple[dict, set] | None) -> dict:  # noqa: ANN001
+    """What a row with no other words says it holds (`entry/holds.py`), left off when nothing; never a private note's."""
+    attachments, sketches = held or ({}, set())
+    said = "" if entry.is_private else holds(text, attachments.get(entry.id, []), sketches)
+    return {"holds": said} if said else {}
 
 
 def _also_on(every: dict | None, entry_id: int, when: dict) -> list[str]:
@@ -716,7 +734,7 @@ def _placed_rows(session: Session, entries: list, documents_found: list, reminde
     links = manager.links_count_bulk(session, [entry.id for entry in entries])
 
     placed: list[dict] = []
-    _place_notes(entries, placed, scale, resolved, categories, spaces, links, meetings, every)
+    _place_notes(entries, placed, scale, resolved, categories, spaces, links, meetings, every, _holds_of(session, entries))
 
     _place_documents(documents_found, placed, scale, spaces)
     _place_reminders(session, reminders_found, placed, scale, spaces)

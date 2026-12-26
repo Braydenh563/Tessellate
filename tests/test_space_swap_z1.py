@@ -261,7 +261,7 @@ const ctx = {
   __activePane: "",
   document: {
     body: { dataset: { tab: "notes" } },
-    querySelectorAll: () => ctx.__dialogs,
+    querySelectorAll: (sel) => (sel === "[data-arrived]" ? [] : ctx.__dialogs),
     dispatchEvent: (event) => { if (event.detail) events.push(event); log.push(["event", event.type, event.detail?.id, event.detail?.from]); },
   },
   __dialogs: [],
@@ -303,7 +303,7 @@ const ctx = {
   loadConversationList: async () => { log.push(["loadConversationList", ctx.activeSpaceId()]); },
   pollReminders: () => { log.push(["pollReminders", ctx.activeSpaceId()]); },
   refreshActiveTab: async () => { log.push(["refreshActiveTab", ctx.activeSpaceId()]); },
-  pageArrives: { anew() {} }, //: which pages arrive again: tests/test_page_arrival_1222.py
+  pageArrives: {}, //: which pages arrive again: tests/test_page_arrival_1222.py
   undoStack: [{ label: "kept" }], objTray: [{ id: 1 }],
 };
 ctx.window = ctx;

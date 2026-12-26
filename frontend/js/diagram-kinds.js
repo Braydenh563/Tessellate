@@ -862,9 +862,9 @@
       );
     } else if (n.type === "b") items.push(...(n.kw === "rect" ? [{ label: "ph:palette Colour…", group: "edit", run: () => openSheet({ label: "Colour of the highlight", sub: "Tints the steps inside. Pale blue is the default.", name: "diagram-colour", build: (card, close) => {
       card.classList.add("swatch-card");
-      card.append(swatchPicker({ label: "Colour", value: null, onChange: () => {}, onChoose: (key) => {
+      card.append(swatchPicker({ label: "Colour", value: null, custom: true, onChange: () => {}, onChoose: (key) => {
         close();
-        const [r, g, b] = key ? CATEGORY_PALETTE[key].slice(1).match(/\w\w/g).map((x) => parseInt(x, 16)) : [191, 223, 255];
+        const [r, g, b] = key ? (CATEGORY_PALETTE[key] || key).slice(1).match(/\w\w/g).map((x) => parseInt(x, 16)) : [191, 223, 255];
         n.text = `rgba(${r}, ${g}, ${b}, ${key ? 0.3 : 1})`;
         say(`Highlight is now ${key || "pale blue"}.`);
       }, none: "Pale blue" }));

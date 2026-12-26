@@ -44,6 +44,8 @@ TODAY = date(2026, 11, 9)
         ("address book", "contact", ""),
         ("what are my bookmarks", "bookmark", ""),
         ("show me the saved links", "bookmark", ""),
+        #: Answered with the app's help page for Bookmarks (audit 1222).
+        ("what's in my bookmarks", "bookmark", ""),
     ],
 )
 def test_a_kind_and_its_subject_are_read(typed, kind, subject):

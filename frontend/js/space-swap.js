@@ -313,7 +313,8 @@
       if (node && !node.closest(`#tab-${active}`)) node.replaceChildren();
     }
     //: A page drawn in the old space arrives again as a first visit does (`pageArrives`), whole, not filling itself in view.
-    pageArrives.anew();
+    //: What was drawn for the space before arrives again as a first visit does.
+    for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived;
     const arrival = seen && pageArrives($(`tab-${active}`), null, { shown: seen });
     renderSpaceMenu();
     updateCaptureSpaceLabel();

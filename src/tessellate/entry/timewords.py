@@ -333,6 +333,12 @@ _CLOCK_AFTER = lazy_compile(
     rf"(?P<h>\d{{1,2}})(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:]))",
     re.IGNORECASE,
 )
+#: "Saturday 9 January at The Crown, 7pm": where it is, then when. Only a clock that says it is one, and none between.
+_CLOCK_PAST_PLACE = lazy_compile(
+    rf"^,? (?:at|in) [^,.;:!?\n\d]{{2,50}}(?:,\s*(?:at\s+)?|\s+at\s+)"
+    rf"(?P<h>\d{{1,2}})(?=:\d|\s*[ap]\.?m)(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?(?![\w:])",
+    re.IGNORECASE,
+)
 _CLOCK_BEFORE = lazy_compile(
     rf"(?:\b(?:at|by|around|from)\s*|@\s*)?(?:\b{_CLOCK_WORDS}|\b"
     rf"(?P<h>\d{{1,2}})(?::(?P<m>\d{{2}}))?\s*(?P<ap>{_MERIDIEM})?)\s+$",
@@ -374,6 +380,9 @@ def _with_clock(text: str, span: tuple[int, int], mention: Mention) -> tuple[tup
         if at is not None:
             start -= len(before.group(0))
             return (start, end), Mention(text[start:end].strip(), mention.at, MINUTE, at)
+    placed = _CLOCK_PAST_PLACE.match(text[end:end + 80])
+    if placed and mention.until is None and (at := _clock(placed, evening)):
+        return span, Mention(mention.phrase, mention.at, MINUTE, at)
     return span, mention
 
 

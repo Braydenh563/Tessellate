@@ -185,3 +185,27 @@ def test_is_linked_trusts_the_servers_word_on_a_clipped_row():
         {"id": 5, "content": "A light row", "tags": [], "links": [], "links_total": 2, "trimmed": True},
     ]
     assert _matches(rows, "is:linked", None, ["linked"]) == [1, 2, 5]
+
+
+@needs_node
+def test_the_shouted_not_and_or_are_operators():
+    """Audit 1222 a1: the Guide says so, and Find anything reads them; the box took them for words."""
+    rows = [
+        {"id": 1, "content": "harbor stripe", "tags": [], "content_truncated": False},
+        {"id": 2, "content": "lisbon trip", "tags": [], "content_truncated": False},
+        {"id": 3, "content": "stripe only", "tags": [], "content_truncated": False},
+    ]
+    assert _matches(rows, "harbor OR lisbon", []) == [1, 2]
+    assert _matches(rows, "harbor | lisbon", []) == [1, 2]
+    assert _matches(rows, "NOT harbor stripe", []) == [3]
+    #: Lowercase "or" and "not" are words people write.
+    assert _matches(rows, "harbor or lisbon", []) == []
+
+
+def test_the_server_half_reads_or_and_not(session):
+    from tessellate.entry import manager
+    from tessellate.search import literal
+
+    one, two, three = (manager.create_entry(session, text).id for text in ("harbor stripe", "lisbon trip", "stripe only"))
+    assert literal.match_ids(session, "harbor OR lisbon") == [one, two]
+    assert literal.match_ids(session, "NOT harbor stripe") == [three]
