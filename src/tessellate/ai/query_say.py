@@ -105,7 +105,7 @@ def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
 
 #: One thing's field told in a sentence, by the field or by its type; the rest are told by `_Teller.fact`.
 _FACTS = {
-    **dict.fromkeys(("phone", "email", "address", "link"), "{name}'s {what} is {said}."), **dict.fromkeys(("category", "space", "folder", "group_name"), "{name} is in {said}."), **dict.fromkeys(("mime", "file_type"), "{name} is {a} {said} file."),
+    **dict.fromkeys(("title", "name"), "It is called {name}."), **dict.fromkeys(("phone", "email", "address", "link"), "{name}'s {what} is {said}."), **dict.fromkeys(("category", "space", "folder", "group_name"), "{name} is in {said}."), **dict.fromkeys(("mime", "file_type"), "{name} is {a} {said} file."),
     "description": "{name}: {said}.", "target_date": "{name} is due {said}.", "updated_at": "{name} was last changed on {said}.", "done_at": "{name} was finished on {said}.", **dict.fromkeys(("last_opened_at", "opened_at"), "{name} was last opened on {said}."),
     "ms": "{name} is {said} long.", "bytes": "{name} is {said}.", "access_count": "You have opened {name} {said} time{s}.", "note": "{name} is in the note {said}.", "location": "{name} is at {said}.", "priority": "{name} is {said} priority.", "birthday": "{name}'s birthday is {said}.",
 }

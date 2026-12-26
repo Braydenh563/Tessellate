@@ -489,11 +489,8 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     "Brief me" writes the briefing here, in the chat, where it is stored with the conversation (L-chat-870)."""
     if briefing.asked(req.question or "") and not follow:
         return [{"type": "answer", "delta": briefing.on_request(req.session, user_now(deps.get_config()))}]
-    if study_review.asked(req.question or "") and not follow:
-        now = user_now(deps.get_config())
-        #: No saved set due: "what should I review today" is the note an exam of theirs is on.
-        advised = None if study_review.due(req.session, now.date()) else chat_extra.composer_kinds.history_or_advice(req.session, req.question or "", now.replace(tzinfo=None))
-        return advised or study_review.events(req.session, now.date())
+    if study_review.asked(req.question or "") and not follow and (due := study_review.events(req.session, user_now(deps.get_config()).date(), req.question or "")) is not None:
+        return due
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz

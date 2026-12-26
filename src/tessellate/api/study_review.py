@@ -104,11 +104,19 @@ def _cards_line(session: Session) -> str:
     return f"{count} review card{'' if count == 1 else 's'} from your notes {'is' if count == 1 else 'are'} due too: open the command palette, Review due cards."
 
 
-def events(session: Session, today: date) -> list[dict]:
-    """The queue as the turn's answer, each due set's start line as a chip."""
+#: "What should I review today" asks what is worth going over, which the notes answer where no set is saved;
+#: "what's due for review" asks for the queue.
+_WORTH_IT = re.compile(r"\bshould i\b", re.I)
+
+
+def events(session: Session, today: date, question: str = "") -> list[dict] | None:
+    """The queue as the turn's answer, each due set's start line as a chip. None where nothing is kept to review and
+    the question is of more than the queue."""
     every = _sets(session)
     rows = [row for row in every if row[0] <= today]
     cards = _cards_line(session)
+    if not every and not cards and _WORTH_IT.search(question):
+        return None
     if not rows:
         if every:
             day, _, name, _ = every[0]
