@@ -288,7 +288,7 @@
                 : s.pinned ? `Ready to download (${s.platform}).`
                   : `No download is named for ${s.platform} yet. Fill in ${s.manifest} (the first press of Download makes it).`;
           const buttons = [];
-          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program the release file names, and check its hash", () => engine("download"), false));
+          if (!s.downloaded) buttons.push(smallButton("Download", "Fetch the program the release file names, and check it arrived unchanged", () => engine("download"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Start", "Run it on the model file above", () => engine("start"), false));
           if (s.running) buttons.push(smallButton("Stop", "Stop the program", () => engine("stop"), false));
           if (s.downloaded && !s.running) buttons.push(smallButton("Remove", "Delete the downloaded program", () => engine("remove")));
@@ -383,7 +383,7 @@
   $("bench-run")?.addEventListener("click", runModelBench);
   $("bench-stop")?.addEventListener("click", () => {
     apiJson("/models/bench/stop", { method: "POST" })
-      .catch((error) => toast(error.message || voiceLine("failed", "stop the bench"), true))
+      .catch((error) => toast(error.message || voiceLine("failed", "stop the test"), true))
       .finally(renderModelBench);
   });
 

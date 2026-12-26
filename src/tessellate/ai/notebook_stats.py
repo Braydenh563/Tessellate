@@ -45,7 +45,8 @@ from sqlalchemy.orm import Session, aliased
 from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
-from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
+from tessellate.ai.notebook_filters import _tags_of
+from tessellate.ai.stat_answer import StatAnswer, _plural, _visible
 from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, utcnow
 from tessellate.entry import manager

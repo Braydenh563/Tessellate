@@ -630,10 +630,10 @@
       line,
       support.by_model === false
         ? "ph:info Most of this is how the app read your pictures; no model wrote any of it."
-        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing, treat it as a draft."
+        : !supported ? "ph:warning None of this comes from your notes. It is the model's own writing. Treat it as a draft."
         : `ph:warning Only ${supported} of ${sentences} sentences here ` +
             `${supported === 1 ? "comes" : "come"} from your notes. ` +
-            "The rest is the model's own writing, treat it as a draft."
+            "The rest is the model's own writing. Treat it as a draft."
     );
     first.parentElement.insertBefore(line, first);
   }

@@ -68,7 +68,7 @@ MCP_LINKS: dict = {
         "- Categories and Tags limit it to those notes only; Revoke stops it.\n"
         "- An app such as claude.ai can sign in with OAuth, waiting under Waiting to sign in.\n"
         "- From any signed-in device, check the short code, press Approve and type your password.\n"
-        "- The link works only on this computer unless LAN mode is on, and nothing is sent anywhere else.\n"
+        "- It works only on this computer unless other devices are allowed, and nothing goes elsewhere.\n"
         "- An agent with a shell and no MCP client can run tessellate tool NAME --json.\n"
         "- Copy skill copies a SKILL.md for it."
     ),
@@ -112,7 +112,7 @@ LLAMA_ENGINE: dict = {
     "badge": {"label": "Models", "section": "models"},
     "body": (
         "{keys:palette}, Local engine llama-server: Download fetches llama.cpp's server once.\n"
-        "- It comes from the address your release file names, kept only if its hash matches.\n"
+        "- It comes from the address your release file names, kept only if it checks out.\n"
         "- Nothing downloads without that file, and the Offline lock refuses it.\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),

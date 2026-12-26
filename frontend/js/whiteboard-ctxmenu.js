@@ -257,7 +257,7 @@
         if (!WB_MAP_REFERENCE_KINDS.has(mapNode.kind)) {
           sub(mapNode.data?.image ? "Change this topic's picture…" : "Put a picture in this topic…",
             "An image from this computer", () => wbMapEditPicture(mapNode));
-          sub("Put a picture from a link…", "An address; fetched here and kept with the board", () => wbMapLazy.imageFromLink(mapNode));
+          sub("Put a picture from a link…", "A web address. The picture is downloaded and kept with the board", () => wbMapLazy.imageFromLink(mapNode));
           if (mapNode.data?.image) {
             sub("Take the picture out of this topic", "The upload stays in the library", () =>
               wbMapRemovePicture(mapNode)

@@ -100,8 +100,8 @@
         : {
             label: entry.is_private ? "ph:lock-open Make readable" : "ph:lock Make private",
             title: entry.is_private
-              ? "Decrypt: search and Atlas can use it"
-              : "Encrypt, and keep out of search",
+              ? "Search and Atlas can use it again"
+              : "Lock it, and keep it out of search",
             run: () => toggleEntryPrivacy(entry),
           },
       {
@@ -214,7 +214,7 @@
       //: every act the AI does, so Similar, Add context (Atlas may refile it) and
       //: Continue thought live here, not in Connect or Add.
       { label: "ph:approximate-equals Similar notes", run: () => toggleRelated(entry) },
-      { label: "ph:plus Add context", title: "Append detail: Atlas may refile it",
+      { label: "ph:plus Add context", title: "Add detail. Atlas may refile it",
         run: () => {
           inlineAction = inlineActionIs(entry.id, "context") ? null : { id: entry.id, kind: "context" };
           renderEntries();
@@ -556,11 +556,11 @@
     if (makingPrivate) {
       const ok = (await confirmDialog(
         "Make this note private?\n\n" +
-          "It gets encrypted with a key derived from your password, so it stays " +
-          "unreadable in the database, in backups, and to anyone without that " +
+          "It is locked with your password, so it stays " +
+          "unreadable on disk, in backups, and to anyone without that " +
           "password.\n\n" +
           "It also stops appearing in search and stops being given to Atlas.\n\n" +
-          "There is no recovery: if you forget your password this note is gone."
+          "If you forget your password, only a recovery key opens this note again."
       ));
       if (!ok) return;
     }
@@ -576,7 +576,7 @@
         await refreshEntries([entry.id]);
       };
       pushUndo(makingPrivate ? "Made a note private" : "Made a note readable", setPrivacy(!makingPrivate), setPrivacy(makingPrivate));
-      toast(makingPrivate ? "Note encrypted." : "Note is readable again.");
+      toast(makingPrivate ? "Note made private." : "Note is readable again.");
       await refreshEntries([entry.id]);
       if (makingPrivate) await offerFreshBackup(entry.created_at);
     } catch (error) {
