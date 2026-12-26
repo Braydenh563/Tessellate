@@ -30,7 +30,6 @@ NEEDS_NO_YEAR: dict[str, tuple[int, str]] = {
     "screensaver-quiet.js": (2, "today's date, and the next full or new moon"),
     "screensaver-savers.js": (1, TODAY),
     "screensaver.js": (1, TODAY),
-    "shell-reminders.js": (1, TODAY),
     "timeline.js": (1, "the this-year half of a pair that picks by the year"),
 }
 

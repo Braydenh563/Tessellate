@@ -9,7 +9,9 @@ hands over its `work`, clears in a `finally`, or awaits nothing that can throw a
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 
 
 from tests._skeleton_dom import needs_node, run
@@ -127,3 +129,20 @@ def test_no_list_draws_a_placeholder_of_its_own():
     draws = re.compile(r"""(className\s*=\s*|classList\.add\(|class=)["'`]skeleton\b""")
     found = {path.name: len(draws.findall(path.read_text(encoding="utf-8"))) for path in sorted(JS_DIR.glob("*.js"))}
     assert {name: n for name, n in found.items() if n} == HAND_DRAWN, "draw it with `showSkeletons`"
+
+
+@needs_node
+def test_a_block_to_the_foot_of_the_window_is_drawn_once():
+    """The calendar's callers ask for eight rows; its guess is one block, and eight of them stood 6,184px tall."""
+    source = frontend_text("js/page-outline.js")
+    guess = source[source.index("const ROW_SHAPES = {") : source.index("\n};\n", source.index("window.skeletonGuess = ")) + 4]
+    script = (
+        "globalThis.window = globalThis; globalThis.innerWidth = 1440; globalThis.innerHeight = 900;\n" + guess
+        + """
+const list = (id) => ({ id, firstChild: {}, clientWidth: 1000, getBoundingClientRect: () => ({ top: 100 }) });
+const tall = (id, n) => skeletonGuess(list(id), n).map((box) => box[3]);
+process.stdout.write(JSON.stringify([tall("timeline-calendar-loading", 8), tall("timeline-cal-loading", 5), tall("timeline-table-loading", 8).length]));"""
+    )
+    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr[-800:]
+    assert json.loads(done.stdout) == [[784], [784], 8]

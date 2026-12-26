@@ -37,7 +37,7 @@ const PATHS = [
   // meeting and opens the recorder writing into it, so recording is two presses.
   ['Record a meeting', [dash('New meeting'), '#meeting-new-record'], () => Boolean(document.getElementById('meeting-record')?.checkVisibility())],
   ['Learn how something works (the guide)', ['#status-more', '.action-menu:not(.hidden) [role^="menuitem"]:has(.ph-compass)'], () => Boolean(document.querySelector('[data-sheet="guide"]'))],
-  ['Edit a note', ['#tab-btn-notes', '#tab-notes button[title="Edit this entry"]'], () => Boolean(document.querySelector('#tab-notes .cm-editor, #tab-notes textarea:not([hidden])'))],
+  ['Edit a note', ['#tab-btn-notes', '#tab-notes button[title="Edit this note"]'], () => Boolean(document.querySelector('#tab-notes .cm-editor, #tab-notes textarea:not([hidden])'))],
   ['See the graph', ['#tab-btn-graph'], shown('tab-graph')],
   ['See the timeline', ['#tab-btn-timeline'], shown('tab-timeline')],
   ['Create a document', ['#tab-btn-library', '#library-new-doc', '.library-create-picker [data-kind="document"]'], () => Boolean(document.querySelector('.cm-editor')?.offsetParent)],
@@ -47,13 +47,14 @@ const PATHS = [
     // templates row on screen (wbNewUntitledBoard("map")); it no longer asks
     // for a subject first, so the open map is the end of the clicking.
     shown('wb-map-templates')],
-  ['Upload a file', ['#tab-btn-library', '#library-new-doc', '.library-create-picker [data-kind="file"]'], () => Boolean(document.querySelector('#library-subtabs button[data-media-kind="files"][aria-selected="true"], #library-subtabs button[data-media-kind="files"].active'))],
+  // The end is the file dialog itself (the tab that holds the upload opens after it).
+  ['Upload a file', ['#tab-btn-library', '#library-new-doc', '.library-create-picker [data-kind="file"]'], () => window.__filePicked === true],
   // Four: the bin, then a card, then Restore. A deleted note's toast offers
   // Undo in one; this row is the later, deliberate recovery, and the fourth
   // press is the one that reads the note before deciding, on purpose.
   ['Restore a note from the bin', ['#tab-btn-library', '#library-filters button[data-kind="archived"]', '#library-grid article', '#binned-restore'], () => /Restored/.test(document.querySelector('.toast:last-child, #toast')?.textContent || document.body.textContent), 4],
-  ['Import notes from files', settings('data'), shown('import-md')],
-  ['Back up the notebook', settings('data'), shown('backup-now')],
+  ['Import notes from files', [...settings('data'), '[data-target=\'[data-fold-key="data-import"]\']'], shown('import-md')],
+  ['Back up the notebook', [...settings('data'), '[data-target=\'[data-fold-key="data-backups"]\']'], shown('backup-now')],
   ['Connect a model', settings('models'), shown('settings-models')],
   ['See keyboard shortcuts', settings('shortcuts'), shown('settings-shortcuts')],
   ['Take the guided tour', [...settings('help'), '#tour-replay-buttons button'], () => Boolean(document.querySelector('.tour-card')?.checkVisibility())],
@@ -130,6 +131,10 @@ async function reachedWithin(page, done, ms = 8000) {
   // One browser for the whole run: boot() pays about five seconds of fixed
   // waits, which twenty-one boots turned into most of a 189 s run.
   const { browser, page } = await boot({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => {
+    const open = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function () { if (this.type === 'file') window.__filePicked = true; else open.call(this); };
+  });
   for (const [task, steps, done, budget = 3] of PATHS) {
     if (only && !only.test(task)) continue;
     const began = Date.now();

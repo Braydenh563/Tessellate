@@ -684,6 +684,7 @@ function mdEmbedElement(name, depth) {
     body.textContent = "…(embedded too deep to show)";
   } else if (target && target.kind === "note") {
     renderMarkdown(body, target.entry.content || "", depth + 1);
+    wikiLinks.layer?.(body);
   } else if (target && target.kind === "document") {
     // Documents have no content in the list payload (routes_documents._summary),
     // so this is a way in rather than an inline copy. See renderMarkdown's own

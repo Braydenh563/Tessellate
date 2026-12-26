@@ -510,7 +510,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "The sidebar beside a document lists your recent documents and what is in the open one.\n"
-            "## Recent and new documents\n- Recent lists the latest eight documents you changed. Press one to open it; its ⋯ menu renames, archives or deletes it.\n"
+            "## Recent and new documents\n- Recent lists the latest eight documents you changed. Press one to open it; its ⋯ menu renames, archives or deletes it. A row says when it changed.\n"
             "- New starts an empty document. Its arrow starts an empty file of another type: Documents, Data or Code.\n"
             "- The layout button beside New starts from a template: a meeting, plan, lecture and more, or a code file.\n"
             "- The flow arrow beside that opens the Diagram builder on an empty diagram.\n"
@@ -552,11 +552,11 @@ PAGE_TOPICS: list[dict] = [
             "## Document and downloads\n- Open beside, Connections, History, Replace in every document, Copy app link, Paste special and Model for this feature are there.\n"
             "- So are Extract notes, Map the headings and Delete document.\n"
             "- Tags, category and space files the document under tags, a category or a property, or moves it.\n"
-            "- Downloads are .md, .html, slides (each heading starts one), with images, .docx and PDF.\n"
+            "- Downloads are .md, .txt (the words alone), .html, slides (each heading starts one), with images, .docx and PDF.\n"
             "- PDF opens the print dialog. A diagram adds .svg, .png and Copy as picture.\n"
             "## Page and code\n- Set page width, text size, line spacing and the toolbar row there.\n"
             "- Page view shows the paper's width and a line where each page ends.\n"
-            "- Code switches are wrap, whitespace, minimap and Vim keys.\n"
+            "- Line numbers is the switch for any document. Code switches are wrap, whitespace, minimap and Vim keys.\n"
             "## Writing switches\n- Dim all but this paragraph, Keep this line centred, Margin reader and Serif for reading are there.\n"
             "- So are Autocorrect, Autocorrect in this document (keeps one document as typed) and Suggest words.\n"
             "- Suggest changes adds Review the next change, Accept all changes and Reject all changes. Read aloud is there too."

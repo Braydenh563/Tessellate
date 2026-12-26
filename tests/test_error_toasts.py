@@ -262,6 +262,9 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'timeline-detail.js': {
+        'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },
@@ -358,6 +361,12 @@ FAULTS = {
         'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'compare-notes.js': {
+        '"Those two notes could not be compared."': 'a note could not be read, or a lazy script failed to load',
+    },
+    'web-copy.js': {
+        '"The web page could not be made."': 'a lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'print-lists.js': {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
