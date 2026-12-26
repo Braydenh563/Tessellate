@@ -288,3 +288,34 @@ def test_week_phrases_follow_the_first_day_setting(monkeypatch):
     assert timewords.find("this week", sunday)[0].at == date(2026, 8, 2)
     assert timewords.find("next week", sunday)[0].at == date(2026, 8, 9)
     assert timewords.find("next friday", sunday)[0].at == date(2026, 8, 14)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The boiler service was charged on 3 March, £95.",
+        "Netflix charged me on 3 March.",
+        "Passport renewed on 3 March.",
+        "I saw the dentist on 3 March.",
+        "Sam paid the deposit on 3 March.",
+    ],
+)
+def test_a_deed_already_done_is_a_past_day(text):
+    mentions = timewords.find(text, date(2026, 12, 26))
+    assert [m.at for m in mentions] == [date(2026, 3, 3)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The boiler will be charged on 3 March.",
+        "Netflix is charged on 3 March every year.",
+        "I am seeing the dentist on 3 March.",
+        "To be paid on 3 March.",
+        "Booked the dentist for 3 March.",
+        "Call the garage on 3 March.",
+    ],
+)
+def test_a_day_still_to_come_stays_ahead(text):
+    mentions = timewords.find(text, date(2026, 12, 26))
+    assert [m.at for m in mentions] == [date(2027, 3, 3)]

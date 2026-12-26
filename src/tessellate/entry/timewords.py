@@ -301,6 +301,35 @@ def _happened(match: re.Match, after: bool = False) -> bool:
     return bool(_PAST_WORD.search(sentence)) and not _FUTURE_WORD.search(sentence)
 
 
+#: A deed said before a written date ("charged on 3 March"): the date is one already gone, not next year's.
+_DEED = lazy_compile(
+    r"\b(?:charged|debited|billed|paid|refunded|renewed|signed|sent|received|delivered|posted|fitted|serviced|repaired|replaced|"
+    r"installed|cancelled|closed|opened|bought|ordered|collected|returned|cleaned|checked|inspected|emailed|phoned|called|rang|"
+    r"expired|finished|completed|submitted|handed|went|saw|met|came|left|had|wrote|passed|failed|visited|attended)\b",
+    re.IGNORECASE,
+)
+#: What keeps a day ahead although a deed word is in its sentence: a future word, a rule that repeats, or "to be paid".
+_AHEAD = lazy_compile(r"\b(?:every|each|annually|yearly|to be|gets?)\b", re.IGNORECASE)
+
+
+def _done_already(match: re.Match) -> bool:
+    """Whether the sentence up to a written date says the deed on it is done."""
+    before = match.string[max(0, match.start() - SENTENCE_BACK) : match.start()]
+    sentence = re.split(r"[.!?\n]", before)[-1]
+    return bool(_DEED.search(sentence)) and not (_FUTURE_WORD.search(sentence) or _AHEAD.search(sentence))
+
+
+def _gone_by(match: re.Match, at: date, today: date) -> date:
+    """A yearless written date the reader put ahead, taken a year back when the deed on it is done."""
+    words = match.group(0).lower()
+    if at <= today or re.search(r"\d{4}", words) or not re.search(rf"\b(?:{_MONTH_PATTERN})\b", words) or not _done_already(match):
+        return at
+    try:
+        return at.replace(year=at.year - 1)
+    except ValueError:  # 29 February
+        return at
+
+
 def _weekday(match: re.Match, today: date):
     """"Next Friday" is the Friday of next week; "on Friday" is the coming one,
     unless the sentence says it happened: then the latest one, today included.
@@ -415,6 +444,8 @@ def find(text: str, now: datetime | date) -> list[Mention]:
             if answer is None:
                 continue
             at, precision, *last = answer
+            if precision == DAY and not last:
+                at = _gone_by(match, at, today)
             span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))

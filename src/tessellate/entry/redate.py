@@ -29,7 +29,7 @@ logger = logging.getLogger("tessellate.redate")
 
 #: Raised when `timewords` learns to read something new; a notebook whose
 #: stored version is lower is read again.
-VERSION = 5  # 5: "in a year", "by Wednesday", "Thursday 10am", "due in March"
+VERSION = 6  # 6: a deed already done ("charged on 3 March") is a past day
 DONE_KEY = "dates_read_version"
 CURSOR_KEY = "dates_read_cursor"
 CHUNK = 200
