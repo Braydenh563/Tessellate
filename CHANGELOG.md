@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Live tables: the last column is wide enough for its row menu, so a narrow screen no longer breaks its header mid-word.
 - Find in a document or note moves no text in a wide window (only a match on the first lines makes room), and its field sits level with its buttons.
 - Line numbers: right-click or hold the page's left edge, or use the ⋯ menu's Page and toolbar, or type line numbers in the command list.
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
