@@ -77,7 +77,7 @@ def _run(body: str):
     consts = "\n".join(re.findall(r"^const PAGE_\w+ = .*;$", TABS, re.M))
     rule = TABS[TABS.index("function pageArrives(") : TABS.index("\n}\n", TABS.index("function pageArrives(")) + 3]
     hooks = "\n".join(re.findall(r"^pageArrives\.(?:live|waiting|after|over|late|veil) = .*;$", TABS, re.M))
-    for name in ("pageArrives.fade = ", "pageArrives.stay = "):
+    for name in ("pageArrives.fade = ", "pageArrives.stay = ", "pageArrives.soon = "):
         hooks += "\n" + TABS[TABS.index(name) : TABS.index("\n};\n", TABS.index(name)) + 4]
     script = STAGE + consts + "\n" + hooks + "\n" + rule + "(async () => {" + body + "})();"
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
@@ -151,7 +151,7 @@ def test_a_section_of_a_window_arrives_alone_and_the_window_stays_up():
 def test_a_page_held_while_it_is_left_stays_where_it_was():
     """A Settings section has a margin: taken out of the flow it went down 9.6px, and out past the window's edge."""
     css = (JS_DIR.parent / "css/07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert "margin: 0;" in css.split("\n.page-staying {", 1)[1].split("}", 1)[0]
+    assert "margin: 0;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
     phone = (JS_DIR.parent / "css/settings-controls-lazy.css").read_text(encoding="utf-8")
     assert "#settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child)" in phone
     assert "if (!pageArrives.holds(h))" in frontend_text("js/phone-settings-jump.js")
@@ -360,3 +360,43 @@ def test_no_page_outranks_the_rule_that_takes_it_out_of_the_flow_as_it_is_left()
                 if re.match(r"(#tab-(?!bar\b)[a-z]+|#[a-z-]+-section)\b", last) and ".page-staying" not in last:
                     loud.append(f"{path.name}: {one.strip()}")
     assert loud == []
+
+
+def test_the_page_arriving_is_laid_out_as_it_will_be_seen():
+    """Clipped, a `content-visibility` card stayed at its guessed size until the page was up, then went to its own
+    (Skills 88 to 225px); a page placed by its own id stayed in the flow and halved the one arriving."""
+    css = frontend_text("css/07-whiteboard-misc.css")
+    arriving = css.split("\n.page-arriving:not(#_#_) {", 1)[1].split("}", 1)[0]
+    assert "opacity: 0;" in arriving and "transition: none;" in arriving and "clip-path" not in arriving
+    assert "position: fixed;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
+    assert "transition: none;" in css.split("\n.tab-page:is(.page-in, .tab-loading) {", 1)[1].split("}", 1)[0]
+
+
+def test_the_notes_column_folds_and_count_come_with_the_page():
+    """The list was drawn 1,518px wide, then 1,088 at 461 ms: the column was asked for before there was a note to open it on."""
+    load = frontend_text("js/notes-list-load.js")
+    schedule = load.split("function scheduleNotesRail(", 1)[1].split("\n}\n", 1)[0]
+    assert "coming.wait(renderNotesRail.arrive())" in schedule and "notesRailId == null && pageArrives.over(" in schedule
+    arrive = load.split("renderNotesRail.arrive = ", 1)[1].split("\n};", 1)[0]
+    assert arrive.index('dataset.stale === "") await') < arrive.index("notesRailId == null")
+    warm = load.split("renderNotesRail.warm = ", 1)[1].split("\n", 1)[0]
+    assert '["notesRail", "connections", "categories"] : ["categories"]' in warm
+    assert "renderNotesRail.warm()" in arrive
+    assert 'prefs.set("tidyCount", count.textContent)' in frontend_text("js/tidy.js")
+    assert 'prefs.get("tidyCount", null)' in frontend_text("js/wiring.js")
+
+
+def test_what_a_page_only_moves_for_is_waited_for_while_the_one_left_is_up():
+    """A card's counts and offers landed 200 ms after the page and wrapped a phone's facts to a second line."""
+    out = _run(PAGES + """
+        const a = press(notes, home, later(10)), b = [];
+        pageArrives.soon(notes, later(120)); await tick(80); b.push(seen(home, notes));
+        await tick(100); b.push(seen(home, notes));
+        press(chat, notes, later(10)); pageArrives.soon(chat, later(5_000));
+        await tick(100); b.push(seen(notes, chat)); await tick(200); b.push(seen(notes, chat));
+        console.log(JSON.stringify(b));""")
+    assert out == ["home", "notes", "notes", "chat"]
+    cards = frontend_text("js/note-cards-late.js")
+    for read in ("filingChoiceChips.read()", "answerFilingOffer.rest.read()"):
+        assert f'pageArrives.soon($("entry-list"), {read})' in cards, read
+    assert "pageArrives.soon(list, apiJson(source.path(" in frontend_text("js/notes-list-load.js")

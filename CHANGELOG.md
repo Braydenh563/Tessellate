@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tabs: a page and a sub-tab arrive finished. The Notes list no longer opens wide and then narrows for its connections column, headings and cards no longer grow as they appear, and card chips and the Tidy count come with the page (73 boxes moved on the first Notes press at 1920 before, none after; Skills, Recordings, Contacts and the Library list likewise).
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.

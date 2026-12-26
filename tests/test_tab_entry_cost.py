@@ -2,7 +2,7 @@
 
 The frame spikes on a tab press were measured with the companion off at 4x
 CPU, on a 2,000-note notebook, and traced by Chromium event
-(scratchpad/ui-sweeps/tabtrace.js). Each test here holds one win that a
+(tabtrace.js then, scratchpad/ui-sweeps/tabmotion.js TRACE=1 now). Each test here holds one win that a
 source-level check can hold; the numbers are in the commit that added it.
 """
 
@@ -210,7 +210,7 @@ LIBRARY_CSS = (JS.parent / "css" / "library-lazy.css").read_text(encoding="utf-8
 def test_a_library_card_off_screen_is_not_styled():
     """Showing the Library restyled its 60 cards in one recalc: 1,335 elements,
     median 183 to 225 ms at 4x CPU on 500 notes (scratchpad/ui-sweeps/
-    tabtrace.js TABS=library), 18 of the cards on screen. The cards take the
+    tabtrace.js then, on Library), 18 of the cards on screen. The cards take the
     Notes rows' recipe (`content-visibility: auto`, the measured median height
     8.25rem), in the lazy sheet so the boot CSS cap is untouched, and never
     while a card holds focus (containment clips what a card paints). After: the

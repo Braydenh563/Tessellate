@@ -14363,10 +14363,14 @@ input[type="file"]:active::file-selector-button {
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
    laid out at its full size under it, unseen; then one fade from 0.4 shows it
-   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
-   from it, and a clipped page takes no press. On the page alone, so nothing
-   inside it is restyled. */
-.page-staying {
+   whole. By `opacity`, not a clip: a clipped card counts as off screen, so
+   `content-visibility` left it at its guessed size until the page was up and
+   every one then went to its own (L-ui-modernisation-6601: Skills 88 to 225px,
+   an empty state 103). It takes no press: the page held is over it. On the
+   page alone, so nothing inside it is restyled. `:not(#_#_)` is there for its
+   weight: a page placed by its own id stayed in the flow, and the one arriving
+   was laid out in the half that was left. */
+.page-staying:not(#_#_) {
   position: fixed;
   top: var(--stay-top);
   left: var(--stay-left);
@@ -14377,8 +14381,9 @@ input[type="file"]:active::file-selector-button {
   z-index: 1;
 }
 
-.page-arriving {
-  clip-path: inset(100%);
+.page-arriving:not(#_#_) {
+  opacity: 0;
+  transition: none;
 }
 
 /* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
@@ -14388,6 +14393,11 @@ input[type="file"]:active::file-selector-button {
 
 .page-in {
   animation: page-in var(--ui-base) var(--ease-out);
+}
+
+/* From unseen to its outline or its fade, never by a second fade of its own. */
+.tab-page:is(.page-in, .tab-loading) {
+  transition: none;
 }
 
 @keyframes page-in {

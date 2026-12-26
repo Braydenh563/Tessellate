@@ -235,7 +235,7 @@ function filingChoiceChips(entry, categoryChip, rowOn, options) {
   };
   if (entry.filing_choices !== undefined) return draw();
   filingChoiceChips.waiting.set(entry, draw);
-  filingChoiceChips.due ||= setTimeout(filingChoiceChips.read, 0);
+  filingChoiceChips.due ||= setTimeout(() => pageArrives.soon($("entry-list"), filingChoiceChips.read()), 0);
 }
 Object.assign(filingChoiceChips, {
   waiting: new Map(),
@@ -269,7 +269,7 @@ answerFilingOffer.rest = (entry, draw) => {
   const { waiting } = answerFilingOffer.rest;
   if (waiting.has(entry)) return waiting.get(entry).push(draw);
   waiting.set(entry, [draw]);
-  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(answerFilingOffer.rest.read, 0);
+  if (!answerFilingOffer.rest.due) answerFilingOffer.rest.due = setTimeout(() => pageArrives.soon($("entry-list"), answerFilingOffer.rest.read()), 0);
 };
 Object.assign(answerFilingOffer.rest, {
   waiting: new Map(),

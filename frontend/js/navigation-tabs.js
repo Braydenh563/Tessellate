@@ -33,6 +33,13 @@ pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(r
 //: A line that lands while its page's outline is up is written as the page comes, not under the eyes of someone reading it.
 pageArrives.with = (el, run) => { const a = pageArrives.over(el); if (a) a.last.push(run); else run(); };
 pageArrives.over = (el) => { for (const a of pageArrives.live) if (a.to.contains(el)) return a; };
+//: **What a page is whole without, but moves for** (a card's counts, a filing's offer, a dock's number): the page waits for it
+//: while the one being left is still up, and never lets it bring the outline on.
+pageArrives.soon = (el, work) => {
+  const a = pageArrives.over(el);
+  if (a?.held) a.wait(Promise.race([work, new Promise((late) => setTimeout(late, a.until - performance.now() - 60))]));
+  return work;
+};
 //: A page that is one thing (the graph: `wait`'s `sole`) has nothing else to show: its outline stays, four times as long at most.
 pageArrives.late = (a, timers, whole) => (a.sole && a.owed && performance.now() < a.until + 4 * PAGE_LATE_MS ? timers.push(setTimeout(pageArrives.late, PAGE_HOLD_MS, a, timers, whole)) : whole());
 //: A window comes with the dim behind it: the dim alone was a grey screen for a third of a second.

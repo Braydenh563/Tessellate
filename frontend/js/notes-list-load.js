@@ -589,7 +589,7 @@ function ensureOneCardCount(list, generation, source) {
   }
   if (!wanted.length) return;
   for (const id of wanted) source.inFlight.add(id);
-  apiJson(source.path(wanted.join(",")), { silent: true })
+  pageArrives.soon(list, apiJson(source.path(wanted.join(",")), { silent: true })
     .then((answer) => {
       if (generation !== _entriesLoadGeneration) return;
       const counts = (answer && answer[source.key || "counts"]) || {};
@@ -618,7 +618,7 @@ function ensureOneCardCount(list, generation, source) {
     .catch(() => {})
     .finally(() => {
       for (const id of wanted) source.inFlight.delete(id);
-    });
+    }));
 }
 
 function ensureMapChipsFor(page, generation) {
@@ -714,7 +714,10 @@ function scheduleNotesRail(browse) {
   //: 120 ms only for a walk down the list. Coming beside a list just drawn, or leaving an empty one, it moves in the list's
   //: own write: after it, it narrowed or widened the page in view (a space switch: shift 0.101).
   const still = document.getElementById("notes-rail")?.hidden || !allEntries.length;
-  if (still) queueMicrotask(renderNotesRail); //: this runs at the top of the render: once it has drawn, before the frame
+  //: This runs at the top of the render: once it has drawn, before the frame. Under a page on its way that is the first
+  //: list `arrive` had to wait for, and the page waits for its column in turn.
+  const coming = still && notesRailId == null && pageArrives.over(document.getElementById("notes-rail"));
+  if (still) queueMicrotask(coming ? () => coming.wait(renderNotesRail.arrive()) : renderNotesRail);
   else notesRailTimer = setTimeout(renderNotesRail, 120);
 }
 
@@ -775,13 +778,16 @@ async function renderNotesRail() {
 }
 //: **The column comes with the page** (`pageArrives`): picked by the spy it was there 600 ms after the list, and the list
 //: it stands beside was drawn wide, then narrow. The first visit opens it on the first note, pinned as an opened one is.
-renderNotesRail.arrive = () => {
+//: So do the sidebar's folds: their carets made each heading 21px, then 40, and a section kept folded was seen open first.
+renderNotesRail.arrive = async () => {
+  //: A press draws a list gone stale two frames on (phone-shell.js): there is no note to open it on before that.
+  if ($("entry-list").dataset.stale === "") await new Promise((drawn) => afterFrames(() => drawn()));
   if (notesRailId == null) notesRailId = noteEngine.shown?.find((entry) => !entry.is_draft)?.id ?? null;
   clearTimeout(notesRailTimer);
-  return renderNotesRail();
+  return Promise.all([renderNotesRail(), renderNotesRail.warm()]);
 };
 //: Its code is in before the first visit (`curtainShell`).
-renderNotesRail.warm = () => notesRailWide.matches && !notesRailHiddenByChoice() && Promise.all([ensureModule("notesRail"), ensureModule("connections")]);
+renderNotesRail.warm = () => Promise.all((notesRailWide.matches && !notesRailHiddenByChoice() ? ["notesRail", "connections", "categories"] : ["categories"]).map((name) => ensureModule(name)));
 
 //: Back to the note the column is about, in the list: where Escape and hiding
 //: the column put the keyboard, so focus is never left on something that has
