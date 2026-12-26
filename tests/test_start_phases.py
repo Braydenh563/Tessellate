@@ -70,11 +70,13 @@ def test_changes_to_the_notebook_are_counted_one_by_one(said):
     assert len(said) == 2
 
 
-def test_an_older_notebook_says_its_changes_and_a_current_one_says_nothing(tmp_path, said):
+def test_an_older_notebook_says_its_changes_and_a_current_one_says_nothing(tmp_path, said, monkeypatch):
+    # The app stamps no notebook under pytest (see DatabaseManager), and this is about the one that is stamped.
+    monkeypatch.delenv("PYTEST_CURRENT_TEST")
     path = tmp_path / "memorymap.db"
-    DatabaseManager(path).close()
+    DatabaseManager(path).engine.dispose()
     del said[:]
-    DatabaseManager(path).close()
+    DatabaseManager(path).engine.dispose()
     assert said == []
 
     from alembic.config import Config
@@ -86,7 +88,7 @@ def test_an_older_notebook_says_its_changes_and_a_current_one_says_nothing(tmp_p
     head = script.get_revision(script.get_current_head())
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("UPDATE alembic_version SET version_num = ?", (head.down_revision,))
-    DatabaseManager(path).close()
+    DatabaseManager(path).engine.dispose()
     assert said == [startup_status.COPYING, "Updating your notebook, change 1 of 1…"]
 
 

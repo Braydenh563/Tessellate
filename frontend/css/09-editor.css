@@ -816,6 +816,12 @@ sheet-host[hidden] {
   padding: var(--space-2) var(--space-3) var(--space-3);
 }
 
+/* The numbers are 0.8em of the column: Capture's words are the body size, so
+   the column is too, or the numbers sit 1.6px off their lines' baselines. */
+#capture .note-surface .cm-editor .cm-gutters {
+  font-size: var(--text-body);
+}
+
 .chat-dock-more-model > .select-shell > .select-opener {
   max-width: 100%;
 }

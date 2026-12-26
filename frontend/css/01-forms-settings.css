@@ -2468,6 +2468,9 @@ button:not(.ghost) > .spinner {
   justify-content: center;
 }
 .lock-lan-cert .lock-forgot {
+  /* A link, not a button: it centres its own words, level with the '?'. */
+  display: inline-flex;
+  align-items: center;
   margin: 0;
 }
 :root:not([data-lan]) .lock-lan-cert,

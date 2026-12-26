@@ -247,6 +247,12 @@ def _web_on(config) -> bool:  # noqa: ANN001
     return bool(config and config.get_preference("web_search_enabled", False))
 
 
+def names_one(question: str) -> bool:
+    """Whether the sentence asks about the model, privacy or the web search here: the app's own to answer, whatever a note says."""
+    said = " ".join((question or "").split())
+    return len(said) <= 120 and (_hit(_PRIVACY, said) or _hit(_MODEL, said.rstrip("? ")) or _hit(_CONNECT, said) or _hit(_WEB_ON, said))
+
+
 def events(question: str, config, running: bool, *, name: str = "", chosen: bool = False, connected: bool = False) -> list[dict] | None:
     """The reply events for a settings or capability question, or None when the sentence is not one. `running` is
     whether a model answers now; `config` holds the preferences; `name` is the model this surface answers with.

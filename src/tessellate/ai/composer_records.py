@@ -52,6 +52,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from tessellate.ai import recognise_windows
+from tessellate.ai.note_recency import NUMBER_WORDS, order_first
 
 #: The column words every record kind shares; a kind adds its own.
 COLUMNS: dict[str, tuple[str, ...]] = {
@@ -82,9 +83,7 @@ _FILLER = re.compile(r"^(?:my|our)\s+", re.I)
 #: "the database decision": a subject named before the kind's noun (L-chat-635), never an order word.
 _NAMED = re.compile(r"\b(?P<s>the (?!(?:first|last|latest|newest|oldest|earliest|most|only|same|final|next|previous|other)\b)[a-z][\w' -]{1,30}?) (?:decision|choice)\b", re.I)
 
-_NUMBER_WORDS = {w: i for i, w in enumerate(
-    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
-_NUMBER_WORDS |= {"a dozen": 12, "dozen": 12, "a couple of": 2, "a couple": 2, "a few": 3}
+_NUMBER_WORDS = NUMBER_WORDS | {"a dozen": 12, "dozen": 12, "a couple of": 2, "a couple": 2, "a few": 3}
 _NUM = r"\d{1,4}|" + "|".join(sorted(map(re.escape, _NUMBER_WORDS), key=len, reverse=True))
 #: "the last 12", "my 5 newest", "top 3", "first ten": a limit, with its end of the order.
 #: "In the next 3 days", "the last two weeks": a window, never a limit of 3 (tests/test_fact_check_1027.py).
@@ -444,9 +443,17 @@ def _subject(said: str, wheres: list[Where], rest: str) -> str:
     return said
 
 
+def _counted_sentence(text: str, sources: list[Source]) -> str:
+    """The one sentence that asks for a counted list, or all of it: "What have I been writing lately? Show me my twelve
+    most recent notes" is twelve, not the eight "lately" holds (L-general-720)."""
+    asks = [one for one in re.split(r"(?<=[.?!]) ", text) if _limit(one)[0] and table_of(one, sources)[0]]
+    return asks[0] if len(asks) == 1 else text
+
+
 def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     """The question as one query over the source it names, or None when it names none."""
-    text = " ".join((question or "").split())
+    said = " ".join((question or "").split())
+    text = _counted_sentence(order_first(said), sources)
     src, others = table_of(text, sources)
     if src is None:
         return None
@@ -465,7 +472,7 @@ def parse(question: str, today: date, sources: list[Source]) -> Query | None:
     return Query(**{**base.__dict__, "table": src.name, "listed": listed, "order": order, "pick": pick, "limit": limit, "offset": _offset(rest),
                     "sort": sort, "direction": direction, "agg": agg, "group": _group(rest, src), "join": _joins(rest, src, others),
                     "where": tuple(wheres), "subject": _clean(subject_said), "meaning": bool(_MEANING.search(rest)) or bool(subject_said),
-                    "only": only, "text": text})
+                    "only": only, "text": said})
 
 
 def _clean(said: str) -> str:

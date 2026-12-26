@@ -458,7 +458,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 /* New chat stands on the search field's own box: one width, one left edge, one icon column, and a face that says it is
-   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22). */
+   pressed. As a bare accent line it read as a link floating over the field (the owner, 2026-12-22), and in the ghost
+   grey it read as a slab: the accent's own wash and words, with the grey every row takes under the pointer laid over them. */
 #chat-sidebar .chat-new-row {
   flex: none;
   width: 100%;
@@ -467,18 +468,22 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   justify-content: flex-start;
   padding-inline: var(--space-2);
   border-color: var(--border);
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 #chat-sidebar .chat-new-row > .ph {
   margin: 0;
-  color: var(--accent-text);
 }
 
 #chat-sidebar .chat-new-row:hover,
-#chat-sidebar .chat-new-row:focus-visible {
-  background: var(--row-hover-bg);
+#chat-sidebar .chat-new-row:focus-visible,
+#chat-sidebar .chat-new-row:active {
+  background-image: linear-gradient(var(--row-hover-bg), var(--row-hover-bg));
+}
+
+#chat-sidebar .chat-new-row:active {
+  border-color: var(--control-edge);
 }
 
 /* **The sort is a head control, not a field under the head** (INBOX 578,

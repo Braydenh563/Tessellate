@@ -1,6 +1,6 @@
 """The addresses and row helpers the tool sayers build with (`tool_say`).
 
-Moved out of `tool_say.py` for its size cap; `tool_say` imports every name here, so
+`tool_say` imports every name here, so
 `tool_say.link`, `tool_say.NOTES` and the rest still read.
 """
 
