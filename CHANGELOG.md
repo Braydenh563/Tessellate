@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Test my models: the models take turns, ten notes at a time, so a run the time limit ends is still scored and still suggests one, on the notes all of them finished. On a slower computer the half hour could run out inside the first model and leave no score at all.
 - Settings, Models: a download counts all of a model's files, so its bar no longer starts again at "0 MB of 0 MB" as it finishes, and a model you added by name shows its size once it is here.
 - Chat, Ask, notes and documents: Arabic and Hebrew text runs right to left, each paragraph and list by its own first letter, bullets with it. A model's answer ran left to right, and a chat's name that ended in a number had a hole in it.
 - Links with an icon leave a small gap before their words ("What can you change?" on a new chat); the two touched.
