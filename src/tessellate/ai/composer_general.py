@@ -15,6 +15,7 @@ from dataclasses import dataclass, field, replace
 from tessellate.ai import (
     composer_advise,
     composer_draft,
+    composer_figures_said,
     composer_known,
     composer_maths,
     composer_maths_figures,
@@ -491,6 +492,8 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
+    if composer_figures_said.calculators(question):
+        return None
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None
@@ -559,6 +562,8 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return made
     if not request.low and not request.given:
         return None
+    if (made := composer_figures_said.answer(request, today)) is not None:  # every figure it holds has its place
+        return General(made, "maths")
     if request.given:
         return _one(request, today)
     if (made := _several(question, today, seed)) is not None:
