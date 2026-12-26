@@ -14727,7 +14727,9 @@ input[type="file"]:active::file-selector-button {
   .doc-statusbar-button,
   .dgm-panehead button,
   .dgm-listcol :is(.dgm-join, .dgm-menu > button, .dgm-swatch),
-  .feature-row
+  .feature-row,
+  .contents-rail-jump,
+  .doc-storage-toggle
 ):focus-visible {
   outline-offset: -2px;
 }
@@ -14798,6 +14800,14 @@ input[type="file"]:active::file-selector-button {
 :where(.wb-side-section):is(.wb-side-section, .doc-sidebar .doc-outline-wrap) {
   padding-inline: var(--ring-room);
   margin-inline: calc(-1 * var(--ring-room));
+}
+
+/* A row of chips that scrolls across: Writing's starting points, Bookmarks' groups. */
+.draft-quickstarts,
+.bookmark-group-chips {
+  padding: var(--ring-room);
+  margin: calc(-1 * var(--ring-room));
+  margin-bottom: calc(var(--space-3) - var(--ring-room));
 }
 
 /* The Format panel's body, on a board and a map: its fields fill it to both edges, and its last one its foot. */
