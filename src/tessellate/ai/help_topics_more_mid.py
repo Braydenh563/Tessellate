@@ -133,7 +133,7 @@ MID_TOPICS.extend(
             "id": "chat-model-picker",
             "keywords": (
                 "model picker", "choose a model", "pick a model", "pin a model", "pinned model", "recent models",
-                "search models", "model for the chat tab", "switch the model", "which model",
+                "search models", "model for the chat tab", "switch the model", "which model", "composer, no model", "answer without a model",
             ),
             "body": (
                 "Open the model picker from the gear under the Chat box, or the model's name in the header. In Ask and Writing it is beside the box.\n"
@@ -141,6 +141,8 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
+                "- Composer, no model answers from your notes with no model running, for Chat and Ask, until you choose again.\n"
+                "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
@@ -1064,12 +1066,13 @@ MID_TOPICS.extend(
                 "solid fill", "topic style", "topic icon", "emoji on a topic", "icon picker",
             ),
             "body": (
-                "A map draws as a hierarchy: the centre large, bold and filled, each main branch bold on a tinted card with a thick line, deeper topics plain.\n"
+                "A map draws calm until you pick a look: the centre large and solid, each main branch on a tint of its colour, deeper topics plain words.\n"
                 "## Levels and themes\n- Enter on the centre adds a main branch.\n"
-                "- Format, in the top bar, picks the hierarchy: Classic, Outline with plain text on the lines, Boxed or Flat.\n"
+                "- Format, in the top bar, picks the hierarchy: Calm, Classic with a box round every topic, Outline with plain text on the lines, Boxed or Flat.\n"
                 "- Under Topics, with For on The centre, Main branches or Sub-topics, set that level's size, weight, box, edge bar, fill, line and effect.\n"
                 "- Colour every level gives each depth its own colour, and Legend draws the colours and markers in use.\n"
                 "- Save look there names a map's whole look to apply to another map.\n"
+                "- The arrow that folds a branch shows when you point at or select a topic; a folded one shows how many are inside, and pressing that opens it.\n"
                 "## One topic\n- A topic's own size, shape or fill always beats its level's: the Text and Shape menus over a selected topic set them, and Fill offers Solid colour.\n"
                 "- A topic's Effect, in its Shape group: a soft shadow, or a glow in its branch colour (No effect keeps one plain on a level that has one).\n"
                 "- A topic's menu, Look, has Copy this topic's style and Paste style (Ctrl+Alt+C and V, onto every selected topic).\n"

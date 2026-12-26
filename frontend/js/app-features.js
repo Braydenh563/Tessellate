@@ -167,7 +167,7 @@ function featureCatalog() {
     { group: "Map & discovery", items: [
       { name: "Graph view", desc: "Your notes as a network of links, threads and similarity.", tab: "graph" },
       { name: "Contacts web", desc: "People as dots, a line for each way two are linked: company, tag, notes, events.", reveal: "contacts-web" }, { name: "Edit on the map", desc: "Click any node to edit its content and tags in place.", reveal: "graph-edit" },
-      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline or Subway, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
+      { name: "Map layouts", desc: "Web, Tree, Radial, Matrix, Timeline, Subway, or Galaxy and Brain in 3D, in the map's bar.", reveal: "graph-layout" }, { name: "Lines on the map", desc: "Main lines or all lines, and a bubble per category when zoomed out.", reveal: "graph-lines" }, { name: "Physics controls", desc: "Gravity, Spread and Link force sliders reshape the layout; Reshuffle layout deals a new one.", reveal: "graph-physics" },
       { name: "Suggestions", desc: "Links to add, disagreements, names to merge and link types, decided one by one.", reveal: "suggestions" },
       { name: "Suggested links", desc: "Atlas proposes connections between related notes.", reveal: "graph-suggest" },
       { name: "People and things", desc: "Everyone and everything your notes name, each with its own page.", reveal: "entities" }, { name: "Numbers you keep", desc: "A number you write down again and again, like a weight or a 5k time, as a line over time.", reveal: "kept-numbers" },
@@ -461,8 +461,8 @@ function paletteCommands() {
     { label: "ph:flow-arrow New diagram", about: "A flowchart, sequence, mind map or timeline built from blocks.", act: () => lazyScript("/js/documents-mermaid.js").then(() => diagramModel.door({ doc: true })) },
     { label: "ph:code New code file", act: () => ensureModule("library").then(() => LIBRARY_CREATE_BY_KIND.code.run()) },
     { label: "ph:sparkle Write a note from rough thoughts", reveal: "writing-room", keywords: "writing room desk draft" },
-    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" },
-    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." },
+    { label: "ph:chat-circle New chat", reveal: "chat-new", chord: "newChat" }, { label: "ph:download-simple Save chat", act: () => chatCopyDoor("save"), keywords: "save chat conversation transcript export file markdown text", about: "The whole chat as a Markdown or text file." },
+    { label: "ph:ghost Private chat", reveal: "chat-private", about: "A chat that is not saved or remembered." }, { label: "ph:copy Copy chat", act: () => chatCopyDoor("copy"), keywords: "copy chat conversation transcript thinking sources clipboard", about: "The whole chat, with thinking and sources if you keep them ticked." },
     // The popup agent (Ctrl+Shift+A) is Chat's tool-calling agent, reachable from anywhere but
     // only by knowing its chord; this "what can I do here" list is where it belongs.
     { label: "ph:strategy Ask the agent anything", reveal: "agent-palette", chord: "askAgent" },

@@ -1264,6 +1264,10 @@
     const again = () => { if (looping) raf = requestAnimationFrame(tick); };
     function tick(now) {
       if (!looping) return;
+      //: The frames of a page that is arriving are the page's (`uiSettlingUntil`, set by `switchTab`), as with the companion: a
+      //: draw among them waited on the page's own paint, up to 154ms at 4x CPU. It goes on from the picture it held.
+      const settling = (window.uiSettlingUntil || 0) - performance.now();
+      if (settling > 0) return void (wait = setTimeout(again, settling));
       // A style may ask for fewer (the mesh moves too slowly to need more than fifteen), never more.
       const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
       if (!last || now - last >= interval - 12) {

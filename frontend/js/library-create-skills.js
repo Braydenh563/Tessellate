@@ -774,12 +774,8 @@ async function deleteSavedSkill(skill) {
 
 //: How many 18.75rem columns the skills grid holds at its width (the card's
 //: old `minmax(300px, 1fr)`), one on a phone.
-function skillColumnCount(grid) {
-  const width = grid.clientWidth;
-  if (!width || window.innerWidth < 600) return 1;
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const gap = parseFloat(getComputedStyle(grid).columnGap) || rem;
-  return Math.max(1, Math.floor((width + gap) / (18.75 * rem + gap)));
+function skillColumnCount(grid, width = 0) {
+  return window.innerWidth < 600 ? 1 : libraryColumnCount.kept("skillColumns", grid, width, 18.75 * prefs.rootPx(), prefs.rootPx());
 }
 
 //: Re-deals when the width changes the count (a resize, the logs sidebar
@@ -793,7 +789,7 @@ function watchSkillColumns(grid) {
     //: Put away with its sub-tab it is 0 wide: that dealt one column nobody saw, and the next visit built every card again
     //: into three (the owner's lag log, 2026-12-22). `watchLibraryColumns` waits the same way.
     if (!grid.clientWidth) return;
-    if (String(skillColumnCount(grid)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
+    if (String(skillColumnCount(grid, grid.clientWidth)) !== grid.dataset.cols) renderSkillCards($("skills-search")?.value || "");
   });
   skillColumnsObserver.observe(grid);
 }

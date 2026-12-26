@@ -54,7 +54,6 @@
 #dash-grid .ai-offline-split > .split-button-main {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent-text);
 }
 
 @media (max-width: 599.98px) {

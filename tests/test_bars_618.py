@@ -63,11 +63,12 @@ def test_agent_guide_and_find_are_icons_at_every_width():
     rule = "#status-bar :is(#status-agent, #status-guide, #status-find) > span,\n.doc-status:empty"
     bodies = _rules(rule)
     assert any("clip-path: inset(50%);" in b for b in bodies)
-    # One helper draws the three; it names each button by the word it was handed.
+    # One helper draws them; it names each button by the word it was handed.
     assert 'word.textContent = name;' in STATUS and 'setAttribute("aria-label", name)' in STATUS
     for name, icon in (("Agent", "strategy"), ("Guide", "compass"), ("Find", "magnifying-glass")):
         assert f'door($("status-{name.lower()}"), "ph-{icon}", "{name}", shortcutTitle(' in STATUS, name
-    assert "word.textContent = \"Commands\";" in STATUS
+    # Commands was the one worded doorway; it is a row of the bar's ⋯ now, worded there with its keys (L-ui-modernisation-6975).
+    assert 'door($("status-command"), "ph-command", "Commands", shortcutTitle(' in STATUS
 
 
 def test_the_page_arrows_and_undo_are_one_group():

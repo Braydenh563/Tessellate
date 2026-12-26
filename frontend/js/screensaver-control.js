@@ -126,6 +126,8 @@
   //: The files a scene is drawn by: the shared ones, the companion's, and its own.
   async function fetchScene(id) {
     const { files: own, from } = scenes().find((scene) => scene.id === id);
+    //: It stands on the graph's own shapes, with none of the graph's drawing.
+    LAZY_MODULES["screensaver-galaxy"] ??= ["/js/graph-3d-shape.js", "/js/screensaver-galaxy.js"];
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
@@ -479,9 +481,10 @@
   }
 
   // --- the notebook constellation ----------------------------------------------
-  //: The lock screen cannot ask for the notes, so the sky's shape is kept while that scene is chosen: numbers only (how
+  //: The lock screen cannot ask for the notes, so the sky's shape is kept while a scene drawn from it is chosen: numbers only (how
   //: long, linked to which, each category's colour), never a word, a name or a date. Taken again twice a day.
-  const hasSky = (rec) => rec.scene === "sky" || (rec.shuffle && ticked(rec).includes("sky"));
+  const OF_NOTES = ["sky", "galaxy"];
+  const hasSky = (rec) => OF_NOTES.includes(rec.scene) || (rec.shuffle && ticked(rec).some((id) => OF_NOTES.includes(id)));
   async function skyKeep(rec) {
     if (!hasSky(rec) || lockMode() || Date.now() - (prefs.json(SKY, {}).at || 0) < 12 * 3600000) return;
     await ensureModule("dashArt");

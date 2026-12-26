@@ -952,7 +952,7 @@ function closeNavHistoryMenu() {
   const held = menu.contains(document.activeElement);
   menu.classList.add("hidden");
   $("status-nav-history")?.setAttribute("aria-expanded", "false");
-  if (held) $("status-nav-history")?.focus({ preventScroll: true });
+  if (held) menu.opener?.focus({ preventScroll: true });
 }
 
 //: The rows (`renderNavHistoryMenu`) are nav-history.js's, a lazy bundle

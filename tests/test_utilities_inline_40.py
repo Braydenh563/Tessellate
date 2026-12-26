@@ -54,6 +54,32 @@ def test_each_phrase_is_answered_through_the_one_module(ai_client, monkeypatch, 
     assert PHRASES[phrase] in got["answer"], got
 
 
+#: Dates where each end, or the verb, was read alone (L-chat-3666): (asked on, phrase, what the answer holds).
+READ_TOGETHER = [
+    ("2026-12-26", "what day was 25 december", "25 December 2026 was a Friday"),
+    ("2026-12-26", "what day was christmas", "the last one up to today"),
+    ("2026-12-26", "what day is 25 december", "25 December 2027 is a Saturday"),
+    ("2026-12-26", "what day is 3 march 1990", "3 March 1990 was a Saturday"),
+    ("2026-08-10", "days between 1 jan and 1 mar", "1 January 2027 to Monday 1 March 2027 is 59 days"),
+    ("2026-08-10", "days between 28 dec and 3 jan", "is 6 days"),
+    ("2026-08-10", "days between today and 1 mar", "1 March 2027 is 203 days"),
+    ("2026-08-10", "days from 25 dec to today", "25 December 2025 to Monday 10 August 2026 is 228 days"),
+    ("2026-08-10", "days between 1 jan 2024 and 1 mar", "1 March 2024 is 60 days"),
+    ("2026-08-10", "days between 1 jan and 1 mar 2026", "1 January 2026 to Sunday 1 March 2026 is 59 days"),
+    ("2026-08-10", "days between monday and friday", "Friday 14 August 2026 is 4 days"),
+    ("2026-08-10", "weeks from 1 jan to 1 mar", "is 8 weeks and 3 days"),
+    ("2026-08-10", "days between 1 mar 2026 and 1 jan 2026", "is 59 days"),
+]
+
+
+@pytest.mark.parametrize(("on", "phrase", "holds"), READ_TOGETHER)
+def test_the_two_ends_and_the_verb_are_read_together(on, phrase, holds):
+    from tessellate.ai import utilities
+
+    said = "".join(text for _kind, text in utilities.answer(phrase, datetime.fromisoformat(f"{on}T12:00:00+00:00")))
+    assert holds in said, said
+
+
 @pytest.fixture
 def chat(client, session, monkeypatch):
     sd.seed(session)

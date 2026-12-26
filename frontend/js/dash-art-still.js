@@ -71,7 +71,8 @@
   //: in Settings over Notes, a restyle read at once and 100 to 200ms of drawing at 4x.
   let seen = null;
   window.dashArtStill.whenSeen = (holder, run) => {
-    seen ||= new IntersectionObserver(([entry]) => {
+    seen ||= new IntersectionObserver((told) => {
+      const entry = told.at(-1);
       if (!entry.isIntersecting || holder.closest(".tab-page.hidden")) return;
       seen.disconnect();
       seen = null;

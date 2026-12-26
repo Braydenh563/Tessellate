@@ -1459,9 +1459,17 @@ html.is-farewell {
    and `inherit` cannot drift from `wbCursorForTool` the way a copied list
    would. A shape's group once wrote an inline cursor at creation, which this
    rule cannot reach; that write is gone. */
-#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+#whiteboard-container.wb-tool-makes.wb-tool-makes
   :is(.wb-object, .wb-object-grip, .node-card, .wb-map-text, .wb-text-content, .sketch-group) {
   cursor: inherit;
+}
+/* The cursor is inherited, so each pick wrote it into every item: 45ms of a
+   55ms pick on a 250-topic map at 4x CPU (L-whiteboard-180). Neither layer is
+   ever under the pointer itself (one has no size, one takes no hits), so a
+   cursor of its own is not seen and stops the write there. */
+#whiteboard-container:not(.wb-tool-makes) > .wb-html-layer,
+.wb-map-edges {
+  cursor: default;
 }
 /* The "add a preference by hand" row above the list. Measured live during a
    spacing audit: no margin-top meant this sat flush against #memory-budget
@@ -4211,6 +4219,15 @@ rect.board-minimap-card,
 .board-minimap-branch {
   opacity: 0.9;
 }
+/* The calm look's main branches (a tint of their colour under the app's ink) and its deeper topics, which are
+   words with no box: a quiet line where the words are too small to draw. */
+.board-minimap-tint {
+  fill-opacity: 0.28;
+}
+.board-minimap-words {
+  fill: var(--ink);
+  opacity: 0.32;
+}
 /* A map's parent→child edges, drawn under the blocks so the card reads as a
    tree rather than a scatter (MINDMAP_PLAN.md §5 item 10). Thinner and fainter
    than a sketch stroke on purpose: at this scale the edges are the *shape* of
@@ -4243,6 +4260,9 @@ rect.board-minimap-card,
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.75;
+}
+.board-minimap-sketch.board-minimap-link {
+  opacity: 0.45;
 }
 .board-minimap-sketch-accent {
   stroke: var(--accent);
@@ -4301,6 +4321,15 @@ rect.board-minimap-card,
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+/* The chrome above the box (toolbar, fields, wrapped rows at 700) can still
+   push the commit row past the window, so it also sticks to the foot of the
+   scrolling page: Save is always reachable. Here, not in the lazy sheet: with it the row grew 12px, and on a phone jumped 83. */
+#capture .capture-commit-row {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-stuck);
+  padding-block: var(--space-2);
 }
 /* A card's paragraph measure stopped the hint at 545px, which left Save 220px short of the card's edge at 1440. */
 #capture .capture-space-hint {
@@ -5357,7 +5386,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span + span:not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
     content: none;
   }
 }
@@ -5666,10 +5695,10 @@ rect.board-minimap-card,
 /* With a link tool active every card, text box, sticky and shape is a
    possible end, and says so on hover, reported: "only notes light up".
    The anchor dots themselves come from wbShowAnchorHints during the drag. */
-#whiteboard-container[data-current-tool^="link-"] .node-card:hover,
-#whiteboard-container[data-current-tool^="link-"] .wb-object:hover,
-#whiteboard-container[data-current-tool^="link-"] .node-card:is(:focus-visible, :has(:focus-visible)),
-#whiteboard-container[data-current-tool^="link-"] .wb-object:is(:focus-visible, :has(:focus-visible)) {
+#whiteboard-container.wb-tool-links .node-card:hover,
+#whiteboard-container.wb-tool-links .wb-object:hover,
+#whiteboard-container.wb-tool-links .node-card:is(:focus-visible, :has(:focus-visible)),
+#whiteboard-container.wb-tool-links .wb-object:is(:focus-visible, :has(:focus-visible)) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   cursor: crosshair;
@@ -6763,7 +6792,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > button + button {
+.empty-state > :nth-child(n + 2 of button:not(.hidden)) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6906,7 +6935,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > details + details {
+.help-accordion > :nth-child(n + 2 of details) {
   border-top: 1px solid var(--divider);
 }
 
@@ -8293,8 +8322,15 @@ header#top-bar {
 .doc-dock-menu-list .dock-menu-section,
 .dock-menu-list > .dock-arrange-folded,
 .dock-menu-list > .dock-arrange-label,
+.dock-menu-list > .dock-menu-label,
 .select-menu .select-group-label {
   padding-inline: var(--space-5);
+}
+/* A command row inside a section has its own `--space-5`, so it gives back the
+   section's: one inset, one column, and a hover fill as wide as any other row. */
+.doc-dock-menu-list .dock-menu-section > .doc-dock-menu-item {
+  margin-inline: calc(-1 * var(--space-5));
+  width: auto;
 }
 /* A single control folded into a menu (the Timeline's view segment) takes the
    same full-width row a folded zone's children take. */
@@ -8866,8 +8902,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
    the row's gap is: a tight dock sets the property, never `gap` (at 390 the
    graph's two icons sat at 0px). */
-.dock-actions > :is(.icon-only, .dock-more, [class*="help"])
-  + :is(.icon-only, .dock-more, [class*="help"]) {
+.dock-actions > :is(.icon-only, .dock-more, .help-body)
+  + :is(.icon-only, .dock-more, .help-body) {
   margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
@@ -11048,7 +11084,7 @@ body .chip.item-label,
   flex: none;
 }
 
-.notice > :not(button) + button {
+.notice > button:first-of-type:not(:first-child) {
   margin-inline-start: auto;
 }
 
@@ -11456,6 +11492,10 @@ h3.wb-sidebar-title {
   background: none;
   border-color: transparent;
   box-shadow: none;
+}
+/* An icon needs no ground beside its card; a word does (DESIGN.md, One main action per view). */
+.entry-actions > button.ghost:not(.icon-only, .icon-button) {
+  background: var(--btn-fill);
 }
 
 li:hover > .entry-meta .entry-actions > button.ghost,
@@ -11942,6 +11982,11 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  /* A finger's "?" is 44px round a 16px glyph, so it brings its own air: half the gap keeps it with its title, and
+     "Goals and lists" keeps New goal on its row at 390 (62px of bar, not 114). */
+  .dock .dock-identity > :is(h2, h3) + [data-help-for] {
+    margin-inline-start: calc(var(--space-1) - var(--dock-gap));
   }
   /* The count gives way before the name does ("17 notes · by date"
      beside "Timeline" ran 68px into the Options menu at 390). */
@@ -14366,10 +14411,14 @@ input[type="file"]:active::file-selector-button {
    The page being left stays painted where it was, out of the flow and still
    taking presses (`.hidden` comes when it leaves), while the one arriving is
    laid out at its full size under it, unseen; then one fade from 0.4 shows it
-   whole. Clipped, not `opacity: 0`: the page's own opacity transition would run
-   from it, and a clipped page takes no press. On the page alone, so nothing
-   inside it is restyled. */
-.page-staying {
+   whole. By `opacity`, not a clip: a clipped card counts as off screen, so
+   `content-visibility` left it at its guessed size until the page was up and
+   every one then went to its own (L-ui-modernisation-6601: Skills 88 to 225px,
+   an empty state 103). It takes no press: the page held is over it. On the
+   page alone, so nothing inside it is restyled. `:not(#_#_)` is there for its
+   weight: a page placed by its own id stayed in the flow, and the one arriving
+   was laid out in the half that was left. */
+.page-staying:not(#_#_) {
   position: fixed;
   top: var(--stay-top);
   left: var(--stay-left);
@@ -14380,8 +14429,9 @@ input[type="file"]:active::file-selector-button {
   z-index: 1;
 }
 
-.page-arriving {
-  clip-path: inset(100%);
+.page-arriving:not(#_#_) {
+  opacity: 0;
+  transition: none;
 }
 
 /* Not laid out in view either: a hero that grows its lines here was counted as moving when the page came (0.013). */
@@ -14393,6 +14443,11 @@ input[type="file"]:active::file-selector-button {
   animation: page-in var(--ui-base) var(--ease-out);
 }
 
+/* From unseen to its outline or its fade, never by a second fade of its own. */
+.tab-page:is(.page-in, .tab-loading) {
+  transition: none;
+}
+
 @keyframes page-in {
   from {
     opacity: 0.4;
@@ -14400,15 +14455,19 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+/* A space switch: the new page comes in over the old one's last picture (space-swap.js, `spaceHeld`), by the fade every section
+   has; the picture takes no press. It stays whole underneath: with both fading, two thin pages were halfway for 50ms at once. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: none;
+}
+
 ::view-transition-new(root) {
-  animation-duration: var(--ui-base);
-  animation-timing-function: var(--ease-out);
+  animation: section-in var(--ui-base) var(--ease-out);
+  mix-blend-mode: normal;
 }
 
 /* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */

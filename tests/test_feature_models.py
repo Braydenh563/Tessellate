@@ -488,6 +488,7 @@ def test_status_exposes_the_two_sentinels_for_the_frontend(client):
     assert body["feature_model_follow"] == {
         "chat": mm.FOLLOW_CHAT_MODEL,
         "utility": mm.FOLLOW_UTILITY_MODEL,
+        "composer": mm.COMPOSER_ONLY,
     }
 
 

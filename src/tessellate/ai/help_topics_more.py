@@ -516,7 +516,7 @@ MORE_TOPICS: list[dict] = [
             "- Ask \"notebook stats\" or type /stats in Chat, Ask or the popup agent for cards with small charts.\n"
             "- Open Statistics is in their head. A chart of your notes in Chat has a Statistics button too.\n"
             "## What it shows\n- The period at the top is for the whole page: this week, month or year, all time or your own dates.\n"
-            "- It says how much you wrote in a sentence first. Press an underlined count to see what is behind it.\n"
+            "- It says how much you wrote in a sentence first. An underlined count opens what is behind it.\n"
             "- Each number says what it was over the same days before.\n"
             "- Then: how much you write, when, what about, what is growing or left alone, how it is connected and what you finished.\n"
             "- Your files, storage and use of the app come last.\n"
@@ -604,7 +604,23 @@ MORE_TOPICS: list[dict] = [
             "- It still answers from your notes, and Agent mode still works on them.\n"
             "## End or keep it\n- New chat, opening another chat, Delete this chat or closing the page asks once before discarding messages.\n"
             "- The switch or New chat ends an empty private chat.\n"
-            "- Save this chat as a document, in the chat's ⋯ menu, keeps a copy if you want one."
+            "- Save this chat as a document, in the chat's ⋯ menu, keeps a copy if you want one.\n"
+            "- /copy and /save take it out of the private space, and the box says so first."
+        ),
+        "badge": {"label": "Chat", "tab": "chat"},
+    },
+    {
+        "id": "copy-save-chat",
+        "keywords": ("copy or save a chat", "copy chat", "save chat", "export chat", "transcript", "chat thinking", "chat sources"),
+        "title": "Copy or save a chat",
+        "body": (
+            "Take a whole chat with you, with the thinking and sources if you like.\n"
+            "## Start\n- The chat's ⋯ menu: Copy the whole transcript, or Export as Markdown.\n"
+            "- Or the command palette ({keys:palette}, Copy chat or Save chat), or type /copy or /save in Chat.\n"
+            "## Choose\n- Include thinking and Include sources are ticked until you untick them, and the choice is kept.\n"
+            "- Markdown or plain text, then Copy or Save.\n"
+            "## What is in it\n- Every turn: who, when, the model, attachments, tool steps, the answer, and stopped if it was.\n"
+            "- Older chats may have no thinking or sources kept, and the file says so."
         ),
         "badge": {"label": "Chat", "tab": "chat"},
     },
@@ -1010,6 +1026,7 @@ TOPIC_META: dict[str, dict] = {
     "usage-ledger": {"title": "What you use", "path": "Settings, General, What you use", "target": "usage-box"},
     "statistics": {"title": "Statistics", "path": "Dashboard, Activity heatmap, Statistics"},
     "chat-private": {"title": "Private chat", "path": "Chat, the gear under the message box, Private chat"},
+    "copy-save-chat": {"title": "Copy or save a chat", "path": "Chat, the ⋯ menu"},
     "private-spaces": {"title": "Private spaces", "path": "The space picker, the pencil beside a space, Private"},
     "timer": {"title": "Clock: timer, stopwatch and alarm", "path": "Command palette, Start a timer; the status bar's timer"},
     "calculator": {"title": "Calculator and equations", "path": "Command palette, Calculator and equations; Alt+= in a text box; /calc in Chat"},
@@ -1031,7 +1048,7 @@ TOPIC_META: dict[str, dict] = {
     "privacy": {"title": "Privacy", "path": "Settings, Privacy"},
     "undo-bin": {"title": "Undo and the bin", "path": "the bin: the Library's Include the bin, or {keys:undo} right after (the app's Undo lasts for the session)"},
     "autonomous": {"title": "Autonomous background AI", "path": "Settings, Background tasks"},
-    "guide": {"title": "Atlas, the guide", "path": "Status bar, the compass ({keys:askAtlas})"},
+    "guide": {"title": "Atlas, the guide", "path": "The status bar's ⋯, Guide ({keys:askAtlas})"},
     "command-palette": {"title": "The command palette", "path": "{keys:palette}"},
     "security": {"title": "Account and security", "path": "Settings, Account & security"},
     "troubleshooting": {"title": "When something does not work", "path": "Settings, Models, then Settings, Logs", "steps": (
@@ -1182,6 +1199,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
+    "graph-3d-views": {"title": "Galaxy and Brain, the graph in 3D", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},
@@ -1232,7 +1250,7 @@ TOPIC_META: dict[str, dict] = {
     "answer-menu": {"title": "Regenerate, This answer is wrong and Edit", "path": "Chat, the three dots under an answer"},
     "answer-pictures": {"title": "Pictures in answers", "path": "Chat tab, or Ask in the Notes tab, Cites under the answer"},
     "library-skills": {"title": "Skills in the Library", "path": "Library tab, Skills"},
-    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the tray in the status bar"},
+    "object-move": {"title": "Moving, copying and carrying cards", "path": "Notes tab, or Library tab, drag a card or press Ctrl+C; the status bar's ⋯, Tray"},
     "ocr-engine": {"title": "Reading text in pictures, and its languages", "path": "The OCR workspace, the reader button"},
     "time-and-recency": {"title": "Dates and recent notes in answers", "path": "Chat tab, or Ask on the Notes tab"},
     "model-downloads": {"title": "Downloading a model", "path": "Settings, Models, Suggested downloads"},
@@ -1260,7 +1278,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "screen-driving",
     )),
     ("Documents and code", (
@@ -1276,7 +1294,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "files-images", "image-viewer", "ocr-workspace", "ocr-correct", "ocr-engine", "object-move", "archive", "undo-bin",
     )),
     ("Graph, Timeline, Reminders and Dashboard", (
-        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
+        "graph", "graph-controls", "graph-display", "graph-categories", "graph-select", "graph-options-help", "graph-row-layouts", "graph-3d-views", "graph-map-keys", "graph-draft-map", "entities", "kept-numbers", "properties", "timeline", "timeline-controls", "calendar-events", "reminders",
         "reminders-controls", "print-lists", "dashboard", "dashboard-controls", "constellation", "quick-access", "patterns", "notifications", "spaces", "private-spaces", "private-by-default", "statistics",
     )),
     ("Small tools", (

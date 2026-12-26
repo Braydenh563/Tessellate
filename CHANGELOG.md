@@ -8,9 +8,12 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Names: a note that opens with a picture is no longer named by its markup ("!Fern|360|left") on the Unfinished widget and the Statistics lists, and Settings, Packages lists Running code where its tab says it is.
+- Design: the status bar says less until something changes. Commands, the agent, the Guide, your note count, the tray, other devices and Navigation history are behind one `⋯`, each with its keys, and come back out while they have news: the agent working or waiting for your answer, cards in the tray, a device using the app. Other devices now says when one is. A press on the tray while the app is still loading is no longer lost.
 - Design: a page's title is the largest thing on it: the main tabs lost their box, side panels and skill cards have smaller headings, and the title grew a step.
 - Phones: a page's head is two rows at most. Reminders' Open, All and Done, Ask's History and model, and Questions' Ask about these are in the `...` beside the title; Capture's Save bar is one row lower and no longer covers Filing; Library pages reach the foot.
 - Design: every page stands in the same frame: same top, right edge and foot whatever is in it, so nothing shifts between tabs or when a list grows long. Capture and Ask have the same head as other pages, the `?` stands beside the title it explains, and the Timeline's count is its title.
+- Notes: the page under the tab "Goals and lists" is called that too (it said "Goals"), and answers in Chat that send you there use the same words. On a phone the "?" stands closer to a bar's title.
+- Buttons look like buttons: in a card, on a page and in Settings a button's words are plain ink on a soft grey ground that is there before you point at it, in every look; blue words are left for links and for what is chosen.
 - A thing is said once on a page: an empty Library tab's title is its plain name, a blank Goals, Tasks or Questions page no longer repeats the buttons in its head, and the Writing room says once that no model is connected.
 - One part is drawn one way: every row's menu is ⋯, the name of a thing has one size in every list, a menu of choices in a bar is grey wherever it stands, and the no-model line looks the same in Chat, Ask and the Writing room.
 - Rows and cards are quiet until you point at them: a reminder is its tick, its words and its ⋯, a skill card its name, its line and its facts, and Edit, Run and the snoozes come with the pointer or the keyboard and are all in the ⋯. A card no longer says Built-in, Never run or an age every row shares.
@@ -19,10 +22,21 @@ below). Versioning is `0.x` while the app stabilises.
 - Timeline: a document that opens with a `---` property block previews its first words, not `---`.
 - Tags: the list under a tags box never covers Save (on a phone it did, so the press took a tag), and Enter or the keyboard's Done on an empty box closes it.
 - Timeline: a document whose first line is its title shows the line after it (and one that is only a title no longer says it is empty); a plain board opens as a board, not as a map.
+- Graph: two 3D layouts, Galaxy (the best-linked or the newest notes in the middle, the rest on orbits) and Brain (each category its own part of one): drag to turn, wheel or two fingers to zoom, a tour of the best-linked notes, and the map as a list for a screen reader. The same shapes are a new screensaver, Galaxy and brain.
+- Graph: when a big map comes to rest it is painted once, behind the plain picture already on screen, instead of four times in a row. At 2,000 notes and four times CPU slowdown the longest stall in the first ten seconds is 124 to 164 ms, from 268 to 321.
+- Boards and maps: picking a tool on a full board no longer restyles every item on it (177 to 196 ms before on a 250-topic map, under 50 ms now, at four times CPU slowdown), and a zoom out draws what comes into view over a few frames.
+- Documents: jumping through a long list of links no longer leaves part of the page empty or jumps in length. The editor counted each link's hidden address as height, and drew the caret's own line raw once it was scrolled away (addresses of 600 and 4,000 characters, eight jumps each: 6 and 3 warnings and up to 149 and 1,231 px empty before, none after). A page the editor gave up measuring is finished in the next frame, in every document.
+- Search: a damaged search index is noticed as the app opens and made again from your notes, and one line says so; no note is touched. Before, the app said the notebook itself was damaged and to restore a backup, and saving a note could fail (12 kinds of damage on copies, 0 mended before, 12 after; about 1 to 2 seconds at 5,000 notes).
+- Tabs: the loading outline comes and goes without redrawing the page under it: 7 parts restyled each way on Notes and Reminders (1,082 and 730 before; 62 and 35ms at 4x CPU), and every other thing put into a page is as much lighter. Two buttons under an empty page stand centred when the first is hidden.
+- Spaces: a switch never shows a nearly empty window between the two pages (17 to 50ms before), and with motion off it swaps at once.
+- Tabs: the first press on a tab does less at once. On a slow computer (4x CPU, 1920 wide, 250 notes) the longest piece of work on a first visit went from 208 to about 140ms on Notes and 255 to about 175 on the Library, and no script runs past 121ms (214 before); going back to a tab stays under 135. Contacts' empty state no longer grows as it comes back, nor a phone's open formatting strip as Capture opens.
+- Tabs: Capture's save row, the Notes connections column, the note toolbar on a phone, an empty Files page and Settings, Tools no longer shift after they are shown (83, 334, 145 and 142px jumps before, none after); leaving the Notes list takes its connections column with it.
+- Tabs: a page and a sub-tab arrive finished. The Notes list no longer opens wide and then narrows for its connections column, headings and cards no longer grow as they appear, and card chips and the Tidy count come with the page (73 boxes moved on the first Notes press at 1920 before, none after; Skills, Recordings, Contacts and the Library list likewise).
 - Design: the design guide gained the rules behind the coming clean-up: the frame is quieter than the page, the accent only for the main button, what is chosen and links, rows at rest show a name and one line, every page shares one frame, nothing is said twice.
 - Constellation: each category is a figure of its own shape in its own place, which a new note no longer reshuffles; a brighter star is a newer note; a long name is never cut by the sky's edge, and a phone's sky has no empty row.
 - Constellation: categories that share more links stand nearer, and one with more notes is larger; every line is a real link; a note of this week has a ring of its own colour; the sky stands on the card's own surface in every theme, with no navy and no star points.
 - Constellation, Larger view: the most linked notes are named too, 23 or more at a glance on a desk; the bar over the sky is gone, its find field and menu are in the title's row, and the key and the days share one line. On a phone the card is shorter, its words beside Larger view.
+- Constellation: on a busy load the sky could stand still and answer neither the pointer nor Regenerate until it was scrolled away and back; it no longer does. It also draws and opens with less work, most of all in a large notebook.
 - Constellation: each category is a shape of its own in its own place, which a new note no longer reshuffles; a brighter star is a newer note; a long name is never cut by the sky's edge, and a phone's sky has no empty row.
 - Constellation, Larger view: a pressed star is read over the sky, with Previous, Next and its linked notes, and opens on a second press; a note is found by name; this week's notes and the longest are named without pointing; a key says what size and light mean; past days count every note, not only the stars drawn. The card says how many notes are new this week and names the newest star. The Guide has a page for it, "The notebook constellation".
 - Dashboard: every figure on a widget is the Statistics page's own, counted the same way and read once for all of them, so the two never disagree. Streak no longer stops counting at 14 days, days are yours and not UTC's, and private, archived and binned notes are left out of Loose ends, Categories, the heatmap and the counts to check.
@@ -41,9 +55,28 @@ below). Versioning is `0.x` while the app stabilises.
 - Backgrounds: quiet text straight on the page keeps 4.5:1 over every animated background at any Intensity, in both themes (at 85 and 100 it fell as low as 1.0 over Constellation and Microbes, 1.45 over Bubbles and 2.6 over Waves and Aurora). Only the colours too strong for the words are turned down; at the default Intensity the pictures look as they did.
 - Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still lists older releases, marked, and says when one cannot open this notebook in place of installing it (0.8.0 and before stop at the start on it; no note is touched). A release whose tag is no version is skipped, where one such tag hid them all, and only the installer's exact file name is taken.
 - Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
+- Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
+- Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
+- Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
+- Keyboard: deleting or archiving a chat moves focus to the next chat.
+- Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
+- Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
+- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
+- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
+- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
+- Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
+- A change the server refuses says why; some buttons did nothing when it failed.
+- Notes: saving a note that was moved to the bin (or refused for any other reason) now says why; Save changes used to do nothing at all.
+- Notes: a note with a long link or code line near its start no longer previews as one word or an empty code block; the card shows the start of it.
 - Security: with the newest FastAPI, a request wrongly labelled as a file got the large upload limit on every route; ordinary routes keep their small one again.
+- Dock menus keep one text column: a command row under a section heading, the Logs live note and the Library totals line up with the rows around them.
+- Parchment: its ink is a walnut brown in place of gold, in light and dark, and its note says paper and walnut ink; the palette keeps its name and every text on it stays at 4.5:1 or better.
+- Graph: the Tree folds the minimap to its button when that alone lets it be seen whole (75 notes at 1280 by 800: 25 off the map before, none after); a minimap you folded or opened yourself is left as it is.
+- Loading placeholders stand in the boxes the rows and cards had last time, so lists, grids and the Files list no longer jump when they arrive (the first ever visit to a list still shows plain bars).
+
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
+- Speed: saving a note is about a third faster in a big notebook (54 to 37 ms at 2,000 notes): the check for a note that repeats another reads each saved note's words once, not at every save.
 - Graph: every layout keeps an even, clear band inside the map's edge, for its dots, their glow and their names; the Tree fits whole at 1366 by 768, the Map of meaning's topics no longer sit under the bar, and an opening map moves once, not twice.
 - Graph: with glass on, the top bar is the head of the map's card, one pane with one line under it, instead of a dark box inside it; the key at the foot matches the zoom buttons, and the map blurs under both with a background scene on.
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
@@ -421,6 +454,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind maps: the messages and menus say topic everywhere, never node.
 - Mind maps: the Guide names the right places for Study the map (the arrow beside Present) and Write map as a document, which a phone's Board menu now has too.
 - Boards and maps: the keyboard focus ring on the Format panel's fields is no longer cut at the panel's edges.
+- Mind maps: a new calm look, and what a map with no look of its own now draws. The centre is large and solid, main branches are tinted, and deeper topics are plain words, where every topic was the same outlined box. Classic is still there under Format, and a map whose look you chose keeps it.
+- Mind maps: a topic is as wide as its words and families stand apart, so a tidied map of 30 topics fits the window at 67% where it needed 42%.
+- Mind maps: links between topics go round the topics in their way; on a map of 250, 98 of them ran through words.
+- Mind maps: a link into a folded branch runs to the topic that is folded; it hung in empty space where the hidden topic was.
+- Board thumbnails: a folded branch is one topic, as on the map, and a list's lines run beside its words.
+- Mind maps: taking hold of a one-line topic's resize grip no longer makes it jump taller.
+- Mind maps: a timeline's lists stand beside their lines, radial topics keep a short name on one line, and a change to the Classic look gives topics their boxes back and lays the map out again.
+- Mind maps: the arrow that folds a branch shows with the pointer, the keyboard focus or the selection; a folded topic shows one count, and pressing it opens the branch.
+- Mind maps: a screen reader hears a topic's level, how many topics are inside it and whether it is folded, and each arrow and mark says which topic it belongs to.
+- Mind maps: thumbnails, Present and every export draw the same look as the map.
 - Documents: Suggestions opens beside the text where there is room, and the same finding in many places is one row with its count that one press changes everywhere. (DOCUMENTS_PLAN 29)
 - Documents: the ⋯ menu is 10 rows for 17, in the order of the work; Find is in the header, and Sections and an unset word goal moved into the menu.
 - Documents: the selection bar starts with Turn into and has Comment; the / menu lists the lists and Quote before the three small headings.

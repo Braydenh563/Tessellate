@@ -52,6 +52,9 @@ find the part you need in [DESIGN_RECIPES.md](DESIGN_RECIPES.md) and use that.
    (`--sidebar-toggle-top`) and a step under it: `--text-lg`, 600.
 8. **The frame is quieter than the page.** The bars, tabs, side panels and status bar are `--muted` at 400 or 500; the
    chosen one takes the soft ground and no edge. Nothing in the frame is larger or bolder than the page's title.
+9. **The status bar speaks when something changed.** At rest it is one ink, one height, one icon size, no grounds, in
+   three groups `--space-6` apart: state, find, history. What only opens something is a row of its one `⋯` and comes
+   out beside it while it has news (the agent working or asking, cards held, a device connected, an error).
 
 A phone keeps this order in two rows at most: the title with its `?` and `⋯`, then the search. All else in the dock goes
 behind the `⋯` (a worded action through `data-fold-narrow`, a filter or sort by standing in `.dock-arrange`), the filled
@@ -87,7 +90,7 @@ A page nobody is touching shows its content and little else.
 | --- | --- | --- |
 | Filled | `button` | the one main action |
 | Ghost, on its own | `button.ghost`: `--btn-quiet-bg`, a `--ghost-btn-border` edge | an action standing alone on a page or in a dialog |
-| Ghost, framed | the same class inside a card or a dock, no edge: ink words, a `--muted` icon, on `--chip-bg` in the body and on nothing in a dock | everything else |
+| Ghost, framed | the same class inside a card or a dock, no edge: ink words, a `--muted` icon, on `--btn-fill` in the body and on nothing in a dock | everything else |
 | Plain | `.linklike`, tabs, `.status-item` | an action inside a line of text |
 
 No shadow on a ghost button. Hover and keyboard focus take the same fill (`--ghost-btn-bg`). Pressed is `scale: 0.97`.
@@ -106,6 +109,7 @@ No shadow on a ghost button. Hover and keyboard focus take the same fill (`--gho
 | `--divider`, `--border` | the line between rows, the edge of a pane | a line where a gap will do |
 | `--control-edge` | the edge of something you aim at (3:1) | panes |
 | `--row-hover-bg`, `--edge-hover` | the ground, and a card's edge, under the pointer | what is chosen |
+| `--btn-fill` | a worded button in a card or a page's body, at rest; 1.15 to 1.24:1 on its ground in every look | a card, a chip |
 | `--field-inset`, `--chip-bg` | the ground of a field, of a `.seg` track | |
 | `--modal-bg` | anything floating over content | `--card` |
 

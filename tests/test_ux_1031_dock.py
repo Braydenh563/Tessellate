@@ -72,3 +72,9 @@ def test_a_dock_that_is_not_shown_is_not_measured():
     #: `size` is the zone's width, or its height where a phone's strut has none (2026-12-22).
     assert "if (size || owner.clientWidth) moved = true;" in read and "const size = contentRect.width || -contentRect.height;" in read
     assert read.index("owner.clientWidth) moved") < read.index("moved && !!owner.offsetParent")
+
+
+def test_focus_is_given_again_after_a_bulk_delete_has_redrawn_the_list():
+    # Source text: the run needs the whole notes list; measured in Chromium, focus went to <body>.
+    body = frontend_text("skills.js").split("async function batchDelete()", 1)[1].split("\n}\n", 1)[0]
+    assert body.index("await refreshEntries(ids)") < body.index("restoreFocusTo(() => document.querySelector(\"#entry-list > li[data-id]\")")

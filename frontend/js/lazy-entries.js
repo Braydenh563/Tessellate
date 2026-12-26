@@ -15,6 +15,8 @@ Object.assign(LAZY_MODULES, {
   //: graph-tessellate.js before graph.js: it only defines `gcTess` at load, and the bundle's files run one by one with
   //: frames between them, so a draw graph-canvas.js scheduled could run first (undo.js: "gcTess is not defined" in gcDraw, 30 times).
   graph: ["/vendor/d3.v7.min.js", "/css/graph-lazy.css", "/js/notes-list-view-late.js", "/js/note-cards-late.js", "/js/graph-tessellate.js", "/js/graph-matrix.js", "/js/graph-timeline.js", "/js/graph-subway.js", "/js/graph-tree-wrap.js", "/js/graph.js", "/js/graph-layout.js", "/js/graph-trace.js", "/js/graph-render.js", "/js/graph-contacts.js", "/js/graph-search.js", "/js/graph-popup.js", "/js/shell-reminders-late.js", "/js/graph-popup-more.js", "/js/graph-popup-mentions.js", "/js/graph-minimap.js", "/js/graph-canvas.js", "/js/graph-canvas-lines.js", "/js/graph-canvas-regions.js", "/js/graph-canvas-legend.js", "/js/graph-canvas-key.js", "/js/graph-canvas-motion.js", "/js/graph-canvas-scene.js", "/js/graph-canvas-frame.js", "/js/graph-canvas-frame-more.js", "/js/graph-canvas-overlays.js", "/js/graph-row-names.js", "/js/graph-canvas-pointer.js", "/js/graph-canvas-select.js", "/js/graph-canvas-card.js", "/js/graph-canvas-worker.js", "/js/graph-canvas-render.js", "/js/graph-canvas-pane.js", "/js/graph-canvas-bubbles.js"],
+  //: The Galaxy and the Brain (L-graph-2803), fetched when one of the two is the layout chosen (`renderGraph`).
+  graph3d: ["/js/graph-3d-shape.js", "/js/graph-3d-paint.js", "/js/graph-3d.js", "/js/graph-3d-tour.js"],
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
@@ -328,6 +330,8 @@ Object.assign(LAZY_MODULES, {
     "/js/sketch-pad.js",
   ],
 });
+//: Copy chat and Save chat (chat-copy.js), with the Sources list and the file name it reuses.
+LAZY_MODULES.chatCopy = [...LAZY_MODULES.chatTurn, ...LAZY_MODULES.pictureFrame, "/js/chat-copy.js"];
 Object.assign(LAZY_MODULES, {
   //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
   mention: ["/js/mention.js"],
@@ -615,7 +619,7 @@ for (const type of ["pointerover", "focusin"]) {
   //: The Timeline and the selection bar's actions (L-general-153), on the same terms.
   warmOnFirst(type, "#tab-btn-timeline", "timeline");
   //: The popup agent's status-bar button.
-  warmOnFirst(type, "#status-agent", "palette");
+  warmOnFirst(type, "#status-agent, #status-more", "palette");
   warmOnFirst(type, "#select-btn, #timeline-select-btn, #chat-input", "skills");
   //: Chat's first press runs these three bundles and their sheets inside the click (L-ui-modernisation-391): the pointer's way there starts them.
   warmOnFirst(type, "#tab-btn-chat", () => (["chatList", "skills", "chatTurn"].forEach(ensureModule), ["/js/chat-order.js", "/js/chat-folders.js"].forEach((file) => lazyScript(file))));

@@ -1,45 +1,105 @@
 """K1: a skeleton stands for what the last render drew in its container.
 
-The row count and the shown rows' mean height are kept per container id in
-`skeleton-seen` (read through prefs.js), recorded once real rows replace the
-skeletons, and capped at what was on screen. A container with no id keeps the
-caller's guess. The swap gap was measured by a one-off sweep (owner-1026b K1).
+The boxes the on-screen rows and cards had are kept per list and way of being
+drawn in `skeleton-seen`, and the next placeholders stand in them. It was a
+count and a mean height until 2026-12-26 (owner, 2026-12-25: "skeleton loaders
+are wrong and out of date"): a grid came back as bars, so the boxes are kept
+whole. The browser half is tests-e2e/specs/skeletons.spec.js.
 """
 
 from __future__ import annotations
 
-import re
+from tests._skeleton_dom import needs_node, run
 
-from tests._app_js import app_js_text
-
-
-def _show() -> str:
-    text = app_js_text()
-    return re.search(r"function showSkeletons\(.*?\nfunction clearSkeletons.*?\n}\n", text, re.S).group(0)
+pytestmark = needs_node
 
 
-def test_the_last_render_sets_count_and_height():
-    body = _show()
-    assert 'prefs.json("skeleton-seen", {})[skeletonRemember.at(container)]' in body
-    assert "seen?.[0] || count" in body and "el.style.height = `${seen[1]}px`" in body
+def test_the_next_placeholders_stand_in_the_boxes_the_rows_had():
+    out = run(
+        """
+const list = onPage([]);
+showSkeletons(list, 3);
+const first = drawn(list).length;
+//: Two cards side by side and one under them; the last is below the fold and is not kept.
+arrive(list, [node([100, 200, 290, 150]), node([400, 200, 290, 150]), node([100, 360, 290, 150]), node([400, 900, 290, 150])]);
+list.children = [];
+showSkeletons(list, 3);
+const boxes = drawn(list).map((s) => [s.position, s.left, s.top, s.width, s.height]);
+const held = [list.style.position, list.style.minWidth, list.style.minHeight];
+clearSkeletons(list);
+console.log(JSON.stringify({ first, boxes, held, after: [list.style.position, list.style.minHeight, drawn(list).length] }));
+"""
+    )
+    assert out["first"] == 3
+    assert out["boxes"] == [
+        ["absolute", "0px", "0px", "290px", "150px"],
+        ["absolute", "300px", "0px", "290px", "150px"],
+        ["absolute", "0px", "160px", "290px", "150px"],
+    ]
+    #: Placed boxes take no room: the list holds it while they stand, and lets go with them.
+    assert out["held"] == ["relative", "min(590px, 100vw)", "310px"]
+    assert out["after"] == ["", "", 0]
 
 
-def test_it_records_only_what_was_on_screen_and_only_once():
-    body = _show()
-    # On screen only: the walk stops at the first row below the fold (INBOX 1426 L6).
-    assert "getBoundingClientRect().top >= innerHeight) break" in body
-    assert "Math.min(shown.length, 30)" in body
-    assert 'prefs.setJSON("skeleton-seen", seen)' in body
+def test_a_wrapper_is_read_as_its_heading_and_cards_and_a_card_as_itself():
+    out = run(
+        """
+const list = onPage([]);
+//: A day: an unpainted wrapper with a heading and two rows.
+const day = node([100, 200, 600, 140], { painted: false, kids: [node([100, 240, 600, 40]), node([100, 290, 600, 40])] });
+//: A short wrapper round one painted thing (a picture over its name) is the tile.
+const tile = node([100, 350, 300, 100], { painted: false, kids: [node([100, 350, 300, 60])] });
+skeletonRemember(onPage([day, tile]));
+list.children = [];
+showSkeletons(list, 3);
+console.log(JSON.stringify(drawn(list).map((s) => [s.top, s.height])));
+"""
+    )
+    assert out == [["0px", "40px"], ["40px", "40px"], ["90px", "40px"], ["150px", "100px"]]
 
 
-def test_it_records_after_the_swap_without_a_new_wake_source():
-    body = _show()
-    #: A timer past the next frame, not a microtask (INBOX 1111): the microtask read laid the rows out inside the press.
-    assert "setTimeout(skeletonRemember, 80, container)" in body
-    assert "MutationObserver" not in body and "requestAnimationFrame" not in body
+def test_they_stand_lower_by_what_has_not_arrived_above_the_list():
+    out = run(
+        """
+//: The list's rows stood 40px under chips that arrive with them.
+const list = onPage([], [100, 240, 600, 400]);
+arrive(Object.assign(list, { ariaBusy: "true" }), [node([100, 240, 600, 50])]);
+list.children = [];
+list.size = [100, 200, 600, 0];
+reads = 0;
+showSkeletons(list, 3);
+const inPress = reads;
+for (const job of jobs.splice(0)) job.write(job.read());
+console.log(JSON.stringify({ inPress, moved: drawn(list).map((s) => s.translate) }));
+"""
+    )
+    assert out == {"inPress": 0, "moved": ["0 40px"]}
 
 
-def test_skeletons_cover_the_span_the_rows_did():
-    body = _show()
-    assert "seen?.[2]" in body and "seen[skeletonRemember.at(container)] = [n, height, Math.round(span)]" in body
-    assert "if (drawn > 0)" in body
+def test_a_hidden_list_is_measured_when_it_is_first_on_screen():
+    out = run(
+        """
+const list = onPage([node([100, 200, 600, 50])], [100, 200, 600, 0]);
+skeletonRemember(list);
+const early = Object.keys(store).length;
+list.size = [100, 200, 600, 50];
+for (const [, job] of sizes) job.write(job.read());
+timers.splice(0).forEach(([f]) => f());
+console.log(JSON.stringify({ early, watching: sizes.length, kept: Object.keys(store["skeleton-seen"]).length }));
+"""
+    )
+    assert out == {"early": 0, "watching": 0, "kept": 1}
+
+
+def test_it_records_once_the_rows_have_settled_not_in_the_swap():
+    out = run(
+        """
+const list = onPage([]);
+showSkeletons(list, 3);
+reads = 0;
+clearSkeletons(list);
+console.log(JSON.stringify({ reads, waits: timers.filter(([, ms]) => ms === 1000).length }));
+"""
+    )
+    #: Nothing read in the task that draws the rows (INBOX 1111), and no frame loop (test_frontend_wake_sources).
+    assert out == {"reads": 0, "waits": 1}

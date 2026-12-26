@@ -497,6 +497,8 @@
   function initGoalsView() {
     if (goalsView.ready || !$("goals")) return;
     goalsView.ready = true;
+    //: The page is called what its tab is called, read from the tab (L-ui-modernisation-6962).
+    $("goals-heading").textContent = document.querySelector('#notes-subtabs [data-section="goals"]').textContent;
     const show = $("goals-show");
     show.addEventListener("change", () => {
       goalsView.state = show.value === "done" ? "done" : "open";

@@ -21,6 +21,7 @@ function offerEmbedSwitchUndo(line, status, redo) {
 //: that name was chosen for this feature, arrived from the chat model, or is
 //: this feature explicitly following the *other* role on purpose.
 function featureModelState(row) {
+  if (row.override_kind === "composer") return `${featureModels.composerLabel}: answers are put together from your notes`;
   if (row.override_kind === "chat") return `Same as chat model (currently ${row.model})`;
   if (row.override_kind === "utility") return `Same as utility model (currently ${row.model})`;
   return row.overridden
@@ -30,9 +31,7 @@ function featureModelState(row) {
 
 //: The Settings pane's draw of the per-feature model rows (statusSettings and settingsControls bundles carry this file).
 function renderFeatureModels(status) {
-  featureModelRows = status.feature_models || [];
-  featureModelNames = answeringNames(status);
-  featureModelFollow = status.feature_model_follow || featureModelFollow;
+  featureModels.take(status);
   syncFeatureModelSelects();
   //: The rows themselves are Settings' own (settings-controls-panes.js registers
   //: them); this file also rides two bundles without it, so the call is the

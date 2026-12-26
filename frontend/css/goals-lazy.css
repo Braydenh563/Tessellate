@@ -358,7 +358,6 @@
   padding: 0 calc((var(--target-min) - 1em) / 2);
   border: 0;
   box-shadow: none;
-  background: transparent;
 }
 
 /* One drawn field: the plus, the words, then the chips and Add. The words keep a sentence's room; on a narrow card

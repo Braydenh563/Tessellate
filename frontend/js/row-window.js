@@ -377,7 +377,8 @@
       }
       queue.wake();
       clearTimeout(timer);
-      timer = setTimeout(settle, 300);
+      //: After a frame: beside whatever else had just written to the page, its reads laid all of it out (45 ms of a first Notes at 4x).
+      timer = setTimeout(() => afterFrames(settle, 1), 300);
     }, { root, rootMargin: ROW_WINDOW_MARGIN });
     function add(list, more, now = () => false) {
       const items = lists.get(list) || [];
@@ -471,6 +472,7 @@
           e.node.classList.remove("row-enter");
           e.node.classList.add("row-leave");
           e.node.setAttribute("aria-hidden", "true");
+          e.node.inert = true;
           ul.insertBefore(e.node, ul.children[e.at.index] || null);
           //: A timer, not `animationend` (under reduced motion the animation is `none` and never ends), and no
           //: computed-style read here: a read after a class write is a layout per row (test_css_invalidation).

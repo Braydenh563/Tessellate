@@ -655,6 +655,8 @@ class OllamaClient(Provider):
             cloud_models.learn(self.base_url, rows)
             return rows
         except (requests.RequestException, ValueError) as exc:
+            if _is_refusal(exc):  # closed since it last answered: `is_running` must not say up on its memory
+                _mark_down(self.base_url)
             raise OllamaError(f"Could not list Ollama models: {exc}") from exc
 
     def pull(self, name: str) -> Iterator[dict]:

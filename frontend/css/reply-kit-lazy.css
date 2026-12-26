@@ -545,6 +545,11 @@ button.ghost.disclosure-row.calc-log-toggle {
   white-space: nowrap;
 }
 
+/* The past sum is the row itself, so its ground is the pointer's. */
+button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
+  background: none;
+}
+
 .calc-history li > .icon-only {
   flex: none;
 }
@@ -779,7 +784,7 @@ button.reply-by.chip.item-label {
   overflow-wrap: anywhere;
 }
 
-.record-meta > * + *::before {
+.record-meta > :nth-child(n + 2)::before {
   content: "\00b7";
   margin-inline: var(--space-2);
 }

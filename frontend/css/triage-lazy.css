@@ -21,7 +21,7 @@
 .triage-text { display: grid; flex: 1 1 16rem; gap: var(--space-1); overflow-wrap: anywhere; }
 .triage-name { font-weight: 500; }
 .triage-when { font-size: var(--text-sm); color: var(--warn); }
-.triage-acts { gap: var(--space-1); margin-inline-start: calc(-1 * var(--space-3)); }
+.triage-acts { gap: var(--space-2); }
 .triage-acts > button.ghost,
-#triage-drop-all { border-color: transparent; background: none; box-shadow: none; color: var(--accent-text); }
+#triage-drop-all { border-color: transparent; background: var(--btn-fill); box-shadow: none; }
 @media (max-width: 599.98px) { .triage-bar > label { flex: 1 0 100%; } }
