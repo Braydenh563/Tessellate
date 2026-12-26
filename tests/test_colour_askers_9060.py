@@ -209,3 +209,14 @@ def test_a_run_takes_six_digits_of_its_own_and_still_refuses_the_rest():
     script = names + "const MD_RUN_FONTS={};" + parse + 'console.log(JSON.stringify([mdRunParse("ink=ff0000 hl=0a1b2c"), mdRunParse("ink=teal hl=red;x")]))'
     out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True, timeout=30)
     assert json.loads(out.stdout) == [{"ink": "ff0000", "hl": "0a1b2c"}, {}]
+
+
+# --- the laser pointer -------------------------------------------------------------------------------
+
+
+def test_the_laser_takes_any_colour_and_the_slides_leave_an_open_picker_its_keys():
+    present = (JS_DIR / "whiteboard-present.js").read_text(encoding="utf-8")
+    assert "hexRgb.six(saved.colour)" in present and "wbLaser.own()" in present
+    #: The presentation's capture listener took Tab, Enter and Escape from the picker, so Escape ended the slides.
+    keys = present[present.index('window.addEventListener("keydown"') :]
+    assert keys.index('event.target.closest?.(".action-menu")) return;') < keys.index('if (event.key === "Tab")')

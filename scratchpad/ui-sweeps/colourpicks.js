@@ -202,6 +202,38 @@ const ASKERS = {
       const hit = /^alpha \{\{ink=([0-9a-f]{6})\|beta\}\} gamma$/.exec(object.data.content);
       return hit && content.querySelector(".text-ink")?.style.color ? `#${hit[1]}` : object.data.content;
     }) },
+  //: The laser pointer's colour, chosen while presenting: kept on this device and worn by the pointer's layer.
+  laser: { now: true, run: async (page, hex) => {
+      await board(page);
+      await page.evaluate(async () => {
+        const made = await apiJson("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Swept slides ${Date.now()}` }) });
+        await openWhiteboardBoard(made.id);
+        await ensureModule("boards");
+        await wbCreateObject("frame", { content: "Slide" }, 0, 0, 480, 320);
+        wbStartPresenting();
+      });
+      await W(page, 1200);
+      await page.keyboard.press("l"); await W(page, 400);
+      const own = async () => {
+        if (!(await page.isVisible("#wb-present-laser-opener"))) await page.click("#wb-present-fold button");
+        await page.click("#wb-present-laser-opener"); await W(page, 400);
+        await page.getByRole("menuitem", { name: "Colour", exact: true }).click(); await W(page, 300);
+        await page.getByRole("menuitem", { name: "More colours", exact: true }).click(); await W(page, 500);
+        await page.waitForSelector(".colour-picker:not(.hidden) .colour-hex input", { timeout: 6000 });
+      };
+      const worn = () => page.evaluate(() => `${localStorage.getItem("wb-laser")} ${document.getElementById("wb-laser-layer")?.style.getPropertyValue("--wb-laser")}`);
+      await own(); const before = await worn();
+      await page.fill(".colour-picker:not(.hidden) .colour-hex input", "#c0ffee");
+      await page.press(".colour-picker:not(.hidden) .colour-hex input", "Tab"); await W(page, 300);
+      await page.keyboard.press("Escape"); await W(page, 900);
+      if ((await worn()) !== before) throw new Error(`Escape: ${before} to ${await worn()}`);
+      await own(); await pick(page, hex);
+    },
+    read: async (page) => {
+      const got = await page.evaluate(() => ({ kept: JSON.parse(localStorage.getItem("wb-laser") || "{}").colour, worn: document.getElementById("wb-laser-layer")?.style.getPropertyValue("--wb-laser") }));
+      await page.evaluate(() => { localStorage.removeItem("wb-laser"); try { wbStopPresenting(); } catch {} });
+      return got.worn?.startsWith("light-dark(") ? got.kept : JSON.stringify(got);
+    } },
   diagram: { now: true, run: async (page, hex) => {
       await page.evaluate(async () => { await switchTab("documents"); await openDiagramBuilder({ source: "flowchart TD\n  A[One] --> B[Two]", onDone: (s) => (window.__out = s) }); });
       await W(page, 2500);
