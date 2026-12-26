@@ -1312,6 +1312,10 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: A request the server refused that nothing caught is still said: a press that does nothing reads as done.
+window.addEventListener("unhandledrejection", ({ reason: error }) => {
+  if (error?.status && !error.isStale) toast(error.message, true);
+});
 //: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
 toast.over = (about) => {
   for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
