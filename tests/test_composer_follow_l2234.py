@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from tessellate.entry import manager
 
 
@@ -59,3 +61,23 @@ def test_ordinal_over_the_last_list_picks_that_note(ai_client, session):
     _, two = _two_turns(ai_client, "what notes do I have about dentist", "what does the second one say")
     assert any(w in two.lower() for w in ("cleaning", "paid", "floss")), two
     assert "dentist" in two.lower() or two.strip()
+
+
+@pytest.mark.parametrize(("first", "second", "wanted", "never"), [
+    ("can Maya eat the noodles?", "how much did I spend?", "$165", "Maya"),
+    ("is Maya allergic to anything?", "how much have I spent?", "$165", "Maya"),
+    ("can Maya eat the noodles?", "what do I still need to pack?", "torch", "Maya"),
+    ("can Maya eat the noodles?", "what's left to pack?", "torch", "Maya"),
+    ("tell me about the ski trip", "how much did I spend?", "$90", "$120"),
+])
+def test_what_the_last_note_has_nothing_of_is_asked_of_the_notebook(ai_client, session, first, second, wanted, never):
+    """L-chat-7963: "how much did I spend?" after a question about a person was asked of that person's note, and said "no
+    amounts spent on about Maya eat the noodles". A note with amounts of its own is still the one meant."""
+    for text in ("Maya is allergic to peanuts, she can't eat the noodles.", "Spent $45 on groceries on Monday.", "Bought new boots for $120 last week.",
+                 "# Camping packing list\n\n- [x] tent\n- [ ] torch"):
+        manager.create_entry(session, text)
+    if "ski" in first:
+        manager.create_entry(session, "# Ski trip\n\nSpent $90 on the ski trip passes.")
+    session.commit()
+    _, two = _two_turns(ai_client, first, second)
+    assert wanted.lower() in two.lower() and never not in two, two

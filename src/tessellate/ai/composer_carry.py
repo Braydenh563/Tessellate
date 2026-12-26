@@ -191,6 +191,21 @@ def names_it(question: str, thing: str) -> bool:
     return any(len(s) >= 3 and s in re.findall(r"[a-z]+", question.lower()) for s in stems)
 
 
+#: An ask of the whole notebook with no subject said, and what the note before must hold to be the one meant.
+_NEEDS_OF_NOTE = (
+    (lazy_compile(_LEAD + rf"how much (?:money )?(?:did|have|do|has) {_WE} (?:\w+ )?(?:spen[dt]|pay|paid|owe|save[d]?|earn(?:ed)?)$", re.I), re.compile(_MONEY, re.I)),
+    (lazy_compile(_LEAD + rf"what (?:(?:else )?(?:do|must|should|did) {_WE} (?:still |also )?(?:need|have|got)(?: left)? to|(?:is|['’]s|else is) (?:still )?left to) (?!do\b)\w+$", re.I),
+     re.compile(rf"{_OPEN_BOX.pattern}|\b(?:need|have|remember|forget) to\b", re.I | re.M)),
+)
+
+
+def not_of(question: str, body: str) -> bool:
+    """Whether the question asks for a thing the note before holds none of: "how much did I spend?" after a note that
+    names no amount is of the notebook, not of that note."""
+    said = plain(question)
+    return any(asks.match(said) and not holds.search(body) for asks, holds in _NEEDS_OF_NOTE)
+
+
 def nth_asked(question: str) -> int | None:
     """Which one "tell me about the second one" asks for, counted from 0; None for any other question."""
     found = _NTH_ONE.match(plain(question))

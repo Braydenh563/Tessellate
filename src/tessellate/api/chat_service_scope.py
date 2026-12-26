@@ -113,6 +113,8 @@ def carried(req: _StreamRequest, follow):  # noqa: ANN001, ANN201
     if not thing:
         return follow
     carry, ask = composer_dialogue.composer_carry, str(frame.get("ask") or "")
+    if follow is not None and carry.not_of(req.question, "\n".join(body for _, body in notes)):
+        return None
     person = str(frame.get("person") or "")
     got = carry.carry(req.question, thing, notes) or (None if person and person.lower() in ask.lower() else carry.of_person(req.question, thing, notes)) or _nth_note(req, follow, frame, notes)
     return composer_dialogue.FollowOn(got[0], ask, "", "bound", note_ids=(got[1],) if got[1] else (), settled=True) if got else follow
