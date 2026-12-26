@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 184 | 4 | 8 | 66 | 188 |
+| general | 0 | 79 | 1 | 5 | 17 | 80 |
+| all | 0 | 183 | 4 | 8 | 66 | 187 |
 
 ## Dispatch
 
@@ -132,7 +132,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-5706** `general` open, M: First load on the owner's PC: an 1,837 ms frame, /most-opened 3,003 ms and /statistics 3,682 ms while the warm-ups and housekeeping run. From owner-log-2026-12-23.
 - [ ] **L-general-6351** `general` open, M: A repeat with days left out ("except bank holidays", "not in august", "last working day") or a vague end ("until march") is still asked, not kept. Evidence: recognise_repeats.py end_said returns None for them; the stored rule has no EXDATE or nth-working-day. From w-smallrows-1223.
 - [ ] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24.
-- [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.
 - [ ] **L-general-6355** `general` open, S: Reset with sections to untick, as Appearance has it, on any other settings page that gains a whole-page reset (today only Appearance has one). From owner, 2026-12-24.
 - [ ] **L-general-6361** `general` open, M: Lag: drawing the Logs rows lays the page out inside its own tasks (settings-log.js:181/302 57 ms, widen step :314 95 ms, logShows 23 ms at 4x). From owner lag log, 2026-12-24.

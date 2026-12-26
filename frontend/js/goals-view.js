@@ -249,7 +249,7 @@
     const id = `goal-step-${goal.id}-${item.id}`;
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
     //: The words edit in place; only the box ticks (L-general-4681, -4682).
-    const text = evidenceSpan("task-title", item.text, "button");
+    const text = evidenceSpan("task-title", shownWords(item.text), "button");
     text.type = "button";
     text.title = "Edit this line";
     text.addEventListener("click", () => renameItem(goal, item, text));
@@ -271,6 +271,7 @@
     field.className = "task-title task-rename";
     field.maxLength = 300;
     field.value = item.text;
+    field.dataset.mention = "";
     field.setAttribute("aria-label", `Words of “${item.text}”`);
     let done = false;
     const finish = async (keep, refocus) => {
@@ -324,6 +325,9 @@
     }, "add those");
   }
 
+  //: A step's "[[@Ada]]" read as "@Ada"; the field it is changed in keeps the words as written.
+  const shownWords = (text) => String(text).replace(/\[\[(@[^\]|#]*)(?:#\d+)?(?:\|([^\]]*))?\]\]/g, (all, name, alias) => alias || name);
+
   function addLine(goal) {
     const label = goal.kind === "goal" ? "Add a step" : "Add a line";
     return listAddLine({
@@ -358,7 +362,7 @@
     const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
     const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
     const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
-    const head = listHead({ lead: icon, title: goal.title, facts, bar, menu: goalMenu(goal) });
+    const head = listHead({ lead: icon, title: shownWords(goal.title), facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -449,6 +453,7 @@
     input.maxLength = 300;
     input.value = text;
     input.autocomplete = "off";
+    input.dataset.mention = "";
     input.setAttribute("aria-label", `Step ${$("goal-new-steps").children.length + 1}`);
     input.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" || !input.value.trim()) return;

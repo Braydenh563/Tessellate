@@ -73,7 +73,7 @@ def reminder_row(reminder: Reminder) -> dict:
 
 
 def goal_row(goal: Goal) -> dict:
-    return {"kind": "goal", "id": goal.id, "title": goal.title, "at": None}
+    return {"kind": "goal", "id": goal.id, "title": strip_inline_markdown(wiki_plain(goal.title)), "at": None}
 
 
 def _written(session: Session, like: str) -> Iterable[tuple[dict, str]]:
