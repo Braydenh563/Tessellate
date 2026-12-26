@@ -195,7 +195,7 @@ def test_a_look_that_draws_boxes_gives_a_hugged_topic_its_box_back_and_lays_out_
     js = _file("whiteboard-map-record.js")
     body = js[js.index("async function wbMapSetThemeNow") :]
     body = body[: body.index("\n  }\n")]
-    steps = [body.index(s) for s in ("const hugged = wbMapSetThemeNow.hugged()", "window.wbMapState =", ".box(hugged)")]
+    steps = [body.index(s) for s in ("const hugged = wbMapHuggedTopics()", "window.wbMapState =", "wbMapBoxTopics(hugged)")]
     assert steps == sorted(steps)
     assert 'calm !== wbMapLevelLooks.calm()) && wbMapLayout() !== "free") await wbMapTidy(' in body
 
