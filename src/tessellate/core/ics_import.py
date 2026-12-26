@@ -286,29 +286,38 @@ def read(text: str, tz_offset_minutes: int = 0, zone=None, now: datetime | None 
     #: `zone` knows when the person's clocks change; the offset alone is only today's.
     local = zone or timezone(timedelta(minutes=tz_offset_minutes))
     reading = IcsReading()
+    _close(_events(text, local), reading, local, now or datetime.min)
+    return reading
+
+
+def _events(text: str, local) -> list[IcsReminder]:  # noqa: ANN001
+    """The file's events and to-dos as written, each with what was wrong with a line of it."""
     found: list[IcsReminder] = []
     event: IcsReminder | None = None
     in_alarm = False
     for number, line in _unfold(text):
         name, params, value = _split(line)
-        if name == "BEGIN" and value.upper() in _WHAT:
-            event, in_alarm = IcsReminder(line=number, what=_WHAT[value.upper()]), False
-        elif name == "BEGIN" and value.upper() == "VALARM":
-            in_alarm = True
-        elif name == "END" and value.upper() == "VALARM":
-            in_alarm = False
-        elif name == "END" and value.upper() in _WHAT and event is not None:
+        word = value.upper()
+        if name in ("BEGIN", "END") and word == "VALARM":
+            in_alarm = name == "BEGIN"
+        elif name == "BEGIN" and word in _WHAT:
+            event, in_alarm = IcsReminder(line=number, what=_WHAT[word]), False
+        elif name == "END" and word in _WHAT and event is not None:
             found.append(event)
             event = None
         elif event is not None and not event.problem:
-            try:
-                _apply(event, name, params, value, local, in_alarm)
-            except _UnknownZone as exc:
-                event.problem = f"line {number}: the time zone {str(exc)[:60]!r} is not one this can read"
-            except (ValueError, OverflowError):
-                event.problem = f"line {number}: {name} {value.strip()[:40]!r} is not a date this can read"
-    _close(found, reading, local, now or datetime.min)
-    return reading
+            _read_line(event, number, (name, params, value), local, in_alarm)
+    return found
+
+
+def _read_line(event: IcsReminder, number: int, line: tuple, local, in_alarm: bool) -> None:  # noqa: ANN001
+    name, params, value = line
+    try:
+        _apply(event, name, params, value, local, in_alarm)
+    except _UnknownZone as exc:
+        event.problem = f"line {number}: the time zone {str(exc)[:60]!r} is not one this can read"
+    except (ValueError, OverflowError):
+        event.problem = f"line {number}: {name} {value.strip()[:40]!r} is not a date this can read"
 
 
 def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) -> None:  # noqa: ANN001
@@ -355,27 +364,14 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     """When this event is on: "" and `event` filled in, else why it is left out (None for nothing worth saying)."""
     if event.cancelled:
         return None if event.instead_of else f"line {event.line}: cancelled in the calendar"
-    anchor = event.anchor
-    if event.whole_from and event.end_at:
-        if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
-            event.due_at, anchor = event.whole_from, (datetime.combine(anchor[0].date(), datetime.min.time()), local, True)
-        else:
-            event.end_at = None
+    anchor = _whole_days(event, local)
     if event.instead_of:  # one time of a series, on its own
         event.rule, event.own_id, event.once = "", None, event.from_here_on
         return ""
     if not (event.rule or event.added):
         return ""
-    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others)]}
-    cut = min((_moment(other.instead_of, anchor) for other in others if other.from_here_on), default=None)
     start = event.due_at
-    after = start if event.own_id or event.done else max(start, now)
-    added = [_moment(one, anchor) for one in event.added]
-    if event.rule:
-        series = ics_series.resolve(event.rule, anchor[0], anchor[1], local, after, work, out, added)
-    else:
-        ahead = sorted(moment for moment in [start, *added] if moment >= after and moment not in out)
-        series = ics_series.Series(ahead[0], once=True) if ahead else None
+    series, cut = _series(event, anchor, others, local, now, work)
     if series is None or (cut and series.due_at >= cut):
         return f"line {event.line}: the repeat is already over"
     if event.end_at:
@@ -384,3 +380,27 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     if cut:
         event.recurring, event.repeat_day, event.once = "none", None, True
     return ""
+
+
+def _whole_days(event: IcsReminder, local) -> tuple:  # noqa: ANN001
+    """The series' anchor, with a span of whole days read as that: it starts on its first day."""
+    anchor = event.anchor
+    if event.whole_from and event.end_at:
+        if event.kind == "event" or event.end_at - event.whole_from > timedelta(days=1):
+            event.due_at = event.whole_from
+            return datetime.combine(anchor[0].date(), datetime.min.time()), local, True
+        event.end_at = None
+    return anchor
+
+
+def _series(event: IcsReminder, anchor: tuple, others: list[IcsReminder], local, now: datetime, work) -> tuple:  # noqa: ANN001
+    """The repeat from its next time (None when over), and the time from which other events stand for all of it."""
+    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others)]}
+    cut = min((_moment(other.instead_of, anchor) for other in others if other.from_here_on), default=None)
+    start = event.due_at
+    after = start if event.own_id or event.done else max(start, now)
+    added = [_moment(one, anchor) for one in event.added]
+    if event.rule:
+        return ics_series.resolve(event.rule, anchor[0], anchor[1], local, after, work, out, added), cut
+    ahead = sorted(moment for moment in [start, *added] if moment >= after and moment not in out)
+    return (ics_series.Series(ahead[0], once=True) if ahead else None), cut

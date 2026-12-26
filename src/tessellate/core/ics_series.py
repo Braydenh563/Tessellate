@@ -57,27 +57,36 @@ def wall_in(moment: datetime, zone) -> datetime:  # noqa: ANN001
     return moment.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
 
 
-def _parts(rule: str) -> dict[str, str]:
-    """A rule's parts, each checked: a zero step, a day no month has or a word this does not know is Unreadable."""
-    parts = dict(part.split("=", 1) for part in rule.upper().split(";") if "=" in part)
-    known = {"FREQ", "UNTIL", "BYDAY", "WKST", *_NUMBERS}
-    if set(parts) - known or parts.get("FREQ") not in {*_PERIOD_DAYS, *_SHORT}:
-        raise Unreadable("its repeat is not one this can read")
+def _numbers_fit(parts: dict[str, str]) -> bool:
     for key, (low, high) in _NUMBERS.items():
         if key not in parts:
             continue
         numbers = [int(n) for n in parts[key].split(",")]
         if any(not low <= n <= high or (n == 0 and key in ("BYMONTHDAY", "BYSETPOS")) for n in numbers):
-            raise Unreadable("its repeat is not one this can read")
-    if not all(re.fullmatch(r"([+-]?[1-9]\d?)?(MO|TU|WE|TH|FR|SA|SU)", day) for day in parts.get("BYDAY", "MO").split(",")):
-        raise Unreadable("its repeat is not one this can read")
-    #: A day none of the named months has would be looked for until the year 9999.
+            return False
+    return True
+
+
+def _days_fit(parts: dict[str, str]) -> bool:
+    return all(re.fullmatch(r"([+-]?[1-9]\d?)?(MO|TU|WE|TH|FR|SA|SU)", day) for day in parts.get("BYDAY", "MO").split(","))
+
+
+def _no_such_day(parts: dict[str, str]) -> bool:
+    """A day none of the named months has would be looked for until the year 9999."""
     months = [int(m) for m in parts.get("BYMONTH", "1").split(",")]
     longest = max(calendar.monthrange(2028, m)[1] for m in months)
-    if "BYMONTHDAY" in parts and all(abs(int(d)) > longest for d in parts["BYMONTHDAY"].split(",")):
-        raise Unreadable("its repeat names a day no month has")
-    if parts["FREQ"] == "DAILY" and "BYSETPOS" in parts:
+    return "BYMONTHDAY" in parts and all(abs(int(d)) > longest for d in parts["BYMONTHDAY"].split(","))
+
+
+def _parts(rule: str) -> dict[str, str]:
+    """A rule's parts, each checked: a zero step, a day no month has or a word this does not know is Unreadable."""
+    parts = dict(part.split("=", 1) for part in rule.upper().split(";") if "=" in part)
+    known = {"FREQ", "UNTIL", "BYDAY", "WKST", *_NUMBERS}
+    unknown = set(parts) - known or parts.get("FREQ") not in {*_PERIOD_DAYS, *_SHORT}
+    if unknown or not (_numbers_fit(parts) and _days_fit(parts)) or (parts["FREQ"] == "DAILY" and "BYSETPOS" in parts):
         raise Unreadable("its repeat is not one this can read")
+    if _no_such_day(parts):
+        raise Unreadable("its repeat names a day no month has")
     return parts
 
 
@@ -165,19 +174,24 @@ class _Walk:
 
     def _per_period(self) -> int | None:
         """How many times every period holds, when they all hold the same; else None."""
-        parts, days, month_days = self.parts, self.parts.get("BYDAY", ""), self.parts.get("BYMONTHDAY", "")
+        parts = self.parts
         if "BYSETPOS" in parts or any("," in parts.get(key, "") for key in ("BYHOUR", "BYMINUTE", "BYSECOND")):
             return None
-        steady_day = bool(re.fullmatch(r"-1|[1-9]|1\d|2[0-8]", month_days)) and not days
-        steady_nth = bool(re.fullmatch(r"(-1|\+?[1-4])[A-Z]{2}", days)) and not month_days
         if self.freq == "DAILY":
             return None if {"BYDAY", "BYMONTHDAY", "BYMONTH"} & set(parts) else 1
         if self.freq == "WEEKLY":
+            days = parts.get("BYDAY", "")
             plain = not ({"BYMONTHDAY", "BYMONTH"} & set(parts)) and not re.search(r"\d", days)
             return len(set(days.split(","))) if plain else None
-        if self.freq == "MONTHLY":
-            return 1 if "BYMONTH" not in parts and (steady_day or steady_nth) else None
-        return 1 if re.fullmatch(r"\d\d?", parts.get("BYMONTH", "")) and (steady_day or steady_nth) else None
+        return 1 if self._one_a_period() else None
+
+    def _one_a_period(self) -> bool:
+        """A monthly rule, or a yearly one in one named month, that holds exactly one day."""
+        parts, days, month_days = self.parts, self.parts.get("BYDAY", ""), self.parts.get("BYMONTHDAY", "")
+        steady_day = bool(re.fullmatch(r"-1|[1-9]|1\d|2[0-8]", month_days)) and not days
+        steady_nth = bool(re.fullmatch(r"(-1|\+?[1-4])[A-Z]{2}", days)) and not month_days
+        months = "BYMONTH" not in parts if self.freq == "MONTHLY" else bool(re.fullmatch(r"\d\d?", parts.get("BYMONTH", "")))
+        return months and (steady_day or steady_nth)
 
     def _counted(self, count: int) -> datetime | None:
         """A COUNT as the time of its last one; None when it is past the calendar's end."""
@@ -236,22 +250,28 @@ class _Walk:
         return max(last, end.date() if end.time() >= at_time else end.date() - timedelta(days=1))
 
 
-def _shapes(walk: _Walk, first: datetime, shift: int) -> list[tuple[str, int]]:
-    """The stored rules that could be this series, from its first time on the person's clock, each with the day of the
-    month it means; `shift` is how many days their clock is ahead of the file's."""
-    said, step = walk.said, f";INTERVAL={walk.interval}" if walk.interval > 1 else ""
-    days = said.get("BYDAY", "")
-    moved = days
-    if days and all(day in _CODES for day in days.split(",")):
-        moved = ",".join(_CODES[(_CODES.index(day) + shift) % 7] for day in days.split(","))
-    if walk.freq == "DAILY":
-        return [(f"FREQ=WEEKLY;BYDAY={moved}", first.day)] if days else [(f"FREQ=DAILY{step}", first.day)]
-    if walk.freq == "WEEKLY":
-        return [(f"FREQ=WEEKLY{step}" + (f";BYDAY={moved}" if days else ""), first.day)]
-    head = f"FREQ={walk.freq}{step}"
+def _moved(days: str, shift: int) -> str:
+    """Plain weekdays moved onto the person's side of midnight."""
+    if not (days and all(day in _CODES for day in days.split(","))):
+        return days
+    return ",".join(_CODES[(_CODES.index(day) + shift) % 7] for day in days.split(","))
+
+
+def _nth(said: dict[str, str]) -> re.Match | None:
+    """Which weekday of the month the rule means ("2TU", or BYSETPOS beside plain days)."""
+    days, position = said.get("BYDAY", ""), said.get("BYSETPOS", "")
+    named = re.match(r"([+-]?\d)", days)
+    if named or not (days and re.fullmatch(r"-?[1-4]", position)):
+        return named
+    return re.match(r"(-?\d)", position)
+
+
+def _month_shapes(walk: _Walk, first: datetime) -> list[tuple[str, int]]:
+    said = walk.said
+    head = f"FREQ={walk.freq}" + (f";INTERVAL={walk.interval}" if walk.interval > 1 else "")
     month_end = first.day == calendar.monthrange(first.year, first.month)[1]
     anchors = [first.day, *(day for day in (31, 30, 29) if month_end and day > first.day)]
-    nth = re.match(r"([+-]?\d)", days) or (days and re.fullmatch(r"-?[1-4]", said.get("BYSETPOS", "")) and re.match(r"(-?\d)", said["BYSETPOS"]))
+    nth = _nth(said)
     if nth:
         which = "-1" if nth[1] == "-1" else str((first.day - 1) // 7 + 1)
         return [(f"{head};BYDAY={which}{_CODES[first.weekday()]}", first.day)]
@@ -263,6 +283,19 @@ def _shapes(walk: _Walk, first: datetime, shift: int) -> list[tuple[str, int]]:
     if walk.freq == "YEARLY" and (first.month, first.day) == (2, 29):
         shapes.append(("FREQ=YEARLY;INTERVAL=4", 29))
     return shapes
+
+
+def _shapes(walk: _Walk, first: datetime, shift: int) -> list[tuple[str, int]]:
+    """The stored rules that could be this series, from its first time on the person's clock, each with the day of the
+    month it means; `shift` is how many days their clock is ahead of the file's."""
+    if walk.freq in ("MONTHLY", "YEARLY"):
+        return _month_shapes(walk, first)
+    step = f";INTERVAL={walk.interval}" if walk.interval > 1 else ""
+    days = walk.said.get("BYDAY", "")
+    by_day = f";BYDAY={_moved(days, shift)}" if days else ""
+    if walk.freq == "DAILY":
+        return [(f"FREQ=WEEKLY{by_day}" if days else f"FREQ=DAILY{step}", first.day)]
+    return [(f"FREQ=WEEKLY{step}{by_day}", first.day)]
 
 
 def _exact_as_it_stands(walk: _Walk) -> bool:
@@ -288,6 +321,18 @@ def _steps_alike(rule: str, anchor: int, moments: list[datetime], mine) -> bool:
     return True
 
 
+def _beside(walk: _Walk, first: datetime, after: datetime, out: set[datetime], extra: list[datetime]) -> list[datetime]:
+    """The real moments a shape is stepped against; none when there is no work left or they cannot show it fits."""
+    if walk.work.left <= 0:
+        return []
+    moments = list(walk.moments(after, _CHECKED_YEARS[walk.freq], out, extra))
+    if not moments or moments[0] != first:
+        return []
+    #: An exception later than what is stepped cannot be shown to fit.
+    late = any(moment > moments[-1] + timedelta(days=366) for moment in [*out, *extra] if moment >= after)
+    return [] if late else moments
+
+
 def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[datetime]) -> Series | None:  # noqa: ANN001
     far = max(_CHECKED_YEARS[walk.freq], walk.interval * _PERIOD_DAYS[walk.freq] * 3 // 366 + 1, 12)
     first = next(walk.moments(after, far, out, extra), None)
@@ -297,13 +342,7 @@ def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[da
     shift = (local.date() - wall_in(first, walk.zone).date()).days
     ahead = any(moment >= after for moment in [*out, *extra])
     same = str(walk.zone) == str(mine) and not ahead and _exact_as_it_stands(walk)
-    moments: list[datetime] = []
-    if not same and walk.work.left > 0:
-        years = _CHECKED_YEARS[walk.freq]
-        moments = list(walk.moments(after, years, out, extra))
-        #: An exception later than what is stepped cannot be shown to fit.
-        if not moments or moments[0] != first or any(moment > moments[-1] + timedelta(days=366) for moment in [*out, *extra] if moment >= after):
-            moments = []
+    moments = [] if same else _beside(walk, first, after, out, extra)
     for shape, anchor in _shapes(walk, local, shift):
         stored = recognise_reminders.stored_repeat(shape)
         if stored is None or not (same or (moments and _steps_alike(shape, anchor, moments, mine))):
