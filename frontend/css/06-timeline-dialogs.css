@@ -1240,42 +1240,6 @@
   color: var(--on-accent);
   border-color: var(--accent);
 }
-/* "Peek": let go of the settings panel so a colour change can be judged on the
-   page behind it (INBOX 780, the owner: improve the opacity of Peek). It was a
-   25% ground with a 6px blur and everything on it at full strength, so the app
-   behind read as frosted glass under a busy page of controls. Now the ground is
-   14% with no blur, and the body of the panel (its sections, its controls) goes
-   to 32% opacity, eased (22% and 8% read slightly too see-through, the owner
-   2026-10-11); the head keeps its full strength, because Peek, the
-   title and the way out live there and must stay findable. */
-/* Won by the id, not by `!important`: `#settings-modal > .modal-card` gives
-   the card its opaque ground at (1,1,0), and the one overlay that peeks is
-   the settings modal (`setSettingsPeek`), so these name it. */
-#settings-modal.peeking {
-  background: transparent;
-}
-#settings-modal.peeking .modal-card {
-  opacity: 1;
-  background: color-mix(in srgb, var(--card) 14%, transparent);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  border-width: 1px;
-  border-style: solid;
-  box-shadow: none;
-}
-#settings-modal .modal-card > .modal-body > .modal-nav,
-#settings-modal .modal-content > * > :not(.settings-pane-title) {
-  transition: opacity var(--ui-base) var(--ease-out);
-}
-.modal-overlay.peeking .modal-card > .modal-body > .modal-nav,
-.modal-overlay.peeking .modal-content > * > :not(.settings-pane-title) {
-  opacity: 0.32;
-}
-.modal-overlay.peeking .modal-card > .dialog-head {
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  border-radius: var(--radius-md);
-}
-
 #settings-modal > .modal-card {
   background: var(--modal-bg-opaque);
 }
@@ -3537,7 +3501,8 @@ aside[data-resizable="1"] {
 .timeline-daystrip-head {
   --control-h: var(--control-h-dense);
 }
-.timeline-daystrip-head :is(.ghost.small, .select-shell > .select-opener) {
+.timeline-daystrip-head .ghost.small,
+.timeline-daystrip-head .select-shell > .select-opener {
   min-height: max(var(--control-h), var(--target-min));
   padding-block: 0;
   font-size: var(--text-md);

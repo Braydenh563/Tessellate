@@ -290,7 +290,8 @@
 #appearance-panel .settings-section #suggested-hardware p {
   margin: 0 0 var(--space-2);
 }
-#appearance-panel :is(.select-shell > .setting-reset, .select-shell + .setting-reset) {
+#appearance-panel .select-shell > .setting-reset,
+#appearance-panel .select-shell + .setting-reset {
   margin-inline-start: var(--space-2);
 }
 @media (min-width: 820px) {

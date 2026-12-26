@@ -129,11 +129,13 @@
   margin: 0;
 }
 
-.cm-md-figure.cm-md-figure-center > :is(.md-picture, .thumb-wrap) {
+.cm-md-figure.cm-md-figure-center > .md-picture,
+.cm-md-figure.cm-md-figure-center > .thumb-wrap {
   margin-inline: auto;
 }
 
-.cm-md-figure.cm-md-figure-right > :is(.md-picture, .thumb-wrap) {
+.cm-md-figure.cm-md-figure-right > .md-picture,
+.cm-md-figure.cm-md-figure-right > .thumb-wrap {
   margin-inline-start: auto;
 }
 

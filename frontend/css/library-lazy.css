@@ -838,13 +838,17 @@ body.scroll-top-visible #library-view-skills {
 /* 5. The boards grid is the same reading order by the simpler means: its
       cards are one height (a picture of fixed size and a line of facts), so
       a row-major grid packs them as tightly as the masonry did. */
-:is(#library-grid, #library-boards-grid):not(.library-list) {
+#library-grid:not(.library-list),
+#library-boards-grid:not(.library-list) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-6);
 }
 
-:is(#library-grid, #library-boards-grid):not(.library-list) > :is(.library-card, .skeleton) {
+#library-grid:not(.library-list) > .library-card,
+#library-grid:not(.library-list) > .skeleton,
+#library-boards-grid:not(.library-list) > .library-card,
+#library-boards-grid:not(.library-list) > .skeleton {
   margin-bottom: 0;
 }
 
@@ -5370,7 +5374,9 @@ button.skill-card-open.card-open {
   scale: none;
   background: none;
 }
-.skill-card :is(.skill-card-quick, .skill-card-more, .skill-fact-panel) {
+.skill-card .skill-card-quick,
+.skill-card .skill-card-more,
+.skill-card .skill-fact-panel {
   position: relative;
   z-index: 2;
 }
@@ -6176,7 +6182,9 @@ input.doc-title-input::placeholder {
     white-space: nowrap;
     padding-inline: var(--space-2);
   }
-  .doc-statusbar.is-offering > :is(.doc-statusbar-item, .doc-margin, #doc-indent-slot) {
+  .doc-statusbar.is-offering > :where(.doc-statusbar-item):is(.doc-statusbar-item, #doc-indent-slot),
+  .doc-statusbar.is-offering > :where(.doc-margin):is(.doc-margin, #doc-indent-slot),
+  .doc-statusbar.is-offering > #doc-indent-slot {
     display: none;
   }
 }
@@ -6974,7 +6982,7 @@ Every other embed in this editor draws an *object* through the renderer
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: 400;
-  line-height: 1.45;
+  line-height: 1.4;
   text-align: start;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -7045,7 +7053,8 @@ Every other embed in this editor draws an *object* through the renderer
   flex: 1 1 0;
   min-width: 0;
 }
-.doc-margin.is-line :is(.doc-margin-head, .doc-margin-card-reason) {
+.doc-margin.is-line .doc-margin-head,
+.doc-margin.is-line .doc-margin-card-reason {
   display: none;
 }
 .doc-margin.is-line .doc-margin-card:not([hidden]) {
@@ -7066,11 +7075,12 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-statusbar:has(> .doc-margin.is-line:not(.hidden)) > .doc-statusbar-spacer {
   display: none;
 }
-.doc-statusbar.is-whispering > :not(.doc-margin, #doc-type-slot, #doc-read-stop) {
+.doc-statusbar.is-whispering > [class]:not(.doc-margin, #doc-type-slot, #doc-read-stop) {
   display: none;
 }
 /* A note's foot with no room beside its buttons keeps a line for it: the word count at rest. */
-.note-edit-foot.is-tight > :is(.note-edit-count, .doc-margin) {
+.note-edit-foot.is-tight > .note-edit-count,
+.note-edit-foot.is-tight > .doc-margin {
   order: -1;
   display: flex;
   flex: 1 0 100%;
