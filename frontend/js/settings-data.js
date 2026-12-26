@@ -957,7 +957,7 @@
     const text = String(value);
     return text.length > 24 ? `${text.slice(0, 23)}…` : text;
   }
-  const SETTING_NAMES = { custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "bg-hour": "background time of day", "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season", "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
+  const SETTING_NAMES = { fontsize: "text size", density: "spacing", custom_templates: "templates", sensitive_filing: "topics that file themselves", bgArt: "background art", "bg-style": "background style", "bg-motion": "background motion", "bg-intensity": "background intensity", "bg-hour": "background time of day", "bg-pace": "background pace", "bg-colours": "background colours", "bg-sky": "background weather", "bg-year": "background season", "bg-face": "background clock face", "bg-turn": "when the background changes", "bg-mix": "backgrounds to change between", "ui-motion": "interface motion", "wb-bg-color": "whiteboard background colour", "page-bg": "page background" }; //: an abbreviation would read as "Bg style" (347; tests/test_setting_names_347.py)
   function settingName(key) {
     const words = SETTING_NAMES[key] || String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
     return words.charAt(0).toUpperCase() + words.slice(1);
@@ -1066,6 +1066,10 @@
       .map((key) => ({ key, old: was[key] ?? null, new: now[key] ?? null }));
     if (looks.length) noteSettingChange({ kind: "look", changes: looks });
   }
+
+  //: Text size, spacing and zoom stay on this device (`DEVICE_ONLY_KEYS`), so no `/preferences` answer carries them:
+  //: the control says its own change, for the same toast and Undo every other look has.
+  settingsPrefsSeen.onDevice = (key, old, now) => noteSettingChange({ kind: "look", changes: [{ key, old, new: now }] });
 
   //: The change a coalescing tick continues, and the toast that will offer its Undo.
   const settingFresh = { last: null };

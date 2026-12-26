@@ -40,6 +40,14 @@
     appName.refresh();
   });
 
+  //: A choice kept on this device alone, with the toast and Undo the shared ones get from the server's answer.
+  function keptHere(key, change) {
+    const old = prefs.get(key, null);
+    change();
+    const now = prefs.get(key, null);
+    if (old !== now) ensureModule("settingsData").then(() => settingsPrefsSeen.onDevice(key, old, now));
+  }
+
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {
     for (const b of document.querySelectorAll("#theme-seg button")) {
@@ -50,7 +58,7 @@
     }
     for (const b of document.querySelectorAll("#fontsize-seg button")) {
       b.addEventListener("click", () => {
-        prefs.set("fontsize", b.dataset.fontsize);
+        keptHere("fontsize", () => prefs.set("fontsize", b.dataset.fontsize));
         applyAppearance();
         renderAppearance();
       });
@@ -63,8 +71,7 @@
   });
   wire("density-seg").addEventListener("change", (e) => {
     //: Auto is no choice at all: the window's height decides.
-    if (e.target.value === "auto") prefs.remove("density");
-    else prefs.set("density", e.target.value);
+    keptHere("density", () => (e.target.value === "auto" ? prefs.remove("density") : prefs.set("density", e.target.value)));
     applyAppearance();
     renderAppearance();
   });
@@ -307,10 +314,10 @@
   // All four routes go through app.js's setZoom, so the slider, the buttons, the
   // Ctrl+/- shortcut and the command palette cannot disagree about the range,
   // the step, or where the value is stored.
-  wire("zoom-slider").addEventListener("input", (e) => setZoom(Number(e.target.value)));
-  wire("zoom-in").addEventListener("click", () => nudgeZoom(1));
-  wire("zoom-out").addEventListener("click", () => nudgeZoom(-1));
-  wire("zoom-reset").addEventListener("click", () => setZoom(100));
+  wire("zoom-slider").addEventListener("input", (e) => keptHere("zoom", () => setZoom(Number(e.target.value))));
+  wire("zoom-in").addEventListener("click", () => keptHere("zoom", () => nudgeZoom(1)));
+  wire("zoom-out").addEventListener("click", () => keptHere("zoom", () => nudgeZoom(-1)));
+  wire("zoom-reset").addEventListener("click", () => keptHere("zoom", () => setZoom(100)));
   onSurface("settings-appearance", () => {
     for (const btn of document.querySelectorAll("#border-style-seg button")) {
       btn.addEventListener("click", () => {
