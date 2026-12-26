@@ -87,3 +87,7 @@ def test_a_reopened_answer_made_with_no_model_never_blames_a_model(client, sessi
     for turn in turns:
         support = client.get(f"/ask-history/{turn['id']}").json()["support"]
         assert support.get("by_model") is False and not support["low"], (turn["question"], support)
+
+
+def test_a_sentence_in_a_row_is_one_box_so_its_mark_keeps_its_colon():
+    assert "words.append(...context.childNodes);\n      open.append(words);" in frontend_text("entity-page.js")

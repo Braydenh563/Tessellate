@@ -359,8 +359,12 @@
     const context = docBacklinkContext(m);
     row.append(open);
     //: A note with no title is called by its first words: the sentence is said once, with the name marked in it.
-    if ((m.context || "").startsWith(m.title)) open.append(...context.childNodes);
-    else {
+    if ((m.context || "").startsWith(m.title)) {
+      //: One box for the sentence: a button lays its children out apart, so the mark stood off its colon.
+      const words = document.createElement("span");
+      words.append(...context.childNodes);
+      open.append(words);
+    } else {
       open.textContent = noteNamePlain(m.title) || "Untitled note";
       row.append(context);
     }
