@@ -635,8 +635,6 @@ async function renderBookmarks() {
   }
   surfaceRecovered(empty);
   empty.classList.toggle("hidden", bookmarksCache.length > 0);
-  //: The empty state's Add a bookmark is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
-  $("bookmark-add")?.classList.toggle("hidden", !bookmarksCache.length);
   //: With nothing saved the empty state has the whole width; otherwise the page beside the list keeps its room.
   list.closest(".beside")?.classList.toggle("is-bare", !bookmarksCache.length);
   LinkShelf.applyView();

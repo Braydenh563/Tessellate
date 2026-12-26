@@ -4275,22 +4275,18 @@ def test_a_settings_section_has_at_most_one_filled_button() -> None:
     assert not over, f"more than one filled button on a Settings page: {over}"
 
 
-def test_a_facts_row_opens_its_lists_below_itself() -> None:
-    """DESIGN.md, "A row of facts about a card where some facts open a list"
-    (INBOX 450). The skill card's steps and tools are toggles in the facts row
-    whose panels sit after the row, so opening one never reflows the row; no
-    `<details>` is built into it; every fact is one height; and the cards are
-    dealt into columns rather than laid in a grid whose rows stretch."""
+def test_a_card_opens_from_its_name() -> None:
+    """DESIGN_RECIPES, "A card with more behind it". Source text: a skill card carries one fact and its name opens the steps and
+    tools below it; the cards are dealt into columns rather than laid in a grid whose rows stretch."""
     code = frontend_text("library.js")
     start = code.index("function skillCard(")
     card = code[start:code.index("\n}\n", start)]
-    assert 'createElement("details")' not in card, "a facts row toggle is a button, not a <details>"
-    assert '"ghost small skill-fact skill-fact-toggle"' in card
+    assert 'createElement("details")' not in card
+    assert '"skill-card-open card-open"' in card
     assert 'setAttribute("aria-controls"' in card and 'setAttribute("aria-expanded"' in card
-    assert "card.append(facts, ...panels)" in card, "the panels follow the row, never sit inside it"
-    assert "--skill-fact-h" in _css_block(".skill-card")
-    facts = _css_block(".skill-card .skill-card-facts > :is(.chip, button).skill-fact")
-    assert "height: var(--skill-fact-h)" in facts and "white-space: nowrap" in facts
+    assert "card.append(detail)" in card
+    assert "Reads only" not in card and "skill-card-gate" not in code, "one fact a card, and the missing model is said once"
+    assert 'offline.dataset.offlineLine = "Needs a model' in code
     render = code[code.index("function renderSkillCards("):]
     assert "skillColumnCount(grid)" in render[:4000], "skill cards are dealt into columns"
     assert "display: flex" in _css_block(".skills-grid")
@@ -9168,10 +9164,9 @@ def test_the_ocr_region_bar_keeps_its_buttons_one_size_on_one_line() -> None:
 
 
 def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
-    """L-ui-modernisation-414: Notes' Cards and the Library are galleries dealt left to right by script, both
-    counting columns by `CARD_MIN_REM`; CSS columns read down a column first and `dense` reorders the cards.
-    L-world-class-958 extends it to the Library's grids: where the script deals one column the grid is one
-    column, never a CSS-columns fallback."""
+    """L-ui-modernisation-414: Notes' Cards is dealt left to right by script, counting columns by `CARD_MIN_REM`;
+    CSS columns read down a column first and `dense` reorders the cards. The Library's grids are plain CSS grids
+    of the same track, one height a row (L-ui-modernisation-6963), and never CSS columns either."""
     design = design_text()
     index = design[design.index("## The recipe index") :]
     assert "**Dealt row-major by script**" in index and "`CARD_MIN_REM`" in index
@@ -9180,10 +9175,8 @@ def test_a_gallery_is_dealt_row_major_by_the_card_token() -> None:
             if re.search(r"#entry-list|library-grid|#library-boards-grid", selector):
                 assert not re.search(r"(^|[;\s])(columns|column-count|column-width)\s*:|dense", body), (path.name, selector)
     notes = frontend_text("notes-list-view-late.js")
-    library = frontend_text("library-doc-types.js")
     assert "group % cols" in notes
-    for text in (notes, library):
-        assert "CARD_MIN_REM * " in text
+    assert "CARD_MIN_REM * " in notes
 
 
 def test_an_answer_layout_is_the_recipe() -> None:

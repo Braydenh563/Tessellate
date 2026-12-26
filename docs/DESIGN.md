@@ -84,6 +84,8 @@ A page nobody is touching shows its content and little else.
 - Moving around is never filled (Today, Back, Next). A repeated row action is never filled and never in the accent.
 - A view with nothing to do has no filled button.
 - An empty state's button is ghost when the dock already holds the filled one.
+- An empty page keeps its bar: the filled button stays in it, search, sort and filter are dimmed (`nounCount.dock`), and the
+  empty state starts at the top of the panel, never centred in it.
 - Destructive actions are ghost until the confirm, where the button that destroys is `.danger`.
 
 | Tier | Recipe | For |

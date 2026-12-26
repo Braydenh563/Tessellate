@@ -164,7 +164,7 @@
  "lag-watch.js::lagNote#0": 29,
  "library-contents-more.js::contentsTreeKeys#0": 29,
  "library-contents-more.js::renderContents#0": 38,
- "library-docs-images.js::renderLibraryDocuments#0": 36,
+ "library-docs-images.js::renderLibraryDocuments#0": 31,
  "library-ocr-pages.js::ocrLoadPage#0": 27,
  "library-ocr-readers.js::ocrLoadReadersNow#0": 39,
  "library-ocr-readers.js::ocrSyncReaderButton#0": 28,

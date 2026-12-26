@@ -17,16 +17,12 @@ function skeletonRemember(container) {
     };
     return void observeSize(container, later);
   }
-  //: Cards dealt into columns are walked column by column: a whole column is no card.
-  const dealt = [...container.querySelectorAll(":scope > .library-col")];
   //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
   const shown = [];
-  for (const run of dealt.length ? dealt : [container]) {
-    for (const el of run.children) {
-      if (el.matches(".skeleton, .empty-state")) continue;
-      if (el.getBoundingClientRect().top >= innerHeight) break;
-      skeletonRemember.boxes(el, shown);
-    }
+  for (const el of container.children) {
+    if (el.matches(".skeleton, .empty-state")) continue;
+    if (el.getBoundingClientRect().top >= innerHeight) break;
+    skeletonRemember.boxes(el, shown);
   }
   const seen = prefs.json("skeleton-seen", {});
   const keep = (what) => {
