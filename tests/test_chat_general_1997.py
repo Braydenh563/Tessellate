@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
+from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance, think_limit
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.openai_client import OpenAICompatClient
-from tessellate.api import chat_carry, chat_general
+from tessellate.api import chat_general
 from tessellate.search import search_manager
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,6 +83,12 @@ KNOWN = frozenset({1, 2, 3, 6, 15})
         ("Take note 1 day before.", "Take note 1 day before."),
         ("See `note 6` in the code.", "See `note 6` in the code."),
         ("It is due in 6 days.", "It is due in 6 days."),
+        ('**Note 6** says: "Service it."', 'Your note says: "Service it."'),
+        ("As in **Note 6**, rent is up.", "Rent is up."),
+        ("See note 6 and *notes 6 and 15*.", "See your note."),
+        ("- Note 6: new shoes", "- new shoes"),
+        ("### Note 6\nRent.", "### Your note\nRent."),
+        ("Take note 6 minutes in.", "Take note 6 minutes in."),
     ],
 )
 def test_a_note_number_never_reaches_the_prose(said, kept):
@@ -296,8 +302,8 @@ class _Thinker:
 )
 def test_normal_stops_a_long_think_and_answers(monkeypatch, mode, seconds, asked):
     thinker = _Thinker(seconds)
-    monkeypatch.setattr(chat_carry, "clock", [lambda: thinker.now])
-    pieces = list(chat_carry.thought_enough(thinker, "m", [], mode))
+    monkeypatch.setattr(think_limit, "clock", [lambda: thinker.now])
+    pieces = list(think_limit.enough(lambda m: thinker.chat_stream("m", [], m), mode))
     assert thinker.modes == asked
     assert [p["content_delta"] for p in pieces if "content_delta" in p] == ["Friday."]
-    assert thinker.now <= max(seconds if len(asked) == 1 else 0, chat_carry.THINK_SECONDS + 1)
+    assert thinker.now <= max(seconds if len(asked) == 1 else 0, think_limit.THINK_SECONDS + 1)

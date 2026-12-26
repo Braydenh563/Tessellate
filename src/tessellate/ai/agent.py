@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, think_limit, tool_says, tools, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -594,7 +594,7 @@ def _stream_round(
     required = False
     try:
         required, tools = _round_tools(question, plan, state, loop, session)
-        stream = _round_stream(ollama, plan.agent_model, state.messages, tools, mode, required)
+        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode)
         yield from _relay_stream(stream, got, cap, plan.tier.name)
     except ToolsUnsupportedError as exc:
         yield from _unsupported_events(card, plan.agent_model, exc)
