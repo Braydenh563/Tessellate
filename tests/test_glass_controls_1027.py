@@ -68,7 +68,7 @@ def test_a_chip_leaves_menu_openers_and_chosen_buttons_alone():
 
 def test_every_state_is_drawn_and_the_light_follows_only_a_mouse():
     css = _css()
-    for state in (":is(:hover:enabled, :focus-visible)", ":active:not(:disabled)", ":disabled", "[data-glass-lit]:hover"):
+    for state in (":is(:hover:enabled, :focus-visible)", ":active:not(:disabled)", ":disabled", "[data-glass-lit]:is(:hover:enabled"):
         assert state in css, state
     assert "@media (hover: hover) and (pointer: fine)" in css
     script = (ROOT / "frontend" / "js" / "glass-controls.js").read_text(encoding="utf-8")

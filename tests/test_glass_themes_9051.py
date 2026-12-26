@@ -1,4 +1,6 @@
-"""Four glass looks, one per kind of glass: Ice (frosted), Smoke (thick), Dew (clear) and Opal (light, pearl rim)."""
+"""Source text: two tables of look rows, one read before first paint; wearing them needs a browser.
+
+Four glass looks, one per kind of glass: Ice (frosted), Smoke (thick), Dew (clear) and Opal (light, pearl rim)."""
 
 from __future__ import annotations
 

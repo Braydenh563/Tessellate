@@ -1,4 +1,6 @@
-"""The four kinds of glass can be told apart with their labels hidden (docs/DESIGN.md, Glass; L-ui-modernisation-6555).
+"""Source text: what a kind looks like is computed CSS values, read from the sheet; the painted sweeps need a browser.
+
+The four kinds of glass can be told apart with their labels hidden (docs/DESIGN.md, Glass; L-ui-modernisation-6555).
 
 The owner, 2026-12-26: "the glass themes around the place ... how heavy it is and how it looks etc are still off".
 Each kind is composed here from the CSS tokens over one colourful ground, in light and dark. In Chromium the same

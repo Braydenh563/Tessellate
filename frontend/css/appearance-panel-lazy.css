@@ -389,7 +389,7 @@
   z-index: var(--layer-stuck);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent));
   backdrop-filter: var(--glass-filter-float);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {

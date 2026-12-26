@@ -1,4 +1,6 @@
-"""L-ui-modernisation-8501, first half: one colour control for the whole app
+"""Source text: the delegated listener and bundle row are wiring; opening the picker needs a browser.
+
+L-ui-modernisation-8501, first half: one colour control for the whole app
 (`js/colour-picker.js`, the `colourPicker` bundle). Every `input[type="color"]`
 opens it by one delegated listener, so no field calls the native dialog; the
 swatch rows gain "More colours" where a hex can be kept; the quick sketch's own

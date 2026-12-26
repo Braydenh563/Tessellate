@@ -61,7 +61,7 @@ def test_an_open_dialog_stops_the_panes_below():
 def test_page_cards_blur_only_over_moving_art():
     material = CSS["glass-material-lazy.css"]
     for pane in ("section.card.glass", "#browse::before", ".library-view-section > .card::before", "#tab-timeline > .card::before"):
-        rule = [r for r in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if pane in r]
+        rule = [r for r in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if pane in r]
         assert rule and ':not([data-bg-art="on"])' in rule[0], pane
 
 
@@ -69,10 +69,10 @@ def test_with_the_art_on_the_side_columns_and_widgets_give_their_blur_up():
     """With the art on every card blurred: 7 layers on the dashboard and Notes, and the chat's dock inside a blurred
     card. Now six or fewer and none nested (glass-9051 sweep, seven tabs)."""
     material = CSS["glass-material-lazy.css"]
-    dashboard = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#tab-dashboard .card" in b]
-    sides = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#chat-main" in b]
+    dashboard = [b for b in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#tab-dashboard .card" in b]
+    sides = [b for b in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#chat-main" in b]
     assert dashboard and sides
     #: The side columns give theirs up only where the kind barely blurs; Frosted and Light keep it, or the columns stand
     #: sharp beside a blurred list (five layers on Notes, still inside six).
-    columns = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#notes-rail" in b]
+    columns = [b for b in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#notes-rail" in b]
     assert columns and "#sidebar" in columns[0] and ':not([data-glass-kind="frosted"], [data-glass-kind="light"])' in columns[0]

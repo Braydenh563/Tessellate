@@ -1,4 +1,6 @@
-"""Settings, Appearance, Glass: the kind is chosen first, from cards of the material itself; the dials sit under Fine tune."""
+"""Source text: the order and markup of the Settings section; laying it out needs a browser.
+
+Settings, Appearance, Glass: the kind is chosen first, from cards of the material itself; the dials sit under Fine tune."""
 
 from __future__ import annotations
 

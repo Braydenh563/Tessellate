@@ -120,7 +120,7 @@
 @media (hover: hover) and (pointer: fine) {
   :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
     /* Neutral controls only: over a filled one the pool washed its words out (2.49:1, painted sweep). */
-    & :where(button.ghost, .select-opener, .chip-interactive)[data-glass-lit]:hover:enabled {
+    & :where(button.ghost, .select-opener, .chip-interactive)[data-glass-lit]:is(:hover:enabled, :focus-visible) {
       background-image: radial-gradient(7rem circle at var(--lit-x) var(--lit-y), light-dark(color-mix(in srgb, white 55%, transparent), color-mix(in srgb, white 5%, transparent)), transparent 68%);
     }
   }

@@ -176,5 +176,7 @@
  "whiteboard-tree.js::raf": 1,
  "whiteboard-view.js::raf": 2,
  "whiteboard.js::raf": 1,
- "wiring.js::mutation-observer": 1
+ "wiring.js::mutation-observer": 1,
+ "glass-controls.js::raf": 1,
+ "glass-material.js::mutation-observer": 1
 }
