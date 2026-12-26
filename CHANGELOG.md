@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders and dates: Halloween, Valentine's Day, April Fools' Day and Guy Fawkes are read as days, with either apostrophe.
 - Reminders: repeats with days left out ("except bank holidays", "not in August", "except 25 December", "last working day of every month") and ends said by month ("until March") are saved, not asked.
 - Calendar export: a monthly repeat on the 29th to 31st, or a yearly 29 February, no longer skips short months in other calendar apps; left-out days go with it.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.

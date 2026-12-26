@@ -23,14 +23,29 @@ def holiday_said(low: str) -> str:
     return HOLIDAY_PREP.get(low.removeprefix("on ").removeprefix("at ").removeprefix("for ").strip(), "")
 
 
+#: The days kept on one fixed month and day, under every name they are typed by. The one table: the reader, the
+#: pattern that finds them in a sentence and a repeat's "except christmas" all come from it.
+_FIXED_DAYS = {
+    (1, 1): ("new year's day", "new years day", "new year day", "new year"),
+    (2, 14): ("valentine's day", "valentines day"),
+    (4, 1): ("april fools' day", "april fools day", "april fool's day"),
+    (10, 31): ("halloween", "hallowe'en"),
+    (11, 5): ("guy fawkes night", "guy fawkes"),
+    (12, 24): ("christmas eve", "xmas eve"),
+    (12, 25): ("christmas day", "christmas", "xmas day", "xmas"),
+    (12, 31): ("new year's eve", "new years eve"),
+}
+HOLIDAYS = {name: day for day, names in _FIXED_DAYS.items() for name in names}
+
 #: Every holiday a date is read for (`holiday_day`), as a pattern: the window grammar finds them in a sentence, a
 #: pointer names their year, and a reminder tells a holiday that is its time from one that is its subject.
 HOLIDAY_NAMES = (
-    r"christmas(?: day| eve)?|new year'?s? (?:day|eve)|new year|easter(?: sunday| monday)?|good friday|boxing day"
+    "|".join(sorted(HOLIDAYS, key=len, reverse=True))  # longest first: "christmas eve" before "christmas"
+    + r"|easter(?: sunday| monday)?|good friday|boxing day"
     r"|thanksgiving(?: day)?|memorial day|labor day|mlk day|martin luther king day|presidents'? day|juneteenth|veterans day"
     r"|columbus day|anzac day|australia day|waitangi day|matariki|canada day|diwali|(?:st|saint) patrick'?s day"
     r"|labou?r day|king'?s birthday"
-)
+).replace("'", "['\u2019]")  # a phone types a curly apostrophe
 POINTED_HOLIDAY = lazy_compile(r"(?:last|next|this) (?:" + HOLIDAY_NAMES + ")", re.I)
 
 
@@ -47,13 +62,6 @@ NOTE_DEICTIC = lazy_compile(r"\b(?P<w>yesterday|today|tonight|this (?:morning|af
 def deictic_day(word: str, written: date) -> date:
     """The day a note's "yesterday", "today" or "this morning" meant, read from the day it was written."""
     return written - timedelta(days=1) if word.lower() == "yesterday" else written
-
-
-#: Holidays on one fixed month and day (moved from `recognise_windows`).
-HOLIDAYS = {
-    "christmas": (12, 25), "christmas day": (12, 25), "christmas eve": (12, 24), "new year": (1, 1),
-    "new year's day": (1, 1), "new years day": (1, 1), "new year day": (1, 1), "new year's eve": (12, 31), "new years eve": (12, 31),
-}
 
 
 #: Holidays no fixed month and day gives (L-chat-64): the day is read from the `holidays` calendar of the country that
@@ -207,6 +215,7 @@ def _calendar_day(text: str, year: int) -> date | None:
 def holiday_day(text: str, year: int, country: str | None = None, subdiv: str | None = None) -> date | None:
     """A named holiday's day in `year`: the fixed table first, then the calendars; `country` (a region code) places the
     days that differ by country, and `subdiv` (one of its states) the days that differ by state (L-timeline-20)."""
+    text = text.replace("\u2019", "'")
     if text in HOLIDAYS:
         month, day_n = HOLIDAYS[text]
         return date(year, month, day_n)
