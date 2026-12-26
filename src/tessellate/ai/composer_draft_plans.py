@@ -6,7 +6,10 @@ Each is a starting frame built from the counts, dates and names in the ask; date
 from __future__ import annotations
 
 import datetime
+import functools
+import json
 import re
+from pathlib import Path
 
 from tessellate.ai.composer_draft_letters import Ask, proper, upper_first
 from tessellate.ai.composer_draft_verse import shuffled
@@ -176,11 +179,68 @@ def _packed_for(ask: Ask, kinds: list[str]) -> str:
 # -- trips, workouts, study ---------------------------------------------------
 
 
+@functools.lru_cache(maxsize=1)
+def _places() -> dict[str, dict]:
+    return json.loads((Path(__file__).parent / "data" / "general_places.json").read_text(encoding="utf-8"))["places"]
+
+
+def _sights(place: str) -> dict | None:
+    return _places().get(place.lower().strip())
+
+
+def things_to_do(place: str) -> str:
+    """What there is to see in a city it knows, "" for any other."""
+    seen = _sights(place)
+    if not seen:
+        return ""
+    return (f"## Things to do in {proper_title(place)}\n\n" + "\n".join(f"- {s}" for s in seen["see"]) + f"\n\n**Eat:** {seen['eat']}.\n\n**Out of town:** {seen['out']}.\n\n"
+            "*Say how many days you have and I'll lay them out. Check opening times before you go.*")
+
+
+_TO_SEE = re.compile(r"\b(?:things|stuff|what|places|sights|somewhere)\b.*?\b(?:do|see|visit)\b.*? (?:in|around) (?P<place>[a-z][a-z ]{2,14}?)(?: (?:this|next|in|on|at|for|with|when|please)\b.*)?$", re.I)
+
+
+_WEEKEND = re.compile(r"^(?:(?:plan|plan me|give me|help me plan) )?(?:a |the |my |our )?(?:long |short |city )?(?:weekend|break|trip) (?:away )?(?:in|to) (?P<place>[a-z][a-z ]{2,14}?)(?: (?:this|next|in|on|for|with|itinerary|please)\b.*)?$", re.I)
+
+
+def to_see(ask: Ask) -> str:
+    """"what is there to do in york": the city's sights, or "" when nothing here knows the place."""
+    said = ask.low.strip(" ?.!")
+    found = _TO_SEE.search(said) or _WEEKEND.match(said)
+    if not found or ask.has(r"\b(?:my|notes?|did)\b") or not (seen := _sights(found["place"])):
+        return ""
+    if ask.has(r"\b(?:days?|weekend)\b"):
+        return _city_days(found["place"], number(ask, "(?:day|night)", 2, 14), seen, ask)
+    return things_to_do(found["place"])
+
+
+def proper_title(place: str) -> str:
+    return " ".join(upper_first(w) if w not in ("de", "of", "on", "the") else w for w in place.lower().split())
+
+
+def _city_days(place: str, days: int, seen: dict, ask: Ask) -> str:
+    """The city's own sights, two a day and the best first; a day out of town once there are four."""
+    see, rows = list(seen["see"]), []
+    evenings = (f"Dinner: try {seen['eat']}", "A walk past the lit-up middle of town, then dinner", "A show, live music or a quiet bar", "Dinner where you liked the look of it")
+    for n in range(1, days + 1):
+        if n == 4 or not see:
+            rows.append((n, seen["out"] if n == 4 else "Back to the place you liked best", "Out all day" if n == 4 else "Shops, a cafe and no plan", evenings[(n - 1) % 4]))
+            continue
+        rows.append((n, see.pop(0), see.pop(0) if see else "A slow lunch and a wander", evenings[(n - 1) % 4]))
+    cold = ask.has(r"\b(?:december|january|february|november|winter)\b")
+    left = f"\n\nIf it rains, or you have time over: {'; '.join(see[:3])}." if see else ""
+    return (f"## {days} {'day' if days == 1 else 'days'} in {proper_title(place)}\n\n{table(('Day', 'Morning', 'Afternoon', 'Evening'), rows)}{left}"
+            + ("\n\nIt gets dark early then, so do the outdoor half first and keep the indoor one for after lunch." if cold else "")
+            + "\n\n*Tell me what you like and I'll swap days around; check opening times before you book.*")
+
+
 def trip(ask: Ask, today: datetime.date) -> str:
     days = number(ask, "(?:day|night)", 7 if ask.has(r"\bweek\b") else 3, 14)
     place = ask.find(r"\b(?:to|in|around|of) (?!a |the |my )([A-Za-z][\w'-]{2,20}(?: (?-i:[A-Z])[\w'-]{1,20})?)") or ask.find(
         r"\b([A-Z][a-z]{2,20}) (?:trip|itinerary|holiday)\b"
     )
+    if known := next((p for p in _places() if ask.has(rf"\b(?:to|in|around|of) {p}\b|\b{p} (?:trip|itinerary|holiday)\b")), ""):
+        return _city_days(known, days, _places()[known], ask)
     place = upper_first(place) if place else "your destination"
     middle = [
         ("The big sight", "Start early at the one thing you most want to see", "Lunch nearby", "A neighbourhood walk and dinner"),
@@ -317,7 +377,10 @@ _STUDY_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
     days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0) or 7 * bool(re.search(r"\bnext week\b", ask.low))
+    topics = number(ask, "(?:topic|chapter|module|unit)s?", 0, 12) if re.search(r"\b(?:topic|chapter|module|unit)s?\b", ask.low) else 0
     named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
+    if topics and named[0].startswith("Exam "):
+        named = [f"Topic {i}" for i in range(1, topics + 1)]
     if on := day_named(ask.low, today):
         left = (on - today).days - 1
         days, weeks = left if left <= 21 else 0, min(16, max(1, left // 7))
@@ -327,7 +390,8 @@ def study(ask: Ask, today: datetime.date) -> str:
     for week in range(weeks):
         start = today + datetime.timedelta(days=1 + 7 * week)
         last = week == weeks - 1
-        focus = [named[(week + i) % len(named)] for i in range(min(2, len(named)))]
+        each = max(2, -(-len(named) // max(1, weeks - 1)))
+        focus = [named[(week * each + i) % len(named)] for i in range(min(each, len(named)))]
         task = (
             "Past papers under time, then weak spots"
             if last

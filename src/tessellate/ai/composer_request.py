@@ -93,6 +93,14 @@ def unwrapped(question: str) -> str:
     return cut if cut and cut.lower() not in _ACT_OF else text
 
 
+#: 'me and him has went' in single quotes: never the apostrophe of a word, so both marks stand at a word's edge.
+_IN_SINGLES = re.compile(r"(?<!\w)'(?=[^\s'])([^\n]{10,}?)'(?!\w)")
+
+
+def _unquoted(text: str) -> str:
+    return text[1:-1].strip() if len(text) > 2 and text[0] == text[-1] == "'" else text.strip('"“”')
+
+
 def _given(text: str) -> tuple[str, str]:
     """(the asking part, the text it brought). A clock time's colon and a web address are no such colon."""
     lines = text.split("\n", 1)
@@ -100,10 +108,11 @@ def _given(text: str) -> tuple[str, str]:
         return lines[0].strip().rstrip(":"), lines[1].strip()
     found = re.search(r":(?=\s)\s*(?=\S)|:(?=[A-Za-z\"“'])(?!//)", text)
     if found and found.start() < 160 and re.search(r"[A-Za-z]", text[:found.start()]):
-        return text[:found.start()].strip(), text[found.end():].strip().strip('"“”')
+        return text[:found.start()].strip(), _unquoted(text[found.end():].strip())
     quoted = re.search(r"[\"“]([^\"”]{3,})[\"”]", text)
+    quoted = quoted or _IN_SINGLES.search(text)
     if quoted:
-        return (text[:quoted.start()] + text[quoted.end():]).strip(), quoted[1].strip()
+        return (text[:quoted.start()] + text[quoted.end():]).rstrip(" ,-").strip(), quoted[1].strip()
     return text, ""
 
 

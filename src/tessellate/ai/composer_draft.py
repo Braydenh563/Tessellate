@@ -120,10 +120,26 @@ def _babies(ask: Ask) -> str:
     return _numbered(title, fits, _count(ask, "(?:[a-z]+ ){0,2}names?", 10)) if fits else _numbered("Baby names", shuffled(pool, ask.seed, ask.low), 10)
 
 
+#: Names by the look of the animal: "a tabby kitten" gets stripes and spices before any name for any pet.
+_BY_COAT = {
+    "tabby": "Bramble Tiger Marbles Pretzel Nutmeg Hazel", "ginger": "Marmalade Paprika Rusty Saffron Clementine Biscuit", "black": "Sooty Onyx Liquorice Raven Inky Domino", "white": "Snowdrop Pearl Casper Chalk Dove Frost",
+    "grey": "Ash Pebble Misty Slate Smudge Flint", "gray": "Ash Pebble Misty Slate Smudge Flint", "tortoiseshell": "Amber Maple Mosaic Autumn Ember Toffee", "calico": "Patches Mosaic Poppy Confetti Maple Quilt", "brown": "Mocha Acorn Truffle Conker Bracken Cocoa", "spotted": "Dot Domino Pepper Speckle Freckles Dice"}
+_BY_ANIMAL = {"cat": "Pixel Figaro Tansy Moth Juno Wren Pickle Sprocket Olive Fig Tuppence Noodle", "dog": "Bramble Scout Otis Juniper Moss Hattie Rolo Fern Banjo Piper Waffles Clover"}
+
+
+def _pet_names(ask: Ask, animal: str) -> str:
+    coat = next((c for c in _BY_COAT if ask.has(rf"\b{c}\b")), "")
+    first = shuffled(_BY_COAT[coat].split(), ask.seed, ask.low) if coat else []
+    rest = [n for n in shuffled(_BY_ANIMAL[animal].split(), ask.seed, ask.low) if n not in first]
+    return _numbered(f"Names for a {coat + ' ' if coat else ''}{animal}", [*first, *rest], _count(ask, "(?:[\\w]+ )?names?", 10))
+
+
 def names(ask: Ask) -> str | None:
     kind = next((k for k, pattern in _NAME_KINDS if ask.has(pattern)), "")
     if kind in ("", "baby"):
         return _babies(ask) if kind else None
+    if kind == "pet" and (animal := ask.find(r"\b(cat|kitten|dog|puppy)s?\b").lower()):
+        return _pet_names(ask, "cat" if animal in ("cat", "kitten") else "dog")
     what = ask.find(r"\bnames? (?:ideas )?for (?:(?:my|a|an|the|our) )?(?:new )?([\w' -]{2,30}?)(?=$| that| which| who|[,.])")
     word = next((w for trade, w in _TRADES if kind == "business" and trade in what.lower()), "")
     extra = tuple(shuffled([f"The Daily {word}", f"Little {word} Co", f"{word} & Co", f"Corner {word}"], ask.seed, ask.low)[:3]) if word else ()
@@ -213,8 +229,23 @@ def starters(ask: Ask) -> str:
     return _stock(ask, "conversation", "Conversation starters", "(?:starter|question|topic)s?", 8)
 
 
+def relation_of(ask: Ask) -> str:
+    return ask.find(r"\b(?:my|a|an|our) (?:[\w-]+ )??(mum|mom|dad|sister|brother|friend|mate|boss|teacher|husband|wife|partner|girlfriend|boyfriend|nan|grandad|uncle|aunt|son|daughter)\b").lower()
+
+
+def _wants_nothing(ask: Ask, who: str) -> str:
+    """For somebody who says they want nothing: things used up or done together, inside the budget said."""
+    said = ask.find(r"\b(?:budget|under|around|about|up to|max|spend|less than)(?: \w+){0,2}? ([£$€]?\d{1,4})\b")
+    limit = f"{'' if not said or said[0] in '£$€' else '£' if '£' in ask.text or not ask.has(r'dollar|euro') else ''}{said}"
+    rows = shuffled(["Something that gets used up: good coffee, chilli sauce, cheese or a nice bottle", "A better version of a thing they use every day: socks, a mug, a torch, a penknife", "A meal you cook at home, theirs to choose", "A framed photo of a day they talk about",
+                     "A bird feeder, seeds or a plant that looks after itself", "A book on the place, team or person they follow", "Tickets to a local match, talk or film, with you along", "The job they keep putting off, done for them"], ask.seed, ask.low)
+    return f"## Gifts for {'your ' + who if who != 'them' else who}{f', about {limit}' if limit else ''}\n\nWhen someone says they don't want anything, they mean nothing to store. Pick something used up, used daily or done together.\n\n" + "\n".join(f"{i}. {row}" for i, row in enumerate(rows[:6], 1))
+
+
 def gifts(ask: Ask) -> str:
     who = ask.find(r"\b(?:get|buy|give) (?:(?:my|a|an|the|our) )?([\w' -]{2,30}?)(?= for )") or ask.find(r"\b(?:for) (?:(?:my|a|an|the|our) )?([\w' -]{2,30}?)(?= who| that|$|[,.])")
+    if ask.has(r"\b(?:doesn't|don't|does not|do not|never|didn't) (?:really )?(?:want|need|like)s? (?:anything|a thing|any|presents|gifts)\b|\bhas everything\b|\bnothing\b"):
+        return _wants_nothing(ask, relation_of(ask) or "them")
     whose = "your" if ask.has(r"\b(?:my|our)\b") else "a"
     loves = ask.find(r"\b(?:who|that) (?:really )?(?:likes?|loves?|is into|enjoys?) ([\w ,'-]{3,50}?)(?=$|[.])")
     extra = (f"Something for {loves} they wouldn't buy themselves", f"A class, book or day out built around {loves}") if loves else ()
@@ -243,8 +274,25 @@ _GOODS = (
 )
 
 
+def _second_hand(ask: Ask) -> str | None:
+    """"a kids bike, 16 inch, red, few scratches, £30": the thing, its price and what was said of it, nothing made up."""
+    parts = [p.strip() for p in re.split(r"\s*[,;]\s*(?:and |but )?", ask.find(r"\b(?:listing|ad|advert)(?: (?:for|of|to sell))? (?:a |an |my |our |the )?(.+)")) if p.strip()]
+    if len(parts) < 3:
+        return None
+    thing, *facts = parts
+    price = next((f for f in facts if re.search(r"[£$€]\s?\d|\b\d+ ?(?:quid|pounds|ono)\b", f)), "")
+    wear = re.compile(r"\b(?:scratch\w*|dent\w*|worn|wear|chip\w*|crack\w*|stain\w*|missing|needs?|broken|faded|scuff\w*|marks?)\b", re.I)
+    good, marks = [f for f in facts if f != price and not wear.search(f)], [f for f in facts if f != price and wear.search(f)]
+    size = [f for f in good if len(f.split()) < 3]
+    lines = [f"- {upper_first(proper(f))}" for f in good if f not in size] + [f"- Condition: used, {proper(m)}" for m in marks]
+    about = f"{upper_first(proper(thing))}, {', '.join(proper(f) for f in size)}" if size else upper_first(proper(thing))
+    return "\n\n".join(p for p in (f"## {about}{f': {price}' if price else ''}", "\n".join(lines), "Collection from [your area]. Message me if you'd like to see it or have any questions.") if p)
+
+
 def product(ask: Ask) -> str:
     """A shop listing: what is known from the ask, and marked gaps for what only the seller knows."""
+    if made := _second_hand(ask):
+        return made
     what = ask.find(r"\b(?:description|listing|ad|advert)(?: (?:for|of|about))? (?:a |an |my |our |the )?(.+)") or "[product]"
     thing = proper(what)
     if kind := next((k for k in _GOODS if ask.has(k[0])), None):
@@ -348,7 +396,7 @@ _LETTER = (
     r"|\b(?:farewell|goodbye|new year|get well) (?:message|note|card|wish)|\bhappy new year\b|\bout[- ]of[- ]office\b|\bspeech\b(?! about)|"
     r"\btoast\b|\beulogy\b|\bappointment\b|\bmeeting (?:request|invite)\b|\bpayment reminder\b|\breminder\b.*\b(?:pay|owe|invoice)|\b(?:birthday|christmas|get "
     r"well|sympathy|wedding) (?:card|wish(?:es)?)\b|\bcard for\b|\bask(?:ing)? (?:my )?(?:boss|manager|landlord|teacher)\b"
-    r"|\bnotes? (?:to|for) (?:leave |give |put (?:through|on) )?(?:(?:my|the|our) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b"
+    r"|\bnotes? (?:to|for) (?:leave |give |put (?:through|on) )?(?:(?:my|the|our) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door|(?:delivery )?driver|courier|delivery (?:man|person|guy)|carer|house ?sitter|guests?|flatmates?|housemates?|whoever)\b"
     r"|^(?:text|ask|tell(?! me)|thank|congratulate|invite|apologi[sz]e|resign|complain|remind|wish) "
 )
 
@@ -363,7 +411,7 @@ _FORMS = (
     (r"\bsong\b|\blyrics\b|\brap\b", composer_draft_verse.song),
     (r"\bstory\b|\bbedtime tale\b|\btale about\b", composer_draft_verse.story),
     (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:baby|girl|boy|girls?'|boys?'|girls|boys|cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
-    (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )listing\b", product),
+    (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )?listing\b|\b(?:ad|advert) (?:for|to sell)\b", product),
     (r"\btitles?\b(?=.*\b(?:essay|article|story|book|blog|post|paper|report|assignment|project|video|presentation|talk|poem)\b)", titles),
     (r"\b(?:linkedin|facebook|instagram|social media|social) (?:post|update)\b|\bpost (?:for|on) (?:linkedin|facebook|instagram|social media)\b", post),
     (r"\bexcuses?\b", excuse),
@@ -412,7 +460,8 @@ def snippet(request: Request) -> str | None:
 def spelled_out(request: Request) -> str | None:
     """A formula, command or style whose every part the ask names, whatever verb it opens with."""
     text = _source(request.raw)  # as typed: "refunded" is a cell's own word, not a slip
-    return composer_code_said.code(Ask(text=text, low=text.lower(), seed=request.seed))
+    ask = Ask(text=text, low=text.lower(), seed=request.seed)
+    return composer_code_said.code(ask) or composer_draft_plans.to_see(ask) or None
 
 
 def draft(request: Request, today: datetime.date) -> str | None:

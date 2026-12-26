@@ -440,8 +440,10 @@ def _section_cards(sec: Section, where: str) -> list[Card]:
 #: What a plain fact turns on: a date, a sum, a time, a count with its unit, in the order a sentence leans on them.
 _FACT_VALUE = re.compile(
     rf"\b\d{{1,2}}\s+{MONTH_ANY}(?:\s+\d{{4}})?\b|\b{MONTH_ANY}\s+\d{{1,2}}(?:,?\s+\d{{4}})?\b|[$£€]\s?\d[\d,]*(?:\.\d+)?|\b\d{{1,2}}(?::\d\d)?\s?(?:am|pm)\b"
-    r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\s?[-–]\s?\d[\d,]*)?\b", re.I)
-_FACT_NAME = re.compile(r"(?<=\s)[A-Z][a-z]+(?:\s[A-Z][a-z]+)*")
+    r"|\b\d[\d,.]*(?:\s?[-–]\s?\d[\d,.]*)?\s?(?:km|kg|g|ml|l|minutes?|hours?|days?|weeks?|degrees|%|percent)\b|\b\d[\d,]*(?:\.\d+)?(?:\s?[-–]\s?\d[\d,]*(?:\.\d+)?)?\b", re.I)
+_FACT_NAME = re.compile(r"(?<=\s)(?:[A-Z][a-z]+(?:\s[A-Z][a-z]+)*|(?<=and )[A-Z][A-Z0-9]{2,6}$)")
+#: "Photosynthesis happens in the chloroplast": where, or by what, a named thing happens is what the sentence tells.
+_FACT_PLACE = re.compile(r"^(?:The |An? )?[A-Z][\w-]{4,}(?: [a-z]+){0,3} (?:is|are|was|were|\w+s|\w+ed) (?:\w+ed )?(?:in|inside|by|from|into|through) (?:the |an? )(?P<what>[a-z][a-z-]{4,}(?: [a-z][a-z-]{4,})?)$")
 #: Fewer real cards than this and a note (or a set of notes) is asked from its plain facts.
 _FACT_BELOW = 2
 
@@ -457,10 +459,10 @@ def _fact_gap(sentence: str, where: str) -> Card | None:
     if found is None:
         #: A number, a date or a name, never a sentence's last word: "Felt good ____." asked nothing (L-chat-757).
         found = next(iter(reversed(list(_FACT_NAME.finditer(plain)))), None)
-    if found is None or found.start() == 0 and found.end() == len(plain):
+    start, end = found.span() if found else (told.span("what") if (told := _FACT_PLACE.match(plain)) else (0, len(plain)))
+    if start == 0 and end == len(plain):
         return None
-    answer = found.group(0).strip(" ,;:")
-    return Card(f"Fill the gap: {plain[:found.start()]}____{plain[found.end():]}.", answer, "gap", where)
+    return Card(f"Fill the gap: {plain[:start]}____{plain[end:]}.", plain[start:end].strip(" ,;:"), "gap", where)
 
 
 def _fact_cards(content: str, title: str) -> list[Card]:
@@ -649,7 +651,7 @@ def _items_said(text: str, level: int, led: bool) -> list[str]:
     items = bullets(text)
     if not items:
         return []
-    return ["Points: " + "; ".join(re.sub(r"[.;,]+$", "", i) for i in items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
+    return ["Points: " + "; ".join(i.rstrip(".;,") for i in items[:shown]) + ("" if len(items) <= shown else f"; and {len(items) - shown} more")]
 
 
 _LABEL_ONLY = re.compile(r"^\W*[\w' -]{1,30}:\W*$")

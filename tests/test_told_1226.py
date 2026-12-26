@@ -1,0 +1,112 @@
+"""A request told in passing, with its facts around it, is answered with those facts in it (L-chat-8402).
+
+Asks are written here, not taken from the fixture sets. What is a journal entry or a question about the notes stays so.
+"""
+
+from __future__ import annotations
+
+import datetime
+
+import pytest
+
+from tessellate.ai import composer_general
+
+TODAY = datetime.date(2026, 12, 26)
+
+
+def said(ask: str) -> str:
+    made = composer_general.answer(ask, TODAY, "x")
+    return made.text if made else ""
+
+
+WRITTEN = [
+    ("complaint email to my broadband company, they charged me twice in november", ["complaint", "charged me twice"], ["[the problem"]),
+    ("im selling a mountain bike, 26 inch, blue, small dent, £85. write me the listing", ["£85", "26 inch", "dent"], ["[price"]),
+    ("message the group chat that practice has moved to 6pm tuesday and bring your boots", ["6pm Tuesday", "Please bring your boots"], ["[what you need"]),
+    ("how do i say sorry to a friend i forgot to ring on her birthday without it sounding rubbish. draft it", ["forgot to ring"], ["rubbish"]),
+    ("something to write in a sympathy card, my neighbour lost her husband", ["sorry"], []),
+    ("i need a toast for my sisters 40th, she once drove a van into a pond", ["pond"], []),
+    ("write an email to my landlord, the boiler broke on friday and he hasnt replied to two messages", ["Subject:** The boiler broke on Friday", "you haven't replied"], ["[subject]"]),
+    ("write a birthday message for my nan, she loves gardening", ["plenty of gardening"], ["[their"]),
+    ("write a wedding speech for my brother, he once ate a whole wheel of cheese", ["wheel of cheese"], ["[A short true story"]),
+    ("what do i get a dad who says he doesnt want anything, budget about 25", ["25"], []),
+]
+
+
+@pytest.mark.parametrize("ask,holds,lacks", WRITTEN, ids=[a[0][:30] for a in WRITTEN])
+def test_the_facts_told_are_in_the_piece(ask, holds, lacks):
+    text = said(ask)
+    assert text
+    assert not [h for h in holds if h.lower() not in text.lower()], text
+    assert not [x for x in lacks if x.lower() in text.lower()], text
+
+
+REWORDED = [
+    ("put this in a table: monday judo 4pm, tuesday nothing, wednesday choir 5.30", ["| Monday | Judo | 4pm |", "| Tuesday | Nothing |  |"]),
+    ("put this in a table: rent £900, food £250, bus £80", ["| Item | Cost |", "| Food | £250 |"]),
+    ("turn this into bullet points: for the picnic we need rolls and crisps, also a rug, and dont forget the bin bags", ["**Picnic**", "- Rolls\n- Crisps\n- Rug\n- Bin bags"]),
+    ("turn this into bullet points: we need soap, rice and salt, then call the vet, and book the van", ["- Rice\n- Salt\n- Call the vet\n- Book the van"]),
+    ("shorten this: I am not going to be able to make it to the meeting that is scheduled for tomorrow morning.", ["I can't make tomorrow morning's meeting."]),
+    ("fix the spelling: i recieved it on wensday in febuary", ["received", "Wednesday", "February"]),
+    ("is this right - 'me and her has went to the park' how should it be", ["She and I went to the park."]),
+    ("make this sound less rude: 'you still havent paid me. pay me today.'", ["Could you please pay me today?"]),
+    ("put these in alphabetical order and number them: rice, oats, beans", ["1. beans\n2. oats\n3. rice"]),
+    ("can you make this more professional: chuffed to bits i passed my first aid course, been a mad few weeks", ["delighted to say that I passed", "It has been a busy few weeks"]),
+]
+
+
+@pytest.mark.parametrize("ask,holds", REWORDED, ids=[a[0][:40] for a in REWORDED])
+def test_a_given_text_is_set_out_as_asked(ask, holds):
+    text = said(ask)
+    assert not [h for h in holds if h.lower() not in text.lower()], text
+    assert "already plain" not in text
+
+
+def test_a_choice_is_weighed_on_the_reason_given():
+    assert said("should i learn italian or german first, we go to italy every summer").startswith("Italian.")
+    assert said("should i learn spanish or french if i mostly travel to south america").startswith("Spanish.")
+    hours = said("help me decide, stay in my flat with the rent going up or move out and commute 30 mins more each way")
+    assert "60 minutes a day" in hours and "5 hours a week" in hours
+    assert "| Dogs | Cats |" in said("should i get a dog or a cat, i live in a flat")
+
+
+def test_a_dish_uses_what_there_is_and_needs_nothing_missing():
+    assert said("ive got eggs, half a cabbage, some old potatoes and cheese. what can i make").startswith("Bubble and squeak uses all of it.")
+    pasta = said("what can i make with carrots, onions, pasta and a tin of tomatoes")
+    assert pasta.startswith("Minestrone") and "beef" not in pasta.lower()
+
+
+@pytest.mark.parametrize("ask,holds", [
+    ("honestly had the worst day, got shouted at by my boss. not asking for advice", "sorry|horrible"),
+    ("guess what, i finally cleared out the shed", "well done|brilliant"),
+    ("do you ever get tired of people asking you stuff", "never|no, and"),
+    ("rainy sunday with a 4 and a 7 year old, ideas that dont involve screens", "den"),
+])
+def test_what_is_told_is_met_as_a_person_would(ask, holds):
+    assert any(h in said(ask).lower() for h in holds.split("|")), said(ask)
+
+
+@pytest.mark.parametrize("ask", [
+    "when was my worst day", "did i have a bad week in october", "what did i write about the group chat",
+    "went to the gym today, they charged me twice", "sold the bike for £30 on saturday", "what ideas did i have on saturday",
+])
+def test_the_notebooks_own_stay_the_notebooks(ask):
+    made = composer_general.answer(ask, TODAY, "x")
+    assert made is None or made.kind not in ("draft", "feeling"), made.text
+
+
+def test_a_citys_days_are_filled_with_its_own_sights():
+    york = said("2 days in york in february, what should we do")
+    assert "York Minster" in york and "Travel in" not in york and "dark early" in york
+    assert "Belem" in said("things to do in lisbon")
+    assert "Topic 6" in said("ive got an exam in 3 weeks and 6 topics, make me a revision plan")
+
+
+def test_a_two_line_note_is_enough_to_quiz_on():
+    from tessellate.ai import study
+
+    deck = study.cards("# Biology\n\nPhotosynthesis happens in the chloroplast. Light reactions make ATP and NADPH.", facts=True)
+    assert [c.a for c in deck] == ["chloroplast", "NADPH"]
+    #: A decimal is one value: "1.2 bar" was blanked as "____.2 bar".
+    assert "1.2" in [c.a for c in study.cards("# Boiler\n\nServiced on 3 March 2026 by Raj. Pressure should sit at 1.2 bar.", facts=True)]
+    assert study.cards("# Day\n\nFelt good today. Walked in the park. Went home by the river.", facts=True) == []

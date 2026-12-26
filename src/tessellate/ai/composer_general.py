@@ -25,6 +25,7 @@ from tessellate.ai import (
     composer_small_asks,
     composer_story_sums,
     composer_teach,
+    composer_told,
 )
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
 
@@ -484,12 +485,13 @@ _BETTER_THAN = re.compile(r"^(?:are|r) (?:you|u) (?:any )?(?:smarter|better|fast
 
 #: "i have rice, two eggs and soy sauce what can i make": things to hand, then what to do with them.
 _TO_HAND = re.compile(r"^(?:(?:i|we)(?:'?ve)? (?:only )?(?:have|got|have got)|with|using) (?P<items>.+?)[,.;:]? (?:and )?(?:so )?(?:what|any(?:thing)?|give me)\b.*\b(?:make|cook|bake|eat|dinner|lunch|tea|recipes?|do with (?:it|them|that))\b", re.I)
+_FROM_THESE = re.compile(r"^what (?:can|could|should|shall) (?:i|we) (?:make|cook|bake|do)(?: for (?:dinner|tea|lunch|supper))? (?:with|from|out of|using) (?P<items>.+)$", re.I)
 _HOW_MUCH = re.compile(r"^(?:(?:about|some|a few|a bit of|a|an|the|half|two|three|four|five|six|\d+\w*|tins?|cans?|bags?|packs?|packets?|leftover|jars?|bunch|of|my|and)\s+)+", re.I)
 
 
 def _to_hand(request: Request) -> General | None:
     """A dish from what is in the kitchen: the recipe here that uses most of it, and which things it leaves."""
-    if not (found := _TO_HAND.match(request.low)):
+    if not (found := _TO_HAND.match(request.low) or _FROM_THESE.match(request.low.strip(" ?.!"))):
         return None
     items = [name for part in re.split(r",| and | plus ", found["items"]) if (name := _HOW_MUCH.sub("", part.strip() + " ").strip())]
     if len(items) < 2 or not (dish := composer_known.dish_from(items)):
@@ -561,7 +563,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if composer_figures_said.calculators(question):
         return None
-    question = composer_known.turned(question)
+    question = composer_known.turned(composer_told.recast(question))
     made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
 

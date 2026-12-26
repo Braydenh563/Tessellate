@@ -2,6 +2,23 @@
  "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
  "cards": [
   {
+   "said": "\\b(?:do|does|don't|dont) (?:you|u|it) (?:ever |not )?(?:get |feel |be )?(?:tired|bored|annoyed|fed up|sick|lonely|sleepy)\\b(?: of| with| when| by)?",
+   "answers": [
+    "No, and that's the nice thing about being rules and not a person: the hundredth question costs me the same as the first.\n\nSo ask the small ones, ask twice, ask at 3 am. What's next?",
+    "Never. Nothing in me wears out, and I don't keep count.\n\nYou can ask the same thing five times and I won't sigh once. What are you after?"
+   ]
+  },
+  {
+   "said": "\\b(?:had|having|been|what|was|such|today|it'?s|this is|one of those) (?:(?:the|a|an|my|just|really|such|quite|honestly|literally) ){0,3}(?:worst|awful|terrible|horrible|rubbish|crap|shit|shitty|bad|rough|long|hard|horrid|dreadful) (?:\\w+ )?(?:day|week|morning|night|shift|month)\\b(?! of (?:the|last|my))|\\b(?:got|been|being|was|were) (?:shouted|yelled|screamed|sworn) at\\b",
+   "answers": [
+    "That sounds like a horrible one, and you got through all of it.\n\nNothing to fix tonight. Kettle on, shoes off, and tomorrow starts from nought. If you'd like to tell me the worst bit, go ahead, I'm not going to give you a list.",
+    "Ugh, I'm sorry. Some days just keep going.\n\nYou don't have to make anything of it. Something warm to eat, something daft to watch, early bed. And if you want to let the rest of it out here, I'm listening."
+   ],
+   "asks": [
+    "Write it down as a note"
+   ]
+  },
+  {
    "said": "^(?:i'?m |i am |im |i feel |i'?ve been |ive been |been )?(?:feeling |feel )?(?:so |really |pretty |a bit |kind of )*(?:flat|empty|numb|low|down|blah|meh)\\b(?: (?:lately|recently|these days|today|all week|for (?:days|weeks|months)))?(?:[, ]+(?:and |but )?(?:i )?(?:don'?t|dont) (?:really )?know why)?[ .!?]*$",
    "answers": [
     "That flat, grey feeling is hard to explain, and it doesn't need a reason to be real.\n\nTry the small things first, because they're the ones that slip: a proper meal, daylight before noon, a walk, one person you don't have to act for. Notice what lifts it even slightly.\n\nIf it's been most days for two weeks, or you've stopped caring about things you like, tell a doctor. That's what they're there for. When did you first notice it?",
@@ -296,6 +313,13 @@
    "asks": [
     "Help me decide between two things",
     "Give me journal prompts"
+   ]
+  },
+  {
+   "said": "^(?:guess what|good news|great news|big news|yay|woo+hoo+|yes+)\\b[\\s,.!-]*(?=.{6})|\\b(?:i|we)(?:'ve| have)? (?:finally|at last) (?:managed to |got round to |got around to )?(?:clear|clean|tidi|sort|fix|paint|finish|sen[dt]|book|empt|declutter|organis|organiz|unpack|build|built|cook|bak|start|plant|hung|put up|did|done|ran|swam)\\w*\\b",
+   "answers": [
+    "Oh, well done. That's the kind of job that sits on your shoulders until it's finished.\n\nGo and have another look at it, you've earned the smug moment. What got you to start in the end?",
+    "Brilliant, that one's off the list for good.\n\nPut your feet up before the next thing finds you. How does it feel to have it behind you?"
    ]
   }
  ]

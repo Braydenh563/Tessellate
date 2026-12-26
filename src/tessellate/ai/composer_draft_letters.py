@@ -9,6 +9,7 @@ import re
 import zlib
 from dataclasses import dataclass
 
+from tessellate.ai import composer_told
 from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY
 
 #: The most of the person's own words that is ever echoed back in one part.
@@ -16,7 +17,7 @@ CAP = 200
 
 _MONTHS = rf"(?:{MONTH_ALT_LOWER})"
 _DATE = rf"(?:\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{_MONTHS}|{_MONTHS} \d{{1,2}}(?:st|nd|rd|th)?)"
-_ONE_WHEN = rf"(?:(?:next |this |on |last )?{WEEKDAY_ANY}|tomorrow|today|tonight|yesterday|(?:next|this|last) (?:week|month|weekend)|{_DATE})"
+_ONE_WHEN = rf"(?:(?:next |this |on |last )?{WEEKDAY_ANY}(?:,? (?:the )?{_DATE})?|tomorrow|today|tonight|yesterday|(?:next|this|last) (?:week|month|weekend)|{_DATE})"
 _WHEN = re.compile(rf"\b{_ONE_WHEN}(?: (?:to|until|and|-) {_ONE_WHEN})?\b", re.I)
 _TIME = re.compile(r"\b(?:at |from )?(\d{1,2}(?::\d\d)? ?(?:am|pm)|\d{1,2}:\d\d|noon|midday)\b", re.I)
 _PLACE = re.compile(r"\bat (my (?:place|house|flat)|the [a-z]{2,20}(?: [a-z]{2,20})?|(?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
@@ -79,7 +80,7 @@ def article(word: str) -> str:
 
 
 #: How the piece should come across, said after what it should say.
-_MANNER = re.compile(r"[\s,]+(?:but )?(?:without (?:sounding|being|coming (?:across|off)|seeming) (?:too |like |as )*[\w' -]{3,40}|(?:in a |and )?(?:not (?:too|so) \w+)|(?:in a )(?:nice|kind|polite|friendly|calm|gentle|professional) way)(?=$|[.,!?])", re.I)
+_MANNER = re.compile(r"[\s,]+(?:but )?(?:without (?:it |me |this )?(?:sounding|being|coming (?:across|off)|seeming) (?:too |like |as )*[\w' -]{3,40}|(?:in a |and )?(?:not (?:too|so) \w+)|(?:in a )(?:nice|kind|polite|friendly|calm|gentle|professional) way|(?<=,)\s*(?:keep it |make it |and )?(?:friendly|polite|casual|formal|informal|warm|short|funny|kind|firm|light|simple)(?: (?:and|but) \w+| (?:not|nothing) (?:too )?\w+)?)(?=$|[.,!?])", re.I)
 
 
 @dataclass(frozen=True)
@@ -93,7 +94,7 @@ class Ask:
     def __post_init__(self) -> None:
         """How it should come across is not part of what it says: "without sounding annoyed" was written into the text."""
         for name in ("text", "low"):
-            object.__setattr__(self, name, _MANNER.sub("", getattr(self, name)))
+            object.__setattr__(self, name, _MANNER.sub("", composer_told.spelled(getattr(self, name))))
 
     def has(self, pattern: str) -> bool:
         return re.search(pattern, self.low) is not None
@@ -102,6 +103,10 @@ class Ask:
         """The first group of `pattern`, cut from the typed text so names keep their capitals."""
         found = re.search(pattern, self.text, re.I)
         return clip(found[1]) if found and found[1] else ""
+
+    def told(self) -> str:
+        """What was told after the ask, as sentences in the writer's own voice; "" when nothing was."""
+        return composer_told.as_sentences([proper(clip(c)) for c in composer_told.told(self.text)])
 
     def when(self) -> str:
         found = _WHEN.search(self.text)
@@ -152,6 +157,13 @@ _RELATIONS = {
     "coworker": "Hi [name]",
     "neighbour": "Hi [neighbour's name]",
     "neighbor": "Hi [neighbor's name]",
+    "group chat": "Hi all",
+    "group": "Hi all",
+    "class": "Hi all",
+    "delivery driver": "Hello",
+    "courier": "Hello",
+    "postman": "Hello",
+    "cleaner": "Hi [name]",
     "team": "Hi all",
     "everyone": "Hi all",
     "staff": "Hi all",
@@ -292,12 +304,17 @@ _TOPIC = (
     (r"\bto (introduce|announce) (.+?)(?= to (?:our |the )?(?:customers|clients|team|staff)\b|$)", "I'm writing to {} {}."),
     (r"\b(?:about|regarding|re|concerning) (.+)", "I'm writing about {}."),
     (r"\b(?:to|for) (?:(?:my|the|our) )?[\w'-]+ that (.+)", "I wanted to let you know that {}."),
+    (r"^(?:write (?:a |an )(?=(?:text|message|e-?mail) (?:my|the|our)\b))?(?:text|message|tell|e-?mail|let) (?:my|the|our) (?:[\w'-]+ ){1,3}(?:know )?that (.+)", "{}."),
     (
         r"^(?:text|message|tell|e-?mail) (?:(?:my|the|our) )?[\w'-]+ (?:that "
         r")?((?:i|i'm|im|i'll|we|we're|can't|cant|can|could|are|do|don't|running)\b.+)",
         "{}.",
     ),
 )
+
+
+#: "it has moved to 7pm and bring a light shirt": news, then a thing asked of them.
+_AND_DO = re.compile(r"(?:,| and|, and) (?:please )?(?=(?:bring|wear|let (?:me|us) know|remember|don't forget|come|meet|text|reply|tell|call|ring)\b(?! (?:to|it)\b))", re.I)
 
 
 def topic(ask: Ask) -> tuple[str, str]:
@@ -308,6 +325,7 @@ def topic(ask: Ask) -> tuple[str, str]:
             parts = [clip(g) for g in found.groups()]
             words = parts[-1]
             words = re.sub(r"^(?:that )", "", to_you(words))
+            words = _AND_DO.sub(". Please ", words)
             said = upper_first(frame.format(*parts[:-1], proper(words)))
             return (said[:-1] + "?" if re.match(r"(?:Can|Could|Are|Do) ", said) else said), words
     return "", ""
@@ -368,9 +386,11 @@ def _new_year(ask: Ask) -> Letter:
 
 def _away(ask: Ask) -> Letter:
     until = ask.when() or "[return date]"
+    cover = (ask.find(r"\b(?:go(?:es)?|contact|speak|talk|ask|email|call|ring|directed|sent?|forwarded)(?: \w+){0,2}? (?:to )?([a-z][a-z'-]{1,20})$") or ask.find(r"\burgent\b.*?\b(?:to|contact|ask|email|call|ring) ([a-z][a-z'-]{1,20})\b") or "[name]").removeprefix("to ")
+    cover = cover if cover.startswith("[") else upper_first(cover)
     body = [
         f"Thanks for your message. I'm away at the moment and will be back on {until}.",
-        "I'll reply when I return. If it's urgent, please contact [name] at [email].",
+        f"I'll reply when I return. If it's urgent, please contact {cover} at [email].",
     ]
     return Letter("Out of office", body, "Kind regards", "Hello")
 
@@ -396,12 +416,15 @@ def _appointment(ask: Ask) -> Letter:
 
 def _speech(ask: Ask) -> Letter:
     who = re.sub(r"(?i)^(?:an? |the )?(?:retirement|wedding|birthday|farewell|party|leaving do)$", "", ask.find(r"\bfor (?:my |an? |the )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])")) or "[name]"
-    who = re.sub(r"(?i)'?s? (?:\d+(?:st|nd|rd|th)(?: birthday)?|birthday|wedding|retirement|farewell)$", "", who)
+    who = re.sub(r"(?i)'?s? (?:the )?(?:\d+(?:st|nd|rd|th)(?: birthday)?|birthday|wedding|retirement|farewell)$", "", who)
     who = f"[{who.lower()}'s name]" if who.lower().split()[-1] in _RELATIONS else upper_first(who)
     occasion = next((o for o in ("wedding", "birthday", "farewell", "retirement") if ask.has(o)), "birthday" if ask.has(r"\d(?:st|nd|rd|th)\b(?! anniversary)") else "celebration")
+    told = ask.told()
+    if known := re.search(r"I've (?:known|met) (?:him|her|them) ([^.]+)\.\s*", told):
+        told = told.replace(known[0], "").strip()
     body = [
-        f"Good evening, everyone. For those who don't know me, I'm [your name], and I've had the luck of knowing {who} for [how long].",
-        "The first thing you learn is that [a quality you love]. I saw it best when [a short true story, one minute at most].",
+        f"Good evening, everyone. For those who don't know me, I'm [your name], and I've {f'known {who} {known[1]}' if known else f'had the luck of knowing {who} for [how long]'}.",
+        f"{told} None of us would change a thing." if told else "The first thing you learn is that [a quality you love]. I saw it best when [a short true story, one minute at most].",
         f"A {occasion} is a good moment to say what we don't often say: we're very glad you're in our lives.",
         f"So please raise your glasses. To {who}.",
     ]
@@ -457,6 +480,10 @@ def _complaint(ask: Ask) -> Letter:
         or "[the problem]"
     )
     what = proper(re.sub(r"^(?:the|a) (?=noise|service)", "the ", what))
+    if (told := composer_told.to_them(ask.told())) and "[" in what:
+        put_right = "refund what I'm owed" if ask.has(r"\bcharg\w+|\bbill\w*|\bpaid\b|\bpayment\b|\bmoney\b") else "put it right"
+        body = ["I'm writing to make a complaint.", told[:1].upper() + re.sub(r"(?<=\. )y", "Y", told[1:]), f"Please {put_right} and confirm in writing within 14 days. I have kept a record and can send details if that helps."]
+        return Letter("Complaint", body, "Yours sincerely", "Dear Sir or Madam" if not (name_of(ask) or relation(ask)) else "")
     if ask.has(r"\b(?:deliver\w*|order|parcel|package)\b"):
         body = [
             "I'm writing about order [order number], placed on [date]. It was due on [promised date] and " + ("has still not arrived." if not ask.has(r"\bdamaged|\bbroken|\bwrong") else "arrived [damaged, or not as ordered]."),
@@ -475,7 +502,7 @@ def _complaint(ask: Ask) -> Letter:
 def _apology(ask: Ask) -> Letter:
     what = ask.find(r"\b(?:sorry|apologi[sz]\w*|apology)\b.*?\b(?:for|about) (?!my (?:boss|friend|manager|teacher|mum|dad)\b)(.+)")
     what = proper(re.sub(r"^an? ", "the ", what)) if what else "what happened"
-    if owned := ask.find(r"\b(?:sorry|apologi[sz]\w*)(?: that)? (i (?:forgot|missed|broke|lost|was|didn't|couldn't|can't|never|ruined|spilt|spilled|shouted|snapped)\b.*)"):
+    if owned := ask.find(r"\b(?:sorry|apologi[sz]\w*)(?: to (?:my |a |an |the |our )?\w+(?: \w+)?)?(?: that| because| for)? (i (?:forgot|missed|broke|lost|was|didn't|couldn't|can't|never|ruined|spilt|spilled|shouted|snapped)\b.*)"):
         done = re.sub(r"\b(?:their|his|her)\b", "your", re.sub(r"\bi\b", "I", owned))  # said to the person it is about
         return Letter("Sorry", [f"I'm so sorry {done}. That's on me, and you deserved better.", "I'd like to make it up to you: [coffee, dinner, your pick]?"], "Love" if relation(ask) in _CLOSE else "", offer="")
     if relation(ask) in _CLOSE or ask.has(_SPOKEN) and not ask.has(r"\b(?:boss|manager|client|customer|teacher|formal)\b"):
@@ -490,6 +517,8 @@ def _apology(ask: Ask) -> Letter:
 
 def _thanks(ask: Ask) -> Letter:
     what = ask.find(r"\b(?:thank\w*(?: you)?|thanks)\b.*?\bfor (?!(?:my )?(?:boss|friend|manager|teacher|mum|mom|dad|grandma|grandpa|nan)\b)(.+)")
+    if told := composer_told.to_them(ask.told()):
+        return Letter("Thank you", [f"Thank you so much. {upper_first(told)}", "It has made a real difference, and I didn't want to let it pass without saying so."], "With thanks", offer="")
     what = proper(re.sub(r"^(all (?:of )?)?(?:his|her|their) ", r"\1your ", what)) if what else "your help"
     body = [
         f"Thank you so much for {what}. It made a real difference, and I didn't want to let it pass without saying so.",
@@ -560,7 +589,7 @@ def _condolence(ask: Ask) -> Letter:
     lost = ask.find(r"\bwhose ([a-z]{3,20}) (?:has )?(?:died|passed)") or ask.find(
         (
             r"\b(?:loss of|death of|passing of|who lost|"
-            r"lost) (?:their |his |her )?([\w' ]{2,40})"
+            r"lost) (?:their |his |her )(?!job|keys|phone|way)([\w' ]{2,40})"
         )
     )
     lost = f"your {lost}" if lost else "your loss"
@@ -795,10 +824,22 @@ def _ing(deed: str) -> str:
     return f"{verb} {rest}".strip()
 
 
+#: Read by the one person it speaks of: "he hasn't replied" is said to a landlord as "you haven't".
+_ONE_READER = ("landlord", "landlady", "boss", "manager", "neighbour", "neighbor", "teacher", "agent", "builder", "plumber")
+
+
 def _general(ask: Ask) -> Letter:
     if (told := _telling(ask)) is not None and ask.has(r"\b(?:text|message|sms|note)\b"):
         return told
     stated, words = topic(ask)
+    told = ask.told()
+    if not stated and told:
+        spare = re.match(r"(?!The |My |Your |Our |I |We |It |There |You |Please )(?:[A-Z][a-z]+) (?:can|is|are|has|will|needs?|should|must|goes|go)\b", told)
+        stated, told = ("The " + told[:1].lower() + told[1:] if spare else told), ""
+        if relation(ask) in _ONE_READER:
+            stated = upper_first(composer_told.to_them(stated))
+        subject = re.split(r"(?:,| and| but) |\.", stated)[0]
+        return Letter("" if ask.has(_SPOKEN) or ask.has(r"\bnote\b") else subject if len(subject) < 60 else "[subject]", [stated], "Thank you", offer="")
     if not stated:
         stated, words = "I'm writing about [what you need to say].", ""
     asks = "to ask whether" in stated
@@ -829,7 +870,7 @@ def _general(ask: Ask) -> Letter:
 _KINDS = (
     (r"\bneighbou?rs?\b(?=.*\b(?:party|build\w*|works?|drill\w*|renovat\w*|scaffold\w*|noise)\b)(?!.*\bcomplain)(?!.*\b(?:their|his|her) (?:party|noise|dog|music))|\b(?:party|building work|works?)\b.*\bneighbou?rs?\b", _notice),
     (r"\bcover(?:ing)? letter\b|\bjob application\b|\bapply(?:ing)? for (?:a |the )?(?:job|role|position)", _cover),
-    (r"\b(?:sorry|apologi[sz]\w*)\b(?: that)? i \w+", _apology),
+    (r"\b(?:sorry|apologi[sz]\w*)\b(?: to (?:my |a |an |the |our )?\w+(?: \w+)?)?(?: that| because| for)? i \w+", _apology),
     (r"\bget well\b|\bfeel(?:ing)? better\b", _get_well),
     (r"\bfarewell\b|\bgoodbye\b|\bwho is leaving\b", _farewell),
     (r"\bnew year\b", _new_year),

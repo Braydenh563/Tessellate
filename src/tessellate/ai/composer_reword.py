@@ -6,6 +6,7 @@ line, with what it did do; tidy, plain, formal, shorter and bullets are the writ
 
 from __future__ import annotations
 
+import calendar
 import functools
 import re
 
@@ -254,6 +255,23 @@ _PLURAL_IS = re.compile(r"\b(?:peoples|childrens|mens|womens|(?P<n>people|childr
 _TWICE = {"peoples": "people", "childrens": "children", "mens": "men", "womens": "women"}
 
 
+_WENT = re.compile(r"\b(?:has|have|had) went\b", re.I)
+#: "wensday", "febuary": a word close to a day or month and to no other word.
+_DAY_SLIP = re.compile(r"\b[a-z]*(?:day|uary|embe?r|obe?r)\b", re.I)
+
+
+@functools.lru_cache(maxsize=256)
+def _day_meant(word: str) -> str:
+    import difflib
+
+    from tessellate.ai.variants import is_english
+
+    names = [n.lower() for n in (*calendar.day_name, *calendar.month_name) if n]
+    if word.lower() in names or is_english(word.lower()):
+        return ""
+    return next(iter(difflib.get_close_matches(word.lower(), names, 1, 0.75)), "").capitalize()
+
+
 def _put_right(text: str) -> tuple[str, list[str]]:
     """Two slips the proofreader leaves: an -ed on a verb that takes none, and "people is"."""
     why: list[str] = []
@@ -263,6 +281,12 @@ def _put_right(text: str) -> tuple[str, list[str]]:
         why.append(f"the past of “{_lemma(right)}” is “{right}”")
         return right
 
+    def day(found: re.Match) -> str:
+        right = _day_meant(found[0])
+        if right:
+            why.append(f"“{right}”, not “{found[0]}”")
+        return right or found[0]
+
     def agree(found: re.Match) -> str:
         noun, verb = found[0].rsplit(" ", 1)
         right = f"{_TWICE.get(noun.lower(), noun)} {({'is': 'are', 'was': 'were', 'has': 'have', 'does': 'do'})[verb.lower()]}"
@@ -270,7 +294,8 @@ def _put_right(text: str) -> tuple[str, list[str]]:
         return right
 
     text = re.sub(rf"\b(?:{'|'.join(map(re.escape, _overdone()))})\b", past, text, flags=re.I)
-    return _PLURAL_IS.sub(agree, text), why
+    text = _WENT.sub(lambda m: why.append("“went” stands alone, with no “has” or “have”") or "went", text)
+    return _DAY_SLIP.sub(day, _PLURAL_IS.sub(agree, text)), why
 
 
 def _one_past(text: str) -> str:
@@ -416,6 +441,8 @@ def _spelt_out(text: str) -> str:
 
 #: What someone says at work, and what goes in the email instead.
 _AT_WORK = tuple((re.compile(p, re.I), r) for p, r in (
+    (r"^(?:i'?m |i am )?(?:so |well |dead |absolutely )?(?:chuffed(?: to bits| to pieces)?|over the moon|buzzing|stoked|made up|psyched)(?: that| to say)?,? (?=(?:i|we) )", "I am delighted to say that "), (r"\b(?:chuffed(?: to bits| to pieces)?|over the moon|buzzing|stoked)\b", "delighted"),
+    (r"(?:^|(?<=[.,;!?] ))(?:its |it's )?been a (?=\w+ (?:few )?(?:days?|weeks?|months?|years?)\b)", "It has been a "), (r"\b(?:mad|mental|crazy|manic|hectic|nuts) (?=(?:few )?(?:days?|weeks?|months?|years?)\b)", "busy "), (r"\b(?:gutted)\b", "disappointed"), (r"\b(?:loads|tons|heaps) of\b", "many"), (r"\bkids\b", "children"), (r"\bmates?\b", "colleagues"),
     (r"\b(?:i )?got (?:swamped|slammed|snowed under)\b", "I have had a heavy workload"), (r"\bi(?:'m| am) (?:swamped|slammed|snowed under)\b", "I have a heavy workload at the moment"), (r"\b(?:my bad|my mistake)\b", "I apologise for the mistake"),
     (r"\b(?:thurs|thur)\b", "Thursday"), (r"\btues?\b", "Tuesday"), (r"\bweds?\b", "Wednesday"), (r"\bfri\b", "Friday"), (r"\bmon\b", "Monday"), (r"\bno worries\b", "that is no problem"), (r"\bfigure (?:it |this |that )?out\b", "resolve it"),
     (r"\b(?:messed|screwed) up\b", "made a mistake"), (r"\bis(?:n'?t| not) done yet\b", "is not finished yet"), (r"\bsend (it|this|that|them) (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)", r"send \1 on "), (r"^(hey|hi|hello),? so,? ", r"\1, "), (r",\s+(?:i'?ll |will )send\b", ". I will send"), (r"\basap\b", "as soon as possible"), (r"\bchecking in on\b", "following up on")))
@@ -459,7 +486,8 @@ def _sorted(request: Request) -> str:
     if re.search(r"\b(?:shortest|by length)\b", request.low):
         key = len
     made = sorted(items, key=key, reverse=bool(re.search(r"\b(?:reverse|descending|z to a|z-a|largest first|highest first|biggest first)\b", request.low)))
-    return "\n".join(f"- {i}" for i in made)
+    numbered = re.search(r"\bnumber(?:ed)?\b", request.low)
+    return "\n".join(f"{n}. {i}" if numbered else f"- {i}" for n, i in enumerate(made, 1))
 
 
 def _counted(text: str) -> str:
@@ -521,7 +549,7 @@ def _translator(languages: list[str]) -> str:
 
 # --- the way in ----------------------------------------------------------------------------
 
-_CORRECT = re.compile(r"\b(?:wrong with (?:this|my|the)|is (?:this|it)(?: sentence)? (?:correct|right|ok|grammatical\w*)|(?:fix|check|correct)\b.*\b(?:grammar|spelling|sentence|this|mistakes?|typos?)|proof ?read|grammar|spelling mistakes?)\b", re.I)
+_CORRECT = re.compile(r"\b(?:wrong with (?:this|my|the)|is (?:this|it)(?: sentence)? (?:correct|right|ok|grammatical\w*)|how should (?:it|this) be|(?:fix|check|correct)\b.*\b(?:grammar|spelling|sentence|this|mistakes?|typos?)|proof ?read|grammar|spelling mistakes?)\b", re.I)
 
 
 def _why(changes: list[str]) -> str:
@@ -609,6 +637,10 @@ def _titled(text: str) -> str:
 
 
 def _bulleted(text: str) -> str:
+    from tessellate.ai import composer_reword_shape
+
+    if made := composer_reword_shape.listed(text):
+        return made
     parts = [p.strip(" .") for p in re.split(r"(?:[,;]\s*(?:and\s+)?|\s+and\s+|[.]\s+)(?:then\s+|also\s+)?(?=(?:\w+)\b)|\n+", text) if p and p.strip(" .")]
     parts[0] = re.sub(r"^(?:we|i|you) (?:need|have|want) (?:to )?(?=\w)", "", parts[0], flags=re.I) if parts else ""
     from tessellate.ai import composer_write
@@ -644,6 +676,7 @@ _THROAT = re.compile(
     r"(?:i am|i'm) (?:just )?(?:writing|emailing|reaching out|getting in touch) to (?:let you know|inform you|tell you|say)(?: that)?,? |i(?: just)? (?:wanted|want) to let you know that |"
     r"(?:please (?:be advised|note|be aware)|it (?:should|must) be noted|it is (?:important|worth) (?:to note|noting)|as you (?:may|might|probably) (?:already )?know|i would like to (?:point out|say|mention))(?: that)?,? )", re.I)
 _PADDED = tuple((re.compile(p, re.I), r) for p, r in (
+    (r"(?:\b(?:i am|we are|you are|they are)|\b(?:i|we|you|they)'(?:m|re)) not (?:going to be )?able to (?=\w)", lambda m: f"{m[0].split()[0].split(chr(39))[0]} can't "), (r"\bcan't make it to\b", "can't make"), (r"\b(?:the|our) ([\w-]+) (?:that|which) (?:is|was|has been) (?:currently )?(?:scheduled|planned|due|arranged|booked) for ((?:tomorrow|today|this)(?: morning| afternoon| evening)?)\b", lambda m: f"{m[2]}'s {m[1]}"), (r"\b(?:that is|which is|that's|that was|which was) (?:currently )?(?:scheduled|planned|due|arranged|booked)(?: to take place)?(?: for| on)? (?=(?:tomorrow|today|next|this|mon|tue|wed|thu|fri|sat|sun))", ""),
     (r"\b(?:are|is|am) not able to\b", "can't"), (r"\b(?:were|was) not able to\b", "couldn't"), (r"\bwill not be able to\b", "can't"), (r"\bwill be able to\b", "can"), (r"\bhave made the decision to\b", "have decided to"),
     (r"\bat (?:this|the present|the current) (?:point in time|moment in time|moment|time)\b,? ?", "now "), (r"\boffer you a refund\b", "refund you"), (r"\bin the event that\b", "if"), (r"\bin spite of the fact that\b", "although"),
     (r"\b(?:due to|because of|owing to|in light of) the fact that\b", "because"), (r"\bthe reason (?:why )?(.{3,40}?) is (?:because|that)\b", r"\1 because"), (r"\bif it (?:is|would be) (?:at all )?possible\b,? ?", ""), (r"\b(?:as soon as (?:you )?possibl[ey](?: can)?|at your earliest convenience)\b", "soon"),

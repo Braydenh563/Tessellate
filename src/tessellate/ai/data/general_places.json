@@ -1,0 +1,448 @@
+{
+ "about": "What there is to see in a city, the best first; read by composer_draft_plans.trip and things_to_do.",
+ "places": {
+  "york": {
+   "see": [
+    "York Minster and its tower",
+    "The Shambles and the market behind it",
+    "The city walls, walked from Bootham Bar",
+    "The National Railway Museum, free to enter",
+    "Jorvik Viking Centre",
+    "Clifford's Tower and the Castle Museum",
+    "Betty's for tea"
+   ],
+   "eat": "a Yorkshire pudding wrap or tea at Betty's",
+   "out": "The North York Moors or Whitby by bus or train"
+  },
+  "london": {
+   "see": [
+    "The Tower of London and Tower Bridge",
+    "The British Museum",
+    "Westminster Abbey and the South Bank",
+    "Borough Market and Tate Modern",
+    "The National Gallery and Covent Garden",
+    "Greenwich by river boat",
+    "The Natural History Museum or the V&A"
+   ],
+   "eat": "a curry on Brick Lane or a plate from Borough Market",
+   "out": "Windsor, Bath or Brighton by train"
+  },
+  "edinburgh": {
+   "see": [
+    "Edinburgh Castle",
+    "The Royal Mile and its closes",
+    "Arthur's Seat, about two hours up and down",
+    "The National Museum of Scotland, free to enter",
+    "Calton Hill for the view",
+    "Holyrood Palace",
+    "Dean Village and Stockbridge"
+   ],
+   "eat": "haggis, neeps and tatties, or seafood in Leith",
+   "out": "South Queensferry for the Forth bridges, or North Berwick by train"
+  },
+  "bath": {
+   "see": [
+    "The Roman Baths",
+    "Bath Abbey",
+    "The Royal Crescent and the Circus",
+    "Pulteney Bridge",
+    "The Thermae spa and its rooftop pool",
+    "The Jane Austen Centre"
+   ],
+   "eat": "a Sally Lunn bun",
+   "out": "Lacock or Stonehenge"
+  },
+  "paris": {
+   "see": [
+    "The Louvre, booked ahead",
+    "Notre-Dame and Sainte-Chapelle",
+    "The Eiffel Tower and the river",
+    "Montmartre and Sacre-Coeur",
+    "The Musee d'Orsay",
+    "Le Marais and Place des Vosges",
+    "The Luxembourg Gardens"
+   ],
+   "eat": "steak frites or a crepe",
+   "out": "Versailles by train"
+  },
+  "rome": {
+   "see": [
+    "The Colosseum and the Forum",
+    "The Vatican Museums and the Sistine Chapel",
+    "The Pantheon and Piazza Navona",
+    "The Trevi Fountain and the Spanish Steps",
+    "The Borghese Gallery, booked ahead",
+    "Trastevere",
+    "The Appian Way"
+   ],
+   "eat": "cacio e pepe or pizza by the slice",
+   "out": "Tivoli or Ostia Antica"
+  },
+  "lisbon": {
+   "see": [
+    "Belem Tower and the Jeronimos Monastery",
+    "Alfama and Sao Jorge Castle",
+    "Tram 28 through the old streets",
+    "The National Tile Museum",
+    "The viewpoints at Graca and Santa Catarina",
+    "The LX Factory",
+    "Time Out Market"
+   ],
+   "eat": "grilled sardines and a pastel de nata",
+   "out": "Sintra by train, or the beach at Cascais"
+  },
+  "barcelona": {
+   "see": [
+    "The Sagrada Familia, booked ahead",
+    "Park Guell",
+    "The Gothic Quarter and the cathedral",
+    "La Boqueria market and La Rambla",
+    "Casa Batllo or La Pedrera",
+    "The beach at Barceloneta",
+    "Montjuic by cable car"
+   ],
+   "eat": "tapas and pan con tomate",
+   "out": "Montserrat by train"
+  },
+  "madrid": {
+   "see": [
+    "The Prado",
+    "The Royal Palace and the cathedral",
+    "The Retiro Park",
+    "The Reina Sofia for Guernica",
+    "Plaza Mayor and San Miguel market",
+    "The Temple of Debod at sunset"
+   ],
+   "eat": "a calamari sandwich or churros",
+   "out": "Toledo or Segovia by train"
+  },
+  "amsterdam": {
+   "see": [
+    "The Rijksmuseum",
+    "The Anne Frank House, booked weeks ahead",
+    "The canal ring by boat",
+    "The Van Gogh Museum",
+    "The Jordaan and the Nine Streets",
+    "Vondelpark by bike"
+   ],
+   "eat": "a warm stroopwafel or an Indonesian rijsttafel",
+   "out": "Haarlem or Zaanse Schans"
+  },
+  "berlin": {
+   "see": [
+    "The Brandenburg Gate and the Reichstag dome, booked ahead",
+    "The East Side Gallery",
+    "Museum Island",
+    "The Holocaust Memorial",
+    "The Berlin Wall Memorial on Bernauer Strasse",
+    "Tiergarten"
+   ],
+   "eat": "currywurst or a doner kebab",
+   "out": "Potsdam and its palaces"
+  },
+  "prague": {
+   "see": [
+    "Prague Castle and St Vitus Cathedral",
+    "Charles Bridge early in the morning",
+    "The Old Town Square and its clock",
+    "The Jewish Quarter",
+    "Petrin Hill",
+    "Vysehrad"
+   ],
+   "eat": "goulash with dumplings",
+   "out": "Kutna Hora and its bone church"
+  },
+  "vienna": {
+   "see": [
+    "Schonbrunn Palace",
+    "St Stephen's Cathedral",
+    "The Hofburg",
+    "The Kunsthistorisches Museum",
+    "The Belvedere for Klimt's The Kiss",
+    "The Naschmarkt",
+    "The Prater wheel"
+   ],
+   "eat": "schnitzel, and cake in a coffee house",
+   "out": "The Wachau valley or Bratislava"
+  },
+  "budapest": {
+   "see": [
+    "The Buda Castle and Fisherman's Bastion",
+    "The Parliament",
+    "The Szechenyi baths",
+    "The Great Synagogue",
+    "The Central Market Hall",
+    "Gellert Hill at sunset"
+   ],
+   "eat": "goulash or a langos",
+   "out": "Szentendre by train or boat"
+  },
+  "dublin": {
+   "see": [
+    "Trinity College and the Book of Kells",
+    "Dublin Castle and the Chester Beatty library",
+    "Kilmainham Gaol, booked ahead",
+    "The National Museum, free to enter",
+    "St Stephen's Green",
+    "The Guinness Storehouse"
+   ],
+   "eat": "Irish stew or fish and chips",
+   "out": "Howth for the cliff walk"
+  },
+  "florence": {
+   "see": [
+    "The Duomo and its dome, booked ahead",
+    "The Uffizi",
+    "The Accademia for David",
+    "The Ponte Vecchio",
+    "Piazzale Michelangelo at sunset",
+    "The Boboli Gardens"
+   ],
+   "eat": "a bistecca or a lampredotto roll",
+   "out": "Siena, Pisa or Lucca"
+  },
+  "venice": {
+   "see": [
+    "St Mark's Basilica and the square",
+    "The Doge's Palace",
+    "The Rialto Bridge and market",
+    "The Grand Canal by vaporetto",
+    "The Accademia gallery",
+    "Dorsoduro and Cannaregio on foot"
+   ],
+   "eat": "cicchetti, the small bar snacks",
+   "out": "Murano and Burano by boat"
+  },
+  "athens": {
+   "see": [
+    "The Acropolis and the Parthenon, early",
+    "The Acropolis Museum",
+    "The Ancient Agora",
+    "Plaka and Anafiotika",
+    "The National Archaeological Museum",
+    "Lycabettus Hill at sunset"
+   ],
+   "eat": "souvlaki",
+   "out": "Cape Sounion for the temple by the sea"
+  },
+  "copenhagen": {
+   "see": [
+    "Nyhavn",
+    "Tivoli Gardens",
+    "Rosenborg Castle",
+    "The Round Tower",
+    "Christiansborg Palace",
+    "The National Museum",
+    "The Little Mermaid"
+   ],
+   "eat": "smorrebrod, the open rye sandwiches",
+   "out": "Kronborg Castle at Helsingor, or Malmo over the bridge"
+  },
+  "new york": {
+   "see": [
+    "Central Park",
+    "The Metropolitan Museum",
+    "The Statue of Liberty and Ellis Island",
+    "The High Line and Chelsea Market",
+    "The Brooklyn Bridge on foot",
+    "The Empire State or Top of the Rock",
+    "The 9/11 Memorial"
+   ],
+   "eat": "a slice of pizza or a bagel",
+   "out": "The Hudson Valley by train"
+  },
+  "tokyo": {
+   "see": [
+    "Senso-ji in Asakusa",
+    "Shibuya Crossing and Harajuku",
+    "The Meiji Shrine",
+    "Tsukiji Outer Market",
+    "The Tokyo National Museum in Ueno",
+    "Shinjuku Gyoen",
+    "Akihabara"
+   ],
+   "eat": "ramen or sushi at a counter",
+   "out": "Nikko, Kamakura or Hakone"
+  },
+  "kyoto": {
+   "see": [
+    "Fushimi Inari and its gates, early",
+    "Kiyomizu-dera and the old lanes",
+    "Kinkaku-ji, the golden temple",
+    "The Arashiyama bamboo grove",
+    "Nishiki Market",
+    "Gion at dusk"
+   ],
+   "eat": "tofu hotpot or matcha sweets",
+   "out": "Nara and its deer"
+  },
+  "istanbul": {
+   "see": [
+    "Hagia Sophia",
+    "The Blue Mosque",
+    "Topkapi Palace",
+    "The Grand Bazaar",
+    "The Basilica Cistern",
+    "A ferry up the Bosphorus",
+    "Galata Tower"
+   ],
+   "eat": "a fish sandwich or a long Turkish breakfast",
+   "out": "The Princes' Islands by ferry"
+  },
+  "sydney": {
+   "see": [
+    "The Opera House and the harbour",
+    "The Rocks and the Harbour Bridge",
+    "The ferry to Manly",
+    "The Bondi to Coogee coast walk",
+    "The Royal Botanic Garden",
+    "The Art Gallery of New South Wales"
+   ],
+   "eat": "fish and chips by the water",
+   "out": "The Blue Mountains by train"
+  },
+  "melbourne": {
+   "see": [
+    "The laneways and their street art",
+    "The National Gallery of Victoria",
+    "Queen Victoria Market",
+    "The Royal Botanic Gardens",
+    "St Kilda and its pier",
+    "Fitzroy for shops and cafes"
+   ],
+   "eat": "dumplings in Chinatown and a good flat white",
+   "out": "The Great Ocean Road or the Yarra Valley"
+  },
+  "manchester": {
+   "see": [
+    "The John Rylands Library",
+    "The Science and Industry Museum",
+    "The Northern Quarter",
+    "Manchester Art Gallery",
+    "Castlefield and its canals",
+    "The National Football Museum"
+   ],
+   "eat": "a curry in Rusholme",
+   "out": "The Peak District by train"
+  },
+  "liverpool": {
+   "see": [
+    "The Royal Albert Dock and Tate Liverpool",
+    "The Beatles Story",
+    "The two cathedrals on Hope Street",
+    "The Museum of Liverpool",
+    "The Cavern Quarter",
+    "The Mersey ferry"
+   ],
+   "eat": "a bowl of scouse",
+   "out": "Crosby Beach and its iron men, or Chester"
+  },
+  "bristol": {
+   "see": [
+    "The SS Great Britain",
+    "Clifton Suspension Bridge",
+    "The harbourside and M Shed",
+    "Banksy's street art",
+    "St Nicholas Market",
+    "Bristol Museum"
+   ],
+   "eat": "a pie, or cider by the harbour",
+   "out": "Bath or Cheddar Gorge"
+  },
+  "oxford": {
+   "see": [
+    "The Bodleian Library and Radcliffe Camera",
+    "Christ Church",
+    "The Ashmolean, free to enter",
+    "The Covered Market",
+    "The Pitt Rivers Museum",
+    "Port Meadow on foot"
+   ],
+   "eat": "a pie from the Covered Market",
+   "out": "Blenheim Palace"
+  },
+  "cambridge": {
+   "see": [
+    "King's College Chapel",
+    "The Backs by punt",
+    "The Fitzwilliam Museum, free to enter",
+    "The market square",
+    "The Botanic Garden",
+    "Grantchester on foot through the meadows"
+   ],
+   "eat": "a Chelsea bun from Fitzbillies",
+   "out": "Ely and its cathedral"
+  },
+  "glasgow": {
+   "see": [
+    "Kelvingrove Art Gallery, free to enter",
+    "Glasgow Cathedral and the Necropolis",
+    "The Riverside Museum",
+    "The Merchant City",
+    "The Burrell Collection",
+    "The mural trail"
+   ],
+   "eat": "a curry in the West End",
+   "out": "Loch Lomond by train"
+  },
+  "cardiff": {
+   "see": [
+    "Cardiff Castle",
+    "The National Museum, free to enter",
+    "Cardiff Bay",
+    "The Victorian arcades",
+    "Bute Park",
+    "St Fagans museum of old buildings"
+   ],
+   "eat": "Welsh cakes from the market",
+   "out": "Caerphilly Castle or Barry Island"
+  },
+  "singapore": {
+   "see": [
+    "Gardens by the Bay",
+    "Marina Bay after dark",
+    "Chinatown and its temples",
+    "Little India",
+    "The Botanic Gardens",
+    "Kampong Glam"
+   ],
+   "eat": "chicken rice or laksa at a hawker centre",
+   "out": "Pulau Ubin by bumboat"
+  },
+  "bangkok": {
+   "see": [
+    "The Grand Palace and Wat Phra Kaew",
+    "Wat Pho",
+    "Wat Arun across the river",
+    "Chatuchak Market at the weekend",
+    "Jim Thompson House",
+    "Chinatown at night"
+   ],
+   "eat": "pad thai or boat noodles",
+   "out": "Ayutthaya by train"
+  },
+  "marrakech": {
+   "see": [
+    "Jemaa el-Fna",
+    "The Bahia Palace",
+    "The souks",
+    "The Majorelle Garden, booked ahead",
+    "The Ben Youssef Madrasa",
+    "The Saadian Tombs"
+   ],
+   "eat": "a tagine, or msemen for breakfast",
+   "out": "The Ourika valley or Essaouira"
+  },
+  "krakow": {
+   "see": [
+    "The Main Square and the Cloth Hall",
+    "Wawel Castle",
+    "Kazimierz, the old Jewish quarter",
+    "Schindler's Factory museum",
+    "St Mary's Basilica"
+   ],
+   "eat": "pierogi or an obwarzanek",
+   "out": "The Wieliczka Salt Mine, or Auschwitz, booked ahead"
+  }
+ }
+}

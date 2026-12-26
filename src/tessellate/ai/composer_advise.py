@@ -161,12 +161,74 @@ def _weighed(request: Request) -> str | None:
     return _how_to(request) or _decide(request, found["of"])
 
 
+#: "help me decide, stay in my flat with the rent going up or move out": a choice told, with what is said for or against each side.
+_TORN = re.compile(r"^(?:(?:please )?help me (?:decide|choose|pick)|(?:i )?(?:can'?t|cannot|cant) (?:decide|choose)|(?:i'?m |im )?(?:so )?(?:torn|stuck|undecided)|(?:i'?m |im )?not sure)[\s,:.-]*(?:between |whether (?:i should |to )?|if i should |should i |do i )?(?P<a>.{3,120}?),? or (?P<b>.{3,120})$|^(?:should|shall|do) (?:i|we) (?P<c>.{3,120}?),? or (?P<d>.{3,120})$", re.I)
+_ABOUT_IT = re.compile(r"(?:[,.]| but| because| since| as| with| if| when| and it| even though) .*$", re.I)
+#: Where the reason names the place and the choice the language.
+_SPOKEN = {"spanish": "spain, mexico, argentina, chile, colombia, peru, cuba, south america, latin america, madrid, barcelona", "german": "germany, austria, berlin, munich, vienna", "french": "france, paris, quebec, belgium", "italian": "italy, rome, milan, sicily", "portuguese": "portugal, brazil, lisbon", "dutch": "netherlands, holland, amsterdam", "greek": "greece, crete, athens", "turkish": "turkey, istanbul", "japanese": "japan, tokyo", "korean": "korea, seoul", "polish": "poland, warsaw, krakow", "mandarin": "china, beijing, taiwan", "arabic": "egypt, morocco, dubai, jordan", "swedish": "sweden, stockholm", "welsh": "wales, cardiff"}
+_FURTHER = re.compile(r"\b(?P<n>\d+|an?(?: extra| more)?) ?(?P<unit>min(?:ute)?s?|hours?|hrs?)\b(?: \w+){0,2}? (?P<ways>each way|both ways|a day|every day|per day|there and back)\b", re.I)
+
+
+def _torn(request: Request) -> str | None:
+    """A choice weighed on what was said about it: the side a reason points to, or the hours a longer journey costs."""
+    found = _TORN.match(request.low.strip(" ?.!"))
+    if not found or _NOT_ADVICE.search(request.low):
+        return None
+    a, rest = found["a"] or found["c"], found["b"] or found["d"]
+    b = _ABOUT_IT.sub("", rest).strip()
+    reasons = [r for r in re.split(r"[,.]| (?:because|since|but|and|as|if) ", rest[len(b):]) if len(r.split()) > 2]
+    heads = [_head(side) for side in (a, b)]
+    if made := _pointed(heads, reasons) or _hours(heads, request.low):
+        return made
+    if not (reasons or found["a"]):
+        return None  # a bare "should i rent or buy" has its card
+    return compared(*heads) or _settled(request, *heads)
+
+
+def _head(side: str) -> str:
+    """What one side of a choice is called: "spanish" of "learn spanish first", without what was said about it."""
+    named = re.sub(r"^(?:learn|get|buy|have|do|study|play|try) |^\w+ (?=(?:a|an|the) )", "", _FURTHER.sub("", re.sub(r"\b(?:and )?commute .*$", "", _ABOUT_IT.sub("", side))).strip())
+    return re.sub(rf"\b(?:{'|'.join(_SPOKEN)})\b", lambda m: m[0].capitalize(), _mine(re.sub(r"^(?:a|an) ", "", named)).removesuffix(" first").strip())
+
+
+def _pointed(heads: list[str], reasons: list[str]) -> str | None:
+    """The one side a reason speaks for, by its own word or by the place its language is spoken; None when none or both do."""
+    for reason in reasons:
+        words = set(re.findall(r"[a-z]{4,}", reason))
+        fits = [any(w in words or any(place and place in reason for place in _SPOKEN.get(w, "").split(", ")) for w in re.findall(r"[a-z]{4,}", head.lower())) for head in heads]
+        if sum(fits) == 1:
+            pick, other = heads if fits[0] else heads[::-1]
+            return (f"{_named(pick)}. You said {_mine(reason.strip())}, so you'll put it to use, and the thing you use is the thing you keep up.\n\n"
+                    f"Leave {other} until {pick} feels easy: two at once usually means neither. What would change my answer is a job, a person or a plan that needs {other}.")
+    return None
+
+
+def _hours(heads: list[str], low: str) -> str | None:
+    """A longer journey against a dearer home: the hours in a working year, and the price of one of them."""
+    if not (far := _FURTHER.search(low)):
+        return None
+    minutes = (int(far["n"]) if far["n"].isdigit() else 1) * (60 if far["unit"].startswith("h") else 1) * (2 if far["ways"].lower() in ("each way", "both ways") else 1)
+    week, year = minutes * 5 / 60, round(minutes * 5 * 45 / 60 / 10) * 10
+    paid = round(year * 10 / 12 / 10) * 10
+    weekly = f"{week:.1f}".removesuffix(".0")
+    return (f"Weigh the money against the hours, because that is the real trade here: {heads[0]}, or {heads[1]}.\n\n"
+            f"- **The hours:** {minutes} minutes a day is about {weekly} hours a week, or {year} hours over a working year. Working from home two days a week takes off two fifths.\n"
+            f"- **The money:** take one monthly cost from the other, add the extra fares or fuel, and multiply by 12.\n"
+            f"- **The price of an hour:** divide that by {year}. A saving of £{paid} a month pays you about £10 for each hour of travel.\n\n"
+            "If you'd do the journey for that rate, move; if you wouldn't, stay, and ask for a smaller rise before you sign. Moving also costs a deposit and a van, and is the harder one to undo, so do the trip once at rush hour first.")
+
+
 def between(request: Request) -> str | None:
     """Two things to choose from that no card sets side by side: how to choose, with both named."""
     pair = sides(request) if re.search(r"\bor\b", request.low) else None
     if not pair or _NOT_ADVICE.search(request.low) or re.search(r"\bmy\b", request.low) or max(len(s.split()) for s in pair) > 5:
         return None
     a, b = (re.sub(r"^(?:a|an|the) ", "", s) for s in pair)
+    return _settled(request, a, b)
+
+
+def _settled(request: Request, a: str, b: str) -> str:
+    """Three questions that tell two things apart when nothing here knows them side by side."""
     lead = choose(request, (f"{_named(a)} or {b} comes down to what you want it for, so here is a quick way to settle it.", f"Both {a} and {b} have their people. Which is yours depends on three things."), "between")
     return (f"{lead}\n\n1. **Which will you still be glad of in three months?** The one you'd use on an ordinary Tuesday beats the one that sounds better.\n2. **Which is cheaper to try and easier to undo?** Start there when you can't tell them apart.\n"
             f"3. **What have you already got?** The kit, the time, or a friend who can help with {a} or {b}, counts for more than small differences.\n\nStill level? Toss a coin, heads for {a}, and notice which side you're hoping for. Tell me what you want it for and I'll set the two out as a table.")
@@ -196,7 +258,7 @@ def opinion(request: Request) -> str | None:
 
 def _mine(text: str) -> str:
     """The person's own words turned to them: "quit my job" is "quit your job"."""
-    turned = {"my": "your", "me": "you", "i": "you", "myself": "yourself", "mine": "yours", "i'm": "you're", "am": "are"}
+    turned = {"we": "you", "our": "your", "my": "your", "me": "you", "i": "you", "myself": "yourself", "mine": "yours", "ours": "yours", "we're": "you're", "i'm": "you're", "am": "are"}
     return re.sub(r"[\w']+", lambda m: turned.get(m[0].lower(), m[0]), text)
 
 
@@ -247,6 +309,8 @@ def answer(request: Request) -> str | None:
     """Advice, a comparison or a choice; None when it is something else. Text that was pasted to be changed is `composer_reword`'s."""
     if request.given:
         return None
+    if made := _torn(request):
+        return made
     if made := _weighed(request) if request.act in ("compare", "", "what") else None:
         return made
     if (pair := sides(request)) and (made := compared(*pair)):

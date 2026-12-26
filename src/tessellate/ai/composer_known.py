@@ -399,16 +399,27 @@ def _stems(text: str) -> frozenset[str]:
     return frozenset(map(_stem, re.findall(r"[a-z]+", text.lower())))
 
 
+def _foods(text: str) -> frozenset[str]:
+    """The words of a text with "carrots" and "carrot" as one."""
+    return frozenset(_stem(w.rstrip("s")) for w in re.findall(r"[a-z]+", text.lower()))
+
+
+#: What a dish is made round: without it there is no dish.
+_MAINS = _foods("beef chicken lamb fish prawns mussels squid tofu sushi meatballs steak chilli burgers bolognese")
+
+
 def dish_from(items: list[str]) -> tuple[dict, int] | None:
     """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
-    wanted = [_stems(item) for item in items]
+    wanted = [_foods(item) for item in items]
     fits = []
     for card in (c for c in cards("advice") if c["ask"][0].startswith(("how to make ", "how to cook "))):
-        name, method = _stems(card["ask"][0]), _stems(card["answer"])
+        name, method = _foods(card["ask"][0]), _foods(card["answer"])
+        if any(main in name and not any(main in item for item in wanted) for main in _MAINS):
+            continue  # a beef stew is no use to someone with no beef
         if used := sum(any(w in method for w in item) for item in wanted):
             fits.append((used, sum(any(w in name for w in item) for item in wanted), card))
     best = max(fits, key=lambda fit: fit[:2], default=None)
-    return (best[2], best[0]) if best and best[0] > 1 and best[1] and best[0] * 2 >= len(items) else None
+    return (best[2], best[0]) if best and best[0] > 1 and (best[1] and best[0] * 2 >= len(items) or best[0] * 4 >= len(items) * 3) else None
 
 
 def nearby(question: str) -> list[dict]:

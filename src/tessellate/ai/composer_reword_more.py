@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_reword, composer_reword_person, composer_reword_tone
+from tessellate.ai import composer_reword, composer_reword_person, composer_reword_shape, composer_reword_tone
 from tessellate.ai.composer_request import Request
 
 #: (what the asking says, the change); the first that fits.
 _PASSES = (
+    (r"\btable\b", composer_reword_shape.table),
     (r"\b(?:british|american|uk|us|australian)(?: english)? spell\w*|\b(?:british|american|uk|australian) english\b", composer_reword_person.spelling),
     (r"\b(?:first|second|third)[- ]person\b", composer_reword_person.person),
     (r"\bfuture tense\b|\bin(?:to)? the future\b", composer_reword_person.future),

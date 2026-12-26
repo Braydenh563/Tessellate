@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime
 import re
 
-from tessellate.ai import composer_ideas
+from tessellate.ai import composer_ideas, composer_told
 from tessellate.ai.composer_details import Details, read, upper_first
 from tessellate.ai.composer_request import Request
 
@@ -39,11 +39,16 @@ def invitation(said: str, details: Details) -> str:
 
 def birthday(said: str, details: Details) -> str:
     called = "" if details.kin in ("friend", "best friend", "mate", "boss", "manager", "coworker", "co-worker", "colleague", "teacher", "neighbour", "neighbor", "flatmate", "partner", "cousin", "niece", "nephew", "son", "daughter", "wife", "husband", "brother", "sister") else upper_first(details.kin)
-    who = details.name or called or "[name]"
+    named = re.search(rf"\bmy {re.escape(details.kin)} (?!who\b|and\b|on\b|at\b|for\b|is\b)([a-z]{{2,14}})(?=\s*(?:,|$))", said.strip(" .!?"), re.I) if details.kin else None
+    who = details.name or (upper_first(named[1]) if named else "") or called or "[name]"
     age = details.age
     lead = f"Happy {_ordinal(age)} birthday, {who}." if age else f"Happy birthday, {who}."
     older = age and int(age) >= 60
     middle = (f"{age} years, and you're still the one people want in the room." if older else f"{age} suits you." if age else "I hope the day treats you well.")
+    if fact := composer_told.about_them(said):
+        loves = re.match(r"you (?:really |just )?(?:love|like|adore|enjoy) (.+)", fact, re.I)
+        line = f"I hope today has good food, good company and plenty of {loves[1]}." if loves else f"{upper_first(fact)}, and I wouldn't have you any other way."
+        return _sign(lead, f"{middle} {line}", "With love,\\\n[your name]")
     return _sign(lead, f"{middle} Thank you for [something they do that you're glad of]. I hope today has good food, good company and at least one [their favourite thing].",
                  "With love,\\\n[your name]", foot="Warm and not soppy. Fill the brackets with something only you would know.")
 
@@ -60,10 +65,11 @@ def toast(said: str, details: Details) -> str:
     who = upper_first(pair[1]) if pair else details.name or "[name]"
     kin = details.kin
     tie = f"my {kin}" if kin else "someone I'm very fond of"
+    story = " ".join(f"{upper_first(f)}." for f in composer_told.told(said) if re.match(r"(?:he|she|they|we)\b", f, re.I))
     return _sign(
         "Good evening, everyone. If I could have your attention for two minutes, I promise to give it back.",
         f"For anyone I haven't met, I'm [your name], and {who} is {tie}. I've had [how long] to get ready for this, which sounds like plenty until someone hands you a glass and everyone goes quiet.",
-        f"When I think of {who}, the first thing that comes to mind is [one quality]. You see it in small things. [A short true story that shows it: where you were, what {who} did, and what happened next.]",
+        f"When I think of {who}, the first thing that comes to mind is [one quality]. You see it in small things. {story or f'[A short true story that shows it: where you were, what {who} did, and what happened next.]'}",
         f"That is who {who} is, and it's why the people here turned up today looking so pleased. It isn't only the food, although I have high hopes for the food.",
         f"Then along came {partner}. I knew this was different when [the moment you noticed: something {who} said or did that they had never said or done before]. "
         f"{partner}, you make {who} [happier, calmer, braver: pick the true one]. We noticed, and we're grateful. Welcome. You're stuck with us now.",
