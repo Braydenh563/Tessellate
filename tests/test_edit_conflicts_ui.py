@@ -53,3 +53,11 @@ def test_the_note_form_sends_only_the_fields_it_changed(client):
     assert filed.status_code == 200
     saved = client.put(f"/entries/{made['id']}", json={"content": "typed in the form", "base_hash": made["content_hash"]})
     assert saved.status_code == 200 and saved.json()["tags"] == ["filed-by-ai"]
+
+
+def test_the_documents_keep_mine_save_says_it_overwrites():
+    """Source text: the dialog lives in a lazy bundle with no runner here; the server half is test_document_revisions."""
+    saves = documents_text()
+    assert 'currentDoc.kept_mine ? "conflict" : undefined' in saves
+    assert "kept_mine: true" in saves
+    assert 'conflict: { icon:' in saves
