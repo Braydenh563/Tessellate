@@ -19,7 +19,8 @@ CONTROLS = with_pieces("settings-controls.js")
 
 
 def test_no_hover_preview_where_eyes_exist():
-    # INBOX 1300 C21: the eye replaced the hover preview (B58's 450 ms timer).
+    # INBOX 1300 C21: the eye replaced B58's 450 ms hover preview. The magic-1226 brief asks for a preview on a
+    # rest again (700 ms, pointer or keyboard, test_appearance_simple_9050.py); the short timer stays gone.
     assert "THEME_HOVER_PREVIEW_MS" not in CONTROLS
     body = CONTROLS.split("function themeEyeButton", 1)[1].split("\nfunction ", 1)[0]
     assert "pointerenter" not in body and '"focus"' not in body

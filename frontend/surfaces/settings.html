@@ -1869,6 +1869,7 @@
           <template data-surface="settings-appearance">
             <!-- Section buttons, as Skills has (L771): a press opens the fold and goes to it (ensurePaneTabs). -->
             <nav class="tabs-line popup-kinds pane-tabs edge-fade" id="appearance-tabs" aria-label="Appearance sections">
+              <button type="button" data-target='[data-fold-key="appearance-look"]'><i class="ph ph-eye pop-tab-glyph ph-lead" aria-hidden="true"></i>Your look</button>
               <button type="button" data-target='[data-fold-key="appearance-themes"]'><i class="ph ph-palette pop-tab-glyph ph-lead" aria-hidden="true"></i>Themes</button>
               <button type="button" data-target='[data-fold-key="appearance-colour"]'><i class="ph ph-drop pop-tab-glyph ph-lead" aria-hidden="true"></i>Colour</button>
               <button type="button" data-target='[data-fold-key="appearance-type"]'><i class="ph ph-text-aa pop-tab-glyph ph-lead" aria-hidden="true"></i>Text &amp; layout</button>
@@ -1882,18 +1883,42 @@
             </nav>
 
             <!-- ---------- Curated themes ---------- -->
+            <details class="settings-group settings-fold look-now" data-fold-key="appearance-look" data-look-now open>
+              <summary><h3>Your look</h3></summary>
+              <div class="look-now-top">
+                <div class="look-now-stage" data-look-stage>
+                  <p class="look-now-name" data-look-name></p>
+                </div>
+                <div class="look-now-picks">
+                  <p class="muted">One press changes the whole app. Undo puts yours back.</p>
+                  <div class="look-suggest" data-look-suggest role="group" aria-label="Suggested looks"></div>
+                  <button type="button" class="ghost small" data-look-all>All looks</button>
+                </div>
+                <div class="setting-row">
+                  <div class="setting-label" data-synonyms="dark light theme night">
+                    <span class="setting-hint-row"><span>Mode</span><button type="button" class="ghost edged setting-keys" data-keys="toggleTheme" aria-label="Shortcut, change it"></button></span>
+                    <small class="muted">System follows your device's light/dark setting.</small>
+                  </div>
+                  <div class="seg" id="theme-seg" role="group" aria-label="Theme">
+                    <button data-theme-choice="light"><i class="ph ph-sun ph-lead" aria-hidden="true"></i> Light</button>
+                    <button data-theme-choice="dark"><i class="ph ph-moon ph-lead" aria-hidden="true"></i> Dark</button>
+                    <button data-theme-choice="system"><i class="ph ph-monitor ph-lead" aria-hidden="true"></i> System</button>
+                  </div>
+                </div>
+              </div>
+            </details>
             <div class="fold-help-wrap">
               <button type="button" class="icon-only ghost small graph-help-toggle fold-help"
                 data-help-for="themes-help" aria-controls="themes-help" aria-expanded="false"
                 title="About themes" aria-label="About themes">
                 <i class="ph ph-question" aria-hidden="true"></i>
               </button>
-            <details class="settings-group settings-fold" data-fold-key="appearance-themes" open>
+            <details class="settings-group settings-fold" data-fold-key="appearance-themes">
               <summary><div class="row help-head">
                 <h3 class="inline-h3">Themes</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">A theme sets everything below in one go, and you can still override any of it.</p>
+              <p class="muted">A theme changes colours, font, corners and glass together. You can still change any of them.</p>
               <div class="help-body hidden" id="themes-help" role="dialog" aria-label="About themes" data-guide="themes#Themes">
                 <p>A theme changes all the colours and shapes in one go.</p>
                 <ul>
@@ -1980,8 +2005,7 @@
               <div class="setting-label">
                 <span>Palette</span>
                 <small class="muted">
-                  A complete look. Each one has a light and a dark version, so
-                  this and Mode below are separate choices.
+                  Colours only: your font, corners and glass stay. Each has a light and a dark version.
                 </small>
               </div>
               <div class="theme-grid" id="palette-grid" role="group"
@@ -1990,18 +2014,6 @@
                 <button id="look-surprise" class="ghost small"
                   title="Random palette, accent, density" aria-description="Pick a palette, accent and density at random; Undo puts yours back">
                   Mix palette, accent and density</button>
-              </div>
-
-              <div class="setting-row">
-                <div class="setting-label" data-synonyms="dark light theme night">
-                  <span class="setting-hint-row"><span>Mode</span><button type="button" class="ghost edged setting-keys" data-keys="toggleTheme" aria-label="Shortcut, change it"></button></span>
-                  <small class="muted">System follows your device's light/dark setting.</small>
-                </div>
-                <div class="seg" id="theme-seg" role="group" aria-label="Theme">
-                  <button data-theme-choice="light"><i class="ph ph-sun ph-lead" aria-hidden="true"></i> Light</button>
-                  <button data-theme-choice="dark"><i class="ph ph-moon ph-lead" aria-hidden="true"></i> Dark</button>
-                  <button data-theme-choice="system"><i class="ph ph-monitor ph-lead" aria-hidden="true"></i> System</button>
-                </div>
               </div>
 
               <div class="setting-row setting-row-stack">
@@ -3524,7 +3536,7 @@
               </div>
             </div>
             <details class="settings-group profile-look settings-fold" id="profile-look" data-fold-key="preferences-your-look" open>
-              <summary><h3 class="inline-h3">Your look</h3></summary>
+              <summary><h3 class="flush">Your look</h3></summary>
               <p class="muted">Drawn from your name. Shuffle keeps what the name says and the parts you chose, and redraws the rest.</p>
               <div class="row">
                 <button type="button" class="ghost small" id="profile-look-shuffle">

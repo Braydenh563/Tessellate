@@ -287,6 +287,16 @@
   margin-inline: 0;
   padding-inline: 0;
 }
+#appearance-panel .settings-section .settings-fold > summary > .help-head > span.fold-now {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
 #appearance-panel .settings-section #suggested-hardware p {
   margin: 0 0 var(--space-2);
 }

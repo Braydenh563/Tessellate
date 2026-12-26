@@ -208,10 +208,13 @@
       const before = lookSnapshot();
       change();
       const after = lookSnapshot();
-      const action = pushUndo(label, () => restoreLook(before), () => restoreLook(after));
+      //: Only what this change touched: a mode or a font picked after it stays when it is undone.
+      const touched = (snap) => Object.fromEntries(Object.entries(snap).filter(([key]) => before[key] !== after[key]));
+      const [was, is] = [touched(before), touched(after)];
+      const action = pushUndo(label, () => restoreLook(was), () => restoreLook(is));
       toastAction(message, "Undo", () => {
         settleUndoFromToast(action);
-        restoreLook(before);
+        restoreLook(was);
         toast(voiceLine("done", "Put your look back"));
       });
     }
@@ -441,44 +444,31 @@
   //: real thing, not an illustration: the same accent, page and card colours the
   //: look will apply. A theme saved before a given key existed simply falls back
   //: to the current value for that swatch, which is also what applying it does.
-  function savedThemeCard(theme) {
-    const values = theme.values || {};
-    // Built from the keys a look actually stores (OVERRIDABLE_KEYS in app.js),
-    // not from invented ones: the accent is either a custom hex or the name of a
-    // preset whose swatch ACCENTS already holds, and light/dark is what decides
-    // every neutral around it. Anything the saved look does not carry falls back
-    // to the live theme, which is also what applying it would do.
-    const named = (ACCENTS || []).find((a) => a.name === values.accent);
-    const accent = values["accent-custom"] || named?.swatch || getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
-    const dark = (values.theme || document.documentElement.dataset.theme || "dark") !== "light";
-    const page = dark ? "#12141c" : "#f5f6f9";
-    const surface = dark ? "#1b1f2b" : "#ffffff";
-    const ink = dark ? "#e7e9ee" : "#1f2430";
+  //: What a saved look wears: its theme's values under its own.
+  const savedValues = (name) => {
+    const theme = savedThemes().find((t) => t.name === name);
+    return theme ? { ...THEME_PRESETS[theme.preset]?.values, ...theme.values } : null;
+  };
 
+  function savedThemeCard(theme) {
+    const values = { ...THEME_PRESETS[theme.preset]?.values, ...theme.values };
     const card = document.createElement("div");
     card.className = "saved-look";
 
     const preview = document.createElement("button");
     preview.type = "button";
-    preview.className = "saved-look-preview";
+    preview.className = "saved-look-preview theme-card";
     preview.title = `Apply “${theme.name}”`;
     preview.setAttribute("aria-label", `Apply the saved look “${theme.name}”`);
-    preview.style.background = page;
-    // A miniature of the thing itself: a card on the page colour, a line of ink
-    // on it, and the accent as the one saturated element, which is how the real
-    // interface is composed.
-    const mini = document.createElement("span");
-    mini.className = "saved-look-mini";
-    mini.style.background = surface;
-    const line = document.createElement("span");
-    line.className = "saved-look-line";
-    line.style.background = ink;
-    const dot = document.createElement("span");
-    dot.className = "saved-look-dot";
-    dot.style.background = accent;
-    mini.append(line, dot);
+    preview.dataset.saved = theme.name;
+    //: Drawn as the app, like a theme's card. What the look does not carry is the theme's, then the page's own.
+    const mini = miniPage(values.palette || activePalette(), THEME_PRESETS[theme.preset] ? theme.preset : "");
+    const hex = values["accent-custom"] || ACCENTS.find((a) => a.name === values.accent && a.name !== "indigo")?.swatch;
+    if (hex) mini.style.setProperty("--accent", hex);
+    if (values.radius !== undefined) mini.style.setProperty("--radius", `${Number(values.radius)}px`);
     preview.appendChild(mini);
     preview.addEventListener("click", () => applySavedTheme(theme));
+    lookSheet();
 
     const foot = document.createElement("div");
     foot.className = "saved-look-foot";
@@ -496,5 +486,5 @@
     return card;
   }
 
-  Object.assign(window, { renderCustomThemes, saveCurrentLook });
+  Object.assign(window, { renderCustomThemes, saveCurrentLook, savedValues });
 })();
