@@ -10,7 +10,7 @@
     const head = make("g", { class: "nm-buddy-head" }, body);
     K.nmRows(ctx, head, "eyemask");
     K.nmRows(ctx, head, "facing");
-    const eyeY = creature?.eyesUp ? 10 : 30;
+    const eyeY = creature?.eyeY ?? (creature?.eyesUp ? 10 : 30);
     const eyes = [];
     if (creature?.oneEye || reading.mutant?.eyes === 1) eyes.push([32, eyeY - 1, 1.9]);
     else if (reading.mutant?.eyes === 3) eyes.push([32 - spread, eyeY, 1], [32 + spread, eyeY, 1], [32, eyeY - 10, 0.8]);
@@ -143,7 +143,7 @@
     const browKind = face.brows || (person ? { masculine: "straight", feminine: "arched" }[reading.look] || "soft" : null);
     const browWeight = !person ? 1.6 : reading.look === "masculine" ? 2.5 : reading.look === "feminine" ? 1.3 : 1.9;
     const browInk = person ? nmMix(hairColour, "#000000", nmLuma(hairColour) > 0.2 ? 0.45 : 0.2) : NM_CHAR_INK;
-    if (browKind && browPaths[browKind] && eyes.length === 2) {
+    if (browKind && browPaths[browKind] && eyes.length === 2 && !creature?.headClear) {
       eyes.forEach(([x], i) => {
         const brow = stroke(browPaths[browKind](x, i), head, browWeight, browInk);
         //: Attitude: one brow up.
@@ -155,6 +155,9 @@
     Object.assign(ctx, { eyeStyle, eyeY, eyes, head, heart, star, stroke });
   }
 
+  //: The cheeks sit under the eyes, or beside the mouth of a kind whose eyes stand up on stalks.
+  const cheekY = (creature, eyeY) => (creature?.mouthY ? creature.mouthY - 3.5 : eyeY + 7.5);
+
   //: One layer of `drawCharacter`: reads what the layers before it made from `ctx`, hands on what the layers after it use.
   function drawCharacterMouth(ctx) {
     const { LW, base, beast, creature, eyeY, face, hairColour, hairLine, head, line, make, mini, reading, shape, stroke, style, worn } = ctx;
@@ -163,7 +166,7 @@
     const cheek = face.extras?.includes("greenblush") ? "#7fbf6a" : "#ff6f91";
     const cheekSize = reading.look === "feminine" ? 4.4 : 3.8;
     const cheekLift = reading.look === "masculine" && !flushed ? 0.14 : flushed ? 0.55 : 0.28;
-    for (const sx of [-1, 1]) make("ellipse", { cx: 32 + sx * 16, cy: eyeY + 7.5, rx: cheekSize, ry: cheekSize * 0.6, fill: cheek, "fill-opacity": cheekLift }, head);
+    for (const sx of [-1, 1]) make("ellipse", { cx: 32 + sx * 16, cy: cheekY(creature, eyeY), rx: cheekSize, ry: cheekSize * 0.6, fill: cheek, "fill-opacity": cheekLift }, head);
     if (!mini && style.features?.includes("freckles")) for (const sx of [-1, 1]) for (const [dx, dy] of [[0, 0], [2.4, 1], [-2, 1.4]]) make("circle", { cx: 32 + sx * 16 + dx, cy: eyeY + 6 + dy, r: 0.55, fill: nmMix(base, "#000000", 0.4) }, head);
     if (!mini && style.features?.includes("mole")) make("circle", { cx: 41, cy: eyeY + 13, r: 0.8, fill: NM_CHAR_INK }, head);
     if (beast?.whiskers) for (const sx of [-1, 1]) for (const dy of [-1.5, 1.5]) stroke(`M${32 + sx * 12} ${40 + dy} L${32 + sx * 20} ${39 + dy * 2}`, head, 0.8, line);
@@ -174,7 +177,7 @@
     else if (style.nose === "button") make("ellipse", { cx: 32, cy: 36.5, rx: 1.6, ry: 1.2, fill: nmMix(base, "#000000", 0.25) }, head);
     if (worn.includes("rednose")) shape("circle", { cx: 32, cy: 36.5, r: 3.4, fill: "#e8364f" }, head);
     // The mouth.
-    const my = beast?.beak || beast?.bill ? 44 : eyeY + 11;
+    const my = creature?.mouthY ?? (beast?.beak || beast?.bill ? 44 : eyeY + 11);
     let mouth = face.mouth || { smile: "smile", grin: "grin", toothy: "toothy", lopsided: "lopsided", bigD: "grin", buck: "buck", gap: "gap", cat3: "cat" }[style.smile] || "smile";
     if (face.loud && reading.intense) mouth = face.loud;
     if (reading.flavours?.includes("scream")) mouth = "gasp";
@@ -373,7 +376,9 @@
     }
     if (creature?.gnomeHat || headwear) {
       const kind = creature?.gnomeHat ? "gnome" : headwear;
-      const hat = make("g", { class: "nm-hat" }, top);
+      //: A kind with something where a brim would fall (stalks, a tall mantle) wears its hat higher.
+      const lift = creature?.hatLift;
+      const hat = make("g", { class: "nm-hat" }, lift ? make("g", { transform: `translate(0 ${-lift})` }, top) : top);
       const hatColour = ctx.paint.h;
       const hatLine = nmLineFor(hatColour);
       const fill = (d, colour = hatColour, lineColour = hatLine) => make("path", { d, fill: colour, stroke: lineColour, "stroke-width": LW, "stroke-linejoin": "round" }, hat);

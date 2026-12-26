@@ -35,11 +35,12 @@
     if (full) {
       const armColour = base;
       const claw = beast?.claws;
-      const arms = [["l", "M13.5 56 Q9 61 7.5 67"], ["r", "M50.5 56 Q55 61 56.5 67"]];
-      for (const [side, d] of arms) {
-        const arm = outlined(d, armColour, 6, body, { class: `nmb-arm nmb-arm-${side}`, "data-pivot": side === "l" ? "13.5 56" : "50.5 56" });
-        K.nmSleeve(ctx, arm, side, "rest");
-        if (cuff) {
+      for (const side of ["l", "r"]) {
+        const [d, width] = K.nmArmPath(ctx.creature, side);
+        const arm = outlined(d, armColour, width, body, { class: `nmb-arm nmb-arm-${side}`, "data-pivot": side === "l" ? "13.5 56" : "50.5 56" });
+        if (!ctx.creature?.arm) K.nmSleeve(ctx, arm, side, "rest");
+        K.nmHandArt(ctx, arm, side);
+        if (cuff && !ctx.creature?.arm) {
           const [ax, ay, bx, by] = side === "l" ? [5, 61.9, 12.4, 65.1] : [59, 61.9, 51.6, 65.1];
           make("path", { d: `M${ax} ${ay} L${bx} ${by}`, stroke: cuff.fill, "stroke-width": 3.6 }, arm);
           for (const o of [-1.5, 1.5]) make("path", { d: `M${ax} ${ay + o} L${bx} ${by + o}`, stroke: cuff.line, "stroke-width": 0.7 }, arm);

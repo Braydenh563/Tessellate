@@ -365,7 +365,7 @@
     make("stop", { offset: 0, "stop-color": light }, grad);
     make("stop", { offset: 0.55, "stop-color": base }, grad);
     make("stop", { offset: 1, "stop-color": shade }, grad);
-    const outline = SHAPES[creature?.shape] || (!person ? NM_CHAR_BODY : reading.look === "masculine" ? NM_CHAR_BODY_MASCULINE : reading.look === "feminine" ? NM_CHAR_BODY_FEMININE : NM_CHAR_BODY);
+    const outline = SHAPES[creature?.shape] || (creature && K.nmOutline(creature, style.build)) || (!person ? NM_CHAR_BODY : reading.look === "masculine" ? NM_CHAR_BODY_MASCULINE : reading.look === "feminine" ? NM_CHAR_BODY_FEMININE : NM_CHAR_BODY);
     const bodyPath = K.nmBuild(outline, style.build);
     make("path", { d: bodyPath }, make("clipPath", { id: id("c") }, defs));
 

@@ -328,7 +328,7 @@
   //: What a thing on the head does to the hair under it: a brim presses it, a wrap hides it; a tall one asks for a taller mark.
   const nmPresses = (part) => ["helmet", "hood"].includes(part) || (K.NAME_MARK_HAT_KINDS.includes(part) && (!NM_HATS[part] || Boolean(NM_HATS[part].brim)));
   const nmWraps = (part) => Boolean(NM_HATS[part]?.wrap);
-  const nmTowers = (part) => ["hat", "partyhat", "chefhat", "halo", "antenna", "crown"].includes(part) || Boolean((NM_HATS[part] || NM_KINDS[part])?.tall);
+  const nmTowers = (part) => ["hat", "partyhat", "chefhat", "halo", "antenna", "crown"].includes(part) || Boolean((NM_HATS[part] || K.NAME_MARK_CREATURES[part])?.tall);
 
   Object.assign(K, {
     NM_BACK, NM_BACK_WINGS, NM_BEARDS, NM_BOTTOMS, NM_BUILDS, NM_EAR_THINGS, NM_EYES, NM_EYE_TONES, NM_FACEWEAR, NM_FACEWEAR_KNOWN, NM_HAIR_MORE, NM_HATS, NM_HATS_KNOWN, NM_HELD,

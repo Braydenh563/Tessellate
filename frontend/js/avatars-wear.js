@@ -14,7 +14,7 @@
     const hair = hairStyle || {};
     const headwear = worn.some((p) => K.NAME_MARK_HEAD_KINDS.includes(p));
     return {
-      pack: NM_BACK[style.back || own.pack]?.behind, tailed: full && own.tailed, behind: own.behind, marking: own.marking, facing: own.facing, crest: !(own.capped && headwear) && own.crest,
+      pack: NM_BACK[style.back || own.pack]?.behind, tailed: (full || own.tailUp) && own.tailed, behind: own.behind, marking: own.marking, facing: own.facing, crest: !(own.capped && headwear) && own.crest,
       hairBehind: [...(hair.behind || []), ...((!hatOn && hair.tops) || [])], hairFalls: hair.falls, eyemask: worn.includes("eyemask") && NM_FACEWEAR.eyemask, dark: Boolean(beast?.patches),
     };
   }
@@ -204,12 +204,43 @@
 
   //: A kind with no legs of its own stands on its foot: a snowman's base, a cloud's.
   function nmBase(ctx) {
-    const { base, body, make, shape } = ctx;
-    if (ctx.creature.shape !== "base") return;
+    const { base, body, creature, make, shape } = ctx;
+    //: A legless kind's own foot (a coil, a tail fin): no leg layer, so nothing walks it on two.
+    if (creature.stand) return nmArt(ctx, make("g", { class: "nmc-stand" }, body), creature.stand, ctx.paint);
+    if (creature.shape !== "base") return;
     const foot = make("g", { class: "nmb-leg nmb-leg-l nmb-leg-r", "data-pivot": "32 66" }, body);
     if (ctx.creature.wool) for (const [x, r] of [[14, 8], [50, 8], [24, 9.5], [40, 9.5]]) shape("circle", { cx: x, cy: 80, r, fill: base }, foot);
     else shape("ellipse", { cx: 32, cy: 78, rx: 24, ry: 12, fill: base }, foot);
   }
 
-  Object.assign(K, { nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
+  // --- a kind's own legs and arms (avatars-kinds.js) ------------------------------
+  //: Rows drawn for the left side; the right is their mirror. Each side is its own layer, so it walks, taps and waves as any leg or arm does.
+  const mirrored = (rows) => rows.map(([d, ...rest]) => [`@${d}`, ...rest]);
+  function nmOwnLegs(ctx) {
+    const { body, creature, make, paint } = ctx;
+    const wavy = creature.limbs === "tentacles" ? " nm-tentacle" : "";
+    for (const [side, x] of [["l", 25.5], ["r", 38.5]]) {
+      const leg = make("g", { class: `nmb-leg nmb-leg-${side}${wavy}`, "data-pivot": `${x} 68` }, body);
+      nmArt(ctx, leg, side === "l" ? creature.legs : mirrored(creature.legs), paint);
+    }
+  }
+  const ARM_REST = { d: { l: "M13.5 56 Q9 61 7.5 67", r: "M50.5 56 Q55 61 56.5 67" }, w: 6 };
+  //: A path of M, L, Q and C points, mirrored about x 32.
+  const flip = (d) => {
+    let i = 0;
+    return d.replace(/-?[\d.]+/g, (n) => ((i += 1) % 2 ? String(64 - Number(n)) : n));
+  };
+  const nmArmPath = (creature, side) => {
+    const own = creature?.arm;
+    if (!own) return [ARM_REST.d[side], ARM_REST.w];
+    return [side === "l" ? own.l : own.r || flip(own.l), own.w];
+  };
+  //: What ends a kind's arm (a claw, a wing), and a left arm a legless kind has no use for.
+  function nmHandArt(ctx, arm, side) {
+    const { creature, paint } = ctx;
+    if (creature?.hand) nmArt(ctx, arm, side === "l" ? creature.hand : mirrored(creature.hand), paint);
+    if (side === "l" && creature?.arm?.hideLeft) arm.setAttribute("opacity", "0");
+  }
+
+  Object.assign(K, { nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
 })();
