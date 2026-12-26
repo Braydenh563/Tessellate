@@ -134,7 +134,7 @@ CANVAS_TOPICS: list[dict] = [
             "- A label whose verb does not agree (He have a plan) gets a double line.\n"
             "- The topic's menu offers the fix as one Undo step. It is checked on this computer.\n"
             "- The map makes room for all three when it is laid out, and the exports keep them.\n"
-            "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
+            "## Stamps\n- A stamp…, under Add in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
             "- Press a stamp on the topic to add yours, or again to take it back.\n"
             "- Right-click a stamp (or hold it, or press Shift+F10 on it) for Remove one and Clear all; Undo brings either back.\n"
             "- Clear the stamps, in the topic's menu, takes them all off."

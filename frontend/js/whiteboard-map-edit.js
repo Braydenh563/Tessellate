@@ -180,7 +180,7 @@ function mapPaletteCommands() {
     //: The topic's grips by name (row 9): the library `+` and the corner.
     row("This topic", "ph:link-simple Add a child that points at anything you keep", () => wbMapAddReference(node.id));
     //: The fill and the canvas colour by name (INBOX 431(b)): both wells were wired but only a right-click or the View menu led to them, and a search for fill, colour or background found neither.
-    row("This topic", "ph:paint-bucket Topic fill colour", () => document.getElementById("wb-map-strip-color")?.click(), "", "Colours this topic's card; the branch colour is in the right-click menu. Also found by colour, color or background.");
+    row("This topic", "ph:paint-bucket Topic fill colour", () => document.getElementById("wb-map-strip-color")?.click(), "", "Colours this topic, and everything under it for a branch. Also found by topic colour, branch colour, color or background.");
     row("This topic", "ph:corners-in Resize this topic to the usual width", () => wbMapResetTopicSize(node.id));
     //: The line's mid `+` by name: a touch screen has no hover to find it.
     if (node.parent_id != null) row("This topic", "ph:arrow-elbow-left-up Put a topic between this and its parent", () => wbMapInsertBetween(node.parent_id, node.id));
@@ -203,6 +203,8 @@ function mapPaletteCommands() {
     row("This topic", "ph:eyedropper Copy this topic's style", () => wbCopySelectedStyle(), "Ctrl+Alt+C");
     row("This topic", "ph:paint-bucket Paste style onto this topic", () => wbPasteCopiedStyle(), "Ctrl+Alt+V");
     row("This topic", "ph:stack Use this look for its level", () => wbMapUseLookForLevel(node.id));
+    row("This topic", "ph:eraser Reset branch styling", () => wbMapResetToBranch(node.id), "", "Drop this topic's own colour, size, weight, shape, icon, link and line.");
+    row("This topic", "ph:thumbs-up Add a stamp to this topic…", () => wbStampPickTopic(node), "", "A vote, a heart, a star, agree, a question or hot.");
     //: Boundaries as frames and a sticky on a topic (L-mindmap-46).
     row("This topic", "ph:selection Box this branch", () => wbMapSetStructure(node, { boundary: node.data?.boundary || "rounded" }, "Branch boxed."));
     row("This topic", "ph:note Add a sticky note…", () => wbMapLazy.editSticky(node));

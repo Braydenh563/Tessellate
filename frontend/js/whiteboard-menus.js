@@ -802,7 +802,18 @@
   //: here reaches the board. Escape is the capture listener's, below.
   wbInitMenus.keys = wbCtxMenuKeys;
   function wbCtxMenuKeys(event) {
-    const rows = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item')].filter((row) => row.getClientRects().length);
+    const all = [...event.currentTarget.querySelectorAll(':scope > .menu-item, :scope > .menu-group > .menu-item, :scope > .menu-icon-row > .menu-item')];
+    const shown = all.filter((row) => row.getClientRects().length);
+    //: The icon row is one stop for Up and Down; Left and Right walk along it.
+    const bar = document.activeElement?.closest(".menu-icon-row");
+    const along = bar && { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+    if (along) {
+      const icons = [...bar.children];
+      icons[(icons.indexOf(document.activeElement) + along + icons.length) % icons.length].focus();
+      event.preventDefault();
+    }
+    const stop = (row) => (row.parentElement === bar ? document.activeElement : row.parentElement.firstElementChild);
+    const rows = shown.filter((row) => !row.parentElement.matches(".menu-icon-row") || row === stop(row));
     const at = rows.indexOf(document.activeElement);
     const to = { ArrowDown: (at + 1) % rows.length, ArrowUp: (at - 1 + rows.length) % rows.length, Home: 0, End: rows.length - 1 }[event.key];
     if (event.key === "Tab") wbCloseContextMenu();

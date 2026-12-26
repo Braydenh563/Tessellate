@@ -112,4 +112,4 @@ def test_a_stamp_press_toggles_yours_and_never_starts_a_drag():
     assert "wbMapSetExtra(node, { stamps: patch.stamps" in set_ and "count >= 999" in _body(MAP, "function wbMapStampPatch(")
     icons = MAP[MAP.index("const WB_MAP_STAMPS") :][:400]
     assert all(ord(ch) < 0x2000 for ch in icons), "an emoji in the stamp set"
-    assert 'subItem("Stamps"' in WB and "wbMapSetExtra(mapNode, { stamps: null, stamped: null }" in WB
+    assert 'sub("A stamp' in WB and "wbMapSetExtra(node, { stamps: null, stamped: null }" in WB

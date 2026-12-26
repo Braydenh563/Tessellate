@@ -6756,6 +6756,19 @@ textarea.has-gutter {
   position: fixed;
   z-index: calc(var(--layer-sheet) - 1);
 }
+/* In a phone's sheet it is the sheet's content, not a floating box. */
+.action-menu-card .wb-ctx-menu {
+  position: static;
+}
+/* A topic menu's Cut, Copy, Duplicate and Copy link: one row of icons (DESIGN_RECIPES, "Icon row in a menu"). */
+.menu-icon-row {
+  display: flex;
+  gap: var(--space-1);
+}
+.action-menu .menu-icon-row > .menu-item {
+  flex: 1;
+  justify-content: center;
+}
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-html-layer,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-svg-layer {
   pointer-events: none;
