@@ -65,11 +65,7 @@
       toast(error.message || voiceLine("failed", "change that promise"), true);
       return load();
     }
-    //: Its Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
-    const back_to = () => {
-      const held = document.activeElement;
-      if (!held || held === document.body || held.closest(".toast")) rows().find((row) => row.dataset.id === item.id)?.querySelector("input, button")?.focus();
-    };
+    const back_to = () => focusBack(rows(), item.id, "input, button");
     offerUndo(LABEL[next], SAID[next], () => send(back).then(() => load()).then(back_to), () => send(next).then(() => load()));
     await load();
     //: The row left the list: the one that took its place has the focus, else the filter that says what is shown.
@@ -78,6 +74,12 @@
   }
 
   const rows = () => [...$("promises-sides").querySelectorAll(".promise-row")];
+
+  //: Undo brings the row back, and the focus with it (the toast that was pressed is gone); not out of a field or a dialog.
+  function focusBack(list, id, control) {
+    const held = document.activeElement;
+    if (!held || held === document.body || held.closest(".toast")) list.find((row) => row.dataset.id === id)?.querySelector(control)?.focus();
+  }
 
   //: What a reminder about it says: the thing itself when it is mine, who to ask when it is theirs.
   function reminderWords(item) {
@@ -227,7 +229,8 @@
       toast(error.message || voiceLine("failed", "mark that guess"), true);
       return load();
     }
-    offerUndo(label, said, () => send("clear").then(() => load()), () => send(state).then(() => load()));
+    const back_to = () => focusBack(guessRows(), item.id, ".guess-answers button");
+    offerUndo(label, said, () => send("clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
     await load();
     const left = guessRows();
     (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(".guess-answers button") || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();

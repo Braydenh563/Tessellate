@@ -87,4 +87,5 @@ def test_due_guesses_are_asked_in_the_open_view_only_with_four_answers_and_an_un
     assert 'view.state === "open" && !view.person && asked && (asked.due.length || asked.score)' in view
     for state in ("right", "wrong", "partly", "dropped"):
         assert f'["{state}", "ph:' in view
-    assert 'offerUndo(label, said, () => send("clear")' in view
+    assert 'offerUndo(label, said, () => send("clear").then(() => load()).then(back_to)' in view
+    assert 'focusBack(guessRows(), item.id, ".guess-answers button")' in view
