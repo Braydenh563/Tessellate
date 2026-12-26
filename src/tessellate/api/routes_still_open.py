@@ -23,7 +23,7 @@ from tessellate.ai import promises, questions, warm_reads
 from tessellate.ai.study import note_title
 from tessellate.api import routes_note_tasks
 from tessellate.core import afterunlock, clock, config, text_memo
-from tessellate.core.database import Entry, Reminder
+from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import task_lines
 from tessellate.repo import notes as notes_repo
@@ -123,17 +123,17 @@ def _questions(session: Session) -> list[dict]:
     ]
 
 
-def _reminder(reminder: Reminder, note: Entry | None) -> dict:
+def _reminder(reminder: reminder_repo.Reminder, note: Entry | None) -> dict:
     """A late reminder that is nobody else's row."""
     title = note_title(note.content, size=60) if note is not None and not note.is_deleted else ""
     return _row("reminder", "mine", reminder.entry_id, reminder.text, clock.aware_utc(reminder.due_at), id=reminder.id, note_title=title)
 
 
-def _ends(reminder: Reminder) -> datetime:
+def _ends(reminder: reminder_repo.Reminder) -> datetime:
     return clock.aware_utc(reminder.end_at or reminder.due_at)
 
 
-def _with_reminder(row: dict, reminder: Reminder, now: datetime) -> None:
+def _with_reminder(row: dict, reminder: reminder_repo.Reminder, now: datetime) -> None:
     """The time a reminder gives a row: late once it has gone, in `later` while it is ahead."""
     row |= {"reminder_id": reminder.id, "due_at": clock.aware_utc(reminder.due_at).isoformat(), "late": _ends(reminder) < now}
     if not row["late"]:
@@ -154,7 +154,7 @@ def collect(session: Session) -> list[dict]:
     notes = {note.id: note for note in notes_repo.by_ids(session, {r.entry_id for r in every if r.entry_id})}
     #: A reminder about a private note stands in no list but Reminders, open vault or not, as its note does.
     waiting = [r for r in every if not (r.entry_id in notes and notes[r.entry_id].is_private)]
-    named: dict[tuple[int | None, str], Reminder] = {}
+    named: dict[tuple[int | None, str], reminder_repo.Reminder] = {}
     for reminder in waiting:
         named.setdefault((reminder.entry_id, (reminder.text or "").strip().casefold()), reminder)
     rows, boxes = _promises(session)
@@ -166,7 +166,7 @@ def collect(session: Session) -> list[dict]:
     return sorted(_joined(rows, waiting, named, notes, now), key=lambda row: _order(row, now.tzinfo))
 
 
-def _joined(rows: list[dict], waiting: list[Reminder], named: dict, notes: dict[int, Entry], now: datetime) -> list[dict]:
+def _joined(rows: list[dict], waiting: list[reminder_repo.Reminder], named: dict, notes: dict[int, Entry], now: datetime) -> list[dict]:
     """The rows with the reminder each one has, then the late reminders that are nobody's."""
     taken = set()
     for row in rows:

@@ -15,8 +15,9 @@ from sqlalchemy.orm import Session
 from tessellate.ai import facts, margin
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.core.database import Document, Entry
 from tessellate.core.deps import get_session
+from tessellate.repo import documents as documents_repo
+from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/editor", tags=["editor"])
 
@@ -34,8 +35,8 @@ class ReadBody(BaseModel):
 
 def _writing_private(session: Session, body: ReadBody) -> bool:
     """Whether the words sent are a private note's or document's: read against the notebook here, never sent to a model."""
-    entry = session.get(Entry, body.entry_id) if body.entry_id else None
-    document = session.get(Document, body.document_id) if body.document_id else None
+    entry = notes_repo.find(session, body.entry_id) if body.entry_id else None
+    document = documents_repo.find(session, body.document_id) if body.document_id else None
     return bool((entry and entry.is_private) or (document and document.is_private))
 
 
