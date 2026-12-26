@@ -1015,4 +1015,9 @@ button.captions-off {
   .meeting-page .mp-sub {
     max-height: calc(3 * var(--target-min));
   }
+  /* A short name is wider to press than to read: its words start where the line does. */
+  .meeting-page .is-name {
+    text-align: start;
+    justify-content: start;
+  }
 }

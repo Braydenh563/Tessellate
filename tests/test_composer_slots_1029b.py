@@ -9,7 +9,6 @@ Fixed clock: Thursday 29 October 2026, 10:00."""
 from __future__ import annotations
 
 import datetime as dt
-from datetime import date
 
 import pytest
 
@@ -21,7 +20,7 @@ from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
-TODAY = date(2026, 10, 29)
+TODAY = dt.date(2026, 10, 29)
 
 
 @pytest.fixture
