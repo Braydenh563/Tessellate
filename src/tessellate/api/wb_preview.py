@@ -19,8 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
-from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
-from tessellate.api.wb_board import _board_entry, _board_theme
+from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, map_look_names
+from tessellate.api.wb_board import _board_entry, _board_settings, _board_theme
 
 router = APIRouter()
 
@@ -171,6 +171,10 @@ MAP_BRANCH_PALETTE = [
 #: every map had (Tableau 10); the other three are d3's own categorical
 #: schemes, copied: Dark2, Set2 and Category10.
 MAP_BRANCH_PALETTES: dict[str, list[str]] = {
+    #: What a map draws until it is given a look (decision 49): eight hues at one
+    #: lightness, each 4.5:1 on white and 3:1 on the dark board, so no branch
+    #: shouts over another, every line reads, and white is the ink on all of them.
+    "calm": ["#3f78bd", "#ad5f26", "#38814f", "#8a62b5", "#b84f6a", "#1f7f86", "#86711f", "#64768a"],
     "classic": MAP_BRANCH_PALETTE,
     "deep": ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e", "#e6ab02", "#a6761d", "#666666"],
     "soft": ["#66c2a5", "#fc8d62", "#8da0cb", "#e78ac3", "#a6d854", "#ffd92f", "#e5c494", "#b3b3b3"],
@@ -200,8 +204,56 @@ MAP_BRANCH_PALETTES: dict[str, list[str]] = {
 
 
 def _board_palette(theme: dict) -> list[str]:
-    """The branch colours a themed map draws, `classic` when it picked none."""
-    return MAP_BRANCH_PALETTES.get(theme.get("palette") or "classic", MAP_BRANCH_PALETTE)
+    """The branch colours a map with this theme draws."""
+    return MAP_BRANCH_PALETTES.get(map_look_names(theme)[1], MAP_BRANCH_PALETTE)
+
+
+def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
+    """`(name, colours, rainbow, calm)`: how this board's thumbnail is drawn.
+
+    The name goes in both cache keys, so a look picked is a picture redrawn; an
+    ordinary board keeps `classic`, the name it always had, since it has no
+    branches to colour and its stored picture is still right.
+    """
+    theme = _board_theme(entry)
+    hierarchy, palette = map_look_names(theme)
+    if _board_settings(entry)[0] != "map":
+        hierarchy = palette = "classic"
+    calm = hierarchy == "calm"
+    name = f"calm-{palette}" if calm else palette
+    return name, MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE), bool(theme.get("rainbow")), calm
+
+
+#: A topic's box in the calm look, per level (the centre, a main branch, the
+#: rest): text size, a character's mean width, the room round the words (across,
+#: down) and the widest box. `.wb-map-node[data-look="calm"]` in
+#: library-lazy.css draws these; a thumbnail has no text to measure.
+CALM_BOXES = ((20, 10.6, 40, 34, 280), (16, 8.4, 24, 21, 240), (14, 7.1, 16, 14, 240))
+CALM_SHAPES = ("solid", "tint", "plain")
+
+
+def _map_levels(parents: dict[int, int | None]) -> dict[int, int]:
+    """Each topic's level, 0 to 2 (`wbMapLevels` is the canvas's copy)."""
+    children = _branch_children(parents)
+    levels: dict[int, int] = {}
+    pending = [
+        (root, 0 if place == 0 or children.get(root) else 2)
+        for place, root in enumerate(sorted(children.get(None, [])))
+    ]
+    while pending:
+        node_id, level = pending.pop()
+        if node_id not in levels:
+            levels[node_id] = level
+            pending.extend((child, min(2, level + 1)) for child in children.get(node_id, []))
+    return levels
+
+
+def _calm_box(level: int, words: str) -> tuple[float, float]:
+    """How big the calm look draws a topic that says `words`."""
+    size, char, across, down, widest = CALM_BOXES[level]
+    lines = [max(1, math.ceil(len(line) * char / (widest - across))) for line in (words or " ").split("\n")]
+    longest = max(len(line) for line in (words or " ").split("\n"))
+    return min(widest, longest * char + across), sum(lines) * size * 1.35 + down
 
 
 def _branch_children(parents: dict[int, int | None]) -> dict[int | None, list[int]]:
@@ -560,6 +612,8 @@ def _link_preview(data: dict, boxes: dict) -> tuple | None:
             return None
         ends.append((box[0] + box[2] / 2, box[1] + box[3] / 2))
     (x1, y1), (x2, y2) = ends
+    if ends[0] == ends[1]:
+        return None
     colour = data.get("color")
     colour = colour if isinstance(colour, str) and colour else None
     dx, dy = abs(x2 - x1), abs(y2 - y1)
@@ -586,12 +640,19 @@ def _sketch_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
     boxes: dict = {}
     for node in whiteboard_repo.rows_on(db, WhiteboardNode, board_id):
         boxes[("node", node.id)] = (float(node.x), float(node.y), *_preview_size("card", node.width, node.height))
+    topics: dict[int, dict] = {}
+    parents: dict[int, int | None] = {}
     for obj in whiteboard_repo.rows_on(db, WhiteboardObject, board_id):
         boxes[("object", obj.id)] = (
             float(obj.x),
             float(obj.y),
             *_preview_size(obj.kind or "object", obj.width, obj.height),
         )
+        if obj.kind == MAP_TOPIC_KIND or obj.kind in MAP_REFERENCE_KINDS:
+            topics[obj.id], parents[obj.id] = _object_data(obj), obj.parent_id
+    #: A link into a folded branch ends at the topic that holds it.
+    for topic, holder in _folded_away(topics, parents).items():
+        boxes[("object", topic)] = boxes[("object", holder)]
     for sketch in whiteboard_repo.rows_on(db, WhiteboardSketch, board_id):
         try:
             parsed = json.loads(sketch.data or "{}")
@@ -638,19 +699,23 @@ def _object_words_and_paper(kind: str | None, data: dict) -> tuple[str, str | No
     return label, paper
 
 
-def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple], list[int | None], dict, dict, dict]:
+def _object_preview_rows(
+    db: Session, board_id: int | None
+) -> tuple[list[tuple], list[int | None], dict, dict, dict, dict]:
     """The board's objects as preview rows, with the tree the branch colours need:
-    `(rows, owners, parent_of, tree_parents, own_colors)`.
+    `(rows, owners, parent_of, tree_parents, own_colors, topics)`.
 
     `parent_of` carries only real parents and is what the edges are drawn
     from; `tree_parents` holds every map object's parent (roots at None) and
-    `own_colors` its own `data.color`, which the branch-colour walk needs.
+    `own_colors` its own `data.color`, which the branch-colour walk needs;
+    `topics` is each map object's own data, for the look its level gives it.
     """
     rows: list[tuple] = []
     owners: list[int | None] = []
     parent_of: dict[int, int] = {}
     tree_parents: dict[int, int | None] = {}
     own_colors: dict[int, str | None] = {}
+    topics: dict[int, dict] = {}
     # Ordered by id so the branch colours fall in the same order the canvas
     # gives them: the client walks the objects in the order `GET /whiteboard`
     # returns them, which is this one.
@@ -674,9 +739,31 @@ def _object_preview_rows(db: Session, board_id: int | None) -> tuple[list[tuple]
             parent_of[obj.id] = obj.parent_id
         if obj.kind == MAP_TOPIC_KIND or obj.kind in MAP_REFERENCE_KINDS:
             tree_parents[obj.id] = obj.parent_id
+            topics[obj.id] = data
             colour = data.get("color")
             own_colors[obj.id] = colour if isinstance(colour, str) and colour else None
-    return rows, owners, parent_of, tree_parents, own_colors
+    return rows, owners, parent_of, tree_parents, own_colors, topics
+
+
+def _calm_rows(rows: list[tuple], owners: list, tree_parents: dict, topics: dict) -> list[tuple]:
+    """Map rows as the calm look draws them: as wide as their words, and a shape
+    word the client draws by (`CALM_SHAPES`). A topic sized by hand keeps its
+    box, and one given a shape, a fill or a picture of its own is drawn as a
+    block, as it is on the canvas."""
+    levels = _map_levels(tree_parents)
+    out = []
+    for row, owner in zip(rows, owners, strict=True):
+        data = topics.get(owner)
+        if data is not None:
+            x, y, kind, label, colour, w, h, shape = row
+            level = levels.get(owner, 2)
+            if not (data.get("sized") or data.get("image")):
+                w, h = _calm_box(level, str(data.get("content") or label))
+            if not (data.get("shape") or data.get("fill") or data.get("core")):
+                shape = CALM_SHAPES[level]
+            row = (x, y, kind, label, colour, w, h, shape)
+        out.append(row)
+    return out
 
 
 def _preview_aspect(rows: list[tuple], kept: list[int]) -> float:
@@ -689,8 +776,64 @@ def _preview_aspect(rows: list[tuple], kept: list[int]) -> float:
     return round(wide / tall, 3)
 
 
-def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[dict]) -> list[dict]:
-    """A line from each kept child to its kept parent, centre to centre. An edge takes the
+#: One step of a timeline's, fishbone's or tree table's list, `WB_MAP_INDENT` on the canvas.
+LIST_INDENT = 24
+
+
+def _folded_away(data_of: dict[int, dict], parents: dict[int, int | None]) -> dict[int, int]:
+    """Each topic inside a folded branch, and the outermost folded topic that stands for it on the canvas."""
+    held: dict[int, int] = {}
+    for topic in data_of:
+        seen = {topic}
+        above = parents.get(topic)
+        while above is not None and above not in seen:
+            seen.add(above)
+            if data_of.get(above, {}).get("collapsed"):
+                held[topic] = above
+            above = parents.get(above)
+    return held
+
+
+def _list_rail(parent: tuple, child: tuple) -> tuple[float, float, float, float] | None:
+    """A list row's line, in board units: down beside the words and in to the row, as `wbMapEdgeAnchors` draws it.
+    None when the child does not stand one step in. The right-hand side is a sum of estimated widths, so it is
+    allowed half a step."""
+    px, py, pw, ph = parent[0], parent[1], parent[5], parent[6]
+    cx, cy, cw, ch = child[0], child[1], child[5], child[6]
+    half = LIST_INDENT / 2
+    start = py + ph if cy + ch / 2 > py + ph / 2 else py
+    if abs(cx - px - LIST_INDENT) < 1.5:
+        return px + half, start, cx, cy + ch / 2
+    if abs(cx + cw - (px + pw - LIST_INDENT)) < half:
+        return px + pw - half, start, cx + cw, cy + ch / 2
+    return None
+
+
+def _edge_ends(parent: dict, child: dict) -> tuple[float, float, float, float]:
+    """Where a branch line starts and stops in a thumbnail.
+
+    Centre to centre under the classic look, whose filled boxes cover the ends.
+    The calm look's tints and bare words cover nothing, so its lines run
+    between the two facing sides, as the canvas draws them (decision 49).
+    """
+    px, py = parent["x"] + parent["w"] / 2, parent["y"] + parent["h"] / 2
+    cx, cy = child["x"] + child["w"] / 2, child["y"] + child["h"] / 2
+    if parent.get("shape") in CALM_SHAPES or child.get("shape") in CALM_SHAPES:
+        if child["x"] >= parent["x"] + parent["w"]:
+            px, cx = parent["x"] + parent["w"], child["x"]
+        elif child["x"] + child["w"] <= parent["x"]:
+            px, cx = parent["x"], child["x"] + child["w"]
+        elif child["y"] >= parent["y"] + parent["h"]:
+            py, cy = parent["y"] + parent["h"], child["y"]
+        elif child["y"] + child["h"] <= parent["y"]:
+            py, cy = parent["y"], child["y"] + child["h"]
+    return round(px, 4), round(py, 4), round(cx, 4), round(cy, 4)
+
+
+def _preview_edges(
+    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple]
+) -> list[dict]:
+    """A line from each kept child to its kept parent. An edge takes the
     *child's* colour, which is what the canvas does: a branch is one colour
     from where it leaves the trunk all the way out."""
     edges: list[dict] = []
@@ -700,12 +843,23 @@ def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[d
     for child_id, parent_id in parent_of.items():
         if child_id in at and parent_id in at:
             child, parent = items[at[child_id]], items[at[parent_id]]
-            edge = {
-                "x1": round(parent["x"] + parent["w"] / 2, 4),
-                "y1": round(parent["y"] + parent["h"] / 2, 4),
-                "x2": round(child["x"] + child["w"] / 2, 4),
-                "y2": round(child["y"] + child["h"] / 2, 4),
-            }
+            raw = rows[kept[at[parent_id]]]
+            rail = _list_rail(raw, rows[kept[at[child_id]]]) if child.get("shape") in CALM_SHAPES else None
+            if rail:
+                wide, tall = parent["w"] / raw[5], parent["h"] / raw[6]
+                ends = tuple(
+                    round(base + (value - origin) * scale, 4)
+                    for value, base, origin, scale in zip(
+                        rail,
+                        (parent["x"], parent["y"]) * 2,
+                        (raw[0], raw[1]) * 2,
+                        (wide, tall) * 2,
+                        strict=True,
+                    )
+                )
+            else:
+                ends = _edge_ends(parent, child)
+            edge = dict(zip(("x1", "y1", "x2", "y2"), ends, strict=True))
             if child.get("color"):
                 edge["color"] = child["color"]
             edges.append(edge)
@@ -713,7 +867,7 @@ def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[d
 
 
 def _board_preview(
-    db: Session, board_id: int | None, palette: list[str] | None = None, rainbow: bool = False
+    db: Session, board_id: int | None, palette: list[str] | None = None, rainbow: bool = False, calm: bool = False
 ) -> tuple[list[dict], list[dict], float]:
     """Everything placed on one board, as a thumbnail: `(items, edges, aspect)`.
 
@@ -742,7 +896,7 @@ def _board_preview(
     #: sketch, which have no tree. Only map nodes ever claim a parent, so an
     #: ordinary board leaves `parent_of` empty and pays for nothing.
     owners: list[int | None] = [None] * len(rows)
-    object_rows, object_owners, parent_of, tree_parents, own_colors = _object_preview_rows(db, board_id)
+    object_rows, object_owners, parent_of, tree_parents, own_colors, topics = _object_preview_rows(db, board_id)
     rows += object_rows
     owners += object_owners
 
@@ -768,6 +922,13 @@ def _board_preview(
                 rows, owners, strict=True
             )
         ]
+        if calm:
+            rows = _calm_rows(rows, owners, tree_parents, topics)
+        #: A folded branch is one topic on the canvas, so it is one here: its topics keep the places they were
+        #: folded at, which the rest of the map has since moved over.
+        if away := _folded_away(topics, tree_parents):
+            shown = [i for i, owner in enumerate(owners) if owner not in away]
+            rows, owners = [rows[i] for i in shown], [owners[i] for i in shown]
 
     # Sample here rather than inside `_preview_items` so the edges can be
     # drawn against the *same* survivors: passing an already-sampled list
@@ -775,7 +936,7 @@ def _board_preview(
     # kept whole), so nothing about the items changes.
     kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
-    return items, _preview_edges(parent_of, owners, kept, items), _preview_aspect(rows, kept)
+    return items, _preview_edges(parent_of, owners, kept, items, rows), _preview_aspect(rows, kept)
 
 
 #: How many boards' thumbnails are remembered at once. The Library lists every
@@ -828,19 +989,15 @@ def _preview_fields(db: Session, board_id: int | None, stamps: list | None = Non
     #: The map's palette is in the key (decision 8): picking one changes the
     #: board's settings and no row on it, so a key of the rows alone would
     #: serve the old colours until something else on the board moved.
-    theme = _board_theme(whiteboard_repo.entry(db, board_id)) if board_id else {}
-    palette_name = theme.get("palette") or "classic"
-    rainbow = bool(theme.get("rainbow"))
-    key = (*_preview_fingerprint(db, board_id, stamps), palette_name, rainbow)
+    look, palette, rainbow, calm = _preview_look(whiteboard_repo.entry(db, board_id) if board_id else None)
+    key = (*_preview_fingerprint(db, board_id, stamps), look, rainbow)
     cached = _PREVIEW_CACHE.get(key)
     if cached is not None:
         PREVIEW_CACHE_STATS["hits"] += 1
         items, edges, aspect = cached
     else:
         PREVIEW_CACHE_STATS["misses"] += 1
-        items, edges, aspect = _board_preview(
-            db, board_id, MAP_BRANCH_PALETTES.get(palette_name, MAP_BRANCH_PALETTE), rainbow
-        )
+        items, edges, aspect = _board_preview(db, board_id, palette, rainbow, calm)
         _PREVIEW_CACHE.put(key, (items, edges, aspect))
     #: The default board has no id: its file is stored under 0, the id the client sends for it.
     stored = board_thumbs.stored_looks(deps.get_config().data_dir, board_id or DEFAULT_BOARD_THUMB_ID)
@@ -897,10 +1054,9 @@ def _thumb_writable(db: Session, board_id: int) -> None:
 
 def _current_thumb_fp(db: Session, board_id: int) -> str:
     entry = whiteboard_repo.entry(db, board_id) if board_id > 0 else None
-    theme = _board_theme(entry)
-    palette_name = theme.get("palette") or "classic"
+    look, _, rainbow, _ = _preview_look(entry)
     scope = board_id if board_id != DEFAULT_BOARD_THUMB_ID else None
-    return _thumb_fp(db, (*_preview_fingerprint(db, scope), palette_name, bool(theme.get("rainbow"))))
+    return _thumb_fp(db, (*_preview_fingerprint(db, scope), look, rainbow))
 
 
 def _tells_a_private_note(db: Session, board_id: int, fp: str) -> bool:

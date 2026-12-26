@@ -41,6 +41,7 @@ def test_on_hover_the_time_stays_and_nothing_lies_over_it() -> None:
 def test_the_kebab_takes_presses_at_rest_and_only_the_other_actions_wait_for_hover() -> None:
     strip = _rule(CSS_ROWS, "#reminder-groups .entry-actions")
     assert "opacity: 1;" in strip and "pointer-events" not in strip and "background" not in strip
-    #: L-ui-modernisation-605 drew Edit as well (the one primary action), so the ones that wait for hover are the buttons before it, never the kebab's `.menu-wrap`.
-    assert "#tab-reminders .entry-actions > button:not(:last-of-type) {\n  opacity: 0;" in CSS_ROWS
+    #: The buttons wait by the shared `.row-quick` (DESIGN.md, "At rest", 2026-12-26: Edit with them), never the kebab's `.menu-wrap`.
+    js = (Path(__file__).resolve().parent.parent / "frontend" / "js" / "shell-reminders.js").read_text(encoding="utf-8")
+    assert js.count('classList.add("row-quick")') == 1
     assert "#tab-reminders .entry-actions {\n  opacity: 0" not in CSS_ROWS

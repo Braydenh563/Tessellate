@@ -371,7 +371,7 @@ TAIL_TOPICS.extend(
                 "- Save a selection, a shape, a style, a sticky or text preset, a palette of its colours, or on a mind map a branch.\n"
                 "- Board, Save this board as a template keeps the whole board.\n"
                 "- New board then offers your templates beside the built-in ones.\n"
-                "- The library's ⋮ makes a new library, imports a library file and exports one.\n"
+                "- The library's ⋯ makes a new library, imports a library file and exports one.\n"
                 "- A placed item is a copy until you choose Update from the library or Place linked.\n"
                 "- Drag a tile you made, or a Layers row, onto the bin that shows to delete it (Undo brings it back).\n"
                 "## Agent and export\n- In Agent mode the assistant can search the library and place from it, draw shapes and frames, and move, edit or delete what is on a board, asking first.\n"
@@ -1475,8 +1475,8 @@ TAIL_TOPICS.extend(
                 "- A small diamond on a line means it has a reason. A link also has Edit reason, Two-way and Remove.\n"
                 "- Press a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
-                "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
-                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"
+                "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links.\n"
+                "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline, Subway, Galaxy or Brain.\n"
                 "- View, in Options, has Lines (Main lines or All lines), Shape (Organic, Clusters or Galaxy; Web only, dimmed elsewhere), Skin, Colour, Size and Match strength.\n"
                 "- Legend hides the key.\n"
                 "## The other sections\n- Show has Similar notes, People and places, Documents, Boards, Tags, Attachments, Goals, Reminders, Bookmarks, Recordings, Unwritten links and Hide unlinked.\n"
@@ -1680,7 +1680,7 @@ TAIL_TOPICS.extend(
                 "- A bar over the list shows the same notes as a Table with their properties, or lit on the graph. Sort lists each property too.\n"
                 "- The table's last row rolls up each column: Count, Sum, Min and Max, or Earliest and Latest for dates.\n"
                 "- On the graph, View, Colour, Note type paints each note by its type.\n"
-                "- A type's ⋮ in Note types has Colour, and Icon puts an emoji or icon beside its name."
+                "- A type's ⋯ in Note types has Colour, and Icon puts an emoji or icon beside its name."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },

@@ -71,7 +71,7 @@ def test_a_phones_page_picker_takes_most_of_its_row():
 def test_a_zoomed_layout_keeps_its_names_and_its_messages():
     """L-general-3132: 260px cut the category names at 200% text; a short window gave the notice the messages' room."""
     js = read("js/sidebar-resize.js")
-    assert "getComputedStyle(document.documentElement).fontSize) / 16" in js and "SIDEBAR_VIEWPORT_SHARE * textScale()" in js
+    assert "prefs.rootPx() / 16" in js and "SIDEBAR_VIEWPORT_SHARE * textScale()" in js
     assert "@media (max-width: 599.98px), (max-height: 499.98px)" in read("css/09-editor.css")
 
 

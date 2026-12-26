@@ -369,6 +369,7 @@ async def lan_watch(request: Request, since: int = -1, config: ConfigManager = D
         "serving": serving,
         "held": None if trust["open"] or not serving else trust,
         "pending": lantrust.pending(),
+        "in_use": serving and lanlive.in_use(),
         #: The status bar's LAN icon (INBOX 896): on, open, the reason it is
         #: closed, and a switched-off notice; the window waits here, so a
         #: network change reaches the icon within the watch's own beat.

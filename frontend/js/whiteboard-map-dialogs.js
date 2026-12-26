@@ -177,8 +177,9 @@ const WB_MAP_LEVEL_NAMES = ["the centre", "the main branches", "the sub-topics"]
 
 function wbMapThemeLevelRows(level) {
   const theme = wbMapTheme();
-  const preset = (WB_MAP_HIERARCHIES[theme.hierarchy] || WB_MAP_HIERARCHIES.classic)[level];
-  const presetName = { outline: "Outline", boxed: "Boxed", flat: "Flat" }[theme.hierarchy] || "Classic";
+  const name = wbMapLevelLooks.names(theme).hierarchy;
+  const preset = WB_MAP_HIERARCHIES[name][level];
+  const presetName = WB_MAP_THEME_GROUPS[0].fields.find((f) => f.key === "hierarchy").options.find(([v]) => v === name)[1];
   const own = theme.levels?.[String(level)] || {};
   const out = [];
   for (const field of WB_MAP_LEVEL_ROWS) {
@@ -224,7 +225,8 @@ function wbMapThemeRow(field) {
     //: `null`, not `""`: the empty option is "this map says nothing", and the
     //: endpoint reads a null as the field being dropped from the theme.
     return wbMapThemeDialog.row(field.label, wbMapThemeDialog.select(`${field.label}, for every topic on this map`, options,
-      String(theme[field.key] ?? ""), (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw })));
+      String(wbMapLevelLooks.names(theme)[field.key] ?? theme[field.key] ?? ""),
+      (raw) => wbMapSetTheme({ [field.key]: raw === "" ? null : field.number ? Number(raw) : raw })));
   }
   const checks = document.createElement("span");
   checks.className = "wb-fmt-buttons";

@@ -21,11 +21,7 @@
   // one-word category names.
   const SIDEBAR_DEFAULTS = { "chat-sidebar": 300, sidebar: 260, "doc-sidebar": 260, "skills-sidebar": 300 };
   //: Unsized widths grow with the text (L-general-3132); a dragged one stays in pixels.
-  //: Read once a task: read again after a fold's own writes, it laid the folded page out inside the press (36ms at 4x).
-  const textScale = () => {
-    if (!textScale.now) queueMicrotask(() => { textScale.now = 0; });
-    return (textScale.now ||= Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16) || 1);
-  };
+  const textScale = () => Math.max(1, prefs.rootPx() / 16);
   const sidebarDefault = (id) => Math.round((SIDEBAR_DEFAULTS[id] || 260) * textScale());
 
   function sidebarWidth(id) {

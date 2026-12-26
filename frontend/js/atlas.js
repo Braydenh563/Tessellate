@@ -1077,16 +1077,25 @@ function atlasFigure() {
 //: out of the viewport (`atl-off`, one observer for every figure) and
 //: while the tab is hidden (`data-atlas-hidden` on the root); the CSS
 //: pauses every animation under either.
+//: **A figure seen a moment ago is given two seconds to come back** (L-general-3601): the companion's far moves
+//: shrink it to nothing for under a second, and the class restyles its whole drawing (921 parts) each way.
 let atlasFigureObserver = null;
 function atlasWatchFigure(figure) {
   if (typeof IntersectionObserver !== "function") return;
   if (!atlasFigureObserver) {
     atlasFigureObserver = new IntersectionObserver((entries) => {
-      for (const e of entries) e.target.classList.toggle("atl-off", !e.isIntersecting);
+      for (const e of entries) atlasWatchFigure.seen(e.target, e.isIntersecting);
     });
   }
   atlasFigureObserver.observe(figure);
 }
+atlasWatchFigure.seen = (figure, seen) => {
+  clearTimeout(figure.atlasOffIn);
+  const off = () => figure.classList.toggle("atl-off", !seen);
+  if (seen || !figure.atlasSeen) off();
+  else figure.atlasOffIn = setTimeout(off, 2000);
+  figure.atlasSeen = seen;
+};
 //: **Nothing of Atlas runs behind the lock or in a hidden window** (Brief 34
 //: decision 7). The lock screen covers the page but left every loop running
 //: under it; `data-atlas-hidden` now stands for either, and the CSS and the

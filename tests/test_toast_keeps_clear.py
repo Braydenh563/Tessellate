@@ -77,7 +77,13 @@ const document = {{
   querySelectorAll: (sel) => (sel.includes(".note-edit-foot") ? [foot] : []),
 }};
 const addEventListener = () => {{}};
-const afterFrames = (fn) => fn();
+//: The frame, then the task after it: both run at once here.
+const afterFrames = (fn) => {{
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms) => (ms === undefined ? run() : real(run, ms));
+  fn();
+  globalThis.setTimeout = real;
+}};
 const innerHeight = 900;
 {script_file_text("toast-place.js")}
 window.toastPlace();
@@ -114,7 +120,13 @@ const document = {{
 const window = {{}};
 const innerWidth = 1920, innerHeight = 1080;
 const addEventListener = () => {{}};
-const afterFrames = (fn) => fn();
+//: The frame, then the task after it: both run at once here.
+const afterFrames = (fn) => {{
+  const real = globalThis.setTimeout;
+  globalThis.setTimeout = (run, ms) => (ms === undefined ? run() : real(run, ms));
+  fn();
+  globalThis.setTimeout = real;
+}};
 {script_file_text("toast-place.js")}
 window.toastPlace();
 console.log(JSON.stringify(asked));
