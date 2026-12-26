@@ -139,11 +139,19 @@ function wbMapThemedData(node) {
   const data = node?.data || {};
   const theme = wbMapTheme();
   const look = wbMapLevelLook(node);
+  const branch = node?._cross ? null : wbMapCache.lineById.get(node?.id);
   let merged = null;
-  //: The level first (decision 40): its own look, else its preset's. Then
+  //: The branch's line first (`branch_line`, L-mindmap-8501), for a line that says nothing of its own.
+  for (const field in branch) {
+    const own = data[field];
+    if ((own !== undefined && own !== null && own !== "") || (field === "edge_line" && data.edge_dashed)) continue;
+    if (!merged) merged = { ...data };
+    merged[field] = branch[field];
+  }
+  //: The level next (decision 40): its own look, else its preset's. Then
   //: the map-wide theme, for a field neither the topic nor its level set.
   for (const field in look) {
-    const own = data[field];
+    const own = (merged || data)[field];
     if (own !== undefined && own !== null && own !== "") continue;
     if (!merged) merged = { ...data };
     merged[field] = look[field];
@@ -247,8 +255,10 @@ const WB_MAP_HIERARCHIES = Object.freeze({
 //: `defer`/`cancelAll`: the map's one-shot timers and frames (a rename's focus, the typed-ahead
 //: editor, the study bar's focus), kept so a board switch cancels what the old map left in
 //: flight (`wbCancelBoardTimers`, audit 1028 B32). `frames` 0 is a timer, n a frame n deep.
+//: `lineById`: the line fields a topic takes from the nearest `branch_line` at or
+//: above it, empty on a map with none; `twigs`: the topics three or more steps out.
 const wbMapCache = {
-  levelById: new Map(), looksFor: null, looks: null, calm: false, boxed: null, accentInk: null, accentFor: null,
+  levelById: new Map(), lineById: new Map(), twigs: new Set(), looksFor: null, looks: null, calm: false, boxed: null, accentInk: null, accentFor: null,
   pending: new Set(),
   defer(fn, frames = 0) {
     let id = 0;
@@ -411,18 +421,41 @@ wbMapCache.part = function (node, name, create = true) {
 //: everything below is level 2.
 function wbMapLevels(index) {
   const levels = new Map();
+  const lines = new Map();
+  const twigs = new Set();
   index.roots.forEach((root, i) => {
     const kids = index.childrenOf.get(root.id) || [];
     const top = i === 0 || kids.length ? 0 : 2;
-    const walk = (node, level) => {
+    const walk = (node, depth, above) => {
       if (levels.has(node.id)) return;
-      levels.set(node.id, level);
-      for (const child of index.childrenOf.get(node.id) || []) walk(child, Math.min(2, level + 1));
+      levels.set(node.id, Math.min(2, depth));
+      if (depth > 2) twigs.add(node.id);
+      const line = node.data?.branch_line ? { ...above, ...wbMapLineWords(node.data.branch_line) } : above;
+      if (line) lines.set(node.id, line);
+      for (const child of index.childrenOf.get(node.id) || []) walk(child, depth + 1, line);
     };
-    walk(root, top);
+    walk(root, top, null);
   });
   wbMapCache.levelById = levels;
+  wbMapCache.lineById = lines;
+  wbMapCache.twigs = twigs;
   return levels;
+}
+
+//: The four fields a line has, and `branch_line`'s words as those fields.
+const WB_MAP_LINE_WORDS = Object.freeze({
+  edge_line: ["tapered", "even", "dotted", "dashed", "double", "hand"],
+  edge_style: ["curve", "elbow", "straight"],
+  edge_width: ["thin", "normal", "thick"],
+  edge_arrow: ["on", "off"],
+});
+
+function wbMapLineWords(said) {
+  const out = {};
+  for (const word of String(said || "").split(" ")) {
+    for (const field in WB_MAP_LINE_WORDS) if (WB_MAP_LINE_WORDS[field].includes(word)) out[field] = word;
+  }
+  return out;
 }
 
 function wbMapLevelOf(node) {
@@ -705,7 +738,10 @@ const WB_MAP_THEME_GROUPS = [
       { key: "edge_width", label: "Thickness", kind: "select", options: [
         ["", "Normal"], ["thin", "Thin"], ["thick", "Thick"],
       ] },
-      { label: "Pattern", kind: "checks", checks: [{ key: "edge_dashed", label: "Dashed" }] },
+      { key: "edge_line", label: "Style", kind: "select", options: [
+        ["", "As the shape draws"], ["tapered", "Tapered"], ["even", "Even"], ["dotted", "Dotted"],
+        ["dashed", "Dashed"], ["double", "Double"], ["hand", "Hand-drawn"],
+      ] },
       { key: "edge_arrow", label: "Arrowhead", kind: "select", options: [
         ["", "As the line draws"], ["on", "Always"], ["off", "Never"],
       ] },

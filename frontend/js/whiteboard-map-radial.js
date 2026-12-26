@@ -145,7 +145,8 @@ wbMapCrossLinkLook.built = function (parsed, source, target, index, colors, layo
   const sideOf = (f) => (!f ? null : f.y <= 0 ? "top" : f.y >= 1 ? "bottom" : f.x <= 0 ? "left" : f.x >= 1 ? "right" : null);
   const ghost = {
     ...target,
-    data: { edge_style: style, edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
+    _cross: true,
+    data: { edge_style: style, edge_line: style === "curve" ? "tapered" : "even", edge_from: sideOf(parsed.sourceAnchor), edge_to: sideOf(parsed.targetAnchor) },
   };
   const line = wbMapEdgePathD(source, ghost, layout);
   const round = wbMapLevelLooks.calm() && !ghost.data.edge_from && !ghost.data.edge_to
@@ -453,7 +454,7 @@ function wbMapRadialNode() {
 const WB_MAP_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "icon", "link", "edge_label",
   "edge_label_dx", "edge_label_dy", "edge_label_size", "edge_label_bold", "edge_label_color", "edge_label_chip",
-  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_dashed", "edge_width", "edge_arrow",
+  "shape", "core", "spine", "fill", "effect", "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
   //: The waypoint on the line (§12.1 item 5's third) belongs with the other
   //: four for the same reason: it is written from the line itself onto the
   //: node, and a branch copied without it comes out drawn differently from the
@@ -672,7 +673,7 @@ async function wbMapResetToBranch(id) {
 //: icon or bent its line would be pasting content.
 const WB_MAP_PASTE_STYLE_KEYS = [
   "color", "bold", "italic", "font_size", "align", "shape", "spine", "fill", "effect",
-  "edge_style", "edge_dashed", "edge_width", "edge_arrow",
+  "edge_style", "edge_line", "branch_line", "edge_dashed", "edge_width", "edge_arrow",
 ];
 
 //: A topic's look as a patch: every key, `null` where it says nothing, so a

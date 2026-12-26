@@ -9082,7 +9082,31 @@ Every other embed in this editor draws an *object* through the renderer
    "this connection is softer", while a cross-link is not part of the tree at
    all. Two dash patterns is how the two stay distinguishable. */
 .wb-map-edge.wb-map-edge-dashed {
-  stroke-dasharray: 3 4;
+  stroke-dasharray: 9 8;
+}
+
+/* The other line styles (L-mindmap-8501). Dots are round caps on a dash of no
+   length; the double line and the pen's are paths of their own, drawn thin. */
+.wb-map-edge.wb-map-edge-dotted {
+  stroke-dasharray: 0.01 8;
+  stroke-width: 4;
+}
+
+.wb-map-edge.wb-map-edge-main {
+  stroke-width: 4.5;
+}
+
+.wb-map-edge.wb-map-edge-double,
+.wb-map-edge.wb-map-edge-hand {
+  stroke-width: 1.6;
+}
+
+.wb-map-edge.wb-map-edge-thick:is(.wb-map-edge-double, .wb-map-edge-hand) {
+  stroke-width: 2.6;
+}
+
+.wb-map-edge.wb-map-edge-thin:is(.wb-map-edge-double, .wb-map-edge-hand) {
+  stroke-width: 1;
 }
 
 /* The Files row's reading, opened in place (see buildFileReadingSummary).

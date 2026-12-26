@@ -125,6 +125,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "shape": frozenset({"pill", "rect", "ellipse", "none", "circle", "hexagon", "diamond", "cloud", "chevron", "underline"}),
     "spine": frozenset({"dashed", "none", "solid"}),
     "edge_style": frozenset({"curve", "elbow", "straight"}),
+    "edge_line": frozenset({"tapered", "even", "dotted", "dashed", "double", "hand"}),
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
     "edge_arrow": frozenset({"on", "off"}),
@@ -855,7 +856,19 @@ class WhiteboardObjectData(BaseModel):
     #: is what an unset value means, so a map made before these existed draws
     #: exactly as it did.
     edge_style: str | None = Field(default=None, pattern="^(curve|elbow|straight)$")
+    #: **The line's style** (L-mindmap-8501), and what an older map's
+    #: `edge_dashed` is read as when this says nothing.
+    edge_line: str | None = Field(default=None, pattern="^(tapered|even|dotted|dashed|double|hand)$")
     edge_dashed: bool | None = None
+    #: **The style of every line in this topic's branch**, its own included:
+    #: the words of the four fields a line has, in any order ("elbow dotted").
+    #: One string, so it is one Undo step and rides whole in every export.
+    branch_line: str | None = Field(
+        default=None,
+        max_length=60,
+        pattern="^(curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)"
+        "( (curve|elbow|straight|tapered|even|dotted|dashed|double|hand|thin|normal|thick|on|off)){0,3}$",
+    )
     #: **How heavy that line is, and whether it ends in a head**
     #: (MINDMAP_PLAN.md item 177: "connection line styles: per-branch
     #: thickness, dash and arrowhead, managed from the map strip rather than

@@ -404,7 +404,7 @@
       el._wbMoved = true;
       // The visible path is the ribbon where the edge has one; the hit twin is
       // always the centreline, which is what a person is actually pointing at.
-      el.setAttribute("d", wbMapEdgeIsRibbon(child) ? wbMapRibbonD(parent, child, layout) : d);
+      el.setAttribute("d", wbMapRibbonD.drawn(parent, child, layout, d));
       if (el._wbHitTwin) el._wbHitTwin.setAttribute("d", d);
       if (el._wbEnds) wbMapPlaceEdgeEnds(el, wbMapEdgeEndPoints(parent, child, layout));
       if (el._wbHandle) {
@@ -614,14 +614,14 @@
   //: or that test fails. Cheaper than the geometry by a factor of thirty, which
   //: is the whole of why it exists.
   function wbMapEdgeKey(parent, child, layout, colors) {
-    //: The calm look's ribbon is heavier on a main branch (`WB_MAP_RIBBON_CALM`).
-    const calm = wbMapLevelLooks.calm() ? wbMapLevelOf(child) === 1 : "";
+    //: The calm look's ribbon goes by the topic's step out (`WB_MAP_RIBBON_CALM`).
+    const calm = `${wbMapLevelLooks.calm()}${wbMapRibbonD.step(child)}`;
     const p = wbMapNodeSize(parent);
     const c = wbMapNodeSize(child);
     const themed = wbMapThemedData(child);
     const own = child.data || WB_MAP_NO_THEME;
     return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|` +
-      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
+      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_line}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
       `${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|` +
       `${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}|${calm}`;
   }
@@ -644,7 +644,9 @@
     if (ribbon) classes.push("wb-map-edge-ribbon");
     else {
       const themedEdge = wbMapThemedData(child);
-      if (themedEdge.edge_dashed) classes.push("wb-map-edge-dashed");
+      const style = wbMapRibbonD.line(child);
+      if (style !== "even") classes.push(`wb-map-edge-${style}`);
+      else if (themedEdge.edge_line && wbMapRibbonD.step(child) === "main") classes.push("wb-map-edge-main");
       const width = wbMapDrawn(themedEdge, "edge_width");
       if (width) classes.push(`wb-map-edge-${width}`);
       if (!wbMapEdgeHasArrow(child)) classes.push("wb-map-edge-headless");
@@ -655,7 +657,7 @@
     //: line it is supposed to catch.
     const line = wbMapEdgePathD(parent, child, layout);
     const className = classes.join(" ");
-    const d = ribbon ? wbMapRibbonD(parent, child, layout) : line;
+    const d = wbMapRibbonD.drawn(parent, child, layout, line);
     const grip = wbMapEdgeHandlePoint(parent, child, layout);
     const ends = wbMapEdgeEndPoints(parent, child, layout);
     const colour = colors.get(child.id) || "";

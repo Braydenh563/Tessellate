@@ -307,23 +307,6 @@
       renderWhiteboardNow();
       wbSyncMapFill(node);
     });
-    //: The line into the selected topic (item 177). All three re-render the
-    //: board rather than only the node, the way the link ring's own slots do: an
-    //: edge belongs to two nodes and is drawn in the shared `.wb-map-edges`
-    //: layer, so repainting one node cannot redraw it.
-    $("wb-map-edge-width")?.addEventListener("change", async (e) => {
-      if (wbMapStripSyncing) return;
-      const node = wbSelectedMapNode();
-      if (!node) return;
-      await wbMapSetNodeStyle(node, { edge_width: e.target.value || null });
-      renderWhiteboardNow();
-    });
-    $("wb-map-edge-dashed")?.addEventListener("click", async () => {
-      const node = wbSelectedMapNode();
-      if (!node) return;
-      await wbMapSetNodeStyle(node, { edge_dashed: wbMapToggleValue(node, "edge_dashed") });
-      renderWhiteboardNow();
-    });
     //: The label's look on that line (the board connector's four: size, colour,
     //: bold, chip), written beside `edge_label` and painted by `wbRenderMapEdges`.
     const labelLook = async (patch) => {
@@ -340,30 +323,6 @@
     for (const [id, key] of [["wb-map-label-bold", "edge_label_bold"], ["wb-map-label-chip", "edge_label_chip"]]) {
       $(id)?.addEventListener("click", (e) => labelLook({ [key]: e.currentTarget.getAttribute("aria-pressed") === "true" ? null : true }));
     }
-    $("wb-map-edge-arrow")?.addEventListener("click", async () => {
-      const node = wbSelectedMapNode();
-      if (!node) return;
-      //: Stored only when it differs from what this line would draw anyway, so
-      //: a map does not fill up with fields pinning every branch to today's
-      //: default: a ribbon has no head and a plain stroke has one.
-      const want = !wbMapEdgeHasArrow(node);
-      const fallback = !wbMapEdgeIsRibbon(node);
-      await wbMapSetNodeStyle(node, {
-        edge_arrow: want === fallback ? null : (want ? "on" : "off"),
-      });
-      renderWhiteboardNow();
-    });
-    //: The line's shape, from the link ring (§12.5). `curve` is stored as no
-    //: value at all, the way the strip's "M" is: the default has to stay the
-    //: default, or a map full of nodes pinned to "curve" would stop following a
-    //: later change to how a map draws.
-    $("wb-map-edge-shape")?.addEventListener("change", async (e) => {
-      if (wbMapStripSyncing) return;
-      const node = wbSelectedMapNode();
-      if (!node) return;
-      await wbMapSetNodeStyle(node, { edge_style: e.target.value || null });
-      renderWhiteboardNow();
-    });
     //: Back to the branch, from the node ring (§12.5): it drops every choice the
     //: rest of this strip makes, so it is the last control in it.
     $("wb-map-reset")?.addEventListener("click", () => {

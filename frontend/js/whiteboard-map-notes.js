@@ -461,10 +461,9 @@
   const WB_MAP_RIBBON_STEPS = 24;
   const WB_MAP_RIBBON_WIDE = 6.5;
   const WB_MAP_RIBBON_THIN = 2;
-  //: The calm look's ends (decision 49): eight main branches at the wide end
-  //: above, thickened, met at the centre as one rope. A branch is still
-  //: heavier than what grows from it, by less.
-  const WB_MAP_RIBBON_CALM = Object.freeze({ main: [3.5, 2], rest: [2, 1.75] });
+  //: The calm look's ends, trunk to twig (L-mindmap-8500): each level starts
+  //: near the width the one above it ended at, so the whole branch is one taper.
+  const WB_MAP_RIBBON_CALM = Object.freeze({ main: [9, 3.6], rest: [4.6, 1.9], twig: [2.8, 1.4] });
 
   //: **Per-branch thickness** (MINDMAP_PLAN.md item 177, "connection line
   //: styles: per-branch thickness, dash and arrowhead"). A multiplier rather
@@ -494,11 +493,120 @@
   //: whichever default applies, so the strip's toggle can add a head to a
   //: ribbon and take one off a straight line.
   function wbMapEdgeHasArrow(child) {
-    const set = wbMapThemedData(child).edge_arrow;
-    if (set === "on") return true;
-    if (set === "off") return false;
-    return !wbMapEdgeIsRibbon(child);
+    const themed = wbMapThemedData(child);
+    if (themed.edge_arrow === "on") return true;
+    if (themed.edge_arrow === "off") return false;
+    //: A style somebody picked is drawn as its small drawing shows it: no head.
+    return !themed.edge_line && !wbMapEdgeIsRibbon(child);
   }
+
+  //: **Which of the six styles a line is drawn in** (L-mindmap-8501). Unsaid,
+  //: the curve tapers and the elbow and straight lines are even, as every map
+  //: made before the styles draws them; `edge_dashed` is those maps' own word.
+  function wbMapEdgeLine(child) {
+    const themed = wbMapThemedData(child);
+    const own = child.data || {};
+    if (own.edge_dashed && !own.edge_line) return "dashed";
+    if (themed.edge_line) return themed.edge_line;
+    if (themed.edge_dashed) return "dashed";
+    return wbMapEdgeStyle(child) === "curve" ? "tapered" : "even";
+  }
+
+  //: A drawn line as points: the path strings `wbMapEdgePathD` writes, whose
+  //: only letters are M, L, Q and C.
+  function wbMapLinePoints(d) {
+    const out = [];
+    for (const [, letter, rest] of d.matchAll(/([MLQC])([^MLQC]*)/g)) {
+      const n = rest.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number);
+      const last = out[out.length - 1];
+      if (letter === "M" || letter === "L") {
+        for (let i = 0; i + 1 < n.length; i += 2) out.push([n[i], n[i + 1]]);
+        continue;
+      }
+      const [c0, c1, end] = letter === "C" ? [[n[0], n[1]], [n[2], n[3]], [n[4], n[5]]]
+        : [[(last[0] + 2 * n[0]) / 3, (last[1] + 2 * n[1]) / 3], [(n[2] + 2 * n[0]) / 3, (n[3] + 2 * n[1]) / 3], [n[2], n[3]]];
+      const at = ([x, y]) => ({ x, y });
+      const steps = letter === "C" ? 24 : 6;
+      for (let i = 1; i <= steps; i += 1) {
+        const p = wbMapCubicAt(i / steps, at(last), at(c0), at(c1), at(end));
+        out.push([p.x, p.y]);
+      }
+    }
+    return out.filter((p, i) => !i || Math.hypot(p[0] - out[i - 1][0], p[1] - out[i - 1][1]) > 0.01);
+  }
+
+  //: The points pushed out by `half(t)`, t the share of the length walked. A
+  //: corner is mitred, so the two sides of an elbow stay parallel round it.
+  function wbMapLineOffset(points, half) {
+    const lengths = [0];
+    for (let i = 1; i < points.length; i += 1) {
+      lengths.push(lengths[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+    }
+    const total = lengths[lengths.length - 1] || 1;
+    const normal = (a, b) => {
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+    };
+    return points.map((p, i) => {
+      const n0 = normal(points[Math.max(0, i - 1)], points[Math.max(1, i)] || p);
+      const n1 = i + 1 < points.length ? normal(p, points[i + 1]) : n0;
+      const bend = Math.max(0.35, (1 + n0[0] * n1[0] + n0[1] * n1[1]) / 2);
+      const by = half(lengths[i] / total) / bend / 2;
+      return [p[0] + (n0[0] + n1[0]) * by, p[1] + (n0[1] + n1[1]) * by];
+    });
+  }
+
+  const wbMapPoint = (p) => `${wbMapTenth(p[0])} ${wbMapTenth(p[1])}`;
+  const wbMapPolyline = (points) => `M${points.map(wbMapPoint).join("L")}`;
+
+  //: Two thin lines side by side, along whatever shape the line has.
+  function wbMapDoubleD(d, weight) {
+    const points = wbMapLinePoints(d);
+    return [1, -1].map((side) => wbMapPolyline(wbMapLineOffset(points, () => side * 2.2 * weight))).join("");
+  }
+
+  //: A pen's line: two passes that wander a little off the true one and meet it
+  //: at both ends. The wander comes from the topic's id, never from chance, so a
+  //: line looks the same on every render, in every export and while dragged.
+  function wbMapHandD(d, seed) {
+    const points = wbMapLinePoints(d);
+    const run = points.reduce((sum, p, i) => sum + (i ? Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1]) : 0), 0);
+    const waves = Math.max(2, Math.round(run / 34));
+    const pass = (n) => {
+      const noise = (i) => {
+        const v = Math.sin((seed + 1) * 12.9898 + (i + n * 41) * 78.233) * 43758.5453;
+        return (v - Math.floor(v)) * 2 - 1;
+      };
+      const wander = (t) => {
+        const at = t * waves;
+        const i = Math.floor(at);
+        const f = at - i;
+        const ease = f * f * (3 - 2 * f);
+        return (noise(i) * (1 - ease) + noise(i + 1) * ease) * 2.4 * Math.min(1, t * 8, (1 - t) * 8);
+      };
+      const dense = [];
+      points.forEach((p, i) => {
+        const q = points[i - 1];
+        const cuts = q ? Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 9) : 0;
+        for (let k = 1; k < cuts; k += 1) dense.push([q[0] + (p[0] - q[0]) * k / cuts, q[1] + (p[1] - q[1]) * k / cuts]);
+        dense.push(p);
+      });
+      const moved = wbMapLineOffset(dense, wander);
+      return `M${wbMapPoint(moved[0])}${wbMapSmoothThrough(moved, wbMapPoint)}`;
+    };
+    return pass(0) + pass(1);
+  }
+
+  //: The visible path of one line: `line` is its centre, as `wbMapEdgePathD` gives it.
+  function wbMapEdgeDrawnD(parent, child, layout, line) {
+    const style = wbMapEdgeLine(child);
+    if (style === "tapered") return wbMapRibbonD(parent, child, layout, line);
+    if (style === "double") return wbMapDoubleD(line, wbMapEdgeWeight(child));
+    return style === "hand" ? wbMapHandD(line, Number(child.id) || 0) : line;
+  }
+
+  //: Which step of the taper a line is: a main branch, what grows from it, or a twig.
+  const wbMapEdgeStep = (child) => (child._cross ? "twig" : wbMapLevelOf(child) === 1 ? "main" : wbMapCache.twigs.has(child.id) ? "twig" : "rest");
 
   function wbMapCubicAt(t, p0, c0, c1, p1) {
     const u = 1 - t;
@@ -512,7 +620,7 @@
     return { x, y, dx, dy };
   }
 
-  function wbMapRibbonD(parent, child, layout) {
+  function wbMapRibbonD(parent, child, layout, line = "") {
     const a = wbMapEdgeAnchors(parent, child, layout);
     //: The same four points the stroked curve is drawn from, waypoint and all
     //: (`wbMapEdgeCubic`): a ribbon that ignored the bend would be the default
@@ -530,8 +638,16 @@
     const left = [];
     const right = [];
     const [wideEnd, thinEnd] = !wbMapLevelLooks.calm() ? [WB_MAP_RIBBON_WIDE, WB_MAP_RIBBON_THIN]
-      : WB_MAP_RIBBON_CALM[wbMapLevelOf(child) === 1 ? "main" : "rest"];
-    const halfAt = (t) => weight * (thinEnd + (wideEnd - thinEnd) * (1 - t) * (1 - t)) / 2;
+      : WB_MAP_RIBBON_CALM[wbMapEdgeStep(child)];
+    const halfAt = (t) => weight * (thinEnd + (wideEnd - thinEnd) * (1 - t) * Math.sqrt(1 - t)) / 2;
+    if (wbMapEdgeStyle(child) !== "curve") {
+      const points = wbMapLinePoints(line || wbMapEdgePathD(parent, child, layout));
+      const back = wbMapLineOffset(points, (t) => -halfAt(t)).reverse();
+      const end = points[points.length - 1];
+      const from = points[points.length - 2] || end;
+      const head = !arrow ? "" : wbMapArrowTip(from, end, Math.max(halfAt(1) * 2.4, 3.4 * weight));
+      return `${wbMapPolyline(wbMapLineOffset(points, halfAt))}${head}L${back.map(wbMapPoint).join("L")}Z`;
+    }
     //: More samples on a longer branch (INBOX 609): one per 40 units of chord
     //: past the 24 a short branch has always had, so the spline below is never
     //: asked to bridge a long stretch of a changing width on two points.
@@ -569,6 +685,14 @@
     right.reverse();
     const back = `L${at(right[0])}${wbMapSmoothThrough(right, at)}`;
     return `${forward}${point}${back}Z`;
+  }
+
+  //: The barbs and tip of a ribbon with corners, its head turned to its last run.
+  function wbMapArrowTip(from, end, wide) {
+    const length = Math.hypot(end[0] - from[0], end[1] - from[1]) || 1;
+    const [ux, uy] = [(end[0] - from[0]) / length, (end[1] - from[1]) / length];
+    const [bx, by] = [end[0] - ux * wide * 2, end[1] - uy * wide * 2];
+    return [0, 1, 2].map((i) => `L${wbMapPoint(i === 1 ? end : [bx - uy * wide * (1 - i), by + ux * wide * (1 - i)])}`).join("");
   }
 
   //: **Each side of a ribbon is a curve, not a polyline** (INBOX 609: "on
@@ -623,8 +747,10 @@
   //: a ribbon painted with a stroke rule is a blob, and a stroke painted with a
   //: fill rule is invisible.
   function wbMapEdgeIsRibbon(child) {
-    const themed = wbMapThemedData(child);
-    return (themed.edge_style || WB_MAP_LAYOUT_EDGE[child._bl || wbMapLayout()] || "curve") === "curve" && !themed.edge_dashed;
+    return wbMapEdgeLine(child) === "tapered";
   }
+  wbMapRibbonD.drawn = wbMapEdgeDrawnD;
+  wbMapRibbonD.line = wbMapEdgeLine;
+  wbMapRibbonD.step = wbMapEdgeStep;
   Object.assign(window, { wbMapEdgeWeight, wbMapEdgeHasArrow, wbMapCubicAt, wbMapRibbonD, wbMapEdgeIsRibbon });
 })();

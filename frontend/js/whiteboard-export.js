@@ -388,6 +388,7 @@
           clone.setAttribute("stroke", wbExportColour(look.stroke) || "none");
           clone.setAttribute("stroke-width", look.strokeWidth || "1");
           if (look.fillOpacity && look.fillOpacity !== "1") clone.setAttribute("fill-opacity", look.fillOpacity);
+          for (const cap of ["linecap", "linejoin"]) clone.setAttribute(`stroke-${cap}`, look.getPropertyValue(`stroke-${cap}`));
           if (look.strokeDasharray && look.strokeDasharray !== "none") clone.setAttribute("stroke-dasharray", look.strokeDasharray);
           if (el.tagName === "text") {
             clone.setAttribute("font-size", look.fontSize);
