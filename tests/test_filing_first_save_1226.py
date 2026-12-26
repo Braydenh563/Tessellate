@@ -66,7 +66,8 @@ def test_after_an_unlock_they_are_read_before_the_tidy_warm_up(client, monkeypat
     from tessellate.api import app as application
     from tessellate.core import afterunlock
 
-    assert client.post("/auth/setup", json={"password": "first-pass"}).status_code == 200
+    made = client.post("/auth/setup", json={"password": "first-pass"})
+    assert made.status_code == 200
     ran, done = [], threading.Event()
     monkeypatch.setattr(afterunlock, "SETTLE_SECONDS", 0)
     monkeypatch.setattr(afterunlock, "QUIET_SECONDS", 0)
@@ -76,6 +77,7 @@ def test_after_an_unlock_they_are_read_before_the_tidy_warm_up(client, monkeypat
     for quiet in ("_warm_search_at_launch", "_startup_maintenance"):
         monkeypatch.setattr(application, quiet, lambda: None)
     with TestClient(application.create_app()) as started:
-        assert started.post("/auth/unlock", json={"password": "first-pass"}).status_code == 200
+        opened = started.post("/auth/unlock", json={"password": "first-pass"})
+        assert opened.status_code == 200
         assert done.wait(10)
     assert ran == ["filing", "contacts", "tidy"]

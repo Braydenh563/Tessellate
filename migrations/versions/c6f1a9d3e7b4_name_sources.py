@@ -3,7 +3,7 @@
 Additive only. NULL is "not known", which is what every row from before has, and such a row is kept.
 
 Revision ID: c6f1a9d3e7b4
-Revises: b3d8f1a6c2e4
+Revises: c9e4a7b2f5d8
 Create Date: 2026-12-26
 
 """
@@ -16,7 +16,7 @@ import sqlalchemy as sa
 # revision identifiers, used by Alembic (read by attribute name; see the baseline migration).
 __all__ = ["revision", "down_revision", "branch_labels", "depends_on"]
 revision: str = "c6f1a9d3e7b4"
-down_revision: Union[str, Sequence[str], None] = "b3d8f1a6c2e4"
+down_revision: Union[str, Sequence[str], None] = "c9e4a7b2f5d8"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

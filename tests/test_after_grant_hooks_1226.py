@@ -1,4 +1,6 @@
-"""Every after-grant step is registered by the time the app answers: with its routes included lazily, one registered
+"""Source text: the list of modules that register a step is read from the source, so a new one cannot be left out.
+
+Every after-grant step is registered by the time the app answers: with its routes included lazily, one registered
 by a route module's import was not there for an unlock in the first moments, and was skipped for that run."""
 
 from __future__ import annotations
