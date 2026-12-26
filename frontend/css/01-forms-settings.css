@@ -500,6 +500,22 @@ button:disabled {
      busy. A control that is working says so itself. */
   cursor: default;
 }
+/* **A plain icon button: a glyph, no fill, no edge, muted until the pointer
+   comes** (the owner, 2026-09-27: the grey icon squares were half of the
+   "silver" report). No heavier than `button` and right after it, so a kind
+   (`.ghost`, `.status-item`, `.wb-tool`, `.seg button`, the next one) says
+   what it is in its own rule and is added to no list here. Two icon buttons
+   stay filled: the surface's one action (`.icon-primary`: Send, INBOX 286)
+   and a chosen one (`.active`). */
+button:where(:is(.icon-only, .icon-button):not(.icon-primary, .active)) {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+button:where(:hover, :focus-visible, :has(:focus-visible)):where(:is(.icon-only, .icon-button):not(.icon-primary, .active, :disabled)) {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
 /* Reported: "control elements and buttons feel more like just shapes with
    text in them, rather than proper official buttons", traced to `.ghost`,
    the class nearly every toolbar/toggle button in the app uses. Its old

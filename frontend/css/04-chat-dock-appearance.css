@@ -5479,19 +5479,6 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   align-items: center;
 }
 
-/* A formatting toolbar's icon buttons are flat like its text buttons (B, I,
-   List, Task): `.icon-only` carries the tonal ground everywhere else, so in
-   the note composer's toolbar Highlight, Remove highlight and Link looked
-   pressed while nothing was on (2026-09-24 polish pass, measured
-   rgba(255,255,255,0.16) on three of twelve). The hover and pressed states
-   still fill them. Scoped by the two tab ids because
-   07-whiteboard-misc.css's generic icon-only ground carries eight
-   :not()s, which outrank a class-only selector. */
-:is(#tab-notes, #tab-documents) .doc-toolbar button.icon-only:not(:hover):not(:focus-visible):not([aria-pressed="true"]):not(.active) {
-  background: transparent;
-  border-color: transparent;
-}
-
 /* A setting's words wrap before its control does (the owner, with a
    screenshot: the Corner companion row put its select on a line of its own
    under a long description). The label column takes the slack and shrinks

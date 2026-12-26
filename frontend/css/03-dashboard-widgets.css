@@ -356,6 +356,10 @@
   font-weight: 500;
   padding: var(--space-1) var(--space-5);
 }
+/* A glyph half keeps the pixel its edge took, so it is as wide as its neighbours. */
+.seg > button:where(.icon-only, .icon-button):where(:not(.ghost, .active)) {
+  border: 1px solid transparent;
+}
 
 /* **One label size for a choice control, and it was three.** `.seg button`
    sets no `font-size`, so each strip inherited whatever its surroundings
@@ -3476,7 +3480,6 @@ button.answer-figure-open {
 
 .graph-zoom .graph-zoom-btn {
   border-radius: var(--radius-in-md);
-  border: none;
   box-shadow: none;
   margin: 0;
 }

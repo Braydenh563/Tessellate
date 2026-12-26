@@ -268,6 +268,9 @@ button.wb-export-format:disabled {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
+.wb-present-split #wb-present-more:where(:not(.ghost)) {
+  border-color: transparent;
+}
 /* An empty board's Present is a plain button (`ghost`): filled too, its words were blue on blue. */
 .wb-topbar :is(button#wb-present-btn, button#wb-present-more):not(.ghost) {
   background: var(--button-ground);
@@ -440,39 +443,6 @@ button.wb-export-format:disabled {
    others have stopped resting filled. */
 .whiteboard-floating-panel button.ghost:disabled {
   background: none;
-  border-color: transparent;
-}
-/* And its hover, which it never had (INBOX 405): every one of these took its
-   hover from `button:hover`'s brightness filter, so with the filter gone the
-   graph's zoom buttons measured the same colour hovered as at rest. One step
-   up the same tonal pair `.ghost` uses. The document toolbar paints its own
-   (below), so it is left to it. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):hover:not(:disabled),
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary):not(.doc-toolbar *):is(:focus-visible, :has(:focus-visible)):not(:disabled) {
-  background: var(--ghost-btn-bg);
-  color: var(--ink);
-}
-/* **The `.seg button` exclusion the comment above promised and the selector
-   never delivered.** It cannot be written as another `:not()` there: the
-   class is on the *parent*, so it is this override instead, and it took a
-   report to notice: "can you make the notes view mode look joined?"
-   Measured in dark mode before the fix, the notes list/cards toggle had an
-   inactive button at `rgba(255,255,255,0.14)` with a `0.22` border sitting
-   on a segment container of `rgba(255,255,255,0.07)`, the button's own
-   ground was *stronger than the group's*, so the two buttons read as two
-   separate pills rather than one control with a selected half. Exactly the
-   failure the rule above spends three paragraphs promising to avoid.
-   The `:not()` chain is repeated verbatim rather than shortened, and that
-   is not copy-paste: the rule above is (0,5,1), so a tidy
-   `.seg > button.icon-only:not(.active)` at (0,3,1) loses to it and changes
-   nothing: measured, the fill was still there. Matching the chain puts
-   this at (0,6,1), which also keeps it above `.seg button.active`'s own
-   fill, the state this control exists to show. */
-.seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool),
-.seg > button.icon-button:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
-  background: transparent;
   border-color: transparent;
 }
 /* --- Phase 5: the three things a map says about itself ---------------------
@@ -1066,23 +1036,6 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    makes one marker serve every colour without a marker per branch. */
 #wb-map-arrow path {
   fill: context-stroke;
-}
-
-/* **A view toggle's resting half is empty** (the owner, 2026-09-24: the list
-   and cards toggles in Notes and the Library "dont have a clear active
-   state on the default view"). Measured: the resting button carried
-   `--ghost-btn-bg` (12% ink) beside a selected one at 11% ink, the two
-   halves the same grey. 07's rule meant to clear it lost to a later ground;
-   restated here one step stronger, with the hover ground it was missing. */
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool) {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-}
-
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):hover,
-:root .seg > button.icon-only:not(.active):not(.ghost):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg);
 }
 
 /* --- the board's bar takes the floor of the whole touch band, not just 600 --

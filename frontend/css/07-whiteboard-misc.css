@@ -3464,61 +3464,11 @@ input[type="url"]:hover:not(:focus) {
    not actually raise. Hover and focus already answer it on demand. So the
    rule is: a *lone* control with no ground gets one; a control that is one
    of a labelled set, where selection is carried by fill, does not. */
-/* A bare icon button gets a surface, but only when it is a *lone* control,
-   by the rule stated just above. The exclusions are not cosmetic tidying;
-   each is a strip that was reported broken by this rule in its blanket form:
-   - `.status-item` is the bottom status bar. Its icons are a quiet row of
-     glanced-at affordances behind a `backdrop-filter`, and giving each one a
-     grey ground turned a thin bar into eight boxes ("the changes you made to
-     break the bottom status bar icons").
-   - `.tool-btn` / `.wb-tool` are the whiteboard's toolbars, which already
-     carry their own selected/unselected states.
-   - `.seg button` is a segmented control: the segment fill *is* the state.
-   In every one of these the control lives inside a bordered, grouped strip
-   that already says "these are buttons", and a per-item ground both competes
-   with the group's own selection fill and doubles the visual weight of a bar
-   that is meant to sit quietly under the app. */
-/*: `.graph-popup-tool-primary` is the fourth name on this list, and it is
-   here rather than in a rule of its own for the reason the list exists.
-   GRAPH_PLAN Phase 6 asks the graph node panel's toolbar for one filled
-   control (Open), and `smallButton(..., ghost=false)` is how the app says
-   "filled" everywhere else: it was not enough, because this rule is six
-   classes deep and no readable selector naming that button could outrank
-   it. Measured on the running panel, Open rendered identical to its eight
-   neighbours, which is the shape CLAUDE.md warns about: the markup said one
-   filled button and the pixels said none. Named here, it falls through to
-   the base `button` recipe, the app's real filled tier, rather than to a
-   fourth button colour invented for one control. */
-/*: `.icon-primary` is the fifth name, and it is the general one the fourth
-   should have been. INBOX 286, the owner: "the send and stop button in the
-   atlas guide panel looks disabled." Measured on the running panel with a
-   model connected: `#help-chat-send` was not disabled at all (`disabled`
-   false, opacity 1), it was painted `rgba(31, 36, 48, 0.12)` by this rule,
-   while the Chat tab's own Send, which carries no class and so falls through
-   to the base `button` recipe, was the accent fill. A composer's one action
-   drawn in the tonal tier beside a full-strength field reads as a control
-   that cannot be pressed, which is exactly the report.
-   `.graph-popup-tool-primary` above is the same fault fixed once for one
-   button; naming the intent rather than the place means the next surface
-   that needs its icon-only primary to look primary says so instead of
-   adding a sixth exception. */
-button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary),
-button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(.graph-popup-tool-primary):not(.icon-primary) {
-  /* A ghost, like `.ghost.icon-only` (01-forms-settings.css, the owner
-     2026-09-27: the grey icon squares were half of the "silver" report):
-     no fill, no edge, the glyph in the muted ink until the pointer comes. */
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--muted);
-}
-
 /* The summary selectors below also carry the `.fold-summary` exclusion of the disclosure rule further
    down (`summary:not(...):not(.fold-summary, ...)`): without it that rule ties them on weight, wins on
    order and draws the strip's menu opener as a filled pill (Capture's "More", the owner: "looks out of
    place"; at rest fill 0.10 and a 0.4 white rim beside buttons with neither). */
-.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool) {
+.doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
   padding: var(--space-1) var(--space-2);
   background: none;
   border: 1px solid transparent;
@@ -3533,11 +3483,7 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
    05-sidebars-themes.css. */
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):hover,
 .doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary):focus-visible,
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):hover,
-.doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary),
-.doc-toolbar button.icon-only:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)),
-.doc-toolbar button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):is(:focus-visible, :has(:focus-visible)) {
+.doc-toolbar .doc-toolbar-menu[open] > summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {
   background: var(--ghost-btn-bg);
   border-color: transparent;
   color: var(--ink);

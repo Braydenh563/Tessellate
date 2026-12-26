@@ -80,3 +80,17 @@ def test_the_library_sheet_needs_no_exclusion_chain():
     has to lose to another stands above it."""
     css = next(p for p in CSS_FILES if p.name == "library-lazy.css").read_text(encoding="utf-8")
     assert css.count(":where(:not(") == 0
+
+
+def test_a_new_kind_of_icon_button_is_added_to_no_list():
+    """What a plain icon button looks like was `button.icon-only` less six named kinds, spelled in four sheets, and a
+    new kind had to be added to each. It is one rule as light as `button` (01-forms-settings.css): a kind's own rule
+    wins. The kinds that keep their fill are the two that rule names."""
+    kinds = re.compile(r":not\([^)]*\.(status-item|wb-tool|tool-btn|graph-popup-tool-primary)\b")
+    listed = [
+        f"{p.name}: {sel.strip()[:120]}"
+        for p in CSS_FILES
+        for sel in re.findall(r"[^{};]*\{", re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S))
+        if re.search(r"\.icon-(only|button)", sel) and kinds.search(sel)
+    ]
+    assert listed == []

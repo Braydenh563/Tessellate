@@ -1211,17 +1211,10 @@ body.graph-fullscreen-on .sidebar-panel {
      shadow for all of them (03-dashboard-widgets.css). Each button used to
      draw its own glass edge, shadow and 12px blur, three blurred layers
      stacked inside a fourth. */
-  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
   box-shadow: none;
   transition: background var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
-}
-.graph-zoom-btn:is(:hover, :focus-visible),
-.graph-zoom-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg-hover);
 }
 #graph-empty {
   position: absolute;
@@ -2257,8 +2250,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
   border-color: var(--control-edge);
 }
 :root[data-contrast="on"] button.ghost,
-:root[data-contrast="on"] button.icon-only:not(.active),
-:root[data-contrast="on"] button.icon-button:not(.active) {
+:root[data-contrast="on"] button:where(.icon-only, .icon-button):is(.ghost, .status-item):not(.active) {
   border-color: var(--ghost-btn-border);
 }
 :root[data-contrast="on"] button.ghost:hover,

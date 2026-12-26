@@ -2487,6 +2487,10 @@ body.resizing-sidebar {
   cursor: pointer;
   border-radius: var(--radius-md);
 }
+.doc-toolbar button:is(.icon-only, .icon-button):where(:not(.ghost, .active)) {
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+}
 /* **The bar recipe's own hover, not an accent one.** consistency.md item 3
    listed this strip as the last surface off `.dock > * > button.ghost`
    (07-whiteboard-misc.css), and measuring it said which half: the resting state

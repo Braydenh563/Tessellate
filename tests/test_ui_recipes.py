@@ -8832,7 +8832,7 @@ def test_the_capture_strip_recipe_holds() -> None:
         "a placeholder in the line's flow makes an empty line as tall as the placeholder"
     )
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary)," in css, (
+    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary) {" in css, (
         "the strip's menu opener must carry the disclosure rule's exclusions or that rule paints it as a pill"
     )
     docs = documents_text()

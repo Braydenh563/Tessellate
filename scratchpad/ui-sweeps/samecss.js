@@ -12,7 +12,9 @@
 // disabled and chosen, in light, dark, glass and high contrast, at 1440 and at 390 with a finger. The states are
 // classes put in place of `:hover` and the rest, which have the same weight, so every element is in the state at once.
 // Without ALL only what a changed rule matches is read, and only what it sets: minutes, and nothing is missed, since a
-// value that a changed rule neither sets now nor set before cannot have moved. Exits 1 on a difference.
+// value that a changed rule neither sets now nor set before cannot have moved. QUICK=1 reads an element once for the
+// five boxes it stands in, not for its whole way up, in light and high contrast: for the steps between, not the last
+// run. Exits 1 on a difference.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -175,7 +177,7 @@ const REPLAY = {
     return window.__rules.length;
   },
   // One saved page in one look: every state, both versions.
-  compare: ([html, root, body, look, states, all, still]) => {
+  compare: ([html, root, body, look, states, all, still, quick]) => {
     const doc = document.documentElement;
     if (html !== null) {
       for (const [el, at] of [[doc, root], [document.body, body]]) { for (const a of [...el.attributes]) el.removeAttribute(a.name); for (const [k, v] of Object.entries(at)) el.setAttribute(k, v); }
@@ -187,7 +189,7 @@ const REPLAY = {
       window.__has = new Set(window.__els.filter((e) => window.__act.has(e) || e.querySelector(ACT)));
       // What to read: an element, the pseudo-element or none, and the properties. An element is asked for in any state it
       // could be in, and once: the same one in the same place on a later page is the same answer.
-      const mark = (e) => { let m = ''; for (let x = e; x; x = x.parentElement) m += `>${x.localName}#${x.id.replace(/\d+/g, '')}.${x.getAttribute('class') || ''}${x.disabled ? '!' : ''}${x.hasAttribute('open')}${[...x.attributes].filter((a) => /^(data-|aria-(sel|pre|che|exp|cur)|hidden|role|type)/.test(a.name)).map((a) => a.name + a.value.replace(/\d+/g, '').slice(0, 20))}`; return `${m}|${e.childElementCount}${e.previousElementSibling?.className}`; };
+      const mark = (e) => { let m = ''; for (let x = e; x; x = x.parentElement) m += `>${x.localName}#${x.id.replace(/\d+/g, '')}.${x.getAttribute('class') || ''}${x.disabled ? '!' : ''}${x.hasAttribute('open')}${[...x.attributes].filter((a) => /^(data-|aria-(sel|pre|che|exp|cur)|hidden|role|type)/.test(a.name)).map((a) => a.name + a.value.replace(/\d+/g, '').slice(0, 20))}`; return quick ? m.split('>').slice(1, 6).join('>') : `${m}|${e.childElementCount}${e.previousElementSibling?.className}`; };
       const done = (window.__done ||= new Set());
       const marks = new Map();
       const fresh = (e, pseudo) => { let m = marks.get(e); if (m === undefined) marks.set(e, m = mark(e)); return !done.has(`${m}${pseudo}`); };
@@ -285,8 +287,8 @@ async function replay() {
       }
       if (!rules) continue;
       let html = dom.html;
-      for (const [name, look] of Object.entries(LOOKS)) {
-        const got = await page.evaluate(REPLAY.compare, [html, dom.root, dom.body, look, Object.entries(STATES), ALL, STILL]);
+      for (const [name, look] of Object.entries(LOOKS).filter(([n]) => !process.env.QUICK || /light|contrast/.test(n))) {
+        const got = await page.evaluate(REPLAY.compare, [html, dom.root, dom.body, look, Object.entries(STATES), ALL, STILL, !!process.env.QUICK]);
         html = null;
         read += got.read;
         for (const d of got.diffs) {

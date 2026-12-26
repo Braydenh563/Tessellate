@@ -16398,6 +16398,14 @@ textarea.field-lines,
 .wb-present-handle {
   padding: var(--space-1);
 }
+/* An icon button standing on nothing: the panel's classes place it, their face is not wanted. */
+button.wb-present-handle.card.glass {
+  background: transparent;
+  border: 1px solid transparent;
+}
+button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
+  background: var(--ghost-btn-bg);
+}
 .wb-present-bar {
   left: 50%;
   bottom: var(--space-5);
