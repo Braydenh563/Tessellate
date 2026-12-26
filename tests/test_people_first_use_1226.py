@@ -93,3 +93,9 @@ def test_a_phones_more_leads_to_contacts() -> None:
     more = _js("phone-more.js")
     row = more[more.index('"Contacts"') :][:220]
     assert 'switchTab("library")' in row and '"library-subtab-contacts"' in row
+
+
+def test_the_persons_hexagon_keeps_its_shape_over_the_rows_circle():
+    head = (JS_DIR.parent / "css/file-preview-lazy.css").read_text(encoding="utf-8").split(".contact-pane-head {")[1]
+    mark = head.split("& > .contacts-avatar {")[1].split("}")[0]
+    assert "height: auto" in mark and "aspect-ratio: 0.9" in mark
