@@ -1086,51 +1086,6 @@ function skillRunTimes() {
   }
 }
 
-function noteSkillRun(name) {
-  // **Refuse a nameless run rather than storing it.** This guard exists
-  // because the absence of it cost the whole dashboard, and the failure is
-  // worth recording in full because nothing about it is visible at this line.
-  //
-  // §88.0 fixed a call site that read `startSkill(skill.name)` where an object
-  // was expected. While that bug was live, `skill` was a *string*, so
-  // `skill.name` was `undefined`, and this function was called with it. That
-  // alone would have been harmless, but `JSON.stringify` converts `undefined`
-  // inside an array to **`null`**, so what landed in localStorage was a real
-  // `null` element, not a missing one. Fixing the call site stopped new poison
-  // and did nothing about the `null` already written, which persists across
-  // every reload, forever, in any profile that ran a skill during that window.
-  //
-  // The damage then surfaced nowhere near here: `recentSkillLinks` below
-  // reads that array on every dashboard render, and `withoutLeadingEmoji`
-  // calls `.replace()` on the `null`. That throw propagated out of
-  // the quick links -> `renderDashboard` -> `refreshActiveTab`, i.e. it
-  // escaped *before* `grid.replaceChildren()` and the widget loop had run, so
-  // the reported symptoms were "the dashboard widgets are completely broken"
-  // and a toast reading "Couldn't load this tab: Cannot read properties of
-  // null (reading 'replace')", two reports, one cause, neither of them
-  // pointing at the skills feature that actually caused it.
-  //
-  // The shape CLAUDE.md names: a value that is invalid where it is *used*,
-  // not where it is *set*, does its damage nowhere near the code at fault.
-  if (typeof name !== "string" || !name) return;
-  let recent = [];
-  try {
-    recent = prefs.json(RECENT_SKILLS_KEY, []);
-  } catch {
-    recent = [];
-  }
-  recent = [name, ...recent.filter((n) => n !== name)].slice(0, 8);
-  prefs.set(RECENT_SKILLS_KEY, JSON.stringify(recent));
-  // The time goes in beside it, pruned to the names still on the list so the
-  // map cannot grow forever in a profile that tries a lot of skills.
-  const times = skillRunTimes();
-  times[name] = new Date().toISOString();
-  for (const key of Object.keys(times)) {
-    if (!recent.includes(key)) delete times[key];
-  }
-  prefs.set(SKILL_RUN_TIMES_KEY, JSON.stringify(times));
-}
-
 //: A skill's name usually starts with its own emoji, "stethoscope Notebook health
 //: check", "tag Clean up my tags", and the quick-link then put Skill in front of
 //: it, so those two chips wore two icons each while every other chip in the

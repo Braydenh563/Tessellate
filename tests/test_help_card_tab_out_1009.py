@@ -10,6 +10,8 @@ from tests._app_js import frontend_text
 
 
 def test_a_help_card_closes_when_tab_leaves_it():
+    #: The handler sits in its own lazy file (the boot byte budget); the card asks for it as it opens.
+    assert "function leaveByTab(event, entry)" in frontend_text("help-tab.js")
     text = frontend_text("menus-help.js")
-    assert "function leaveByTab(event, entry)" in text
-    assert 'addEventListener("keydown", (event) => leaveByTab(event, entry))' in text
+    assert 'addEventListener("keydown", (event) => wireHelpPopover.tab?.(event, entry))' in text
+    assert 'lazyScript("/js/help-tab.js")' in text

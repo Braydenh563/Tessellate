@@ -1242,7 +1242,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     settled = true;
     document.removeEventListener("keydown", onKey, true);
     wide.removeEventListener("change", applyModeless);
-    for (const e of inner) e.setAttribute("role", "dialog");
+    inner.forEach((e) => e.setAttribute("role", "dialog"));
     onClose?.();
     returnFocus?.focus?.();
     //: **The way out** (OPEN.md, after the menus got theirs): a sheet used to
@@ -1301,8 +1301,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   closeButton.addEventListener("click", close);
   build(card, close);
   //: A panel moved in gives up its own dialog role: the sheet is the dialog (L-chat-881).
-  inner = [...card.querySelectorAll('[role="dialog"]')];
-  for (const e of inner) e.removeAttribute("role");
+  (inner = card.querySelectorAll('[role="dialog"]')).forEach((e) => e.removeAttribute("role"));
 
   overlay.appendChild(card);
   //: A stray press on the scrim does not throw away work the sheet holds (`hasWork`); Escape and the X still close it.

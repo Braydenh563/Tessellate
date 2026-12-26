@@ -1584,7 +1584,7 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3).split(/\n|\[[ xX]\]/)[0]);
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
       element.append(box);
     }
     cursor = match.index + match[0].length;
@@ -1593,7 +1593,7 @@ function appendPlainText(element, text) {
 }
 
 //: A task box is named by its task, so two in one note are told apart (L-world-class-963).
-appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.replace(/[*_`~]|\[\[|\]\]/g, "").trim()}`;
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(/\n|\[[ xX]\]/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {

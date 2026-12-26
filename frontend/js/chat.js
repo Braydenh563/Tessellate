@@ -545,10 +545,6 @@ function chatTranscriptText() {
 // every turn: `chatSummary` only changes what `chatHistoryToSend` hands the
 // model, so Undo is one assignment.
 
-function compressSizeText(n) {
-  return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
-}
-
 function applyCompression() {
   const text = $("chat-compress-text").value.trim();
   const covered = Number($("chat-compress-panel").dataset.covered || 0);
