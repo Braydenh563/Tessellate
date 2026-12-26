@@ -1025,7 +1025,7 @@ MID_TOPICS.extend(
                 "## Writing and formatting\n- Typing in either, / offers lists, a to-do, headings, links and an emoji, and [[ links a note.\n"
                 "- Select words while typing: the selection bar has bold, italic, strike, highlight, code, link and list.\n"
                 "- Ctrl+B, Ctrl+I and Ctrl+K work too.\n"
-                "- Text style (Aa) sets size, font, colour and highlight for the selected words, kept as {{size=24|words}}.\n"
+                "- Text style (Aa) sets size, font, colour and highlight for the selected words, any colour included, kept as {{size=24|words}}.\n"
                 "- Its last button opens the Format panel's Text tab for the whole box.\n"
                 "- The box keeps markdown and shows it rendered once you finish (the bar's ... menu, Rendered markdown, to see the marks)."
             ),

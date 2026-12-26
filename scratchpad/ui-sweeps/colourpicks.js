@@ -160,6 +160,48 @@ const ASKERS = {
       await page.click("text=Highlight in a colour", { timeout: 4000 }); await W(page, 700);
       await page.locator(".colour-picker:not(.hidden) .swatch-option").nth(2).click(); await W(page, 500);
     }, want: "==pink|Some words==", read: (page) => page.evaluate(() => document.getElementById("swept-ta").value) },
+  //: A run's text colour on a board: the pick takes the focus out of the box, which must stay in its edit, take the
+  //: colour on the selected words only and save it; Escape puts the typing and the selection back.
+  "board-run": { now: true, run: async (page, hex) => {
+      await board(page);
+      const id = await page.evaluate(async () => {
+        const made = await apiJson("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Swept runs ${Date.now()}` }) });
+        await openWhiteboardBoard(made.id);
+        window.sweptBoard = made.id;
+        const o = await apiJson("/whiteboard/objects", { method: "POST", body: JSON.stringify({ board_id: made.id, kind: "text", x: 40, y: 80, width: 300, height: 100, data: { content: "alpha beta gamma" } }) });
+        await fetchWhiteboardState(); renderWhiteboardNow(); selectWbItem("object", o.id);
+        window.sweptRun = o.id;
+        return o.id;
+      });
+      const sel = `#wb-html-layer .wb-object[data-id="${id}"] .wb-text-content`;
+      await W(page, 600);
+      await page.evaluate((s) => { wbBeginTextEdit(document.querySelector(s)); }, sel).catch(() => {});
+      if (!(await page.evaluate((s) => !!document.querySelector(s).wbEditorSurface && document.activeElement === document.querySelector(s), sel))) await page.dblclick(sel);
+      await W(page, 400);
+      await page.evaluate((s) => { const el = document.querySelector(s); el.focus(); el.wbEditorSurface.setSelectionRange(6, 10); document.dispatchEvent(new Event("selectionchange")); }, sel);
+      await W(page, 500);
+      const open = async () => {
+        await page.evaluate(() => document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })));
+        await page.waitForSelector("#wb-run-menu:not(.hidden) .swatch-more");
+      };
+      const more = '#wb-run-menu [aria-label="Text colour"] .swatch-more';
+      await open();
+      await press(page, more);
+      await page.waitForSelector(".colour-picker:not(.hidden) .colour-hex input", { timeout: 6000 });
+      await page.keyboard.press("Escape"); await W(page, 700);
+      const back = await page.evaluate((s) => { const el = document.querySelector(s), r = el.wbEditorSurface?.selection(); return { focused: document.activeElement === el, from: r?.from, to: r?.to, text: el.wbEditorSurface?.text }; }, sel);
+      if (!back.focused || back.from !== 6 || back.to !== 10 || back.text !== "alpha beta gamma") throw new Error(`Escape: ${JSON.stringify(back)}`);
+      await open();
+      await press(page, more); await pick(page, hex);
+      await page.evaluate((s) => document.querySelector(s).blur(), sel); await W(page, 1200);
+    },
+    read: (page) => page.evaluate(async () => {
+      const content = document.querySelector(`#wb-html-layer .wb-object[data-id="${window.sweptRun}"] .wb-text-content`);
+      await openWhiteboardBoard(window.sweptBoard); await fetchWhiteboardState();
+      const object = wbState.objects.find((o) => o.id === window.sweptRun);
+      const hit = /^alpha \{\{ink=([0-9a-f]{6})\|beta\}\} gamma$/.exec(object.data.content);
+      return hit && content.querySelector(".text-ink")?.style.color ? `#${hit[1]}` : object.data.content;
+    }) },
   diagram: { now: true, run: async (page, hex) => {
       await page.evaluate(async () => { await switchTab("documents"); await openDiagramBuilder({ source: "flowchart TD\n  A[One] --> B[Two]", onDone: (s) => (window.__out = s) }); });
       await W(page, 2500);

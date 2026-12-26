@@ -194,3 +194,18 @@ def test_a_bookmark_keeps_a_colour_of_its_own_and_refuses_anything_else(client):
     for bad in ["#ff000", "red; x: y", "rgb(1,2,3)"]:
         assert client.put(f"/bookmarks/{bid}", json={"color": bad}).status_code in (400, 422), bad
     assert client.put(f"/bookmarks/{bid}", json={"color": "teal"}).json()["color"] == "teal"
+
+
+# --- a run of words in a board's text box ------------------------------------------------------------
+
+
+def test_a_run_takes_six_digits_of_its_own_and_still_refuses_the_rest():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not installed")
+    docs = (JS_DIR / "documents-wiring.js").read_text(encoding="utf-8")
+    names = re.search(r"const MD_COLOURS = \[.*?\];", docs, re.S).group(0)
+    parse = docs[docs.index("function mdRunParse(") : docs.index("\n  }\n", docs.index("function mdRunParse(")) + 4]
+    script = names + "const MD_RUN_FONTS={};" + parse + 'console.log(JSON.stringify([mdRunParse("ink=ff0000 hl=0a1b2c"), mdRunParse("ink=teal hl=red;x")]))'
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True, check=True, timeout=30)
+    assert json.loads(out.stdout) == [{"ink": "ff0000", "hl": "0a1b2c"}, {}]
