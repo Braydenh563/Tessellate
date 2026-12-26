@@ -31,6 +31,7 @@ DOCK_MENU_WORDS = {
     "doc-extract": "Extract notes",
     "doc-map-headings": "Map the headings",
     "doc-export-md": ".md",
+    "doc-export-txt": ".txt",
     "doc-export-svg": ".svg",
     "doc-export-picture": ".png",
     "doc-copy-picture": "Copy as picture",

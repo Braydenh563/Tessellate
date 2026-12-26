@@ -552,7 +552,7 @@ PAGE_TOPICS: list[dict] = [
             "## Document and downloads\n- Open beside, Connections, History, Replace in every document, Copy app link, Paste special and Model for this feature are there.\n"
             "- So are Extract notes, Map the headings and Delete document.\n"
             "- Tags, category and space files the document under tags, a category or a property, or moves it.\n"
-            "- Downloads are .md, .html, slides (each heading starts one), with images, .docx and PDF.\n"
+            "- Downloads are .md, .txt (the words alone), .html, slides (each heading starts one), with images, .docx and PDF.\n"
             "- PDF opens the print dialog. A diagram adds .svg, .png and Copy as picture.\n"
             "## Page and code\n- Set page width, text size, line spacing and the toolbar row there.\n"
             "- Page view shows the paper's width and a line where each page ends.\n"
