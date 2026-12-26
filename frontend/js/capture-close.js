@@ -63,7 +63,7 @@
     const join = smallButton("ph:link Link", `Link “${note.title}” at the end of this note`, () => link(note, item));
     if (!note.link) {
       join.disabled = true;
-      join.title = "Another note opens with the same words, so a link by name would go to that one";
+      join.title = "Another note opens with the same words";
     }
     item.append(join);
     return item;
