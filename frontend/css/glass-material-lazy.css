@@ -37,7 +37,11 @@
 /* Clear glass has no blur to spend, so its side columns ask for none; in the other three they blur like the list
    between them, or one page shows two glasses (sharp art under a column's words): five layers on Notes, six the most. */
 :root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"])
-  :is(#sidebar, #notes-rail, #chat-sidebar) {
+  #sidebar,
+:root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"])
+  #notes-rail,
+:root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"])
+  #chat-sidebar {
   backdrop-filter: none;
 }
 
@@ -45,19 +49,31 @@
    level of 255 and 20 at the most, light and dark; Tiles and Home change 47), so the page's panes save it: half of
    every frame on Notes. Light glass is told by the richer colour behind it (8 levels), so it keeps that step. */
 :root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"])
-  :is(#sidebar, #notes-rail, #chat-sidebar) {
+  #sidebar,
+:root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"])
+  #notes-rail,
+:root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"])
+  #chat-sidebar {
   backdrop-filter: none;
 }
 :root[data-bg-soft="true"]:not([data-glass-kind="light"]):not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
   backdrop-filter: none;
 }
 :root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
-  :is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse) {
+  :where(#sidebar):is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse),
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :where(#notes-rail):is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse),
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :where(#chat-sidebar):is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse),
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :where(#tab-notes #browse):is(#sidebar, #notes-rail, #chat-sidebar, #tab-notes #browse) {
   --glass-filter: saturate(190%);
 }
 
 /* Accent words on a lit pane, or on an accent wash over one, read 3.9 to 4.1:1 in the dark: they lean to the ink, still in the accent. */
-:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name) {
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(#chat-new):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name),
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.place-link):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name),
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.timeline-day.is-today .timeline-day-name):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name) {
   color: color-mix(in srgb, var(--accent-text) 50%, var(--ink));
 }
 
@@ -178,7 +194,13 @@
 /* The panes a kind is seen on: its face over their fill, and the rim on the two bars that have none of their own. The
    panes that keep their glass on `::before` are a rule of their own: a pseudo-element cannot sit inside `:is()`. */
 :root:not([data-glass="off"]):not([data-contrast="on"])
-  :is(.card:not(.card .card), .glass, header#top-bar, #status-bar) {
+  :where(.card:not(.card .card)):is(.card:not(.card .card), .glass, header#top-bar, #status-bar),
+:root:not([data-glass="off"]):not([data-contrast="on"])
+  :where(.glass):is(.card:not(.card .card), .glass, header#top-bar, #status-bar),
+:root:not([data-glass="off"]):not([data-contrast="on"])
+  :where(header#top-bar):is(.card:not(.card .card), .glass, header#top-bar, #status-bar),
+:root:not([data-glass="off"]):not([data-contrast="on"])
+  :where(#status-bar):is(.card:not(.card .card), .glass, header#top-bar, #status-bar) {
   background-image: var(--glass-face);
 }
 :root:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before,

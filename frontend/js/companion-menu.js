@@ -232,6 +232,13 @@
     nameMarkBuddyQueuePlace();
   }
 
+  //: The one row that opens where your own character, or your avatar, is made; nobody else has one.
+  function nameMarkBuddyMakerRow(who) {
+    if (who !== "custom" && who !== "me") return null;
+    const made = nameMarkBuddyMade(who);
+    const label = who === "me" ? `${made ? "Edit" : "Create"} your avatar` : `${made ? "Edit" : "Make"} your character`;
+    return { group: "who", label: `ph:pencil-simple ${label}`, run: () => nameMarkBuddyMakeIt(who) };
+  }
   //: **Its menu opens at it** (INBOX 426 p, the owner: "the right click
   //: companion dropdown menu doesnt appear where the companion is"). However
   //: it was opened (a right-click, a hold, the keyboard), the menu is placed
@@ -347,22 +354,15 @@
         ...(who === "me" || nameMarkBuddyMade("me") ? [] : [{ label: "ph:user-circle-plus Create your avatar", run: () => nameMarkBuddyMakeIt("me") }]),
       ],
     });
-    //: **How the one on screen looks** (L-general-8500: your own character's menu offered Atlas's look and no way to change its
-    //: own). Atlas has three, one press each; your character and your avatar open where they are made.
-    if (who === "custom" || who === "me") {
-      const made = nameMarkBuddyMade(who);
-      const label = who === "me" ? `${made ? "Edit" : "Create"} your avatar` : `${made ? "Edit" : "Make"} your character`;
-      items.push({ group: "who", label: `ph:pencil-simple ${label}`, run: () => nameMarkBuddyMakeIt(who) });
-    } else if (who !== "persona") {
-      //: The saved look, not the select's value: Settings' body is drawn only when it opens (INBOX 1501).
-      const look = appearancePref("atlas-look");
-      items.push({
-        group: "who",
-        label: "ph:coat-hanger Atlas look",
-        items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
-          .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
-      });
-    }
+    //: How it looks: Atlas's by the saved look (Settings' own select is drawn when it opens, INBOX 1501), or where yours is made.
+    const [look, maker] = [appearancePref("atlas-look"), nameMarkBuddyMakerRow(who)];
+    if (maker) items.push(maker);
+    else if (who !== "persona") items.push({
+      group: "who",
+      label: "ph:coat-hanger Atlas look",
+      items: [["masculine", "Masculine"], ["feminine", "Feminine"], ["auto", "Auto: match your faces"]]
+        .map(([value, label]) => ({ ...pick(look === value, label), run: () => choose("atlas-look", value) })),
+    });
     const size = nmb.scale || 1;
     items.push({
       group: "who",

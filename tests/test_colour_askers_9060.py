@@ -240,7 +240,7 @@ def test_your_look_takes_a_skin_and_a_hair_colour_of_its_own():
     read = lambda name: (JS_DIR / name).read_text(encoding="utf-8")  # noqa: E731
     assert "custom: true" in read("companion-settings.js")
     assert "tonal && hexRgb.six(value)" in read("avatars.js")
-    assert "nameMarkTone(own.skin" in read("avatars-mood.js") and "nameMarkTone(own.hairtone" in read("avatars-mood.js")
+    assert "nameMarkTone(own.skin" in read("avatars-costumes.js") and "nameMarkTone(own.hairtone" in read("avatars-costumes.js")
     assert "nmSkinFor(style.skin" in read("avatars-draw.js")
     assert "nmOwnTone(style.hairTone" in read("avatars-draw-body.js")
 

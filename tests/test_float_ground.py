@@ -62,7 +62,12 @@ def test_a_light_window_keeps_more_ground_at_the_clearest_glass():
     css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
     light = [names for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if "0.72" in body][0]
     assert 'data-mode="dark"' in light
-    for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)", "#appearance-panel .settings-section > .pane-tabs-bar"):
+    for name in (LAYER, ".appearance-panel:not(.peeking)"):
         assert name in light
+    # What rows scroll under keeps more still, in both themes (the section tabs read 2.27:1 over a passing preview at 8%).
+    stuck = [names for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if "max(var(--glass-opacity), 0.94)" in body][0]
+    assert 'data-mode="dark"' not in stuck.split("*/")[-1]
+    for name in (STUCK[0], STUCK[1], "#appearance-panel .settings-section > .pane-tabs-bar"):
+        assert name in stuck
     assert "max(var(--glass-opacity), 0.72)" in css
     assert '.theme-card[aria-pressed="true"] > .theme-card-name' in css

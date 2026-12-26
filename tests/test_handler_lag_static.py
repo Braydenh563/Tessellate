@@ -42,9 +42,10 @@ def test_filter_settings_defers_pane_build():
     # Building the matched pane on the key that changes the first match was 100-190 ms of that key.
     src = read("settings.js")
     body = src.split("function filterSettings", 1)[1].split("\nfunction ", 1)[0]
-    assert "setTimeout(function showFirstSettingsMatch" in body
-    tail = body.split("showFirstSettingsMatch", 1)[0]
-    assert "showSettingsSection(first)" not in tail
+    assert "settingsMatchSoon(query, first" in body, "the key only asks for it"
+    assert "showSettingsSection(" not in body.split("settingsMatchSoon(query, first", 1)[0]
+    soon = src.split("function settingsMatchSoon", 1)[1].split("\nfunction ", 1)[0]
+    assert "showSettingsSection(" not in soon.split("setTimeout(function showFirstSettingsMatch", 1)[0], "built in the timer, not before it"
 
 
 def test_label_optics_waits_for_the_first_frame():

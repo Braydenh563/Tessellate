@@ -42,10 +42,9 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "The corner companion is a small character with a place of its own, like a house cat. It perches on a panel or toolbar and rides with it as the page scrolls.\n"
             "## Choose and size\n- Choose who it is in Settings, Appearance, Atlas and faces, Corner companion: Off, You or The chat's persona.\n"
-            "- Atlas or Your own character, with a name and parts of its own, are the other choices. Edit your character is in its menu too.\n"
-            "- Your own character follows you to your other browsers; Saved companions stay on this device.\n"
+            "- Atlas or Your own character, with a name and parts of its own, are the other choices; its menu can edit it.\n"
+            "- Your own character follows you to other browsers. Saved ones and the size do not.\n"
             "- Companion size is Small, Medium or Large, or drag its corner handle. Double-click the handle for Medium.\n"
-            "- On this device only: a phone keeps its own size.\n"
             "## Where it stays\n- Switching pages does not move it; it stays with its page, out of sight while you are elsewhere.\n"
             "- After a few minutes apart it may walk over.\n"
             "- Stay here on every page in its menu keeps it in view on all of them.\n"

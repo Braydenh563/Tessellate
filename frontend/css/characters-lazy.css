@@ -1208,7 +1208,8 @@ svg.atl-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 #nm-buddy.nmb-act-hips .atl-figure .nmb-arm-l { transform: rotate(0deg); }
 #nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-r { transform: rotate(0deg); }
 #nm-buddy.nmb-act-clasp .atl-figure .nmb-arm-l { transform: rotate(0deg); }
-#nm-buddy:is(.nmb-act-bow, .nmb-act-bask) .atl-figure :is(.nmb-arm-r, .nmb-arm-l),
+#nm-buddy:is(.nmb-act-bow, .nmb-act-bask) .atl-figure .nmb-arm-r,
+#nm-buddy:is(.nmb-act-bow, .nmb-act-bask) .atl-figure .nmb-arm-l,
 #nm-buddy.nmb-act-listen .atl-figure .nmb-arm-r { transform: rotate(0deg); }
 
 #nm-buddy.nmb-act-clasp .atl-figure[data-atlas-look="feminine"] .nmb-arm-l { transform: rotate(-6deg); }
@@ -1826,7 +1827,10 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
 
 /* Peeking over the bottom bar it is a strip of head: the ribbon reached 3 to 8px over Send on a phone, a yawn's arms 4px, the tail's tip
    11px past the window's edge (L-general-8510). */
-#nm-buddy[data-legs="peek"] :is(.atl-band, .nmp-coil, .atl-lw-tail, .nmb-hold) { display: none; }
+#nm-buddy[data-legs="peek"] .atl-band,
+#nm-buddy[data-legs="peek"] .nmp-coil,
+#nm-buddy[data-legs="peek"] .atl-lw-tail,
+#nm-buddy[data-legs="peek"] .nmb-hold { display: none; }
 
 #nm-buddy[data-pose="float"] .nm-buddy-face { transform-origin: 50% 50%; }
 

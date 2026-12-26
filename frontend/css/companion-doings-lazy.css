@@ -12,7 +12,8 @@
   transition: opacity var(--motion-slow) var(--ease-in-out) calc(var(--motion-slow) * 2), translate calc(var(--motion-slow) * 2) var(--ease-in-out) calc(var(--motion-slow) * 2);
 }
 
-#nm-buddy .nmd :is(span, svg) {
+#nm-buddy .nmd span,
+#nm-buddy .nmd svg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -71,18 +72,22 @@
 }
 
 /* Each shoulder turned as the act holds it (`arms`, avatars-doings.js, the one place the angles are). */
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust) .nm-figure :is(.nmb-arm-l, .nmb-arm-r) {
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust) .nm-figure .nmb-arm-l,
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust) .nm-figure .nmb-arm-r {
   transform: rotate(var(--nmd-a));
   /* Past the ids that keep such an arm out of every other act (characters-lazy.css). */
   #nm-buddy#nm-buddy &.nmc-ownswing { transform: rotate(var(--nmd-a)); }
 }
 
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust, .nmb-unwind) .nm-figure :is(.nmb-arm-l, .nmb-arm-r, .nm-buddy-head) {
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust, .nmb-unwind) .nm-figure .nmb-arm-l,
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust, .nmb-unwind) .nm-figure .nmb-arm-r,
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-tea, .nmb-act-journal, .nmb-act-fish, .nmb-act-stars, .nmb-act-blanket, .nmb-act-knit, .nmb-act-plant, .nmb-act-sketch, .nmb-act-bubbles, .nmb-act-firefly, .nmb-act-plane, .nmb-act-conduct, .nmb-act-dance, .nmb-act-sneeze, .nmb-act-hiccup, .nmb-act-tiptoe, .nmb-act-wavepointer, .nmb-act-rubeyes, .nmb-act-nodoff, .nmb-act-puzzle, .nmb-act-snack, .nmb-act-hug, .nmb-act-tap, .nmb-act-proud, .nmb-act-lookdown, .nmb-act-agree, .nmb-act-starpile, .nmb-act-daydream, .nmb-act-tinker, .nmb-act-weights, .nmb-act-dinner, .nmb-act-kneel, .nmb-act-cloudpillow, .nmb-act-shudder, .nmb-act-juggle, .nmb-act-map, .nmb-act-balance, .nmb-act-skyfloat, .nmb-act-leanedge, .nmb-act-cardnap, .nmb-act-tailchase, .nmb-act-tailstretch, .nmb-act-pace, .nmb-act-game, .nmb-act-dust, .nmb-unwind) .nm-figure .nm-buddy-head {
   transition: transform calc(var(--motion-slow) * 3) var(--ease-in-out), opacity var(--motion-slow) var(--ease-in-out);
 }
 
 /* The real arms step back while paws are raised. */
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-rubeyes, .nmb-act-hug, .nmb-act-shudder) .nm-figure :is(.nmb-arm-l, .nmb-arm-r),
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-rubeyes, .nmb-act-hug, .nmb-act-shudder) .nm-figure .nmb-arm-l,
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-rubeyes, .nmb-act-hug, .nmb-act-shudder) .nm-figure .nmb-arm-r,
 #nm-buddy:not([data-atlas-figure]).nmb-act-tiptoe .nm-figure .nmb-arm-r {
   opacity: 0;
 }
@@ -126,24 +131,24 @@
 #nm-buddy:not([data-atlas-figure]).nmb-act-leanedge .nmb-leg-l { transform: translateX(5px) rotate(-14deg); }
 
 /* A full hand is emptied: the arm that carries the figure's own thing steps back for a plain one. */
-#nm-buddy.nmb-act-tea .nmd-bare-tea > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-juggle .nmd-bare-juggle > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-map .nmd-bare-map > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-skyfloat .nmd-bare-skyfloat > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-game .nmd-bare-game > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-cardnap .nmd-bare-cardnap > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-leanedge .nmd-bare-leanedge > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-journal .nmd-bare-journal > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-fish .nmd-bare-fish > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-plant .nmd-bare-plant > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-sketch .nmd-bare-sketch > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-bubbles .nmd-bare-bubbles > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-conduct .nmd-bare-conduct > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-puzzle .nmd-bare-puzzle > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-snack .nmd-bare-snack > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-tinker .nmd-bare-tinker > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-weights .nmd-bare-weights > :not(.nmd, .nmp),
-#nm-buddy.nmb-act-dinner .nmd-bare-dinner > :not(.nmd, .nmp) {
+#nm-buddy.nmb-act-tea .nmd-bare-tea > .nmd-own,
+#nm-buddy.nmb-act-juggle .nmd-bare-juggle > .nmd-own,
+#nm-buddy.nmb-act-map .nmd-bare-map > .nmd-own,
+#nm-buddy.nmb-act-skyfloat .nmd-bare-skyfloat > .nmd-own,
+#nm-buddy.nmb-act-game .nmd-bare-game > .nmd-own,
+#nm-buddy.nmb-act-cardnap .nmd-bare-cardnap > .nmd-own,
+#nm-buddy.nmb-act-leanedge .nmd-bare-leanedge > .nmd-own,
+#nm-buddy.nmb-act-journal .nmd-bare-journal > .nmd-own,
+#nm-buddy.nmb-act-fish .nmd-bare-fish > .nmd-own,
+#nm-buddy.nmb-act-plant .nmd-bare-plant > .nmd-own,
+#nm-buddy.nmb-act-sketch .nmd-bare-sketch > .nmd-own,
+#nm-buddy.nmb-act-bubbles .nmd-bare-bubbles > .nmd-own,
+#nm-buddy.nmb-act-conduct .nmd-bare-conduct > .nmd-own,
+#nm-buddy.nmb-act-puzzle .nmd-bare-puzzle > .nmd-own,
+#nm-buddy.nmb-act-snack .nmd-bare-snack > .nmd-own,
+#nm-buddy.nmb-act-tinker .nmd-bare-tinker > .nmd-own,
+#nm-buddy.nmb-act-weights .nmd-bare-weights > .nmd-own,
+#nm-buddy.nmb-act-dinner .nmd-bare-dinner > .nmd-own {
   opacity: 0;
 }
 
@@ -737,7 +742,8 @@
 
     &.nmb-act-tailchase .nm-buddy-char { animation: nmd-chase var(--nmd-ms) ease-in-out both; }
 
-    &.nmb-act-tailchase :is(.nm-tail, .nm-tails) { animation: nmd-swish 0.4s ease-in-out 6; }
+    &.nmb-act-tailchase .nm-tail,
+    &.nmb-act-tailchase .nm-tails { animation: nmd-swish 0.4s ease-in-out 6; }
 
     &.nmb-act-tailchase .nmb-leg-l { animation: nmd-step 0.2s ease-in-out 12 alternate; }
 
@@ -747,7 +753,8 @@
 
     &.nmb-act-tailchase .nmd-giddy { animation: nmd-giddy var(--nmd-ms) ease-in-out both; }
 
-    &.nmb-act-tailstretch :is(.nm-tail, .nm-tails) { animation: nmd-long-tail var(--nmd-ms) ease-in-out both; }
+    &.nmb-act-tailstretch .nm-tail,
+    &.nmb-act-tailstretch .nm-tails { animation: nmd-long-tail var(--nmd-ms) ease-in-out both; }
 
     &.nmb-act-tailstretch .nm-buddy-char { animation: nmd-reach-up var(--nmd-ms) ease-in-out both; }
 

@@ -423,6 +423,8 @@
     const { coat, line } = tintFor(buddy.dataset.seed || "");
     const d = "M50.5 56 Q55 61 56.5 67";
     limb.classList.add(`nmd-bare-${act}`);
+    //: Named, so the rule that hides them is tried on these alone and not on every element (tests/test_css_rule_buckets.py).
+    for (const own of limb.children) if (!own.matches(".nmd, .nmp")) own.classList.add("nmd-own");
     layer("bare", act, stroke(d, line, 9.2) + stroke(d, coat, 6), unitsOf(limb), limb.querySelector(".nmd"), limb);
   }
 

@@ -426,7 +426,9 @@
 .nmb-ride-flap { transform-origin: 50% 95%; animation: nmb-ride-flap 0.42s var(--ease-in-out) infinite alternate; }
 .nmb-ride-swell { transform-origin: 50% 90%; animation: nmb-ride-swell 0.5s var(--ease-in-out) infinite alternate; }
 /* No ride is drawn with motion off (companion-travel.js); a ride under way when it is turned off holds still. */
-:root[data-motion="reduced"]:not([data-buddy-motion="full"]) :is(.nmb-ride-flicker, .nmb-ride-flap, .nmb-ride-swell) { animation: none; }
+:root[data-motion="reduced"]:not([data-buddy-motion="full"]) .nmb-ride-flicker,
+:root[data-motion="reduced"]:not([data-buddy-motion="full"]) .nmb-ride-flap,
+:root[data-motion="reduced"]:not([data-buddy-motion="full"]) .nmb-ride-swell { animation: none; }
 @keyframes nmb-ride-flicker { from { transform: scaleY(0.98); } to { transform: scaleY(1.05); } }
 @keyframes nmb-ride-flap { from { transform: scale(1.04, 0.8); } to { transform: scale(0.94, 1.2); } }
 @keyframes nmb-ride-swell { from { transform: skewY(-1.6deg); } to { transform: skewY(1.6deg); } }
@@ -452,18 +454,23 @@
    The names keep the walk's prefix, so the stride's tempo paces them too (`NMB_STRIDE_LOOPS`). */
 :root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) #nm-buddy.nmb-walking {
   &[data-step="hop"] .nm-buddy-char { animation: nmb-bob-hop 0.46s var(--ease-in-out) infinite; }
-  &[data-step="hop"] :is(.nmb-leg-l, .nmb-leg-r) { animation: nmb-step-hop 0.46s var(--ease-in-out) infinite; }
+  &[data-step="hop"] .nmb-leg-l,
+  &[data-step="hop"] .nmb-leg-r { animation: nmb-step-hop 0.46s var(--ease-in-out) infinite; }
   &[data-step="waddle"] .nm-buddy-char { animation: nmb-bob-waddle 0.38s ease-in-out infinite alternate; }
   &[data-step="roll"] .nm-buddy-char { animation: nmb-bob-roll 0.9s ease-in-out infinite alternate; }
-  &[data-step="roll"] :is(.nmb-leg-l, .nmb-leg-r) { animation: none; }
+  &[data-step="roll"] .nmb-leg-l,
+  &[data-step="roll"] .nmb-leg-r { animation: none; }
   &[data-step="plod"] .nm-buddy-char { animation: nmb-bob-plod 0.56s ease-in-out infinite alternate; }
-  &[data-step="plod"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.56s; }
+  &[data-step="plod"] .nmb-leg-l,
+  &[data-step="plod"] .nmb-leg-r { animation-duration: 0.56s; }
   &[data-step="plod"] .nmb-leg-r { animation-delay: -0.56s; }
   &[data-step="scamper"] .nm-buddy-char { animation: nmb-bob-scamper 0.17s ease-in-out infinite alternate; }
-  &[data-step="scamper"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.17s; }
+  &[data-step="scamper"] .nmb-leg-l,
+  &[data-step="scamper"] .nmb-leg-r { animation-duration: 0.17s; }
   &[data-step="scamper"] .nmb-leg-r { animation-delay: -0.17s; }
   &[data-step="prowl"] .nm-buddy-char { animation: nmb-bob-prowl 0.44s ease-in-out infinite alternate; }
-  &[data-step="prowl"] :is(.nmb-leg-l, .nmb-leg-r) { animation-duration: 0.44s; }
+  &[data-step="prowl"] .nmb-leg-l,
+  &[data-step="prowl"] .nmb-leg-r { animation-duration: 0.44s; }
   &[data-step="prowl"] .nmb-leg-r { animation-delay: -0.44s; }
 }
 @keyframes nmb-bob-hop {

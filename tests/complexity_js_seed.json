@@ -29,7 +29,7 @@
  "avatars-draw-face.js::drawCharacterHats#0": 67,
  "avatars-draw-face.js::drawCharacterMouth#0": 112,
  "avatars-draw-held.js::nameCharacterHeld#0": 38,
- "avatars-draw.js::drawCharacter#0": 73,
+ "avatars-draw.js::drawCharacter#0": 72,
  "avatars-follow.js::nameMarkBuddyFollow#0": 60,
  "avatars-follow.js::nameMarkBuddyTempo#0": 47,
  "avatars-go.js::nameMarkBuddyGo#0": 96,
