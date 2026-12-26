@@ -46,7 +46,7 @@ def test_vision_ocr_text_returns_none_on_a_missing_file(fake_ollama):
 
 def test_vision_ocr_text_returns_none_when_the_backend_errors(tmp_path):
     class _BrokenOllama:
-        def chat(self, model, messages):
+        def chat(self, model, messages, mode=None):
             raise RuntimeError("boom")
 
     image_path = tmp_path / "photo.png"

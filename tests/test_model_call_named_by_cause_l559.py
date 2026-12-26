@@ -16,7 +16,7 @@ class _Fake:
     name = "fake"
 
     @model_call
-    def chat(self, model, messages):  # noqa: ANN001, ANN201
+    def chat(self, model, messages, mode=None):  # noqa: ANN001, ANN201
         return {"message": {"content": "hi"}}
 
 

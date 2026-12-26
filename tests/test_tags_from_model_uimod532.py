@@ -26,7 +26,7 @@ class _Says:
     def __init__(self, reply):
         self.reply = reply
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         return {"content": self.reply}
 
 

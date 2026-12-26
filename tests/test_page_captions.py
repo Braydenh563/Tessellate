@@ -92,7 +92,7 @@ def test_page_caption_text_sends_the_page_prompt_with_the_image(tmp_path, fake_o
 
 def test_page_caption_text_never_raises_when_the_backend_errors(tmp_path):
     class _BrokenOllama:
-        def chat(self, model, messages):
+        def chat(self, model, messages, mode=None):
             raise RuntimeError("boom")
 
     page = tmp_path / "page-1.png"

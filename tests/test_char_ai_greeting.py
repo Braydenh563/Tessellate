@@ -28,7 +28,7 @@ class _Ollama:
         self.reply = reply
         self.calls = []
 
-    def chat(self, model, messages):
+    def chat(self, model, messages, mode=None):
         self.calls.append((model, messages))
         if isinstance(self.reply, Exception):
             raise self.reply

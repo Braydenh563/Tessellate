@@ -31,7 +31,7 @@ class _SlowModel:
     def is_running(self) -> bool:
         return True
 
-    def chat_stream(self, model, messages, **kwargs):  # noqa: ANN001, ANN201
+    def chat_stream(self, model, messages, mode=None, **kwargs):  # noqa: ANN001, ANN201
         try:
             for i in range(500):
                 self.chunks += 1

@@ -18,13 +18,14 @@ from tessellate.ai import presets
 AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
 
 #: How many short-output utility-model calls each file makes in the preset.
-#: `drafter.py`'s second call writes the whole draft and keeps the mode it had;
+#: Every one-shot call of `drafter.py` and `captioning.py` asks for it: a caption or a draft under the route's clock
+#: spent the clock thinking (L-chat-3656, 2026-12-26). The draft written as a stream keeps the mode it had.
 #: `meeting_summary.py` asks for the preset too (L-chat-237). `facts.py` (the night pass's
 #: numbers, the tension judge) and `margin.py` (one judging word) answer in a
 #: word or a list of numbers, so they ask for it too (L-chat-237).
 SITES = {
-    "captioning.py": 1,
-    "drafter.py": 1,
+    "captioning.py": 3,
+    "drafter.py": 4,
     "entities.py": 1,
     "facts.py": 2,
     "margin.py": 1,
