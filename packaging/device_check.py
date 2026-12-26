@@ -1221,7 +1221,11 @@ def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
             with sync_playwright() as play:
                 page = web_page(play, cdp, port)
                 sign_in(page)
-                yield window, page, ask
+                try:
+                    yield window, page, ask
+                finally:  # before the app is ended: what it said, and the screen as it was
+                    (OUT / f"app-log-{port}.json").write_text(json.dumps(ask("/logs?limit=500"), indent=0), encoding="utf-8")
+                    shot(f"driven-{port}-last")
         finally:
             end_app(port)
 
@@ -1390,13 +1394,14 @@ def check_webview_touch() -> str:
         page.wait_for_function("() => typeof graphSvg !== 'undefined' && graphSvg && graphSvg.node()", timeout=30_000)
         time.sleep(6)
         zoom = "() => d3.zoomTransform(graphSvg.node()).k"
+        seen = "() => `touch points ${navigator.maxTouchPoints}, ontouchstart ${'ontouchstart' in window}, fingers ${window.touches}`"
         near = page.evaluate(zoom)
         x, y = at(size[0] * 0.5, size[1] * 0.55)
         finger([[(x - 40 - 6 * i, y) for i in range(20)], [(x + 40 + 6 * i, y) for i in range(20)]])
         time.sleep(1)
         far = page.evaluate(zoom)
         shot("webview-touch-pinch")
-        need(far > near * 1.3, f"two fingers apart left the graph's zoom at {near:.2f} to {far:.2f}")
+        need(far > near * 1.3, f"two fingers apart left the graph's zoom at {near:.2f} to {far:.2f}; {page.evaluate(seen)}")
     return f"a tap opened Library, a 350 px swipe scrolled {after - before:.0f} px, two fingers took the graph from {near:.2f} to {far:.2f}"
 
 
@@ -1495,11 +1500,11 @@ def check_companion_one() -> str:
         page.evaluate("() => ensureModule('settingsControls')")
         page.evaluate("() => { const b = document.getElementById('avatar-buddy'); b.value = 'custom'; b.dispatchEvent(new Event('change', { bubbles: true })); }")
         page.keyboard.press("Escape")
+        time.sleep(3)
+        u.ShowWindow(window[0], 6)  # the companion is due, and with it its frames
         drew = wait_for(
             lambda: re.search(r"drew (\d+) frames for \S+ in ([\d.]+) s", json.dumps(ask("/logs?limit=500"))), 150, "the log saying the frames were drawn"
         )
-        time.sleep(3)
-        u.ShowWindow(window[0], 6)
         wait_for(figure_up, 60, "the figure on the desk")
         for _ in range(6):
             time.sleep(2)
@@ -1527,16 +1532,27 @@ def check_companion_late() -> str:
     return "a start 12 s late: the figure came, one window, no card left"
 
 
-def toast_press(button: str) -> bool:
-    """The button of this name on a reminder's notification, pressed: on its banner, or in the notification centre when that is open."""
+def toast_press(name: str, seconds: int) -> str:
+    """Press what is called `name` on a notification or in the notification centre, looked for this long: 'pressed', or what was there."""
     script = (
         "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
-        f"$named = New-Object System.Windows.Automation.PropertyCondition($a::NameProperty, '{button}');"
-        "foreach ($w in $a::RootElement.FindAll('Children', [System.Windows.Automation.Condition]::TrueCondition)) {"
-        " if ($w.Current.Name -notmatch 'otification') { continue }; $b = $w.FindFirst('Descendants', $named);"
-        " if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); 'pressed'; break } }"
+        f"$end = (Get-Date).AddSeconds({seconds}); $all = [System.Windows.Automation.Condition]::TrueCondition; $saw = @();"
+        "while ((Get-Date) -lt $end) { foreach ($w in $a::RootElement.FindAll('Children', $all)) {"
+        " if ($w.Current.Name -notmatch 'otification') { continue }; $in = @($w.FindAll('Descendants', $all));"
+        " $saw = @($in | ForEach-Object { $_.Current.Name } | Where-Object { $_ });"
+        f" foreach ($b in $in) {{ if ($b.Current.Name -ne '{name}') {{ continue }}; $p = $null;"
+        " if ($b.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$p)) { $p.Invoke(); 'pressed'; exit }"
+        " if ($b.TryGetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern, [ref]$p)) { $p.Toggle(); 'pressed'; exit } } }"
+        " Start-Sleep -Milliseconds 300 }; 'saw: ' + ($saw -join ' / ')"
     )
-    return "pressed" in subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=60).stdout
+    return subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=seconds + 60).stdout.strip()
+
+
+def notification_centre() -> None:
+    """Windows and N: opened, or put away."""
+    for key, up in ((0x5B, 0), (0x4E, 0), (0x4E, 2), (0x5B, 2)):
+        user32().keybd_event(key, 0, up, 0)
+    time.sleep(3)
 
 
 def check_reminder_toast() -> str:
@@ -1544,29 +1560,33 @@ def check_reminder_toast() -> str:
     data, port, u = data_folder(console_view_intro_seen=True, update_choice_made=True), 8787, user32()
     with driven(data, port) as (window, _, ask):
         u.ShowWindow(window[0], 6)
+        # A runner has Do not disturb on, which sends every notification to the centre without a banner.
+        notification_centre()
+        quiet = toast_press("Do not disturb", 10)
+        shot("toast-quiet")
+        notification_centre()
 
-        def ring(text: str) -> int:
-            due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 6))
+        def ring(text: str, wait: int) -> int:
+            due = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + wait))
             return ask("/reminders", {"text": text, "due_at": due})["id"]
 
         def done(number: int) -> bool:
-            listed = ask("/reminders?include_done=true")
-            rows = listed if isinstance(listed, list) else next(v for v in listed.values() if isinstance(v, list))
-            return any(r["id"] == number and r["done"] for r in rows)
+            return any(r["id"] == number and r["done"] for r in ask("/reminders?include_done=true"))
 
-        first = ring("Water the ferns")
-        wait_for(lambda: toast_press("Done"), 60, "the banner's Done button")
-        shot("toast-banner")
-        wait_for(lambda: done(first), 20, "Done on the banner marking the reminder done")
-        later = ring("Ring the dentist")
-        time.sleep(25)  # the banner is up 5 s, then gone to the centre
-        for key, up in ((0x5B, 0), (0x4E, 0), (0x4E, 2), (0x5B, 2)):  # Windows and N
-            u.keybd_event(key, 0, up, 0)
-        time.sleep(3)
+        later = ring("Ring the dentist", 6)
+        time.sleep(50)  # looked for every 30 s; its banner is up about 7 s, then gone to the centre
+        notification_centre()
         shot("toast-centre")
-        wait_for(lambda: toast_press("Done"), 30, "Done in the notification centre")
+        got = toast_press("Done", 20)
+        need(got == "pressed", f"no Done in the notification centre (Do not disturb: {quiet}); {got}")
         wait_for(lambda: done(later), 20, "Done in the notification centre marking the reminder done")
-    return "Done worked on the banner, and in the notification centre after the banner had gone"
+        notification_centre()
+        first = ring("Water the ferns", 6)
+        got = toast_press("Done", 60)
+        shot("toast-banner")
+        need(got == "pressed", f"no Done on a banner (Do not disturb: {quiet}); {got}")
+        wait_for(lambda: done(first), 20, "Done on the banner marking the reminder done")
+    return "Done worked in the notification centre after the banner had gone, and on the banner"
 
 
 def check_setup_packages() -> str:
