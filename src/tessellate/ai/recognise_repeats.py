@@ -14,7 +14,8 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
+from tessellate.ai.repeat_exceptions import EXCEPT_DATES, EXCEPT_HOLIDAYS, EXCEPT_MONTHS, UNKNOWN, except_words, working_day_words
+from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount, home_region, _season_first_months
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
@@ -53,6 +54,11 @@ _SOURCES = {
     "nth_weekday": (
         r"\b(?:on\s)?(?:(every|each)\s+)?(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th)\s+("
         + WEEKDAY_ALT_LOWER + r")(\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
+    ),
+    #: "the last working day of the month", "monthly on the first weekday" (L-general-6351).
+    "working_day": (
+        r"\b(?P<every>(?:monthly|(?:every|each)\s+month),?\s+)?(?:on\s+)?(?:the\s+)?(?:(?P<each>every|each)\s+)?(?P<at>first|last)\s+(?P<kind>working|business|week)[\s-]?day"
+        r"(?P<month>\s+(?:of|in)\s+(?:the|every|each)\s+month)?\b"
     ),
     "second": rf"\b(?:every|each)\s(?:second|2nd)\s({WEEKDAY_ALT_LOWER})\b(?!\s(?:of|in)\s)",
     "plural_day": rf"\b(?:on\s)?((?:{WEEKDAY_ALT_LOWER})s|weekdays|weekends)\b",
@@ -113,26 +119,50 @@ def _days_words(codes: list[str], every: str) -> str:
     return f"{every} {whole or listed([DAY_NAMES[c] for c in codes])}"
 
 
+def _narrowed_words(parts: dict) -> str:
+    """A repeat with days left out, or counted in working days, said back."""
+    if "BYSETPOS" in parts:
+        return working_day_words(parts)
+    plain = ";".join(f"{k}={v}" for k, v in parts.items() if k not in ("BYMONTH", "HOLIDAYS", "NOTON"))
+    return rule_words(plain) + except_words(parts)
+
+
+def _byday_words(codes: list[str], every: str) -> str:
+    """The days a rule names: "every last Friday of the month", "every Monday and Thursday"."""
+    if codes[0] not in DAY_NAMES:
+        return f"every {_NTH_WORDS.get(codes[0][:-2], codes[0][:-2])} {DAY_NAMES.get(codes[0][-2:], 'day')} of the month"
+    return _days_words(codes, every)
+
+
+#: The three repeats stored as one word.
+_PLAIN_WORDS = {"daily": "every day", "weekly": "every week", "monthly": "every month"}
+
+
+def _unit_words(parts: dict, every: str, n: int) -> str:
+    """A repeat with no days named: "every 3 weeks", "every month on the last day"."""
+    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
+    words = f"{every} {unit}{'s' if n > 2 else ''}"
+    day = int(parts.get("BYMONTHDAY", 0))
+    return f"{words} on the {'last day' if day == 31 else _ordinal(day)}" if day else words
+
+
 def rule_words(rule: str) -> str:
     """"every 3 weeks", "every last Friday of the month", "every Monday and Thursday": a stored repeat said back."""
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
         day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
         return f"{rule_words(head)} until {localised_days(f'{day.day} {day:%B %Y}')}"
-    if rule in ("daily", "weekly", "monthly"):
-        return {"daily": "every day", "weekly": "every week", "monthly": "every month"}[rule]
+    if plain := _PLAIN_WORDS.get(rule):
+        return plain
     parts = dict(item.split("=", 1) for item in rule.split(";") if "=" in item)
     n = int(parts.get("INTERVAL", 1))
     every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
+    if parts.keys() & {"BYSETPOS", "BYMONTH", "HOLIDAYS", "NOTON"}:
+        return _narrowed_words(parts)
     codes = [c for c in parts.get("BYDAY", "").split(",") if c]
-    if codes and codes[0] not in DAY_NAMES:
-        return f"every {_NTH_WORDS.get(codes[0][:-2], codes[0][:-2])} {DAY_NAMES.get(codes[0][-2:], 'day')} of the month"
     if codes:
-        return _days_words(codes, every)
-    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
-    words = f"{every} {unit}{'s' if n > 2 else ''}"
-    day = int(parts.get("BYMONTHDAY", 0))
-    return f"{words} on the {'last day' if day == 31 else _ordinal(day)}" if day else words
+        return _byday_words(codes, every)
+    return _unit_words(parts, every, n)
 
 
 def says_repeat(words: str) -> bool:
@@ -184,11 +214,27 @@ _FOR_SO_LONG = lazy_compile(
 _SO_MANY = lazy_compile(r"^,?\s(?:for\s)?(?:(?:\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twelve)\s(?:times|sessions|occurrences|goes)|x\s?\d{1,3}|\d{1,3}x)\b(?!\s(?:a|per|each|every)\b)")
 
 
+#: One of these is in any words that leave days out: without it the two patterns are not run.
+_LEAVING = ("except", "excl", "apart", "other", "not", "bar", "skip")
+
+
+def _days_left_out(low: str, repeat: tuple[int, int]) -> re.Match | None:
+    """"not in august" or "except bank holidays", said outside the repeat's own words."""
+    if not any(word in low for word in _LEAVING):
+        return None
+    for pattern in (EXCEPT_DATES, EXCEPT_MONTHS, EXCEPT_HOLIDAYS):
+        if (found := pattern.search(low)) and (found.end() <= repeat[0] or found.start() >= repeat[1]):
+            return found
+    return None
+
+
 def limit_said(text: str, repeat: tuple[int, int], rule: str) -> str:
     """The words that end a repeat or leave some of its days out ("until march", "for 4 weeks", "except bank holidays"),
     or "". `repeat` is where the repeat itself is said: "every day except friday" is a rule, not a limit on one."""
     low = text.lower()
     yearly = "YEARLY" in rule
+    if found := _days_left_out(low, repeat):
+        return text[found.start():found.end()]
     for n, pattern in enumerate(_LIMITS):
         for found in () if yearly and n == 3 else pattern.finditer(low):
             at, end = found.span("said" if n == 1 else 0)
@@ -207,6 +253,31 @@ _ENDS_ON = lazy_compile(r"(?:up\s)?(until|till|til|through|ending|ends|stopping|
 _ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow")
 
 
+#: A whole month as an end: "until march" stops before it, "until the end of march" or "through march" takes it in.
+_A_MONTH = lazy_compile(rf"(?:(?P<part>start|beginning|middle|end)\sof\s(?:the\s)?)?(?P<month>{_MONTH}|spring|summer|autumn|winter)(?:\s(?P<year>(?:19|20)\d\d))?")
+#: "until 2027" stops before it, "through 2027" or "until the end of 2027" takes it in.
+_A_YEAR = lazy_compile(r"(?:(?P<part>start|beginning|end)\sof\s(?:the\s)?)?(?P<year>20\d\d)")
+
+
+def _ends_on(low: str) -> tuple[str, object] | None:
+    """"until march" or "before 1 march": the month or the day a repeat stops at."""
+    if not (found := _ENDS_ON.fullmatch(low)):
+        return None
+    if month := _A_MONTH.fullmatch(found[2]):
+        part = month["part"] or ("end" if found[1] in ("through", "to", "-") else "start")
+        part, year = {"beginning": "start"}.get(part, part), int(month["year"] or 0)
+        if first := _season_first_months().get(month["month"]):  # three months from its first
+            number = (first + {"start": 0, "middle": 1, "end": 2}[part] - 1) % 12 + 1
+            return "month", (number, part, year + (number < first) if year else 0)
+        return "month", (_MONTHS[month["month"]], part, year)
+    if year := _A_YEAR.fullmatch(found[2]):
+        inside = year["part"] == "end" or (not year["part"] and found[1] in ("through", "to", "-"))
+        return "on" if inside else "before", f"31 December {year['year']}" if inside else f"1 January {year['year']}"
+    if _ONE_DAY.search(found[2]):
+        return ("before" if found[1] == "before" else "on", found[2])
+    return None
+
+
 def end_said(limit: str) -> tuple[str, object] | None:
     """What a limit's words end a repeat on: ("on" or "before", the day's words), ("days" | "months" | "times", how
     many). None for days left out, which no stored rule says, and for an end too vague to keep."""
@@ -220,9 +291,7 @@ def end_said(limit: str) -> tuple[str, object] | None:
         word = re.search(r"\d+", low)
         n = int(word[0]) if word else _amount(low.removeprefix("for ").split()[0])
         return ("times", n) if n else None
-    if (found := _ENDS_ON.fullmatch(low)) and _ONE_DAY.search(found[2]):
-        return ("before" if found[1] == "before" else "on", found[2])
-    return None
+    return _ends_on(low)
 
 
 def _codes_of(said: str) -> list[str]:
@@ -308,6 +377,17 @@ def _month_rules(low: str):  # noqa: ANN202
             yield found, ["FREQ=MONTHLY", f"BYDAY={_ORDINAL_N[nth]}{name[:2].upper()}"]
 
 
+def _working_day_rules(low: str):  # noqa: ANN202
+    """(match, rule) for a month's first or last working day. A working day leaves public holidays out, a weekday not."""
+    for found in _rx("working_day").finditer(low):
+        if not (found["every"] or found["each"] or found["month"]):
+            continue
+        rule = ["FREQ=MONTHLY", "BYDAY=MO,TU,WE,TH,FR", f"BYSETPOS={1 if found['at'] == 'first' else -1}"]
+        if found["kind"] != "week":
+            rule.append(f"HOLIDAYS={home_region() or UNKNOWN}")
+        yield found, rule
+
+
 def _days_of_monthly(low: str):  # noqa: ANN202
     """(match, rule) for "monthly" and for each day said apart from it, both the one rule: "monthly pay card on 31st"."""
     monthly = _rx("monthly").search(low)
@@ -332,7 +412,7 @@ def _named_repeats(low: str, bare: bool):  # noqa: ANN202
         yield found, *_every_rule(None, None, found.group(1), None)
     for found in _rx("plural_day").finditer(low):
         yield found, _weekly(_codes_of(found.group(1))), "every " + found.group(1)[:-1]
-    for found, rule in (*_days_rules(low, bare), *_month_rules(low)):
+    for found, rule in (*_days_rules(low, bare), *_month_rules(low), *_working_day_rules(low)):
         yield found, rule, rule_words(";".join(rule))
 
 

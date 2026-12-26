@@ -20,6 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import notebook_filters
+from tessellate.core import task_line
 from tessellate.ai import arithmetic, realise
 from tessellate.core import cjk
 from tessellate.ai.composer_frame import note_title
@@ -81,7 +82,7 @@ def _day(moment: datetime) -> str:
 #: An open checkbox line: "- [ ] call the dentist". Spaces and tabs only, never
 #: `\s`: with `re.M` a `\s*` at each line start would read on through every
 #: blank line below it, quadratic in a note of many (CodeQL py/polynomial-redos).
-_OPEN_BOX = re.compile(r"^[ \t]*[-*][ \t]+\[ \][ \t]+(\S.*)$", re.M)
+_OPEN_BOX = re.compile(task_line.named(task_line.OPEN), re.M)
 
 
 def _newest(session: Session, *conditions, order=None, limit: int = 200) -> list:  # noqa: ANN001
@@ -241,7 +242,7 @@ def _todo(session: Session, arg: str, now: datetime) -> str:
 
     entry, _ = _notes()
     notes = _newest(session, entry.content.contains("[ ]"))
-    found = [(e, m.group(1).strip()) for e in notes for m in _OPEN_BOX.finditer(e.content or "")]
+    found = [(e, m.group(2).strip()) for e in notes for m in _OPEN_BOX.finditer(e.content or "")]
     if not found:
         return "No note has an open checkbox."
     lines = [f"- {text} in {tool_say.link((note_title(e.content, size=60) or 'Untitled'), tool_say.note_at(e.id))}" for e, text in found[: SHOWN]]

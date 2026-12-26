@@ -14,6 +14,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import activity, composer_frame, realise
 
 #: (structure, the words that ask for it, how it is said, its markdown)
@@ -21,7 +22,7 @@ _STRUCTURES = (
     ("table", r"tables?", "a table", re.compile(
         r"^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)+\|?[ \t]*$|<table\b", re.I | re.M)),
     ("checklist", r"check ?lists?|check ?boxes|to-?do lists?|tick ?boxes", "a checklist",
-     re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[[ xX]\]", re.M)),
+     task_line.TASK),
     ("picture", r"pictures?|images?|photos?|screenshots?|pics?", "a picture", re.compile(r"!\[[^\]]*\]\(|<img\b", re.I)),
     ("code", r"code(?: blocks?| snippets?)?|snippets? of code", "a code block", re.compile(r"^[ \t]*(?:```|~~~)", re.M)),
     ("link", r"links?|urls?|web ?links?|hyperlinks?", "a link",

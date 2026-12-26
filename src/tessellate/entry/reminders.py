@@ -23,7 +23,7 @@ Priority = Literal["low", "normal", "high"]
 #: every 2 weeks, the last Friday of the month: TIMELINE_PLAN 11 row 8).
 Recurring = Annotated[
     str,
-    Field(max_length=80, pattern=r"^(?:none|daily|weekly|monthly|" + recognise_reminders.STORED_RULE.pattern + r")$"),
+    Field(max_length=130, pattern=r"^(?:none|daily|weekly|monthly|" + recognise_reminders.STORED_RULE.pattern + r")$"),
 ]
 
 

@@ -13,7 +13,7 @@ import subprocess
 
 import pytest
 
-from tests._app_js import JS_DIR
+from tests._app_js import JS_DIR, md_lists_js
 
 NOTES = [
     {
@@ -45,7 +45,7 @@ def _run(script: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    full = f"const NOTES = {json.dumps(NOTES)};\n{PAGE}\n{script}"
+    full = f"{md_lists_js()}\nconst NOTES = {json.dumps(NOTES)};\n{PAGE}\n{script}"
     return json.loads(subprocess.run([node, "-e", full], capture_output=True, text=True, check=True, timeout=60).stdout)
 
 

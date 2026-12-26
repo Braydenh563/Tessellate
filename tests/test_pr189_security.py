@@ -65,9 +65,9 @@ def test_open_checkbox_scan_is_linear_in_blank_lines():
 
     note = "[ ]\n" + " \n" * 20000 + "- [ ] call the dentist"
     found = []
-    assert _seconds(lambda: found.extend(slash_more._OPEN_BOX.findall(note))) < 0.5
+    assert _seconds(lambda: found.extend(m.group(2) for m in slash_more._OPEN_BOX.finditer(note))) < 0.5
     assert found == ["call the dentist"]
-    assert slash_more._OPEN_BOX.findall("  * [ ] \tbuy milk\n- [x] done") == ["buy milk"]
+    assert [m.group(2) for m in slash_more._OPEN_BOX.finditer("  * [ ] \tbuy milk\n- [x] done")] == ["buy milk"]
 
 
 def test_proofread_modal_lookup_is_linear_in_a_long_word():

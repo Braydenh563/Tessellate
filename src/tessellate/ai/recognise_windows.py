@@ -17,7 +17,8 @@ from typing import Any
 
 from tessellate.ai.recognise_around import AROUND_RX, unit_around
 from tessellate.ai.recognise_years import nearest_year
-from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of, holiday_day, holiday_said, region_subdiv
+from tessellate.ai.recognise_holidays import CALENDAR_TOPICS, HOLIDAY_NAMES, HOLIDAYS, POINTED_HOLIDAY, country_of
+from tessellate.ai.recognise_holidays import holiday_day, holiday_said, region_subdiv, saved_holiday_region
 from tessellate.core.calendar_words import ISO_DATE, MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 
@@ -1048,6 +1049,13 @@ _HEMISPHERE: dict[str, str | None] = {"setting": "auto", "reported": None}
 #: The locale of the call in progress, so the readers below (which take no
 #: locale) see it; none outside a call.
 _CALL_LOCALE: ContextVar[str | None] = ContextVar("recognise_locale", default=None)
+
+
+def home_region(locale: str | None = None) -> str:
+    """The saved holiday region ("AU-TAS"), else the country the browser says, else ""."""
+    country = country_of(locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"])
+    saved = saved_holiday_region()
+    return saved if saved and (not country or saved.startswith(f"{country}-")) else country or ""
 
 
 def configure_hemisphere(setting: str | None, reported_locale: str | None) -> None:
