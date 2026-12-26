@@ -45,4 +45,3 @@ claude/w-companions-1226 8950
 claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
-claude/w-devicerows-1226 7840

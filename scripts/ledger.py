@@ -194,20 +194,19 @@ def merged(base: str, ours: str, theirs: str) -> str:
     moved = {r for r in b if r in o and (t.get(r) != b[r] or t_under[r] != b_under[r])}
     out = [ln for ln in ours.split("\n") if not (m := ROW.match(ln)) or m.group(1) not in moved]
     here = {r for r in o if r not in moved}
-    before = under = ""
+    before = ""
     for line in theirs.split("\n"):
         m = ROW.match(line)
         if m and m.group(1) not in here and (m.group(1) not in b or m.group(1) in moved):
-            # The row it stood after may be closed here: then it goes first under its heading.
-            at = next((i for mark in (before, under) if mark for i, ln in enumerate(out) if ln.startswith(mark)), None)
+            at = next((i for i, ln in enumerate(out) if before and ln.startswith(before)), None)
             if at is None:
                 raise ValueError(f"no place for {m.group(1)}")
             out.insert(at + 1, line)
             here.add(m.group(1))
         if m and m.group(1) in here:
-            before = line[: m.end()]
+            before = f"- [ ] **{m.group(1)}**"  # by id alone: its status may have changed here
         elif line.startswith("## "):
-            before = under = line
+            before = line
     return recount("\n".join(out))
 
 
