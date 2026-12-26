@@ -60,6 +60,9 @@ with its owner named in the entry.
     press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
     **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
     started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
+    **The owner, ~10:39Z:** "Ill want them to run again after all the open rows are closed too. make sure to do the extensive deep
+    audits of absolutely every aspect and deep part of the app down to the lowest level for everything once the open rows are all
+    closed" (L-general-6367 and 6365: neither closes on the round begun today).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
