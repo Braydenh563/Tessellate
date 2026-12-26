@@ -328,6 +328,8 @@ Object.assign(LAZY_MODULES, {
     "/js/sketch-pad.js",
   ],
 });
+//: Copy chat and Save chat (chat-copy.js), with the Sources list and the file name it reuses.
+LAZY_MODULES.chatCopy = [...LAZY_MODULES.chatTurn, ...LAZY_MODULES.pictureFrame, "/js/chat-copy.js"];
 Object.assign(LAZY_MODULES, {
   //: Who an "@" means: the menu's rows, the chips in drawn text, the peek (mention.js's header).
   mention: ["/js/mention.js"],

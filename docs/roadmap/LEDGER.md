@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
-| chat | 0 | 35 | 2 | 1 | 15 | 37 |
+| chat | 0 | 34 | 2 | 1 | 15 | 36 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 187 | 4 | 8 | 66 | 191 |
+| all | 0 | 186 | 4 | 8 | 66 | 190 |
 
 ## Dispatch
 
@@ -66,7 +66,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3655** `chat` open, M: Unrelated notes sent as sources, an unrelated Next step, citation marks on sentences that need none, note numbers mismatched or raw in the prose (C-C, C-D, C-E). From owner, 2026-12-26. Evidence: '(Note 6, 15)' in prose; chat_service*.py, chat_pool.py, answer-foot.js, answer-kit.js, cite_marks.py
 - [ ] **L-chat-3656** `chat` open, M: Model answers are slow: 37 s for small talk, 56 s for 'what can you do?', 2 min with notes (C-F). From owner, 2026-12-26. Evidence: Long thinking on turns that need none: small talk and about-app turns go without thinking (or to the composer); measure first token and total, before and after
 - [ ] **L-chat-3657** `chat` open, S: Odd greeting line, an empty Evidence chip, the long raw model name shown twice (C-G). From owner, 2026-12-26. Evidence: '<name>. What is on your mind?'; answer-foot.js
-- [ ] **L-chat-3658** `chat` open, M: Copy or save a whole chat, thinking and sources included (C-H, a feature the owner asked for). From owner, 2026-12-26. Evidence: Chat ⋯ menu, palette and slash; check the existing copy and export first; options: thinking, sources; Markdown and text; Guide topic
 - [ ] **L-chat-3659** `chat` open, S: Stop on a model's answer writes another without the model (C-I). From owner, 2026-12-26. Evidence: Stop must stop and keep what was written; agent_turn.py, chat_service*.py
 - [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
