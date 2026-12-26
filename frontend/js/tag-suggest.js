@@ -1,6 +1,6 @@
 (() => {
   // tag-suggest.js: the tag list under a tags field (INBOX 435), loaded on the
-  // first focus of one (app.js `LAZY_MODULES.tagSuggest`).
+  // first focus of one (lazy-entries.js `LAZY_MODULES.tagSuggest`).
   //
   // It replaces a native `<datalist>`. The owner, with a screenshot of
   // Capture: "the dropdown arrow on the tags row in the capture subtab is not

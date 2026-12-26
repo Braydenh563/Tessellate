@@ -1,5 +1,5 @@
 // connections.js: the Connections sheet and the rows the Notes column shares
-// with it. A lazy piece (app.js LAZY_MODULES), moved out of menus.js on
+// with it. A lazy piece (lazy-entries.js LAZY_MODULES), moved out of menus.js on
 // 2026-10-10 (INBOX 784) to keep the boot scripts under their gzip total when
 // the rows became a list: boot code reaches `openConnections` through
 // LAZY_ENTRY_POINTS, and the Notes column (notes-list.js) loads it before it

@@ -113,8 +113,7 @@
   //: as it is rather than broken apart. Called after every paint, so a
   //: sentence already wrapped is skipped.
   //: Its sheet comes with this file, through the lazy loader that stamps it
-  //: (app.js `lazyScript`); naming it in `LAZY_MODULES` would grow app.js past
-  //: its gzip ratchet (`test_static_compression.py`).
+  //: (app.js `lazyScript`).
 
   function markSaidSentences(targets, sentences) {
     for (const g of sentences || []) {

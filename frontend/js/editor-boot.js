@@ -136,7 +136,7 @@ function editorSurfaceKind(box) {
 //: **That file is not always there, and the guard below used to say it always
 //: was.** Its own comment read "which cannot happen in the browser (the script
 //: order is fixed)", and that stopped being true the moment documents.js
-//: joined the Library's lazy bundle (`LAZY_MODULES`, app.js): index.html loads
+//: joined the Library's lazy bundle (`LAZY_MODULES`, lazy-entries.js): index.html loads
 //: app.js, editor.js, dashboard.js, settings.js and tour.js, and nothing else
 //: until a tab asks for it. So on every fresh load, until the person happened
 //: to open Library or Documents, `asSurface` was undefined, this returned

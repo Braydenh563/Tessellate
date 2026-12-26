@@ -1,5 +1,5 @@
 // meetings.js: meeting notes (INBOX 644). Loaded on first use by
-// `LAZY_MODULES.meetings` (app.js), whose stand-ins for `openNewMeeting` and
+// `LAZY_MODULES.meetings` (lazy-entries.js), whose stand-ins for `openNewMeeting` and
 // `openMeetingSheet` fetch this file and call the real one: nothing here is
 // needed until someone starts or opens a meeting.
 //

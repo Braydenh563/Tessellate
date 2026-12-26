@@ -10,7 +10,7 @@
 // chips said. With no reading (the route missing, the server away) no chips
 // show and every field does what it did before.
 //
-// Lazy (app.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
+// Lazy (lazy-entries.js `LAZY_MODULES.quickAdd`, fetched a few seconds after boot):
 // the reminders box and the timeline's search are attached when it loads,
 // the quick note, meeting and palette fields when they open.
 

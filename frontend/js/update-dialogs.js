@@ -165,8 +165,7 @@ async function applyUpdateNow(onProgress, tag = null, older = false) {
 }
 
 async function showUpdateBar(result) {
-  //: Its own sheet, loaded here and not named in `LAZY_MODULES.updates`: app.js
-  //: is at its gzip cap. Awaited, so the bar never paints unstyled.
+  //: Its own sheet, loaded here and awaited, so the bar never paints unstyled.
   await lazyScript("/css/update-bar-lazy.css");
   document.querySelector(".update-bar")?.remove();
   const bar = document.createElement("div");

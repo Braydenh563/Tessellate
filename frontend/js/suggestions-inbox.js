@@ -1,6 +1,6 @@
 // suggestions-inbox.js: the suggestions inbox (GRAPH_PLAN KG9, INBOX 528).
 //
-// Lazy (app.js, `LAZY_MODULES.inbox`), entered through `openSuggestionsInbox`,
+// Lazy (lazy-entries.js, `LAZY_MODULES.inbox`), entered through `openSuggestionsInbox`,
 // a `LAZY_ENTRY_POINTS` stand-in. One sheet for the four things the notebook
 // proposes and only a person decides: links to add (`/entries/link-suggestions`),
 // disagreements (`/entries/tensions`, a local-model pass started by hand),

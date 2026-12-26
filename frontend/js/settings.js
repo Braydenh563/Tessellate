@@ -305,7 +305,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
   openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).

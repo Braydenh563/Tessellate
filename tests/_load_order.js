@@ -304,9 +304,8 @@ function bundlesOf() {
   const read = (rel) => fs.readFileSync(path.join(JS, rel), "utf8");
   const scripts = (html) => [...read(html).matchAll(/<script[^>]*\ssrc="\/(js\/[^"?]+)/g)].map((m) => m[1]);
   const slice = (text, start, end) => text.slice(text.indexOf(start) + start.length, text.indexOf(end, text.indexOf(start)));
-  const app = read("js/app.js");
   const entries = read("js/lazy-entries.js");
-  const LAZY_MODULES = new Function(`return {${slice(app, "const LAZY_MODULES = {", "\n};")}\n}`)();
+  const LAZY_MODULES = new Function(`return {${slice(entries, "const LAZY_MODULES = {", "\n};")}\n}`)();
   new Function("LAZY_MODULES", `Object.assign(LAZY_MODULES, {${slice(entries, "Object.assign(LAZY_MODULES, {", "\n});")}\n})`)(LAZY_MODULES);
   const boot = scripts("index.html");
   const out = { boot: { files: boot, from: 0 } };

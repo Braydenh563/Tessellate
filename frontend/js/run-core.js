@@ -1,6 +1,6 @@
 // run-core.js: one run protocol for every language (DOCUMENTS_PLAN 23, D1).
 //
-// Lazy (`LAZY_MODULES.run` in app.js): documents-code.js loads it the first
+// Lazy (`LAZY_MODULES.run` in lazy-entries.js): documents-code.js loads it the first
 // time Run, Run tests or a preview is asked for, so none of it is boot code.
 //
 // **The protocol.** The panel under the editor (documents-code.js, "Run, and

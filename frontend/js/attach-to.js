@@ -3,7 +3,7 @@
 // note to a document"). Moved out of capture-ask.js on 2026-10-05 (the
 // boot-script gzip budget, ratchet in tests/test_static_compression.py): each
 // draws only after a person picks that action from a note's menu. Loaded on
-// first use by `LAZY_MODULES.attachTo` (app.js), whose stand-ins for
+// first use by `LAZY_MODULES.attachTo` (lazy-entries.js), whose stand-ins for
 // `renderAttachToBoard` and `renderAttachToDocument` fetch this file and then
 // call the real one. Their one caller (`renderInlineAction`, entry-card.js)
 // reads neither's result: both are `async` and fill the `wrap` element it

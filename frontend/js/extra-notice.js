@@ -1,5 +1,5 @@
 // extra-notice.js: "this feature needs an optional package" (INBOX 1748, Q27).
-// Lazy (app.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
+// Lazy (lazy-entries.js, LAZY_MODULES.extraNotice). The one builder of that notice; a
 // surface calls `extraNoticeMount(host, id)` where the feature is used. The
 // recipe is the no-model notice's (DESIGN.md, "A notice that can be closed"):
 // icon, one sentence, an Install button, a close last. It shows while the

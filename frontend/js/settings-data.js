@@ -1,5 +1,5 @@
 // settings-data.js: Settings' Privacy record and its Backups and Import panes.
-// A lazy piece (app.js LAZY_MODULES), moved out of settings-panes.js (INBOX 432):
+// A lazy piece (lazy-entries.js LAZY_MODULES), moved out of settings-panes.js (INBOX 432):
 // nothing runs until one of those panes is opened. State and button wiring stay
 // at boot and reach these through LAZY_ENTRY_POINTS.
 

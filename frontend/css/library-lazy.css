@@ -1,5 +1,5 @@
 /* library-lazy.css: the styles of the Library bundle's own surfaces, loaded
-   with that bundle (app.js `LAZY_MODULES.library`, which `ensureModule`
+   with that bundle (lazy-entries.js `LAZY_MODULES.library`, which `ensureModule`
    gives a `<link>` for a .css file) rather than at boot.
 
    **Why a file of its own.** The boot stylesheets are held under a gzipped
