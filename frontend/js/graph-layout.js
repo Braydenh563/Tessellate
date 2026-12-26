@@ -89,11 +89,14 @@ function graphNodeRadius(node) {
   return 9 + Math.max(centralityBonus, accessBonus);
 }
 
+//: The 3D views of the notes (graph-3d.js), a group of their own in the picker.
+const GRAPH_SCENES = ["galaxy", "brain", "islands", "city", "spiral", "ocean"];
+
 function graphLayout() {
   //: The contacts web is a web: the other shapes read notes' own filing and dates.
   if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", "galaxy", "brain"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", ...GRAPH_SCENES].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
