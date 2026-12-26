@@ -660,6 +660,7 @@ _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask)
     (r"^(?=.*\bcheap\b)(?=.*\bdate\b)(?=.*\bideas?\b)", "how to celebrate on a tight budget"),
     (r"\b(?:more|\d+) (?:push|press)[- ]?ups?\b", "how to build up to 20 push ups"),
     (r"\bbored\b.{0,30}\b(?:\d{1,2}[- ]year[- ]old|kids?|child\w*|toddler)\b", "rainy day ideas for a young child"),
+    (r"\b(?:organi[sz]e|plan|arrange|sort out)\b.{0,30}\b(?:leaving (?:do|party|drinks)|farewell|send[- ]off)\b", "how to organise a leaving do or farewell"),
     (r"\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
 ))
 
