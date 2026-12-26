@@ -622,7 +622,7 @@ async function settingsSections(page, push) {
           await wait(page, 700);
           const shown = await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); return !!(b && !b.hidden && b.getClientRects().length); }, name);
           push(st + ':reset', shown ? await measure(page, '#settings-modal') : [{ kind: 'error', sel: `reset bar not shown after moving ${moved.join(',')}` }]);
-          await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); if (b && !b.hidden) b.click(); }, name);
+          await page.evaluate((n) => { const b = document.querySelector(`#settings-${n} .settings-reset-section`); if (b && !b.hidden) b.click(); document.querySelector('.confirm-overlay button.danger')?.click(); }, name);
           await wait(page, 1200);
           // Belt: anything still moved goes back by its row reset.
           await page.evaluate((ids) => ids.forEach((id) => { const el = document.getElementById(id); const b = el?.closest('.setting-modified')?.querySelector('.setting-reset'); b?.click(); }), moved);

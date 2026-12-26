@@ -641,17 +641,19 @@
 
   wire("sampling-reset").addEventListener("click", async () => {
     const was = { ...(samplingState?.overrides || {}) };
+    if (!(await resetAsk.one($("sampling-reset"), Object.keys(was).length))) return;
+    const put = (overrides) => async () => {
+      await apiJson("/models/sampling", { method: "PUT", body: JSON.stringify({ overrides }) });
+      await loadSamplingSettings();
+    };
     try {
-      await apiJson("/models/sampling", {
-        method: "PUT",
-        body: JSON.stringify({ overrides: {} }),
-      });
-      if (Object.keys(was).length) pushRequestUndo("Reset the sampling settings", "/models/sampling", "PUT", { overrides: was }, { overrides: {} }, loadSamplingSettings);
-      toast("Back to what each model recommends.");
+      await put({})();
+      if (Object.keys(was).length) offerUndo("Reset the sampling settings", "Back to what each model recommends.", put(was), put({}));
+      else toast("Back to what each model recommends.");
     } catch {
       toast(voiceLine("failed", "reset those settings"), true, { action: ["Reload them", loadSamplingSettings] });
+      await loadSamplingSettings();
     }
-    await loadSamplingSettings();
   });
 
   //: The persona hint's "(Atlas)" follows the name too.

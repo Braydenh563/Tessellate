@@ -427,7 +427,8 @@
       helpTopicsDrop(help);
     }
     //: Each row's changed marker and reset (WORLD_CLASS_PLAN 25f), a file of its own.
-    lazyScript("/js/settings-rows.js").then((ok) => ok && settingRowsWatch(name));
+    //: After the controls' bundle: its reset asks with a dialog that lives there.
+    ensureModule("settingsControls").then(() => lazyScript("/js/settings-rows.js")).then((ok) => ok && settingRowsWatch(name));
   }
 
   // --- the help topics (INBOX 448 (1)) ----------------------------------------------

@@ -145,13 +145,21 @@ function runShortcut(id, keys) {
   actions[id]?.();
 }
 
-function resetShortcuts() {
-  prefs.remove(SHORTCUT_STORE);
-  shortcuts = loadShortcuts();
-  restampShortcutHints();
-  //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
-  renderShortcutList();
-  toast("Shortcuts reset to their defaults.");
+async function resetShortcuts(event) {
+  const button = event.currentTarget;
+  const was = prefs.get(SHORTCUT_STORE, null);
+  await ensureModule("settingsControls");
+  if (!(await resetAsk.one(button, Object.keys(prefs.json(SHORTCUT_STORE, {})).length))) return;
+  const put = (stored) => {
+    if (stored === null) prefs.remove(SHORTCUT_STORE);
+    else prefs.set(SHORTCUT_STORE, stored);
+    shortcuts = loadShortcuts();
+    restampShortcutHints();
+    //: The list is built by reveal-targets.js, a lazy file the Settings button can beat.
+    renderShortcutList();
+  };
+  put(null);
+  toast("Shortcuts reset to their defaults.", false, was === null ? {} : { action: ["Undo", () => put(was)] });
 }
 
 const SHORTCUT_STATUS_IDS = ["shortcut-status", "shortcut-status-settings"];
