@@ -119,7 +119,9 @@ def premultiplied_dib_bytes(width: int, height: int) -> int:
 
 
 class OverlayHost:
-    def __init__(self, w: Any, on_event: EventHandler | None = None, on_exit: Callable[[], Any] | None = None) -> None:
+    def __init__(self, w: Any, on_event: EventHandler | None = None, on_exit: Callable[[], Any] | None = None, *, through: bool = False) -> None:
+        #: A window no click reaches (the remark bubble, `bubble.py`).
+        self.through = through
         self.w = w
         self.on_event = on_event
         #: Called once, on the overlay thread, when its loop ends without `stop`
@@ -296,11 +298,12 @@ class OverlayHost:
         cls.lpfnWndProc = self._proc
         cls.hInstance = instance
         cls.hCursor = u.LoadCursorW(None, k.IDC_ARROW)
-        cls.lpszClassName = CLASS_NAME
+        name = CLASS_NAME + "Bubble" if self.through else CLASS_NAME  # one class per window kind: registering twice fails
+        cls.lpszClassName = name
         if not u.RegisterClassExW(ctypes.byref(cls)):
             raise OSError(f"RegisterClassExW failed (error {k.last_error()})")
         hwnd = u.CreateWindowExW(
-            k.EX_STYLE, CLASS_NAME, "Tessellate companion", k.WS_POPUP, 0, 0, 1, 1, None, None, instance, None
+            k.EX_STYLE | (k.WS_EX_TRANSPARENT if self.through else 0), name, "Tessellate companion", k.WS_POPUP, 0, 0, 1, 1, None, None, instance, None
         )
         if not hwnd:
             raise OSError(f"CreateWindowExW failed (error {k.last_error()})")
@@ -327,7 +330,7 @@ class OverlayHost:
             lambda: self._mem_dc and g.DeleteDC(self._mem_dc),
             lambda: self._screen_dc and u.ReleaseDC(None, self._screen_dc),
             lambda: self.hwnd and u.DestroyWindow(self.hwnd),
-            lambda: u.UnregisterClassW(CLASS_NAME, self.w.kernel32.GetModuleHandleW(None)),
+            lambda: u.UnregisterClassW(CLASS_NAME + "Bubble" if self.through else CLASS_NAME, self.w.kernel32.GetModuleHandleW(None)),
         ):
             try:
                 step()

@@ -314,7 +314,7 @@
         disabled: busy,
         danger: true,
         group: "remove",
-        run: () => (onOtherDevice() ? toast(THIS_COMPUTER_ONLY, "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
+        run: () => (window.whyHeldBack?.() ? toast(window.whyHeldBack?.(), "info") : busy ? toast(`${state.installed} is in use for ${state.roles.join(" and ")}. Choose another model there first.`, "info") : modelRemove(state.installed)),
       });
     }
     return items;

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_hello
-from tessellate.core import backup_tidy, deps, hellostore, pinstore, spacelock, vault
+from tessellate.core import backup_tidy, deps, hellostore, pinstore, reminder_feed, spacelock, vault
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
@@ -165,6 +165,8 @@ def set_space_private(
     space.is_private = body.private
     session.flush()
     if body.private:
+        #: Its calendar link ends for good: made ordinary again, the space starts without one (L-general-7806).
+        reminder_feed.revoke(deps.get_config(), space.id)
         backup_tidy.owe_scrub(session.connection())
         changed = private_space.seal_space_members(session, space.id)
     else:

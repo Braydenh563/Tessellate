@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
 from tessellate.entry import settings_apply
-from tessellate.api.this_computer import this_computer_only, without_folders
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 
@@ -59,7 +59,7 @@ class ExtrasBulkBody(BaseModel):
     bundle: str = Field(default="", max_length=40)
 
 
-@router.post("/extras/bulk", dependencies=[Depends(this_computer_only)])
+@router.post("/extras/bulk", dependencies=[Depends(runs_on_this_computer)])
 def bulk_extras(body: ExtrasBulkBody) -> dict:
     """Install, remove or reinstall several extras, one after another, as one
     background job (INBOX 595). Each package reports its own outcome in
@@ -68,7 +68,7 @@ def bulk_extras(body: ExtrasBulkBody) -> dict:
     return {"started": started, "message": message}
 
 
-@router.post("/extras/{extra_id}/install", dependencies=[Depends(this_computer_only)])
+@router.post("/extras/{extra_id}/install", dependencies=[Depends(runs_on_this_computer)])
 def install_extra(extra_id: str, reinstall: bool = False) -> dict:
     """Start installing one extra **from the allowlist**.
 
@@ -81,7 +81,7 @@ def install_extra(extra_id: str, reinstall: bool = False) -> dict:
     return {"started": started, "message": message}
 
 
-@router.post("/extras/{extra_id}/uninstall", dependencies=[Depends(this_computer_only)])
+@router.post("/extras/{extra_id}/uninstall", dependencies=[Depends(runs_on_this_computer)])
 def uninstall_extra(extra_id: str) -> dict:
     """Remove one extra, by the same allowlist id the install uses."""
     started, message = extras.remove(extra_id)
@@ -92,7 +92,7 @@ class BundledBody(BaseModel):
     on: bool
 
 
-@router.post("/extras/{extra_id}/bundled", dependencies=[Depends(this_computer_only)])
+@router.post("/extras/{extra_id}/bundled", dependencies=[Depends(runs_on_this_computer)])
 def switch_bundled_extra(extra_id: str, body: BundledBody) -> dict:
     """Turn a package that came with the app off, or on again. Nothing is
     downloaded or removed either way."""
@@ -130,7 +130,7 @@ def check_newer_bundled(extra_id: str) -> dict:
     return _newer(extra_id, lambda: bundled_updates.check(extra_id)).as_dict()
 
 
-@router.post("/extras/{extra_id}/newer", dependencies=[Depends(this_computer_only)])
+@router.post("/extras/{extra_id}/newer", dependencies=[Depends(runs_on_this_computer)])
 def take_newer_bundled(extra_id: str) -> dict:
     """Fetch the newer version the check above offered, checked against its hash
     before the app reads it."""

@@ -40,7 +40,7 @@ from tessellate.search import searxng_manager
 from tessellate.api import versioning
 from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
-from tessellate.api.this_computer import is_another_device
+from tessellate.api.this_computer import is_another_device, is_docker_host
 from tessellate.core import (
     afterunlock,
     clock_sight,
@@ -1469,6 +1469,8 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
+            #: The Docker host's own browser: here for every control but those that run a program or open a window.
+            "container_host": is_docker_host(request),
             #: Which running copy this is (a hash of its private token, never
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.

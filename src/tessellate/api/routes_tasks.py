@@ -36,7 +36,7 @@ from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
 from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, names, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
-from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.api.this_computer import is_another_device, runs_on_this_computer, this_computer_only
 from tessellate.entry import import_report
 
 router = APIRouter(tags=["tasks"])
@@ -897,7 +897,7 @@ def desktop_fullscreen_state(request: Request) -> dict:
     return {"available": window_hook.available(), "fullscreen": window_hook.is_fullscreen()}
 
 
-@router.post("/desktop/fullscreen", dependencies=[Depends(this_computer_only)])
+@router.post("/desktop/fullscreen", dependencies=[Depends(runs_on_this_computer)])
 def desktop_fullscreen_toggle() -> dict:
     """Put the desktop window into full screen, or take it out."""
     from tessellate.core import window_hook
@@ -967,7 +967,7 @@ def running_copies_list() -> dict:
     return {"copies": [c.public() for c in copies]}
 
 
-@router.post("/running-copies/{pid}/shutdown", dependencies=[Depends(this_computer_only)])
+@router.post("/running-copies/{pid}/shutdown", dependencies=[Depends(runs_on_this_computer)])
 def running_copies_shutdown(pid: int) -> dict:
     """Shut another copy down. Never this one (that is Quit), never a pid that
     is not in this user's records."""

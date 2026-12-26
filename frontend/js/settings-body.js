@@ -330,6 +330,7 @@ function surfaceBuild(name, late = false) {
   // just arrived: help popovers, closed dock-menu lists, tooltip chords.
   window.initHelpToggles?.(host);
   window.hideClosedDockMenuLists?.(host);
+  window.markHeldBack?.(host);
   window.localizeStaticChords?.(host);
   window.stampShortcutTitles?.(host);
   //: A dialog that is a bottom sheet on a phone (the meeting dialog) gets its classes now.

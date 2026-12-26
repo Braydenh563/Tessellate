@@ -369,12 +369,12 @@
       size.className = "muted";
       size.textContent = relativeTime(item.created_at);
       const actions = rowActions([
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "Restore",
           title: "Roll the notebook back to this backup",
           run: () => BackupsKit.restore(item, renderBackups),
         },
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "ph:magnifying-glass Look inside",
           title: "See what is in it, and bring one back",
           run: () => BackupsKit.lookInside(item),

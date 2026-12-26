@@ -7,7 +7,7 @@ from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from tessellate.ai import llama_server
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer, this_computer_only
 
 router = APIRouter(prefix="/models/llama-server", tags=["models"], dependencies=[Depends(this_computer_only)])
 
@@ -28,21 +28,21 @@ def status() -> dict:
     return llama_server.status()
 
 
-@router.post("/download")
+@router.post("/download", dependencies=[Depends(runs_on_this_computer)])
 async def download() -> dict:
     return await _run(llama_server.download)
 
 
-@router.post("/start")
+@router.post("/start", dependencies=[Depends(runs_on_this_computer)])
 async def start(body: Start) -> dict:
     return await _run(llama_server.start, body.model_path)
 
 
-@router.post("/stop")
+@router.post("/stop", dependencies=[Depends(runs_on_this_computer)])
 async def stop() -> dict:
     return await _run(llama_server.stop)
 
 
-@router.delete("")
+@router.delete("", dependencies=[Depends(runs_on_this_computer)])
 async def remove() -> dict:
     return await _run(llama_server.remove)

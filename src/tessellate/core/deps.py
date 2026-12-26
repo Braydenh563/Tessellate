@@ -582,6 +582,17 @@ def _counted_session(request: Request | None, *, seal: bool = True) -> Iterator[
         yield from _open_session(request, seal=seal)
 
 
+def get_plain_session(request: Request) -> Iterator[Session]:
+    """A session that reads no `X-Workspace-ID`: for a route with no sign-in,
+    where the header's 422 for an unknown space would say which spaces exist."""
+    with _gate.request(request):
+        session = get_db().session()
+        try:
+            yield session
+        finally:
+            session.close()
+
+
 @contextmanager
 def brief_session(request: Request | None = None) -> Iterator[Session]:
     """`get_session` for a check that reads and lets go before the handler

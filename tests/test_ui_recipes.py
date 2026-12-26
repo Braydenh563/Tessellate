@@ -6337,14 +6337,16 @@ class _ThisComputerScan(HTMLParser):
 
 
 def test_a_control_that_acts_on_this_computer_says_so_elsewhere() -> None:
-    from tessellate.api.this_computer import REFUSAL
+    from tessellate.api.this_computer import CONTAINER_REFUSAL, REFUSAL
 
     scan = _ThisComputerScan()
     scan.feed((ROOT / "frontend" / "index.html").read_text(encoding="utf-8"))
     assert not THIS_COMPUTER_CONTROLS - scan.marked, sorted(THIS_COMPUTER_CONTROLS - scan.marked)
+    held = (ROOT / "frontend" / "js" / "held-back.js").read_text(encoding="utf-8")
+    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in held
+    assert f'? "{CONTAINER_REFUSAL}"' in held
     #: skills-boot.js since L-general-153: the other-device answer is asked at load, so it stayed eager.
     skills = (ROOT / "frontend" / "js" / "skills-boot.js").read_text(encoding="utf-8")
-    assert f'const THIS_COMPUTER_ONLY = "{REFUSAL}";' in skills
     assert "markOtherDevice().catch" in skills
 
 

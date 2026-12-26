@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from tessellate.core.exports_folder import export_target
-from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.api.this_computer import is_another_device, runs_on_this_computer
 from tessellate.core import diskspace, print_hook
 
 router = APIRouter(tags=["desktop"])
@@ -47,7 +47,7 @@ def desktop_print_state(request: Request) -> dict:
     return print_hook.state()
 
 
-@router.post("/desktop/print/pdf", dependencies=[Depends(this_computer_only)])
+@router.post("/desktop/print/pdf", dependencies=[Depends(runs_on_this_computer)])
 def desktop_print_pdf(body: PdfBody) -> dict:
     """The page as it stands, saved as a PDF in the exports folder, where every other export goes."""
     target = export_target(body.filename)
@@ -59,7 +59,7 @@ def desktop_print_pdf(body: PdfBody) -> dict:
     return {"path": str(target), "filename": target.name, "bytes": target.stat().st_size}
 
 
-@router.post("/desktop/print", dependencies=[Depends(this_computer_only)])
+@router.post("/desktop/print", dependencies=[Depends(runs_on_this_computer)])
 def desktop_print_send(body: PrintBody) -> dict:
     """The page as it stands, sent to one of this computer's printers."""
     if body.printer not in print_hook.state()["printers"]:

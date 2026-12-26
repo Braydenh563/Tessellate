@@ -15,14 +15,16 @@ a backup. Those wait for someone at this computer.
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
 import sys
 from pathlib import Path
 from typing import TypeVar
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 
-from tessellate.core import deps, netbind
+from tessellate.core import deps, netbind, netid
 
 Said = TypeVar("Said")
 
@@ -31,6 +33,41 @@ Said = TypeVar("Said")
 #: is where it is read; downloads are not refused (an export saves on the
 #: device that asked), so the wording does not mention them.
 REFUSAL = "Not available on this device. Do it on the computer Tessellate runs on."
+
+
+#: What the Docker host's own browser is told by an act that runs a program or opens a file or a window: those would
+#: happen inside the container, where nobody sees them (L-general-9202).
+CONTAINER_REFUSAL = "Not available in Docker. It runs a program or opens a window, and the app is inside a container."
+
+#: Set by the shipped compose.yaml, whose port is published on the host's loopback only (docs/DOCKER.md).
+PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"
+
+
+def in_a_container() -> bool:
+    return Path("/.dockerenv").exists() or Path("/run/.containerenv").exists()
+
+
+def _named(url: str) -> str:
+    """The host a `Host` or `Origin` value names, without its port."""
+    try:
+        return urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
+
+
+def _is_docker_host(request: Request, peer: str) -> bool:
+    """In the Docker setup the host's own browser arrives from the container's gateway, not from loopback
+    (L-general-7807). Only that one address, only for a port published on the host's loopback, and only when
+    the browser named this computer: a page re-pointed at it, or the port republished to the network, is not
+    let in by its `Host`. Outside a container the gateway is the router, and a named proxy brings other
+    people's requests through this address, so both turn the trust off. What is left: forging `Host` after a
+    republish on 0.0.0.0, or through a proxy on the host that names nothing (docs/DOCKER.md)."""
+    if os.environ.get(PUBLISHED_ENV) != "1" or netbind.extra_allowed_hosts() or not in_a_container() or not peer or peer != netid.gateway():
+        return False
+    origin = request.headers.get("origin")
+    if origin is not None and _named(origin) not in netbind.LOOPBACK_NAMES:
+        return False
+    return _named("//" + request.headers.get("host", "")) in netbind.LOOPBACK_NAMES
 
 
 def is_another_device(request: Request) -> bool:
@@ -43,13 +80,28 @@ def is_another_device(request: Request) -> bool:
         ipaddress.ip_address(host)
     except ValueError:
         return False
-    return not netbind.is_loopback(host)
+    return not netbind.is_loopback(host) and not _is_docker_host(request, host)
+
+
+def is_docker_host(request: Request) -> bool:
+    """`_is_docker_host` for the guards that are stricter than `is_another_device`."""
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False
+    return _is_docker_host(request, request.client.host if request.client else "")
 
 
 def this_computer_only(request: Request) -> None:
     """A route dependency: 403 for any other device."""
     if is_another_device(request):
         raise HTTPException(status_code=403, detail=REFUSAL)
+
+
+def runs_on_this_computer(request: Request) -> None:
+    """`this_computer_only` for an act that runs a program, or opens a file or a window: the Docker host's browser is
+    refused too (L-general-9202). Which act carries which is held in `tests/test_this_computer_only.py`."""
+    this_computer_only(request)
+    if is_docker_host(request):
+        raise HTTPException(status_code=403, detail=CONTAINER_REFUSAL)
 
 
 def _folders() -> list[tuple[re.Pattern, str]]:

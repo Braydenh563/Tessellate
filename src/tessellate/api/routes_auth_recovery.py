@@ -12,7 +12,6 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from tessellate.core import (
-    mcp_clients,
     crypto,
     desktop_dialog,
     hellostore,
@@ -20,13 +19,12 @@ from tessellate.core import (
     reset_code,
     pinstore,
     sealed_rekey,
-    sync_state,
     vault,
 )
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import manager_private
-from tessellate.api.this_computer import this_computer_only
+from tessellate.api.this_computer import runs_on_this_computer
 from tessellate.repo import auth as auth_repo
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
@@ -213,8 +211,7 @@ def rotate_vault_key(
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)  # L-world-class-929: a pass is a session too
-    mcp_clients.revoke_all()
+    _base.end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -263,8 +260,7 @@ def _end_sessions_and_issue(request: Request, response: Response) -> str:
     _base._active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)
-    mcp_clients.revoke_all()
+    _base.end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -318,7 +314,7 @@ class SaveRecoveryKeyBody(BaseModel):
 RECOVERY_KEY_FILE = "tessellate-recovery-key.txt"
 
 
-@router.post("/recovery-key/save", dependencies=[Depends(require_unlock), Depends(this_computer_only)])
+@router.post("/recovery-key/save", dependencies=[Depends(require_unlock), Depends(runs_on_this_computer)])
 def save_recovery_key(body: SaveRecoveryKeyBody, config: ConfigManager = Depends(get_config)) -> dict:
     """Download .txt in the desktop window: a native Save dialog (INBOX 671).
 

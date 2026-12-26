@@ -960,7 +960,9 @@ MORE_TOPICS: list[dict] = [
             "- It works while the desktop app runs.\n"
             "- It steps aside for full screen and follows Companion movement in Appearance.\n"
             "- It keeps still when Fades only is on or Windows animation effects are off.\n"
+            "- Once a day it says a line from your notes beside it (never a private one); clicks pass through it.\n"
             "## Click and right-click\n- Press it for a remark from your notes, Quick note (files wait as chips until Save) and Quick search.\n"
+
             "- Also New reminder, Open today, Open Tessellate, Come here, Take a nap, Sit on a window, Hide for 10 minutes.\n"
             "- Right-click it for Companion (Atlas masculine or feminine, your own or a saved one, summoned once).\n"
             "- Also Stay here or Roam, Activity (Calm, Lively or Still; only Lively takes trips).\n"

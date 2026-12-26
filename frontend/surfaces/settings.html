@@ -1833,6 +1833,7 @@
                 </ul>
               </div>
               <p id="mcp-use-lock" class="muted hidden">The Offline lock is on, so these do not run.</p>
+              <div data-this-computer="runs">
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="mcp-use-name">Name</label></span>
@@ -1848,6 +1849,7 @@
               </div>
               <div class="row">
                 <button type="button" id="mcp-use-add" class="ghost small"><i class="ph ph-plus ph-lead" aria-hidden="true"></i> Add program</button>
+              </div>
               </div>
               <ul id="mcp-use-list" class="entry-list" aria-label="Programs whose tools Atlas may use"></ul>
             </details>
@@ -3246,7 +3248,7 @@
                search by meaning. The only way to turn one on used to be a
                terminal and a README, which for a local-first app is the same
                as not having the feature at all. -->
-          <section class="settings-section hidden" id="settings-extras" data-this-computer>
+          <section class="settings-section hidden" id="settings-extras" data-this-computer="runs">
           <template data-surface="settings-extras">
             <div class="dock settings-pane-title" data-dock-name="settings-extras">
               <div class="dock-identity"><h3>Packages</h3>
@@ -4053,7 +4055,7 @@
                 <li><b>Why</b> Better results, and no company sees who searched.</li>
               </ul>
             </div>
-            <div class="searxng-host" data-this-computer>
+            <div class="searxng-host" data-this-computer="runs">
               <div class="row space-between">
                 <span class="row help-head">
                   <strong>Let Tessellate run SearXNG</strong>
@@ -5758,6 +5760,22 @@
                 </div>
               </div>
               <button id="account-lan-restart" class="ghost small hidden" type="button">Restart now</button>
+              <!-- L-general-7806: a link a calendar app follows, one per space,
+                   off until made (renderCalendarFeed, settings-controls-lan.js). -->
+              <div id="account-feed" class="hidden" data-this-computer="hide">
+                <h4 class="setting-subhead">Calendar link</h4>
+                <p class="muted">A calendar app can follow a space's open reminders. Anyone with the link can read them, also while the notebook is locked.</p>
+                <label class="setting-row" for="account-feed-space">
+                  <span>Space</span>
+                  <select id="account-feed-space"></select>
+                </label>
+                <pre id="account-feed-url" class="code-block hidden"></pre>
+                <div class="row button-row">
+                  <button type="button" id="account-feed-make" class="ghost small">Make link</button>
+                  <button type="button" id="account-feed-copy" class="ghost small hidden">Copy</button>
+                  <button type="button" id="account-feed-off" class="ghost small hidden">Turn off</button>
+                </div>
+              </div>
               <!-- The certificate LAN mode serves (core/lancert.py; SEC-08, the
                    owner's "Yes, self-signed HTTPS"): its fingerprint, to
                    compare with a phone's one-time warning, and a way to make
@@ -6456,7 +6474,7 @@
                   <li><b>Uninstall</b> Shows the steps. Export your notes first.</li>
                 </ul>
               </div>
-              <div id="maintenance-actions">
+              <div id="maintenance-actions" data-this-computer>
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Checks</span>
@@ -6466,6 +6484,7 @@
                     <button id="maintenance-doctor" class="ghost small" type="button">Check this computer</button>
                   </div>
                 </div>
+                <div data-this-computer="runs">
                 <div class="setting-row is-act">
                   <div class="setting-label">
                     <span>Python environment</span>
@@ -6506,6 +6525,7 @@
                   <div class="row setting-control">
                     <button id="maintenance-uninstall" class="ghost small" type="button">Uninstall…</button>
                   </div>
+                </div>
                 </div>
               </div>
               <div class="row hidden" id="maintenance-reinstall-row">
@@ -6619,7 +6639,7 @@
                    switch, a button, a status line, in which nothing said
                    which button acted on which switch. Reported as the About
                    tab's "elements are all squished together". -->
-              <div class="setting-row" id="update-version-row" data-this-computer>
+              <div class="setting-row" id="update-version-row" data-this-computer="runs">
                 <div class="setting-label">
                   <span>A specific version</span>
                   <small class="muted" id="update-version-status">Install a release by its number, newer or older.</small>

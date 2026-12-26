@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import netbind
+from tessellate.core import netbind, reminder_feed
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Entry, User, Vault
 
@@ -63,6 +63,8 @@ def reset_password(session: Session, config: ConfigManager) -> ResetOutcome:
         return ResetOutcome(had_password=False, private_notes=0, lan_was_on=False)
     private_notes = private_note_count(session)
     session.delete(user)
+    #: Calendar links are permissions handed out; whoever had one starts again.
+    reminder_feed.revoke_all(config)
     lan_was_on = netbind.lan_enabled(config)
     if lan_was_on:
         config.set_preference(netbind.LAN_PREF, False)

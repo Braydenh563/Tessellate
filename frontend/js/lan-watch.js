@@ -266,8 +266,8 @@
   //: The shortcut (`lanPanel`, Alt+L) and the notices' Review: the bar's own
   //: button, so the popover, the sheet and the refusal stay in one place.
   function lanOpenPanel() {
-    if (typeof onOtherDevice === "function" && onOtherDevice()) {
-      toast(THIS_COMPUTER_ONLY, "info");
+    if (window.whyHeldBack?.()) {
+      toast(window.whyHeldBack?.(), "info");
       return;
     }
     const button = $("status-lan");

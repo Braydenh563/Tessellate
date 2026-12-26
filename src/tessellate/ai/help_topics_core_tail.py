@@ -1937,8 +1937,10 @@ TAIL_TOPICS.extend(
                 "- The Overdue heading's menu also moves them all to tomorrow or next Monday, marks them done or deletes them.\n"
                 "- Completed ones page at the foot.\n"
                 "- One that names a person or topic shows its last notes when it fires.\n"
-                "## Calendars\n- Add to calendar (.ics), on a reminder's menu, saves it as a calendar file.\n"
-                "- Calendar opens the Timeline's calendar with only reminders, where one drags to another day.\n"
+                "## Calendars\n- A reminder's menu has Add to calendar (.ics).\n"
+                "- Calendar app: Settings, Account & security, Other devices, Calendar link. The calendar's device must trust the app's certificate first. A private note's reminder is left out.\n"
+                "- New link, Turn off, a new password or Lock everywhere ends the old address.\n"
+                "- Calendar shows only reminders; drag one to another day.\n"
                 "- Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},

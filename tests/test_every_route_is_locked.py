@@ -113,6 +113,9 @@ OPEN = {
     #: a forged, expired or other reminder's token is refused and that the
     #: token opens no other route).
     "/reminders/{reminder_id}/notification-act",
+    #: A calendar app cannot sign in: the address is the permission, and it answers only while network access is on
+    #: (core/reminder_feed.py, L-general-7806).
+    "/reminders/feed/{token}.ics",
     #: Windows Hello on the lock screen (INBOX 1727, api/routes_hello.py):
     #: whoever asks has not unlocked by definition. Both answer 403 to anything
     #: but this computer; `begin` hands out a single-use challenge and opens

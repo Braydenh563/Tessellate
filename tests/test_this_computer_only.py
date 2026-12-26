@@ -7,41 +7,106 @@ lan and open connection")."""
 from __future__ import annotations
 
 import importlib
+import pkgutil
 
 import pytest
-from fastapi import HTTPException
+from fastapi import APIRouter, HTTPException
 from starlette.requests import Request
 
+import tessellate.api
 from tessellate.api.this_computer import is_another_device, this_computer_only
 
+#: Every act kept for this computer, by what it does: `this_computer_only` for one that changes the notebook or its
+#: settings, `runs_on_this_computer` for one that runs or ends a program, or opens a file or a window (the Docker host's
+#: browser is refused those, L-general-9202). A guarded route in neither list, or in the wrong one, fails.
 HOST_ONLY = {
-    "routes_settings_logs": {"/logs"},  # a phone must not erase the record of its own sign-in (audit B11)
-    "routes_bench": {"", "/stop"},  # model-heavy, like /pull (L-chat-817)
-    "routes_auth_lan": {"/lan-certificate"},  # moved out of routes_auth with its router (L-world-class-914)
-    "routes_auth_recovery": {"/recovery-key/save"},
-    "routes_backups": {"/backups/restore", "/backups/bundle/restore", "/backups/retention", "/backups/replace",
-                       "/backups/{name:path}"},  # the copies are the way back from what a phone did (w-security-1222)
-    "routes_backup_inside": {"/backups/inside", "/backups/bring-back"},  # as a restore (L-general-4644)
-    "routes_desktop_print": {"/desktop/print", "/desktop/print/pdf"},  # this computer's printers and its disk
-    "routes_lag": {"/logs/lag"},
-    "routes_settings_audit": {"/audit"},
-    "routes_folder_sync": {"/folder"},  # a path on this computer's disk (CodeQL path injection review)
-    "routes_files_exports": {"/files/open-exports-folder", "/files/save"},  # moved out of routes_files
-    "routes_maintenance": {"/system/maintenance", "/system/doctor", "/system/reinstall-on-start",
-                           "/system/open-logs-folder", "/system/desktop-shortcut", "/system/start-with-computer",
-                           "/system/open-notification-settings"},
-    "routes_mcp": {"/mcp-clients", "/mcp-clients/{client_id}/restore"},  # L-general-640: a long-lived token
-    "routes_models": {"/provider", "/pull", "/delete", "/embedding-backend"},
-    "routes_settings": {"/system/console-mode", "/system/restart"},
-    "routes_settings_extras": {"/extras/bulk", "/extras/{extra_id}/install",
-                               "/extras/{extra_id}/uninstall", "/embedding-models/use",
-                               "/embedding-models/pull", "/embedding-models/{model_id}/download",
-                               "/embedding-models/{model_id}"},
-    "routes_settings_transfer": {"/import/directory"},
-    "routes_tasks": {"/desktop/fullscreen", "/shutdown"},
-    "routes_update": {"/apply"},
-    "routes_websearch": {"/websearch/detect-searxng", "/websearch/searxng/start", "/websearch/searxng/reinstall",
-                         "/websearch/searxng/stop"},
+    "DELETE /audit",
+    "POST /auth/hello/enrol/begin",
+    "POST /auth/hello/enrol/finish",
+    "POST /auth/hello/forget",
+    "POST /auth/lan-certificate",
+    "POST /auth/pin",
+    "POST /auth/pin/forget",
+    "POST /backups/bring-back",  # as a restore (L-general-4644)
+    "POST /backups/bundle/restore",
+    "GET /backups/inside",
+    "POST /backups/replace",
+    "POST /backups/restore",  # the copies are the way back from what a phone did (w-security-1222)
+    "PUT /backups/retention",
+    "DELETE /backups/{name:path}",
+    "DELETE /embedding-models/legacy/{item_id}",
+    "POST /embedding-models/pull",
+    "POST /embedding-models/use",
+    "DELETE /embedding-models/{model_id}",
+    "POST /embedding-models/{model_id}/download",
+    "GET /extras/{extra_id}/newer",
+    "POST /files/save",
+    "POST /import/directory",
+    "DELETE /logs",  # a phone must not erase the record of its own sign-in (audit B11)
+    "DELETE /logs/lag",
+    "POST /mcp-clients",  # a long-lived token (L-general-640)
+    "POST /mcp-clients/{client_id}/restore",
+    "GET /mcp-servers",
+    "DELETE /mcp-servers/{name}",
+    "PUT /mcp-servers/{name}/tools",
+    "POST /models/bench",  # model-heavy, like a pull (L-chat-817)
+    "POST /models/bench/stop",
+    "GET /models/blind/prompts",
+    "GET /models/blind/round",
+    "POST /models/blind/round/{token}/vote",
+    "GET /models/blind/tally",
+    "POST /models/blind/votes",
+    "DELETE /models/blind/votes/{vote_id}",
+    "POST /models/delete",
+    "POST /models/embedding-backend",
+    "PUT /models/hf-token",
+    "POST /models/hf-token/swap",
+    "GET /models/llama-server",
+    "POST /models/provider",
+    "POST /models/pull",
+    "POST /notebook/erase",
+    "GET /reminders/feed",
+    "POST /reminders/feed",  # a lasting address anyone can read (L-general-7806)
+    "GET /running-copies",
+    "POST /shutdown",
+    "POST /sync/folder",  # a path on this computer's disk (CodeQL path injection review)
+    "DELETE /sync/pair",
+    "POST /sync/pair",
+    "POST /sync/reset",
+    "GET /system/doctor",
+    "GET /system/maintenance",
+    "POST /system/restart",
+    "DELETE /voice/models/{size}",
+    "POST /websearch/detect-searxng",
+}
+RUNS = {
+    "POST /auth/recovery-key/save",  # a save dialog
+    "POST /desktop/fullscreen",
+    "POST /desktop/print",
+    "POST /desktop/print/pdf",
+    "POST /extras/bulk",
+    "POST /extras/{extra_id}/bundled",
+    "POST /extras/{extra_id}/install",
+    "POST /extras/{extra_id}/newer",
+    "POST /extras/{extra_id}/uninstall",
+    "POST /files/open-exports-folder",  # opens a window
+    "POST /mcp-servers",  # a command Atlas starts later
+    "POST /mcp-servers/{name}/refresh",
+    "DELETE /models/llama-server",
+    "POST /models/llama-server/download",
+    "POST /models/llama-server/start",
+    "POST /models/llama-server/stop",
+    "POST /running-copies/{pid}/shutdown",
+    "POST /system/console-mode",
+    "POST /system/desktop-shortcut",
+    "POST /system/open-logs-folder",
+    "POST /system/open-notification-settings",
+    "POST /system/reinstall-on-start",
+    "POST /system/start-with-computer",
+    "POST /update/apply",
+    "POST /websearch/searxng/reinstall",
+    "POST /websearch/searxng/start",
+    "POST /websearch/searxng/stop",
 }
 
 
@@ -66,14 +131,20 @@ def test_a_tunnel_on_this_computer_is_another_device():
     assert is_another_device(_request("127.0.0.1", {"X-Forwarded-For": "203.0.113.9"}))
 
 
-@pytest.mark.parametrize("module", sorted(HOST_ONLY))
-def test_every_act_on_the_computer_carries_the_guard(module):
-    router = importlib.import_module(f"tessellate.api.{module}").router
-    guarded = set()
-    for route in router.routes:
-        calls = {getattr(d.dependency, "__name__", "") for d in getattr(route, "dependencies", [])}
-        # A tool link may also be made by the Docker host's own browser,
-        # through the loopback-published port (L-general-7805).
-        if calls & {"this_computer_only", "_this_computer_or_docker_host"}:
-            guarded.add(route.path.removeprefix(router.prefix))
-    assert HOST_ONLY[module] <= guarded, HOST_ONLY[module] - guarded
+def _guarded(guard: str) -> set[str]:
+    found = set()
+    for info in pkgutil.iter_modules(tessellate.api.__path__):
+        for value in vars(importlib.import_module(f"tessellate.api.{info.name}")).values():
+            if not isinstance(value, APIRouter):
+                continue
+            for route in value.routes:
+                calls = {getattr(d.dependency, "__name__", "") for d in getattr(route, "dependencies", [])}
+                kind = "runs_on_this_computer" if "runs_on_this_computer" in calls else "this_computer_only"
+                if kind == guard and guard in calls:
+                    found |= {f"{method} {route.path}" for method in route.methods}
+    return found
+
+
+@pytest.mark.parametrize("guard, listed", [("this_computer_only", HOST_ONLY), ("runs_on_this_computer", RUNS)])
+def test_every_act_on_the_computer_is_listed_by_what_it_does(guard, listed):
+    assert _guarded(guard) == listed

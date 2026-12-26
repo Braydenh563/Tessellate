@@ -41,7 +41,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tessellate.core import companion_events, jobs
-from tessellate.core.overlay import engine as eng, preload
+from tessellate.core.overlay import bubble, engine as eng, preload
 from tessellate.core.overlay import host as host_mod
 from tessellate.core.overlay import pacing
 from tessellate.core.overlay import faces
@@ -128,6 +128,9 @@ def read_layout(k: Any, w: Any) -> list[eng.Monitor]:
 
 
 class OverlayRunner:
+    #: The remark bubble's window (`_speak`), None until a first line.
+    _bubble: Any = None
+
     def __init__(
         self,
         *,
@@ -164,6 +167,14 @@ class OverlayRunner:
         self.on_settle = on_settle
         self.on_died = on_died
         self.on_card = on_card
+        #: The remark bubble (`bubble.py`): its own window and connection, made at the first line; the words and the
+        #: clock time they go at, and where the window was last put.
+        self._bubble: Any = None
+        self._words: tuple[str, float] | None = None
+        self._bubble_at: tuple[int, int] | None = None
+        self._said_dpi = 0
+        self._picture: tuple[bytes, int, int] = (b"", 0, 0)
+        self.bubble_load: Callable[[], Any] | None = None
         #: The size handle: the figure's size as a multiplier on the monitor's dpi (Appearance > Companion size, 0.7 to 1.6),
         #: where it is eased to, the presses on the handle, how long it shows, and how many times the window was resized.
         self.on_size = on_size
@@ -296,6 +307,54 @@ class OverlayRunner:
             self.host.show()
             self.host.wake(1)
 
+    def say(self, text: str) -> None:
+        """Show `text` in the bubble beside the figure (any thread), for `bubble.seconds` seconds."""
+        self._words = (text, self.clock() + bubble.seconds(text))
+        self._said_dpi = 0
+        if self.host:
+            self.host.wake(1)
+
+    def _speak(self, out: eng.Output, now: float, wake: int | None) -> int | None:
+        """The bubble's part of a tick (the overlay's thread): drawn, moved with the figure, hidden with it, gone after
+        its time. `wake`, or sooner when the bubble goes first."""
+        said = self._words
+        if said is None:
+            return wake
+        text, until = said
+        engine = self.engine
+        assert engine is not None
+        if now >= until or not self.visible or self.busy:
+            self._words = None
+            self._shush()
+            return wake
+        if self._bubble is None:
+            load = self.bubble_load or self.k.load
+            made = getattr(self.k, "Host", host_mod.OverlayHost)(load(), through=True)
+            if not made.start():
+                made.stop()
+                self._words = None
+                logger.warning("overlay: the bubble's window could not be made, the line is not shown")
+                return wake
+            self._bubble = made
+        monitor = engine.current_monitor()
+        if monitor.dpi != self._said_dpi:
+            self._picture = bubble.render(text, monitor.dpi)
+        where = bubble.place(self.drawn_rect(out.x, out.y), self._picture[1:], monitor.area, monitor.dpi)
+        if monitor.dpi != self._said_dpi:
+            self._said_dpi, self._bubble_at = monitor.dpi, where
+            self._bubble.present(*self._picture, *where)
+            self._bubble.show()
+        elif where != self._bubble_at:
+            self._bubble_at = where
+            self._bubble.move(*where)
+        left = max(1, int((until - now) * 1000) + 1)
+        return left if wake is None else min(wake, left)
+
+    def _shush(self) -> None:
+        if self._bubble is not None:
+            self._bubble.hide()
+        self._said_dpi = 0
+
     def bring_card(self, token: Any) -> None:
         """A reminder fell due (any thread): the figure fetches it on its next tick."""
         self._cards.append(token)
@@ -362,6 +421,8 @@ class OverlayRunner:
 
     def hide(self) -> None:
         self.visible = False
+        self._words = None
+        self._shush()
         if self.host:
             self.host.hide()
 
@@ -373,6 +434,9 @@ class OverlayRunner:
         if self.host:
             self.host.stop()
         self.host = None
+        if self._bubble is not None:
+            self._bubble.stop()
+            self._bubble = None
         self.visible = False
 
     # --- the overlay's thread --------------------------------------------------------------
@@ -743,6 +807,8 @@ class OverlayRunner:
             logger.info("overlay: hidden while something fullscreen or busy is up (state %s)", state)
             self.busy = True
             self.host.hide()  # type: ignore[union-attr]
+            self._words = None
+            self._shush()
         elif not away and self.busy:
             logger.info("overlay: shown again")
             self.busy = False
@@ -838,6 +904,7 @@ class OverlayRunner:
         self._warm_spins(spr)  # after the picture is shown: a new size draws first, its turns are built behind it
         wake = self._cap_wake(self._scan_wake(out.wake_ms))
         wake = self._handle_wake(wake, handle, now)
+        wake = self._speak(out, now, wake)
         return self._paced(wake, blending, eased, now)
 
     def _paced(self, wake: int | None, blending: bool, eased: bool, now: float) -> int | None:

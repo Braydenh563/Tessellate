@@ -34,7 +34,7 @@ from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, is_another_device, runs_on_this_computer, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -1365,7 +1365,7 @@ def import_preferences(payload: dict, request: Request, session: Session = Depen
     }
 
 
-@router.post("/system/console-mode", dependencies=[Depends(this_computer_only)])
+@router.post("/system/console-mode", dependencies=[Depends(runs_on_this_computer)])
 def set_console_mode(
     body: dict, background_tasks: BackgroundTasks, session: Session = Depends(get_session)
 ) -> dict:

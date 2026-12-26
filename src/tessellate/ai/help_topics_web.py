@@ -69,6 +69,7 @@ MCP_LINKS: dict = {
         "- An app such as claude.ai can sign in with OAuth, waiting under Waiting to sign in.\n"
         "- From any signed-in device, check the short code, press Approve and type your password.\n"
         "- It works only on this computer unless other devices are allowed, and nothing goes elsewhere.\n"
+        "- In Docker, the browser on the computer running it counts as this computer, except to run programs (docs/DOCKER.md).\n"
         "- An agent with a shell and no MCP client can run tessellate tool NAME --json.\n"
         "- Copy skill copies a SKILL.md for it."
     ),
