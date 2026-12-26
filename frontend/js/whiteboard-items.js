@@ -1435,9 +1435,8 @@
     // this file read the DOM, a `display: none` node would still be found by
     // all four, so a folded branch would keep showing up in exports and keep
     // stretching the board's bounds while being invisible on screen.
-    const objectData = mapHidden?.size
-      ? (wbState.objects || []).filter((o) => !mapHidden.has(o.id))
-      : (wbState.objects || []).slice(0, renderWhiteboard.parts.phases.upTo);
+    const built = renderWhiteboard.parts.phases.drawn("object", wbState.objects || []);
+    const objectData = mapHidden?.size ? built.filter((o) => !mapHidden.has(o.id)) : built;
     const objectSelection = canvas.selectAll(".wb-object")
       .data(objectData, (d) => d.id);
 

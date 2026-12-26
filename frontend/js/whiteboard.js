@@ -538,31 +538,29 @@ let wbRenderFrame = 0;
 
 //: The pieces of one render, by job. Properties of the function so they add no names to the shared scope.
 renderWhiteboard.parts = {};
-//: **A large map opens in steps** (L-whiteboard-2131: one 620ms task at 4x on 250 topics).
+//: **A large board or map opens in steps** (L-whiteboard-2131: one 620ms task at 4x on 250 topics).
 //: While `collect` is set, a render's later steps (measure, lines, chrome) are held instead of
 //: run; a render arriving in a wait runs them first, so none is lost. The canvas is hidden
-//: (still laid out, so it measures) until the last: no frame shows topics without their lines.
+//: (still laid out, so it measures) until what is on screen is whole.
+//: **Past `above` items the building is split too** (L-whiteboard-180), `size` items a task, the
+//: ones in the window first: a board is shown once its window is drawn and builds the rest behind
+//: it; a map waits for every topic (no frame shows topics without their lines). Items not built
+//: yet are `held` out of every render, and the first press, key or wheel builds them (`finish`)
+//: before anything reads the board.
 renderWhiteboard.parts.phases = {
   collect: false,
   pending: [],
   from: 80,
-  //: **A large board is built a slice at a time** (1,501 items at 4x: one 1,359ms task): a render draws the first
-  //: `upTo` objects, and the join adds the next slice to them. Not a map, whose layout and levels need every topic.
-  slice: 200,
-  upTo: Infinity,
+  above: 150,
+  size: 40,
+  held: null,
+  //: Frames and uncovers a board still hidden; null once it has.
+  show: null,
   opening: null,
   //: A board is on its way to `open`: a scheduled draw before it drew all of it in one task, then `open` drew it again.
   coming: null,
-  async slices(count) {
-    const mine = (this.opening = {});
-    try {
-      for (this.upTo = this.slice; this.upTo < count && this.opening === mine; this.upTo += this.slice) {
-        renderWhiteboardNow();
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      }
-    } finally {
-      if (this.opening === mine) this.upTo = Infinity;
-    }
+  drawn(kind, list) {
+    return this.held ? list.filter((item) => !this.held.has(`${kind}:${item.id}`)) : list;
   },
   step(run) {
     if (this.collect) this.pending.push(run);
@@ -571,33 +569,140 @@ renderWhiteboard.parts.phases = {
   rest() {
     if (!this.collect) while (this.pending.length) this.pending.shift()();
   },
-  async open() {
-    this.coming = null;
-    this.pending.length = 0; // another board's steps, if one was still opening: this draw replaces what they were for
-    const count = (wbState.objects || []).length;
-    if (count < this.from) return renderWhiteboardNow();
+  //: **A big open holds the cull** (`wbCullHeld`, as an animated fit does): until the camera is its last one
+  //: (242 topics hidden and shown again: a 90ms pass at 4x) and, on a board, until what it built has been painted
+  //: once: a card never drawn has no size to be remembered by (`contain-intrinsic-size: auto`), and one hidden
+  //: first measured 44px for its connectors.
+  release(mine) {
+    if (mine && wbCullHeld === mine) wbCullHeld = 0;
+  },
+  //: Another board is on its way, or this one is being opened again.
+  drop() {
+    this.release(this.opening);
+    this.opening = this.held = this.show = null;
+    this.pending.length = 0; // the last open's steps, if it was still opening: the next draw replaces what they were for
+  },
+  finish() {
+    if (!this.held) return this.rest(); // a big map may still owe lines
+    this.held = null;
+    renderWhiteboardNow();
+    this.show?.();
+    if (!wbIsMap()) this.settle();
+  },
+  async settle() {
+    const mine = this.opening;
+    await this.painted();
+    if (this.opening !== mine || this.held) return;
+    this.release(mine);
+    wbScheduleCull();
+  },
+  //: The items with no element yet, as `kind:id`: those in the window, and the others.
+  plan() {
     const box = wbInstances.container();
+    const t = d3.zoomTransform(box);
+    const [x0, y0] = t.invert([0, 0]);
+    const [x1, y1] = t.invert([box.clientWidth, box.clientHeight]);
+    const near = [], far = [];
+    for (const [kind, list] of Object.entries(WB_LIST_BY_KIND)) {
+      for (const item of wbState[list] || []) {
+        if (wbItemElement(kind, item.id)) continue;
+        const b = wbItemBBox(kind, item); // null for a connector, which goes first: either end may be in the window
+        (!b || (b.maxX >= x0 && b.minX <= x1 && b.maxY >= y0 && b.minY <= y1) ? near : far).push(`${kind}:${item.id}`);
+      }
+    }
+    return { near, far };
+  },
+  //: A frame is painted between two slices, so each one's styles are worked out in its own.
+  painted() {
+    return new Promise((done) => {
+      const hidden = setTimeout(done, 100); // no frame comes in a tab nobody is looking at
+      afterFrames(() => {
+        clearTimeout(hidden);
+        setTimeout(done, 0);
+      }, 1);
+    });
+  },
+  async slices(mine) {
+    const { near, far } = this.plan();
+    const order = near.concat(far);
+    const held = (this.held = new Set(order));
+    const map = wbIsMap();
+    wbCullHeld = mine;
+    for (let at = 0; this.held === held && at < order.length; at += this.size) {
+      for (const key of order.slice(at, at + this.size)) held.delete(key);
+      this.collect = map; // a map's measure and lines are for the whole of it, drawn once at the end
+      try {
+        renderWhiteboardNow();
+      } finally {
+        this.collect = false;
+      }
+      if (map) this.pending.length = 0;
+      if (at + this.size >= near.length) this.show?.();
+      await this.painted();
+      if (this.opening !== mine) return;
+      if (!wbInstances.container().clientWidth) this.finish(); // left behind: there is no window to draw first
+    }
+    if (this.held !== held) return; // `finish` settled it
+    this.held = null;
+    if (!map) this.settle();
+  },
+  //: Draws the board `fetchWhiteboardState` just read. `frame` places the camera and `shown` hears that the board
+  //: is uncovered. Answers "framed" when `frame` has been used, "gone" when another open took over.
+  async open(frame, shown) {
+    this.coming = null;
+    this.drop();
+    const mine = (this.opening = {});
+    const box = wbInstances.container();
+    box.classList.remove("wb-drawing"); // a slower open this one replaced
+    const items = Object.values(WB_LIST_BY_KIND).reduce((n, list) => n + (wbState[list] || []).length, 0);
+    const big = items > this.above;
+    if (!big && (wbState.objects || []).length < this.from) return void renderWhiteboardNow();
     //: Hidden by a class (opacity and a cover), never `visibility`: that is inherited, so dropping it restyled every
     //: element on the board a second time.
     box.classList.add("wb-drawing");
+    const staged = big && !wbIsMap();
     try {
-      if (!wbIsMap()) await this.slices(count);
+      if (staged) {
+        frame(); // the camera first, so the window is known; again with the drawn sizes, as the board is uncovered
+        this.show = () => {
+          this.show = null;
+          frame();
+          box.classList.remove("wb-drawing");
+          //: The opening line goes with the cover (`fetchWhiteboardState.opening` put both there).
+          const view = $("wb-canvas-view");
+          view.classList.remove("wb-opening");
+          view.querySelector(":scope > .wb-opening-line")?.remove();
+          shown?.();
+        };
+      }
+      if (big) await this.slices(mine);
+      if (this.opening !== mine) return "gone";
+      if (staged) return "framed";
       this.collect = true;
       try {
         renderWhiteboardNow();
       } finally {
         this.collect = false;
       }
-      while (this.pending.length) {
+      for (let step = 0; this.pending.length; step += 1) {
         await new Promise((resolve) => setTimeout(resolve, 0));
         this.pending.shift()?.();
+        //: A big map's lines, from the boxes the first step measured, a slice a task; the next step finds them drawn.
+        while (big && step === 0 && this.pending.length && wbRenderMapEdges({ most: this.size })) await this.painted();
       }
       await new Promise((resolve) => setTimeout(resolve, 0));
     } finally {
-      box.classList.remove("wb-drawing");
+      if (this.opening === mine) box.classList.remove("wb-drawing");
+      if (!staged) this.release(mine); // a map's framing, next, culls
     }
+    return this.opening === mine ? undefined : "gone";
   },
 };
+//: Capture, so the board is whole before any handler reads it: selection, undo, export, search, present, keys,
+//: and the thumbnail drawn when the page is hidden.
+for (const type of ["pointerdown", "keydown", "click", "contextmenu", "wheel", "dragenter", "beforeprint", "visibilitychange"]) {
+  window.addEventListener(type, () => renderWhiteboard.parts.phases.finish(), { capture: true, passive: true });
+}
 
 //: Card resize: asked for directly ("resizing... cards"). `width`/`height`
 //: are nullable (unset means "auto", the CSS-sized default every card used
@@ -1013,7 +1118,7 @@ function renderWhiteboard() {
   //: Every stroke's group wherever its band put it (decision 43); a new one
   //: is made in the base layer and `wbPlaceSketchBands` moves it.
   const sketchSelection = svgGroup.selectAll(() => wbInstances.queryAll("#wb-zoom-group > g.sketch-group, #wb-html-layer > svg.wb-sketch-band > g.sketch-group"))
-    .data((wbState.sketches || []).filter(wbSketchIsDrawable), d => d.id);
+    .data(renderWhiteboard.parts.phases.drawn("sketch", (wbState.sketches || []).filter(wbSketchIsDrawable)), d => d.id);
     
 
   const sketchDrag = renderWhiteboard.parts.wbSketchDrag();
@@ -1050,11 +1155,13 @@ function renderWhiteboard() {
   const stackRank = new Map(stackOrder.map((e, i) => [e.key, i + 1]));
   renderWhiteboard.parts.wbDropStaleCards(entriesById);
   const nodeSelection = canvas.selectAll(".wb-card.node-card")
-    .data(wbState.nodes, d => d.id);
-    
+    .data(renderWhiteboard.parts.phases.drawn("node", wbState.nodes), d => d.id);
+
+  //: A card built after an earlier slice's objects goes before them, the order one draw leaves.
+  const firstObject = renderWhiteboard.parts.phases.held ? canvas.node().querySelector(":scope > .wb-object") : null;
 
   const nodeEnter = nodeSelection.enter()
-    .append("div")
+    .insert("div", function () { return this._next || firstObject; })
     .attr("class", (d) => `wb-card node-card${wbInstances.outbox.pending(d) ? " wb-unsaved" : ""}`) // faded until sent (L-whiteboard-109)
     .attr("data-id", (d) => d.id)
     .attr("data-note-id", (d) => d.entry_id)
@@ -1477,6 +1584,9 @@ async function openWhiteboardBoard(boardId, opts = null) {
   const arrival = wbShowCanvasView(true);
   const listed = {};
   let drawn = false;
+  let showNow;
+  //: A large board is on screen before its open is over (`phases.open`), and its page arrives then.
+  const onScreen = new Promise((resolve) => (showNow = resolve));
   const opening = fetchWhiteboardState.opening(boardId ?? null, opts?.board, async () => {
     const nudgeSaved = wbCancelBoardTimers();
     wbLinkParseCache.clear(); // the next board's sketches are other ids
@@ -1526,12 +1636,14 @@ async function openWhiteboardBoard(boardId, opts = null) {
     //: Rendered now rather than on the next frame, because the framing below
     //: measures the nodes it is about to fit (a map node is `height: auto`, so
     //: its real size only exists once it is in the document).
-    await renderWhiteboard.parts.phases.open();
+    const frame = () => wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
+    const got = await renderWhiteboard.parts.phases.open(frame, showNow);
+    if (got === "gone") return;
     if (wbIsMap()) await wbMapTidyFresh({ onlyStacked: true });
-    wbRestoreOrFrameBoard(boardId ?? null, Boolean(opts?.restore));
+    if (got !== "framed") frame();
     drawn = true;
   });
-  arrival?.wait(opening);
+  arrival?.wait(Promise.race([opening, onScreen]));
   await opening;
   //: After the board is on screen: the picker's list is a round trip nothing on the canvas reads, and the board stood
   //: hidden under its opening line until it was back.

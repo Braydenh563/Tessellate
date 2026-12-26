@@ -486,7 +486,8 @@
   //: `plusesOnly`: the mid-line `+` buttons of the `only` topics placed and
   //: nothing else, for the pin after a first drag (`wbMapPinOnDrag`), whose
   //: lines the drop already drew.
-  function wbRenderMapEdges({ only = null, plusesOnly = false } = {}) {
+  //: `most`: build at most this many new lines and answer true while some are left out (a big map's open).
+  function wbRenderMapEdges({ only = null, plusesOnly = false, most = Infinity } = {}) {
     if (plusesOnly) {
       const index = wbMapIndex();
       if (wbIsMap()) wbRenderMapEdgePluses(wbMapVisibleEdges(index, wbMapConcealed(index)), wbMapLayout(), only);
@@ -560,12 +561,14 @@
     //: instead cost that sweep its insert check, which is the order saying out
     //: loud that it is load-bearing. Nothing moves while the tree is unchanged:
     //: this compares first and writes only when a line is out of place.
+    let left = most;
     edges.forEach(({ parent, child, key }, slot) => {
       let held = cache.get(key);
       //: `isConnected`, because something else can take the element out from
       //: under this cache: `group.remove()` above on a board that stopped
       //: being a map, and an export that clones and replaces the layer.
       const drawn = Boolean(held && held.wrap.isConnected);
+      if (!drawn && left-- <= 0) return;
       //: **`only`: the topics whose lines are drawn again** (OPEN 813). The render
       //: after the server's answer to an add changes one topic's id and nothing's
       //: place; it drew every line again (22ms of 49 on 200 topics).
@@ -596,6 +599,7 @@
       const wrap = held.wrap;
       if (group.childNodes[slot] !== wrap) group.insertBefore(wrap, group.childNodes[slot] || null);
     });
+    if (left < 0) return true;
     for (const el of wbMapStaleEdges.keys()) if (!el.isConnected) wbMapStaleEdges.delete(el);
     wbRenderMapEdgePluses(edges, layout, only);
     wbSyncMapEdgeHandles();

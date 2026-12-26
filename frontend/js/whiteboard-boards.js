@@ -195,6 +195,7 @@
     view.append(line);
     view.classList.add("wb-opening");
     const phases = renderWhiteboard.parts.phases;
+    phases.drop(); // a board still building stops here: the state it was drawing is about to be replaced
     phases.coming = line;
     try {
       await run();
