@@ -665,7 +665,7 @@ def _outright(question: str, seed: str) -> General | None:
     if request.given or urgent(question) or composer_known.names_in(request.low):
         return None
     card = next((composer_known.written("advice", ask) for said, ask in _OUTRIGHT if said.search(request.low)), None)
-    return _as_card(card, request) if card else None
+    return General(_credited(card["answer"]), "advice", request.object) if card else None
 
 
 def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
