@@ -169,6 +169,20 @@ float b = (at.x - edges.y) * edges.z + n;
       ...(far === ROW ? [[`${name} then`, w, h, then, { share: share * 0.5 }]] : []),
     ];
   }
+  const MIST = 3200;
+  //: The four banks, brightest white: 0.8 of their height, as the rest of it is a hundredth of the light. No edge at its foot.
+  const mist = (ctx, _, w, h) => {
+    for (let i = -2; i < 7; i += 1) {
+      ctx.save(); ctx.translate(i * w / 4, h / 2 + 24 * Math.sin(((i + 4) % 4) * 2.6)); ctx.scale(900, h * 0.625);
+      P.glow(ctx, 0, 0, 1, [255, 255, 255]); ctx.restore();
+    }
+    ctx.globalCompositeOperation = "destination-in";
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    for (const [at, a] of [[0, 0], [0.12, 1], [0.88, 1], [1, 0]]) g.addColorStop(at, css([255, 255, 255], a));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "source-over";
+  };
+  const VEIL_FS = `in vec2 uv; out vec4 o; uniform sampler2D mist; uniform vec2 along; uniform vec3 tint; uniform float much;
+void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)).a * much; o = vec4(tint * a, a); }`;
   function pictures(kit, me) {
     const { way } = me;
     const { run } = way;
@@ -181,7 +195,7 @@ float b = (at.x - edges.y) * edges.z + n;
       ["sky0", 1700, 460, P.city.skyline, { share: 0.45 }], ["sky1", 1700, 460, P.city.skyline, { share: 0.45 }], ...town(0, QUARTERS[run.home].town),
         ...town(1, QUARTERS[run.other].town),
       ...run.great.flatMap((name) => raised(kit, way, name, ROW, GREAT[name])), ...run.court.flatMap((name) => raised(kit, way, name, STREET, COURT[name])),
-      ["pave", 512, 512, P.city.paving, { share: 1 }], ["seal", 512, 512, P.city.seal(run.seal), { share: 1 }], ["hoop", 520, 520, hoop, { share: 0.8 }],
+      ["pave", 512, 512, P.city.paving, { share: 1 }], ["seal", 512, 512, P.city.seal(run.seal), { share: 1 }], ["hoop", 520, 520, hoop, { share: 0.8 }], ["mist", MIST, 400, mist, { share: 0.1 }],
       ["coral0", 760, 330, P.city.reef], ["coral1", 760, 330, P.city.reef], ["coral2", 760, 330, P.city.reef],
       ["heap", 420, 130, (c, r, w, h) => { for (let i = 0; i < 14; i += 1) P.stone(c, r.of(50, w - 50), h - 8 - r.of(0, 16), r.of(30, 104), r.of(18, 60),
         { roll: r, colour: run.stone, moss: 0.6 }); P.fade(c, w, h, 12); }],
@@ -214,7 +228,7 @@ float b = (at.x - edges.y) * edges.z + n;
     };
     const zero = () => [0, 0, 0];
     const look = { top: zero(), amb: zero(), key: zero(), air: zero(), ray: zero(), pearl: zero(), stone: zero(), rim: [0, 1, 0.6], rimC: zero(),
-      mist: zero(), dust: zero(), season: [0, 0, 0, 0], dark: 0, tideful: 0 };
+      veil: { tint: null, much: 0, along: [0, 0] }, mist: zero(), dust: zero(), season: [0, 0, 0, 0], dark: 0, tideful: 0 };
     //: The hour's colours, mixed in place.
     const relight = () => {
       const { hour } = kit.world;
@@ -364,11 +378,14 @@ float b = (at.x - edges.y) * edges.z + n;
         old.was = pic[`${one.name} then`]; stage.draw("then", THEN_FS, then, at, old, () => stage.layer(old.was, at, { alpha: S.was[3], own: 0.4 })); }
     }
     //: The water between two rows of the city: what is behind it is paler, most of all near the ground.
-    //: Four long banks of it, that go by as the row does.
-    const veil = (stage, far, y, high, a) => {
-      const w = kit.size[0] + 1800;
-      for (let i = 0; i < 4; i += 1) stage.sprite(kit.sheet, cells.glow, ((((i * w / 4 - kit.cam.x * far) % w) + w) % w) - 900,
-        y + 24 * Math.sin(i * 2.6), 1800, high, 0, look.mist, a);
+    //: Four long banks of it, that go by as the row does. They lie the same way always, so they are one picture (`mist`):
+    //: eight soft sprites a frame had filled the view four times over.
+    const banks = { mist: null };
+    const veil = (stage, pic, far, y, high, a) => {
+      at[0] = 0; at[1] = y - high * 0.4; at[2] = kit.size[0]; at[3] = high * 0.8;
+      look.veil.tint = look.mist; look.veil.much = a; banks.mist = pic.mist;
+      look.veil.along[0] = kit.cam.x * far / MIST % 1; look.veil.along[1] = kit.size[0] / MIST;
+      stage.draw("veil", VEIL_FS, look.veil, at, banks);
     };
     const hills = (stage, pic, row, y, high, name, fog, far) => row.each((one, sx) => {
       at[0] = sx; at[1] = y; at[2] = 1700; at[3] = high;
@@ -441,10 +458,10 @@ float b = (at.x - edges.y) * edges.z + n;
         events.above(stage, pic, t);
         street(stage, pic, size);
         hills(stage, pic, way.hills, footAt(FAR) - 372, 420, "town", OPTS.far, FAR);
-        veil(stage, FAR, footAt(FAR) - 40, 420, 0.4);
+        veil(stage, pic, FAR, footAt(FAR) - 40, 420, 0.4);
         shafts(stage, pic, t, false);
         way.mid.each(midly);
-        veil(stage, MID, footAt(MID) - 60, 520, 0.28);
+        veil(stage, pic, MID, footAt(MID) - 60, 520, 0.28);
         life.lantern(stage, pic, t, life.lanterns[0]);
         life.shoaling(stage, t, false);
         shafts(stage, pic, t, true);
