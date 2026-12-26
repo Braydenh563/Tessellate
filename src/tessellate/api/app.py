@@ -967,6 +967,7 @@ def _start_services() -> Path:
     startup_status.set_phase("Setting up your notebook…")
     init_app_state()
     _finish_restore()
+    jobs.thread("search catch-up", _catch_up_search)
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -1038,6 +1039,14 @@ def _start_services() -> Path:
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
     startup_status.set_phase("Starting the server…")
     return ledger_path
+
+
+def _catch_up_search() -> None:
+    """The index's catch-up with an older version's notebook, off the start path (L-general-7503)."""
+    try:
+        deps.get_db().catch_up_search_index()
+    except Exception:  # noqa: BLE001  # search still answers from the index as it was; the next start tries again
+        logging.getLogger("tessellate.startup").warning("The search index was not caught up this start", exc_info=True)
 
 
 def _has_password() -> bool:
