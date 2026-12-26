@@ -27,7 +27,8 @@ class PromiseMark(Base):
     key: Mapped[str] = mapped_column(String(24))
     #: "done", "dropped" (not a promise, or no longer one) or "open" (what a later note settled is not settled).
     #: A guess's sentence holds how it turned out instead: "right", "wrong", "partly" or "dropped",
-    #: or "asked": the question was seen and has no answer.
+    #: or "asked": the question was seen and has no answer; "guess": the person marked it as one, and it waits for its
+    #: day; "not": it was marked so and is none after all.
     state: Mapped[str] = mapped_column(String(12))
     #: When it was said: a note written after it can still raise the promise again, or settle it.
     at: Mapped[datetime] = mapped_column(DateTime, default=stamp)

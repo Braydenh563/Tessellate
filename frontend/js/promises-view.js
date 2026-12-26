@@ -7,7 +7,7 @@
 // runs until the Promises sub-tab is shown, which fires `promises:show`.
 
 (() => {
-  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0 };
+  const view = { state: "open", person: "", ready: false, seq: 0, reply: null, shown: 0, later: false };
   const PAGE = 50; // of each column; "Show more" adds another
   const MOST = 500; // what one request may ask for
 
@@ -220,7 +220,11 @@
     ["dropped", "ph:minus-circle Drop it", "Dropped it. It will not be asked again.", "Dropped a guess", "Not a guess, or not worth marking"],
   ];
 
-  async function answer(item, [state, , said, label]) {
+  //: What a guess still ahead of its day can be told: the reader took a sentence for one that is none.
+  const NOT_ONE = ["dropped", "ph:minus-circle Not a guess", "Not a guess, then. It will not be asked.", "Took away a guess", "It will not be asked about"];
+
+  //: `control` is what a row is worked with, in either list: its answers, or its menu.
+  async function answer(item, [state, , said, label], guessRows = askedRows, control = ".guess-answers button") {
     const send = (word) => apiJson(`/promises/guesses/${item.id}`, { method: "POST", body: JSON.stringify({ state: word }) });
     const at = guessRows().findIndex((node) => node.dataset.id === item.id);
     try {
@@ -229,14 +233,15 @@
       toast(error.message || voiceLine("failed", "mark that guess"), true);
       return load();
     }
-    const back_to = () => focusBack(guessRows(), item.id, ".guess-answers button");
+    const back_to = () => focusBack(guessRows(), item.id, control);
     offerUndo(label, said, () => send("clear").then(() => load()).then(back_to), () => send(state).then(() => load()));
     await load();
     const left = guessRows();
-    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(".guess-answers button") || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
+    (left[Math.min(Math.max(at, 0), left.length - 1)]?.querySelector(control) || $("promises-state").closest(".select-shell")?.querySelector(".select-opener"))?.focus();
   }
 
-  const guessRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+  const askedRows = () => [...$("promises-sides").querySelectorAll(".guess-row")];
+  const laterRows = () => [...$("promises-sides").querySelectorAll(".guess-later-row")];
 
   //: A guess that stood in view for a second has been asked: the server puts it to the person today only. The list on
   //: screen is left as it is, and a mark that did not arrive only means it is asked another time.
@@ -258,7 +263,7 @@
       for (const node of seen) own.unobserve(node), inView.delete(node);
       tellQuietly("/promises/guesses/asked", { ids: seen.map((node) => node.dataset.id) }).catch(() => {});
     }
-    guessRows().forEach((node) => own.observe(node));
+    askedRows().forEach((node) => own.observe(node));
   }
 
   function scoreWords({ right, wrong, partly }) {
@@ -266,8 +271,38 @@
     return `Of ${right + wrong + partly} guesses you have marked: ${said.join(", ")}.`;
   }
 
-  //: Under the two columns, and only when something is asked or there is enough to say.
-  function guesses({ due, score }) {
+  //: The guesses still ahead of their day, shut until asked for: nothing here wants anything yet.
+  function laterGuesses(items, total) {
+    const list = part("ul", "promises-list guess-later");
+    list.id = "promises-guesses-later";
+    const more = part("button", "ghost disclosure-row");
+    more.type = "button";
+    more.setAttribute("aria-controls", list.id);
+    setLabel(more, `ph:caret-right ${total === 1 ? "1 guess waits for its day" : `${total} guesses wait for their day`}`);
+    const show = () => {
+      more.setAttribute("aria-expanded", String(view.later));
+      list.classList.toggle("hidden", !view.later);
+    };
+    more.addEventListener("click", () => {
+      view.later = !view.later;
+      show();
+    });
+    list.append(...items.map((item) => {
+      const li = part("li", "promise-row guess-later-row");
+      li.dataset.id = item.id;
+      const body = part("div", "promise-body");
+      body.append(quote(item, "", `Asked after ${dayWords(item.due)}`));
+      const none = { label: NOT_ONE[1], title: NOT_ONE[4], run: () => answer(item, NOT_ONE, laterRows, "[aria-haspopup]") };
+      li.append(body, kebabMenu([none], `Actions for the guess ${item.quote}`));
+      return li;
+    }));
+    if (total > items.length) list.append(part("li", "muted guess-once", `The ${items.length} soonest are shown.`));
+    show();
+    return [more, list];
+  }
+
+  //: Under the two columns, and only when something is asked, waits, or there is enough to say.
+  function guesses({ due, later, later_total: waiting, score }) {
     const section = part("section", "promises-guesses");
     if (due.length) {
       const head = part("h3", "promises-side-head");
@@ -289,6 +324,7 @@
       }));
       section.append(head, part("p", "muted guess-once", "Asked once: one you leave is not asked again."), list);
     }
+    if (waiting) section.append(...laterGuesses(later, waiting));
     if (score) section.append(part("p", "muted guess-score", scoreWords(score)));
     return section;
   }
@@ -328,7 +364,7 @@
     root.replaceChildren(...(none ? [nothingAtAll()] : SIDES.map((one) => side(one, view.reply[one[0]], totals[one[0]]))));
     if (Math.max(totals.mine, totals.theirs) > view.shown) root.append(showMore());
     const asked = view.reply.guesses;
-    if (view.state === "open" && !view.person && asked && (asked.due.length || asked.score)) root.append(guesses(asked));
+    if (view.state === "open" && !view.person && asked && (asked.due.length || asked.later_total || asked.score)) root.append(guesses(asked));
     watchAsked();
   }
 
@@ -387,6 +423,10 @@
   }
 
   //: No global at all: `showNotesSection` loads this module and then fires `promises:show`, each time it is shown.
+  //: A guess marked or taken back in a note, or its Undo pressed here.
+  document.addEventListener("promises:changed", () => {
+    if (view.ready && $("promises").offsetParent) load();
+  });
   document.addEventListener("promises:show", (event) => {
     init();
     event.drawn = load();

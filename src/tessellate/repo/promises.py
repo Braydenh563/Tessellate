@@ -15,6 +15,10 @@ from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager, people_names
 
 
+#: Every word a mark can hold (`PromiseMark.state`).
+STATES = frozenset({"done", "dropped", "open", "right", "wrong", "partly", "asked", "guess", "not"})
+
+
 def _readable(space: str | None) -> list:
     """Which notes a promise can be read from."""
     return [
@@ -89,6 +93,11 @@ def note(session: Session, entry_id: int) -> Entry | None:
     return session.get(Entry, entry_id)
 
 
+def readable(session: Session, entry_id: int) -> Entry | None:
+    """One note, when a promise or a guess can be read from it and it still asks for something."""
+    return session.scalar(select(Entry).where(Entry.id == entry_id, Entry.archived_at.is_(None), *_readable(None)))
+
+
 def people(session: Session) -> list[str]:
     """Every person this notebook has a name for: its contacts (a private one is sealed, and left out) and the people
     its notes name, with their other names."""
@@ -146,5 +155,5 @@ def take_in(session: Session, entry_id: int, carried_marks: object) -> None:
             when = datetime.fromisoformat(at)
         except ValueError:
             continue
-        if 0 < len(key) <= 24 and state in ("done", "dropped", "open", "right", "wrong", "partly", "asked"):
+        if 0 < len(key) <= 24 and state in STATES:
             mark(session, entry_id, key, state, clock.aware_utc(when))

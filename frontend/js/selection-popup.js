@@ -101,7 +101,8 @@ function selectionMenuItems() {
     ),
     makeMenuItem("ph:alarm Set a reminder", "Read a reminder out of the selection, linked to this note", () =>
       remindFromSelection(text, noteId)
-    )
+    ),
+    ...guessItem(text, noteId, from.includes(true))
   );
 
   // Never gated on a model (owner-1026b K3): with none, the preview splits
@@ -215,6 +216,43 @@ async function remindFromSelection(text, entryId = null) {
 
 // Replace a field's selected range and reselect the passage. `input` is
 // dispatched because autosave, the counter and the preview listen for it.
+//: Marks what the reader missed (`ai/promises_guess.py`). Not over a box being written in: its words are not the note's yet.
+function guessItem(text, noteId, sealed) {
+  if (typeof noteId !== "number" || selectionPopupField || sealed) return [];
+  return [makeMenuItem("ph:target Mark as a guess", "Promises asks how it turned out, once, after its day", () => markAsGuess(text, noteId))];
+}
+
+//: A sentence of a note is a guess because the person says so, or, when it was read as one already, is none.
+async function markAsGuess(words, entryId) {
+  const post = (path, body) => apiJson(`/promises/guesses${path}`, { method: "POST", body: JSON.stringify(body) })
+    .finally(() => document.dispatchEvent(new CustomEvent("promises:changed")));
+  const mark = () => post("", { entry_id: entryId, words });
+  let said;
+  try {
+    said = await mark();
+  } catch (error) {
+    return toast(error.message || voiceLine("failed", "mark that as a guess"), true);
+  }
+  const { id, before } = said;
+  if (said.state === "answered") return toast(`You have marked that guess already: ${before === "partly" ? "partly right" : before}.`);
+  const due = new Date(`${said.due}T00:00:00`);
+  const year = due.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" };
+  const day = due.toLocaleDateString(undefined, { day: "numeric", month: "short", ...year });
+  const asks = due < new Date().setHours(0, 0, 0, 0) ? "Promises asks now how it turned out." : `After ${day}, Promises asks how it turned out.`;
+  if (said.state === "marked") {
+    return offerUndo("Marked a guess", `Marked as a guess. ${asks}`, () => post(`/${id}/undo`, { entry_id: entryId, before }), mark);
+  }
+  const drop = () => post(`/${id}`, { state: "dropped" });
+  toastAction(`That is a guess already. ${asks}`, "Not a guess", async () => {
+    try {
+      await drop();
+      offerUndo("Took away a guess", "Not a guess, then. It will not be asked.", () => post(`/${id}`, { state: "clear" }), drop);
+    } catch (error) {
+      toast(error.message || voiceLine("failed", "change that guess"), true);
+    }
+  });
+}
+
 function wrapFieldSelection(field, before, after) {
   const { el, start, end, text } = field;
   el.value = el.value.slice(0, start) + before + text + after + el.value.slice(end);

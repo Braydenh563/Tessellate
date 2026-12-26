@@ -449,6 +449,11 @@ def _flat(said: str, timed: bool) -> bool:
     return bool(_PARTICULAR.search(said)) and not _RESOLVED.search(said)
 
 
+def asked_on(sentence: str, written: datetime) -> date:
+    """The day to ask about a sentence somebody says is a guess: the one it names, or a season on."""
+    return promises_guess_when.when(sentence, written) or written.date() + UNDATED
+
+
 def read(sentence: str, written: datetime) -> date | None:
     """The day to ask how `sentence` turned out, or None when it is no guess."""
     if not worth(sentence):

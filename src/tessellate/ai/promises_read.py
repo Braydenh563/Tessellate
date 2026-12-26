@@ -18,8 +18,9 @@ nothing. What a promise means across notes (the same one again, settled, gone qu
 
 from __future__ import annotations
 
+import hashlib
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from functools import lru_cache
@@ -31,6 +32,8 @@ from tessellate.core.sentence_end import NOT_ABBREVIATED
 
 MINE = "mine"
 THEIRS = "theirs"
+
+_SPACES = re.compile(r"\s+")
 
 #: One sentence is read up to here: every pattern below is bounded by it.
 _MAX_SENTENCE = 320
@@ -309,6 +312,7 @@ class Line:
     deed: str = ""  # its plain verb, "" when it names none: what settles it (`ai/promises_deeds.py`)
     others: tuple[str, ...] = ()  # everyone else it is with, when the sentence names several
     guess: bool = False  # `due` is read from the kind of thing it is, not from a day somebody named
+    by_hand: bool = False  # a guess because the person said so: the reader saw none in it
     written: datetime | None = None  # when it was put down, when that is not when the note was (`ai/promises_dated.py`)
 
     @property
@@ -387,8 +391,15 @@ def _ordinary(word: str) -> bool:
 class _Reader:
     """One note, read top to bottom, remembering who was named last so "she" is somebody."""
 
-    def __init__(self, content: str, written: datetime, known: frozenset[str], versions: Sequence[promises_dated.Version] = ()) -> None:
-        self.content, self.written, self.known = content, written, known
+    def __init__(
+        self,
+        content: str,
+        written: datetime,
+        known: frozenset[str],
+        versions: Sequence[promises_dated.Version] = (),
+        guesses: frozenset[str] = frozenset(),
+    ) -> None:
+        self.content, self.written, self.known, self._guesses = content, written, known, guesses
         self._dated = promises_dated.Dated(written, versions)
         self.people: list[str] = []
         self._small = _small_names(known)
@@ -428,6 +439,8 @@ class _Reader:
         if not sentence.endswith("?"):
             line = self._made(sentence, listed, box, at) or self._goes_back(sentence, box, at) or self._chased(sentence, at) or self._kept(sentence, at)
             self._take(line, sentence, said, at)
+        if self._guesses:
+            self._by_hand(said, before, at)
         if self.written != self._dated.written:
             self.found[before:] = [replace(one, written=self.written) for one in self.found[before:]]
         held = _HOLDS.match(sentence)
@@ -444,6 +457,12 @@ class _Reader:
         #: still ahead has not been done, whatever "10 quid says the printer jams" looks like.
         if due is not None:
             self.found.append(Line("guesses", "", "", "", said, frozenset(), due, None, at))
+
+    def _by_hand(self, said: str, before: int, at: int) -> None:
+        """The person said this sentence is a guess: it is that, and nothing else it was read as."""
+        if guess_key(said) in self._guesses and all(one.kind != "guesses" for one in self.found[before:]):
+            due = promises_guess.asked_on(said, self.written)
+            self.found[before:] = [Line("guesses", "", "", "", said, frozenset(), due, None, at, by_hand=True)]
 
     def _goes_back(self, sentence: str, box: bool | None, at: int) -> Line | None:
         """"Found Nina's umbrella. Must take it back.": the thing is in the sentence before, which is the one quoted."""
@@ -585,15 +604,8 @@ class _Reader:
         until = promises_doubt.kept_until(sentence)
         if not until or _NOT.search(sentence[:until]):
             return None
-        gave = _ANY_GAVE.search(sentence)
-        for side, pattern, deed in _KEEPS:
-            m = pattern.search(sentence) if gave or pattern not in (_THEY_GAVE, _CAME) else None
-            if m is None or _said_at(m) >= until:
-                continue
+        for side, m, rest, deed in self._deeds_in(sentence, until):
             groups = m.groupdict()
-            rest = groups.get("rest") or ""
-            if _UNDONE.search(rest if pattern is _CAME else sentence[: m.start()] if pattern is _GOT else ""):
-                continue
             who = self._did_it(sentence, m, side, rest)
             if who is None:
                 continue
@@ -606,6 +618,17 @@ class _Reader:
             done = _with_back(promises_deeds.base(verb), rest) if verb else deed
             return Line("keeps", side, several[0] if several else "", verb, sentence, words, None, None, at, people, parts, done, others=tuple(several[1:]))
         return None
+
+    def _deeds_in(self, sentence: str, until: int) -> Iterator[tuple[str, re.Match, str, str]]:
+        """Every way the sentence says something was done, up to where it turns to doubt."""
+        gave = _ANY_GAVE.search(sentence)
+        for side, pattern, deed in _KEEPS:
+            m = pattern.search(sentence) if gave or pattern not in (_THEY_GAVE, _CAME) else None
+            if m is None or _said_at(m) >= until:
+                continue
+            rest = m.groupdict().get("rest") or ""
+            if not _UNDONE.search(rest if pattern is _CAME else sentence[: m.start()] if pattern is _GOT else ""):
+                yield side, m, rest, deed
 
     def _and_did(self, first: Line) -> list[Line]:
         """"Called Priya and sent the scope" is two deeds, both hers."""
@@ -772,12 +795,44 @@ _WORTH = re.compile(
 )
 
 
+class _Listener(_Reader):
+    """The sentences a note is read as, and nothing read in them."""
+
+    def __init__(self, content: str) -> None:
+        super().__init__(content, datetime.min, frozenset())
+        self.heard: list[str] = []
+
+    def _sentence(self, sentence: str, **_) -> None:
+        self.heard.append(sentence)
+
+
+def sentences(content: str) -> list[str]:
+    """Every sentence of a note that could hold a promise or a guess: no heading, no quotation, no code."""
+    listener = _Listener(content)
+    listener.read()
+    return listener.heard
+
+
+def key_of(quote: str) -> str:
+    """A short hash of a sentence: what a mark is kept under, so its words are not."""
+    return hashlib.sha256(_SPACES.sub(" ", quote).strip().casefold().encode()).hexdigest()[:16]
+
+
+def guess_key(quote: str) -> str:
+    """A guess is one guess however its sentence is ended: "." made "!" does not ask it again."""
+    return key_of(quote.rstrip(".!… "))
+
+
 def read_note(
-    content: str, written: datetime, known: frozenset[str] = frozenset(), versions: Sequence[promises_dated.Version] = ()
+    content: str,
+    written: datetime,
+    known: frozenset[str] = frozenset(),
+    versions: Sequence[promises_dated.Version] = (),
+    guesses: frozenset[str] = frozenset(),
 ) -> list[Line]:
     """Every promise made or kept in one note, in the order it is written. `written` is the note's own clock, which
     "by Friday" is read on; `known` is the people this notebook has met (`who_key` form); `versions` are what the note
-    said before each edit, for the sentences added since."""
-    if not content or not (_WORTH.search(content) or promises_guess.worth(content)):
+    said before each edit, for the sentences added since; `guesses` are the keys of those the person marked as guesses."""
+    if not content or not (guesses or _WORTH.search(content) or promises_guess.worth(content)):
         return []
-    return _Reader(content, written, known, versions).read()
+    return _Reader(content, written, known, versions, guesses).read()
