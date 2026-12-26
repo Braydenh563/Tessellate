@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import Bookmark, Document, Entry, Goal, Reminder
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import AuditLog, Recording
+from tessellate.entry.contact_people import shown_contacts
 from tessellate.entry.manager_text import display_title
 
 
@@ -124,7 +125,7 @@ def feed_names(session: Session, rows: list[AuditLog]) -> dict[tuple[str, int], 
         "reminder": (select(Reminder.id, Reminder.text), Reminder.id, str),
         "goal": (select(Goal.id, Goal.title), Goal.id, str),
         "bookmark": (select(Bookmark.id, Bookmark.title, Bookmark.url), Bookmark.id, str),
-        "contact": (select(Contact.id, Contact.name).where(Contact.is_private.is_(False)), Contact.id, str),
+        "contact": (select(Contact.id, Contact.name).where(shown_contacts(session)), Contact.id, str),
         "recording": (select(Recording.id, Recording.title).where(Recording.deleted_at.is_(None)), Recording.id, str),
     }
     return {

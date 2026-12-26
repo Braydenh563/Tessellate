@@ -145,7 +145,7 @@
 
     function undoFor(todo, when, back, apply) {
       const plural = todo.length === 1 ? "an overdue reminder" : `${todo.length} overdue reminders`;
-      const label = `${when ? "Rescheduled" : "Dropped"} ${plural}`;
+      const label = when ? `Rescheduled ${plural}` : `Moved ${plural} to the bin`;
       toastUndo(`${label}${when ? ` to ${reminderDueText(when)}` : ""}.`, pushUndo(label, back, apply), back);
     }
 
@@ -161,7 +161,7 @@
         afterAct();
       });
       keep.dataset.triage = "keep";
-      const drop = smallButton("Drop", "Move this reminder to the bin", () => act([reminder], "drop").catch((e) => toast(e.message, true)));
+      const drop = smallButton("{name:toBin}", "Move this reminder to the bin", () => act([reminder], "drop").catch((e) => toast(e.message, true)));
       drop.dataset.triage = "drop";
       const move = smallButton("Reschedule", "Move this reminder to the chosen day", () =>
         act([reminder], "move", dateInput.value).catch((e) => toast(e.message, true))
@@ -182,7 +182,7 @@
       const todo = remaining();
       list.replaceChildren(...todo.map(rowEl));
       note.textContent = todo.length
-        ? `${todo.length} overdue. Reschedule moves a reminder to the day below; Drop moves it to the bin.`
+        ? `${todo.length} overdue. Reschedule moves a reminder to the day below.`
         : "Nothing left to triage.";
       for (const b of bulk) b.disabled = !todo.length;
       if (bulk[0]) bulk[0].disabled = !todo.length || !dateInput.value;
@@ -216,7 +216,7 @@
         );
         moveAll.id = "triage-move-all";
         moveAll.classList.replace("ghost", "accent");
-        const dropAll = smallButton("Drop all", "Move every reminder left here to the bin", () =>
+        const dropAll = smallButton("{name:allToBin}", "Move every reminder left here to the bin", () =>
           act(remaining(), "drop").catch((e) => toast(e.message, true))
         );
         dropAll.id = "triage-drop-all";

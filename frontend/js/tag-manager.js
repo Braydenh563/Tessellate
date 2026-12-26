@@ -232,13 +232,14 @@
   }
 
   function tagMenuItems(name) {
-    const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter((e) => noteListed(e) && (e.tags || []).includes(name))));
+    const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter((e) => noteListed(e) && (e.tags || []).includes(name)), name));
     return [
       { label: "ph:eye Show what has it", title: `Show everything tagged ${name}`, run: () => showTagNotes(name) },
       { label: "ph:pencil-simple Rename…", title: `Rename ${name} everywhere it is used`, run: () => renameTagEverywhere(name) },
       { label: "ph:arrows-merge Merge into…", title: `Fold ${name} into another tag`, run: () => mergeTagsInto([name]) },
       { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
       { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
+      { label: "ph:globe Save as a web page", title: "One page that opens in any browser", group: "out", run: () => out("web") },
       { label: "ph:trash Remove everywhere…", title: `Take ${name} off everything`, danger: true, group: "danger", run: () => removeTagsEverywhere([name]) },
     ];
   }
@@ -771,10 +772,26 @@
       }
     }
     const present = [...held.values()].sort((a, b) => b.count - a.count || compareCategoryNames(a.name, b.name));
-    openSheet({
+    tagChangeSheet({
       label: `Tags for ${tagNotesWord(noteIds.length)}`,
       sub: "Add tags to every selected note, take tags off them, or both. One Undo covers all of it.",
       name: "bulk-tags",
+      empty: "None of these notes has a tag yet.",
+      total: noteIds.length,
+      present,
+      apply: (added, removed, message) => runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed }),
+      //: After the sheet has closed, so where `exitSelectMode` puts the keyboard is where it stays.
+      after: () => selectMode && exitSelectMode(),
+    });
+  }
+  //: **Add tags to many things, take tags off them** (INBOX 447 (4)): one dialog
+  //: for notes (below) and for the Library's files, documents and recordings
+  //: (library-bulk.js). `apply` writes both lists and says whether it saved.
+  function tagChangeSheet({ label, sub, name, empty, total, present, apply: save, after }) {
+    openSheet({
+      label,
+      sub,
+      name,
       build: (card, close) => {
         const form = document.createElement("form");
         form.className = "manage-split";
@@ -799,7 +816,7 @@
         if (!present.length) {
           const none = document.createElement("p");
           none.className = "muted";
-          none.textContent = "None of these notes has a tag yet.";
+          none.textContent = empty;
           group.appendChild(none);
         }
         const list = document.createElement("div");
@@ -815,7 +832,7 @@
           text.textContent = `#${tag.name}`;
           const on = document.createElement("span");
           on.className = "muted";
-          on.textContent = tag.count === noteIds.length ? "all of them" : `${tag.count} of ${noteIds.length}`;
+          on.textContent = tag.count === total ? "all of them" : `${tag.count} of ${total}`;
           row.append(box, text, on);
           list.appendChild(row);
         }
@@ -834,27 +851,23 @@
           event.preventDefault();
           //: Split on commas as the edit form does (INBOX 432), kept once.
           const added = [...new Set(add.value.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean))];
-          const removed = [...boxes].filter(([, box]) => box.checked).map(([name]) => name);
-          if (!added.length && !removed.length) {
-            toast("Type a tag to add, or tick one to remove.", "info");
-            return;
-          }
+          const removed = [...boxes].filter(([, box]) => box.checked).map(([tag]) => tag);
+          if (!added.length && !removed.length) return toast("Type a tag to add, or tick one to remove.", "info");
           if (apply.disabled) return;
           setBusy(apply, true);
           const parts = [];
           if (added.length) parts.push(`Added ${tagNamesWords(added)}`);
           if (removed.length) parts.push(`${added.length ? "removed" : "Removed"} ${tagNamesWords(removed)}`);
-          const message = parts.join("; ");
-          const result = await runTagEdit(message, "/tags/bulk", { ids: noteIds, add: added, remove: removed });
+          const saved = await save(added, removed, parts.join("; "));
           setBusy(apply, false);
-          if (!result) return;
+          if (!saved) return;
           close();
-          if (selectMode) exitSelectMode();
+          after?.();
         });
         card.appendChild(form);
         setTimeout(() => add.focus(), 0);
       },
     });
   }
-  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagNamesWords });
+  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagChangeSheet });
 })();

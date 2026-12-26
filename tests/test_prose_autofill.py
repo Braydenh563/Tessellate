@@ -501,18 +501,11 @@ def test_markdown_wires_the_tag_source_and_plain_text_stays_inert() -> None:
     assert 'override: type.ext === "md" ? [docPairInput.tagSource(CM), docPairInput.refSource(CM), docPairInput.fenceSource(CM)] : [], activateOnTyping: type.ext === "md"' in code
 
 
-@node
-def test_retyping_a_marker_on_an_auto_continued_item_does_not_double_it() -> None:
-    """Enter continued `- [ ] `, the person typed `- [ ] ` as they would in a plain text box, and got `- [ ] - [ ] adapter`."""
-    dash, box, checked, indented, number, convert, mid = run([
-        ["docBulletRetype", "- [ ] -", " "],
-        ["docBulletRetype", "- [ ] [ ]", " "],
-        ["docBulletRetype", "- [x] []", " "],
-        ["docBulletRetype", "  * [ ] -", " "],
-        ["docBulletRetype", "3. 3.", " "],
-        ["docBulletRetype", "- [ ]", " "],
-        ["docBulletRetype", "- [ ] see 2.", " "],
-    ])
-    assert dash == box == "- [ ] " and checked == "- [x] " and indented == "  * [ ] " and number == "3. "
-    assert convert is None, "a bullet turned into a task by typing the box is left alone"
-    assert mid is None, "a number after words is words"
+def test_a_number_or_a_box_typed_after_the_one_enter_gave_is_taken_back():
+    """`- [ ] ` is on the next line already; typing it again made a box inside a box."""
+    calls = [["docBulletRetype", before, " "] for before in (
+        "- [ ] - [ ]", "  - [x] [ ]", "2. 2.",
+        #: Meant as written: another number, a box's first typing, words between.
+        "2. 3.", "- [ ]", "- [ ] -", "- [ ] milk [ ]",
+    )]
+    assert run(calls) == ["- [ ] ", "  - [x] ", "2. ", None, None, None, None]

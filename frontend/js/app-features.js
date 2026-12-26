@@ -62,16 +62,14 @@ function featureCatalog() {
       { name: "Capture a thought", desc: "Save anything; Atlas files it into a category and suggests tags.", reveal: "notes-capture", chord: "newNote" },
       { name: "Templates", desc: "Start a note from a prefilled shape (daily plan, project, decision, trip…).", reveal: "notes-template" },
       { name: "Improve writing", desc: "Proofread a note before saving, no model needed; rewrite or condense it with AI.", reveal: "notes-improve" },
-      // The writing room is a sub-tab of Notes: it was in the palette but in no row of
-      // this list of what the app can do.
+      // A sub-tab of Notes: it was in the palette but in no row of this list of what the app can do.
       { name: "Writing room", desc: "Turn rough thoughts into a drafted note, section by section.", reveal: "writing-room" },
+      { name: "Follow along", desc: "A note's numbered steps one at a time in large type, with timers for the times in them.", act: () => ensureModule.follow() },
       { name: "Sketch pad", desc: "Draw something and save it as a note with a caption.", reveal: "sketch", chord: "quickSketch" },
       { name: "Attachments", desc: "Attach files and images to any note.", reveal: "notes-attach" },
-      // Beside Attachments, which is the entry a person who has files in the
-      // notebook is already reading. Asked for directly: "I want an easier and
-      // more accessible way to access the ocr workspace as a proper and more
-      // central feature." This browser and the command palette are the app's
-      // two answers to that, and the reader had been in neither.
+      // Beside Attachments, which is the entry a person who has files in the notebook is already reading. Asked for
+      // directly: "I want an easier and more accessible way to access the ocr workspace as a proper and more central
+      // feature." This browser and the command palette are the app's two answers to that, and the reader was in neither.
       { name: "OCR workspace", desc: "Open a PDF or picture beside the text read from it, page by page.", reveal: "page-reader" },
       //: The reader's own row in Settings, Packages (the target `extra-row`,
       //: which the OCR workspace's Manage and Install also go to).
@@ -132,7 +130,7 @@ function featureCatalog() {
       { name: "Spelling and style", desc: "Findings in the margin for spelling, repeated words and clumsy phrasing.", reveal: "doc-prose" },
       { name: "Your dictionary", desc: "Words you have taught it, so they stop being flagged everywhere.", reveal: "doc-dictionary" },
       { name: "Word goal", desc: "Set a target and watch the count, reading time and structure as you write.", reveal: "doc-word-goal" },
-      { name: "Version history", desc: "Earlier saves of a document, with what changed, restorable.", reveal: "doc-history" },
+      { name: "Version history", desc: "Earlier saves of a document, with what changed, restorable, and when each part was written beside the text.", reveal: "doc-history" },
       { name: "AI edit", desc: "Rewrite, shorten, translate or review a passage, with the change reviewable before it lands.", reveal: "doc-ai" },
       { name: "Export a document", desc: "Download it as Markdown, or print it to PDF with its formatting kept.", reveal: "doc-export" },
     ]},
@@ -209,6 +207,7 @@ function featureCatalog() {
       { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
+      { name: "Technical names", desc: "Each thing by its technical name, with the plain one in its tooltip.", reveal: "set-names" },
       { name: "Custom CSS", desc: "For tinkerers: your own style overrides.", reveal: "set-custom-css" },
       { name: "Zoom the whole app", desc: "Ctrl with plus or minus scales every surface, and Ctrl+0 puts it back.", act: () => nudgeZoom(1) },
       { name: "Tray", desc: "Hold a few cards (notes, documents, boards, pictures) while you change page, then paste or drag them out.", act: () => $("status-tray")?.click() },
@@ -220,7 +219,7 @@ function featureCatalog() {
       { name: "Note templates", desc: "Edit the shapes a new note can start from, or write your own.", reveal: "settings:templates" },
     ]},
     { group: "Data & control", items: [
-      { name: "Export", desc: "Download everything as JSON, Markdown or CSV.", reveal: "set-export" },
+      { name: "Export", desc: "Download everything as JSON, Markdown or CSV, or one web page anybody can open.", reveal: "set-export" },
       { name: "Import markdown", desc: "Bring in notes from an Obsidian-style vault.", reveal: "set-import-md" },
       { name: "Backups", desc: "Snapshot your notebook and restore it later.", reveal: "set-backups" },
       { name: "Sync between computers", desc: "Over the home network or through a folder you choose; a change made on both keeps the other words in History.", reveal: "sync-group" },
@@ -398,6 +397,7 @@ paletteCommands.everyday = () => [
   //: Everyday words for what lives on a note (L-general-4641).
   { label: "ph:stack Move notes to another space", keywords: "move to workspace", about: "Tick the notes, then More, Move to space.", act: () => switchTab("notes").then(() => { enterSelectMode(); hud("Tick notes, then More, Move to space"); }) },
   { label: "ph:export Share a note or copy its link", keywords: "share copy link export send", about: "A note's menu, Share and export.", act: () => switchTab("notes").then(() => hud("Open a note's menu, then Share and export")) },
+  { label: "ph:list-numbers Follow along", keywords: "steps step by step recipe cook cooking repair instructions checklist timer one at a time", about: "A note's numbered steps one at a time in large type, with timers.", act: () => ensureModule.follow() },
   { label: "ph:folders Note groups", keywords: "groups gather collection set", about: "Notes you gathered by hand.", act: () => openNoteGroupsSheet() },
 ];
 
@@ -645,11 +645,11 @@ function paletteCommands() {
     { label: "ph:info Settings, About", reveal: "settings:about", about: "The version you have and whether a newer one exists." },
     { label: "ph:archive Back up now", keywords: "backup snapshot save a copy", about: "Save a copy of the whole notebook, now.", act: () => { openSettingsModal("data"); backupNow(); } },
     { label: "ph:export Export markdown", about: "Every note as a Markdown file, in one download.", act: () => downloadExport("markdown") },
+    { label: "ph:globe Save notes as a web page", keywords: "export html website share publish browser", about: "Every note in one page that opens in any browser.", act: () => saveWebCopy() },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
     { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
     { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", names: ["dark", "dark mode", "light", "light mode"], chord: "toggleTheme", act: toggleTheme },
-    //: INBOX 430: also in Find anything, which lists these same commands;
-    //: the row says which it will do, since this list is built per query.
+    //: INBOX 430: also in Find anything; the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),
     { label: "ph:keyboard Keyboard shortcuts", reveal: "shortcuts", chord: "help", keywords: "bold italic underline heading formatting keys" }, ...paletteCommands.everyday(),

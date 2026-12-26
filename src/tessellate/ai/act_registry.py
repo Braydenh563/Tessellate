@@ -623,6 +623,7 @@ TOOL_CUES: tuple[tuple[str, str], ...] = (
      r"|^(?:any |an? )?(?:updates?|news|status|rundown|roundup)(?: on| about| with| for| of)? (?:my |the |all my )?(?:reminders|alarms)\b"
      #: "what's my next reminder" reads the reminders, not notes that say "reminder" (L-chat-480).
      r"|^(?:what|when|which)(?:'s|s| is)? (?:my |the )?(?:next|upcoming|first|soonest|latest|last) (?:reminder|alarm)\b"
+     r"|^(?:what|which) (?:reminder|alarm) (?:is|comes(?: up)?) (?:the )?(?:next|first|soonest|last)\b"
      r"|^(?:what|which|list|show)(?: me)?(?: are)?(?: all)? (?:my |the )?(?:open |outstanding )?(?:tasks|to-?dos)\b(?! (?:on|for|in|from|about) )"
      rf"|^(?:what(?:'s|s| is| are)?|which \w+|is (?:there )?anything|anything) (?:(?:is |are )?(?:still )?)?(?:over)?due{_WHEN}"
      rf"|^what (?:do|have) i (?:got |have )?(?:over)?due{_WHEN}"

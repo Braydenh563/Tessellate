@@ -30,7 +30,6 @@ NEEDS_NO_YEAR: dict[str, tuple[int, str]] = {
     "screensaver-quiet.js": (2, "today's date, and the next full or new moon"),
     "screensaver-savers.js": (1, TODAY),
     "screensaver.js": (1, TODAY),
-    "shell-reminders.js": (1, TODAY),
     "timeline.js": (1, "the this-year half of a pair that picks by the year"),
 }
 
@@ -145,7 +144,8 @@ def test_a_weekday_alone_never_gains_a_year():
         {days}
         const last = new Date(new Date().getFullYear() - 1, 11, 31);
         console.log(JSON.stringify([clockOptions.day(last, {{ weekday: "long" }}), clockOptions.days({{ weekday: "short" }}).format(last),
-          clockOptions.day(last, {{ dateStyle: "medium" }}), clockOptions.day(last, {{ month: "short" }})]));
+          clockOptions.day(last, {{ dateStyle: "medium" }}), clockOptions.day(last, {{ month: "short" }}), last.getFullYear()]));
     """)
-    year = str(__import__("datetime").date.today().year - 1)
+    #: The year the script itself took: a clock the lint allows, and never a turn of the year between the two.
+    year = str(got.pop())
     assert year not in got[0] + got[1] and year in got[2] and year in got[3], got

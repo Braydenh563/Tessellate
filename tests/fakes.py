@@ -75,7 +75,7 @@ class FakeOllama:
         # `librarian_reply` (which every OTHER non-janitor prompt shares,
         # including `generate_link_reason`) because a split reply has to be
         # valid `{"notes": [...]}` JSON, not prose. Empty by default: no
-        # '{' in it means `_extract_json_object` raises, which is exactly
+        # '{' in it means `wrapped_json_object` raises, which is exactly
         # `build_extraction`'s single-note-fallback path: a safe default
         # for tests that don't care about splitting specifically.
         self.extract_split_reply = ""

@@ -284,7 +284,7 @@ window.addEventListener("storage", (event) => {
 lockNow.gone = async function () {
   //: Up already: locked, or this very call made twice (a burst of 401s), for nothing waits before the cover is up.
   const cover = $("lock-overlay");
-  if (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt") return;
+  if (lockNow.restoring || (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt")) return;
   prefs.remove("token"); // dead for every tab of this browser: they hear it and do the same
   lockedByHand = true; // no loader starts again, no quiet new session
   vaultOpen = false;
@@ -295,7 +295,7 @@ lockNow.gone = async function () {
   if (!lockedByHand) return; // unlocked meanwhile
   purgeLockedContent();
   lockNow.waits = !sealed;
-  lockFieldForPin(pinHere);
+  lockFieldForPin();
   if (sealed && !recordingLive()) return typedWords("afresh");
   //: The page stays, so what its surfaces hold in memory is let go one by one (space-swap.js has the list).
   if ((await ensureModule("spaceSwap")) && lockedByHand) swapSpace.forget();
@@ -360,10 +360,10 @@ async function submitLockForm() {
     const errorLine = $("lock-error");
     errorLine.textContent = "";
     const mode = $("lock-overlay").dataset.mode;
-    //: A new password needs 8 (SEC-17); one set before that still unlocks, so
+    //: A new password has a floor (SEC-17); one set before that still unlocks, so
     //: a shorter one cannot be right. The length rule is setup's words only: an
     //: unlock with nothing typed asks for the password (L529).
-    if (mode === "setup" && password.length < 8) return void lockFail("Use at least 8 characters.");
+    if (mode === "setup" && password.length < prefs.limits.password_min) return void lockFail(`Use at least ${prefs.limits.password_min} characters.`);
     if (mode === "setup" && $("lock-password-confirm").value !== password) return void lockFail("The two passwords don't match.", $("lock-password-confirm"));
     if (!password) return void lockFail("Type your password.");
     if (password.length < 4) return void lockFail("That password is wrong.");
@@ -656,7 +656,8 @@ document.addEventListener("keydown", (e) => {
       runShortcut("redo");
       return;
     }
-    for (const [id, def] of Object.entries(shortcuts)) {
+    //: An offer answers its own key (name-offer.js, `takeOffer`); with none up, it belongs to whoever else reads it.
+    for (const [id, def] of Object.entries(shortcuts).filter(([name]) => name !== "takeOffer")) {
       if ((id === "undo" || id === "redo" || id === "pasteNote") && inTextField) continue;
       if (typingBurst.skips(id, e)) continue;
       if (matchesShortcut(e, def.keys)) {
@@ -1024,6 +1025,8 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The offer under the words just typed. Alt+Enter is the app's "at the caret" key (the editor's quick fixes).
+  takeOffer: { keys: "Alt+Enter", label: "Go to the offer under the caret, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },
   navigateForward: { keys: "Alt+ArrowRight", label: "Go forward again" },
   renameRow: { keys: "F2", label: "Rename the list item you are on" },
@@ -1102,25 +1105,6 @@ document.addEventListener("click", (event) => {
   openShortcutRow(chip.dataset.keys, chip);
 });
 
-//: Words that name a *fixed* chord (Bold, Italic, the board's own keys), not
-//: one from the table, are written "Ctrl+B" in the markup; on a Mac they read
-//: with the Command symbol, in a title, a help sentence and a menu's key. The static
-//: ones only (this runs on markup, before any note is drawn): words a script sets
-//: later are written through `shortcutTitle` or `chordLabel` where they are set.
-function localizeStaticChords(root = document) {
-  if (!SHORTCUT_MAC) return;
-  const mac = (text) => text.replace(/\b(?:(?:Ctrl|Alt|Shift)\+)+[^\s)(,;:.]+/g, (match) => chordLabel(match));
-  for (const name of ["title", "aria-label", "aria-description", "placeholder"]) {
-    for (const el of root.querySelectorAll(`[${name}*="Ctrl+"], [${name}*="Alt+"], [${name}*="Shift+"]`)) el.setAttribute(name, mac(el.getAttribute(name)));
-  }
-  const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const text = texts.currentNode;
-    if (text.parentNode.localName === "kbd") text.data = SHORTCUT_MAC_SYMBOLS[text.data] || mac(text.data);
-    else if (text.data.includes("+") && !/^(script|style|template)$/.test(text.parentNode.localName)) text.data = mac(text.data);
-  }
-}
-
 //: A binding changed or reset: the table-driven titles, and the bars that
 //: paint their own, are redone from the new table.
 function restampShortcutHints() {
@@ -1129,7 +1113,6 @@ function restampShortcutHints() {
   renderUndoBar();
   paintTabHistory();
 }
-localizeStaticChords();
 restampShortcutHints();
 // Sets the status-bar Undo/Redo buttons' icons and "nothing to undo yet"
 // tooltips on load: both stacks are empty at this point, so this only

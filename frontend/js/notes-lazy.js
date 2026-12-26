@@ -283,7 +283,8 @@ function noMatchHint(box) {
     : odd
     ? `No filter reads ${odd}. Try tag:, cat:, title:, on:, before:, after:, has:, kind: or is:.`
     : bad
-    ? `No filter named is:${bad}. Try is:favourite, is:private, is:linked, is:draft, is:untagged, is:untitled or is:review.`
+    ? `No filter named is:${bad}. Try ${new Intl.ListFormat("en-GB", { type: "disjunction" })
+        .format(NOTE_FLAGS.filter((f) => !/^(pinned|favou?rites|favorite|starred|drafts)$/.test(f)).map((f) => `is:${f}`))}.`
     : parsed?.engine.length && noteEngine.notice ? noteEngine.notice
     : hidden ? `${line.dataset.was} Private notes are not searched (${hidden}). Try is:private.` : line.dataset.was;
 }

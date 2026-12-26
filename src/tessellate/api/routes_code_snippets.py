@@ -21,7 +21,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_board_library import MAX_NAME, SNIPPET_KIND, _clean_tags, _item_out, _yours
+from tessellate.api.routes_board_library import MAX_NAME, SNIPPET_KIND, _clean_tags, _item_out, _set_item_fields, _yours
 from tessellate.core import events, filetypes
 from tessellate.core.database import BoardLibraryItem, utcnow
 from tessellate.core.deps import get_session
@@ -101,13 +101,7 @@ def create_snippet(body: SnippetCreate, db: Session = Depends(get_session)) -> d
 @events.writes("library_item", "edited")
 def update_snippet(snippet_id: int, body: SnippetUpdate, db: Session = Depends(get_session)) -> dict:
     row = _snippet_or_404(db, snippet_id)
-    before = {"name": row.name, "tags": row.tags, "favourite": row.favourite, "version": row.version}
-    if body.name is not None:
-        row.name = body.name.strip()[:MAX_NAME]
-    if body.tags is not None:
-        row.tags = _clean_tags(body.tags)
-    if body.favourite is not None:
-        row.favourite = body.favourite
+    before = _set_item_fields(row, body)
     if body.code is not None or body.language is not None:
         current = row.payload or {}
         row.payload = _payload(body.language or current.get("language", "txt"), body.code or current.get("code", ""))

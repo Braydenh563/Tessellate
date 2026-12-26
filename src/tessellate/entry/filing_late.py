@@ -13,7 +13,7 @@ from tessellate.core import deps
 from tessellate.core.database import Category, Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
 
-logger = logging.getLogger("tessellate.api.entries")
+logger = logging.getLogger(__name__)
 
 
 class LateFiling:

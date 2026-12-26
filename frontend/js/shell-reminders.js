@@ -12,16 +12,9 @@
 function tickClocks() {
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-  const date = now.toLocaleDateString([], {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
   for (const el of document.querySelectorAll(".live-clock")) {
     const t = el.querySelector(".clock-time");
-    const d = el.querySelector(".clock-date");
     if (t) t.textContent = time;
-    if (d) d.textContent = date;
   }
 }
 //: **Clocks wake once a minute, aligned to the wall clock** (INBOX 266 (7);
@@ -841,6 +834,17 @@ const wikiLinks = {
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };
 
+//: A `[[Note#Heading]]`'s heading, brought into view once open. Set here: notes-list.js loads before `wikiLinks`.
+wikiLinks.showHeading = ({ kind, entry, heading }) => {
+  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
+  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
+  const lines = window.docText().split("\n");
+  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
+  if (at < 0) return;
+  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
+  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
+};
+
 function wikiLinkTarget(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
@@ -894,7 +898,7 @@ function previewBlocks(text) {
   return String(text || "")
     .replace(/^(```|~~~)[^\n]*\n([\s\S]*?)(?:\n\1[^\n]*|(?![\s\S]))/gm, "$2")
     .replace(/\$\$[\s\S]*?\$\$/g, "formula")
-    .replace(/^([ \t]*[-*+][ \t]+)\[[ xX]\][ \t]+/gm, "$1")
+    .replace(/^([ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[[ xX]\][ \t]+/gm, "$1")
     .replace(/^[ \t]*\|?[ \t]*:?-{2,}:?[ \t]*(?:\|[ \t]*:?-{2,}:?[ \t]*)*\|?[ \t]*$/gm, "")
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
@@ -985,11 +989,13 @@ async function loadReminders() {
   const q = await loadReminders.spelled(typed, open);
   if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
-  const [openRows, donePage] = await Promise.all([
-    open.then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
+  const [openRows, donePage, briefs] = await Promise.all([
+    open.then((rows) => rows.filter((r) => loadReminders.matches(r, q))).catch(() => null), // "" matches all
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
+    //: What the notes hold on whoever each names. An extra: without it the list is whole.
+    apiJson("/reminders/briefs", { silent: true }).catch(() => null),
   ]);
   if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
@@ -1005,7 +1011,8 @@ async function loadReminders() {
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
-  const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
+  //: Copies, as the open list is kept between loads; the brief is part of each row's signature.
+  const reminders = [...(reminderFilter === "done" ? [] : openRows.map((r) => ({ ...r, brief: briefs?.[r.id] }))), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
@@ -1017,11 +1024,7 @@ async function loadReminders() {
   if ((everything || q) && !reminders.length) {
     const none = document.createElement("p");
     none.className = "muted";
-    none.textContent = q
-      ? `No reminders match “${q}”.`
-      : reminderFilter === "done"
-        ? "Nothing completed yet."
-        : "All clear: nothing open.";
+    none.textContent = loadReminders.none(q);
     groupsBox.appendChild(none);
   }
 
@@ -1061,7 +1064,7 @@ loadReminders.draw = function drawReminderGroups(groupsBox, groups, doneTotal) {
     count.textContent = label === "Done" ? doneTotal : items.length;
     heading.append(text, ...(label === "Done recently" ? [] : [count])); // five of them is not a count of anything
     if (label === "Overdue") {
-      const triage = smallButton("ph:funnel Sort out", "Keep, drop or reschedule each", () =>
+      const triage = smallButton("ph:funnel Sort out", "Keep, bin or reschedule each", () =>
         loadReminders.act("triage", items)
       );
       heading.appendChild(triage);
@@ -1108,6 +1111,7 @@ loadReminders.matches = function (r, q) {
   const hay = loadReminders.words(r);
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 };
+loadReminders.none = (q) => (q ? `No reminders match “${q}”.` : reminderFilter === "done" ? "Nothing completed yet." : "All clear: nothing open.");
 loadReminders.say = (box, typed, q, rows) => window.meaningSay?.(box, q !== typed && rows.length && q);
 //: `typed`, or it with its slips put right when it finds nothing open as typed (meaning.js).
 loadReminders.spelled = async (typed, open) =>
@@ -1156,7 +1160,6 @@ loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").
 
 //: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
 loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
-loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
 
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
@@ -1283,11 +1286,10 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
   facts.className = "entry-links reminder-facts";
   const due = document.createElement("span");
   due.className = "entry-date";
-  //: The day and clock, then how far off (dog2 item 8); an event's start and end, under a calendar's icon (L-general-4725).
+  //: The day and clock, then how far off (dog2 item 8); an event's start and end, called one (L-general-4725).
   if (reminder.kind === "event") {
     const on = new Date(reminder.due_at) <= Date.now() && reminderDueText.over(reminder) >= Date.now() ? "on now" : relativeWhen(reminder.due_at);
-    setLabel(due, `ph:calendar-check ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`);
-    due.title = "An event";
+    due.textContent = `Event, ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`;
   } else due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
   //: Under a heading that names the day, the clock (decision 29): the full date stays in the title.
   if (reminder.kind !== "event" && ["Today", "Tomorrow"].includes(label)) {
@@ -1295,35 +1297,30 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     due.textContent = `${parseServerTime(reminder.due_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}${label === "Today" ? ` · ${relativeWhen(reminder.due_at)}` : ""}`;
   }
   facts.appendChild(due);
-  //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
-  //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
-  if (reminder.priority === "high") {
-    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
-    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
-  } else if (reminder.priority === "low") {
-    const level = chip("ph:flag Low priority", "tag");
+  //: Either priority is words on the facts line, so neither is colour alone (uisweep-1011) and both are said one way.
+  if (reminder.priority === "high" || reminder.priority === "low") {
+    const level = chip(reminder.priority === "high" ? "High priority" : "Low priority", "tag");
+    level.classList.add("chip-priority");
     level.title = "Set in Edit this reminder";
     facts.appendChild(level);
   }
   if (reminder.recurring && reminder.recurring !== "none") {
     const words = reminder.repeat_words || reminder.recurring;
-    const repeat = chip(`ph:repeat ${words}`, "tag");
-    repeat.title = `Repeats ${words}`;
+    const repeat = chip(`Repeats ${words}`, "tag");
     facts.appendChild(repeat);
   }
   if (reminder.alert_words) {
-    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
-    early.title = `An alert ${reminder.alert_words} it is due`;
-    facts.appendChild(early);
+    facts.appendChild(chip(`Alert ${reminder.alert_words}`, "tag"));
   }
 
-  if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
+  if (reminder.location) facts.appendChild(chip(`At ${reminder.location}`, "tag"));
   if (target && (reminder.target_title || reminder.entry_preview)) {
-    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
+    const noteChip = chip(`${target.word}: ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
-  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  if (!reminder.done && reminder.brief) lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.chip(facts, reminder));
+  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("Time assumed · change", "link", () => edit()));
   return facts;
 };
 
@@ -1334,14 +1331,14 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
 function reminderTarget(reminder) {
   const kind = reminder.target_kind || (reminder.entry_id ? "note" : null);
   if (kind === "document" && reminder.document_id) {
-    return { icon: thingIcon("document"), label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
+    return { icon: thingIcon("document"), word: "Document", label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
   }
   if ((kind === "board" || kind === "map") && reminder.entry_id) {
     const icon = thingIcon(kind);
-    return { icon, label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
+    return { icon, word: kind === "map" ? "Map" : "Board", label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
   }
   if (kind === "note" && reminder.entry_id) {
-    return { icon: thingIcon("note"), label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
+    return { icon: thingIcon("note"), word: "Note", label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
   }
   return null;
 }

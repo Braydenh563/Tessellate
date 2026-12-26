@@ -225,7 +225,7 @@ function renderAiOfflineNotice(container, what, { dismissible = false, detail = 
   link.type = "button";
   link.className = "ghost small ai-offline-connect";
   link.textContent = AI_OFFLINE_HINT;
-  link.title = "Open Settings at Models";
+  link.title = "Open Settings, Models";
   if (detail) link.setAttribute("aria-description", detail);
   link.addEventListener("click", () => openSettingsModal("models"));
   //: **Connect a model is a split button** (INBOX 904 B05): offline-split.js wraps

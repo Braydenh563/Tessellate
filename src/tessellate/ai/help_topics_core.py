@@ -155,6 +155,7 @@ HELP_TOPICS: list[dict] = [
             "The Graph tab shows your notes as a map, with links and threads drawn between them. Show, Similar notes in Options adds lines between notes with a similar meaning.\n"
             "## Look around\n- Contacts, beside Options, maps people instead of notes.\n- Search highlights matches, dragging rearranges, and the legend toggles categories on and off.\n"
             "- A screen reader finds the matches in a hidden list.\n"
+            "- The ? by the count explains it; a big map's names follow its dots.\n"
             "- The corner strip zooms out, in and fits, and arrow keys move along it. Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits.\n"
             "- A hub's lines run straight and faint until you point at it.\n"
             "## Search the map\n- The Graph's search box reads filters as well as words: \"connected to Harbor\", \"untouched since June\", \"tagged work\".\n"
@@ -181,9 +182,9 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
-            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
+            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder goes there) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- Chips under it show how it was read. A chip's pencil edits it, and a dashed chip adds a missing one. More options has every field.\n"
-            "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
+            "- Quick set adds your usual times.\n- An unclear or past time is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "- Pasted lines are listed, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
@@ -192,11 +193,12 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
-            "- Repeats: \"every weekday\", \"every Monday and Thursday\", \"the last Friday\", \"for 4 weeks\", \"until 1 March\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
+            "- Repeats: \"every weekday\", \"last working day\", \"for 4 weeks\", \"until March\" (excluded), "
+            "\"not in August\", \"except 25 December\", \"except bank holidays\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
-            "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
+            "- If notifications are off, the list says so once; Settings, General has Allow. Quiet hours are there too.\n"
             "- A due reminder still chimes. The x hides the “notifications are off” line on this device."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
@@ -218,6 +220,7 @@ HELP_TOPICS: list[dict] = [
             "## The greeting\n- A plain hello comes in your persona's voice, with one true line only when there is one.\n"
             "- That line is an overdue reminder, what is due today, a checklist left open or a milestone.\n"
             "- A line composed from your notes says what you wrote today or last, worded differently now and then.\n"
+            "- \"N notes to sort\" counts the notes with no category; press it to open Tidy and file them.\n"
             "- It also shows a pattern your notes show, such as a subject you keep writing about. Tidy lists them.\n"
             "## Widgets\n- Widgets include reminders, recent notes, stats, your streak, Most opened this month and Filings to check; Today lists what is overdue or due, tasks included, with ticks.\n"
             "- Cards due is there too, off until you add it.\n"
@@ -253,7 +256,7 @@ HELP_TOPICS: list[dict] = [
             "- Other sub-tabs are Documents, Boards & maps (whiteboards and mind maps), Images and Files.\n"
             "- Documents show as rows or cards, by the Rows and Cards buttons beside Sort, with first lines or picture.\n"
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
-            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also match by meaning or include the bin.\n"
+            "## Chips and search\n- Filter chips narrow All to one kind. Filter can also {name:matchMeaning|low} or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
             "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"
             "- Events about private notes are left out of it.\n"
@@ -298,7 +301,7 @@ HELP_TOPICS: list[dict] = [
             "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
             "- A code file shows lines, characters and language instead. Past 200 lines, the cursor's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
-            "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
+            "- Line numbers (on for code): right-click the left edge, the ⋯ menu or {keys:palette}. Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -499,7 +502,7 @@ HELP_TOPICS: list[dict] = [
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
             "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
-            "- In Navigation history, X or Delete removes a row and Clear this list keeps where you are.\n"
+            "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
             "- Hover or press a badge, or Tab to it and press Enter, to read what it means.\n"
             "- Settings, Appearance, Status bar chooses which of the rest to show."
@@ -520,7 +523,7 @@ HELP_TOPICS: list[dict] = [
             "## Change a key\n- Press its keys, marked with a pencil, then the new ones, or Remove keys. The field above finds one.\n- A setting with a shortcut shows its keys beside its name: press them to change them. On a Mac, Cmd works for Ctrl.\n"
             "## Everywhere\n- {keys:palette} command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note you edit, that note).\n"
             "- / jumps to search (Chat and Graph have their own), {keys:undo} undo, {keys:redo} redo (phones: More, Commands).\n"
-            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, double-click Notes or Library for their first sub-tab.\n"
+            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, {keys:takeOffer} to an offer under the caret, double-click Notes or Library for their first sub-tab.\n"
             "- {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} companion (show or hide the companion), {keys:screensaver} start the screensaver, {keys:viewBackground} see the background without the app.\n"
             "- Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files.\n"
             "- Press t then a letter to jump to a tab (m works too).\n"
@@ -568,18 +571,18 @@ HELP_TOPICS: list[dict] = [
             "- No server at all: install the Built-in model bundle in Settings, Packages, then pick Built-in.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"
-            "- A hosted model (ChatGPT through the OpenAI API, say) works once Keep Atlas on this machine is off; notes then leave.\n"
+            "- A hosted model (ChatGPT through the OpenAI API, say) works once {name:keepAtlas} is off; notes then leave.\n"
             "- Until one is connected, the page says that its built-in composer answers, with no AI.\n"
             "- There is no single switch for Atlas: stop your model server and answers come from your notes.\n"
             "- To keep a model connected but leave plain Ask off it, set Who answers plain Ask to Quoted from your notes.\n"
             "## Choose and tune\n- Sampling parameters (temperature, top-p, top-k, min-p, repeat penalty) start at the model's own advice.\n"
             "- Change one only for a reason; Reset puts it back.\n"
-            "- Pick the model by task, off by default, sends short simple questions to the utility model.\n"
-            "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
+            "- Pick the model by task, off by default, sends short simple questions to the {name:backgroundModel|low}.\n"
+            "- Longer ones stay with the chat model. This needs two or more chat models and a {name:backgroundModel|low}.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Its close button hides it until the next start of the app.\n"
-            "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
+            "- Under {name:modelServer}, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
             "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
@@ -685,7 +688,7 @@ HELP_TOPICS: list[dict] = [
             "- In the reader, Analyse this page lists key points and terms on this device, sending nothing.\n"
             "## If it does not run\n- The Web panel says SearXNG is stopped as it opens, with Start.\n"
             "- If SearXNG is down, the reply and Web panel offer \"Start SearXNG\" or \"Install SearXNG\".\n"
-            "- The reply also offers \"Set it up in Settings\", \"Open the web panel\", \"Use another provider\" and \"Search my notes instead\".\n"
+            "- The reply also offers \"Set it up in Settings\", \"Open the web panel\", \"{name:otherSearch}\" and \"Search my notes instead\".\n"
             "- With SearXNG chosen and no address saved, the reply says it is not set up and links it.\n"
             "- Banter or a doubtful word is never sent unasked. It asks whether you meant your notes or the web.\n"
             "- For Docker: docker run -d --name searxng -p 8888:8080 -v searxng:/etc/searxng searxng/searxng.\n"
@@ -826,6 +829,10 @@ HELP_TOPICS: list[dict] = [
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
             "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
+            "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
+            "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
+            "- Remind me there rings ten minutes before, and moves with the meeting.\n"
+            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n"
             "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
             "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
@@ -902,7 +909,7 @@ HELP_TOPICS: list[dict] = [
             "- Also from the command palette (Ask the Guide), the Help pane in Settings and, on a phone, More.\n"
             "## Buttons and models\n- An answer's open button lands on the control it is about, ringed.\n"
             "- A question an answer suggests is a button under it: one press asks it, here and in Chat and Ask.\n"
-            "- It answers on the utility model (Settings, Models), whether or not background jobs use it too.\n"
+            "- It answers on the {name:backgroundModel|low} (Settings, Models), whether or not background jobs use it too.\n"
             "- Settings, Models can also give the guide a model of its own."
         ),
         "badge": {"label": "Help", "section": "help"},
@@ -1018,15 +1025,20 @@ HELP_TOPICS: list[dict] = [
             "name this version",
             "compare versions",
             "side by side",
+            "when was this written",
+            "when did i write",
+            "dates in the text",
         ),
         "body": (
             "Documents keep a history.\n"
             "## Versions\n- The ... menu, History, lists every version, newest first, with who changed it: you, an AI edit or a restore.\n"
             "- Each shows how many words it gained or lost, and its opening.\n"
-            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one.\n"
+            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one or opens that day on the calendar.\n"
             "- \"Changes\" shows a version side by side with the one after it on a wide window.\n"
             "- \"View\" reads an old version without changing anything.\n"
             "- \"Restore\" puts it back at once and keeps the replaced one. {keys:undo} or the toast's Undo returns your text.\n"
+            "- \"Dates in the text\" says beside each part in Read when it was written and last changed. "
+            "Press a date for what changed then; the button hides them.\n"
             "- Rename, archive, a detached note or link and a dictionary word undo the same way.\n"
             "## What is kept\n- A stretch of editing is one entry, holding the text from before it. A save that cuts much of the text adds another.\n"
             "- The AI panel has a separate \"AI edits\" log for reverting one specific suggestion the model made."

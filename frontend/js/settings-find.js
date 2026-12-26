@@ -26,7 +26,9 @@
 //: a control. The outermost match wins (a `label.setting-check` contains its
 //: own `span`); a label inside a help popover, the nav or a hidden group is not one.
 (() => {
-  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary";
+  const SETTING_ROW_SELECTOR = "h3, h4, label, .setting-check, .check-row, .checkbox-label, legend, .setting-label, #help-topics summary"
+    //: A button that says a thing with two names is found by either (names.js).
+    + ", button:not([data-target])[data-say*='{name:'], button:not([data-target]) > [data-say*='{name:']";
 
   //: A row's visible words: its text without the helper copy beside it.
   function settingRowText(el) {
@@ -119,7 +121,7 @@
       //: found by what it does ("battery"), not only by its label.
       //: Then its row's small line and the choices of its list, below its own words: "24 hour" is a choice of Clock (L-general-4739).
       const beside = settingRowChoices(el);
-      const haystack = `${text} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
+      const haystack = `${text} ${appName.bothIn(el)} ${el.textContent || ""} ${el.getAttribute("title") || ""} ${el.querySelector("input, select, textarea")?.getAttribute("aria-label") || ""} ${el.dataset.keys || ""} ${el.dataset.find || ""} ${el.dataset.synonyms || ""} ${beside}`.toLowerCase();
       rows.push({ section: name, sectionLabel, where, text, haystack, keys: el.dataset.keys || "", find: (el.dataset.find || "").toLowerCase(), synonyms: (el.dataset.synonyms || "").toLowerCase().split(/\s+/).filter(Boolean), el, isHead: el.matches("h3, h4") });
     }
     settingRowsScan.partial.delete(pane);
@@ -198,11 +200,22 @@
     return settingVocabCache;
   }
   settingVocab.seen = new WeakSet();
+  //: **One word typed as two is that word** when the settings say it as one: "back up" was read as "up" ("back" is a
+  //: request's word, as in "get it back") and found "Load the search model when the app starts".
+  settingVocab.joined = (query, vocab) => {
+    const words = String(query || "").trim().split(/\s+/);
+    for (let i = words.length - 2; i >= 0; i--) {
+      const one = (words[i] + words[i + 1]).toLowerCase();
+      if (vocab.has(one) || vocab.has(`${one}s`)) words.splice(i, 2, one);
+    }
+    return words.join(" ");
+  };
 
   //: What a query asks for, as one list of words-meaning-the-same per thing
   //: named (`meaningAlts`); filterSettings (settings.js) asks it for the nav.
   function settingQueryAlts(query) {
-    return meaningAlts(query, settingVocab());
+    const vocab = settingVocab();
+    return meaningAlts(settingVocab.joined(query, vocab), vocab);
   }
 
   //: A query typed before the meaning tables landed is read again with them.
@@ -220,11 +233,13 @@
     return Boolean(row.keys) || row.section === "help";
   }
 
-  function findSettings(query, limit = 8) {
-    const words = meaningNamed(query);
-    if (!words.length) return [];
+  function findSettings(typed, limit = 8) {
+    if (!meaningNamed(typed).length) return [];
     const rows = settingRows();
-    const alts = meaningAlts(query, settingVocab(rows));
+    const vocab = settingVocab(rows);
+    const query = settingVocab.joined(typed, vocab);
+    const words = meaningNamed(query);
+    const alts = meaningAlts(query, vocab);
     //: Every thing named, or, when no row holds them all, all but one of two
     //: or more ("what the ai remembers about me" is a memory question first).
     //: A help topic is held by meaning in its title and keywords only (its body
@@ -436,6 +451,8 @@
   // `data-find`, so the search finds "percentage" as a row. Fetched once per page load; a failed fetch is tried again.
   //: The slim listing (no text or picture, 129 KB) serves the Settings search; Help asks for the whole, 454 KB (L-general-514).
   let helpTopicsLoad = null, helpTopicsFull = false, helpTopicsAsk = 0;
+  //: The server writes these with the names the person reads (names.js).
+  document.addEventListener("names-changed", () => { helpTopicsLoad = null; });
 
   //: Leaving Help empties its topics in one `replaceChildren`, in a timer after the next pane's first frame,
   //: so the drop never shares that frame's task: 1,722 hidden nodes are 8 to 22 ms at 4x CPU.

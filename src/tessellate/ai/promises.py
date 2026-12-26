@@ -28,12 +28,13 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises_deeds
+from tessellate.ai import address, promises_deeds, promises_owned
 from tessellate.ai import promises_read as read
 from tessellate.ai.promises_read import MINE, THEIRS, Line, who_key
 from tessellate.ai.study import note_title
 from tessellate.core import clock, config, text_memo
 from tessellate.core.listing import listed
+from tessellate.entry import people_names
 from tessellate.repo import promises as rows
 
 if TYPE_CHECKING:
@@ -197,8 +198,10 @@ class _People:
         return name[0].upper() + name[1:]
 
     def called(self, key: str) -> list[str]:
-        """Every name a person's key is said by."""
-        return [self.name(key), *(other for other, own in self.same.items() if own == key)]
+        """Every name a person's key is said by, a first name too when nobody else has it."""
+        first = key.split(" ")[0]
+        alone = [first] if self._full.get(first) == {key} and not people_names.is_ordinary(first) else []
+        return [self.name(key), *alone, *(other for other, own in self.same.items() if own == key)]
 
 
 # -- what is remembered of a note ----------------------------------------------
@@ -231,7 +234,7 @@ def _lines(content: str, written: datetime, known: frozenset[str], by_first_word
     here = _named_here(content, by_first_word)
     lines = readings.get(here)
     if lines is None:
-        lines = read.read_note(content, written, known)
+        lines = promises_owned.over(read.read_note(content, written, known), content, written)
     _READ.put(key, (known, {**readings, here: lines, None: lines}))
     return lines
 
@@ -363,6 +366,9 @@ class Ledger:
         now = config.loaded_user_now()
         self.today = now.date()
         self._zone = now.tzinfo
+        #: Nobody owes themselves: what a note says the writer took on by name is their own, and Tasks has it.
+        name = who_key(address.loaded_name())
+        self._me = {name, name.split(" ")[0]} if name else set()
         self._marks = rows.marks(session)
         self._hand = {entry_id for entry_id, _ in self._marks}
         self._notes = {}
@@ -386,6 +392,8 @@ class Ledger:
             if lines:
                 self._notes[note.id] = note
             for line in lines:
+                if line.side == THEIRS and who_key(line.who) in self._me:
+                    continue
                 self.people.meet(line)
                 said.append((Said(note.id, written, line), note.archived_at is not None))
         return said
@@ -583,7 +591,7 @@ def ledger(session: Session, space: str | None = None) -> Ledger:
     if seen is None:
         return Ledger(session, space)
     now = config.loaded_user_now()
-    key = (*seen, now.date(), str(now.tzinfo))
+    key = (*seen, now.date(), str(now.tzinfo), address.loaded_name())
     return _LEDGERS.get(key) or _LEDGERS.put(key, Ledger(session, space))
 
 
