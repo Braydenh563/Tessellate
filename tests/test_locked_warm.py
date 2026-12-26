@@ -1,7 +1,7 @@
-"""The writing desk is warmed 3 s after boot, lock screen or not (app.js), so what it asks the server waits for unlock.
-
-Source text: a browser is what shows the two refused requests (measured in Chromium and WebKit, 9 s at the lock
+"""Source text: a browser is what shows the two refused requests (measured in Chromium and WebKit, 9 s at the lock
 screen: GET /kept-words and GET /guides answered 401, and the guide picker stayed empty); the words are what hold it.
+
+The writing desk is warmed 3 s after boot, lock screen or not (app.js), so what it asks the server waits for unlock.
 """
 
 from pathlib import Path
