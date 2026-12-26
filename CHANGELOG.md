@@ -18,6 +18,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes, is made private or is renamed. Undoing a
   join takes back the mention the join made of a name both go by.
 - Contacts: what a model found in your notes, and what another contact brought, stays when a contact is deleted, renamed, joined or made private. Undo puts
+- Private: unlocking in the first moment after the app starts no longer skips the one pass that seals what an older version left readable.
 - Private: moving a document, contact, file or anything else into a private space clears its old words from the database file and its log at once.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes

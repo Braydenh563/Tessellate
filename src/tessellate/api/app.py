@@ -1608,6 +1608,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # started multi-worker: `python -m tessellate` hands uvicorn an app object
     # rather than an import string, and uvicorn cannot fork that.
     deps.refuse_multiple_workers()
+    #: Each registers its after-grant step on import, and an unlock can beat the lazy routes that would import it.
+    from tessellate.core import sealed_rekey  # noqa: F401
+    from tessellate.entry import manager_private, private_once, private_tags  # noqa: F401
+
     ledger_path = _start_services()
 
     # **Nothing stopped background work when the app quit, and that was the

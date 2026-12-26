@@ -138,3 +138,7 @@ def after_grant(token: str) -> None:
     if deps._db is None:  # a key granted with no notebook open (a script)
         return
     jobs.thread("seal-private-copies", lambda: _sweep(token))
+
+
+#: Here, not in a route module: a lazy app imports those after it answers, and an unlock before that skipped this.
+vault.granted_hooks.append(after_grant)
