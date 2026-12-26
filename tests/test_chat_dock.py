@@ -281,7 +281,8 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     const agentButton = el({ classList: { toggle: () => {} } }), toggle = { checked: false };
     const document = { getElementById: (id) => ({ "chat-agent-hint": hint, "tools-toggle": toggle })[id] || null,
       querySelector: () => agentButton, querySelectorAll: () => [] };
-    const $ = (id) => document.getElementById(id), renderWebSearchToggle = () => {}, syncChatModeLine = () => {}, apiJson = async () => {};
+    const $ = (id) => document.getElementById(id), renderWebSearchToggle = () => {}, syncChatModeLine = () => {}, apiJson = async () => {},
+      appName = { fill: (text) => text.replace("{name:pkgTools}", "the tools package") };
     """
     body = """
     const seen = [];
@@ -293,14 +294,14 @@ def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     first, left, again, gated = run(source, stands, body)
     assert first["shown"] and not left["shown"] and not again["shown"], "the line is said once"
     assert first["title"] == "Agent: the app's own tools only" and first["off"] is False
-    assert gated["off"] is True and "Needle" in gated["title"]
+    assert gated["off"] is True and "the tools package" in gated["title"]
     #: The help panel says the buttons' own names (audit b1: it said "Librarian mode" and that Agent
-    #: works with no model, where the button is greyed unless the Needle extra is installed).
+    #: works with no model, where the button is greyed unless the tools package is installed).
     assert "Librarian mode" not in frontend_text("chat.js")
     #: The Guide (the cards went short, 2026-12-22) and the greyed button name the same way out.
-    assert any("greyed" in line and "Needle" in line for line in guide("answers-from-notes").split("\n"))
+    assert any("greyed" in line and "Tool calling without Ollama" in line for line in guide("answers-from-notes").split("\n"))
     html = re.sub(r"<!--.*?-->", "", index_html_text(), flags=re.S)
-    assert "Needle" in re.search(r'data-needs-model="(Agent mode[^"]*)"', html).group(1)
+    assert "{name:pkgTools}" in re.search(r'data-needs-model="(Agent mode[^"]*)"', html).group(1)
     assert 'role="status"' in re.search(r'<[^>]*id="chat-agent-hint"[^>]*>', html).group(0)
 
 

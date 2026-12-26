@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
-| ui-modernisation | 0 | 29 | 0 | 0 | 23 | 29 |
+| ui-modernisation | 0 | 30 | 0 | 0 | 23 | 30 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 58 | 6 | 0 | 21 | 64 |
-| all | 0 | 147 | 15 | 1 | 107 | 162 |
+| all | 0 | 148 | 15 | 1 | 107 | 163 |
 
 ## Dispatch
 
@@ -153,6 +153,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8508** `ui-modernisation` open, M: Margin whisper: past notes beside what is being written. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C06
 - [ ] **L-ui-modernisation-8509** `ui-modernisation` open, M: The splash, the lock screen and every loading state in the new design, one family: launcher splash to first page without a jump; placeholders take the shape of what is coming in the view chosen (rows, cards, columns, width). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'should the splash get a new design as well?? what about the loading screens and the skeleton loaders (they need to be dynamic)'. Now: scripts/splash.ps1, #boot-splash, js/skeleton-memory.js (remembers the last shape), 44 showSkeletons calls
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
+- [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
 
 ## timeline
 
