@@ -16,6 +16,7 @@ from tessellate.ai import composer_chat, composer_dialogue, composer_study, comp
 from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
     acts,
+    guide_outside,
     intent,
     starter_acts,
     tool_fallback,
@@ -76,6 +77,14 @@ def _not_a_miss(req: _StreamRequest) -> list | None:
         return events
     said = _world_reply(req, {}, missed=True, follow=None) if onebox.of_neither(req) else ""
     return [{"type": "answer", "delta": said}, *_web_chip(req)] if said else None
+
+
+def _no_forecast(req: _StreamRequest) -> list | None:
+    """The weather, with web search off: no note and no model knows it, and a small model makes a forecast up."""
+    if not onebox.of_neither(req) or _web_pref_on() or req.images_raw or not guide_outside.asks_the_weather(req.question or ""):
+        return None
+    req.drew.add("neither")
+    return [{"type": "answer", "delta": personal.general_reply(False)}, *_web_chip(req)]
 
 
 def _no_model_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> list | None:
@@ -535,7 +544,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
     if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
         req.drew.add("app")
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
-    if (place := said_where.events(req.session, req.question or "")) is not None:
+    if (place := said_where.events(req.session, req.question or "") or _no_forecast(req)) is not None:
         return iter(place)
     own = prepared.get("early_events")
     if own is not None:

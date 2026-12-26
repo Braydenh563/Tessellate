@@ -9,10 +9,11 @@ the reading of an answer are in `tests/_onebox.py`; these hold the counts it rea
 from __future__ import annotations
 
 import json
+import re
 
 import pytest
 
-from tessellate.ai import help_chat, question_source
+from tessellate.ai import help_chat, question_source, setting_asks
 from tessellate.api import onebox, onebox_guide
 from tessellate.entry import manager
 from tests import _onebox as box
@@ -109,6 +110,29 @@ def test_the_price_line_of_the_help_leaves_a_price_in_a_note_to_the_note(client,
         assert question_source.choose(session, question).used == "notes", question
     for question in ("does it cost anything", "can I use this on my phone?", "where is the setting for text size?"):
         assert question_source.choose(session, question).used == "app", question
+
+
+def test_no_model_is_asked_to_make_up_the_weather(modelled):
+    """A 1.5B model answered "partly cloudy, around 18 degrees" with no note and no web to read it from."""
+    client, prompts = modelled
+    said = box.chat(client, "what is the weather tomorrow?")
+    assert "general knowledge rather than something in your notes" in said["text"] and said["used"] == "neither"
+    assert not prompts
+
+
+def test_a_model_running_right_now_is_read_from_the_settings():
+    """The state of the model here, and not the help's line on which answers one writes."""
+    asked = "is a model running right now?"
+    assert setting_asks.names_one(asked)
+    assert "A model is connected: Qwen" in setting_asks.events(asked, None, True, name="Qwen")[0]["delta"]
+
+
+@pytest.mark.parametrize("typed", ["how much is the kichen budgt", "wen is mums brithday"])
+def test_the_guides_turn_puts_a_slip_right_before_it_looks(modelled, typed):
+    """Chat did, and the Guide's turn of Chat went round it."""
+    client, prompts = modelled
+    assert box.guide(client, typed)["used"] == "notes"
+    assert re.search("kitchen budget|birthday", prompts[-1])
 
 
 def test_a_pasted_list_keeps_its_lines(client, session):

@@ -356,7 +356,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
-        and "app" not in req.drew  # answered from the settings (`_first_events`), which no tool reads
+        and not req.drew  # answered from the settings, or by the app itself (`_first_events`), which no tool reads
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
@@ -374,6 +374,12 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
     return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False)), None
 
 
+def _wrote_it(req: _StreamRequest, t: _Turn) -> bool:
+    """Whether the answer is a model's words, and not the engine's or the app's own (L-general-3110)."""
+    ours = req.drew or MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None
+    return bool(not ours and t.answer_text and (t.ollama_running or t.tools_only))
+
+
 def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     """**The model proposes, the engine decides** (CHAT_PLAN decision 53): a
     model's plain answer passes the same validators as the engine's, so a
@@ -382,9 +388,7 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
-    if "app" in req.drew:
-        return  # the app's own words, checked against no note (L-general-3110)
-    if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
+    if not _wrote_it(req, t):
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
         return
@@ -671,10 +675,12 @@ def _keep_app_turn(req: _StreamRequest, text: str, *, composed: bool) -> None:
 
 def turn_lines(body: ChatRequest, session: Session) -> Iterator[str]:
     """One turn for a box that is not Chat's (the Guide's, `api/onebox_guide.py`): the same parts and the same answer, listed
-    in Activity by the box that asked."""
+    in Activity by the box that asked. Its slips are put right first, as Chat's are."""
+    reading = typed_line.begin(body, session)
     req = _stream_request(body, session)
     with model_gate.interactive():
-        yield from chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
+        lines = chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
+        yield from typed_line.said(lines, reading, body.history, composer_ack.opened)
 
 
 def _answer_lines(req: _StreamRequest) -> Iterator[str]:
