@@ -108,10 +108,10 @@
           const rise = piece.attrs.script === "sup" ? -fontSize * 0.35 : piece.attrs.script === "sub" ? fontSize * 0.2 : 0;
           const w = wide(piece);
           if (piece.attrs.hl) {
-            rects.push(`<rect x="${at}" y="${top - size * 0.85}" width="${w}" height="${size * 1.15}" rx="2" fill="${WB_RUN_SWATCHES[piece.attrs.hl]}" fill-opacity="0.25"/>`);
+            rects.push(`<rect x="${at}" y="${top - size * 0.85}" width="${w}" height="${size * 1.15}" rx="2" fill="${WB_RUN_SWATCHES[piece.attrs.hl] || `#${piece.attrs.hl}`}" fill-opacity="0.25"/>`);
           }
           const face = piece.attrs.font ? ` font-family="${wbSvgEscape(MD_RUN_FONTS[piece.attrs.font])}"` : "";
-          const ink = piece.attrs.ink ? WB_RUN_INK[piece.attrs.ink] : fill;
+          const ink = piece.attrs.ink ? WB_RUN_INK[piece.attrs.ink] || readableTone(`#${piece.attrs.ink}`, ["#ffffff"], 4.5) : fill;
           spans.push(`<tspan x="${at}" y="${top + rise}" font-size="${size}"${face} fill="${ink}">${wbSvgEscape(piece.text)}</tspan>`);
           at += w;
         }

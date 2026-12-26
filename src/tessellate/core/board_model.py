@@ -116,6 +116,13 @@ DEFAULT_MAP_LAYOUT = "tree-right"
 #: the one list both drawings read. A font is the face every topic and line
 #: label on the map is set in; no topic has a face of its own, so it never
 #: resolves onto a topic (`MAP_LEVEL_THEME_FIELDS`).
+class _NamesOrHex(frozenset):
+    """Palette names, and any `#rrggbb` (lower case): a scheme made from that colour (`branch_scheme.py`)."""
+
+    def __contains__(self, value: object) -> bool:
+        return super().__contains__(value) or (isinstance(value, str) and bool(re.fullmatch(r"#[0-9a-f]{6}", value)))
+
+
 MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "font_size": int,
     "align": frozenset({"left", "center", "right"}),
@@ -127,7 +134,7 @@ MAP_THEME_FIELDS: dict[str, frozenset | type] = {
     "edge_dashed": bool,
     "edge_width": frozenset({"thin", "thick"}),
     "edge_arrow": frozenset({"on", "off"}),
-    "palette": frozenset({"calm", "classic", "deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
+    "palette": _NamesOrHex({"calm", "classic", "deep", "soft", "vivid", "bold", "paired", "bright", "earth"}),
     "font": frozenset({"serif", "mono", "wide"}),
     #: **How far apart the topics sit** (the owner, 2026-10-10: "the spacing
     #: is really close to the other things and bunched up", and "I want more

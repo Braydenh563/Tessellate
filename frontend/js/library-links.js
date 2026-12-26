@@ -22,7 +22,7 @@
   // ---- look: icon and colour ----------------------------------------------------------------------------
 
   function withLook(el, color) {
-    const value = LOOKS[color];
+    const value = Object.hasOwn(LOOKS, color) ? LOOKS[color] : hexRgb.six(color) && readableTone.both(color);
     if (value) el.style.setProperty("--swatch", value);
     else el.style.removeProperty("--swatch");
     el.classList.toggle("has-look", Boolean(value));
@@ -50,12 +50,15 @@
   }
 
   //: The app's one swatch picker (categories bundle), over this file's palette; "No colour" clears it.
-  function swatches(value, onPick) {
+  function swatches(value, onPick, onPreview) {
     const group = document.createElement("div");
     group.className = "look-swatches";
     let picker = null;
     const build = (current) => {
-      picker = swatchPicker({ label: "Highlight colour", value: current || null, palette: LOOKS, none: "No colour", onChoose: (key) => onPick(key || "") });
+      picker = swatchPicker({
+        label: "Highlight colour", value: current || null, palette: LOOKS, none: "No colour", custom: true, judge: { kind: "mark", mode: "both" },
+        onChoose: (key) => onPick(key || ""), onChange: (key) => onPreview?.(key || ""),
+      });
       group.replaceChildren(picker);
     };
     //: The picker lives in the categories bundle; the dialog draws the row as soon as it is here.
@@ -76,8 +79,8 @@
     card.className = "card modal-card confirm-card look-card";
     //: The head is the app's `.dialog-head` recipe (title and Close).
     const { close, open } = dialogLife(overlay, undefined, {
-      //: An open icon picker takes this Escape.
-      keys: () => !!document.querySelector(".icon-picker"),
+      //: An open icon picker or colour picker takes this Escape.
+      keys: () => !!document.querySelector(".icon-picker, .colour-picker:not(.hidden)"),
     });
     const name = document.createElement("p");
     name.className = "look-card-name";
@@ -97,7 +100,8 @@
       paint();
       await change(patch);
     };
-    const colours = swatches(state.color, (key) => apply({ color: key }));
+    //: While More colours is open the mark above follows it; nothing is written until it closes.
+    const colours = swatches(state.color, (key) => apply({ color: key }), (key) => fillMark(preview, { ...state, color: key, favicon }, fallback));
     const row = document.createElement("div");
     row.className = "row look-card-actions";
     const pick = smallButton("ph:smiley Choose an icon", "Pick an icon or an emoji", () => {

@@ -968,6 +968,15 @@ const THEME_PRESETS = {
     label: "Seaglass", values: LOOK.themes.seaglass },
   aurora: {
     label: "Aurora", values: LOOK.themes.aurora },
+  //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
+  ice: {
+    label: "Ice", values: LOOK.themes.ice },
+  smoke: {
+    label: "Smoke", values: LOOK.themes.smoke },
+  dew: {
+    label: "Dew", values: LOOK.themes.dew },
+  opal: {
+    label: "Opal", values: LOOK.themes.opal },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):
@@ -1115,6 +1124,10 @@ function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
   }
   return best;
 }
+
+//: **A person's own hex, drawn in either mode**: the nearest shade that reads on each mode's card (3:1 as a mark, 4.5
+//: for words), chosen by `color-scheme`, so a change of mode repaints nothing. Stored values are never touched.
+readableTone.both = (hex, min = 3) => `light-dark(${readableTone(hex, ["#ffffff"], min)}, ${readableTone(hex, ["#1d212e"], min)})`;
 
 function accentTone(hex, dark) {
   return readableTone(hex, [accentInk(dark)]);
@@ -1737,6 +1750,8 @@ function stopBgArt() {
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "contours", "sand", "marble", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+//: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
+const BG_ART_SOFT = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1753,6 +1768,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
+  document.documentElement.dataset.bgSoft = BG_ART_SOFT.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion

@@ -283,7 +283,7 @@ FRONT_TOPICS: list[dict] = [
             "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
             "- Words change only the parts they name: \"no hat\" takes one off, \"a blue fox\" colours it. Undo goes back a step at a time.\n"
             "- The dice beside a companion's name gives it a random one that suits what it is.\n"
-            "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour.\n"
+            "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour; skin and hair take any colour (More colours).\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
             "- Face looks sets hair, brows and jaw: Neutral, Masculine or Feminine, never read from a name.\n"

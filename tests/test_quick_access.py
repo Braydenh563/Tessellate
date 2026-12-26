@@ -15,7 +15,7 @@ somebody typed into the dashboard.
 from __future__ import annotations
 
 import json
-from tests._app_js import with_pieces, lazy_modules_source
+from tests._app_js import with_pieces, lazy_modules_source, shared_js
 import re
 import shutil
 import subprocess
@@ -277,8 +277,8 @@ def test_highlights_round_trip_and_default_to_none_stored(client):
 
 def test_the_server_keeps_only_known_highlights(client):
     """A tint ends up in a CSS custom property, so only the palette's keys, the
-    accent and "none" are stored: no hex, no named CSS colour, nothing else."""
-    dirty = {"a": "teal", "b": "#ff0000", "c": "red; x: y", "": "teal", "x" * 81: "teal", "d": 3, "e": "accent"}
+    accent, "none" and six hex digits are stored: no named CSS colour, nothing else."""
+    dirty = {"a": "teal", "b": "#ff00", "c": "red; x: y", "": "teal", "x" * 81: "teal", "d": 3, "e": "accent"}
     saved = client.put("/preferences", json={"dashboard_quick_tints": dirty}).json()["dashboard_quick_tints"]
     assert saved == {"a": "teal", "e": "accent"}
     many = {f"k{i}": "blue" for i in range(40)}
@@ -290,7 +290,8 @@ def _tint(expr: str):
     if not node:  # pragma: no cover - node is in the sandbox and in CI
         pytest.skip("node is not available")
     script = (
-        'const CATEGORY_PALETTE = { teal: "#159172", blue: "#387fe3" };\n'
+        shared_js()
+        + 'const CATEGORY_PALETTE = { teal: "#159172", blue: "#387fe3" };\n'
         + _block(DASH, "function quickTintKey(", "\n}\n")
         + f"\nprocess.stdout.write(JSON.stringify({expr}));\n"
     )

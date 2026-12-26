@@ -114,7 +114,7 @@
   const { held } = settingsLook;
   //: What the sample draws from a root number: the tokens resolve on the root, so the sample gets their text with the number changed.
   const DRAWN_FROM = {
-    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-clear"], (v) => `${v}px`, (v) => `blur(${v})`],
+    "glass-blur": ["--glass-blur", ["--glass-filter", "--glass-filter-float"], (v) => `${v}px`, (v) => `blur(${v})`],
     "glass-opacity": ["--glass-opacity", ["--card"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
     "glass-sheen-strength": ["--glass-sheen-strength", ["--glass-catch"], (v) => String(v / 100), (v) => `calc(${v} * 100%)`],
   };
@@ -234,6 +234,15 @@
     $("glass-looks").addEventListener("click", (event) => {
       const name = event.target.closest("button")?.dataset.glassLook;
       if (name) glassLookSet(name);
+    });
+    //: The sample's two tabs only shows how a chosen one looks.
+    $("glass-sample-tabs").addEventListener("click", (event) => {
+      const pressed = event.target.closest("button");
+      if (!pressed) return;
+      for (const button of event.currentTarget.children) {
+        button.classList.toggle("active", button === pressed);
+        button.setAttribute("aria-selected", String(button === pressed));
+      }
     });
     $("glass-perf-off").addEventListener("click", () => {
       $("perf-mode").value = "off";

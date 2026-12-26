@@ -812,28 +812,73 @@
    sharp where it is bare and softened by the blur behind the pane, which covers it as much as its opacity says. Two
    gradients, no `backdrop-filter`: the preview costs nothing on a machine that has the glass off. */
 #glass-looks {
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   width: 100%;
   margin: 0;
 }
-.glass-preview {
-  background: radial-gradient(circle at 60% 50%, var(--accent) 1rem, transparent calc(1rem + 1px)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+/* Each card is the material itself over one colourful scrap: the pane's own fill, rim and blur, the scrap behind it
+   smeared as far as that kind blurs. A `filter` on a copy of the scrap, not `backdrop-filter`: four more live blur layers
+   would be spent on a picture (settings-appearance.js gives each card its two dials). */
+.theme-preview.glass-preview {
+  position: relative;
+  height: auto;
+  aspect-ratio: 4 / 3;
 }
-.glass-preview::before {
+/* The scrap, on the card and again behind each pane. */
+.theme-preview.glass-preview,
+.glass-demo::before {
+  background: repeating-linear-gradient(115deg, transparent 0 9px, var(--ink) 9px 12px),
+    conic-gradient(from 40deg at 45% 55%, var(--error), var(--warn), var(--ok), var(--accent), var(--error));
+}
+.glass-preview::before,
+.glass-preview::after {
   display: none;
 }
-.glass-preview::after {
-  inset: 0 40% 0 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-inline-end: 1px solid var(--border);
-  border-radius: 0;
-  background:
-    linear-gradient(color-mix(in srgb, var(--modal-bg-opaque) calc(var(--look-pane) * 0.8), transparent)),
-    radial-gradient(circle at 100% 50%, var(--accent) calc(1rem - var(--look-blur) / 2), transparent calc(1rem + var(--look-blur) / 2)),
-    color-mix(in srgb, var(--accent) 30%, var(--modal-bg-opaque));
+.glass-demo {
+  position: absolute;
+  inset: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+.glass-demo::before,
+.glass-demo::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: calc(-1 * var(--space-3));
+  filter: blur(calc(var(--glass-blur) * 0.45));
+}
+.glass-demo[data-glass-kind="frosted"]::before {
+  filter: blur(calc(var(--glass-blur) * 0.6)) saturate(112%);
+}
+/* The pane's fill over its plate, as the app lays them; the plate keeps the words readable on the clearest. */
+.glass-demo::after {
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-face), color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
+  box-shadow: var(--glass-rim);
+  filter: none;
+}
+.glass-demo-line {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-shadow: 0 0 0.4em var(--modal-bg-opaque);
+}
+.glass-demo-btn {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-surface);
+  color: var(--on-accent);
+  font-size: var(--text-sm);
 }
 .disabled-row {
   pointer-events: none;
@@ -876,30 +921,39 @@
   z-index: var(--layer-stuck);
 }
 /* Glass on: Settings and the Appearance panel follow the Opacity and Blur dials (the owner, 2026-12-23: "the clearest I can
-   make it"), down to an 8% ground under at least 6px of blur: the app's own words behind a floating panel have to stay a
-   smear (L-ui-modernisation-461, 462). `:where()` keeps Peek winning. */
+   make it"), down to an 8% ground in the dark and 36% in the light (at 8% its own labels read 3.4:1 over the page,
+   L-ui-modernisation-6559) under at least 6px of blur: the app's words behind a floating panel stay a smear (461, 462). `:where()` keeps Peek winning. */
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), transparent);
-  backdrop-filter: var(--glass-filter-clear);
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.08) * 100%), light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent));
+  backdrop-filter: var(--glass-filter-float);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
-  --glass-filter-clear: blur(max(var(--glass-blur), 6px));
+  --glass-filter-float: blur(max(var(--glass-blur), 6px));
 }
 /* **A light window keeps more ground than a dark one** (the owner, 2026-12-26: Settings labels hard to read at the lowest
    glass). Light glass over the dimmed page is mid grey, and the labels' dark words fell to 1.8:1 on it at 8%; at 72% the
    worst run is 4.5:1. A chosen name, in the accent, leans to the ink while the glass is that clear (3.7:1 without). */
 :where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking),
-:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.72) * 100%), transparent);
 }
-:root[data-glass-clear="on"] :is(#settings-modal, #appearance-panel) .theme-card[aria-pressed="true"] > .theme-card-name {
+/* The stuck heading and section tabs keep that ground in the dark as well: the section's own rows scroll under their
+   words, and the glass previews read straight through them (2.27:1 on "Effects and accessibility" at 8%, and a legible ghost of the passing line at 72%). */
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
+}
+/* And it lifts the dimmed page behind it, as pale glass does: the window came out a flat grey with its heading and tabs
+   as two white bands across it (218 of 255 against 246). The same layer, so it costs nothing more. */
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before {
+  --glass-filter-float: blur(max(var(--glass-blur), 6px)) brightness(1.7);
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#settings-modal, #appearance-panel) .theme-card[aria-pressed="true"] > .theme-card-name {
   color: color-mix(in srgb, var(--accent-text) 60%, var(--ink));
 }
 /* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
@@ -923,7 +977,7 @@
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar {
-  --glass-filter-clear: blur(max(var(--glass-blur), 16px));
+  --glass-filter-float: blur(max(var(--glass-blur), 16px));
   border-radius: 0;
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #settings-modal > .modal-card > .dialog-head {
@@ -955,12 +1009,31 @@
     radial-gradient(9rem 7rem at 22% 30%, var(--accent), transparent 70%),
     radial-gradient(10rem 8rem at 80% 75%, var(--ok), transparent 70%);
 }
+.glass-sample-controls {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+.glass-fine > summary {
+  list-style: none;
+  margin-block: var(--space-2);
+}
 .glass-sample > .card.glass-sample-card {
   display: grid;
   gap: var(--space-1);
-  inline-size: min(18rem, 80%);
+  inline-size: min(26rem, 92%);
   margin: 0;
   padding: var(--space-4);
+  background: var(--modal-bg-opaque);
+}
+/* The pane being shown: a card inside a card is flattened (00-tokens-shell.css), and this one is the picture of it. */
+:root:not([data-glass="off"]):not([data-contrast="on"]) .glass-sample > .card.glass-sample-card {
+  background: var(--card);
+  background-image: var(--glass-face);
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) .glass-sample > .card.glass-sample-card {
+  backdrop-filter: var(--glass-filter);
 }
 
 /* Settings-only rules moved from the boot sheets (04, 07) in their order, so the
@@ -1737,7 +1810,7 @@
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,
-#settings-appearance .settings-group > summary + .help-body.hidden + .glass-sample,
+#settings-appearance .settings-group > summary + .help-body.hidden + #glass-perf-hint,
 #settings-appearance .settings-group > summary + .help-body.hidden + .screensaver-room,
 #settings-appearance .settings-group > summary + .fold-help-wrap,
 #settings-appearance .advanced-css > summary {

@@ -29,6 +29,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Dates in notes are read in more of the ways people write them: "again in a year", "two years ago", "by Wednesday", "Thursday 10am" and "due in March". Notes already saved are read again once, in the background.
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
 
+- Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
+- Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
+- Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.
+- Glass, in Settings: a pale window in light mode instead of a grey one with two white bands, a heading nothing reads through, a sample that shows the chosen glass, and no stray line over switches. High contrast now has no blur at all, as it says.
+- Library, under glass: the bar that sticks over the list blurs what passes behind it, so card titles no longer read through its words.
+- Glass: the side columns are blurred like the list between them, in every kind that blurs.
+- Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
+- Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
+- Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
+- Colours: a Quick access tile, a note's own colour, a bookmark or folder highlight, selected words in a board text box, the laser pointer and your look's skin and hair take any colour (More colours), drawn as a shade that shows in light and in dark. A map can make its branch colours from one colour of your own.
 - Colours: one picker everywhere (accent, tabs, page background, board, quick sketch, documents' code): the app's colours, your last eight, any colour by eye, hex or RGB, the screen dropper where the browser has one, and Escape puts the old colour back. It says when a colour would be hard to read and offers the nearest shade that reads. Category, note type, cover and diagram colours can be any colour, text highlight is picked from swatches, and the companion's skin and hair are picked from the tones themselves.
 - Colours: a custom accent and page background save again (a broken kept value is dropped), "More colours" previews and saves once when you close it, a phone's picker is a sheet with Cancel and Done that Back closes by itself, and your own palette no longer flashes the default look on a new device.
 - Looks: "Build a scheme from one colour" now makes a whole palette, light and dark, that always reads, shown before you apply it and kept as Yours. It can take the colour from a picture (read on this computer only). A look can be copied as one line of text and pasted back, with Undo.

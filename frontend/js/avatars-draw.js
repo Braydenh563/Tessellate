@@ -262,6 +262,14 @@
   const SHAPES = { ghost: NM_CHAR_GHOST, slime: K.NM_SLIME };
   const HAIR_STYLES = { ...NM_HAIR_STYLES, ...K.NM_HAIR_MORE };
   const SKINS = NM_CHAR_SKINS.concat(K.NM_MORE_SKINS);
+  //: A colour of the person's own (`#rrggbb`) in place of a named tone.
+  const nmOwnTone = (own, tone) => (hexRgb.six(own) ? own : tone);
+  //: The chosen skin, or the one the name rolled; an own colour keeps the rolled skin's hair colours.
+  function nmSkinFor(chosen, roll) {
+    const rolled = NM_CHAR_SKINS[Math.floor(roll * NM_CHAR_SKINS.length)];
+    const named = SKINS.find((one) => one.name === chosen);
+    return named || { ...rolled, skin: nmOwnTone(chosen, rolled.skin) };
+  }
 
   function drawCharacter(seed, size = 20, mode = "mark") {
     const full = mode === "figure";
@@ -332,7 +340,7 @@
     //: a creature with no coat of its own takes the pair's gel body.
     const person = !beast && !reading.mutant;
     const skinRoll = rnd();
-    const skin = SKINS.find((one) => one.name === style.skin) || NM_CHAR_SKINS[Math.floor(skinRoll * NM_CHAR_SKINS.length)];
+    const skin = nmSkinFor(style.skin, skinRoll);
     const base = nmHex(beast ? K.nmCoat(creature, style) : null) || (person ? skin.skin : pair.body);
     const light = nmMix(base, "#ffffff", 0.28);
     const shade = nmMix(base, "#000000", 0.16);
@@ -394,5 +402,5 @@
     K.drawCharacterFront(ctx);
     return svg;
   }
-  Object.assign(K, { NM_CHAR_HAIR_TONES: { ...NM_CHAR_HAIR_TONES, ...K.NM_MORE_HAIR_TONES }, NM_CHAR_INK, NM_CHAR_SKINS: SKINS, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix });
+  Object.assign(K, { NM_CHAR_HAIR_TONES: { ...NM_CHAR_HAIR_TONES, ...K.NM_MORE_HAIR_TONES }, NM_CHAR_INK, NM_CHAR_SKINS: SKINS, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix, nmOwnTone });
 })();

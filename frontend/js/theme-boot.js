@@ -87,6 +87,11 @@ const LOOK = {
     newsprint: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
     seaglass: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
     aurora: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
+    //: One look per kind of glass.
+    ice: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
+    smoke: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
+    dew: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
+    opal: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
   },
   //: Looks whose rules are not boot CSS: the lazy sheet's, and your own.
   lazy: /^(?!(default|parchment|sage|ocean|lagoon|ember|plum|carbon|midnight|rosewood|utilitarian|paper|mono)$)/,

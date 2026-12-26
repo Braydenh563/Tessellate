@@ -248,15 +248,18 @@
   //: A key the drawing code does not know is ignored rather than drawn.
   //: The budget's one-per-slot still holds: a chosen hat replaces whatever
   //: else sat on the head, chosen eyewear whatever sat on the face.
+  //: A saved skin or hair colour: a named tone, or one of the person's own (`#rrggbb`); anything else is left to the name.
+  const nameMarkTone = (value, kinds) => (value !== "none" && (hexRgb.six(value) || kinds.includes(value)) ? value : "");
+
   function nameMarkPicks(result, own) {
     const mood = pick(own.mood, Object.keys(K.NAME_MOOD_LEXICON.moods).concat(["dizzy", "uwu", "laughing", "unimpressed"]));
     if (mood) result.mood = mood === "none" ? null : mood;
     const hair = pick(own.hair, K.NAME_MARK_HAIR_KINDS.concat(Object.keys(K.NAME_MARK_HAIR_ALIASES)));
     if (hair) result.style.hair = hair === "none" ? null : K.NAME_MARK_HAIR_ALIASES[hair] || hair;
-    const skin = pick(own.skin, K.NAME_MARK_SKIN_KINDS);
-    if (skin && skin !== "none") result.style.skin = skin;
-    const tone = pick(own.hairtone, K.NAME_MARK_HAIR_TONE_KINDS);
-    if (tone && tone !== "none") result.style.hairTone = tone;
+    const skin = nameMarkTone(own.skin, K.NAME_MARK_SKIN_KINDS);
+    if (skin) result.style.skin = skin;
+    const tone = nameMarkTone(own.hairtone, K.NAME_MARK_HAIR_TONE_KINDS);
+    if (tone) result.style.hairTone = tone;
     const outfit = pick(own.outfit, NM_OUTFIT_KINDS);
     if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
     pickHeadAndFace(result, own);
