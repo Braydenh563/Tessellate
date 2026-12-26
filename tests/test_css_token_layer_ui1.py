@@ -93,11 +93,11 @@ def test_only_the_token_sheet_opens_the_token_layer() -> None:
 
 
 #: A component whose own look is one rule: its class, and the sheet that holds it.
-COMPONENTS = {".chip": "01-forms-settings.css"}
+COMPONENTS = {".chip": "01-forms-settings.css", ".dock": "07-whiteboard-misc.css", ".select-opener": "07-whiteboard-misc.css"}
 
 
 def test_a_component_is_written_once_in_the_components_layer() -> None:
-    """L-ui-modernisation-3060: `.chip` was set in four places in three sheets, so what
+    """L-ui-modernisation-3060: `.chip` was set in four places in three sheets and `.dock` in five in two, so what
     a kind of chip said held only if it stood later. In the layer it holds wherever it stands."""
     found: dict[str, list[tuple[str, tuple[str, ...]]]] = {c: [] for c in COMPONENTS}
     for sheet in sorted(CSS.glob("*.css")):

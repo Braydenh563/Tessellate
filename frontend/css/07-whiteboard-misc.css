@@ -3147,6 +3147,7 @@ input[type="url"]:hover:not(:focus) {
 }
 /* The closed control keeps the field's own recipe: it is still a field, so
    it should read like one and not like a button. */
+@layer components {
 .select-opener {
   display: inline-flex;
   align-items: center;
@@ -3166,6 +3167,8 @@ input[type="url"]:hover:not(:focus) {
   text-align: left;
   box-shadow: inset 0 1px 2px var(--field-inset);
 }
+}
+/* Its states stay outside the layer: they hold over the look a bar gives it at rest. */
 .select-opener:hover:not([disabled]),
 .select-opener:is(:focus-visible, :has(:focus-visible)):not([disabled]) {
   border-color: color-mix(in srgb, var(--accent-text) 60%, var(--control-edge));
@@ -7181,6 +7184,9 @@ input[type="file"] {
    before it at every width, four lines in a bar of nine controls. Measured
    on the Graph before this existed: 28 controls at four heights
    (1/24/25/32) in one strip with a second row of options under it. */
+/* **The bar itself, once, in the components layer** (L-ui-modernisation-3060): a kind of dock says only what it does
+   differently, and wins wherever it stands. The surface is the bar's; the controls are quiet inside it (further down). */
+@layer components {
 .dock {
   --control-h: var(--control-h-dense);
   --button-min-h: var(--control-h);
@@ -7189,6 +7195,24 @@ input[type="file"] {
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-6);
   margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+/* A dock holds one row (INBOX 599; settingsheads.js, tests/test_ui_recipes.py):
+   a segment's `.toolbar-word`s leave a narrow dock, measured on the dock. */
+.dock:has(.toolbar-word) {
+  container: dock / inline-size;
+}
+/* On a phone the bar's actions stand beside its title and the search below both, so Tab follows what is drawn: it went
+   from the title down to the search, then back up to Reload. */
+@media (max-width: 599.98px) {
+  .dock {
+    reading-flow: flex-visual;
+    column-gap: var(--space-4);
+  }
+}
 }
 .dock-identity,
 .dock-group,
@@ -9501,12 +9525,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    surface is for), and a selected segment (accent, because on is the
    accent - DESIGN.md's rule, unchanged). Everything else earns its presence
    from the bar behind it and answers the pointer with a tint. */
-.dock {
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--card);
-}
 /* A dock that opens a card is the card's head: edge to edge, its title on the content's left edge, one
    hairline under it. It was a bordered box inside a bordered box on 17 of 17 card docks (L-ui-modernisation-3060).
    Its other three borders lie clear over the card's own, ready to show when it sticks. */
@@ -9573,11 +9591,6 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
   color: var(--ink);
 }
 
-/* A dock holds one row (INBOX 599; settingsheads.js, tests/test_ui_recipes.py):
-   a segment's `.toolbar-word`s leave a narrow dock, measured on the dock. */
-.dock:has(.toolbar-word) {
-  container: dock / inline-size;
-}
 /* --- the agent activity panel: nothing scrolls sideways, nothing folds onto
    an empty body (INBOX 69 and the owner's report of 2026-09-09) -------------
    Measured before the fix, at the panel's real 348px: the log view's content
@@ -12194,11 +12207,6 @@ li:focus-within > .entry-meta .entry-actions > button.ghost,
 }
 
 @media (max-width: 599.98px) {
-  /* The bar's actions stand beside its title and the search below both, so Tab follows what is drawn: it went
-     from the title down to the search, then back up to Reload. */
-  .dock {
-    reading-flow: flex-visual;
-  }
   .dock .dock-find {
     flex: 1 1 100%;
     min-width: 0;
@@ -13348,8 +13356,12 @@ body.settings-open .sheet-overlay.sheet-modeless {
    and, on a Finder result (a button, so it could be pressed), a blue smear
    under every row of a list. The flat looks are flat: none. `:where()` keeps
    this at the base rule's own weight, so a focus ring or any deliberate
-   shadow set by a class still wins. Classic keeps its glow. */
-:where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button,
+   shadow set by a class still wins, and at rest it is in the base layer with that rule. Classic keeps its glow. */
+@layer base {
+:where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button {
+  box-shadow: none;
+}
+}
 :where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button:hover,
 :where(:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"])) button:is(:focus-visible, :has(:focus-visible)) {
   box-shadow: none;

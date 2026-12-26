@@ -609,26 +609,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   overflow: hidden auto;
 }
 
-/* **The header is a bar, not a row of leftovers.**
-
-   Reported: *"the chat header still needs to be redesigned better, the whole
-   interface needs to be modern. it feels fake with features and ui elements
-   like buttons just slapped on there with no design thought."*
-
-   Three things produce that reading, and all three are here rather than in the
-   markup: the row had no ground of its own (title and buttons floated over the
-   same surface as the transcript, so nothing said where the conversation
-   began) and no separation between the header and the first message. */
-.chat-toolbar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  margin-bottom: var(--space-4);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
-}
-
 /* The list's own New chat is on screen beside it. */
 @media (min-width: 600px) {
   .layout:not(.layout-sidebar-collapsed) #chat-new-head {
@@ -3878,28 +3858,9 @@ i.category-mark:not([data-emoji=""])::before {
   padding: var(--space-8) var(--doc-gutter);
 }
 
-/* --- the dock above the editor ------------------------------------------------
-   Title on the left, everything else on the right, wrapping between the two
-   rather than through the middle of a control group. See the note on
-   `.doc-toolbar` in 05-sidebars-themes.css for why these are no longer the
-   same class. */
+/* The dock above the editor is a `.row` in the markup too, whose one gap would stand over the bar's two. */
 .doc-dock {
-  /* **Declared here, not inherited.** `--control-h` is scoped to
-     `.library-toolbar` and `.library-controls`, it is not a global token , 
-     so the height rules below resolved to an invalid value and did nothing
-     at all, silently, which is why the first attempt at this measured four
-     different heights again (45 / 43 / 27 / 22 / 18px). The same shape as
-     the appearance-defaults bug in CLAUDE.md: a value that is invalid where
-     it is *used*, not where it is set, does its damage nowhere near the code
-     that caused it. Same 2.3rem the Library toolbar picks, so a control is
-     the same size in both places. */
-  /* The dense step, the dock contract in DESIGN.md (every control in a dock
-     is 28): the large step made this the one 32px dock, 46px tall with its
-     frame (L-ui-modernisation-1369). */
-  --control-h: var(--control-h-dense);
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  align-items: center;
+  gap: var(--space-3) var(--space-6);
 }
 /* **The workspace head is a strip, not a box inside the box** (the border
    budget, DESIGN.md "Surface tiers"): the dock drew its own hairline, fill and

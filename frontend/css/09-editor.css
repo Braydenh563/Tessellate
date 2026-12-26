@@ -912,9 +912,6 @@ sheet-host[hidden] {
    the gap between them is the tighter `--space-4` the phone docks were
    measured at. */
 @media (max-width: 599.98px) {
-  .dock {
-    column-gap: var(--space-4);
-  }
   /* Never wider than the dock: a zone of many actions (the Writing room's,
      515px of them) takes a row of its own and wraps inside it, right
      aligned, rather than running off the window (errors.js at 390). */
