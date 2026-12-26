@@ -16301,3 +16301,15 @@ header#top-bar[data-scrolled="1"],
   flex: 0 0 auto;
   font-size: var(--text-md);
 }
+
+/* A narrow phone's bar keeps one row: the filled action says "New", its name says what (L-ui-modernisation-8254). */
+@media (max-width: 399.98px) {
+  .dock .dock-actions .dock-noun {
+    display: none;
+  }
+}
+@media (max-width: 379.98px) {
+  .dock .dock-actions > button:has(> .dock-noun) > .ph-lead {
+    display: none;
+  }
+}
