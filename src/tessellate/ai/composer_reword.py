@@ -210,9 +210,11 @@ def _many(found: re.Match) -> str:
 
 def mend(text: str) -> tuple[str, list[str]]:
     """(the text with its grammar and spelling put right, what changed and why)."""
-    from tessellate.ai import proofread
+    from tessellate.ai import composer_confusions, proofread
 
+    text, slips = composer_confusions.put_right(text)
     text, why = _put_right(text)
+    why = slips + why
     for pattern, put, reason in _FIXES:
         made = pattern.sub(put, text)
         if made != text:
@@ -347,18 +349,6 @@ def _asked(text: str, hurry: bool) -> str:
     if found and _is_verb(found["do"].lower()) and _verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish", "redo", "rewrite", "remake", "stop", "try", "do", "fix"):
         return f"Could you please {found['do'].lower()}{found['rest']}{when}?"
     return _stop(text)
-
-
-_HEDGE = re.compile(r"\b(?:i (?:just )?(?:think|feel like|guess|suppose|believe)(?: that)?|maybe|perhaps|possibly|probably|kind of|sort of|just|a (?:little )?bit|in my opinion|if that makes sense|if that's ok(?:ay)?|sorry,? but|i'm no expert,? but|hopefully|somewhat|might want to)\b,?\s*", re.I)
-
-
-def confident(text: str) -> str:
-    made = _HEDGE.sub("", text)
-    hedged = made != text
-    if hedged:
-        made = re.sub(r"\b(we|i|you|they|it) (?:could|might|may)\b", r"\1 should", made, flags=re.I)
-    made = re.sub(r"\bi would like to\b", "I want to", made, flags=re.I)
-    return _stop(_cap(re.sub(r"\bi\b", "I", " ".join(made.split()))))
 
 
 _FRIENDLY = (("I am", "I'm"), ("it is", "it's"), ("cannot", "can't"), ("do not", "don't"), ("does not", "doesn't"), ("we are", "we're"), ("you are", "you're"), ("will not", "won't"), ("I will", "I'll"), ("we will", "we'll"), ("I have", "I've"), ("is not", "isn't"),
@@ -517,13 +507,13 @@ _CORRECT = re.compile(r"\b(?:wrong with (?:this|my|the)|is (?:this|it)(?: senten
 
 
 def _why(changes: list[str]) -> str:
-    listed = list(dict.fromkeys(changes))[:6]
+    listed = list(dict.fromkeys(changes))[:12]
     return "\n\nWhat changed:\n\n" + "\n".join(f"- {c[0].upper()}{c[1:]}" for c in listed) if listed else ""
 
 
 def _corrected(request: Request) -> str:
     made, why = mend(request.given)
-    if re.sub(r"\W", "", made) == re.sub(r"\W", "", request.given):
+    if re.sub(r"[^\w']", "", made) == re.sub(r"[^\w']", "", request.given.replace("’", "'")):
         return "That reads as correct to me: the spelling and the common grammar slips are fine. My check is by rule, so an unusual slip could still get past it."
     if re.search(r"\bis (?:this|it)\b", request.low):
         return f"Not quite. It should be:\n\n> {made}{_why(why)}"
@@ -547,8 +537,20 @@ def simply(text: str) -> str:
 
 
 def _passes() -> tuple:
+    from tessellate.ai import composer_reword_person as person
+    from tessellate.ai import composer_reword_tone as tone
 
     return (
+        (r"\b(?:british|american|uk|us|australian)(?: english)? spell\w*|\b(?:british|american|uk|australian) english\b", person.spelling),
+        (r"\b(?:first|second|third)[- ]person\b", person.person),
+        (r"\bfuture tense\b|\bin(?:to)? the future\b", person.future),
+        (r"\bpresent tense\b|\bin(?:to)? the present\b", person.present),
+        (r"\bactive voice\b|\b(?:make|turn|change)\b.{0,20}\bactive\b", person.active),
+        (r"\bpassive\b", person.passive),
+        (r"\btweet\b|\b(?:under|within|fewer than|less than|max(?:imum)?(?: of)?) \d{2,4} (?:characters|chars)\b", tone.tweet),
+        (r"\bparagraph\b|\binto prose\b", tone.paragraph),
+        (r"\bchild(?:ren)?\b|\bkids?\b|\b\d{1,2}[- ]year[- ]olds?\b", tone.for_a_child),
+        (r"\bexcit(?:ed|ement)\b|\benthusias\w+|\bthrilled\b|\bupbeat\b", tone.excited),
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
         (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
@@ -557,7 +559,7 @@ def _passes() -> tuple:
         (r"\bfunn(?:y|ier)\b|\bhumou?rous\b|\bwitt(?:y|ier)\b", _funnier),
         (r"\b(?:persuasive|convincing|compelling)\b", lambda r: _persuasive(_tidied(r.given))),
         (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
-        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(_tidied(r.given))),
+        (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: tone.confident(_tidied(r.given))),
         (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(_tidied(r.given)))),
         (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
         (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(_tidied(r.given))),
@@ -736,9 +738,13 @@ _CLAIM = re.compile(r"^(?P<who>we|you|i|they|\w+(?: \w+){0,3}) (?P<verb>should|n
 
 def _persuasive(text: str) -> str:
     """A claim and its reason in the order that wins people: the trouble, the ask, what it costs to wait. No figure is made up."""
+    from tessellate.ai.composer_reword_tone import confident
+
     found = _CLAIM.match(text.strip())
     if not found:
-        return f"{_stop(_cap(confident(text)))}\n\nTo win people over, open with the problem they already feel, give one reason with a number you can back up, and end on one small thing to say yes to. Give me the reason in the form “we should … because …” and I'll build it."
+        from tessellate.ai.composer_reword_tone import confident
+
+    return f"{_stop(_cap(confident(text)))}\n\nTo win people over, open with the problem they already feel, give one reason with a number you can back up, and end on one small thing to say yes to. Give me the reason in the form “we should … because …” and I'll build it."
     why, deed, who = found["why"].strip(), found["deed"].strip(), found["who"]
     return (f"Right now, {why[:1].lower() if not why.startswith('I ') else 'I'}{why[1:]}, and that costs us a little every day. {_cap(who)} should {deed} so that stops. Every week we wait, we pay for the problem again, so let's decide now.\n\n"
             "If you have a figure, such as the hours or money lost, put it straight after the first sentence: it will do more than any wording.")
@@ -798,7 +804,7 @@ def answer(request: Request) -> str | None:
     if len(given) < 3 or len(given) > 20000:
         return None
     request = replace(request, given=given)
-    asked = request.low if request.given not in request.low else request.low.replace(request.given.lower(), "")
+    asked = " ".join(request.raw.lower().replace(request.given.lower(), " ").split())
     for pattern, change in _passes():
         if re.search(pattern, asked, re.I):
             made = change(request).strip()
