@@ -1,6 +1,6 @@
 // notifications.js: the bell's panel (WORLD_CLASS_PLAN 36E): drawing the
 // rows, their read / unread / remove controls, and what a row's action does.
-// Loaded on first use by `LAZY_MODULES.notifications` (app.js), whose
+// Loaded on first use by `LAZY_MODULES.notifications` (lazy-entries.js), whose
 // stand-in for `openNotifications` fetches this file and calls the real one.
 // The store, the badge, the toasts that record into it and `closeNotifications`
 // stay in status.js: they run before the panel is ever opened.

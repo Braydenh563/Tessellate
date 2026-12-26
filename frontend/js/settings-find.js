@@ -1,6 +1,6 @@
 // settings-find.js: finding your way about inside Settings (INBOX 444).
 //
-// Loaded on the first open of Settings (`LAZY_MODULES.settingsUi`, app.js), not
+// Loaded on the first open of Settings (`LAZY_MODULES.settingsUi`, lazy-entries.js), not
 // at boot, so none of this is in the gzip budget `test_static_compression.py`
 // counts. Everything here is called from settings.js behind a `typeof` guard,
 // so a page that never loaded this file still has the nav, the section filter

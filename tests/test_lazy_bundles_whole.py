@@ -59,7 +59,7 @@ def _statements(source: str) -> list[str]:
 def tables() -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     app = unwrapped((JS / "app.js").read_text(encoding="utf-8"))
     late = [unwrapped((JS / name).read_text(encoding="utf-8")) for name in ("lazy-entries.js", "documents-math.js", "documents-mermaid.js", "lag-watch.js")]
-    given = [{"modules": _literal(app, "LAZY_MODULES"), "stands": _literal(app, "LAZY_ENTRY_POINTS")}, [s for text in late for s in _statements(text)]]
+    given = [{"modules": _literal(late[0], "LAZY_MODULES"), "stands": _literal(app, "LAZY_ENTRY_POINTS")}, [s for text in late for s in _statements(text)]]
     done = subprocess.run(["node", "-e", HARNESS], input=json.dumps(given), capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-1500:]
     modules, stands = json.loads(done.stdout)

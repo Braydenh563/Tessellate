@@ -52,6 +52,8 @@ _SHORT_SMALL = _SMALL | frozenset("app see old new now any one two you your our 
 
 #: The tools a vague ask is pointed to: the Guide's topics, in its own order.
 STARTER_TOPICS = ("capture", "ask-chat", "skills", "reminders")
+#: What ends a question. Stripped, not matched: `[?.!\s]+$` retries from every space of a long run (CodeQL).
+_END = "?.! \t\r\n\u00a0"
 #: Skills: the answer offers to run the ones that need no model.
 _SKILL_TOPICS = ("skills", "library-skills")
 _RUN_FIRST = ("Daily review", "Summarise my week", "Find loose ends")
@@ -66,7 +68,8 @@ RUN_STEPS = (
 
 def asked(question: str) -> tuple[str, str] | None:
     """("use" | "how" | "vague", what is asked) for a request about the app, else None."""
-    text = (question or "").strip()
+    #: Runs of spaces are one space first: a pattern looking for the end of a long run reads it again from each place in it.
+    text = " ".join((question or "").split())
     if _VAGUE.match(text):
         return "vague", ""
     #: "start a new chat" is the Chat tool, not notes that say "start" (L-chat-480).
@@ -74,7 +77,7 @@ def asked(question: str) -> tuple[str, str] | None:
         return "how", "start a new chat"
     for kind, frame in (("how", _HOW), ("use", _USE)):
         if m := frame.match(text):
-            rest = re.sub(r"[?.!\s]+$", "", text[m.end():]).strip()
+            rest = text[m.end():].rstrip(_END).strip()
             if rest and (kind == "how" or len(rest.split()) <= _USE_WORDS):
                 return kind, rest
     return None

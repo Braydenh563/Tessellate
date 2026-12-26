@@ -140,7 +140,7 @@
 }
 
 /* The mark wears Atlas's own face once atlas.js has drawn it (the host
-   carries `data-atlas-avatar`): the disc's tint goes, the drawing fills it.
+   carries `data-atlas-avatar`): the drawing fills the disc.
    The popup agent's head wears the same, a size down; Find anything's
    Atlas row wears it in line with its words. */
 .atlas-mark:has(> .nm-atlas) {
@@ -4700,13 +4700,9 @@ html[data-motion="reduced"]:not([data-buddy-motion="full"]) .nm-atlas .atl-cast-
   display: none;
 }
 
-/* A step smaller than the disc and dropped a little, so the ears' tips,
-   which reach the viewBox's top corners, land inside the round and the
-   shoulders run out of its foot, the way a portrait is framed. */
-.sheet-card-corner .sheet-title > .atlas-mark > .nm-atlas {
-  width: 86%;
-  height: 86%;
-  translate: 0 8%;
+/* A portrait is the head and shoulders: at 40px the rings were lines across the face and the ribbon a shape over it. */
+.atl-portrait :is(.atl-ring, .atl-band, .atl-astral, .atl-tail) {
+  display: none;
 }
 
 /* While a modal dialog is up (Find anything, Settings, any sheet), the

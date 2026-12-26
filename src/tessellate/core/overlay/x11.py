@@ -425,9 +425,6 @@ class X11Host:
         """The pointer over the size handle: one of the two diagonals, or 0 for the arrow."""
         self._call("cursor", int(idc))
 
-    def reassert(self) -> None:
-        self._call("topmost")
-
     # --- the window's thread ----------------------------------------------------------------
 
     def _run(self) -> None:
@@ -589,8 +586,6 @@ class X11Host:
             self.visible = False
         elif name == "wake":
             self._set_timer(command[1])
-        elif name == "topmost":
-            self.reassert_now()
         elif name == "cursor":
             self.w.set_cursor(self.hwnd, CURSOR_SHAPES.get(command[1]))
 

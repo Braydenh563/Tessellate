@@ -1,6 +1,6 @@
 // writing-desk.js: the writing desk's model passes (compose, name the
 // draft, save it as a note), loaded on the first press of one of its
-// buttons (app.js `LAZY_MODULES.writingDesk`). Moved out of chat-agent.js
+// buttons (lazy-entries.js `LAZY_MODULES.writingDesk`). Moved out of chat-agent.js
 // on 2026-10-10 when the boot scripts passed their gzip total; every
 // function here is reached by a gesture and read by no caller, the shape
 // `LAZY_ENTRY_POINTS` stands in for.

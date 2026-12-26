@@ -147,21 +147,92 @@
   const NM_FACE_CACHE_CAP = 160;
   const nameMarkFaceCache = new Map();
   let nameMarkMeasureHost = null;
+  //: The drawn SVGs of faces whose cut is still to come (`nameMark(seed, size, "draw")`), by cache key.
+  const nameMarkDrawn = new Map();
 
-  function nameMarkCompose(key, build, { parts = "", pad = 0, size = 20, height = 0 } = {}) {
+  //: `stage` readies a picture in tasks of their own: "draw" only draws it, "cut" cuts it up and keeps it; neither gives
+  //: a copy (its pictures would load for a face nobody asked to see).
+  function nameMarkCompose(key, build, { parts = "", pad = 0, size = 20, height = 0, stage = "" } = {}) {
     let template = nameMarkFaceCache.get(key);
+    if (stage === "draw") {
+      if (!template && !nameMarkDrawn.has(key)) nameMarkDrawn.set(key, build());
+      return null;
+    }
     if (template) {
       nameMarkFaceCache.delete(key);
     } else {
-      template = nameMarkRasterise(build(), parts, pad);
+      template = nameMarkRasterise(nameMarkDrawn.get(key) || build(), parts, pad);
+      nameMarkDrawn.delete(key);
       if (nameMarkFaceCache.size >= NM_FACE_CACHE_CAP) nameMarkFaceCache.delete(nameMarkFaceCache.keys().next().value);
     }
     nameMarkFaceCache.set(key, template);
+    if (stage) return null;
     const face = template.cloneNode(true);
     face.style.width = `${size}px`;
     face.style.height = `${height || size}px`;
     face.dataset.nmSize = String(size);
     return face;
+  }
+
+  //: The ids a drawing uses inside itself, and the names only the app's stylesheet and scripts read.
+  const NM_REFS = /(?:url\(#|href="#)([^")]+)/g;
+  const NM_IDS = /( id="|url\(#|href="#)([^")]+)/g;
+  const NM_PAGE_NAMES = / (?:class|data-[\w-]+)="[^"]*"/g;
+  const nameMarkRefs = (text) => [...text.matchAll(NM_REFS)].map((m) => m[1]);
+
+  //: **One picture of the ordinals [from, to] of a drawing, framed on `box`** (L-general-6460). Built from what is in
+  //: the range, not from a copy of the whole drawing cut down (23 whole copies a face). It holds only the gradients and
+  //: clips it uses, numbered in its own order: each drawing counts its ids up, so the same leg under two expressions was
+  //: two pictures to the browser, and four faces loaded 94 where 30 are different (82 ms a face at 4x CPU, 4 when known).
+  function nameMarkCutter(svg, all, end, isDef, drawable) {
+    const serializer = new XMLSerializer();
+    const texts = all.map(() => "");
+    const text = (i) => (texts[i] ||= serializer.serializeToString(all[i]));
+    const defs = all.map((el, i) => i).filter((i) => all[i].id && isDef(all[i]));
+    const uses = all.map((el) => (isDef(el) ? [] : [...el.attributes].flatMap((a) => (a.name === "href" ? [a.value.slice(1)] : nameMarkRefs(a.value)))));
+    const used = (from, to) => {
+      const ids = new Set();
+      const add = (more) => more.forEach((id) => {
+        if (ids.has(id)) return;
+        ids.add(id);
+        const def = defs.find((i) => all[i].id === id);
+        if (def !== undefined) add(nameMarkRefs(text(def)));
+      });
+      uses.forEach((of, i) => of.length && end[i] >= from && i <= to && add(of));
+      return ids;
+    };
+    const part = (i, from, to, keep) => {
+      const el = all[i];
+      if (el.localName === "title") return null;
+      if (isDef(el)) return defs.some((d) => d >= i && d <= end[i] && keep.has(all[d].id)) ? nameMarkDefCopy(el, keep) : null;
+      if (end[i] < from || i > to) return null;
+      const copy = el.children.length ? el.cloneNode(false) : el.cloneNode(true);
+      for (let k = i + 1; el.children.length && k <= end[i]; k = end[k] + 1) {
+        const kid = part(k, from, to, keep);
+        if (kid) copy.appendChild(kid);
+      }
+      return copy;
+    };
+    return (from, to, box) => {
+      let any = false;
+      for (let i = from; i <= to && !any; i += 1) any = drawable(i);
+      if (!any) return "";
+      const copy = part(0, from, to, used(from, to));
+      for (const name of ["style", "width", "height", "aria-hidden", "focusable", "overflow"]) copy.removeAttribute(name);
+      copy.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
+      copy.setAttribute("preserveAspectRatio", "none");
+      const names = new Map();
+      const named = (whole, lead, id) => lead + (names.get(id) || (names.set(id, `n${names.size}`), names.get(id)));
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serializer.serializeToString(copy).replace(NM_PAGE_NAMES, "").replace(NM_IDS, named))}`;
+    };
+  }
+
+  //: A `<defs>` with only the kept ones in it; a gradient or clip itself is copied whole.
+  function nameMarkDefCopy(el, keep) {
+    if (el.localName !== "defs") return el.cloneNode(true);
+    const copy = el.cloneNode(false);
+    for (const def of el.children) if (keep.has(def.id)) copy.appendChild(def.cloneNode(true));
+    return copy;
   }
 
   //: Cuts a drawn SVG into its parts (see above). The SVG is laid out once,
@@ -214,33 +285,7 @@
         nodes.push({ el, i: order.get(el), parent: nodeOf.get(up) ?? 0, box, frame: box });
       }
     }
-    //: One picture of the ordinals [from, to] of the drawing, framed on `box`.
-    const serializer = new XMLSerializer();
-    const picture = (from, to, box) => {
-      let any = false;
-      for (let i = from; i <= to && !any; i += 1) any = drawable(i);
-      if (!any) return "";
-      const copy = svg.cloneNode(true);
-      const copies = [];
-      const collect = (el) => {
-        copies.push(el);
-        for (const child of el.children) collect(child);
-      };
-      collect(copy);
-      for (let i = copies.length - 1; i > 0; i -= 1) {
-        const el = copies[i];
-        if (el.tagName === "title") {
-          el.remove();
-          continue;
-        }
-        if (isDef(all[i])) continue;
-        if (end[i] < from || i > to) el.remove();
-      }
-      for (const name of ["class", "style", "width", "height", "aria-hidden", "focusable", "overflow"]) copy.removeAttribute(name);
-      copy.setAttribute("viewBox", `${box.x} ${box.y} ${box.w} ${box.h}`);
-      copy.setAttribute("preserveAspectRatio", "none");
-      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serializer.serializeToString(copy))}`;
-    };
+    const picture = nameMarkCutter(svg, all, end, isDef, drawable);
     const pct = (v) => `${(v * 100).toFixed(3)}%`;
     const place = (el, box, within) => {
       el.style.left = pct((box.x - within.x) / within.w);
@@ -315,9 +360,6 @@
     return face;
   }
 
-  //: The drawn SVGs of faces whose cut is still to come (`nameMark(seed, size, "draw")`), by cache key.
-  const nameMarkDrawn = new Map();
-
   function nameMarkGenerated(seed, size, drawOnly = false) {
     const moving = size >= 28;
     const mini = size <= 28;
@@ -326,13 +368,7 @@
     //: A face's first draw is two tasks, not one: the character drawn (about 45 ms at 4x CPU cold), then cut up and
     //: measured (about 40; L-world-class-362, 86 ms as one). `drawOnly` does the first; the second finds it here.
     const draw = () => K.drawCharacter(seed, 100, mini ? "mini" : "mark");
-    if (drawOnly) return nameMarkFaceCache.has(key) || nameMarkDrawn.has(key) ? null : nameMarkDrawn.set(key, draw()) && null;
-    const build = () => {
-      const drawn = nameMarkDrawn.get(key);
-      nameMarkDrawn.delete(key);
-      return drawn || draw();
-    };
-    return nameMarkCompose(key, build, { parts: moving ? NM_MARK_PARTS : "", size });
+    return nameMarkCompose(key, draw, { parts: moving ? NM_MARK_PARTS : "", size, stage: drawOnly ? "draw" : "" });
   }
 
   //: The Settings head's 56px face (`#profile-avatar`) is cut up once while the page is idle: drawn cold

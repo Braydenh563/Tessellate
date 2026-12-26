@@ -385,7 +385,7 @@ def app_state(tmp_path, monkeypatch, _db_template):
     # reached the history tests' lists (test_process_ledger).
     from tessellate.ai import warm_reads
 
-    warm_reads._DONE["ran"] = True
+    warm_reads._DONE.update(ran=True, at=None)
     # The extras installer's one-at-a-time record is process-global too: an
     # install a test queued and the pool then dropped (or a removal still
     # running at teardown) stayed "running" for the next test, which saw

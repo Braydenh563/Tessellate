@@ -90,3 +90,12 @@ def test_a_moved_row_finds_its_place_after_a_row_ours_gave_a_new_status(merge):
     code, text = merge(base, ours, _text({1: "one", 2: "two, reworded"}))
     assert code == 0
     assert text.index("L-general-1") < text.index("L-general-2") and "two, reworded" in text and "partly, S: one" in text
+
+
+def test_a_row_is_placed_by_its_neighbours_id_not_its_status(merge):
+    """Ours had made 4 partly, theirs reworded 5 below it: 5 found no place and the whole file got conflict markers."""
+    base = _text({1: "one", 4: "four", 5: "five"})
+    code, text = merge(base, base.replace("`general` open, S: four", "`general` partly, S: four"), _text({1: "one", 4: "four", 5: "five, reworded"}))
+    assert code == 0
+    assert re.findall(r"L-general-(\d+)", text) == ["1", "4", "5"]
+    assert "partly, S: four" in text and "five, reworded" in text
