@@ -93,7 +93,7 @@ function graphLayout() {
   //: The contacts web is a web: the other shapes read notes' own filing and dates.
   if (window.graphPeople?.on) return "force";
   const saved = prefs.get("graph-layout", null);
-  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway"].includes(saved) ? saved : "force";
+  return ["force", "tree", "radial", "arc", "map", "treemap", "tessellation", "matrix", "timeline", "subway", "galaxy", "brain"].includes(saved) ? saved : "force";
 }
 
 //: **Tree, Radial and Arc compute every position, so nothing in them moves.**
@@ -166,6 +166,8 @@ function setGraphPhysicsEnabled(layoutKind) {
   //: The Tessellation view's Look row (Cells or Hexes) shows under that layout only.
   const tess = $("graph-tess-row");
   if (tess) tess.hidden = layoutKind !== "tessellation";
+  const orbits = $("graph-orbits-row");
+  if (orbits) orbits.hidden = layoutKind !== "galaxy";
   const lines = $("graph-lines-row");
   if (lines) lines.hidden = !applies;
   const shape = $("graph-shape");
@@ -594,6 +596,7 @@ function arcFrame(nodes, links, width, height, vertical) {
 function frameTree(svg, zoomBehavior, nodes, width, height, radial, arc = false, instant = false) {
   //: In the part of the map the overlays and open panels leave (INBOX 792, `gcFitInsets`), as the force fit is.
   const own = typeof gcTab !== "undefined" && gcTab.svg === svg;
+  if (own && gcTab.tree?.solid) return gcTab.tree.solid.frame(instant);
   if (own) gcTab.fitCheck = 0; // a balance still waiting from the last layout measured that one's dots (L-graph-94)
   if (arc && nodes.length) return GraphCanvasKit.gcFrameArc(svg, zoomBehavior, nodes, width, height, instant, own);
   if (own && gcTab.tree?.fill) return GraphCanvasKit.gcFrameFilled(svg, zoomBehavior, width, height, instant); //: laid out for the room there is

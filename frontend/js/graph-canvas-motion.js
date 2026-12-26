@@ -255,6 +255,7 @@
 
   function gcTweenFromPrior(s, nodes, prior, move = true) {
     if (gcStill()) return;
+    if (s.tree?.solid) return;
     const now = performance.now();
     let moved = 0;
     //: **A new note settles into its cell** (INBOX 1744): in the Map and the
@@ -789,7 +790,7 @@
       //: the force fit read the arc's dots alone and overshot (1920x1080).
       if (!s.userZoomed && s.tree) frameTree(s.svg, s.zoom, gcTreeFrameNodes(s.tree, s.nodes), s.dims.w, s.dims.h, s.tree.radial, s.tree.arc, !wasReal);
       else if (!s.userZoomed) fitGraphToView(s.svg, s.zoom, s.nodes, s.dims.w, s.dims.h, !wasReal);
-      else s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
+      else if (!s.tree?.solid) s.svg.call(s.zoom.translateBy, (s.dims.w - before.w) / 2 / s.transform.k, (s.dims.h - before.h) / 2 / s.transform.k);
     }
     gcRequestDraw(s);
   }

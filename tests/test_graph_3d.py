@@ -19,7 +19,7 @@ NODE = shutil.which("node")
 needs_node = pytest.mark.skipif(NODE is None, reason="node is not installed")
 
 NOTES = """
-const S = window.Graph3dShape;
+const S = window.Graph3d;
 const DAY = 86400000;
 function notes(n, cats = 7) {
   return Array.from({ length: n }, (_, i) => ({
@@ -190,3 +190,51 @@ def test_no_name_covers_another(many, wide, high):
     assert out["over"] == out["out"] == 0
     assert 4 <= out["n"] <= out["room"]
     assert out["first"], "the note pointed at always has its name"
+
+
+@needs_node
+def test_a_dot_marked_to_hold_keeps_its_place_clear_of_names():
+    out = _run("""
+    const names = [{ x: 600, y: 380, r: 6, w: 90 }, { x: 640, y: 380, r: 9, w: 90, hold: true }];
+    const seats = S.seat(names, VIEW, 5);
+    const dot = { x: 631, y: 371, w: 18, h: 18 };
+    const over = (b) => b.x < dot.x + dot.w && dot.x < b.x + b.w && b.y < dot.y + dot.h && dot.y < b.y + b.h;
+    console.log(JSON.stringify({ n: seats.length, first: seats.filter((b) => b.of === names[0]).map(over) }));
+    """)
+    assert out["n"] == 2
+    assert out["first"] == [False]
+
+
+def _source(name: str) -> str:
+    return (JS / name).read_text(encoding="utf-8")
+
+
+def test_the_views_are_chosen_beside_the_others_and_load_only_then():
+    page = index_html_text()
+    select = page[page.index('id="graph-layout"') :]
+    select = select[: select.index("</select>")]
+    for kind in ("galaxy", "brain", "subway"):
+        assert f'value="{kind}"' in select
+    lazy = _source("lazy-entries.js")
+    bundle = re.search(r"^  graph3d: \[(.*?)\]", lazy, re.M).group(1)
+    files = re.findall(r"/js/(graph-3d[\w-]*\.js)", bundle)
+    assert files == ["graph-3d-shape.js", "graph-3d-paint.js", "graph-3d.js", "graph-3d-tour.js"]
+    #: No other bundle and no script tag fetches them, so a person who never opens one never pays for it.
+    assert lazy.count("graph-3d") == len(files)
+    assert "graph-3d" not in page
+    assert 'if (["galaxy", "brain"].includes(graphLayout())) await ensureModule("graph3d");' in _source("graph-render.js")
+
+
+def test_the_graphics_memory_goes_with_the_layout_and_the_tab():
+    frame = _source("graph-canvas-frame.js")
+    assert "else if (!solid) s.solid?.leave();" in frame
+    stop = _source("graph-canvas-worker.js")
+    stop = stop[stop.index("function gcStop(") :]
+    assert "s.solid?.leave()" in stop[: stop.index("\n  }\n")]
+    assert "loseContext" in _source("graph-3d-paint.js")
+
+
+def test_orbits_keep_the_choice_and_reset_with_the_rest():
+    page = index_html_text()
+    assert 'id="graph-orbits"' in page
+    assert '"graph-orbits": "links"' in _source("graph.js")

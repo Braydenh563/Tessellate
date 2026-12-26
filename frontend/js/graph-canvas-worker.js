@@ -15,6 +15,8 @@
 
   function gcStop(s = gcTab) {
     gcPost({ type: "stop" }, s);
+    //: Leaving the tab lets the Galaxy's or the Brain's graphics memory go (graph-3d.js); a redraw on the tab keeps it.
+    if (s.solid) requestAnimationFrame(() => document.body.dataset.tab !== "graph" && s.solid?.leave());
   }
 
   //: What the worker's forces are tuned by, read fresh from the controls'

@@ -969,6 +969,17 @@ $("graph-fullscreen")?.addEventListener("click", () => appFullscreen.morph(toggl
   });
 })();
 
+//: What puts a note on its orbit in the Galaxy (graph-3d.js): its links, or its age.
+onSurface("graph", () => {
+  const orbits = $("graph-orbits");
+  if (!orbits) return;
+  orbits.value = prefs.get("graph-orbits", null) === "age" ? "age" : "links";
+  orbits.addEventListener("change", () => {
+    prefs.set("graph-orbits", orbits.value);
+    renderGraph();
+  });
+});
+
 $("graph-curved")?.addEventListener("change", (event) => {
   prefs.set("graph-curved", event.target.checked ? "1" : "0");
   //: The layout keeps dots clear of the lines as drawn (the worker's
@@ -1073,6 +1084,7 @@ function graphSyncSimilarityRow() {
 const GRAPH_DEFAULTS = {
   layout: "force",
   "graph-tess-look": "cells",
+  "graph-orbits": "links",
   "graph-colour": "category",
   "graph-size": "connections",
   //: The Force layout's Shape (L-graph-57: Reset left it where it was and said the map was on its defaults).

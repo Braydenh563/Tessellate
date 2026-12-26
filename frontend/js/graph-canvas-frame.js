@@ -138,9 +138,19 @@
 
   const gcNoCanvas = (s) => !s.ctx || !s.canvas;
 
+  //: **The Galaxy and the Brain draw their own frame** (graph-3d.js); what they held is let go at the first frame that is not theirs.
+  function gcSolid(s) {
+    const solid = s.nodes.length ? s.tree?.solid : null;
+    //: The page left stays up until the next one is drawn (`page-staying`): its last picture stands.
+    if (solid && document.body.dataset.tab === "graph") solid.draw();
+    else if (!solid) s.solid?.leave();
+    return Boolean(solid);
+  }
+
   function gcDraw(s = gcTab) {
     if (gcNoCanvas(s)) return;
     if (gcTabHidden(s)) return;
+    if (gcSolid(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
     s.drawnCamera = { x: cam.x, y: cam.y, k: cam.k };

@@ -250,13 +250,19 @@
     const [w, h] = [Math.max(40, room.right - room.left), Math.max(40, room.bottom - room.top)];
     const middle = { ...view, cx: (room.left + room.right) / 2, cy: (room.top + room.bottom) / 2 };
     const out = [0, 0, 0];
-    const holds = (dist) => {
+    //: The near side is drawn bigger, so the picture hangs to one side of the point looked at: its box is what is fitted.
+    const drawn = (dist) => {
       const eye = lens({ ...cam, x: 0, y: 0, z: 0, dist }, middle);
+      const box = [middle.cx, middle.cy, middle.cx, middle.cy];
       for (let i = 0; i < at.length; i += 3) {
-        if (!eye.see(at[i], at[i + 1], at[i + 2], out)) return false;
-        if (Math.abs(out[0] - middle.cx) > w / 2 || Math.abs(out[1] - middle.cy) > h / 2) return false;
+        if (!eye.see(at[i], at[i + 1], at[i + 2], out)) return null;
+        for (const k of [0, 1]) [box[k], box[k + 2]] = [Math.min(box[k], out[k]), Math.max(box[k + 2], out[k])];
       }
-      return true;
+      return box;
+    };
+    const holds = (dist) => {
+      const box = drawn(dist);
+      return Boolean(box) && box[2] - box[0] <= w && box[3] - box[1] <= h;
     };
     let [lo, hi] = [1.3, 14];
     if (holds(lo)) hi = lo;
@@ -265,15 +271,16 @@
       if (holds(mid)) hi = mid;
       else lo = mid;
     }
-    return { dist: hi, cx: middle.cx, cy: middle.cy };
+    const [left, top, right, bottom] = drawn(hi) || [0, 0, middle.cx * 2, middle.cy * 2];
+    return { dist: hi, cx: middle.cx * 2 - (left + right) / 2, cy: middle.cy * 2 - (top + bottom) / 2 };
   }
   //: The angles that bring a point to the front, a little above level.
   const facing = (x, y, z) => ({ yaw: Math.atan2(x, z), pitch: clamp(Math.atan2(y, Math.hypot(x, z) || 0.001) * 0.7 + 0.2, -1.2, 1.2) });
   const nearTurn = (from, to) => from + ((((to - from) % TAU) + TAU * 1.5) % TAU) - Math.PI;
 
   // --- the names ----------------------------------------------------------------
-  //: Which names have room, in the order given: `{x, y, r, w, must}` in view pixels. A name goes beside its dot, or under
-  //: or over it, and never over another name; `must` (the note pointed at) is kept inside the view. The answer is
+  //: Which names have room, in the order given: `{x, y, r, w, must, hold}` in view pixels. A name goes beside its dot, or under
+  //: or over it, never over another name nor a dot marked `hold`; `must` (the note pointed at) is kept inside the view. The answer is
   //: `{of, x, y, w, h}` for each that has a place, at most `most` of them.
   function seat(list, view, most, high = 18) {
     const cell = 64;
@@ -284,9 +291,13 @@
     };
     const free = (b) => {
       for (const key of cells(b))
-        for (const o of taken.get(key) || []) if (b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
+        for (const o of taken.get(key) || []) if (!(o.dot && (b.of.must || o.dot === b.of)) && b.x < o.x + o.w + 4 && o.x < b.x + b.w + 4 && b.y < o.y + o.h + 3 && o.y < b.y + b.h + 3) return false;
       return true;
     };
+    const hold = (box) => {
+      for (const key of cells(box)) taken.set(key, [...(taken.get(key) || []), box]);
+    };
+    for (const one of list) if (one.hold) hold({ dot: one, x: one.x - one.r, y: one.y - one.r, w: one.r * 2, h: one.r * 2 });
     const out = [];
     for (const one of list) {
       if (out.length >= most) break;
@@ -297,7 +308,7 @@
         if (one.must) [x, y] = [clamp(x, 4, Math.max(4, view.w - one.w - 4)), clamp(y, 4, Math.max(4, view.h - high - 4))];
         const box = { of: one, x, y, w: one.w, h: high };
         if (x < 4 || y < 4 || x + one.w > view.w - 4 || y + high > view.h - 4 || !free(box)) continue;
-        for (const key of cells(box)) taken.set(key, [...(taken.get(key) || []), box]);
+        hold(box);
         out.push(box);
         break;
       }
@@ -305,7 +316,7 @@
     return out;
   }
   //: How many names a view this big carries before they are a crowd.
-  const nameRoom = (view) => clamp(Math.round((view.w * view.h) / 24000), 6, 36);
+  const nameRoom = (view) => clamp(Math.round((view.w * view.h) / 40000), 6, 26);
 
-  window.Graph3dShape = { TAU, clamp, dice, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
+  window.Graph3d = { TAU, clamp, dice, galaxy, dust, stars, brain, brainCloud, camera, lens, fit, facing, nearTurn, seat, nameRoom };
 })();
