@@ -12,7 +12,7 @@ from datetime import date, datetime, time
 from tessellate.ai import clock_words, realise, recognise_repeats
 from tessellate.ai.query_kinds import KINDS, Book, Field
 from tessellate.ai.query_read import Cond, Plan, Unread
-from tessellate.ai.query_run import Found, kept, met, run, size_of
+from tessellate.ai.query_run import Found, day_of, kept, met, run, size_of
 from tessellate.ai.stats_phrase import size as bytes_said
 
 #: How many things one answer names; the rest are counted.
@@ -119,6 +119,16 @@ def _of_one(said: str) -> str:
     return said.replace("after they were due", "after it was due").replace("nothing in them", "nothing in it")
 
 
+def _of_the_stretch(which: str, days: int, out_of: int, stretch: str) -> str:
+    """The days written on set against the days there were: the missed ones, all of them or not, or the share."""
+    if which == "missed":
+        missed = max(out_of - days, 0)
+        return f"You wrote nothing on {_number(missed)} of {stretch}." if missed else f"None: you wrote on all of {stretch}."
+    if which == "whole":
+        return f"Yes, you wrote on all of {stretch}." if days >= out_of else f"No, you wrote on {_number(days) if days else 'none'} of {stretch}."
+    return f"You wrote on {_number(days)} of {stretch}, {round(100 * days / max(out_of, 1))}%."
+
+
 class _Teller:
     def __init__(self, found: Found, book: Book, linked: bool) -> None:
         self.found, self.plan, self.book, self.linked = found, found.plan, book, linked
@@ -171,18 +181,38 @@ class _Teller:
         scope, when = self.scope(n), self.written()
         return f"You wrote {said or _number(n)} {scope.replace(when, when[5:], 1)}" if when else f"You have {said or _number(n)} {scope}"
 
+    def days_written(self) -> str:
+        """The days with something written: how many, which, which part of the stretch, or how many had none."""
+        days, which = int(self.found.value or 0), self.plan.tells
+        if not which:
+            return f"On {_number(days)} {'day' if days == 1 else 'days'}, with {_number(self.found.total)} {self.scope(self.found.total)}."
+        made = Counter(filter(None, (day_of(row.get("created_at")) for row in self.found.rows)))
+        held = next((c for c in self.plan.conds if c.key == "created_at" and c.op == "within"), None)
+        first, last = held.value if held else (min(made, default=self.today), self.today)
+        when = held.said.removeprefix("made ") if held else "since your first note"
+        if which == ("listed",):
+            return self._days_listed(made, when)
+        out_of = (min(last, self.today) - first).days + 1
+        stretch = f"the {_number(out_of)} days {when}{' so far' if last > self.today else ''}" if out_of > 1 else when
+        return _of_the_stretch(which[0], days, out_of, stretch)
+
+    def _days_listed(self, made: Counter, when: str) -> str:
+        if not made:
+            return f"You wrote on no day {when}."
+        said = [realise.say_day(day, self.today, short=True) + (f" ({n} notes)" if n > 1 else "") for day, n in sorted(made.items())]
+        return f"You wrote on {_number(len(made))} {'day' if len(made) == 1 else 'days'} {when}: {realise.join_items(said)}."
+
     # -- answers
     def say(self) -> tuple[str, float | None]:
         plan = self.plan
         if plan.agg == "tell":
             return self.told(), None
-        if not self.found.total and plan.agg not in ("sum",):
+        if not self.found.total and plan.agg not in ("sum",) and not (plan.agg == "days" and plan.tells):
             return self.nothing(), 0
         if plan.group:
             return self.groups(), None
         if plan.agg == "days":
-            days = self.found.value or 0
-            return f"On {_number(days)} {'day' if days == 1 else 'days'}, with {_number(self.found.total)} {self.scope(self.found.total)}.", days
+            return self.days_written(), self.found.value or 0
         if plan.agg == "count":
             return self.count(), self.found.value
         if plan.agg in ("sum", "average", "median"):

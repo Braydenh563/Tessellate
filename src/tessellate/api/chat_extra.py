@@ -148,7 +148,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
-        if not for_model and (share := _share_events(session, question, now)) is not None:
+        if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
         return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -173,6 +173,13 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
 
 #: The questions the counts by day answer better than a table does.
 _SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
+
+
+def _of_the_days(question: str) -> bool:
+    """A share of the days written on, which the table reader counts; the counts by day give only a total."""
+    from tessellate.ai import query_read
+
+    return " share days " in f" {query_read.plain(question)} "
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,

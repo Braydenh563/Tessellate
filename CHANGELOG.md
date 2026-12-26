@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat and Statistics: the days written in a stretch, counted, listed, missed, all of them or not, and as a share, however it is asked; "which days" follows on; "1 note a week", not "1 notes".
 - Chat and Statistics: "the oldest tasks", "newest checklist items", "what have I been putting off the longest" and follow-ons such as "and the newest one" are answered from the days they were written; "my oldest reminders" no longer says "bottom".
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
