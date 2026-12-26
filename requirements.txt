@@ -122,6 +122,8 @@ hypothesis>=6.100.0,<7.0
 #     labels); its two small voice models are a download in Settings.
 #   pip install pywhispercpp==1.5.1   # live captions engine (whisper.cpp), run as
 #     a child process; its tiny.en model is a download in Settings.
+#   pip install llama-cpp-python==0.3.38   # built-in chat model runner, run as
+#     a child process; its model file is a download in Settings.
 #   pip install piper-tts==1.8.0   # natural voice for audio overviews
 #     (Piper, on ONNX Runtime); its voice file is a download in Settings.
 #   Run Python files (Pyodide) and needle are downloads, not pip packages:

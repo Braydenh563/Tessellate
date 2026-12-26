@@ -1,5 +1,5 @@
 /* lightbox-lazy.css: the full-screen file viewer, loaded with lightbox-view.js
-   (app.js `LAZY_MODULES.lightbox`) rather than at boot, for the gzip budget
+   (lazy-entries.js `LAZY_MODULES.lightbox`) rather than at boot, for the gzip budget
    (tests/test_boot_budget.py). Only its place in the stack is boot CSS
    (02-chat-graph.css, `.lightbox`).
 

@@ -149,7 +149,7 @@
   margin-block: 0 0.6em;
 }
 
-.print-flow :is(h1, h2, h3, h4, h5, h6) + * {
+.print-flow :is(h1, h2, h3, h4, h5, h6):where(.print-heading) + * {
   margin-block-start: 0;
 }
 
@@ -166,7 +166,7 @@
   margin-block: 0;
 }
 
-.print-flow :is(li + li),
+.print-flow :is(ul, ol) > li:where(:not(:first-child)),
 .print-flow :is(li > ul),
 .print-flow :is(li > ol) {
   margin-block: 0.3em 0;

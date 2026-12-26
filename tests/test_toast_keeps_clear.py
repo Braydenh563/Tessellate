@@ -85,6 +85,7 @@ const afterFrames = (fn) => {{
   globalThis.setTimeout = real;
 }};
 const innerHeight = 900;
+const innerWidth = 1440;
 {script_file_text("toast-place.js")}
 window.toastPlace();
 console.log(JSON.stringify(box.style.top ?? null));
