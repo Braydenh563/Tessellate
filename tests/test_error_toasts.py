@@ -221,7 +221,6 @@ EXPECTED = {
     'whiteboard-map-strip.js': [
         '"That file is not a picture."',
     ],
-    #: Moved with their commands out of whiteboard-map.js (L-whiteboard-49).
     'whiteboard-map-record.js': [
         '`That branch has ${nounCount(subtree.length, "topic")}: copying stops at ${WB_MAP_COPY_MAX}.`',
     ],
@@ -235,7 +234,6 @@ EXPECTED = {
     'whiteboard-comments.js': [
         '`A thread holds ${WB_COMMENTS_MAX} comments. Delete one first.`',
     ],
-    #: Moved with the map proposal out of whiteboard-export.js (L624), folded into whiteboard-present.js (L-general-111).
     'whiteboard-present.js': [
         '"There is nothing in the outline to build."',
     ],
@@ -474,7 +472,6 @@ FAULTS = {
         '"The export dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
-    #: Moved with `wbDeleteFailed` out of whiteboard.js (L-whiteboard-52).
     'whiteboard-undo.js': {
         'voiceLine("failed", "delete that")': 'the delete request failed (it offers Try again)',
     },
@@ -704,7 +701,6 @@ def test_retry_sites_are_reads_or_reloads():
             lines = (JS / name).read_text(encoding="utf-8").split("\n")
             window = "\n".join(lines[max(0, line - 12) : line])
             tail = window[window.rfind("try {") :] if "try {" in window else window
-            #: reminder-triage.js's Clear completed (moved from shell-reminders.js) retries only the rows that failed (`left`), never the whole batch.
             if name == "reminder-triage.js":
                 continue
             assert not re.search(r'method: "(POST|PUT|PATCH|DELETE)"', tail), f"{name}:{line}: a retry beside a write"

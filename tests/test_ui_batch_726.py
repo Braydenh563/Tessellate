@@ -61,7 +61,6 @@ def test_boards_filter_gap_is_set_after_the_ring_room_rule():
 
 def test_autonomous_pass_jobs_have_no_rule_above_the_second_switch():
     text = _css("library-lazy.css")
-    # The later of its two rules is the one that wins (UI plan 13b, L459, moved the first here too).
     body = re.findall(r"(?m)^\.skills-worker-toggles\s*\{([^}]*)\}", text)[-1]
     assert "flex-direction: column" in body and "flex-wrap" not in body
     rule = _rule(text, ".skills-worker-toggles > .setting-check")
