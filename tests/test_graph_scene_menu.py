@@ -1,4 +1,6 @@
-"""The Layout picker's Scenes are a grid of pictures of this notebook (graph-scene-menu.js).
+"""Source text: one test reads the page's wiring, which no stand-in runs; the rest run the file in node.
+
+The Layout picker's Scenes are a grid of pictures of this notebook (graph-scene-menu.js).
 
 The file runs here in node over a small stand-in page: what it draws, when, what it keeps, what the lock takes and
 where the arrow keys go. Its look and the menu around it were measured in the running app.
