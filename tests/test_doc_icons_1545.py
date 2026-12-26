@@ -15,6 +15,7 @@ this runs the hook and `appendPlainText` in node with a fake DOM.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -36,6 +37,12 @@ node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not avai
 def _function(source: str, head: str) -> str:
     start = source.index(head)
     return source[start : source.index("\n}\n", start) + 3]
+
+
+def _prose() -> str:
+    """`appendPlainText` and the name it gives a task box, which sits just under it."""
+    name = re.search(r"^appendPlainText\.taskName = .*$", NOTES, re.M).group(0)
+    return _function(NOTES, "function appendPlainText(element, text) {") + "\n" + name
 
 
 def _hook() -> str:
@@ -71,7 +78,7 @@ console.log(JSON.stringify({
 
 
 def _run(*extra: str) -> dict:
-    prose = _function(NOTES, "function appendPlainText(element, text) {")
+    prose = _prose()
     done = subprocess.run(
         ["node", "-e", HARNESS, prose + "\n" + _hook(), *extra],
         capture_output=True,
@@ -97,7 +104,7 @@ def test_the_checkbox_token_still_works_beside_an_icon():
 @node
 def test_without_the_hook_a_token_is_text_not_an_empty_box():
     # notes-list.js alone (chat, search snippets, any reader outside documents)
-    prose = _function(NOTES, "function appendPlainText(element, text) {")
+    prose = _prose()
     done = subprocess.run(
         ["node", "-e", HARNESS, prose, "nosheet"],
         capture_output=True,

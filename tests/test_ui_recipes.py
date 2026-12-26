@@ -9637,7 +9637,7 @@ def test_one_top_bar_glyph_names_one_destination():
 
 def test_a_file_under_a_job_wears_the_media_busy_chip():
     """L-general-736: one chip, the shared ring, a polite live host, repainted from the polled tasks."""
-    js = (ROOT / "frontend/js/value-field.js").read_text(encoding="utf-8")  # media-busy.js moved from lightbox.js for the boot gzip cap, then folded into value-field.js (one request per file)
+    js = (ROOT / "frontend/js/media-busy.js").read_text(encoding="utf-8")
     assert 'setLabel(next, `ph:spin ${word}…`)' in js and '"chip chip-busy media-busy-chip"' in js
     assert 'setAttribute("aria-live", "polite")' in js and '"mm-tasks"' in js
     assert 'new Event("mm-tasks")' in (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")

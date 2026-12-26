@@ -27,7 +27,7 @@ def _function(source: str, head: str) -> str:
 
 def test_dictation_without_the_add_on_says_where_to_get_it_not_report_this():
     """The hint is the server's (ai/voice.py): it names Settings, Packages. A toast with no error flag offers no report."""
-    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, toast = (...given) => said.push(given);
+    stands = """let recorder = null, voiceStatus = null; const said = []; const $ = () => null, MediaRecorder = function () {}, toast = (...given) => said.push(given);
       let hint = "Get it in Settings, Packages."; const apiJson = async () => ({ available: false, hint });"""
     said = run(function("gesture-kit.js", "toggleDictation"), stands, """await toggleDictation({ id: "mic" }, {}); hint = "";
       await toggleDictation({ id: "mic" }, {}); return said;""")

@@ -50,6 +50,7 @@
     "translate-pt": "Translating Portuguese offline needs the Portuguese translation package.",
     "translate-es": "Translating Spanish into English offline needs the Spanish translation package.",
     localllm: "A built-in model needs the local model package.",
+    localmodel: "The built-in model needs its download.",
     captions: "Live captions need the captions package.",
     captionmodel: "Live captions need the captions model.",
     naturalvoice: "Read aloud in a natural voice needs the voice engine.",

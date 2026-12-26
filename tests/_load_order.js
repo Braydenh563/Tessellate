@@ -15,11 +15,21 @@ const acorn = require("internal/deps/acorn/acorn/dist/acorn");
 const root = process.argv[2];
 const JS = path.join(root, "frontend");
 
+//: The files fetched as ES modules (`lazyScript.modules`): a classic parse refuses their `export`.
+const MODULES = (() => {
+  const table = path.join(JS, "js/lazy-entries.js");
+  const named = fs.existsSync(table) && /lazyScript\.modules = new Set\((\[.*?\])\)/s.exec(fs.readFileSync(table, "utf8"));
+  return new Set(named ? JSON.parse(named[1]) : []);
+})();
 const cache = new Map();
 function parse(rel) {
   if (!cache.has(rel)) {
     const src = fs.readFileSync(path.join(JS, rel), "utf8");
-    cache.set(rel, acorn.parse(src, { ecmaVersion: "latest", sourceType: "script", allowHashBang: true }));
+    const module = MODULES.has(`/${rel}`);
+    const program = acorn.parse(src, { ecmaVersion: "latest", sourceType: module ? "module" : "script", allowHashBang: true });
+    //: An `export` in front of a declaration changes nothing about when it runs.
+    if (module) program.body = program.body.map((st) => st.declaration || st);
+    cache.set(rel, program);
   }
   return cache.get(rel);
 }

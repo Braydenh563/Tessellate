@@ -24,8 +24,11 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
     rows = re.findall(r"^\s*(?:LAZY_MODULES\.)?(\w+)(?:: | = )\[(.*?)\]", lazy_modules_source(), re.M | re.S)
     assert len(rows) > 100 and "SettingsControlsKit" in makers
     early = []
+    listed: dict[str, list[str]] = {}
     for bundle, row in rows:
-        files = re.findall(r'"/js/([^"]+)"', row)
+        #: `...LAZY_MODULES.graph` loads that bundle's files first.
+        files = [f for base, own in re.findall(r'\.\.\.LAZY_MODULES\.(\w+)|"/js/([^"]+)"', row) for f in ([own] if own else listed.get(base, []))]
+        listed[bundle] = files
         for at, name in enumerate(files):
             for kit in set(_READ.findall(source.get(name, ""))):
                 if not makers.get(kit, set()) & set(files[: at + 1]):

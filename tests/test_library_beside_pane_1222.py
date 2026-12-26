@@ -40,7 +40,7 @@ def test_a_bookmark_has_one_page_and_one_edit_form():
     rows = frontend_text("library-contents.js")
     assert "bookmark-edit-form" not in rows and "toggleDetails" not in rows
     assert "detailsCard" not in frontend_text("library-links.js")
-    assert 'LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/library-bookmark-page.js"];' in app_js_text()
+    assert 'LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/bookmark-kind.js", "/js/library-bookmark-page.js"];' in app_js_text()
 
 
 def test_unsaved_words_hold_the_pane():

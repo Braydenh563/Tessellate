@@ -21,6 +21,7 @@ from tessellate.core import extra_downloads, extras
 from tessellate.core.security import build_csp
 from tests._wait import Patience
 from tests.test_extras_download import _point_at, _Server
+from tests._app_js import lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -180,4 +181,4 @@ def test_the_worker_and_the_palette_row_are_wired():
     panes = (JS / "settings-panes.js").read_text(encoding="utf-8") + (JS / "app-features.js").read_text(encoding="utf-8")
     assert "Translate this" in panes
     app = (JS / "app.js").read_text(encoding="utf-8")
-    assert '"/js/translate.js"' in app
+    assert '"/js/translate.js"' in lazy_modules_source()

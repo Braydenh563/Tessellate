@@ -20,7 +20,7 @@ import re
 from pathlib import Path
 
 from tessellate.core import extras
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = (ROOT / "frontend" / "js" / "extra-notice.js").read_text(encoding="utf-8")
@@ -64,7 +64,7 @@ def test_surfaces_mount_it_and_nobody_builds_a_second_one() -> None:
     assert re.search(r'extraNoticeMount\([^)]*"rapidocr"', library)
     assert 'extraNoticeMount(' in chat and '"searxng"' in chat
     app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    assert 'extraNotice: ["/js/extra-notice.js"]' in app
+    assert 'extraNotice: ["/js/extra-notice.js"]' in lazy_modules_source()
     for path in (ROOT / "frontend" / "js").glob("*.js"):
         if path.name != "extra-notice.js":
             assert "extra-notice-row" not in path.read_text(encoding="utf-8"), path.name

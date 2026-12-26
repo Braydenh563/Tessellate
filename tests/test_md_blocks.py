@@ -31,6 +31,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "frontend" / "js" / "app.js"
 EDITOR_JS = ROOT / "frontend" / "js" / "editor-boot.js"
+RANK_JS = ROOT / "frontend" / "js" / "editor.js"
 
 
 def region(path: Path, name: str) -> str:
@@ -134,7 +135,7 @@ def result() -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + DRIVER
+    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + region(RANK_JS, "EDITOR-RANK") + "\n" + DRIVER
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)

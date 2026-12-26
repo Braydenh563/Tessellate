@@ -187,7 +187,7 @@
       $("restore-bundle-password").value = "";
       const held = result.held ? `${result.held} ` : "";
       status.textContent = `Restored, with ${result.files} attached file${result.files === 1 ? "" : "s"}. ${held}Reloading to unlock it.`;
-      setTimeout(() => location.reload(), held ? 8000 : 1200);
+      setTimeout(() => location.reload(), held ? 8000 : 3000) // long enough to read;
     } catch (error) {
       status.textContent = error.message || "The restore did not work. Nothing was changed.";
     }
