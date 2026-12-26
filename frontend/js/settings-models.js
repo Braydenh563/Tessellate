@@ -483,6 +483,7 @@
       const label = state.kind === "failed" ? "Retry" : "Download";
       primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
       primary.dataset.thisComputer = "";
+      if (window.whyHeldBack?.()) primary.dataset.heldBack = "1";
       if (state.offline) {
         primary.disabled = true;
         primary.title = `Start Ollama first, then download ${model.name}`;
