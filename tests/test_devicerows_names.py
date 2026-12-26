@@ -1,4 +1,6 @@
-"""What a screen reader is told: rows L-chat-7840, L-world-class-7840 and 7841 (Chromium's accessibility tree)."""
+"""Source text: the chat button's names are markup the browser reads as written; the rest runs the functions in node.
+
+What a screen reader is told: rows L-chat-7840, L-world-class-7840 and 7841."""
 
 import re
 from pathlib import Path
