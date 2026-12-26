@@ -119,6 +119,8 @@ function routerCloseTopOverlay() {
 //: browser already took is taken back with `history.go`, whose own popstate is
 //: swallowed.
 function routerBackHook(event) {
+  //: The colour sheet's own history entry (colour-picker.js): that step is spent on it alone.
+  if (window.ColourPicker?.tookBack()) return true;
   if (routerBack.swallow) {
     routerBack.swallow = 0;
     window.clearTimeout(routerBack.timer);

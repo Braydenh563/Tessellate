@@ -51,6 +51,15 @@ const check = (name, ok, got) => { if (!ok) bad++; console.log(ok ? "ok  " : "BA
   await page.click(".swatch-card .confirm-actions button:last-child"); await W(page, 900);
   const made = await page.evaluate(async () => (await apiJson("/categories")).find((c) => c.name === "More cat"));
   check("new category: Create after Escape stores no colour", made && !made.colour, made);
+  await page.evaluate(async () => { await openSettingsModal("appearance"); }); await W(page, 1400);
+  await page.evaluate(() => { const el = document.querySelector("#accent-custom"); for (let p = el; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true; });
+  await press(page, "#accent-custom");
+  let out = 0;
+  for (let i = 0; i < 70; i++) {
+    await page.keyboard.press(i < 35 ? "Tab" : "Shift+Tab");
+    if (!(await page.evaluate(() => document.querySelector(".colour-picker:not(.hidden)")?.contains(document.activeElement)))) out++;
+  }
+  check("Tab and Shift Tab stay in the open picker", !out, out);
   await browser.close();
   process.exit(bad ? 1 : 0);
 })();

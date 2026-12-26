@@ -32,3 +32,13 @@ def test_more_colours_chooses_once_when_the_picker_closes():
     opening = opening[: opening.index("if (radios.length) mark(")]
     assert "onChange: (hex) => (picked = hex)" in opening and "onChange: take" not in opening
     assert "if (picked !== opening) take(picked)" in opening
+
+
+def test_a_phones_sheet_has_cancel_and_done_and_back_closes_it_alone():
+    """Behaviour: ui-sweeps/colourphone.js (and Tab staying inside: colourmore.js)."""
+    picker = (JS / "colour-picker.js").read_text(encoding="utf-8")
+    assert '"Cancel"' in picker and '"Done"' in picker and "history.pushState" in picker and "onTab(e)" in picker
+    hook = (JS / "router-overlays.js").read_text(encoding="utf-8")
+    assert "if (window.ColourPicker?.tookBack()) return true;" in hook
+    css = (JS.parent / "css" / "colour-picker-lazy.css").read_text(encoding="utf-8")
+    assert ".action-menu.colour-picker[popover]:not(#_)" in css and "max-height: 62dvh" in css
