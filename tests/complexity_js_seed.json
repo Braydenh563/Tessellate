@@ -203,7 +203,7 @@
  "settings-find.js::helpApplySearch#0": 29,
  "settings-find.js::pane#0": 35,
  "settings-health.js::renderHealthBlock#0": 37,
- "settings-models.js::buildModelCard#0": 41,
+ "settings-models.js::buildModelCard#0": 36,
  "settings-models.js::renderSuggested#0": 33,
  "settings-packages.js::renderExtras#0": 31,
  "settings-pane-tools.js::filterSettings#0": 26,

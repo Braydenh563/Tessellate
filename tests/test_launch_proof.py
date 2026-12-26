@@ -114,8 +114,9 @@ def test_with_sign_in_off_only_the_proven_page_gets_in_with_nothing_typed(locked
     own = next(iter(netbind.lan_addresses()), None)
     for headers in (BLOCKER, *([{"X-Forwarded-For": own}] if own else [])):
         page = _page(locked, headers=headers)
-        assert page.get("/auth/status").json()["auto_session"] is False
-        assert page.post("/auth/auto-session").status_code == 403
+        status, session = page.get("/auth/status").json(), page.post("/auth/auto-session")
+        assert status["auto_session"] is False
+        assert session.status_code == 403
 
 
 def test_a_stranger_guessing_through_a_tunnel_does_not_lock_the_proven_page_out(locked):

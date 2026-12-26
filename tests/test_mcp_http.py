@@ -178,9 +178,11 @@ def test_a_tunnels_end_on_this_computer_is_another_device(client, header):
 
     made = _made(client)
     headers = {"Authorization": f"Bearer {made['token']}", header: "for=203.0.113.9"}
-    assert client.post("/mcp", json=_rpc("ping"), headers=headers).status_code == 403
+    answer = client.post("/mcp", json=_rpc("ping"), headers=headers)
+    assert answer.status_code == 403
     deps.get_config().set_preference(netbind.LAN_PREF, True)
-    assert client.post("/mcp", json=_rpc("ping"), headers=headers).status_code == 200
+    answer = client.post("/mcp", json=_rpc("ping"), headers=headers)
+    assert answer.status_code == 200
 
 
 def test_the_client_list_is_behind_the_lock(client):

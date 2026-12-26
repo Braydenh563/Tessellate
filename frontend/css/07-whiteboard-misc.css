@@ -15578,7 +15578,7 @@ button[data-held-back] {
   cursor: default;
 }
 
-html[data-other-device="1"] [data-this-computer="hide"] {
+[data-other-device="1"] [data-this-computer="hide"] {
   display: none;
 }
 

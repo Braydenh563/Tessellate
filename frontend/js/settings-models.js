@@ -386,6 +386,29 @@
   }
   onSurface("settings", wireModelCards);
 
+  //: Badges, on a row of their own above the actions (INBOX 468: in the foot
+  //: they wrapped into a ragged stack beside the button): the fit, then what
+  //: it is doing for you now. One recipe, `chip item-label`.
+  function modelCardBadges(model, state) {
+    const badges = document.createElement("div");
+    badges.className = "model-card-badges";
+    const fit = FIT_WORDS[model.fit];
+    if (fit) {
+      const mark = chip(fit.chip, fit.tone);
+      mark.title = modelFitTitle(model);
+      badges.appendChild(mark);
+    }
+    //: Not in the Installed models list, where every card is installed.
+    if (state.installed && !model.listed) badges.appendChild(chip("ph:check Installed", "item-label"));
+    if (state.roles.length) {
+      const using = chip(`ph:lightning In use for ${state.roles.join(" and ")}`, "item-label is-yours");
+      using.title = using.textContent;
+      badges.appendChild(using);
+    }
+    if (state.pull && state.pull.status === "cancelled" && state.kind === "available") badges.appendChild(chip("Download cancelled", "item-label"));
+    return badges;
+  }
+
   function buildModelCard(model, state) {
     const card = document.createElement("article");
     card.className = "model-card";
@@ -426,25 +449,7 @@
       card.appendChild(line);
     }
 
-    //: Badges, on a row of their own above the actions (INBOX 468: in the foot
-    //: they wrapped into a ragged stack beside the button): the fit, then what
-    //: it is doing for you now. One recipe, `chip item-label`.
-    const badges = document.createElement("div");
-    badges.className = "model-card-badges";
-    const fit = FIT_WORDS[model.fit];
-    if (fit) {
-      const mark = chip(fit.chip, fit.tone);
-      mark.title = modelFitTitle(model);
-      badges.appendChild(mark);
-    }
-    //: Not in the Installed models list, where every card is installed.
-    if (state.installed && !model.listed) badges.appendChild(chip("ph:check Installed", "item-label"));
-    if (state.roles.length) {
-      const using = chip(`ph:lightning In use for ${state.roles.join(" and ")}`, "item-label is-yours");
-      using.title = using.textContent;
-      badges.appendChild(using);
-    }
-    if (state.pull && state.pull.status === "cancelled" && state.kind === "available") badges.appendChild(chip("Download cancelled", "item-label"));
+    const badges = modelCardBadges(model, state);
     if (badges.children.length) card.appendChild(badges);
 
     if (state.kind === "downloading") {
