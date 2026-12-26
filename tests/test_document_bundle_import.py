@@ -171,6 +171,7 @@ def test_a_captioned_picture_travels_both_ways(client):
     bundle = client.get(f"/documents/{doc['id']}/export.zip").content
     name = up["url"].rsplit("/", 1)[1]
     assert f'![d](assets/{name} "the caption")' in zipfile.ZipFile(io.BytesIO(bundle)).read("Cap.md").decode()
+    client.delete(f"/documents/{doc['id']}")  # still here, it would answer for itself (test_document_import_twice)
     made = _ok(_import(client, "Cap.zip", bundle))
     picture = re.search(r'!\[d\]\((/media/\S+) "the caption"\)', made["content"]).group(1)
     assert picture != up["url"] and client.get(picture).content == PNG

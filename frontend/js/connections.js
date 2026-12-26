@@ -27,7 +27,7 @@ async function openConnections(kind, id, subject) {
   let data;
   try {
     data = await apiJson(`/${kind}/${id}/connections`);
-    if (kind === "entries") data = withBacklinks(data, await apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null), id);
+    if (kind === "entries") data = { ...withBacklinks(data, await apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null), id), subject: id };
   } catch (error) {
     status.classList.add("error");
     status.textContent = error.message;
@@ -155,7 +155,8 @@ function connectionRowEl(icon, name, title, sub, onOpen) {
   label.className = "connection-row-title";
   label.textContent = name;
   text.appendChild(label);
-  const { fact, category } = typeof sub === "string" ? { fact: sub } : sub || {};
+  const { fact, category: named } = typeof sub === "string" ? { fact: sub } : sub || {};
+  const category = named === "Uncategorised" ? "" : named; //: no category is nothing to say on every row
   if (fact || category) {
     const line = document.createElement("span");
     line.className = "connection-row-cue";
@@ -219,7 +220,8 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
     //: category, or the day and time when two titles collide).
     const facts = [kindName, link.space_name ? `In ${link.space_name}` : "", cue].filter(Boolean).join(" · ");
     const sub = { fact: facts, category: cue ? "" : link.category };
-    return row(label, `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`, () => flashEntry(link.id), sub);
+    const tip = `Open this note${cue ? ` (${cue})` : ""}${kindName ? `\nKind: ${kindName}` : ""}${why}`;
+    return row(label, tip, () => flashEntry(link.id, { from: data.subject }), sub);
   }
   function withContext(item, context) {
     if (!context) return item;
@@ -230,7 +232,7 @@ function buildConnectionGroups(list, kind, data, beforeOpen = () => {}) {
   function mentionRow(m) {
     const isDoc = m.kind === "document";
     const item = row(`${isDoc ? "ph:file-text" : "ph:note"} ${m.title}`, isDoc ? `Open “${m.title}”` : "Open this note", () =>
-      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id), isDoc ? "Document" : "Note"
+      isDoc ? openDocumentFromNote(m.id) : flashEntry(m.id, { from: data.subject }), isDoc ? "Document" : "Note"
     );
     const foot = document.createElement("div");
     foot.className = "doc-backlink-foot";
@@ -373,7 +375,7 @@ async function drawNotesRail(entry, key) {
     count.hidden = true;
     return;
   }
-  const shown = buildConnectionGroups(body, "entries", answer.links);
+  const shown = buildConnectionGroups(body, "entries", { ...answer.links, subject: entry.id });
   //: One chip, the panel head's one fact: how many things this note is
   //: joined to.
   //: Unlinked mentions are offers, not links, so they are not counted.
