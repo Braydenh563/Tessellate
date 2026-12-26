@@ -1168,9 +1168,7 @@
     backendFieldsDirty = true;
     // Switching the dropdown should re-suggest that backend's usual address
     // rather than leave the other one's sitting there looking authoritative.
-    const defaults = (modelStatus && modelStatus.provider_default_base_urls) || {};
-    $("llm-base-url").value = "";
-    backendUrlFollows($("llm-provider-select").value, defaults[$("llm-provider-select").value] || "Default address");
+    renderBackendPicker({ ...modelStatus, provider: $("llm-provider-select").value, base_url: "" }, true);
   });
 
   wire("utility-model-apply").addEventListener("click", applyUtilityModel);

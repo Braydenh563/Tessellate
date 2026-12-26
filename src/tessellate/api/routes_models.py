@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import cloud_models, llama_process, model_cards, model_digests, sampling
+from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
     FOLLOW_CHAT_MODEL,
@@ -516,6 +516,8 @@ def _semantic_offer(embeddings, config) -> bool:  # noqa: ANN001
 def _unreachable_state(ollama, provider: str, running: bool, checking: bool) -> tuple[bool, str | None]:  # noqa: ANN001
     """`(busy, hint)` for a backend that has not answered (see `status`)."""
     if provider == "builtin":  # no address to check, only the two Packages rows (L-chat-873)
+        from tessellate.ai import llama_process  # only the person who chose it pays the import
+
         return False, None if running else llama_process.unready_hint()
     default_url = deps.DEFAULT_BASE_URLS.get(provider, "")
     custom = (ollama.base_url or "").rstrip("/") != default_url.rstrip("/")
@@ -592,7 +594,7 @@ def _status_chat_fields(  # noqa: ANN001
         # Which dialect is actually in use (§6), so the UI can say so rather
         # than claiming Ollama when the answers came from LM Studio.
         "provider": provider,
-        "base_url": ollama.base_url,
+        "base_url": "" if provider == "builtin" else ollama.base_url,  # no address to show or type
         "provider_default_base_urls": deps.DEFAULT_BASE_URLS,
         # False means notes leave this machine to be answered. Reported on
         # every poll so the warning persists rather than showing once.
@@ -1315,7 +1317,7 @@ def set_provider(body: ProviderBody, session: Session = Depends(get_session)) ->
     session.commit()
     return {
         "provider": body.provider,
-        "base_url": client.base_url,
+        "base_url": "" if body.provider == "builtin" else client.base_url,
         "reachable": running,
         "supports_pull": client.supports_pull(),
         "installed_models": models,

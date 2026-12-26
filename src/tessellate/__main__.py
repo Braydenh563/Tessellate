@@ -1711,8 +1711,8 @@ def _capture() -> int:
     return 0
 
 
-def main() -> None:
-    _ensure_std_streams()
+def _run_subcommand() -> None:
+    """`tool` and `llama-helper`, which run and exit here; anything else returns."""
     #: `tessellate tool NAME --json ARGS` (L-general-8): a subcommand ahead of
     #: the flags, so it is read before argparse sees an unknown positional.
     if sys.argv[1:2] == ["tool"]:
@@ -1731,6 +1731,10 @@ def main() -> None:
 
         extras.activate_frozen_extras()
         raise SystemExit(llama_helper.main(sys.argv[2:]))
+
+def main() -> None:
+    _ensure_std_streams()
+    _run_subcommand()
     parser = argparse.ArgumentParser(prog="tessellate", description="Tessellate")
     parser.add_argument(
         "--desktop",

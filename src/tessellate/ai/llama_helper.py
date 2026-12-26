@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import hmac
 import json
+import logging
 import os
 import re
 import sys
@@ -43,6 +44,7 @@ from typing import TextIO
 
 KEY_ENV = "TESSELLATE_LLAMA_KEY"
 
+logger = logging.getLogger(__name__)
 MAX_BODY = 8 * 1024 * 1024
 #: The request fields handed to the engine; anything else is dropped.
 PASSED = ("messages", "tools", "tool_choice", "temperature", "top_p", "max_tokens", "stop", "seed")
@@ -217,6 +219,7 @@ class _Handler(BaseHTTPRequestHandler):
                 except (BrokenPipeError, ConnectionResetError):
                     raise
                 except Exception as exc:  # noqa: BLE001  # said to the app, and the helper keeps serving
+                    logger.warning("answer failed: %s", type(exc).__name__)
                     self._event({"error": {"message": f"{type(exc).__name__}: {exc}"}})
                     return
             self.wfile.write(b"data: [DONE]\n\n")
@@ -240,6 +243,7 @@ class _Handler(BaseHTTPRequestHandler):
             try:
                 result = _answer(self.complete, _arguments(body), False)
             except Exception as exc:  # noqa: BLE001  # the app reads the message, the helper keeps serving
+                logger.warning("answer failed: %s", type(exc).__name__)
                 self._json(500, {"error": {"message": f"{type(exc).__name__}: {exc}"}})
                 return
         #: llama.cpp names the model by its path; the app shows this name, so never a folder.

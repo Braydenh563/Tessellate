@@ -137,8 +137,8 @@ def test_settings_offers_built_in():
     """Source text: the backend picker lists Built-in and turns the address off for it."""
     html = (ROOT / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
     assert '<option value="builtin">' in html
-    js = (ROOT / "frontend" / "js" / "settings-late.js").read_text(encoding="utf-8")
-    assert "function backendUrlFollows" in js and 'provider === "builtin"' in js
+    js = (ROOT / "frontend" / "js" / "status-panels.js").read_text(encoding="utf-8")
+    assert 'select.value === "builtin"' in js  # the address is off for Built-in (merged into renderBackendPicker)
 
 
 def test_a_call_written_as_text_is_lifted():
@@ -290,3 +290,36 @@ def test_the_engine_installs_from_prebuilt_wheels_held_to_the_lock():
     block = lock[lock.index("llama-cpp-python==0.3.38") :].split("# via")[0]
     assert all(digest in block for digest in engine.wheel_hashes) and len(engine.wheel_hashes) == 6
     assert "--prefer-binary" in engine.pip_args and engine.pip_args[0] == "--extra-index-url"
+
+
+def test_the_reason_the_model_could_not_answer_reaches_the_person():
+    from tessellate.ai import model_errors
+    from tessellate.ai.provider import SaidError
+    from tessellate.api import chat_degrade
+
+    error = SaidError(llama_process.LOW_MEMORY_HINT)
+    assert model_errors.plain(error) == llama_process.LOW_MEMORY_HINT
+    said = next(chat_degrade.fallback_events({"fallback_text": "Notes."}, None, {}, False, why=error.line))
+    assert llama_process.LOW_MEMORY_HINT in said["delta"] and "from your notes" in said["delta"]
+    died = [{"type": "answer", "delta": "x", "offline": True, "why": error.line}]
+    events = list(chat_degrade.agent_or_notes(iter(died), lambda: iter([])))
+    assert llama_process.LOW_MEMORY_HINT in events[-1]["delta"]
+
+
+def test_the_health_check_and_the_privacy_receipt_name_no_address():
+    from tessellate.api.routes_privacy import _model_server
+    from tessellate.core import doctor
+
+    class Up:
+        base_url = "http://127.0.0.1:0/v1"
+        is_running = staticmethod(lambda: True)
+        list_models = staticmethod(lambda: ["m"])
+
+    row = doctor.model_row("builtin", Up())
+    assert "runs inside the app" in str(row) and "127.0.0.1" not in str(row)
+
+    class Config:
+        ollama_url = "http://localhost:11434"
+        get_preference = staticmethod(lambda key, default=None: "builtin" if key == "llm_provider" else default)
+
+    assert _model_server(Config())["port"] is None  # not Ollama's 11434

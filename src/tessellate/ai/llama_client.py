@@ -15,6 +15,7 @@ from collections.abc import Iterator
 
 from tessellate.ai import llama_process
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.ai.provider import SaidError
 from tessellate.ai.openai_client import OpenAICompatClient
 
 
@@ -30,7 +31,7 @@ class BuiltinLlamaClient(OpenAICompatClient):
         """The one pinned model, named from the Packages row; nothing to ask over the wire."""
         self._catalog_answered = llama_process.installed()
         if not self._catalog_answered:
-            raise OllamaError(llama_process.NOT_INSTALLED_HINT)
+            raise SaidError(llama_process.NOT_INSTALLED_HINT)
         self._catalog = [{"id": llama_process.model_name(), "context_length": llama_process.CONTEXT}]
         return self._catalog
 
@@ -43,7 +44,7 @@ class BuiltinLlamaClient(OpenAICompatClient):
             self.base_url = llama_process.ensure_started()
             self.api_key = llama_process.key()
         except llama_process.HelperError as exc:
-            raise OllamaError(str(exc)) from exc
+            raise SaidError(str(exc)) from exc
         return super()._post(payload, stream)
 
     def _sse_payloads(self, response) -> Iterator[dict]:  # noqa: ANN001
@@ -56,7 +57,7 @@ class BuiltinLlamaClient(OpenAICompatClient):
             finished = finished or any(choice.get("finish_reason") for choice in payload.get("choices") or [])
             yield payload
         if not finished and llama_process.crashed():
-            raise OllamaError(llama_process.CRASHED_HINT)
+            raise SaidError(llama_process.CRASHED_HINT)
 
     def embed(self, model: str, text: str) -> list[float]:
         raise OllamaError("The built-in model answers chat only; meaning search uses its own model.")
