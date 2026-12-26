@@ -63,7 +63,7 @@ def in_private_space(session: Session) -> bool:
 
 
 def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, Goal, NoteGroup, Recording, Reminder, Space
+    from tessellate.core.database import Bookmark, Category, Conversation, Document, Entry, Goal, NoteGroup, Recording, Reminder, Space, private_step_reminders
 
     model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category,
              "group": NoteGroup, "goal": Goal}.get(entity_type, Document)
@@ -72,6 +72,8 @@ def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
         if row is None:
             return False
         if getattr(row, "is_private", False):
+            return True
+        if entity_type == "reminder" and private_step_reminders(session, [entity_id]):  # a private goal's step
             return True
         if entity_type == "reminder" and row.entry_id is not None:  # a private note's reminder is its words
             entry = session.get(Entry, row.entry_id)

@@ -15,11 +15,13 @@ from __future__ import annotations
 
 import importlib
 
-from sqlalchemy import func, select, update
+from sqlalchemy import event, func, select, update
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from tessellate.core import chat_folders, database, deps, event_words, vault
 from tessellate.core.database import (
+    private_step_reminders,
     AskTurn,
     Conversation,
     Document,
@@ -403,13 +405,77 @@ def _unseal_owned(session: Session, owned: list) -> None:
     private_files.read_after_commit(session, owned)
 
 
+def seal_step_reminders(session: Session, ids: set[int]) -> None:
+    """The reminders of a private goal's steps, sealed, out of the search index and unworded in the log."""
+    from tessellate.entry.bin import including_binned
+
+    ids = {i for i in ids if i is not None}
+    if not ids or vault.key() is None:
+        return
+    with session.no_autoflush, including_binned(session), database.impersonate_workspace(session, ""):
+        rows = list(session.scalars(select(Reminder).where(Reminder.id.in_(ids))))
+        for row in rows:
+            seal_row(row, every_column=True)
+        if rows:
+            private_log.hide_rows(session, rows)
+            _hide_unwritten_lines(session, ids)
+            importlib.import_module("tessellate.entry.private_files").owe_scrub(session)
+
+
+def _hide_unwritten_lines(session: Session, ids: set[int]) -> None:
+    """The log line of a reminder made in this same write is not in the table yet, so `hide_rows` cannot reach it."""
+    for line in session.new:
+        if isinstance(line, AuditLog) and line.entity_type == "reminder" and line.entity_id in ids:
+            line.detail, line.payload = event_words.PRIVATE_LABELS["reminder"], None
+
+
+def _newly(obj, names: tuple[str, ...]) -> bool:  # noqa: ANN001
+    state = sa_inspect(obj)
+    return not state.has_identity or any(state.attrs[name].history.has_changes() for name in names)
+
+
+def _in_a_private_goal(session: Session, step) -> bool:  # noqa: ANN001
+    goals = database.Goal.__table__
+    held = session.identity_map.get(sa_inspect(database.Goal).identity_key_from_primary_key((step.goal_id,)))
+    if held is not None:
+        return bool(held.is_private)
+    return bool(session.connection().execute(select(goals.c.is_private).where(goals.c.id == step.goal_id)).scalar())
+
+
+@event.listens_for(Session, "before_flush")
+def _seal_new_step_reminders(session, flush_context, instances):  # noqa: ANN001, ANN202
+    """Whichever route links a reminder to a private goal's step, or makes a goal with steps private: the
+    reminder is sealed in the same write."""
+    ids: set[int] = set()
+    steps = database.GoalItem.__table__
+    with session.no_autoflush:
+        for obj in [*session.new, *session.dirty]:
+            if isinstance(obj, database.GoalItem) and obj.reminder_id is not None and _newly(obj, ("reminder_id", "goal_id")):
+                if _in_a_private_goal(session, obj):
+                    ids.add(obj.reminder_id)
+            elif isinstance(obj, database.Goal) and obj.is_private and obj.id is not None and _newly(obj, ("is_private",)):
+                ids.update(session.connection().execute(select(steps.c.reminder_id).where(steps.c.goal_id == obj.id)).scalars())
+    seal_step_reminders(session, ids)
+
+
+def _step_reminders_of(session: Session, goal) -> list:  # noqa: ANN001
+    """The reminders of this goal's steps that no private space holds, the binned ones too."""
+    from tessellate.entry.bin import including_binned
+
+    ids = [step.reminder_id for step in session.scalars(select(database.GoalItem).where(database.GoalItem.goal_id == goal.id))]
+    with including_binned(session), database.impersonate_workspace(session, ""):
+        rows = list(session.scalars(select(Reminder).where(Reminder.id.in_([i for i in ids if i is not None]))))
+    shut = private_space_ids(session)
+    return [row for row in rows if row.workspace_id not in shut]
+
+
 def make_goal_ordinary(session: Session, goal) -> None:  # noqa: ANN001
     """A goal private in its own right, made readable. In a private space it stays sealed by the space."""
     _key()
     goal.is_private = False
     session.flush()
     if not is_private_space(session, goal.workspace_id):
-        _unseal_owned(session, _with_contact_log(session, [goal]))
+        _unseal_owned(session, _not_privately_noted(session, [*_with_contact_log(session, [goal]), *_step_reminders_of(session, goal)]))
 
 
 def seal_rows(session: Session, rows: list) -> None:
@@ -435,7 +501,11 @@ def _not_privately_noted(session: Session, rows: list) -> list:
 
     private_goals = {row.id for row in rows if isinstance(row, database.Goal) and row.is_private}
 
+    stepped = private_step_reminders(session, [row.id for row in rows if isinstance(row, Reminder)])
+
     def own(row) -> bool:  # noqa: ANN001
+        if isinstance(row, Reminder) and row.id in stepped:
+            return True
         if isinstance(row, database.Goal):
             return row.id in private_goals
         if isinstance(row, database.GoalItem):

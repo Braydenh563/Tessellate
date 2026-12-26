@@ -60,6 +60,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock, txguard
+from tessellate.core.database_base import private_step_reminders
 from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
@@ -835,8 +836,11 @@ def _on_private_note(rem) -> bool:  # noqa: ANN001
     #: Off the table itself: a session that reads for the AI is shown no private document, so it could not say.
     if paper and held is not None and held.scalar(select(Document.__table__.c.is_private).where(Document.__table__.c.id == paper)):
         return True
+    session = object_session(rem)
+    if session is not None and private_step_reminders(session, [rem.id]):
+        return True
     entry_id = getattr(rem, "entry_id", None)
-    session = object_session(rem) if entry_id else None
+    session = session if entry_id else None
     entry = session.get(Entry, entry_id) if session is not None else None
     return bool(entry is not None and entry.is_private)
 

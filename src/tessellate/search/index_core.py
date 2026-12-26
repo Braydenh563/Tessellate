@@ -153,6 +153,9 @@ def sealed_sql(model: type) -> str:
         asks.append("EXISTS (SELECT 1 FROM entries WHERE entries.id = kept.entry_id AND entries.is_private = 1)")
     if model.__tablename__ in _SEALED_BY_ITS_SPACE:
         asks.append("EXISTS (SELECT 1 FROM spaces WHERE spaces.id = kept.workspace_id AND spaces.is_private = 1)")
+    if model.__tablename__ == "reminders":  # a step's words, private with its goal
+        asks.append("EXISTS (SELECT 1 FROM goal_items JOIN goals ON goals.id = goal_items.goal_id"
+                    " WHERE goal_items.reminder_id = kept.id AND goals.is_private = 1)")
     if not asks:
         return ""
     return f"EXISTS (SELECT 1 FROM {model.__tablename__} AS kept WHERE kept.id = ? AND ({' OR '.join(asks)}))"  # noqa: S608  # the app's own names

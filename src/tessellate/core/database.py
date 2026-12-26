@@ -56,6 +56,7 @@ from tessellate.core.database_base import (  # callers and tests read them here
     DateTime,
     LinkReason,
     PackedText,
+    private_step_reminders,
     SealedText,
     SealedTitle, readable_name,
     PermanentIds, EventFields,
@@ -302,7 +303,11 @@ def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) 
         return private or bool(getattr(obj, flag))
     #: A reminder can be set on a private note while locked (it rings either way): the unlock seals it.
     keyed = isinstance(obj, Attachment) or (isinstance(obj, Reminder) and LinkReason.key_source() is not None)
-    return private or (keyed and note_private(session, obj.entry_id))  # L-general-643
+    if private or not keyed:
+        return private
+    if isinstance(obj, Reminder) and private_step_reminders(session, [obj.id]):
+        return True
+    return note_private(session, obj.entry_id)  # L-general-643
 
 
 def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:
