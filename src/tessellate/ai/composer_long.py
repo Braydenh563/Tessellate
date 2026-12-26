@@ -498,8 +498,9 @@ _LEADING = lazy_compile(r"^(?:and|also|plus|then|and then|and also)\b[ ,]*", re.
 #: A part that only points back at the one before ("and how?", "and what about it").
 _LEANS = lazy_compile(r"\b(?:it|them|that|those|this|these|one|ones)\b", re.I)
 #: "And how many words" after "when is the history essay due": a measure with nothing to measure leans on the ask
-#: before it (the essay's 2000 words), never the notebook's word count (E15).
-_BARE_MEASURE = lazy_compile(r"^how (?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)\W*$", re.I)
+#: before it (the essay's 2000 words), never the notebook's word count (E15). "And how hot" after "how long do I bake the
+#: focaccia" is the same: asked alone, a 1.5B model gave the temperature of the Sun (2026-12-26).
+_BARE_MEASURE = lazy_compile(r"^how (?:(?:many|much|long) (?:words?|characters?|letters?|sentences?|pages?)|\w+)\W*$", re.I)
 #: The most parts one message is answered in; past it, how many were left is said.
 MAX_PARTS = 5
 
