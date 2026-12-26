@@ -14,13 +14,14 @@ import re
 from calendar import monthrange
 from datetime import date, timedelta
 
+from tessellate.core import task_line
 from tessellate.ai.recognise_windows import spoken_counts
 from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:(?:and|so|but|ok|okay|also)[, ]+)*"
 _WE = r"(?:we|i|they|you)"
-_OPEN_BOX = r"- \[ \]"
+_OPEN_BOX = task_line.OPEN_TASK
 _MONEY = r"[$€£]\s?\d|\b\d[\d,.]* (?:dollars|euros|pounds)\b"
 _ANY_DATE = (
     r"\b\d{1,2}(?:st|nd|rd|th)?(?: to \d{1,2}(?:st|nd|rd|th)?)? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"

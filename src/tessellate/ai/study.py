@@ -25,6 +25,7 @@ import hashlib
 import re
 from dataclasses import dataclass, field
 
+from tessellate.core import task_line
 from tessellate.ai import realise
 from tessellate.core.calendar_words import MONTH_ANY
 from tessellate.core.sentence_end import SENTENCE_END
@@ -34,8 +35,8 @@ from tessellate.entry import manager_text, properties
 _HEADING = re.compile(r"^(#{1,6})[ \t]++(\S.*+)$")
 _BULLET = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)])\s+(?!\[[ xX]\])(.+)$")
 #: Every ticked or open box of a text, whatever its list mark, for counting (`notebook_tasks`, `composer_checklist`).
-BOX = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+\[([ xX])\]", re.M)
-_CHECK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s+(.+)$")
+BOX = task_line.TASK
+_CHECK = re.compile(task_line.named())
 #: One space after a stop: the prose is folded to single spaces before the split, so no `\s+` run is left for
 #: CodeQL to read as polynomial (it ignores the lookbehind; composer_brief has the same fix).
 _SENTENCE_END = re.compile(SENTENCE_END + r" (?=[A-Z0-9*\"“(\[])")

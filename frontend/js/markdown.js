@@ -447,6 +447,18 @@ function mdFillTocs(container) {
 //: starts, the next continues; `cur.count` items so far), so "A. Smith" is text. `cur === false` is a
 //: line inside a paragraph, where only a bullet or a number opens a list.
 globalThis.mdList = {
+  //: The one reader of a task line in the page, the same lines core/task_line.py counts (L-general-3731):
+  //: tests/fixtures/task_lines.json holds both to it. `box` takes an item's text, `task` a whole source line;
+  //: both answer [all, mark, words] or null.
+  box(text) {
+    const m = /^\[([ xX])\](?:[ \t]+(.*))?$/.exec(text.trimEnd());
+    if (m) m[2] = m[2] || "";
+    return m;
+  },
+  task(line) {
+    const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)[ \t]+(.*)$/.exec(line.trimEnd());
+    return m ? mdList.box(m[1]) : null;
+  },
   item(line, cur = null) {
     const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,9})\.\s+)(.*)$/.exec(line);
     if (!m) return null;

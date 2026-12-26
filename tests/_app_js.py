@@ -229,6 +229,11 @@ def frontend_text(name: str) -> str:
     return unwrapped(js_text(path))
 
 
+def md_lists_js() -> str:
+    """`mdList`, for a script lifted on its own that reads a task line (L-general-3731)."""
+    return js_text(JS_DIR / "markdown.js").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
+
+
 def script_file_text(name: str) -> str:
     """A script as written, wrapper and all: the scope tests ask whether the file is one closure,
     which `frontend_text` hides by unwrapping."""

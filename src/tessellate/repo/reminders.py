@@ -13,8 +13,8 @@ from typing import Callable
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.ai import event_times, recognise_reminders, reminder_detail
-from tessellate.core import clock, config, ics_repeat
+from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_windows, reminder_detail
+from tessellate.core import clock, config, deps, ics_repeat
 from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
@@ -252,8 +252,18 @@ def people_links(session: Session, names: list[str]) -> list[dict]:
     return [{"name": name, "entity_id": entity.id if entity is not None else None} for name, entity in zip(names, found, strict=True)]
 
 
+def _keep_the_country(rule: str) -> None:
+    """A country named for "except bank holidays" where neither a saved region nor the browser gave one is saved,
+    so it is asked once (Settings, General, State or region shows and clears it)."""
+    region = rule.partition(";HOLIDAYS=")[2].partition(";")[0]
+    if region and not recognise_windows.home_region():
+        deps.get_config().set_preference("holiday_region", region)
+        recognise_holidays.configure_holiday_region(region)
+
+
 def create(session: Session, **fields) -> Reminder:
     reminder = Reminder(**fields)
+    _keep_the_country(reminder.recurring or "")
     session.add(reminder)
     session.flush()
     log_action(session, "created", "reminder", reminder.id, (reminder.text or "")[:80])

@@ -10,6 +10,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import md_lists_js
 from tests._js_scope import unwrapped
 from tests._things import THINGS_JS
 
@@ -54,7 +55,8 @@ def _glance(content: str, types=("Meeting",), **props):
     if not node:  # pragma: no cover
         pytest.skip("node is not available")
     script = (
-        THINGS_JS
+        md_lists_js()
+        + THINGS_JS
         + "thingKind.link = (kind, id, words) => words;\n"
         + "const clockOptions = () => ({ hour12: false });\n"
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")

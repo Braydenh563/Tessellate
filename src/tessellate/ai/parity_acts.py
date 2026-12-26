@@ -16,6 +16,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai import object_acts, skill_names
 from tessellate.ai.act_registry import SENTENCE_INTENTS
 from tessellate.core.request_words import ACT_LEAD
@@ -63,7 +64,7 @@ def _in_note(src: str) -> tuple[str, str] | None:
 _LISTISH = frozenset({"items", "tasks", "todos", "to-dos", "checklist", "list", "lines", "bullets", "steps", "action items", "open items", "open tasks"})
 _SKILL = re.compile(rf"{ACT_LEAD}(?:run|start|launch|use)\s+(?:the |my )?(?:skill\s+(?:called |named )?(?P<a>.+)|(?P<b>.+?)\s+skill)$", re.I)
 _NO_SKILL = frozenset({"a", "an", "the", "my", "any", "one", "this", "that", "it", "a saved", "saved"})
-_OPEN_ITEM = re.compile(r"^[^\S\n]*[-*+]\s+\[ \]\s+(.+?)\s*$", re.M)
+_OPEN_ITEM = re.compile(task_line.named(task_line.OPEN), re.M)
 #: A section named for work to do: its plain bullets are open lines too ("Actions:", "## Next steps"), until a blank line (L-chat-500).
 _TASK_HEAD = re.compile(r"^\s*(?:#{1,6}\s*)?(?:actions?|action items|to-?do|to do|next steps|tasks)\s*:?\s*$", re.I)
 _PLAIN_BULLET = re.compile(r"^\s*[-*+]\s+(?!\[[xX ]\])(.+?)\s*$")
@@ -78,7 +79,7 @@ def _open_items(content: str) -> list[str]:
         elif not line.strip():
             in_section = in_section and not out  # a blank line after the heading is not its end
         elif (box := _OPEN_ITEM.match(line)) or (in_section and (box := _PLAIN_BULLET.match(line))):
-            out.append(box.group(1))
+            out.append(box.group(box.lastindex))  # the words: the last group of either pattern
         else:
             in_section = False
     return out

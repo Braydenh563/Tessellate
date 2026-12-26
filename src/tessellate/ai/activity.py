@@ -21,6 +21,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import task_line
 from tessellate.ai.realise import NUMBERS
 from tessellate.core import clock
 from tessellate.ai import question_noise, realise
@@ -551,7 +552,7 @@ def _first_sentence(text: str) -> str:
     return realise.cut_title(re.split(SENTENCE_END + r"\s", " ".join(text.split()), maxsplit=1)[0], 140)
 
 
-_CHECK_ITEM = re.compile(r"^\s*[-*+]\s+\[(?P<box>[ xX])\]\s+(?P<item>.+?)\s*$")
+_CHECK_ITEM = re.compile(task_line.named())
 
 
 def _checklist_gist(body: str) -> str:
@@ -561,7 +562,7 @@ def _checklist_gist(body: str) -> str:
     found = [_CHECK_ITEM.match(ln) for ln in lines]
     if not lines or not all(found):
         return ""
-    open_ = [m.group("item") for m in found if m.group("box") == " "]
+    open_ = [m.group(2) for m in found if m.group(1) == " "]
     if not open_:
         return f"all {_n(len(found))} done"
     return f"{realise.join_items(open_)} still open"

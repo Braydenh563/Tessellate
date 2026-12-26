@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import task_line
 from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
@@ -24,7 +25,7 @@ _DECIDED = lazy_compile(r"\b(?:decided|decision|chose|agreed|settled on|going wi
 _CAPITAL = lazy_compile(r"\b[A-Z][a-z]{2,}\b")
 _SPLIT = lazy_compile(SENTENCE_END + r"\s+|\n+")
 #: Headings and boxed tasks are the note's shape and what is left, not what happened.
-_NOT_SAID = lazy_compile(r"^\s*(?:#|[-*+]\s+\[[ xX]\])")
+_NOT_SAID = lazy_compile(rf"^\s*#|{task_line.head()}")
 _CALENDAR = frozenset(
     "january february march april may june july august september october november december "
     "monday tuesday wednesday thursday friday saturday sunday".split()

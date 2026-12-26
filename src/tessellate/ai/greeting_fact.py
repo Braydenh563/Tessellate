@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from tessellate.core import task_line
 from tessellate.core import clock
 from tessellate.ai import due_summary, quote_marks, realise
 
@@ -99,7 +100,7 @@ def _thread_fact(session, now: datetime) -> Fact | None:  # noqa: ANN001
     ).all()
     for entry in rows:
         content = entry.content or ""
-        left = sum(1 for line in content.splitlines() if line.strip().lower().startswith(("- [ ]", "* [ ]")))
+        left = sum(1 for line in content.splitlines() if task_line.OPEN_TASK.match(line))
         if left:
             title = study.note_title(content, size=60) or "A note"
             return Fact("thread", f"{title} still has {realise.count_noun(left, 'open item')}.")

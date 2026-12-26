@@ -6,6 +6,7 @@ from tessellate.entry.board_state import _store_board_settings
 from tessellate.entry.board_tree import _place_map_nodes, _record_map_creation
 import re
 from sqlalchemy.orm import Session
+from tessellate.core import task_line
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry.properties import strip as strip_properties
@@ -25,7 +26,7 @@ _NOTE_LIST = re.compile(r"^(\s*)(?:[-*+]|\d{1,9}[.)])\s(.*)$")
 _NOTE_HEADING = re.compile(r"^(#{1,6})\s(.*)$")
 
 
-_NOTE_TICK = re.compile(r"^\[[ xX]\]\s")
+_NOTE_TICK = re.compile(rf"^\[{task_line.EITHER}\]\s")
 
 
 #: A link's words keep no bracket and its target no bracket or parenthesis, so

@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
+from tessellate.core import task_line
 from tessellate.ai.composer_ask import user_today
 from tessellate.core.calendar_words import MONTHS_SHORT, MONTHS_SHORT_LOWER
 
@@ -50,7 +51,7 @@ _DATE = re.compile(
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(\S.*)$")
 _ITEM = re.compile(r"^(\s*)(?:([-*+])|(\d{1,3})[.)])\s+(?:\[[ xX]\]\s+)?(\S.*)$")
 #: A checklist line: a bullet, then a `[ ]` or `[x]` box (1546 P3: a note of tasks is a flow).
-_TASK = re.compile(r"^(\s*)[-*+]\s+\[[ xX]\]\s+(\S.*)$")
+_TASK = re.compile(rf"^(\s*){task_line.BULLET}\s+\[[ xX]\]\s+(\S.*)$")
 _STEP_WORD = re.compile(r"^(?:first(?:ly)?|then|next|after that|afterwards|finally|lastly|step \d+)\b[,:]?\s*", re.I)
 #: Read over a sentence whose spaces are single (`_sentences`), so each space is one ` `.
 _THEN = re.compile(r"(?:[,;.] ?| )(?:and )?(?:then|after that|afterwards|next|finally)\b[,:]? ", re.I)

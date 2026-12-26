@@ -49,3 +49,10 @@ claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
 claude/w-delight-1226 9150
+claude/w-tasklines-1226 6850
+claude/w-tasklines-1226 7600
+claude/hub-b-1226 8400
+hub13-w-skel 6500
+hub13-34 6550
+hub13-w-look 6400
+claude/w-tasklines2-1226 8450
