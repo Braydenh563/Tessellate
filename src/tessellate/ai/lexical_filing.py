@@ -183,6 +183,17 @@ def lexical_category(
     )
 
 
+def nearest_filed(session: Session, content: str, exclude_entry_id: int | None = None, limit: int = 20) -> list[int]:
+    """The ids of the filed notes that share the rarest words with `content`, closest first, whatever their age."""
+    query_bag = token_memo.word_counts(tokens(content))
+    names = dict(session.execute(select(Category.id, Category.name)).all())
+    with _corpus_lock:
+        corpus, scope = _corpus_for(session), _scope(session)
+        docs = [(i, doc) for i, doc in corpus.docs.items() if i != exclude_entry_id and _fileable(doc, names, scope)]
+        ids = {id(doc): i for i, doc in docs}
+        return [ids[id(doc)] for _score, doc in corpus.nearest(query_bag, "tagged", docs)[:limit]]
+
+
 def category_support(
     session: Session, content: str, category: str, exclude_entry_id: int | None = None
 ) -> tuple[float | None, int]:
