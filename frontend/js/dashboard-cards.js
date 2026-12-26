@@ -274,7 +274,7 @@ async function renderReviewWidget(body) {
   const line = document.createElement("p");
   line.className = "dash-review-count";
   line.textContent = `${nounCount(waiting.value, "note")} to check`;
-  const open = smallButton("ph:checks Review them", "Show them in Notes, filtered to is:review", async () => {
+  const open = smallButton("ph:checks Review them", "Show them in Notes, filtered to the ones to check", async () => {
     await switchTab("notes");
     showNotesSection("browse");
     const box = $("note-search");

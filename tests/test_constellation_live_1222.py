@@ -47,16 +47,25 @@ const node = (tag) => {
   return el;
 };
 const wired = (el) => { const add = el.classList; add.add = (c) => { el.className = `${el.className || ""} ${c}`; }; return el; };
-globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t, querySelector: () => null, body: {}, documentElement: { dataset: {} }, fonts: { status: "loaded" } };
-globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false }); globalThis.getComputedStyle = () => ({ fontFamily: "x" });
+const modals = [];
+globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t) => t,
+  getElementsByClassName: () => modals, querySelector: () => null, body: {}, documentElement: { dataset: {} },
+  fonts: { status: "loaded" } };
+globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false });
+globalThis.getComputedStyle = () => ({ fontFamily: "x", getPropertyValue: () => "#fff" });
 Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", refreshArtForTheme: { faces: { changes: 0 } }, currentAccentHex: () => "#336699",
-  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")), observeSize: Object.assign((el, job) => { Promise.resolve().then(() => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]))); }, { stop() {} }), afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
+  categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")),
+  observeSize: Object.assign((el, job) => {
+    globalThis.sized = () => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]));
+    Promise.resolve().then(sized);
+  }, { stop() {} }),
+  afterFrames: (f) => f(), nounCount: (n, w) => `${n} ${w}s`, dashEmpty() {}, setTimeout: () => 0,
   smallButton: (label, title, run) => Object.assign(wired(node("button")), { label, title, run }),
   //: The rows of the ⋯ are found by their labels, as a button is.
   kebabMenu: (rows) => { const menu = node("span"); menu.append(...rows.map((row) => Object.assign(wired(node("button")), row))); return menu; } });
 let sky = [{ id: 1, category: "Work", title: "a", length: 40, created_at: "2026-12-01" }, { id: 2, category: "Work", title: "b", length: 90, created_at: "2026-12-01" }, { id: 3, category: "Home", title: "c", length: 60, created_at: "2026-12-01" }];
 let fetchDashStats = async () => ({ total_entries: 3, categories: [{ name: "Work", count: 2 }, { name: "Home", count: 1 }] });
-let apiJson = async () => { if (!sky) throw new Error("refused"); return sky; };
+let shared = []; let apiJson = async (path) => { if (!sky) throw new Error("refused"); return path === "/insights/sky/between" ? shared : sky; };
 Object.assign(globalThis, { fetchDashStats, apiJson });
 //: `ms` of frames at sixty a second.
 const run = (ms) => { for (const end = clock + ms; clock < end; ) { clock += 1000 / 60; const due = frames; frames = []; for (const f of due) f(clock); } };
@@ -87,6 +96,32 @@ out.fromWhereItStood = art().artStars().every((s, i) => Math.abs(s.x - was[i]) <
 """
     )
     assert out == {"drifts": True, "stilled": True, "staysStill": True, "idle": 0, "fromWhereItStood": True, "again": True}
+
+
+def test_a_card_gone_and_back_between_two_reports_is_not_left_hidden():
+    """A busy page hears both at once. The first of them was the one read, so a card in plain sight answered neither
+    the pointer nor Regenerate (2 of 12 loads of the dashboard at 4x) until it was scrolled away and back."""
+    out = _run(
+        """
+await renderArtWidget(body); run(3000); watchers.at(-1)([{ isIntersecting: false }, { isIntersecting: true }]);
+one("art-holder").fire("focusin"); out.drifts = moves();
+watchers.at(-1)([{ isIntersecting: true }, { isIntersecting: false }]); out.hidden = !moves();
+"""
+    )
+    assert out == {"drifts": True, "hidden": True}
+
+
+def test_the_sky_rests_under_an_open_modal_and_only_there():
+    out = _run(
+        """
+const modal = (open, over) => ({ classList: { contains: () => !open }, contains: () => over });
+await renderArtWidget(body); const holder = one("art-holder");
+modals.push(modal(false, false)); holder.fire("focusin"); out.shut = moves();
+modals.push(modal(true, false)); out.behind = !moves(); modals.pop();
+modals.push(modal(true, true)); holder.fire("focusin"); out.inside = moves();
+"""
+    )
+    assert out == {"shut": True, "behind": True, "inside": True}
 
 
 def test_with_less_motion_a_category_and_a_regenerate_change_the_picture_and_rest():

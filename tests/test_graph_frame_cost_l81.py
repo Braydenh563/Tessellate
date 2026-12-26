@@ -11,19 +11,17 @@ from __future__ import annotations
 
 import re
 
-from tests.test_graph_label_budget_l65 import _function
+from tests.test_graph_label_budget_l65 import CANVAS, _function
 
 
 def test_a_frame_on_a_hidden_canvas_seats_the_names_and_paints_nothing() -> None:
     draw = _function("gcDraw")
-    unseen = re.search(r"const unseen = ([^;]+);", draw)
+    assert "const unseen = gcUnseen(s);" in draw
+    unseen = re.search(r"const gcUnseen = ([^;]+);", CANVAS)
     assert unseen, "the frame knows when nobody can see it"
-    #: The canvas's own state is `gcUnrevealed` (L-general-3214: the reveal asks it too); a frame that only seats names paints none either.
-    assert "gcUnrevealed(s)" in unseen.group(1)
-    hidden = _function("gcUnrevealed")
-    assert 's.canvas.style.opacity === "0"' in hidden and "!s.paintMode" in hidden
+    assert 's.canvas.style.opacity === "0"' in unseen.group(1) and "!s.paintMode" in unseen.group(1)
     # Reduced motion cuts the canvas in at once, so a hidden frame there may be seen for a frame.
-    assert "!gcStill()" in hidden
+    assert "!gcStill()" in unseen.group(1)
     #: The scene layers, lines and trace moved into `gcDrawUnder` (gcDraw's branch seed), which returns first when unseen.
     assert "gcDrawUnder(f)" in draw
     under = _function("gcDrawUnder")

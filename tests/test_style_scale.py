@@ -1053,7 +1053,7 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
 #: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
-#: Still 404 (L-general-6850): `--muted-theme` came in; the graph popup's own name for `--panel-pad` went.
+#: Still 404 (L-general-6850): `--muted-theme` came in; the outline's `--tree-depth`, read by one rule, is that rule's padding.
 TOKEN_BUDGET = 404
 
 
@@ -1507,8 +1507,9 @@ def test_every_native_control_takes_the_accent_from_the_page():
 
 
 def test_goals_and_tasks_empty_states_leave_the_filled_button_to_the_dock():
-    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words."""
+    """Hub list 2026-12-22: both blank pages showed New goal or New task filled twice, in the dock and under the words.
+    Since 2026-12-26 neither is under the words at all (DESIGN.md, "At rest"; `tests/test_said_once.py`)."""
     goals = (FRONTEND_DIR / "js" / "goals-view.js").read_text(encoding="utf-8")
     tasks = (FRONTEND_DIR / "js" / "tasks-view.js").read_text(encoding="utf-8")
-    assert 'add.className = "ghost small";' in goals
+    assert "accent" not in goals.split("function emptyState(", 1)[1].split("\n  }\n", 1)[0]
     assert 'first.classList.add("accent")' not in tasks

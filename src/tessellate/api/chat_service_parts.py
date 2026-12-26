@@ -151,6 +151,7 @@ class _Reply:
         self.text = ""
         self.held: list[dict] = []
         self.once: set[str] = set()
+        self.stopped = False
 
     def _said(self, delta: str) -> dict:
         self.text += delta
@@ -171,6 +172,10 @@ class _Reply:
                 yield self._said(str(event["delta"]))
             elif kind == "answer_final":
                 yield self._final(start, event)
+            elif event.get("stopped"):  # Stop ends the reply, not this part alone (L-chat-3659)
+                self.stopped = True
+                yield event
+                return
             elif kind in _HELD_BACK:
                 self.held.append(event)
             elif kind not in self.once:
@@ -204,6 +209,8 @@ def stream(asked: list[tuple[str, str]], turn: Callable[[str, list[dict]], Itera
         carried = earlier[-1:] if _POINTS_BACK.search(part) or composer_dialogue.composer_carry.names_no_subject(part) else []
         start, held = len(reply.text), len(reply.held)
         yield from reply.part(i, said, _events(turn(part, carried)))
+        if reply.stopped:
+            return
         #: The first part's sources go out at once, so the page shows them while the rest are answered.
         if i == 0 and (metas := [e for e in reply.held if e.get("type") == "meta"]):
             yield metas[0]

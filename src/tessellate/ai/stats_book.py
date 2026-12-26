@@ -21,7 +21,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame, notebook_tasks
-from tessellate.ai.stat_answer import _tags_of
+from tessellate.ai.notebook_filters import _tags_of
 from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
 from tessellate.core import filetypes, text_memo

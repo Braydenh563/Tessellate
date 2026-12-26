@@ -63,7 +63,7 @@
     //: The title is a short name (L-ui-modernisation-600); what answers instead is the line's description.
     if (aiIsOff()) {
       ollamaLine.title = "Built-in composer, no AI";
-      ollamaLine.setAttribute("aria-description", "Until a model is connected, Atlas answers with its built-in composer: from your notes, no AI.");
+      ollamaLine.setAttribute("aria-description", "Until a model is connected, Atlas answers from your notes, without AI.");
     } else {
       ollamaLine.title = "";
       ollamaLine.removeAttribute("aria-description");
@@ -153,10 +153,10 @@
       embeddingError.title = `Or ${status.ollama_running ? "" : "start Ollama and "}pick ${EMBEDDING_FALLBACK_MODEL}`;
     } else if (status.embedding_error) {
       say(
-        `Search engine problem: ${status.embedding_error}: semantic search is ` +
-        "falling back to keywords. Quick fix: switch the search engine below to " +
-        "an Ollama embedding model (download nomic-embed-text from the list), " +
-        "it runs fully offline. Full details in Settings, Logs."
+        `Search engine problem: ${status.embedding_error}: search by meaning is ` +
+        "using keywords for now. Quick fix: switch the search engine below to " +
+        "an Ollama search model (download nomic-embed-text from the list), " +
+        "which runs fully offline. Full details in Settings, Logs."
       );
     }
     // The one-click version of the "quick fix" sentence above: only offered
@@ -239,7 +239,7 @@
     if (!note) return;
     const resolved = status.utility_model_resolved || status.chat_model || "";
     const reasons = {
-      routing_off: `Background jobs run on ${resolved}, the chat model, because smart model routing is off.`,
+      routing_off: `Background jobs run on ${resolved}, the chat model, because “Use the utility model for background jobs” is off.`,
       unset: `Background jobs run on ${resolved}, the chat model, until you choose another.`,
       chosen: `Background jobs run on ${resolved}.`,
     };
@@ -334,7 +334,7 @@
       } catch (error) {
         // A 409 is not a failure to report as one: it means the thing the user
         // asked for is already happening.
-        toast(error.message, !/already running/i.test(error.message || ""));
+        toast(error.message, error.status !== 409);
       } finally {
         button.disabled = false;
       }
@@ -350,14 +350,14 @@
     // heading and the progress bar are what come and go with the job.
     box.classList.remove("hidden");
     const heading = box.querySelector("h3");
-    if (heading) heading.textContent = running ? "Re-indexing your notes…" : "Search index";
+    if (heading) heading.textContent = running ? "Getting your notes ready for search…" : "Search index";
     $("reindex-progress").classList.toggle("hidden", !running);
     $("reindex-label").classList.toggle("hidden", !running);
     $("reindex-start").classList.toggle("hidden", running);
     if (running) {
       $("reindex-progress").value = job.done;
       $("reindex-progress").max = Math.max(job.total, 1);
-      $("reindex-label").textContent = `${job.done} of ${nounCount(job.total, "note")} re-indexed`;
+      $("reindex-label").textContent = `${job.done} of ${nounCount(job.total, "note")} ready`;
     }
     //: **Say when it is actually worth doing.** Asked for: "suggest rebuilding
     //: the search index upon large changes". The backend counts notes that
@@ -378,7 +378,7 @@
         setLabel(
           staleLine,
           `ph:warning ${stale} notes have been added or removed in bulk since the ` +
-            "last rebuild, semantic search may be missing them."
+            "last rebuild, search by meaning may miss them."
         );
       }
     }

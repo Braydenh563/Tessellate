@@ -807,7 +807,7 @@ def purge_entry(entry_id: int, session: Session = Depends(get_session)) -> dict:
     if not entry.is_deleted:
         raise HTTPException(
             status_code=400,
-            detail="Only notes in the recycle bin can be permanently deleted.",
+            detail="Only notes in the bin can be permanently deleted.",
         )
     removed = manager_purge.purge_entries(
         session, [entry], uploads_dir=deps.get_config().uploads_dir

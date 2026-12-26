@@ -262,7 +262,7 @@ function finderRenderNothing(results) {
   title.textContent = "Nothing matched";
   const body = document.createElement("p");
   const indexed = Object.values(finderIndexTotals).reduce((sum, n) => sum + (n || 0), 0);
-  body.textContent = indexed ? finderWhyNothing(query) : "Nothing is indexed yet. Save a note and it will appear here.";
+  body.textContent = indexed ? finderWhyNothing(query) : "There is nothing to search yet. Save a note and it will appear here.";
   const action = document.createElement("button");
   action.type = "button";
   action.className = "ghost small hidden finder-nothing-action";
@@ -741,8 +741,7 @@ function renderSavedFinds() {
         { label: "ph:pencil-simple Rename…", title: `Rename ${item.name}`, run: () => renameSavedFind(item) },
         { label: "ph:trash Forget", title: `Take ${item.name} out of the sidebar`, danger: true, run: () => forgetSavedFind(item) },
       ],
-      `Actions for ${item.name}`,
-      { vertical: true }
+      `Actions for ${item.name}`
     );
     menu.addEventListener("click", (event) => event.stopPropagation());
     actions.appendChild(menu);

@@ -171,7 +171,7 @@ function refuseStagedUrls(body, path, method) {
   if (path === "/preferences" && method === "PUT") loadPreferences.known(body);
   if (typeof body !== "string" || !STAGED_IN_BODY.test(body)) return;
   throw new Error(
-    "That still holds an image that hasn't finished uploading: try saving again in a moment."
+    "An image there hasn't finished uploading. Try saving again in a moment."
   );
 }
 
@@ -204,7 +204,8 @@ async function api(path, options = {}) {
   }
   refuseStagedUrls(fetchOptions.body, path, fetchOptions.method);
   // Any write invalidates the read cache above, see clearApiCache().
-  if (!readOnly && fetchOptions.method && fetchOptions.method !== "GET") clearApiCache();
+  const write = !readOnly && !/^(GET|HEAD)$/.test(fetchOptions.method || "GET");
+  if (write) clearApiCache();
   //: Which space switch this request started under (`api.epoch`, bumped by space-swap.js).
   const sentAt = api.epoch;
   let timer = null;
@@ -217,7 +218,7 @@ async function api(path, options = {}) {
   //: A write while the banner is up is refused, with its words, not sent (22.1 item 6): a TypeError, as a dropped
   //: connection is, so held notes still queue. Reads, sign-in and `/health` go on (how the app sees the server return).
   //: `serverUnreachable` (status.js) is read last: a request made at load, before that file runs, never gets to it.
-  if (fetchOptions.method && !/^(GET|HEAD)$/.test(fetchOptions.method) && !readOnly && !path.startsWith("/auth/") && !path.startsWith("/health") && serverUnreachable) {
+  if (write && !path.startsWith("/auth/") && !path.startsWith("/health") && serverUnreachable) {
     retryServerNow();
     throw new TypeError(showServerDownBanner());
   }
@@ -283,9 +284,9 @@ async function api(path, options = {}) {
     locked.isLockout = true;
     throw locked;
   }
-  if (!response.ok) await api.refuse(response, path, fetchOptions, silent);
+  if (!response.ok) await api.refuse(response, path, fetchOptions, silent, write && !silent);
   //: A write that can leave a model running on a background thread gets the task poll looked at now, rather than up to ten seconds from now. Reported as *"notifications dont appear when generating image captions"*, and the cause is a cadence, not a missing notification. `refreshModelStatus` idles at 10s (120s behind a hidden tab), and `noticeTaskTransitions` can only announce a job it has actually *seen* in a `/tasks` payload. A caption is one model round-trip, often shorter than the gap between two idle polls, so it began and ended unobserved: no "Started" line, no status-bar job slot, nothing. The long jobs this panel was built for (a re-index, a model pull) never hit this because they outlive any poll interval.
-  if (fetchOptions.method && fetchOptions.method !== "GET" && JOB_STARTING_PATH.test(path)) {
+  if (write && JOB_STARTING_PATH.test(path)) {
     kickBackgroundTaskPoll();
   }
   return response;
@@ -293,7 +294,7 @@ async function api(path, options = {}) {
 api.retries = 0;
 api.epoch = 0;
 //: The refusal half of `api`: reads the server's detail, logs it, and always throws.
-api.refuse = async (response, path, fetchOptions, silent) => {
+api.refuse = async (response, path, fetchOptions, silent, write) => {
   const detail = await response.json().catch(() => ({}));
   const rawMsg = typeof detail.detail === 'string' ? detail.detail : JSON.stringify(detail.detail);
   let errMsg = plainHttpError(response.status, detail.detail);
@@ -314,7 +315,7 @@ api.refuse = async (response, path, fetchOptions, silent) => {
   //: A space deleted in another window falls back to "All spaces" (1031 BK3).
   if (detail.code === "unknown_space") setActiveSpace(SPACE_ALL);
   if (response.status < 500) toast.refused.add(errMsg);
-  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail });
+  throw Object.assign(new Error(errMsg), { status: response.status, detail: detail.detail, body: detail, write });
 };
 // F5 (tests/test_no_bare_fetch.py)
 api.upload = (path, body, options) => api(path, { method: "POST", body, ...options });
@@ -449,7 +450,7 @@ function showLockScreen(setupMode) {
   $("lock-title").textContent = setupMode ? "Welcome to Tessellate" : "Unlock Tessellate";
   //: **The trust moment, and it used to say nothing about trust.** This is the first screen of the app and it asks for a credential; a person deciding whether to hand one over is deciding whether to believe the product, and the sentence that would persuade them ("it runs here, nothing goes out") was three screens later, after the account already existed. It is here now, along with the two facts that cost something to learn late: the length rule, which was only ever shown after a failed attempt, and that `/auth/setup` derives an encryption key from this password on the spot.
   $("lock-message").textContent = setupMode
-    ? "A notebook that runs on this machine. Your notes stay here. Only model downloads, web search and the update check use the internet."
+    ? "A notebook that runs on this computer. Your notes stay here. It goes online only when you ask: downloads, web search, update checks."
     : ""; // unlock wording is `lockFieldForPin`'s, below
   //: The setup words are the page's own (#lock-setup-note in index.html, out
   //: of the boot scripts' gzip budget), kept here before a restore's
@@ -1009,7 +1010,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/picture-name.js", "/js/undo-store.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", "/js/value-field.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
@@ -1048,15 +1049,14 @@ const LAZY_MODULES = {
   //: Tidy, the reviews with no AI (INBOX 691): tidy.js's header.
   tidy: ["/css/tidy-lazy.css", "/js/status-late.js", "/js/tidy.js", "/js/tidy-shelves.js"],
   selectionPopup: ["/js/selection-popup.js"],
-  semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: The order the `<script>` tags had, kept: every cross-file call between these three is inside a function rather than at parse time, so it is not load-bearing, but it is the order the three files' own headers describe. documents-code.js and documents-prose.js were split out of documents.js (2026-09-24) and go *before* it, and that position is load-bearing: their own top level reads nothing from documents.js, while documents.js's top-level wiring names their functions, and each file here is followed by a microtask checkpoint before the next one runs. See their headers. The other documents-*.js files (DC13) go before it likewise. The whiteboard files and d3 are the `boards` bundle (lazy-entries.js), which lists these files first.
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", "/js/picture-name.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/chat-picker.js", "/js/pick-row.js", //: The Attach picker's row, drawn synchronously by the board pickers.
+    "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
     "/css/value-field.css",
     "/js/value-field.js",
     "/css/image-edit-lazy.css",
@@ -1219,8 +1219,8 @@ const NOTE_SURFACE_IDS = new Set([
 //: the graph popup, which opens rendered rather than waiting for a click.
 function mountNoteSurfaceNow(host) {
   if (!host || !NOTE_SURFACE_IDS.has(host.id)) return Promise.resolve(null);
-  return ensureModule("library").then((ok) => {
-    if (!ok || typeof mountNoteSurface !== "function" || typeof NOTE_SURFACES !== "object") return null;
+  return pageArrives.module(host, "library").then((ok) => {
+    if (!ok || typeof mountNoteSurface !== "function") return null;
     return mountNoteSurface(host, NOTE_SURFACES[host.id]);
   });
 }

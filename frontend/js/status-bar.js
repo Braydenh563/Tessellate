@@ -43,8 +43,6 @@ function paintStatusItem(id, { icon, value, label, title, tone = "", shortcut = 
     //: it) but read: "29notes" is what a tool takes the visible text to be.
     if (value != null) button.append(" ");
     const text = document.createElement("span");
-    //: The word beside a number, which a narrow window keeps for a screen reader only (00-tokens-shell.css).
-    if (value != null) text.className = "status-word";
     text.textContent = label;
     button.appendChild(text);
   }
@@ -139,25 +137,13 @@ function renderStatusBar() {
       //: The first task's name is already the label, and the label is part
       //: of the accessible name, so the title carries only what it adds
       //: (HR10: "running: X: X"): its detail, then the ones behind it.
-      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"), "Click to open Activity"].filter(Boolean).join("\n\n"),
+      title: [[task.detail, ...backgroundTasks.slice(1).map((t) => `${t.label}${t.detail ? `, ${t.detail}` : ""}`)].filter(Boolean).join("\n"),
+        "Press to open Activity"].filter(Boolean).join("\n\n"),
     });
   }
 
-  // The palette already exists and is already on Ctrl/⌘-K; what it did not
-  // have was anywhere on screen saying so. A shortcut nobody can see is a
-  // shortcut only the person who wrote it uses.
-  const command = $("status-command");
-  const key = document.createElement("span");
-  key.className = "status-key";
-  key.textContent = shortcutHint("palette");
-  key.hidden = !key.textContent;
-  const word = document.createElement("span");
-  word.textContent = "Commands";
-  command.replaceChildren(key, word);
-  command.title = shortcutTitle("Search everything and jump anywhere", "palette");
-
-  // The popup agent, Find and the Guide work from every tab and had nothing on
-  // screen saying so. Icon-only at every width (INBOX 618): the word is clipped
+  // Commands, the popup agent, Find and the Guide work from every tab and had
+  // nothing on screen saying so. Icon-only at every width (INBOX 618): the word is clipped
   // by CSS, and names the button so a screen reader and voice control keep it.
   // The word is the scope (UX-07: "Ask" is Notes' and Chat's); who answers is in
   // the tooltip, because the Guide can be renamed in Settings.
@@ -171,7 +157,9 @@ function renderStatusBar() {
     button.setAttribute("aria-label", name);
     button.title = title;
   };
-  door($("status-agent"), "ph-strategy", "Agent", shortcutTitle("Ask the agent anything, from any tab", "askAgent"));
+  door($("status-command"), "ph-command", "Commands", shortcutTitle("Search everything and jump anywhere", "palette"));
+  const asks = $("status-agent").dataset.live === "waiting";
+  door($("status-agent"), "ph-strategy", "Agent", shortcutTitle(asks ? "The agent is waiting for your answer" : "Ask the agent anything, from any tab", "askAgent"));
   door($("status-find"), "ph-magnifying-glass", "Find", shortcutTitle("Search your notes and the app", "findAnything"));
   const guideName = typeof GUIDE_NAME === "string" ? GUIDE_NAME : "Atlas";
   door($("status-guide"), "ph-compass", "Guide", shortcutTitle(`Ask ${guideName} about this app`, "askAtlas"));
@@ -225,7 +213,7 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? "Needs a model or the Needle extra"
+      ? "Needs a model or the Needle package"
       : engine
         ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
@@ -414,8 +402,7 @@ async function refreshModelStatus() {
   //: the ⋯ sheet said "Models aren't available yet" and a picker in a
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
-    featureModelRows = modelStatus.feature_models;
-    featureModelNames = answeringNames(modelStatus);
+    featureModels.take();
   }
   syncFeatureModelSelects();
   renderAiPill();
@@ -665,7 +652,7 @@ function syncModelGatedControls(status = modelStatus) {
 const bodyNodesAdded = { hook: null, records: [], watch: [] };
 //: A board's own layers never hold a dialog, an overlay, a select or a model-gated control, and an open adds every card
 //: there: the scans below were 94 ms of a 300-item board's open at 4x CPU (L-whiteboard-180).
-new MutationObserver((all) => {
+bodyNodesAdded.observer = new MutationObserver((all) => {
   const records = all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"));
   if (!records.length) return;
   const nodes = records.every((r) => r.type === "childList") ? records : records.filter((r) => r.type === "childList");
@@ -674,7 +661,66 @@ new MutationObserver((all) => {
   bodyNodesAdded.hook?.();
   for (const each of bodyNodesAdded.records) each(nodes);
   if (modelStatus && nodes.some((r) => [...r.addedNodes].some((n) => n.querySelector?.("[data-needs-model]") || n.matches?.("[data-needs-model]")))) syncModelGatedControls();
-}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open", "data-panel-min"] });
+});
+bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "open", "data-panel-min"] });
+
+//: **The bar speaks when something changed** (L-ui-modernisation-6975): the controls that only open something are rows of
+//: one ⋯ at every width, and each press is the bar's own button, as the phone's App menu does (`PHONE_STATUS_ROWS`). CSS
+//: alone decides which are out: `[data-tuck]` with nothing to say is not drawn, and its owner says it (`data-live`, the
+//: tray's count). A row shows while its button is not drawn, so a control is in one place; switched off in Settings it is
+//: in neither.
+(() => {
+  const bar = $("status-bar");
+  const opener = $("status-more");
+  const wrap = kebabMenu.fill(opener.parentElement, [], opener.title);
+  const menu = wrap.lastElementChild;
+
+  //: The markup says which and in what group (`data-tuck`), and the shortcut a row shows (`data-tuck-keys`).
+  const tucked = () => ["talk", "open"].flatMap((group) => [...bar.querySelectorAll(`[data-tuck="${group}"]`)]).filter((button) => !button.closest(".status-slot-off, .hidden") && !button.checkVisibility());
+  const row = (button) => {
+    const { tuck: group, tuckKeys: keys } = button.dataset;
+    //: The count is the row's name ("30 notes"); its accessible name goes on to say what it counts, which the title does here.
+    const name = button.querySelector("b") ? button.textContent : button.getAttribute("aria-label");
+    return { label: `ph:${button.querySelector(".ph").classList[1].slice(3)} ${name}`, title: button.title, keys: keys && shortcutHint(keys), group, run: () => button.click() };
+  };
+  wrap.addEventListener("click", (event) => {
+    if (!opener.contains(event.target) || !menu.classList.contains("hidden")) return;
+    menu.replaceChildren();
+    kebabMenu.rows(menu, tucked().map(row));
+  }, true);
+
+  //: A tucked button pressed by its key or its row (Alt+L, t then y): out first, since its panel is placed by its box. On
+  //: the window, ahead of the popovers' own listener on the document. With no bar on screen (a phone) it opens its sheet.
+  window.addEventListener("click", (event) => {
+    const button = event.target.closest?.('[data-tuck][aria-haspopup="dialog"]');
+    if (!button || button.checkVisibility()) return;
+    button.classList.add("status-reveal");
+    if (!button.checkVisibility()) button.classList.remove("status-reveal");
+  }, true);
+
+  const sync = () => {
+    opener.classList.toggle("hidden", !tucked().length);
+    //: Out of room (`syncEdgeFade` sheds the tray and Other devices first): the ⋯ says it for them.
+    opener.classList.toggle("status-due", Boolean(bar.querySelector("[data-tuck][hidden]:is([data-live], .has-count)")));
+  };
+  //: The app's one watch (above), told of two more places: the bar's own states, and a question settled in the agent's window.
+  bodyNodesAdded.watch.push((records) => {
+    const held = document.activeElement;
+    if (records.some((r) => r.attributeName === "data-pending-act")) ActivityKit.statusItem();
+    const ours = records.filter((r) => bar.contains(r.target));
+    for (const { target, attributeName } of ours) {
+      if (!target.matches("[data-tuck]")) continue;
+      const opened = attributeName === "aria-expanded";
+      if (opened) target.classList.remove("status-reveal");
+      //: Gone back behind the ⋯ with the focus on it, or on nothing because its panel closed: the ⋯ takes it.
+      if ((held === target || (opened && held === document.body)) && !target.checkVisibility()) opener.focus({ preventScroll: true });
+    }
+    if (ours.length) sync();
+  });
+  bodyNodesAdded.observer.observe(bar, { subtree: true, attributeFilter: ["class", "hidden", "aria-expanded", "data-live"] });
+  bodyNodesAdded.observer.observe($("command-palette-overlay"), { subtree: true, attributeFilter: ["data-pending-act"] });
+  sync();
+})();
 
 //: The popup agent no longer closes with no model (row 1 above): every
 //: starter and any act the reading knows runs without one, so its field and

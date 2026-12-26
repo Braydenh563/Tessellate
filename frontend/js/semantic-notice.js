@@ -1,5 +1,5 @@
 // semantic-notice.js: the one-time question before search by meaning is
-// downloaded. Lazy (app.js `LAZY_MODULES.semanticNotice`), reached from the
+// downloaded. Lazy (lazy-entries.js `LAZY_MODULES.semanticNotice`), reached from the
 // model status poll (status.js) only when /models/status says `semantic_offer`
 // (a save wanted the model, nothing is on this computer and the question is
 // not yet answered), so the boot scripts carry a few lines of it and nothing else.
@@ -25,7 +25,7 @@
     }
     const notes =
       moved.vectors === "kept"
-        ? "Your notes keep their search data and nothing is embedded again."
+        ? "Your notes keep their search data and nothing needs reading again."
         : "Your notes are read again in the background once it is here.";
     return `The search engine moved. A one-time download of ${moved.download} from huggingface.co and pypi.org replaces the old one. ${notes} Keyword search works meanwhile.`;
   }

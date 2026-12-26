@@ -161,7 +161,7 @@ def test_ocr_media_says_so_when_a_scanned_pdf_cannot_be_drawn(ai_client, monkeyp
     monkeypatch.setattr(pdfpages, "available", lambda: False)
     response = ai_client.post(f"/media/{_pdf_upload(ai_client)}/ocr")
     assert response.status_code == 409
-    assert "PDF viewer extra" in response.json()["detail"]
+    assert "Read scanned PDFs" in response.json()["detail"]
 
 
 def test_ocr_media_still_refuses_other_files(ai_client, monkeypatch):
@@ -650,7 +650,7 @@ def test_pdf_info_without_the_extra_says_so(ai_client, monkeypatch):
     payload = ai_client.get(f"/media/pdf-info/{stored}").json()
     assert payload["available"] is False
     assert payload["pages"] == 0
-    assert "rasteriser" in payload["message"].lower() or "extras" in payload["message"].lower()
+    assert "Read scanned PDFs" in payload["message"]
 
 
 def test_pdf_info_on_an_unopenable_pdf_says_so_not_probably_a_scan(ai_client, monkeypatch):

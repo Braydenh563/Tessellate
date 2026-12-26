@@ -418,7 +418,7 @@
           const target = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
           if (target) openNotePropertiesSheet(target);
         });
-        const record = smallButton("ph:microphone Record into it", "Record, transcribe on this machine, and add the transcript under Notes", () => {
+        const record = smallButton("ph:microphone Record into it", "Record, transcribe on this computer, and add the transcript under Notes", () => {
           close();
           meetingRecordInto(entryId);
         });
@@ -1199,7 +1199,7 @@
     pushBinPairUndo(`Recorded ${length}`, `/recordings/${saved.id}`, `/recordings/${saved.id}/restore`, true, () => (typeof loadLibrary === "function" ? loadLibrary() : null));
     if (!voiceStatus?.available) {
       setMeetingState("saved");
-      meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes add-on, in Settings, Packages.`);
+      meetingSay(`Saved a ${length} recording (${meetingContainerName(saved.mime)}). Transcribing it needs the Voice notes package, in Settings, Packages.`);
       //: Stopped from the dock: the dialog is not on screen to say so.
       if (away) toastAction(`Saved “${saved.title || "Recording"}”, ${length}.`, "Open it", () => kit.openRecordings(saved.id));
       return;
@@ -1716,7 +1716,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: micAudioConstraints() });
     } catch {
-      status.textContent = "Microphone access was blocked; allow it in your browser.";
+      status.textContent = "Microphone access was blocked. Allow it in your browser.";
       return;
     }
     button.disabled = true;

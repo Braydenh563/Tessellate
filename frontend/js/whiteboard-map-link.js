@@ -107,10 +107,10 @@ async function wbMapTransplant(d, targetId, alone, { via = "drag", before = null
   //: second moved it.
   //: The outline's Tab says nothing: the row moving in is the answer.
   if (via !== "outline") toast(via === "link"
-    ? `Connected to "${wbMapLabel(target)}" as a branch.`
+    ? `Connected to “${wbMapLabel(target)}” as a branch.`
     : alone
-      ? `Moved this topic under "${wbMapLabel(target)}", its branches stayed.`
-      : `Moved this branch under "${wbMapLabel(target)}".`);
+      ? `Moved this topic under “${wbMapLabel(target)}”. Its branches stayed.`
+      : `Moved this branch under “${wbMapLabel(target)}”.`);
   return true;
 }
 
@@ -225,7 +225,7 @@ function wbMapLinkCue(source, target) {
   const el = wbInstances.query(`.wb-object[data-id="${target.id}"]`);
   el?.classList.add(plan ? "wb-map-link-cue-branch" : "wb-map-link-cue-cross");
   wbMapLinkCueState = { id: target.id, kind };
-  const name = (node) => `"${(wbMapLabel(node) || "Untitled").slice(0, 40)}"`;
+  const name = (node) => `“${(wbMapLabel(node) || "Untitled").slice(0, 40)}”`;
   wbAnnounce(plan
     ? `Release to put ${name(plan.child)} under ${name(plan.parent)}.`
     : `Release to cross-link ${name(source)} and ${name(target)}.`);
@@ -312,9 +312,22 @@ function wbMapNodeSize(d) {
 //: 31-topic map of 6 branches of 4 laid out 1927 x 1791 and fitted at 31%.
 //: Only an unsized leaf below the centre (`_leaf` is set by `wbMapIndex`);
 //: the render writes the same width (`renderWbObjects`), so the layout and the
-//: drawn box agree. 0 means the topic keeps its own width.
+//: drawn box agree. 0 means the topic keeps its own width, as one that hugs its
+//: words does: 120 less its padding broke a short name over three lines.
 wbMapNodeSize.narrow = (d) =>
-  d._leaf && d.parent_id != null && !d.data?.sized && !d.data?.collapsed && wbMapLayout() === "radial" ? 120 : 0;
+  !wbMapNodeSize.hugs(d) && d._leaf && d.parent_id != null && !d.data?.sized && !d.data?.collapsed && wbMapLayout() === "radial" ? 120 : 0;
+
+//: The width the render writes on an object: a topic on a calm map is as wide
+//: as its words, up to the sheet's own limit (`[data-look="calm"]`), unless
+//: somebody sized it; every other object is its stored width.
+wbMapNodeSize.css = (d) => {
+  if (!WB_MAP_KINDS.has(d.kind)) return `${d.width}px`;
+  const narrow = wbMapNodeSize.narrow(d);
+  if (narrow) return `${narrow}px`;
+  return wbMapNodeSize.hugs(d) ? "max-content" : `${d.width}px`;
+};
+
+wbMapNodeSize.hugs = (d) => WB_MAP_KINDS.has(d.kind) && !d.data?.sized && !d.data?.image && wbMapLevelLooks.calm();
 
 wbMapNodeSize.measured = (d) => {
   //: A branch with its own structure, standing in for its whole box while
@@ -657,6 +670,9 @@ function wbMapEdgePlusButton(parentId, childId) {
   button.dataset.child = String(childId);
   button.title = "Put a topic between these two";
   button.setAttribute("aria-label", "Put a topic between these two");
+  //: Out of the tab order (decision 49): one stop per line, 30 on a map of 30, before anything after the map. From the
+  //: keyboard it is Ctrl+Enter on the lower topic.
+  button.tabIndex = -1;
   // Placed by `wbRenderMapEdgePluses`: half the button's own 1.5rem off
   // the *line's* middle, not the anchors' (a bent line, §12.1 item 5's
   // third, no longer passes through the halfway point between its ends),

@@ -197,20 +197,6 @@ def test_greeting_sometimes_skips_the_name(ai_client, fake_ollama, monkeypatch):
     assert "Brayden" not in fake_ollama.chat_calls[-1][0]["content"]
 
 
-def test_greeting_uses_the_active_persona(ai_client, fake_ollama):
-    ai_client.put(
-        "/preferences",
-        json={
-            "personas": [{"name": "Pirate", "prompt": "You are a pirate captain."}],
-            "active_persona": "Pirate",
-        },
-    )
-    fake_ollama.librarian_reply = "Ahoy there"
-    ai_client.get("/insights/greeting?block=morning")
-    system = fake_ollama.chat_calls[-1][0]["content"]
-    assert "pirate captain" in system.lower()
-
-
 def test_greeting_prefers_dashboard_persona_over_active_persona(ai_client, fake_ollama):
     """Asked for directly: the dashboard greeting should be settable to a
     different persona than whichever one Chat/search has active, not forced

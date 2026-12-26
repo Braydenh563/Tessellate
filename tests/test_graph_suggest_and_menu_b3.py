@@ -20,7 +20,7 @@ def test_a_suggested_pair_is_named_by_its_titles() -> None:
 
 def test_link_all_counts_and_hides() -> None:
     src = frontend_text("suggestions-inbox.js")
-    assert "`ph:link Link ${sureCount} above 70%`" in src
+    assert "`ph:link Link ${sureCount} at ${Math.round(LINK_ALL_AT * 100)}% or more`" in src
     assert "linkSure.hidden = !sureCount;" in src
 
 

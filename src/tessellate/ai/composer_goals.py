@@ -35,6 +35,8 @@ _REPEATING = re.compile(
 #: "show my packing list", "what's on my groceries list": a Goals row of kind list, read before any note (L-chat-339).
 _SHOW_LIST = re.compile(
     rf"^{request_words.LIST_LEAD}(?:show(?: me)?|open|what(?:['’]?s| is) (?:on|in)|what(?:['’]?s| is) left on|read)\s+(?:my |the )?(?P<name>.+?)\s+list\W*$", re.I)
+#: The page's name in an answer: its tab's words (notes.html), which a test holds the two to.
+PAGE = "Goals and lists"
 #: Steps listed for one goal; more are counted.
 _STEPS = 12
 
@@ -73,9 +75,9 @@ def _list(ctx: Ctx, term: str = "") -> Reply:
     every = _open_goals(ctx)
     goals = [g for g in every if g.get("term") == term] if term else every
     if term and not goals:
-        return Reply(f"No open goal is set to {term} term. A goal's menu in Goals sets its term, or say “make the Learn Spanish goal {term} term”.")
+        return Reply(f"No open goal is set to {term} term. A goal's menu in {PAGE} sets its term, or say “make the Learn Spanish goal {term} term”.")
     if not goals:
-        return Reply("Every goal in Goals is achieved. The Goals tab makes a new one, or say “make a goal to …”.")
+        return Reply(f"Every goal is achieved. {PAGE} makes a new one, or say “make a goal to …”.")
     today = ctx.now.date()
     head = f"You have {realise.count_noun(len(goals), f'open {term} term goal' if term else 'open goal')}."
     lines = [f"- {_link(g)}: {_progress(g)}{_when(g.get('target_date', ''), today)}{'' if term else _term_of(g)}" for g in goals]
@@ -87,7 +89,7 @@ def _repeating(ctx: Ctx, every: str) -> Reply:
     """The open lists that repeat, each with how far this period is and how many past ones are kept."""
     rows = [g for g in ctx.goals if g.get("kind") == "list" and g.get("repeat") and not g.get("done_at") and (not every or g["repeat"] == every.lower())]
     if not rows:
-        return Reply("No list repeats yet. A list's menu in Goals sets daily, weekly or monthly, or say “make the Chores list repeat weekly”.")
+        return Reply(f"No list repeats yet. A list's menu in {PAGE} sets daily, weekly or monthly, or say “make the Chores list repeat weekly”.")
     lines = [f"- {_link(g)}: repeats {g['repeat']}, {_progress(g)} this period" + (f", {realise.count_noun(g['periods'], 'past period')} kept" if g.get("periods") else "") for g in rows]
     return Reply("\n".join([f"You have {realise.count_noun(len(rows), 'repeating list')}.", "", *lines]))
 
@@ -112,9 +114,9 @@ def _one(goal: dict, today: date) -> Reply:
         return Reply(f"{_link(goal)} is achieved.")
     left = [i["text"] for i in goal.get("items", []) if not i.get("done")]
     if not p.get("total"):
-        return Reply(head + " Add steps in Goals, or say “add a step to " + goal["title"] + "”.")
+        return Reply(head + f" Add steps in {PAGE}, or say “add a step to {goal['title']}”.")
     if not left:
-        return Reply(head + " Every step is ticked; mark it achieved in Goals.")
+        return Reply(head + f" Every step is ticked; mark it achieved in {PAGE}.")
     more = [f"and {len(left) - _STEPS} more."] if len(left) > _STEPS else []
     return Reply("\n".join([head, "", "Left to do:", *[f"- {t}" for t in left[:_STEPS]], *more]))
 

@@ -40,7 +40,7 @@
 .link-card-words > .link-card-host > span {
   white-space: nowrap;
 }
-.link-card-words > .link-card-host > span:not(:first-child)::before {
+.link-card-words > .link-card-host > span:nth-child(n + 2)::before {
   content: "\00b7";
   margin-inline: var(--space-2);
 }
@@ -81,7 +81,8 @@
   gap: var(--space-1);
   white-space: normal;
 }
-.cm-md-link-card > :is(.link-card, .link-card-row) {
+.cm-md-link-card > .link-card,
+.cm-md-link-card > .link-card-row {
   flex: 1;
   margin: 0;
   min-inline-size: 0;

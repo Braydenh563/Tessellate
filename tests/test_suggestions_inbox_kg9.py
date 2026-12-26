@@ -18,6 +18,7 @@ from pathlib import Path
 from tessellate.ai import learning
 from tessellate.ai.inbox import EntityFacts, LinkFacts, merge_candidates, type_candidates
 from tessellate.core import deps
+from tests.test_category_colour import _alembic_head
 
 
 def _ents(*rows):
@@ -293,16 +294,6 @@ def test_the_migration_adds_the_entity_columns_over_the_auto_migrator(tmp_path):
         assert conn.execute("SELECT version_num FROM alembic_version").fetchall() == [(_alembic_head(),)]
     finally:
         conn.close()
-
-
-def _alembic_head() -> str:
-    from alembic.config import Config
-    from alembic.script import ScriptDirectory
-
-    root = Path(__file__).resolve().parents[1]
-    config = Config(str(root / "alembic.ini"))
-    config.set_main_option("script_location", str(root / "migrations"))
-    return ScriptDirectory.from_config(config).get_current_head()
 
 
 # Settings, Data: forgetting every dismissed suggestion, and taking the forgetting back

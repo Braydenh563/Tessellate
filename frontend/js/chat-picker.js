@@ -1,6 +1,6 @@
 // chat-picker.js: the Attach panel under the message box: its sources (notes, documents, files, pictures, maps), its keys
 // and its opening. Out of chat-attach.js (the boot gzip budget): nothing here runs before a person opens the panel. The
-// board's note picker draws from the same table, so every bundle that names pick-row.js names this file after it.
+// board's note picker draws from the same table, so every bundle that draws those rows (pick-row.js) names this file too.
 
 (() => {
   //: Fetched once per opening (`openNotePicker` empties it) and per source, not
@@ -133,7 +133,7 @@
         //: URL: the bytes are already on the server.
         add: (row) => {
           if (row.store === "file") return attachLibraryFile(row.id, name(row));
-          if (attachedImages.length >= 4) return false;
+          if (attachedImages.length >= attachImageFiles.most) return false;
           attachedImages.push({ id: row.id, url: row.url || `/media/${row.filename}`, name: name(row) });
           renderImageAttachments();
           return true;

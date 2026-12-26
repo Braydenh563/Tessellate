@@ -11,7 +11,7 @@
 //: parsed line; a line that does not parse is logged and skipped, so one bad frame cannot lose an answer
 //: that is half written. `idleMs` rejects with `idleMessage` when nothing at all arrives for that long
 //: (a stalled backend has nothing else to catch it) and cancels the fetch.
-api.ndjson = async (response, onEvent, { idleMs = 0, idleMessage = "The stream stopped responding.", label = "Stream" } = {}) => {
+api.ndjson = async (response, onEvent, { idleMs = 0, idleMessage = "The answer stopped arriving. Try again.", label = "Stream" } = {}) => {
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffered = "";

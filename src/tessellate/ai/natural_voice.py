@@ -18,16 +18,15 @@ as its transcript lines, so a line seeks the audio like any recording's.
 from __future__ import annotations
 
 import importlib.util
-import io
 import logging
 import os
 import re
 import threading
-import wave
 from collections.abc import Callable
 from pathlib import Path
 
 from tessellate.core import extras
+from tessellate.core.recording_trim import wav_bytes
 from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.natural_voice")
@@ -164,17 +163,7 @@ def render(
         at += length + PAUSE_MS
         if progress is not None:
             progress(index + 1, len(lines))
-    return _wav(b"".join(pcm), rate), segments
-
-
-def _wav(pcm: bytes, rate: int) -> bytes:
-    out = io.BytesIO()
-    with wave.open(out, "wb") as target:
-        target.setnchannels(1)
-        target.setsampwidth(2)
-        target.setframerate(rate)
-        target.writeframes(pcm)
-    return out.getvalue()
+    return wav_bytes(rate, b"".join(pcm)), segments
 
 
 def speak(text: str) -> bytes:

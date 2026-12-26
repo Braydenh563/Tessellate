@@ -36,6 +36,27 @@ CANVAS_TOPICS: list[dict] = [
         "badge": {"label": "Graph", "tab": "graph"},
     },
     {
+        #: L-graph-2803: the graph's two 3D views, the Galaxy and the Brain.
+        "id": "graph-3d-views",
+        "keywords": (
+            "3d graph", "3d view of my notes", "3d map", "galaxy layout", "brain layout", "notes as a galaxy", "notes on a brain", "brain view",
+            "turn the graph round", "orbits on the graph", "tour of the graph", "take a tour of my notes", "galaxy view",
+        ),
+        "body": (
+            "Galaxy and Brain show your notes in 3D, under Layout on the Graph tab.\n"
+            "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
+            "- Orbits, in Options, puts the newest notes in the middle instead.\n"
+            "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
+            "## Move about\n- Drag to turn it, and use the wheel or two fingers to zoom. The arrow keys go from note to note.\n"
+            "- Point at a note to light its links and see its card. Press it to read it.\n"
+            "- Search, the legend, filters and colours work as on the other layouts.\n"
+            "## Tour\n- Take a tour, in the graph's ⋯ menu, visits the best-linked notes one by one.\n"
+            "## Good to know\n- With reduced motion or Performance mode nothing glides or turns by itself.\n"
+            "- A screen reader gets the map as a list. The Galaxy and brain screensaver shows the same shapes without a word."
+        ),
+        "badge": {"label": "Graph", "tab": "graph"},
+    },
+    {
         #: L-graph-105: the three gestures were in no help; the controls topic had no room for them (here: the front file is at its cap).
         "id": "graph-select",
         "keywords": (
@@ -44,7 +65,7 @@ CANVAS_TOPICS: list[dict] = [
         ),
         "body": (
             "Select several notes on the graph, then act on them all.\n"
-            "## Three ways\n- Three ways on the Graph: Shift-click each one (again lets it go), or Shift-drag on empty map to draw a box.\n"
+            "## Three ways\n- Shift-click each one (again lets it go), or Shift-drag on empty map to draw a box.\n"
             "- Or on touch hold empty map, then drag a box, or add notes with a tap once one is selected; or on the keys, Shift+Space on each note.\n"
             "- In Treemap and Tessellation a category's name bar selects all its notes.\n"
             "## The bar\n- A bar at the map's foot offers Pin, Unpin, Tag, Link together, Link to one, Unlink and Mind map; on a phone some are in its menu.\n"
@@ -114,7 +135,7 @@ CANVAS_TOPICS: list[dict] = [
             "- The topic's menu offers the fix as one Undo step. It is checked on this computer.\n"
             "- The map makes room for all three when it is laid out, and the exports keep them.\n"
             "## Stamps\n- Stamps, in the topic's menu, adds a vote, heart, star, agree, question or hot, with a count after the labels.\n"
-            "- Press a stamp on the topic to add yours, and press it again takes yours back.\n"
+            "- Press a stamp on the topic to add yours, or again to take it back.\n"
             "- Each stamp's three-dot menu has Remove one and Clear all, and Undo brings either back.\n"
             "- Clear the stamps, in the topic's menu, takes them all off."
         ),
@@ -164,11 +185,11 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "Tag items, collapse or stack frames, and find within one.\n"
             "## Tags\n- Select a shape, drawing, connector or object and type words in the Format panel's Data tab.\n"
-            "- Enter adds, a comma adds several, and you press a tag to remove it. {keys:palette}, Edit tags does too.\n"
+            "- Enter adds, a comma adds several, press a tag to remove it. {keys:palette}, Edit tags does too.\n"
             "- In the find bar (Ctrl+F) the tag list shows only one tag and dims everything without it; closing the bar clears it.\n"
             "## Frames\n- A frame's Collapsed switch in the Format panel, or {keys:palette}, Collapse this frame, folds it to its title bar.\n"
             "- It hides what it holds and shows a count. Expand puts it back, and export and presenting skip hidden items.\n"
-            "- A frame outlines while you carry an item over it.\n"
+            "- A frame is outlined while you carry an item over it.\n"
             "- Padding is the space between a box's edge and its words, or a frame's edge and its contents, in pixels.\n"
             "- Stack makes a frame a lane: its contents stay in one column, 16 pixels apart (or its Padding).\n"
             "- Add, move or resize something inside and the column closes up and the frame grows, as one Undo step.\n"
@@ -227,8 +248,8 @@ CANVAS_TOPICS: list[dict] = [
             "## Make\n- Press N, T or F to hold the Sticky note, Text or Frame tool, then Enter to drop one in the middle.\n"
             "- Insert, Sticky note does too.\n"
             "- Ctrl+Alt+Y (or {keys:palette}, Repeat last move, turn or resize) does the last move, turn or resize again to what is selected now.\n"
-            "- The first time you hold each tool a one-line hint says what it does; it shows once per tool on this device.\n"
-            "## Write\n- Tab walks the items. Enter on a selected text box or sticky puts the caret at the end of its words.\n"
+            "- The first time you hold each tool on this device, a one-line hint says what it does.\n"
+            "## Write\n- Tab walks the items. Enter on a selected text box or sticky puts the cursor at the end of its words.\n"
             "- Enter or typing a letter or digit writes in a selected shape. Press Escape first to use a tool key.\n"
             "- Escape leaves the words."
         ),
@@ -347,7 +368,7 @@ CANVAS_TOPICS: list[dict] = [
             "diagram fill", "diagram opacity", "solid diagram boxes",
         ),
         "body": (
-            "A live Mermaid diagram on a board: Insert, Diagram, Diagram builder... opens the block editor on a sample; Done places it at its drawing's shape.\n"
+            "A live Mermaid diagram on a board: Insert, Diagram, Diagram builder... opens the block editor on a sample; Done places it, shaped to its drawing.\n"
             "## Make and edit\n- It is any Mermaid diagram (flowchart, sequence, class, state, Gantt, pie and the rest), drawn as a note draws it and redrawn with the theme.\n"
             "- Select it, and the Format panel's Style tab sets Fill colour, Fill opacity and Line opacity.\n"
             "- Both opacities run 0 to 100, where 100 is solid, and the boxes redraw.\n"
@@ -398,7 +419,7 @@ CANVAS_TOPICS: list[dict] = [
         "body": (
             "Edit a diagram as blocks.\n"
             "## Choose the view\n- Picture opens first, blocks at its left.\n"
-            "- List gives the blocks list the room instead; Source and Split show text; Ctrl+Z undoes either.\n"
+            "- List gives the blocks list the room instead. Source and Split show text. Ctrl+Z undoes either.\n"
             "- A divider sizes the blocks and the picture (drag or arrows; Shift for more).\n"
             "- Direction (a menu) turns the flow (... on a phone).\n"
             "- The corner bar zooms (Zoom in, Zoom out, Fit), as do Ctrl+wheel and pinch. Shift+arrow keys pan.\n"
@@ -421,9 +442,8 @@ CANVAS_TOPICS: list[dict] = [
             "- Alt+Up and Alt+Down reorder, Alt+Right nests, Alt+Left lifts.\n"
             "## Suggestions\n- Suggest (... on a phone) starts one: Templates (then Use this template), From my notes, Describe it.\n"
             "- Describe it is dimmed with no model.\n"
-            "- A blank diagram takes it whole. Else ghosts arrive: Tab takes one, Shift+Tab lets it go.\n"
+            "- A blank diagram takes it whole. Others get ghosts: Tab takes one, Shift+Tab lets it go.\n"
             "- Enter adds those taken, Escape drops them, Ctrl+Z undoes the whole addition.\n"
-            "- More: next topic."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -444,10 +464,10 @@ CANVAS_TOPICS: list[dict] = [
             "- The line can be arrow, line, dotted, thick or Both ways.\n"
             "- With two or more blocks picked, the bar also has Colour (K) and Connect, which draws an arrow from the first picked to the second.\n"
             "- On a phone, once there is an arrow (another kind: a block), Blocks list opens the list as a sheet.\n"
-            "## The picture\n- Fit stops at readable text (11 px) and the picture scrolls past it.\n"
+            "## The picture\n- Fit stops at readable text and the picture scrolls past it.\n"
             "- In the picture an arrow key picks the box that way, reading aloud its name and arrows, and Shift with an arrow moves the picture.\n"
             "- A tall chart in a wide pane offers Turn it sideways once. Direction is a menu of Down, Right, Up and Left.\n"
-            "- Shift turns back. [ and ] fold the list and the picture to a rail.\n"
+            "- Shift+press turns back. [ and ] fold the list and the picture to a rail.\n"
             "- On the picture, Enter names the picked box, Shift+Enter adds a joined box and Alt+Enter a sister.\n"
             "- Ctrl+D copies, Ctrl+A picks all, Delete removes and Ctrl+F or / finds by name.\n"
             "- Double press empty space: a new box.\n"
@@ -456,7 +476,7 @@ CANVAS_TOPICS: list[dict] = [
             "- Ctrl+Space lists words; Enter takes one.\n"
             "- In the bar Left and Right walk the buttons; the ... menu has Look, Save as and Copy as.\n"
             "- New diagram's Title names the document Done makes.\n"
-            "- If left blank, it is the kind and first label, such as Flowchart: Start, with (2) after a taken name."
+            "- Left blank, it is the kind and first label, such as Flowchart: Start, with (2) after a taken name."
         ),
         "badge": {"label": "Documents", "tab": "documents"},
     },
@@ -488,11 +508,11 @@ CANVAS_TOPICS: list[dict] = [
             "## Choose the kind\n- Kind, in the Title row (first in the toolbar elsewhere), is a menu of Flowchart, Sequence, Mind map and Timeline, each with a small picture.\n"
             "- One starts an empty diagram of that kind.\n"
             "- The source's first word says the kind, and the bar offers its blocks.\n"
-            "- Box this block (its ... menu) or Box them (picked blocks) adds a group round.\n"
+            "- Box this block (its ... menu) or Box them (picked blocks) groups them.\n"
             "## Blocks by kind\n- A mind map has a branch and a leaf (B and N) under its centre. A second Branch in a row sits beside it.\n"
             "- A timeline has a section, a period and an event (S, P and E), events inside their period.\n"
             "- Sequence: actor, participant, message, reply, async, lost, note, loop, alt, opt, parallel, critical and break (A, P, M, R, Y, X, T, L, G, O, U, C and B).\n"
-            "- A first message adds its two participants, an alt its else, a parallel its and.\n"
+            "- A first message adds its two participants, an alt its “else”, a parallel its “and”.\n"
             "## Edit parts\n- The pane works as a flowchart's: drag a block to move or nest it, double-click a name, the ... menu, arrows, Enter, Delete, Alt+arrows, Ctrl+Z.\n"
             "- On a sequence, mind map or timeline picture a press picks a part, a double press, Enter or F2 renames it.\n"
             "- Delete removes it and Alt+Up or Down moves it. A mind map or timeline part dragged onto another lands before, after or in it.\n"

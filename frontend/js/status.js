@@ -908,7 +908,7 @@ function toastStack(box, change) {
       shift = dy;
       t.animate([{ translate: `0 ${dy}px` }, { translate: "0 0" }], { duration: ms, easing: ease });
     }
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const rem = prefs.rootPx();
     const step = (parseFloat(cs.getPropertyValue("--space-4")) || 1) * rem * (top ? -1 : 1);
     for (const t of box.children) {
       if (was.has(t) || t.toastTop === null) continue;
@@ -1167,7 +1167,7 @@ function plainHttpError(status, detail, fallback = "") {
   if (status === 404) return "That could not be found. It may have been deleted.";
   if (status === 400 || status === 405 || status === 422) return "That was not accepted. Try again.";
   if (status === 403) return "That is not allowed.";
-  if (status >= 500) return "Something went wrong inside Tessellate. Try again; if it keeps happening, Settings, Logs has the details.";
+  if (status >= 500) return "Tessellate hit an error of its own. Try again. If it keeps happening, Settings, Logs has the details.";
   return "That did not work. Try again.";
 }
 
@@ -1312,6 +1312,10 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   toastStack(box, () => box.appendChild(note));
 }
 toast.refused = new Set();
+//: A change the server refused that nothing caught is still said: a press that does nothing reads as done. A read is not: nobody asked.
+window.addEventListener("unhandledrejection", ({ reason: error }) => {
+  if (error?.write) toast(error.message, true);
+});
 //: What a notice was `about` has worked since, or is no longer so: it goes (L-general-3232).
 toast.over = (about) => {
   for (const note of document.querySelectorAll(".toast")) if (note.about === about) dismissToast(note);
@@ -1443,6 +1447,11 @@ function watchBackups(wait = 120000) {
 }
 
 watchBackups.say = (check) => {
+  //: Once for each start that mended it, not once a page: `at` names the start.
+  if (check?.index_mended && prefs.get("indexMendedAt") !== check.at) {
+    prefs.set("indexMendedAt", check.at);
+    toast(check.index_mended);
+  }
   //: `stale_backup`: the daily backup keeps failing and the last good one is old (core/daily_backup.py).
   const words = check?.ok === false ? integrityWords() : check?.stale_backup;
   if (!words || words === watchBackups.said) return; // said once a page, then only when the days move on

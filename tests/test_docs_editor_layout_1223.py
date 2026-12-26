@@ -6,11 +6,9 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
-import pytest
+from tests.test_doc_sections import _node
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -26,15 +24,6 @@ def _function(source: str, name: str) -> str:
     """One function of a file whose functions are indented two spaces."""
     start = source.index(f"  function {name}(")
     return source[start : source.index("\n  }\n", start) + 4]
-
-
-def _node(script: str):
-    node = shutil.which("node")
-    if not node:  # pragma: no cover - node is in the sandbox and in CI
-        pytest.skip("node is not available")
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=60, check=False)
-    assert out.returncode == 0, out.stderr
-    return json.loads(out.stdout)
 
 
 def test_the_same_finding_in_many_places_is_one_run():
@@ -55,7 +44,7 @@ class Event {}
 const box = { value: "very very a very very b", dispatchEvent() {} };
 let steps = 0;
 const docSurface = () => box, docUndoBreak = () => (steps += 1);
-const toast = () => {}, voiceLine = () => "", markDocDirty = () => {}, renderDocProse = () => {};
+const toast = () => {}, voiceLine = () => "", chordLabel = (keys) => keys, markDocDirty = () => {}, renderDocProse = () => {};
 """
     apply = _function(_js("documents-prose-check.js"), "docProseApply")
     finds = [{"start": s, "end": s + 9, "text": "very very", "replacement": "very"} for s in (0, 12)]

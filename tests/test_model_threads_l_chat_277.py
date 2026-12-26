@@ -8,18 +8,9 @@ joined notes sends none."""
 
 from __future__ import annotations
 
-import json
 
 from tessellate.entry import manager
-
-
-def _ask(client, question):
-    events = []
-    with client.stream("POST", "/chat/stream", json={"question": question, "notes_only": True}) as r:
-        for line in r.iter_lines():
-            if line.strip():
-                events.append(json.loads(line))
-    return events
+from tests.test_chat_ask_support_w1 import _ask
 
 
 def _support(events):

@@ -56,18 +56,18 @@
     item.dataset.find = `${model.value} ${model.label}`.toLowerCase();
     const row = richPickerRow({
       icon: model.icon,
-      label: model.value ? shortModelName(model.value) : model.label,
+      label: model.fixed ? model.label : shortModelName(model.value),
       tag: "button",
       className: "mm-option",
     });
     row.dataset.value = model.value;
-    row.title = model.value || model.label;
+    row.title = model.fixed ? model.label : model.value;
     row.addEventListener("click", (event) => {
       event.stopPropagation();
       model.row.click();
     });
     item.append(row);
-    if (model.value) item.append(modelMenuPin(model, state));
+    if (!model.fixed) item.append(modelMenuPin(model, state));
     return item;
   }
 
@@ -169,10 +169,27 @@
     if (box) refitOpenMenu(box);
   }
 
+  //: The way to a model when no server answers: an action under the choices, never a choice (no `data-value`, so nothing marks it chosen).
+  function modelMenuConnect() {
+    const connect = document.createElement("button");
+    connect.type = "button";
+    connect.className = "menu-item mm-connect";
+    setLabel(connect, "ph:plugs Connect a model");
+    connect.addEventListener("click", (event) => {
+      event.stopPropagation();
+      closeActionMenus();
+      openSettingsModal("models");
+    });
+    return connect;
+  }
+
   function modelMenuRender(state) {
     const parts = [];
     const byValue = new Map(state.models.map((model) => [model.value, model]));
-    if (state.fallback) parts.push(modelMenuItem({ ...state.fallback, icon: "circle-dashed" }, state));
+    for (const choice of state.fixed) {
+      const icon = choice.value === featureModels.follow.composer ? "notebook" : "circle-dashed";
+      parts.push(modelMenuItem({ ...choice, icon, fixed: true }, state));
+    }
     const pinned = state.pins.map((name) => byValue.get(name)).filter(Boolean);
     const recent = state.recent
       .filter((name) => !state.pins.includes(name))
@@ -195,13 +212,14 @@
     }
     state.groups = groups.size;
     for (const { source, models } of groups.values()) parts.push(modelMenuGroup(source, models, state));
+    if (modelStatus?.ollama_running === false) parts.push(modelMenuConnect());
     state.body.replaceChildren(...parts, state.empty);
     applyModelQuery(state);
   }
 
   //: The rows an arrow can land on, in the order the eye reads them.
   function modelMenuStops(menu) {
-    return [...menu.querySelectorAll(".mm-search-input, .mm-group-head, .mm-option")].filter((el) => el.getClientRects().length);
+    return [...menu.querySelectorAll(".mm-search-input, .mm-group-head, .mm-option, .mm-connect")].filter((el) => el.getClientRects().length);
   }
 
   //: Arrows, Home and End walk the stops; the search keeps its own Home and End.
@@ -272,30 +290,23 @@
     //: No model to search (a stand-in and sentinels): the plain list says it, with a way to connect one.
     menu.classList.toggle("model-menu", rows.some((row) => row.dataset.value && !row.dataset.value.startsWith("__")));
     if (!menu.classList.contains("model-menu")) {
-      if (modelStatus?.ollama_running === false && rows.length === 1) {
-        const connect = rows[0].cloneNode();
-        connect.classList.remove("is-chosen");
-        connect.removeAttribute("aria-selected");
-        connect.textContent = "Connect a model";
-        connect.addEventListener("click", () => {
-          closeActionMenus();
-          openSettingsModal("models");
-        });
-        menu.append(connect);
-      }
+      if (modelStatus?.ollama_running === false) menu.append(modelMenuConnect());
       return;
     }
     const fresh = menu.classList.contains("hidden");
     const kept = fresh ? "" : menu._modelQuery || "";
+    //: "As in Settings" and "Composer, no model" stand above the models and are never one of them.
+    const isFixed = (choice) => !choice.value || choice.value.startsWith("__");
+    const read = rows.map((row) => ({ value: row.dataset.value, label: row.textContent, row }));
     const state = {
-      models: rows.filter((row) => row.dataset.value !== "").map((row) => ({ value: row.dataset.value, label: row.textContent, row })),
-      fallback: rows.filter((row) => row.dataset.value === "").map((row) => ({ value: "", label: row.textContent, row }))[0],
+      models: read.filter((choice) => !isFixed(choice)),
+      fixed: read.filter(isFixed),
       pins: modelMenuList(MODEL_PINS_KEY),
       recent: modelMenuList(MODEL_RECENT_KEY),
       chosen: select.value,
       groups: 1,
     };
-    if (!state.recent.length && state.chosen) state.recent = [state.chosen];
+    if (!state.recent.length && state.models.some((model) => model.value === state.chosen)) state.recent = [state.chosen];
     state.empty = document.createElement("div");
     state.empty.className = "mm-empty hidden";
     state.empty.setAttribute("role", "status");
@@ -326,7 +337,7 @@
   }
 
   function modelMenuRemember(value) {
-    if (!value) return;
+    if (!value || value.startsWith("__")) return;
     modelMenuSave(MODEL_RECENT_KEY, [value, ...modelMenuList(MODEL_RECENT_KEY).filter((name) => name !== value)].slice(0, 8));
   }
 

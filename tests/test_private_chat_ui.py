@@ -65,7 +65,11 @@ def test_a_private_turn_writes_nothing_and_says_so_to_the_server():
     # the send-time row, the long turn's checkpoints and the finished turn's save
     assert "if (convRef.id === null && !convRef.private) chatSendTurn.stage.checkpointTurn(t);" in send
     assert "if (t.checkpointInFlight || t.convRef.private) return t.checkpointRun;" in send
-    assert re.search(r"if \(convRef\.private\) \{\s*\} else if \(convRef\.id === null\) \{\s*const created = await apiJson\(\"/conversations\"", send)
+    # a private turn is kept in the page's memory alone, for Copy chat: no request and no browser store
+    kept = re.search(r"^( *)keepInMemory\(t, turnRecord, payload\) \{\n(.*?)\n\1\},$", js, re.M | re.S)[2]
+    assert "kept: { ...payload" in kept
+    assert not re.search(r"api|fetch|[sS]torage|indexedDB|caches", kept)
+    assert re.search(r"if \(convRef\.private\) \{\s*Kit\.chatSendTurn\.stage\.keepInMemory\(t, turnRecord, payload\);\s*\} else if \(convRef\.id === null\) \{\s*const created = await apiJson\(\"/conversations\"", send)
     # and the flag goes on the wire
     assert "isPrivate: convRef.private," in send
     assert "if (isPrivate) body.private = true;" in js

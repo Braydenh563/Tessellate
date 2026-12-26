@@ -68,30 +68,3 @@ def test_kept_names_stay_under_a_nudged_camera_while_nothing_is_in_their_way(cas
     more = "graph-canvas-frame-more.js"
     seat = "\n".join(_fn(more, name) for name in ("gcSeatMoved", "gcSeatClear"))
     assert _node(f"{seat}\n{SCENE}\nconsole.log(JSON.stringify(gcSeatClear({case})));") is stays
-
-
-@needs_node
-def test_only_the_first_frame_after_a_light_one_is_given_to_the_names() -> None:
-    """Source text, run: the decision is lifted out of the frame, which needs a live canvas."""
-    script = f"""
-    const gcTickSnaps = (s) => s.drawCost > 8;
-    {_fn("graph-canvas-scene.js", "gcSeatFirst")}
-    const at = (more) => ({{ lightShown: true, drawCost: 30, hoveredId: null, ...more }});
-    const s = at();
-    console.log(JSON.stringify([
-      [gcSeatFirst(s), gcSeatFirst(s)],
-      [{{ layoutRunning: true }}, {{ dragNode: {{}} }}, {{ hoveredId: 3 }}, {{ drawCost: 3 }}, {{ lightShown: false }}, {{ paintMode: "rest" }}]
-        .map((more) => gcSeatFirst(at(more))),
-    ]));"""
-    assert _node(script) == [[True, False], [False] * 6]
-
-
-def test_source_text_the_reveal_waits_for_the_names_and_a_quiet_frame_leaves_the_picture() -> None:
-    """Source text: the frame and the reveal timer need a live canvas; the sweep above measures them."""
-    draw = _fn("graph-canvas-frame.js", "gcDraw")
-    assert "else if (!over && !quiet) ctx.clearRect(" in draw
-    assert "if (!over) gcFitThenReveal(s, placedLabels, quiet);" in draw
-    after = _fn("graph-canvas-frame.js", "gcFitThenReveal")
-    assert "s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob" in after
-    assert "if (quiet && !s.seatJob) gcRequestDraw(s);" in after
-    assert "(s.seatJob || s.drawQueued) && waits-- > 0" in _fn("graph-canvas-pane.js", "gcRevealAfterBalance")

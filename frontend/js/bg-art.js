@@ -45,9 +45,10 @@
 //
 // Colour comes from the accent (`ctx.baseHue`) and a few hue offsets from
 // it, never a fixed palette, so a palette or accent change repaints the art
-// in the new colour. Dark mode adds light ("lighter" compositing, luminous
-// marks); light mode lays down ink (mid lightness, more saturation), since
-// the art sits at `--bg-art-opacity` over a near-white page.
+// in the new colour. Dark mode paints luminous marks; light mode lays down ink
+// (mid lightness, more saturation), since the art sits at `--bg-art-opacity`
+// over a near-white page. Nothing is composited as added light ("lighter"):
+// a sum goes past the colours the rule for quiet text allowed.
 
 // --- shared helpers -------------------------------------------------------------
 
@@ -70,11 +71,28 @@
   window.BgArtKit = window.BgArtKit || { state: {} };
   const kit = window.BgArtKit;
   kit.state.bgLumCap = 0;
+  kit.state.bgHolds = null; // the run's rule for quiet text (`holds`, bg-art-scenes.js), in either theme
   let bgLumFloor = 0;
 
   // `bgLuma` is settings.js's (boot code needs it for the accent contrast).
 
   function bgCapRgb(rgb) {
+    const shaded = bgShadeRgb(rgb);
+    const holds = kit.state.bgHolds;
+    if (!holds || holds(shaded)) return shaded;
+    // Toward black or white by the least that holds, so the hue stays.
+    const mixed = (k) => shaded.map((v) => (holds.to ? Math.ceil(v + (holds.to - v) * k) : Math.floor(v * (1 - k))));
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const m = (lo + hi) / 2;
+      if (holds(mixed(m))) hi = m;
+      else lo = m;
+    }
+    return mixed(hi);
+  }
+
+  // The style's own cap and floor (its look), before the rule above.
+  function bgShadeRgb(rgb) {
     if (kit.state.bgLumCap) {
       const y = bgLuma(rgb);
       if (y > kit.state.bgLumCap) {
@@ -100,7 +118,7 @@
   function bgHsla(h, s, l, a) {
     const hue = ((h % 360) + 360) % 360;
     const al = Math.max(0, Math.min(1, a)).toFixed(3);
-    if (kit.state.bgLumCap || bgLumFloor) {
+    if (kit.state.bgLumCap || bgLumFloor || kit.state.bgHolds) {
       const [r, g, b] = bgHslToRgb(hue, s, l);
       return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${al})`;
     }
@@ -221,7 +239,8 @@
       };
       r = f(2 + r6); g = f(r6); b = f(r6 - 2);
     }
-    return `rgba(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)},${a})`;
+    const [R, G, B] = bgCapRgb([Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)]);
+    return `rgba(${Math.round(R)},${Math.round(G)},${Math.round(B)},${a})`;
   }
 
   // HSL (degrees, percent, percent) to RGB in 0..255, for the styles that
@@ -627,7 +646,6 @@
           if (r1 >= r0) g.putImageData(img, 0, 0, 0, r0, bw, r1 - r0 + 1);
           // Motes: at a fifth of the density each is about one soft backing
           // pixel, a speck of light rather than a hard dot.
-          g.globalCompositeOperation = ctx.dark ? "lighter" : "source-over";
           let lastHue = -1;
           for (let i = 0; i < n; i++) {
             const z = mz[i];
@@ -642,7 +660,6 @@
             g.fillRect(mx[i] - s / 2, my[i] - s / 2, s, s);
           }
           g.globalAlpha = 1;
-          g.globalCompositeOperation = "source-over";
         },
       };
     },
@@ -751,11 +768,11 @@
             g.beginPath(); g.arc(r, r, r * 0.97, 0, Math.PI * 2); g.fill();
             const hx = r * 0.62, hy = r * 0.56;
             const spec = g.createRadialGradient(hx, hy, 0, hx, hy, r * 0.32);
-            spec.addColorStop(0, `rgba(255,255,255,${ctx.dark ? 0.7 : 0.9})`);
-            spec.addColorStop(1, "rgba(255,255,255,0)");
+            spec.addColorStop(0, bgHsla(0, 0, 100, ctx.dark ? 0.7 : 0.9));
+            spec.addColorStop(1, bgHsla(0, 0, 100, 0));
             g.fillStyle = spec;
             g.beginPath(); g.arc(hx, hy, r * 0.32, 0, Math.PI * 2); g.fill();
-            g.strokeStyle = `rgba(255,255,255,${ctx.dark ? 0.28 : 0.5})`;
+            g.strokeStyle = bgHsla(0, 0, 100, ctx.dark ? 0.28 : 0.5);
             g.lineWidth = r * 0.04;
             g.beginPath(); g.arc(r, r, r * 0.8, Math.PI * 0.15, Math.PI * 0.45); g.stroke();
           });
@@ -1247,6 +1264,10 @@
     const again = () => { if (looping) raf = requestAnimationFrame(tick); };
     function tick(now) {
       if (!looping) return;
+      //: The frames of a page that is arriving are the page's (`uiSettlingUntil`, set by `switchTab`), as with the companion: a
+      //: draw among them waited on the page's own paint, up to 154ms at 4x CPU. It goes on from the picture it held.
+      const settling = (window.uiSettlingUntil || 0) - performance.now();
+      if (settling > 0) return void (wait = setTimeout(again, settling));
       // A style may ask for fewer (the mesh moves too slowly to need more than fifteen), never more.
       const interval = 1000 / Math.min(style.fps || 30, bgArtFrameRate());
       if (!last || now - last >= interval - 12) {
@@ -1268,6 +1289,12 @@
   //: A place takes a while the first time (its code, its shaders): its card says so meanwhile (settings-appearance.js).
   const bgArtLoading = (style, entry) => document.dispatchEvent(new CustomEvent("bg-art-loading", { detail: entry?.dom ? style : "" }));
 
+  //: The rule for quiet text, held for the run and not only while a style is set up: mycelium makes colours as it
+  //: regrows, and two of its canvases lie over each other while it does.
+  function bgArtHold(style) {
+    kit.state.bgHolds = style ? kit.holds?.(style.twin ? 2 : 1) || null : null;
+  }
+
   // Mount one style. `o`: { style, dark, accent, density, seedText, still,
   // requested (Movement is explicitly "Moving"), restart }.
   function bgArtRun(o) {
@@ -1280,6 +1307,7 @@
     bgArtLoading(o.style, entry);
 
     if (entry.dom) {
+      bgArtHold(null); // a scene has its own tone pass
       const layer = document.createElement("div");
       layer.id = "bg-art-layer";
       layer.className = "bg-art-canvas bg-art-layer";
@@ -1303,6 +1331,7 @@
     let surface = null;
     const shim = {};
     const style = entry(shim, ctx);
+    bgArtHold(style);
     const pd = Math.min(style.pixelDensity || 1, 1, window.devicePixelRatio || 1);
     surface = bgArtSurface(pd, Math.min(style.pixelDensityY || pd, pd));
     Object.assign(shim, surface);
@@ -1444,6 +1473,8 @@
     const surface = bgArtSurface(pd, Math.min(style.pixelDensityY || pd, pd), target.width * 3, target.height * 3);
     Object.assign(shim, surface);
     shim.twin = null;
+    const running = kit.state.bgHolds;
+    kit.state.bgHolds = null; // no words are over a card
     kit.state.bgLumCap = o.dark ? style.darkCap || 0 : 0;
     bgLumFloor = o.dark ? 0 : style.lightFloor || 0;
     try {
@@ -1451,6 +1482,7 @@
     } finally {
       kit.state.bgLumCap = 0;
       bgLumFloor = 0;
+      kit.state.bgHolds = running;
     }
     const g = surface.drawingContext;
     if (style.background === "wash") {

@@ -442,7 +442,7 @@ def _continue_quiz(ctx: Ctx) -> Reply | None:
     if place is None:
         return Reply(pick(ctx.seed, "changed", (
             "Your notes changed since that question, so I have lost my place. Ask me to quiz you again and I will start fresh.",
-            "I can no longer find that question in your notes, they have changed. Say “quiz me” to start over.",
+            "I can no longer find that question because your notes have changed. Say “quiz me” to start over.",
         )))
     command = _quiz_command(ctx, reply, place)
     if command:

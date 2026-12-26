@@ -171,7 +171,7 @@
                 <input type="number" id="model-context-window" min="0" step="1024"
                   placeholder="Auto" inputmode="numeric"
                   aria-describedby="model-context-note"
-                  title="Context window in tokens" aria-description="Tokens this model is run at. Leave empty for the model file's own value." class="setting-control">
+                  title="Context window in tokens" aria-description="How much text the model can hold, in tokens. Leave empty for the model's own value." class="setting-control">
               </div>
               <p id="model-context-note" class="muted"></p>
               <div class="help-body hidden" id="model-context-help" role="dialog" aria-label="About the context window" data-guide="context-window#Auto or a number">
@@ -276,7 +276,7 @@
                 <button id="ocr-model-apply" class="ghost small">Use this model</button>
               </div>
               <p id="ocr-model-note" class="status"></p>
-              <p class="muted">OCR for scanned PDFs and text in images. Automatic prefers a dedicated reader.</p>
+              <p class="muted">Reads the text in scanned PDFs and images. Automatic prefers a dedicated reader.</p>
               <div class="help-body hidden" id="ocr-model-help" role="dialog" aria-label="About reading text" data-guide="model-jobs#Pictures and scans">
                 <p>The model that reads words in pictures and scans.</p>
                 <ul>
@@ -317,11 +317,11 @@
                 <h3 class="inline-h3">Model per feature</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Each of these runs on the model it inherits until you give it one of its own.</p>
+              <p class="muted">Each of these uses the chat or utility model until you give it its own.</p>
               <div id="feature-models-list" class="feature-models"></div>
               <div class="row">
                 <button id="feature-models-reset" class="ghost small" type="button"
-                  title="Reset every feature's model" aria-description="Hand every feature back to the model it inherits"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
+                  title="Reset every feature's model" aria-description="Put every feature back on the chat or utility model"><i class="ph ph-arrow-counter-clockwise ph-lead" aria-hidden="true"></i> Reset every feature</button>
               </div>
               <p id="feature-models-reset-note" class="muted"></p>
               <div class="help-body hidden" id="feature-models-help" role="dialog" aria-label="About a model per feature" data-guide="model-jobs#Per feature">
@@ -382,7 +382,7 @@
             </div>
             <details id="installed-box" class="hidden settings-group settings-fold" data-fold-key="models-installed-models">
               <summary><h3 class="inline-h3">Installed models</h3></summary>
-              <p class="muted">Each model's menu puts it to use or removes it to free up disk; one in use says for what.</p>
+              <p class="muted">Use or remove a model from its menu. A model in use says what it is used for.</p>
               <div id="installed-list" class="model-grid"></div>
             </details>
             <!-- The model bench (WORLD_CLASS_PLAN I8, H3): ai/bench.py runs the
@@ -497,7 +497,7 @@
                 <div class="setting-row">
                   <div class="setting-label">
                     <span><label for="hf-token-models">Hugging Face token</label></span>
-                    <small id="hf-token-note-models" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                    <small id="hf-token-note-models" class="muted hf-token-note" role="status" aria-live="polite">For models that ask you to sign in. Kept in your system keychain or a private file, and sent only to huggingface.co.</small>
                   </div>
                   <div class="row setting-control hf-token-row">
                     <input id="hf-token-models" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
@@ -582,7 +582,7 @@
                 </label>
                 <label class="provider-option">
                   <input type="radio" name="emb-backend" value="ollama">
-                  <span><strong>Ollama embedding model</strong><br><span id="embedding-ollama-note" class="muted provider-detail">A dedicated embedding model; chat models can't create embeddings.</span><span id="embedding-offline-note" class="muted provider-detail hidden">Needs Ollama running. The built-in engine works either way.</span></span>
+                  <span><strong>Ollama embedding model</strong><br><span id="embedding-ollama-note" class="muted provider-detail">A model made only for search by meaning. Chat models cannot do this.</span><span id="embedding-offline-note" class="muted provider-detail hidden">Needs Ollama running. The built-in engine works either way.</span></span>
                 </label>
               </div>
               <!-- The one-time install of fastembed, which the app
@@ -593,12 +593,12 @@
                 <div class="setting-label">
                   <span><label for="embedding-model-select">Ollama model</label></span>
                 </div>
-                <select id="embedding-model-select" class="small-select setting-control" title="Model used for semantic search"></select>
+                <select id="embedding-model-select" class="small-select setting-control" title="Model used for search by meaning"></select>
               </div>
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Use this engine</span>
-                  <small class="muted">Reads every note again in the background; search keeps working.</small>
+                  <small class="muted">Reads every note again in the background. Search keeps working.</small>
                 </div>
                 <button id="embedding-apply" class="small setting-control" type="button">Apply &amp; re-index</button>
               </div>
@@ -685,7 +685,7 @@
                 <ul id="embed-legacy" class="extras-list" aria-label="Old search files"></ul>
               </div>
               <h4 class="setting-subhead">Pull a model by name</h4>
-              <p class="muted">A Hugging Face repo (owner/name) or an Ollama name (name:tag); Pull checks it online, nothing is sent before.</p>
+              <p class="muted">A Hugging Face model (owner/name) or an Ollama name (name:tag). Nothing is sent until you press Pull.</p>
               <div class="row embed-pull">
                 <div class="search-field">
                   <i class="ph ph-download-simple search-field-icon" aria-hidden="true"></i>
@@ -698,7 +698,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span><label for="hf-token-search">Hugging Face token</label></span>
-                  <small id="hf-token-note-search" class="muted hf-token-note" role="status" aria-live="polite">For gated or private models. Kept in your system keychain, or an owner-only file, and sent only to huggingface.co.</small>
+                  <small id="hf-token-note-search" class="muted hf-token-note" role="status" aria-live="polite">For models that ask you to sign in. Kept in your system keychain or a private file, and sent only to huggingface.co.</small>
                 </div>
                 <div class="row setting-control hf-token-row">
                   <input id="hf-token-search" type="password" class="hf-token-input" autocomplete="off" spellcheck="false"
@@ -744,7 +744,7 @@
               <div class="setting-row is-act">
                 <div class="setting-label">
                   <span>Rebuild the index</span>
-                  <small id="reindex-blurb" class="muted">The word index, and what semantic search matches on.</small>
+                  <small id="reindex-blurb" class="muted">What search by word and search by meaning look through.</small>
                 </div>
                 <button id="reindex-start" class="ghost small setting-control" type="button">Rebuild search index</button>
               </div>
@@ -1685,7 +1685,7 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Seconds</span>
-                  <small class="muted">Wall time for the whole run. 0, and off, unless you set one.</small>
+                  <small class="muted">Time limit for the whole run. It is off, at 0, unless you set one.</small>
                 </div>
                 <input type="number" id="run-budget-seconds" class="setting-control"
                   min="0" step="10" aria-label="Run budget in seconds">
@@ -1728,7 +1728,7 @@
                 <h3 class="inline-h3">Use these tools from another app</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Paste this into an MCP client's settings to let it read this notebook. The snippet carries a token the tool server checks.</p>
+              <p class="muted">Paste this into the other app's settings to let it read this notebook. It includes a secret key, so keep it private.</p>
               <div class="help-body hidden" id="mcp-config-help" role="dialog" aria-label="What is MCP" data-guide="mcp-links#Paste the snippet">
                 <p>Let another app, such as Claude Desktop, use your notebook.</p>
                 <ul>
@@ -1928,7 +1928,7 @@
                   <div class="row custom-theme-save-row">
                     <input id="custom-theme-name" type="text" maxlength="30"
                       placeholder="Name this look"
-                      title="e.g. Late night"
+                      title="Such as Late night"
                       aria-label="Name for the saved theme">
                     <button id="custom-theme-save" class="ghost small">Save current look</button>
                   </div>
@@ -1996,7 +1996,7 @@
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Custom accent</span>
-                  <small class="muted">Pick any colour; one that a button's words cannot be read on is offered at the nearest shade that can.</small>
+                  <small class="muted">Pick any colour. If button words would be hard to read on it, you are offered the nearest shade that works.</small>
                 </div>
                 <div class="accent-custom-block">
                   <div class="row setting-control">
@@ -2372,7 +2372,7 @@
               <div class="setting-row" id="perf-mode-row">
                 <div class="setting-label">
                   <span>Performance mode</span>
-                  <small class="muted">Flat panels, still background, slower graph physics. Auto: on for a machine with 2 cores or 4 GB or fewer.</small>
+                  <small class="muted">Flat panels, still background, slower graph physics. Auto: on for a computer with 2 processor cores or fewer, or 4 GB of memory or less.</small>
                   <small class="muted hint-inline hidden" id="perf-mode-hint"></small>
                 </div>
                 <select id="perf-mode" class="small-select setting-control" aria-label="Performance mode">
@@ -2868,8 +2868,8 @@
                 <div class="setting-label">
                   <span>Movement</span>
                   <small class="muted">
-                    Still draws one frame and stops, the same look without the
-                    motion, and no CPU spent on it.
+                    Still draws one frame and stops. It looks the same, without the
+                    motion or the processor use.
                   </small>
                   <small class="muted hint-inline hidden" id="bg-motion-hint"></small>
                 </div>
@@ -2903,7 +2903,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details class="settings-group settings-fold" data-fold-key="appearance-screensaver" id="screensaver-group"
-              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
+              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation galaxy brain deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
               <summary><div class="row help-head">
                 <h3 class="inline-h3">Screensaver</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
@@ -3158,6 +3158,7 @@
                 <p>Choose what shows in the strip along the bottom.</p>
                 <ul>
                   <li><b>Always shown</b> Warnings, such as being offline. Click one to read it.</li>
+                  <li><b>The ... menu</b> What you use less waits there, and comes out while it has news.</li>
                 </ul>
               </div>
               <label class="setting-check">
@@ -3284,10 +3285,6 @@
                 <pre id="extras-log" class="task-log-lines"></pre>
               </details>
             </details>
-            <details class="settings-group settings-fold" data-fold-key="extras-run" open>
-              <summary><h3 class="inline-h3">Running code</h3></summary>
-              <ul id="run-types-list" class="muted"></ul>
-            </details>
             <details class="settings-group settings-fold" data-fold-key="extras-dictation" open>
               <summary><h3 class="inline-h3">Dictation</h3></summary>
               <!-- Shown once faster-whisper is installed. A bigger model is more
@@ -3349,6 +3346,10 @@
               <label for="voice-vocabulary" class="form-label form-label-spaced">Words to expect</label>
               <input type="text" id="voice-vocabulary" maxlength="200"
                 placeholder="Names, places and terms you say often, separated by commas">
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-run" open>
+              <summary><h3 class="inline-h3">Running code</h3></summary>
+              <ul id="run-types-list" class="muted"></ul>
             </details>
 
             <!-- Embedding models live in Search and index (INBOX 700): they
@@ -3530,7 +3531,7 @@
                 </span>
               </label>
               <textarea id="pref-profile" aria-label="About me" rows="3" maxlength="600" aria-describedby="pref-profile-count"
-                placeholder="e.g. I'm in Leeds. I teach maths and keep bees."></textarea>
+                placeholder="I'm in Leeds. I teach maths and keep bees."></textarea>
               <p class="muted text-sm" id="pref-profile-count" aria-live="polite"></p>
               <!-- The autosave's status, under what it saves. It had a group
                    of its own, which since the Save button went (autosave)
@@ -3768,7 +3769,7 @@
                 <button type="button" class="ghost small notif-system hidden">Open notification settings</button>
               </div>
               <div class="help-body hidden" id="settings-notif-help" role="dialog" aria-label="How to allow notifications" data-guide="notifications#Quieten it">
-                <p>Your browser is blocking notices from this app.</p>
+                <p>Your browser is blocking notifications from this app.</p>
                 <ul>
                   <li><b>Still works</b> Reminders ring and show in the app.</li>
                   <li><b>Fix it</b> Follow the steps below for your browser.</li>
@@ -3966,7 +3967,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted">The one part of Tessellate that goes online, and it is off by default.</p>
+            <p class="muted">Off by default. Only your search words are sent.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="websearch-tabs" aria-label="Web search sections">
               <button type="button" data-target='[data-fold-key="websearch-let-atlas-search-the-web"]'><i class="ph ph-globe pop-tab-glyph ph-lead" aria-hidden="true"></i>Let Atlas search the web</button>
               <button type="button" data-target='[data-fold-key="websearch-which-engine-answers"]'><i class="ph ph-compass pop-tab-glyph ph-lead" aria-hidden="true"></i>Which engine answers</button>
@@ -3998,7 +3999,7 @@
             <label class="setting-check">
               <input type="checkbox" id="pref-web-browser-reads">
               <span>Read walled sites like a browser (needs the Browser-like reads package)
-                <small class="muted">When a site refuses the plain reader, asks again the way a browser would. Install it in Settings, Packages.</small>
+                <small class="muted">When a site blocks the first try, asks again the way a browser would. Install it in Settings, Packages.</small>
               </span>
             </label>
             <label class="setting-check">
@@ -4035,7 +4036,7 @@
                 <h3 class="inline-h3">Your SearXNG instance</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-            <p class="muted">The recommended way to search: better results, and the query never leaves your own network.</p>
+            <p class="muted">The recommended way to search: better results, from many search engines at once.</p>
             <div class="help-body hidden" id="searxng-help" role="dialog" aria-label="About SearXNG" data-guide="searxng">
               <p>SearXNG is a search engine that runs on your own computer.</p>
               <ul>
@@ -4355,7 +4356,7 @@
                 <h3 class="inline-h3">Autonomous background AI</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
               </div></summary>
-              <p class="muted">Let the agent optimize your notes on its own, in the background.</p>
+              <p class="muted">Let Atlas tidy your notes on its own, in the background.</p>
               <div class="help-body hidden" id="autonomous-ai-help" role="dialog" aria-label="About autonomous background AI" data-guide="autonomous#What it does">
                 <p>Lets Atlas tidy your notes while you do other things.</p>
                 <ul>
@@ -5538,7 +5539,7 @@
                 <input type="checkbox" id="pref-new-notes-private">
                 <span>
                   New notes start private
-                  <small class="muted">Seals each new note from its first save, so nothing files, indexes or reads it. Needs the app unlocked.</small>
+                  <small class="muted">Locks each new note from its first save, so it is never filed, searched or read by Atlas. Needs the app unlocked.</small>
                 </span>
               </label>
               <!-- INBOX 1695 (d): every ordinary note sealed at once, behind a confirm. -->
@@ -5561,7 +5562,7 @@
                       title="When to re-encrypt" aria-label="When to re-encrypt">
                       <i class="ph ph-question" aria-hidden="true"></i>
                       </button></span>
-                  <small class="muted">So an old backup or copy can't open today's.</small>
+                  <small class="muted">So an old backup or copy cannot open notes you lock from now on.</small>
                 </div>
                 <div class="row setting-control">
                   <span id="account-rekey-status" class="status" role="status"></span>
@@ -5823,7 +5824,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button></div>
             </div>
-            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them; <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears this browser.</p>
+            <p class="muted" id="privacy-your-data">Notes stay on this computer. <button type="button" class="linklike" data-goto-section="data" data-goto-target="export-json">Export</button> copies them, and <button type="button" class="linklike" data-goto-section="data" data-goto-target="clear-box">Clear and forget</button> clears this browser.</p>
             <nav class="tabs-line popup-kinds pane-tabs" id="privacy-tabs" aria-label="Privacy sections">
               <button type="button" data-target='[data-fold-key="privacy-your-private-notes"]'><i class="ph ph-lock-key pop-tab-glyph ph-lead" aria-hidden="true"></i>Your private notes</button>
               <button type="button" data-target='[data-fold-key="privacy-your-model"]'><i class="ph ph-cpu pop-tab-glyph ph-lead" aria-hidden="true"></i>Your model</button>
@@ -6230,7 +6231,7 @@
                 <button id="about-restart" class="ghost small" type="button">Restart Tessellate</button>
                 <button id="about-force-reload" data-shortcut="forceReload" class="ghost small" type="button"
                   title="Reload and clear cached files" aria-description="Reload the app and clear its cached files">Reload the app</button>
-                <span class="muted">Some changes, an installed extra, a switched model backend, only take effect after a restart.</span>
+                <span class="muted">Some changes, such as a new package or model server, take effect only after a restart.</span>
               </div>
               <!-- Install as an app (WORLD_CLASS_PLAN 25d). Shown by
                    settings-wiring.js only when the browser offered the
@@ -6305,7 +6306,7 @@
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Integrity</span>
-                  <small class="muted">The database, and the index beside your notes.</small>
+                  <small class="muted">Your notes' database and the search index.</small>
                 </div>
                 <span class="setting-control row">
                   <span class="muted" id="health-integrity">Not checked yet</span>
@@ -6369,14 +6370,14 @@
               <div class="setting-row">
                 <div class="setting-label">
                   <span>Background jobs</span>
-                  <small class="muted">A re-index, a download or the embedder.</small>
+                  <small class="muted">Search being rebuilt, a download or the search model.</small>
                 </div>
                 <span class="setting-control muted" id="health-jobs">, </span>
               </div>
               <div class="setting-row setting-row-stack">
                 <div class="setting-label">
                   <span>Model latency</span>
-                  <small class="muted">How long each kind of job has been taking on this machine, the median and the slow end, from the last forty finished jobs.</small>
+                  <small class="muted">How long each kind of job takes on this computer, typically and at its slowest, over the last forty.</small>
                 </div>
                 <div class="setting-control muted stats-wide" id="health-latency">, </div>
               </div>

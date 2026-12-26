@@ -109,42 +109,181 @@ function docMeasureNextFrame(plugin, view, spec) {
   });
 }
 
-//: L-documents-227: CodeMirror's "Measure loop restarted more than 5 times"
-//: names nobody. The code view's measure is watched: a request made inside the
-//: loop is a restart, and five or more in one loop are a lag log row naming the
-//: plugins by their class (so the plugins here have named classes). Every
-//: request still reaches CodeMirror; this only counts.
-docMeasureNextFrame.watch = (view) => {
+//: **What Live hides is not counted as height** (L-documents-3255). CodeMirror
+//: works out how tall the lines it has not drawn are from how long they are, and
+//: draws as many as it thinks fill the page. Live hides a link's address, so a
+//: list of sources with 600-character addresses was thought seven times taller
+//: than it draws: every pass drew a few lines more, the sixth gave up ("Measure
+//: loop restarted more than 5 times", or "Viewport failed to stabilize" when no
+//: plugin was waiting), and the foot of the page stayed empty until the next
+//: scroll. `field` holds the address of every link over `LONG` characters, for the
+//: height map to read; `ahead` hides them where the parser has not been.
+docMeasureNextFrame.hidden = {
+  LONG: 24,
+
+  //: Where the hidden addresses of `text` are, as [from, to] pairs from `at`.
+  find(text, at = 0) {
+    const found = [];
+    for (const m of text.matchAll(/\]\(([^()\s]+)\)/g)) {
+      if (m[1].length > docMeasureNextFrame.hidden.LONG) found.push([at + m.index, at + m.index + m[0].length]);
+    }
+    return found;
+  },
+
+  field(CM) {
+    if (docMeasureNextFrame.hidden.made) return docMeasureNextFrame.hidden.made;
+    const { Decoration } = CM.view;
+    const hidden = Decoration.replace({});
+    const ranges = (doc, from, to) => docMeasureNextFrame.hidden.find(doc.sliceString(from, to), from).map(([a, b]) => hidden.range(a, b));
+    docMeasureNextFrame.hidden.made = CM.state.StateField.define({
+      create: (state) => Decoration.set(ranges(state.doc, 0, state.doc.length)),
+      update(value, tr) {
+        if (!tr.docChanged) return value;
+        let next = value.map(tr.changes);
+        const doc = tr.state.doc;
+        tr.changes.iterChangedRanges((_a, _b, start, end) => {
+          const from = doc.lineAt(start).from;
+          const to = doc.lineAt(end).to;
+          next = next.update({ filterFrom: from, filterTo: to, filter: () => false, add: ranges(doc, from, to) });
+        });
+        return next;
+      },
+    });
+    return docMeasureNextFrame.hidden.made;
+  },
+
+  //: How many characters of a line are hidden.
+  within(state, { from, to }) {
+    let hidden = 0;
+    (docMeasureNextFrame.hidden.made && state.field(docMeasureNextFrame.hidden.made, false))?.between(from, to, (a, b) => { hidden += b - a; });
+    return hidden;
+  },
+
+  //: Live's `drawn` set with the long addresses past `parsed` hidden as well. A jump
+  //: can arrive before the parser does: the lines were drawn whole, ten rows each,
+  //: and that height stayed in the map after they had scrolled away. A line the
+  //: caret is in keeps its address.
+  ahead(drawn, view, parsed) {
+    const ahead = view.visibleRanges.filter((r) => r.to > parsed);
+    const set = ahead.length && docMeasureNextFrame.hidden.made && view.state.field(docMeasureNextFrame.hidden.made, false);
+    if (!set) return drawn;
+    const add = [];
+    for (const { from, to } of ahead) {
+      set.between(Math.max(from, parsed), to, (a, b, value) => {
+        const line = view.state.doc.lineAt(a);
+        const held = view.hasFocus && view.state.selection.ranges.some((r) => r.from <= line.to && r.to >= line.from);
+        if (a >= Math.max(from, parsed) && !held) add.push(value.range(a, b));
+      });
+    }
+    return add.length ? drawn.update({ add, sort: true }) : drawn;
+  },
+
+  //: The field joined to what the height map reads (`stateDeco`), and to nothing
+  //: else: with it among the visible ranges, Live would draw a line it cuts twice.
+  wire(state) {
+    if (state.hiddenHeights) return;
+    state.hiddenHeights = true;
+    const hidden = () => (docMeasureNextFrame.hidden.made && state.state.field(docMeasureNextFrame.hidden.made, false)) || null;
+    let own = state.stateDeco;
+    let extra = hidden();
+    let plain = 0;
+    Object.defineProperty(state, "stateDeco", {
+      get: () => (extra && !plain ? [...own, extra] : own),
+      set: (value) => {
+        own = value;
+        extra = hidden();
+      },
+    });
+    for (const name of ["computeVisibleRanges", "ensureLineGaps"]) {
+      const run = state[name];
+      state[name] = function (...args) {
+        plain += 1;
+        try {
+          return run.apply(this, args);
+        } finally {
+          plain -= 1;
+        }
+      };
+    }
+  },
+};
+
+//: **A measure that gives up is finished in the next frame, and says why.**
+//: CodeMirror stops after six passes with the page part drawn, and its message
+//: names nobody. The passes are counted here: a loop that reached the limit is
+//: asked for again a frame later (at most `RETRIES` in a row, so one that never
+//: settles cannot run for ever) and is a lag log row naming the plugins that
+//: asked for a measure inside it (L-documents-227; the plugins here have named
+//: classes for it) and the line whose estimate was furthest from what it drew,
+//: with the kinds of thing drawn in it. No words of the document are in the row.
+docMeasureNextFrame.watch = (view, plugin = {}) => {
+  docMeasureNextFrame.hidden.wire(view.viewState);
   if (view.measureWatched) return;
   view.measureWatched = true;
+  const PASSES = 6;
+  const RETRIES = 10;
   const measure = view.measure;
   const request = view.requestMeasure;
   let asked = null;
+  let gaveUp = 0;
   view.requestMeasure = function (spec) {
     if (asked && spec) asked.push(spec.key?.constructor?.name || spec.read?.name || "a plugin");
     return request.call(this, spec);
   };
   view.measure = function (flush) {
     if (asked) return measure.call(this, flush);
+    const state = this.viewState;
+    const pass = state.measure;
+    let passes = 0;
+    state.measure = function () {
+      passes += 1;
+      return pass.call(this);
+    };
     asked = [];
     const started = performance.now();
     try {
       return measure.call(this, flush);
     } finally {
-      const owners = asked;
+      const owners = [...new Set(asked)].join(", ");
       asked = null;
-      if (owners.length >= 5) {
-        const names = [...new Set(owners)].join(", ");
-        window.lagNote?.("measure", performance.now() - started, `CodeMirror measure asked again ${owners.length} times in one loop by ${names}`);
+      state.measure = pass;
+      if (passes <= PASSES) gaveUp = 0;
+      else {
+        gaveUp += 1;
+        if (gaveUp <= RETRIES) docMeasureNextFrame(plugin, view);
+        const why = [owners && `asked again by ${owners}`, docMeasureNextFrame.misjudged(view)].filter(Boolean).join("; ");
+        window.lagNote?.("measure", performance.now() - started, `CodeMirror gave up measuring after ${PASSES} passes${why && `: ${why}`}`);
       }
     }
   };
+};
+
+//: The drawn line whose height was furthest from its estimate, as one phrase.
+docMeasureNextFrame.misjudged = (view) => {
+  let worst = null;
+  for (const block of view.viewportLineBlocks || []) {
+    const guess = view.viewState.heightOracle.heightForLine(block.length - docMeasureNextFrame.hidden.within(view.state, block));
+    const off = Math.abs(guess - block.height);
+    if (!worst || off > worst.off) worst = { off, guess, block };
+  }
+  if (!worst || worst.off < 2) return "";
+  const { node } = view.domAtPos(worst.block.from);
+  const lineEl = node.nodeType === 1 ? node : node.parentElement;
+  const names = [...(lineEl?.querySelectorAll("[class]") || [])].map((el) => el.classList[0]);
+  const kinds = new Set(names.filter((name) => /^(cm|doc)-/.test(name)));
+  const drew = [...kinds].slice(0, 4).join(", ");
+  const line = view.state.doc.lineAt(worst.block.from).number;
+  const sizes = `drew ${Math.round(worst.block.height)} px for ${Math.round(worst.guess)} expected`;
+  return `line ${line} ${sizes}${drew && ` (${drew})`}`;
 };
 docMeasureNextFrame.plugin = (CM) =>
   (docMeasureNextFrame.mounted ||= CM.view.ViewPlugin.fromClass(
     class DocMeasureWatch {
       constructor(view) {
-        docMeasureNextFrame.watch(view);
+        docMeasureNextFrame.watch(view, this);
+      }
+      destroy() {
+        this.measureDead = true;
       }
     },
   ));
@@ -474,7 +613,7 @@ function docRunKeys() {
   ];
 }
 
-//: Whether a type shows Run: the three that run, and the one that says why not.
+//: Whether a type shows Run: `core/runtable.py` says how the page runs it, or why it does not.
 function docRunnable(type) {
   return Boolean(type.run?.page);
 }
@@ -607,7 +746,7 @@ function docDebugOn() {
 }
 
 //: Why Debug does not start in a window that could run the file (the table's `no_debug` covers the other types).
-const DOC_DEBUG_ISOLATION = "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.";
+const DOC_DEBUG_ISOLATION = "Debug does not work in this window. Run still works.";
 
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the
 //: stack and the watches. The line is lit and brought into view; the caret

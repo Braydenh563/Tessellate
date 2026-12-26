@@ -15,18 +15,11 @@ from tests._app_js import all_js_text
 from tessellate.core import deps, vault
 from tessellate.core.database import Entry, Reminder
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 NOTE = "Call the vet Friday about Quillfeather"
 
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _note(client, content=NOTE, private=False):

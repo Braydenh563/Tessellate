@@ -933,8 +933,8 @@ sheet-host[hidden] {
      way a phone's navigation bar puts a subtitle under its title, so the two
      share the width the three actions leave rather than each wanting it. */
   .chat-toolbar .chat-headline {
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
     row-gap: 0;
   }
   .chat-toolbar .chat-headline > :first-child,
@@ -943,7 +943,7 @@ sheet-host[hidden] {
     max-width: 100%;
   }
   .chat-toolbar .chat-subline {
-    flex: 0 1 auto;
+    grid-column: 1 / -1;
     max-width: 100%;
     /* The title's own inset, so the two lines start on one edge. */
     padding-inline-start: var(--space-1);
@@ -1050,7 +1050,7 @@ sheet-host[hidden] {
 .doc-toolbar button[data-md][aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
 }
 
 /* --- the block bar (INBOX 421 b) ----------------------------------------------
@@ -1402,7 +1402,7 @@ sheet-host[hidden] {
   @media (hover: hover) {
     #sidebar ul#category-list > li:hover,
     #sidebar ul#category-list > li:is(:focus-visible, :has(:focus-visible)) {
-      background: var(--accent-soft);
+      background: var(--row-hover-bg);
     }
   }
 }

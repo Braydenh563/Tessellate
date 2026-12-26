@@ -291,6 +291,9 @@ ctx.window = ctx;
 vm.createContext(ctx);
 vm.runInContext(read("vendor/codemirror/codemirror.min.js") + ";globalThis.CM6 = CM6;", ctx);
 vm.runInContext(read("js/documents-tables.js"), ctx);
+// What Live hides where the parser has not been (L-documents-3255).
+const tools = read("js/documents-code-tools.js"), heights = tools.indexOf("function docMeasureNextFrame(");
+vm.runInContext(tools.slice(heights, tools.indexOf("\\n}};\\n", tools.indexOf("docMeasureNextFrame.hidden = ")) + 3), ctx);
 """
 
 
