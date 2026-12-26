@@ -152,17 +152,15 @@
     border-radius: var(--radius-lg);
     background: none;
   }
-  /* In the Library the pane is the card's own head: its four corners and its hairline, from the edge the rows go by. */
+  /* In the Library the pane is the card's own head: its four corners and its hairline, from above the edge the rows go by.
+     It was once held there by a `clip-path` on the section, which Chromium takes as the backdrop's root: the pane's blur
+     saw nothing and the card titles read straight through (L-ui-modernisation-6554). */
   #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
-    inset-block-start: calc(var(--ring-room) - var(--selectbar-top) - 1px);
+    inset-block-start: calc(-1 * var(--selectbar-top) - 1px);
     box-sizing: border-box;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: none;
-  }
-  /* The room kept there for a focus ring showed a sliver of the rows above the pane. */
-  #tab-library .library-view-section:has(> .card > .dock[data-scrolled="1"]) {
-    clip-path: inset(var(--ring-room) 0 0);
   }
 }
 

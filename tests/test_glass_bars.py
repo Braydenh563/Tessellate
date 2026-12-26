@@ -93,3 +93,9 @@ def test_no_other_sheet_uses_the_bars_blur():
 
 def test_glass_on_loads_the_sheet():
     assert 'ensureModule("glassBars")' in frontend_text("settings.js")
+
+
+def test_nothing_that_holds_a_stuck_dock_is_clipped():
+    """A `clip-path` ancestor is the backdrop's root in Chromium: the Library dock's blur saw no rows, and card titles
+    read straight through it (L-ui-modernisation-6554)."""
+    assert ".library-view-section" not in "".join(part for part in RULES.split("}") if "clip-path" in part)
