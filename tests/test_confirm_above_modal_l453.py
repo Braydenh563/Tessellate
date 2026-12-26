@@ -9,11 +9,14 @@ inside the open dialog for the same reason (menus.js `wireHelpPopover`).
 from tests._app_js import frontend_text
 
 APP = frontend_text("app.js")
+ASKERS = {"dialogs.js": 2, "settings-appearance.js": 1, "chat-copy.js": 1}
 
 
 def test_both_dialogs_mount_in_the_open_modal():
     host = APP[APP.index("confirmDialog.host = ") :][:200]
     assert "dialog:modal" in host
-    #: The yes/no, the typed one, and since 2026-12-24 which sections Reset keeps (settings-appearance.js).
-    assert APP.count("open(confirmDialog.host())") == 3
+    #: By file, so a dialog that stops mounting there is named: the yes/no and the typed one, which sections
+    #: Reset keeps (2026-12-24), and what a copied chat includes (L-chat-3658).
+    mounts = {name: frontend_text(name).count("open(confirmDialog.host())") for name in ASKERS}
+    assert mounts == ASKERS
     assert " open();" not in APP[APP.index("function confirmDialog(") : APP.index("function dialogLife(")]
