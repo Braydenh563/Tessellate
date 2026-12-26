@@ -129,7 +129,6 @@
  "graph-canvas-card.js::gcHoverCardFrame#0": 45,
  "graph-canvas-frame-more.js::gcAddLandmarkLabels#0": 28,
  "graph-canvas-frame-more.js::gcFrameEnd#0": 45,
- "graph-canvas-frame-more.js::gcLabelItems#0": 27,
  "graph-canvas-frame.js::gcCollectNodes#0": 74,
  "graph-canvas-frame.js::gcDraw#0": 62,
  "graph-canvas-frame.js::gcDrawEdges#0": 79,
