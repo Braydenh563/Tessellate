@@ -848,12 +848,13 @@ renderWhiteboard.parts.wbBuildCard = function wbBuildCard(d, entriesById) {
     if (!renderWbLibrary.cardFiles(this, entry) && !thumbSrc) contentEl.textContent = "Empty note";
     return;
   }
-  renderMarkdown(contentEl, text);
+  const draw = (words) => (renderMarkdown(contentEl, words), wikiLinks.layer(contentEl));
+  draw(text);
   //: A clipped row (first 300 characters) is drawn again with the whole note once it arrives.
   if (entry.content_truncated) fullEntry(entry.id).then((whole) => {
     if (!contentEl.isConnected || contentEl.querySelector("textarea")) return;
     contentEl.replaceChildren();
-    renderMarkdown(contentEl, whole.content);
+    draw(whole.content);
     wbScheduleCardClampSync();
   }, () => {});
   //: **Whether a note needs a "Show more" is a question about the box, not
