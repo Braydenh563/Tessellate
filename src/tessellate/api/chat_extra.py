@@ -100,7 +100,10 @@ def _figures_first(session: Session, question: str, *, now: datetime, bare: str)
 
 
 #: What a question over the tables is not: the notes' own words on a subject, which the composer reads and cites.
-_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything|remind me|draft|quiz|table|chart|graph|plot|csv|spreadsheet)\b", re.I)
+_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything (?:about|on|i|we|you|that)|remind me|draft|quiz|table|chart|graph|plot|csv|spreadsheet)\b", re.I)
+
+
+_A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
 
 
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False) -> list[dict] | None:
@@ -115,9 +118,11 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     earlier = [str(turn.get("question") or "") for turn in (history or [])[-6:]]
     try:
         said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
-        if isinstance(said, query_answer.Unread) and said.why == "value":
+        #: A tag that is not there is said, and so is a field nothing here has where a figure was asked for: the older
+        #: readers count something else then ("how many characters are in my longest note": "You have 37 notes").
+        if isinstance(said, query_answer.Unread) and (said.why == "value" or said.why == "field" and _A_FIGURE.match(question)):
             return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-        if not isinstance(said, query_say.Said) or _left_to_the_composer(said.plan):
+        if not isinstance(said, query_say.Said) or _left_to_the_composer(said.plan, question):
             return None
         result = query_answer.result(said, book)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -127,9 +132,14 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *drawn]
 
 
-def _left_to_the_composer(plan: query_answer.Plan) -> bool:
-    """"My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
-    return plan.kind == "note" and not plan.agg and not plan.sort and not plan.group and bool(plan.conds) and all(c.op == "says" for c in plan.conds)
+_NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
+
+
+def _left_to_the_composer(plan: query_answer.Plan, question: str) -> bool:
+    """"What did I write yesterday": the day's own recap, documents and all. And "My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
+    if plan.kind != "note" or plan.agg or plan.sort or plan.group or not plan.conds:
+        return False
+    return all(c.op == "within" for c in plan.conds) and not _NOTES_SAID.search(question) or all(c.op == "says" for c in plan.conds)
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,

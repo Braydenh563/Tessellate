@@ -32,7 +32,7 @@ from tessellate.core.write_counts import writes
 
 @dataclass(frozen=True)
 class Field:
-    """`type`: date, number, flag, text, names (a list of values), bytes or ms (numbers with a unit of their own)."""
+    """`type`: date, dates (a list of them), number, flag, text, names (a list of values), bytes or ms (numbers with a unit of their own)."""
 
     key: str
     type: str
@@ -142,6 +142,7 @@ _LINKS = _of("links", "links", "linked", "connections", "connected", "link", "li
 _FILES = _of("files", "files", "attachments", "attachment", "file", "attached files", "attached", "files attached")
 _TITLE = _of("title:text", "title", "titles", "name", "heading")
 _NOTE = _of("note:text", "note", "notes", "note attached", "linked note")
+_USED_ON = _of("used_on:dates", "days used")
 _NOTES = _of("notes", "notes", "note", "used", "size")
 
 
@@ -393,7 +394,7 @@ def _goals(book: Book) -> list[dict]:
     rows = book.select(Goal, Goal.deleted_at.is_(None))
     for row in rows:
         held = steps.get(row["id"], [])
-        row.update(_title=row["title"] or "Untitled goal", _open=f"#/notes/goals/{row['id']}", steps=[s for s, _ in held], steps_done=sum(d for _, d in held), done=row["done_at"] is not None)
+        row.update(_title=row["title"] or "Untitled goal", _open=f"#/notes/goals/{row['id']}", steps=[s for s, _ in held], left=[s for s, d in held if not d], steps_done=sum(d for _, d in held), done=row["done_at"] is not None)
         row["target_date"] = datetime.fromisoformat(row["target_date"]) if row["target_date"] else None
     return rows
 
@@ -420,7 +421,17 @@ def _held_by(book: Book, key: str, names: Iterable[str], extra: Callable[[str], 
             if name:
                 held.setdefault(name, []).append(row)
     return [{"_title": name, "name": name, "notes": [n["_title"] for n in found], "words": sum(n["words"] for n in found),
-             "created_at": min((n["created_at"] for n in found), default=None), "last_used": max((n["created_at"] for n in found), default=None), **extra(name)} for name, found in held.items()]
+             "created_at": min((n["created_at"] for n in found), default=None), "last_used": max((n["created_at"] for n in found), default=None), "used_on": [n["created_at"] for n in found], **extra(name)} for name, found in held.items()]
+
+
+def _links(book: Book) -> list[dict]:
+    """One row for each two notes joined: a link to a private or binned note is not among them."""
+    notes = {row["id"]: row for row in book.rows("note")}
+    rows = [row for row in book.select(EntryLink) if row["source_entry_id"] in notes and row["target_entry_id"] in notes]
+    for row in rows:
+        a, b = notes[row["source_entry_id"]], notes[row["target_entry_id"]]
+        row.update(_title=f"{a['_title']} to {b['_title']}", _open=a["_open"], note=a["_title"], space=a["space"])
+    return rows
 
 
 def _tag_rows(book: Book) -> list[dict]:
@@ -439,7 +450,7 @@ _TYPED = ("image", "images", "photo", "photos", "picture", "pictures", "pic", "p
 _KINDS = [
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
-                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "checkboxes")), shows=("words", "category", "created_at")),
+                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "checkboxes", "checklist", "left to do")), shows=("words", "category", "created_at")),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "priority", "location"),
          worked=(_NOTE, _SPACE), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
@@ -456,12 +467,13 @@ _KINDS = [
          worked=(_of("phone", "phone number", "phone", "phone numbers", "number", "mobile", "mobile number", "cell"), _of("email", "email", "email address", "emails", "e-mail", "mail", "email addresses"),
                  _of("address", "address", "addresses", "home address"), _of("link", "link", "links", "website"), _SPACE)),
     Kind("goal", Goal, "goal", "goals", ("goals", "goal", "targets"), _goals, when="created_at", size="steps", holds="steps", shows=("steps", "target_date"),
-         worked=(_of("steps", "steps", "step", "tasks", "checklist"), _of("steps_done:number", "steps done", "progress"))),
+         worked=(_of("steps", "steps", "step", "tasks", "checklist"), _of("steps_done:number", "steps done", "progress"), _of("left", "steps left", "steps to go"))),
     Kind("bookmark", Bookmark, "bookmark", "bookmarks", ("bookmarks", "bookmark", "saved links", "saved link", "saved pages"), _bookmarks, shows=("group_name", "created_at"), worked=(_TAGS, _SPACE)),
     Kind("chat", Conversation, "chat", "chats", ("chats", "chat", "conversations", "conversation"), _chats, size="messages", holds="messages", shows=("messages", "folder", "created_at"),
          worked=(_of("messages:number", "messages", "message", "length", "long", "turns"), _SPACE)),
-    Kind("tag", Entry, "tag", "tags", ("tags", "tag", "hashtags", "hashtag", "labels"), _tag_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"))),
-    Kind("category", Category, "category", "categories", ("categories", "category"), _category_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"))),
+    Kind("link", EntryLink, "link", "links", ("links", "link", "connections", "connection"), _links, shows=("created_at",), worked=(_SPACE,)),
+    Kind("tag", Entry, "tag", "tags", ("tags", "tag", "hashtags", "hashtag", "labels"), _tag_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"), _USED_ON)),
+    Kind("category", Category, "category", "categories", ("categories", "category"), _category_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS, _of("last_used:date", "last used"), _USED_ON)),
     Kind("space", Space, "space", "spaces", ("spaces", "space", "workspaces", "workspace"), _space_rows, size="notes", holds="notes", shows=("notes",), worked=(_NOTES, _WORDS)),
 ]
 #: Tag, category and space rows are their notes counted: the model's own columns say nothing of them.
@@ -477,7 +489,7 @@ def _with_fields(kind: Kind) -> Kind:
 KINDS: dict[str, Kind] = {kind.key: _with_fields(kind) for kind in _KINDS}
 
 #: The tables a kind above is read with, as one of its fields.
-PARTS = frozenset("entry_links entry_properties goal_items whiteboard_nodes whiteboard_sketches whiteboard_objects media_uploads".split())
+PARTS = frozenset("entry_properties goal_items whiteboard_nodes whiteboard_sketches whiteboard_objects media_uploads".split())
 
 _READ = (Entry, Reminder, Document, Attachment, MediaUpload, Recording, Contact, Goal, GoalItem, Bookmark, Conversation, Category, Space, EntryLink, EntryProperty, WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}

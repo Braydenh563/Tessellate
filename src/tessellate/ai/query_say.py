@@ -3,6 +3,7 @@ and the things themselves, each with what was asked about it. No model; every fi
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time
@@ -70,13 +71,13 @@ def measured(one: Field, n: float) -> str:
 
 def _noun(one: Field, n: float) -> str:
     many = one.called[0]
-    return many if n != 1 or not many.endswith("s") else {"things on it": "thing on it", "steps done": "step done", "tasks left": "task left"}.get(many, many[:-1])
+    return many if n != 1 or not many.endswith("s") else {"things on it": "thing on it", "steps done": "step done", "tasks left": "task left", "steps left": "step left"}.get(many, many[:-1])
 
 
 def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
     """The field as a list says it beside a name, "" where there is nothing to say."""
     value = row.get(one.key)
-    if value in (None, "", []) or one.key == "priority" and value == "normal":
+    if value in (None, "", []) or one.type == "dates" or one.key == "priority" and value == "normal":
         return ""
     if one.key == "birthday":
         return _birthday(str(value))
@@ -108,12 +109,16 @@ class _Teller:
         return f"**{title}**" if self.linked else title
 
     def line(self, row: dict) -> str:
+        return ", ".join([self.name(row), *self.cells(row)])
+
+    def cells(self, row: dict) -> list[str]:
+        """What is said of a thing in a list, after its name."""
         keys = list(dict.fromkeys([*([self.plan.sort] if self.plan.sort else []), *(c.key for c in self.plan.conds if c.op in ("over", "under", "least", "most", "exactly", "within", "late", "ahead", "month", "has", "any")), *self.plan.tells, *self.kind.shows]))
         cells = []
         for key in keys[: 3 + len(self.plan.tells)]:
             if key in self.fields and (said := _cell(row, self.fields[key], self.today, counts=key == self.plan.sort)):
                 cells.append(said)
-        return ", ".join([self.name(row), *dict.fromkeys(cells)])
+        return list(dict.fromkeys(cells))
 
     def noun(self, n: float, plan: Plan | None = None) -> str:
         plan = plan or self.plan
@@ -126,7 +131,8 @@ class _Teller:
         plan = plan or self.plan
         first = [c.said for c in plan.conds if c.first and c is not but]
         after = [c.said for c in plan.conds if not c.first and c.said and c is not but]
-        return " ".join([*first, self.noun(n, plan), realise.join_items(after) if len(after) > 2 else " and ".join(after)]).strip()
+        out = " ".join([*first, self.noun(n, plan), realise.join_items(after) if len(after) > 2 else " and ".join(after)]).strip()
+        return re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", out).replace("after they were due", "after it was due") if n == 1 else out
 
     # -- answers
     def say(self) -> tuple[str, float | None]:
@@ -139,7 +145,7 @@ class _Teller:
             return self.groups(), None
         if plan.agg == "count":
             return self.count(), self.found.value
-        if plan.agg in ("sum", "average"):
+        if plan.agg in ("sum", "average", "median"):
             return self.figure(), self.found.value
         if plan.sort and plan.limit == 1:
             return self.end(), None
@@ -147,6 +153,11 @@ class _Teller:
 
     def count(self) -> str:
         n = int(self.found.value or 0)
+        #: A code file is kept as a document and is not what a person means by one: each is counted by its own name.
+        code = sum(bool(r.get("code")) for r in self.found.rows) if self.plan.kind == "document" and not self.plan.part else 0
+        if 0 < code < n and not any(c.key == "file_type" for c in self.plan.conds):
+            scripts = KINDS["document"].parts[0]
+            return f"You have {self.scope(n).replace(self.noun(n), f'{_number(n - code)} {self.noun(n - code)} and {_number(code)} {scripts.one if code == 1 else scripts.many}', 1)}."
         lead = f"You have {_number(n)} {self.scope(n)}."
         if self.plan.kind in ("reminder", "goal") and not any(c.key in ("done", "done_at") or c.op == "late" for c in self.plan.conds):
             still = sum(not r.get("done") for r in self.found.rows)
@@ -155,8 +166,6 @@ class _Teller:
             some = self.found.rows[:3]
             named = realise.join_items([self.name(r) for r in some])
             lead += f" {'It is' if n == 1 else 'They are' if n <= 3 else 'The newest are' if self.plan.kind == 'note' else 'Among them are'} {named}."
-        elif self.plan.kind == "document" and not self.plan.part and (code := sum(bool(r.get("code")) for r in self.found.rows)) and code < n:
-            lead += f" {_number(code)} of them {'is a code file' if code == 1 else 'are code files'}."
         elif self.plan.kind == "board" and not self.plan.part and (maps := sum(bool(r.get("map")) for r in self.found.rows)) and maps < n:
             lead += f" {_number(maps)} of them {'is a mind map' if maps == 1 else 'are mind maps'}."
         return lead
@@ -166,17 +175,36 @@ class _Teller:
         if one is None:
             return self.count()
         where = self.scope(n)
+        if self.plan.agg == "median":
+            said = measured(one, value) if one.type in ("bytes", "ms") else f"{_number(value)} {one.called[0]}"
+            return f"The middle one of your {_number(n)} {where} has {said}: half have more and half fewer."
         if self.plan.agg == "average":
             each = f"{_number(value)} {one.called[0]}" if not (one.type in ("bytes", "ms") or one.key == "access_count") else measured(one, value)
-            return f"{self.scope(1)[:1].upper()}{self.scope(1)[1:]} averages {each}, across {_number(n)} {self.noun(n)}." if not self.plan.conds else f"{_number(n)} {where} average {each}{' each' if n != 1 else ''}."
+            return f"Your {self.scope()} average {each}, across {_number(n)} {self.noun(n)}." if n != 1 else f"Your one {where} has {each}."
         if one.key == "links":
             return f"There {'is' if value == 1 else 'are'} {_number(value)} {'link' if value == 1 else 'links'} between your {where}." if not self.plan.conds else f"{_number(value)} links on your {_number(n)} {where}."
         if one.key == "access_count":
             return f"{_number(value)} times in all, across {_number(n)} {where}."
         return f"{measured(one, value)} in all, across {_number(n)} {where}."
 
+    def ago(self, at: object) -> str:
+        """" (17 months ago)": how long since, where it is long enough to be asked."""
+        days = (self.today - at.date()).days if isinstance(at, datetime) else 0
+        if "ago" in self.plan.tells and days:
+            return f" ({_number(days)} day{'' if days == 1 else 's'} ago)"
+        n, unit = (days // 365, "year") if days >= 730 else (round(days / 30.4), "month") if days >= 60 else (days // 7, "week") if days >= 14 else (days, "day")
+        return f" ({_number(n)} {unit}{'' if n == 1 else 's'} ago)" if days > 1 else ""
+
     def end(self) -> str:
-        row, one = self.found.rows[0], self.fields[self.plan.sort]
+        row = self.found.rows[0]
+        if self.plan.sort == "next_birthday":
+            on = row["next_birthday"]
+            born = str(row["birthday"])
+            turns = f", when they turn {on.year - int(born[:4])}" if born[0] != "-" else ""
+            return f"The next birthday is {self.name(row)}'s, on {realise.say_day(on, self.today, weekday=True)}{turns}."
+        if self.plan.sort == "_title":
+            return f"First by name is {self.line(row)}."
+        one = self.fields[self.plan.sort]
         n, (most, least) = self.plan.skip, _ENDS.get(one.key, ("", ""))
         nth = {0: "", 1: "second ", 2: "third ", 3: "fourth ", 4: "fifth "}.get(n, "")
         due = one.key in ("due_at", "target_date")
@@ -188,7 +216,11 @@ class _Teller:
         else:
             scope = f"{self.scope(1)} with the {nth}{'most' if self.plan.down else 'fewest'} {one.called[0]}"
         ties = f" It is level with {_number(self.found.level)} other{'' if self.found.level == 1 else 's'}." if self.found.level else ""
-        return f"Your {scope} is {self.line(row)}.{ties}"
+        since = self.ago(row.get(one.key)) if one.key in ("created_at", "updated_at", "last_opened_at") else ""
+        first, *rest = self.cells(row) or [""]
+        if since and "ago" in self.plan.tells:
+            return f"It has been{since.strip(' ()').removesuffix(' ago').join((' ', ''))}. Your {scope} is {', '.join(s for s in (self.name(row), first, *rest) if s)}."
+        return f"Your {scope} is {', '.join(s for s in (self.name(row), first + since, *rest) if s)}.{ties}"
 
     def listing(self) -> str:
         total, rows, plan = self.found.total, self.found.rows[:LISTED], self.plan
@@ -199,6 +231,10 @@ class _Teller:
             lead = f"You have {_number(total)} {self.scope(total)}{order if total > 1 else ''}"
             if total > len(rows):
                 lead += f". Here are the first {len(rows)}"
+        if plan.asks_any and not (plan.sort or plan.limit):
+            lead = f"Yes, {lead[:1].lower()}{lead[1:]}"
+            if total == 1:
+                return f"Yes, one: {self.line(rows[0])}."
         if total == 1:
             return f"You have one {self.scope(1)}: {self.line(rows[0])}."
         return f"{lead}:\n\n" + "\n".join(f"- {self.line(r)}" for r in rows)
@@ -206,7 +242,7 @@ class _Teller:
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first")}.get(plan.sort, ("most first", "fewest first"))
+            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z")}.get(plan.sort, ("most first", "fewest first"))
             return f", {pair[0 if plan.down else 1]}"
         return {"reminder": ", soonest first", "goal": "", "tag": ", most used first", "category": ", biggest first", "contact": "", "space": ""}.get(plan.kind, ", newest first")
 
@@ -219,13 +255,29 @@ class _Teller:
         if plan.agg == "average" and one:
             what = f"Average {one.called[0]} of your {self.scope()}"
         none = f"No {by}"
+        if groups and not any(name for name, *_ in groups):
+            return f"None of your {self.scope()} {'has' if self.found.total == 1 else 'have'} a {by}."
         shown = groups[:LISTED * 2]
         lines = [f"- {name or none}: {(measured(one, n) if one.type in ('bytes', 'ms') else _number(n)) if one else _number(n)}" for name, n, _ in shown]
+        if len(groups) > len(shown):
+            lines.append(f"- and {_number(len(groups) - len(shown))} more")
         order = "" if grain and not plan.sort else ", " + ("fewest first" if plan.sort and not plan.down else "most first")
         lead = f"{what} by {by}{order}:" if plan.group != "each" else f"{one.called[0].capitalize() if one else 'Things'} on each of your {self.scope()}, most first:"
+        if plan.limit == 1 and groups and not grain and not one:
+            name, n, _ = groups[0]
+            level = [g for g in self.level_groups() if g != name]
+            same = f" So {'does' if len(level) == 1 else 'do'} {_some(level)}." if level else ""
+            return f"{name} has the {'most' if plan.down else 'fewest'} {self.noun(2)}: {_number(n)}.{same}"
         if grain == "weekday" and plan.sort:
             return f"You make most {self.noun(2)} on a {groups[0][0]}: {_number(groups[0][1])} of {_number(self.found.total)}."
+        if grain and plan.sort and plan.limit == 1 and groups and not one:
+            return f"You made the {'most' if plan.down else 'fewest'} {self.noun(2)} {'in' if grain != 'day' else 'on'} {groups[0][0]}: {_number(groups[0][1])} of {_number(self.found.total)}."
         return f"{lead}\n\n" + "\n".join(lines)
+
+    def level_groups(self) -> list[str]:
+        """The groups as big as the one that leads."""
+        every = run(replace(self.plan, limit=None, skip=0), self.book).groups
+        return [name for name, n, _ in every if name and n == self.found.groups[0][1]]
 
     # -- one thing's own fields
     def told(self) -> str:
@@ -239,7 +291,7 @@ class _Teller:
 
     def value(self, row: dict, one: Field) -> str:
         value = row.get(one.key)
-        if value in (None, "", [], False) or one.key in ("title", "name") or one.key == "ocr_text" and len(str(value)) > 200:
+        if value in (None, "", [], False) or one.type == "dates" or one.key in ("title", "name") or one.key == "ocr_text" and len(str(value)) > 200:
             return ""
         if one.type == "names":
             return ", ".join(map(str, value))
@@ -256,6 +308,9 @@ class _Teller:
         what = one.called[0]
         if one.type == "flag":
             return f"{'Yes' if value else 'No'}, {name} is {'' if value else 'not '}{what}."
+        if self.plan.kind == "goal" and one.key in ("steps_done", "left") and row["steps"]:
+            left = row["left"]
+            return f"{name} has {_number(row['steps_done'])} of {_number(len(row['steps']))} steps done." + (f" Left to do: {'; '.join(left)}." if left else " Nothing is left to do.")
         if one.type == "names":
             if one.key in ("phone", "email", "address", "link"):
                 return f"{name}'s {what} is {said}." if value else f"There is no {what} for {name}."
@@ -305,13 +360,8 @@ class _Teller:
             one = self.fields.get(lacks[0].key)
             thing = one.called[0] if one else "that"
             has = {"links": "a link", "files": "a file", "tags": "a tag"}.get(one.key if one else "", f"{'an' if thing[0] in 'aeiou' else 'a'} {thing.removesuffix('s') if one and one.type == 'names' else thing}")
-            return f"None. Every one of your {_number(n)} {self.scope(n, rest)} has {has}." if n > 1 else f"None. Your one {self.scope(1, rest)} has {has}."
-        said = f"You have no {self.scope(0)}."
-        for i in range(len(plan.conds) - 1, -1, -1):
-            wider = replace(plan, conds=plan.conds[:i] + plan.conds[i + 1:], agg="", sort="", limit=None, group="")
-            if plan.conds[i].op != "false" and (n := len(kept(wider, self.book))):
-                return f"{said} There {'is' if n == 1 else 'are'} {_number(n)} {self.scope(n, wider)}."
-        return said
+            return f"None. All your {self.scope(n, rest)} have {has}." if n > 1 else f"None. Your one {self.scope(1, rest)} has {has}."
+        return f"No, you have no {self.scope(0)}." if plan.asks_any else f"You have no {self.scope(0)}."
 
 
 # --- two sides
@@ -336,7 +386,8 @@ def _against(plan: Plan, book: Book, linked: bool) -> tuple[str, float | None]:
     if figures[0] == figures[1]:
         return f"The same: {said[0]} and {said[1]}.", figures[0]
     lead = 0 if (figures[0] > figures[1]) == plan.down else 1
-    return f"{'More' if plan.down else 'Fewer'} {tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.", figures[lead]
+    by = f" That is {_number(abs(figures[0] - figures[1]))} {'more' if plan.down else 'fewer'}." if not one else ""
+    return f"{'More' if plan.down else 'Fewer'} {tellers[lead].scope()}: {said[lead]}, against {said[1 - lead]}.{by}", figures[lead]
 
 
 # --- the question in full words, which the reader reads back
@@ -355,7 +406,7 @@ def question(plan: Plan, book: Book) -> str:
         return (f"What is the {book.fields(plan.kind)[plan.tells[0]].called[0]} of the {row['_title']} {teller.noun(1)}" if plan.tells else f"Details of the {row['_title']} {teller.noun(1)}")
     scope, fields = teller.scope(), book.fields(plan.kind)
     measure = fields[plan.measure].called[0] if plan.measure in fields else ""
-    lead = {"count": "How many ", "sum": f"Total {measure} in ", "average": f"Average {measure} of "}.get(plan.agg, "List ")
+    lead = {"count": "How many ", "sum": f"Total {measure} in ", "average": f"Average {measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
     out = f"{lead}{scope}"
     if plan.group:
         grain = plan.group.partition(":")[0] if ":" in plan.group else ""
@@ -365,6 +416,8 @@ def question(plan: Plan, book: Book) -> str:
         n = f"{plan.limit} " if plan.limit and plan.limit > 1 else {1: "second ", 2: "third ", 3: "fourth ", 4: "fifth "}.get(plan.skip, "")
         if plan.group:
             return f"{out}, {'top' if plan.down else 'bottom'} {plan.limit}"
+        if plan.sort in ("_title", "next_birthday"):
+            return f"{out} in alphabetical order" if plan.sort == "_title" else "Whose birthday is next"
         if plan.sort in ("due_at", "target_date"):
             return f"Next {scope}"
         out = f"{n}{ends[0 if plan.down else 1]} {scope}" if ends else f"{n}{scope} with the {'most' if plan.down else 'fewest'} {fields[plan.sort].called[0]}"
@@ -377,7 +430,13 @@ def _next(plan: Plan, found: Found, book: Book) -> list[str]:
         return []
     out = []
     kind = KINDS[plan.kind]
-    if plan.agg in ("count", "sum", "average") and not plan.group and found.total:
+    if not found.total:
+        #: Nothing met all of it: what there is with the last thing asked left out.
+        for i in range(len(plan.conds) - 1, -1, -1):
+            wider = replace(plan, conds=plan.conds[:i] + plan.conds[i + 1:], agg="", sort="", limit=None, group="", tells=())
+            if plan.conds[i].op != "false" and kept(wider, book):
+                return [question(wider, book)]
+    if plan.agg in ("count", "sum", "average", "median") and not plan.group and found.total:
         out.append("List them")
     if not plan.group and "category" in book.fields(plan.kind) and not any(c.key == "category" for c in plan.conds) and found.total > 2:
         out.append("By category")
@@ -396,12 +455,16 @@ def say(plan: Plan, book: Book) -> Said:
     return Said(text, plain, plan, value, facts, _next(plan, found, book), found)
 
 
-def lines(said: Said, book: Book) -> list[tuple[str, dict]]:
-    """Each thing a list names: its line, and the row it is of."""
-    if said.found is None or said.plan.agg or said.plan.group or len(said.found.rows) < 2:
+def things(said: Said, book: Book) -> list[dict]:
+    """Each thing a list names, as a row that opens it: its name, what is said of it, and what it is (`openThing`)."""
+    if said.found is None or said.plan.agg or said.plan.group or len(said.found.rows) < 2 or said.plan.kind == "category":
         return []
     teller = _Teller(said.found, book, False)
-    return [(teller.line(row), row) for row in said.found.rows[:LISTED] if "id" in row]
+    kind = said.plan.kind
+    if kind == "link":
+        return [{"title": teller.name(row), "side": ", ".join(teller.cells(row)), "id": row["source_entry_id"], "kind": "note"} for row in said.found.rows[:LISTED]]
+    return [{"title": teller.name(row), "side": ", ".join(teller.cells(row)), "id": row.get("id", row["_title"]), "kind": "image" if "/image/" in row["_open"] else "map" if row.get("map") else kind}
+            for row in said.found.rows[:LISTED]]
 
 
 # --- not understood

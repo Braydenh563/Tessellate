@@ -16,9 +16,10 @@ _CUE = re.compile(r"\b(?:compare[ds]?|comparison|versus|vs|more|fewer|less|again
 _JOINS = re.compile(r" (?:compare[ds]? (?:to|with|against)|versus|vs|against|or|than|and|with|to) ")
 _ASIDE = re.compile(r"^(?:how (?:does|do|did) |compare[ds]? |(?:do|did|have|are|is|has) (?:i|there|we) (?:have |got |write |wrote |written |made |make )?|the (?:number|count) of |number of |the difference between |which (?:is|has|do i have) (?:the )?(?:more|most|longer|bigger|larger|shorter|smaller|less|fewer)?|what is (?:the )?(?:more|longer|bigger|larger|shorter|smaller|difference between)|(?:more|fewer|less|longer|bigger|larger|shorter|smaller) |(?:of |in |for |,|\|) ?)+")
 #: What the kinds of place a thing can be in are: a new one said takes the place of the last.
-_PLACES = frozenset({"category", "tags", "space", "group_name", "folder", "", "file_type", "mime", "priority"})
+_PLACES = frozenset({"about", "category", "tags", "space", "group_name", "folder", "", "file_type", "mime", "priority"})
 _THOSE = re.compile(r"\b(?:those|them|these|of which|which of|ones? (?:that|with|in|from)|only|just the|out of)\b")
 _INSTEAD = re.compile(r"^\W*(?:and |ok |sorry |actually |no[, ]+)*(?:what about|how about|and|no\b|i (?:meant|mean)|sorry|actually|now)\b|\binstead\b")
+_SPLIT = re.compile(r"^\W*(?:and |now |then |ok )*(?:(?:split|group|break|sort)(?:ed)?(?: (?:it|them|that|those))?(?: up| down)? )?(?:by|per) \w+(?: \w+)?$")
 _SHOW = re.compile(r"\b(?:list|show|which|name|what are|see|who|give)\b")
 
 
@@ -55,11 +56,17 @@ def _all_whole(text: str, book: Book, query_tell) -> list:  # noqa: ANN001
 def _side(text: str, book: Book, kind: str) -> tuple[Plan, bool] | None:
     """(the side as a plan, whether it named its kind), or None where it is not all read."""
     said = [key for _, key in qr._kinds_said(text)]
+    if kind and set(said) <= {"tag", "category", "space"}:
+        said = [kind, *said]
     best, _ = qr._best(qr.dated(text), book, [*said, kind] if kind else said)
     if best is None:
         return None
     plan = best.plan
     return (plan, best.named) if plan.conds or plan.part or best.named else None
+
+
+#: "Which space has more notes, Studio or Personal": the two are places the things are in.
+_WHICH_HOLDS = re.compile(r"\bwhich (?:one |space|categor(?:y|ies)|tag|folder|group)s? ?(?:has|have|holds?|got) (?:got )?(?:the )?(?P<more>more|most|fewer|fewest|less|least) (?P<what>\w+)[ ,:]+(?P<a>[^,]+?),? or (?P<b>.+)$")
 
 
 def against(text: str, book: Book, before: Plan | None) -> Plan | None:
@@ -73,6 +80,8 @@ def against(text: str, book: Book, before: Plan | None) -> Plan | None:
     if cue and re.search(r"\b(?:more|fewer|less|longer|bigger|larger|shorter|smaller) than (?:\w+ )?(?:\d|a |an |one|two|three)", text):
         return None
     body = _ASIDE.sub("", text).strip()
+    if named := _WHICH_HOLDS.search(body):
+        body = f"{named['what']} in {named['a']} or {named['what']} in {named['b']}"
     body = re.sub(r"\b(?:did i (?:write|make) (?:more|fewer|less)|write more|the most|more often|total number of|how many|(?:do|did) i have|are there)\b", " ", body)
     for joint in _JOINS.finditer(body):
         if joint.group(0).strip() in ("and", "with", "to") and cue and not re.search(r"\bcompare|difference|comparison|better", text):
@@ -114,6 +123,8 @@ def _both_sides(left: str, right: str, book: Book) -> tuple[Plan, Plan] | None:
 
 def go_on(text: str, book: Book, before: Plan, said: list[str]) -> Plan | None:
     """The question laid over the one before it, or None where it starts afresh."""
+    if _SPLIT.match(text):
+        said = []  # "by category" names how to split the last answer, not a kind of thing
     follows = qr._GO_ON.search(text) or len(text.split()) <= 5 and not said
     base = before.sides[0] if before.sides else before
     own = [k for k in said if k != base.kind]
@@ -135,7 +146,7 @@ def go_on(text: str, book: Book, before: Plan, said: list[str]) -> Plan | None:
 def _of_another(text: str, book: Book, before: Plan, kind: str) -> Plan:
     """"How many notes" then "and documents": the same figure of another kind."""
     fields = book.fields(kind)
-    return Plan(kind, conds=tuple(c for c in before.conds if c.key in fields), agg=before.agg if before.agg in ("count", "sum", "average") else "", measure=before.measure if before.measure in fields else "")
+    return Plan(kind, conds=tuple(c for c in before.conds if c.key in fields), agg=before.agg if before.agg in ("count", "sum", "average", "median") else "", measure=before.measure if before.measure in fields else "")
 
 
 def _conds(base: Plan, plan: Plan, text: str) -> tuple[Cond, ...]:
@@ -147,7 +158,7 @@ def _conds(base: Plan, plan: Plan, text: str) -> tuple[Cond, ...]:
         same = {(c.key, c.op) for c in plan.conds if c.op in ("true", "false", "within")}
         return (*(c for c in base.conds if (c.key, c.op) not in same), *plan.conds)
     gone = set(keys)
-    if any(c.key in _PLACES and c.op in ("is", "any", "says") for c in plan.conds):
+    if any(c.key in _PLACES and c.op in ("is", "any", "says", "quotes") for c in plan.conds):
         gone |= _PLACES if _INSTEAD.search(text) or len(text.split()) <= 3 else set()
     if any(c.op == "within" for c in plan.conds):
         gone |= {c.key for c in base.conds if c.op == "within"}
@@ -167,7 +178,7 @@ def _over(base: Plan, plan: Plan, text: str) -> Plan:
         return replace(out, agg="", group="", sort=plan.sort, down=plan.down, limit=plan.limit, skip=plan.skip, measure=plan.measure if measured else "")
     if plan.agg:
         measure = plan.measure
-        if plan.agg == "average" and base.agg in ("sum", "average") and base.measure:
+        if plan.agg == "average" and base.agg in ("sum", "average", "median") and base.measure:
             measure = base.measure
         return replace(out, agg=plan.agg, measure=measure, group="", sort="", limit=None, skip=0)
     if _SHOW.search(text) or not _INSTEAD.search(text) and _THOSE.search(text):

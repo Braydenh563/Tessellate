@@ -15,8 +15,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 
-from tessellate.ai import question_noise, recognise_windows
+from tessellate.ai import question_noise, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
+from tessellate.core.calendar_words import DAY_PARTS
 
 
 @dataclass(frozen=True)
@@ -69,7 +70,7 @@ class Unread:
 
 _SAME = ((r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b", "i have"), (r"\b(what|who|which|when|where|how)(?:'?s|'re)\b", r"\1 is"), (r"\bwats\b", "what is"),
          (r"\b(have|has|had|are|is|was|were|do|does|did)n'?t\b", r"\1 not"), (r"\bi'?m\b", "i am"), (r"\bcant\b|\bcan't\b", "can not"), (r"\ba(?:in|i)n?'?t\b(?=\s+(?:tagged|in))", "are not"), (r"\bthat'?s\b", "that is"), (r"\bthere'?s\b", "there is"),
-         (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (r"\be-mail", "email"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
+         (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
 _MONTHS = "|".join(m.lower() for m in month_name[1:])
 _NUM = r"(?:\d[\d,]*(?:\.\d+)?|" + "|".join(sorted(map(re.escape, recognise_windows.spoken_counts()), key=len, reverse=True)) + r")"
 
@@ -87,7 +88,7 @@ _NOT_FILLER = frozenset("work type new kind sort no more most".split())
 _FILLER = _FILLER - _NOT_FILLER
 
 _COUNT = re.compile(r"\bhow many(?! (?:times|words|minutes|hours))\b|\b(?:total )?(?:number|count|amount) of\b|\b(?:what is|give me) (?:my|the) (?:\w+ )?count\b|\bcount(?: up)?\b|\b(?:\w+ )?count\b(?=\W*$)|\btally\b|\btotal\b(?= (?:notes|reminders|documents|files)\b)")
-_AVERAGE = re.compile(r"\b(?:on |the |an )?(?:average|avg|mean|typical(?:ly)?|usual(?:ly)?)\b")
+_AVERAGE = re.compile(r"\b(?:on |the |an )?(?:average|avg|(?<!do you )(?<!you )(?<!i )mean|typical(?:ly)?|usual(?:ly)?)\b")
 _SUM = re.compile(r"\b(?:in total|altogether|combined|put together|added? up|adds? up|sum(?: up)?(?: of)?|total(?:led)?|all together|overall)\b|\bhow (?:many|much)\b")
 _OPEN_PART = r"\b(?:do|does|did|are|is|have|has) not\b"
 _LACK = rf"(?:with ?out|with(?: absolutely)? no|(?:that |which |who )?(?:have|has) no|having no|{_OPEN_PART} (?:i |you |we |they )?(?:have|has|got|had)(?: got)?(?: an?| any| the)?|(?:is |are |that are )?(?:missing|lacking|lack|lacks|needing|needs|short of|minus)|no|not (?:with|given))(?: an?| any| the| its| their)?"
@@ -124,8 +125,17 @@ _TIMES = r"(?P<n>once|twice|(?:one|two|three|four|five|\d+) times?)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
 _VERBS = {"created_at": r"made|created|wrote|written|write|added|saved|bookmarked|recorded|uploaded|attached|started|begun|captured|jotted|dated|from|new", "due": r"due|falling due|to be done|deadline|expected|happening|scheduled|on|for", "done_at": r"finished|completed|ticked off|done|achieved|reached",
-          "updated_at": r"changed|edited|updated|modified|touched", "last_opened_at": r"opened|read|looked at|viewed"}
-_SAYS = re.compile(r"\b(?P<not>(?:do|does|are|is|did) not |never )?(?:that |which |to )?(?:mention(?:s|ing|ed)?|contain(?:s|ing)? (?:the )?(?:word|phrase)s?|say(?:s|ing)?|talk(?:s|ing)? about|with the words?|about|regarding|concerning|to do with|refer(?:s|ring)? to|discuss(?:es|ing)?|related to)(?: the words?)? (?P<what>.+)$")
+          "updated_at": r"changed|edited|updated|modified|touched", "last_opened_at": r"opened|read|looked at|viewed", "used_on": r"used?|using"}
+_DAYS = {**{name: (n,) for n, name in enumerate("monday tuesday wednesday thursday friday saturday sunday".split())}, "weekend": (5, 6), "weekday": (0, 1, 2, 3, 4)}
+#: The hours each part of a day runs over, from the first up to the last.
+_HOURS = {part: (first // 60, last // 60 + 1) for part, (first, last) in DAY_PARTS.items()}
+#: The dates that are only ever gone by.
+_PAST = frozenset({"created_at", "done_at", "updated_at", "last_opened_at", "used_on"})
+#: The dates a thing can have been left alone since, and the word for it.
+_IDLE = {"updated_at": "changed", "last_opened_at": "opened"}
+_SAYS = re.compile(r"\b(?P<not>(?:(?:do|does|are|is|did) )?not |never )?(?:that |which |to )?(?:mention(?:s|ing|ed)?|contain(?:s|ing)? (?:the )?(?:word|phrase)s?|say(?:s|ing)?|talk(?:s|ing)? about|with the words?|about|regarding|concerning|to do with|refer(?:s|ring)? to|discuss(?:es|ing)?|related to)(?: the words?)? (?P<what>.+)$")
+#: A subject, which a category of that name holds; "mention" asks for the word.
+_ABOUT = re.compile(r"\b(?:about|regarding|concerning|to do with|related to|discuss\w*|refer\w*)\b")
 _LEAD = re.compile(r"^\W*(?:and |but |also |now |ok(?:ay)? |no[, ]+|nah[, ]+|actually |sorry |wait )*(?:i (?:meant|mean) |what about |how about |and |the |only |just )*")
 _GO_ON = re.compile(r"^\W*(?:and|what about|how about|now|no\b(?! \w+s\b)|i mean|i meant|only|just|which (?:one|of|is|ones)|out of|of (?:those|them|these)|actually|sorry|but|also|same|sort|order|group|split)\b|\b(?:those|them|these|that|it|ones?|they|the rest|others?)\b")
 _BEFORE_THAT = re.compile(r"\b(?:the )?(?P<unit>day|week|month|year) (?P<way>before|after)(?: that| it)?\b|\b(?:the )?(?P<other>previous|following|next) (?P<unit2>day|week|month|year)\b")
@@ -207,14 +217,14 @@ class _Reading:
 
     # -- the phrases, in the order they are read
     def read(self) -> Plan:
-        for step in (self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._dates, self._flags, self._negated, self._placed, self._says,
+        for step in (self._quoted, self._linked_to, self._tagged, self._once, self._empty, self._undone, self._missing, self._compared, self._habits, self._spelt, self._dates, self._flags, self._negated, self._placed, self._says,
                      self._group, self._holding, self._average, self._ends, self._nouns, self._valued, self._figures, self._rest):
             step()
         return self.plan
 
     def _quoted(self) -> None:
-        if found := self.words.take(re.compile(r"(?:\b(?:that say|with|containing|mentioning|about) )?\"(?P<what>[^\"]+)\"")):
-            self.add("", "says", found["what"], f"that mention \u201c{found['what']}\u201d")
+        if found := self.words.take(re.compile(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
+            self.add("", "quotes", found["what"], f"that mention \u201c{found['what']}\u201d")
 
     def _linked_to(self) -> None:
         if "links" not in self.fields:
@@ -293,7 +303,7 @@ class _Reading:
         called = self._called()
         names = _any_of(called)
         own = _any_of(self.kind.called)
-        while found := self.words.take(rf"(?P<how>{_LACK}|{_OPEN_PART}(?: been)? (?:in|on|part of|attached to|linked to|under|given)(?: an?| any| the)?|not (?:in|on|part of|attached to|under)(?: an?| any)?|(?:outside|out of) (?:an?|any)) (?:own )?(?P<what>{names})(?: (?:at all|yet|attached|set|on (?:them|it)|attached to (?:them|it)))?(?! {own}\b)(?P<and>(?: or| and) (?:an? )?{names})?"):
+        while found := self.words.take(rf"(?P<how>{_LACK}|{_OPEN_PART}(?: been)?(?: filed| kept| put)? (?:in|on|part of|attached to|linked to|under|given)(?: an?| any| the)?|not (?:filed |kept |put )?(?:in|on|part of|attached to|under)(?: an?| any)?|(?:outside|out of) (?:an?|any)) (?:own )?(?P<what>{names})(?: (?:at all|yet|attached|set|on (?:them|it)|attached to (?:them|it)))?(?! {own}\b)(?P<and>(?: or| and) (?:an? )?{names})?"):
             for said in (found["what"], re.sub(r"^ (?:or|and) (?:an? )?", "", found["and"] or "")):
                 if said:
                     self._lacks(called[said].key)
@@ -325,7 +335,8 @@ class _Reading:
         if one is None or n is None or unit and one.type != unit[0]:
             return False
         n *= unit[1] if unit else 1
-        of = {"number": one.called[0], "names": one.called[0]}.get(one.type, "")
+        of = one.called[0] if one.type in ("number", "names") else ""
+        of = of[:-1] if (n == 1) and op != "between" and of.endswith("s") else of
         shown = f"{found['n']} {found['unit'].upper() if unit and unit[0] == 'bytes' else found['unit'] or of}".strip()
         if op == "between":
             m = (_amount(found["m"]) or 0) * (unit[1] if unit else 1)
@@ -336,6 +347,31 @@ class _Reading:
         self.add(one.key, op, n, said)
         return True
 
+    def _habits(self) -> None:
+        """"On a Monday", "at weekends", "in the evening": a day of the week or a part of the day, whichever week it was."""
+        made = _VERBS["created_at"]
+        lead = rf"(?:(?:that |which )?(?:i |are |were )?(?:{made}) )?"
+        typed = self.words.text
+        if found := self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)"):
+            days = _DAYS[found["day"]]
+            if found["day"].startswith("week") and not re.search(r"\b(?:this|last|next|the)\s+weekend$", typed[: found.end()]) or found["many"] or re.search(r"\ban? \w+\s*$", found.group(0)):
+                self.add(self.kind.when, "weekday", days, f"{'due' if self.kind.when == self._due() else 'made'} on {'weekends' if len(days) == 2 else 'weekdays' if len(days) == 5 else found['day'].capitalize() + 's'}")
+            else:
+                self.words.text = typed
+        if found := self.words.take(rf"{lead}(?:late )?(?:(?:in|during) the (?P<part>morning|afternoon|evening|night)s?|at (?P<night>night)(?:time)?|(?P<after>after|before|past) (?P<hour>\d{{1,2}}) ?(?P<half>am|pm))"):
+            part = found["part"] or found["night"]
+            hour = int(found["hour"] or 0) % 12 + (12 if found["half"] == "pm" else 0)
+            hours = _HOURS[part] if part else (0, hour) if found["after"] == "before" else (hour, 24)
+            told = "at night" if part == "night" else f"in the {part}" if part else f"{found['after']} {found['hour']}{found['half']}"
+            self.add(self.kind.when, "hours", hours, f"{'due' if self.kind.when == self._due() else 'made'} {told}")
+
+    def _spelt(self) -> None:
+        """"Whose title starts with L", "ending in s"."""
+        found = self.words.take(r"(?:whose |with (?:an? )?|that |which )?(?:(?:titles?|names?) )?(?:that |which )?(?P<way>start|begin|end)(?:s|ing)? (?:with|in|on) (?:the )?(?:letter |word )?\"?(?P<what>[\w'-]+)\"?")
+        if found:
+            ends = found["way"] == "end"
+            self.add("_title", "ends" if ends else "starts", found["what"], f"that {found['way']} with {found['what'].upper() if len(found['what']) == 1 else found['what']}")
+
     def _dates(self) -> None:
         """Each time phrase, held against the date its verb names: "due next week", "finished in May", else the kind's own."""
         if self.before and (moved := self.words.take(_BEFORE_THAT)):
@@ -344,10 +380,17 @@ class _Reading:
             lead = self.words.text[:start]
             key = self._dated_by(lead)
             field_ = self.fields.get(key)
-            if field_ is None or field_.type != "date" and key != "birthday":
+            if field_ is None or field_.type != "date" and key not in ("birthday", "used_on"):
                 continue
             span = recognise_windows.span(phrase, self.book.now.date(), "future" if key == self._due() else "past")
-            if span is None:
+            if span is None or phrase in ("recently", "lately") and lead.endswith("most "):
+                continue
+            #: Nothing has been made on a day still to come: "how many notes will I write next month" is not a count.
+            if key in _PAST and span[0] > self.book.now.date():
+                continue
+            if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
+                self.words.text = f"{lead[:idle.start()]} | {self.words.text[end:]}"
+                self.add(key, "idle", (span[0], span[1]), f"not {_IDLE[key]} {recognise_windows.proper_days(recognise_windows.adverbial(phrase))}")
                 continue
             verb = re.search(rf"\b(?:(?:that |which )?(?:are |is |were |was |i |fall(?:s|ing)? )*(?:{self._verbs(key)}) (?:by |on |in |for |during |from )?|(?:from|in|on|by|for|during) )$", lead)
             self.words.text = f"{lead[:verb.start()] if verb else lead} | {self.words.text[end:]}"
@@ -355,7 +398,7 @@ class _Reading:
             if key == "birthday":
                 self.add(key, "month", (span[0], span[1]), f"with a birthday {said}")
                 continue
-            told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened "}.get(key, "made ")
+            told = {"due_at": "due ", "target_date": "due ", "done_at": "finished ", "updated_at": "changed ", "last_opened_at": "last opened ", "used_on": "used "}.get(key, "made ")
             self.add(key, "within", (span[0], span[1]), told + said)
 
     def _verbs(self, key: str) -> str:
@@ -367,10 +410,10 @@ class _Reading:
         if "birthday" in self.fields and re.search(r"\b(?:birthdays?|born)\b", self.words.text):
             self.words.take(r"(?:whose |has a |have a )?birthdays?(?: is| are| fall| falls)?")
             return "birthday"
-        for key in ("done_at", "updated_at", "last_opened_at"):
+        for key in ("done_at", "updated_at", "last_opened_at", "used_on"):
             if key in self.fields and re.search(rf"\b(?:{_VERBS[key]})\b", near):
                 return key
-        if due and re.search(r"\b(?:made|created|wrote|written|added|set)\b", near):
+        if due and re.search(r"\b(?:made?|make|created?|wrote|written|added?|set(?! for))\b", near):
             return "created_at"
         return due if due and (self.kind.when == due or re.search(r"\b(?:due|deadline|target|ends?|finish(?:es)?)\b", near)) else self.kind.when
 
@@ -396,6 +439,10 @@ class _Reading:
         self.add(held.key, "within", (first, last), f"{told} {run}")
 
     def _flags(self) -> None:
+        if "done_at" in self.fields and self._due() and (found := self.words.take(r"(?:that |which )?(?:were |was |i )?(?:done|finished|completed|ticked off|finish|complete|achieved|reached)(?: them)? (?P<how>late|on time|in time|early)")):
+            late = found["how"] == "late"
+            self.add("done", "true", None, "finished", first=True)
+            self.add("done_at", "after" if late else "by", self._due(), "after they were due" if late else "on time")
         for pattern, need, said, first in _FLAGS:
             key, _, want = need.partition(":")
             if key == "due":
@@ -436,21 +483,32 @@ class _Reading:
         if not any(k in self.fields for k in ("words", "title", "description", "url")) and self.kind.key != "reminder":
             return
         if found := _SAYS.search(self.words.text):
-            what = re.split(r"\s*\||\s+(?:with|in|from|that|which|and which|made|written|by month|by category|per)\b", found["what"])[0].strip(" ,'\"")
-            what = re.sub(r"^(?:the|my|a|an)\s+", "", what)
-            if what and not all(w in _FILLER for w in what.split()):
+            what = re.split(r"\s*\||\s+(?:with|in|from|that|which|and which|did i|do i|have i|i have|i wrote|made|written|by month|by category|per)\b", found["what"])[0].strip(" ,'\"")
+            what = re.sub(r"^(?:the|my|a|an)\s+|\s+(?:did|do|does|have|has|had|was|were|is|are)$", "", what)
+            if what in ("most", "more", "least", "the most", "more often"):
+                self.words.text += " subject"  # "what do I write about most" asks for the subject: no word is said to look for
+            elif what and not all(w in _FILLER for w in what.split()):
+                on = _ABOUT.search(found.group(0)[: found.start("what") - found.start()])
                 self.words.take(re.compile(re.escape(found.group(0)[: found.start("what") - found.start()]) + r"(?:the |my |an? )?" + re.escape(what)))
                 no = bool(found["not"]) or bool(re.search(r"\bnot\b\W*$", self.words.text[: found.start()]))
-                self.add("", "silent" if no else "says", what, f"that {'do not ' if no else ''}mention {what}")
+                if on and "category" in self.fields and what in self.book.values(self.kind.key, "category"):
+                    self._valued_as("category", what, no, "in")
+                else:
+                    self.add("about" if on else "", "silent" if no else "says", what, f"not about {what}" if no and on else f"about {what}" if on else f"that {'do not ' if no else ''}mention {what}")
 
     def _group(self) -> None:
         called = {**self._called("text", "names"), **{w: self.fields[k] for k in ("mime", "file_type") if k in self.fields for w in ("type", "types", "kind", "format", "language")}}
         called = {w: f for w, f in called.items() if f.key != "title" or self.kind.key in ("tag",)}
+        kind = next((k for k in ("mime", "file_type", "link_type") if k in self.fields), "")
+        if kind and self.words.take(r"(?:what|which)(?: different)? (?:kinds?|types?|sorts?|formats?) of"):
+            self.plan = replace(self.plan, group=kind)
         self.words.take(re.compile(r"^(?:split|group|break|sort|divide)(?: up)? (?=.* (?:by|into|per)\b)"))
         if not _AVERAGE.search(self.words.text) and self.words.take(rf"{_PER} {_any_of(self.kind.called)}(?: (?:have|has|got|hold|holds|contains?))?"):
             self.plan, self.named = replace(self.plan, group="each"), True
         if found := self.words.take(rf"(?:{_PER}|(?:which|what) (?=(?:day of the week|weekday|month|year|day)\b(?! (?:is|are)\b)))(?: |(?<= ))(?P<what>{_any_of(_GRAINS)})(?: (?:of|in|over|during) (?:the|that|this) \w+)?"):
-            self.plan = replace(self.plan, group=f"{_GRAINS[found['what']]}:{self.kind.when}")
+            #: "What day do I write the most" is a day of the week; "what day did I" is one day.
+            habit = found["what"] == "day" and re.search(r"\bdo i\b", self.words.text)
+            self.plan = replace(self.plan, group=f"{'weekday' if habit else _GRAINS[found['what']]}:{self.kind.when}")
         elif found := self.words.take(rf"{_PER} (?P<what>{_any_of(called)})(?: (?:do i have|have|has|is there|are there|got|hold|holds|contain))?"):
             self.plan = replace(self.plan, group=called[found["what"]].key)
         elif found := self.words.take(r"(?P<what>monthly|weekly|yearly|daily)"):
@@ -461,6 +519,10 @@ class _Reading:
         if "source_url" in self.fields and self.words.take(r"(?:that (?:are|were) |which (?:are|were) )?(?:saved|clipped|captured|taken|copied|came|come|coming|imported|grabbed)?(?: |(?<!\w))(?:from|off) (?:the |a )?(?:web(?:site|sites| pages?)?|internet|online)"):
             self.add("source_url", "has", None, "saved from the web")
         called = {w: f for w, f in self._called().items() if f.type != "date" or f.key in ("target_date", "end_at", "birthday")}
+        homes = {w: f for w, f in called.items() if f.key in ("folder", "category", "group_name", "note")}
+        if homes and (found := self.words.take(rf"(?:(?:that |which )?(?:are |is )?(?:filed |kept |put |attached )?(?:in|on|to|under) (?:an?|any|some)) (?P<what>{_any_of(homes)})")):
+            one = homes[found["what"]]
+            self.add(one.key, "has", None, f"{'on' if one.key == 'note' else 'in'} a {one.called[0]}")
         if found := self.words.take(rf"{_HOLD} (?P<what>{_any_of(called)})(?: (?:attached|on (?:them|it)|for|set|in (?:them|it)|attached to (?:them|it)))?(?! (?:most|least)\b)"):
             one = called[found["what"]]
             before = self.words.text[: self.words.text.index("|")] if "|" in self.words.text else ""
@@ -470,7 +532,9 @@ class _Reading:
                 self.add(one.key, "has", None, f"with {'an' if one.called[0][0] in 'aeiou' else 'a'} {one.called[0]}" if one.type != "names" or one.key in ("phone", "email", "address") else f"with {one.called[0]}")
 
     def _average(self) -> None:
-        if self.words.take(_AVERAGE):
+        if self.words.take(r"(?:the )?(?:median|middle)"):
+            self.plan = replace(self.plan, agg="median")
+        elif self.words.take(_AVERAGE):
             self.plan = replace(self.plan, agg="average")
             if found := self.words.take(rf"(?:per|a|each|for each|in (?:a|each)|for (?:a|an)) (?:{_any_of(self.kind.called)})"):
                 self.named = bool(found)
@@ -488,8 +552,25 @@ class _Reading:
 
     def _ends(self) -> None:
         """"longest", "the 3 newest", "second oldest", "most linked", "least used", "due soonest"."""
+        if self.words.take(rf"(?:when did i last|when was the last time i|(?:the )?last time i) (?:{_VERBS['created_at']}|make|create|add|save|record|upload|attach|start)(?: an?| any)?"):
+            self.plan = replace(self.plan, sort="created_at", down=True, limit=1)
+            return
+        if self.words.take(r"(?:sort(?:ed)? |order(?:ed)? |listed )?(?:in )?(?:alphabetical(?:ly)?(?: order)?|a ?(?:to|-) ?z|by (?:name|title))(?: order)?"):
+            self.plan = replace(self.plan, sort="_title", down=False)
+            return
+        if "birthday" in self.fields and re.search(r"\bbirthdays?\b", self.words.text) and self.words.take(r"(?:is |are )?(?:the )?(?P<ends>next|soonest|coming up|upcoming|closest)(?: up)?"):
+            self.words.take(r"(?:whose |has a |have a |the )?birthdays?(?: is| are| comes?)?")
+            self.named = True
+            self.plan = replace(self.plan, sort="next_birthday", down=False, limit=1, tells=("birthday",))
+            return
+        if self.words.take(r"how old (?:is|are)|how (?:long|many days) (?:ago )?(?:(?:is|has) it (?:been )?since|since|ago)(?: was| is| did i| i)?(?: last)?"):
+            self.plan = replace(self.plan, tells=("ago",))
+            if not re.search(r"\b(?:first|oldest|last|newest|latest)\b", self.words.text) and re.search(r"\b(?:last|since)\b", self.words.taken[-1]):
+                self.plan = replace(self.plan, sort=self.kind.when if not self._due() else "created_at", down=True, limit=1)
+                self.words.take(_VERBS["created_at"])
+                return
         due = self._due()
-        if due and self.words.take(r"(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
+        if due and self.words.take(r"(?:is |are )?(?:the )?(?:closest|nearest) to (?:its |the |their |being )?(?:deadline|due(?: date)?|end(?: date)?|finish(?:ing)?|target(?: date)?)|(?:is |are )?(?:due )?(?:the )?(?:soonest|next|first due|due first|coming up next|up next|next up)(?: (?:on|in|due))?"):
             self.plan = replace(self.plan, sort=due, down=False, limit=1)
             if not self.conds:
                 self.add(due, "ahead", None, "still to come")
@@ -507,7 +588,7 @@ class _Reading:
             by = self.words.take(rf"(?:by|in|for|of) (?P<what>{_any_of(self._called('number', 'bytes', 'ms', 'names'))})") if what != "when" else None
             measure = self._called("number", "bytes", "ms", "names")[by["what"]] if by else self._measured() if what == "count" else None
             key = measure.key if measure else self.kind.when if what == "when" else self.kind.size
-            if what == "" and self.plan.agg == "average" or not key:
+            if what == "" and self.plan.agg in ("average", "median") or not key:
                 key = key or self.kind.when
             self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else 1, skip=nth, measure="" if what == "when" else key)
             if self.plan.group:
@@ -545,8 +626,9 @@ class _Reading:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
         many = _COUNT.search(self.words.text)
-        if plan.agg == "average":
+        if plan.agg in ("average", "median"):
             one = self._measured()
+            self.words.take(r"(?:length|size)")
             self.words.take(r"(?:number of|how many|how much|how long|how big)")
             self.plan = replace(plan, measure=one.key if one else self.kind.size)
             return
@@ -556,12 +638,12 @@ class _Reading:
             self.words.take(_SUM)
             return
         adds = _SUM.search(self.words.text) or many
-        if adds and not plan.sort and (one := self._measured()) is not None:
+        if adds and (not plan.sort or plan.group) and (one := self._measured()) is not None:
             self.plan = replace(plan, agg="sum", measure=one.key)
         elif many and not plan.sort:
             self.plan = replace(plan, agg="count")
         elif many and plan.group:
-            self.plan = replace(plan, agg="count")
+            self.plan = replace(plan, agg="count", measure="")
         self.words.take(_COUNT)
         for _ in range(2):
             self.words.take(_SUM)
@@ -635,14 +717,19 @@ def _best(text: str, book: Book, keys: Iterable[str], before: Plan | None = None
 _SHAPED = re.compile(r"\bhow many\b|\bhow much\b|\baverage\b|\bavg\b|\bnumber of\b|\b(?:list|show(?: me)?|which|what|any)\b.*\b(?:with(?:out)?|no|missing|lacking|most|least|tagged|have|has|over|under|more than|fewer than)\b|^(?:\w+ ){0,2}(?:notes|files|bookmarks|reminders|documents) (?:by|per|with|without|tagged|in|over|under)\b|\b(?:longest|shortest|biggest|smallest|oldest|newest)\b")
 
 
+#: A question to be told yes or no first: "any lacking tags", "do i have files over 5 mb".
+_YES_OR_NO = re.compile(r"(?:so |and |ok |are |is |have |has |got |do |did |there |i |we |my |you )*(?:any\b|(?<=have )(?!to\b)|(?<=there )(?=\w)|(?<=got )(?=\w))")
+
+
 def read(question: str, book: Book, before: Plan | None = None) -> Plan | Unread | None:
     """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
     text = plain(question)
-    if not text or len(text) > 300:
+    #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
+    if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
         return None
     for tried in dict.fromkeys((text, _respelled(text, book))):
         if (got := _read_plain(tried, book, before)) is not None and not isinstance(got, Unread):
-            return got
+            return replace(got, asks_any=bool(_YES_OR_NO.match(tried)) and not got.sides)
     return _read_plain(text, book, before)
 
 
@@ -653,6 +740,10 @@ def _respelled(text: str, book: Book) -> str:
     for word in text.split():
         bare = word.strip(",'\"")
         if bare in known or bare in _FILLER or not bare.isalpha() or len(bare) < 2:
+            out.append(word)
+            continue
+        #: A word as it should be is a word not understood: "at night" is not "at right".
+        if bare not in question_noise.SLANG and spelling.is_word(bare, frozenset(), strict=True):
             out.append(word)
             continue
         slang = question_noise.SLANG.get(bare)
@@ -695,6 +786,9 @@ def _read_plain(text: str, book: Book, before: Plan | None) -> Plan | Unread | N
 def _enough(one: _Reading, text: str, said: bool) -> bool:
     """A question in which no kind was named says something only one of these kinds has: "whats overdue", "any untitled"."""
     plan = one.plan
+    #: "Who am I going with" names no contact and asks nothing of one.
+    if one.kind.key == "contact" and not one.named and (not (plan.agg or plan.sort or plan.group or plan.conds) or re.search(r"\b(?:write|wrote|written|mention\w*)\b", text)):
+        return False
     if said:
         return bool(plan.conds or plan.agg or plan.sort or plan.group or plan.part or re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where)\b", text) or len(text.split()) <= 3)
     return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or bool(plan.measure and plan.agg)
@@ -705,7 +799,10 @@ def _settled(one: _Reading, text: str) -> Plan:
     plan = one.plan
     if one.kind.key in ("reminder", "goal") and (not plan.agg or plan.group and not _COUNT.search(text)) and not any(c.key in ("done", "done_at") or c.op == "late" for c in plan.conds) and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text):
         plan = replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
-    if plan.agg == "count" and any(c.op == "ahead" for c in plan.conds) or any(c.op == "ahead" for c in plan.conds):
+    #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.
+    if one.kind.key == "reminder" and plan.agg == "count" and not plan.group and re.search(r"\b(?:do i have|have i got|are there)\b", text) and any(c.op == "within" and c.key == "due_at" for c in plan.conds) and not any(c.key == "done" for c in plan.conds):
+        plan = replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
+    if any(c.op == "ahead" for c in plan.conds):
         plan = plan if any(c.key == "done" for c in plan.conds) else replace(plan, conds=(Cond("done", "false", None, "open", True), *plan.conds))
     return plan
 

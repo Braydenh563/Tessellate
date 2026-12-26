@@ -13,6 +13,10 @@ from tessellate.ai.query_read import Plan, Unread
 from tessellate.ai.query_say import Said
 
 
+#: What a plan answers with one figure.
+FIGURES = frozenset({"count", "sum", "average", "median"})
+
+
 def plan_of(earlier: Iterable[str], book: query_kinds.Book) -> Plan | None:
     """The last question's plan, each read after the one before it; a question that is none of these ends the string."""
     plan: Plan | None = None
@@ -51,7 +55,7 @@ def result(said: Said, book: query_kinds.Book) -> dict:
     if plan.group:
         return {**out, "groups": [{"key": name or "None", "count": n} for name, n, _ in found.groups]}
     asked = [k for k in (plan.sort, *(c.key for c in plan.conds if c.op != "lacks"), *plan.tells) if k in fields and k not in ("title", "name")]
-    keys = [k for k in dict.fromkeys([*(("created_at",) if kind.key == "note" else ()), *asked, *kind.shows]) if k in fields]
+    keys = [k for k in dict.fromkeys([*(("created_at",) if kind.key == "note" else ()), *asked, *kind.shows]) if k in fields and fields[k].type != "dates"]
     headers = {"date": "date", "number": "number", "bytes": "number", "ms": "number"}
     out["columns"] = [{"key": "title", "header": "Name", "type": "text"}, *({"key": "date" if k == "created_at" else k, "header": fields[k].called[0].capitalize(), "type": headers.get(fields[k].type, "text")} for k in keys)]
     listed = found.rows if not plan.agg or plan.agg == "tell" else []

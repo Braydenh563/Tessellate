@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 
 from tessellate.ai import query_run
 from tessellate.ai.query_kinds import KINDS, Book, Field
@@ -19,6 +20,7 @@ _ASKED: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"when (?:did i|was|were|have i)? ?(?:finish(?:ed)?|complete(?:d)?|tick(?:ed)? off)", ("done_at",)),
     (r"when (?:did i|was|were|have i)|(?:write|wrote|make|made|create|created|add|added|save|saved|record|recorded|attach|attached)(?= )(?=.*\bwhen\b)", ("created_at",)),
     (r"when (?:is|are)|what (?:time|day|date) (?:is|are)|(?:is |are )?due", ("due_at", "target_date", "birthday", "created_at")),
+    (r"how far (?:along|through|on|in)?(?: is| are| am i(?: with| on| through| into)?| have i got(?: with| on)?)?|(?:what|how) is (?:the |my )?progress(?: (?:on|of|with))?|progress (?:on|of|with)|how many steps (?:are |have i )?(?:done|left|finished|completed)|steps (?:left|done|to go)(?: (?:on|of|in|for))?|what is left (?:on|of|in|for)", ("steps_done", "left")),
     (r"where (?:is|are|was)", ("location", "note", "address", "category")),
     (r"(?:which|what) notes? (?:is|are|was|were|does|do)|(?:which|what) note", ("note",)),
     (r"(?:which|what) (?:notes?|things?|ones?)? ?(?:is|are)?(?=.*\b(?:linked|connected) (?:to|with)\b)|(?:linked|connected) (?:to|with)", ("links",)),
@@ -85,7 +87,7 @@ def _left(words: _Words) -> list[str]:
     return [w for w in words.left() if w not in ("called", "titled", "named", "tell", "exactly")]
 
 
-def _of(text: str, kind: str, row: dict | None, title: str, book: Book) -> tuple[list[str], list[str]] | None:
+def _of(text: str, kind: str, row: dict | None, title: str, book: Book, took: list[str] | None = None) -> tuple[list[str], list[str]] | None:
     """(the fields asked, the words not read) of the question taken as being about this thing."""
     words = _Words(text)
     if title:
@@ -93,12 +95,14 @@ def _of(text: str, kind: str, row: dict | None, title: str, book: Book) -> tuple
     asked = _fields(words, kind, book)
     if asked is None:
         return None
+    if took is not None:
+        took.extend(w for said in words.taken for w in said.split() if len(w) > 3 and w not in _FILLER)
     for _ in range(2):
         words.take(_any_of([*KINDS[kind].called, *(w for p in KINDS[kind].parts for w in p.called)]))
     return asked, _left(words)
 
 
-def _by_words(left: list[str], kind: str, book: Book) -> dict | None:
+def _by_words(left: list[str], kind: str, book: Book, also: Iterable[str] = ()) -> dict | None:
     """The one thing whose name holds every word left: "the dentist appointment", "priyas"."""
     def held(word: str, name: str) -> bool:
         stem = re.escape(word)
@@ -108,6 +112,8 @@ def _by_words(left: list[str], kind: str, book: Book) -> dict | None:
     if not left or len(left) > 6:
         return None
     met = [r for r in book.rows(kind) if all(held(w, str(r["_title"]).lower()) for w in left)]
+    if len(met) > 1 and also:  # "the harbor checklist": a word taken for a field is in the name of one of them
+        met = [r for r in met if any(held(w, str(r["_title"]).lower()) for w in also)] or met
     if len(met) > 1:  # the one still open, or the only one named by just these words
         met = [r for r in met if r.get("done") is False] or met
         whole = [r for r in met if len(re.findall(r"\w+", r["_title"])) == len(left)]
@@ -117,6 +123,8 @@ def _by_words(left: list[str], kind: str, book: Book) -> dict | None:
 
 def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | None:
     """The question as one thing's fields, or None where it names no one thing or asks nothing of it."""
+    #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.
+    who = bool(re.match(r"who\b", text))
     if re.search(r"\b(?:compare|or|versus|vs|than|how many (?:notes|reminders|files))\b", text) and not _DETAILS.search(text):
         return None
     if before is not None and re.search(r"\b(?:it|that|this|its|that one|this one)\b", text):
@@ -124,6 +132,8 @@ def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | 
         if row is not None and (got := _of(re.sub(r"\b(?:it|that|this|its)(?: one)?\b", " ", text), before.kind, row, "", book)) and not got[1]:
             return _plan(before.kind, row, got[0])
     for kind, row, title in _whole(text, book, said):
+        if who and kind != "contact":
+            continue
         plural = _word(_any_of(w for w in KINDS[kind].called if w.endswith("s"))).search(text)
         if plural and " " not in title:
             continue
@@ -132,14 +142,17 @@ def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | 
             return _plan(kind, row, got[0])
     if re.search(r"\b(?:not (?:in|on|under)|no|without|missing|lacking)\b", text):
         return None
-    for kind in dict.fromkeys([*said, "contact", "reminder", "goal"]):
-        if kind in ("tag", "category", "space") or kind == "note" and "note" not in said:
+    #: "What's left on the harbor checklist" is asked of a note as readily as of a goal.
+    ticked = bool(re.search(r"\b(?:what is left|left to do|still to do|checklist|unticked)\b", text))
+    for kind in dict.fromkeys([*said, *(["note"] if ticked else []), "contact", "reminder", "goal"]):
+        if who and kind != "contact" or kind in ("tag", "category", "space") or kind == "note" and "note" not in said and not ticked:
             continue
         #: "The notes tagged bread" is of several: one thing is not asked for in the plural.
         if _word(_any_of(w for w in KINDS[kind].called if w.endswith("s"))).search(text):
             continue
-        got = _of(text, kind, None, "", book)
-        if got and got[1] and not any(w in _FILLER for w in got[1]) and (row := _by_words(got[1], kind, book)) is not None:
+        took: list[str] = []
+        got = _of(text, kind, None, "", book, took)
+        if got and got[1] and not any(w in _FILLER for w in got[1]) and (row := _by_words(got[1], kind, book, took)) is not None and (kind != "note" or "note" in said or row["left"]):
             return _plan(kind, row, got[0])
     return None
 

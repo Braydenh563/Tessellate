@@ -76,12 +76,12 @@ def _tabled(asked: str, session: Session, now: datetime, before: str) -> tuple[C
     if said is None:
         return None, None
     found = said.found
-    things = [{"said": line, "kind": said.plan.kind, "id": row["id"]} for line, row in query_say.lines(said, book)]
+    things = [{**thing, "opens": opens("notes", None, Narrow(tag=thing["title"]))} if thing["kind"] == "tag" else thing for thing in query_say.things(said, book)]
     one = {"kind": said.plan.kind, "id": found.rows[0]["id"]} if found and len(found.rows) == 1 and "id" in found.rows[0] and not said.plan.agg else None
     return Counted("table", said.plain, said.facts, value=int(said.value) if said.value is not None else None, opens=one, chart=_drawn(said), next=said.next, asked=query_say.question(said.plan, book), things=things), None
 
 
-_OF_TIME = re.compile(r"\b(?:days?|weeks?|months?|years?|hours?|weekdays?|when|time|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mornings?|evenings?|nights?)\b", re.I)
+_OF_TIME = re.compile(r"\b(?:today|yesterday|before|earlier|usual|last|20\d\d|jan\w*|feb\w*|mar(?:ch)?|apr\w*|may|june?|july?|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|days?|weeks?|months?|years?|hours?|weekdays?|when|time|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mornings?|evenings?|nights?)\b", re.I)
 
 
 def _charted(read: Ask | Miss | None, asked: str) -> bool:
@@ -91,19 +91,19 @@ def _charted(read: Ask | Miss | None, asked: str) -> bool:
         return False
     if read.op in ("group", "end"):
         return (read.per or read.by) in (*stats_group.TIMES, *stats_group.CLOCKS) and bool(_OF_TIME.search(asked))
-    return read.op in ("streak", "why", "share") or read.op == "compare" and len(read.periods) > 1
+    return read.op in ("streak", "why", "share") or read.op == "compare" and len(read.periods) > 1 and bool(_OF_TIME.search(asked))
 
 
 def _drawn(said: query_say.Said) -> dict | None:
     """The bars under a grouped answer, each opening the notes it counts where the page has a list of them."""
     plan, groups = said.plan, said.found.groups if said.found else []
-    if len(groups) < 2 or not plan.group or ":" in plan.group:
+    if not 2 <= len(groups) <= query_say.LISTED or not plan.group or ":" in plan.group:
         return None
     opened = plan.kind == "note" and plan.group in ("category", "tags") and not plan.conds
     at = "tag" if plan.group == "tags" else plan.group
     kind = query_answer.query_kinds.KINDS[plan.kind]
     return {"kind": "bars", "by": plan.group, "title": said.plain.partition(":")[0], "unit": [kind.one, kind.many],
-            "rows": [{"label": name or "None", "value": round(n, 1), "opens": opens("notes", None, Narrow(**{at: name})) if opened and name else None} for name, n, _ in groups[:12]]}
+            "rows": [{"label": name or "None", "value": round(n, 1), "opens": opens("notes", None, Narrow(**{at: name})) if opened and name else None} for name, n, _ in groups]}
 
 
 def ask(question: str, session: Session, now: datetime, usage_summary: dict, first_day: int = 0, before: str = "") -> Counted:

@@ -11,6 +11,7 @@ import logging
 
 from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
 from tessellate.core.database import Entry, Reminder
+from tessellate.core.database_models_more import Document
 from sqlalchemy.orm import Session
 from tessellate.core import deps
 from sqlalchemy import func, select
@@ -474,7 +475,10 @@ def reminder_texts(session: Session, rows: list) -> dict[int, str]:
     text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
     cannot forget the guard."""
     private = private_note_ids(session, [r.entry_id for r in rows])
-    return {r.id: PRIVATE_REMINDER if r.entry_id in private else (r.text or "") for r in rows}
+    #: A private document's words are kept as a private note's are.
+    on = {r.document_id for r in rows if r.document_id is not None}
+    papers = set(session.scalars(select(Document.id).where(Document.id.in_(on), Document.is_private.is_(True)))) if on else set()
+    return {r.id: PRIVATE_REMINDER if r.entry_id in private or r.document_id in papers else (r.text or "") for r in rows}
 
 
 def _list_reminders(session: Session, args: dict) -> dict:

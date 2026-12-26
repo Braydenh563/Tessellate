@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, time
+from statistics import median
 
 from tessellate.ai.query_kinds import Book
 from tessellate.ai.query_read import Cond, Plan
@@ -40,15 +41,22 @@ def _day(value: object) -> date | None:
     return value.date() if isinstance(value, datetime) else value if isinstance(value, date) else None
 
 
-def _text(row: dict) -> str:
-    held = [row.get(k) for k in ("_title", "content", "text", "title", "description", "url", "note", "caption", "ocr_text", "location")]
-    return " ".join(str(v) for v in held if v).lower()
+def _text(row: dict, tags: bool) -> str:
+    """The words of a thing, and its tags where it is asked what it is about."""
+    held = [row.get(k) or "" for k in ("_title", "content", "text", "title", "description", "url", "note", "caption", "ocr_text", "location")]
+    return " ".join(str(v) for v in [*held, *(row.get("tags") or () if tags else ())]).lower()
 
 
-def _says(row: dict, what: str) -> bool:
-    """Every word of it, at the start of a word: "harbor" is in "Harbor's", "art" is not in "start"."""
-    text = _text(row)
-    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, what.lower().split())), text)) if what.strip() else False
+_JOINING = frozenset("the a an my of and or in on for to with our".split())
+
+
+def _says(row: dict, what: str, *, whole: bool = False, tags: bool = False) -> bool:
+    """Every word of it, one or many: "harbor" is in "Harbor's", "train" is not in "training"; `whole`, just as quoted."""
+    text = _text(row, tags)
+    if whole:
+        return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, what.lower().split())) + r"(?!\w)", text))
+    words = [w for w in re.findall(r"[^\W_]+", what.lower()) if w not in _JOINING]
+    return bool(words) and all(re.search(rf"(?<!\w){re.escape(w[:-1] if len(w) > 3 and w.endswith('s') else w)}(?:e?s)?(?!\w)", text) for w in words)
 
 
 def _is(held: object, c: Cond) -> bool:
@@ -69,14 +77,18 @@ def _dated(held: object, c: Cond) -> bool:
     if c.op == "month":
         months = {(first.month - 1 + n) % 12 + 1 for n in range((last.year - first.year) * 12 + last.month - first.month + 1)}
         return bool(held) and int(str(held)[-5:-3]) in months
-    day = _day(held)
-    return day is not None and first <= day <= last
+    return any((day := _day(one)) is not None and first <= day <= last for one in (held if isinstance(held, list) else [held]))
 
 
 def met(row: dict, c: Cond, now: datetime) -> bool:
     held = row.get(c.key)
     if c.op in ("says", "silent"):
-        return _says(row, str(c.value)) == (c.op == "says")
+        return _says(row, str(c.value), tags=c.key == "about") == (c.op == "says")
+    if c.op == "quotes":
+        return _says(row, str(c.value), whole=True)
+    if c.op in ("after", "by"):
+        done, due = _day(held), _day(row.get(str(c.value)))
+        return done is not None and due is not None and (done > due) == (c.op == "after")
     if c.op in ("lacks", "has"):
         return bool(held) == (c.op == "has")
     if c.op in ("true", "false"):
@@ -88,6 +100,18 @@ def met(row: dict, c: Cond, now: datetime) -> bool:
         at = datetime.combine(held.date(), time.max) if held.time() == time.min else held
         gone = at < now.replace(tzinfo=None)
         return not row.get("done") and gone if c.op == "late" else not gone
+    if c.op == "idle":
+        day = _day(held)
+        return day is None or day < c.value[0]  # type: ignore[index]
+    if c.op == "weekday":
+        day = _day(held)
+        return day is not None and day.weekday() in c.value  # type: ignore[operator]
+    if c.op == "hours":
+        first, last = c.value  # type: ignore[misc]
+        return isinstance(held, datetime) and (first <= held.hour < last)
+    if c.op in ("starts", "ends"):
+        name = str(held or "").lower().strip(" .?!\"\u201c\u201d\u2026")
+        return name.startswith(str(c.value)) if c.op == "starts" else name.endswith(str(c.value))
     if c.op in ("within", "month"):
         return _dated(held, c)
     return _is(held, c) if c.op in ("is", "any", "not") else _measured(held, c)
@@ -158,9 +182,11 @@ def _grouped(rows: list[dict], plan: Plan, book: Book) -> list[tuple[str, float,
 
 
 def _figure(rows: list[dict], plan: Plan) -> float:
-    if plan.agg not in ("sum", "average") or not plan.measure:
+    if plan.agg not in ("sum", "average", "median") or not plan.measure:
         return float(len(rows))
     sized = [size_of(r.get(plan.measure)) or 0.0 for r in rows]
+    if plan.agg == "median":
+        return float(median(sized)) if sized else 0.0
     return sum(sized) if plan.agg == "sum" else sum(sized) / len(sized) if sized else 0.0
 
 
@@ -178,12 +204,24 @@ def run(plan: Plan, book: Book) -> Found:
         return Found(plan, ordered(rows, usual_order(plan), True), len(rows), figure)
     if not plan.sort:
         return Found(plan, ordered(rows, usual_order(plan), plan.kind not in ("reminder", "goal")), len(rows))
+    if plan.sort == "next_birthday":
+        rows = [{**r, "next_birthday": _comes_round(str(r["birthday"]), book.now.date())} for r in rows if r.get("birthday")]
     rows = ordered(rows, plan.sort, plan.down)
     if plan.limit == 1 and any(r.get(plan.sort) not in (None, "") for r in rows):
         rows = [r for r in rows if r.get(plan.sort) not in (None, "")]
     shown = rows[plan.skip : plan.skip + plan.limit] if plan.limit else rows
     level = sum(_key(r.get(plan.sort)) == _key(shown[0].get(plan.sort)) for r in rows) - 1 if shown and plan.limit == 1 else 0
     return Found(plan, shown, len(rows), level=level)
+
+
+def _comes_round(stored: str, today: date) -> date:
+    """The next day a birthday falls on: one on 29 February is kept on 1 March where there is none."""
+    month, day = int(stored[-5:-3]), int(stored[-2:])
+    for year in (today.year, today.year + 1):
+        at = date(year, 3, 1) if (month, day) == (2, 29) and year % 4 else date(year, month, day)
+        if at >= today:
+            return at
+    return today
 
 
 def usual_order(plan: Plan) -> str:

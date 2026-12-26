@@ -105,9 +105,13 @@ def _reminders(session: Session) -> list[dict]:
     def wall(at):  # noqa: ANN001, ANN202
         return loaded_users_clock(at).replace(tzinfo=None) if at else None
 
+    from tessellate.ai.tools.tool_write import reminder_texts
+
     rows = reminder_repo.every(session, include_done=True, limit=300)
-    return [{"id": r.id, "text": r.text, "due_at": wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": wall(r.created_at), "done_at": wall(r.done_at), "kind": r.kind or "reminder", "end_at": wall(r.end_at), "location": r.location or "",
+    #: One kept on a private note is said without its words or its place, as every other lister says it.
+    words = reminder_texts(session, rows)
+    return [{"id": r.id, "text": words[r.id], "due_at": wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": wall(r.created_at), "done_at": wall(r.done_at), "kind": r.kind or "reminder", "end_at": wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
              "recurring": r.recurring, "repeat_day": r.repeat_day} for r in rows]
 
 

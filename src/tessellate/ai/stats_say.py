@@ -36,7 +36,7 @@ class Counted(StatAnswer):
     next: list[str] = field(default_factory=list)
     asked: str = ""
     things: list[dict] = field(default_factory=list)
-    """What a list names, each with what opens it: {"said", "kind", "id"}."""
+    """What a list names, a row each that opens it: {"title", "side", "kind", "id"}."""
 
 
 # --- the answers ---------------------------------------------------------------------
