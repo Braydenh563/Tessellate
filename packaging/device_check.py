@@ -2269,21 +2269,25 @@ def check_start_tab() -> str:
         with (OUT / f"start-tab-{turn}.log").open("w") as log:
             env = dict(os.environ, TESSELLATE_DATA_DIR=data)
             before, began = {w[0] for w in windows_of()}, time.time()
+
+            def opened(before=before) -> list:  # noqa: ANN001 - the windows of whichever browser this PC prefers
+                return [w for w in windows_of() if w[0] not in before and class_of(w[0]) in ("Chrome_WidgetWin_1", "MozillaWindowClass")]
+
             proc = subprocess.Popen(["cmd", "/c", ".\\start.bat"], cwd=ROOT, env=env, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
             try:
                 wait_for(lambda: health(8000), 900, "the launcher's server answering on 8000")
                 served = time.time() - began
-                tab = wait_for(
-                    lambda: [w for w in windows_of() if "Tessellate" in w[2] and w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"],
-                    60, "a browser window with the app in it",
-                )[0]
+                try:
+                    tab = wait_for(lambda: [w for w in opened() if "Tessellate" in w[2]], 60, "a browser window with the app in it")[0]
+                except AssertionError as error:
+                    raise AssertionError(f"{error}; new windows: {[(w[2], class_of(w[0])) for w in windows_of() if w[0] not in before]}") from None
                 said.append(f"{turn} start: server {served:.1f} s, its tab {time.time() - began:.1f} s ({tab[2]!r})")
                 time.sleep(4)
                 shot(f"start-tab-{turn}")
             finally:
                 port_processes_gone(8000)
                 kill_tree(proc)
-                for left in {w[1] for w in windows_of() if w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"}:
+                for left in {w[1] for w in opened()}:
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(left)], capture_output=True)
                 time.sleep(3)
     return "; ".join(said)

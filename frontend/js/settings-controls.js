@@ -32,17 +32,18 @@
   //: **A press is never lost to a file still arriving.** A control marked `data-late` is wired by a file fetched after
   //: the window shows (`settingsUi`, settings-rows.js): seen on Windows, Export settings pressed in the first second did
   //: nothing and said nothing. Such a press waits for those files here and is made again (tests/test_settings_late_press.py).
+  const settingsWindow = $("settings-modal");
   const lateFiles = async () => (await ensureModule("settingsUi")) && lazyScript("/js/settings-rows.js");
   const holdLatePress = (event) => {
     const control = event.target.closest?.("[data-late]");
     if (!control) return;
     event.stopPropagation();
     lateFiles().then((ok) => {
-      $("settings-modal").removeEventListener("click", holdLatePress, true);
+      settingsWindow.removeEventListener("click", holdLatePress, true);
       if (ok) control.click();
     });
   };
-  $("settings-modal").addEventListener("click", holdLatePress, true);
+  settingsWindow.addEventListener("click", holdLatePress, true);
   //: Moving an ask-once question's switch here is its answer, said as one (L-world-class-943).
   const firstRunAnswered = (question) => {
     if (prefsCache?.[`${question}_choice_made`] !== false) return;

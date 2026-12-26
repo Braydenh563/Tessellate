@@ -1,4 +1,6 @@
-"""A button in Settings pressed before its file has arrived is held and pressed again, never lost.
+"""Source text: the race needs a real browser and a slow file (driven by hand, 0 requests before, 1 after); which buttons it covers is read here.
+
+A button in Settings pressed before its file has arrived is held and pressed again, never lost.
 
 Found on Windows (run 51997984903): Export settings, pressed in the first second of the window, made no request and said
 nothing, because settings-rows.js had been asked for and was not in yet.

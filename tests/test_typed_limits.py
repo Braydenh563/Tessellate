@@ -109,3 +109,10 @@ def test_no_refusal_types_its_limit():
                 if isinstance(node, ast.Constant) and isinstance(node.value, str) and TYPED.search(node.value) and not any(f in node.value for f in FORMATS):
                     found.append(f"{path.name}:{node.lineno}: {node.value[:80]}")
     assert not found, "\n".join(found)
+
+
+def test_a_part_built_later_has_its_limits_filled_as_it_arrives():
+    """The new-password box in Settings, Account had an empty hint: its pane is built after the one fill."""
+    build = (ROOT / "frontend/js/settings-body.js").read_text(encoding="utf-8")
+    build = build[build.index("function surfaceBuild(") :]
+    assert "prefs.limitWords(host)" in build[: build.index("\n}\n")]
