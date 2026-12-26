@@ -144,6 +144,7 @@
   atlasBlink.moods = {
     calm: "content", delighted: "happy", laughing: "happy", love: "happy", smirk: "happy", thinking: "focus", determined: "focus",
     confused: "curious", surprised: "startled", worried: "startled", miffed: "startled", sad: "bored", shy: "content",
+    focused: "focus", grateful: "content", awed: "startled", cosy: "content", playful: "happy",
   };
   //: **Eyes are never quite still in a held gaze** (INBOX 1719 b): while the companion attends to a point, every 0.6 to 1.8 s
   //: the irises take one small step off the held look (`ATLAS_SACCADE` of a look unit across, less up and down; the CSS
@@ -325,6 +326,8 @@
         //: A mood's own arm shape (`atlasPoseArms`), or null; `on` is the one drawn.
         pose: atlasPoseGeo(spec.armRig[side], box.dataset.atlasMood, side),
         on: spec.armRig[side],
+        //: The acts whose arms are a shape, not a turn: hands at the hips, clasped, to the heart, to the ear, at the middle.
+        acts: Object.fromEntries(Object.entries(atlasRigFrame.actShapes).map(([act, like]) => [act, atlasPoseGeo(spec.armRig[side], like, side)])),
         j: { sh: joint(), el: joint(), wr: joint(), sy: { x: 1, v: 0, w: 14, t: null } },
         hist: [],
         drawn: [0, 0],
@@ -561,6 +564,13 @@
     //: pointerout on the dashboard's dock), and its reads paid for that task's restyle.
     setTimeout(() => atlasRigWake.afterPaint(() => atlasRigWake.look(rig), 1), ms);
   };
+  //: A mood's or an act's arm shape holds only while nothing else has the arm: a turned pose, a gesture or a toss draws the rest shape.
+  atlasRigFrame.shape = (arm, buddy, taken) => {
+    const act = buddy && Object.keys(arm.acts || {}).find((a) => buddy.classList.contains(`nmb-act-${a}`));
+    const shape = act ? arm.acts[act] : arm.pose;
+    return shape && !taken && !arm.running.size ? shape : arm.geo;
+  };
+  atlasRigFrame.actShapes = { hips: "proud", clasp: "shy", bow: "grateful", listen: "listen", bask: "cosy" };
   //: The arm's outline and what its hand holds, written only when the bend, the wrist or the mood's shape moved.
   atlasRigFrame.outline = (arm, geo, bend, wrist, moving, live) => {
     const [was, turned] = arm.drawn;
@@ -568,7 +578,7 @@
     const d = atlasArmPath(geo, bend, wrist);
     for (const p of arm.paths) {
       //: A change of shape is eased on the outline itself (browsers without an animatable `d` just show the new one).
-      if (geo !== arm.on && live) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: "ease-out" });
+      if (geo !== arm.on && live) p.animate?.([{ d: `path("${p.getAttribute("d")}")` }, { d: `path("${d}")` }], { duration: 320, easing: NMB_CURVE.out });
       p.setAttribute("d", d);
     }
     arm.on = geo;
@@ -777,8 +787,7 @@
       }
       const bend = j.el.x * arm.sgn;
       const wrist = j.wr.x * arm.sgn;
-      //: The mood's arm shape holds only while nothing else has the arm: an act, a turned pose or a toss draws the rest shape.
-      const geo = arm.pose && !toss && !arm.running.size && Math.abs(shT) < 8 ? arm.pose : arm.geo;
+      const geo = atlasRigFrame.shape(arm, buddy, toss || Math.abs(shT) >= 8);
       atlasRigFrame.outline(arm, geo, bend, wrist, moving, live);
       if (atlasState.rigTrace) atlasState.rigTrace.push([now, rig.look, arm.side, +j.sh.x.toFixed(2), +j.el.x.toFixed(2), +j.wr.x.toFixed(2)]);
     }

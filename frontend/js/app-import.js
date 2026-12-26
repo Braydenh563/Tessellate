@@ -359,6 +359,7 @@
       const response = await api.upload(`/import/app?source=${spec.source}&batch=${batch}${choices.query}`, form);
       const body = await response.json().catch(() => ({}));
       status.textContent = importedLine(body, spec.label, nothing, unused);
+      if (body.imported >= 50) window.atlasOn?.("haul");
       if (body.report) status.append(" ", importReportButton(body.report));
       if (body.ids && body.ids.length && (await ensureModule("settingsData"))) undoImport(body, status);
       refreshEntries([...(body.ids || []), ...(body.mended || [])]).catch(() => {});

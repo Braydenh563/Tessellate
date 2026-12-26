@@ -39,7 +39,7 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 #: having happened: the drift (`ATLAS_DRIFT_POOL`), the micro-expressions
 #: (`ATLAS_MICRO_MOOD`), a poke, and a chat turn (thinking, then determined).
 #: Sad, worried, confused and surprised are for an error, a miss or a fall.
-EVENT_ONLY = {"sad", "worried", "confused", "surprised", "miffed", "smirk"}  # miffed (a shake, a pout) and smirk (a shrug) are the desk's faces, atlascat D4
+EVENT_ONLY = {"sad", "worried", "confused", "surprised", "miffed", "smirk", "awed"}  # miffed (a shake, a pout) and smirk (a shrug) are the desk's faces, atlascat D4
 
 
 def _mouths() -> dict[str, float]:
@@ -82,7 +82,7 @@ def _mouth_of(body: str) -> str:
 
 def _quiet_moods() -> set[str]:
     moods = set(re.findall(r'^\s*(\w+): \{ words:', re.search(r"const ATLAS_MOODS = \{(.*?)\n\};", ATLAS, re.S).group(1), re.M))
-    assert len(moods) == 17  # 15, and the desk's miffed and smirk (atlascat D4)
+    assert len(moods) == 22  # five moods for moments, L-general-8500  # 15, and the desk's miffed and smirk (atlascat D4)
     return moods - EVENT_ONLY
 
 
@@ -189,10 +189,18 @@ def test_no_quiet_mood_folds_or_hangs_both_arms():
 def test_the_resting_stances_and_poses_keep_the_arms_relaxed():
     stances = re.search(r"const NMB_STANCES = \{(.*?)\};", AV, re.S).group(1)
     assert "fold:" not in stances and "hips:" in stances
-    for act, look in (("hips", "masculine"), ("clasp", "feminine")):
-        r = float(re.search(rf"#nm-buddy\.nmb-act-{act} \.atl-figure \.nmb-arm-r \{{ transform: rotate\((-?[\d.]+)deg\)", CSS).group(1))
-        left = float(re.search(rf"#nm-buddy\.nmb-act-{act} \.atl-figure \.nmb-arm-l \{{ transform: rotate\((-?[\d.]+)deg\)", CSS).group(1))
-        assert _relaxed(look, _raise("r", r), _raise("l", left)), act
+    #: Intent moved (L-general-8500): hands at the hips and clasped are arm shapes now (a turned arm never read as either),
+    #: so the stance turns nothing and the outline bends inward: the hands stay at or inside the elbows.
+    motion = (ROOT / "frontend" / "js" / "atlas-motion.js").read_text(encoding="utf-8")
+    shapes = motion.split("atlasRigFrame.actShapes = {", 1)[1].split("};", 1)[0]
+    geo = (ROOT / "frontend" / "js" / "atlas-geo.js").read_text(encoding="utf-8")
+    for act, like in (("hips", "proud"), ("clasp", "shy")):
+        assert f'{act}: "{like}"' in shapes, act
+        for side in "rl":
+            assert f"#nm-buddy.nmb-act-{act} .atl-figure .nmb-arm-{side} {{ transform: rotate(0deg); }}" in CSS, act
+        name = re.search(rf'\b{like}: \["(\w+)", "\w+"\]', geo)[1]
+        elbow, wrist = json.loads(re.search(rf"\b{name}: (\[\[[\d., ]+\], \[[\d., ]+\]\])", geo.split("atlasPoseGeo.shapes = {", 1)[1])[1])
+        assert wrist[0] <= elbow[0], act
     for pose in ("sit", "float"):
         r = float(re.search(rf'#nm-buddy\[data-pose="{pose}"\] \.nmb-arm-r \{{ transform: rotate\((-?[\d.]+)deg\)', CSS).group(1))
         left = float(re.search(rf'#nm-buddy\[data-pose="{pose}"\] \.nmb-arm-l \{{ transform: rotate\((-?[\d.]+)deg\)', CSS).group(1))

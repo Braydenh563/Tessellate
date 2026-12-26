@@ -23,6 +23,13 @@ const ATLAS_MOODS = {
   //: The desk's two attitude faces (atlascat D4): a shake, a pout or a grumble leaves it miffed, a shrug a smirk.
   miffed: { words: "miffed", cue: "rest" },
   smirk: { words: "pleased with itself", cue: "rest" },
+  //: Moods for moments the app has (L-general-8500): writing a while, a thumbs up on an answer, a big import or a long
+  //: streak, a late evening at rest, and just after being thrown.
+  focused: { words: "concentrating", cue: "think" },
+  grateful: { words: "grateful", cue: "cheer" },
+  awed: { words: "amazed", cue: "startle" },
+  cosy: { words: "cosy", cue: "rest" },
+  playful: { words: "feeling playful", cue: "cheer" },
 };
 
 function atlasMake(tag, attrs, parent) {
@@ -593,6 +600,8 @@ function atlasArmHand(rig, bend, wrist, from = rig) {
 const ATLAS_MOOD_ARMS = {
   love: ["heart", "heart"], shy: ["together", "together"], worried: ["close", "close"], proud: ["hips", "hips"],
   determined: ["fist", "hips"], laughing: ["middle", "open"], miffed: ["huff", "huff"], smirk: [null, "hips"],
+  focused: ["type", "type"], grateful: ["heart", "open"], awed: ["cheek", "cheek"], cosy: ["middle", "middle"], playful: ["open", "hips"],
+  listen: ["ear", null],
 };
 
 //: The arm's two segments bent to a mood's [elbow, wrist], from the same shoulder; null when this side keeps its rest shape.
@@ -618,7 +627,9 @@ atlasPoseGeo.shapes = {
   middle: [[41.5, 50], [32.5, 53]],
   huff: [[40, 49.5], [42.5, 57.5]],
   open: [[45.5, 45.5], [48.5, 38.5]],
-  type: [[40.5, 49], [35, 53]],
+  type: [[46, 49], [44, 41]],
+  cheek: [[44.5, 46.5], [40, 38.8]],
+  ear: [[46.5, 41.5], [42.5, 31.5]],
 };
 
 //: A soft lobe for a hem's end (her dress's, his cloak's): a little

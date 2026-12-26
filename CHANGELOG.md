@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Atlas: moods are told apart by face and by pose (hands to the heart, at the hips, a raised fist), five new ones for real moments (writing a while, Good answer, a big import or a month's streak, a late evening, after a throw), three still acts (bow, listen, bask), and the sleeping z reads on the dark page.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
 - Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.

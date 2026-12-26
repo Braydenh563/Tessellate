@@ -768,6 +768,7 @@ function companionThrowTipOver(buddy) {
   //: started.
   function companionThrowSettleSoon(buddy, s, spot, rand) {
     const act = companionThrowSettle(s.fate?.arrive === "tumble" ? "tumble" : s.fate?.kind || "", spot.pose, rand());
+    if (isAtlasSeed(buddy.dataset.seed || "")) setTimeout(() => window.atlasOn?.("tossed"), 900);
     if (!NAME_MARK_BUDDY_ACTS[act] || nameMarkBuddyActOff(act)) return;
     //: Room to lie is asked in the timer, not the landing frame (wc-lane-cp: its obstacle sweep read the floaters' 33
     //: boxes there, a 36-read landing frame at 141ms at 4x); 900ms on, it is also the room as it is then.

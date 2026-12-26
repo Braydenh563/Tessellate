@@ -52,7 +52,7 @@ FRONT_TOPICS: list[dict] = [
             "- Rub it and it leans in. Tickle its belly, click its nose or shake it and it giggles, sneezes or turns dizzy.\n"
             "- Hover anything it wears for what and why.\n"
             "- Double-click for the large view and ask it to wave, cheer, hop, stretch, shrug or wiggle.\n"
-            "- Atlas also juggles stars, reads its map and meditates.\n"
+            "- Atlas also juggles stars, reads its map, meditates, bows, listens and basks.\n"
             "## Its menu\n- Right-click it, or press Shift+F10: Say hello, Enlarge, Stay here on every page and Let it choose its spot here.\n"
             "- The menu also has a size, Behaviour, Call back and reset its place, and Hide.\n"
             "- {keys:toggleCompanion}, the command palette and Find anything show or hide it. Focus companion puts the keyboard on it."
@@ -244,7 +244,8 @@ FRONT_TOPICS: list[dict] = [
             "- Auto follows Face looks when that is one look, else your own face's look.\n"
             "- Assistant avatar swaps the face on chat replies, the popup agent and Guide: Atlas or the animated emblem.\n"
             "- The emblem holds still under Motion off or Interface animations off. Other personas keep their faces.\n"
-            "## In use\n- Atlas's face follows the app's mood: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
+            "## In use\n- Atlas's face and pose follow the app: thinking while an answer runs, happy when it lands, worried at an error, sleepy late at night.\n"
+            "- Concentrating while you write a while, grateful for a Good answer, amazed at a big import, cosy of an evening, playful after a throw.\n"
             "- Enlarge, in the companion's menu or on any face, shows the full drawing.\n"
             "- Right-click the companion there to change who it is, its look or its size."
         ),

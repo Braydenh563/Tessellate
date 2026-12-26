@@ -48,4 +48,4 @@ def test_a_mood_change_redraws_the_arms_and_an_act_takes_them_back():
     atlas = Path("frontend/js/atlas.js").read_text(encoding="utf-8")
     motion = Path("frontend/js/atlas-motion.js").read_text(encoding="utf-8")
     assert "atlasPoseArms(box || svg, next);" in atlas
-    assert "const geo = arm.pose && !toss && !arm.running.size && Math.abs(shT) < 8 ? arm.pose : arm.geo;" in motion
+    assert "return shape && !taken && !arm.running.size ? shape : arm.geo;" in motion
