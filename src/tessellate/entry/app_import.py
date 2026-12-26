@@ -57,7 +57,7 @@ from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
 
-SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
+SOURCES = ("notion", "obsidian", "evernote", "apple", "keep", "memorymap", "readwise", "kindle", "tasks")
 
 #: Per file, and over a whole archive once unpacked: a zip bomb stops here.
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -517,12 +517,14 @@ def read(source: str, files: list[tuple[str, "bytes | BinaryIO"]], parse_frontma
 #: Read whole by the readers of a vault or a folder of notes; every other file there is one a note keeps.
 _READ_WHOLE = NOTE_SUFFIXES + _HTML_SUFFIXES + (".csv", ".zip")
 #: The exports whose files wait on disk: the rest are one file read whole.
-WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple")
+WAIT_ON_DISK = ("memorymap", "notion", "obsidian", "apple", "keep")
 
 
 def _waits(source: str) -> "Callable[[str], bool] | None":
     if source == "memorymap":
         return folder_files.lazy
+    if source == "keep":
+        return lambda name: not name.lower().endswith((".json", ".zip"))
     return (lambda name: not name.lower().endswith(_READ_WHOLE)) if source in WAIT_ON_DISK else None
 
 
@@ -548,6 +550,8 @@ def _read_expanded(source: str, expanded: list[tuple[str, bytes]], parse_frontma
         highlight_import = importlib.import_module("tessellate.entry.highlight_import")  # it imports this module
 
         result = (highlight_import.read_readwise if source == "readwise" else highlight_import.read_kindle)(expanded)
+    elif source == "keep":
+        result = importlib.import_module("tessellate.entry.keep_import").read_keep(expanded)
     elif source == "tasks":
         from tessellate.core.config import user_now
 
@@ -712,7 +716,11 @@ def _make(session, note: Imported, key: str, names: dict | None = None):  # noqa
     #: "Tomorrow" in a note from 2024 meant a day in 2024: the dated mentions
     #: are read once, on the day the note was written (`dates=False` above).
     manager.record_dates(session, entry)
-    if (note.record or {}).get("is_private"):
+    record = note.record or {}
+    entry.pinned, entry.colour = bool(record.get("pinned")), record.get("colour")
+    if record.get("archived"):
+        entry.archived_at = clock.naive_utc(clock.utc())
+    if record.get("is_private"):
         manager_private.set_private(session, entry, True)  # sealed before the first commit
     return entry
 
@@ -732,13 +740,12 @@ def preview(session, source: str, notes: list[Imported], limit: int = PREVIEW_LI
     rows = []
     for note in shown:
         here = existing.get(source_key(source, note.key))
-        body = " ".join(note.body.split())
-        if body.startswith(note.title):
-            body = body[len(note.title):].strip()
+        first, _, rest = note.body.partition("\n")
+        words = rest if first.strip().lstrip("#").strip().casefold() == note.title.casefold() else note.body
         rows.append({
             "key": note.key,
             "title": note.title or "Untitled",
-            "snippet": (note.snippet or body)[:140],
+            "snippet": note.snippet or words.strip(),  # whole: the route clips it
             "path": note.path,
             "tags": normalise_tags([*note.tags, *inline_tags(note.body)])[:5],
             "folder": "" if note.category else kept_under(note),

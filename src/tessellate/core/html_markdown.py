@@ -203,8 +203,7 @@ class Writer:
         return out
 
     def _table(self, node: Node) -> str:
-        rows = [[c for c in row.children if isinstance(c, Node) and c.tag in {"td", "th"}] for row in _rows(node)]
-        rows = [row for row in rows if any(text_of(cell).strip() for cell in row)]
+        rows = _filled(node)
         across = max(map(len, rows), default=0)
         # One column, or a cell with a table or a listing in it, is a page's layout and not data.
         if across < 2 or any(_lays_out(cell) for row in rows for cell in row):
@@ -224,11 +223,14 @@ class Writer:
         if tag == "img":
             return self.image(node.attrs)
         if tag == "input":
-            box = "x" if "checked" in node.attrs else " "
-            return f"\n- [{box}] " if node.attrs.get("type", "").lower() == "checkbox" else ""
+            return _box(node.attrs)
         if tag == "code":
             return _code(text_of(node))
-        inner = "".join(self.inline(child) for child in node.children)
+        return self._marked(node, "".join(self.inline(child) for child in node.children))
+
+    def _marked(self, node: Node, inner: str) -> str:
+        """A link or a mark round what was in it."""
+        tag = node.tag
         words = inner.strip()
         if tag == "a":
             href = self.link(html.unescape(node.attrs.get("href", "")).strip())
@@ -243,6 +245,11 @@ def _around(inner: str, before: str, after: str) -> str:
     words = inner.strip()
     at = inner.index(words)
     return f"{inner[:at]}{before}{words}{after}{inner[at + len(words):]}"
+
+
+def _box(attrs: dict) -> str:
+    """A checkbox starts a task on a line of its own; any other field is nothing to read."""
+    return f"\n- [{'x' if 'checked' in attrs else ' '}] " if attrs.get("type", "").lower() == "checkbox" else ""
 
 
 def _code(text: str) -> str:
@@ -290,6 +297,12 @@ def _listed(node: Node | str) -> str:
         return "\n"
     text = "".join(_listed(child) for child in node.children)
     return f"{text}\n" if node.tag in {"div", "p", "li"} and not text.endswith("\n") else text
+
+
+def _filled(table: Node) -> list[list[Node]]:
+    """The cells of each row that says anything."""
+    rows = [[c for c in row.children if isinstance(c, Node) and c.tag in {"td", "th"}] for row in _rows(table)]
+    return [row for row in rows if any(text_of(cell).strip() for cell in row)]
 
 
 def _rows(node: Node):  # noqa: ANN202

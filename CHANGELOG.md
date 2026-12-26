@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Reminders: a calendar file from Google, Outlook or Apple keeps its repeats, their last day or number of times, and a series begun long ago comes in at its next time. They came in once with nothing said, or were dropped as already past. A repeat a reminder cannot keep is named.
+- New: import from Google Keep (Settings, Import & export), from the zip Google Takeout makes. Pictures come too, labels become tags, lists become tasks, and pinned, archived and coloured notes stay so; a later Takeout adds only what is new.
 - Import and web clips: notes from Evernote, Apple Notes, Notion and saved pages keep their tables, nested lists, code listings, quotes and strikethrough, and an Evernote checklist is a list of tasks. A table came in as one run of letters.
 - Import: a file with a title or a date at its top, imported again, is seen as already here; it made a second note each time.
 - Find anything shows why each result is there: the words found are marked in the title and the quote, a result found by a related word names it, and the quote no longer repeats the title.

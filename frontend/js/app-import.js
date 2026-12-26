@@ -250,6 +250,7 @@
     { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
+    { source: "keep", button: "import-keep", input: "import-keep-file", label: "Google Keep" },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "tasks", button: "import-tasks", input: "import-tasks-file", label: "a task list", none: "No tasks" },
