@@ -69,6 +69,7 @@ def test_a_tray_drop_is_the_ticked_row_and_ids_never_cross_tables() -> None:
     staged = _function("chat-attach.js", "attachLibraryFile")
     body = f"""
     var attachedFiles = [], MAX_CHAT_FILES = 4, renderFileAttachments = () => {{}}, announce = () => {{}};
+    {_function("prefs.js", "nounCount")}
     {staged}
     // What a tray drop of a Library upload does (obj-ref.js), then the panel's own test (`isOn`) for each row.
     OBJ_STAGE.upload({{ id: 5, title: "report.pdf" }});
