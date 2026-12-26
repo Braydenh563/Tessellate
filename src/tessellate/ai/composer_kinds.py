@@ -747,6 +747,14 @@ def events(session: Session, typed: str, now: datetime, titled: bool = False) ->
         return None
 
 
+def history_or_advice(session: Session, typed: str, now: datetime) -> list[dict] | None:
+    """How often a note was edited, which went untouched, what to look over: more than a note's own row holds."""
+    from tessellate.ai import composer_advice, composer_history
+
+    said = composer_history.answer(session, typed, now) or composer_advice.answer(session, typed, now)
+    return [{"type": "answer", "delta": said}] if said else None
+
+
 def _events(session: Session, typed: str, now: datetime, titled: bool) -> list[dict] | None:
     from tessellate.ai import composer_advice, composer_guide, composer_history
 

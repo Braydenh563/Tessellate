@@ -117,6 +117,19 @@ def _links_of_a_note(said: query_say.Said, question: str) -> bool:
     return plan.kind == "link" and not (plan.agg or plan.sort or plan.group) and bool(plan.conds or _THIS_ONE.search(question))
 
 
+def _every_name(said: query_say.Said, _question: str) -> bool:
+    """ "My tags", "my categories": the composer says each with its count, and draws two or more ranked as cards (L-chat-717)."""
+    plan = said.plan
+    return plan.kind in ("tag", "category") and not (plan.conds or plan.group or plan.agg) and (not plan.sort or said.found.total > 1)
+
+
+def _every_document(said: query_say.Said, question: str) -> bool:
+    """ "Which documents do I have", "documents from June": the composer's table of them, by the day each was last written in."""
+    plan = said.plan
+    whole = plan.kind == "document" and not (plan.agg or plan.sort or plan.group or plan.part or plan.limit)
+    return whole and (not plan.conds or all(c.op == "within" for c in plan.conds) and not _MADE.search(question))
+
+
 def _what_they_are_about(said: query_say.Said, question: str) -> bool:
     """ "What have I been writing about" asks for the subjects, and not for the rows."""
     return said.plan.kind == "note" and not said.plan.conds and bool(_ABOUT_WHAT.search(question))
@@ -171,6 +184,7 @@ def _the_newest(said: query_say.Said, question: str) -> bool:
 
 
 _NEWEST = re.compile(r"\W*(?:please |can you )?(?:(?:show|list|give)(?: me)? )?(?:the |my )?(?:newest|latest|recent|most recent)(?: \w+)? (?:notes|entries)\b", re.I)
+_MADE = re.compile(r"\b(?:made|created|started|new)\b", re.I)
 _THE_LIST = re.compile(r"\b(?:the|my) checklist\b(?! (?:items?|progress))", re.I)
 
 
@@ -201,8 +215,17 @@ def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
 
 
+#: The kinds with a reader of their own, which goes first and leaves the table the rest: a board is told from a mind map
+#: there, a picture from a file, how often a document was opened from how long it is, and what the notes hold is said too.
+_LIBRARY = frozenset({"board", "document", "file", "recording"})
+
+
+def of_the_library(said: query_say.Said) -> bool:
+    return said.plan.kind in _LIBRARY and said.plan.agg not in query_answer.FIGURES
+
+
 _BETTER_TOLD = (_the_newest, _the_list_itself, _notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
-                _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about)
+                _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about, _every_name, _every_document)
 
 
 def handed_to_the_model(said: query_say.Said) -> bool:

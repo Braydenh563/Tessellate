@@ -166,6 +166,12 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
         return None
     if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
+    if not for_model and said.plan.kind == "note" and (past := composer_kinds.history_or_advice(session, question, now)) is not None:
+        return past
+    if not for_model and chat_table_gate.of_the_library(said) and (
+            own := composer_kinds.events(session, question, now, _titled(question)) or record_events(session, question, now=now, ask=ask, model_up=model_up)
+            or composer_kinds.composer_kind_asks.events(session, question, now)) is not None:
+        return own
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]

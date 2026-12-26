@@ -34,6 +34,7 @@ from tessellate.ai import (
     composer_told,
     composer_told_sums,
     composer_weighed,
+    guide_outside,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
@@ -441,7 +442,6 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"\b(?:call|phone|ring|order|get|book|hail)\b (?:me |us )?(?:a |an |the )?(?:taxi|cab|uber)\b", "I can't call a taxi from here, sorry. A local firm or a taxi app will get you one, and I can set a reminder for when you need to leave.", ("Remind me to leave at 8am",)),
     (r"\b(?:is there|how(?:'?s| is)(?: the)?|what(?:'?s| is)(?: the)?|check (?:the )?)\b.{0,20}\btraffic\b|\btraffic (?:on|to|near) (?:my|the)\b", "I have no live traffic or your location, so I can't say. A maps app will show the jams on your way, and I can remind you to check it before you set off.", ("Remind me to check the traffic at 5pm",)),
     (r"\b(?:opening|closing) (?:hours|times?)\b(?: (?:of|for|at) (?:the )?(?P<held>.{3,40}))?|\bwhat time (?:does|do|is) (?:the )?(?P<held2>.{3,40}?) (?:open|close|shut)\b|\bis (?:the )?(?P<held3>.{3,30}?) (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
-    (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
     (r"^(?:who (?:won|scored)|what(?: was|'?s| is) the score|did (?!i\b|we\b)(?:[\w']+ ){1,3}(?:win|lose|draw))\b.*\b(?:last night|this morning|this afternoon|today|tonight|yesterday|at the weekend)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
     (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
     (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
@@ -643,8 +643,8 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if len(question) > _A_PASTE:
         return _of_a_paste(question, today, seed)
-    if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
-        return None
+    if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question) or guide_outside.asks_the_weather(question):
+        return None  # today's sky is no card's to tell (`chat_service_first._no_forecast`)
     if (told := _told_with_its_facts(question, today, seed)) is not None:
         return told
     return _read_plainly(question, today, seed)

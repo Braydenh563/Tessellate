@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, find_it, intent, parity_reads, personal, question_source, said_where, task_acts
+from tessellate.ai import act_registry, acts, app_howto, ask_for_whom, composer_general, find_it, intent, parity_reads, personal, query_kinds, question_source, said_where, task_acts
 from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo, documents, references
@@ -208,9 +208,15 @@ def _is_chat(general: composer_general.General, question: str) -> bool:
     return general.kind in _NOTES_COULD and not _OF_THEMSELVES.match(question) and intent.classify(question) == intent.SMALLTALK
 
 
+def _a_kind_alone(question: str) -> bool:
+    """"Photos", "my files": what they keep of it, and not a card on taking them."""
+    said = re.sub(r"^my ", "", question.strip(" ?.!").lower())
+    return any(said in part.called for kind in query_kinds.KINDS.values() for part in (kind, *kind.parts))
+
+
 def _waits(general: composer_general.General, question: str, at_once: bool) -> bool:
-    """A card found by its wording, an encyclopedia opening or a reply to very little lets the app's other readers go first."""
-    return at_once and (general.kind in _LATER or general.loose and not composer_general.in_code(question) or composer_general.a_guess(general))
+    """A library kind named alone, a card found by its wording, an encyclopedia opening or a reply to very little lets the app's other readers go first."""
+    return at_once and (general.kind in _LATER or _a_kind_alone(question) or general.loose and not composer_general.in_code(question) or composer_general.a_guess(general))
 
 
 def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001

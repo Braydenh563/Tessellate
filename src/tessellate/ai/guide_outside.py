@@ -50,7 +50,7 @@ def names_part_of_help(word: str) -> bool:
 
 
 def asks_the_weather(question: str) -> bool:
-    return bool(_WEATHER_ASKED.match(question)) and not re.search(r"\b(?:my|notes?|i|we)\b", question, re.I)
+    return bool(_WEATHER_ASKED.match(question)) and not re.search(r"\b(?:my|notes?|i|we|between|differen\w+|mean\w*|climate|caused?|made of)\b", question, re.I)
 
 
 def world_how_to(question: str) -> bool:
@@ -88,7 +88,8 @@ _SUM = re.compile(
 _SIGN = {"+": "+", "-": "-", "*": "×", "x": "×", "X": "×", "×": "×", "/": "÷", "÷": "÷"}
 _WEATHER = re.compile(r"\b(?:weather|forecast|temperature|raining|rain|snow|news|headlines?)\b", re.I)
 #: The weather outside, not a word of a note's ("what did I write about the rain").
-_WEATHER_ASKED = re.compile(r"^\W*(?:what(?:'s| is| will)|how(?:'s| is)|will|is|show)\b.*\b(?:weather|forecast|rain|raining|snow|snowing)\b", re.I)
+_WEATHER_ASKED = re.compile(r"^\W*(?:what(?:'?s| is| will)|how(?:'?s| is|'?ll| will)|will|is|show)\b.*\b(?:weather|forecast|rain|raining|snow|snowing|temperature (?:today|outside|now|tomorrow))\b"
+                            r"|^\W*(?:the )?(?:weather|forecast)(?: (?:forecast|today|tonight|tomorrow|now|this \w+|for .+|in .+))*\W*$", re.I)
 OUTSIDE_REPLY = "That is outside the app: I only know Tessellate's own help{why}. Ask that in Chat, which answers general questions too, ask me how something here works, or browse Settings, Help."
 
 

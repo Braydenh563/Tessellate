@@ -192,17 +192,15 @@ class _Teller:
         return self.listing(), self.found.total
 
     def count(self) -> str:
-        n, plan, rows = int(self.found.value or 0), self.plan, self.found.rows
-        if plan.kind == "document" and (split := self.code_apart(n)):
+        n, plan = int(self.found.value or 0), self.plan
+        split = self.by_its_name(n) if plan.kind in ("document", "board") else ""
+        if split and plan.kind == "document":
             return split
-        lead = f"{self.have(n)}."
+        lead = split or f"{self.have(n)}."
         if plan.kind in ("reminder", "goal") and (opened := self.how_many_open(n)) is not None:
             return f"{lead}{opened}"
         if plan.kind != "reminder" and plan.conds and n and not self.written():
             return f"{lead} {self.a_few(n)}"
-        maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
-        if 0 < maps < n:
-            return f"{lead[:-1]}: {_number(n - maps)} whiteboard{'' if n - maps == 1 else 's'} and {_number(maps)} mind map{'' if maps == 1 else 's'}."
         return lead
 
     def a_few(self, n: int) -> str:
@@ -216,13 +214,14 @@ class _Teller:
         still = sum(not r.get("done") for r in self.found.rows)
         return f" {_number(still)} {'is' if still == 1 else 'are'} open and {_number(n - still)} finished." if 0 < still < n else ""
 
-    def code_apart(self, n: int) -> str:
-        """A code file is kept as a document and is not what a person means by one: each is counted by its own name."""
-        code = sum(bool(r.get("code")) for r in self.found.rows)
+    def by_its_name(self, n: int) -> str:
+        """A code file is kept as a document and a mind map as a board, and neither is what a person means by one: each
+        is counted by its own name."""
+        apart = KINDS[self.plan.kind].parts[0]
+        code = sum(r.get(apart.key) == apart.value for r in self.found.rows)
         if self.plan.part or not 0 < code < n or any(c.key == "file_type" for c in self.plan.conds):
             return ""
-        scripts = KINDS["document"].parts[0]
-        both = f"{_number(n - code)} {self.noun(n - code)} and {_number(code)} {scripts.one if code == 1 else scripts.many}"
+        both = f"{_number(n - code)} {self.noun(n - code)} and {_number(code)} {apart.one if code == 1 else apart.many}"
         return f"You have {self.scope(n).replace(self.noun(n), both, 1)}."
 
     def figure(self) -> str:

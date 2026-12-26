@@ -54,7 +54,7 @@ def test_a_card_on_something_else_is_not_the_nearest(question):
 
 
 def test_the_weather_today_is_not_answered_with_things_to_do_in_the_rain():
-    assert "can't see the weather" in said("will it rain today")
+    assert not said("will it rain today")  # what Chat says of it: tests/test_chat_any_1226e.py
 
 
 def test_a_name_that_ends_in_the_apps_own_keeps_it():

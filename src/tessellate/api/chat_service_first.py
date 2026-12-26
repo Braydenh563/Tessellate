@@ -490,7 +490,10 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     if briefing.asked(req.question or "") and not follow:
         return [{"type": "answer", "delta": briefing.on_request(req.session, user_now(deps.get_config()))}]
     if study_review.asked(req.question or "") and not follow:
-        return study_review.events(req.session, user_now(deps.get_config()).date())
+        now = user_now(deps.get_config())
+        #: No saved set due: "what should I review today" is the note an exam of theirs is on.
+        advised = None if study_review.due(req.session, now.date()) else chat_extra.composer_kinds.history_or_advice(req.session, req.question or "", now.replace(tzinfo=None))
+        return advised or study_review.events(req.session, now.date())
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
@@ -537,12 +540,6 @@ def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] |
     return _link_events(req, link) if opens else None
 
 
-def _held_or_told_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
-    """What stands in what is held, else what is said to a message that only tells something."""
-    found = _held_or_open_events(req, follow)
-    return chat_service_told.events(req, _composer_voice(), _reply_seed(req)[1]) if found is None else found
-
-
 def _open_ended_events(req: _StreamRequest, question: str) -> list[dict]:
     """"do smth cool", "open a note": what was meant is asked, with choices. "Pin my note" with one attached names its
     note, so that act's card is drawn ("Which note?" was asked over it)."""
@@ -568,13 +565,13 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return _unopened_link_events(req, link) or _model_on_events(req, question)
     if capability.bare_help(question):
         return [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
-    if not req.skill and (found := _general_events(req, follow, at_once=True) or _held_or_told_events(req, follow)) is not None:
+    if not req.skill and (found := _general_events(req, follow, at_once=True) or _held_or_open_events(req, follow)) is not None:
         return found
     return _asked_plainly(req, question, link, follow)
 
 
 def _asked_plainly(req: _StreamRequest, question: str, link: str | None, follow) -> list[dict] | None:  # noqa: ANN001
-    """After the notebook's own readers: a link, notes by their language, a general question, an open-ended ask."""
+    """After the notebook's own readers: a link, notes by their language, a general question, a thing told, an open-ended ask."""
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by
@@ -583,6 +580,8 @@ def _asked_plainly(req: _StreamRequest, question: str, link: str | None, follow)
         return chat_extra.language_events(req.session, spoken, web_on=_web_pref_on())
     if not req.skill and (general := _general_events(req, follow)) is not None:
         return general
+    if not req.skill and (told := chat_service_told.events(req, _composer_voice(), _reply_seed(req)[1])) is not None:
+        return told
     if composer_suggest.open_ended(question):
         return _open_ended_events(req, question)
     return None

@@ -538,10 +538,10 @@ def unsaid_reply(question: str, web_on: bool, *, web_pref: bool = False) -> str:
         return f"{lead}, and the web search found nothing to go on."
     if web_pref:
         return f"{lead}. Web search is on, but it runs in Agent mode in Chat, not in Ask."
-    return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up."
+    return f"{lead}. If you meant it in general, turn on web search in [Settings](#/settings/websearch) to look it up, or open your phone's weather app."
 
 
-WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up."
+WEATHER_REPLY = "The weather is not something this app knows by itself. Turn on web search in [Settings](#/settings/websearch) to look it up, or open your phone's weather app."
 
 
 def general_reply(web_on: bool, *, web_pref: bool = False, by_choice: bool = False) -> str:
