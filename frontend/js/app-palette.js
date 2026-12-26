@@ -887,12 +887,8 @@
     pane.classList.toggle("hidden", !match);
     if (!match) return;
     const parts = paletteRowParts(match, abouts);
-    richPickerPreview(pane, {
-      ...parts,
-      keys: parts.keys.replace(/^T (\w)$/, "T then $1"),
-      keysLead: "Press",
-      keysTail: "to do it without the palette.",
-    });
+    //: The row carries the key; the pane says what the row does not (L-ui-modernisation-6974, 9).
+    richPickerPreview(pane, { ...parts, keys: "" });
   }
 
   //: What the list shows, when it shows what is typed; matched afresh only when a

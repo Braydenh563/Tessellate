@@ -1413,6 +1413,12 @@ body.graph-fullscreen-on .sidebar-panel {
     display: none;
   }
 }
+/* Beside the pane the sentence is said once, there: the row is its name and key (a note's category line stays). */
+@media (min-width: 44rem) {
+  #palette-list .rich-picker-about:not(:has(*)) {
+    display: none;
+  }
+}
 #palette-list li.palette-empty {
   padding: var(--space-2) var(--space-3);
 }
