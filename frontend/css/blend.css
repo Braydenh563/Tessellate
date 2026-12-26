@@ -5970,3 +5970,39 @@
   flex: 0 1 calc(1.75rem + 2px);
   min-width: 0;
 }
+/* On a tablet the parts of Notes run past the line's end: the whole list is one press, as on a phone. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] .blend-line > .blend-all.blend-all {
+    position: static;
+    align-self: center;
+    margin: 0;
+    background: none;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] .blend-line > .blend-all.blend-all {
+    display: none;
+  }
+}
+:root[data-design="blend"] body:not([data-tab="notes"]) .blend-line > .blend-all.blend-all {
+  display: none;
+}
+@media (max-width: 359.98px) {
+  :root[data-design="blend"] #phone-tab-dock > button {
+    flex: 1 1 auto;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #phone-tab-dock .tab-label {
+    overflow: visible;
+  }
+  :root[data-design="blend"] #dash-greeting#dash-greeting {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+@media (min-width: 1000px) {
+  :root[data-design="blend"] #graph-card .dock .search-field {
+    flex: 0 1 13rem;
+    width: 13rem;
+  }
+}

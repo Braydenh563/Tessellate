@@ -161,7 +161,7 @@ blend.shell = () => {
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
     if (!blend.two.matches) blend.shell.show(document.querySelector(".blend-side.has-kind .library-chip.active") || document.querySelector("#library-subtabs > .active"));
-    if (!blend.wide.matches) return;
+    if (!blend.wide.matches) return void (tab === "notes" && blend.shell.show(document.querySelector("#notes-subtabs > .active"), $("notes-subtabs")));
     foot.querySelector(".is-settings").ariaCurrent = document.body.classList.contains("settings-open") ? "page" : null;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", blend.own.includes(part));
@@ -170,11 +170,12 @@ blend.shell = () => {
     const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
     if (node && node.parentElement !== main) main.append(blend.borrow(node)), (node.dataset.main = here);
     for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === here || (kid === own && ![...main.children].some((k) => k.dataset.main === here)));
-    document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + 32}px`);
+    document.documentElement.style.setProperty("--line-end", `${find.offsetWidth + main.offsetWidth + everyPart.offsetWidth + 32}px`);
+    if (tab === "notes") blend.shell.show(document.querySelector("#notes-subtabs > .active"), parts);
   };
-  blend.shell.show = (tab) => {
-    if (!tab?.offsetWidth) return;
-    side.scrollTo({ left: tab.offsetLeft - (side.clientWidth - tab.offsetWidth) / 2 });
+  blend.shell.show = (tab, row = side) => {
+    if (!tab?.offsetWidth || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2 });
   };
   blend.shell.fit = () => {
     const wide = blend.wide.matches;
@@ -182,7 +183,7 @@ blend.shell = () => {
     everyPart.remove();
     everyKind.remove();
     if (wide) {
-      line.append(title, find, main);
+      line.append(title, everyPart, find, main);
       parts.append(blend.borrow($("notes-subtabs")));
       busy.append(...["status-task", "status-timer", "status-activity"].map($).filter(Boolean).map(blend.borrow));
       foot.prepend(blend.borrow($("notif-btn").closest(".notif-wrap")));
