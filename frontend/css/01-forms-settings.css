@@ -3517,6 +3517,16 @@ mark.global-find-hit.global-find-current {
    2100 since INBOX 790: the Find anything and command palette overlays are
    2000, so "Name this search" opened behind its own star and the press looked
    like it only darkened the page. */
+/* Sheets open at one height, whatever is in them (they were centred: tops from 73 to 517). */
+@media (min-width: 600px) and (min-height: 521px) {
+  .modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {
+    align-items: flex-start;
+    padding-top: 10dvh;
+  }
+  .sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) > .sheet-card {
+    max-height: calc(90dvh - var(--space-8));
+  }
+}
 .modal-overlay.confirm-overlay {
   z-index: calc(var(--layer-over-modal) + 2);
 }

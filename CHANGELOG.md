@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Sheets open at one height on a desktop instead of centring, so their tops no longer move with what they hold.
 - A sheet's head shows help and close at rest; panel position and minimise appear when the head is pointed at or focused.
 - A question that is not a delete answers with its verb or Continue, never OK; Select all and New category in Manage categories are quiet buttons.
 - Tidy says "nothing to tidy" once, on a line that opens the clear reviews; a suggestion row is its reason, one accept and a menu, with no percent bar.

@@ -255,3 +255,10 @@ def test_a_sheet_head_shows_help_and_close_at_rest():
     """Source text: two declarations; measured in the app (L-ui-modernisation-6974, 1)."""
     css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "panel-movable-lazy.css").read_text()
     assert '.dialog-head:not(:hover, :focus-within) :is(.panel-place, .panel-min):not(:has([aria-expanded="true"])) {\n  opacity: 0;' in css
+
+
+def test_desktop_sheets_open_at_one_height():
+    """Source text: one rule; tops measured 90 for three sheets at 1440x900 (L-ui-modernisation-6974, 3)."""
+    css = (Path(__file__).resolve().parent.parent / "frontend" / "css" / "01-forms-settings.css").read_text()
+    rule = css[css.index(".modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {") :]
+    assert rule[: rule.index("}")].count("align-items: flex-start;") == 1 and "padding-top: 10dvh;" in rule
