@@ -993,6 +993,23 @@ const THEME_PRESETS = {
     label: "Aurora",
     values: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
   },
+  //: One look per kind of glass; the Settings note on each kind is in css/glass-material-lazy.css.
+  ice: {
+    label: "Ice",
+    values: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
+  },
+  smoke: {
+    label: "Smoke",
+    values: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
+  },
+  dew: {
+    label: "Dew",
+    values: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
+  },
+  opal: {
+    label: "Opal",
+    values: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
+  },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):

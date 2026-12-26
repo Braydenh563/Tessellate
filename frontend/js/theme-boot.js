@@ -147,6 +147,11 @@ const LOOK = {
     midnight: { palette: "midnight", glass: "on", radius: "12" },
     rosewood: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
     ...LOOK.themes,
+    //: One look per kind of glass (css/glass-material-lazy.css).
+    ice: { palette: "ocean", glass: "on", "glass-opacity": "70", "glass-blur": "24", "glass-controls": "on", radius: "16" },
+    smoke: { palette: "carbon", glass: "on", "glass-opacity": "100", "glass-blur": "14", "glass-controls": "on", radius: "8" },
+    dew: { palette: "sage", glass: "on", "glass-opacity": "5", "glass-blur": "0", "glass-controls": "on", radius: "22" },
+    opal: { palette: "plum", glass: "on", "glass-opacity": "35", "glass-blur": "8", "glass-controls": "on", radius: "20" },
   };
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)

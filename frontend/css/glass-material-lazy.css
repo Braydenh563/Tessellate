@@ -146,3 +146,12 @@
 :root:not([data-glass="off"]):not([data-contrast="on"]) #status-bar {
   box-shadow: var(--glass-rim);
 }
+
+/* Opal (the light kind in plum): pearl, one hue along the top and left edge and another along the other two, so a pane's
+   colour depends on where you look, never on time. */
+:root[data-palette="plum"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --glass-rim:
+    inset 1px 1px 0 light-dark(#5cc8ee, #4f9dc0),
+    inset -1px -1px 0 light-dark(#ee8fc9, #b4689a),
+    inset 0 1px 0 var(--glass-highlight);
+}

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
 - Glass: labels and quiet text stay readable at every Opacity and Blur setting, over the brightest and darkest background art; Settings keeps a little ground in light mode.
 - Glass controls: buttons, switches, search boxes, segmented switches and tabs are one glass now, with a light that follows the mouse, a press that sinks and an accent-tinted chosen state.
 - Glass: Thick, Frosted, Light and Clear now look like four different things, and blur is drawn only where something moves behind it, so pages with glass on scroll far lighter. Controls no longer blur and dialog dims are plain.
