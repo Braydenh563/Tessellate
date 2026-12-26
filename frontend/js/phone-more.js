@@ -100,6 +100,7 @@
           close();
           openSettingsModal();
         }));
+        if (document.documentElement.dataset.design === "blend") blend.sheet(list, close);
         card.appendChild(list);
       },
     });

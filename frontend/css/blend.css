@@ -3,7 +3,7 @@
    ground: no cards, no pills, no picture before a word that already says it, nothing under 14px. */
 
 :root[data-design="blend"] {
-  --rail: 5.75rem;
+  --rail: 6.25rem;
   /* A theme's own solid surface is the ground, and the rail is worked out from it, so all of them hold in both modes. */
   --ground: rgb(from var(--modal-bg) r g b);
   --rail-ground: color-mix(in srgb, var(--ink) 5%, var(--ground));
@@ -5088,7 +5088,7 @@
     display: none;
   }
   :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed :is(.timeline-bucket-head, .timeline-row) {
-    padding-left: 0.25rem;
+    padding-left: 0.75rem;
   }
   :root[data-design="blend"] #tab-timeline.is-calendar #timeline-feed .timeline-row {
     grid-template-columns: 0 auto minmax(0, 1fr);
@@ -5996,7 +5996,7 @@
     box-shadow: none;
     font-weight: 400;
   }
-  :root[data-design="blend"] .blend-side.has-kind .library-chip.active:not(#glide):not(#glide):not(#glide):not(#glide) {
+  :root[data-design="blend"] .blend-side.has-kind .library-chip.active:not(#glide):not(#glide) {
     background: none !important;
     border-radius: 0;
     box-shadow: inset 0 -2px 0 var(--ink) !important;
@@ -6765,6 +6765,7 @@
     box-shadow: none;
   }
   :root[data-design="blend"] #settings-modal#settings-modal .pane-tabs-bar {
+    background: var(--ground);
     border-radius: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -6810,9 +6811,11 @@
     display: none;
   }
 }
-/* A document says its name once: at its head, and in the bar when the head has scrolled away. */
-:root[data-design="blend"] #tab-documents .doc-main.is-at-head .doc-title-input:not(:focus, :hover) {
-  opacity: 0;
+/* On a phone a document says its name once: at its head, and in the bar when the head has scrolled away. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-documents .doc-main.is-at-head .doc-title-input:not(:focus, :hover) {
+    opacity: 0;
+  }
 }
 @media (max-width: 819.98px) {
   /* Library's row runs to both edges of the screen and fades there, so no word is cut by one. */
@@ -7352,10 +7355,14 @@
   position: relative;
   margin-left: auto;
 }
+@media (min-width: 600px) {
+  :root[data-design="blend"] .is-under.is-under:not(#glide) {
+    position: absolute;
+    visibility: hidden;
+  }
+}
 :root[data-design="blend"] .blend-tools .is-under {
-  position: absolute;
   right: 0;
-  visibility: hidden;
 }
 :root[data-design="blend"] .blend-here :is(h2, .dock-chip):not(#glide) {
   margin: 0;
@@ -7512,14 +7519,14 @@
     max-width: none;
     margin: 0 0.75rem 0.5rem;
   }
-  :root[data-design="blend"] .dock-arrange-folded > .seg:not(.notes-view-toggle) > button.icon-only[aria-label] {
-    width: auto;
-    gap: 0.25rem;
-  }
-  :root[data-design="blend"] .dock-arrange-folded > .seg:not(.notes-view-toggle) > button.icon-only[aria-label]::after {
-    content: attr(aria-label);
-    font-size: var(--text-sm);
-  }
+}
+:root[data-design="blend"] .dock-menu-list .seg:not(.notes-view-toggle) > button.icon-only[aria-label] {
+  width: auto;
+  gap: 0.25rem;
+}
+:root[data-design="blend"] .dock-menu-list .seg:not(.notes-view-toggle) > button.icon-only[aria-label]::after {
+  content: attr(aria-label);
+  font-size: var(--text-sm);
 }
 @media (min-width: 600px) and (max-width: 819.98px) {
   :root[data-design="blend"] .blend-here > [data-of="graph"] > .dock-chip {
@@ -7544,4 +7551,817 @@
   :root[data-design="blend"] .dock[data-bar]:not([data-bar="graph"]):not(#glide) {
     padding-inline: 0;
   }
+}
+/* The heads of Notes, Chat and a document: a name, then its one menu. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #capture-bar:not(.is-open) {
+    display: none;
+  }
+  :root[data-design="blend"] #capture-bar .is-under.is-under:not(#glide) {
+    position: static;
+    visibility: visible;
+  }
+  :root[data-design="blend"] #chat-main .chat-toolbar > .dock-identity:not(#glide) {
+    flex: 0 1 auto;
+  }
+  :root[data-design="blend"] #chat-main .chat-toolbar > .dock-actions:not(#glide) {
+    margin: 0;
+  }
+  :root[data-design="blend"] #tab-documents#tab-documents .doc-actions > :is(#doc-find-toggle, #doc-focus-toggle, .graph-help-toggle) {
+    display: inline-flex;
+    position: absolute;
+    right: 0;
+    visibility: hidden;
+  }
+  :root[data-design="blend"] #tab-documents#tab-documents .doc-phone-only:is([data-click-proxy="doc-find-toggle"], [data-click-proxy*="doc-dock-help"]),
+  :root[data-design="blend"] #tab-documents#tab-documents:not(.doc-is-diagram) .doc-phone-only[data-click-proxy="doc-focus-toggle"] {
+    display: flex;
+  }
+}
+/* One rule under the bar, from the rail to the edge, on every page. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] body:not([data-tab="documents"]) > .blend-line::before {
+    content: "";
+    position: fixed;
+    top: calc(var(--bar) - 1px);
+    right: 0;
+    left: var(--rail);
+    border-top: 1px solid var(--line);
+    pointer-events: none;
+  }
+  :root[data-design="blend"] body[data-tab] > .blend-line.blend-line {
+    border-bottom: 0;
+  }
+  :root[data-design="blend"] #tab-documents#tab-documents .doc-main > .doc-dock {
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #tab-documents#tab-documents .doc-dock #doc-title:not(#glide) {
+    font-size: var(--text-base);
+    font-weight: 600;
+    padding-inline-end: 0.25rem;
+  }
+  :root[data-design="blend"] #chat-main .chat-title-line > .chat-title:not(#glide) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+/* The name is as wide as its words, and when it was kept stands beside it. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-documents#tab-documents .doc-dock-identity > #doc-title:not(#glide) {
+    width: auto;
+  }
+  :root[data-design="blend"] #chat-main .chat-toolbar.dock:not(#glide) {
+    column-gap: 0;
+  }
+}
+/* === a phone's head: where you are, then Find, this page's menu, and what it makes ======================================== */
+/* The app's own things are in the bottom bar's More; the page's are behind the one menu here. Under the head stand at most
+   a row of views and a row that looks through the page, then the page. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #top-bar#top-bar {
+    gap: 0;
+    padding-inline: 1rem 3.5rem;
+  }
+  :root[data-design="blend"] #top-bar#top-bar > .header-cluster-nav,
+  :root[data-design="blend"] #top-bar#top-bar .ai-status-wrap,
+  :root[data-design="blend"] #top-bar#top-bar #header-more,
+  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar#top-bar > #brand-logo {
+    display: none;
+  }
+  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar .space-switcher.space-switcher {
+    position: absolute;
+    left: 1rem;
+    width: 1px;
+  }
+  :root[data-design="blend"] body:not([data-tab="dashboard"]) #top-bar .space-switcher-btn.space-switcher-btn {
+    visibility: hidden;
+  }
+  :root[data-design="blend"] #top-bar#top-bar > .blend-title {
+    order: 2;
+    padding: 0;
+    font-size: clamp(1.25rem, 7vw, 1.75rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    text-align: left;
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] #top-bar > .blend-here {
+    order: 1;
+    flex: none;
+    margin-left: -0.75rem;
+  }
+  :root[data-design="blend"] #top-bar .blend-tools {
+    margin: 0;
+  }
+  :root[data-design="blend"] #top-bar .blend-tools :is(details, .menu-wrap) > :first-child:not(#glide) {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    min-width: 0;
+    height: var(--control-h-touch);
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--ink);
+    font-size: 1.25rem;
+  }
+  :root[data-design="blend"] #top-bar .blend-tools :is(summary, .kebab-opener) > :not(.ph-dots-three) {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar .blend-find.blend-find {
+    font-size: 1.25rem;
+  }
+  /* What the page makes is the one glyph in colour: a sign, not a block. */
+  :root[data-design="blend"] :is(.dock-fab.dock-fab.dock-fab.dock-fab, #top-bar#top-bar > .blend-make) {
+    right: 0.5rem;
+    width: 2.75rem;
+    background: none;
+    border: 0;
+    color: var(--accent-text);
+  }
+  :root[data-design="blend"] :is(.dock-fab.dock-fab, #top-bar > .blend-make) .ph {
+    font-size: 1.5rem;
+  }
+  :root[data-design="blend"] .dock-fab.split-button.split-button > .split-button-main {
+    background: none;
+    border: 0;
+    color: inherit;
+  }
+  :root[data-design="blend"] .is-under.is-under:not(#glide) {
+    position: absolute;
+    visibility: hidden;
+  }
+  /* The rows the head has taken over. */
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar]:not([data-bar="notes"], [data-bar="tasks"]),
+  :root[data-design="blend"] #tab-notes#tab-notes .dock[data-bar="notes"] > :not(.dock-find),
+  :root[data-design="blend"] #chat-main#chat-main:has(.chat-empty) > .chat-toolbar,
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar > :not(.dock-identity),
+  :root[data-design="blend"] #chat-main#chat-main .chat-title-line,
+  :root[data-design="blend"] #capture-bar:not(.is-open) {
+    display: none;
+  }
+  /* An opened column is a page's edge drawn over the page: whole, on its own ground, the page dimmed behind it. */
+  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar):not(#glide) {
+    top: 0;
+    bottom: 0;
+    width: min(20rem, 84vw);
+    padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 0.75rem 0.75rem;
+    background: var(--ground);
+    border: 0;
+    border-radius: 0;
+    z-index: var(--layer-sheet);
+    overscroll-behavior: contain;
+  }
+  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar).sidebar-sheet-open:not(#glide) {
+    box-shadow: 0 0 0 100vmax var(--scrim);
+  }
+  /* More: the places, the tools, then what belongs to the app, two and two. */
+  :root[data-design="blend"] .blend-places {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 0.5rem;
+  }
+  :root[data-design="blend"] .blend-places > :is(hr, .menu-sep) {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0.5rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  :root[data-design="blend"] .blend-places > .sheet-row {
+    min-width: 0;
+    text-align: left;
+  }
+  :root[data-design="blend"] .blend-places > .sheet-row:disabled {
+    color: var(--muted);
+  }
+}
+/* A menu on a phone is one thing: a sheet from the bottom edge, over the page and the bar, that scrolls by itself. */
+.blend-menu-head {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] details[open]:is(.dock-menu, .doc-dock-menu) > :is(.dock-menu-list, .doc-dock-menu-list):not(#glide):not(#glide) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--layer-sheet);
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    max-height: calc(100dvh - 4rem) !important;
+    margin: 0;
+    padding: 0 1rem calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    background: var(--ground);
+    border: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 0 0 100vmax var(--scrim);
+    transform: none;
+    animation: blend-rise var(--ui-slow) var(--ease-out);
+  }
+  :root[data-design="blend"] .blend-menu-head {
+    position: sticky;
+    top: 0;
+    order: -9;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.5rem;
+    background: var(--ground);
+    z-index: 2;
+  }
+  :root[data-design="blend"] .blend-menu-head > button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    margin-right: -0.75rem;
+    background: none;
+    border: 0;
+  }
+  :root[data-design="blend"] .blend-menu-head > button > span {
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] #top-bar:has(details[open]),
+  :root[data-design="blend"] .dock:has(details[open]) {
+    z-index: var(--layer-sheet);
+  }
+  :root[data-design="blend"] :is(.sheet-card, .sheet-list):not(#glide) {
+    overscroll-behavior: contain;
+  }
+  :root[data-design="blend"] .sheet-card:has(> .blend-places) {
+    max-height: calc(100dvh - 4rem);
+  }
+  :root[data-design="blend"] #sidebar#sidebar :is(.active, [aria-current]):not(.sidebar-fold-toggle) {
+    background: color-mix(in srgb, var(--ink) 13%, transparent);
+    color: var(--ink);
+  }
+  :root[data-design="blend"] #chat-main#chat-main > .chat-toolbar {
+    min-height: 0;
+    padding: 0 1rem;
+    border: 0;
+  }
+  :root[data-design="blend"] #tab-dashboard #dash-greeting#dash-greeting {
+    margin-top: 0.5rem;
+  }
+  /* The head and the views under it are one block: the rule comes when something has gone under it. */
+  :root[data-design="blend"] #top-bar#top-bar {
+    border-bottom-color: transparent;
+    animation: blend-edge linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 0.5rem;
+  }
+}
+@keyframes blend-edge {
+  to {
+    border-bottom-color: var(--line);
+  }
+}
+@keyframes blend-rise {
+  from {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  /* The page's margin is one line down the whole phone: title, views, field and rows all start on it. */
+  :root[data-design="blend"] #top-bar > .blend-here {
+    margin-left: 0;
+  }
+  :root[data-design="blend"] #top-bar > .blend-here button {
+    margin-left: -0.75rem;
+  }
+  :root[data-design="blend"] :is(#tab-library .library-view-section > .card.card, #tab-reminders .card.card, #tab-timeline > .card.card):not(#glide) {
+    padding-inline: 0;
+  }
+  /* A row that sets something: its name at the left, what it is set to at the right, one line. */
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > :is(.dock-arrange, .dock-menu-section:has(> .select-shell)):not(#glide) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: center;
+    padding: 0;
+    border: 0;
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > * > .dock-menu-label:not(#glide) {
+    margin: 0;
+    padding: 0;
+    color: var(--ink);
+    font-size: var(--text-base);
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > * > .select-shell:not(#glide) {
+    justify-self: end;
+    width: auto;
+    max-width: 100%;
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) .select-opener:not(#glide):not(#glide) {
+    justify-content: flex-end;
+    width: auto;
+    max-width: 100%;
+    padding-inline: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--muted);
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > * > .seg:not(#glide) {
+    grid-column: 1 / -1;
+    margin-block: 0.25rem;
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) :is(.doc-dock-menu-item, .checkbox-label):not(#glide) {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] details[open] > :is(.dock-menu-list, .doc-dock-menu-list) > *:not(.blend-menu-head):not(#glide) {
+    margin-inline: 0;
+    order: 0;
+  }
+  /* The ways to see a page are words on one line, the chosen one underlined, whichever page it is. */
+  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter):not(#glide):not(#glide) {
+    display: flex;
+    flex: 1 0 100%;
+    gap: 1.5rem;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button:not(#glide):not(#glide) {
+    flex: none;
+    width: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button.active:not(#glide):not(#glide) {
+    border-bottom-color: var(--ink);
+    color: var(--ink);
+  }
+  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button > .ph {
+    display: none;
+  }
+  :root[data-design="blend"] #tab-reminders .dock[data-dock-name]:not(#glide),
+  :root[data-design="blend"] #tab-timeline .dock[data-dock-name]:not(#glide) {
+    flex-wrap: wrap;
+    gap: 0.5rem 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] #tab-reminders .dock-arrange:not(#glide) {
+    display: flex;
+    flex: 1 0 100%;
+    order: -1;
+    padding: 0;
+  }
+  /* What looks through a page fills the line; what narrows it is one glyph at its end. */
+  :root[data-design="blend"] .tab-page .dock[data-bar] > .dock-find:not(#glide) {
+    flex: 1 1 12rem;
+    order: 0;
+    max-width: none;
+  }
+  :root[data-design="blend"] .tab-page .dock[data-bar] > .dock-find > .dock-search:not(#glide) {
+    flex: 1 1 0;
+    width: auto;
+    max-width: none;
+  }
+  :root[data-design="blend"] .tab-page .dock[data-bar] .dock-find summary > .ph-caret-down {
+    display: none;
+  }
+  :root[data-design="blend"] .tab-page .dock[data-bar] .dock-find summary:not(#glide) {
+    width: 2.75rem;
+    margin-right: -0.75rem;
+    padding: 0;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] :is(#tab-timeline, #tab-reminders) .dock[data-bar]:not(#glide) {
+    margin-inline: 0;
+  }
+  :root[data-design="blend"] :is(#timeline-view-seg, #reminder-filter) > button.active:not(#glide):not(#glide) {
+    background: none !important;
+  }
+  :root[data-design="blend"] #tab-notes > .layout > .tab-main:not(#glide) {
+    margin-left: -1rem;
+    padding-left: 1rem;
+  }
+  /* A chosen row's grey runs to both edges, so its words keep the page's margin and are never tight in their box. */
+  :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(#glide):not(#glide) {
+    width: auto;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  :root[data-design="blend"] #graph-card .graph-overlay:not(#glide) {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #graph-card .dock[data-bar]:not(#glide) {
+    padding-inline: 0;
+  }
+}
+/* Notes' other parts on a phone keep the page's one margin, and each has one row of controls under what it is for. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #tab-notes :is(#capture, #writing-room, #ask, #questions, #goals, #tasks, #promises).card:not(#glide) {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #tab-notes .dock[data-bar]:not(#glide) {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #tab-notes .dock[data-bar] > .dock-identity,
+  :root[data-design="blend"] .blend-tools #draft-model-pill:not(#glide) {
+    display: none;
+  }
+  :root[data-design="blend"] #writing-room .draft-foot:not(#glide) {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #writing-room .draft-run-row:not(#glide) {
+    flex: none;
+    width: auto;
+    margin-left: auto;
+  }
+  :root[data-design="blend"] #writing-room .draft-from-row:not(#glide) {
+    display: contents;
+  }
+  :root[data-design="blend"] #writing-room .draft-foot .draft-desk-controls {
+    flex: 1 0 100%;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #writing-room .draft-foot > .draft-controls {
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #writing-room #draft-quickstarts:not(#glide) {
+    margin-inline: 0;
+  }
+  :root[data-design="blend"] #capture .ghost:not(.icon-only, #glide) {
+    padding-inline: 0.625rem;
+  }
+}
+/* === Ask: a question, then its answer =============================================================================== */
+/* One column with the box at its foot, as in Chat. The page scrolls under the box; the box never leaves. */
+:root[data-design="blend"] #tab-notes #ask.card:not(.hidden, #glide) {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 72rem;
+  min-height: 100%;
+  margin-inline: auto;
+  padding-block: 0;
+}
+:root[data-design="blend"] #ask > :not(#chat-results, .hidden) {
+  width: 100%;
+  max-width: 46rem;
+}
+:root[data-design="blend"] #ask:not(.is-answered) > * {
+  margin-inline: auto;
+}
+:root[data-design="blend"] #ask .blend-asked {
+  flex: 1 1 0;
+  margin: 0;
+  font: 500 1.75rem / 1.3 var(--own-words);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+:root[data-design="blend"] #ask > .recent:not(#glide) {
+  position: relative;
+  margin-top: 1rem;
+}
+:root[data-design="blend"] #ask > .recent > .chip:not(#glide) {
+  min-height: var(--control-h-touch);
+  padding-block: 0.5rem;
+  text-align: left;
+  white-space: normal;
+}
+:root[data-design="blend"] #ask > .blend-ask-all:not([hidden]) {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  min-height: var(--control-h-touch);
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 400;
+}
+:root[data-design="blend"] #ask.is-answered > :is(.recent, .blend-ask-all, #ask-offline):not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #ask > .ask-composer:not(#glide) {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--layer-dock);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0;
+  margin-block: auto 0;
+  padding: 0.35rem;
+  background: var(--ground);
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-radius: var(--radius);
+  /* The ground goes on under the box to the foot of the page, so nothing shows below it. */
+  box-shadow: 0 1.25rem 0 0 var(--ground);
+}
+:root[data-design="blend"] #ask > .ask-composer:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+:root[data-design="blend"] #ask #question:not(#glide) {
+  min-height: var(--control-h-touch);
+  padding: 0 0.5rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] #ask .ask-composer > .ask-controls:not(#glide) {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+:root[data-design="blend"] #ask .ask-controls > :is(.ask-ai-switch, .select-shell, #ask-mode-select, .select-opener, #ask-time-travel, #ask-search-tune):not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #ask .blend-ask-who:not(#glide) {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: 0.35rem;
+  min-height: var(--target-min);
+  padding-inline: 0.5rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  font-weight: 500;
+}
+:root[data-design="blend"] #ask .blend-ask-who > i {
+  font-size: 0.85rem;
+}
+:root[data-design="blend"] #ask .ask-controls > :is(#ask-btn, #stop-btn):not(#glide) {
+  flex: none;
+  width: auto;
+  margin: 0;
+}
+/* The answer is on the page, not in a box; what it was read from is a plain list beside it. */
+:root[data-design="blend"] #ask #chat-results:not(#glide) {
+  gap: 3rem;
+  margin: 0.5rem 0 2rem;
+}
+:root[data-design="blend"] #ask .chat-half:not(#glide) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #ask #ai-answer {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #ask > .ask-composer:not(#glide) {
+    margin-bottom: 1.25rem;
+    bottom: 1.25rem;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #ask .blend-asked {
+    font-size: 1.5rem;
+  }
+  :root[data-design="blend"] #ask > .blend-asked-head:not(#glide) {
+    margin-block: 1.25rem 0.5rem;
+  }
+}
+/* The question and the way back to a new one are one line. */
+:root[data-design="blend"] #ask > .blend-asked-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin-block: 2.5rem 0.75rem;
+}
+:root[data-design="blend"] #ask #new-chat-btn:not(#glide) {
+  flex: none;
+  min-height: var(--target-min);
+  padding-inline: 0.25rem;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+}
+/* Its controls are in the line's menu; the page needs no empty row for them. */
+:root[data-design="blend"] #ask.card > .dock:not(#glide) {
+  position: absolute;
+  width: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root[data-design="blend"] #ask > #ask-offline:not(#glide) {
+  position: relative;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0 auto;
+  padding-right: 3rem;
+}
+:root[data-design="blend"] #ask > #ask-offline > .ai-offline-split {
+  margin: 0;
+}
+:root[data-design="blend"] #ask > #ask-offline > button.icon-only:not(#glide) {
+  position: absolute;
+  top: -0.35rem;
+  right: 0;
+}
+/* Forget one belongs to the list's name. */
+:root[data-design="blend"] #ask > #recent-questions > .menu-wrap:not(#glide) {
+  position: absolute;
+  top: -0.6rem;
+  right: 0;
+}
+/* What to ask next is a list, like what to ask first. */
+:root[data-design="blend"] #ask #ask-followups:not(.hidden, #glide) {
+  display: grid;
+  gap: 0;
+  margin-top: 1rem;
+}
+:root[data-design="blend"] #ask #ask-followups > .chip:not(#glide) {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-h-touch);
+  padding: 0.4rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-family: var(--own-words);
+  font-size: 1rem;
+  text-align: left;
+  white-space: normal;
+}
+:root[data-design="blend"] #ask #answered-by:not(#glide) {
+  padding-inline: 0.25rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+}
+/* The notes it was read from: its number, its name, its words. One rule between two, no boxes. */
+:root[data-design="blend"] #ask #raw-results > .record-card:not(#glide) {
+  position: relative;
+  margin: 0;
+  padding: 0.9rem 0 0.5rem 1.75rem;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #ask #raw-results > .record-card:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+:root[data-design="blend"] #ask #raw-results .record-index:not(#glide) {
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  width: 1.25rem;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+  text-align: left;
+}
+:root[data-design="blend"] #ask #raw-results .entry-title {
+  font-family: var(--own-words);
+  font-size: 1.0625rem;
+}
+:root[data-design="blend"] #ask #raw-results .record-links-toggle:not(#glide) {
+  display: inline-flex;
+  width: auto;
+  margin: 0 1rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #ask #chat-results:not(.hidden, #glide) {
+    grid-template-columns: minmax(0, 42rem) minmax(16rem, 1fr);
+    gap: 4rem;
+  }
+  :root[data-design="blend"] #ask.is-answered > .ask-composer:not(#glide) {
+    max-width: 42rem;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #ask.is-answered > .blend-asked-head:not(#glide) {
+    max-width: 42rem;
+  }
+}
+/* Words go under the box through a short fade, not along a cut. */
+:root[data-design="blend"] #ask > .ask-composer::before {
+  position: absolute;
+  right: -1px;
+  bottom: 100%;
+  left: -1px;
+  padding-top: 1.25rem;
+  background: linear-gradient(transparent, var(--ground));
+  content: "";
+  pointer-events: none;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #ask .answer-head > #answered-by:not(#glide) {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0;
+    text-align: left;
+  }
+}
+/* Every question asked is a page of its own under the same heading, not a panel below the list that led to it. */
+:root[data-design="blend"] #ask.is-past > :is(.recent, .blend-ask-all, #ask-offline, #chat-results):not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #ask.is-past > #ask-history-panel:not(#glide) {
+  margin-top: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #ask .ask-composer > :is(#ask-scope, #ask-as-of-row):not(.hidden, #glide) {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  padding: 0.25rem 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+:root[data-design="blend"] #ask.is-past > .ask-composer:not(#glide) {
+  display: none;
+}
+:root[data-design="blend"] #ask #ask-as-of-row:not(.hidden, #glide) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  max-width: none;
+}
+:root[data-design="blend"] #ask #ask-as-of-row > :is(i, .ph:first-child) {
+  display: none;
+}
+:root[data-design="blend"] #ask #ask-as-of-row > #ask-as-of-slider {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+:root[data-design="blend"] #ask #ask-as-of-clear:not(#glide) {
+  padding-inline: 0.25rem;
+  color: var(--accent-text);
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #ask .ask-history-toolbar:not(#glide) {
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+:root[data-design="blend"] #ask .ask-history-toolbar > .ask-history-search {
+  flex: 1 1 18rem;
+}
+:root[data-design="blend"] #ask #ask-history-clear:not(#glide) {
+  margin-left: auto;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #ask #ask-history-list:not(#glide) {
+  gap: 0;
+  max-height: none;
+}
+:root[data-design="blend"] #ask #ask-history-list > li:not(#glide) {
+  margin: 0;
+  padding: 0.6rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #ask #ask-history-list > li:not(#glide):hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
