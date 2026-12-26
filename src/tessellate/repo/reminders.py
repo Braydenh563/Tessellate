@@ -385,7 +385,7 @@ def words_read_at(session: Session, reminder: Reminder) -> datetime:
     """When the words that placed this reminder's time were read: the last rewording that moved it, else its making."""
     said = session.scalar(
         select(AuditLog.detail)
-        .where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder.id, AuditLog.detail.like(f"{_BY_WORDS}%"))
+        .where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder.id, AuditLog.detail.startswith(_BY_WORDS, autoescape=True))
         .order_by(AuditLog.id.desc())
         .limit(1)
     )

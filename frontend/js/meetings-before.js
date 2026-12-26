@@ -1,8 +1,8 @@
 // meetings-before.js: what the meeting sheet knows beside its own lines: a tick on an action item, and, for a meeting still
 // to come, how the last one ended, what is open with each person coming and a birthday near it (`/meeting/before`, read
 // from the notes, no model). Classic script, wrapped; loads after meetings.js, sharing `window.MeetingsKit`.
-"use strict";
 (() => {
+  "use strict";
   const kit = window.MeetingsKit;
 
   //: One tick with its Undo: the note's text and the reminders the tick took with it, both ways.

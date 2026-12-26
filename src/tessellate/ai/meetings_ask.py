@@ -15,6 +15,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise
+from tessellate.core.listing import listed
 from tessellate.core import clock, config, deps
 from tessellate.entry import meeting_people, people, task_lines
 from tessellate.entry import meetings as shape
@@ -108,6 +109,14 @@ def _first(name: str) -> str:
     return name.strip().casefold().split(" ")[0]
 
 
+def _whose(directory: people.Directory, found: dict, first: str, attendee: str) -> tuple | None:
+    """Which of the people of that first name an attendee is, as (key, the name to say); None for somebody else."""
+    person, written = directory.named(attendee), attendee.strip()
+    if person is not None:
+        return (person, person.name) if person in found or _first(written) == first else None
+    return (written.casefold(), written) if " " in written and _first(written) == first else None
+
+
 def _several(directory: people.Directory, asked: str, meetings: list[Meeting]) -> tuple[list[tuple[str, list[Meeting]]], list[Meeting]]:
     """Each person a bare first name could be, with their meetings, and the meetings that write only that name.
     Nothing when one person can be meant."""
@@ -118,16 +127,12 @@ def _several(directory: people.Directory, asked: str, meetings: list[Meeting]) -
     bare: list[Meeting] = []
     for meeting in meetings:
         for attendee in meeting.attendees:
-            person, written = directory.named(attendee), attendee.strip()
-            if person is not None and (person in found or _first(written) == first):
-                key, called = person, person.name
-            elif person is None and " " in written and _first(written) == first:
-                key, called = written.casefold(), written
-            else:
-                if written.casefold() == first and person is None:
+            whose = _whose(directory, found, first, attendee)
+            if whose is None:
+                if attendee.strip().casefold() == first and directory.named(attendee) is None:
                     bare.append(meeting)
                 continue
-            mine = found.setdefault(key, (called, []))[1]
+            mine = found.setdefault(whose[0], (whose[1], []))[1]
             if meeting not in mine:
                 mine.append(meeting)
     return (sorted(found.values(), key=lambda row: row[0].casefold()), bare) if len(found) > 1 else ([], [])
@@ -135,7 +140,7 @@ def _several(directory: people.Directory, asked: str, meetings: list[Meeting]) -
 
 def _could_be(asked: str, rows: list, lines: list[str]) -> str:
     names = [called for called, _ in rows]
-    return f"“{asked}” could be {', '.join(names[:-1])} or {names[-1]}.\n\n" + "\n".join(lines)
+    return f"“{asked}” could be {listed(names, 'or')}.\n\n" + "\n".join(lines)
 
 
 def _next_of(rows: list[Meeting], now: datetime) -> Meeting | None:
