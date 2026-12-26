@@ -8,8 +8,9 @@ from __future__ import annotations
 import datetime
 import re
 
-from tessellate.ai import composer_figures_when as when, utilities
+from tessellate.ai import composer_figures_when as when, composer_ledger_asks, utilities
 from tessellate.ai.composer_figures_words import N, lasting, plural, say, said
+from tessellate.ai.composer_story_sums import in_decimals
 from tessellate.core.calendar_words import MONTHS
 
 _N = N[1:-1]  # the figure, with no group of its own
@@ -17,7 +18,7 @@ _N = N[1:-1]  # the figure, with no group of its own
 _UNITS = {
     r"cms?|centi ?met(?:re|er)s?": "cm", r"inch(?:es)?": "in", r"feet|foot|ft": "ft", r"kms?|kilo ?met(?:re|er)s?": "km", r"miles?": "mi",
     r"met(?:re|er)s?": "m", r"yards?": "yd", r"ounces?|oz": "oz", r"pounds?|lbs?": "lb", r"kgs?|kilos?|kilograms?": "kg", r"grams?|g": "g",
-    r"stones?": "stone", r"pints?": "pint", r"lit(?:re|er)s?|l": "l", r"ml|millilit(?:re|er)s?": "ml",
+    r"stones?": "stone", r"pints?": "pint", r"cups?": "cup", r"table ?spoons?|tbsps?": "tbsp", r"tea ?spoons?|tsps?": "tsp", r"lit(?:re|er)s?|l": "l", r"ml|millilit(?:re|er)s?": "ml",
     r"kmh|km/h|kph": "kmh", r"mph": "mph", r"celsius|celcius|celsuis|centigrade": "c", r"fahrenheit|farenheit|farhenheit|fahrenheight|farenheight|ferenheit": "f",
 }
 _UNIT = "|".join(_UNITS)
@@ -106,6 +107,9 @@ def _sized(value: float, source: str, target: str, shown: str) -> str | None:
         uk, us = (value * a[1] / utilities.UNITS[name][1] for name in ("uk pint", "pint"))
         return f"**About {say(round(uk, 1))} UK pints** ({say(round(us, 1))} US pints), from {shown} {a[2]}."
     a, b = utilities.UNITS[source], utilities.UNITS[target]
+    if target == "cup" and a[0] == "volume":
+        us, metric = value * a[1] / b[1], value * a[1] / 250 / utilities.UNITS["ml"][1]
+        return f"**About {plural(round(us, 2), 'US cup')}** ({plural(round(metric, 2), 'metric cup')} of 250 ml), from {shown} {a[2]}."
     if a[0] != b[0]:
         return None
     result = value * a[1] / b[1]
@@ -263,8 +267,50 @@ def _only_time(low: str) -> int | None:
     return at if at < 1440 else None
 
 
+# --- so many of one unit in another ---------------------------------------------------------------
+
+#: Distances people name by the race.
+_RACES = ((r"\b(?:a |an )?half[- ]marathon\b", "21.0975 km"), (r"\b(?:a |an )?marathon\b", "42.195 km"), (r"\b(\d+) ?k\b(?! steps)", r"\1 km"),
+          (r"\b(?:a )?(?:uk|british|imperial) pint\b|\ba pint\b(?=.*\b(?:uk|britain|england)\b)", "1 uk pint"))
+_AROUND = r"^(?:(?:so|ok|okay|hey|and|then|quick one|can you|could you|tell me|what(?:'s| is)|whats|evaluate|calculate|convert|work out|how (?:tall|long|high|big|far|heavy|much) is)[ ,:]+)+|(?:[ ,]+(?:roughly|please|pls|then|exactly|again|how much is (?:that|it)|in the (?:uk|us)))+$|(?<= )of (?:beer|milk|water|juice)\b"
+#: "how many ml in 3/4 cup" is 3/4 cup in ml.
+_HOW_MANY_IN = re.compile(r"^how (?:many|much) (?P<to>[a-z]+(?: (?!are\b|is\b|there\b|in\b)[a-z]+)?) (?:(?:(?:are |is )?(?:there )?in)|is|are|makes?) (?P<of>.+)$")
+_HOW_FAR = re.compile(r"^(?P<of>.+?),? how (?:many|much) (?P<to>[a-z]+(?: [a-z]+)?) (?:is|are) (?:that|it|this)$")
+
+
+def _plainly(low: str) -> str:
+    """The ask as the calculator writes it: "<figure> <unit> in <unit>", or as near as it gets."""
+    low = low.strip(" ?.!").strip()
+    for pattern, put in _RACES:  # before "in the uk" is taken for talk round the ask
+        low = re.sub(pattern, put, low)
+    low = in_decimals(re.sub(_AROUND, "", low).strip())
+    if found := _HOW_MANY_IN.match(low) or _HOW_FAR.match(low):
+        low = f"{found['of']} in {found['to']}"
+    low = re.sub(r"^an? (?=\d)", "", low)
+    low = re.sub(r"^an? (?=[a-z]+ (?:in|to|into) )", "1 ", low)
+    low = re.sub(r" (?:run|ride|race|walk|drive|journey)(?= (?:in|to|into) )", "", low)
+    return re.sub(r"(\d) ?(?:ft|foot|feet|') ?(\d+)(?: ?(?:inches|inch|\"|in)(?= (?:to|in|into) ))?(?= (?:to|in|into) )", r"\1 ft \2 in", low)
+
+
+def _of_a_unit(low: str) -> str | None:
+    """"3/4 cup in ml", "how many seconds are there in a week", "how many miles is a 10k run"."""
+    if re.search(r"\bsticks? of butter\b", low) and (tablespoons := re.search(r"\bhow many (?:tablespoons|tbsp)\b", low)):
+        if not re.search(r"\d", low.replace(tablespoons[0], "")):
+            return "**8 tablespoons** in a US stick of butter, which is 113 g or half a cup."
+    plain = _plainly(low)
+    if not re.fullmatch(r"[\d.]+ (?:[a-z]+ )?(?:[a-z]+|ft \d+ in) (?:in|to|into) [a-z]+(?: [a-z]+)?", plain):
+        return None
+    made = utilities.answer(plain)
+    return made[0][1] if made and made[0][0] == "computed" else None
+
+
 def answer(question: str, today: datetime.date) -> str | None:
+    lower = question.lower().replace("\u2019", "'")
+    if made := _of_a_unit(lower) or composer_ledger_asks.ends(lower.strip(" ?.!")):
+        return made
     low = said(question)
     if not re.search(r"\d|\b(?:noon|midday)\b", low):
         return None
+    if made := composer_ledger_asks.answer(low, today):
+        return made
     return _elsewhere(low, today) or _finishes(low) or _fitting(low) or _days_on(low) or _converted(low, question.lower())

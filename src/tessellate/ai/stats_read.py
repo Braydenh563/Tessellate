@@ -82,10 +82,14 @@ def asks_a_number(question: str) -> bool:
     return any(pattern.search(text) for pattern in (w.HOW_MANY, w.COMPARE, w.AVERAGE, w.PER_NOTE, w.SHARE, w.STREAK, w.LAST, w.END, w.LONGEST, w.SIZE, w.WHY_OF))
 
 
+#: "how many minutes are there in a day" is a fact of the clock, not a count of minutes recorded.
+_UNIT_SUM = re.compile(r"^\s*how many (?:seconds|minutes|hours|days|weeks|months) (?:are |is )?(?:there )?in (?:a|an|one|\d+)(?: and a half| half)? (?:second|minute|hour|day|week|fortnight|month|year|decade|century)s?(?: and a half)?\W*$", re.I)
+
+
 def read(question: str, book: Book, now: datetime, first_day: int = 0, before: Ask | None = None) -> Ask | Miss | None:
     """The question as an `Ask`; a `Miss` when it is about counts but not one this can answer; None when it is no
     question about counts at all."""
-    if w.QUOTED.search(question):
+    if w.QUOTED.search(question) or _UNIT_SUM.match(question):
         return None
     reader = _Reader(question, book, now, first_day, before)
     try:

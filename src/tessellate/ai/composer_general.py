@@ -117,38 +117,6 @@ _UNIT_ASK = re.compile(r"^(?:how (?:tall|long|high|big|far|heavy|much) is|what i
 _BORN = re.compile(r"\bhow old (?:is|are|would|am) .*\bborn (?:on |in )?(?P<when>.+)$", re.I)
 
 
-#: "half a mile", "1 1/2 cups", "three quarters of an hour": a part of a measure, said the way a recipe says it.
-_PARTS = {"half": 0.5, "third": 1 / 3, "quarter": 0.25, "eighth": 0.125}
-_PART_OF = re.compile(r"\b(?:(?P<whole>\d+|one|two|three|four|five) and )?(?P<n>an?|one|two|three) ?-?(?P<part>half|third|quarter|eighth)s?(?: (?:of )?(?:an? )?)|\b(?P<bare>half|quarter)(?: (?:of )?an? )", re.I)
-_FRACTION = re.compile(r"(?<![\d/.])(?:(?P<whole>\d+) )?(?P<over>\d{1,2})/(?P<under>[2-9]|1[0-6])(?![\d/])")
-_COUNTED = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
-#: "how many ml in 3/4 cup" is 3/4 cup in ml.
-_HOW_MANY_IN = re.compile(r"^how (?:many|much) (?P<to>[a-z]+) (?:is|are|(?:are |is )?(?:there )?in) (?P<of>.+)$", re.I)
-
-
-def _in_decimals(text: str) -> str:
-    """A measure with its fraction worked out, in the calculator's own order: "0.75 cup in ml"."""
-    def part(m: re.Match) -> str:
-        share = _PARTS[(m["part"] or m["bare"]).lower()] * _COUNTED.get((m["n"] or "a").lower(), 1)
-        whole = (m["whole"] or "0").lower()
-        return f"{int(whole) + share if whole.isdigit() else _COUNTED[whole] + share:.4g} "
-
-    text = _HOW_MANY_IN.sub(r"\g<of> in \g<to>", _UNIT_ASK.sub("", text.strip(" ?.!")))
-    text = _PART_OF.sub(part, text)
-    return _FRACTION.sub(lambda m: f"{int(m['whole'] or 0) + int(m['over']) / int(m['under']):.4g}", text)
-
-
-def _of_a_measure(request: Request, today: datetime.date) -> General | None:
-    """"3/4 cup in ml", "how many grams in half a pound"."""
-    from tessellate.ai import utilities
-
-    plain = _in_decimals(request.text)
-    if plain == request.text.strip(" ?.!") or not re.match(r"[\d.]+ [a-z]+ (?:in|to|into) [a-z]+$", plain, re.I):
-        return None
-    made = utilities.answer(plain)
-    return General(made[0][1], "maths") if made and made[0][0] == "computed" else None
-
-
 def _reread(request: Request, today: datetime.date) -> General | None:
     """What the app's calculator can do once the asking round it is gone: "evaluate (12+8)*3-4/2", "how tall is 6ft 2 in cm"."""
     from tessellate.ai import utilities
@@ -312,7 +280,7 @@ def _one(request: Request, today: datetime.date) -> General | None:
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
-    for writer in (_piece, _of_a_measure, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
+    for writer in (_piece, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
             return made
     return None
@@ -358,9 +326,16 @@ _DID_IT = re.compile(r"^((?:and )?(?:why|how|when|where)(?: \w+)? (?:do|does|did
 _WHAT_WAS = re.compile(r"^(?:what|who) (?:actually |really )?(?:caused?|causes|started|made|invented|discovered|is|are|was|were) ((?:the |an? )?(?!my\b|our\b|i\b|we\b)[a-z]+(?: [a-z]+){0,5})$", re.I)
 
 
+#: "and which is the biggest": the thing is the one the part before was on.
+_BARE_END = re.compile(r"^(?:and )?(?:which|what)(?:'?s| is) the (?:smallest|biggest|largest|shortest|longest|highest|lowest)(?: one)?$", re.I)
+_END_OF = re.compile(r"\b(?:smallest|biggest|largest|shortest|longest|highest|lowest) (?P<thing>(?!and\b|one\b)[a-z]+(?: in (?:the world|our solar system|the solar system))?)$", re.I)
+
+
 def with_its_place(part: str, before: str) -> str:
     """"the capital of Peru and what currency do they use": "they" is the place the part before named."""
     said = before.strip(" ?.!")
+    if _BARE_END.match(part.strip(" ?.!")) and (held := _END_OF.search(said)):
+        return f"{part.strip(' ?.!').removesuffix(' one')} {held['thing']}"
     if place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", said, re.I):
         part = _THEY_DO.sub(rf"\1 {place[1]}", part)
     #: "what caused the great fire and why did it spread": "it" is the fire.
@@ -458,6 +433,7 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"\b(?:is there|how(?:'?s| is)(?: the)?|what(?:'?s| is)(?: the)?|check (?:the )?)\b.{0,20}\btraffic\b|\btraffic (?:on|to|near) (?:my|the)\b", "I have no live traffic or your location, so I can't say. A maps app will show the jams on your way, and I can remind you to check it before you set off.", ("Remind me to check the traffic at 5pm",)),
     (r"\b(?:opening|closing) (?:hours|times?)\b(?: (?:of|for|at) (?:the )?(?P<held>.{3,40}))?|\bwhat time (?:does|do|is) (?:the )?(?P<held2>.{3,40}?) (?:open|close|shut)\b|\bis (?:the )?(?P<held3>.{3,30}?) (?:still )?open (?:today|tonight|now|this evening|tomorrow)\b", f"{_LIVE}, so I don't have opening hours. The shop's own page, its listing in a maps app or a quick phone call will tell you, or turn on {{web}} and I'll look.", ()),
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
+    (r"^(?:who (?:won|scored)|what(?: was|'?s| is) the score|did (?!i\b|we\b)(?:[\w']+ ){1,3}(?:win|lose|draw))\b.*\b(?:last night|this morning|this afternoon|today|tonight|yesterday|at the weekend)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
     (r"\b(?:news|headlines?|in the news)\b", f"{_LIVE}, so I don't have today's news. Turn on {{web}} and ask again, and I'll look it up and show where each line comes from.", ()),
     (r"\bwho (?:won|is winning|scored)\b.*\b(?:last night|yesterday|today|tonight|game|match|final|football|cricket|race)\b|\b(?:score|results?) (?:of|from|for) (?:the|last)\b.*\b(?:game|match|race)\b", f"{_LIVE}, so I don't have match results. Turn on {{web}} and ask again, and I'll look it up.", ()),
     (r"\b(?:do|will|would) (?:i|we|\w+ citizens) need (?:a |an )?visa\b|\bvisa (?:for|to) \w+", "It depends on your passport, how long you're staying and why, and the rules change, so I won't guess. Check three places: the embassy site of the country you're going to, your own government's travel advice, and your airline, which can refuse you at the gate. Look at how long your passport must still be valid too; six months is a common rule.", ("Make a packing list for a trip", "Remind me to check the visa rules")),
@@ -486,7 +462,8 @@ def _named(found: re.Match, text: str) -> str:
 
 
 #: "what is the difference between weather and climate" is a lesson; "how is the weather" is today's.
-_TODAYS = re.compile(r"^how(?:'s| is|s) the (?:weather|news)|\b(?:today|tonight|now|tomorrow|outside|latest|this week|my|hack)\b", re.I)
+_JUST_PLAYED = re.compile(r"^(?:who (?:won|scored)|what(?: was|'?s| is) the score|did )\b.*\b(?:last night|this morning|this afternoon|today|tonight|yesterday|at the weekend)\b")
+_TODAYS = re.compile(r"^how(?:'s| is|s) the (?:weather|news)|\b(?:this morning|last night|yesterday|today|tonight|now|tomorrow|outside|latest|this week|my|hack)\b", re.I)
 
 
 def cannot(request: Request) -> General | None:
@@ -640,7 +617,17 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
+    made = _picked(made, read(question, seed))
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
+
+
+def _picked(made: General | None, request: Request) -> General | None:
+    """A choice told with their own facts opens on the side those point to; a form to fill in, or two glosses, gives way to the pick."""
+    if made is None or made.kind not in ("advice", "sides") or request.given or not (pick := composer_advise.lean(request.low)):
+        return made
+    #: A table or a card's comparison is kept under the pick; anything else was only a way of choosing.
+    keep = "\n|" in made.text
+    return replace(made, text=_credited(f"{pick}\n\n{made.text}" if keep else pick), loose=False)
 
 
 #: "turn it on", "make it louder": what "it" is stands in the talk before, and no card can know.
@@ -842,13 +829,20 @@ def _figured(request: Request, today: datetime.date) -> str | None:
     return composer_figures_said.answer(request, today) or composer_ledger_sums.answer(request, today)
 
 
+def _first_words(request: Request, today: datetime.date) -> General | None:
+    """What is answered before any sum is looked for: last night's score (no card of an old final stands for it), then a feeling."""
+    if _JUST_PLAYED.match(request.low) and (made := cannot(request)) is not None:
+        return made
+    return made if not request.given and (made := _felt(request, today)) is not None else None
+
+
 def _answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     if (first := urgent(question)) is not None:
         return first
     if re.search(r"\d.*\bagain\W*$|^(?:what|who|when|where|why|how)\b(?!.*\b(?:i|we|my|our|that|it|this|he|she|they)\b).*\bagain\W*$", question, re.I):  # "whats 45 times 19 again" asks for the sum
         question = re.sub(r"\s+again\W*$", "", question)
     request = read(question, seed)
-    if (made := _felt(request, today)) is not None and not request.given:
+    if (made := _first_words(request, today)) is not None:
         return made
     if not request.low and not request.given:
         return None

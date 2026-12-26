@@ -305,6 +305,56 @@ def _how_to(request: Request) -> str | None:
     return card["answer"] if card and not card.get("urgent") else None
 
 
+# --- which way the person's own facts point ----------------------------------------------------
+
+_SHORT_STAY = r"\b(?:only|just)\b[^.?]{0,30}\b(?:one|two|three|a few|a couple of|[123]) (?:more )?(?:years?|months?)\b|\b(?:for|be here) (?:only |just )?(?:a year|(?:one|two|three|[123]) years?)\b|\b(?:might|may|will|going to|likely to) (?:have to )?move\b|\bmoving (?:again|soon|next year)\b"
+_NO_MONEY = r"\b(?:tight|small|low|limited) budget\b|\b(?:no|not much|little) (?:deposit|savings|money)\b|\bcan'?t afford\b|\bskint\b"
+#: (what they told of themselves, the side it speaks for, the reason said back). A side is one of the two named in the ask.
+_LEANS: tuple[tuple[str, str, str], ...] = (
+    (_SHORT_STAY, "rent", "you won't be there long, and the fees of buying and selling rarely pay back in under about five years"),
+    (_NO_MONEY, "rent", "money is tight, and buying needs a deposit, fees and something spare for repairs"),
+    (r"\bfor (?:ten|\d\d|seven|eight|nine|[5-9]) years\b|\bkeep\w*\b[^.?]{0,25}\b(?:years|long)\b|\b(?:only|just) (?:drive|do) [1-6],?000 miles\b", "buy", "you keep things a long time, so you get years of use after the paying stops"),
+    (r"\bcarry\w*\b|\bto (?:lectures|class|campus|work)\b|\btravel\w*\b|\bon the (?:go|move)\b|\bcommut\w+", "laptop", "it has to go where you go"),
+    (r"\b(?:never leaves|stays on) (?:my |the |a )?desk\b|\bpc gam\w+|\bheavy (?:video|games)\b", "desktop", "it can stay put, so the money goes on power and not on being thin"),
+    (rf"{_NO_MONEY}|\bbudget (?:is|of) [£$]?(?:[5-9]\d|1\d\d|2\d\d)\b|\bcheap\w*\b", "android", "of the money: there are sound new Android phones at that price, and no new iPhone near it"),
+    (r"\b(?:toddler|baby|kids?|child(?:ren)?|little one)\b", "induction", "there is a small child about: the hob only heats the pan, cools quickly and has no flame"),
+    (r"\bpower cuts?\b", "gas", "it still lights when the power is off"),
+    (r"\b(?:work|read|sleep|study|revise)\b[^.?]{0,25}\bon the way\b|\bget (?:some )?work done\b|\bcan'?t drive\b", "train", "you want the journey to be time you can use, and driving gives you none of it"),
+    (r"\b(?:lots of|loads of|too much) (?:luggage|stuff|kit)\b|\bwith (?:the|a|our) dog\b", "drive", "of what you are taking: a car carries it door to door"),
+)
+#: A thing mended or replaced: how old it is says more than how much the mending costs.
+_AGED = re.compile(r"\b(\d{1,2}) years? old\b")
+_WORN = re.compile(r"\b(?:washing machine|washer|dryer|dishwasher|fridge|freezer|oven|cooker|boiler|laptop|phone|tv|television)\b")
+
+
+def _mend(low: str) -> str | None:
+    age = _AGED.search(low)
+    if not age or not re.search(r"\brepair\b.*\breplace\b|\breplace\b.*\brepair\b", low) or not _WORN.search(low):
+        return None
+    years, thing = int(age[1]), _WORN.search(low)[0]
+    if years >= 8:
+        return (f"**I'd replace it.** At {years} years old a {thing} is near the end of its usual life, so money spent mending it may only buy a year or two before the next fault. "
+                "Repair instead if the quote is small against a new one, say under a quarter of the price, and it has not broken before.")
+    if years <= 4:
+        return f"**I'd repair it.** At {years} years old a {thing} should have plenty of life left. Check the warranty first, and replace it only if the quote is over half the price of a new one."
+    return None
+
+
+def lean(low: str) -> str | None:
+    """The first sentence of a choice when what they said of themselves points one way, and only one."""
+    if made := _mend(low):
+        return made
+    if not (re.search(r"\bor\b", low)):
+        return None
+    #: The side must be a word of the ask, or the other of rent and buy, lease and buy.
+    named = {side: reason for fact, side, reason in _LEANS if re.search(fact, low) and re.search(rf"\b{side}(?:ing)?\b", low)}
+    if len(named) != 1:
+        return None
+    side, reason = next(iter(named.items()))
+    lead = {"rent": "Rent", "buy": "Buy", "drive": "Drive", "train": "Take the train", "induction": "Go for induction", "gas": "Go for gas", "android": "Get an Android"}.get(side, f"Get a {side}")
+    return f"**{lead}.** I say that because {reason}."
+
+
 def answer(request: Request) -> str | None:
     """Advice, a comparison or a choice; None when it is something else. Text that was pasted to be changed is `composer_reword`'s."""
     if request.given:
