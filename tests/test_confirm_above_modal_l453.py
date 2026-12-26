@@ -6,14 +6,29 @@ the dialog that asked it (and could not be pressed). The help popovers mount
 inside the open dialog for the same reason (menus.js `wireHelpPopover`).
 """
 
-from tests._app_js import frontend_text
-
-APP = frontend_text("app.js")
+from tests._js_run import function, run
 
 
 def test_both_dialogs_mount_in_the_open_modal():
-    host = APP[APP.index("confirmDialog.host = ") :][:200]
-    assert "dialog:modal" in host
-    #: The yes/no, the typed one, and since 2026-12-24 which sections Reset keeps (settings-appearance.js).
-    assert APP.count("open(confirmDialog.host())") == 3
-    assert " open();" not in APP[APP.index("function confirmDialog(") : APP.index("function dialogLife(")]
+    """The yes/no, the typed one and Reset's list hand the topmost open modal to `open`; with none, the page."""
+    source = "\n".join(function("dialogs.js", name) for name in ("confirmDialog.host", "confirmDialog", "promptDialog"))
+    #: Since 2026-12-24 which sections Reset keeps is asked in the same host.
+    source += "\n" + function("settings-appearance.js", "askResetSections") + "\n" + function("settings-appearance.js", "make")
+    stands = """
+    const modals = [], hosts = [];
+    const el = () => ({ dataset: {}, classList: { add() {} }, append() {}, appendChild() {}, insertBefore() {}, setAttribute() {},
+      addEventListener() {}, focus() {}, select() {} });
+    const document = { createElement: el, body: "the page", querySelectorAll: (selector) => (selector === "dialog:modal" ? modals : []) };
+    const RESET_KEYS = {};
+    const smallButton = el;
+    const dialogLife = (overlay, done) => ({ close: done, open: (host) => (hosts.push(host), done(false)) });
+    """
+    body = """
+    confirmDialog.verb = () => "Delete";
+    for (const open of [[], ["under", "over"]]) {
+      modals.splice(0, modals.length, ...open);
+      await confirmDialog("Delete it?"); await promptDialog("Name it"); await askResetSections();
+    }
+    return hosts;
+    """
+    assert run(source, stands, body) == ["the page"] * 3 + ["over"] * 3
