@@ -32,7 +32,7 @@ from tessellate.api.chat_request import (
     _resolve_mode,
     _with_hunks_skipped,
 )
-from tessellate.core import deps, model_gate
+from tessellate.core import deadline, deps, model_gate
 from tessellate.core.config import user_now
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
@@ -132,7 +132,7 @@ def chat_followups(body: FollowupBody) -> list[str]:
     if model_gate.busy() or chat_turn.save_power():
         # Save power wakes no model for a suggestion; a second call while the person asks the next thing would queue their question behind it (ARCH-16).
         return []
-    with model_gate.background():
+    with deadline.background():
         return followups.suggest_followups(
             body.question,
             body.answer,

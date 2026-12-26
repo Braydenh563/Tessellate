@@ -34,7 +34,7 @@ def test_the_window_runs_from_the_start_and_ends(quiet):
 
 
 def test_a_persons_call_cuts_the_background_call_in_flight():
-    with model_gate.background():
+    with deadline.background():
         stop = deadline.current()
         assert stop is not None and not stop.is_set()
         with model_gate.interactive():
@@ -47,7 +47,7 @@ def test_background_calls_run_one_at_a_time():
     release = threading.Event()
 
     def work():
-        with model_gate.background():
+        with deadline.background():
             with lock:
                 running[0] += 1
                 most[0] = max(most[0], running[0])
@@ -74,7 +74,8 @@ def test_greeting_in_the_window_asks_no_model_and_says_when(ai_client, quiet, mo
     assert asked == [] and body["later"] == 120
     quiet[0] += 121
     routes_insights._GREETING_FLIGHT.clear()
-    assert "later" not in ai_client.get("/insights/greeting?block=morning").json()
+    later = ai_client.get("/insights/greeting?block=morning").json()
+    assert "later" not in later
     assert asked == [1]
 
 
@@ -92,7 +93,8 @@ def test_warm_up_and_stand_ins_wait_for_the_window(ai_client, quiet, monkeypatch
             pass
 
     monkeypatch.setattr(jobs, "timer", lambda seconds, fn, *a: timers.append((seconds, fn, a)) or Timer())
-    assert ai_client.post("/models/warm-filing").json()["warming"] is True
+    answer = ai_client.post("/models/warm-filing").json()
+    assert answer["warming"] is True
     assert queued == [] and [t[0] for t in timers] == [120.0]
     _, fn, args = timers[0]
     fn(*args)

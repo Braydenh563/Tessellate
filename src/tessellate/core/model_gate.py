@@ -18,7 +18,7 @@ call that waits gives up after `MAX_YIELD_SECONDS` rather than starving.
 **The app's load is left alone** (L-general-6457). Decorations and warm-ups a
 page start asks for (the greeting, the day's rewording, the filing model's
 warm-up) wait `QUIET_SECONDS` after sign-in or a page start, run one at a time
-inside `background()`, and are cut the moment a person's call begins.
+inside `deadline.background()`, and are cut the moment a person's call begins.
 """
 
 from __future__ import annotations
@@ -57,24 +57,19 @@ def quiet_in() -> float:
 
 
 @contextmanager
-def background() -> Iterator[threading.Event]:
-    """Run one background model call: alone, after any interactive one, and cut
-    (its stop flag set, so `provider_http` closes the socket) when one begins."""
-    from tessellate.core import activity, deadline
-
+def alone(stop: threading.Event) -> Iterator[None]:
+    """One background model call at a time, after any interactive one, its
+    `stop` set when one begins (`deadline.background` is the way in)."""
     yield_to_interactive()
     with _one_background:
-        stop = deadline.current() or activity.StopEvent()
         with _condition:
             _cuttable.add(stop)
             waiting = _interactive > 0
         if waiting:
             stop.set()
-        token = deadline.bind(stop)
         try:
-            yield stop
+            yield
         finally:
-            deadline.unbind(token)
             with _condition:
                 _cuttable.discard(stop)
 

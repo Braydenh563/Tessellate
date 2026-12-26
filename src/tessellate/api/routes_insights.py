@@ -37,7 +37,7 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, clock, companion_events, deps, first_line, jobs, model_gate
+from tessellate.core import activity, clock, companion_events, deps, deadline, first_line, jobs, model_gate
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
@@ -369,7 +369,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
         voice_names = ()
     system, ask = _greeting_prompts(config, block, name, use_name, fallback, voice_names)
     try:
-        with model_gate.background():
+        with deadline.background():
             reply = ollama.chat(
                 deps.get_model_manager().utility_model(),
                 [
@@ -449,7 +449,7 @@ def day_digest_lines(now: str = "", refine: bool = False, session: Session = Dep
         model = deps.get_model_manager().chat_model()
 
         def say(prompt: str) -> str:
-            with model_gate.background():
+            with deadline.background():
                 return provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""
 
         wait = model_gate.quiet_in()

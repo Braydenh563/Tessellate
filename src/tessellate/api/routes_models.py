@@ -28,7 +28,7 @@ from tessellate.ai.model_manager import (
 )
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import bundled, deps, hardware, model_gate, ocr, security
+from tessellate.core import bundled, deadline, deps, hardware, model_gate, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
@@ -436,7 +436,7 @@ jobs.AFTER_PULL.append(_warm_after_pull)
 def _warm_quietly(model_manager, ollama) -> None:  # noqa: ANN001
     from tessellate.ai import janitor
 
-    with model_gate.background():
+    with deadline.background():
         janitor.warm_filing_model(model_manager, ollama)
 
 

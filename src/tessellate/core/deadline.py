@@ -15,9 +15,12 @@ from __future__ import annotations
 import asyncio
 import contextvars
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from fastapi import Request
 
+from tessellate.core import model_gate
 from tessellate.core.activity import StopEvent
 
 #: Seconds, by (method, route template). A title or a tag list is short work;
@@ -57,13 +60,17 @@ def current() -> StopEvent | None:
     return _current.get()
 
 
-def bind(event: StopEvent) -> contextvars.Token:
-    """Make `event` the flag this thread's model calls read; undo with `unbind`."""
-    return _current.set(event)
-
-
-def unbind(token: contextvars.Token) -> None:
-    _current.reset(token)
+@contextmanager
+def background() -> Iterator[StopEvent]:
+    """Run one background model call: alone, after any interactive one, and cut
+    (its stop flag set, so `provider_http` closes the socket) when one begins."""
+    stop = current() or StopEvent()
+    with model_gate.alone(stop):
+        token = _current.set(stop)
+        try:
+            yield stop
+        finally:
+            _current.reset(token)
 
 
 def seconds_for(method: str, template: str) -> float | None:
