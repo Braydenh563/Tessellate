@@ -519,6 +519,7 @@
     "tasks-print": { tab: "notes", open: async () => { await showNotesSection("tasks"); revealDetails("tasks-more-menu"); }, el: "tasks-print" },
     "reminders-import-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-import-ics" },
     "reminders-export-ics": { tab: "reminders", open: () => revealDetails("reminders-more-menu"), el: "reminders-export-ics" },
+    "export-notes": { settings: "data", el: "export-md" },
     "restore-bundle": { settings: "data", el: "restore-bundle" },
     "start-with": { settings: "about", el: "start-with-computer", fallback: "settings-about" },
     "text-size": { settings: "appearance", el: "fontsize-seg" },

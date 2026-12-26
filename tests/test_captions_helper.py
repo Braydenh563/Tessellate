@@ -9,6 +9,7 @@ pywhispercpp and never loads a model (CLAUDE.md section 4). What a real
 from __future__ import annotations
 
 import io
+import os
 import subprocess
 import sys
 import threading
@@ -240,12 +241,14 @@ def test_the_engine_starts_on_the_processor(monkeypatch, tmp_path):
     from tessellate.ai import captions_helper
 
     asked = {}
+    monkeypatch.setenv("GGML_METAL_DEVICES", "1")
 
     class Model:
         def __init__(self, path, **kw):
-            asked.update(kw)
+            asked.update(kw, devices=os.environ["GGML_METAL_DEVICES"])
 
     monkeypatch.setitem(sys.modules, "pywhispercpp", types.ModuleType("pywhispercpp"))
     monkeypatch.setitem(sys.modules, "pywhispercpp.model", types.SimpleNamespace(Model=Model))
     captions_helper.engine_transcriber(str(tmp_path / "m.bin"), 2)
-    assert asked["context_params"] == {"use_gpu": False}
+    # Both: the graphics library is built as the engine loads, whatever the model is told (13 s on a Mac).
+    assert asked["context_params"] == {"use_gpu": False} and asked["devices"] == "0"
