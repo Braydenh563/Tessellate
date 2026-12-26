@@ -21,7 +21,7 @@ import pytest
 import requests
 
 from tessellate.ai import llama_client, llama_helper, llama_process
-from tessellate.core import egress, extras, extras_model
+from tessellate.core import egress, extras, extras_bundles, extras_model
 from tests import _js_run
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -129,13 +129,13 @@ def test_wiring_and_provider_route(ai_client, monkeypatch):
 
 
 def test_packages_rows_and_bundle():
-    engine, model = (extras.EXTRAS_BY_ID[i] for i in extras.BUNDLES_BY_ID["builtinmodel"].extras)
+    engine, model = (extras.EXTRAS_BY_ID[i] for i in extras_bundles.LOCALLLM_IDS)
     assert not engine.unavailable
     assert model.kind == "download" and model.version == extras_model.LOCAL_MODEL_VERSION
     (download,) = model.downloads
     assert "/resolve/9217f5db" in download.url and download.size == 491400032
     assert download.members == (("", extras_model.LOCAL_MODEL_FILE),)
-    assert (engine.id, model.id) == ("localllm", "localmodel")
+    assert extras.BUNDLES_BY_ID["builtinmodel"].extras == extras_bundles.LOCALLLM_IDS
 
 
 def test_settings_offers_built_in():

@@ -34,6 +34,7 @@ from pathlib import Path
 import requests
 
 from tessellate.core import egress, extras, extras_model, hardware, jobs
+from tessellate.core.extras_bundles import LOCALLLM_IDS
 from tessellate.core.subproc import NO_WINDOW
 
 from . import llama_helper
@@ -304,4 +305,4 @@ def reset_for_tests() -> None:
 
 
 #: A reinstall or removal of the engine or the model replaces a file the runner holds open.
-extras.on_release(extras.BUNDLES_BY_ID["builtinmodel"].extras, stop)
+extras.on_release(LOCALLLM_IDS, stop)
