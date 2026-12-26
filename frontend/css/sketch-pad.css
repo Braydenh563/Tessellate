@@ -542,17 +542,6 @@
 .sp-dot-clear {
   background-size: 8px 8px;
 }
-.sp-any input[type="color"] {
-  width: 1.75rem;
-  height: calc(var(--control-h) * 0.6875);
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 1px solid var(--control-edge);
-  border-radius: var(--radius-sm);
-  background: none;
-  cursor: pointer;
-}
 /* The picker: how strong and how bright, the hue, the code, the dropper for
    a colour already on the page, and one button that keeps what is shown. */
 .sp-picker {

@@ -3,6 +3,8 @@
 // cap. Loads straight after app.js: later scripts name these functions at
 // load (a widget table's `render`, a listener), so the stand-ins must exist.
 Object.assign(LAZY_MODULES, {
+  //: The one way to choose a colour (colour-picker.js); the listener at the foot of this file opens it.
+  colourPicker: ["/css/colour-picker-lazy.css", "/js/colour-picker.js"],
   //: Groups of notes gathered by hand, and a note's further categories: see note-groups.js.
   noteGroups: ["/js/phone-shell-late.js", "/js/note-groups.js"],
   //: Quick note and the note outbox (INBOX 434): see quick-note.js. router-overlays.js rides with the quick note: Back closes an open overlay first, and Settings' close settles the address. Both preloaded by app.js.
@@ -786,3 +788,16 @@ function lazyFiles(files) {
 //: A low-priority warm fetch, kept on `lazyFiles.warm` while in flight so `lazyFiles` can wait for it.
 lazyFiles.warm = new Map();
 lazyFiles.fetchWarm = (file) => lazyFiles.warm.set(file, fetch(file, { priority: "low" }).catch(() => 0).finally(() => lazyFiles.warm.delete(file))).get(file);
+
+//: **Every colour field opens the app's own picker** (L-ui-modernisation-8501): one listener, so a field added later has
+//: it too. The browser's dialog is only for a bundle that will not load (`data-native` lets that press through).
+document.addEventListener("click", (e) => {
+  const field = e.target;
+  if (!field.matches?.('input[type="color"]:not([data-native])') || field.disabled) return;
+  e.preventDefault();
+  ensureModule("colourPicker").then((ok) => {
+    if (ok) return ColourPicker.forField(field);
+    field.dataset.native = "1";
+    field.showPicker();
+  });
+}, true);

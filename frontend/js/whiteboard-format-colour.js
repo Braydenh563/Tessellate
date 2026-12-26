@@ -11,22 +11,11 @@
   //: or a different one. can there be like a recent colours set in the colour
   //: picker popups?" Every board colour field (`.wb-color-picker`: a shape's
   //: fill and border, a line's ink, a text box's, the drawing colour on the
-  //: rail) opens this popover instead of the browser's dialog: what it is
-  //: setting at the top; for a fill and its border, the two side by side with
-  //: Same as and Swap; the last eight colours picked on this device; the board
-  //: colours; a hex box and R, G, B boxes; an Opacity row; and take a colour
-  //: from the board or the screen. The browser's dialog is not used. A pick is written by the field's own `change` handler,
-  //: so it is the one Undo step it always was.
-  const WB_RECENT_COLOURS_KEY = "wb-recent-colours";
-  const WB_RECENT_COLOURS_MAX = 8;
-  //: The twelve category hues (each reads on both themes) with ink, two greys
-  //: and white, as two rows of eight.
-  const WB_COLOUR_SWATCHES = {
-    ink: "#1f2430", grey: "#8a8f98", silver: "#d0d4dc", white: "#ffffff",
-    red: "#da5252", orange: "#ba6d36", amber: "#9e7c17", lime: "#6d8a14",
-    green: "#15952b", teal: "#159172", cyan: "#178ca3", blue: "#387fe3",
-    indigo: "#6a74ea", violet: "#9b63e9", magenta: "#d332e2", pink: "#ce5591",
-  };
+  //: rail) opens the app's colour popover (colour-picker.js) with the board's own
+  //: rows: for a fill and its border, the two side by side with Same as and
+  //: Swap; the notebook's saved palettes; an Opacity row; and take a colour
+  //: from the board. A pick is written by the field's own `change` handler, so it
+  //: is the one Undo step it always was.
   //: A fill and the border it sits in: wherever one is edited, the other is
   //: one press away. `on` is the field saying the fill is on at all.
   const WB_COLOUR_PAIRS = [
@@ -35,45 +24,10 @@
     { fill: "wb-prop-bg", border: "wb-prop-border", selection: true },
     { fill: "wb-fill-color", border: "wb-rail-ink", on: "wb-fill-on" },
   ];
-  const wbColourState = { menu: null, input: null, eyedrop: false, swallowClick: false, takeBorder: false };
+  const wbColourState = { handle: null, input: null, eyedrop: false, swallowClick: false, takeBorder: false };
 
-  function wbRecentColours() {
-    try {
-      const list = prefs.json(WB_RECENT_COLOURS_KEY, []);
-      return Array.isArray(list) ? list.filter((c) => hexRgb.six(c)).slice(0, WB_RECENT_COLOURS_MAX) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function wbRememberColour(colour) {
-    const hex = wbHexOf(colour);
-    if (!hex) return;
-    const list = [hex, ...wbRecentColours().filter((c) => c !== hex)].slice(0, WB_RECENT_COLOURS_MAX);
-    try {
-      prefs.set(WB_RECENT_COLOURS_KEY, JSON.stringify(list));
-    } catch {
-      /* a private window: the row starts empty next time */
-    }
-  }
-
-  //: Any CSS colour as `#rrggbb`, or null: the canvas reads it the way the
-  //: browser paints it, names and `rgb()` included.
-  function wbHexOf(colour) {
-    const text = String(colour || "").trim().toLowerCase();
-    if (hexRgb.six(text)) return text;
-    if (/^#[0-9a-f]{3}$/.test(text)) return `#${[...text.slice(1)].map((c) => c + c).join("")}`;
-    if (!text || text === "transparent" || text === "none") return null;
-    const m = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+%?))?\s*\)$/.exec(text);
-    if (m) {
-      if (m[4] !== undefined && parseFloat(m[4]) === 0) return null;
-      return `#${[m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")}`;
-    }
-    const ctx = (wbHexOf.ctx ||= document.createElement("canvas").getContext("2d"));
-    ctx.fillStyle = "#000001";
-    ctx.fillStyle = text;
-    return ctx.fillStyle === "#000001" ? null : wbHexOf(ctx.fillStyle);
-  }
+  //: The picker's reading of any CSS colour as `#rrggbb` (it is loaded before anything here asks).
+  const wbHexOf = (colour) => ColourPicker.hexOf(colour);
 
   //: What a field sets, in words, read off the selection where the field is
   //: shared (the bar's ink is a border on a shape and a line's colour on a line).
@@ -149,39 +103,28 @@
       }
       await wbSaveMany(saves);
     });
-    for (const colour of used) wbRememberColour(colour);
+    for (const colour of used) ColourPicker.remember(colour);
     wbScheduleRender();
     wbUpdateContextBar();
     wbFormatSyncSoon();
   }
 
+  //: The shell the board's Text style popover is drawn in (whiteboard-textedit.js).
+  let runMenu = null;
   function wbColourMenu() {
-    if (wbColourState.menu) return wbColourState.menu;
-    const menu = document.createElement("div");
-    menu.className = "action-menu wb-colour-menu hidden";
-    menu.id = "wb-colour-menu";
-    menu.setAttribute("role", "dialog");
-    menu.addEventListener("keydown", (e) => {
+    if (runMenu) return runMenu;
+    runMenu = document.createElement("div");
+    runMenu.className = "action-menu wb-colour-menu hidden";
+    runMenu.id = "wb-run-menu";
+    runMenu.setAttribute("role", "dialog");
+    runMenu.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
       e.stopPropagation();
-      if (wbColourState.eyedrop) kit.wbStopEyedrop();
-      else closeActionMenus();
+      closeActionMenus();
     });
-    //: Closed by anything (a pick, outside, Escape, another menu): the
-    //: eyedropper goes with it.
-    new MutationObserver(() => {
-      if (menu.classList.contains("hidden")) {
-        kit.wbStopEyedrop();
-        for (const el of document.querySelectorAll(".wb-colour-target")) {
-          el.classList.remove("wb-colour-target");
-          wbWellExpanded(el, false);
-        }
-      }
-    }).observe(menu, { attributes: true, attributeFilter: ["class"] });
-    document.body.appendChild(menu);
-    wbColourState.menu = menu;
-    return menu;
+    document.body.appendChild(runMenu);
+    return runMenu;
   }
 
   function wbColourButton(icon, words, title, run) {
@@ -208,53 +151,10 @@
 
   //: **The colour kit** (INBOX 1685): what the colour popover and the Filled
   //: switch share, behind one name so the shared scope grows by one rather than
-  //: nine. `parse` reads a pasted colour, `fillIsOn`, `fillToggle` and
-  //: `fillColour` are the one rule for a fill (bar and Format panel alike),
-  //: `setAlpha` the one opacity setter, `opacity` and `fields` the popover's rows.
+  //: nine. `fillIsOn`, `fillToggle` and `fillColour` are the one rule for a fill
+  //: (bar and Format panel alike), `setAlpha` the one opacity setter, `opacity`
+  //: and `palettes` the popover's rows.
   const wbColour = (() => {
-    //: What a person may paste into the popover's colour field, as `{hex, alpha}`
-    //: (alpha null when the text carries none) or null: #rgb, #rgba, #rrggbb,
-    //: #rrggbbaa (the # optional), rgb()/rgba() and hsl()/hsla() in the comma or
-    //: the space form, three bare numbers, and any name the browser knows.
-    function wbColourParse(text) {
-      const t = String(text || "").trim().toLowerCase();
-      if (!t) return null;
-      const two = (n) => Math.round(n * 100) / 100;
-      const byte = (n) => Math.max(0, Math.min(255, Math.round(n)));
-      const hexOf = (r, g, b) => `#${[r, g, b].map((n) => byte(n).toString(16).padStart(2, "0")).join("")}`;
-      const hexForm = /^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(t);
-      if (hexForm) {
-        const h = hexForm[1].length <= 4 ? [...hexForm[1]].map((c) => c + c).join("") : hexForm[1];
-        return { hex: `#${h.slice(0, 6)}`, alpha: h.length === 8 ? two(parseInt(h.slice(6), 16) / 255) : null };
-      }
-      const call = /^(rgba?|hsla?)\(\s*([^)]*?)\s*\)$/.exec(t);
-      const bare = /^\d+(?:\.\d+)?[\s,]+\d+(?:\.\d+)?[\s,]+\d+(?:\.\d+)?$/.test(t);
-      if (call || bare) {
-        const parts = (call ? call[2] : t).split(/[\s,/]+/).filter(Boolean);
-        const num = (p, scale) => (p.endsWith("%") ? (parseFloat(p) / 100) * scale : parseFloat(p));
-        if (parts.length < 3 || parts.length > 4 || parts.slice(0, 3).some((p) => !Number.isFinite(parseFloat(p)))) return null;
-        let alpha = null;
-        if (parts[3] !== undefined) {
-          alpha = num(parts[3], 1);
-          if (!Number.isFinite(alpha)) return null;
-          alpha = two(Math.max(0, Math.min(1, alpha)));
-        }
-        if (call && call[1].startsWith("hsl")) {
-          const h = (((parseFloat(parts[0]) % 360) + 360) % 360) / 60;
-          const s = Math.max(0, Math.min(1, num(parts[1], 1)));
-          const l = Math.max(0, Math.min(1, num(parts[2], 1)));
-          const c = (1 - Math.abs(2 * l - 1)) * s;
-          const x = c * (1 - Math.abs((h % 2) - 1));
-          const [r, g, b] = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.min(5, Math.floor(h))];
-          const m = l - c / 2;
-          return { hex: hexOf((r + m) * 255, (g + m) * 255, (b + m) * 255), alpha };
-        }
-        return { hex: hexOf(num(parts[0], 255), num(parts[1], 255), num(parts[2], 255)), alpha };
-      }
-      const named = wbHexOf(t);
-      return named ? { hex: named, alpha: null } : null;
-    }
-
     //: **Is the fill showing, and what flips it** (INBOX 1685: "I unticked filled
     //: and it switched to blue"). Filled off used to delete the colour, so the
     //: swatch fell back to the default and Filled on took that. Now off only makes
@@ -378,83 +278,6 @@
       return row;
     }
 
-    //: **Type or paste a colour** (INBOX 1685: "easier to enter custom rgb or hex
-    //: codes"): a hex box that takes anything `wbColourParse` does, and R, G, B
-    //: boxes. A change sets the field as a pick does and keeps the popover open,
-    //: so the next number can follow; `onAlpha` is called when the paste carried
-    //: an opacity (#rrggbbaa, rgba(), hsla()). Bad text is said, never ignored.
-    function wbColourFields(input, onAlpha) {
-      const wrap = document.createElement("div");
-      wrap.className = "wb-colour-fields";
-      const chip = document.createElement("span");
-      chip.className = "wb-colour-chip";
-      chip.setAttribute("aria-hidden", "true");
-      const box = (word, full, extra) => {
-        const label = document.createElement("label");
-        label.className = `wb-colour-field ${extra}`;
-        const text = document.createElement("span");
-        text.className = "wb-colour-label";
-        text.textContent = word;
-        const field = document.createElement("input");
-        field.setAttribute("aria-label", full);
-        label.append(text, field);
-        return { label, field };
-      };
-      const hex = box("Hex", "Hex", "wb-colour-hex");
-      hex.field.type = "text";
-      hex.field.placeholder = "#3355ff";
-      hex.field.spellcheck = false;
-      hex.field.autocomplete = "off";
-      hex.field.title = "Paste #rgb, #rrggbb, rgb() or hsl()"; hex.field.setAttribute("aria-description", "Paste #rgb, #rrggbb, #rrggbbaa, rgb() or hsl()");
-      const channels = [box("R", "Red", "wb-colour-num"), box("G", "Green", "wb-colour-num"), box("B", "Blue", "wb-colour-num")];
-      for (const channel of channels) {
-        Object.assign(channel.field, { type: "number", min: "0", max: "255", step: "1" });
-      }
-      const hint = document.createElement("p");
-      hint.className = "muted empty-line wb-colour-hint hidden";
-      hint.setAttribute("role", "status");
-      hint.textContent = "Not a colour. Try #3355ff, rgb(51 85 255) or hsl(228 100% 60%).";
-      const paint = (colour) => {
-        chip.style.setProperty("--swatch", colour);
-        hex.field.value = colour;
-        colour.slice(1).match(/../g).forEach((pair, i) => {
-          channels[i].field.value = String(parseInt(pair, 16));
-        });
-        hex.field.removeAttribute("aria-invalid");
-        hint.classList.add("hidden");
-      };
-      wrap.commit = (colour, alpha) => {
-        const ok = wbHexOf(colour);
-        if (!ok) return;
-        wbSetColourField(input, ok);
-        paint(ok);
-        if (alpha != null) onAlpha?.(alpha);
-      };
-      hex.field.addEventListener("change", () => {
-        const parsed = wbColourParse(hex.field.value);
-        if (!parsed) {
-          hex.field.setAttribute("aria-invalid", "true");
-          hint.classList.remove("hidden");
-          return;
-        }
-        wrap.commit(parsed.hex, parsed.alpha);
-      });
-      //: A paste is complete when it lands: no Enter needed.
-      hex.field.addEventListener("paste", () => setTimeout(() => hex.field.dispatchEvent(new Event("change")), 0));
-      for (const channel of channels) {
-        channel.field.addEventListener("change", () => {
-          //: A blank or non-number box puts the colour back; it is not 0.
-          const raw = channels.map((c) => c.field.value.trim());
-          if (raw.some((v) => v === "" || !Number.isFinite(Number(v)))) return paint(wbHexOf(input.value) || "#000000");
-          const parts = raw.map((v) => Math.max(0, Math.min(255, Math.round(Number(v)))));
-          wrap.commit(`#${parts.map((n) => n.toString(16).padStart(2, "0")).join("")}`);
-        });
-      }
-      paint(wbHexOf(input.value) || "#000000");
-      wrap.append(chip, hex.label, ...channels.map((c) => c.label), hint);
-      return wrap;
-    }
-
     //: The notebook's saved palettes ("Save these colours as a palette") as `{name, colours}`: real
     //: hex colours only, lower-cased, no repeats, none empty, at most eight (the popover is not a library).
     function wbColourPaletteList(entries) {
@@ -502,15 +325,14 @@
       }
       //: The rows landed after the popover was placed: place it again by the shared helper, which caps it
       //: to the room beside its opener (the status bar's top, not the window's) and scrolls inside (L-mindmap-30).
-      const menu = box.closest("#wb-colour-menu");
-      if (menu && !menu.classList.contains("hidden") && menu._escapedOpener) placeEscapedMenu(menu, menu._escapedOpener);
+      if (box.isConnected) ColourPicker.place();
     }
 
     return {
-      parse: wbColourParse, fillIsOn: wbFillIsOn, fillToggle: wbFillTogglePatch, fillColour: wbFillColourPatch,
-      setAlpha: wbFmtSetAlpha, opacity: wbColourOpacity, fields: wbColourFields, palettes: wbColourPalettes,
+      fillIsOn: wbFillIsOn, fillToggle: wbFillTogglePatch, fillColour: wbFillColourPatch,
+      setAlpha: wbFmtSetAlpha, opacity: wbColourOpacity, palettes: wbColourPalettes,
     };
   })();
-  Object.assign(kit, { WB_COLOUR_SWATCHES, wbColour, wbColourButton, wbColourHeading, wbColourMenu, wbColourName, wbColourPairOf, wbColourState, wbHexOf, wbRecentColours, wbRememberColour, wbSetColourField, wbWellExpanded, wbWriteColourPair });
+  Object.assign(kit, { wbColour, wbColourButton, wbColourHeading, wbColourMenu, wbColourName, wbColourPairOf, wbColourState, wbHexOf, wbSetColourField, wbWellExpanded, wbWriteColourPair });
   Object.assign(window, { wbColourState, wbColourMenu, wbColourHeading, wbColour });
 })();
