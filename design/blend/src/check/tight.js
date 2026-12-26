@@ -1,0 +1,9 @@
+//: words closer than 8px to the edge of their own filled or outlined box. node tight.js <w> <h> [screens]
+const {open}=require('./h');const {S,w}=require('./screens');(async()=>{const [,,W,H,...only]=process.argv;const {b,p}=await open({vp:{width:+W,height:+H},phone:+W<600});const seen=new Set();
+for(const n of only.length?only:Object.keys(S)){try{await S[n](p)}catch(e){console.log(n,'!!',e.message.slice(0,80));continue}
+const run=()=>p.evaluate(()=>{const out=[];const vis=c=>c&&c!=='transparent'&&!/, 0\)$|\/ 0\)$/.test(c);
+for(const e of document.querySelectorAll('body *')){if(!e.checkVisibility({opacityProperty:true,visibilityProperty:true})||/^(LI|TR|TD|TH|INPUT|TEXTAREA|SVG|CANVAS|PRE|CODE|MARK|OPTION|KBD)$/i.test(e.tagName))continue;const c=getComputedStyle(e);const box=vis(c.backgroundColor)||(parseFloat(c.borderLeftWidth)&&parseFloat(c.borderRightWidth)&&vis(c.borderLeftColor));if(!box)continue;const r=e.getBoundingClientRect();if(r.width<20||r.width>600||r.height<14||r.height>90)continue;
+const t=document.createTreeWalker(e,4);let L=1e9,R=-1e9,T=1e9,B=-1e9,n;while(n=t.nextNode()){if(!n.data.trim()||!n.parentElement.checkVisibility({opacityProperty:true}))continue;if(getComputedStyle(n.parentElement).position==='absolute')continue;const g=document.createRange();g.selectNodeContents(n);const q=g.getBoundingClientRect();if(!q.width)continue;L=Math.min(L,q.left);R=Math.max(R,q.right)}
+if(L>R)continue;const l=L-r.left,rr=r.right-R;if(Math.min(l,rr)<7&&(R-L)>14)out.push(`${e.tagName.toLowerCase()}${e.id?'#'+e.id:''}.${[...e.classList].join('.')}`.slice(0,70)+`|${l.toFixed(0)}/${rr.toFixed(0)} of ${r.width|0}x${r.height|0}|${e.innerText.trim().slice(0,24).replace(/\n/g,' ')}`)}return out});
+for(const x of await run()){const k=x.split('|')[0];if(seen.has(k))continue;seen.add(k);console.log(n,x)}}
+await b.close()})()
