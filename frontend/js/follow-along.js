@@ -97,12 +97,14 @@
     `(?<![\\w./])${SPAN}`
     + `(\\s+and\\s+a\\s+half)?(?:\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?(?!\\s+(?:ago|earlier|a day))`, "gi");
 
-  //: Quarters of an hour and "2h 30m", as hours and minutes.
+  //: Quarters of an hour and "2h 30m", as hours and minutes. A typed 1/4 or 3/4 before hours is its glyph first:
+  //: "1 1/4 hours" read as 1/4 of an hour.
   const plainTimes = (text) => text
-    .replace(/\b(?:three[\s-]quarters of an|¾ of an)\s+hour\b|(?<![\d ])\s?¾\s*hours?\b/gi, " 45 minutes")
+    .replace(/(?<![\d/])([13])\/4(?=\s*(?:of an\s+)?(?:hours?|hrs?)\b)/gi, (_, n) => (n === "1" ? "¼" : "¾"))
+    .replace(/\b(\d{1,2})(?:\s+and)?\s?([¼¾])\s?(?:hours?|hrs?)\b/gi, (_, n, q) => `${n} hour ${q === "¼" ? 15 : 45} minutes`)
+    .replace(/\bthree[\s-]quarters of an\s+hour\b|¾\s*(?:of an\s+)?hours?\b/gi, " 45 minutes")
     .replace(/\b(\d{1,2}|an?|one|two|three) hours? and (a|three) quarters?\b/gi, (_, n, q) => `${n} hour ${q === "a" ? 15 : 45} minutes`)
-    .replace(/\b(?:a )?quarter (?:of an )?hour\b/gi, "15 minutes")
-    .replace(/\b(\d{1,2})\s?([¼¾])\s?(?:hours?|hrs?)\b/gi, (_, n, q) => `${n} hour ${q === "¼" ? 15 : 45} minutes`)
+    .replace(/\b(?:a )?quarter (?:of an )?hour\b|¼\s*(?:of an\s+)?hours?\b/gi, "15 minutes")
     .replace(/\b(\d{1,2})\s?h(?:rs?|ours?)?\s?(\d{1,2})(?:\s?(?:m|mins?|minutes?))?\b/gi, "$1 hours $2 minutes");
 
   //: The times a step names, in seconds, each once; the shorter end of a range, so it is looked at in time.

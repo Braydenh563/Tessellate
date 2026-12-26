@@ -247,3 +247,12 @@ def test_the_apps_lock_closes_the_page_of_steps():
     shell = (JS_DIR / "app.js").read_text(encoding="utf-8")
     purge = shell[shell.index("function purgeLockedContent"):shell.index("async function lockNow")]
     assert 'new Event("notebook-purged")' in purge and '"notebook-purged"' in page
+
+
+@node
+@pytest.mark.parametrize("text, seconds", [
+    ("Bake 1 1/4 hours", [4500]), ("Roast 2 1/4 hrs", [8100]), ("Simmer 1 3/4 hours", [6300]), ("Rest 3/4 of an hour", [2700]),
+    ("Rest 1/4 of an hour", [900]), ("1 and 3/4 hours", [6300]),
+])
+def test_a_typed_quarter_is_part_of_its_hours(text, seconds):
+    assert run(f"F.times({json.dumps(text)})") == seconds
