@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 45 | 0 | 1 | 15 | 45 |
+| chat | 0 | 46 | 0 | 1 | 15 | 46 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 34 | 0 | 0 | 10 | 34 |
 | general | 0 | 99 | 1 | 2 | 18 | 100 |
-| all | 0 | 240 | 2 | 3 | 68 | 242 |
+| all | 0 | 241 | 2 | 3 | 68 | 243 |
 
 ## Dispatch
 
@@ -71,6 +71,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7735** `chat` open, M: Asked to ask the person first, a 7B answers for them instead of drawing the question. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'Ask me whether to continue. The only option is Yes.' answered 'I'll go ahead and confirm that you want to continue': it consents for the person. 'I want to file my note under Work. Ask me which category' is answered in 0.1 s by the app with no question. ask_user called 0 of 2
 - [ ] **L-chat-7736** `chat` open, S: A sum answered by a model says the notes state it. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is 15% of 240?' with a model: '36 ... Both the notes and the data directly state this', though no note says it. Check: a worked-out answer is said with no claim about notes
 - [ ] **L-chat-7737** `chat` open, S: Guide: What is a board? is answered from the PDF drop topic. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is a board?' in the Guide with a model answers 'Board asks once. Where: A board, drop a PDF, or the Image button', the topic on dropping a PDF, not what a board is. Look at which help topic is picked
+- [ ] **L-chat-7738** `chat` open, S: With a model on, a question about your own notes that counts or prices something loses the note. From w-realmodel-1226, running app on Qwen2.5-7B Q4_K_M, keyword search, 2026-12-26. Evidence: ai/relevance.py _said wants over half the question's words in the note, and day, until, week, since and cost count as words: 'how much did the plumber cost' (note: 85 pounds) and 'how many days until the dentist' (note: 2027-01-21) kept 0 notes and were answered as general knowledge. tests/test_engine_routing_1114.py (dentist case) fails on it. Meaning search not checked.
 - [ ] **L-chat-3662** `chat` open, S: Promises: 'call the plumber' becomes a promise by a person called The plumber. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 36: src/tessellate/ai/promises_read.py _ASKS :101, is_person :337; "the <role>" after call, ring or phone is not a person
 - [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3664** `chat` open, S: Chat: the new chat page's starter cards wrap unevenly. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 155: three cards of unequal width wrap 2 and 1, then a lone "What can you change?" chip; frontend/js/chat.js:373
