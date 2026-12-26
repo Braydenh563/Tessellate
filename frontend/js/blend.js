@@ -298,26 +298,372 @@ blend.subject = async (name) => {
   renderEntries();
 };
 
+// --- The frame -----------------------------------------------------------------------------------------------------------
+//: **One rail and one line in place of three bars.** The page's own main button is moved to the one spot it always has, so
+//: its menu, its state and its words stay its own; what the bars held as pictures is in More by name, pressed through the
+//: button it always was.
+blend.shell = () => {
+  if (blend.shell.on || !blend.wide.matches) return;
+  blend.shell.on = true;
+  const line = blend.el("div", "blend-line");
+  const find = blend.el("button", "blend-find", blend.el("i", "ph ph-magnifying-glass"), blend.el("span", "", "Find or do anything"), blend.el("kbd", "", $("dash-find")?.querySelector("kbd")?.textContent || ""));
+  find.type = "button";
+  find.id = "blend-find";
+  find.addEventListener("click", () => $("dash-find").click());
+  const main = blend.el("div", "blend-main");
+  line.append(find, main);
+  const parts = blend.el("div", "blend-parts", $("notes-subtabs"));
+  document.body.append(parts, line);
+  //: Dashboard's box already takes a note, so its button holds the rest: your own Quick access, by name.
+  const own = blend.el("button", "blend-new", blend.el("i", "ph ph-plus ph-lead"), "New");
+  own.type = "button";
+  own.setAttribute("aria-haspopup", "menu");
+  own.addEventListener("click", () => blend.menu(own, (row) => {
+    for (const link of document.querySelectorAll("#dash-quicklinks .quick-link")) row(link.querySelector("i")?.className || "", (link.querySelector(".quick-link-label") || link).textContent.trim(), link);
+  }));
+  main.append(own);
+  blend.shell.place = () => {
+    const tab = document.body.dataset.tab;
+    const at = document.querySelector(BLEND_MAIN[tab] || "none");
+    const node = at?.closest(".menu-wrap, .split-button, .doc-dock-menu") || at;
+    if (node && node.parentElement !== main) main.append(node), (node.dataset.main = tab);
+    for (const kid of main.children) kid.classList.toggle("is-here", kid.dataset.main === tab || (kid === own && ![...main.children].some((k) => k.dataset.main === tab)));
+    document.documentElement.style.setProperty("--line-end", `${line.offsetWidth}px`);
+  };
+  const busy = blend.el("div", "blend-busy", ...["status-task", "status-timer", "status-activity"].map($).filter(Boolean));
+  const foot = blend.el("div", "blend-foot");
+  const place = (icon, word, act) => {
+    const b = blend.el("button", "", blend.el("i", `ph ph-${icon}`), blend.el("span", "", word));
+    b.type = "button";
+    b.addEventListener("click", act);
+    foot.append(b);
+    return b;
+  };
+  $("top-bar").append(busy, foot);
+  foot.append($("notif-btn").closest(".notif-wrap"));
+  $("notif-btn").append(blend.el("span", "blend-word", "Alerts"));
+  place("gear-six", "Settings", () => $("settings-btn").click());
+  const more = place("dots-three", "More", () => blend.more(more));
+  more.setAttribute("aria-haspopup", "menu");
+};
+const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new" };
+//: One menu, for whatever a button holds: each row an icon, a word and the button it presses.
+blend.menu = (opener, fill) => {
+  const was = $("blend-more-menu");
+  if (was) return was.hidePopover();
+  const menu = blend.el("div", "blend-more-menu");
+  menu.id = "blend-more-menu";
+  menu.popover = "auto";
+  menu.setAttribute("role", "menu");
+  fill((icon, word, real) => {
+    if (!real) return;
+    const b = blend.el("button", "", blend.el("i", icon), word);
+    b.type = "button";
+    b.disabled = Boolean(real.disabled);
+    b.setAttribute("role", "menuitem");
+    b.addEventListener("click", () => (menu.hidePopover(), real.click()));
+    menu.append(b);
+  }, () => menu.append(document.createElement("hr")));
+  menu.addEventListener("keydown", (e) => {
+    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    e.preventDefault();
+    const all = [...menu.querySelectorAll("button:enabled")];
+    all.at((all.indexOf(document.activeElement) + (e.key === "ArrowDown" ? 1 : -1)) % all.length)?.focus();
+  });
+  menu.addEventListener("toggle", (e) => e.newState === "closed" && (menu.remove(), opener.setAttribute("aria-expanded", "false"), opener.focus()));
+  document.body.append(menu);
+  menu.showPopover();
+  opener.setAttribute("aria-expanded", "true");
+  const r = opener.getBoundingClientRect();
+  if (r.left < 200) Object.assign(menu.style, { left: `${r.right + 8}px`, bottom: `${Math.max(12, innerHeight - r.bottom)}px`, top: "auto", right: "auto" });
+  else Object.assign(menu.style, { right: `${innerWidth - r.right}px`, top: `${r.bottom + 6}px`, left: "auto", bottom: "auto" });
+  menu.querySelector("button:enabled")?.focus();
+};
+//: Everything the two bars held as a picture, by its name.
+blend.more = (opener) => blend.menu(opener, (put, rule) => {
+  const row = (icon, word, id) => $(id) && (id === "ai-status" || !$(id).classList.contains("hidden")) && put(`ph ph-${icon}`, word, $(id));
+  row("arrow-left", "Back", "status-back");
+  row("arrow-right", "Forward", "status-forward");
+  row("clock-counter-clockwise", "Where you have been", "status-nav-history");
+  row("arrow-u-up-left", "Undo", "status-undo");
+  row("arrow-u-up-right", "Redo", "status-redo");
+  rule();
+  row("sun", "Theme", "theme-btn");
+  row("arrows-out-simple", "Full screen", "fullscreen-btn");
+  row("tray", "Tray", "status-tray");
+  row("robot", "Ask an agent", "status-agent");
+  row("lifebuoy", "Ask how something works", "status-guide");
+  row("sparkle", "What Atlas is doing", "ai-status");
+  row("shield-check", "What leaves this computer", "privacy-chip");
+  row("wifi-high", "Open on your phone", "status-lan");
+  rule();
+  row("lock-simple", "Lock", "lock-btn");
+  row("power", "Quit Tessellate", "quit-btn");
+});
+
+// --- Hold Alt ------------------------------------------------------------------------------------------------------------
+//: **The keyboard, learned in place.** Hold Alt and every control in view wears its letter; Alt and the letter presses it.
+//: The rail's letters never move. A quick Alt, and any combination that is not a letter on show, stay the browser's.
+blend.keys = () => {
+  const rail = { dashboard: "D", notes: "N", library: "L", reminders: "R", timeline: "T", graph: "G", chat: "C" };
+  let shown = null;
+  let timer = 0;
+  const hide = () => {
+    clearTimeout(timer);
+    timer = 0;
+    for (const { badge } of shown?.values() || []) badge.remove();
+    shown = null;
+  };
+  const seen = (node) => {
+    const r = node.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.top < 0 || r.bottom > innerHeight || r.right > innerWidth || !node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return null;
+    return node.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) || node.matches(".blend-parts *, #tab-bar *") ? r : null;
+  };
+  const show = () => {
+    hide();
+    shown = new Map();
+    const put = (node, letter) => {
+      const r = seen(node);
+      if (!r || !letter || shown.has(letter)) return;
+      const badge = blend.el("span", "blend-key", letter);
+      badge.setAttribute("aria-hidden", "true");
+      badge.style.left = `${Math.max(14, r.width > 60 && r.height > 44 ? r.right - 14 : r.left + 6)}px`;
+      badge.style.top = `${Math.max(12, r.top + 6)}px`;
+      shown.set(letter, { node, badge });
+    };
+    for (const [tab, letter] of Object.entries(rail)) put($(`tab-btn-${tab}`), letter);
+    put($("blend-find"), "F");
+    const open = document.querySelector(".modal:not(.hidden), dialog[open]");
+    const room = open || document;
+    const rest = room.querySelectorAll(open ? "button, input, select, textarea" : ".blend-main button, .blend-foot button, .blend-parts button, .tab-page:not(.hidden) :is(.dock, .blend-page-bar, .blend-box, .chat-dock, .library-filters) :is(button, input, select, textarea, summary)");
+    for (const node of rest) {
+      const name = `${node.getAttribute("aria-label") || node.innerText || node.placeholder || ""}`.toUpperCase().replace(/[^A-Z]/g, "");
+      put(node, [...name, ..."QWZXJKVYBPUHMIOASE"].find((l) => !shown.has(l) && !Object.values(rail).includes(l)));
+    }
+    document.body.append(...[...shown.values()].map((s) => s.badge));
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Alt" && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+      if (!e.repeat && !shown && !timer) timer = setTimeout(show, 350);
+      if (shown) e.preventDefault();
+      return;
+    }
+    clearTimeout(timer);
+    timer = 0;
+    const hit = shown?.get(e.code.replace("Key", ""));
+    if (!shown) return;
+    hide();
+    if (!hit) return;
+    e.preventDefault();
+    e.stopPropagation();
+    hit.node.matches("input, textarea, select") ? hit.node.focus() : hit.node.click();
+  }, true);
+  document.addEventListener("keyup", (e) => {
+    if (e.key !== "Alt") return;
+    if (shown) e.preventDefault();
+    hide();
+  }, true);
+  window.addEventListener("blur", hide);
+};
+
 // --- Dashboard ---------------------------------------------------------------------------------------------------------
+//: **The one box.** Enter does what the lit word says; a question lights Ask, "remind me" lights Remind, a press overrides.
+blend.box = () => {
+  const box = blend.el("form", "blend-box");
+  const field = blend.el("textarea");
+  field.id = "blend-box-text";
+  field.rows = 1;
+  field.placeholder = "Write something down, or ask your notes";
+  field.setAttribute("aria-label", field.placeholder);
+  const foot = blend.el("div", "blend-box-foot");
+  foot.setAttribute("role", "radiogroup");
+  foot.setAttribute("aria-label", "What Enter does");
+  const go = blend.el("button", "blend-box-go");
+  let kind = "note";
+  let chosen = false;
+  const kinds = { note: ["Note", "Keep note"], ask: ["Ask", "Ask your notes"], remind: ["Remind me", "Set reminder"] };
+  const set = (name) => {
+    kind = name;
+    for (const b of foot.querySelectorAll("[role=radio]")) b.setAttribute("aria-checked", String(b.dataset.kind === name));
+    go.textContent = kinds[name][1];
+    go.hidden = !field.value.trim();
+  };
+  for (const [name, [word]] of Object.entries(kinds)) {
+    const b = blend.el("button", "", word);
+    b.type = "button";
+    b.dataset.kind = name;
+    b.setAttribute("role", "radio");
+    b.addEventListener("click", () => ((chosen = true), set(name), field.focus()));
+    foot.append(b);
+  }
+  foot.append(go);
+  const read = () => {
+    const text = field.value.trim();
+    if (!text) chosen = false;
+    if (!chosen) set(/\?$/.test(text) ? "ask" : /^remind me\b/i.test(text) ? "remind" : "note");
+    else set(kind);
+  };
+  field.addEventListener("input", read);
+  field.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) e.preventDefault(), box.requestSubmit();
+  });
+  box.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = field.value.trim();
+    if (!text) return;
+    go.disabled = true;
+    try {
+      if (kind === "ask") {
+        switchTab("chat");
+        $("chat-new").click();
+        await sendChatMessage(text);
+      } else if (kind === "remind") {
+        toast(reminderMadeUndo.says(await reminderMadeUndo.make(text)));
+      } else {
+        const made = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: text, defer_filing: true }) });
+        blend.floor.fresh = made.id;
+      }
+      field.value = "";
+      if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries();
+    } finally {
+      read();
+    }
+  });
+  box.append(field, foot);
+  read();
+  return box;
+};
+
+//: **The floor**: one tile a note, one patch a subject. A patch grows outward from its middle, so its oldest notes are its
+//: heart and what is new is at its edge, still bright. Point at a tile and the notes it is joined to light up with it: the
+//: constellation, on a floor. From the keyboard it is one stop of the Tab walk and the arrows step to the nearest tile.
+blend.floor = (host, { notes, due, byId }) => {
+  const W = host.clientWidth;
+  const H = host.clientHeight;
+  if (!W || !H) return;
+  const shown = notes.slice(-600);
+  const groups = new Map();
+  for (const n of shown) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
+  const subjects = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length);
+  const r = Math.max(9, Math.min(34, Math.sqrt((W * H * 0.62) / (Math.max(shown.length, 24) * 2.6))));
+  const step = r * Math.sqrt(3);
+  const cells = [];
+  for (let row = -1; row * r * 1.5 < H + r; row++) for (let col = -1; col * step < W + step; col++) cells.push({ x: col * step + (row & 1 ? step / 2 : 0), y: row * r * 1.5 });
+  //: Seeds on a sunflower spiral, the largest in the middle; each patch then takes its nearest free cell in its turn.
+  const room = Math.min(W, H) * 0.44;
+  const seeds = subjects.map((name, i) => {
+    const far = subjects.length > 1 ? Math.sqrt((i + 0.35) / subjects.length) : 0;
+    const turn = i * 2.39996 - 0.9;
+    return { name, x: W / 2 + Math.cos(turn) * far * W * 0.38, y: H * 0.45 + Math.sin(turn) * far * Math.max(room, H * 0.36), left: [...groups.get(name)] };
+  });
+  const free = new Set(cells.filter((c) => c.y > r * 0.6 && c.y < H - 92 && c.x > step * 0.6 && c.x < W - step * 0.6));
+  const tiles = [];
+  //: The patch furthest behind its share takes the next cell, so all of them close together and none is walled in; a cell
+  //: that touches its own patch is worth a longer reach than one that does not.
+  for (const s of seeds) (s.all = s.left.length), (s.own = []);
+  while (free.size) {
+    const s = seeds.filter((x) => x.left.length).sort((x, y) => x.own.length / x.all - y.own.length / y.all)[0];
+    if (!s) break;
+    let best = null;
+    let near = Infinity;
+    for (const c of free) {
+      const touches = !s.own.length || s.own.some((o) => Math.hypot(o.x - c.x, o.y - c.y) < step * 1.1);
+      const d = Math.hypot(c.x - s.x, c.y - s.y) + (touches ? 0 : 1e4);
+      if (d < near) (near = d), (best = c);
+    }
+    free.delete(best);
+    const tile = { note: s.left.shift(), ...best };
+    s.own.push(tile);
+    tiles.push(tile);
+  }
+  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
+  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
+  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
+  ground.setAttribute("aria-hidden", "true");
+  const now = Date.now();
+  const at = new Map();
+  for (const t of tiles) {
+    const days = (now - t.note.at) / 86400000;
+    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
+    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
+    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
+    at.set(t.note.id, t);
+  }
+  for (const d of due) {
+    const t = at.get(d.note);
+    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y, r: Math.max(2.5, r * 0.16), class: "blend-due-dot" }, svg);
+  }
+  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  for (const s of seeds) {
+    //: The name stands on the patch's heart, its oldest and darkest tiles.
+    const own = s.own.slice(0, 3);
+    if (!own.length) continue;
+    const word = blend.svg("text", { class: "blend-patch-name", x: own.reduce((a, t) => a + t.x, 0) / own.length, y: own.reduce((a, t) => a + t.y, 0) / own.length + 5 }, svg);
+    word.textContent = s.name;
+    word.addEventListener("click", () => blend.subject(s.name));
+  }
+  const says = blend.el("div", "blend-floor-says");
+  const rest = () => says.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A white dot has something due." : "Bright is new."));
+  let picked = null;
+  const pick = (t) => {
+    if (t === picked) return;
+    for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
+    picked = t;
+    host.classList.toggle("is-picking", Boolean(t));
+    if (!t) return joins.setAttribute("d", ""), rest();
+    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
+    t.shape.classList.add("is-picked", "is-lit");
+    for (const n of near) n.shape.classList.add("is-lit");
+    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
+    says.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
+  };
+  const under = (e) => {
+    const box = svg.getBoundingClientRect();
+    const x = e.clientX - box.x;
+    const y = e.clientY - box.y;
+    const t = tiles.reduce((a, b) => ((b.x - x) ** 2 + (b.y - y) ** 2 < (a.x - x) ** 2 + (a.y - y) ** 2 ? b : a), tiles[0]);
+    return t && Math.hypot(t.x - x, t.y - y) < Math.max(r, 16) ? t : null;
+  };
+  svg.addEventListener("pointermove", (e) => e.pointerType !== "touch" && pick(under(e)));
+  svg.addEventListener("pointerleave", () => pick(null));
+  svg.addEventListener("click", (e) => {
+    if (e.target.closest(".blend-patch-name")) return;
+    const t = under(e);
+    if (t) blend.open(t.note);
+  });
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
+  svg.addEventListener("blur", () => pick(null));
+  svg.addEventListener("keydown", (e) => {
+    const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+    if (e.key === "Enter" && picked) return e.preventDefault(), blend.open(picked.note);
+    if (!way || !picked) return;
+    e.preventDefault();
+    const ahead = tiles.map((t) => ({ t, along: (t.x - picked.x) * way[0] + (t.y - picked.y) * way[1], off: Math.abs((t.x - picked.x) * way[1]) + Math.abs((t.y - picked.y) * way[0]) })).filter((o) => o.along > 2);
+    if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t);
+  });
+  rest();
+  host.replaceChildren(svg, says);
+  blend.floor.fresh = null;
+};
 blend.dashboard = async () => {
   const page = $("tab-dashboard");
   let open = $("blend-open");
   if (!open) {
     open = blend.el("p", "blend-open");
     open.id = "blend-open";
-    const picture = blend.el("section", "blend-lines");
-    picture.id = "blend-lines";
-    picture.setAttribute("aria-label", "Your subjects through time");
-    page.querySelector(".dash-head").after(open);
-    $("dash-first-steps").after(picture);
+    const floor = blend.el("section", "blend-floor");
+    floor.id = "blend-floor";
+    floor.setAttribute("aria-label", "Your notebook as a floor of tiles");
+    page.querySelector(".dash-head").after(open, blend.box());
+    //: Wide, it stands beside the page and does not scroll with it; on a phone it is the next thing down.
+    blend.wide.matches ? document.body.append(floor) : page.querySelector(".blend-box").after(floor);
+    new ResizeObserver(() => blend.dashboard.data && blend.floor(floor, blend.dashboard.data)).observe(floor);
   }
   const data = await blend.read();
-  if (blend.dashboard.drawn === data) return;
-  blend.dashboard.drawn = data;
+  if (blend.dashboard.data === data) return;
+  blend.dashboard.data = data;
   open.replaceChildren(...blend.sentence(data));
-  const picture = $("blend-lines");
-  picture.hidden = data.notes.length < 3;
-  if (!picture.hidden) blend.wide.matches ? blend.lines(picture, data) : blend.lanes(picture, data);
+  blend.floor($("blend-floor"), data);
 };
 
 // --- Notes -------------------------------------------------------------------------------------------------------------
@@ -599,9 +945,20 @@ document.addEventListener("notebook-written", () => {
 });
 blend.arrive = () => {
   const name = document.body.dataset.tab;
+  blend.shell();
+  blend.shell.place?.();
   if (name === "dashboard") blend.dashboard();
   if (name === "notes") blend.notes();
   if (name === "chat") blend.chat();
   if (name === "timeline") blend.timeline();
 };
-new MutationObserver(blend.arrive).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+//: After the app has wired itself: the frame moves nodes its own files look up as they load.
+const blendStart = () => {
+  if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
+  return whenScriptsLoaded().then(() => {
+    blend.arrive();
+    new MutationObserver(blend.arrive).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
+    blend.keys();
+  });
+};
+blendStart();
