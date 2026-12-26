@@ -8,6 +8,10 @@
 //: for twice running goes out at the start; the page then takes the answer already on its way (`apiJson`). One that changes
 //: with the minute is never asked twice, so it is never guessed; the greeting's part of the day and the line's draw are
 //: known here (`TODAY`), so those two are.
+//: And what guards the lazy code when the server goes away (offline-keep.js): fetched now, while it is still there, so
+//: a page cut off a moment after a load has it from the cache. From here, so boot carries no byte of it.
+globalThis.lazyScript?.("/js/offline-keep.js");
+
 (() => {
   const MOST = 60; //: remembered for a page, the latest
   const TWICE = 2;

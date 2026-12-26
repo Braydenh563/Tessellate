@@ -27,7 +27,7 @@ lazyScript("/js/page-ahead.js"); //: ready before the password is: the first pag
 const PAGE_HOLD_MS = 300;
 const PAGE_LATE_MS = 1500;
 pageArrives.live = new Set();
-//: Work for later (a warm of the next page's has) starts when no page is on its way: beside one, it is what makes it late.
+//: Work for later (a warm of the next page's code) starts when no page is on its way: beside one, it is what makes it late.
 pageArrives.waiting = [];
 pageArrives.after = (run) => (pageArrives.live.size ? pageArrives.waiting.push(run) : (window.requestIdleCallback || setTimeout)(run));
 //: A line that lands while its page's outline is up is written as the page comes, not under the eyes of someone reading it.
@@ -66,7 +66,7 @@ pageArrives.stay = (from) => {
 };
 //: What stands beside a section being left (the Notes column) is held with it, and goes with it.
 pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.held && a.from === from) pageArrives.stay((a.also = el)); };
-//: The press reveals a page and the next task draws it: with the has and the data already in, both ran as one (a first
+//: The press reveals a page and the next task draws it: with the code and the data already in, both ran as one (a first
 //: Graph was 113ms of script in the press at 4x CPU). A window out of sight has no frames to wait for.
 pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
@@ -167,7 +167,7 @@ function focusArrivingPage(name) {
   }), 1);
 }
 
-//: **A tab's data is asked for with the press** on its first visit, beside the has that draws it and not after it:
+//: **A tab's data is asked for with the press** on its first visit, beside the code that draws it and not after it:
 //: the loader takes the answer once (`take`). It waits in `apiJson`'s own cache, so a write throws it away there too: one left
 //: untaken was handed out as the list much later, and a file made meanwhile was missing from it and from the open tabs.
 function tabFirstRead(name) {
@@ -182,9 +182,6 @@ tabFirstRead.take = (name, ask) => {
   _apiCache.delete(`first:${name}`);
   return read || ask?.();
 };
-
-//: A tab whose code is not there says so and calls nothing in it.
-const arrived = async (lazy) => !lazy || (await ensureModule(lazy)) || lazyLoadFailed();
 
 async function switchTab(name) {
   if (!(await confirmLeavingUnsavedWork(name))) return;
@@ -236,18 +233,18 @@ async function switchTab(name) {
     else if ($("library-view-media") && !$("library-view-media").classList.contains("hidden")) startLibraryImagesPoll();
   }
   //: **The page is revealed first and its data loaded second, with the tab's
-  //: own has fetched in between** (WORLD_CLASS_PLAN A1). Everything above
+  //: own code fetched in between** (WORLD_CLASS_PLAN A1). Everything above
   //: this line is DOM and it stays synchronous, so a tab press still paints
   //: the new page in the same frame it was pressed in; everything below calls
   //: into the file that draws the tab, which for Graph, Library and Documents
   //: may not have been fetched yet. `ensureModule` resolves immediately once
   //: a bundle is in, so this costs one microtask on every visit after the
   //: first. Callers do not await this function (a tab press is not something
-  //: to wait on), and the three that do need the tab's has on the next line
+  //: to wait on), and the three that do need the tab's code on the next line
   //: say so: the back/forward restore, `#conv-browse-all`, and
   //: `refreshActiveTab`.
   const lazy = TAB_MODULES[name];
-  //: **The page is inert until its has is in.** The tab is drawn from
+  //: **The page is inert until its code is in.** The tab is drawn from
   //: index.html, so between the reveal above and the bundle's arrival every
   //: control on it is on screen and live while the functions its listeners
   //: call (here, wiring.js) do not exist yet: measured on a held-back bundle,
@@ -259,15 +256,15 @@ async function switchTab(name) {
   //: first visit, so a later switch to a tab that holds focus does not blur it.
   const lazyPage = lazy && !lazyTabsReady.has(lazy) ? $(`tab-${name}`) : null;
   if (lazyPage) (lazyPage.inert = true, tabFirstRead(name));
-  let ok;
   try {
-    ok = await arrived(lazy);
+    if (lazy) await ensureModule(lazy);
+  } catch (error) {
+    arrival?.end();
+    throw error;
   } finally {
     if (lazyPage) lazyPage.inert = false;
-    if (!ok) arrival?.end();
   }
-  if (!ok) return;
-  lazyTabsReady.add(lazy);
+  if (lazy) lazyTabsReady.add(lazy);
   await pageArrives.seen(arrival);
   let drawing = null;
   if (name === "chat") {
@@ -367,7 +364,7 @@ function tabSkeletonPiece(style, bars = true) {
 // The preview is the raw note text sliced to 120 chars server-side (§37J): 
 // `**bold**` and `# a heading` showed their literal punctuation in the one
 // place they're smallest and most cramped to read. Full `renderMarkdown`
-// builds block-level DOM (headings, has blocks with a copy button) that
+// builds block-level DOM (headings, code blocks with a copy button) that
 // doesn't make sense clamped to two lines inside a button, so this strips the
 // syntax to plain words instead. The slice can land mid-token, `**bold te`
 // with no closing `**`, so every rule here deletes delimiter characters
@@ -484,7 +481,7 @@ revealTab.tabStop = (button) => {
   });
 };
 
-//: The sub-tabs whose has loads when they are first shown: each hears its own event, every time.
+//: The sub-tabs whose code loads when they are first shown: each hears its own event, every time.
 function showLazyNotesSection(name) {
   let drawn = null;
   //: The picker lists documents that may have been made since the page loaded: a stale list offers nothing. It and the

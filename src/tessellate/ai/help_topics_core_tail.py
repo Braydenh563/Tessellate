@@ -1716,7 +1716,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "One page gathers everything about a person, project, place or thing. It needs no model.\n"
-                "## Open a page\n- Open People and things from the command palette and pick a name, or type any name your notes use.\n"
+                "## Open a page\n- Open Find and type any name your notes use: Everything about it opens its page. People and things lists them all.\n"
                 "- Or select a name in a note, then its ⋯, Everything about this.\n"
                 "- Show, People and places on the Graph draws them: press one. A name under a note's Connections opens its page too.\n"
                 "## On the page\n- New since lists what was added or changed since you last opened it.\n"
@@ -1728,6 +1728,7 @@ TAIL_TOPICS.extend(
                 "- When a model found the name, the line under it says which, and when.\n"
                 "- Private notes are never on it. A part with nothing in it is left out.\n"
                 "## Work on it\n- Add a note about it in the line at the top, or press Ask about this.\n"
+                "- In Ask, \"What do I still need for\" and its name lists its open items.\n"
                 "- Also called lists its other names: Add a name, or its × to remove one.\n"
                 "## Rename, merge, mention\n- The ⋯ sets the Kind, Renames it or Merges it into another, moving every mention.\n"
                 "- Undo in the toast, or {keys:undo}, splits the two back as they were.\n"

@@ -49,6 +49,14 @@
       return load;
     });
   }, plain);
+  //: A tab press whose code did not arrive calls into nothing: said, not raised. A fault with the code in still is.
+  if (typeof switchTab === "function") {
+    const go = switchTab;
+    switchTab = Object.assign((name) => go(name).catch((error) => {
+      if (!TAB_MODULES[name] || ensureModule.ready.has(TAB_MODULES[name])) throw error;
+      lazyLoadFailed();
+    }), go);
+  }
   //: capture-ask.js calls it as soon as its bundle settles: nothing to open when that did not arrive.
   globalThis.openSearchSuggest ??= () => {};
 
