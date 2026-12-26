@@ -453,6 +453,15 @@ def nearby(question: str) -> list[dict]:
     return [card for fit, card in _ranked(question)[:3] if fit.score > 0.42]
 
 
+#: From here a card is on the same thing as the one that answered: apples after grapes, no floor after a tap.
+_BESIDE = 0.59
+
+
+def beside(question: str) -> list[dict]:
+    """Up to three cards next to the one that answers `question`, to be asked next."""
+    return [card for fit, card in _ranked(question)[1:4] if fit.score >= _BESIDE]
+
+
 def _one_slip(a: str, b: str) -> bool:
     """The two differ in the letters of one longer word, and that word is no English word of its own ("effect", "affect")."""
     from tessellate.ai.variants import is_english

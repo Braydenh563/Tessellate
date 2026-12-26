@@ -1079,6 +1079,17 @@ def near_asks(question: str) -> list[str]:
     return [composer_known.titled(c["ask"][0]) for c in composer_known.nearby(read(question).low) if composer_advise.urgent(c["ask"][0]) is None]
 
 
+def next_asks(general: General, question: str) -> list[str]:
+    """What goes under a general answer to press: its own asks, or the nearest questions to it the reference answers."""
+    if general.asks or general.kind not in _TAUGHT:
+        return general.asks
+    return [composer_known.titled(c["ask"][0]) for c in composer_known.beside(read(question).low) if composer_advise.urgent(c["ask"][0]) is None]
+
+
+#: The kinds a card of the reference gives.
+_TAUGHT = frozenset({"advice", "teach", "article"})
+
+
 def complete_as_typed(text: str) -> bool:
     """Text given to be mended or rewritten is given letter by letter, slips and all; and a sum that reads as typed
     ("solv 4x - 9 = 2x + 5") has nothing to put right."""
