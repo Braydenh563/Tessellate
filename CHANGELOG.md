@@ -5,8 +5,20 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
+- A `⋯` button that opened its menu shuts it on the second press, everywhere.
+- The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.
+- Graph: links are plain lines again; a small dot shows only on the links of the note you point at. The folds in its options have room round their words.
+- Phone: with two notices stacked, a tap on the front one's button was lost ("+1 more" grew the card under the finger); it is taken the first time.
+- Phone: a favourite in the Library no longer prints its title over its preview, and a reminder's long linked note stops at the card with an ellipsis.
+- Left open past midnight, the dashboard, Timeline, Reminders and Library move on to the new day; "Tomorrow" stayed beside a reminder due today until you changed tab. A tick box or button left focused no longer holds it back.
+- Documents: the "with pictures" zip can be imported again, giving back the title and text as they were (your own heading, comments and picture captions included, unless the Markdown was edited, when what you see in it is what comes in; a re-zipped export with Windows line ends reads the same); it was refused with "Can't read a .zip". One zipped again on a Mac or Windows imports too, and an export too big to come back says so. It is held to a saved document's limits, to 50 MB of pictures together, and brings in all or nothing. Captioned pictures now travel in the export too.
+- Links: renaming a note now also offers to update links written as its first few words (the way the capture box suggests linking); they went dead without a word. Such a link takes the whole new name, or the words before its first #tag, never a stub cut at "Dr." (a `|label` is kept), private notes and board text boxes that hold one are counted, and a new name something else already has is not offered. A rename reads and writes only the renamed item's own space, from All spaces too. Inside an open private space the rename is now offered at all (its links died silently), stays in that space and writes nothing unsealed. A renamed picture, file or recording follows the same one-space rule; it rewrote other spaces' notes.
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.
@@ -27,6 +39,20 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: on a touch screen each row of the list shows its menu again (Rename, Delete); it was there and invisible, and the row's time faded beside it.
 - Library: the menu on a picture's card has the card's own ground, so its dots read on any picture.
 - Timeline: on a phone the title is the whole count ("346 items"), where it was cut to "299 of ...".
+- Reminders: "every tuesday night" repeats in the evening and the reminder is no longer called "Bins night".
+
+- Typing a list mark right after Enter gave you one no longer doubles it ("- [ ] - [ ] milk").
+
+- Find anything: the words you typed are marked in results, and a result no longer repeats its title as the preview line.
+
+- Reminders: "can you remind me to", "don't forget to" and "todo:" are not kept as words, "wake up 6:30" means the morning, and no space is left before a "!".
+
+- Find anything answers a sum, a percentage, a unit conversion or a date question above the results, with Copy (it was only in Ctrl+K).
+
+- Find anything: the quick answer to a question shows its bold text as bold, and lines up with the results.
+
+- Reminders keep their words: "finish slides before friday" is no longer saved as "Finish slides before", and "turn the oven on tomorrow" keeps its "on".
+
 - **An ad blocker no longer leaves you at a lock screen that waits for ever.** When AdGuard, a VPN or a web shield makes this computer look like another device, the lock screen says so and what to turn off. The Forgot your password window on another device lists the steps and has a button back to sign in.
 - Sign-in: Tessellate opened on its own computer at its network address no longer waits for that same computer to allow it, and a PIN typed there is told where it works.
 - A question with a very long run of tabs, spaces or full stops in it no longer holds the answer up (7.6 s for 40,000 of them, now 1 ms).
@@ -137,7 +163,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still lists older releases, marked, and says when one cannot open this notebook in place of installing it (0.8.0 and before stop at the start on it; no note is touched). A release whose tag is no version is skipped, where one such tag hid them all, and only the installer's exact file name is taken.
 - Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
 - Fixed: the plainer model descriptions no longer drop the "long documents" and "writing" labels from two suggested models.
-- Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Cleanup: eighteen copies of "read a stored JSON blob, answer empty if it is damaged" are now one reader (`core/jsontext.py`).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Predictions read six more phrasings right: a plan of your own or a dare is no longer taken for a guess; "my estimate is 3 weeks", "I'm guessing", "reckon" and "5 quid says" are.
@@ -151,7 +176,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.
 - Keyboard: deleting or archiving a chat moves focus to the next chat.
 - Keyboard: moving a reminder to the bin keeps your place in the list (the next row, or the add box when it was the last); focus used to fall to the top of the page.
-- Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each.
 - Lock: a lock made in another tab, or a session that ended by itself, now clears this tab too: its page is loaded afresh and nothing of the notes stays in its memory. What you were typing is sealed first and comes back when you unlock; that holds over plain http from another device too. Words whose box already holds others stay sealed and wait in Where you left off, which adds them to the box; two tabs that lock in the same moment no longer lose the first one's words. Where it still cannot be sealed, or a picture is waiting in that window only, the page is emptied but not reloaded, and the lock screen says so.
@@ -185,9 +209,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: "call the plumber" is a job to do, not a promise to a person called The plumber. A call back, or anything you said you would send, is still owed.
 - Settings, Models: a search model is no longer shown as "In use" and "Not downloaded" at once; without its files it says "Chosen".
 - Chat: the welcome shows four starter cards, never three with one alone in its row, after one of them has been pressed.
-- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
-- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
-- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Code panel: asking how to do something in the app now offers the app's own steps and a button to the place, beside the answer about the file.
 - Dashboard and Timeline tidied: five Quick access tiles share one row on a narrow window, Recently added is no longer cut through a row on a phone, the clock look sheet leaves the tab bar in reach, and an empty Timeline no longer shows a lone Today.
 - Timeline: a document that opens with a property block previews its first words, not "---".

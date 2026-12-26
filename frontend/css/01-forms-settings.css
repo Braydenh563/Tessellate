@@ -3227,9 +3227,12 @@ body.notebook-locked #toast-box {
     pointer-events: auto;
   }
 }
-/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+/* Hover or Alt reads it again (L-general-1767). Clicks pass through its words, but a button that is drawn works. */
 #toast-box.is-yielding.is-peek > .toast.toast {
   opacity: 1;
+}
+#toast-box.is-yielding.is-peek > .toast button {
+  pointer-events: auto;
 }
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
@@ -3283,6 +3286,17 @@ body.notebook-locked #toast-box {
 :is(#toast-box, .toast-host):not(:hover, :focus-within) .toast-more-folded,
 :is(#toast-box, .toast-host):is(:hover, :focus-within) .toast-more-rest {
   display: none;
+}
+/* A finger's tap is hover and focus too, before its click: the count's words changed, the card grew 48px under the
+   finger and the press was lost. On touch the stack opens for the "+N more" button and the keyboard only. */
+@media (hover: none) {
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) :is(.toast.is-behind, .toast-more-folded) {
+    display: none;
+  }
+
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-rest {
+    display: inline;
+  }
 }
 
 /* **Toasts at the bottom on a phone** (the owner's decision, 2026-09-24): at

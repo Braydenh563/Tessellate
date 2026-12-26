@@ -12,7 +12,7 @@ from pathlib import Path
 JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 RENDERERS = {
     "dash-art-read.js": 1,
-    "dashboard-cards.js": 2,
+    "dash-day.js": 2,
     "dashboard-focus.js": 1,
 }
 

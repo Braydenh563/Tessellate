@@ -325,6 +325,8 @@
 }
 .reminder-main {
   display: grid;
+  /* Without it the column is as wide as the longest note's name, and ran off a phone's card. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   min-width: 0;
 }

@@ -28,9 +28,9 @@
       const disposition = response.headers.get("content-disposition") || "";
       await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
       const assets = Number(response.headers.get("X-Assets") || 0);
-      if (assets > 0) {
-        toast(`Saved with ${nounCount(assets, "image")} beside it`);
-      }
+      const note = response.headers.get("X-Reimport"); // why this zip would be turned away here (`document_bundle`)
+      if (note) toast(`Saved. ${note}`);
+      else if (assets > 0) toast(`Saved with ${nounCount(assets, "image")} beside it`);
     } catch (error) {
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
