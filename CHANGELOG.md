@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screen readers: task boxes are named by their task, icons no longer add stray characters to names, phone sheets announce one dialog, and a composed answer no longer says a model is writing.
+- Typed text follows its own direction, and the automatic clock follows your browser's region.
+- The recovery card on another device says why it cannot reset, and cannot be minimised; Tab past a help card closes it; long sheet titles wrap.
 - A note saved just as the app's server stopped is no longer saved twice when it comes back.
 - Writing desk: after more than a few seconds at the lock screen, the writing guide picker was left empty; it now fills once you unlock.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
