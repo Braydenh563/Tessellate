@@ -154,7 +154,7 @@ blend.shell = () => {
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
-    if (!blend.two.matches) return blend.shell.show(document.querySelector("#library-subtabs > .active"));
+    if (!blend.two.matches) blend.shell.show(document.querySelector("#library-subtabs > .active"));
     if (!blend.wide.matches) return;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", BLEND_OWN.includes(part));
