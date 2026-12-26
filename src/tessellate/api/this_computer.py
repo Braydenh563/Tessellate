@@ -38,7 +38,6 @@ REFUSAL = "Not available on this device. Do it on the computer Tessellate runs o
 
 #: Set by the shipped compose.yaml, whose port is published on the host's loopback only (docs/DOCKER.md).
 PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"
-_HOST_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
 
 
 def read_gateway(table: Path) -> str:
@@ -79,9 +78,9 @@ def _is_docker_host(request: Request, peer: str) -> bool:
     if os.environ.get(PUBLISHED_ENV) != "1" or netbind.extra_allowed_hosts() or not in_a_container() or not peer or peer != default_gateway():
         return False
     origin = request.headers.get("origin")
-    if origin is not None and _named(origin) not in _HOST_NAMES:
+    if origin is not None and _named(origin) not in netbind.LOOPBACK_NAMES:
         return False
-    return _named("//" + request.headers.get("host", "")) in _HOST_NAMES
+    return _named("//" + request.headers.get("host", "")) in netbind.LOOPBACK_NAMES
 
 
 def is_another_device(request: Request) -> bool:
