@@ -19,7 +19,7 @@ from tessellate.ai.stats_phrase import size as bytes_said
 LISTED = 25
 #: What each field is called when a thing leads or trails by it: (most, least).
 _ENDS = {"words": ("longest", "shortest"), "duration_ms": ("longest", "shortest"), "messages": ("longest", "shortest"), "size": ("biggest", "smallest"), "size_bytes": ("biggest", "smallest"),
-         "created_at": ("newest", "oldest"), "notes": ("most used", "least used"), "links": ("most linked", "least linked"), "access_count": ("most opened", "least opened")}
+         "created_at": ("newest", "oldest"), "due_at": ("latest", "earliest"), "notes": ("most used", "least used"), "links": ("most linked", "least linked"), "access_count": ("most opened", "least opened")}
 
 
 @dataclass(frozen=True)
@@ -306,7 +306,9 @@ class _Teller:
     def due_first(self) -> str:
         if any(c.op == "late" for c in self.plan.conds):
             return f"most {self.scope(1)}"
-        return f"next {self.scope(1, but=next((c for c in self.plan.conds if c.op == 'ahead'), None))}"
+        due = self.found.rows[0].get("due_at")
+        word = "earliest" if isinstance(due, datetime) and due.date() < self.today else "next"
+        return f"{word} {self.scope(1, but=next((c for c in self.plan.conds if c.op == 'ahead'), None))}"
 
     def listing(self) -> str:
         total, rows, plan = self.found.total, self.found.rows[:LISTED], self.plan

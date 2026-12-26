@@ -650,6 +650,7 @@ HELP_TOPICS: list[dict] = [
             "- \"What are the key terms in lecture 5\" lists definitions; \"summarise lecture 5\" shortens by section.\n"
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
             "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists.\n"
+            "- \"The oldest tasks\", \"newest checklist items\", then \"and the newest one\": open items by the day written.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"
             "## Sums and text\n- It does percentages, marks needed, dates (\"what day is 3 weeks from friday\", \"how many days since 1 october\") and word counts.\n"
             "- It defines common study terms your notes do not cover.\n"

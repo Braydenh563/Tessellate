@@ -15,7 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_ask, composer_smalltalk, note_order, query_answer, query_say, question_noise, stats_group, stats_say
+from tessellate.ai import activity_ask, aged_tasks, composer_smalltalk, note_order, query_answer, query_say, question_noise, stats_group, stats_say
 from tessellate.ai.stats_book import Narrow
 from tessellate.ai.stats_phrase import opens
 from tessellate.ai.stats_read import Ask, Miss
@@ -140,12 +140,21 @@ def _opened(tabled: Counted, said: Counted | None) -> Counted:
     return replace(tabled, facts=tabled.facts or said.facts, opens=tabled.opens or said.opens)
 
 
+def _early(asked: str, session: Session, now: datetime, before: str) -> Counted | None:
+    """The oldest or newest of what is still to do (`aged_tasks`), or one note by its place: neither is a count."""
+    if want := aged_tasks.of_the_talk(asked, [before] if before else []):
+        return Counted("tasks", aged_tasks.answer(want, session, now, linked=False), asked=asked)
+    if query_answer.by_its_place(asked):
+        return _placed(asked, session, now) or _not_a_figure(asked, session, now)
+    return None
+
+
 def ask(question: str, session: Session, now: datetime, usage_summary: dict, first_day: int = 0, before: str = "") -> Counted:
     """The answer to one question about the page's figures, going on from the question `before` it where it does. Never
     raises for a question it cannot count: it says what it can."""
     asked = (question or "").strip()
-    if query_answer.by_its_place(asked):
-        return _placed(asked, session, now) or _not_a_figure(asked, session, now)
+    if early := _early(asked, session, now, before):
+        return early
     read, said = stats_say.reply(asked, session, now, first_day, before)
     tabled, missed = _tabled(asked, session, now, before, charted(read, asked))
     if tabled:
