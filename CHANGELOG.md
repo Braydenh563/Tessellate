@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- A model that lists your newest notes now shows them as the same note cards the app draws itself, not as prose alone.
 - "How many meetings did I have this month" counts meetings by their own date, and "when is my next meeting tomorrow" is read (it counted notes written).
 - Statistics reads "overview of notes tagged running" and "what is in the running tag" as the notes of that tag.
 - A reminder on a private document is sealed with it: its words were stored readable and could be printed by Chat or Ask, and it could show on the lock screen.
