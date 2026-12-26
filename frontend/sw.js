@@ -238,6 +238,13 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => keptBundle(url)));
     return;
   }
+  //: A worker's own `importScripts` names its helpers with no stamp: the kept copy, when the server is gone.
+  if (url.origin === self.location.origin && /^\/js\/[\w-]+-worker\.js$/.test(url.pathname) && !url.search) {
+    event.respondWith(
+      fetch(request).catch(async () => (await (await caches.open(CACHE)).match(url.href, { ignoreSearch: true })) || Response.error())
+    );
+    return;
+  }
   if (!cacheable(url)) return;
 
   event.respondWith(

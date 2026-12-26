@@ -39,7 +39,7 @@ const bare = (u) => u.split('?')[0];
 const url = (k) => (typeof k === 'string' ? k : k.url);
 const cache = {
   keys: async (k, o) => [...store.keys()].filter((u) => !k || (o?.ignoreSearch ? bare(u) === bare(url(k)) : u === url(k))).map((u) => ({ url: u })),
-  match: async (k) => store.get(url(k))?.clone(),
+  match: async (k, o) => store.get((await cache.keys(k, o))[0]?.url)?.clone(),
   put: async (k, r) => void store.set(url(k), r),
   delete: async (k) => store.delete(url(k)),
 };
@@ -245,3 +245,17 @@ def test_a_tab_whose_code_did_not_arrive_says_so_and_a_real_fault_still_raises(t
 })();
 """)
     assert got == {"said": 1, "real": True}
+
+
+def test_a_helper_a_worker_names_without_a_stamp_is_the_kept_file_when_the_server_is_gone(tmp_path):
+    """Graph offline: `importScripts("/js/graph-forces-worker.js")` threw, though the stamped file was held."""
+    got = _worker(tmp_path, """
+      await send(['/js/helper-worker.js?v=1']);
+      const up = await get('/js/helper-worker.js');
+      const freshly = asked.at(-1);
+      down = true;
+      console.log(JSON.stringify({ up, freshly, held: await get('/js/helper-worker.js'), none: await get('/js/never-kept.js') }));
+    """)
+    assert got["freshly"] == "/js/helper-worker.js", "the server is asked while it is there"
+    assert got["up"] == got["held"] == "/* /js/helper-worker.js */"
+    assert got["none"] is None
