@@ -1269,6 +1269,7 @@ def _attach_desk_companion(webview, window, tray_icon):  # noqa: ANN001
     checked. A locked app only comes forward: Settings carries the lock guard
     the tray's items carry, and a hit's address is only a route."""
     if tray_icon is None:
+        logger.info("desk companion: not attached, there is no tray icon to put the window in")
         return None
     from tessellate.core import desk_companion
 

@@ -1489,6 +1489,19 @@ def figure_up() -> bool:
     return bool(mine and user32().IsWindowVisible(mine))
 
 
+def card_away() -> None:
+    """No window of the companion's but the figure: the quick panel (the same title) is made hidden, and may be seen for a moment as it is."""
+
+    def gone() -> bool:
+        return not windows_of(title="Tessellate companion")
+
+    try:
+        wait_for(gone, 15, "the card or panel hidden")
+    except AssertionError as error:
+        shot("companion-card-left")
+        raise AssertionError(f"{error}; {windows_of(title='Tessellate companion')}") from None
+
+
 def check_companion_one() -> str:
     """Your own companion on the desk: its frames are drawn once, quickly, and it is one figure, never the card as well (900, 775)."""
     port = 8785
@@ -1506,6 +1519,7 @@ def check_companion_one() -> str:
             lambda: re.search(r"drew (\d+) frames for \S+ in ([\d.]+) s", json.dumps(ask("/logs?limit=500"))), 150, "the log saying the frames were drawn"
         )
         wait_for(figure_up, 60, "the figure on the desk")
+        card_away()
         for _ in range(6):
             time.sleep(2)
             need(figure_up(), "the figure went away")
@@ -1524,7 +1538,7 @@ def check_companion_late() -> str:
         user32().ShowWindow(window[0], 6)
         wait_for(figure_up, 90, "the late figure")
         time.sleep(5)
-        need(not windows_of(title="Tessellate companion"), "the card stayed up after the figure came")
+        card_away()
         said = json.dumps(ask("/logs?limit=500"))
         need("still waiting for it" in said, "the start was not late, so this proves nothing")
         need("setup failed" not in said, "the late window failed to set up")

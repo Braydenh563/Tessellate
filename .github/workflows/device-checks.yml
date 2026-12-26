@@ -60,7 +60,7 @@ jobs:
       - name: Install the app
         shell: bash
         run: |
-          pip install -r requirements.txt pywebview Pillow playwright
+          pip install -r requirements.txt pywebview pystray Pillow playwright
           pip install -e . --no-deps
       - name: Checks
         shell: bash
