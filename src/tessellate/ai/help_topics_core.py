@@ -192,11 +192,11 @@ HELP_TOPICS: list[dict] = [
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- More options repeats one daily, weekly or monthly.\n- Set a priority, or an alert \"1 day before\".\n"
+            "## Look after them\n- Double-click a row to edit. Ctrl+click or Shift+click picks several: Done, Move or Delete.\n- Snooze brings one back in ten minutes, an hour, or tomorrow at 9am.\n- A reminder can repeat daily, weekly or monthly, under More options.\n- Set a priority, or an alert \"1 day before\".\n"
             "- Or type \"every weekday\", \"every Monday and Thursday\", \"the last Friday\", \"for 4 weeks\", \"until 1 March\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
-            "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
+            "- If notifications are off, the list and Settings, General have Allow or the steps, and quiet hours.\n"
             "- A due reminder still chimes. The x hides the “notifications are off” line on this device."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
