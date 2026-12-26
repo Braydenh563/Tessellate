@@ -5812,8 +5812,8 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
    is the group's own focus: a `:has()` here put every link's path in the `:has`
    invalidation set, so the drag's delete target showing restyled all of them
    (L-mindmap-31). Nothing inside a link's group takes focus. */
-#whiteboard-container[data-current-tool^="link-"] .sketch-group:hover .sketch-path,
-#whiteboard-container[data-current-tool^="link-"] .sketch-group:focus-visible .sketch-path {
+#whiteboard-container.wb-tool-links .sketch-group:hover .sketch-path,
+#whiteboard-container.wb-tool-links .sketch-group:focus-visible .sketch-path {
   stroke: var(--accent);
   cursor: crosshair;
 }
@@ -6492,12 +6492,12 @@ textarea.has-gutter {
    ring and a dashed preview line when it will be a cross-link. As specific as
    the link tool's own hover ring (above, the same shape of selector), and
    after it, so the cue is what the hovered topic shows. */
-#whiteboard-container[data-current-tool] .wb-object.wb-map-link-cue-branch {
+#whiteboard-container[data-current-tool] .wb-map-link-cue-branch.wb-object {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
-#whiteboard-container[data-current-tool] .wb-object.wb-map-link-cue-cross {
+#whiteboard-container[data-current-tool] .wb-map-link-cue-cross.wb-object {
   outline: 2px dashed var(--muted);
   outline-offset: 3px;
 }
@@ -15199,7 +15199,10 @@ textarea.field-lines,
    the board less the panel and the rail (it wraps, its own recipe), and the
    panel's foot clears the cluster. */
 @media (min-width: 600px) {
-  #wb-canvas-view:has(> #wb-format:not(.hidden)) > #wb-context {
+  /* `:has()` asked of the bar, never of `#wb-canvas-view`: the browser keeps one
+     list of what any `:has()` can change, so asked of the board, a tool's button
+     lighting up styled all 1,300 things on a 250-topic map again. */
+  #wb-canvas-view > #wb-context:has(~ #wb-format:not(.hidden)) {
     max-width: max(12rem, calc(100% - 18.5rem - 5rem));
   }
 }
