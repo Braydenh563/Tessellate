@@ -645,7 +645,12 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   item.querySelector(":scope > .entry-more")?.remove();
   entryItem.dropRepeatedTitle(item, title);
   let head = item.querySelector(".entry-title");
-  if (!head) item.prepend((head = blend.el("p", "entry-title", title)));
+  if (!head) {
+    item.prepend((head = blend.el("p", "entry-title", title)));
+    const whole = noteNamePlain(entry.content) === title;
+    if (!entry.title && !(whole && blend.offFirstLine(item.querySelector(".entry-content")))) head.classList.add("visually-hidden");
+  }
+  blend.unfilled(item);
   head.setAttribute("role", "heading");
   head.setAttribute("aria-level", "2");
   list.append(item);
@@ -669,6 +674,16 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
   if (focus) article.tabIndex = -1, article.focus({ preventScroll: true });
   blend.note.form();
   return blend.note.aside(entry, article, beside);
+};
+//: A part of a meeting nobody has filled in yet says so, instead of a lone dash or an empty tick box.
+blend.unfilled = (item) => {
+  for (const head of item.querySelectorAll(".meeting-open:scope .note-heading")) {
+    const under = [];
+    for (let next = head.nextSibling; next && !next.classList?.contains("note-heading"); next = next.nextSibling) under.push(next);
+    if (under.some((n) => /[\p{L}\p{N}]/u.test(n.textContent) || n.querySelector?.("img"))) continue;
+    under.forEach((n) => n.remove());
+    head.after(blend.el("span", "blend-none", "\n\nNone yet.\n\n"));
+  }
 };
 blend.day = (entry) => blend.el("span", "blend-made", parseServerTime(entry.created_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
 blend.where = (entry) => {
@@ -936,6 +951,42 @@ blend.notes = () => {
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
 };
+//: **Most notes have no heading: their first line is their name.** Said once, as the name, and not again as the first words.
+//: The line comes off what is drawn, never off the note; a line with a tick box or a picture in it is left where it is.
+blend.offFirstLine = (content) => {
+  const walk = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  const line = [];
+  for (let text = walk.nextNode(); text; text = walk.nextNode()) {
+    const lead = line.some((n) => n.data.trim()) ? 0 : text.data.length - text.data.trimStart().length;
+    const end = text.data.indexOf("\n", lead);
+    line.push(text);
+    if (end < 0) continue;
+    const range = document.createRange();
+    range.setStart(content, 0);
+    range.setEnd(text, end);
+    if (range.cloneContents().querySelector("input, img, svg, pre, table")) return false;
+    range.deleteContents();
+    text.data = text.data.trimStart();
+    return true;
+  }
+  return false;
+};
+blend.nameRow = (li) => {
+  const name = li.querySelector(":scope > .entry-title");
+  const content = li.querySelector(":scope > .entry-content");
+  if (!content || (name && !name.dataset.first) || li.querySelector(".note-edit-box")) return;
+  //: Drawn again (a tick box pressed, the whole note arrived): the line is back at the head of it.
+  if (name && !content.textContent.trimStart().startsWith(name.dataset.first)) return;
+  const entry = allEntries.find((e) => String(e.id) === li.dataset.id);
+  if (!entry || entry.title) return;
+  if (!name) {
+    const made = blend.el("p", "entry-title", blend.name(entry));
+    made.dataset.first = content.textContent.trimStart().split("\n")[0].slice(0, 24) || " ";
+    content.before(made);
+  }
+  if (!blend.offFirstLine(content)) content.classList.add("is-said");
+};
+blend.rows = new MutationObserver(() => $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow));
 // --- Chat --------------------------------------------------------------------------------------------------------------
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
 //: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
@@ -1089,7 +1140,9 @@ blend.dark = () => document.documentElement.dataset.mode === "dark";
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
 blend.body = new MutationObserver(async (changes) => {
   if (changes.some((c) => c.type === "attributes")) blend.arrive();
-  const sheet = changes.flatMap((c) => [...c.addedNodes]).find((n) => n.dataset?.sheet === "note");
+  const added = changes.flatMap((c) => [...c.addedNodes]);
+  added.filter((n) => n.dataset?.sheet === "contact").forEach(blend.person);
+  const sheet = added.find((n) => n.dataset?.sheet === "note");
   const id = Number(location.hash.match(/notes\/(\d+)/)?.[1] || blend.note.tapped);
   const list = sheet?.querySelector(".note-page-list");
   if (!list || !id) return;
@@ -1119,6 +1172,24 @@ blend.arrive = () => {
   if (name === "chat") blend.chat();
   if (name === "timeline") blend.timeline();
 };
+//: **A person, not a form.** The page opens on who they are to you, in the words you gave them; then what has passed
+//: between you, dated down the left; how to reach them stands at the side. The app's own sections, told apart by name.
+blend.person = (host) => {
+  for (const mark of host.querySelectorAll(".contacts-avatar:not([style])")) {
+    const name = mark.parentElement.querySelector(".contacts-row-name, h3")?.textContent || "";
+    mark.style.setProperty("--subject", categoryDotColour(name));
+  }
+  const body = host.querySelector(".contact-page-body:not([data-read])");
+  if (!body) return;
+  body.dataset.read = "";
+  for (const part of body.querySelectorAll(".contact-section")) part.dataset.part = part.querySelector(".entity-section-title")?.textContent || "";
+  const about = body.querySelector(".contact-description");
+  if (!about) return;
+  const part = about.closest(".contact-section");
+  body.prepend(about);
+  if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
+};
+blend.people = new MutationObserver(() => blend.person($("library-view-contacts")));
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
@@ -1126,6 +1197,10 @@ const blendStart = () => {
     blend.arrive();
     blend.body.observe(document.body, { childList: true, attributes: true, attributeFilter: ["data-tab"] });
     blend.keys();
+    blend.rows.observe($("entry-list"), { childList: true, subtree: true });
+    $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
+    blend.people.observe($("library-view-contacts"), { childList: true, subtree: true });
+    blend.person($("library-view-contacts"));
   });
 };
 blendStart();

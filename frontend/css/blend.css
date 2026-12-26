@@ -1184,7 +1184,7 @@
   font: inherit;
   color: inherit;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :is(input, img, br, button) {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :is(input, img, br, button:not(.wiki-link)) {
   display: none;
 }
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
@@ -4265,4 +4265,333 @@
 }
 :root[data-design="blend"] #palette-card #palette-list {
   max-height: min(34rem, 100dvh - 14rem);
+}
+/* A tick on a picture is a ring you can see through, not a black square on the view. */
+:root[data-design="blend"] .library-image-tile > .library-tile-tick:not(:checked)::before {
+  background: rgb(0 0 0 / 35%);
+  border: 1.5px solid #fff;
+}
+
+/* === a person: who they are to you, what has passed between you, and how to reach them =============================== */
+:root[data-design="blend"] .contacts-avatar {
+  --mark: oklch(from var(--subject, var(--muted)) 0.46 min(c, 0.1) h);
+  width: 2.25rem;
+  height: 2.5rem;
+  border-radius: 0;
+  background: var(--mark);
+  color: white;
+  font-size: var(--text-sm);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+:root[data-design="blend"] .contacts-row.contacts-row.is-shown > .contacts-row-open {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] .contacts-row-name {
+  font-size: var(--text-base);
+}
+:root[data-design="blend"] #contacts-pane .contact-pane-head {
+  column-gap: 1rem;
+}
+:root[data-design="blend"] #contacts-pane .contact-pane-head > .contacts-avatar {
+  width: 3.5rem;
+  height: 4rem;
+  font-size: var(--text-lg);
+}
+:root[data-design="blend"] #contacts-pane .contact-pane-head > h3 {
+  align-self: end;
+  font: 600 1.875rem / 1.3 var(--own-words);
+  letter-spacing: -0.01em;
+}
+:root[data-design="blend"] #contacts-pane .contact-pane-facts {
+  align-self: start;
+}
+:root[data-design="blend"] #contacts-pane .file-pane-acts {
+  margin-top: 1rem;
+}
+/* New contact is the page's one main button. */
+:root[data-design="blend"] #contacts-pane .file-pane-acts > button {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border: 0;
+  color: var(--ink);
+}
+:root[data-design="blend"] .contact-page-body > .contact-description {
+  margin-bottom: 1.5rem;
+  font: 400 1.25rem / 1.5 var(--own-words);
+  text-wrap: pretty;
+}
+:root[data-design="blend"] .contact-page-body .contact-section {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 1.75rem;
+}
+:root[data-design="blend"] .contact-page-body .contact-section-head {
+  display: contents;
+}
+:root[data-design="blend"] .contact-page-body .entity-section-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.5;
+}
+/* What adds one more stands under what is there. */
+:root[data-design="blend"] .contact-page-body .contact-section-head > button {
+  order: 1;
+  align-self: flex-start;
+  margin-inline-start: -0.5rem;
+  padding-inline: 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] .contact-page-body .contact-section-head > button:hover {
+  color: var(--ink);
+}
+:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.inbox-row {
+  flex-flow: column-reverse;
+  align-items: flex-start;
+  gap: 0;
+  padding: 0.25rem 0;
+  border: 0;
+}
+:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.inbox-row > .entity-row-sub {
+  flex: none;
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.contact-field,
+:root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.contact-born {
+  flex-flow: column;
+
+  & > * {
+    flex: none;
+  }
+}
+:root[data-design="blend"] .contact-page-body a.contact-detail-value {
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+:root[data-design="blend"] .contact-page-body .contact-detail-value > i {
+  display: none;
+}
+/* The past, dated down the left, in the words it was written in. */
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .contact-section > .inbox-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 2rem;
+  align-items: start;
+  gap: 0 1rem;
+  min-height: 0;
+  padding: 0.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .entity-section-title {
+  margin-bottom: 0.5rem;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date {
+  display: contents;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > strong,
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-row-sub {
+  grid-area: 1 / 1;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.6875rem;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .entity-date > :not(strong) {
+  grid-area: 1 / 3;
+  margin-block: -0.25rem;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > :is(.contact-log-text, .contact-note, .inbox-row-title, .linklike) {
+  grid-area: 1 / 2;
+  color: var(--ink);
+  font: 400 1.0625rem / 1.6875rem var(--own-words);
+  text-align: start;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .inbox-row > .contact-log-notes {
+  grid-area: 2 / 2;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .contact-note > .linklike {
+  min-height: 0;
+  color: var(--ink);
+  font: inherit;
+  text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+@container file-pane (min-width: 600px) {
+  :root[data-design="blend"] .contact-page-body.contact-page-body:has(> .contact-page-side) {
+    grid-template: auto auto / minmax(0, 1fr) 13rem;
+    column-gap: 2.5rem;
+  }
+  :root[data-design="blend"] .contact-page-body > .contact-page-side:first-of-type {
+    grid-area: 1 / 2 / 4 / 3;
+    padding-top: 0.25rem;
+  }
+  :root[data-design="blend"] .contact-page-body > .contact-page-side ~ .contact-page-side {
+    grid-column: 1;
+  }
+}
+@media (min-width: 820px) {
+  :root[data-design="blend"] #library-view-contacts > .beside:not(.is-bare) {
+    grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr);
+  }
+  :root[data-design="blend"] #contacts-pane.file-pane:not(.hidden) {
+    top: var(--bar);
+    height: calc(100dvh - var(--bar));
+    max-width: 58rem;
+    padding: 1.25rem 0.25rem 2rem 2rem;
+    border-color: var(--line);
+  }
+}
+
+/* === a meeting, open: when and with whom under its name ============================================================== */
+:root[data-design="blend"] .blend-page-list > .meeting-card.meeting-open > .meeting-glance {
+  display: block;
+  margin: -0.5rem 0 1.25rem;
+  color: var(--muted);
+}
+:root[data-design="blend"] .blend-page-list > .meeting-card.meeting-open > .meeting-glance > .meeting-glance-row {
+  white-space: normal;
+}
+:root[data-design="blend"] .blend-page-list > .meeting-card.meeting-open > .meeting-glance > .meeting-glance-row:nth-child(n + 2),
+:root[data-design="blend"] .meeting-glance-label {
+  display: none;
+}
+:root[data-design="blend"] .meeting-glance .is-name {
+  color: var(--ink);
+}
+:root[data-design="blend"] .note-heading {
+  font-weight: 600;
+}
+:root[data-design="blend"] :is(.blend-page-list, .note-page-list) .note-heading {
+  font-size: 1.25rem;
+}
+/* In the list it is one line like any note: when, in place of its first words. */
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id].meeting-card:not(textarea, :where(.is-editing, .is-writing)) > .entry-content,
+:root[data-design="blend"] #entry-list > .meeting-card .meeting-glance-row:nth-child(n + 2) {
+  display: none;
+}
+:root[data-design="blend"] #entry-list > .meeting-card > .meeting-glance {
+  grid-area: 2 / 1;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4rem;
+  pointer-events: none;
+}
+:root[data-design="blend"] #entry-list > .meeting-card .meeting-glance .is-name {
+  color: inherit;
+}
+
+/* A one-line note is its own name; the row stays as tall as the rest. */
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content.is-said {
+  visibility: hidden;
+}
+:root[data-design="blend"] #tab-notes #entry-list .entry-content > .wiki-link,
+:root[data-design="blend"] #tab-notes #entry-list .entry-content .wiki-link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+}
+:root[data-design="blend"] .blend-none {
+  color: var(--muted);
+}
+:root[data-design="blend"] :is(.blend-page-list, .note-page-list) .note-heading {
+  position: relative;
+  top: 0.45rem;
+}
+:root[data-design="blend"] #doc-list > .doc-item > .doc-item-button {
+  background: none;
+}
+/* The editor's one main button is what it does with this page: Run, for code. */
+:root[data-design="blend"] #doc-sidebar :is(#doc-new, #doc-new-type-slot button) {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  border: 0;
+  color: var(--ink);
+}
+
+/* === the calendar: a month of lines, not of boxes ==================================================================== */
+:root[data-design="blend"] .timeline-cal-month.timeline-cal-month {
+  --cal-month-cell: max(5.75rem, calc((100dvh - var(--bar) - 5.5rem) / var(--weeks, 5)));
+  gap: 0;
+}
+:root[data-design="blend"] .timeline-cal-month[data-weeks="4"] {
+  --weeks: 4;
+}
+:root[data-design="blend"] .timeline-cal-month[data-weeks="6"] {
+  --weeks: 6;
+}
+:root[data-design="blend"] .timeline-cal-dow {
+  padding-bottom: 0.5rem;
+}
+:root[data-design="blend"] .timeline-cal-month > .timeline-cal-cell {
+  gap: 0;
+  padding: 0.25rem 0.25rem 0;
+  background: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .timeline-cal-month > .timeline-cal-cell:hover {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+:root[data-design="blend"] .timeline-cal-cell.timeline-cal-cell.is-today {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+:root[data-design="blend"] .timeline-cal-cell.is-today .timeline-cal-num {
+  background: var(--ink);
+  color: var(--ground);
+}
+:root[data-design="blend"] .timeline-cal-cell.is-past .timeline-cal-num {
+  color: var(--muted);
+}
+:root[data-design="blend"] .timeline-cal-cell .ghost.small.timeline-cal-item.timeline-cal-item {
+  background: none;
+  font-weight: 400;
+}
+:root[data-design="blend"] .timeline-cal-cell .ghost.small.timeline-cal-item.timeline-cal-item:hover {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+/* A note is what a day holds unless a picture says otherwise. */
+:root[data-design="blend"] .timeline-cal-item.is-note > .ph {
+  display: none;
+}
+:root[data-design="blend"] .timeline-cal-alldaycell.timeline-cal-alldaycell {
+  background: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .timeline-cal-hourcell.timeline-cal-hourcell {
+  border-color: var(--line);
+}
+/* Today is one band down the week, through the gaps between its hours. */
+:root[data-design="blend"] .timeline-cal-week .timeline-cal-cell.is-today.is-today {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: 0 var(--space-1) 0 color-mix(in srgb, var(--ink) 6%, transparent);
+}
+:root[data-design="blend"] .timeline-cal-week .ghost.small.timeline-cal-dayhead.is-today {
+  background: var(--ink);
+  color: var(--ground);
+}
+:root[data-design="blend"] .timeline-cal-cell .ghost.small.timeline-cal-more.timeline-cal-more {
+  background: none;
+}
+:root[data-design="blend"] .timeline-cal-layer .ghost.small.timeline-cal-block.timeline-cal-block:not(.is-repeat) {
+  background-color: var(--ground);
+  background-image: linear-gradient(color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 13%, transparent));
+  border-color: var(--ground);
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .contact-note > .linklike > i {
+  display: none;
+}
+:root[data-design="blend"] .contact-page-side ~ .contact-page-side .contact-section > .contact-section-head > button {
+  margin-top: 0.25rem;
+}
+/* Link a note is the first thing in the line's own menu. */
+:root[data-design="blend"] .contact-log-row .row-quick {
+  display: none;
+}
+:root[data-design="blend"] .contact-log-row .entry-actions {
+  align-self: start;
 }
