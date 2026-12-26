@@ -991,7 +991,8 @@ function ensureModule(name) {
   try {
     files = LAZY_MODULES[name];
   } catch {
-    return whenScriptsLoaded().then(() => ensureModule(name)); // lazy-entries.js, the table, is still on its way
+    //: lazy-entries.js, the table, is still on its way; on a whole page it never came, and nothing loads.
+    return document.readyState === "loading" ? whenScriptsLoaded().then(() => ensureModule(name)) : Promise.resolve(false);
   }
   if (!files) return Promise.resolve(false);
   if (!lazyModuleLoads.has(name)) {
