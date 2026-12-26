@@ -22,22 +22,23 @@
     --glass-filter: blur(var(--glass-blur)) saturate(135%) brightness(1.06);
     /* The accent as words, a step deeper: on thin glass over a dark place it was 3.99 to 1. */
     --accent-text: oklch(from var(--accent) min(l, 0.37) min(c, 0.15) h);
+  }
+  &[data-bg-art="on"]:not([data-mode="dark"], [data-flat]) {
     --glass-border: rgba(255, 255, 255, 0.8);
     --glass-highlight: rgba(255, 255, 255, 0.95);
     --glass-edge: rgba(255, 255, 255, 0.55);
     --glass-shadow:
       0 1px 2px rgba(24, 32, 56, calc(0.1 * var(--shadow-low) + 0.44 * var(--shadow-t))),
       0 10px 30px rgba(24, 32, 56, calc(0.14 * var(--shadow-low) + 0.36 * var(--shadow-t)));
-  }
-  &[data-bg-art="on"]:not([data-mode="dark"], [data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) {
     --card: color-mix(in srgb, rgba(255, 255, 255, 0.5) calc(var(--glass-opacity) * 100%), transparent);
     --inner: color-mix(in srgb, rgba(255, 255, 255, 0.46) calc(var(--glass-opacity) * 100%), transparent);
     --input-bg: rgba(255, 255, 255, 0.62);
     --field-inset: rgba(255, 255, 255, 0.55);
     --btn-fill: rgba(255, 255, 255, 0.55);
   }
-  /* Quiet, Paper and Mono are solid until the Opacity dial thins them; by seven tenths their fields are as bright as these. */
-  &[data-bg-art="on"]:not([data-mode="dark"]):is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) {
+  /* A flat palette (`data-flat`, theme-boot.js) keeps its own panes, borders and shadows. It is solid until the Opacity
+     dial thins it; by seven tenths its fields are as bright as these. */
+  &[data-bg-art="on"][data-flat]:not([data-mode="dark"]) {
     --solid: clamp(0%, calc((var(--glass-opacity) - 0.7) * 333.4%), 100%);
     --field-inset: color-mix(in srgb, color-mix(in srgb, var(--ink) 10%, transparent) var(--solid), rgba(255, 255, 255, 0.55));
     --btn-fill: color-mix(in srgb, color-mix(in srgb, var(--ink) 8%, transparent) var(--solid), rgba(255, 255, 255, 0.55));
