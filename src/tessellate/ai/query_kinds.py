@@ -21,7 +21,7 @@ from pathlib import PurePath
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai.composer_frame import note_words, short_name
+from tessellate.ai.composer_frame import note_words, short_name, stopped_title
 from tessellate.core import clock, filetypes
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
@@ -262,6 +262,8 @@ def _heading(content: str) -> str:
 def _name(content: str) -> str:
     """A note as a list names it. "Your quick sketch note" is how a sentence says it: here it is "quick sketch"."""
     said = short_name({"content": content}) or "Untitled"
+    if said.endswith("…”"):
+        said = stopped_title({"content": content}) or said
     return said[5:-5] if said.startswith("your ") and said.endswith(" note") else said
 
 

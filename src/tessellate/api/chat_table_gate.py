@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say
+from tessellate.ai import query_answer, query_say, question_noise
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -17,7 +17,7 @@ _OF_THOSE = re.compile(r"\b(?:of|which|only|just) (?:those|these|them)\b", re.I)
 _COMPARED = re.compile(r"\W*(?:please |can you )?compare\b", re.I)
 _FINISHED = re.compile(r"\bwhat (?:have i|did i|i)\b.*\b(?:finish(?:ed)?|completed?|ticked|done)\b", re.I)
 _WHEN_LAST = re.compile(r"\bwhen did i last\b", re.I)
-_LINK_OR_LIST = re.compile(r"\bwith (?:an? )?(?:links?|checklists?)\b", re.I)
+_LINK_OR_LIST = re.compile(r"\b(?:with|have|has|having|contain(?:s|ing)?) (?:an? |any )?(?:links?|checklists?)\b", re.I)
 _IN_A_PLACE = re.compile(r"\b(?:in|under|from) \w+\W*$", re.I)
 _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
 
@@ -46,7 +46,10 @@ def _told_of_one(said: query_say.Said) -> bool:
 
 def _kind_is_named(kind: query_answer.query_kinds.Kind, question: str) -> bool:
     words = (*kind.called, *(w for part in kind.parts for w in part.called))
-    return re.search("|".join(rf"\b{re.escape(w)}\b" for w in words), question, re.I) is not None
+    if re.search("|".join(rf"\b{re.escape(w)}\b" for w in words), question, re.I):
+        return True
+    #: "hw many remiders have i finished": named, and misspelt.
+    return any(question_noise.nearest(w, set(words), english=False) for w in re.findall(r"[a-z]{6,}", question.lower()))
 
 
 def _whats_due(said: query_say.Said, question: str) -> bool:
@@ -98,7 +101,7 @@ def _an_empty_sum(said: query_say.Said, _question: str) -> bool:
 
 def _newest_on_a_subject(said: query_say.Said, _question: str) -> bool:
     plan = said.plan
-    return plan.kind == "note" and not (plan.group or plan.agg) and (plan.limit or 0) > 1 and plan.sort == "created_at" and bool(plan.conds) and all(c.op == "says" for c in plan.conds)
+    return plan.kind == "note" and not (plan.group or plan.agg) and bool(plan.limit) and plan.sort == "created_at" and bool(plan.conds) and all(c.op == "says" for c in plan.conds)
 
 
 def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
@@ -158,6 +161,11 @@ def handed_to_the_model(said: query_say.Said) -> bool:
     return said.plan.kind == "reminder" and (said.plan.agg == "tell" or said.plan.asks_any)
 
 
+def of_the_open_note(said: query_say.Said, question: str) -> bool:
+    """ "How many are left" with a note open, which names no kind of thing: that note's own list."""
+    return not said.plan.sides and not _kind_is_named(query_answer.query_kinds.KINDS[said.plan.kind], question)
+
+
 _ONE_OF_THE_LIST = re.compile(r"\W*(?:and |ok |so |what about |how about |tell me (?:more )?about )*(?:the )?(?:first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)(?: one)?\W*$", re.I)
 
 
@@ -173,8 +181,10 @@ def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book
     """ "When is my exam", which a reminder holds and a note tells the hall of: the composer says both."""
     if said.plan.kind != "reminder" or said.plan.agg != "tell" or said.plan.tells != ("due_at",):
         return False
-    words = re.findall(r"\w+", said.found.rows[0]["_title"].lower())
-    return any(set(words) <= set(re.findall(r"\w+", note["content"].lower())) for note in book.rows("note"))
+    row = said.found.rows[0]
+    #: The day too: a note that names the dentist and no day has nothing to add to when it is.
+    words = {*re.findall(r"\w+", row["_title"].lower()), *([str(row["due_at"].day)] if row.get("due_at") else [])}
+    return any(words <= set(re.findall(r"[a-z]+|\d+", note["content"].lower())) for note in book.rows("note"))
 
 
 def left_to_the_composer(said: query_say.Said, question: str) -> bool:

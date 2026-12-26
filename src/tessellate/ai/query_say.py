@@ -272,16 +272,25 @@ class _Teller:
         nth = ("", "second ", "third ", "fourth ", "fifth ")[self.plan.skip]
         if one.key in ("due_at", "target_date"):
             scope = self.due_first()
-        elif one.key in _ENDS:
+        elif one.key in _ENDS and (one.key != "notes" or self.plan.kind == "tag"):  # a tag is used, and a category holds
             scope = f"{nth}{_ENDS[one.key][0 if down else 1]} {self.scope(1)}"
         else:
             scope = f"{self.scope(1)} with the {nth}{'most' if down else 'fewest'} {one.called[0]}"
-        ties = f" It is level with {_number(self.found.level)} other{'' if self.found.level == 1 else 's'}." if self.found.level else ""
+        ties = f" It is level with {self.level_with()}." if self.found.level else ""
         since = self.ago(row.get(one.key)) if one.key in ("created_at", "updated_at", "last_opened_at") else ""
         first, *rest = self.cells(row) or [""]
         if since and "ago" in self.plan.tells:
             return f"It has been {since.strip(' ()').removesuffix(' ago')}. Your {scope} is {_listed(self.name(row), first, *rest)}."
         return f"Your {scope} is {_listed(self.name(row), first + since, *rest)}.{ties}"
+
+    def level_with(self) -> str:
+        """The others as far along as the one named: by name where they are few."""
+        n, key = self.found.level, self.plan.sort
+        if n > 3:
+            return f"{_number(n)} others"
+        lead = size_of(self.found.rows[0].get(key))
+        every = run(replace(self.plan, limit=None, skip=0), self.book).rows
+        return realise.join_items([self.name(r) for r in every if r is not self.found.rows[0] and size_of(r.get(key)) == lead][:n]) or f"{_number(n)} other{'' if n == 1 else 's'}"
 
     def due_first(self) -> str:
         if any(c.op == "late" for c in self.plan.conds):
@@ -308,7 +317,7 @@ class _Teller:
     def order(self) -> str:
         plan = self.plan
         if plan.sort:
-            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first")}.get(plan.sort, ("most first", "fewest first"))
+            pair = {"words": ("longest first", "shortest first"), "created_at": ("newest first", "oldest first"), "_title": ("Z to A", "A to Z"), "next_birthday": ("last first", "the next one first"), "notes": (("most used first", "least used first") if plan.kind == "tag" else ("most first", "fewest first"))}.get(plan.sort, ("most first", "fewest first"))
             return f", {pair[0 if plan.down else 1]}"
         if any(c.key == "done" and c.op == "true" for c in plan.conds):
             return ", latest first"
@@ -410,6 +419,8 @@ class _Teller:
             return f"{name} is linked to {_number(len(value))} {'note' if len(value) == 1 else 'notes'}: {said}."
         if one.type == "names":
             return f"{name} has {_number(len(value))} {_noun(one, len(value))}: {said}."
+        if one.key == "due_at" and row.get("done"):
+            return f"{name} was due {said}, and is ticked off."
         if one.type == "date":
             return f"{name} {self.on_the_day(row, one)} {said}."
         return f"{name} has {said} {_noun(one, float(value))}."

@@ -11,14 +11,19 @@ from tests.test_records_all_kinds_1213 import _rows, _seed_item, notebook  # noq
 
 
 #: "show my files", "my goals": the app's own list answers those, and its rows are the answer itself.
-@pytest.mark.parametrize(("question", "kind"), [("notes with a file", "file"), ("any recordings", "recording")])
+@pytest.mark.parametrize(("question", "kind"), [("any recordings", "recording")])
 def test_a_kind_named_alone_lists_that_kind(notebook, session, question, kind):  # noqa: F811
     ask, ids = notebook
     item = _seed_item(session, kind, ids["note"])
     rows = _rows(ask(question)["meta"][-1])
     assert (kind, item) in rows, rows
-    if kind == "file":
-        assert (None, ids["note"]) in rows, rows
+
+
+def test_notes_with_a_file_are_the_notes_that_have_one(notebook, session):  # noqa: F811
+    """Asked of notes, so the notes are the answer, and not each file beside them (L-chat-3660)."""
+    ask, ids = notebook
+    _seed_item(session, "file", ids["note"])
+    assert (None, ids["note"]) in _rows(ask("notes with a file")["meta"][-1])
 
 
 def test_a_kind_and_a_word_lists_only_the_items_holding_the_word(notebook, session):  # noqa: F811

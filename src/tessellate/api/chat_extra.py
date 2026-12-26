@@ -140,7 +140,7 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
-def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False) -> list[dict] | None:
+def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
@@ -148,19 +148,21 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     try:
         if not for_model and (share := _share_events(session, question, now)) is not None:
             return share
-        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up)
+        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notebook's tables could not be read")
         return None
 
 
-def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool) -> list[dict] | None:
+def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool) -> list[dict] | None:
     if chat_table_gate.picks_from_the_composer(question, earlier, session, now):
         return None
     said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
     if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
         return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
     if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
+        return None
+    if note_open and chat_table_gate.of_the_open_note(said, question):
         return None
     result = query_answer.result(said, book)
     asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
@@ -288,7 +290,7 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
 
 
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
-                  bare: str = "", ask: bool = False) -> list[dict] | None:
+                  bare: str = "", ask: bool = False, as_of: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "show me where the graph view is on screen" names the tool that takes the person there, not a find
@@ -302,7 +304,7 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
-    if (tabled := table_events(session, typed, history, now)) is not None:
+    if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open)) is not None:
         return tabled
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
     #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
@@ -325,10 +327,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
-           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "", as_of: bool = False) -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask, as_of=as_of)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):

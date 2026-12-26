@@ -372,7 +372,7 @@ _SHORT_VERDICT = lazy_compile(
 
 
 #: "Donella Meadows.": a name on a line of its own is who the note is by or about.
-_A_NAME = re.compile(r"[A-Z][a-z]+(?: [A-Z][a-z]+| [A-Z]\.){1,2}\.?")
+_A_NAME = re.compile(r"(?!(?:Dr|Mr|Mrs|Ms|Prof)\b)[A-Z][a-z]+(?: [A-Z][a-z]+| [A-Z]\.){1,2}\.?")
 
 
 def _short_fact(text: str, titled: bool = False) -> bool:

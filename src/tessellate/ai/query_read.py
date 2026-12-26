@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from functools import lru_cache
 
-from tessellate.ai import question_noise, recognise_units, recognise_windows, spelling
+from tessellate.ai import question_noise, recognise_holidays, recognise_units, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
 from tessellate.core.calendar_words import DAY_PARTS
 
@@ -70,7 +70,7 @@ class Unread:
 
 
 _TOUCHED = "touched|changed|edited|updated|opened|read|looked at|viewed"
-_SAME = ((r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b", "i have"), (r"\b(what|who|which|when|where|how)(?:'?s|'re)\b", r"\1 is"), (r"\bwats\b", "what is"),
+_SAME = ((r"\bso far\b", " "), (r"[\u2018\u2019]", "'"), (r"[\u201c\u201d]", '"'), (r"\b(?:ive|i've)\b", "i have"), (r"\b(what|who|which|when|where|how)(?:'?s|'re)\b", r"\1 is"), (r"\bwats\b", "what is"),
          (r"\b(have|has|had|are|is|was|were|do|does|did)n'?t\b", r"\1 not"), (r"\bi'?m\b", "i am"), (r"\bcant\b|\bcan't\b", "can not"), (r"\ba(?:in|i)n?'?t\b(?=\s+(?:tagged|in))", "are not"), (r"\bthat'?s\b", "that is"), (r"\bthere'?s\b", "there is"),
          (r"\b(do|have) not i\b", r"i \1 not"), (r"\bcan not\b", "do not"), (r"\bun-(?=\w)", "un"), (r"\bnot yet\b", "not"), (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(?:an?|one) (week|month|year)\b", r"not \1\2 in the last \3"),
          (rf"\bnot (been )?({_TOUCHED}) (?:for|in) (?:over |more than |at least |about )?(\w+ (?:day|week|month|year)s)\b", r"not \1\2 in the last \3"), (r"\bfrom ((?:\S+ ){1,3})on(?:wards?)?(?=\W*$)", r"since \1"), (r"\be-mail", "email"), (r"\b(?:what|which) (?:different )?(\w+) are (?:all )?(?:my |the )?(\w+) in(?=\W*$)", r"\2 by \1"), (r"\bdo i (?:open|read|look at)(?: the)? (most|least)\b", r"is \1 opened"), (r"\bgimme\b", "give me"), (r"\b(?:yep|yeah|ok|okay|so|um|hey|hi|hmm|well|then|pls|plz|please|thanks|thx)\b[, ]*", " "))
@@ -248,6 +248,16 @@ def _run_of_days(first: date, last: date, year: int) -> str:
     """ "from 9 November to 15 November", the year said where it is not this one."""
     shown = [f"{day.day} {day:%B}" + ("" if first.year == last.year == year else f" {day.year}") for day in (first, last)]
     return f"on {shown[0]}" if first == last else f"from {shown[0]} to {shown[1]}"
+
+
+def _days_said(phrase: str, first: date, today: date) -> str:
+    """ "this week", "on Tuesday", "last Christmas (2025)", "in December 2025": the days as an answer says them, with
+    the year where a phrase that points back is of another one."""
+    if first.year != today.year and re.fullmatch(rf"last (?:month|{_MONTHS})", phrase):
+        return f"in {first:%B %Y}"
+    if pointed := re.fullmatch(rf"(last|next|this) ({recognise_holidays.HOLIDAY_NAMES})", phrase):
+        return recognise_holidays.with_holiday_year(f"{pointed[1]} {pointed[2].title()}", first)
+    return recognise_windows.proper_days(recognise_windows.adverbial(phrase))
 
 
 _A_FEW = 5
@@ -466,11 +476,11 @@ class _Reading:
                 continue
             if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
                 self.words.text = f"{lead[:idle.start()]} | {self.words.text[end:]}"
-                self.add(key, "idle", (span[0], span[1]), f"not {_IDLE[key]} {recognise_windows.proper_days(recognise_windows.adverbial(phrase))}")
+                self.add(key, "idle", (span[0], span[1]), f"not {_IDLE[key]} {_days_said(phrase, span[0], self.book.now.date())}")
                 continue
             verb = re.search(rf"\b(?:(?:that |which )?(?:are |is |were |was |i |fall(?:s|ing)? )*(?:{self._verbs(key)}) (?:by |on |in |for |during |from )?|(?:from|in|on|by|for|during) )$", lead)
             self.words.text = f"{lead[:verb.start()] if verb else lead} | {self.words.text[end:]}"
-            said = recognise_windows.proper_days(recognise_windows.adverbial(phrase))
+            said = _days_said(phrase, span[0], self.book.now.date())
             if key == "birthday":
                 self.add(key, "month", (span[0], span[1]), f"with a birthday {said}")
                 continue
@@ -747,8 +757,9 @@ class _Reading:
         return False
 
     def _how_many_first(self, what: str) -> int:
-        """ "Which tags do I use most" is of a few of them, "which tag" of one."""
-        return _A_FEW if what == "count" and re.search(rf"\b(?:which|what) (?:of my )?{re.escape(self.kind.many)}\b", self.asked) else 1
+        """ "Which tags do I use most", "my most common tags" are of a few of them, "which tag" of one."""
+        many = re.escape(self.kind.many)
+        return _A_FEW if what == "count" and re.search(rf"\b(?:which|what) {many}\b|\bmy (?:\w+ ){{0,2}}{many}\W*$", self.asked) else 1
 
     def _ranked_by(self, what: str) -> str:
         """The field "longest", "newest" or "most" puts the rows in order by."""
@@ -820,8 +831,12 @@ class _Reading:
             self.words.take(_SUM)
         return True
 
+    def _how_many(self) -> bool:
+        """Whether only the number is asked for: "what boards do I have and how many" asks for both, which the list says."""
+        return bool(_COUNT.search(self.words.text)) and not re.search(r"\band how many\W*$", self.asked)
+
     def _added(self) -> None:
-        plan, many = self.plan, _COUNT.search(self.words.text)
+        plan, many = self.plan, self._how_many()
         ranked = bool(plan.sort) and not plan.group
         size = self.fields.get(self.kind.size)
         if (many or _SUM.search(self.words.text)) and not ranked and (one := self._measured()) is not None:

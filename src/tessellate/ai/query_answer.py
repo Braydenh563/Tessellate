@@ -4,6 +4,7 @@ the Ask box and the Statistics page's ask box all call `answer`, so they give on
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
 from datetime import datetime
@@ -19,7 +20,7 @@ from tessellate.ai.query_say import Said
 FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
-_NOT_ROWS = re.compile(r"^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
+_NOT_ROWS = re.compile(r"^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
 
 
 #: The thing on the screen, which the caller knows and this reader does not.
@@ -79,7 +80,25 @@ def read(question: str, session: Session, now: datetime, earlier: Iterable[str] 
 
 def answer(question: str, session: Session, now: datetime, earlier: Iterable[str] = ()) -> Said | Unread | None:
     got, book = read(question, session, now, earlier)
-    return query_say.say(got, book) if isinstance(got, Plan) else got
+    return query_say.say(_as_written(got, question, book), book) if isinstance(got, Plan) else got
+
+
+def _as_written(plan: Plan, question: str, book: query_kinds.Book) -> Plan:
+    """The plan with each word looked for in the capitals it was asked in, or the notes write it in: "about lisbon" is "about Lisbon"."""
+    def spelt(word: str) -> str:
+        typed = re.search(re.escape(word), question, re.I)
+        if typed and typed[0] != word:
+            return typed[0]
+        held = [note["content"] for note in book.rows("note") if word in note["content"].lower()]
+        inside = re.compile(rf"(?<=[a-z,;] ){re.escape(word)}\b", re.I)
+        found = Counter(hit for content in held for hit in inside.findall(content))
+        #: Only ever at the start of a line, and never small: "Lisbon itinerary", "Lisbon first ideas".
+        if not found and len(held) > 1:
+            found = Counter(hit for content in held for hit in re.findall(rf"\b{re.escape(word)}\b", content, re.I))
+        return word if found[word] >= found.total() / 2 else found.most_common(1)[0][0]
+
+    said = lambda c: replace(c, said=c.said.replace(c.value, spelt(c.value))) if c.op in ("says", "silent") and isinstance(c.value, str) else c  # noqa: E731
+    return replace(plan, conds=tuple(map(said, plan.conds)), sides=tuple(_as_written(side, question, book) for side in plan.sides))
 
 
 def nearest(question: str, book: query_kinds.Book) -> Said | None:

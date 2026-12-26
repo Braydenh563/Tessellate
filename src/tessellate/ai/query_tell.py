@@ -163,6 +163,9 @@ def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | 
     subject = _ON_A_SUBJECT.match(text)
     if subject and not subject["knows"]:
         return None
+    #: "Do I have a reminder about the rent" asks whether there is one, and which.
+    if re.match(r"(?:do i have|have i got|is there|are there|did i (?:set|make|add)(?: up)?) (?:an?|any)\b", text):
+        return None
     if re.search(r"\b(?:compare|or|versus|vs|than|how many (?:notes|reminders|files))\b", text) and not _DETAILS.search(text):
         return None
     #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.
