@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import first_line, vault
+from tessellate.core import clock, first_line, vault
 from tessellate.core.database import Contact, Entity, Entry
 from tessellate.entry import by_address, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
@@ -386,6 +386,7 @@ def elsewhere(session: Session, holds: Holds, says: Callable[[str | None], bool]
     rows += [
         {
             "kind": "reminder", "id": r.id, "title": strip_inline_markdown(wiki_plain(r.text)), "at": r.due_at.isoformat(), "done": bool(r.done),
+            "done_at": clock.aware_utc(r.done_at).isoformat() if r.done_at else None,
             "added": r.created_at, "changed": r.created_at,
         }
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)

@@ -170,6 +170,7 @@
       ...(page.shared ? [entityShared(page)] : []),
       ...entityNew(page),
       ...entitySection("Open items", entityOpenRows(page)),
+      ...entityDone(page),
       ...entitySection("Promises", parts.promises.items.map(entityPromiseRow), parts.promises.total),
       ...entitySection("Questions", parts.questions.items.map((q) => entityNoteButton(q.entry_id, q.display, `Asked in ${noteNamePlain(q.note_title) || "Untitled note"}`, q.text)), parts.questions.total),
       ...entitySection("Mentioned in", page.mentions.map(entityMentionRow), page.notes),
@@ -278,7 +279,8 @@
       when.textContent = `${item.what === "added" ? "New" : "Changed"} ${thingKind(item.kind).one}, ${entityWhen(item.at)}`;
       return row;
     });
-    const [section] = entitySection(`New since ${entityWhen(page.since)}`, rows, undefined, false, 3);
+    const today = parseServerTime(page.since).toDateString() === new Date().toDateString();
+    const [section] = entitySection(today ? "New today" : `New since ${entityWhen(page.since)}`, rows, undefined, false, 3);
     section.classList.add("room-new");
     return [section];
   }
@@ -408,6 +410,7 @@
   //: Ticked here as it is on Tasks and Reminders, by the same two calls, so its Undo is the same too.
   //: Those calls redraw their own lists and know nothing of this page, so the act they put on the stack redraws it too.
   async function entityTick(item, box) {
+    const was = !box.checked;
     const last = undoStack.at(-1);
     try {
       if (item.kind === "reminder") await loadReminders.tick(await apiJson(`/reminders/${item.id}`), box);
@@ -416,7 +419,7 @@
         await loadReminders.tickTask({ entry_id: item.entry_id }, item, box.checked);
       }
     } catch (error) {
-      box.checked = false;
+      box.checked = was;
       toast(error.message, true);
       return;
     }
@@ -442,13 +445,49 @@
     return entityTicked(row, `Done: ${item.text}`, (box) => entityTick(item, box), due && due < new Date());
   }
 
-  function entityTicked(row, label, onTick, late = false) {
+  //: What was finished lately, folded to one line, each with its box ticked so it can be unticked.
+  function entityDone(page) {
+    if (!page.done_lately?.length) return [];
+    const fold = document.createElement("details");
+    fold.className = "entity-section room-done";
+    fold.open = Boolean(entityRoom.doneOpen);
+    fold.addEventListener("toggle", () => entityRoom && (entityRoom.doneOpen = fold.open));
+    const line = document.createElement("summary");
+    line.className = "entity-section-title";
+    line.textContent = `Done lately ${page.done_lately.length}`;
+    fold.append(line, ...page.done_lately.map(entityDoneRow));
+    return [fold];
+  }
+
+  function entityDoneRow(item) {
+    const what = item.kind === "task" ? `in ${noteNamePlain(item.title) || "Untitled note"}` : item.kind;
+    const row = entityNoteButton(item.entry_id, item.text, what[0].toUpperCase() + what.slice(1), item.kind === "task" ? item.text : "", item.kind === "reminder" ? item.id : null);
+    return entityTicked(row, `Not done: ${item.text}`, (box) => (item.kind === "promise" ? entitySettle(item, "open", box) : entityTick(item, box)), false, true);
+  }
+
+  /** A promise marked done or open again from the page, with the toast's way back. */
+  async function entitySettle(promise, state, box) {
+    const settle = async (to) => {
+      await apiJson(`/promises/${promise.id}`, { method: "POST", body: JSON.stringify({ state: to }) });
+      await entityRoomAgain();
+    };
+    const other = state === "done" ? "open" : "done";
+    try {
+      await settle(state);
+      offerUndo(`Marked a promise ${state}`, `Marked it ${state}.`, () => settle(other), () => settle(state));
+    } catch (error) {
+      box.checked = !box.checked;
+      toast(error.message, true);
+    }
+  }
+
+  function entityTicked(row, label, onTick, late = false, done = false) {
     const words = document.createElement("div");
     words.className = "room-words";
     words.append(...row.childNodes);
     if (late) words.querySelector(".entity-row-sub")?.classList.add("is-late");
     row.classList.add("room-tick");
-    row.append(listCheck(false, label, onTick), words);
+    row.append(listCheck(done, label, onTick), words);
     return row;
   }
 
@@ -457,25 +496,15 @@
     const due = promise.due && `${promise.overdue ? "was due" : "due"} ${entityWhen(promise.due)}`;
     const who = promise.side === "mine" ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
     const row = entityNoteButton(said.entry_id, promise.what, [who, due, promise.state === "quiet" && "gone quiet"].filter(Boolean).join(", "), said.quote);
-    const settle = async (state) => {
-      await apiJson(`/promises/${promise.id}`, { method: "POST", body: JSON.stringify({ state }) });
-      await entityRoomAgain();
-    };
-    return entityTicked(row, `Done: ${promise.what}`, async (box) => {
-      try {
-        await settle("done");
-        offerUndo("Marked a promise done", "Marked it done.", () => settle("open"), () => settle("done"));
-      } catch (error) {
-        box.checked = false;
-        toast(error.message, true);
-      }
-    }, promise.overdue);
+    return entityTicked(row, `Done: ${promise.what}`, (box) => entitySettle(promise, "done", box), promise.overdue);
   }
 
   //: A claim opens its note with the sentence marked; its line says the note
   //: and who found it (the night shift's model, or none).
   function entityClaimRow(claim) {
-    const sub = `In ${noteNamePlain(claim.title) || "Untitled note"} · ${entityFoundBy(claim.model, claim.computed_at)}`;
+    //: A model's finding says so; "without a model" on every row said nothing, and the name's own line says it once.
+    const by = claim.model && claim.model !== "local" ? ` · ${entityFoundBy(claim.model, claim.computed_at)}` : "";
+    const sub = `In ${noteNamePlain(claim.title) || "Untitled note"}${by}`;
     return entityNoteButton(claim.entry_id, claim.text, sub, claim.text);
   }
 

@@ -181,6 +181,12 @@
 .entity-section-title {
   margin: 0 0 var(--space-2);
 }
+/* "Done lately": one folded line until it is pressed, with a whole row to press. */
+.room-done > summary {
+  cursor: pointer;
+  min-height: var(--target-min);
+  align-content: center;
+}
 .entity-section .inbox-row-title {
   align-self: flex-start;
   min-block-size: var(--target-min);

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
@@ -22,7 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import rooms
 from tessellate.ai.study import note_title
-from tessellate.core import task_line
+from tessellate.core import clock, task_line
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
@@ -194,6 +195,7 @@ def entity_page(
         "related": related_rows(session, entity, note_ids),
         "dates": dates,
         "open_items": _open_items(session, entity, notes, names),
+        "done_lately": _done_lately(session, entity, notes, names, says, parts),
         "timeline": _timeline(notes),
         "links": _linked_notes(session, notes, visible),
         "claims": _claims(session, notes, names),
@@ -220,6 +222,9 @@ def unmake_room(entity_id: int, session: Session = Depends(get_session), setting
 
 #: WORLD_CLASS B4: what makes the page a person's or a project's.
 PAGE_OPEN_ITEMS = 30
+#: "Done lately": how long ago is lately, and how many of them the page shows.
+DONE_DAYS = 14
+DONE_SHOWN = 5
 PAGE_MONTHS = 24
 PAGE_MONTH_NOTES = 3
 PAGE_LINKS = 12
@@ -250,14 +255,39 @@ def _open_items(session: Session, entity: Entity, notes: dict, names: people_nam
     return items[:PAGE_OPEN_ITEMS]
 
 
-def _open_tasks(notes: dict, names: people_names.Names, only_named: bool) -> list[dict]:
-    """The unticked task lines, newest note first, each with the line it is on so it can be ticked from the page."""
+def _done_lately(session: Session, entity: Entity, notes: dict, names: people_names.Names, says: rooms.Reads, parts: dict) -> list[dict]:
+    """What was finished lately, newest first, so a tick can be seen and taken back once its toast has gone. A task line
+    carries no day of its own, so its note's last change stands for it."""
+    only_named = entity.kind == "person"
+    since = clock.aware_utc(clock.utc()) - timedelta(days=DONE_DAYS)
+    fresh = {i: e for i, e in notes.items() if e.updated_at and clock.aware_utc(e.updated_at) >= since}
+    items = [{**t, "at": clock.aware_utc(fresh[t["entry_id"]].updated_at).isoformat()} for t in _open_tasks(fresh, names, only_named, done=True)]
+    said = {(t["entry_id"], t["text"].casefold()) for t in items}
+    rung = [
+        {"kind": "reminder", "id": r.id, "entry_id": r.entry_id, "text": r.text, "at": clock.aware_utc(r.done_at).isoformat()}
+        for r in reminders_repo.done_on_notes(session, list(notes), since)
+        if (r.entry_id, task_lines.shown(r.text).casefold()) not in said and (not only_named or _names_line(r.text, names))
+    ]
+    #: And the reminders that only say the name.
+    have = {r["id"] for r in rung}
+    tasks = {words for _, words in said}
+    rung += [
+        {"kind": "reminder", "id": r["id"], "entry_id": None, "text": r["title"], "at": r["done_at"]}
+        for r in parts["reminders"]["items"]
+        if r["done_at"] and r["id"] not in have and task_lines.shown(r["title"]).casefold() not in tasks and clock.aware_utc(datetime.fromisoformat(r["done_at"])) >= since
+    ]
+    items += rung + rooms.promises_kept(session, says, entity.name if only_named else None, since)
+    return sorted(items, key=lambda item: item["at"], reverse=True)[:DONE_SHOWN]
+
+
+def _open_tasks(notes: dict, names: people_names.Names, only_named: bool, done: bool = False) -> list[dict]:
+    """The unticked task lines (or the ticked ones), newest note first, each with its line so it can be ticked from the page."""
     items: list[dict] = []
     for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
         title = _title(entry.content or "")
         for number, line in enumerate((entry.content or "").split("\n")):
             m = _TASK.match(line.rstrip("\r"))
-            text = " ".join(m.group(2).split()) if m and m.group(1) == " " else ""
+            text = " ".join(m.group(2).split()) if m and (m.group(1) != " ") is done else ""
             if text and (not only_named or _names_line(text, names)):
                 items.append({"kind": "task", "entry_id": entry.id, "title": title, "text": task_lines.shown(text) or text, "line": number})
     return items

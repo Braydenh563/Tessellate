@@ -1721,6 +1721,7 @@ TAIL_TOPICS.extend(
                 "- Show, People and places on the Graph draws them: press one. A name under a note's Connections opens its page too.\n"
                 "## On the page\n- New since lists what was added or changed since you last opened it.\n"
                 "- Open items holds unticked tasks and reminders, soonest first; on a person's page, the ones that name them. Tick one there.\n"
+                "- Done lately folds away what was finished in the last two weeks; untick one to open it again.\n"
                 "- Promises and Questions are the open ones that say it. Mentioned in is every note that does.\n"
                 "- A person's one-word name counts written with its capital. When somebody else kept here has that word too, only @ mentions and full names count.\n"
                 "- Beside them: its people, documents, boards, recordings, goals, bookmarks, what it is named with, linked notes and dates.\n"

@@ -58,15 +58,24 @@ def _recordings(session: Session, holds: people.Holds, says: Reads, note_ids: se
     ]
 
 
-def _promises(session: Session, says: Reads, person: str | None) -> list[dict]:
+def _promises(session: Session, says: Reads, person: str | None, states: tuple[str, ...] = ("open", "quiet")) -> list[dict]:
     """The open and the quiet ones made to or by this person, or whose own sentence says the name."""
     book = promises.ledger(session)
     key = book.people.key(person) if person else None
     return [
         {**book.as_json(p), "state": state}
-        for state in ("open", "quiet")
+        for state in states
         for p in book.of(state)
         if (key and key in p.owing) or any(says(said.line.quote) for said in p.said)
+    ]
+
+
+def promises_kept(session: Session, says: Reads, person: str | None, since: datetime) -> list[dict]:
+    """The promises the person ticked off themselves since then, as rows of "Done lately"; one a note settled has its note."""
+    return [
+        {"kind": "promise", "id": p["id"], "entry_id": p["said"][-1]["entry_id"], "text": p["what"], "at": p["settled"]["at"]}
+        for p in _promises(session, says, person, ("settled",))
+        if (p["settled"] or {}).get("by") == "you" and clock.aware_utc(datetime.fromisoformat(p["settled"]["at"])) >= since
     ]
 
 

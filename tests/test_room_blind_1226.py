@@ -90,4 +90,41 @@ def test_a_reopened_answer_made_with_no_model_never_blames_a_model(client, sessi
 
 
 def test_a_sentence_in_a_row_is_one_box_so_its_mark_keeps_its_colon():
-    assert "words.append(...context.childNodes);\n      open.append(words);" in frontend_text("entity-page.js")
+    page = frontend_text("entity-page.js")
+    assert "words.append(...context.childNodes);" in page and "open.append(words);" in page
+
+
+def test_what_was_done_lately_stays_on_the_page(client, session):
+    """A ticked item vanished, with no way back once the toast had gone."""
+    from datetime import timedelta
+
+    from tessellate.core import clock
+    from tessellate.core.database import Reminder
+
+    note = _note(session, "Priya day\n\n- [x] Ask Priya about the shelf\n- [ ] Order Priya's envelopes\n- [x] Sweep the hall", DAY)
+    note.updated_at = clock.utc()
+    old = _note(session, "Priya before\n\n- [x] Thank Priya", DAY)
+    old.updated_at = clock.utc() - timedelta(days=40)
+    session.add(Reminder(text="Ring Priya", due_at=clock.utc(), done=True, entry_id=note.id))
+    session.add(Reminder(text="Call Priya back", due_at=clock.utc(), done=True))
+    session.commit()
+    made = client.post("/entities", json={"name": "Priya", "kind": "person"}).json()
+    page = client.get(f"/entities/{made['id']}").json()
+    assert {(row["kind"], row["text"]) for row in page["done_lately"]} == {
+        ("task", "Ask Priya about the shelf"), ("reminder", "Ring Priya"), ("reminder", "Call Priya back")
+    }
+    assert [row["text"] for row in page["open_items"] if row["kind"] == "task"] == ["Order Priya's envelopes"]
+
+
+def test_the_page_says_today_folds_what_was_done_and_never_repeats_no_model():
+    page = frontend_text("entity-page.js")
+    assert '"New today"' in page and "Done lately ${" in page and "entityDoneRow" in page
+    assert 'claim.model && claim.model !== "local"' in page
+
+
+def test_a_promise_the_person_ticked_is_done_lately_and_can_be_opened_again(client, session):
+    made = _priya(client, session, "I told Priya I'd send her the seed labels.")
+    promise = client.get(f"/entities/{made['id']}").json()["parts"]["promises"]["items"][0]
+    client.post(f"/promises/{promise['id']}", json={"state": "done"})
+    rows = client.get(f"/entities/{made['id']}").json()["done_lately"]
+    assert [(row["kind"], row["id"]) for row in rows] == [("promise", promise["id"])]
