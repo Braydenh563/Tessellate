@@ -157,6 +157,8 @@ def app_window(data: Path, port: int):  # noqa: ANN201
 
 
 def check_packaged_start_drag() -> str:
+    from ctypes import wintypes
+
     data = Path(tempfile.mkdtemp())
     proc, hwnd = app_window(data, 8771)
     try:
@@ -167,6 +169,8 @@ def check_packaged_start_drag() -> str:
         need(len(big) == 1, f"the splash has not ended: {len(big)} windows are up ({[w[2] for w in big]})")
         u.ShowWindow(hwnd, 1)
         u.SetForegroundWindow(hwnd)
+        # The runner's own console can be on top, and SetForegroundWindow is refused to a background process.
+        u.SetWindowPos(wintypes.HWND(hwnd), wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)  # topmost, same place and size
         time.sleep(1)
         before = rect_of(hwnd)
         shot("start-before-drag")
@@ -384,6 +388,9 @@ def check_overlay_looks() -> str:
     return f"whole on a {screen[0]}x{screen[1]} screen at 100%: {sizes}"
 
 
+SCALE_DPI = 96  # what set_scale last left the virtual display at
+
+
 def set_scale(percent: int, width: int, height: int) -> str:
     """Change the virtual display's scale live, then ask a new process what it gets."""
     import ctypes
@@ -412,6 +419,10 @@ def set_scale(percent: int, width: int, height: int) -> str:
     time.sleep(3)
     ask = "import ctypes; u=ctypes.windll.user32; u.SetProcessDPIAware(); print(u.GetDpiForSystem())"
     dpi = int(subprocess.run([sys.executable, "-c", ask], capture_output=True, text=True).stdout.strip())
+    global SCALE_DPI
+    SCALE_DPI = dpi
+    # Without this the harness reads scaled-down rectangles and calls a 150% window 100%.
+    u.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))
     need(dpi == 96 * percent // 100, f"asked for {percent}%, a new process gets {dpi} dpi (allowed steps {low}..{high})")
     return f"virtual display, not a real screen: a new process gets {dpi} dpi"
 
@@ -421,12 +432,11 @@ def check_scale_150() -> str:
 
 
 def check_scale_200() -> str:
-    return set_scale(200, 2560, 1600)
+    return set_scale(200, 3840, 2160)
 
 
 def system_dpi() -> int:
-    u = user32()
-    return int(u.GetDpiForSystem())
+    return SCALE_DPI
 
 
 def check_wayland_hotkey() -> str:
