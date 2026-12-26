@@ -170,7 +170,7 @@ void main(){
     const [a, b] = [seen(k, -wide, SPRING, back), seen(k, wide, FLOOR, back)];
     const quad = (points, colour) => { ctx.fillStyle = colour; ctx.beginPath(); for (const one of points) ctx.lineTo(...one); ctx.fill(); };
     quad([[0, 0], [w, 0], [b[0], a[1]], [a[0], a[1]]], byte([0.8, 0.7, 0.56], 0.7));
-    quad([[0, h], [w, h], [b[0], b[1]], [a[0], b[1]]], byte(own.wood, 1.1));
+    quad([[0, h], [w, h], [w, b[1]], [0, b[1]]], byte(own.wood, 1.1));
     quad([[w * 0.2, h], [w * 0.8, h], [mix(a[0], b[0], 0.72), b[1]], [mix(a[0], b[0], 0.28), b[1]]], byte(values.rugC));
     const shelf = k.pictures.shelf;
     for (const side of [-1, 1]) for (let i = 0; i < 48; i += 1) {
