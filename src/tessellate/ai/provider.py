@@ -44,7 +44,7 @@ import re
 from collections.abc import Callable
 from urllib.parse import urlparse
 
-from tessellate.core import jobruns_calls
+from tessellate.core import jobruns_calls, names
 
 
 #: Returns the user's stored sampling overrides, installed by the app's own
