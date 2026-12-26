@@ -263,9 +263,20 @@ def _heading_count(text: str) -> int:
     return count
 
 
+#: The longest half word a preview backs up over. Past it the "word" is a link or a line of code, and backing up
+#: dropped all of it: a note of one word and a long link previewed as that one word.
+_HALF_WORD = 40
+
+
+def _cut_at_a_word(cut: str) -> str:
+    """`cut` without the half word it ends in, when that half word is short."""
+    head = cut.rsplit(None, 1)[0]
+    return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
+
+
 def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
     """`rows` with each note's text cut to `preview` characters (0 keeps it
-    whole), at the last space before the cut when there is one, and
+    whole), at the last space before the cut when that drops only a half word, and
     `content_truncated` set so a caller knows it holds a part. `content_hash`
     stays the whole text's, so a save is still checked against the note as it
     is. A list that draws a row's first lines never needs the rest (BK10)."""
@@ -284,8 +295,7 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
         whole = row.is_private or "meeting" in {v.lower() for v in row.properties.get("type", [])}
         if len(row.content) > preview and not whole:
-            cut = row.content[:preview]
-            row.content = (cut.rsplit(None, 1)[0] if " " in cut or "\n" in cut else cut).rstrip()
+            row.content = _cut_at_a_word(row.content[:preview])
             row.content_truncated = True
     return rows
 
