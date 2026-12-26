@@ -37,7 +37,7 @@ from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
-from tessellate.entry.bare_hours import half_here, heard_in, hour24
+from tessellate.core.bare_hours import half_here, heard_in, hour24
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,

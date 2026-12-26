@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
-from tessellate.entry.bare_hours import heard_in, hour24
+from tessellate.core.bare_hours import heard_in, hour24
 
 # How exact the phrase was. A note saying "last week" did not mean a day, and
 # showing it as one would be inventing precision the writer did not use.

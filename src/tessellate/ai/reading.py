@@ -35,7 +35,7 @@ from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
-from tessellate.entry import bare_hours
+from tessellate.core import bare_hours
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval

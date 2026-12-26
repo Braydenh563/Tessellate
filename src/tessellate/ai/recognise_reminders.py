@@ -26,7 +26,7 @@ from tessellate.ai.recognise_windows import HOLIDAY_NAMES, holiday_token
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
-from tessellate.entry.bare_hours import heard_in
+from tessellate.core.bare_hours import heard_in
 
 # --- Magic Add: a reminder sentence with its time taken out (UX-01) ---------
 #

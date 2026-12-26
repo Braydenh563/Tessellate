@@ -37,7 +37,16 @@ def test_the_first_due_is_a_day_the_repeat_falls_on(args, due, repeat):
     assert (at.strftime("%Y-%m-%d %H:%M"), kept) == (due, repeat)
 
 
-@pytest.mark.parametrize("recurring", ["FREQ=HOURLY", "hourly", "every 3 hours", "FREQ=WEEKLY;BYDAY=MO;COUNT=4", "weekly until march", "sometimes"])
+@pytest.mark.parametrize("recurring, kept", [
+    ("weekly until march", "FREQ=WEEKLY;UNTIL=20270228"),  # refused until a repeat could keep an end (L-general-6351)
+    ("every friday except christmas day", "FREQ=WEEKLY;X-SKIP=1225"),
+    ("FREQ=WEEKLY;BYDAY=FR;X-SKIP=1225", "FREQ=WEEKLY;BYDAY=FR;X-SKIP=1225"),
+])
+def test_a_repeat_with_an_end_or_days_left_out_is_kept(recurring, kept):
+    assert when_and_repeat({"when": "friday at 9am", "recurring": recurring}, NOW)[1] == kept
+
+
+@pytest.mark.parametrize("recurring", ["FREQ=HOURLY", "hourly", "every 3 hours", "FREQ=WEEKLY;BYDAY=MO;COUNT=4", "weekly until summer", "sometimes"])
 def test_a_repeat_that_cannot_be_kept_is_refused(recurring):
     with pytest.raises(ToolError, match="cannot repeat"):
         when_and_repeat({"when": "tomorrow at 9am", "recurring": recurring}, NOW)
