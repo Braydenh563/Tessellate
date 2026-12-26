@@ -53,7 +53,8 @@
 .nm-atlas .atl-cue .atl-cue-ink,
 .nm-atlas .atl-cue .atl-cue-blush { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nm-atlas .atl-cue .atl-cue-bold { stroke-width: 3; }
-.nm-atlas .atl-cue .atl-cue-z { stroke: var(--atl-line); stroke-width: 2.1; }
+/* The z keeps Atlas's navy but leans on the page's ink, which follows the theme: the bare outline colour is 1.8:1 on the dark page. */
+.nm-atlas .atl-cue .atl-cue-z { stroke: color-mix(in srgb, var(--atl-line) 40%, var(--ink)); stroke-width: 2.1; }
 .nm-atlas .atl-cue .atl-cue-blush { stroke: var(--atl-heart-c); stroke-width: 2.6; }
 .nm-atlas .atl-cue .atl-cue-ink-fill { fill: var(--ink); }
 .nm-atlas .atl-cue .atl-cue-dot { fill: var(--atl-hi); stroke: var(--ink); stroke-width: 1.1; }

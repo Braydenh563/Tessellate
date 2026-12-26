@@ -55,9 +55,9 @@ function paint({ sheet, people }) {
   } else if (sheet === "atlas") {
     for (const look of ["masculine", "feminine"]) {
       window.sheetPrefs["face-look"] = look;
-      for (const w of [24, 40, 100]) {
+      for (const w of [24, 40, 100, 200]) {
         const row = add("div", "r", root);
-        for (const mood of Object.keys(ATLAS_MOODS)) cell(row, atlasDraw(w, mood), w === 100 ? mood : "");
+        for (const mood of Object.keys(ATLAS_MOODS)) cell(row, atlasDraw(w, mood), w >= 100 ? mood : "");
       }
     }
     window.sheetPrefs = {};
@@ -83,12 +83,12 @@ function paint({ sheet, people }) {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   // Atlas's colours are tokens in the theme sheet, and his held props' shapes are in his own.
-  const css = ["/css/05-sidebars-themes.css", ...bundle.filter((f) => f.endsWith(".css")), "/css/atlas-lazy.css"].map(read).join("\n");
+  const css = ["/css/00-tokens-shell.css", "/css/05-sidebars-themes.css", ...bundle.filter((f) => f.endsWith(".css")), "/css/atlas-lazy.css"].map(read).join("\n");
   const js = bundle.filter((f) => f.endsWith(".js") && !f.includes("characters-ready")).map(read);
   const browser = await chromium.launch();
   await Promise.all([["light", "#fbfaf7", "#33302b"], ["dark", "#15151b", "#d9d6cf"]].map(async ([theme, paper, ink]) => {
     const page = await browser.newPage({ viewport: { width: 1640, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1) });
-    await page.setContent(`<!doctype html><html data-theme="${theme}"><head></head><body></body></html>`);
+    await page.setContent(`<!doctype html><html data-theme="${theme}" data-mode="${theme}"><head></head><body></body></html>`);
     await page.addStyleTag({ content: css });
     await page.addStyleTag({ content: `body{margin:0;padding:12px;background:${paper}!important;color:${ink};font:11px system-ui}.r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0;align-items:end}.c{display:flex;flex-direction:column;align-items:center;gap:2px}h3{margin:8px 0 0}*,*::before,*::after{animation:none!important;transition:none!important}.nmp,.nmb-hold{display:none}` });
     await page.addScriptTag({ content: STUBS });
