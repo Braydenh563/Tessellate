@@ -475,6 +475,7 @@
   wire("account-names-reset").addEventListener("click", async () => {
     const [label, domains] = [$("account-local-name"), $("account-domains")];
     const was = [label.value, domains.value];
+    if (!(await resetAsk.one($("account-names-reset"), Number(!label.disabled && Boolean(was[0])) + Number(Boolean(was[1]))))) return;
     if (!label.disabled) label.value = "";
     domains.value = "";
     if (!(await saveAddressNames())) return;

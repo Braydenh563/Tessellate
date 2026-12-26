@@ -1069,9 +1069,10 @@
 
   wire("prefs-save").addEventListener("click", () => savePrefs());
 
-  wire("pref-search-reset").addEventListener("click", () => {
-    $("pref-search-min-sim").value = 0.25;
-    $("pref-search-z-margin").value = 0.5;
+  wire("pref-search-reset").addEventListener("click", async () => {
+    const usual = [["pref-search-min-sim", 0.25], ["pref-search-z-margin", 0.5]];
+    if (!(await resetAsk.one($("pref-search-reset"), usual.filter(([id, value]) => Number($(id).value) !== value).length))) return;
+    for (const [id, value] of usual) $(id).value = value;
     savePrefs();
   });
 
@@ -1587,6 +1588,7 @@
     try {
       //: Undo sets each overridden row's choice back (L-ui-modernisation-320).
       const was = featureModelRows.filter((row) => row.override_kind).map((row) => [row.key, featureModels.chosen(row)]);
+      if (!(await resetAsk.one($("feature-models-reset"), was.length))) return;
       const reset = async () => {
         const body = await apiJson("/models/feature-models/reset", { method: "POST" });
         refreshModelStatus();
