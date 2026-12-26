@@ -38,7 +38,7 @@ def _yields(buttons: list[dict], toast: list[int]) -> bool:
         const rect = (r) => ({ left: r[0], top: r[1], right: r[0] + r[2], bottom: r[1] + r[3], width: r[2], height: r[3] });
         const classes = new Set();
         const toastEl = { toastTimer: 1, getBoundingClientRect: () => rect(cfg.toast) };
-        const box = { id: "toast-box", children: [toastEl], contains: () => false, querySelector: () => null, classList: {
+        const box = { id: "toast-box", children: [toastEl], contains: () => false, classList: {
           remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
         const $ = (id) => (id === "toast-box" ? box : null);
         const document = { body: {}, activeElement: null };
