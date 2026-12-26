@@ -66,6 +66,8 @@
       return {
         onMeta: (m) => {
           t.meta = m;
+          //: The sources' column is taken now, so nothing being read moves when they arrive.
+          if (m?.raw_results?.length) renderAnswerGrounding.reserve(t.bubble);
           //: No model runs: the answer is composed from the notes (INBOX 725).
           //: A web reply's second meta (`chat_web.NOT_NOTES`) wakes no model.
           if (!m?.web) status.textContent = m?.composed ? "Composing from your notes, no AI…" : "Waking the model…";

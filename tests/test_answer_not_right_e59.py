@@ -106,7 +106,7 @@ def test_the_menu_item_marks_the_cited_notes_and_hides_in_a_private_chat():
 
     turn = frontend_text("chat-turn.js")
     assert 'title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question)' in turn
-    assert "!chatConv?.private && question && bubble.querySelector(\".chat-source-card[data-note-id]\")" in turn
+    assert "!chatConv?.private && question && bubble.querySelector(\".answer-source[data-note-id], .chat-source-card[data-note-id]\")" in turn
     assert '"/learned/answer-verdict"' in turn
     assert "/learned/corrections/${id}" in turn  # the undo is the correction's own Delete
 

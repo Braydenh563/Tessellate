@@ -1232,7 +1232,10 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: `input.sources` when the caller has already built the list, so the
     //: numbers on these rows are the numbers the inline citations used (two
     //: derivations of "the same" order drift apart: INBOX 81's second half).
-    const sources = input.sources || chatSourcesFrom(input);
+    const all = input.sources || chatSourcesFrom(input);
+    //: A note a sentence came from is listed with its line beside the answer (answer-sources.js), not here again.
+    const cited = input.sentences && Kit.answerSources?.cited(input.sentences);
+    const sources = cited?.size ? all.filter((s) => s.url || !cited.has(Kit.citeKey(s.kind, s.id))) : all;
     if (!sources.length) return null;
     //: **The number on a card is the number in the answer**, which stops being
     //: the card's own position the moment this panel is handed a subset (the
@@ -1240,7 +1243,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     //: showing). `numberFrom` is the full list the citation markers were
     //: numbered against; without it a panel of two would call them 1 and 2 and
     //: disagree with the [4] and [5] printed in the answer above it.
-    const numbering = input.numberFrom || sources;
+    const numbering = input.numberFrom || all;
     //: `row`: one-line rows instead of cards (the popup agent's). Shut on
     //: every surface, its caret saying so (INBOX 1300 C29).
     const row = input.row;
@@ -1265,7 +1268,7 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
     }).filter(Boolean);
     if (!counts.length) return null; // never a bare "Sources:" (it stood under a consent card)
     const how = sourcesFoundBy(input, sources);
-    setLabel(summary, `ph:books Sources: ${counts.join(" · ")}${how}`);
+    setLabel(summary, `ph:books ${sources.length < all.length ? "Also read" : "Sources"}: ${counts.join(" · ")}${how}`);
     summary.title = "What this answer drew on";
     summary.setAttribute("aria-description", "What this answer drew on, click to see each source");
     details.appendChild(summary);

@@ -181,6 +181,7 @@ def test_the_peek_draws_three_signal_bars_and_the_verdict():
 
 
 def test_the_evidence_view_lists_every_sentence_including_the_unsupported():
-    body = _function("renderEvidenceView")
-    assert "unsupported" in body
+    #: The evidence is now each sentence pressed in the answer itself (L-chat-8500).
+    body = _function("inlineSource")
     assert "No note says this" in body
+    assert "unbacked" in _function("sentenceSaid")
