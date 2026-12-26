@@ -303,7 +303,7 @@
    the row sat *on* an accent-filled bubble; below it, both rows sit on the
    page and a white-on-page button is invisible in a light theme. */
 .msg-action:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
   color: var(--ink);
 }
 /* Touch and pen can't hover first (a tap on the hidden row hit the head under
@@ -507,8 +507,8 @@
 }
 .entry-list li.clickable-result:hover,
 .entry-list li.clickable-result:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 /* The match-reason badge (matchReasonBadge()) is appended as the *last
    child of the whole `<li>`* here, not into a wrapper `<div>` the way the
@@ -552,7 +552,7 @@
 }
 .reevaluate-link:hover,
 .reevaluate-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .reevaluate-link span {
   overflow: hidden;
@@ -1278,7 +1278,7 @@ body.graph-fullscreen-on .sidebar-panel {
 @media (hover: hover) {
   .graph-trace-route-chip:hover,
   .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
     color: var(--ink);
   }
 }
@@ -1754,7 +1754,7 @@ button.ghost.setting-keys {
   }
 }
 button.ghost.setting-keys:is(:hover, :focus-visible) {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
   color: var(--ink);
 }
 .shortcut-list {
@@ -2454,7 +2454,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .nav-history-item:hover,
 .nav-history-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 /* Where you are right now, not clickable-to-nowhere, just marked so the
    list reads as a map with a "you are here" pin rather than a plain stack. */
@@ -2580,7 +2580,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
 }
 .menu-item:hover,
 .menu-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .menu-item.menu-danger {
   color: var(--error);
@@ -2757,7 +2757,7 @@ html {
 }
 .legend-toggle:is(:hover, :focus-visible),
 .legend-toggle:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .legend-toggle.legend-off {
   opacity: 0.4;
@@ -3291,10 +3291,8 @@ html {
 }
 .answer-citation-link:hover,
 .answer-citation-link:focus-visible {
-  background: var(--accent);
-  color: var(--on-accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
 }
 /* **A finger's worth of mark** (the chat pass, 2026-09-26). On a phone the
    mark is the only way to a source now that it opens the peek, and it
@@ -3986,8 +3984,8 @@ details[open] > .fold-summary::after {
 }
 .link-card:hover,
 .link-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 .link-card-title {
   font-weight: 600;

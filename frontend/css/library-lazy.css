@@ -158,8 +158,8 @@
 
 .library-card:hover,
 .library-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 .library-card {
@@ -6738,6 +6738,10 @@ textarea.has-gutter {
   background: var(--accent-soft);
 }
 
+.doc-item.active .doc-item-title {
+  color: var(--accent-text);
+}
+
 .doc-item-meta {
   font-size: var(--text-sm);
   overflow: hidden;
@@ -7005,7 +7009,7 @@ input.doc-title-input::placeholder {
 }
 #doc-bookmarks-wrap:has(> .doc-outline:empty) #doc-attach-bookmark:hover,
 #doc-bookmarks-wrap:has(> .doc-outline:empty) #doc-attach-bookmark:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
   text-decoration: underline;
 }
 .doc-statusbar-fact {
@@ -7616,7 +7620,7 @@ input.doc-title-input::placeholder {
 
 .doc-suggest-item:hover,
 .doc-suggest-item:focus-visible {
-  border-color: var(--accent);
+  border-color: var(--edge-hover);
   background: var(--chip-bg);
 }
 
@@ -7673,7 +7677,7 @@ input.doc-title-input::placeholder {
 @media (hover: hover) {
   .skill-card:hover,
   .skill-card:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 
@@ -9055,7 +9059,7 @@ Every other embed in this editor draws an *object* through the renderer
 }
 
 /* Beside a Run that cannot be pressed: the reason, quieter than the actions, and the way to the fix. */
-.skill-card-footer > .skill-card-gate:not(:hover, :focus-visible) {
+.skill-card-footer > button.skill-card-gate.ghost {
   color: var(--muted);
 }
 
@@ -9459,7 +9463,7 @@ Every other embed in this editor draws an *object* through the renderer
 
 .wb-map-link:hover,
 .wb-map-link:focus-visible {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* The mark of a note behind a topic (MINDMAP_PLAN.md decision 18): the link
@@ -9483,7 +9487,8 @@ Every other embed in this editor draws an *object* through the renderer
 .wb-map-note:focus-visible,
 .wb-map-audio:hover,
 .wb-map-audio:focus-visible {
-  color: var(--accent-text);
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
 }
 
 .wb-map-note-peek .wb-map-note-text {
@@ -9517,7 +9522,8 @@ Every other embed in this editor draws an *object* through the renderer
 
 .wb-map-task:hover,
 .wb-map-task:focus-visible {
-  color: var(--accent-text);
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
 }
 
 /* **A 24px target on a 16px mark** (L-world-class-899: the task box measured
@@ -11064,7 +11070,7 @@ button.ghost.doc-template-choice.wb-template-choice {
 
   .library-card-tick:not(:checked):hover::after,
   .library-card-tick:not(:checked):is(:focus-visible, :has(:focus-visible))::after {
-    border-color: var(--accent);
+    border-color: var(--ghost-btn-border-hover);
     opacity: 1;
   }
 
@@ -12283,7 +12289,7 @@ sheet-host.doc-history-dialog {
 
 .wb-board-menu label.wb-menu-row:hover,
 .wb-board-menu label.wb-menu-row:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .wb-board-menu .wb-menu-item > kbd,
@@ -13248,7 +13254,10 @@ sheet-host.doc-history-dialog {
 }
 
 .wb-selected .wb-table-grip:hover,
-.wb-selected .wb-table-grip:focus-visible,
+.wb-selected .wb-table-grip:focus-visible {
+  background: var(--ghost-btn-bg-hover);
+  border-radius: var(--radius-sm);
+}
 .wb-table-grip.is-dragging {
   background: color-mix(in srgb, var(--accent) 45%, transparent);
   border-radius: var(--radius-sm);
@@ -13537,7 +13546,9 @@ input[type="color"].wb-mixed {
 }
 
 .doc-table-grip:hover::before,
-.doc-table-grip:is(:focus-visible, :has(:focus-visible))::before,
+.doc-table-grip:is(:focus-visible, :has(:focus-visible))::before {
+  background: var(--ghost-btn-border-hover);
+}
 .doc-table-grip.is-source::before {
   background: var(--accent);
 }
@@ -13592,8 +13603,8 @@ input[type="color"].wb-mixed {
 
 .doc-table-add:hover,
 .doc-table-add:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
 }
 
 .doc-table-grip-line {
@@ -13633,7 +13644,10 @@ input[type="color"].wb-mixed {
 }
 
 .doc-block-handle:hover,
-.doc-block-handle:is(:focus-visible, :has(:focus-visible)),
+.doc-block-handle:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
 .doc-block-handle.is-dragging {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: var(--accent-text);
@@ -15793,7 +15807,7 @@ textarea.field-lines,
   background: color-mix(in srgb, var(--accent) 8%, var(--modal-bg));
 }
 .wb-map-collapse:is(:hover, :focus-visible)::before {
-  background: color-mix(in srgb, var(--accent) 18%, var(--modal-bg));
+  background: color-mix(in srgb, var(--ink) 14%, var(--modal-bg));
 }
 .wb-map-down .wb-map-collapse {
   right: auto;
@@ -15939,7 +15953,7 @@ textarea.field-lines,
 .doc-comment-item:hover .doc-comment-action,
 .doc-comment-action:focus-visible,
 .doc-comment-item:is(:focus-visible, :has(:focus-visible)) .doc-comment-action {
-  color: var(--accent-text);
+  color: var(--ink);
 }
 /* A section of remarks is taller than a row of them, and it is the one in this
    stack whose content is prose, so it is the one that has to be allowed to
@@ -17097,8 +17111,7 @@ textarea.field-lines,
    cannot tint it. */
 @media (hover: hover) {
   .wb-map-radial .wb-map-radial-slot:hover {
-    background: color-mix(in srgb, var(--accent) 16%, var(--modal-bg-opaque));
-    color: var(--accent-text);
+    background: color-mix(in srgb, var(--ink) 10%, var(--modal-bg-opaque));
   }
 }
 .wb-map-radial .wb-map-radial-slot:focus-visible {
@@ -17784,8 +17797,8 @@ textarea.field-lines,
 
 #library-docs-list.library-docs-cards .doc-list-item:hover,
 #library-docs-list.library-docs-cards .doc-list-item:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 #library-docs-list.library-docs-cards .doc-list-top {
@@ -18102,7 +18115,7 @@ button.library-image-text {
 
 button.library-image-text:is(:hover, :focus-visible) {
   background: var(--modal-bg-opaque);
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* Drawn small so it covers little of the picture; the finger's target is the full size. */

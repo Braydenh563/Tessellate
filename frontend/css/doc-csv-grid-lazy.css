@@ -153,7 +153,10 @@
 }
 
 .csv-grid-grip:hover,
-.csv-grid-grip:focus-visible,
+.csv-grid-grip:focus-visible {
+  background: var(--ghost-btn-border-hover);
+  outline: none;
+}
 .csv-grid-grip.dragging {
   background: var(--accent);
   outline: none;

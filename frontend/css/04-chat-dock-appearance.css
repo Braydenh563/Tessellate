@@ -498,7 +498,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 
 #chat-sidebar .chat-new-row:hover,
 #chat-sidebar .chat-new-row:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 /* **The sort is a head control, not a field under the head** (INBOX 578,
@@ -780,7 +780,6 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .link-button.is-name:is(:hover, :focus-visible) {
-  color: var(--accent-text);
   text-decoration-color: currentcolor;
 }
 
@@ -1003,7 +1002,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 }
 
 .chat-dock-controls .seg>button:not(.active, [aria-pressed="true"]):is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 .chat-dock-controls select {
@@ -1026,8 +1025,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
 .chat-dock-controls select:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls>.chat-tool-group>button:is(:focus-visible, :has(:focus-visible)),
 .chat-dock-controls .chat-dock-more>button:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
+  border-color: var(--ghost-btn-border-hover);
+  background-color: var(--row-hover-bg);
 }
 
 /* A toggle that is on says so with the accent, the same way the mode segment's
@@ -1133,7 +1132,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   font-weight: 400;
 }
 .chat-skill:is(:hover, :focus-visible) {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 .chat-skill[aria-disabled="true"] {
   color: var(--muted);
@@ -2472,9 +2471,9 @@ span > .chip {
 .scroll-top:hover,
 .chat-jump-latest:hover,
 .chat-jump-latest:is(:focus-visible, :has(:focus-visible)) {
-  background: color-mix(in srgb, var(--accent) 18%, var(--modal-bg-opaque));
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: color-mix(in srgb, var(--ink) 10%, var(--modal-bg-opaque));
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
 }
 
 /* --- screen-reader-only announcements --------------------------------------- */
@@ -3972,7 +3971,7 @@ i.category-mark:not([data-emoji=""])::before {
 .doc-dock-menu[open] > .doc-dock-menu-btn,
 .doc-dock .doc-dock-menu-btn:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 /* Focus mode's button (INBOX 425 i) is the third icon-only utility on this
@@ -3991,7 +3990,7 @@ i.category-mark:not([data-emoji=""])::before {
 .doc-dock .doc-focus-toggle.ghost:hover,
 .doc-dock .doc-focus-toggle.ghost:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 .doc-dock .seg button {

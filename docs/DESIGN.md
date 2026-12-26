@@ -102,6 +102,7 @@ No shadow on a ghost button. Hover and keyboard focus take the same fill (`--gho
 | `--card`, `--surface-2`, `--surface-3` | the pane, a group in it, a row or field in that | a fourth step |
 | `--divider`, `--border` | the line between rows, the edge of a pane | a line where a gap will do |
 | `--control-edge` | the edge of something you aim at (3:1) | panes |
+| `--row-hover-bg`, `--edge-hover` | the ground, and a card's edge, under the pointer | what is chosen |
 | `--field-inset`, `--chip-bg` | the ground of a field, of a `.seg` track | |
 | `--modal-bg` | anything floating over content | `--card` |
 

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Pointing at a row, card, field or button now turns it grey, never blue: blue is kept for what is chosen, so the theme, document or skill under the pointer no longer looks picked. The chosen theme card has the blue ground and blue name the other chosen things have.
 - Design: the design guide gained the rules behind the coming clean-up: the frame is quieter than the page, the accent only for the main button, what is chosen and links, rows at rest show a name and one line, every page shares one frame, nothing is said twice.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.

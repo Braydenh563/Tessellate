@@ -191,7 +191,7 @@
 
 .task-line:hover,
 .task-line:focus-within {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 
 /* The check is drawn (the picker's recipe, `.note-picker-check`): the real box stays, visually hidden, so Space ticks it. */

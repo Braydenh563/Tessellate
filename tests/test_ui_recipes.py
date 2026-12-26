@@ -5786,10 +5786,10 @@ def _served_rules():
 
 #: The fills a button's hover may paint: the quiet tokens the recipe names (a
 #: tonal button's `--ghost-btn-bg`, a status item's `--chip-bg`, a row's veil,
-#: a surface step, the accent's low alpha for an open or chosen one, the filled
+#: a surface step, the filled
 #: button's own deeper step).
 _BUTTON_HOVER_OK = re.compile(
-    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-soft|accent-surface-hover|button-ground)\)"
+    r"^(transparent|none|var\(--(ghost-btn-bg|ghost-btn-bg-hover|surface-2|chip-bg|hover-veil|row-hover-bg|accent-surface-hover|button-ground)\)"
     r"|linear-gradient\(var\(--hover-veil\), var\(--hover-veil\)\)(?: var\(--[a-z-]+\))?)\s*(!important)?$"
 )
 
@@ -6179,7 +6179,8 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     its controls are words with no ground at rest and one corner, round the
     Ask | Agent track, the one pill: the track carries the ground and the
     unchosen half none ("could be better"). The Ask Atlas offer rests on the
-    chip's ground and lifts to the chip's accent."""
+    chip's ground and lifts to a grey edge and ground: a hover is never the
+    accent (DESIGN.md, Colour, 2026-12-26)."""
     rules: dict[str, str] = {}
     for sel, body in _rules(_css_all()):
         key = " ".join(sel.split())
@@ -6200,7 +6201,7 @@ def test_the_chat_strip_is_words_round_one_track() -> None:
     offer = rules.get(".help-atlas > .atlas-suggest", "")
     assert "background: var(--chip-bg)" in offer and "border: 1px solid transparent" in offer
     lift = rules.get(".help-atlas > .atlas-suggest:hover, .help-atlas > .atlas-suggest:focus-visible", "")
-    assert "border-color: var(--accent)" in lift and "background: var(--accent-soft)" in lift
+    assert "border-color: var(--edge-hover)" in lift and "background: var(--row-hover-bg)" in lift
 
 
 def test_the_documents_assistant_is_one_composer_at_one_height() -> None:

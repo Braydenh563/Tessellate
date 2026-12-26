@@ -421,7 +421,7 @@ li.priority-low .reminder-text {
     border-color var(--ui-fast) var(--ease-out);
 }
 #reminder-groups .entry-meta > input[type="checkbox"]:is(:hover, :focus-visible)::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #reminder-groups .entry-meta > input[type="checkbox"]:checked::before {
   background: var(--accent);

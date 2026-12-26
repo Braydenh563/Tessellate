@@ -246,7 +246,7 @@
   background: transparent;
 }
 .shortcut-list .shortcut-key:is(:hover, :focus-visible) kbd {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 
 /* An Extras skeleton is about a package row's height (K21). */
@@ -569,7 +569,7 @@
   background: var(--modal-bg-opaque);
 }
 #settings-modal :is(#settings-memory, #settings-extras) .select-check:is(:hover, :focus-visible)::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 #settings-modal :is(#settings-memory, #settings-extras) .select-check:checked::before {
   border-color: var(--accent);

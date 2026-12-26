@@ -374,7 +374,7 @@ aside[data-resizable].sidebar-collapsed {
        "things that move when they should not" cause in UI_MODERNISATION_PLAN,
        and on a board it shifts every link attached to it. */
     box-shadow: var(--shadow-lg);
-    border-color: var(--accent);
+    border-color: var(--edge-hover);
   }
 }
 /* No hover lift on a filter or navigation chip: its hover is the tone change
@@ -3034,7 +3034,7 @@ input[type="number"]:hover:not(:focus),
 input[type="password"]:hover:not(:focus),
 input[type="email"]:hover:not(:focus),
 input[type="url"]:hover:not(:focus) {
-  border-color: color-mix(in srgb, var(--accent-text) 60%, var(--control-edge));
+  border-color: color-mix(in srgb, var(--ink) 60%, var(--control-edge));
 }
 /* --- left-aligned button lists stay left-aligned --------------------------
    Reported with a screenshot: "the settings sidebar items are unaligned??", 
@@ -3165,7 +3165,7 @@ input[type="url"]:hover:not(:focus) {
 }
 .select-opener:hover:not([disabled]),
 .select-opener:is(:focus-visible, :has(:focus-visible)):not([disabled]) {
-  border-color: color-mix(in srgb, var(--accent-text) 60%, var(--control-edge));
+  border-color: color-mix(in srgb, var(--ink) 60%, var(--control-edge));
 }
 .select-opener[disabled] {
   opacity: 0.5;
@@ -3917,7 +3917,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .select-check:is(:focus-visible, :has(:focus-visible)),
 .doc-list-tick:is(:focus-visible, :has(:focus-visible)),
 .entry-list:not(#tool-list) input[type="checkbox"]:not(.sr-only, .row-editor *):not(:where(.cm-md-task)):is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .library-card-tick:checked,
 .library-tile-tick:checked,
@@ -4049,7 +4049,7 @@ summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summa
 .library-card-tick:focus-visible::before,
 .doc-list-tick:focus-visible::before,
 .library-tile-tick:focus-visible::before {
-  border-color: var(--accent);
+  border-color: var(--ghost-btn-border-hover);
 }
 .library-card-tick:checked::before,
 .doc-list-tick:checked::before,
@@ -4654,7 +4654,7 @@ rect.board-minimap-card,
 .chat-model-button:hover,
 .chat-model-button:focus-visible {
   background: var(--ghost-btn-bg-hover);
-  color: var(--accent-text);
+  color: var(--ink);
 }
 
 /* --- the one control in a dock that was not the dock's height -------------
@@ -5860,7 +5860,7 @@ rect.board-minimap-card,
 }
 .wb-menu-item:hover,
 .wb-menu-item:focus-visible {
-  background: var(--accent-soft);
+  background: var(--row-hover-bg);
 }
 /* Rename arrives here from the bar's identity zone, and it is the one menu
    item in the board's menus that can be disabled: the default scratch board
@@ -8903,8 +8903,7 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    menu rows answer the pointer in ink instead. */
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):hover,
 #graph-options .graph-options-fold > summary:not(.icon-only):not(.icon-button):is(:focus-visible, :has(:focus-visible)) {
-  background: none;
-  color: var(--accent-text);
+  background: var(--row-hover-bg);
 }
 
 /* The head's hover fill stays under the '?' while the pointer is on it, as
@@ -10955,8 +10954,8 @@ body .chip.item-label,
 }
 .dash-glance .quick-link:hover,
 .dash-glance .quick-link:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  background: var(--row-hover-bg);
+  border-color: var(--edge-hover);
 }
 .dash-glance .quick-link-icon {
   color: var(--accent-text);
@@ -13048,8 +13047,8 @@ body.settings-open .sheet-overlay.sheet-modeless {
 
 .help-atlas > .atlas-suggest:hover,
 .help-atlas > .atlas-suggest:focus-visible {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border-color: var(--edge-hover);
+  background: var(--row-hover-bg);
 }
 
 /* On a phone the offer takes a button's corner, not the pill (INBOX 464
@@ -14678,7 +14677,7 @@ input[type="file"]:active::file-selector-button {
 
 @media (hover: hover) {
   .sheet-row:hover {
-    background: var(--accent-soft);
+    background: var(--row-hover-bg);
   }
 }
 

@@ -1050,7 +1050,7 @@ sheet-host[hidden] {
 .doc-toolbar button[data-md][aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
 }
 
 /* --- the block bar (INBOX 421 b) ----------------------------------------------
@@ -1402,7 +1402,7 @@ sheet-host[hidden] {
   @media (hover: hover) {
     #sidebar ul#category-list > li:hover,
     #sidebar ul#category-list > li:is(:focus-visible, :has(:focus-visible)) {
-      background: var(--accent-soft);
+      background: var(--row-hover-bg);
     }
   }
 }

@@ -80,8 +80,8 @@
 }
 .obj-grip:hover,
 .obj-grip:is(:focus-visible, :has(:focus-visible)) {
-  border-color: var(--accent);
-  color: var(--accent-text);
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
 }
 html.obj-dragging .obj-grip {
   display: none;
