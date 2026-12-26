@@ -531,7 +531,7 @@ def _unopened_link_events(req: _StreamRequest, link: str | None) -> list[dict] |
 
 def _held_or_told_events(req: _StreamRequest, follow) -> list[dict] | None:  # noqa: ANN001
     """What stands in what is held, else what is said to a message that only tells something."""
-    found = _held_or_open_events(req, follow)
+    found = chat_service_told.unlisted_events(req) or _held_or_open_events(req, follow)
     return chat_service_told.events(req, _composer_voice(), _reply_seed(req)[1]) if found is None else found
 
 
@@ -555,6 +555,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
+    if not req.skill and (told := chat_service_told.done_events(req)) is not None:
+        return told
     link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
         return _unopened_link_events(req, link) or _model_on_events(req, question)
