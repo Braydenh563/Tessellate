@@ -180,6 +180,7 @@ with its owner named in the entry.
    23:23Z: "show me all the design iterations and ideas. walk me through them"
    23:24Z: "and continue merging the hub sessions work and other things you were doing too."
    Their marks on that page so far, by the designer's word: yes to the tile Dashboard, Library shelves and the phone layout; no to Library as rows; maybe to lines through time and to subjects as folders.
+   23:51Z, to hub A directly: "yes to all six looks" (constellation, graph scenes, map lines, palettes, companions, backgrounds and screensavers; hub A lands them all and takes the "Show new looks" switch away, which only held them until this answer.)
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
