@@ -24,11 +24,6 @@ def total_and_oldest(session: Session):  # noqa: ANN201
     return session.execute(select(func.count(Entry.id), func.min(Entry.created_at)).where(*_notes())).one()
 
 
-def created_since(session: Session, since: datetime) -> list[datetime]:
-    """Only the day is read, so only the column is (a note loaded whole was 204 ms on 5,000)."""
-    return list(session.scalars(select(Entry.created_at).where(*_notes(), Entry.created_at >= since)))
-
-
 #: How much of a note is read to name it: its heading or first line, never the whole text.
 NAME_CHARS = 600
 

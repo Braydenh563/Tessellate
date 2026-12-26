@@ -4355,22 +4355,6 @@ html.modal-open body {
 .dash-list li.overdue {
   color: var(--warn);
 }
-.activity-strip {
-  display: flex;
-  gap: var(--space-1);
-  align-items: flex-end;
-  height: 38px;
-  margin-bottom: var(--space-4);
-}
-.activity-strip span {
-  flex: 1;
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  background: var(--accent);
-  opacity: 0.85;
-}
-.activity-strip span.empty {
-  background: var(--chip-bg);
-}
 /* Focus timer widget (V8): a ring that empties as the time runs, the time
    large inside it, then the lengths, the one filled Start, and today. */
 .focus-ring {

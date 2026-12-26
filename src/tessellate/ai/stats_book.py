@@ -15,7 +15,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, time, tzinfo
+from datetime import date, datetime, time, tzinfo
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -26,12 +26,15 @@ from tessellate.ai.stats_period import Period
 from tessellate.core import first_line
 from tessellate.core import filetypes
 from tessellate.core.database import (
-    Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryRevision, Goal, GoalItem,
+    Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryOpen, EntryRevision, Goal, GoalItem,
     Reminder, UNCATEGORISED, writes,
 )
+from tessellate.core.database_models_review import ReviewCard
 from tessellate.core.database_models_more import Document, MediaUpload, Recording
 from tessellate.core.read_scope import scope
-from tessellate.entry import manager
+from tessellate.entry import filing_check, manager
+from tessellate.repo import goals as goals_repo
+from tessellate.repo import review
 from tessellate.repo import study as study_repo
 
 
@@ -91,13 +94,14 @@ class Book:
         self.now = now
         self.zone: tzinfo = now.tzinfo
         self.names: dict[str, str] = {}  # a person's or place's name: "person" or "place"
+        self.titles: dict[int, str] = {}  # the names of the notes a list has shown (`stats_say.titles`)
         self.archived = 0
         self._lists: dict[str, list[Item]] = {}
         self._words: dict[str, tuple[frozenset[int], str, bool]] = {}
         self.facts: dict[int, NoteFacts] = {}
         self.drawn_in: set[int] = set()  # the notes with a picture in their text
         self._notes(session)
-        for load in (_links, _names, _revisions, _reminders, _goals, _documents, _tasks, _boards, _files, _chats):
+        for load in (_links, _names, _revisions, _reminders, _goals, _documents, _tasks, _boards, _files, _chats, _opened, _cards):
             load(self, session)
 
     def _notes(self, session: Session) -> None:
@@ -182,6 +186,8 @@ def _links(book: Book, session: Session) -> None:
     book.put("links", (Item("link", ident, book.local(at), near, due=None, title=str(far)) for ident, near, far, at in kept))
     book.put("unlinked", (item for item in book.all("notes") if item.id not in joined))
     book.put("linked", (replace(item, weight=joined[item.id]) for item in book.all("notes") if item.id in joined))
+    #: A category is not a tie the person made (every note is filed as it is saved), so a link or a tag is.
+    book.put("loose", (item for item in book.all("unlinked") if not book.facts[item.id].tags))
 
 
 #: The kinds of name the page has a section for; a project or a thing is a subject like any other.
@@ -254,13 +260,17 @@ def _reminders(book: Book, session: Session) -> None:
 
 
 def _goals(book: Book, session: Session) -> None:
-    goals = session.scalars(select(Goal).order_by(Goal.id)).all()
+    goals = session.scalars(select(Goal).where(Goal.kind == "goal").order_by(Goal.id)).all()
     named = {g.id: g.title for g in goals}
     book.put("goals", (Item("goal", g.id, book.local(g.created_at), title=g.title) for g in goals))
     book.put("goals_done", (Item("goal", g.id, book.local(g.done_at), title=g.title) for g in goals if g.done_at))
     book.put("goals_open", (Item("goal", g.id, book.local(g.created_at), title=g.title) for g in goals if not g.done_at))
-    steps = session.scalars(select(GoalItem).where(GoalItem.done_at.is_not(None))).all()
-    book.put("steps_done", (Item("step", s.id, book.local(s.done_at), title=s.text, note=0, weight=1) for s in steps if s.goal_id in named))
+    steps: dict[int, list[GoalItem]] = {ident: [] for ident in named}
+    for step in session.scalars(select(GoalItem).order_by(GoalItem.done_at, GoalItem.id)):
+        if step.goal_id in steps:
+            steps[step.goal_id].append(step)
+    book.progress = {ident: goals_repo.progress(found) for ident, found in steps.items()}
+    book.put("steps_done", (Item("step", s.id, book.local(s.done_at), title=s.text) for found in steps.values() for s in found if s.done_at))
 
 
 def _documents(book: Book, session: Session) -> None:
@@ -357,6 +367,24 @@ def _promises(book: Book, session: Session, state: str) -> list[Item]:
     return out
 
 
+def _opened(book: Book, session: Session) -> None:
+    """How often each note was opened, a row for each note and day (`entry/opens.py`), and all the times one was used:
+    opened, or read for an answer (`Entry.access_count`), which has no days."""
+    days = [(note, date.fromisoformat(day), n) for note, day, n in session.execute(select(EntryOpen.entry_id, EntryOpen.day, EntryOpen.count)) if note in book.facts]
+    book.put("opened", (Item("note", note, datetime.combine(day, time(12), book.zone), note, n or 0) for note, day, n in sorted(days, key=lambda row: row[1])))
+    used = dict(session.execute(select(Entry.id, Entry.access_count).where(Entry.access_count > 0)).all())
+    book.put("used", (replace(item, weight=used[item.id]) for item in book.all("notes") if item.id in used))
+
+
+def _cards(book: Book, session: Session) -> None:
+    """The review cards, by the review sheet's own rule (`repo/review.py`), and the filings waiting to be looked at."""
+    cards = [Item("note", note, book.local(due), title=str(card), due=book.local(due)) for card, note, due in review.days(session)]
+    book.put("cards", cards)
+    book.put("cards_due", (card for card in cards if card.due and card.due <= book.now))
+    waiting = set(session.scalars(select(Entry.id).outerjoin(Category, Category.id == Entry.category_id).where(filing_check.waiting())))
+    book.put("to_check", (item for item in book.all("notes") if item.id in waiting))
+
+
 #: The notes that hold something, by the list it is in: "how many notes have photos" is of the notes, not of the photos.
 HOLDING = {"notes_pictures": "a picture", "notes_files": "a file", "notes_reminders": "a reminder", "notes_tasks": "an open task"}
 
@@ -405,12 +433,18 @@ _THINGS = (
     Thing("links", "link", "links", "You made {n} between your notes{in}", "You have {n} between your notes{in}", "linked two notes", noted=True),
     Thing("linked", "linked note", "linked notes", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that is linked now", noted=True),
     Thing("unlinked", "note with no link", "notes with no link", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no link", noted=True),
+    Thing("loose", "note with no link and no tag", "notes with no link and no tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note with no link and no tag", noted=True),
     Thing("untagged", "note with no tag", "notes with no tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has no tag", **_NOTES),
     Thing("tagged", "note with a tag", "notes with a tag", "You wrote {n}{in}", "You have {n}{in}", "wrote a note that has a tag", **_NOTES),
     Thing("tags", "tag", "tags", "You used {n}{in}", "You use {n}{in}", "used a tag", **_NOTES),
     Thing("categories", "category", "categories", "You wrote in {n}{in}", "Your notes{in} are in {n}", "wrote in a category", **_NOTES),
     Thing("people", "person", "people", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a person", **_NOTES),
     Thing("places", "place", "places", "The notes you wrote{in}{when} name {n}", "Your notes{in} name {n}", "named a place", **_NOTES),
+    Thing("opened", "note", "notes", "You opened {n}{in}", "You have opened {n}{in}", "opened a note", noted=True),
+    Thing("used", "note", "notes", "You opened or asked about {n}{in}", "You have opened or asked about {n}{in}", "used a note", noted=True),
+    Thing("to_check", "note", "notes", "You wrote {n}{in} with a filing to check", "You have {n}{in} with a filing to check", "wrote a note with a filing to check", noted=True),
+    Thing("cards", "review card", "review cards", "You have {n}{in} due", "You have {n}{in}", "had a review card due"),
+    Thing("cards_due", "review card", "review cards", "You have {n}{in} due", "You have {n}{in} due now", "had a review card due"),
     Thing("tasks_open", "open task", "open tasks", "You wrote {n}{in}", "You have {n}{in}", "wrote a task that is still open", noted=True),
     Thing("tasks_done", "ticked task", "ticked tasks", "You wrote {n}{in}", "You have {n}{in}", "wrote a task that is ticked now", noted=True),
     Thing("reminders", "reminder", "reminders", "You made {n}{in}", "You have made {n}{in}", "made a reminder"),
@@ -449,7 +483,7 @@ DRAWN: dict[str, tuple[str, Callable[[NoteFacts, Book], Iterable[str]]]] = {
     "places": ("name", lambda facts, book: (n for n in facts.names if book.names.get(n) == "place")),
 }
 #: Many edits to one note are one note edited.
-ONCE = frozenset(("edited",))
+ONCE = frozenset(("edited", "opened"))
 
 
 def items(book: Book, session: Session, key: str, period: Period | None = None, narrow: Narrow = Narrow()) -> list[Item]:
@@ -477,7 +511,13 @@ def _drawn(key: str, found: list[Item], book: Book) -> list[Item]:
 
 
 def _once(_key: str, found: list[Item], _book: Book) -> list[Item]:
-    return list({item.id: item for item in found}.values())
+    """Each note once, as it last was, with the weight of all its rows: a note opened on two days was opened that often."""
+    total: Counter = Counter()
+    last = {}
+    for item in found:
+        total[item.id] += item.weight
+        last[item.id] = item
+    return [replace(item, weight=total[item.id]) for item in last.values()]
 
 
 def _in_period(item: Item, period: Period | None) -> bool:
@@ -519,14 +559,14 @@ def value(thing: Thing, found: list[Item]) -> int:
 
 
 #: Every table a list is read from: a write to any of them is a new book.
-_READ = (Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem, Document, Attachment, MediaUpload, Recording, Conversation)
+_READ = (Entry, Category, EntryLink, EntryRevision, Entity, EntityMention, Reminder, Goal, GoalItem, Document, Attachment, MediaUpload, Recording, Conversation, EntryOpen, ReviewCard)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}
 _BOOKS_MAX = 4
 
 
 def book(session: Session, now: datetime) -> Book:
     """The notebook's lists as they stand, from memory while nothing they are read from has been written. A reminder
-    turns overdue on the minute, so the open ones are read again when the next is due."""
+    turns overdue on the minute, so the open ones are read again when the next is due, and a review card with them."""
     where = (scope(session), str(now.tzinfo))
     seen = (tuple(writes(model) for model in _READ), session.execute(select(func.count(Entry.id), func.max(Entry.updated_at))).one(), now.date())
     held = _BOOKS.get(where)
@@ -541,4 +581,4 @@ def book(session: Session, now: datetime) -> Book:
 
 
 def _due_since(held: Book, now: datetime) -> bool:
-    return any(item.due and held.now <= item.due < now for item in held.all("reminders_open")) or now < held.now
+    return any(item.due and held.now <= item.due < now for key in ("reminders_open", "cards") for item in held.all(key)) or now < held.now
