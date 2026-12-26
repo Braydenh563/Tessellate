@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 43 | 2 | 1 | 15 | 45 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
-| mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
+| mindmap | 0 | 9 | 0 | 0 | 4 | 9 |
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 102 | 1 | 0 | 18 | 103 |
-| all | 0 | 247 | 4 | 1 | 67 | 251 |
+| general | 0 | 103 | 1 | 0 | 18 | 104 |
+| all | 0 | 249 | 4 | 1 | 67 | 253 |
 
 ## Dispatch
 
@@ -99,6 +99,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-6401** `mindmap` open, M: Map redesign 2, the strip belongs to its topic. Build: centred over the topic with one --space-3 gap, below it when the top has no room, and only slid sideways to stay in the free area; never over another topic when either side is free. On a phone it docks on the bottom bar's line in place of the map tools while a topic is chosen, so it covers no topic. Ring, strip and dock keep one job each (MINDMAP_PLAN 12.6); no control is added to the canvas. Check: strip box against every topic box, overlap 0 at 1366, 1920 and 390. From w-look-1226. Evidence: 1366x768, a topic at 970,157 (220x220) chosen: the strip #wb-map-strip stands at 495,387, 424x38, left of and 10px below the topic, across the Portugal to Lisbon branch line; 390x844: 330x54 at 30,312 across Lisbon and Bookings (55% zoom); placed by wbMapStripClearOfHandle, whiteboard-bar.js:457, state in whiteboard-map-strip.js:445
 - [ ] **L-mindmap-6402** `mindmap` open, M: Map redesign 3, one look for the default map. Build: the centre is the only filled pill; a main branch is its tint with its colour's text and no outline; a leaf is bare text on the page with its line running under or into it, no box, no side stripe (the owner dislikes side stripes), no shadow. A picture topic is 16:9 with its title under it, at most 160px wide by default, so siblings keep a row pitch. Spacing: leaf gap 8, branch gap 24, level gap 72, from tokens. Saved looks and a topic's own fill, box and shape keep working and stay in Format. Check: draw calls for boxes at rest, contrast 4.5:1 in both themes, tests/ map look specs, a second reviewer in light, dark and glass. From w-look-1226. Evidence: 1366x768 light: six fills, six outlines, a 3px darker right or left edge on each leaf, a shadow on every topic, a glow on the chosen one; text at 30, 20 and 15px; picture topics are 220x220 beside 210x44 leaves, so rows of siblings sit 157 to 377 against 160 to 203; a phone shows them at 55%, leaf text 8px
 - [ ] **L-mindmap-6403** `mindmap` open, S: Map redesign 4, the topic menu says less. Build: Cut, Copy, Duplicate and Copy link fold to one icon row at its head (the menu's own kebabMenu recipe), Look goes (the strip and Format hold it), Stamps moves inside Add; nine rows or fewer, the same words in Find anything. On a phone it opens as the sheet other phone menus use, with the topic's name as its heading. Check: rows, and the topic still in sight at 390. From w-look-1226. Evidence: right-click on a topic: 15 rows at 1366 (a picture topic) and 15 at 390 (13 in MINDMAP_PLAN 12.6), 7 of them with a flyout; on 390x844 the menu is about 270px wide by 735 high, covers the topic it is about and runs from the top bar to the tab bar; the map opens at 1:1 by the owner's decision of 2026-12-21 (whiteboard-groups.js:514), so this is not a fit problem
+- [ ] **L-mindmap-8450** `mindmap` open, S: A map made from a note leaves the note's hashtags out of its title. From roam 1226. Evidence: src/tessellate/api/routes_map_from_notes.py:484; a note 'Zebra protocol kickoff notes. Decide vendor. #work' makes a map titled with the #work in it, shown in Library and Timeline
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important
@@ -214,6 +215,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
+- [ ] **L-general-8450** `general` open, M: A paste over the note limit offers Save as a document instead. From roam 1226. Evidence: capture box, 5.4M character paste: only 'over the 500,000 limit. Shorten it or split it in two.'; documents take far more
 
 ## Owner calls
 
