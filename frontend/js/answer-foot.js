@@ -49,9 +49,19 @@
   //: an answer's sentences came from are listed beside it (answer-sources.js);
   //: the Sources chip holds what else was read.
   const footGroup = (spec) => (spec.key === "sources" ? "sources" : "evidence");
+  //: " and 3 related notes": Evidence alone hid that there was anything to open (a tester, L-chat-8506).
+  function relatedCount(items) {
+    const rows = items.find(({ spec }) => spec.key === "related")?.parts.flatMap((part) => part.items || []) || [];
+    const noun = rows.every((row) => row.kind === "note") ? "note" : "item";
+    return rows.length ? ` and ${rows.length} related ${noun}${rows.length === 1 ? "" : "s"}` : "";
+  }
+  //: A part's own head in plain words: its fold's summary, else its name, never all it holds.
+  function footPartTitle({ spec, parts }) {
+    return (parts[0].querySelector(":scope > summary")?.textContent || answerFootChipLabel(spec, parts).replace(/^ph:\S+ /, "")).trim();
+  }
   function footGroupLabel(key, items, none) {
     //: What was read and backs none of the answer is not its sources.
-    if (key !== "sources") return "ph:list-checks Evidence";
+    if (key !== "sources") return `ph:list-checks Evidence${relatedCount(items)}`;
     return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
   }
   //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).
@@ -141,7 +151,7 @@
       }
       //: The parts' own heads, hidden while the chip stands for one part,
       //: are the title: their words and the search mode the chip leaves out.
-      button.title = items.map(({ parts }) => (parts[0].querySelector(":scope > summary") || parts[0]).textContent.trim()).join(" · ");
+      button.title = items.map(footPartTitle).join(" · ");
       const there = held && key === "sources" && Boolean(scope.querySelector(".chat-sources"));
       const on = !there && open === key;
       button.setAttribute("aria-expanded", String(on));

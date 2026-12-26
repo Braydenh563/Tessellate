@@ -4,6 +4,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
+from datetime import datetime
+from functools import partial
+from typing import Any
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -14,7 +18,7 @@ from tessellate.api.chat_related import MOST
 from tessellate.core import deps
 from tessellate.core.calendar_words import day_said
 from tessellate.core.config import user_now
-from tessellate.core.database import LIKE_ESCAPE, Conversation, Reminder, like_escape
+from tessellate.core.database import LIKE_ESCAPE, Conversation, like_escape
 from tessellate.entry import link_worth
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
@@ -44,33 +48,49 @@ def _related_elsewhere(session: Session, question: str, chat_id: int | None = No
     if not words:
         return []
 
-    # One OR per kind, not one query per (kind, word): a leading wildcard is a full scan of the two widest text columns
-    # in the schema, and six words cost eighteen of them (139.8 ms on 2,000 items of each kind).
-    def _any_word(*columns):
-        return or_(*(col.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) for col in columns for word in words))
-
     found: list[tuple[int, dict]] = []
-
-    def _add(kind: str, ref: int, label: str, text: str, reason: str) -> None:
+    for kind, ref, label, text, reason in [
+        *_documents(session, words), *_chats(session, words, question, chat_id), *_reminders(session, words),
+    ]:
         holds = len(link_worth.held(f"{label} {text}", words))
         if holds * 2 >= len(words):
             found.append((-holds, {"kind": kind, "id": ref, "label": label, "reason": reason}))
+    return [item for _, item in sorted(found, key=lambda pair: pair[0])[:MOST]]
 
+
+#: What each kind brings: (kind, id, what it is called, its text, why it is worth opening).
+_Found = Iterator[tuple[str, int, str, str, str]]
+
+
+def _any_word(words: list[str], *columns: Any) -> Any:
+    """One OR per kind, not one query per (kind, word): a leading wildcard is a full scan of the two widest text columns
+    in the schema, and six words cost eighteen of them (139.8 ms on 2,000 items of each kind)."""
+    return or_(*(col.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE) for col in columns for word in words))
+
+
+def _documents(session: Session, words: list[str]) -> _Found:
     for doc in documents_repo.mentioning_any(session, words, _READ):
-        title = doc.title or "Untitled"
-        _add("document", doc.id, title, doc.content or "", _quoted(doc.content or "", words, title))
-    for chat in chat_pool_repo.chats_matching(session, _any_word(Conversation.title, Conversation.messages), _READ):
-        if chat.id != chat_id and not _asks_only_this(chat, question, words):
-            title = chat.title or "Untitled chat"
-            said = "\n".join(text for text in _turns(chat) if text.strip().lower() != question.strip().lower())
-            _add("chat", chat.id, title, said, _quoted(said, words, title))
-    due = reminder_repo.matching(session, _any_word, _READ)
-    words_of = reminder_texts(session, due)
+        title, text = doc.title or "Untitled", doc.content or ""
+        yield "document", doc.id, title, text, _quoted(text, words, title)
+
+
+def _chats(session: Session, words: list[str], question: str, chat_id: int | None) -> _Found:
+    clause = _any_word(words, Conversation.title, Conversation.messages)
+    for chat in chat_pool_repo.chats_matching(session, clause, _READ):
+        if chat.id == chat_id or _asks_only_this(chat, question, words):
+            continue
+        title = chat.title or "Untitled chat"
+        text = "\n".join(turn for turn in _turns(chat) if turn.strip().lower() != question.strip().lower())
+        yield "chat", chat.id, title, text, _quoted(text, words, title)
+
+
+def _reminders(session: Session, words: list[str]) -> _Found:
+    due = reminder_repo.matching(session, partial(_any_word, words), _READ)
+    said = reminder_texts(session, due)
     for row in due:
         #: One on a private note or document says nothing of its words, so it is not found by them either.
-        if words_of[row.id] == (row.text or ""):
-            _add("reminder", row.id, row.text, "", _when(row))
-    return [item for _, item in sorted(found, key=lambda pair: pair[0])[:MOST]]
+        if said[row.id] == (row.text or ""):
+            yield "reminder", row.id, row.text, "", _when(row.due_at, row.done)
 
 
 def _asked_words(question: str) -> list[str]:
@@ -92,6 +112,6 @@ def _quoted(text: str, words: list[str], title: str) -> str:
     return f"“{line}”" if line else ""
 
 
-def _when(row: Reminder) -> str:
-    due = f"{realise.localised_days(day_said(row.due_at, user_now(deps.get_config())))} at {clock_words.clock_time(row.due_at)}"
-    return f"Done, was due {due}" if row.done else f"Due {due}"
+def _when(due_at: datetime, done: bool) -> str:
+    due = f"{realise.localised_days(day_said(due_at, user_now(deps.get_config())))} at {clock_words.clock_time(due_at)}"
+    return f"Done, was due {due}" if done else f"Due {due}"

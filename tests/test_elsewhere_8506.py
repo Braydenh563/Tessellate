@@ -113,7 +113,7 @@ def test_what_contradicts_comes_first_then_a_reason_then_a_sentence(session):
 
 def test_a_reason_that_names_neither_note_says_which_it_goes_with(session):
     cited, _ = _notebook(session, ("# Bowls\nTrimmed.", "The third workstream"))
-    assert _rows(session, cited) == [("Bowls", "“Kiln plan”: The third workstream")]
+    assert _rows(session, cited) == [("Bowls", "Linked to “Kiln plan”: The third workstream")]
 
 
 def test_the_one_that_speaks_to_the_question_goes_first(session):
@@ -143,7 +143,7 @@ def test_the_answer_brings_them_with_their_reasons(client, session):
     _notebook(session, ("# Clay\nWedge it.", "It has to be dry before anything is lit"))
     out = _asked(client, "what is my kiln plan")
     (event,) = out["related"]
-    assert [(row["label"], row["reason"]) for row in event["items"]] == [("Clay", "“Kiln plan”: It has to be dry before anything is lit")]
+    assert [(row["label"], row["reason"]) for row in event["items"]] == [("Clay", "Linked to “Kiln plan”: It has to be dry before anything is lit")]
 
 
 # --- nothing in the notes: what else holds the words ----------------------------------
@@ -209,6 +209,18 @@ def test_the_page_draws_the_thing_first_and_its_reason_whole_under_it():
         "boxes": 1, "items": 2, "head": "Elsewhere in your notebook", "name": "Elsewhere in your notebook", "opened": [["note", 7]],
         "rows": [[["connection-row-title", "Clay"], ["connection-row-why", "Dry before the kiln is lit"]], [["connection-row-title", "Glaze"]]],
     }
+
+
+def test_the_chip_over_it_says_there_are_related_notes_and_how_many():
+    """A tester took "Evidence" for the quotes alone, and its tooltip ran every row's words together."""
+    got = run(function("answer-foot.js", "relatedCount") + function("answer-foot.js", "footGroupLabel") + function("answer-foot.js", "footPartTitle"),
+              "const answerFootChipLabel = () => 'ph:compass Elsewhere in your notebook';", """
+        const part = (...kinds) => [{ spec: { key: "related", label: () => "ph:compass Elsewhere in your notebook" }, parts: [{ querySelector: () => null, items: kinds.map((kind) => ({ kind })) }] }];
+        const why = { spec: { key: "why" }, parts: [{ querySelector: () => ({ textContent: " Why this answer " }) }] };
+        return [footGroupLabel("evidence", [...part("note", "note"), why]), footGroupLabel("evidence", part("note")), footGroupLabel("evidence", part("note", "document")),
+          footGroupLabel("evidence", [why]), footPartTitle(part("note")[0]), footPartTitle(why)];""")
+    assert got == ["ph:list-checks Evidence and 2 related notes", "ph:list-checks Evidence and 1 related note", "ph:list-checks Evidence and 2 related items",
+                   "ph:list-checks Evidence", "Elsewhere in your notebook", "Why this answer"]
 
 
 def test_a_reason_is_never_cut_and_the_old_chips_are_gone():
