@@ -19,6 +19,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
+- Models: stopping a download no longer leaves an error in the log; the next download goes on from where it stopped.
 - Filing: a note that says someone "shares" or "stocks" something (a recipe, a kitchen, a freezer) is no longer held as being about investing.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
