@@ -161,8 +161,9 @@ ABOUT_APP_BRIEF = (
 GENERAL_BRIEF = (
     "The user asks something general, and none of their notes is about it. "
     "Answer it yourself, from what you know, as a good teacher would: start "
-    "with the answer, explain it plainly, and give one worked example when "
-    "it helps. If you are not sure of a fact, say so. Do not mention the "
+    "with the answer itself, explain it plainly and correctly, and give one "
+    "worked example when it helps. No jokes, no small talk, no question back "
+    "and no emoji. If you are not sure of a fact, say so. Do not mention the "
     "notes or the notebook."
 )
 

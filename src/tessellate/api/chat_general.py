@@ -59,8 +59,13 @@ def settle(question: str, found, notes: list[dict], held: bool, as_of, teaches: 
 
 
 def mode_for(kind: str, mode: str | None, images) -> str | None:  # noqa: ANN001
-    """Small talk and the app's own questions run without thinking, whatever the person's preset; a picture does not."""
-    return presets.CHAT_MODE if kind in (intent.SMALLTALK, intent.ABOUT_APP) and not images else mode
+    """Small talk and the app's own questions run without thinking, whatever the person's preset, and general knowledge
+    does under Normal; a picture does not."""
+    if images:
+        return mode
+    if kind == intent.GENERAL and presets.resolve(mode).id == presets.DEFAULT_MODE:
+        return presets.TEACH_MODE
+    return presets.CHAT_MODE if kind in (intent.SMALLTALK, intent.ABOUT_APP) else mode
 
 
 def may_teach(body, skill=None, use_tools: bool = False) -> bool:  # noqa: ANN001
@@ -89,6 +94,17 @@ def example_ask(session: Session, question: str, history: list[dict] | None) -> 
     if intent.needs_retrieval(intent.classify(last)):
         return last
     return next(iter(chat_recent.own_asks(session)), "What are my latest notes?")
+
+
+def example_facts(session: Session, question: str, history: list[dict] | None) -> str:
+    """For a model: the real asks an example of what it can do is made from. Without them a small one described a note
+    that is not there ("Tuesday Brain Dump"). "" for any other turn."""
+    if not general_ask.asks_example(question) or not (last := general_ask.leans_on(question, history)):
+        return ""
+    if general_ask.is_general(last) and intent.classify(last) == intent.NOTES:
+        return ""  # an example of what was taught
+    asks = "; ".join(f'"{ask}"' for ask in (chat_recent.own_asks(session) or ["What are my latest notes?"])[:3])
+    return f"Give one of these as the example, word for word, and say what they would get back. Never make up a note: {asks}."
 
 
 def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001

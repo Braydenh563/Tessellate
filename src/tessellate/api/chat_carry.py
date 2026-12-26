@@ -7,7 +7,10 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Iterator
+
+from tessellate.ai import presets
 
 CARRY_ON = (
     "Your last answer was cut off. Write only what comes after its last word, starting with the next word. "
@@ -15,6 +18,11 @@ CARRY_ON = (
 )
 #: How much of a stopped answer the model is shown again: its end is what it carries on from.
 _CARRY_CHARS = 6000
+#: How long Normal lets a model think before an answer has begun. Measured 2026-12-26 on a 2B model at 12 tokens a second:
+#: a notes question spent its whole cap thinking, 163 s, and no answer came. A fast machine finishes well inside this.
+THINK_SECONDS = 20.0
+#: A list so a test can set the clock.
+clock = [time.monotonic]
 
 
 def words_so_far(cut: str | None) -> str:
@@ -28,13 +36,28 @@ def words_so_far(cut: str | None) -> str:
     return re.sub(r"\S+$", "", cut) or f"{cut} "
 
 
+def thought_enough(ollama, model: str, messages: list, mode: str | None) -> Iterator[dict]:  # noqa: ANN001
+    """The model's stream, asked again without thinking when Normal's thinking passes `THINK_SECONDS` with no answer begun.
+    Only once: a model that thinks whatever it is told is let run."""
+    started = clock[0]()
+    limited = presets.resolve(mode).id == presets.DEFAULT_MODE
+    stream = ollama.chat_stream(model, messages, mode)
+    for piece in stream:
+        limited = limited and not piece.get("content_delta")
+        if limited and "thinking_delta" in piece and clock[0]() - started > THINK_SECONDS:
+            stream.close()
+            yield from ollama.chat_stream(model, messages, presets.BACKGROUND_MODE)
+            return
+        yield piece
+
+
 def pieces(req, messages: list) -> Iterator[dict]:  # noqa: ANN001
     """The model's stream for this turn; on Continue the words so far come first, and it is asked for the rest."""
     before = words_so_far(req.body.continue_from)
     if before:
         yield {"content_delta": before}
         messages = [*messages, {"role": "assistant", "content": before.strip()[-_CARRY_CHARS:]}, {"role": "user", "content": CARRY_ON}]
-    yield from req.ollama.chat_stream(req.model_manager.chat_model(), messages, req.mode)
+    yield from thought_enough(req.ollama, req.model_manager.chat_model(), messages, req.mode)
 
 
 def heard_once(cut: str | None, said: list[str]) -> str:

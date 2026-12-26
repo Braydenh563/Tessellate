@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import cite_marks, general_ask, librarian, presets, relevance
+from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.openai_client import OpenAICompatClient
+from tessellate.api import chat_carry, chat_general
 from tessellate.search import search_manager
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -205,6 +206,13 @@ def test_small_talk_and_the_apps_own_questions_run_without_thinking(notebook, fa
 # --- thinking off, over the OpenAI dialect ---------------------------------
 
 
+@pytest.mark.parametrize(("asked", "ran"), [("normal", presets.TEACH_MODE), (None, presets.TEACH_MODE), ("quick", "quick"), ("detailed", "detailed")])
+def test_a_taught_turn_thinks_only_when_detailed_was_picked(asked, ran):
+    assert chat_general.mode_for(intent.GENERAL, asked, []) == ran
+    assert chat_general.mode_for(intent.NOTES, asked, []) == asked
+    assert presets.resolve(presets.TEACH_MODE).think is False
+
+
 class _Reply:
     def __init__(self, status: int) -> None:
         self.status_code, self.text = status, ""
@@ -248,3 +256,41 @@ def test_a_greeting_goes_with_the_name_in_it(said, kept):
 def test_a_model_that_says_hello_back_keeps_its_hello(notebook, fake_ollama, monkeypatch):
     monkeypatch.setattr(fake_ollama, "_reply_text", lambda messages: "Hello, Sam. What is on your mind?")
     assert _text(_stream(notebook, "how are you doing today?", use_tools=False)) == "Hello, Sam. What is on your mind?"
+
+
+def test_the_model_is_given_a_real_ask_for_an_example_of_what_it_can_do(notebook, fake_ollama):
+    before = [{"question": "what can you do?", "answer": "I can find your notes."}]
+    notebook.post("/chat/stream", json={"question": "show me an example", "history": before, "use_tools": False})
+    sent = "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
+    assert "Never make up a note" in sent
+    taught = [{"question": "teach me the quadratic equation", "answer": "x squared."}]
+    notebook.post("/chat/stream", json={"question": "show me an example", "history": taught, "use_tools": False})
+    assert "Never make up a note" not in "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
+
+
+class _Thinker:
+    """A provider that thinks one piece a second for `seconds`, then answers."""
+
+    def __init__(self, seconds: int) -> None:
+        self.now, self.seconds, self.modes = 0.0, seconds, []
+
+    def chat_stream(self, _model, _messages, mode=None):
+        self.modes.append(mode)
+        for _ in range(self.seconds if presets.resolve(mode).think is not False else 0):
+            self.now += 1
+            yield {"thinking_delta": "hm "}
+        yield {"content_delta": "Friday."}
+        yield {"stats": {"output_tokens": 1}}
+
+
+@pytest.mark.parametrize(
+    ("mode", "seconds", "asked"),
+    [("normal", 90, ["normal", presets.BACKGROUND_MODE]), ("normal", 10, ["normal"]), ("detailed", 90, ["detailed"])],
+)
+def test_normal_stops_a_long_think_and_answers(monkeypatch, mode, seconds, asked):
+    thinker = _Thinker(seconds)
+    monkeypatch.setattr(chat_carry, "clock", [lambda: thinker.now])
+    pieces = list(chat_carry.thought_enough(thinker, "m", [], mode))
+    assert thinker.modes == asked
+    assert [p["content_delta"] for p in pieces if "content_delta" in p] == ["Friday."]
+    assert thinker.now <= max(seconds if len(asked) == 1 else 0, chat_carry.THINK_SECONDS + 1)
