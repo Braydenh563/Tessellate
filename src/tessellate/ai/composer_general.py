@@ -111,8 +111,40 @@ def _worked(request: Request, today: datetime.date) -> General | None:
 
 
 _FEET = re.compile(r"\b(\d+)\s*(?:ft|foot|feet|')\s*(\d+)(?:\s*(?:inches|inch|\"|in\b(?!\s+(?:cm|m|metres?|meters?|centi\w+)\b)))?", re.I)
-_UNIT_ASK = re.compile(r"^(?:how (?:tall|long|high|big|far|heavy|much) is|whats?|what is|what's|evaluate|calculate|compute|simplify|work out|solve)\s+", re.I)
+_UNIT_ASK = re.compile(r"^(?:how (?:tall|long|high|big|far|heavy|much) is|what is|what's|whats?|evaluate|calculate|compute|simplify|work out|solve)\s+", re.I)
 _BORN = re.compile(r"\bhow old (?:is|are|would|am) .*\bborn (?:on |in )?(?P<when>.+)$", re.I)
+
+
+#: "half a mile", "1 1/2 cups", "three quarters of an hour": a part of a measure, said the way a recipe says it.
+_PARTS = {"half": 0.5, "third": 1 / 3, "quarter": 0.25, "eighth": 0.125}
+_PART_OF = re.compile(r"\b(?:(?P<whole>\d+|one|two|three|four|five) and )?(?P<n>an?|one|two|three) ?-?(?P<part>half|third|quarter|eighth)s?(?: (?:of )?(?:an? )?)|\b(?P<bare>half|quarter)(?: (?:of )?an? )", re.I)
+_FRACTION = re.compile(r"(?<![\d/.])(?:(?P<whole>\d+) )?(?P<over>\d{1,2})/(?P<under>[2-9]|1[0-6])(?![\d/])")
+_COUNTED = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+#: "how many ml in 3/4 cup" is 3/4 cup in ml.
+_HOW_MANY_IN = re.compile(r"^how (?:many|much) (?P<to>[a-z]+) (?:is|are|(?:are |is )?(?:there )?in) (?P<of>.+)$", re.I)
+
+
+def _in_decimals(text: str) -> str:
+    """A measure with its fraction worked out, in the calculator's own order: "0.75 cup in ml"."""
+    def part(m: re.Match) -> str:
+        share = _PARTS[(m["part"] or m["bare"]).lower()] * _COUNTED.get((m["n"] or "a").lower(), 1)
+        whole = (m["whole"] or "0").lower()
+        return f"{int(whole) + share if whole.isdigit() else _COUNTED[whole] + share:.4g} "
+
+    text = _HOW_MANY_IN.sub(r"\g<of> in \g<to>", _UNIT_ASK.sub("", text.strip(" ?.!")))
+    text = _PART_OF.sub(part, text)
+    return _FRACTION.sub(lambda m: f"{int(m['whole'] or 0) + int(m['over']) / int(m['under']):.4g}", text)
+
+
+def _of_a_measure(request: Request, today: datetime.date) -> General | None:
+    """"3/4 cup in ml", "how many grams in half a pound"."""
+    from tessellate.ai import utilities
+
+    plain = _in_decimals(request.text)
+    if plain == request.text.strip(" ?.!") or not re.match(r"[\d.]+ [a-z]+ (?:in|to|into) [a-z]+$", plain, re.I):
+        return None
+    made = utilities.answer(plain)
+    return General(made[0][1], "maths") if made and made[0][0] == "computed" else None
 
 
 def _reread(request: Request, today: datetime.date) -> General | None:
@@ -278,7 +310,7 @@ def _one(request: Request, today: datetime.date) -> General | None:
         return General(made, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
-    for writer in (_piece, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
+    for writer in (_piece, _of_a_measure, _quick, _origin, _idiom, _coded, *_ORDER[request.act], _reread):
         if (made := writer(request, today)) is not None:
             return made
     return None

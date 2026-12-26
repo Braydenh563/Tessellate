@@ -11,7 +11,7 @@ import random
 import re
 from fractions import Fraction
 
-from tessellate.ai import composer_algebra as algebra, composer_known, composer_reference as reference
+from tessellate.ai import composer_algebra as algebra, composer_ideas, composer_known, composer_reference as reference
 from tessellate.ai.composer_algebra import NotAlgebra, Poly, decimal, number, polynomial, said
 from tessellate.ai.composer_request import Request
 
@@ -403,7 +403,7 @@ def practice(topic: str, count: int = 0, seed: str = "") -> str | None:
     low = composer_known.plain(re.sub(r"\b(?:some|a few|my|the|basic|simple|easy)\b", "", topic.lower())).strip()
     rng = random.Random(f"{seed}|{low}")
     count = max(1, min(count or 5, 12))
-    asked = _capitals(low, rng, count) or _sums(low, rng, count) or _gaps(low, count)
+    asked = _capitals(low, rng, count) or _sums(low, rng, count) or _gaps(low, count) or _from_entry(low, count)
     if not asked:
         return None
     rows = "\n".join(f"{i}. {q}" for i, (q, _a) in enumerate(asked, 1))
@@ -465,6 +465,12 @@ def _gaps(low: str, count: int) -> list[tuple[str, str]]:
             gone = max(words, key=len)
             asked.append((re.sub(rf"\b{gone}\b", "_____", line, count=1).replace("_____", "\\_\\_\\_\\_"), gone))
     return asked[:count]
+
+
+def _from_entry(low: str, count: int) -> list[tuple[str, str]]:
+    """What the built-in encyclopedia says of it, as questions."""
+    entry = reference.article(low)
+    return [(q.replace("_____", "\\_\\_\\_\\_"), a) for q, a in composer_ideas.cards_from(entry.title, entry.text)[:count]] if entry else []
 
 
 _EVERYDAY = frozenset("about after again because before being could every there these thing things those through usually which while would other their where known called together different something without between".split())

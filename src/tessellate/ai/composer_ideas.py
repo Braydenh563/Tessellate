@@ -115,7 +115,7 @@ def told(low: str, said: str, seed: str) -> str | None:
 # -- flashcards and a quiz question ----------------------------------------------
 
 
-def _cards_from(title: str, text: str) -> list[tuple[str, str]]:
+def cards_from(title: str, text: str) -> list[tuple[str, str]]:
     """Each sentence's facts as question and answer: what it is, how it began and ended, then a blank for each year and name."""
     made: list[tuple[str, str]] = []
     sentences = re.split(r"(?<=[.!?]) (?=[A-Z])", text.strip())
@@ -149,7 +149,7 @@ def flashcards(low: str, said: str, seed: str) -> str | None:
     if entry is None:
         return None
     wanted = _count(low, 3)
-    cards = _cards_from(entry.title, entry.text)[:wanted]
+    cards = cards_from(entry.title, entry.text)[:wanted]
     if not cards:
         return None
     body = "\n\n".join(f"**Q:** {q}\\\n**A:** {a}" for q, a in cards)

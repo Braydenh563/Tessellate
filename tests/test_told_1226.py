@@ -151,3 +151,33 @@ def test_the_days_of_their_week_are_theirs():
     from tessellate.ai import composer_general
 
     assert composer_general.answer("help me plan my week", TODAY, "") is None and "Sunday" in said("how do i plan my week")
+
+
+def test_a_part_of_a_measure_is_converted():
+    for asked, held in (("what is 3/4 cup in ml", "177"), ("how many ml in 3/4 cup", "177"), ("half a cup in ml", "118"), ("1 1/2 cups in ml", "355"), ("what's half a mile in metres", "804.67"),
+                        ("how many grams in half a pound", "226"), ("three quarters of an hour in minutes", "45")):
+        assert held in said(asked).replace("354.88", "355"), asked
+
+
+def test_how_someone_was_treated_is_heard_for_what_it_was():
+    assert "horrible way" in said("my boss shouted at me in front of everyone") and "thanks" not in said("my boss blamed me for the late report")
+    assert "someone else got the thanks" in said("my manager took credit for my work")
+    assert "bad week" in said("i want to quit my job") and "tomorrow" in said("should i text my ex")
+    assert "don't lend money" in said("how do i say no to a friend who wants to borrow money")
+
+
+def test_the_second_question_is_on_what_the_first_was():
+    from tessellate.ai import composer_general
+
+    assert composer_general.with_its_place("why did it spread so fast", "what actually caused the great fire of london") == "why did the great fire of london spread so fast"
+    assert composer_general.with_its_place("when is it", "what is my dentist appointment") == "when is it"
+
+
+def test_their_and_there_at_the_start():
+    assert said("fix the grammar: there house is bigger then ours and its got more room").startswith("Their house is bigger than ours and it's got more room")
+
+
+def test_cards_on_a_country_come_from_what_is_built_in():
+    from tessellate.ai import composer_maths
+
+    assert "Portugal" in composer_maths.practice("portugal", 3)
