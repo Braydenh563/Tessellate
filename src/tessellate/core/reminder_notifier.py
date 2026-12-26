@@ -390,8 +390,8 @@ class ReminderNotifier:
         """One look: announce what is due, return how long to sleep."""
         now = now or _utcnow().replace(tzinfo=None)
         session = self.session_source()
-        if session is None:
-            return MAX_SLEEP_S
+        if session is None:  # the app is still starting
+            return 1.0
         try:
             if not self.notebook_open(session):
                 return MAX_SLEEP_S

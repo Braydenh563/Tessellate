@@ -175,6 +175,10 @@ def _init_app_state(data_dir: str | Path | None = None) -> None:
     """Build the singletons once. Safe to call twice (later calls no-op),
     so tests can initialise with a temp dir before the app starts."""
     global _config, _db, _ollama, _model_manager, _embeddings
+    #: Asked first, so an early caller fails before the notebook is opened, not with half of this built.
+    for name, held in (("llm_client", _ollama), ("model_manager", _model_manager), ("embeddings", _embeddings)):
+        if held is None:
+            _factory(name)
     if _config is None:
         _config = ConfigManager(data_dir=data_dir)
     if _db is None:

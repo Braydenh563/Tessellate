@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import os
 import stat
+import subprocess
+import sys
 import time
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -302,3 +304,25 @@ def test_done_from_a_notification_completes_without_the_route_query_default(clie
     made = client.post("/reminders", json={"text": "ring", "due_at": "2099-01-01T09:00:00"}).json()
     rn.apply_action(made["id"], "done")
     assert client.get("/reminders").json()[0]["done"] is True
+
+
+def test_a_launcher_that_asks_before_the_app_is_wired_builds_nothing(tmp_path):
+    """The companion asked for the settings at every desktop start before the AI services were wired: the notebook was
+    opened on the window's thread, the rest failed, and the first reminder check failed with it (Windows runner, 2026-12-26)."""
+    code = (
+        "from tessellate.core import deps, desk_companion\n"
+        "desk_companion.enabled()\n"
+        "assert deps.peek_db() is None and deps.peek_config() is None\n"
+        "try:\n    deps.get_config()\nexcept RuntimeError:\n    pass\n"
+        "assert deps.peek_db() is None and deps.peek_config() is None\n"
+    )
+    env = {**os.environ, "TESSELLATE_DATA_DIR": str(tmp_path), "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert not list(tmp_path.glob("*.db"))
+
+
+def test_the_first_check_waits_for_the_app_a_second_at_a_time(tmp_path):
+    """Half a minute asleep because the app was still starting is a reminder half a minute late."""
+    notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "notify-send", session_source=lambda: None)
+    assert notifier.tick() <= 1.0

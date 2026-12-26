@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import urllib.request
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 PINS = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "data" / "llama_server.json"
@@ -37,38 +38,49 @@ def get(url: str):  # noqa: ANN201
     return urllib.request.urlopen(asked, timeout=120)  # noqa: S310 - https, both hosts named above
 
 
-def chosen(releases: list[dict]) -> dict:
-    """The newest release with every platform's file: the one marked latest can hold a pointer to a nightly and no program."""
+def chosen(releases: Iterable[dict]) -> dict[str, tuple[str, dict]]:
+    """Each platform's file from the newest release that holds one, as (tag, file). Read newest first and no further than
+    it must be: the release marked latest can hold no program, and Intel Macs were dropped after some older one."""
+    found: dict[str, tuple[str, dict]] = {}
     for release in releases:
-        names = {a["name"] for a in release["assets"]}
-        if all(f"llama-{release['tag_name']}-bin-{ending}" in names for ending in FILES.values()):
-            return release
-    seen = "; ".join(f"{r['tag_name']}: {', '.join(sorted(a['name'] for a in r['assets']))}" for r in releases[:3])
-    raise SystemExit(f"None of {len(releases)} releases has every file. {seen}")
+        files = {a["name"]: a for a in release["assets"]}
+        for platform, ending in FILES.items():
+            held = files.get(f"llama-{release['tag_name']}-bin-{ending}")
+            if held and platform not in found:
+                found[platform] = (release["tag_name"], held)
+        if len(found) == len(FILES):
+            return found
+    raise SystemExit(f"No release read holds a file for: {', '.join(p for p in FILES if p not in found)}")
+
+
+def listed(tag: str = "") -> Iterator[dict]:
+    if tag:
+        with get(f"{API}/tags/{tag}") as r:
+            yield json.load(r)
+    for page in range(1, 0 if tag else 11):  # GitHub lists the newest thousand
+        with get(f"{API}?per_page=100&page={page}") as r:
+            yield from json.load(r)
+
+
+def hashed(tag: str, file: dict, platform: str) -> dict:
+    """The file fetched whole: its hash and size here must be the ones GitHub publishes."""
+    digest, size = hashlib.sha256(), 0
+    with get(file["browser_download_url"]) as r:
+        while chunk := r.read(1 << 20):
+            digest.update(chunk)
+            size += len(chunk)
+    if file.get("digest") != f"sha256:{digest.hexdigest()}" or size != file["size"]:
+        raise SystemExit(f"{file['name']}: hashed {digest.hexdigest()} over {size} bytes, GitHub says {file.get('digest')} over {file['size']}")
+    return {
+        "version": tag, "url": file["browser_download_url"], "sha256": digest.hexdigest(), "size": size,
+        "unpack": "zip" if file["name"].endswith(".zip") else "tar",
+        "binary": "llama-server.exe" if platform.startswith("windows") else "llama-server",
+    }
 
 
 def pins(tag: str = "") -> dict:
-    with get(API + (f"/tags/{tag}" if tag else "?per_page=40")) as r:
-        found = json.load(r)
-    release = chosen([found] if tag else found)
-    tag, files = release["tag_name"], {a["name"]: a for a in release["assets"]}
-    assets = {}
-    for platform, ending in FILES.items():
-        name = f"llama-{tag}-bin-{ending}"
-        digest, size = hashlib.sha256(), 0
-        with get(files[name]["browser_download_url"]) as r:
-            while chunk := r.read(1 << 20):
-                digest.update(chunk)
-                size += len(chunk)
-        said = files[name].get("digest") or ""
-        if said != f"sha256:{digest.hexdigest()}" or size != files[name]["size"]:
-            raise SystemExit(f"{name}: hashed {digest.hexdigest()} over {size} bytes, GitHub says {said} over {files[name]['size']}")
-        assets[platform] = {
-            "url": files[name]["browser_download_url"], "sha256": digest.hexdigest(), "size": size,
-            "unpack": "zip" if name.endswith(".zip") else "tar",
-            "binary": "llama-server.exe" if platform.startswith("windows") else "llama-server",
-        }
-    return {"version": tag, "source": "ggml-org/llama.cpp", "licence": "MIT", "assets": assets}
+    files = chosen(listed(tag))
+    return {"source": "ggml-org/llama.cpp", "licence": "MIT", "assets": {p: hashed(*files[p], p) for p in FILES}}
 
 
 def main() -> None:

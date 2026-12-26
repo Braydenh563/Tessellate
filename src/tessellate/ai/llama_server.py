@@ -82,7 +82,7 @@ def _entry(path: Path) -> dict | None:
         return None
     if unpack not in {"file", "tar", "zip"} or not _NAME.match(binary):
         return None
-    return {"url": url, "sha256": sha, "size": size, "unpack": unpack, "binary": binary, "version": str(data.get("version", ""))[:40]}
+    return {"url": url, "sha256": sha, "size": size, "unpack": unpack, "binary": binary, "version": str(entry.get("version") or data.get("version", ""))[:40]}
 
 
 def pin() -> dict | None:
@@ -101,6 +101,32 @@ def _wanted(name: str, binary: str) -> bool:
     return name == binary or name.endswith((".dll", ".dylib", ".metal")) or ".so" in name
 
 
+def _kept(names: list[str], program: str, binary: str) -> list[str]:
+    """The program and the libraries that stand beside it in the archive."""
+    beside = (PurePosixPath(n) for n in names if PurePosixPath(n).parent == PurePosixPath(program).parent)
+    return [str(p) for p in beside if _NAME.match(p.name) and _wanted(p.name, binary)]
+
+
+def _unpack_archive(kind: str, fetched: Path, binary: str, fresh: Path) -> None:
+    """The program's own folder in the archive, its wanted files only, up to `MAX_UNPACKED` bytes in all."""
+    archive = tarfile.open(fetched) if kind == "tar" else zipfile.ZipFile(fetched)
+    with archive:
+        #: A tar's library names are links to one file; `extractfile` follows a link inside the archive only.
+        names = [m.name for m in archive.getmembers() if m.isfile() or m.issym()] if kind == "tar" else archive.namelist()
+        program = next((n for n in names if PurePosixPath(n).name == binary), None)
+        if program is None:
+            raise EngineError(f"{binary} is not in the download.")
+        left = MAX_UNPACKED
+        for name in _kept(names, program, binary):
+            inside = PurePosixPath(name)
+            with archive.extractfile(name) if kind == "tar" else archive.open(name) as held, (fresh / inside.name).open("wb") as out:
+                while chunk := held.read(1024 * 1024):
+                    left -= len(chunk)
+                    if left < 0:
+                        raise EngineError("The download unpacks to far more than it should. Nothing was kept.")
+                    out.write(chunk)
+
+
 def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
     """Keep the program and the libraries beside it, flat, never a path from inside the archive."""
     #: Under another name until it is all there: half a program with the right name read as downloaded.
@@ -110,24 +136,7 @@ def _unpack(kind: str, fetched: Path, binary: str, bin_dir: Path) -> None:
     if kind == "file":
         shutil.copyfile(fetched, fresh / binary)
     else:
-        archive = tarfile.open(fetched) if kind == "tar" else zipfile.ZipFile(fetched)
-        with archive:
-            #: A tar's library names are links to one file; `extractfile` follows a link inside the archive only.
-            names = [m.name for m in archive.getmembers() if m.isfile() or m.issym()] if kind == "tar" else archive.namelist()
-            program = next((n for n in names if PurePosixPath(n).name == binary), None)
-            if program is None:
-                raise EngineError(f"{binary} is not in the download.")
-            left = MAX_UNPACKED
-            for name in names:
-                inside = PurePosixPath(name)
-                if inside.parent != PurePosixPath(program).parent or not (_NAME.match(inside.name) and _wanted(inside.name, binary)):
-                    continue
-                with archive.extractfile(name) if kind == "tar" else archive.open(name) as held, (fresh / inside.name).open("wb") as out:
-                    while chunk := held.read(1024 * 1024):
-                        left -= len(chunk)
-                        if left < 0:
-                            raise EngineError("The download unpacks to far more than it should. Nothing was kept.")
-                        out.write(chunk)
+        _unpack_archive(kind, fetched, binary, fresh)
     (fresh / binary).chmod(0o755)
     shutil.rmtree(bin_dir, ignore_errors=True)
     fresh.replace(bin_dir)

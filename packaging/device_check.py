@@ -585,31 +585,48 @@ def check_packaged_mcp() -> str:
 # ---- Windows, from source ----------------------------------------------------
 
 
-def splash_process(status: Path) -> subprocess.Popen:
+def splash_process(status: Path, *more: str) -> subprocess.Popen:
     script = str(ROOT / "scripts" / "splash.ps1")
-    return subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-StatusFile", str(status)])
+    return subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-StatusFile", str(status), *more])
 
 
-def press(hwnd: int, name: str) -> None:
-    """The corner button of this name in a WinForms window, pressed: a real click where it is drawn."""
+def taskbar_ids() -> list[str]:
+    """Every taskbar button's automation id and name: the id carries the program's own taskbar id."""
+    script = (
+        "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $a = [System.Windows.Automation.AutomationElement];"
+        "$bar = $a::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.PropertyCondition($a::ClassNameProperty, 'Shell_TrayWnd')));"
+        "$bar.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) |"
+        " ForEach-Object { $_.Current.AutomationId + ' ' + $_.Current.Name } | Where-Object { $_.Trim() }"
+    )
+    done = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, timeout=60)
+    return done.stdout.splitlines()
+
+
+def children(hwnd: int) -> list[tuple[int, str]]:
+    """The visible controls inside a window, with what each says."""
     import ctypes
     from ctypes import wintypes
 
     u = user32()
-    held: list[int] = []
-    strip = (rect_of(hwnd)[3] - rect_of(hwnd)[1]) // 8
+    found: list[tuple[int, str]] = []
 
     def each(child, _):  # noqa: ANN001
-        text = ctypes.create_unicode_buffer(64)
-        u.GetWindowTextW(child, text, 64)
-        # The corner buttons are labels, as a failed row's mark with the same sign is: these stand on the window's top strip.
-        if text.value == name and u.IsWindowVisible(child) and rect_of(child)[1] - rect_of(hwnd)[1] < strip:
-            held.append(child)
+        text = ctypes.create_unicode_buffer(4096)
+        u.GetWindowTextW(child, text, 4096)
+        if u.IsWindowVisible(child):
+            found.append((child, text.value))
         return True
 
-    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-    u.EnumChildWindows(hwnd, proto(each), 0)
-    need(len(held) == 1, f"{len(held)} buttons say {name!r}")
+    u.EnumChildWindows(hwnd, ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(each), 0)
+    return found
+
+
+def press(hwnd: int, name: str) -> None:
+    """The button of this name in the splash, pressed: a real click where it is drawn."""
+    u = user32()
+    # The buttons are labels, and so is a failed row's mark, which has the Close button's sign: the topmost is the button.
+    held = sorted((c for c, says in children(hwnd) if says == name), key=lambda c: rect_of(c)[1])
+    need(held, f"nothing in the splash says {name!r}: {[says for _, says in children(hwnd) if says]}")
     left, top, right, bottom = rect_of(held[0])
     u.SetForegroundWindow(hwnd)
     u.SetCursorPos((left + right) // 2, (top + bottom) // 2)
@@ -618,10 +635,12 @@ def press(hwnd: int, name: str) -> None:
 
 
 def check_splash() -> str:
-    """scripts/splash.ps1: it draws, keeps one size, shows a failure, its Minimise and Close work, and it leaves on __done__."""
+    """scripts/splash.ps1: draws at one size, its buttons work, it wears the app's taskbar id, shows a failure, leaves on __done__."""
     status = Path(tempfile.mkdtemp()) / "status.txt"
     status.write_text("1|5|Checking Python|3.13|active\n", encoding="utf-8")
-    proc = splash_process(status)
+    log = status.with_name("launcher.log")
+    log.write_text("the log's own line\n", encoding="utf-8")
+    proc = splash_process(status, "-LogPath", str(log))
 
     def splash():  # noqa: ANN202
         return [w for w in windows_of(pid=proc.pid) if w[3][2] - w[3][0] > 200]
@@ -634,6 +653,13 @@ def check_splash() -> str:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
         second = splash()[0]
+        press(second[0], "Details")
+        time.sleep(1)
+        said = [says for _, says in children(second[0])]
+        need("Hide details" in said and any("the log's own line" in s for s in said), f"Details did not show the log: {said}")
+        shot(f"splash-details-{system_dpi()}", second[3])
+        ids = taskbar_ids()
+        need(any("memorymap.desktop.app.1" in i for i in ids), f"the splash is not under the app's own taskbar id: {ids}")
         status.write_text("__done__\n", encoding="utf-8")
         wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on __done__")
         status.write_text("2|5|Installing|no network|failed\n", encoding="utf-8")
@@ -654,7 +680,7 @@ def check_splash() -> str:
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
         wide = round(520 * system_dpi() / 96)
         need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
-        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; Minimise and Close pressed, left on __done__"
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
@@ -802,9 +828,11 @@ def check_overlay_looks() -> str:
                 mine = u.FindWindowW(host.CLASS_NAME, None)
                 r = rect_of(mine)
                 sizes[f"{look} x{scale}"] = (r[2] - r[0], r[3] - r[1])
-                need(min(r[2] - r[0], r[3] - r[1]) > 60 and r[0] >= 0 and r[1] >= 0 and r[2] <= screen[0] and r[3] <= screen[1], f"{look} {scale}: window {r}")
+                need(min(r[2] - r[0], r[3] - r[1]) > 60, f"{look} {scale}: window {r}")
                 drawn = drawn_on_screen(mine, runner.hide, runner.show)
                 need(drawn[0] > r[0] and drawn[1] > r[1] and drawn[2] < r[2], f"{look} {scale}: drawn {drawn} is cut by its window {r}")
+                # The window's empty strip under the feet may pass the screen's edge; the figure may not.
+                need(drawn[0] >= 0 and drawn[1] >= 0 and drawn[2] <= screen[0] and drawn[3] < screen[1], f"{look} {scale}: drawn {drawn} leaves the screen")
                 shot(f"look-{look}-{scale}-{SCALE_DPI}", r)
             finally:
                 runner.stop()
@@ -1192,7 +1220,7 @@ def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
             ask = signed_in(port)
             with sync_playwright() as play:
                 browser = wait_for(lambda: attached(play, cdp), 60, "the web view's debugging port")
-                page = wait_for(lambda: next((p for c in browser.contexts for p in c.pages if f":{port}" in p.url), None), 60, "the app's page")
+                page = wait_for(lambda: app_page(browser, port), 60, "the app's page")
                 sign_in(page)
                 yield window, page, ask
         finally:
@@ -1213,6 +1241,18 @@ def attached(play, cdp: int):  # noqa: ANN001, ANN201
         return play.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp}")
     except Exception:  # noqa: BLE001 - not listening yet
         return None
+
+
+def app_page(browser, port: int):  # noqa: ANN001, ANN201
+    """The window's page once it has left the loading page. Asked in the page: a page's address is only told while one is waited on."""
+    for page in [p for c in browser.contexts for p in c.pages]:
+        try:
+            page.wait_for_timeout(200)
+            if page.evaluate("() => location.port") == str(port):
+                return page
+        except Exception:  # noqa: BLE001 - it moved on while it was asked
+            continue
+    return None
 
 
 def open_card(page) -> None:  # noqa: ANN001

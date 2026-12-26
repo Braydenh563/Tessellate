@@ -9,6 +9,7 @@ import sys
 import tarfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -225,8 +226,8 @@ def test_the_routes_report_and_refuse_plainly(ai_client, served):
     assert stopped["running"] is False
 
 
-def test_the_pinned_release_is_the_newest_that_holds_every_platforms_file() -> None:
-    """The release GitHub calls latest held one text file naming a nightly (2026-12-26): it is passed over."""
+def test_each_platform_is_pinned_to_the_newest_release_that_holds_its_file() -> None:
+    """The release GitHub calls latest held one text file, and the newest programs none for Intel Macs (2026-12-26)."""
     import runpy
 
     script = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "pin_llama_server.py"))
@@ -234,9 +235,10 @@ def test_the_pinned_release_is_the_newest_that_holds_every_platforms_file() -> N
     def release(tag: str, endings: list[str]) -> dict:
         return {"tag_name": tag, "assets": [{"name": f"llama-{tag}-bin-{e}"} for e in endings]}
 
-    every = list(script["FILES"].values())
+    files = script["FILES"]
     pointer = {"tag_name": "v1.2.0", "assets": [{"name": "nightly-tag.txt"}]}
-    listed = [pointer, release("b3", every[1:]), release("b2", every), release("b1", every)]
-    assert script["chosen"](listed)["tag_name"] == "b2"
-    with pytest.raises(SystemExit, match="v1.2.0: nightly-tag.txt"):
-        script["chosen"]([pointer])
+    newest = release("b3", [e for p, e in files.items() if p != "macos-x86_64"])
+    found = script["chosen"]([pointer, newest, release("b2", list(files.values())), release("b1", list(files.values()))])
+    assert {p: tag for p, (tag, _) in found.items()} == {p: "b2" if p == "macos-x86_64" else "b3" for p in files}
+    with pytest.raises(SystemExit, match="macos-x86_64"):
+        script["chosen"]([pointer, newest])

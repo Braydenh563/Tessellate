@@ -504,7 +504,8 @@ GAPS_TOPICS.extend([
         "body": (
             "Needle is the package Tool calling without Ollama (about 36 MB, in Settings, Packages).\n"
             "- It is a small model that picks and fills the app's tools, with no model server.\n"
-            "- It runs tools; it does not write replies."
+            "- It runs tools; it does not write replies.\n"
+            "- On Windows, Setup offers it too."
         ),
         "badge": {"label": "Packages", "section": "extras"},
     },

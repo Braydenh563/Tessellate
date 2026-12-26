@@ -15,12 +15,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
 - Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
+- Desktop app: a reminder due as the app starts is announced at once. The first check always failed, and the next came half a minute later; the notebook is also no longer opened on the window's own thread.
 - Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
-- Desktop companion: it stretches in about as many hours of a day as the table says (7 to 9 in 12, not all 12).
-- Docker: the host's own browser now gets every control kept for the computer the app runs on (offline lock, web search, installs, restores, a PIN), only through the loopback-published port; publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
-- Docker: Make a link for another app (and its Undo) now works from the host's own browser.
-- Capture: line numbers now sit on their lines' baselines.
-- Lock screen over the network: "Install the certificate" now sits level with its '?' button.
+- Windows Setup: Needle, the small model that runs the app's tools without Ollama, is a third unticked choice (about 36 MB, no Python needed).
+- Windows, from source: every line of the launcher's log says when it was written.
+- Model bench: a local engine's file sizes show again; the line that drew them called something that was gone.
 - Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.

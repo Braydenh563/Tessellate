@@ -199,7 +199,7 @@ end;
 
 { Custom wizard page: optional package selection.
 
-  Two checkboxes, both unticked. Search by meaning is not one of them: it
+  Three checkboxes, all unticked. Search by meaning is not one of them: it
   comes with the app. The page appears between the Task selection
   page and the Ready to Install page, matching the Inno Setup wizard flow.
 
@@ -210,6 +210,7 @@ var
   ExtrasPage: TWizardPage;
   ChkVoice: TNewCheckBox;
   ChkDocuments: TNewCheckBox;
+  ChkNeedle: TNewCheckBox;
 
 function HasPythonCore(RootKey: Integer): Boolean;
 { PEP 514: every python.org and Microsoft Store Python registers itself
@@ -249,8 +250,8 @@ begin
   if HavePython then
     PageNote := 'Pick the extra features to download now.'
   else
-    PageNote := 'Python was not found, and these downloads need it. Install'
-      + ' it from python.org first, or add these later.';
+    PageNote := 'Python was not found, and the first two downloads need it.'
+      + ' Install it from python.org first, or add them later.';
   ExtrasPage := CreateCustomPage(
     wpSelectTasks,
     'Optional packages',
@@ -274,7 +275,7 @@ begin
   Lbl.WordWrap := True;
   Lbl.Caption := 'All of these are optional. The app works without them,'
     + ' and each can be installed or removed at any time from inside the app.'
-    + ' Downloading them needs Python from python.org on this computer.';
+    + ' The first two need Python from python.org on this computer.';
   Y := Lbl.Top + Lbl.Height + ScaleY(16);
 
   { Voice notes }
@@ -318,6 +319,29 @@ begin
   Lbl.WordWrap := True;
   Lbl.Caption := 'Import PDFs (scanned ones too), Word files and slides as'
     + ' notes, and export documents to Word.';
+  Y := Lbl.Top + Lbl.Height + ScaleY(12);
+
+  { Needle (L-general-740): fetched by the app itself, pinned and checked, so
+    it needs no Python and adds nothing to an installer nobody ticks it in. }
+  ChkNeedle := TNewCheckBox.Create(ExtrasPage);
+  ChkNeedle.Parent := ExtrasPage.Surface;
+  ChkNeedle.Left := 0;
+  ChkNeedle.Top := Y;
+  ChkNeedle.Width := ExtrasPage.SurfaceWidth;
+  ChkNeedle.Height := ScaleY(17);
+  ChkNeedle.Caption := 'Needle, tools without Ollama (about 36 MB)';
+  ChkNeedle.Checked := False;
+  Y := Y + ScaleY(20);
+
+  Lbl := TNewStaticText.Create(ExtrasPage);
+  Lbl.Parent := ExtrasPage.Surface;
+  Lbl.Left := ScaleX(20);
+  Lbl.Top := Y;
+  Lbl.Width := ExtrasPage.SurfaceWidth - ScaleX(20);
+  Lbl.AutoSize := True;
+  Lbl.WordWrap := True;
+  Lbl.Caption := 'A small model that makes notes, sets reminders and searches'
+    + ' for you. It works offline once it is here.';
 end;
 
 function GetSelectedExtras(Param: String): String;
@@ -343,6 +367,8 @@ begin
     owner, 2026-09-24). Word files are written in the browser now. }
   if ChkDocuments.Checked then
     Packages := Packages + 'documents,pdfpages,';
+  if ChkNeedle.Checked then
+    Packages := Packages + 'needle,';
   { Strip trailing comma }
   if Length(Packages) > 0 then
     Packages := Copy(Packages, 1, Length(Packages) - 1);
