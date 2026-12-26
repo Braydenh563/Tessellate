@@ -12,12 +12,12 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | chat | 0 | 47 | 0 | 1 | 15 | 47 |
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
-| mindmap | 0 | 6 | 2 | 0 | 7 | 8 |
+| mindmap | 0 | 5 | 2 | 0 | 7 | 7 |
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 245 | 7 | 3 | 89 | 252 |
+| all | 0 | 244 | 7 | 3 | 89 | 251 |
 
 ## Dispatch
 
@@ -105,7 +105,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-mindmap-6652** `mindmap` open, S: Phone: a map opens at 55 to 59 per cent, words 8px tall. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 390x844, 5 topics; the folded count is about 22px tall on screen there, under 24
 - [ ] **L-mindmap-6653** `mindmap` open, M: A 250-topic map fits at 10 per cent whatever the look, words 1.4px. From L-mindmap-6600 remainder, 2026-12-26. Evidence: 1440x900, map 1882x6253: open such a map with its branches folded, or centred on the root at a readable zoom
 - [ ] **L-mindmap-6654** `mindmap` open, M: New maps grow both ways from the centre by default. From L-mindmap-6600 remainder, 2026-12-26. Evidence: to the right only a 100-topic map is 1863x2579; both sides halves the height; an owner's choice, as it changes what a new map looks like
-- [ ] **L-mindmap-7250** `mindmap` open, M: Suggested topics cannot be added by touch or mouse: give the ghost layer an Add button beside its Enter key. From w-devicechecks Chromium touch 390x844, 2026-12-26. Evidence: frontend/js/whiteboard-map.js:1441: two ghosts 201x46 px, a tap only toggles aria-pressed, no Add control; only Enter adds
 
 ## ui-modernisation
 - [ ] **L-ui-modernisation-3060** `ui-modernisation` open, L: One sheet per component: move .select-opener, .icon-only, .chip and .dock each into its last sheet, then into @layer components, a component a time with computed styles compared. From design system pass 2026-12-22. Evidence: 736 class and property pairs are set in 2 or more sheets, 211 in 3 or more; the worst are .active and .ghost background in 12, .icon-only in 10, .select-opener height in 10; 80 uses of !important

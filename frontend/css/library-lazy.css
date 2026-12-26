@@ -13696,6 +13696,20 @@ input[type="color"].wb-mixed {
   font-size: var(--text-sm);
 }
 
+.wb-ghost-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.wb-ghost-acts > button {
+  min-height: var(--target-min);
+}
+
 .wb-ghost-from:empty {
   display: none;
 }

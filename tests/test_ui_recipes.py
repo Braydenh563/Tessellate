@@ -6551,7 +6551,7 @@ def test_ghost_topics_are_one_lazy_layer_with_four_keys():
     body = js[js.index("function wbMapBranchPicker(") :]
     body = body[: body.index("\n}\n")]
     assert "pickerDialog(" not in body
-    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts"):
+    for needle in ('"Tab"', '"Enter"', '"Escape"', "is-taken", "wb-ghosts", "wb-ghost-acts", 'smallButton("Add all"', 'smallButton("Drop"'):
         assert needle in body, needle
     lazy = (ROOT / "frontend" / "css" / "library-lazy.css").read_text(encoding="utf-8")
     assert ".wb-ghosts {" in lazy and ".wb-ghost.is-taken {" in lazy

@@ -1049,7 +1049,7 @@ TAIL_TOPICS.extend(
                 "- Topics from a recording for one topic per transcript line, or let the local AI propose a map from notes you pick.\n"
                 "- Add, Branches from my notes… finds up to five children, each saying which note it came from.\n"
                 "- On a topic that is one of your notes, Add, Expand from my notes… offers its headings and linked notes (no model needed).\n"
-                "- Suggestions appear faded: Tab takes one, Enter adds the taken ones, Escape drops them, and {keys:undo} takes them back.\n"
+                "- Suggestions appear faded: tap or Tab takes one, Add or Enter adds them, Drop or Escape drops them.\n"
                 "## Export\n- Export as OPML, FreeMind, XMind, Markdown, Mermaid, text or a picture.\n"
                 "- Or write it as a document with the Board menu's Write map as a document: branches become headings.\n"
                 "- One branch alone: a topic's Export menu, Copy this branch as an outline (Markdown, ready to paste) or Export this branch… (a picture or PDF of it).\n"
