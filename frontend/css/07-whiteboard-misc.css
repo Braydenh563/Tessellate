@@ -10312,12 +10312,7 @@ li:has(> .check-row) + li:has(> .check-row) > .check-row {
   min-height: 1.2em;
   margin-bottom: var(--space-2);
 }
-/* The answer to a typed question sits on the same inset as the count above it, never against the card's edge. */
-.finder-answer {
-  margin: 0;
-  padding: 0 var(--card-pad-x) var(--space-2);
-  align-items: baseline;
-}
+
 .finder-results {
   /* `min-height: 0`, or this flex child refuses to shrink below its content
      and the card's ceiling does nothing. `flex: 1` so the list, not the card,
@@ -10503,14 +10498,6 @@ body .chip.item-label,
 .entry-meta .chip.item-label {
   border-radius: var(--radius-pill);
 }
-/* The prompt before anything is typed. It is a hint, not a hero: the same
-   `.empty-state` component as everywhere else, but it sits inside a list that
-   is already the size it is going to be, so it does not need the component's
-   full 2rem block. */
-.finder-results .empty-state {
-  padding: var(--space-6) var(--space-4);
-}
-
 .notif-panel,
 .note-picker-panel,
 .card.agent-monitor,
@@ -10519,10 +10506,6 @@ body .chip.item-label,
   border-radius: var(--radius);
   padding: var(--panel-pad);
   border-color: var(--glass-border);
-}
-.finder-results .empty-state p {
-  max-width: 34rem;
-  margin-inline: auto;
 }
 @media (max-width: 599.98px) {
   .finder-card {
