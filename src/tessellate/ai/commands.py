@@ -1318,6 +1318,25 @@ def _filed_notes(session: Session, filed: str) -> tuple | None:
     return None
 
 
+def _search_subject(session: Session, tools, about: str) -> dict:  # noqa: ANN001  # the module, imported late by the caller
+    """The search for `about`; a subject's name no note says is searched as its unit codes (L-chat-3670)."""
+    from tessellate.ai import glossary
+    from tessellate.repo import chat_pool as chat_pool_repo
+
+    def search(query: str) -> dict:
+        return tools.execute_tool(session, "search_notes", {"query": query, "limit": 8})
+
+    result = search(about)
+    if result.get("notes") and result.get("search_mode") != "recent":
+        return result
+    codes = glossary.units_asked(about, glossary.learn_units(chat_pool_repo.live_texts(session)))
+    hits = [r for r in map(search, codes.split()) if r.get("notes") and r.get("search_mode") != "recent"]
+    if not hits:
+        return result
+    notes = list({n["id"]: n for r in hits for n in r["notes"]}.values())
+    return {**hits[0], "notes": notes[:8], "found": len(notes)}
+
+
 def _plan_read(session: Session, parsed: dict) -> dict:
     """Find or open: run the agent's own search and hand back its tool event."""
     from tessellate.ai import cards, tool_say, tools
@@ -1334,7 +1353,7 @@ def _plan_read(session: Session, parsed: dict) -> dict:
         name, args, result, line = listed
     else:
         about = parsed["about"]
-        result = tools.execute_tool(session, "search_notes", {"query": about, "limit": 8})
+        result = _search_subject(session, tools, about)
         if "error" in result or not result.get("notes"):
             return {"line": f"I found no note about “{about}”.", "missed": True}
         if parsed["intent"] == "open":

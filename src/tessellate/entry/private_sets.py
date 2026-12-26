@@ -4,8 +4,8 @@ none of them is. Every way out of a document already honours a private one, so n
 
 from __future__ import annotations
 
-import importlib
 import json
+from collections.abc import Callable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -15,8 +15,12 @@ from tessellate.core.database import Document
 from tessellate.repo import study as repo
 
 
-def _switch(session: Session, document: Document, private: bool) -> None:
-    importlib.import_module("tessellate.entry.private_space").switch(session, document, private)
+def _not_loaded(session: Session, document: Document, private: bool) -> None:
+    raise RuntimeError("entry/private_space.py has not been imported, so a saved set cannot follow its note")
+
+
+#: Makes a document private or ordinary. `entry/private_space.py` sets it on import (an import back would be a cycle).
+switch: Callable[[Session, Document, bool], None] = _not_loaded
 
 
 def shut(session: Session, entry_id: int, text: str | None) -> None:
@@ -24,7 +28,7 @@ def shut(session: Session, entry_id: int, text: str | None) -> None:
     for document in list(repo.marked_rows(session, live_only=False)):
         record = repo.record_of(document.properties)
         if record and not document.is_private and repo.came_from(record, document.content, entry_id, text):
-            _switch(session, document, True)
+            switch(session, document, True)
 
 
 def reopen(session: Session, entry_id: int, text: str, key: bytes) -> None:
@@ -36,4 +40,4 @@ def reopen(session: Session, entry_id: int, text: str, key: bytes) -> None:
         except (crypto.DecryptionError, json.JSONDecodeError, TypeError):
             continue
         if record and repo.came_from(record, content, entry_id, text) and repo.all_open(session, record.get("notes") or []):
-            _switch(session, document, False)
+            switch(session, document, False)

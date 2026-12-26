@@ -144,23 +144,49 @@ _SUBJECTS: dict[str, tuple[str, ...]] = {
     "HIST": ("history",), "ENGG": ("engineering",), "DATA": ("data science",),
 }
 _UNIT_CODE = re.compile(r"\b([A-Z]{3,4})(\d{4})\b")
+#: A known prefix, joined to its number or not: "ACC2100", "ACC-2100", "acc 2100" (never "XYZ 2100").
+_KNOWN_CODE = re.compile(rf"\b({'|'.join(sorted(_SUBJECTS, key=len, reverse=True))})([ -]?)(\d{{4}})\b", re.I)
+#: Prefixes that are also words: only in capitals, and never a year apart from them ("law 2023", "LAW 1984").
+_ALSO_WORDS = frozenset({"LAW", "LAWS", "MATH", "DATA", "INFO", "FIN", "COMP", "HIST", "CHEM", "ECON"})
+
+
+def _codes_in(text: str) -> list[tuple[str, str]]:
+    """(code, as written) for each known unit code in `text`: ("ACC2100", "ACC-2100")."""
+    found = []
+    for letters, sep, digits in _KNOWN_CODE.findall(text or ""):
+        upper = letters.upper()
+        if upper in _ALSO_WORDS and (letters != upper or (sep and digits[:2] in ("19", "20"))):
+            continue
+        found.append((upper + digits, upper + sep + digits))
+    return found
+
+
+def _bare(code: str) -> str:
+    return code.replace(" ", "").replace("-", "")
 
 
 def learn_units(texts: Iterable[str]) -> dict[str, list[str]]:
-    """{subject word: [unit codes the notes hold for it]}."""
-    out: dict[str, set[str]] = {}
+    """{subject word: [unit codes the notes hold for it, each as the notes write it]}, so every reader
+    downstream matches the note's own words. The most used spelling of a code comes first."""
+    seen: dict[str, int] = {}
     for text in texts:
-        for letters, digits in _UNIT_CODE.findall(text or ""):
-            for word in _SUBJECTS.get(letters, ()):
-                out.setdefault(word, set()).add(letters + digits)
-    return {word: sorted(codes) for word, codes in out.items()}
+        for _code, written in _codes_in(text):
+            seen[written] = seen.get(written, 0) + 1
+    out: dict[str, list[str]] = {}
+    for written in sorted(seen, key=lambda w: (_bare(w), -seen[w], w)):
+        for word in _SUBJECTS[re.match("[A-Z]+", written).group()]:
+            out.setdefault(word, []).append(written)
+    return out
 
 
 def unit_stand_ins(texts: list[str], units: dict[str, list[str]]) -> dict[str, str]:
     """{subject word: its code} where the notes hold exactly one code for it and never say the word,
     so a question that names the subject can be read as naming the code."""
     said = "\n".join(texts).lower()
-    return {w: codes[0] for w, codes in units.items() if len(codes) == 1 and not re.search(rf"\b{re.escape(w)}\b", said)}
+    return {
+        w: codes[0] for w, codes in units.items()
+        if len({_bare(c) for c in codes}) == 1 and not re.search(rf"\b{re.escape(w)}\b", said)
+    }
 
 
 def as_unit_code(question: str, only: dict[str, str]) -> str:
@@ -199,7 +225,8 @@ def _unit_meant(question: str, units: dict[str, list[str]]) -> tuple[str, list[s
 
 def units_asked(question: str, units: dict[str, list[str]]) -> str:
     """The unit codes a question names, by code or by subject word, space-joined."""
-    return " ".join(dict.fromkeys([*("".join(c) for c in _UNIT_CODE.findall(question.upper())), *_unit_meant(question, units)[1]]))
+    typed = ["".join(c) for c in _UNIT_CODE.findall(question.upper())] + [written for _code, written in _codes_in(question)]
+    return " ".join(dict.fromkeys([*typed, *_unit_meant(question, units)[1]]))
 
 
 def named_unit(text: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:

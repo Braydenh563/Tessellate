@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import act_registry, activity, glossary, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
 from tessellate.core import shortcut_keys, clock
 from tessellate.repo import chat_pool as chat_pool_repo
-from tessellate.core.calendar_words import day_said, localised_days
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY, day_said, localised_days
 
 log = logging.getLogger(__name__)
 
@@ -650,7 +650,7 @@ _ASKING = re.compile(r"^(?:(?:can|could|would) you |please |pls )+|(?:\s+(?:plea
 _LISTED = re.compile(r"^(?:list|show me) .+ (?:stuff|things)$", re.I)
 #: A time, not a subject: "tomorrow morning", "the 3rd", "next Friday".
 _WHEN = re.compile(r"^(?:(?:this|next|last|the) )?(?:today|tonight|tomorrow|yesterday|morning|afternoon|evening|night|week(?:end)?|month|year|"
-                   r"(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|"
+                   rf"{WEEKDAY_ANY}|{MONTH_ALT_LOWER}|"
                    r"\d{1,2}(?:st|nd|rd|th)?)(?: (?:morning|afternoon|evening|night|\d{1,2}(?:st|nd|rd|th)?))?$", re.I)
 _ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording", "reminder")
 _ABOUT_SHOWN = 4

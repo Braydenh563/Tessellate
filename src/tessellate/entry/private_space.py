@@ -37,7 +37,7 @@ from tessellate.core.database import (
     unseal_row,
 )
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import private_board, private_log
+from tessellate.entry import private_board, private_log, private_sets
 from tessellate.repo import conversations as conversations_repo
 
 #: The note's Private switch, locked on inside a private space.
@@ -558,3 +558,4 @@ def leave_private_space(session: Session, obj: Entry | Document, *, keep_private
 
 
 database.JOIN_SEALER = seal_if_private_space
+private_sets.switch = switch
