@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 44 | 0 | 1 | 15 | 44 |
+| chat | 0 | 43 | 0 | 1 | 15 | 43 |
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 92 | 4 | 2 | 18 | 96 |
-| all | 0 | 245 | 7 | 3 | 89 | 252 |
+| all | 0 | 244 | 7 | 3 | 89 | 251 |
 
 ## Dispatch
 
@@ -73,7 +73,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7736** `chat` open, S: A sum answered by a model says the notes state it. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is 15% of 240?' with a model: '36 ... Both the notes and the data directly state this', though no note says it. Check: a worked-out answer is said with no claim about notes
 - [ ] **L-chat-7737** `chat` open, S: Guide: What is a board? is answered from the PDF drop topic. From w-realmodel-1226, Qwen2.5-7B Q4_K_M run of tests/test_chat_model_evals.py 2026-12-26. Evidence: 'What is a board?' in the Guide with a model answers 'Board asks once. Where: A board, drop a PDF, or the Image button', the topic on dropping a PDF, not what a board is. Look at which help topic is picked
 - [ ] **L-chat-7738** `chat` open, S: With a model on, a question about your own notes that counts or prices something loses the note. From w-realmodel-1226, running app on Qwen2.5-7B Q4_K_M, keyword search, 2026-12-26. Evidence: ai/relevance.py _said wants over half the question's words in the note, and day, until, week, since and cost count as words: 'how much did the plumber cost' (note: 85 pounds) and 'how many days until the dentist' (note: 2027-01-21) kept 0 notes and were answered as general knowledge. tests/test_engine_routing_1114.py (dentist case) fails on it. Meaning search not checked.
-- [ ] **L-chat-7910** `chat` open, S: A question reopened from Ask's history does not say whether it was answered from the notes or the app. From w-onebox-1226. Evidence: ask-history.js:260 draws only 'asked <time>'; ask_turns has no column for the source, Chat keeps it in the turn's record
 - [ ] **L-chat-7911** `chat` open, S: Chat's and Ask's own copy still says only the notes can be asked; w-chatquality has the greeting and that copy. From w-onebox-1226. Evidence: surfaces/chat.html placeholder 'Ask your notes anything', the no-model line 'Chat answers from your notes'; the Guide's box says 'Ask about the app or your notes'
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
 - [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only

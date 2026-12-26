@@ -216,6 +216,12 @@ class _Seen:
         return replace(choice, used=self.used()).other
 
 
+def kept_mode(req: _StreamRequest, prepared: dict) -> str:
+    """The search mode an Ask box turn is saved with: "app" when the app's help answered and no note did (L-chat-7910)."""
+    app = APP in req.drew or (req.choice is not None and req.choice.used == APP)
+    return "app" if app and not prepared["raw_results"] else prepared["search_mode"]
+
+
 def _labelled(req: _StreamRequest, said: Iterator[str]) -> Iterator[str]:
     seen = _Seen(req)
     #: "Which model are you using" is answered from the settings, by the app: the notes its search found are not its

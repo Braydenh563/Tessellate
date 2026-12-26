@@ -257,7 +257,10 @@
     //: A remembered turn says *when* rather than *what by*: the model that
     //: answered it may not even be installed any more. The tooltip carries the
     //: same fact spelled out, since the chip is ellipsised.
-    setAnsweredBy(`asked ${relativeTime(turn.created_at)}`, `Asked ${relativeTime(turn.created_at)}`);
+    //: And from where (L-chat-7910): the app's own help marks its turns "app"; a turn with notes under it read them.
+    const from = turn.search_mode === "app" ? "From the app, " : turn.raw_results?.length ? "From your notes, " : "";
+    const when = relativeTime(turn.created_at);
+    setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
     $("search-mode").textContent = SEARCH_MODE_LABELS[turn.search_mode] || turn.search_mode;
     document.querySelector(".chat-half:last-child")?.classList.remove("hidden");
     $("chat-results").classList.remove("hidden");
