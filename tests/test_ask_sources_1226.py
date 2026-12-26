@@ -170,3 +170,9 @@ def test_sentences_are_one_tab_stop_with_arrows_and_say_their_source():
     code = SOURCE.read_text()
     for needed in ('"aria-describedby"', '"aria-expanded"', "ArrowDown", "announce(", "isCollapsed"):
         assert needed in code, needed
+
+
+def test_the_cards_under_an_answer_are_not_its_sentences():
+    """A checklist card's head and boxes were read as nine sentences, and one "has no source in your notes"."""
+    skips = SOURCE.read_text().split("const SENTENCE_SKIPS = ")[1].split(";")[0]
+    assert ".reply-panel" in skips

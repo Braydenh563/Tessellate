@@ -76,7 +76,8 @@
     });
   }
 
-  //: The page that is open: `{ id, page, body }`, so a tick or a new note redraws it where it stands.
+  //: The page that is open: `{ id, page, body }`, so a tick or a new note redraws it where it stands. `seen` is each part's
+  //: rows as first drawn, `touched` those ticked or unticked here, `just` the last of them, `shown` the parts unfolded.
   let entityRoom = null;
 
   async function openEntityPage(id) {
@@ -116,7 +117,7 @@
         const body = document.createElement("div");
         body.className = "inbox-body room";
         body.tabIndex = -1;
-        entityRoom = { id: page.id, page, body };
+        entityRoom = { id: page.id, page, body, seen: null, touched: new Set(), shown: new Set(), just: null };
         entityDrawRoom();
         card.append(entityAddLine(page), body);
       },
@@ -134,18 +135,48 @@
     return line[0].toUpperCase() + line.slice(1);
   }
 
-  /** The page read again and redrawn in place, at the row it was scrolled to. */
-  async function entityRoomAgain() {
+  /** The page read again and redrawn in place. The row last ticked stays under the pointer and keeps the focus. `added` is
+   *  a note just written here: it alone joins "New today", which otherwise stays as it was opened. */
+  async function entityRoomAgain(added = null) {
     const room = entityRoom;
     if (!room) return;
     const page = await apiJson(`/entities/${room.id}`, { silent: true }).catch(() => null);
     if (!page || entityRoom !== room) return;
+    const fresh = (page.new || []).filter((item) => item.id === added && !room.page.new.some((old) => old.id === added && old.kind === item.kind));
+    Object.assign(page, { since: room.page.since || page.since, new: [...room.page.new, ...fresh] });
     room.page = page;
     const at = room.body.scrollTop;
+    const was = room.body.querySelector(".is-just");
+    const top = was?.getBoundingClientRect().top;
+    const focused = was?.contains(document.activeElement);
     entityDrawRoom();
     room.body.scrollTop = at;
+    const now = room.body.querySelector(".is-just");
+    if (now && top !== undefined) room.body.scrollTop += now.getBoundingClientRect().top - top;
+    if (focused) now?.querySelector("input")?.focus({ preventScroll: true });
     const sub = room.body.closest(".sheet-card")?.querySelector(".sheet-sub");
     if (sub) sub.textContent = entityFacts(page);
+  }
+
+  const entityKey = (part, item) => (part === "promises" || item.kind === "promise" ? `promise:${item.id}` : item.kind === "reminder" ? `reminder:${item.id}` : `task:${item.entry_id}:${item.line}:${item.text}`);
+
+  //: **A tick changes a row, it does not move it** (d-30: the rows closed up and a double press ticked two). Each part keeps
+  //: the rows it opened with, in their order, until the page is next opened; only what is new to the page is added.
+  //: Answers `{ open, promises, done }`, each `[{ key, item, done }]`.
+  function entityLayout(page) {
+    const parts = { open: page.open_items || [], promises: page.parts.promises.items, done: page.done_lately || [] };
+    const now = Object.fromEntries(Object.entries(parts).map(([part, items]) => [part, new Map(items.map((item) => [entityKey(part, item), item]))]));
+    const seen = (entityRoom.seen ||= { open: new Map(), promises: new Map(), done: new Map() });
+    for (const [part, items] of Object.entries(now)) {
+      for (const [key, item] of items) {
+        if (seen[part].has(key) || !Object.values(seen).some((other) => other.has(key))) seen[part].set(key, item);
+      }
+    }
+    const open = (key) => now.open.has(key) || now.promises.has(key);
+    //: One neither open, done lately nor ticked here has been deleted.
+    const kept = (key) => open(key) || now.done.has(key) || entityRoom.touched.has(key);
+    const rows = (part) => [...seen[part]].filter(([key]) => part === "done" || kept(key)).map(([key, item]) => ({ key, item, done: !open(key) }));
+    return { open: rows("open"), promises: rows("promises"), done: rows("done") };
   }
 
   function entityDrawRoom() {
@@ -162,6 +193,8 @@
     });
     const people = entityPeople(page);
     const others = page.related.filter((other) => other.kind !== "person");
+    const layout = entityLayout(page);
+    const unticked = (rows) => rows.filter((row) => !row.done).length;
     const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
 
     const main = document.createElement("div");
@@ -169,9 +202,9 @@
     main.append(
       ...(page.shared ? [entityShared(page)] : []),
       ...entityNew(page),
-      ...entitySection("Open items", entityOpenRows(page)),
-      ...entityDone(page),
-      ...entitySection("Promises", parts.promises.items.map(entityPromiseRow), parts.promises.total),
+      ...entitySection("Open items", layout.open.map(entityOpenRow), unticked(layout.open)),
+      ...entityDone(layout.done),
+      ...entitySection("Promises", layout.promises.map(entityPromiseRow), parts.promises.total),
       ...entitySection("Questions", parts.questions.items.map((q) => entityNoteButton(q.entry_id, q.display, `Asked in ${noteNamePlain(q.note_title) || "Untitled note"}`, q.text)), parts.questions.total),
       ...entitySection("Mentioned in", page.mentions.map(entityMentionRow), page.notes),
       //: B4: what its notes say about it, each claim cited to its note, and
@@ -217,7 +250,8 @@
     const h = document.createElement("h3");
     h.className = "entity-section-title";
     h.textContent = title;
-    if (total > 1) {
+    //: A part with rows ticked in it says how many are left, one or none included.
+    if (total > 1 || (rows.length > 1 && total !== rows.length)) {
       const count = document.createElement("span");
       count.className = "muted room-count";
       count.textContent = String(total);
@@ -225,13 +259,14 @@
     }
     section.append(h, ...rows);
     const shown = folded ? 0 : first;
-    //: One more row than fits is drawn, not hidden behind a button that says so.
-    if (folded || rows.length > shown + 1) {
+    //: One more row than fits is drawn, not hidden behind a button that says so. A part once unfolded stays so.
+    if ((folded || rows.length > shown + 1) && !entityRoom.shown.has(title)) {
       const hidden = rows.slice(shown);
       for (const row of hidden) row.hidden = true;
       const words = folded ? "Show" : total > rows.length ? `Show the newest ${rows.length}` : `Show all ${rows.length}`;
       const more = smallButton(`ph:caret-down ${words}`, `${words} under ${title}`, () => {
         for (const row of hidden) row.hidden = false;
+        entityRoom.shown.add(title);
         section.classList.remove("room-folded");
         more.remove();
         (hidden[0].querySelector("button, input") || hidden[0]).focus();
@@ -317,7 +352,7 @@
         else {
           pushEntryCreateUndo(done.saved, `Added a note about ${page.name}`);
           refreshEntries([done.saved.id]).catch(() => {});
-          await entityRoomAgain();
+          await entityRoomAgain(done.saved.id);
         }
       } catch (error) {
         toast(error.message, true);
@@ -397,16 +432,6 @@
     return row;
   }
 
-  //: The tasks in its notes, the reminders on them, and every other reminder that says its name: soonest first, then the
-  //: ones with no day. A finished one is not something open.
-  function entityOpenRows(page) {
-    const items = page.open_items || [];
-    const have = new Set(items.map((item) => item.reminder_id ?? (item.kind === "reminder" ? item.id : null)));
-    const named = page.parts.reminders.items.filter((r) => !r.done && !have.has(r.id)).map((r) => ({ kind: "reminder", id: r.id, text: r.title, due_at: r.at }));
-    const day = (item) => (item.due_at ? parseServerTime(item.due_at).getTime() : Infinity);
-    return [...items, ...named].sort((a, b) => day(a) - day(b)).map(entityOpenRow);
-  }
-
   //: Ticked here as it is on Tasks and Reminders, by the same two calls, so its Undo is the same too.
   //: Those calls redraw their own lists and know nothing of this page, so the act they put on the stack redraws it too.
   async function entityTick(item, box) {
@@ -437,32 +462,35 @@
   }
 
   //: A task says the note it is in; one with a day says that first, and whether it has gone.
-  function entityOpenRow(item) {
+  function entityOpenRow({ key, item, done }) {
     const due = item.due_at && parseServerTime(item.due_at);
     const when = due && `${due < new Date() ? "Was due" : "Due"} ${entityWhen(due)}`;
     const where = item.kind === "task" ? `in ${noteNamePlain(item.title) || "Untitled note"}` : "reminder";
     const row = entityNoteButton(item.entry_id, item.text, when ? `${when}, ${where}` : where[0].toUpperCase() + where.slice(1), item.kind === "task" ? item.text : "", item.kind === "reminder" ? item.id : null);
-    return entityTicked(row, `Done: ${item.text}`, (box) => entityTick(item, box), due && due < new Date());
+    return entityTicked(row, key, `Done: ${item.text}`, done, (box) => entityTick(item, box), !done && due && due < new Date());
   }
 
   //: What was finished lately, folded to one line, each with its box ticked so it can be unticked.
-  function entityDone(page) {
-    if (!page.done_lately?.length) return [];
+  function entityDone(rows) {
+    if (!rows.length) return [];
     const fold = document.createElement("details");
     fold.className = "entity-section room-done";
     fold.open = Boolean(entityRoom.doneOpen);
     fold.addEventListener("toggle", () => entityRoom && (entityRoom.doneOpen = fold.open));
     const line = document.createElement("summary");
-    line.className = "entity-section-title";
-    line.textContent = `Done lately ${page.done_lately.length}`;
-    fold.append(line, ...page.done_lately.map(entityDoneRow));
+    //: `fold-summary`: the app's one disclosure, not the browser's triangle on a filled bar (m-04).
+    line.className = "entity-section-title fold-summary";
+    const still = rows.filter((row) => row.done).length;
+    line.textContent = still ? `Done lately ${still}` : "Done lately";
+    fold.append(line, ...rows.map(entityDoneRow));
     return [fold];
   }
 
-  function entityDoneRow(item) {
+  function entityDoneRow({ key, item, done }) {
     const what = item.kind === "task" ? `in ${noteNamePlain(item.title) || "Untitled note"}` : item.kind;
     const row = entityNoteButton(item.entry_id, item.text, what[0].toUpperCase() + what.slice(1), item.kind === "task" ? item.text : "", item.kind === "reminder" ? item.id : null);
-    return entityTicked(row, `Not done: ${item.text}`, (box) => (item.kind === "promise" ? entitySettle(item, "open", box) : entityTick(item, box)), false, true);
+    const tick = (box) => (item.kind === "promise" ? entitySettle(item, box.checked ? "done" : "open", box) : entityTick(item, box));
+    return entityTicked(row, key, `Not done: ${item.text}`, done, tick, false, false);
   }
 
   /** A promise marked done or open again from the page, with the toast's way back. */
@@ -481,22 +509,32 @@
     }
   }
 
-  function entityTicked(row, label, onTick, late = false, done = false) {
+  //: `strike`: a row ticked where it stands is struck through; in "Done lately" all are done, so none is.
+  function entityTicked(row, key, label, done, onTick, late = false, strike = true) {
     const words = document.createElement("div");
     words.className = "room-words";
     words.append(...row.childNodes);
     if (late) words.querySelector(".entity-row-sub")?.classList.add("is-late");
     row.classList.add("room-tick");
-    row.append(listCheck(done, label, onTick), words);
+    row.classList.toggle("is-done", strike && done);
+    row.classList.toggle("is-just", entityRoom.just === key);
+    row.append(listCheck(done, label, (box) => {
+      entityRoom.just = key;
+      entityRoom.touched.add(key);
+      //: Said on the row before the notice arrives: toast-place.js keeps clear of it.
+      for (const other of entityRoom.body.querySelectorAll(".is-just")) other.classList.remove("is-just");
+      row.classList.add("is-just");
+      onTick(box);
+    }), words);
     return row;
   }
 
-  function entityPromiseRow(promise) {
+  function entityPromiseRow({ key, item: promise, done }) {
     const said = promise.said[promise.said.length - 1];
     const due = promise.due && `${promise.overdue ? "was due" : "due"} ${entityWhen(promise.due)}`;
     const who = promise.side === "mine" ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
     const row = entityNoteButton(said.entry_id, promise.what, [who, due, promise.state === "quiet" && "gone quiet"].filter(Boolean).join(", "), said.quote);
-    return entityTicked(row, `Done: ${promise.what}`, (box) => entitySettle(promise, "done", box), promise.overdue);
+    return entityTicked(row, key, `Done: ${promise.what}`, done, (box) => entitySettle(promise, box.checked ? "done" : "open", box), !done && promise.overdue);
   }
 
   //: A claim opens its note with the sentence marked; its line says the note

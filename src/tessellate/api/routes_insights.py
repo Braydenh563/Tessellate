@@ -22,6 +22,7 @@ from tessellate.ai import (
     address,
     backend_hint,
     composer_compose,
+    done_jobs,
     greeting_compose,
     greeting_fact,
     greeting_reply,
@@ -550,6 +551,9 @@ class InsightVerdict(BaseModel):
     text: str = Field(default="", max_length=2000)
     note_ids: list[int] = Field(default_factory=list, max_length=200)
     slots: dict = Field(default_factory=dict)
+    #: Undo of Done: the plan is open again, with the fact it was confirmed as.
+    undo: bool = False
+    confirmed_id: int | None = None
 
 
 @router.post("/confirm", status_code=201)
@@ -581,12 +585,11 @@ def dismiss_insight(body: InsightVerdict, session: Session = Depends(get_session
 
 @router.post("/done", status_code=201)
 def done_insight(body: InsightVerdict, session: Session = Depends(get_session)) -> dict:
-    """Done: a plan line is finished. Its confirmed fact is removed and it,
-    with its variants, is not shown again (INBOX 1412)."""
-    from tessellate.ai import insights
+    """Done: a plan line is finished, here and everywhere it shows; `undo` opens it again (INBOX 1412, L-general-8403)."""
+    from tessellate.ai import insight_done
 
     try:
-        result = insights.done(session, body.model_dump())
+        result = insight_done.done(session, body.model_dump())
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     session.commit()
@@ -797,11 +800,11 @@ def _digest_notes(session: Session) -> list[dict]:
     # the one place a private note's row still reached the model.
     entries = insights_repo.shared_since(session, cutoff, limit=30)
     category_names = manager.bulk_category_names(session, entries)
-    zone = now.tzinfo
+    zone, marked = now.tzinfo, done_jobs.Marked(session)
     time_words = manager.entry_dates_bulk(session, [e.id for e in entries])
     return [
         {
-            "content": e.content,
+            "content": done_jobs.said(e.content or "", marked.quotes(e.id, e.content or "")),
             "category": category_names.get(e.category_id, manager.UNCATEGORISED),
             "written": _written_label(e.created_at, zone),
             "dates": [

@@ -184,9 +184,7 @@ tabFirstRead.take = (name, ask) => {
 };
 
 //: Only on a change of tab: a note page stands over the tab it was opened from.
-const leaveNotePage = (name) => {
-  if (name !== prefs.get("activeTab", null) && typeof notePageClose !== "undefined") notePageClose?.();
-};
+const leaveNotePage = (name) => name !== prefs.get("activeTab", null) && typeof notePageClose == "function" && notePageClose();
 
 //: A tab whose code did not arrive says so once, and nothing below calls into it.
 const tabCodeArrived = async (lazy, arrival) => !lazy || (await ensureModule(lazy)) || (arrival?.end(), lazyLoadFailed(), false);

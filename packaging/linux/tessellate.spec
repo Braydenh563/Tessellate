@@ -53,6 +53,11 @@ import bundled_engine  # noqa: E402
 
 ENGINE = bundled_engine.collect(REPO_ROOT)
 
+# The public holidays' names (see the Windows spec's HOLIDAY_FILES).
+from PyInstaller.utils.hooks import collect_data_files  # noqa: E402
+
+HOLIDAY_FILES = collect_data_files("holidays")
+
 
 def _app_modules():
     found = []
@@ -186,6 +191,7 @@ a = Analysis(
         # reads them at import from beside the module).
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
         *ENGINE.datas,
+        *HOLIDAY_FILES,
     ],
     hiddenimports=[
         # uvicorn picks its event loop / protocol implementations at

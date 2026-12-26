@@ -41,7 +41,7 @@ def test_z64_an_app_tool_answer_carries_no_search_footer(client, session, clock,
 
     said = _post(client, question)
     assert said.strip(), question
-    assert composer_digest_sentences.PHRASES["meaning_off"] not in said, said
+    assert "meaning is off" not in said, said
     assert composer_digest_sentences.PHRASES["meaning_loading"] not in said, said
 
 

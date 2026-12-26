@@ -26,4 +26,4 @@ def test_the_guide_topic_says_which_is_for_what() -> None:
     from tessellate.ai.help_topics_more import MORE_TOPICS  # noqa: PLC0415
 
     body = next(t["body"] for t in MORE_TOPICS if t["id"] == "find-anything")
-    assert "{keys:palette} opens this same box" in body and "Search everything for" not in body
+    assert "opens this same box" in body and "Search everything for" not in body

@@ -151,7 +151,8 @@
   // --- the sentences of the drawn answer ----------------------------------------------------------------------
 
   const SENTENCE_BLOCKS = "p, li, td, th, blockquote, dd, h1, h2, h3, h4, h5, h6";
-  const SENTENCE_SKIPS = "pre, .answer-citation, .typing-dots, .typing-label, .answer-figure, .code-bar, .answer-inline-source";
+  //: The cards under an answer are not its sentences: their heads and boxes were counted, and one "had no source".
+  const SENTENCE_SKIPS = "pre, .answer-citation, .typing-dots, .typing-label, .answer-figure, .code-bar, .answer-inline-source, .reply-panel";
   //: What keeps its own action inside a sentence: its text is read with the sentence but never wrapped.
   const SENTENCE_KEEPS = "a, button, label, input, summary";
 
@@ -319,7 +320,7 @@
     if (Kit.isItemRow(g) || g.kind === "board" || g.kind === "map") return void Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line });
     //: Opening a source after asking teaches the search, as it did from the chips this list replaced.
     if (state.question) {
-      apiJson("/learned/corrections", { method: "POST", silent: true, body: JSON.stringify({ kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }) }).catch(() => {});
+      tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question: state.question, entry_id: g.note_id } }).catch(() => {});
     }
     const lit = li.querySelector(".answer-source-line.is-lit") || li.querySelector(".answer-source-line");
     //: The words without the quote marks, so they are found in the note.

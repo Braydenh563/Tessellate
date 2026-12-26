@@ -108,7 +108,6 @@ _BASE = {
     "told_self": ("the same note adds:",),
     "drift_woven": "though no later note says how that went",
     "meaning_loading": "The search by meaning is still loading, so this read your words only; ask again in a few seconds.",
-    "meaning_off": "Search by meaning is off, so this read your words only; turn it on in Settings, Search and index.",
     "landed": ("{opening}, and you're {landed}.", "{opening}. For now you're {landed}."),
     #: A landing that is already a sentence ("you picked token-based
     #: retrieval", "we have not decided"): "you're" in front garbled it.
@@ -647,6 +646,8 @@ class _Out:
     insights: list[dict] = field(default_factory=list)
     #: Said by theme (INBOX 1310).
     framed: bool = False
+    #: Told as one short piece (`composer_piece`): no line after it says only that the subject keeps coming up.
+    piece: bool = False
     #: The insight a woven overview keeps in reserve (INBOX 1743): (line, row).
     spare: tuple = ()
     threads: list = field(default_factory=list)  # the page's thread chips (L-chat-58): {label, note_ids}

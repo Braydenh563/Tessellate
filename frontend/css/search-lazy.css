@@ -203,3 +203,26 @@
   max-width: 34rem;
   margin-inline: auto;
 }
+
+/* A phone has no room for a title beside its chip and date: a long one takes the line, and a second, so the words that
+   matched are in view (m-12). */
+@media (max-width: 599.98px) {
+  .finder-row-head {
+    flex-wrap: wrap;
+    row-gap: var(--space-1);
+  }
+
+  .finder-row-title {
+    display: flex;
+    align-items: baseline;
+    white-space: normal;
+
+    & > .ph-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      min-width: 0;
+      overflow: hidden;
+    }
+  }
+}

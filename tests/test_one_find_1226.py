@@ -217,3 +217,14 @@ def test_a_dated_row_reads_its_date_from_the_record_and_not_the_index(client, se
     hits = {hit["kind"]: hit for hit in client.get("/search?q=quokka").json()["hits"]}
     assert hits["reminder"]["due"].startswith("2098-12-25T10:00:00") and hits["reminder"]["written"] == "2098-12-25"
     assert hits["goal"]["due"] == hits["goal"]["written"] == "2098-11-01"
+
+
+def test_words_that_are_an_act_have_no_page_of_their_own():
+    act = [cmd("Remind you: Dentist", 0, told=True, group="Do it")]
+    assert "room" not in titles(order("remind me friday 9 dentist", act, [note(1)]))
+    assert "room" in titles(order("friday dentist", [], [note(1)])), "a name with no act still has one"
+
+
+def test_a_kept_name_typed_in_full_is_not_quoted():
+    source = (JS / "find-box.js").read_text(encoding="utf-8")
+    assert "Everything about ${kept || `“${q}”`}" in source, "quotes mark words nobody keeps a page of"

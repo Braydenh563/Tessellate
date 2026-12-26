@@ -13,7 +13,6 @@ not a co-mention.
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -21,9 +20,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import rooms
-from tessellate.ai.study import note_title
-from tessellate.core import clock, task_line
+from tessellate.ai import room_items, rooms
+from tessellate.core import clock
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
 from tessellate.api import bounds
@@ -114,11 +112,6 @@ def open_room(body: RoomIn, session: Session = Depends(get_session)) -> dict:
     return {**_row(entity, len(note_ids)), "made": made}
 
 
-def _title(content: str) -> str:
-    """What a note is called beside a line of its own: cut at a word, never in one."""
-    return note_title(content, size=60) or "Untitled note"
-
-
 def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
     """The newest notes saying the name, each with its sentence and the hit's offsets."""
     mentions = []
@@ -135,7 +128,7 @@ def _mention_rows(notes: dict, names: people_names.Names) -> list[dict]:
             {
                 "kind": "note",
                 "id": entry.id,
-                "title": _title(content),
+                "title": room_items.note_name(content),
                 "context": context,
                 "hit_start": start,
                 "hit_end": end,
@@ -166,7 +159,7 @@ def entity_page(
     entity = _live(session, entity_id)
     visible = _visible_ids(session)
     holds, says = rooms.reader(session, entity)
-    note_ids = sorted((set(entities_repo.note_ids_naming(session, entity.id)) | rooms.saying(session, holds, says)) & visible)
+    note_ids = rooms.note_ids(session, entity, holds, says, visible)
     parts = rooms.gather(session, entity, set(note_ids), holds, says)
     if not note_ids and not any(part["total"] for part in parts.values()):
         # The list hides an entity no visible note names; so does its page. The
@@ -194,7 +187,7 @@ def entity_page(
         "mentions": mentions,
         "related": related_rows(session, entity, note_ids),
         "dates": dates,
-        "open_items": _open_items(session, entity, notes, names),
+        "open_items": room_items.open_items(session, entity, notes, names, parts),
         "done_lately": _done_lately(session, entity, notes, names, says, parts),
         "timeline": _timeline(notes),
         "links": _linked_notes(session, notes, visible),
@@ -220,39 +213,12 @@ def unmake_room(entity_id: int, session: Session = Depends(get_session), setting
     rooms.forget_looks(settings, entity_id)
 
 
-#: WORLD_CLASS B4: what makes the page a person's or a project's.
-PAGE_OPEN_ITEMS = 30
 #: "Done lately": how long ago is lately, and how many of them the page shows.
 DONE_DAYS = 14
 DONE_SHOWN = 5
 PAGE_MONTHS = 24
 PAGE_MONTH_NOTES = 3
 PAGE_LINKS = 12
-#: A markdown task line, the shape the editor writes (`entry/meetings.py`).
-_TASK = re.compile(task_line.head() + r"[ \t]*(.*)$")
-
-
-def _names_line(line: str, names: people_names.Names) -> bool:
-    """Whether a line says one of the names, or `@` and its first word (the
-    app's way of naming the owner of a task: "Sam Lee" is written `@Sam`)."""
-    if names.first(line):
-        return True
-    return any(m.casefold() in names.firsts for m in re.findall(r"(?<![\w@])@([A-Za-z][\w.'-]{0,39})", line))
-
-
-def _open_items(session: Session, entity: Entity, notes: dict, names: people_names.Names) -> list[dict]:
-    """The unticked tasks in its notes and the reminders on them, not finished.
-    A person's page keeps only the task lines and reminders that name them: a meeting note
-    that names Sam holds ten tasks, and two are Sam's; a project's notes are
-    about the project, so every open task in them is the project's."""
-    only_named = entity.kind == "person"
-    items = _open_tasks(notes, names, only_named)
-    items += [
-        {"kind": "reminder", "id": r.id, "entry_id": r.entry_id, "text": r.text, "due_at": r.due_at.isoformat()}
-        for r in _dated(items, reminders_repo.open_on_notes(session, list(notes)))
-        if not only_named or _names_line(r.text, names)
-    ]
-    return items[:PAGE_OPEN_ITEMS]
 
 
 def _done_lately(session: Session, entity: Entity, notes: dict, names: people_names.Names, says: rooms.Reads, parts: dict) -> list[dict]:
@@ -261,7 +227,7 @@ def _done_lately(session: Session, entity: Entity, notes: dict, names: people_na
     only_named = entity.kind == "person"
     since = clock.aware_utc(clock.utc()) - timedelta(days=DONE_DAYS)
     fresh = {i: e for i, e in notes.items() if e.updated_at and clock.aware_utc(e.updated_at) >= since}
-    items = [{**t, "at": clock.aware_utc(fresh[t["entry_id"]].updated_at).isoformat()} for t in _open_tasks(fresh, names, only_named, done=True)]
+    items = [{**t, "at": clock.aware_utc(fresh[t["entry_id"]].updated_at).isoformat()} for t in room_items.tasks(fresh, names, only_named, done=True)]
     items += _rung_lately(session, notes, names, only_named, parts["reminders"]["items"], items, since)
     items += rooms.promises_kept(session, says, entity.name if only_named else None, since)
     return sorted(items, key=lambda item: item["at"], reverse=True)[:DONE_SHOWN]
@@ -275,7 +241,7 @@ def _rung_lately(
     rung = [
         {"kind": "reminder", "id": r.id, "entry_id": r.entry_id, "text": r.text, "at": clock.aware_utc(r.done_at).isoformat()}
         for r in reminders_repo.done_on_notes(session, list(notes), since)
-        if (r.entry_id, task_lines.shown(r.text).casefold()) not in said and (not only_named or _names_line(r.text, names))
+        if (r.entry_id, task_lines.shown(r.text).casefold()) not in said and (not only_named or room_items.names_line(r.text, names))
     ]
     have = {r["id"] for r in rung}
     words = {w for _, w in said}
@@ -285,33 +251,6 @@ def _rung_lately(
         if r["done_at"] and r["id"] not in have and task_lines.shown(r["title"]).casefold() not in words
         and clock.aware_utc(datetime.fromisoformat(r["done_at"])) >= since
     ]
-
-
-def _open_tasks(notes: dict, names: people_names.Names, only_named: bool, done: bool = False) -> list[dict]:
-    """The unticked task lines (or the ticked ones), newest note first, each with its line so it can be ticked from the page."""
-    items: list[dict] = []
-    for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
-        title = _title(entry.content or "")
-        for number, line in enumerate((entry.content or "").split("\n")):
-            m = _TASK.match(line.rstrip("\r"))
-            text = " ".join(m.group(2).split()) if m and (m.group(1) != " ") is done else ""
-            if text and (not only_named or _names_line(text, names)):
-                items.append({"kind": "task", "entry_id": entry.id, "title": title, "text": task_lines.shown(text) or text, "line": number})
-    return items
-
-
-def _dated(items: list[dict], reminders: list) -> list:
-    """Gives each task the day its own reminder has, and returns the reminders that are nobody's task: a task with a
-    day has a reminder in its own words, and that is one thing to do, said once."""
-    asked = {(item["entry_id"], item["text"].casefold()): item for item in items}
-    alone = []
-    for r in reminders:
-        if (task := asked.get((r.entry_id, task_lines.shown(r.text).casefold()))) is not None:
-            task["due_at"] = r.due_at.isoformat()
-            task["reminder_id"] = r.id
-        else:
-            alone.append(r)
-    return alone
 
 
 def _timeline(notes: dict) -> list[dict]:
@@ -325,7 +264,7 @@ def _timeline(notes: dict) -> list[dict]:
         {
             "month": month,
             "count": len(rows),
-            "notes": [{"id": e.id, "title": _title(e.content or "")} for e in rows[:PAGE_MONTH_NOTES]],
+            "notes": [{"id": e.id, "title": room_items.note_name(e.content or "")} for e in rows[:PAGE_MONTH_NOTES]],
         }
         for month, rows in sorted(months.items(), reverse=True)[:PAGE_MONTHS]
     ]
@@ -339,7 +278,7 @@ PAGE_CLAIMS = 40
 def _prose(text: str) -> str:
     """The note without its task lines: a task is an open item, listed above
     the claims, not a thing the note says about its subject."""
-    return "\n".join(line for line in text.splitlines() if not _TASK.match(line))
+    return "\n".join(line for line in text.splitlines() if not room_items.TASK.match(line))
 
 
 def _found_by(entity: Entity) -> dict:
@@ -375,12 +314,12 @@ def _claims(session: Session, notes: dict, names: people_names.Names) -> list[di
     rows: list[dict] = []
     for entry in sorted(notes.values(), key=lambda e: e.created_at, reverse=True):
         content, cursor = entry.content or "", 0
-        title = _title(content)
+        title = room_items.note_name(content)
         for sentence in timetravel.claims(_prose(content)):
             span = timetravel.claim_span(content, sentence, cursor)
             cursor = span[1] if span else cursor
             fact = stored.get((entry.id, verdicts.norm(sentence)))
-            if not _names_line(sentence, names) or known.is_wrong(entry.id, sentence) or (fact and fact.deleted_at):
+            if not room_items.names_line(sentence, names) or known.is_wrong(entry.id, sentence) or (fact and fact.deleted_at):
                 continue
             rows.append(_claim_row(entry, title, sentence, span, fact))
             if len(rows) >= PAGE_CLAIMS:
@@ -394,9 +333,9 @@ def _changes(session: Session, notes: dict, names: people_names.Names) -> list[d
     comparison a note's History draws)."""
     from tessellate.ai import timetravel
 
-    rows = timetravel.changes_over_time(session, list(notes.values()), lambda s: bool(s) and _names_line(s, names), _prose)
+    rows = timetravel.changes_over_time(session, list(notes.values()), lambda s: bool(s) and room_items.names_line(s, names), _prose)
     for row in rows:
-        row["title"] = _title(notes[row["entry_id"]].content or "")
+        row["title"] = room_items.note_name(notes[row["entry_id"]].content or "")
     return rows
 
 
@@ -415,7 +354,7 @@ def _linked_notes(session: Session, notes: dict, visible: set[int]) -> list[dict
     top = sorted(joined.items(), key=lambda kv: (-kv[1], kv[0]))[:PAGE_LINKS]
     rows = entities_repo.notes_by_ids(session, [i for i, _ in top])
     return [
-        {"id": i, "title": _title(rows[i].content or ""), "links": n}
+        {"id": i, "title": room_items.note_name(rows[i].content or ""), "links": n}
         for i, n in top if i in rows
     ]
 

@@ -25,8 +25,9 @@
     const q = row.query;
     if (row.special === "room") {
       //: A page already kept under these words is offered before one that would be made by looking.
-      const name = findOrder.kept(q, finderState.names || []) || q;
-      return { label: `ph:door-open Everything about ${name === q ? `“${q}”` : name}`, about: "Its own page: notes, tasks and what is new.", run: () => openRoom(name) };
+      const kept = findOrder.kept(q, finderState.names || []);
+      const name = kept || q;
+      return { label: `ph:door-open Everything about ${kept || `“${q}”`}`, about: "Its own page: notes, tasks and what is new.", run: () => openRoom(name) };
     }
     if (row.special === "all") return { label: `ph:list-magnifying-glass Show all ${row.total.toLocaleString()}`, stay: true, run: showAll };
     if (row.special === "new") {
@@ -94,7 +95,8 @@
     const title = make("span", "finder-row-title");
     //: `setNoteLabel`, not `setLabel`: a hit's title is the thing's own text and can begin with anything, a `#` or a
     //: `1.` included, so it must not go through the markdown renderer joined to an app-written icon token.
-    setNoteLabel(title, names[hit.kind]?.icon || "ph:dot", hit.title || "(untitled)", 70, hit.matched);
+    const words = hit.matched?.length ? hit.matched : finderQuery.trim().split(/\s+/).filter((word) => word.length > 2);
+    setNoteLabel(title, names[hit.kind]?.icon || "ph:dot", findOrder.title(hit.title || "(untitled)", words), 70, hit.matched);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46). The display chip, not a control: the row is the control.
     const kindWord = finderState.kinds.kindWord(hit, names);

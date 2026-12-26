@@ -170,6 +170,7 @@ const SEARCH_MODE_LABELS = {
   //: The notes written in the asked time ("what did I write this week"): it
   //: rendered raw, "Sources: 6 notes · window" (L-chat-299).
   window: "written then",
+  app: "the app's help", // a reopened turn the app's own help answered
   named: "named in the answer", // no search ran: the app's own reader named these (the owner, 2026-12-13)
 };
 

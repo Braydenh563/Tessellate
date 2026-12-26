@@ -1850,7 +1850,7 @@ function singleKeysOn() {
     };
     //: Still set after the load: the file never came, so close it here.
     return load(words, opts).finally(() => {
-      early?.onKey && input.removeEventListener("keydown", early.onKey);
+      input.removeEventListener("keydown", early?.onKey);
       if (!window.findEarly) return;
       window.findEarly = null;
       shut();

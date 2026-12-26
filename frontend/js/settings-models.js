@@ -803,12 +803,15 @@
     if (modelCustom && !catalogued.has(modelCustom.name)) wanted.set(modelCustom.name, modelCustom.info);
     const cards = [];
     for (const [name, info] of wanted) {
+      //: Once it is here its size is known, so the card says that and not that it will be known later.
+      const here = (status.installed_models || []).find((m) => m.size && modelSame(m.name, modelInstalledName(name, status)));
       const model = {
         name,
         custom: true,
         kind: "custom",
         fit: "unknown",
-        detail: info ? `${info.title}. ${info.detail}` : "A download you started.",
+        detail: !info ? "A download you started." : here ? `${info.title}.` : `${info.title}. ${info.detail}`,
+        ...(here && { size: modelBytes(here.size), size_source: "measured" }),
         good_for: [],
       };
       cards.push(modelCardFor(model, status));

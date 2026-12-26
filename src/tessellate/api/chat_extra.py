@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, room_ask, run_query, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -143,6 +143,8 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    if composer_suggest.open_ended(question):
+        return None  # "find a note": which one is asked, and the reply names it
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
@@ -515,6 +517,17 @@ def item_cards(session: Session, grounding: list[dict] | None, question: str | N
         log.exception("chat: the item cards failed")
         return []
     return [found] if found else []
+
+
+def open_item_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What is still to do about a name ("what do I still need for the seed library"): its page's own open items, the
+    same with a model or none (decision 75). A goal of that name has steps of its own and answers first."""
+    try:
+        reply = room_ask.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the open items reader failed")
+        return None
+    return None if reply is None or goal_events(session, question, now=now) else _reply_events(reply)
 
 
 def topic_events(session: Session, question: str) -> list[dict] | None:
