@@ -74,6 +74,8 @@ CSS_FILES = [
     CSS_DIR / "recovery-lazy.css",
     #: Tidy's sheet (`LAZY_MODULES.tidy`, INBOX 691).
     CSS_DIR / "tidy-lazy.css",
+    #: Two notes side by side (`LAZY_MODULES.compareNotes`).
+    CSS_DIR / "compare-lazy.css",
     #: The documents graph view (`LAZY_MODULES.docGraph`).
     CSS_DIR / "doc-graph-lazy.css",
     #: The Graph tab's late styles (`LAZY_MODULES.graph`, 2026-10-10).
