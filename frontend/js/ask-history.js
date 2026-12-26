@@ -152,6 +152,24 @@
     setAnsweredBy(`${from}asked ${when}`, from ? `${from}asked ${when}` : `Asked ${when}`);
   }
 
+  //: The records column's own words: how many, and why it is short or empty.
+  function askRecordsLeft(rawList, turn) {
+    //: The count beside the heading is this answer's, not the last one's.
+    $("ask-records-count").textContent = String(turn.raw_results.length || "");
+    if (!turn.raw_results.length && !turn.omitted_results) {
+      rawList.append(Object.assign(document.createElement("li"), { className: "muted", textContent: turn.shut ? "Hidden with the answer." : "No matching records." }));
+    }
+    if (turn.omitted_results) {
+      const li = document.createElement("li");
+      li.className = "muted";
+      li.textContent =
+        turn.omitted_results === 1
+          ? "1 note from this answer is no longer available (deleted or made private since)."
+          : `${turn.omitted_results} notes from this answer are no longer available (deleted or made private since).`;
+      rawList.appendChild(li);
+    }
+  }
+
   // Reopen a past turn exactly where a live answer renders, no re-asking the
   // model, which is the whole point of this being a browser and not a search
   // box that happens to remember your last five questions.
@@ -229,20 +247,7 @@
       rawList.appendChild(row);
     }
     ensureModule("replyKit").then(() => replyRecordCards(rawList, turn.raw_results, matchInfo, scored)).catch(() => {});
-    //: The count beside the heading is this answer's, not the last one's.
-    $("ask-records-count").textContent = String(turn.raw_results.length || "");
-    if (!turn.raw_results.length && !turn.omitted_results) {
-      rawList.append(Object.assign(document.createElement("li"), { className: "muted", textContent: turn.shut ? "Hidden with the answer." : "No matching records." }));
-    }
-    if (turn.omitted_results) {
-      const li = document.createElement("li");
-      li.className = "muted";
-      li.textContent =
-        turn.omitted_results === 1
-          ? "1 note from this answer is no longer available (deleted or made private since)."
-          : `${turn.omitted_results} notes from this answer are no longer available (deleted or made private since).`;
-      rawList.appendChild(li);
-    }
+    askRecordsLeft(rawList, turn);
     const groundingRows = turn.grounding || [];
     const historyMeta = { raw_results: turn.raw_results || [] };
     //: Built first, for its `sources`: a reopened turn numbers its markers,
