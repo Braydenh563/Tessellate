@@ -773,6 +773,15 @@
     state.timer = setTimeout(() => noteOffersFetch(state), NOTE_OFFER_WAIT_MS);
   }
 
+  //: The note left the box without an `input` (saved): its offers go with it, and one passed over is offered again.
+  function noteOffersClear(state) {
+    clearTimeout(state.timer);
+    state.seq++;
+    state.text = "";
+    state.done.clear();
+    noteOffersDraw(state, []);
+  }
+
   //: Only the words around the caret go to the server past this many characters (L-general-466): the route
   //: refuses a draft over 100,000, so a long note lost its offers.
   const NOTE_OFFER_WINDOW = 20000;
@@ -902,7 +911,8 @@
 
   onSurface("notes", () => {
     const box = $("entry-content");
-    noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    const offers = noteOffersAttach(box, { after: box.closest(".note-composer") || box.parentElement, category: $("entry-category"), title: $("entry-title") });
+    $("capture").addEventListener("reset", () => noteOffersClear(offers));
   });
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
