@@ -19,6 +19,14 @@ def _suite_clock(monkeypatch):
     pin_clock(monkeypatch, SUITE_NOW)
 
 
+def test_a_point_added_from_elsewhere_goes_on_with_the_agendas_numbers():
+    """Before you meet, "Open the meeting": it was a bullet after "2." (blind test, 2026-12-26)."""
+    added = meetings.append_to_section(NOTE.replace("\nA line nobody asked for.\n", ""), "Agenda", ["- The keys", "- The rota"])
+    assert "3. Launch date (5 min, took 12)\n4. The keys\n5. The rota\n" in added
+    bullets = "# Sync\n\n## Agenda\n\n- One\n\n## Notes\n"
+    assert "- One\n- Two\n" in meetings.append_to_section(bullets, "Agenda", ["- Two"])
+
+
 NOTE = """---
 type: Meeting
 date: 2026-10-07 14:00

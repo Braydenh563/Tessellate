@@ -621,7 +621,8 @@
       toast("That note isn't a meeting, so it has no meeting page.", false);
       return;
     }
-    if (current?.id === entryId) return;
+    //: Under what was just closed, and read again: something may have been added to it from there.
+    if (current?.id === entryId) return s.draw?.all();
     onward = Boolean(current);
     current?.close();
     //: A place of its own, over the tab it was opened from (router-overlays.js): a reload and Forward come back to it.
