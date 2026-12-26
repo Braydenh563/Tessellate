@@ -255,8 +255,10 @@ def for_entity_ids(session: Session, entity_ids: list[int]) -> dict[int, int]:
     if not entity_ids:
         return {}
     chain = other_names.merged_into(session, entity_ids)
-    rows = session.execute(select(Contact.entity_id, Contact.id).where(Contact.entity_id.in_(list(chain)))).all()
-    return {chain[entity_id]: contact_id for entity_id, contact_id in rows}
+    readable = select(Contact.entity_id, Contact.id).where(Contact.entity_id.in_(list(chain)))
+    if not _vault_open():  # a row with no name: whose it is shows nowhere, and it holds no person from another
+        readable = readable.where(Contact.is_private.is_(False))
+    return {chain[entity_id]: contact_id for entity_id, contact_id in session.execute(readable).all()}
 
 
 # ---- reads -----------------------------------------------------------------------------------------------------
@@ -288,7 +290,7 @@ def row(contact: Contact, counts: dict | None = None, also_called: list[str] | N
         "id": contact.id,
         "name": contact.name,
         "also_called": also_called or [],
-        "entity_id": contact.entity_id,
+        "entity_id": None if _sealed_unreadable(contact) else contact.entity_id,
         "description": _line(contact.description, 160),
         "first_detail": details[0] if details else None,
         "interactions": count,
@@ -320,7 +322,7 @@ def everyone(session: Session) -> list[tuple[Contact, Entity | None]]:
     contacts = list(session.scalars(select(Contact)))
     #: Held while the chains are walked, so each is read from the session and not by a query of its own.
     entities = {e.id: e for e in session.scalars(select(Entity).where(Entity.id.in_(select(Contact.entity_id))))}
-    return [(c, said.survivor(session, entities.get(c.entity_id))) for c in contacts]
+    return [(c, None if _sealed_unreadable(c) else said.survivor(session, entities.get(c.entity_id))) for c in contacts]
 
 
 #: What people write between the digits of a phone number, on one line.
@@ -478,7 +480,7 @@ def page(session: Session, contact: Contact, also: Iterable[int] = ()) -> dict:
             "fields": [] if locked else _json_list(contact.fields),
             "birthday": "" if locked else dates.of(contact.birthday, _json_list(contact.fields)),
             "log": [] if locked else _interactions(session, contact),
-            "named_in": _named_in(session, contact, also),
+            "named_in": [] if locked else _named_in(session, contact, also),
             "events": _events(session, contact),
             "entity_name": None,
             "offered_names": [],
@@ -712,7 +714,7 @@ def _nobodys(session: Session, entity: Entity, unmade: bool) -> bool:
     back. Undone, also one it made that no note names, so a contact made by mistake leaves nothing."""
     if not entity.name:
         return not other_names.contact_ids(session, entity)
-    if not unmade or entity.model != "local" or note_ids_naming(session, entity.id) or for_entity_ids(session, [entity.id]):
+    if not unmade or entity.model != "local" or note_ids_naming(session, entity.id) or other_names.contact_ids(session, entity):
         return False
     return len(other_names.merged_into(session, [entity.id])) == 1
 

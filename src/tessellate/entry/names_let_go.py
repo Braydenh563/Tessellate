@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core import database
@@ -20,8 +20,6 @@ from tessellate.entry import contact_people
 
 #: The log's row for a name or a kind set by hand; it says neither.
 EDITED = "entity_edited"
-#: What a line about a sealed contact's names is cut down to: it is no work of anybody's any more.
-SEALED_LINE = "a private contact"
 _CHUNK = 500
 
 
@@ -66,9 +64,7 @@ def let_go(session: Session, entity_ids: Iterable[int] | None = None) -> int:
         Entity.merged_into.is_(None),
         ~select(EntityMention.id).where(EntityMention.entity_id == Entity.id).exists(),
         ~select(folded.id).where(folded.merged_into == Entity.id).exists(),
-        ~select(AuditLog.id)
-        .where(AuditLog.entity_type == "entity", AuditLog.entity_id == Entity.id, func.coalesce(AuditLog.detail, "") != SEALED_LINE)
-        .exists(),
+        ~select(AuditLog.id).where(AuditLog.entity_type == "entity", AuditLog.entity_id == Entity.id).exists(),
     )
     with database.impersonate_workspace(session, ""):  # a contact in any space
         pointing = contact_people.pointing(session)

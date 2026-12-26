@@ -21,6 +21,12 @@ def in_private_space(session: Session, workspace_id: str | None) -> bool:
     return (workspace_id or "default") in database._private_space_ids(session)  # noqa: SLF001 - as `repo/other_names.is_sealed`
 
 
+def any_marked(session: Session) -> bool:
+    """Whether any contact anywhere is private by its own mark."""
+    session.flush()  # a table read flushes nothing by itself
+    return session.execute(select(_CONTACT.c.id).where(_CONTACT.c.is_private.is_(True)).limit(1)).first() is not None
+
+
 def open_notes(session: Session):  # noqa: ANN201
     """A condition on `Entry`: neither the note nor its space is private."""
     private = database._private_space_ids(session)  # noqa: SLF001

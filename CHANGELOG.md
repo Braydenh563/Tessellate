@@ -13,6 +13,8 @@ below). Versioning is `0.x` while the app stabilises.
   Connections names them and a reminder to call them brings those notes. A first name your notes use alone is offered as another name.
 - Contacts: making one private, or moving it into a private space, takes its name off the notes it was joined to and leaves no readable copy; made ordinary,
   it is joined again. A private space's contact is outside it in no birthday, export, map or reminder. Importing 500 contacts takes about 3 seconds, not 14.
+- Private: while private spaces are closed, other names and merges are kept to people with an ordinary contact, and the answer is the same for everybody else,
+  so it says nothing about who has a private contact. The activity log keeps no line about a contact made private.
 - Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes, is made private or is renamed.
 - Contacts: what a model found in your notes, and what another contact brought, stays when a contact is deleted, renamed, joined or made private. Undo puts
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.

@@ -45,7 +45,8 @@ _TO_MATCH = "other_names_to_match"
 SEALED_KIND = "also_called"
 MAX_NAMES = 20
 LOCKED = "Unlock the app first: the encryption key isn't loaded."
-SHUT = "Open your private spaces first: this name belongs to one of their contacts."
+#: One refusal for every person with no contact that can be read, so it tells of none (`shut`).
+SHUT = "Open your private spaces first. Until then only a person with an ordinary contact can be changed."
 NOT_THEIRS = "That isn't one of their other names."
 
 
@@ -77,15 +78,25 @@ def merged_into(session: Session, entity_ids: list[int]) -> dict[int, int]:
 
 
 def contact_of(session: Session, entity: Entity) -> Contact | None:
-    """The contact that records this person, through merges."""
+    """The contact that records this person, through merges, among those that can be read: a private one while there is
+    no key is a row without a name, and whose it is must not show in any answer."""
     chain = list(merged_into(session, [entity.id]))
-    return session.scalars(select(Contact).where(Contact.entity_id.in_(chain)).order_by(Contact.id)).first()
+    rows = session.scalars(select(Contact).where(Contact.entity_id.in_(chain)).order_by(Contact.id))
+    return next((row for row in rows if _vault_open() or not row.is_private), None)
 
 
 def _vault_open() -> bool:
     from tessellate.core import vault
 
     return vault.key() is not None
+
+
+def shut(session: Session) -> str:
+    """The refusal while something private cannot be read; empty when all of it can, or there is none. It is asked of
+    the notebook alone, never of a person: what it changes, it changes for everybody."""
+    if session.info.get("sealed_workspaces"):
+        return SHUT
+    return LOCKED if not _vault_open() and contact_people.any_marked(session) else ""
 
 
 def is_sealed(session: Session, contact: Contact) -> bool:
@@ -190,7 +201,8 @@ def _notes_count(session: Session, entity: Entity) -> int:
 
 def _bare(session: Session, entity: Entity, name: str) -> bool:
     """A name the notes gave and nobody has said more about: it can only be the same person or a stranger."""
-    if entity.aliases or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(name):
+    #: While shut a private contact's person looks like anybody's, so nobody is folded in.
+    if shut(session) or entity.aliases or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(name):
         return False
     return contact_of(session, entity) is None and entity.id not in contact_people.hidden(session)
 
@@ -380,7 +392,7 @@ def add(session: Session, name: str, *, entity: Entity | None = None, contact: C
     contact = contact or (contact_of(session, entity) if entity is not None else None)
     if contact is not None and is_sealed(session, contact):
         return _add_sealed(session, contact, name, anyway)
-    _refuse_shut(session, entity, contact)
+    _refuse_shut(session, entity)
     entity = entity or _own_entity(session, contact)
     if _known(name, contact.name if contact is not None else entity.name, said.names_of(entity)[1:]):
         return _result(said.names_of(entity)[1:], None, entity)
@@ -400,11 +412,12 @@ def _through(session: Session, entity: Entity, contact: Contact | None) -> dict 
     return {"contact": contact.id}
 
 
-def _refuse_shut(session: Session, entity: Entity | None, contact: Contact | None) -> None:
-    """A locked space's contact is in no read here, so its person looks like nobody's: a name given now would be
-    written in the open beside the sealed ones."""
-    if entity is not None and contact is None and entity.id in contact_people.hidden(session):
-        raise Conflict(SHUT)
+def _refuse_shut(session: Session, *people: Entity | None) -> None:
+    """A private contact is in no read while shut, so its person looks like nobody's, and a name given then would be
+    written in the open beside the sealed ones. Saying so of that person alone would say they have one: it is said of
+    everybody with no contact that can be read."""
+    if (why := shut(session)) and any(person is not None and contact_of(session, person) is None for person in people):
+        raise Conflict(why)
 
 
 def _add_sealed(session: Session, contact: Contact, name: str, anyway: bool) -> dict:
@@ -452,6 +465,7 @@ def remove(session: Session, name: str, *, entity: Entity | None = None, contact
         entity = said.survivor(session, session.get(Entity, contact.entity_id))
     if entity is None:
         raise NotFound(NOT_THEIRS)
+    _refuse_shut(session, entity)
     held = _held(contact, entity, want)
     state = _take(session, entity, held)
     return _result(said.names_of(entity)[1:], _keep_undo(session, "remove", entity, held, state), entity)
@@ -461,8 +475,7 @@ def replace(session: Session, entity: Entity, names: list[str]) -> None:
     """The whole list at once (`PATCH /entities/{id}`): what is new is added and what is gone taken back. A new name
     of somebody whose contact is private goes to its sealed row; one kept there is only removed by `remove`."""
     contact = contact_of(session, entity)
-    if names:
-        _refuse_shut(session, entity, contact)
+    _refuse_shut(session, entity)
     sealed = contact is not None and is_sealed(session, contact)
     want = {said.folded(n): n for n in _once(said.clean(n) for n in names) if n and said.folded(n) != said.folded(entity.name)}
     for alias in list(entity.aliases or []):
@@ -478,12 +491,27 @@ def replace(session: Session, entity: Entity, names: list[str]) -> None:
             _give(session, entity, name, source=_through(session, entity, contact))
 
 
+def _logged(session: Session, undo_id: int, action: str) -> tuple[AuditLog | None, Entity | None]:
+    """The change an Undo names and the person it is about. While shut a change that is gone (a sealed person's lines
+    are) is refused in the words a person with no contact gets."""
+    row = session.get(AuditLog, undo_id)
+    row = row if row is not None and row.action == action else None
+    entity = said.survivor(session, session.get(Entity, row.entity_id)) if row is not None and row.entity_id is not None else None
+    if (why := shut(session)) and (entity is None or contact_of(session, entity) is None):
+        raise Conflict(why)
+    return row, entity
+
+
+def refuse_shut_merge_undo(session: Session, undo_id: int) -> None:
+    """A merge's Undo writes both names back (`ai/entities.undo_merge`)."""
+    _logged(session, undo_id, MERGE_ACTION)
+
+
 def undo(session: Session, undo_id: int) -> dict:
     """Put an added or removed name back as it was, mentions with it; run again it is a redo."""
-    row = session.get(AuditLog, undo_id)
-    if row is None or row.action != ACTION or not isinstance(row.payload, dict):
+    row, entity = _logged(session, undo_id, ACTION)
+    if row is None or not isinstance(row.payload, dict):
         raise NotFound("That change could not be found.")
-    entity = said.survivor(session, session.get(Entity, row.entity_id))
     if entity is None:
         raise NotFound("That name could not be found.")
     state = dict(row.payload)
@@ -491,7 +519,6 @@ def undo(session: Session, undo_id: int) -> dict:
     contact = contact_of(session, entity)
     if contact is not None and is_sealed(session, contact):
         raise Conflict("Their contact is private now, so this change can't be undone here.")
-    _refuse_shut(session, entity, contact)
     if state["op"] == "add":
         if has:
             state.update(_take(session, entity, name))
@@ -534,8 +561,8 @@ def _held_by_others(session: Session, contact: Contact, entity: Entity) -> list[
 
 
 def _forget_log(session: Session, ids: set[int], names: set[str] | None = None) -> None:
-    """The log's lines about these people (of `names`, when given): the log is not sealed, and a join undone since
-    leaves its line on the other person."""
+    """Take away the log's lines about these people (of `names`, when given): the log is not sealed, and a join undone
+    since leaves its line on the other person. A line left in their place would say a private contact was there."""
     rows = session.scalars(select(AuditLog).where(AuditLog.action.in_((ACTION, MERGE_ACTION)), AuditLog.entity_type == "entity"))
     for row in rows:
         payload = row.payload if isinstance(row.payload, dict) else {}
@@ -544,7 +571,7 @@ def _forget_log(session: Session, ids: set[int], names: set[str] | None = None) 
             continue
         words = f"{row.detail or ''} {json.dumps(payload, ensure_ascii=False)}".casefold()
         if names is None or any(name in words for name in names):
-            row.detail, row.payload = names_let_go.SEALED_LINE, None
+            session.delete(row)
     session.flush()
 
 
@@ -778,7 +805,7 @@ def refuse_sealed_merge(session: Session, *entities: Entity) -> None:
         contact = contact_of(session, entity)
         if contact is not None and is_sealed(session, contact):
             raise Conflict("Their contact is private, so its other names stay sealed. Make it ordinary to merge.")
-        _refuse_shut(session, entity, contact)
+        _refuse_shut(session, entity)
 
 
 # ---- the match, once kept ----------------------------------------------------------------------------------------
