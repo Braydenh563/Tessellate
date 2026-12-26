@@ -45,10 +45,10 @@ def test_the_dock_declares_the_control_height_it_uses():
     """`--control-h` is not a global token. Used without being declared it is
     invalid where it is *used*, and an invalid height is silently no height, 
     the same shape as the appearance-defaults bug in CLAUDE.md."""
-    block = CSS.split(".doc-dock {")[1].split("}")[0]
-    assert "--control-h:" in block, (
-        "--control-h is scoped to .library-toolbar; the dock has to declare its own"
-    )
+    #: The bar's own rule declares it, and this dock is one (its markup is read above).
+    bar = (Path(__file__).resolve().parents[1] / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
+    block = bar.split("\n.dock {")[1].split("}")[0]
+    assert "--control-h:" in block, "the dock has to declare the control height its controls use"
     heights = CSS.split(".doc-dock .ghost.small,")[1].split("}")[0]
     assert "height: var(--control-h)" in heights
 

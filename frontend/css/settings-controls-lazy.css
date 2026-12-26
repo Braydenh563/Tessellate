@@ -419,8 +419,7 @@
 
 /* A notice's action ends the notice's row at the right (08-consistency.css, `.notice`). */
 :root:not([data-contrast="on"]) :is(#settings-modal, #appearance-panel)
-  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head)
-  .notice > :not(button) + button.ghost:not(.icon-only, .icon-button, .danger, .linklike, .quiet, .edged, .tour-row, .split-button-main) {
+  :is(.settings-section, .settings-group, .settings-pane-title, .dialog-head) .notice > :not(button) + button.ghost {
   margin-inline-start: auto;
 }
 

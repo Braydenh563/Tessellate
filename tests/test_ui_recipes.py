@@ -2463,10 +2463,10 @@ BARE_DISCLOSURES = 0
 # fold with no disclosure mark, and one on the chevron rule but not the hover
 # rule loses its pointer feedback.
 FOLD_RULES = (
-    "> summary:not(.icon-only):not(.icon-button) {",
+    "> summary {",
     "> summary::-webkit-details-marker",
-    "> summary:not(.icon-only):not(.icon-button)::before",
-    "> summary:not(.icon-only):not(.icon-button):hover",
+    "> summary::before",
+    "> summary:hover",
 )
 
 
@@ -2480,7 +2480,7 @@ def _fold_families(css: str, marker: str) -> set[str]:
     dissolved (UI plan 13b) the four sit in different files, after other
     rules with the same ending.
     """
-    hit = re.search(r"\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
+    hit = re.search(r"\n\.settings-fold " + re.escape(marker.removesuffix(" {")) + r"(?=\s*[,{])", css).start()
     brace = css.index("{", hit)
     start = max(css.rfind("}", 0, hit), css.rfind("*/", 0, hit)) + 1
     block = re.sub(r"/\*.*?\*/", "", css[start:brace], flags=re.S)
@@ -7731,7 +7731,7 @@ def test_a_sideways_chip_row_is_the_scroll_row_recipe() -> None:
 #: resting rules it had passed over: `:not(:hover)` had hidden them.)
 BORDERLESS_ICON_LED = {
     r"\.dock\b": "the dock: every control leads with its icon (DESIGN.md, the dock)",
-    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-rowhead": "a bar of tools: the bar is the frame",
+    r"\.dock-actions\b|\.chat-composer|\.whiteboard-floating-panel|\.wb-context|\.wb-map-strip|\.doc-prose-(rowhead|tools)": "a bar of tools: the bar is the frame",
     r"\.timeline-(daystrip-label|day|monthday|cal-item|cal-dayhead)\b|\.reminder-day-row": "a day or an entry on the calendar's own ground",
     r"\.sheet-head\b|\.monitor-header-actions": "the controls beside a panel title: icon-only buttons",
     r"\.entry-actions|\.library-image-actions|\.category-actions": "a card's or a row's actions: an icon each, or a ⋯",
@@ -8867,8 +8867,8 @@ def test_the_capture_strip_recipe_holds() -> None:
         "a placeholder in the line's flow makes an empty line as tall as the placeholder"
     )
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".doc-toolbar summary:not(.icon-only):not(.icon-button):not(.fold-summary, .chat-sources-summary)," in css, (
-        "the strip's menu opener must carry the disclosure rule's exclusions or that rule paints it as a pill"
+    assert re.search(r"\n\.doc-toolbar summary:not\(\.fold-summary, \.chat-sources-summary\) \{[^}]*background: none", css), (
+        "the strip's menu opener is bare: the plain summary's rule would paint it as a pill"
     )
     docs = documents_text()
     extras = docs[docs.index("function mountEditorToolbarExtras"):]

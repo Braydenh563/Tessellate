@@ -57,6 +57,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Documents: the bar's title steps down while the page's own heading is on screen; New is quiet (the page's job is writing); a markdown row in the side list says its time alone, its word count in the hover.
 - Chat: New chat is the first row of the list (no grey bar), an unsaved chat is titled "Chat", a row says its time alone (the exchange count is in its hover), and Plan and Agent with no model are muted without a dashed edge.
 - Reminders: New reminder is the one filled button, last in the bar at every width; the form head shows the time alone; a row's facts are words ("High priority", "Repeats weekly", "Note: Garden"), with no flag or icons; "Notifications are blocked" is said once per device (Settings, General keeps it).
+- Styles: a chip, a page's bar, a menu's opener and an icon button are each described in one place, in layers, so a new kind of any of them needs one short rule; nothing looks different.
+- Folds: the look of every fold's heading is one light rule, so the forty rules that had to name two exceptions to get past it are plain; nothing looks different.
+- Settings: how its buttons are told from cards, tiles and hints is said once instead of in eight lists; nothing looks different.
+- Buttons: what a plain icon button looks like is one rule instead of a list of exceptions in four sheets. The view switches, the graph's zoom buttons and the document assistant's Send light up under the pointer from the start, not only after a board has been opened, and an icon button shows a press.
+- Styles: the Library's sheet is a tenth smaller and its 339 exclusion lists are gone; nothing looks different. Two things follow plain order now: a frame's title keeps its ink under the pointer while you edit it, and a hidden line cap on list rows.
 - The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
 - Graph: picking a layout while the map is still moving no longer breaks the minimap's lines for a moment.

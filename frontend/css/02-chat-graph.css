@@ -1209,7 +1209,6 @@ body.graph-fullscreen-on .sidebar-panel {
      strip two pixels off the 32px dock above it; a finger still gets 44. */
   width: max(var(--control-h-lg), var(--target-min));
   height: max(var(--control-h-lg), var(--target-min));
-  display: grid;
   place-content: center;
   font-size: var(--text-body);
   line-height: 1;
@@ -1217,17 +1216,10 @@ body.graph-fullscreen-on .sidebar-panel {
      shadow for all of them (03-dashboard-widgets.css). Each button used to
      draw its own glass edge, shadow and 12px blur, three blurred layers
      stacked inside a fourth. */
-  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
   box-shadow: none;
   transition: background var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
-}
-.graph-zoom-btn:is(:hover, :focus-visible),
-.graph-zoom-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg-hover);
 }
 #graph-empty {
   position: absolute;
@@ -2263,8 +2255,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
   border-color: var(--control-edge);
 }
 :root[data-contrast="on"] button.ghost,
-:root[data-contrast="on"] button.icon-only:not(.active),
-:root[data-contrast="on"] button.icon-button:not(.active) {
+:root[data-contrast="on"] button:where(.icon-only, .icon-button):is(.ghost, .status-item, .icon-primary):not(.active) {
   border-color: var(--ghost-btn-border);
 }
 :root[data-contrast="on"] button.ghost:hover,
@@ -3780,7 +3771,9 @@ html {
   min-height: var(--target-min);
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
   cursor: pointer;
@@ -3796,7 +3789,7 @@ html {
 .fold-summary:hover,
 .chat-sources-summary:is(:focus-visible, :has(:focus-visible)),
 .fold-summary:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--chip-bg);
+  background: var(--ghost-btn-bg);
   color: var(--ink);
 }
 details[open] > .fold-summary {
@@ -3827,14 +3820,14 @@ details[open] > .fold-summary {
    (`.settings-section summary` covers the folds in a pane that no family
    names; the logs dock's kebab and the dock menus are glyph buttons and stay
    out). */
-.help-accordion details > summary:not(.icon-only):not(.icon-button)::before,
+.help-accordion details > summary::before,
 .help-accordion > summary::before,
 .about-whats-new::before,
-.settings-section summary:not(.icon-only):not(.icon-button):not(.doc-dock-menu-btn)::before,
-.settings-group > summary:not(.icon-only):not(.icon-button)::before,
-.settings-fold > summary:not(.icon-only):not(.icon-button)::before,
-.advanced-css > summary:not(.icon-only):not(.icon-button)::before,
-.task-log > summary:not(.icon-only):not(.icon-button)::before,
+.settings-section summary:not(.doc-dock-menu-btn)::before,
+.settings-group > summary::before,
+.settings-fold > summary::before,
+.advanced-css > summary::before,
+.task-log > summary::before,
 .chat-sources > .chat-sources-summary::before,
 .fold-summary::after {
   content: "\e136"; /* ph-caret-down, as `.contents-caret` */
@@ -3857,14 +3850,14 @@ details[open] > .fold-summary {
    outranks it. The first version dropped the closed rule's `:not()` chain,
    and three `:not()` classes outranked `[open]`: every one of 109 folds kept
    its caret turned when open (INBOX 477, caretopen.js 0/109). */
-.help-accordion details[open] > summary:not(.icon-only):not(.icon-button)::before,
+.help-accordion details[open] > summary::before,
 details[open].help-accordion > summary::before,
 details[open] > .about-whats-new::before,
-.settings-section details[open] > summary:not(.icon-only):not(.icon-button):not(.doc-dock-menu-btn)::before,
-.settings-group[open] > summary:not(.icon-only):not(.icon-button)::before,
-.settings-fold[open] > summary:not(.icon-only):not(.icon-button)::before,
-.advanced-css[open] > summary:not(.icon-only):not(.icon-button)::before,
-.task-log[open] > summary:not(.icon-only):not(.icon-button)::before,
+.settings-section details[open] > summary:not(.doc-dock-menu-btn)::before,
+.settings-group[open] > summary::before,
+.settings-fold[open] > summary::before,
+.advanced-css[open] > summary::before,
+.task-log[open] > summary::before,
 .chat-sources[open] > .chat-sources-summary::before,
 details[open] > .fold-summary::after {
   transform: none;

@@ -14,6 +14,7 @@ claude/w-lagtime-1226 7000
 claude/w-a1-1226 7050
 claude/w-a2-1226 7100
 claude/w-a3-1226 7150
+claude/w-cssplain-1226 7200
 claude/w-designrows-1226 8250
 claude/w-designframe-1226 8200
 claude/w-skeletons-1226 7300

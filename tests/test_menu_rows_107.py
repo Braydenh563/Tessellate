@@ -62,9 +62,9 @@ def test_settings_does_not_pin_a_menu_row_to_its_strip_height():
     # The id-weight pin (height --settings-control-h, padding-block 0) held the
     # Logs menu's buttons at 32px; a menu row is excluded inside the same
     # `:not()` so the rule's weight on strip controls does not change.
-    pin = re.search(r"\n(#settings-modal \.settings-section button:not[^\n]*),\n#settings-modal \.settings-section select,", SETTINGS)
+    pin = re.search(r"\n(#settings-modal \.settings-section button:not[^{}]*?),\n#settings-modal \.settings-section select,", SETTINGS)
     assert pin, "the settings control pin moved"
-    assert ':not([class*="tile"], .tour-row, .doc-dock-menu-item)' in pin.group(1)
+    assert pin.group(1).count(":not(") == 2 and ".tour-row, .doc-dock-menu-item," in pin.group(1)
 
 
 def test_a_switch_row_keeps_its_switch_at_the_end_so_its_icon_is_on_the_column():

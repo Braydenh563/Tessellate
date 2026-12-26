@@ -2502,6 +2502,10 @@ body.resizing-sidebar {
   cursor: pointer;
   border-radius: var(--radius-md);
 }
+.doc-toolbar button:is(.icon-only, .icon-button):where(:not(.ghost, .active)) {
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+}
 /* **The bar recipe's own hover, not an accent one.** consistency.md item 3
    listed this strip as the last surface off `.dock > * > button.ghost`
    (07-whiteboard-misc.css), and measuring it said which half: the resting state
@@ -3882,11 +3886,6 @@ button.is-on {
   --on-accent: #0d1017;
   --accent-surface-hover: color-mix(in oklab, var(--accent-surface) 84%, #fff);
   --hover-veil: rgba(255, 255, 255, 0.09);
-}
-/* Chips carry 12px text, where AA is least forgiving, and were using the
-   muted ink: 3.54:1. Chips are labels, not secondary prose. */
-.chip {
-  color: var(--ink);
 }
 /* --- The second level: `.tabs-line` (INBOX 522) -------------------------------
    The owner: "is there a better, more modern, professional ... way to design
