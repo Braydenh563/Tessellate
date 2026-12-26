@@ -301,5 +301,19 @@
     });
   }
 
-  Object.assign(window, { meaningAlts, meaningAsk, meaningCloseness, meaningHolds, meaningMissing, meaningNamed, meaningNear, meaningWords });
+  //: `typed` with its slips read as words `texts` hold, when that finds one of them; else null.
+  function meaningSpelled(typed, texts) {
+    const found = (words) => texts.some((text) => words.every((word) => text.includes(word)));
+    if (found(meaningWords(typed))) return null;
+    const vocab = new Set(texts.flatMap(meaningWords));
+    const words = meaningWords(typed).map((word) => meaningFold(word, vocab) || word);
+    return found(words) ? words.join(" ") : null;
+  }
+
+  //: Says which words a search ran on, when they are not the ones typed.
+  function meaningSay(box, q) {
+    if (q) box.append(Object.assign(document.createElement("p"), { className: "muted", textContent: `Showing results for “${q}”.` }));
+  }
+
+  Object.assign(window, { meaningAlts, meaningAsk, meaningCloseness, meaningHolds, meaningMissing, meaningNamed, meaningNear, meaningSay, meaningSpelled, meaningWords });
 })();

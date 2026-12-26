@@ -714,13 +714,15 @@ PAGE_TOPICS: list[dict] = [
     },
     {
         "id": "reminder-after",
-        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics",),
+        "keywords": ("triage", "overdue", "outlook", "google calendar", "ics", "dates in my notes", "expires", "no reminder yet"),
         "badge": {"label": "Reminders", "tab": "reminders"},
         "body": (
             "What happens after a reminder falls due, and how to use other calendars.\n"
             "## Late and done\n- Overdue has Sort out: keep, bin or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
             "- A reminder naming a person or topic your notes know says how many notes name them: press it to read up. When it is due, Brief adds what is promised.\n"
+            "## Dates in your notes\n- Dates your notes name (\"passport expires 3 March\") are listed under your reminders until one is set.\n"
+            "- Remind me sets it: a month ahead for what runs out, yearly for a birthday. Not this one is on its ⋯ menu.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"

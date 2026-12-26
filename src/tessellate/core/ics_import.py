@@ -348,8 +348,9 @@ def _read_line(event: IcsReminder, number: int, line: tuple, local, in_alarm: bo
     name, params, value = line
     try:
         _apply(event, name, params, value, local, in_alarm)
-    except _UnknownZone as exc:
-        event.problem = f"line {number}: the time zone {str(exc)[:60]!r} is not one this can read"
+    except _UnknownZone:
+        zone = params.get("TZID", "")[:60]
+        event.problem = f"line {number}: the time zone {zone!r} is not one this can read"
     except (ValueError, OverflowError):
         event.problem = f"line {number}: {name} {value.strip()[:40]!r} is not a date this can read"
 

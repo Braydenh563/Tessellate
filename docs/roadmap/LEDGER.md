@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
-| general | 0 | 62 | 3 | 0 | 21 | 65 |
-| all | 0 | 155 | 10 | 1 | 106 | 165 |
+| general | 0 | 64 | 3 | 0 | 21 | 67 |
+| all | 0 | 157 | 10 | 1 | 106 | 167 |
 
 ## Dispatch
 
@@ -212,6 +212,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22
 - [ ] **L-general-8510** `general` open, S: The companion never rests over a message, its picture or a button, and its head is never cut by the window's edge. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture; companions worker
 - [ ] **L-general-9101** `general` open, S: Duplicating a repeating reminder keeps its skipped days; two series under one calendar id both keep theirs. From agent 2026-12-26, calendar import. Evidence: Duplicate on a repeating reminder leaves out reminders.skip_dates; a second series under one UID gets no exceptions (core/ics_series.py)
+- [ ] **L-general-8513** `general` open, S: A note's Connections says 'Nothing is joined' though another note is about the same person. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
+- [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 - [ ] **L-general-8440** `general` open, M: A goal may belong to a space, and a private space's goals are sealed with it. From hub 15's decision for the owner, 2026-12-26 (their standing "do whatever you think is best"). Evidence: Goals belong to no space today (L-general-3833 said so, and the Guide does), so a private space's goals show while it is locked. Every goal there now stays in no space and shows as today; a new goal made inside a space starts in it, with the choice visible; one in a private space is sealed with it on every reader: Dashboard, chat, search, exports, briefs, link cards, timeline, statistics, sync, backup, bin. After the contacts branch; one reader at a time from a written list; an independent review; the Guide changes with it.
 - [ ] **L-general-9200** `general` open, S: Tasks and meeting wrap: an Undo pressed after the note was edited again writes over that edit. From w-roam-opus3-1226, 2026-12-26. Evidence: POST /note-tasks/{id}/tick answers before_hash and content_hash; meetings-before.js put sends them as base_hash and is refused (409) after a later edit; tasks-view.js send and addLines, row-select.js actTasks, quickadd-lines.js keepUndated and meetings-wrap.js turn PUT the whole text with none
 - [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
