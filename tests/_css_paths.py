@@ -113,6 +113,8 @@ CSS_FILES = [
     CSS_DIR / "file-preview-lazy.css",
     #: A note's steps, one at a time (follow-along.js).
     CSS_DIR / "follow-lazy.css",
+    CSS_DIR / "note-again-lazy.css",
+    CSS_DIR / "doc-written-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).

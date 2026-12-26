@@ -746,11 +746,11 @@ MORE_TOPICS: list[dict] = [
         #: follow-along.js: a note's steps one at a time.
         "id": "follow-along",
         "keywords": (
-            "follow along", "step by step", "one step at a time", "cook from a note", "follow a recipe", "cooking mode",
+            "follow along", "step by step", "one step at a time", "follow a recipe", "recipe from a note", "recipe mode",
             "recipe steps", "scale a recipe", "change the servings", "timer in a recipe", "keep the screen on",
         ),
         "body": (
-            "Follow along opens a note or document's steps one at a time, in large type.\n"
+            "For cooking, repairs or packing: Follow along opens a note or document's steps one at a time, in large type.\n"
             "## Open it\n- Press the steps chip on a note with three or more numbered lines.\n"
             "- Or open the note's ⋯ menu, Manage, or a document's ⋯ menu, and choose Follow along.\n"
             "- Tools and features lists it too, and asks which note.\n"

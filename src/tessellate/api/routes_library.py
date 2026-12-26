@@ -568,7 +568,8 @@ def _highlights(session: Session, q: str = "") -> list[dict]:
         text = entry.content or ""
         source = title_and_preview(text, "Untitled note")[0]
         for passage in note_highlights.passages(text):
-            if wanted and wanted not in passage.lower() and wanted not in source.lower():
+            #: Found by its note's name too, but not when that name is the line the passages stand in.
+            if wanted and wanted not in passage.lower() and (passage in source or wanted not in source.lower()):
                 continue
             items.append(
                 {
