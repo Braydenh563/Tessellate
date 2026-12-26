@@ -207,8 +207,9 @@ blend.side = () => {
   const all = $("library-subtab-all");
   side.addEventListener("click", (e) => {
     const chip = e.target.closest(".library-chip");
-    if (chip && !all.classList.contains("active")) all.click();
-    if (e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
+    //: A kind chosen from another view (Skills, then Bin) goes to All first, and that step does not undo the choice.
+    if (chip && !all.classList.contains("active")) (side.stepping = true), all.click(), (side.stepping = false);
+    if (!side.stepping && e.target.closest("#library-subtab-all") && libraryKind !== "all") $("library-filters").querySelector('[data-kind="all"]')?.click();
     side.classList.toggle("has-kind", libraryKind !== "all" && all.classList.contains("active"));
   });
   for (const field of document.querySelectorAll("#tab-library .dock-search input, #tab-reminders .dock-search input")) field.placeholder = "Search";
@@ -413,7 +414,10 @@ blend.box = () => {
       }
       field.value = "";
       if (kind !== "ask") blend.data = null, blend.dashboard(), loadEntries();
+    } catch (error) {
+      toast(error.message, true); // the words stay in the box
     } finally {
+      go.disabled = false;
       read();
     }
   });
@@ -659,6 +663,7 @@ blend.note = async (id, { focus = false, quiet = false } = {}) => {
     if (!entry.title && !(whole && blend.offFirstLine(item.querySelector(".entry-content")))) head.classList.add("visually-hidden");
   }
   blend.unfilled(item);
+  blend.closer(item);
   head.setAttribute("role", "heading");
   head.setAttribute("aria-level", "2");
   list.append(item);
@@ -693,6 +698,36 @@ blend.unfilled = (item) => {
     head.after(blend.el("span", "blend-none", "\n\nNone yet.\n\n"));
   }
 };
+//: The line under a heading starts under it: the empty line written between them is the page's to give.
+blend.closer = (item) => {
+  for (const head of item.querySelectorAll(".entry-content .note-heading")) {
+    const walk = document.createTreeWalker(head.parentElement, NodeFilter.SHOW_TEXT);
+    walk.currentNode = head;
+    let next = walk.nextNode();
+    while (next && head.contains(next)) next = walk.nextNode();
+    if (next) next.data = next.data.replace(/^\n{2,}/, "\n");
+  }
+};
+//: **Who is in the room**: beside a meeting, each person with a mark, who they are to you, and the last note that names them.
+blend.company = async (item, entry) => {
+  const names = [...(item?.querySelectorAll(".meeting-glance .is-name") || [])].map((b) => b.textContent.trim());
+  if (!names.length) return [];
+  const [{ notes }, held] = await Promise.all([blend.read(), apiJson("/contacts?limit=500", { silent: true }).catch(() => null)]);
+  const known = new Map((held?.contacts || []).map((c) => [c.name.toLowerCase(), c]));
+  return [blend.el("h3", "", "In the room"), ...names.map((name) => {
+    const who = blend.el("div", "blend-who");
+    const mark = blend.el("span", "contacts-avatar", name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase());
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.setProperty("--subject", categoryDotColour(name));
+    const says = blend.el("div", "", thingKind.link("person", name, name));
+    const about = known.get(name.toLowerCase())?.description;
+    if (about) says.append(blend.el("p", "", about));
+    const last = notes.filter((n) => n.id !== entry.id && !n.text.startsWith("## Agenda") && n.text.includes(name.split(" ")[0])).at(-1);
+    if (last) says.append(blend.el("small", "", "Last in ", blend.link(last)));
+    who.append(mark, says);
+    return who;
+  })];
+};
 blend.day = (entry) => blend.el("span", "blend-made", parseServerTime(entry.created_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
 blend.where = (entry) => {
   const where = blend.el("button", "blend-where", entry.category || "Unfiled");
@@ -703,9 +738,9 @@ blend.where = (entry) => {
   return where;
 };
 blend.note.aside = async (entry, article, beside) => {
-  const [data, back] = await Promise.all([blend.read(), apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null)]);
+  const [data, back, company] = await Promise.all([blend.read(), apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null), blend.company(article, entry)]);
   if (blend.note.id !== entry.id || !beside?.isConnected) return;
-  beside.replaceChildren(...blend.beside(entry, data, back));
+  beside.replaceChildren(...blend.beside(entry, data, back, company));
   blend.level(article, beside, blend.name(entry));
 };
 //: **The note is written where it is read.** The app draws its form in the list's row; the form itself (its caret, its
@@ -864,8 +899,8 @@ blend.whisper.find = (said, notes) => {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3);
 };
-blend.beside = (entry, data, back) => {
-  const out = [];
+blend.beside = (entry, data, back, company = []) => {
+  const out = [...company];
   const near = new Set(blend.words(data.byId.get(entry.id)?.text || entry.content));
   const gloss = (note, reason) => blend.gloss(note, reason, near);
   const due = data.due.filter((r) => r.note === entry.id);
@@ -900,6 +935,8 @@ blend.beside = (entry, data, back) => {
 //: **A subject has a room**: everything about it, gathered where its notes are listed. Its tiles in the order they were
 //: written, a sentence, what is still open in it, and the documents, boards, pictures and people that belong to it. A thing
 //: nobody filed belongs where most of the words in its name are used; nothing is moved, and nothing here asks a model.
+//: The Library's own way of opening a thing, fetched with it the first time.
+blend.thing = (item) => ensureModule("libraryList").then(() => openLibraryItem(item)).catch((error) => toast(error.message, true));
 blend.room = async (name) => {
   const wide = blend.two.matches;
   const page = wide ? blend.note.page() : $("browse");
@@ -925,7 +962,7 @@ blend.room = async (name) => {
   const kept = blend.room.kept(name, notes, library?.items || library || []);
   const pictures = kept.filter((item) => item.kind === "image" && item.thumb_url);
   if (pictures.length) room.append(blend.room.part("Pictures", [blend.el("div", "blend-room-pictures", ...pictures.slice(0, 6).map((item) => {
-    const b = blend.button("", "", () => openLibraryItem(item));
+    const b = blend.button("", "", () => blend.thing(item));
     b.title = item.title;
     b.replaceChildren(Object.assign(new Image(), { src: item.thumb_url, alt: item.title, loading: "lazy" }));
     return b;
@@ -938,7 +975,7 @@ blend.room = async (name) => {
     return b;
   };
   const words = { document: ["file-text", "Document"], board: ["chalkboard", "Board"], map: ["tree-structure", "Map"], link: ["bookmark-simple", "Bookmark"], chat: ["chat-circle", "Chat"], recording: ["microphone", "Recording"], file: ["paperclip", "File"] };
-  const things = kept.filter((item) => words[item.kind]).map((item) => row(words[item.kind][0], item.title, words[item.kind][1], () => openLibraryItem(item)));
+  const things = kept.filter((item) => words[item.kind]).map((item) => row(words[item.kind][0], item.title, words[item.kind][1], () => blend.thing(item)));
   const also = (title, rows) => rows.length && (wide ? beside.append(blend.el("h3", "", title), ...rows) : room.append(blend.room.part(title, rows, rows.length)));
   also("Also here", things);
   const text = own.map((n) => n.text).join("\n");
@@ -1221,9 +1258,21 @@ blend.chat = () => {
   if (!list || blend.chat.on) return;
   blend.chat.on = true;
   let soon = 0;
+  const seen = new IntersectionObserver(([on]) => {
+    const name = $("chat-title").textContent.replace(/(…|\.\.\.)$/, "").trim();
+    $("chat-title").classList.toggle("is-said", on.isIntersecting && Boolean(name) && on.target.textContent.trim().startsWith(name));
+  }, { root: list, threshold: 0.5 });
   const all = () => {
     soon = 0;
     blend.starts(list.querySelector(".chat-empty:not(.chat-empty-private)"));
+    //: A chat is named by its first question: while that is on the screen the bar does not say it again.
+    const first = list.querySelector(".msg.user .msg-body");
+    if (first !== blend.chat.first) {
+      blend.chat.first = first;
+      seen.disconnect();
+      $("chat-title").classList.remove("is-said");
+      if (first) seen.observe(first);
+    }
     for (const msg of list.querySelectorAll(".msg.assistant")) blend.answer(msg);
   };
   new MutationObserver(() => (soon ||= setTimeout(all, 150))).observe(list, { childList: true, subtree: true });
@@ -1321,10 +1370,13 @@ blend.body = new MutationObserver(async (changes) => {
   list.append(beside);
   const [entry, data] = await Promise.all([fullEntry(id), blend.read()]).catch(() => []);
   if (!entry) return;
-  //: Its subject and its day stand first, as on the page a wide screen shows.
-  const day = blend.el("p", "blend-page-bar", blend.where(entry), blend.day(entry));
-  list.prepend(blend.el("li", "blend-day", day));
-  beside.replaceChildren(...blend.beside(entry, data, null));
+  //: Its subject and its day stand by the way back; its name is the page's first line and scrolls with it.
+  const title = sheet.querySelector(".sheet-head > .sheet-title");
+  title?.replaceWith(blend.el("p", "blend-page-bar", blend.where(entry), blend.day(entry)));
+  if (title) list.prepend(blend.el("li", "blend-day", title));
+  const card = list.querySelector("li[data-id]");
+  if (card) blend.unfilled(card), blend.closer(card);
+  beside.replaceChildren(...blend.beside(entry, data, null, await blend.company(card, entry)));
   blend.level(list, beside, blend.name(entry));
 });
 blend.body.observe(document.body, { childList: true });

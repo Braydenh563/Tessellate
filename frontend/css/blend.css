@@ -291,9 +291,30 @@
     white-space: nowrap;
   }
   /* Its own renderer writes this button, so its word is drawn; the name read aloud is its own. */
-  :root[data-design="blend"] #notif-btn::after {
+  :root[data-design="blend"] #notif-btn.icon-only::after {
     content: "Alerts";
+    position: static;
+    padding: 0;
+    background: none;
+    color: inherit;
     font-size: var(--text-sm);
+    font-weight: inherit;
+    line-height: inherit;
+  }
+  :root[data-design="blend"] #notif-btn.has-unread::before {
+    content: attr(data-count);
+    position: absolute;
+    top: 0.2rem;
+    left: calc(50% + 0.3rem);
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--ground);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
   }
   :root[data-design="blend"] .blend-find:hover {
     background: color-mix(in srgb, var(--ink) 12%, transparent);
@@ -1471,7 +1492,11 @@
     padding-inline: 2rem;
   }
 }
-@media (min-width: 1100px) {
+/* By the room the chat has, not the window: a note opened beside it takes half. */
+:root[data-design="blend"] #chat-messages {
+  container: chat-page / inline-size;
+}
+@container chat-page (width >= 42rem) {
   :root[data-design="blend"] #chat-messages > .msg.assistant:has(> .blend-sources) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 16rem;
@@ -1491,7 +1516,7 @@
     display: none;
   }
 }
-@media (max-width: 1099.98px) {
+@container chat-page (width < 42rem) {
   :root[data-design="blend"] .blend-sources {
     display: none;
   }
@@ -3087,7 +3112,7 @@
   outline: 0;
 }
 /* The caret turns, and an underline turned with it stood after the word as a stray upright line. */
-:root[data-design="blend"] :is(.answer-foot-chip, .ai-offline-split button) {
+:root[data-design="blend"] :is(.answer-foot-chip.answer-foot-chip.answer-foot-chip, .ai-offline-split button) {
   text-decoration: none;
 }
 :root[data-design="blend"] .answer-foot-chip > :is(.ph-text, .answer-foot-short) {
@@ -5294,4 +5319,161 @@
 }
 :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
   margin-inline: 0;
+}
+#chat-title.is-said:not(:hover, :focus-visible) {
+  opacity: 0;
+}
+/* A phone's note: back, whose it is and when, in the bar; then its name on the page's own edge. */
+:root[data-design="blend"] .sheet-overlay[data-sheet="note"] .sheet-head > .blend-page-bar {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] .note-page-list > .blend-day > .sheet-title {
+  margin: 0;
+  font-size: 1.625rem;
+  white-space: normal;
+  overflow: visible;
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .sheet-overlay[data-sheet="contact"] .file-pane-acts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+  :root[data-design="blend"] .sheet-overlay[data-sheet="contact"] .file-pane-acts > button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 0.7rem 0.4rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+    border: 0;
+  }
+  :root[data-design="blend"] .sheet-overlay[data-sheet="contact"] .file-pane-acts > button:not(:first-child) {
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+  }
+}
+/* Beside a meeting: who is in the room. */
+:root[data-design="blend"] .blend-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 0.75rem;
+  align-items: start;
+  margin: 0.6rem 0 1.1rem;
+}
+:root[data-design="blend"] .blend-who > .contacts-avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  flex: none;
+}
+:root[data-design="blend"] .blend-who .is-name {
+  color: var(--ink);
+  font: 600 1rem / 1.5 var(--ui-font);
+}
+:root[data-design="blend"] .blend-who p {
+  margin: 0;
+  font: 400 1rem / 1.5 var(--own-words);
+}
+:root[data-design="blend"] .blend-who small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .note-page-list .meeting-card.meeting-open > .meeting-glance {
+  color: var(--muted);
+}
+/* The row being read has no strip over its date (its page has the actions), so its date stays. */
+@media (min-width: 820px) {
+  :root[data-design="blend"] #entry-list.is-rows.is-rows > li.is-open-note.is-open-note:not(:has(textarea)) > .entry-meta.entry-meta > .entry-date.entry-date {
+    display: block;
+  }
+}
+:root[data-design="blend"] :is(.blend-page-list, .note-page-list) .note-heading {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+}
+@media (min-width: 1100px) {
+  :root[data-design="blend"] .blend-beside > h3:first-child:has(+ .blend-who) {
+    margin-top: 3.25rem;
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] .note-page-list .meeting-card.meeting-open.meeting-open > .meeting-glance {
+    display: block;
+    margin: 0 0 1rem;
+  }
+  :root[data-design="blend"] .note-page-list .meeting-glance .is-name {
+    display: inline;
+    min-height: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] .note-page-list .meeting-card.meeting-open > .meeting-glance > .meeting-glance-row {
+    white-space: normal;
+  }
+  :root[data-design="blend"] .note-page-list .meeting-card.meeting-open > .meeting-glance > .meeting-glance-row:nth-child(n + 2) {
+    display: none;
+  }
+}
+/* A note read beside the page is the page it is in Notes: its own words, then its facts as words, its links as lines. */
+:root[data-design="blend"] .beside-card.beside-card {
+  background: var(--ground);
+}
+:root[data-design="blend"] .beside-card > .sheet-head > .sheet-title {
+  font: 600 1.375rem / 1.3 var(--own-words);
+}
+:root[data-design="blend"] .beside-card :is(.sheet-title > i, .sheet-sub) {
+  display: none;
+}
+:root[data-design="blend"] .beside-note .entry-content {
+  color: var(--ink);
+  font: 400 1.0625rem / 1.65 var(--own-words);
+}
+:root[data-design="blend"] .beside-note :is(.entry-meta, .entry-links) {
+  gap: 0.25rem 1rem;
+  margin-top: 1rem;
+}
+:root[data-design="blend"] .beside-note .chip.chip.chip {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .beside-note .entry-links .chip {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .beside-note :is(.chip.favourite, .entry-links .chip > i) {
+  display: none;
+}
+/* A word from the app never lies on the box being written in. */
+@media (min-width: 600px) {
+  :root[data-design="blend"] body[data-tab="chat"] #toast-box {
+    bottom: 11rem;
+  }
+}
+/* The gliding mark is a line under a strip; a list down the side is marked by its row. */
+:root[data-design="blend"] .blend-side > .has-glide::before {
+  content: none;
+}
+:root[data-design="blend"] .blend-side:not(.has-kind) > .has-glide > button:is(.active, [aria-selected="true"]):not(#glide):not(#glide):not(#glide),
+:root[data-design="blend"] .blend-side.has-kind > .has-glide > .library-chip.active:not(#glide):not(#glide):not(#glide) {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+/* What is chosen in a list is ink, not the accent: the accent is kept for the one thing to do next. */
+:root[data-design="blend"] .has-glide:not(.tabs-line)::before {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] #tab-library .bookmark-row.is-shown.is-shown {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+:root[data-design="blend"] .blend-side:has(#library-subtabs > .active:not(#library-subtab-all)) .library-chip.active:not(#glide):not(#glide):not(#glide):not(#glide) {
+  background: none;
+  font-weight: 400;
 }

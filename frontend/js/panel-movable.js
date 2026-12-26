@@ -122,8 +122,12 @@
     const bar = bars ? barBox("top-bar") : seen("top-bar");
     const foot = bars ? barBox("status-bar") : seen("status-bar");
     const tabs = seen("tab-bar");
-    if (bar) safe.top = Math.max(safe.top, Math.round(bar.bottom));
-    if (foot) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
+    //: A bar runs along an edge. One that stands down the side takes its width, not the window's height, and one drawn out
+    //: of sight (one pixel, for a screen reader) takes nothing.
+    const across = (r) => r && r.width > r.height;
+    if (across(bar)) safe.top = Math.max(safe.top, Math.round(bar.bottom));
+    else if (bar && bar.width < vw / 2 && ignore !== "left") safe.left = Math.max(safe.left, Math.round(bar.right));
+    if (across(foot)) safe.bottom = Math.min(safe.bottom, Math.round(foot.top));
     if (tabs && tabs.height > tabs.width && tabs.left < vw / 2 && ignore !== "left") safe.left = Math.max(safe.left, Math.round(tabs.right));
     const sides = [...document.querySelectorAll("aside.sidebar-panel")].filter((el) => !(except && el.contains(except)));
     const docked = [...document.querySelectorAll(".panel-movable-on")].filter((el) => el !== except && PANEL_STATE.get(el)?.dock);
