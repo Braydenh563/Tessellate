@@ -28,7 +28,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from tessellate.core import citations, first_line, sealed_files
+from tessellate.core import citations, docrefs, first_line, sealed_files
 from tessellate.core.note_marks import HEADING_MARK
 
 #: Where a `%%…%%` is not a comment: inside a fence or inline code it is an
@@ -65,8 +65,8 @@ def _skip_mask(text: str) -> bytearray:
     return mask
 
 
-def parse_comments(text: str) -> list[Comment]:
-    """Every remark in the document, in document order."""
+def parse_comments(text: str, marks: bool = False) -> list[Comment]:
+    """Every remark in the document, in document order. An index mark is not a remark unless `marks`."""
     body = text or ""
     if not body:
         return []
@@ -78,7 +78,7 @@ def parse_comments(text: str) -> list[Comment]:
             continue
         note = match.group(1).strip()
         #: `%%%%` is a typo, not an empty remark.
-        if not note:
+        if not note or (not marks and match.group(1).startswith("index:")):
             continue
         head = re.sub(r"[ \t]$", "", body[:start])
         gap = start - len(head)
@@ -103,7 +103,7 @@ def without_comments(text: str) -> str:
     preview, which showed "water butt %%Check it still holds water%%"."""
     if "%%" not in text:
         return text
-    for remark in reversed(parse_comments(text)):
+    for remark in reversed(parse_comments(text, marks=True)):
         text = text[: remark.target_start] + remark.target + text[remark.end :]
     return text
 
@@ -131,9 +131,14 @@ def with_title(content: str, title: str) -> str:
     return prefix + content if prefix else content.lstrip("\n")
 
 
+def written_out(content: str | None) -> str:
+    """Comments as footnotes, then references and citations as words. References first: an index mark is not a comment."""
+    return citations.for_export(comments_to_footnotes(docrefs.written(content or "")))
+
+
 def bundle_markdown(source: str, title: str) -> str:
     """The Markdown a bundle carries for a document (before its picture links move): what its import compares with."""
-    converted = citations.for_export(comments_to_footnotes(source or ""))
+    converted = written_out(source)
     return title_prefix(converted, title) + converted
 
 
@@ -147,7 +152,7 @@ def markdown_download(content: str | None, title: str) -> str:
     preamble is markdown only: `%%` is not a comment in python, so in a code
     file it is text somebody typed.
     """
-    return with_title(citations.for_export(comments_to_footnotes(content or "")), title)
+    return with_title(written_out(content), title)
 
 
 def comments_to_footnotes(text: str, prefix: str = "c") -> str:
@@ -301,7 +306,7 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
             continue
         carried.append(name)
     source = text or ""
-    converted = citations.for_export(comments_to_footnotes(source))
+    converted = written_out(source)
     prefix = title_prefix(converted, title)
     body = prefix + rewrite_media_links(converted, set(carried))
     #: What the import reads to take off only what was added here (`document_bundle`).

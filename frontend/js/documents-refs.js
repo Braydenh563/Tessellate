@@ -1,0 +1,212 @@
+// documents-refs.js: what a document's references read: captions and their numbers, numbered lines and headings that
+// can be pointed at, index marks and the drawn lists. Pure text in, facts out, and no page is touched.
+//
+// Everything is counted from the text, never typed: a caption line `Figure: Words ^id`, a cross-reference `[[#^id]]`,
+// an index mark `%%index: birds, owls%%`, and a list on a line of its own (`[TOC]`, `[List of figures]`,
+// `[List of tables]`, `[Index]`, `[Bibliography: key1, key2]`). `core/docrefs.py` is its twin for downloads, and both
+// answer to tests/fixtures/references.json (tests/test_doc_refs.py).
+(() => {
+  // REFS-ENGINE-BEGIN
+  const ID = "[A-Za-z0-9][A-Za-z0-9-]{0,31}";
+  const AT_END = new RegExp(`(?:^|[ \\t])\\^(${ID})[ \\t]*$`);
+  const CAPTION = /^(Figure|Table):[ \t]+(?=\S)/;
+  const LIST = /^ {0,3}\[(toc|list of figures|list of tables|index|bibliography:[^\]\n]*)\][ \t]*$/i;
+  const HEADING = /^ {0,3}(#{1,6})[ \t]+(\S.*)$/;
+  const ITEM = /^([ \t]*)(?:([-*+])|(\d{1,9})[.)]|([a-z]{1,9})\.)[ \t]+(?=\S)/;
+  const MARK = /%%index:([^%\n]*?)%%/g;
+  const REF = new RegExp(`(?<!!)\\[\\[#\\^(${ID})\\]\\]`, "g");
+  const MISSING = "Reference not found";
+  //: What a text must hold for any of this to apply, so a document with none of it is never scanned.
+  const ANY = /^(?:Figure|Table):[ \t]|\[\[#\^|%%index:|^ {0,3}\[(?:list of |index\]|bibliography:)/im;
+
+  const blank = (part) => " ".repeat(part.length);
+
+  //: The lines with code and the properties blanked, every position kept.
+  function masked(lines) {
+    let fence = "";
+    let fm = lines[0] === "---";
+    return lines.map((line, index) => {
+      if (fm) {
+        if (index && line.trim() === "---") fm = false;
+        return blank(line);
+      }
+      const edge = /^\s*(`{3,}|~{3,})/.exec(line);
+      if (edge && (!fence || edge[1][0] === fence)) {
+        fence = fence ? "" : edge[1][0];
+        return blank(line);
+      }
+      if (fence) return blank(line);
+      return line.includes("`") ? line.replace(/`[^`\n]*`/g, blank) : line;
+    });
+  }
+
+  //: A line's words as a list or a reference reads them: no id, mark, note, citation or Markdown.
+  function words(line) {
+    return String(line)
+      .replace(AT_END, "")
+      .replace(/%%[^\n]*?%%|\[\^[^\]\s]+\]|\[-?@[^\]\n]*\](?!\()/g, "")
+      .replace(/!?\[\[(?:[^[\]|]*\|)?([^[\]]*)\]\]/g, "$1")
+      .replace(/!?\[([^[\]]*)\]\([^()]*\)/g, "$1")
+      .replace(/==|\*|`|~~|(?<![\p{L}\p{N}])_|_(?![\p{L}\p{N}])/gu, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function roman(n) {
+    let out = "";
+    for (const [r, v] of [["x", 10], ["ix", 9], ["v", 5], ["iv", 4], ["i", 1]]) for (; n >= v; n -= v) out += r;
+    return out;
+  }
+
+  const shownNumber = (level) => (level.kind === "a" ? String.fromCharCode(96 + level.n) : level.kind === "i" ? roman(level.n) : String(level.n));
+
+  //: One list line into the stack of open lists, and its label as the page numbers it ("3", "2.b"), or "" for a bullet.
+  function listed(stack, found) {
+    const indent = found[1].replace(/\t/g, "    ").length;
+    while (stack.length && indent < stack[stack.length - 1].indent - 1) stack.pop();
+    let top = stack[stack.length - 1];
+    let kind = found[2] ? found[2] : "1";
+    if (found[4]) kind = top && indent <= top.indent + 1 && (top.kind === "a" || top.kind === "i") ? top.kind : found[4] === "i" ? "i" : "a";
+    if (top && indent <= top.indent + 1 && top.kind === kind) top.n += 1;
+    else {
+      if (top && indent <= top.indent + 1) stack.pop();
+      top = { indent, kind, n: found[3] ? Number(found[3]) : 1 };
+      stack.push(top);
+    }
+    if (found[2]) return "";
+    return stack.filter((level) => !"-*+".includes(level.kind)).map(shownNumber).join(".");
+  }
+
+  function scan(text) {
+    const lines = String(text || "").split("\n");
+    const hidden = masked(lines);
+    const out = { captions: [], headings: [], items: [], marks: [], lists: [], refs: [], ids: new Map() };
+    const count = { figure: 0, table: 0 };
+    const stack = [];
+    let section = "";
+    const target = (id, one) => {
+      if (id && !out.ids.has(id)) out.ids.set(id, one);
+    };
+    hidden.forEach((line, index) => {
+      if (!line.trim()) return;
+      const raw = lines[index];
+      const id = AT_END.exec(line)?.[1] || "";
+      let found = null;
+      const item = ITEM.exec(line);
+      if (item && !/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/.test(line)) {
+        const label = listed(stack, item);
+        if (label) out.items.push({ label, words: words(raw.slice(item[0].length)), id, line: index });
+        target(id, { kind: label ? "item" : "block", line: index, reads: label || null });
+      } else if (!stack.length || !/^[ \t]/.test(line)) stack.length = 0;
+      if ((found = HEADING.exec(line))) {
+        section = words(raw.slice(found[0].length - found[2].length).replace(AT_END, "").replace(/\s+#+[ \t]*$/, ""));
+        out.headings.push({ level: found[1].length, words: section, id, line: index });
+        target(id, { kind: "heading", line: index, reads: section });
+      } else if ((found = CAPTION.exec(line))) {
+        const kind = found[1].toLowerCase();
+        const number = (count[kind] += 1);
+        const said = words(raw.slice(found[0].length));
+        out.captions.push({ kind, number, words: said, id, line: index });
+        target(id, { kind, line: index, reads: `${found[1]} ${number}` });
+      } else if ((found = LIST.exec(line))) {
+        const [name, keys = ""] = found[1].split(":");
+        out.lists.push({
+          kind: { toc: "toc", "list of figures": "figures", "list of tables": "tables", index: "index", bibliography: "bibliography" }[name.toLowerCase()],
+          keys: keys.split(",").map((key) => key.trim().replace(/^\[?@|\]$/g, "")).filter(Boolean),
+          line: index,
+        });
+      }
+      if (id && !item) target(id, { kind: "block", line: index, reads: null });
+      if (line.includes("%%index:")) {
+        for (const mark of line.matchAll(MARK)) {
+          const at = mark[1].indexOf(",");
+          const term = (at < 0 ? mark[1] : mark[1].slice(0, at)).trim();
+          if (term) out.marks.push({ term, sub: at < 0 ? "" : mark[1].slice(at + 1).trim(), line: index, at: mark.index, under: section });
+        }
+      }
+      if (line.includes("[[#^")) for (const ref of line.matchAll(REF)) out.refs.push({ id: ref[1], line: index, from: ref.index, to: ref.index + ref[0].length });
+    });
+    return out;
+  }
+
+  const folded = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+  const inOrder = (a, b) => (folded(a) < folded(b) ? -1 : folded(a) > folded(b) ? 1 : 0);
+
+  //: The index: letter groups, each entry with its places and sub-entries. A place is named by the heading it stands
+  //: under (a page has no page numbers), once per heading, and points at the first mark there.
+  function indexOf(found) {
+    const entries = new Map();
+    const entry = (map, term) => {
+      const key = folded(term);
+      if (!map.has(key)) map.set(key, { term, places: [], subs: new Map() });
+      return map.get(key);
+    };
+    found.marks.forEach((mark, at) => {
+      let one = entry(entries, mark.term);
+      if (mark.sub) one = entry(one.subs, mark.sub);
+      const name = mark.under || "the start";
+      if (!one.places.some((place) => place.name === name)) one.places.push({ name, mark: at });
+    });
+    const sorted = (map) => [...map.values()].sort((a, b) => inOrder(a.term, b.term));
+    const groups = [];
+    for (const one of sorted(entries)) {
+      const first = folded(one.term)[0] || "";
+      const letter = /\p{L}/u.test(first) ? first.toUpperCase() : "#";
+      if (groups[groups.length - 1]?.letter !== letter) groups.push({ letter, entries: [] });
+      groups[groups.length - 1].entries.push({ term: one.term, places: one.places, subs: sorted(one.subs) });
+    }
+    return groups;
+  }
+
+  const figureLine = (one) => `${one.kind === "figure" ? "Figure" : "Table"} ${one.number}${one.words ? `: ${one.words}` : ""}`;
+
+  //: The headings a table of contents lists: a lone first-level heading at the top is the document's name.
+  function contents(found) {
+    const heads = [...found.headings];
+    if (heads[0]?.level === 1 && heads.filter((one) => one.level === 1).length === 1) heads.shift();
+    const top = Math.min(...heads.map((one) => one.level));
+    return heads.map((one) => ({ ...one, depth: one.level - top }));
+  }
+
+  //: A drawn list as the lines of a plain Markdown list, for a file that leaves the app.
+  function plainList(list, found, bibliography) {
+    if (list.kind === "toc") return contents(found).map((one) => `${"  ".repeat(one.depth)}- ${one.words}`);
+    if (list.kind === "bibliography") return bibliography(list.keys).map((entry) => `- ${entry}`);
+    if (list.kind === "index") {
+      const said = (one) => `${one.term}${one.places.length ? `: ${one.places.map((place) => place.name).join(", ")}` : ""}`;
+      return indexOf(found).flatMap((group) => group.entries.flatMap((one) => [`- ${said(one)}`, ...one.subs.map((sub) => `  - ${said(sub)}`)]));
+    }
+    return found.captions.filter((one) => `${one.kind}s` === list.kind).map((one) => `- ${figureLine(one)}`);
+  }
+
+  //: The text with its references written as words. `bibliography(keys)` gives the entries for those sources.
+  function written(text, bibliography = () => []) {
+    const source = String(text || "");
+    if (!ANY.test(source) && !/^ {0,3}\[toc\]/im.test(source)) return source;
+    const lines = source.split("\n");
+    const hidden = masked(lines);
+    const found = scan(source);
+    const lists = new Map(found.lists.map((one) => [one.line, one]));
+    const out = [];
+    lines.forEach((raw, index) => {
+      if (lists.has(index)) return void out.push(...plainList(lists.get(index), found, bibliography));
+      let line = raw;
+      const edits = [];
+      for (const hit of hidden[index].matchAll(REF)) {
+        const one = found.ids.get(hit[1]);
+        if (!one) edits.push([hit.index, hit.index + hit[0].length, MISSING]);
+        else if (one.reads !== null) edits.push([hit.index, hit.index + hit[0].length, one.reads]);
+      }
+      for (const hit of hidden[index].matchAll(/[ \t]?%%index:[^%\n]*%%/g)) edits.push([hit.index, hit.index + hit[0].length, ""]);
+      for (const [from, to, said] of edits.sort((a, b) => b[0] - a[0])) line = line.slice(0, from) + said + line.slice(to);
+      const caption = found.captions.find((one) => one.line === index);
+      if (caption) line = `${figureLine({ ...caption, words: "" })}: ${line.replace(CAPTION, "").replace(AT_END, "")}`;
+      if (line !== raw && !line.trim()) return;
+      out.push(line);
+    });
+    return out.join("\n");
+  }
+  // REFS-ENGINE-END
+
+  window.RefsEngine = { ANY, AT_END, CAPTION, ID, LIST, MARK, MISSING, REF, contents, figureLine, indexOf, masked, scan, words, written };
+})();
