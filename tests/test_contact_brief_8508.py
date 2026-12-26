@@ -154,7 +154,8 @@ def test_a_point_of_your_own_is_kept_in_a_note_and_taken_off_again(client):
         gone = client.request("DELETE", f"/contacts/{who}/raise", json={"text": text, "entry_id": first["entry_id"]})
         assert gone.status_code == 200, gone.text
     assert _raised(client, who) == []
-    assert client.get(f"/entries/{first['entry_id']}").status_code == 404 or client.get(f"/entries/{first['entry_id']}").json().get("is_deleted")
+    gone = client.get(f"/entries/{first['entry_id']}")
+    assert gone.status_code == 404 or gone.json().get("is_deleted")
 
 
 def test_a_passage_shows_the_words_not_the_marks(client):
@@ -168,7 +169,8 @@ def test_a_passage_shows_the_words_not_the_marks(client):
 def test_a_meeting_is_dated_by_when_it_was_held(client):
     who = _contact(client)
     _meeting(client, "2026-12-14T18:00")
-    assert client.get(f"/contacts/{who}").json()["named_in"][0]["held"] == "2026-12-14T18:00"
+    page = client.get(f"/contacts/{who}").json()
+    assert page["named_in"][0]["held"] == "2026-12-14T18:00"
 
 
 def test_a_task_with_nobodys_name_in_a_full_room_is_not_owed_to_one(client):
@@ -182,10 +184,11 @@ def test_a_task_with_nobodys_name_in_a_full_room_is_not_owed_to_one(client):
 
 def test_a_private_contact_is_never_named_in_a_note(client, unlocked_vault):
     who = _contact(client)
-    assert client.post(f"/contacts/{who}/privacy", json={"private": True}).status_code == 200
+    _post(client, f"/contacts/{who}/privacy", {"private": True})
     refused = client.post(f"/contacts/{who}/raise", json={"text": "The spring dates"})
     assert refused.status_code == 422, refused.text
-    assert client.get("/entries").json() == []
+    notes = client.get("/entries").json()
+    assert notes == []
 
 
 def test_every_moment_of_the_brief_is_one_a_browser_reads(client, session):
@@ -246,6 +249,8 @@ def test_an_action_item_with_their_name_is_said_once_with_its_day_and_done_ticks
     assert (row["text"], row["due"]) == ("Send the plan", "2026-12-25")
     _post(client, f"/promises/{row['id']}", {"state": "done"})
     assert _brief(client, who)["owed"] == []
-    assert "- [x] Send the plan" in client.get(f"/entries/{note}").json()["content"]
+    kept = client.get(f"/entries/{note}").json()["content"]
+    assert "- [x] Send the plan" in kept
     _post(client, f"/promises/{row['id']}", {"state": "open"})
-    assert "- [ ] Send the plan" in client.get(f"/entries/{note}").json()["content"]
+    kept = client.get(f"/entries/{note}").json()["content"]
+    assert "- [ ] Send the plan" in kept
