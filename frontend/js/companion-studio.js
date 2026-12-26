@@ -9,7 +9,7 @@
   function figure(seed, size, style) {
     return AvatarKit.nameMarkTryOn(style, () => {
       const svg = AvatarKit.drawCharacter(seed || "You", size, "figure");
-      svg.classList.add("look-figure");
+      svg.classList.add("nm-figure", "look-figure");
       svg.setAttribute("aria-hidden", "true");
       svg.querySelector("title")?.remove();
       return svg;
@@ -29,10 +29,10 @@
         shelf.setAttribute("role", "group");
         shelf.setAttribute("aria-label", name);
         for (const value of all.slice(all.indexOf(first), all.indexOf(last) + 1)) {
-          const tile = el("button", "look-costume");
+          const tile = el("button", "look-costume-tile");
           tile.type = "button";
           tile.dataset.costume = value;
-          tile.append(figure(seed(), 56, { ...under, costume: value }), el("span", "", nameMarkPartWord(value)));
+          tile.append(figure(seed(), 56, { ...under, costume: value }), el("span", "", AvatarKit.nmTitle(value)));
           tile.addEventListener("click", () => {
             const style = read();
             if (style.costume === value) delete style.costume;
@@ -44,12 +44,12 @@
         shelves.append(el("h4", "profile-look-group", name), shelf);
       }
     }
-    for (const tile of shelves.querySelectorAll(".look-costume")) tile.setAttribute("aria-pressed", String(tile.dataset.costume === costume));
+    for (const tile of shelves.querySelectorAll(".look-costume-tile")) tile.setAttribute("aria-pressed", String(tile.dataset.costume === costume));
   }
 
   //: What the words became, or that they became nothing: said under the box, and to a screen reader.
   function describe(input, note, { read, write }) {
-    const { style, said } = nameMarkFromWords(input.value);
+    const { style, said } = AvatarKit.nameMarkFromWords(input.value);
     if (!Object.keys(style).length) {
       note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "";
       return;
@@ -94,5 +94,5 @@
     });
   }
   nameMarkStudio.sync = () => synced.forEach((run) => run());
-  Object.assign(window, { nameMarkStudio });
+  Object.assign(AvatarKit, { nameMarkStudio });
 })();

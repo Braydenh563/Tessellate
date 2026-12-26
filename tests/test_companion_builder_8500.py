@@ -1,0 +1,144 @@
+"""The wider avatar builder (L-general-8500): every part picked draws, says its name and is kept; a Shuffle keeps what was picked; and a few
+words become the parts they name. The character files run under node (tests/_figure_harness.js), the builder's words with them."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from tessellate.api.routes_settings import AvatarStyle
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(script: str, tmp_path: Path):
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    words = (ROOT / "frontend" / "js" / "companion-words.js").read_text(encoding="utf-8")
+    file = tmp_path / "builder.js"
+    file.write_text(f"{words}\n{script}", encoding="utf-8")
+    done = subprocess.run([node, str(ROOT / "tests" / "_figure_harness.js"), str(ROOT / "frontend"), "-", str(file)], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr[-1500:]
+    return json.loads(done.stdout)
+
+
+DRAW = """
+const K = AvatarKit;
+const draw = (style, seed = "Marisol", mode = "figure", size = 64) => { K.st.nameMarkSerial = 0; return K.nameMarkTryOn(style, () => K.drawCharacter(seed, size, mode).html()); };
+"""
+
+
+def test_every_part_draws_something_of_its_own_and_has_a_name(tmp_path: Path):
+    got = run(DRAW + """
+    const beside = { bottomtone: { bottoms: "trousers" }, hattone: { hat: "bucket" }, extratone: { neck: "scarf" }, sleeves: { outfit: "stripes" }, eyetone: { eyes: "round" } };
+    const bare = { outfit: "tee", hair: "none", hat: "none", eyewear: "none", hand: "none", beard: "none", marks: "none", mood: "none", skin: "peach" };
+    const out = {};
+    for (const [key, label, options] of PROFILE_LOOK_PARTS) {
+      if (key === "look") continue;
+      const seen = new Map();
+      for (const value of options()) {
+        const svg = draw({ ...bare, ...beside[key], [key]: value });
+        const title = K.nmTitle(value);
+        const bad = [];
+        if (/NaN|undefined|null/.test(svg)) bad.push("draws " + svg.match(/.{30}(NaN|undefined|null).{10}/)?.[0]);
+        if (seen.has(svg)) bad.push("draws as " + seen.get(svg));
+        if (!/^(3D|[A-Z])[^A-Z]*( [A-Z][a-z]+)*( \\(.*\\))?$/.test(title)) bad.push("is called " + title);
+        if (!/^[a-z]{1,20}$/.test(value)) bad.push("is not a name the server keeps");
+        if (bad.length) out[`${key} ${value}`] = bad;
+        seen.set(svg, value);
+      }
+    }
+    console.log(JSON.stringify(out));
+    """, tmp_path)
+    #: The same drawing on purpose: a T-shirt's own bare sleeves, a plain mood, and two names for one resting face.
+    allowed = {k: v for k, v in got.items() if all(one.startswith("draws as") for one in v) and k.split()[0] in {"mood", "hair", "eyes", "sleeves"}}
+    assert {k: v for k, v in got.items() if k not in allowed} == {}
+    assert len(allowed) <= 6, allowed
+
+
+def test_the_server_keeps_every_part_the_builder_has(tmp_path: Path):
+    keys = run("console.log(JSON.stringify(PROFILE_LOOK_PARTS.map(([key]) => key)));", tmp_path)
+    assert set(keys) | {"set", "variant"} == set(AvatarStyle.model_fields)
+
+
+def test_a_shuffle_keeps_what_was_picked_and_what_the_name_says(tmp_path: Path):
+    got = run(DRAW + """
+    const read = (name, style) => K.nameMarkTryOn(style, () => nameMood(name));
+    let picked = { hat: "strawhat", hand: "lamp", outfit: "gown" };
+    let thor = { costume: "thor" };
+    const looks = new Set();
+    let kept = true;
+    for (let n = 0; n < 30; n += 1) {
+      picked = K.nameMarkShuffled(picked);
+      thor = K.nameMarkShuffled(thor);
+      const one = read("Marisol", picked);
+      const two = read("Marisol", thor);
+      kept &&= one.props.includes("strawhat") && one.hand === "lamp" && one.style.outfit === "gown" && two.costume === "thor" && two.props.includes("wingedhelm") && two.style.outfit === "armour";
+      looks.add(JSON.stringify(two.style));
+    }
+    const said = Array.from({ length: 30 }, (_, n) => read("Sleepy panda with a sword", { set: "fresh", variant: n + 1 }));
+    console.log(JSON.stringify({ kept, looks: looks.size, panda: said.every((r) => r.animal === "panda" && r.hand === "sword" && r.mood === "sleepy") }));
+    """, tmp_path)
+    assert got["kept"] and got["panda"], got
+    assert got["looks"] >= 20, "a Shuffle in a costume still turns the person inside it"
+
+
+@pytest.mark.parametrize(
+    ("words", "parts"),
+    [
+        ("Harry Potter", {"costume": "wizardpupil"}),
+        ("a Pokémon trainer", {"costume": "monstertrainer"}),
+        ("Pikachu", {"kind": "voltling"}),
+        ("Zeus with pink hair", {"costume": "zeus", "hairtone": "pink"}),
+        ("a fox samurai with a lantern", {"kind": "fox", "costume": "samurai", "hand": "lamp"}),
+        ("red panda in a yellow raincoat", {"kind": "redpanda", "outfit": "raincoat", "outfittone": "mustard"}),
+        ("blonde girl, green eyes, blue hoodie, sunglasses", {"kind": "person", "look": "feminine", "hairtone": "blond", "eyetone": "green", "outfit": "hoodie", "outfittone": "blue", "eyewear": "shades"}),
+        ("robot holding a flower", {"kind": "robot", "hand": "flower"}),
+        ("a black cat with round glasses and a red scarf", {"kind": "cat", "eyewear": "glasses", "neck": "scarf", "extratone": "red"}),
+        ("curly hair, freckles and a long beard", {"hair": "curls", "marks": "freckles", "beard": "longbeard"}),
+        ("quarterly budget", {}),
+        ("", {}),
+    ],
+)
+def test_words_become_the_parts_they_name(words: str, parts: dict, tmp_path: Path):
+    got = run(f"console.log(JSON.stringify(AvatarKit.nameMarkFromWords({json.dumps(words)})));", tmp_path)
+    assert got["style"] == parts, got
+
+
+def test_every_saying_names_a_part_there_is(tmp_path: Path):
+    """A saying that points at a part that was renamed would do nothing when typed."""
+    got = run("""
+    const options = Object.fromEntries(PROFILE_LOOK_PARTS.map(([key, , list]) => [key, list()]));
+    const bad = [];
+    for (const [saying, rows] of AvatarKit.nameMarkSayings()) for (const [part, value] of rows) if (part === "colour" ? !options[value] : !options[part]?.includes(value)) bad.push(`${saying}: ${part} ${value}`);
+    console.log(JSON.stringify(bad));
+    """, tmp_path)
+    assert got == []
+
+
+def test_the_crown_of_the_hair_overlaps_the_rest(tmp_path: Path):
+    """Edge to edge, the two pieces left a pale line across the hair at every size over 100 px."""
+    svg = run(DRAW + 'console.log(JSON.stringify(draw({ hair: "crop" }, "Marisol", "figure", 180)));', tmp_path)
+    crown = svg.split('-hc"', 1)[1][:200]
+    assert "translate(0 0.5)" in crown, crown
+
+
+def test_a_raised_arm_turns_at_its_shoulder_in_a_plain_drawing():
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    held = (ROOT / "frontend" / "js" / "avatars-draw-held.js").read_text(encoding="utf-8")
+    assert '"50.5 56"' in held
+    assert "svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56px; }" in css
+
+
+def test_a_tooltip_says_what_it_wears(tmp_path: Path):
+    got = run(DRAW + """
+    const title = (style) => K.nameMarkTryOn(style, () => nameMarkTitle(nameMood("Marisol")));
+    const all = [];
+    for (const [key, , options] of PROFILE_LOOK_PARTS) for (const value of options()) all.push(title({ mood: "none", [key]: value }));
+    console.log(JSON.stringify({ bad: all.filter((one) => /undefined|null|\\ba [aeiou]/.test(one)), thor: title({ costume: "thor", mood: "none", hand: "umbrella" }) }));
+    """, tmp_path)
+    assert got["bad"] == []
+    assert "dressed as Thor" in got["thor"] and "with an umbrella" in got["thor"]

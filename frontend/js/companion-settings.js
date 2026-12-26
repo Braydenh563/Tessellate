@@ -65,7 +65,7 @@
       select.append(auto);
       if (!/tone$|^(skin|kind|costume|build|eyes)$/.test(key)) select.append(none);
       for (const value of options()) {
-        select.append(new Option(nameMarkPartWord(value), value));
+        select.append(new Option(AvatarKit.nmTitle(value), value));
       }
       if (key === "mood") none.textContent = "Plain";
       select.addEventListener("change", () => {
@@ -118,17 +118,17 @@
         mountBuddyCustom();
       };
       nameMarkLookPickers(host, "avatar-buddy-look-", "From its name", read, keep);
-      nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
+      AvatarKit.nameMarkStudio(document.getElementById("avatar-buddy-studio"), { who: "it", seed: () => nameMarkBuddyCustom().name, read, write: keep });
       let typing = 0;
       input?.addEventListener("input", () => {
         clearTimeout(typing);
         typing = setTimeout(() => {
           nameMarkBuddyKeepCustom({ name: input.value, style: nameMarkBuddyCustom().style });
-          nameMarkStudio.sync?.();
+          AvatarKit.nameMarkStudio?.sync();
         }, 300);
       });
       document.getElementById("avatar-buddy-shuffle")?.addEventListener("click", () => {
-        keep(nameMarkShuffled(read()));
+        keep(AvatarKit.nameMarkShuffled(read()));
       });
     }
     const custom = nameMarkBuddyCustom();
@@ -137,7 +137,7 @@
       const select = document.getElementById(`avatar-buddy-look-${key}`);
       if (select) select.value = custom.style[key] || "";
     }
-    nameMarkStudio.sync?.();
+    AvatarKit.nameMarkStudio?.sync();
   }
 
   function mountProfileLook() {
@@ -151,9 +151,9 @@
         markPrefsDirty();
       };
       nameMarkLookPickers(host, "profile-look-", "From your name", ownNameMarkStyle, keep);
-      nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
+      AvatarKit.nameMarkStudio(document.getElementById("profile-look-studio"), { who: "you", seed: () => userMarkSeed(), read: ownNameMarkStyle, write: keep });
       document.getElementById("profile-look-shuffle")?.addEventListener("click", () => {
-        keep(nameMarkShuffled(ownNameMarkStyle()));
+        keep(AvatarKit.nameMarkShuffled(ownNameMarkStyle()));
       });
       document.getElementById("profile-look-reset")?.addEventListener("click", () => {
         keep({});
@@ -168,7 +168,7 @@
       const select = document.getElementById(`profile-look-${key}`);
       if (select) select.value = style[key] || "";
     }
-    nameMarkStudio.sync?.();
+    AvatarKit.nameMarkStudio?.sync();
   }
 
   function mountBuddyActivities() {

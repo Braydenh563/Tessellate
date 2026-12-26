@@ -17,8 +17,7 @@
   display: grid;
   place-items: end center;
   width: 11rem;
-  height: 14rem;
-  padding: var(--space-6) var(--space-5) var(--space-3);
+  padding: calc(var(--space-6) * 2.5) var(--space-5) var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--surface-3);
   overflow: hidden;
@@ -38,13 +37,12 @@
   gap: var(--space-2);
 }
 
-button.look-costume {
+button.look-costume-tile {
   display: grid;
   justify-items: center;
-  align-content: end;
+  align-content: start;
   gap: var(--space-2);
-  min-height: 8.5rem;
-  padding: var(--space-5) var(--space-2) var(--space-2);
+  padding: var(--space-6) var(--space-2) var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: none;
@@ -55,17 +53,13 @@ button.look-costume {
   white-space: normal;
 }
 
-button.look-costume:hover {
+button.look-costume-tile:hover {
   background: var(--hover-veil);
 }
 
-button.look-costume[aria-pressed="true"] {
+button.look-costume-tile[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent-soft);
-}
-
-.look-costume > span {
-  min-height: 2.5em;
 }
 
 .profile-look-parts > .profile-look-group {
@@ -79,7 +73,7 @@ button.look-costume[aria-pressed="true"] {
   font-weight: 600;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 599.98px) {
   .look-top {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;

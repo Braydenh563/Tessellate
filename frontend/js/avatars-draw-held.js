@@ -38,7 +38,7 @@
       const arms = [["l", "M13.5 56 Q9 61 7.5 67"], ["r", "M50.5 56 Q55 61 56.5 67"]];
       for (const [side, d] of arms) {
         const arm = outlined(d, armColour, 6, body, { class: `nmb-arm nmb-arm-${side}`, "data-pivot": side === "l" ? "13.5 56" : "50.5 56" });
-        K.nmSleeve(ctx, arm, side === "l" ? [[13.5, 56], [9, 61], [7.5, 67]] : [[50.5, 56], [55, 61], [56.5, 67]]);
+        K.nmSleeve(ctx, arm, side, "rest");
         if (cuff) {
           const [ax, ay, bx, by] = side === "l" ? [5, 61.9, 12.4, 65.1] : [59, 61.9, 51.6, 65.1];
           make("path", { d: `M${ax} ${ay} L${bx} ${by}`, stroke: cuff.fill, "stroke-width": 3.6 }, arm);
@@ -241,8 +241,7 @@
         if (kind === "peace") shape("ellipse", { cx: hx - 2.2, cy: hy - 4.6, rx: 1.8, ry: 4.6, fill: t.base, transform: `rotate(-22 ${hx - 2.2} ${hy - 4.6})` }, g);
         break;
       default:
-        if (K.NM_HELD[kind]) K.nmArt(t.ctx, make("g", { transform: `translate(${hx} ${hy})` }, g), K.NM_HELD[kind], t.ctx.paint);
-        else heart(hx + 2, hy - 4, 2.6, "#e8364f", g);
+        K.nmHeld(t.ctx, g, kind, hx, hy, () => heart(hx + 2, hy - 4, 2.6, "#e8364f", g));
     }
   }
 

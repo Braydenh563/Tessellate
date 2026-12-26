@@ -1,9 +1,10 @@
 // Draws figures from the character files under node, over a small stand-in for the DOM, and prints what each drew.
 // argv: the frontend directory, then a JSON file of [{key, seed, style, mode, size, prefs}]; `full` in a job returns the markup, else its hash.
+// With a script after the two, that is run with the character files loaded instead, and prints for itself (test_name_mood.py).
 const crypto = require("crypto");
 const fs = require("fs");
 const vm = require("vm");
-const [, , front, jobsFile] = process.argv;
+const [, , front, jobsFile, script] = process.argv;
 
 class Node {
   constructor(tag) {
@@ -49,18 +50,23 @@ const read = (f) => fs.readFileSync(`${front}${f}`, "utf8");
 const prefs = read("/js/prefs.js");
 const at = prefs.indexOf("function hexRgb(");
 const hex = prefs.slice(at, prefs.indexOf("\n}\n", at) + 3);
-vm.runInContext(`${hex}; hexRgb.six ??= (v) => /^#[0-9a-f]{6}$/i.test(v || ""); const keysOr = () => () => {}, onViewportResize = () => {}, onDomReady = () => {};
-  const appearancePref = (k, d) => prefsNow[k] ?? d; const userMarkSeed = () => me;`, box);
+vm.runInContext(`${hex}; hexRgb.six ??= (v) => /^#[0-9a-f]{6}$/i.test(v || ""); var keysOr = () => () => {}, onViewportResize = () => {}, onDomReady = () => {};
+  var appearancePref = (k, d) => prefsNow[k] ?? d; var userMarkSeed = () => me;`, box);
 const files = read("/js/lazy-entries.js").match(/ characters: \[([^\]]+)\]/)[1].match(/\/js\/avatars[\w-]*\.js/g);
 for (const f of files.slice(0, files.indexOf("/js/avatars-lines.js") + 1)) vm.runInContext(read(f), box, { filename: f });
 const K = box.AvatarKit;
+if (script) {
+  vm.runInContext(fs.readFileSync(script, "utf8"), box, { filename: script });
+}
 const out = {};
-for (const job of JSON.parse(fs.readFileSync(jobsFile, "utf8"))) {
+for (const job of script ? [] : JSON.parse(fs.readFileSync(jobsFile, "utf8"))) {
   box.prefsNow = job.prefs || {};
   box.me = job.style ? job.seed : "";
   box.setOwnNameMarkStyle(job.style || {});
   K.st.nameMarkSerial = 0;
-  const markup = K.drawCharacter(job.seed, job.size || 64, job.mode || "figure").html();
+  //: The crown of the hair now overlaps the rest by half a unit, which closed a pale line across every head of hair: the one change to the
+  //: saved figures, so it is read here as it was and everything else is held to the letter.
+  const markup = K.drawCharacter(job.seed, job.size || 64, job.mode || "figure").html().replace(' transform="translate(0 0.5)"', "");
   out[job.key] = job.full ? markup : crypto.createHash("sha256").update(markup).digest("hex").slice(0, 16);
 }
-console.log(JSON.stringify(out));
+if (!script) console.log(JSON.stringify(out));

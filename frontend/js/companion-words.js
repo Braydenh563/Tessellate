@@ -31,7 +31,8 @@
   const COLOUR_OF = { outfit: "outfittone", hat: "hattone", hair: "hairtone", bottoms: "bottomtone", neck: "extratone", back: "extratone" };
   const LOOSE = { outfittone: "clothes|outfit|top|clothing", hairtone: "hair|haired", eyetone: "eyes|eyed", bottomtone: "legs|bottoms", hattone: "headwear", skin: "skin|skinned" };
   const COLOURS = { gray: "grey", gold: "mustard", golden: "mustard", yellow: "mustard", navy: "blue", violet: "purple", beige: "sand", tan: "sand", turquoise: "teal", crimson: "red", scarlet: "red", white: "cream", silver: "grey", lime: "green", peach: "coral", burgundy: "wine", maroon: "wine", ginger: "orange" };
-  const HAIR_COLOURS = { blonde: "blond", yellow: "blond", gold: "blond", golden: "blond", ginger: "copper", orange: "copper", grey: "silver", gray: "silver", charcoal: "black", wine: "red", violet: "purple" };
+  const HAIR_COLOURS = { yellow: "blond", gold: "blond", golden: "blond", orange: "copper", grey: "silver", gray: "silver", charcoal: "black", wine: "red", violet: "purple" };
+  const HAIR_ONLY = { blonde: "blond", blond: "blond", brunette: "brown", redhead: "copper", ginger: "copper" };
   const plainOf = (text) => String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'’]/g, "").replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
 
   //: Every saying, one table built at the first use: "yellow raincoat" is looked up as words, longest first.
@@ -67,7 +68,8 @@
     const keep = (part, value) => {
       if (style[part] || !value) return;
       style[part] = value;
-      if (!["look", "skin"].includes(part) && !said.includes(K.nmWord(value))) said.push(K.nmWord(value));
+      const word = K.nmWord(value) + ({ hairtone: " hair", eyetone: " eyes", skin: " skin" }[part] || "");
+      if (/^(hair|eye)tone$|^(?!look$|.*tone$)/.test(part) && value !== "person" && !said.includes(word)) said.push(word);
     };
     const singular = (phrase) => (table.has(phrase) ? phrase : phrase.replace(/s$/, ""));
     for (let at = 0; at < words.length; ) {
@@ -75,6 +77,12 @@
       while (size && !table.has(singular(words.slice(at, at + size).join(" ")))) size -= 1;
       const word = words[at];
       const isColour = [...optionsOf("outfittone"), ...optionsOf("hairtone"), ...optionsOf("eyetone"), ...optionsOf("skin"), ...Object.keys(COLOURS)].includes(word);
+      //: Said of a person, not of a thing: the hair, whatever comes next.
+      if (HAIR_ONLY[word]) {
+        keep("hairtone", HAIR_ONLY[word]);
+        at += 1;
+        continue;
+      }
       if (isColour && size < 2) {
         colour = word;
         at += 1;
@@ -93,5 +101,5 @@
     return { style, said };
   }
 
-  Object.assign(window, { nameMarkFromWords });
+  Object.assign(K, { nameMarkFromWords, nameMarkSayings: sayings });
 })();

@@ -1,4 +1,5 @@
-"""Every figure already saved draws as it did (L-general-8500, the owner's rule for the wider builder): a name with nothing picked, and a
+"""Source text: none; a drawing is markup, so the check runs the files under node and holds what they draw.
+Every figure already saved draws as it did (L-general-8500, the owner's rule for the wider builder): a name with nothing picked, and a
 style saved with the parts the builder had on 2026-12-26, draw the same markup they drew that day, at the face, the small mark and the figure.
 `tests/fixtures/saved_figures.json` holds the hashes, taken from the drawing code before the new parts came in."""
 

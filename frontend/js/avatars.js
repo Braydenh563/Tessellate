@@ -430,7 +430,7 @@
     const creatureWord = mutant
       ? mutant.eyes === 1 ? "cyclops" : mutant.eyes === 3 ? "three-eyed critter" : "critter"
       : "face";
-    const words = [reading.intense && mood ? "very" : "", mood, (reading.animal && K.nmWord(reading.animal)) || creatureWord].filter(Boolean);
+    const words = [reading.intense && mood ? "very" : "", mood, K.nmWord(reading.animal) || creatureWord].filter(Boolean);
     const props = reading.props.map((prop) => NAME_MARK_PROP_WORDS[prop]).filter(Boolean);
     const tail = props.length ? ` with ${props.join(" and ")}` : "";
     const doing = { wink: "winking", scream: "screaming", doomed: "sweating", blush: "blushing" };
@@ -438,8 +438,7 @@
     const also = flavours.length
       ? `, ${flavours.length > 1 ? `${flavours.slice(0, -1).join(", ")} and ${flavours.at(-1)}` : flavours[0]}`
       : "";
-    const held = reading.hand && K.nmWord(reading.hand);
-    const hand = held ? `, ${NAME_MARK_HAND_WORDS[reading.hand] || `with ${held === "cards" ? "" : /^[aeiou]/.test(held) ? "an " : "a "}${held}`}` : "";
+    const hand = reading.hand ? `, ${NAME_MARK_HAND_WORDS[reading.hand] || K.nmHeldWord(reading.hand)}` : "";
     const dressed = reading.costume ? `, dressed as ${K.nmWord(reading.costume)}` : "";
     const text = `${words.join(" ")}${tail}${dressed}${also}${hand}`;
     return text.charAt(0).toUpperCase() + text.slice(1);

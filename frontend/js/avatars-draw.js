@@ -258,6 +258,11 @@
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
 
+  //: The first shapes, hair and skins with those the wider wardrobe added (avatars-parts.js).
+  const SHAPES = { ghost: NM_CHAR_GHOST, slime: K.NM_SLIME };
+  const HAIR_STYLES = { ...NM_HAIR_STYLES, ...K.NM_HAIR_MORE };
+  const SKINS = NM_CHAR_SKINS.concat(K.NM_MORE_SKINS);
+
   function drawCharacter(seed, size = 20, mode = "mark") {
     const full = mode === "figure";
     const ns = "http://www.w3.org/2000/svg";
@@ -309,13 +314,12 @@
     const mini = mode === "mini";
     const LW = mini ? 2.4 : NM_CHAR_LINE;
     const worn = mini && beast ? reading.props.filter((p) => !NAME_MARK_HEAD_KINDS.includes(p)) : reading.props;
-    const hatOn = Boolean(creature?.gnomeHat) || worn.some((p) => (NAME_MARK_HAT_KINDS.includes(p) && (!K.NM_HATS[p] || K.NM_HATS[p].brim)) || p === "helmet" || p === "hood");
+    const hatOn = Boolean(creature?.gnomeHat) || worn.some(K.nmPresses);
     //: Under a hat or a hood a style that rises off the head (a quiff, a
     //: mohawk, spikes) is pressed flat: drawn as the crop.
     let hairKey = beast ? null : NAME_MARK_HAIR_ALIASES[creature?.hairFixed || style.hair] || creature?.hairFixed || style.hair;
     if (hatOn && ["quiff", "mohawk", "spiky", "fauxhawk", "flare"].includes(hairKey)) hairKey = "crop";
-    if (worn.some((p) => K.NM_HATS[p]?.wrap)) hairKey = null;
-    const hairStyle = (hairKey && (NM_HAIR_STYLES[hairKey] || K.NM_HAIR_MORE[hairKey])) || null;
+    const hairStyle = (!worn.some(K.nmWraps) && HAIR_STYLES[hairKey]) || null;
     //: The companion's passing expression (`nameMarkBuddyExpress`) is its
     //: face only: the colours stay the ones its name gave it.
     const expr = full && kst.nameCharacterExpression && NAME_MARK_FACES[kst.nameCharacterExpression] ? kst.nameCharacterExpression : "";
@@ -328,7 +332,7 @@
     //: a creature with no coat of its own takes the pair's gel body.
     const person = !beast && !reading.mutant;
     const skinRoll = rnd();
-    const skin = NM_CHAR_SKINS.concat(K.NM_MORE_SKINS).find((one) => one.name === style.skin) || NM_CHAR_SKINS[Math.floor(skinRoll * NM_CHAR_SKINS.length)];
+    const skin = SKINS.find((one) => one.name === style.skin) || NM_CHAR_SKINS[Math.floor(skinRoll * NM_CHAR_SKINS.length)];
     const base = nmHex(beast ? creature.head : null) || (person ? skin.skin : pair.body);
     const light = nmMix(base, "#ffffff", 0.28);
     const shade = nmMix(base, "#000000", 0.16);
@@ -341,7 +345,7 @@
 
     //: A head-only mark is cropped to the head and what stands on it; a tall
     //: hat, long ears or a horn widen the crop rather than lose their tops.
-    const tall = worn.some((p) => ["hat", "partyhat", "chefhat", "halo", "antenna", "crown"].includes(p) || K.NM_HATS[p]?.tall) || creature?.tall || (hairStyle?.bun && !hatOn) || hairStyle?.tall
+    const tall = worn.concat(reading.animal).some(K.nmTowers) || (hairStyle?.bun && !hatOn) || hairStyle?.tall
       || creature?.gnomeHat || creature?.unihorn || creature?.ears === "long" || creature?.antenna || creature?.flameCrest;
     const svg = make("svg", {
       class: `name-mark nm-char${expr || reading.mood ? ` nm-${expr || reading.mood}` : ""}`,
@@ -361,7 +365,7 @@
     make("stop", { offset: 0, "stop-color": light }, grad);
     make("stop", { offset: 0.55, "stop-color": base }, grad);
     make("stop", { offset: 1, "stop-color": shade }, grad);
-    const outline = creature?.shape === "ghost" ? NM_CHAR_GHOST : creature?.shape === "slime" ? K.NM_SLIME : !person ? NM_CHAR_BODY : reading.look === "masculine" ? NM_CHAR_BODY_MASCULINE : reading.look === "feminine" ? NM_CHAR_BODY_FEMININE : NM_CHAR_BODY;
+    const outline = SHAPES[creature?.shape] || (!person ? NM_CHAR_BODY : reading.look === "masculine" ? NM_CHAR_BODY_MASCULINE : reading.look === "feminine" ? NM_CHAR_BODY_FEMININE : NM_CHAR_BODY);
     const bodyPath = K.nmBuild(outline, style.build);
     make("path", { d: bodyPath }, make("clipPath", { id: id("c") }, defs));
 
@@ -389,5 +393,5 @@
     K.drawCharacterFront(ctx);
     return svg;
   }
-  Object.assign(K, { NM_CHAR_HAIR_TONES, NM_CHAR_INK, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix });
+  Object.assign(K, { NM_CHAR_HAIR_TONES: { ...NM_CHAR_HAIR_TONES, ...K.NM_MORE_HAIR_TONES }, NM_CHAR_INK, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix });
 })();

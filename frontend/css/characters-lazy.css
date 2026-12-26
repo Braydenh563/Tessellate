@@ -344,6 +344,8 @@
 
 /* Its origin is its shoulder (`data-pivot`, set by avatars.js). */
 .nm-figure .nmb-arm-r.nmc-raised { rotate: -115deg; }
+/* A plain drawing (the builder's pictures) has no composed parts, so the shoulder is given here. */
+svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56px; }
 
 /* INBOX 591: under the system's reduced-motion hint the large view holds
    still but for its blink (the face's own reduce rules keep that), and the

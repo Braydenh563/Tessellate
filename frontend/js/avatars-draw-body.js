@@ -7,7 +7,7 @@
   function drawCharacterBack(ctx) {
     const { LW, back, base, beast, creature, defs, full, hairStyle, hatOn, id, line, make, outlined, pair, reading, shade, shape, skin, style, tailRoll, worn } = ctx;
     // --- behind the body: tail, wings, long hair, a mane, raised arms ---------
-    K.nmArt(ctx, back, K.NM_BACK[style.back || creature?.pack]?.behind, ctx.paint);
+    K.nmRows(ctx, back, "pack");
     const wing = reading.wing || creature?.wing || null;
     if (wing) {
       const wingColour = { angel: "#ffffff", bird: nmMix(base, "#ffffff", 0.35), phoenix: "#f28e2c", dragon: nmMix(base, "#000000", 0.25), bat: "#4a3f55", fairy: "#cfe8ff", bee: "#e8f4ff", butterfly: pair.cloth[0] }[wing] || "#ffffff";
@@ -25,8 +25,9 @@
       cat: "thin", tiger: "thin", lion: "tuft", wolf: "bushy", fox: "bushy", mouse: "thin", raccoon: "ringed", dog: "wag",
       bunny: "puff", sheep: "puff", pig: "curl", dino: "thick", dragon: "thick", monkey: "curly", bear: "puff", panda: "puff",
       hamster: "puff", deer: "puff", cow: "tuft", unicorn: "tuft", koala: "puff", shark: "thick", snake: "thick",
+      otter: "thick", turtle: "thin", leafling: "puff", tideling: "thick", jackalope: "puff", moonrabbit: "puff",
     };
-    const tail = beast ? tails[reading.animal] || creature.tail : reading.mutant && tailRoll < 0.3 ? "thin" : null;
+    const tail = beast ? tails[reading.animal] : reading.mutant && tailRoll < 0.3 ? "thin" : null;
     if (tail && full) {
       const t = make("g", { class: "nm-tail" }, back);
       const tailColour = nmMix(base, "#000000", 0.08);
@@ -44,9 +45,9 @@
         if (tail === "tuft") shape("circle", { cx: 60, cy: 55, r: 2.8, fill: creature?.mane && creature.mane !== "rainbow" ? creature.mane : line }, t);
       }
     }
-    if (creature?.tailed && full) K.nmArt(ctx, make("g", { class: "nm-tail" }, back), creature.tailed, ctx.paint);
+    K.nmRows(ctx, back, "tailed", "nm-tail");
     const toneKey = NAME_MARK_HAIR_TONE_KINDS.includes(style.hairTone) ? style.hairTone : skin.hair[((style.hairColour || 0) + (style.hair || "").length) % skin.hair.length];
-    const hairColour = creature?.hairTone || NM_CHAR_HAIR_TONES[toneKey] || K.NM_MORE_HAIR_TONES[toneKey];
+    const hairColour = creature?.hairTone || NM_CHAR_HAIR_TONES[toneKey];
     //: Hair's own outline: darker than the hair, except on near-black hair,
     //: where it is a faint lighter rim so the shape holds on a dark page.
     const hairLine = nmLuma(hairColour) < 0.045 ? nmMix(hairColour, "#ffffff", 0.22) : nmMix(hairColour, "#000000", 0.45);
@@ -64,13 +65,14 @@
     //: behind the hat"): under a hat that covers the crown, nothing of the
     //: hair above its brim is drawn; under the nightcap, which comes and
     //: goes, the hair above its band is a piece of its own
-    //: (`nmc-hair-crown`) that the CSS hides while the cap shows.
+    //: (`nmc-hair-crown`) that the CSS hides while the cap shows. It reaches half a unit under
+    //: the band, so the two pieces overlap: edge to edge they left a pale line.
     const brimAt = creature?.gnomeHat ? NM_HAT_BRIM.gnome : NM_HAT_BRIM[worn.find((p) => NM_HAT_BRIM[p])];
     const capSlot = full && !hatOn;
     const brimLine = brimAt ? `M-40 ${brimAt} L104 ${brimAt}` : capSlot ? NM_NIGHTCAP_BRIM : "";
     if (brimLine) {
       make("path", { d: `${brimLine} L104 120 L-40 120 Z` }, make("clipPath", { id: id("hb") }, defs));
-      if (!brimAt) make("path", { d: `${brimLine} L104 -40 L-40 -40 Z` }, make("clipPath", { id: id("hc") }, defs));
+      if (!brimAt) make("path", { d: `${brimLine} L104 -40 L-40 -40 Z`, transform: "translate(0 0.5)" }, make("clipPath", { id: id("hc") }, defs));
     }
     const hairUnder = (parent, draw) => {
       if (!brimLine) return draw(parent);
@@ -80,8 +82,7 @@
     //: Behind the head: the back layer in the shade, a ponytail, locs, a bun.
     const backHair = (parent) => {
       if (hairStyle?.back) hairShape(hairStyle.back, parent, hairShade);
-      K.nmArt(ctx, parent, hairStyle?.behind, ctx.paint);
-      if (!hatOn) K.nmArt(ctx, parent, hairStyle?.tops, ctx.paint);
+      K.nmRows(ctx, parent, "hairBehind");
       if (hairStyle?.tail) hairShape(hairStyle.tail, parent);
       if (hairStyle?.locs) for (const [x, y0, y1] of hairStyle.locs) lock(x, y0, y1, hairShade, parent);
       if (hairStyle?.backCurls) {
@@ -119,7 +120,7 @@
         make("path", { d: `M${x - 5} ${y} L${32 + Math.cos(a) * 36} ${32 + Math.sin(a) * 36} L${x + 5} ${y + 2} Z`, fill: creature.quills, stroke: nmMix(creature.quills, "#000000", 0.4), "stroke-width": LW, "stroke-linejoin": "round" }, back);
       }
     }
-    K.nmArt(ctx, back, creature?.behind, ctx.paint);
+    K.nmRows(ctx, back, "behind");
     // Ears that stand above the head, behind it.
     const earInner = creature?.inner || nmMix(base, "#ff9da7", 0.45);
     const earColour = nmHex(creature?.ear) || base;
@@ -149,7 +150,7 @@
     if (full) {
       for (const [side, d] of [["l", "M14 56 C-2 52 -6 18 6 -6"], ["r", "M50 56 C66 52 70 18 58 -6"]]) {
         const hold = outlined(d, base, 6, back, { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "14 56" : "50 56" });
-        K.nmSleeve(ctx, hold, side === "l" ? [[14, 56], [-2, 52], [-6, 18], [6, -6]] : [[50, 56], [66, 52], [70, 18], [58, -6]]);
+        K.nmSleeve(ctx, hold, side, "held");
       }
     }
     Object.assign(ctx, { capSlot, earColour, ears, hairColour, hairLine, hairLit, hairShade, hairShape, hairUnder, lock });
@@ -164,8 +165,7 @@
       const limbs = reading.limbs || creature?.limbs;
       const footColour = nmHex(beast?.foot) || legColour;
       if (creature?.shape) {
-        // A ghost has no legs to stand on; its hem is its feet. A slime is its own puddle.
-      } else if (creature?.hoofless) {
+        // A ghost has no legs to stand on; its hem is its feet. A slime is its own puddle, a tree friend its own root (`nmBase`).
         K.nmBase(ctx);
       } else if (limbs === "tentacles") {
         for (const [side, x] of [["l", 22], ["l", 29], ["r", 35], ["r", 42]]) {
@@ -179,7 +179,7 @@
         for (const [side, x] of [["l", 25.5], ["r", 38.5]]) {
           const leg = make("g", { class: `nmb-leg nmb-leg-${side}`, "data-pivot": `${x} 68` }, body);
           outlined(`M${x} 68 L${x} 84`, legColour, 7, leg);
-          if (!K.nmLegwear(ctx, leg, x, side)) shape("ellipse", { cx: x + (side === "l" ? -1.4 : 1.4), cy: 87, rx: 5.6, ry: 3.3, fill: footColour }, leg);
+          K.nmLegwear(ctx, leg, x, side) || shape("ellipse", { cx: x + (side === "l" ? -1.4 : 1.4), cy: 87, rx: 5.6, ry: 3.3, fill: footColour }, leg);
         }
       }
     }
@@ -188,11 +188,11 @@
     const clip = make("g", { "clip-path": `url(#${id("c")})` }, torso);
     //: People wear clothes on the lower half; creatures show a paler belly.
     const { outfit } = ctx;
-    K.nmArt(ctx, clip, creature?.marking, ctx.paint);
+    K.nmRows(ctx, clip, "marking");
     let cuff = null;
     if (outfit) {
       // The garment joins the roll, so two names on one pair and one roll still differ.
-      const cloth = K.nmPaint(ctx.wear?.under || "a", ctx.paint);
+      const cloth = ctx.paint.cloth;
       const clothLine = nmLineFor(cloth);
       make("path", { d: "M0 52 C12 56 52 56 64 52 L64 92 L0 92 Z", fill: cloth }, clip);
       make("path", { d: "M0 52 C12 56 52 56 64 52", fill: "none", stroke: clothLine, "stroke-width": LW }, clip);
@@ -221,7 +221,7 @@
       } else if (!ctx.wear) {
         make("path", { d: "M26 54 C28 58 36 58 38 54", fill: "none", stroke: clothLine, "stroke-width": 1.2 }, clip);
       }
-    } else if (!creature?.marking) {
+    } else if (!ctx.art.marking) {
       make("ellipse", { cx: 32, cy: 64, rx: 12, ry: 8.5, fill: beast?.mask && reading.animal === "penguin" ? "#f5f4ef" : "#ffffff", "fill-opacity": beast?.mask ? 0.9 : 0.28 }, clip);
     }
     K.nmGarment(ctx, clip, torso);
@@ -282,7 +282,7 @@
     hairUnder(torso, frontHair);
     if (creature?.snakeHair) for (const x of [14, 24, 34, 44, 52]) outlined(`M${x} 10 C${x - 4} 2 ${x + 4} -2 ${x} -8`, creature.snakeHair, 3, torso);
     if (creature?.topknot) shape("circle", { cx: 32, cy: 0, r: 6, fill: creature.topknot }, torso);
-    K.nmArt(ctx, torso, hairStyle?.falls, ctx.paint);
+    K.nmRows(ctx, torso, "hairFalls");
     K.nmNeckAndBack(ctx, torso);
     //: A soft sheen on a bare crown, top left, the gloss Atlas's gel has
     //: (hair carries its own).

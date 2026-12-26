@@ -2,29 +2,50 @@
 // L-general-8500. The drawing layers (avatars-draw*.js) call these where the part belongs; the art itself is in avatars-parts.js.
 (() => {
   const K = window.AvatarKit;
-  const { NM_BACK, NM_BEARDS, NM_BOTTOMS, NM_EAR_THINGS, NM_EYE_TONES, NM_FACEWEAR, NM_HATS, NM_MARKS, NM_NECK, NM_SHOES, NM_TONES, NM_WEAR, nmArt } = K;
+  const { NM_BACK, NM_BEARDS, NM_BOTTOMS, NM_EAR_THINGS, NM_EYE_TONES, NM_FACEWEAR, NM_HATS, NM_HELD, NM_MARKS, NM_NECK, NM_SHOES, NM_TONES, NM_WEAR, nmArt } = K;
   //: The sleeves today's clothes have when a costume or a new Shuffle dresses the figure; picked alone they stay as they always were, bare.
   const SLEEVES_KNOWN = { tee: "short", hoodie: "long", scoop: "short", collar: "long", sweater: "long", blazer: "long", suit: "long", dress: "short" };
   const apart = (one, two) => [1, 3, 5].reduce((sum, i) => sum + Math.abs(parseInt(one.slice(i, i + 2), 16) - parseInt(two.slice(i, i + 2), 16)), 0) > 90;
 
   //: One figure's colours: the garment `a` and the colour beside it `b`, the hat `h`, the neck `n`, the back `k`, the legs, and what it holds.
+  //: The rows this figure has, by the name of where they go (`nmRows`): what the layers ask for, so none of them asks who it is.
+  function nmPlaces({ beast, creature, full, hairStyle, hatOn, style, worn }) {
+    const own = creature || {};
+    const hair = hairStyle || {};
+    const headwear = worn.some((p) => K.NAME_MARK_HEAD_KINDS.includes(p));
+    return {
+      pack: NM_BACK[style.back || own.pack]?.behind, tailed: full && own.tailed, behind: own.behind, marking: own.marking, facing: own.facing, crest: !(own.capped && headwear) && own.crest,
+      hairBehind: [...(hair.behind || []), ...((!hatOn && hair.tops) || [])], hairFalls: hair.falls, eyemask: worn.includes("eyemask") && NM_FACEWEAR.eyemask, dark: Boolean(beast?.patches),
+    };
+  }
+  function nmRows(ctx, parent, place, className) {
+    if (ctx.art[place]) nmArt(ctx, className ? ctx.make("g", { class: className }, parent) : parent, ctx.art[place], ctx.paint);
+  }
+
+  //: The garment worn (a creature wears one only when it was picked), its row in `NM_WEAR` and its colour.
+  function garmentOf({ beast, pair, reading, style }, picked) {
+    const outfit = !beast || (reading.wears && reading.clad) ? style.outfit : null;
+    const wear = NM_WEAR[outfit];
+    const cloth = outfit === "suit" ? "#33323a" : pair.cloth[((style.outfitColour || 0) + ((outfit || "").length & 1)) % pair.cloth.length];
+    return { outfit, wear, a: picked || wear?.cloth || cloth };
+  }
+
   function nmPalette(ctx) {
     const { base, line, pair, style } = ctx;
     const tone = (key) => NM_TONES[style[key]] || null;
-    const outfit = !ctx.beast || (ctx.reading.wears && ctx.reading.clad) ? style.outfit : null;
-    const wear = NM_WEAR[outfit];
-    const turn = style.outfitColour || 0;
-    const a = tone("outfittone") || wear?.cloth || (outfit === "suit" ? "#33323a" : pair.cloth[(turn + ((outfit || "").length & 1)) % pair.cloth.length]);
+    const { outfit, wear, a } = garmentOf(ctx, tone("outfittone"));
     const other = pair.cloth.find((cloth) => cloth !== a) || pair.cloth[0];
     const beside = (hex) => (apart(a, hex) ? hex : K.nmLuma(a) > 0.4 ? NM_TONES.charcoal : NM_TONES.cream);
     const extra = tone("extratone");
     const b = beside(extra || (style.outfittone ? tone("bottomtone") || NM_TONES.cream : other));
     ctx.wear = wear;
     ctx.outfit = outfit;
+    ctx.art = nmPlaces(ctx);
     ctx.paint = {
-      base, line, a, b, h: tone("hattone") || pair.cloth[(turn + 1) % pair.cloth.length], n: extra || b, k: extra || b,
+      base, line, a, b, h: tone("hattone") || pair.cloth[((style.outfitColour || 0) + 1) % pair.cloth.length], n: extra || b, k: extra || b,
       legs: tone("bottomtone") || NM_TONES[wear?.legs] || (wear?.legs ? a : NM_TONES.charcoal), tie: pair.cloth[0], hg: pair.body, a2: extra || pair.cloth[0], h2: extra || pair.cloth[1], gl: extra || "#6fd3f5",
     };
+    ctx.paint.cloth = K.nmPaint(wear?.under || "a", ctx.paint);
   }
 
   // --- arms --------------------------------------------------------------------
@@ -37,7 +58,10 @@
   }
   const sleeveOf = ({ outfit, reading, style, wear }) => style.sleeves || wear?.sleeve || (reading.wears && SLEEVES_KNOWN[outfit]) || "none";
 
-  function nmSleeve(ctx, arm, points) {
+  //: The left arm's line, hanging and held up; the right is its mirror.
+  const ARMS = { rest: [[13.5, 56], [9, 61], [7.5, 67]], held: [[14, 56], [-2, 52], [-6, 18], [6, -6]] };
+  function nmSleeve(ctx, arm, side, pose) {
+    const points = side === "l" ? ARMS[pose] : ARMS[pose].map(([px, py]) => [64 - px, py]);
     const kind = sleeveOf(ctx);
     if (kind === "none" || !ctx.outfit) return;
     const { LW, make, paint, wear } = ctx;
@@ -94,14 +118,16 @@
   // --- the face ----------------------------------------------------------------------
   const SHUT = ["happy", "content", "closed", "squeeze"];
   //: The eyes it was given: a picked shape wins over the mood's own, except in a passing expression; a picked colour opens shut eyes.
-  function nmEyeStyle(style, wanted, passing) {
+  function nmEyeStyle({ creature, face, passing, style }, wanted) {
+    if (creature?.glow && (!face.eyes || face.eyes === "dot")) wanted = "glow";
     if (passing) return wanted;
     return style.eyePick || (style.eyetone && SHUT.includes(wanted) ? "sparkle" : wanted);
   }
 
   //: The shapes and colours the first eyes did not have. Answers false for a shape it leaves to them.
-  function nmEye(ctx, eye, s, [x, y, k], dark) {
+  function nmEye(ctx, eye, s, [x, y, k]) {
     const { base, line, make, paint } = ctx;
+    const dark = ctx.art.dark || K.nmLuma(base) < 0.12;
     const tone = NM_EYE_TONES[ctx.style.eyetone];
     const dot = (cx, cy, r, fill, ry = r) => make("ellipse", { cx, cy, rx: r * k, ry: ry * k, fill }, eye);
     const ink = K.NM_CHAR_INK;
@@ -163,22 +189,27 @@
     return true;
   }
 
+  function nmHeld(ctx, parent, kind, x, y, otherwise) {
+    if (!NM_HELD[kind]) otherwise();
+    else nmArt(ctx, ctx.make("g", { transform: `translate(${x} ${y})` }, parent), NM_HELD[kind], ctx.paint);
+  }
+
   function nmHat(ctx, kind, hat) {
     const art = NM_HATS[kind];
-    if (!art) return false;
+    if (!art) return;
     if (art.behind) nmArt(ctx, ctx.back, art.behind, ctx.paint);
     if (art.falls) nmArt(ctx, ctx.full ? ctx.top : hat, art.falls, ctx.paint);
     nmArt(ctx, hat, art.rows, ctx.paint);
-    return true;
   }
 
   //: A kind with no legs of its own stands on its foot: a snowman's base, a cloud's.
   function nmBase(ctx) {
     const { base, body, make, shape } = ctx;
+    if (ctx.creature.shape !== "base") return;
     const foot = make("g", { class: "nmb-leg nmb-leg-l nmb-leg-r", "data-pivot": "32 66" }, body);
     if (ctx.creature.wool) for (const [x, r] of [[14, 8], [50, 8], [24, 9.5], [40, 9.5]]) shape("circle", { cx: x, cy: 80, r, fill: base }, foot);
     else shape("ellipse", { cx: 32, cy: 78, rx: 24, ry: 12, fill: base }, foot);
   }
 
-  Object.assign(K, { nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmLegwear, nmNeckAndBack, nmPalette, nmSleeve });
+  Object.assign(K, { nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
 })();

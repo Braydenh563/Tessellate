@@ -88,7 +88,7 @@
     anubis: "anubis", anubisgod: "Anubis", medusagorgon: "Medusa", monkeyking: "Monkey King", foxspirit: "fox spirit", kingarthur: "King Arthur", merlin: "Merlin", robinhood: "Robin Hood", cleopatra: "Cleopatra", genielamp: "genie of the lamp", rainyday: "rainy day", rockstar: "rock star",
   };
   const nmWord = (key) => NM_WORDS[key] || String(key || "");
-  function nameMarkPartWord(key) {
+  function nmTitle(key) {
     const word = nmWord(key);
     return word.charAt(0).toUpperCase() + word.slice(1);
   }
@@ -160,15 +160,19 @@
       const [part, value] = extras.splice(roll(extras.length), 1)[0].split(":");
       out[part] ||= value;
     }
+    leaveAlone(out, { animal, bare: UNDRESSED.includes(animal) || roll(3) === 0, said });
+    return filled(out);
+  }
+
+  //: What the roll may not have: a creature wears its own face, some wear nothing, and the words of the name keep what they asked for.
+  function leaveAlone(out, { animal, bare, said }) {
     if (animal) for (const part of ["eyes", "eyetone", "hair", "hairtone", "marks", "beard", "ears", "eyewear", "shoes", "bottoms", "build"]) delete out[part];
-    if (animal && (UNDRESSED.includes(animal) || roll(3) === 0)) for (const part of ["outfit", "outfittone", "hat"]) delete out[part];
-    //: The words of the name keep what they asked for.
+    if (animal && bare) for (const part of ["outfit", "outfittone", "hat"]) delete out[part];
     const words = said.props.filter((prop) => !(said.style.traits || []).includes(prop));
     if (words.some((prop) => K.NAME_MARK_HEAD_KINDS.includes(prop))) delete out.hat;
     if (words.some((prop) => K.NAME_MARK_FACE_KINDS.includes(prop))) delete out.eyewear;
     if (said.hand) delete out.hand;
     if (said.cues.some((cue) => NM_OUTFIT_KINDS.includes(cue))) delete out.outfit;
-    return filled(out);
   }
 
   //: **A saved style with its costume put on and its Shuffle filled in**; a part the person picked stays theirs. The last answer is kept, since
@@ -221,11 +225,53 @@
     else if (own.beard) style.beard = own.beard;
   }
 
+  function pick(value, known) {
+    if (value === "none") return "none";
+    return known.includes(value) ? value : "";
+  }
+
+  function pickHeadAndFace(result, own) {
+    for (const [key, kinds, slot] of [["hat", K.NAME_MARK_HAT_KINDS.concat(K.NM_HATS_KNOWN), K.NAME_MARK_HEAD_KINDS], ["eyewear", K.NAME_MARK_EYEWEAR_KINDS.concat(K.NM_FACEWEAR_KNOWN), K.NAME_MARK_FACE_KINDS]]) {
+      const chosen = pick(own[key], kinds);
+      if (!chosen) continue;
+      result.props = result.props.filter((prop) => !slot.includes(prop));
+      result.style.accessories = result.style.accessories.filter((one) => !slot.includes(one));
+      if (chosen !== "none") result.props.push(chosen);
+    }
+  }
+
+  //: The person's own overrides, last, so they win over every reading.
+  //: A key the drawing code does not know is ignored rather than drawn.
+  //: The budget's one-per-slot still holds: a chosen hat replaces whatever
+  //: else sat on the head, chosen eyewear whatever sat on the face.
+  function nameMarkPicks(result, own) {
+    const mood = pick(own.mood, Object.keys(K.NAME_MOOD_LEXICON.moods).concat(["dizzy", "uwu", "laughing", "unimpressed"]));
+    if (mood) result.mood = mood === "none" ? null : mood;
+    const hair = pick(own.hair, K.NAME_MARK_HAIR_KINDS.concat(Object.keys(K.NAME_MARK_HAIR_ALIASES)));
+    if (hair) result.style.hair = hair === "none" ? null : K.NAME_MARK_HAIR_ALIASES[hair] || hair;
+    const skin = pick(own.skin, K.NAME_MARK_SKIN_KINDS);
+    if (skin && skin !== "none") result.style.skin = skin;
+    const tone = pick(own.hairtone, K.NAME_MARK_HAIR_TONE_KINDS);
+    if (tone && tone !== "none") result.style.hairTone = tone;
+    const outfit = pick(own.outfit, NM_OUTFIT_KINDS);
+    if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
+    pickHeadAndFace(result, own);
+    const hand = pick(own.hand, K.nmHandKinds());
+    if (hand) result.hand = hand === "none" ? null : hand;
+    nameMarkWear(result, own);
+  }
+
   //: The next Shuffle of a saved style: its picks stay, and everything else is dressed anew.
   function nameMarkShuffled(style, by = 1) {
     return { ...style, variant: ((Number(style?.variant) || 0) + by) % 10000, set: "fresh" };
   }
 
-  Object.assign(K, { NM_COSTUMES, NM_NEW_PARTS, NM_OUTFIT_KINDS, nameMarkDressed, nameMarkShuffled, nameMarkWear, nmWord });
-  Object.assign(window, { nameMarkPartWord, nameMarkShuffled });
+  //: "with a lantern", "with cards": the first things have words of their own (avatars.js), the rest are named.
+  function nmHeldWord(kind) {
+    const word = nmWord(kind);
+    if (kind === "cards") return `with ${word}`;
+    return `with ${"aeiou".includes(word[0]) ? "an" : "a"} ${word}`;
+  }
+
+  Object.assign(K, { NM_COSTUMES, NM_NEW_PARTS, NM_OUTFIT_KINDS, nameMarkDressed, nameMarkPicks, nameMarkShuffled, nmHeldWord, nmTitle, nmWord });
 })();

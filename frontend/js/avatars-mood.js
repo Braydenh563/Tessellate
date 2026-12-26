@@ -647,33 +647,7 @@
     result.style.outfit = wornOutfit || wear[roll(wear.length)];
     //: Which of the colour pair's two cloth tones.
     result.style.outfitColour = roll(2);
-    //: The person's own overrides, last, so they win over every reading.
-    //: A key the drawing code does not know is ignored rather than drawn.
-    //: The budget's one-per-slot still holds: a chosen hat replaces whatever
-    //: else sat on the head, chosen eyewear whatever sat on the face.
-    if (own) {
-      const pick = (value, known) => (value === "none" ? "none" : known.includes(value) ? value : "");
-      const mood = pick(own.mood, Object.keys(NAME_MOOD_LEXICON.moods).concat(["dizzy", "uwu", "laughing", "unimpressed"]));
-      if (mood) result.mood = mood === "none" ? null : mood;
-      const hair = pick(own.hair, NAME_MARK_HAIR_KINDS.concat(Object.keys(NAME_MARK_HAIR_ALIASES)));
-      if (hair) result.style.hair = hair === "none" ? null : NAME_MARK_HAIR_ALIASES[hair] || hair;
-      const skin = pick(own.skin, NAME_MARK_SKIN_KINDS);
-      if (skin && skin !== "none") result.style.skin = skin;
-      const tone = pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
-      if (tone && tone !== "none") result.style.hairTone = tone;
-      const outfit = pick(own.outfit, K.NM_OUTFIT_KINDS);
-      if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
-      for (const [key, kinds, slot] of [["hat", NAME_MARK_HAT_KINDS.concat(K.NM_HATS_KNOWN), NAME_MARK_HEAD_KINDS], ["eyewear", NAME_MARK_EYEWEAR_KINDS.concat(K.NM_FACEWEAR_KNOWN), NAME_MARK_FACE_KINDS]]) {
-        const chosen = pick(own[key], kinds);
-        if (!chosen) continue;
-        result.props = result.props.filter((prop) => !slot.includes(prop));
-        result.style.accessories = result.style.accessories.filter((one) => !slot.includes(one));
-        if (chosen !== "none") result.props.push(chosen);
-      }
-      const hand = pick(own.hand, K.nmHandKinds());
-      if (hand) result.hand = hand === "none" ? null : hand;
-      K.nameMarkWear(result, own);
-    }
+    if (own) K.nameMarkPicks(result, own);
     return result;
   }
   Object.assign(K, { NAME_MOOD_LEXICON, nameMood, nmHandKinds: () => Object.keys(NAME_MOOD_LEXICON.hands).concat(Object.keys(K.NM_HELD)) });
