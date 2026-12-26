@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 31 | 0 | 0 | 10 | 31 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 86 | 4 | 7 | 17 | 90 |
-| all | 0 | 210 | 7 | 10 | 66 | 217 |
+| general | 0 | 85 | 4 | 7 | 17 | 89 |
+| all | 0 | 209 | 7 | 10 | 66 | 216 |
 
 ## Dispatch
 
@@ -159,7 +159,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6362** `general` open, S: A note card's checkbox now and then does not take a press just after Undo. From E2E runs, 2026-12-25. Evidence: tests-e2e/specs/read-mode.spec.js:155 'a card drawn whole ticks its own line' failed 2 of about 50 runs beside other specs (once the press after Undo wrote nothing, once the box stayed disabled 10s); 12 of 12 pass alone at 6x CPU; suspect the card drawn again between the wait and the press, or drawn clamped again
 - [ ] **L-general-6500** `general` partly, M: Skeletons: Goals still first loads squashed. From owner-1226 audit. Evidence: Repeat visit fixed 2026-12-26 (goals within 4px at 1440 and 390, tests-e2e/specs/skeletons.spec.js). Left: the first ever visit has no memory, so plain 51px bars (goals 151 real) and page-outline.js TAB_SKELETONS guesses; needs a ghost of the real row per list, and boot gzip is at its cap
 - [ ] **L-general-6501** `general` partly, L: Skeletons: Library views take the wrong card size, column count and place on first visit. From owner-1226 audit. Evidence: Repeat visit fixed 2026-12-26 (Library views within 4px; Boards at 390 sits 12px high under its chips). Left: first visit bars (All 104 high against 94, docs 192 against 224, contents 51 against 1266, recordings 3 bars for none)
-- [ ] **L-general-6502** `general` open, M: Skeletons: Files tab outline is still the old layout. From owner-1226 audit. Evidence: Files: 6 boxes 198x64 in 5 cols vs rows 1056x57; file pane 704x648 vs 1800x46 (library-lazy.css:520-556)
 - [ ] **L-general-6503** `general` partly, M: Skeletons: measure the remaining views and all of them at 390, then match. From owner-1226 audit. Evidence: Measured 2026-12-26 at 1440 and 390: Tasks, Questions, Promises show only the page outline; Settings lists, Chat, Reminders, Documents within 4px on a repeat visit. Left: Dashboard outline, Timeline calendar and table (the table has no row placeholder), dark theme, dialogs
 - [ ] **L-general-6450** `general` open, M: Lag: Library tab press still 156 to 452ms, forced 61 to 96. From owner lag log, hub13 measure. Evidence: phone-shell.js tab onclick 156-452ms; sidebar-resize.js:25 textScale getComputedStyle 54ms (cache it, drop on a root style change); library-doc-types.js:776 libraryColumnCount 30ms; page-outline.js:207 tabPlaceholder 25ms; settings-body.js surfaceBuild parse 49ms inside navigation-tabs.js switchTab; owner 255ms (forced 152) (4x CPU, 250 notes, 1920x1080, glass and background on, 2026-12-26)
 - [ ] **L-general-6451** `general` open, M: Lag: Timeline switch lays out about 1,500 rows inside its response handler, 188 to 414ms. From owner lag log, hub13 measure. Evidence: timeline-scrubber.js:473 timelineScrollToToday forced 270ms/1480 elements (padding write then scrollTop; try content-visibility on buckets); timeline-aside.js:31 draw forced 106+75ms right after paintTimeline (timeline.js:1039, defer a frame); shell-reminders.js:543 markScrollEdge 54ms; owner view press 161-214ms (4x CPU, 250 notes, 1920x1080, glass and background on, 2026-12-26)
