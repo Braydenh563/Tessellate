@@ -225,7 +225,7 @@ def test_a_hugging_face_file_without_a_quantisation_in_its_name_says_so():
     info = model_cards.inspect_model_name("https://huggingface.co/a/b-GGUF/blob/main/weights.gguf")
     assert info["valid"] is True
     assert info["name"] == "hf.co/a/b-GGUF"
-    assert any("quantisation" in w for w in info["warnings"])
+    assert any("how compressed it is" in w for w in info["warnings"])
 
 
 def test_the_inspect_route_also_says_whether_it_is_already_installed(ai_client, fake_ollama):

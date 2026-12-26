@@ -297,8 +297,10 @@ for _topic in HELP_TOPICS:
     _topic["keywords"] += tuple(k for n in names.both(_names_in(_topic, about=True)) if (k := n.lower()) not in _topic["keywords"])
 _ASKED = {k for _topic in HELP_TOPICS for k in _topic["keywords"]}
 for _topic in HELP_TOPICS:
-    if _topic["id"] == "technical-names":  # the rest, but for one word on its own ("drop"), which is anyone's
-        _topic["keywords"] += tuple(k for pair in names.table().values() for n in pair if " " in (k := n.lower()) and k not in _ASKED)
+    if _topic["id"].startswith("technical-names"):  # those it lists, but for one word on its own ("drop"), which is anyone's
+        _topic["keywords"] += tuple(
+            k for pair in names.table().values() if "{}: {}.".format(*pair) in _topic["body"] for n in pair if " " in (k := n.lower()) and k not in _ASKED
+        )
 
 
 @functools.lru_cache(maxsize=None)

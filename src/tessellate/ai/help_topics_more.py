@@ -1280,7 +1280,8 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "movable-panels", "performance", "background-art",
+        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "technical-names", "technical-names-more", "movable-panels",
+        "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
     ("Models and the AI", (
@@ -1881,8 +1882,12 @@ TOPIC_META["diagram-chart-kinds"] = {"title": "Blocks for Gantt, pie, state, cla
 TOPIC_META["ask-runs"] = {"title": "Asking about your runs", "path": "Chat"}
 
 #: L-general-8600: every thing with two names, read from the one table (core/names.py), so a new pair is listed by itself.
-_KEYS = tuple(names.table())
-_PAIRS = ["- {}: {}.\n".format(*pair) for pair in names.table().values()]
+def _names_from(first: str, until: str | None = None) -> str:
+    """The pairs from one key up to another, a line each."""
+    keys = list(names.table())
+    return "".join("- {}: {}.\n".format(*names.table()[key]) for key in keys[keys.index(first) : keys.index(until) if until else None])
+
+
 MORE_TOPICS.append({
     "id": "technical-names",
     "keywords": (
@@ -1890,14 +1895,30 @@ MORE_TOPICS.append({
         "jargon", "other name", "renamed", "used to be called", "compression", "quantisation", "quantization",
     ),
     "body": (
-        "The app says things in plain words; Settings, Appearance, Technical names shows the technical ones instead.\n"
+        "The app says things in plain words. Turn on Technical names in Settings, Appearance to read the technical ones instead.\n"
         "## The other name\n- Whichever shows, the other is in the thing's tooltip and in its '?' card.\n"
         "- Search, the palette and this Guide find a thing by either name.\n"
         "- The switch works at once, and is kept in this browser and in a settings file you export.\n"
-        "## Settings\n" + "".join(_PAIRS[: _KEYS.index("copyNoteLink")])
-        + "## Writing, boards and the dashboard\n" + "".join(_PAIRS[_KEYS.index("copyNoteLink") : _KEYS.index("pkgPdf")])
-        + "## Packages\n" + "".join(_PAIRS[_KEYS.index("pkgPdf") :]).rstrip()
+        "## Models\n" + _names_from("keepAtlas", "withoutModel")
+        + "## Search\n" + _names_from("withoutModel", "tidyAuto")
+        + "## Tidying and speed\n" + _names_from("tidyAuto", "otherSearch")
+        + "## Web search, storage and import\n" + _names_from("otherSearch", "copyNoteLink").rstrip()
+    ),
+    "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
+})
+MORE_TOPICS.append({
+    "id": "technical-names-more",
+    "keywords": ("names of packages", "names on a board", "technical names of packages"),
+    "body": (
+        "The rest of the things with two names; Plain and technical names has the switch and the names in Settings.\n"
+        "## Notes, reminders and the dashboard\n" + _names_from("copyNoteLink", "putBackChange")
+        + "## Documents and boards\n" + _names_from("putBackChange", "pkgPdf")
+        + "## Packages\n" + _names_from("pkgPdf", "pkgRunner")
+        + "## Engines\n" + _names_from("pkgRunner").rstrip()
     ),
     "badge": {"label": "Technical names", "section": "appearance", "target": "technical-names-toggle"},
 })
 TOPIC_META["technical-names"] = {"title": "Plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle"}
+TOPIC_META["technical-names-more"] = {
+    "title": "More plain and technical names", "path": "Settings, Appearance, Technical names", "target": "technical-names-toggle",
+}

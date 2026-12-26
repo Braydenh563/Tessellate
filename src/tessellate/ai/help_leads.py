@@ -298,6 +298,7 @@ TOPIC_LEADS: dict[str, str] = {
     "insert-template": "Drop one of your templates where the cursor is, in any editor.",
     # Look and feel
     "technical-names": "Choose plain words or the technical ones, with the list of both.",
+    "technical-names-more": "Both names of things in notes, documents, boards and packages.",
     "appearance": "Change the theme, colours, fonts and motion to suit your eyes.",
     "appearance-panel": "Change how the app looks and watch each change land on the app itself.",
     "themes": "Pick or make a colour theme, and choose the accent and fonts you like.",

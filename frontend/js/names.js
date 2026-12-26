@@ -66,17 +66,13 @@
   //: A name that starts with a name of its own keeps its capital inside a sentence.
   const low = (name) => (/^(Atlas|MCP)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1));
 
-  let technical = false;
-  function read() {
-    try {
-      technical = localStorage.getItem(KEY) === "on";
-    } catch {
-      technical = false;
-    }
-  }
+  //: Read when a name is first shown, not at load: this file comes before app.js, and so before prefs.js.
+  let shown = null;
+  const read = () => prefs.get(KEY) === "on";
+  const technical = () => (shown ??= read());
 
-  const appName = (key) => TABLE[key][technical ? 1 : 0];
-  const other = (key) => TABLE[key][technical ? 0 : 1];
+  const appName = (key) => TABLE[key][technical() ? 1 : 0];
+  const other = (key) => TABLE[key][technical() ? 0 : 1];
   const fill = (text, name = appName) => text.replace(TOKEN, (_, key, lower) => (lower ? low(name(key)) : name(key)));
   const keysIn = (text) => [...new Set([...(text ?? "").matchAll(TOKEN)].map((m) => m[1]))];
   const also = (keys) => `Also called ${keys.map(other).join(", ")}`;
@@ -137,7 +133,7 @@
     other,
     also,
     low: (key) => low(appName(key)),
-    technical: () => technical,
+    technical,
     //: Both names of every token in a text, for a search that has to find a thing by either.
     both: (text) => keysIn(text).flatMap((key) => TABLE[key]).join(" "),
     //: The same for everything an element holds, itself included.
@@ -183,9 +179,9 @@
     },
     //: The switch, and what an imported settings file or another window's change comes in by.
     refresh() {
-      const was = technical;
-      read();
-      if (was === technical) return;
+      const was = shown;
+      shown = read();
+      if (was === shown) return;
       appName.dress();
       //: The surfaces read ahead and not in the page yet, the rest of one being put in piece by piece included.
       for (const entry of SURFACES.values()) for (const part of [entry.frag, ...(entry.slice ?? []).map((one) => one.rest)]) if (part) appName.dress(part);
@@ -193,6 +189,5 @@
       document.dispatchEvent(new CustomEvent("names-changed"));
     },
   });
-  read();
   window.appName = appName;
 })();

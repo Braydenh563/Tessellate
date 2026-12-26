@@ -1,4 +1,6 @@
-"""One table with the plain and the technical name of a thing (L-general-8600), read by everything that says one.
+"""Source text: a second copy of a name and a token no script fills are faults of the files, not of one page.
+
+One table with the plain and the technical name of a thing (L-general-8600), read by everything that says one.
 
 frontend/js/names.js holds it; core/names.py reads the same file for the server's words. These walk the table: each
 name shown in both states and found by both, and typed nowhere else.
@@ -100,7 +102,7 @@ def test_no_name_is_typed_a_second_time():
 def _node(script: str) -> object:
     if not shutil.which("node"):
         pytest.skip("node is not installed")
-    dom = "const store = {}; globalThis.window = globalThis; globalThis.localStorage = { getItem: (k) => store[k] ?? null };\n"
+    dom = "const store = {}; globalThis.window = globalThis; globalThis.prefs = { get: (k) => store[k] ?? 'off' };\n"
     out = subprocess.run(["node", "-e", dom + NAMES_JS.read_text(encoding="utf-8") + script], capture_output=True, text=True, check=True, timeout=30)
     return json.loads(out.stdout)
 
@@ -137,7 +139,7 @@ def test_the_guide_lists_and_finds_each_thing_by_either_name(client, header):
     for pair in TABLE.values():
         for name in pair:
             found = client.get("/help/topics", params={"q": name}, headers=asked).json()["groups"]
-            assert "technical-names" in {t["id"] for g in found for t in g["topics"]}, name
+            assert {"technical-names", "technical-names-more"} & {t["id"] for g in found for t in g["topics"]}, name
 
 
 def test_the_guide_answers_a_question_about_either_name():

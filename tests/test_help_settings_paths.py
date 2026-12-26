@@ -133,8 +133,8 @@ def _strings(obj):
     if isinstance(obj, str):
         yield obj
     elif isinstance(obj, dict):
-        for value in obj.values():
-            yield from _strings(value)
+        for key in obj:  # by its key, as a page is served: a topic fills its names then (core/names.py)
+            yield from _strings(obj[key])
     elif isinstance(obj, (list, tuple)):
         for value in obj:
             yield from _strings(value)

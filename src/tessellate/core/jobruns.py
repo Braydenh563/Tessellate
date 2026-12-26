@@ -768,19 +768,12 @@ def last_runs(db=None) -> list[dict]:  # noqa: ANN001
                     }
         except Exception:  # noqa: BLE001
             logger.debug("could not read the job records", exc_info=True)
-    out: list[dict] = []
-    for kind in KINDS:
-        out.append(
-            seen.pop(kind)
-            if kind in seen
-            else {
-                "kind": kind, "label": kind_label(kind), "ran": False, "status": "never",
-                "started_at": None, "finished_at": None, "result": "", "error": "",
-                "duration_ms": None,
-            }
-        )
-    out.extend(seen.values())
-    return out
+    never = {
+        "ran": False, "status": "never", "started_at": None, "finished_at": None,
+        "result": "", "error": "", "duration_ms": None,
+    }
+    listed = [seen.pop(kind, None) or {"kind": kind, "label": kind_label(kind), **never} for kind in KINDS]
+    return listed + list(seen.values())
 
 
 def describe_night_pass(run: "Run", outcome: dict) -> None:

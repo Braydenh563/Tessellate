@@ -30,7 +30,7 @@ def test_an_open_form_is_given_back_until_save_or_cancel():
 
 
 def test_the_focus_returns_to_the_very_field():
-    assert "if (held.el.isConnected) return held.el.focus({ preventScroll: true });" in SHELL
+    assert "if (held.el.isConnected && !gone(held.el)) return held.el.focus({ preventScroll: true });" in SHELL
 
 
 def test_a_tick_that_fails_puts_the_box_back_and_says_so():
