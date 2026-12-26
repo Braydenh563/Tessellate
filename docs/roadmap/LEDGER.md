@@ -11,13 +11,13 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | graph | 0 | 1 | 1 | 0 | 6 | 2 |
 | chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
-| documents | 0 | 3 | 0 | 0 | 2 | 3 |
+| documents | 0 | 3 | 0 | 1 | 2 | 3 |
 | mindmap | 0 | 5 | 0 | 0 | 4 | 5 |
 | ui-modernisation | 0 | 23 | 0 | 0 | 10 | 23 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 190 | 4 | 8 | 66 | 194 |
+| all | 0 | 190 | 4 | 9 | 66 | 194 |
 
 ## Dispatch
 
@@ -170,6 +170,7 @@ Rows only the owner can decide. A recommendation is taken per standing order 3 u
 - [ ] **L-general-3210** `general` open, L: Keep the notes list on the device between starts: every start reads every note's first 300 characters again, because audit 1028 K12 bars note text from a browser cache; a copy encrypted with a key the server gives only after unlock would keep that rule. From hub 13 speed worker, 2026-12-22. Evidence: frontend/js/notes-list-load.js:225, src/tessellate/core/security.py:637; 345 KB of 390 KB at a start on 2,000 notes, every start Owner, 2026-12-22: go with the recommendation (yes, a copy encrypted with a key the server gives only after unlock; security review before merge).
 - [ ] **L-timeline-3160** `timeline` owner-call, S: Dashboard and Timeline, taste to settle: Quick access's fifth tile alone on a second row at 820; the first visible Timeline row undated once its day's head scrolls off; Recently added cut mid-line at its card's end; Clock and text look over the tab bar at 390; Today floating on an empty Timeline at 390. From Dashboard and Timeline review, 2026-12-22. Evidence: measured in the app at those widths, both themes; nothing overlaps a control.
 - [ ] **L-general-3820** `general` open, M: The updater accepts an older genuine installer offered as the newest version. From the security review w-security-1222, 2026-12-22. Evidence: The signature covers the file's SHA-256 only (`core/update_verify.py`, `packaging/sign_release.py`), so someone who can edit the release listing can offer a signed 0.3 installer as 9.9 and it runs (reviewer's probe against `refusal`). Fix: sign version plus hash in the release step, accept both forms for one release, then require the new one. It touches release.yml's output, so a trial release is needed first. Owner, 2026-12-23: yes, after PR 391 merges, with one trial pre-release.
+- [ ] **L-documents-6900** `documents` owner-call, L: Owner call: run node, go, rustc, gcc or java from this computer. It loosens the sandbox (full disk and network; remote code run in LAN mode). Recommendation: keep Run in the browser; only with OS isolation, consent per run, this computer only. From w-runmore-1226. Evidence: src/tessellate/core/runtable.py; DOCUMENTS_PLAN 23
 
 ## Needs hardware
 

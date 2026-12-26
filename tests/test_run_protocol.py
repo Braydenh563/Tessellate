@@ -21,6 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.api import run_sandbox
+from tessellate.core import runtable
 from tessellate.core import activity as activity_core
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,9 +45,8 @@ def _js(name: str) -> str:
 
 
 def _kinds_offered() -> set[str]:
-    line = re.search(r"^const DOC_RUN_KINDS = \{([^}]*)\};", _js("documents-code.js"), re.M)
-    assert line, "DOC_RUN_KINDS moved: read it from its new home"
-    return set(re.findall(r"(\w+): \"", line.group(1)))
+    """What the toolbar offers to run: the served table's rows with a sandbox page (moved from documents-code.js, L-general-4516)."""
+    return {ext for ext, way in runtable.TABLE.items() if way.page}
 
 
 def _language_rows() -> set[str]:
@@ -114,7 +114,7 @@ def _node(script: str, *args: str) -> str:
 def test_typescript_runs_with_its_types_stripped_and_its_lines_kept():
     """D4: sucrase strips the types and checks nothing; a row's line is the
     document's because the pass keeps every line where it was."""
-    assert 'ts: "main"' in _js("documents-code.js")
+    assert runtable.TABLE["ts"].page == "main"
     assert "TypeScript runs once it is compiled" not in _js("documents-code.js")
     core = _js("run-core.js")
     assert '"/vendor/sucrase/sucrase.min.js", "SUCRASE"' in core
