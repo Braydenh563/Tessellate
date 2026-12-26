@@ -36,12 +36,17 @@ const node = (tag) => {
   const on = {};
   const el = { tag, children: [], dataset: {}, style: {}, attributes: {}, isConnected: true, textContent: "",
     classList: { add() {}, remove() {}, toggle() {} }, getContext: () => (el.ctx ||= Object.assign(pen(), { canvas: el })),
-    setAttribute: (k, v) => { el.attributes[k] = v; }, removeAttribute() {}, focus() {}, contains: () => false,
+    setAttribute: (k, v) => { el.attributes[k] = v; }, getAttribute: (k) => el.attributes[k] ?? null, removeAttribute() {}, focus() {}, contains: () => false,
     remove() { const gone = (x) => { all.splice(all.indexOf(x), all.includes(x) ? 1 : 0); x.children?.forEach(gone); }; gone(el); },
     append: (...kids) => { for (const kid of kids) { if (kid && typeof kid === "object") kid.parentElement = el; el.children.push(kid); } },
     appendChild: (kid) => el.append(kid), replaceChildren: (...kids) => { el.children = []; el.append(...kids); },
     addEventListener: (type, f) => { (on[type] ||= []).push(f); }, removeEventListener() {}, fire: (type, event = {}) => (on[type] || []).forEach((f) => f(event)),
-    closest: (s) => (s === ".dash-filling" && filling ? el : null), querySelector: (s) => el.querySelectorAll(s)[0] || null,
+    closest: (s) => {
+      if (s === ".dash-filling") return filling ? el : null;
+      const names = s.split(", ").map((name) => name.slice(1));
+      let up = el; while (up && !names.some((name) => String(up.className || "").split(" ").includes(name))) up = up.parentElement;
+      return up || null;
+    }, querySelector: (s) => el.querySelectorAll(s)[0] || null,
     querySelectorAll: (s) => { const names = [...s.matchAll(/\\.([\\w-]+)/g)].map((m) => m[1]); return all.filter((x) => String(x.className || "").split(" ").some((c) => names.includes(c))); } };
   all.push(el);
   return el;

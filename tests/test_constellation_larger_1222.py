@@ -42,13 +42,14 @@ globalThis.setLabel = (el, label) => { el.label = label; };
 globalThis.flashEntry = (n) => { out.opened = n; };
 globalThis.showCategoryNotes = (n) => { out.shown = n; };
 globalThis.lazyScript = async () => true;
+globalThis.ensureModule = async () => {}; globalThis.noteCardBody = (el, entry) => { el.said = entry.content; return Boolean(entry.content); };
 globalThis.helpCard = (id, label, sentence, rows) => Object.assign(wired(node("div")), { id, label, sentence, rows });
 Object.assign(globalThis, { innerWidth: 1280, innerHeight: 720 });
 const keys = [];
 globalThis.addEventListener = (type, f) => keys.push(f); globalThis.removeEventListener = (type, f) => keys.splice(keys.indexOf(f), 1);
 let sheet = null;
 globalThis.openSheet = ({ build, onClose, ...rest }) => {
-  const card = node("div"); const part = (name) => Object.assign(wired(node("div")), { className: name, after() {} });
+  const card = wired(node("div")); const part = (name) => Object.assign(wired(node("div")), { className: name, after() {} });
   card.append(part("sheet-head"), part("sheet-title"), part("sheet-close"));
   sheet = { rest, card, open: true, close: () => { sheet.open = false; onClose(); } }; build(card, sheet.close);
 };
@@ -59,7 +60,7 @@ const enlarge = async () => { await press("Larger view").run(); const holder = o
 
 def _run(body: str, view: bool = False, asks: str = ""):
     """`asks` is a route answered with `globalThis.made` rather than the sky's notes."""
-    names = ["dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"] + (["dash-art-read.js", "dash-art-view.js"] if view else [])
+    names = ["dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"] + (["dash-art-move.js", "dash-art-read.js", "dash-art-view.js"] if view else [])
     if asks:
         body = f'const plain = apiJson; apiJson = async (path) => (path === "{asks}" ? globalThis.made : plain(path));\n{body}'
     files = shared_js() + "\n".join((JS / name).read_text(encoding="utf-8") for name in names)
@@ -148,7 +149,7 @@ def test_space_looks_closer_and_comes_back_without_the_pointer():
     out = _run(
         """
 fill("Work", 4); fill("Home", 4); await draw(body);
-const seen = []; const holder = one("art-holder"); const key = (k) => holder.fire("keydown", { key: k, preventDefault() {}, stopPropagation() {} });
+const seen = []; const holder = one("art-holder"); const key = (k) => holder.fire("keydown", { key: k, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} });
 key("ArrowRight"); key(" "); seen.push(art().focused()); key(" "); seen.push(art().focused()); out.seen = seen; out.first = art().artStars()[0].cat;
 """
     )
@@ -178,7 +179,8 @@ out.sheet = [sheet.rest.variant, sheet.rest.label];
 const list = sheet.card.children.at(-1).children.map((li) => li.children[0].textContent); out.listed = list.length; out.hasNames = list[0].startsWith("Work 0, Work, ");
 out.select = all.some((x) => x.tag === "select"); const head = sheet.card.children.find((x) => x.className === "sheet-head").children.at(-1);
 out.menu = head.children[0].children.map((a) => a.label);
-out.far = one("art-show").hidden; holderKey(" "); out.near = one("art-show").hidden; out.over = one("art-stage").children.includes(one("art-show"));
+const place = one("art-place"); out.far = place.hidden; holderKey(" "); out.near = place.hidden; out.named = one("art-place-name").children.at(-1).textContent ?? one("art-place-name").textContent;
+out.over = one("art-stage").children.includes(place); out.ways = place.children[0].children.map((x) => x.label).filter(Boolean); run(900); place.children[0].children[0].run(); out.back = place.hidden;
 """,
         view=True,
     )
@@ -189,6 +191,8 @@ out.far = one("art-show").hidden; holderKey(" "); out.near = one("art-show").hid
     assert out["menu"] == ["ph:dice-five Regenerate", "ph:floppy-disk Save PNG"]
     assert out["far"] is True and out["near"] is False, "a category looked at has the way to its notes"
     assert out["over"], "over the sky, so its coming does not change the sky's height"
+    #: The way out to the notes stood alone over the sky, with no way back beside it (L-ui-modernisation-8505).
+    assert [way.split(" ", 1)[1] for way in out["ways"]] == ["Whole sky", "Show in Notes"] and out["back"] is True
 
 
 DAYS = """
@@ -245,7 +249,7 @@ fill("Work", 5, { days: 15, links: (i) => [(i + 1) % 5] }); fill("Home", 1); awa
 const make = document.createElement; document.createElement = (t) => { const el = make(t); if (t === "div") Object.assign(el, { clientWidth: 1200, clientHeight: 600 }); return el; };
 await enlarge(); const holder = one("art-holder-large"); const range = all.filter((x) => x.type === "range").at(-1);
 const slide = (day) => { range.value = day; range.fire("input"); };
-const key = (k) => holder.fire("keydown", { key: k, preventDefault() {}, stopPropagation() {} });
+const key = (k) => holder.fire("keydown", { key: k, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} });
 """
 
 

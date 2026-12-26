@@ -447,9 +447,10 @@
     else path.lineTo(b.x, b.y);
   }
   //: The threads, then the links.
-  function artDrawLines(ctx, particles, lines, dark) {
+  //: A line is as thin however close the view is (L-ui-modernisation-8505: come closer to, it was thicker than a star).
+  function artDrawLines(ctx, particles, lines, { dark, zoom }) {
     if (lines <= 0) return;
-    ctx.lineWidth = 1;
+    ctx.lineWidth = 1 / zoom;
     for (const [kind, strength] of [["far", 0.18], ["links", 0.78]]) {
       const buckets = new Map();
       for (const a of particles) {
@@ -466,10 +467,10 @@
     }
   }
   //: Every link of the star in hand, whichever of them are drawn at rest.
-  function artDrawHeld(ctx, star, dark) {
+  function artDrawHeld(ctx, star, { dark, zoom }) {
     ctx.beginPath();
     for (const other of star.near) if (other.lit > 0.05) artLine(ctx, star, other, star.bow);
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.4 / zoom;
     ctx.strokeStyle = artCss(star.hue, 80, dark ? 82 : 32, 0.95);
     ctx.stroke();
   }
@@ -663,9 +664,13 @@
   //: Where a name stands: under its cluster, and inside its own cell, so it is never cut by the sky's edge or a neighbour's.
   function artLabelAt(c, view, w) {
     const middle = view.sx(c.x) - w / 2;
-    if (c.left === undefined) return middle;
-    const [from, to] = [view.sx(c.left) + 2, view.sx(c.right) - w - 2];
-    return to < from ? (from + to) / 2 : Math.min(to, Math.max(from, middle));
+    const [from, to] = c.left === undefined ? [middle, middle] : [view.sx(c.left) + 2, view.sx(c.right) - w - 2];
+    const at = to < from ? (from + to) / 2 : Math.min(to, Math.max(from, middle));
+    //: Nor by the edge of what is in the open, while any of its own stars could be: past that it goes with them.
+    const last = view.open[0] - w - 4;
+    if (at > last) return at + w / 2 < view.open[0] ? last : at + w;
+    if (at < 4) return at + w / 2 > 0 ? 4 : at - w;
+    return at;
   }
   function artLabels(ctx, clusters, { view, strength, lit, ...ink }) {
     for (const c of clusters.flatMap((cluster) => [cluster, ...(cluster.marks || [])])) {
@@ -723,10 +728,12 @@
   //: and two thousand notes had one name.
   const SMALL = 4.5;
   function artNames(ctx, sky, picks, born = () => 1) {
-    const { clusters, camera, held, width, height, strength, ink } = sky;
+    const { clusters, camera, held, strength, ink, over: boxes = [] } = sky;
+    const [width, height] = camera.open;
     const taken = clusters.map((c) => ({ x: artLabelAt(c, camera, c.sign?.w ?? 90), y: camera.sy(c.y + c.ry) + 2, w: c.sign?.w ?? 90, h: 24 }));
+    taken.push(...boxes);
     //: The card naming the star in hand stands over it, or under it near the top.
-    if (held) taken.push({ x: camera.sx(held.x) - 110, y: camera.sy(held.y) < 80 ? camera.sy(held.y) - 10 : camera.sy(held.y) - 76, w: 220, h: 86 });
+    if (held && !sky.quiet) taken.push({ x: camera.sx(held.x) - 110, y: camera.sy(held.y) < 80 ? camera.sy(held.y) - 10 : camera.sy(held.y) - 76, w: 220, h: 86 });
     const small = [];
     for (const star of sky.stars) {
       if (born(star) <= 0.5 || (camera.focused && star.cat !== camera.focused)) continue;
@@ -736,12 +743,12 @@
     const hits = (list, box) => list.some((other) => meets(box, other));
     const free = (box, over) => box.x > 2 && box.y > 2 && box.x + box.w < width - 2 && box.y + box.h < height - 2
       && !hits(taken, box) && (over || !hits(small, box));
-    for (const { star, part, over } of picks) {
+    for (const { star, part, over, must, clear = 0 } of picks) {
       const { canvas, w, h, scale } = artNameSign(star, ink);
-      const [x, y, off] = [camera.sx(star.x), camera.sy(star.y), (star.fresh ? artRingAt(star) : star.drawSize / 2) * camera.zoom() + 4];
+      const [x, y, off] = [camera.sx(star.x), camera.sy(star.y), (star.fresh ? artRingAt(star) : star.drawSize / 2) * camera.zoom() + 4 + clear];
       const sides = [{ x: x + off, y: y - h / 2 }, { x: x - off - w, y: y - h / 2 }, { x: x - w / 2, y: y + off }, { x: x - w / 2, y: y - off - h }];
       const order = [star.side ?? 0, 0, 1, 2, 3];
-      const side = order.find((i) => free({ ...sides[i], w, h })) ?? (over ? order.find((i) => free({ ...sides[i], w, h }, true)) : undefined);
+      const side = order.find((i) => free({ ...sides[i], w, h })) ?? (over ? order.find((i) => free({ ...sides[i], w, h }, true)) : undefined) ?? (must ? order[0] : undefined);
       if (side === undefined) continue;
       star.side = side;
       taken.push({ ...sides[side], w, h });
@@ -768,6 +775,29 @@
     if (picks.length) artNames(ctx, sky, picks);
   }
 
+  //: How far out the larger view goes: further than the whole sky only to have a note and all it is linked to beside
+  //: the panel; and how close a note that is read is looked at, where what it is linked to leaves the room.
+  const ART_FARTHEST = 0.4;
+  const ART_READ_AT = 2;
+
+  //: **A note that is read stands in the sky left in the open with every note it is linked to and room for their names
+  //: round it** (L-ui-modernisation-8505: it was only slid out from under the panel, and its links ran off the foot). As
+  //: close as they allow, and then as near the middle as they leave it, up to a sixth of the way over towards the rest
+  //: of the sky: at its edge the middle would show half a window of nothing. `open` is the width and height in the open.
+  function artFrame(home, width, height, { star, near = [], open }) {
+    const [w, h] = open;
+    const [halfW, halfH] = [w / 2 - Math.min(110, w * 0.22), h / 2 - Math.min(48, h * 0.2)];
+    const span = (all) => [Math.min(...all), Math.max(...all)];
+    const [[left, right], [top, foot]] = [span([star, ...near].map((s) => s.baseX)), span([star, ...near].map((s) => s.baseY))];
+    const fits = Math.min((2 * halfW) / Math.max(1, right - left), (2 * halfH) / Math.max(1, foot - top));
+    const k = Math.min(Math.max(home.k, ART_READ_AT), Math.max(ART_FARTHEST, fits));
+    const middle = (at, low, high, half) => (high - half > low + half ? (low + high) / 2 : Math.min(low + half, Math.max(high - half, at)));
+    const lean = (at, mid, most) => at + Math.max(-most, Math.min(most, mid - at));
+    const x = middle(lean(star.baseX, width / 2, w / 6 / k), left, right, halfW / k);
+    const y = middle(lean(star.baseY, height / 2, h / 6 / k), top, foot, halfH / k);
+    return { k, x: x + (width - w) / 2 / k, y: y + (height - h) / 2 / k };
+  }
+
   const draws = { artDust, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artSkyNames, artRing };
-  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artBright, artInside, artFit, ...draws };
+  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artBright, artInside, artFit, artFrame, ART_FARTHEST, ...draws };
 })();

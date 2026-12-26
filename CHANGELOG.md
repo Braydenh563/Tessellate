@@ -8,6 +8,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - A note that holds only a quick sketch, a picture, a file, a recording, a table or an embed no longer reads as empty in small previews: the timeline, the graph hover card, link and citation previews (with the first picture), the link picker, Find anything and the Dashboard rows say what it holds.
+- **Notebook constellation, Larger view: easier to move in and to read.** Drag the sky, zoom with the wheel, two fingers, the buttons or Ctrl and plus, and Fit brings all of it back. A note you press stands in the open part of the sky with every note it is linked to in view and named, the rest gives way, and the panel lists the linked notes under a heading; following one leaves a Back. The arrows say what they go through ("3 of 17 in Work"), a category has Whole sky and Show in Notes together at the top, the key waits behind its own button, and no name is cut by the panel. Zoomed all the way out it is always in the middle, with no star in view Fit says Whole sky, and Watch it grow lets go of a search first (L-ui-modernisation-8505).
+- Find anything: the feature offered when nothing matches has its icon, not the icon's name in letters.
+- **Notebook constellation: a note with a sketch no longer reads "Only a title so far."** The panel draws the note as its card does: quick sketches, pictures, files, recordings, tables and embeds (L-ui-modernisation-8504).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.
