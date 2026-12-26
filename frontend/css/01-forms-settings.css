@@ -6856,3 +6856,16 @@ select {
   justify-content: center;
   min-height: var(--target-min);
 }
+/* A date in a note is not a task: where a reminder has its box, it has a calendar (dates-ahead.js, here and in Reminders). */
+.date-ahead-mark {
+  width: 1.25rem;
+  margin-inline-end: var(--space-1);
+  color: var(--muted);
+  line-height: calc(1.4 * var(--text-lg));
+  text-align: center;
+}
+/* In the widget, on the boxes' own column whatever a target's size is. */
+.dash-list li > .date-ahead-mark {
+  --inset: calc((var(--target-min) - 2.75rem) / 2);
+  margin-inline: var(--inset) calc(var(--inset) + var(--space-1));
+}

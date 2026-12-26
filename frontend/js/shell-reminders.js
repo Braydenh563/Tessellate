@@ -1011,7 +1011,7 @@ async function loadReminders() {
   //: which dropped focus to the page's body (L-ui-modernisation-359).
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
-  groupsBox.replaceChildren();
+  groupsBox.replaceChildren(...groupsBox.querySelectorAll("#dates-ahead")); // kept until it is read again, so the page does not jump
   const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
@@ -1035,6 +1035,7 @@ async function loadReminders() {
   loadReminders.draw(groupsBox, groups, donePage.total);
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
+  lazyScript("/js/dates-ahead.js").then((ok) => ok && datesAhead.onReminders(reminderFilter !== "done" && !q));
 }
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
@@ -1318,6 +1319,11 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     facts.appendChild(early);
   }
 
+  if (reminder.people?.length) {
+    const who = chip(`ph:users ${reminder.people.join(", ")}`, "tag");
+    who.title = "Who it is with";
+    facts.appendChild(who);
+  }
   if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
   if (target && (reminder.target_title || reminder.entry_preview)) {
     const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
