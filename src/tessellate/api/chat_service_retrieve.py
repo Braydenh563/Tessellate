@@ -304,7 +304,7 @@ def _context_note(ctx: _NoteCtx, entry) -> dict:  # noqa: ANN001
         #: no dates a model guessed "your last entry" from the listing order.
         "written": _note_dates(entry, ctx.zone)
         + (f", as it read on {as_of.day} {as_of:%B %Y}" if entry.id in found.as_of_then else ""),
-        "dates": _time_words(ctx.time_words.get(entry.id, []), ctx.today),
+        "dates": _time_words(ctx.time_words.get(entry.id, []), ctx.today, ctx.found.asked),
         #: The day the timeline files it under when that is not the day it was written
         #: (the first date its text names; INBOX 1739), so an answer says both days.
         "placed": _placed(ctx.time_words.get(entry.id, [])),

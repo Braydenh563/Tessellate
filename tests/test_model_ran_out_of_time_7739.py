@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import general_ask, intent, librarian
+from tessellate.ai import general_ask, intent, librarian, whole_answer
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deadline, deps
 from tests.fakes import FakeOllama
@@ -84,14 +84,14 @@ def test_a_lesson_the_clock_cut_keeps_what_was_written(app_state, clock, quiet):
     """"Teach me the quadratic equation" on a slow model wrote for 60 seconds and all of it was thrown away."""
     said, _ = librarian.converse("teach me quadratics", intent.GENERAL, deps.get_model_manager(), _Cut(late=60.0, written=LESSON, quiet=quiet))
     assert said.startswith("A quadratic is ax² + bx + c.") and "1. Find a, b and c." in said
-    assert "Put them" not in said and "60 seconds" in said
+    assert "Put them" not in said and whole_answer.CUT in said
     assert any(mark in said for mark in general_ask.MARKS)
     assert librarian.is_apology(said), "half an answer is not kept as a whole one"
 
 
 def test_a_notes_answer_the_clock_cut_keeps_what_was_written(app_state, clock):
     said, _ = librarian.answer("jokes?", NOTES, deps.get_model_manager(), _Cut(late=60.0, written="It is a joke. It"))
-    assert said.startswith("It is a joke.\n\nThe model was still writing")
+    assert said.startswith(f"It is a joke.\n\n{whole_answer.CUT}")
 
 
 def test_a_whole_answer_has_nothing_added(app_state, clock):

@@ -35,10 +35,10 @@ def _searched(found, question: str, held: bool, as_of, widen: int) -> bool:  # n
     )
 
 
-def floored(session: Session, question: str, found, held: bool, as_of, widen: int) -> None:  # noqa: ANN001
+def floored(session: Session, question: str, found, held: bool, as_of, widen: int, more: bool = False) -> None:  # noqa: ANN001
     """Leaves on `found` only the notes that bear on the question."""
     if _searched(found, question, held, as_of, widen):
-        found.entries = relevance.keep(session, question, found, deps.get_embeddings())
+        found.entries = relevance.keep(session, question, found, deps.get_embeddings(), more)
         found.connected_ids = found.connected_ids & {e.id for e in found.entries}
 
 

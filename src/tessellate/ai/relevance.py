@@ -12,7 +12,7 @@ best unrelated note stood 0.05 to 0.12, once 0.16.
 
 from __future__ import annotations
 
-from tessellate.ai import general_ask, meaning
+from tessellate.ai import general_ask, meaning, variants
 from tessellate.core import first_line
 from tessellate.entry import manager_text
 from tessellate.search import search_manager
@@ -40,8 +40,20 @@ _OVERALL = frozenset(meaning.stem(w) for w in (
 ).split())
 
 
+def _stems(text: str) -> set[str]:
+    """The stems of a note's words, a past form by its verb too: "ran 5km" answers "compare the two runs"."""
+    words = meaning.words_of(text)
+    return {meaning.stem(w) for w in words} | {meaning.stem(variants.IRREGULAR_PAST[w]) for w in words if w in variants.IRREGULAR_PAST}
+
+
 def _holds(entry) -> set[str]:  # noqa: ANN001
-    return {meaning.stem(w) for w in meaning.words_of(f"{manager_text.readable_content(entry)} {entry.tags or ''}")}
+    return _stems(f"{manager_text.readable_content(entry)} {entry.tags or ''}")
+
+
+def holding_names(question: str, entries: list) -> list:
+    """The entries that hold a person or a thing the question names ("how much did I pay Sam"), in the same order."""
+    named = general_ask.names(question)
+    return [e for e in entries if named & _holds(e)] if named else []
 
 
 def _said(question: str, held: set[str], personal: bool) -> bool:
@@ -82,7 +94,7 @@ def _is_titled(question: str, notes: list[dict]) -> bool:
 
 def words_of(row: dict) -> set[str]:
     """The stems of a sent note's own title and text."""
-    return {meaning.stem(w) for w in meaning.words_of(f"{row.get('title') or ''} {row.get('content') or ''}")}
+    return _stems(f"{row.get('title') or ''} {row.get('content') or ''}")
 
 
 def is_open(question: str) -> bool:
@@ -128,8 +140,15 @@ def _bearing(question: str, direct: list, personal: bool, leads: dict, few: bool
     return _nearest(direct, lead, cosine, few) if personal and not kept else kept
 
 
-def keep(session, question: str, found, embeddings) -> list:  # noqa: ANN001
-    """`found.entries` without the notes that do not bear on the question, in the same order."""
+def _rest_of(direct: list, leads: dict | None) -> set[int]:
+    """What "what else" and "tell me more" ask for: the notes the answer before left out, as near as a question about the
+    person allows (all of them where the words alone found them)."""
+    return {e.id for e in direct} if not leads else _over(direct, lambda e: leads.get(e.id, (0.0, 0.0))[0], NEAREST_LEAD)
+
+
+def keep(session, question: str, found, embeddings, more: bool = False) -> list:  # noqa: ANN001
+    """`found.entries` without the notes that do not bear on the question, in the same order. `more`: the turn asks for
+    the rest of a subject."""
     entries = list(found.entries)
     personal = not is_open(question)
     if not entries or _left_alone(question, found, personal):
@@ -139,6 +158,9 @@ def keep(session, question: str, found, embeddings) -> list:  # noqa: ANN001
     leads, few = search_manager.meaning_leads(session, question, embeddings)
     if leads is None and not general_ask.is_general(question):
         return entries  # no search by meaning: the words found them
-    kept = _bearing(question, [e for e in entries if e.id not in found.connected_ids], personal, leads or {}, few)
+    direct = [e for e in entries if e.id not in found.connected_ids]
+    kept = _bearing(question, direct, personal, leads or {}, few)
+    if more and kept:
+        kept |= _rest_of(direct, leads)
     #: A note the person linked to a match is context for it; with no match left it is context for nothing.
     return [e for e in entries if kept and e.id in kept | found.connected_ids]

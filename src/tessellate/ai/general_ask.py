@@ -133,7 +133,7 @@ _ASKING = frozenset(
     "walk talk through name list outline please some any about between into than then not no yes more most much many work works working example examples "
     "summarise summarize instance mean means meaning thing things way ways like want need know learn understand get got make made use used using good best difference note notes "
     "find say said says saying long often just also really very bit simple simply basics basic idea ideas "
-    "simply simple simpler again detail details further go on continue keep going shorter longer elaborate expand clarify rephrase reword another one it".split()
+    "simply simple simpler again detail details further go on continue keep going shorter longer elaborate expand clarify rephrase reword another one it both two three".split()
 )
 
 _EXAMPLE = re.compile(

@@ -11,7 +11,7 @@ import logging
 import re
 
 from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, presets, tone
-from tessellate.ai import added_up, answer_trim, general_ask, quoted_words, think_limit
+from tessellate.ai import added_up, general_ask, quoted_words, whole_answer
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import deadline
@@ -62,29 +62,17 @@ def is_apology(said: str) -> bool:
     """Whether `said` is one of the lines above and no answer, or ends with one because it was cut short, so it is
     neither kept nor shown as a whole answer."""
     return said.startswith((OFFLINE_MESSAGE, BUSY_MESSAGE, NO_RESULTS_MESSAGE)) or any(
-        f"\n\n{said}".rfind(f"\n\n{line}") >= 0 for line in (AI_FAILED_MESSAGE, _RAN_OUT)
+        f"\n\n{said}".rfind(f"\n\n{line}") >= 0 for line in (AI_FAILED_MESSAGE, _RAN_OUT, whole_answer.CUT)
     )
 
 
 def _written(ollama: OllamaClient, model: str, messages: list[dict], mode: str | None, with_notes: bool = False) -> tuple[str, str | None]:
-    """(the reply, the model's thinking or None), read as it is written: a reply cut short by the route's clock or a
-    failed call keeps its whole sentences and says why it stops (a lesson of 60 seconds' writing was thrown away)."""
-    said: list[str] = []
-    thought: list[str] = []
-    broke = False
+    """(the reply, the model's thinking or None), or why there is none."""
     try:
-        for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), mode, model):
-            said.append(piece.get("content_delta") or "")
-            thought.append(piece.get("thinking_delta") or "")
+        reply = whole_answer.written(ollama, model, messages, mode)
     except OllamaError:
-        broke = True
-    text, thinking = "".join(said).strip(), "".join(thought).strip() or None
-    #: A stream the clock closed can also just end.
-    if text and not broke and not deadline.ran_out():
-        return text, thinking
-    if not text:
         return failed_message(with_notes), None
-    return f"{answer_trim.to_last_sentence(text)}\n\n{failed_message()}", thinking
+    return reply["content"] + (f"\n\n{failed_message()}" if reply["broke"] else ""), reply["thinking"]
 
 
 NO_RESULTS_MESSAGE = "I couldn't find any saved notes matching that question."
@@ -186,7 +174,8 @@ CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
     "way a helpful assistant would: one or two short sentences, "
     "natural. You are software: never claim a day, weather, a body, food or feelings of your own. "
-    "Do NOT list, summarise, or mention the user's notes unless they "
+    "Greet a greeting back in a whole sentence, never with their name "
+    "alone and a stock question after it. Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
 )

@@ -133,6 +133,11 @@ _MORE = lazy_compile(
 )
 
 
+def asks_more(question: str) -> bool:
+    """Whether the whole turn asks for the rest of the subject before it ("what else", "tell me more")."""
+    return bool(_MORE.match(question or ""))
+
+
 _ORDINAL = lazy_compile(r"\bthe (first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th|last) (?:one|note)\b", re.I)
 
 
