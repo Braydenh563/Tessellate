@@ -42,7 +42,8 @@
   const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing"];
   function sectionAhead(name) {
     const first = !$(`settings-${name}`)?.dataset.arrived;
-    if (!first || name === currentSettingsSection || sectionAhead.kept?.name === name) return;
+    const shown = name === currentSettingsSection && !$("settings-modal").classList.contains("hidden");
+    if (!first || shown || sectionAhead.kept?.name === name) return;
     surfaceBuild(`settings-${name}`);
     const pane = $(`settings-${name}`);
     enhanceAllSelects(pane);
@@ -530,5 +531,6 @@
     onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
   }
 
+  openSettingsModal.section = sectionAhead; //: the one the gear opens on, made ready with the window
   Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection: openSettingsSection, renderJobOverview });
 })();

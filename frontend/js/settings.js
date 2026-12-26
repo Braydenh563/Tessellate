@@ -1719,7 +1719,7 @@ $("settings-btn").addEventListener("click", () => openSettingsModal());
 //: done (L-ui-modernisation-6800). Opened any other way (the palette, a link, a key), `openSettingsModal` does each itself.
 openSettingsModal.ahead = async () => {
   await SURFACES.load("settings");
-  for (const step of [() => surfaceBuild("settings"), () => ensureModule("settingsControls"), () => ensureModule("settingsUi")]) {
+  for (const step of [() => surfaceBuild("settings"), () => ensureModule("settingsControls"), () => openSettingsModal.section?.("general"), () => ensureModule("settingsUi")]) {
     await new Promise((next) => setTimeout(next));
     await step();
   }
