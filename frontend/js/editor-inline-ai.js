@@ -19,14 +19,6 @@ function wikiPrivateTarget(name) {
 //: True while there are private notes nobody can look through for a name.
 offerToCreateWikiTarget.unread = () => vaultOpen === false && typeof allEntries !== "undefined" && allEntries.some((e) => e.is_private);
 
-//: The chip beside a link that found nothing. While private notes are locked every such link says the same, whatever
-//: its name, so the screen never says whether a private note has it (audit 1222 b1).
-function appendMissingLinkChip(element, name) {
-  if (!String(wikiLinkTarget(name)).trim() || wikiPrivateTarget(name)) return;
-  const locked = offerToCreateWikiTarget.unread();
-  element.appendChild(chip(locked ? "Unlock to check" : "Create", "", (event) => { event.stopPropagation(); offerToCreateWikiTarget(name); }));
-}
-
 //: A target in the bin is restored rather than made twice (audit 1222 c1). True when the person was answered here.
 async function offerBinnedWikiTarget(found) {
   const { kind, id, title } = found;

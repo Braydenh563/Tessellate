@@ -308,14 +308,7 @@
     if (!s.tessArrive.size) return null;
     //: The next frame through the canvas's own loop, inside its self-frame
     //: bound (INBOX 1643), like a composed frame still moving.
-    if ((s.selfFrames = (s.selfFrames || 0) + 1) <= gcRequestDraw.selfCap) {
-      s.drawAsking = true;
-      try {
-        gcRequestDraw(s);
-      } finally {
-        s.drawAsking = false;
-      }
-    }
+    gcRequestDraw.own(s, false);
     return s.tessArrive;
   }
 

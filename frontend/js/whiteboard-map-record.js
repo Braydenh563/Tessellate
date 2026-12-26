@@ -437,6 +437,19 @@
     return (await created._creating) ? created : null;
   });
 
+  //: A new trunk goes under everything. The first topic of all goes in the middle of what is seen: at the board's own
+  //: zero it opened in the corner, under the sidebar.
+  function wbMapPlaceTrunk(row, index, below) {
+    if (index.roots.length) {
+      row.x = Math.min(...index.roots.map((r) => r.x));
+      row.y = below(index.roots) + wbMapGapDepth();
+      return;
+    }
+    const [x, y] = wbViewCentre(true);
+    row.x = Math.round(x - (row.width || WB_MAP_NODE_W) / 2);
+    row.y = Math.round(y - 20);
+  }
+
   //: Where a new topic starts, before any tidy: beside its parent and under
   //: its last sibling's whole branch (`wbMapPlaceAsChild`'s rule and the
   //: server's `_next_position`), or under everything for a new trunk. On a
@@ -456,11 +469,7 @@
     //: at the default box and 6px off once measured.
     const like = (parent && (index.childrenOf.get(parent.id) || [])[0]) || index.nodes.find((n) => n.parent_id != null && n !== row);
     if (like && !row.height) row.height = size(like).h;
-    if (!parent) {
-      row.x = index.roots.length ? Math.min(...index.roots.map((r) => r.x)) : 0;
-      row.y = index.roots.length ? below(index.roots) + wbMapGapDepth() : 0;
-      return;
-    }
+    if (!parent) return wbMapPlaceTrunk(row, index, below);
     let siblings = index.childrenOf.get(parent.id) || [];
     const mid = (node) => node.x + size(node).w / 2;
     //: **The central topic's children go to the side with fewer** (bug sweep
@@ -1030,6 +1039,13 @@
     return wbMapSeverNow(...args);
   });
 
+  //: What a map's offer to join its loose things leaves alone (board-floats.js): put aside there, or cut free here.
+  function wbMapLeaveLoose(boardId, keys) {
+    prefs.setJSON(`wbMapLooseLeft:${boardId}`, [...new Set([...wbMapLeaveLoose.left(boardId), ...keys])].slice(-400));
+  }
+  wbMapLeaveLoose.none = (boardId) => prefs.setJSON(`wbMapLooseLeft:${boardId}`, []);
+  wbMapLeaveLoose.left = (boardId) => new Set(prefs.json(`wbMapLooseLeft:${boardId}`, []) || []);
+
   async function wbMapSeverNow(id) {
     const boardId = window.currentBoardId;
     const index = wbMapIndex();
@@ -1046,6 +1062,7 @@
         body: JSON.stringify({ parent_id: null }),
       });
       Object.assign(node, moved);
+      wbMapLeaveLoose(boardId, [`topic:${id}`]);
     } catch (err) {
       toast(err.message || voiceLine("failed", "cut that topic free"), true);
       return;
@@ -1172,5 +1189,6 @@
   }
 
   //: The file's surface: what other files call (L-whiteboard-49).
+  window.wbMapLeaveLoose = wbMapLeaveLoose;
   Object.assign(window, { wbMapSetTheme, wbMapClearEveryTopic, wbMapMoveAmongSiblings, wbMapSortChildren, wbMapSetNumbered, wbMapExpandAll, wbMapFoldToLevel, wbMapInsertBetween, wbMapAddChild, wbMapAddRootAt, wbMapAddReference, wbMapDuplicateTopic, wbMapOutdent, wbMapClearToOneTopic, wbMapToggleCollapse, wbMapTidy, wbMapCopyBranch, wbMapRemoveKeepingBranch, wbMapSever, wbMapUseLookForLevel, wbMapReverseEdge, wbMapSetLayout });
 })();

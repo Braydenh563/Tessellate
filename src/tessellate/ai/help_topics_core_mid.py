@@ -163,14 +163,14 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Link one note to another by typing [[ and picking its title (goals, meetings and files too).\n"
-            "## Make and use links\n- Hover or focus a [[link]] to preview its note.\n"
+            "## Make and use links\n- Hover or focus a [[link]] to preview its note.\n- A preview of a note with no words says what it holds, such as A sketch.\n"
             "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
             "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"
             "- Delete the [[name]] and its link goes with it; rename a note, picture, file or recording and a message offers to update links (not in code).\n"
             "- In a private space, only its own links change, while it is open.\n"
             "## Suggested links\n- Find links to add (Loose ends), Suggest links (the Graph's ⋯) or the palette open Suggestions.\n"
-            "- Suggestions (four kinds): Links, pairs with reasons and how sure; Link types; Tensions, notes that may disagree; Names, to Merge.\n"
+            "- Suggestions (four kinds): Links, each with a menu for a reason or dismissing; Link types; Tensions, notes that disagree; Names, to Merge.\n"
             "- Link N at 70% or more links every pair that sure, after asking. More has Suggest reasons and Explain your existing links.\n"
             "- Accepting or dismissing one teaches it which reasons to trust, and a dismissed one stays gone.\n"
             "- The sheet's list picks the kind, and each row says how many wait, as in Links (3).\n"

@@ -26,6 +26,45 @@
     box.prepend(head);
   }
 
+  //: **A pane does not say its name twice** (L-ui-modernisation-8250): the chosen row of the list beside it
+  //: (the jump list on a phone) already does, so the pane's first h3 is marked `.jump-echo` and clipped, still a
+  //: heading to a screen reader. An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
+  //: Below 820px a title with its '?' stays: the '?' sits right after the words it explains (DESIGN.md).
+  const narrowPane = matchMedia("(max-width: 819.98px)");
+  narrowPane.addEventListener("change", () => window.echoSettingsPaneTitle?.(currentSettingsSection));
+  function echoSettingsPaneTitle(name) {
+    //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
+    //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
+    const head = document.querySelector(`#settings-${CSS.escape(name)} h3`);
+    const label = document.querySelector(`#settings-nav [data-section="${CSS.escape(name)}"]`)?.textContent.trim().toLowerCase();
+    const want = head && !head.closest("summary") && !(narrowPane.matches && head.parentElement.querySelector(":scope > [data-help-for]"))
+      && head.textContent.trim().toLowerCase() === label && head;
+    for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
+    want && want.classList.toggle("jump-echo", true);
+  }
+
+  //: The head of a pane stands over its jump row (L-ui-modernisation-8250), so what is under it keeps clear of it:
+  //: the width of what the head still shows, as `--pane-head-w`. Watched, so "Collapse all" or "Reset 2 changes"
+  //: arriving moves the room with it. Call again after adding a control to the head.
+  const headRoom = new WeakMap();
+  function watchPaneHead(box) {
+    const dock = box?.querySelector(":scope > .dock.settings-pane-title");
+    if (!dock) return;
+    let job = headRoom.get(box);
+    if (!job) {
+      job = {
+        read: () => [...dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")]
+          .reduce((sum, el) => sum + (el.offsetWidth ? el.offsetWidth + 8 : 0), 0),
+        write: (width) => {
+          box.classList.toggle("pane-head-over", width > 0);
+          observeSize.vars(box, { "--pane-head-w": `${width}px` });
+        },
+      };
+      headRoom.set(box, job);
+    }
+    for (const el of dock.querySelectorAll(":scope > .dock-identity > [data-help-for], :scope > .dock-actions, :scope > .settings-reset-section")) observeSize(el, job);
+  }
+
   //: The section's own scrolling ancestor. Shared with the back/forward
   //: history (navigation.js), which remembers where in a section you were.
   //: Asked on every scroll event of a section (navigation.js), so the walk, a computed style
@@ -35,6 +74,37 @@
   //: find the same box, and a first show no longer forces the style of the pane it just built
   //: (L-world-class-355: 10 of the Appearance first show's 76 ms at 4x CPU).
 
+  //: **A section is built, and what it reads is asked for, while the pointer is on its way to its row** (L-ui-modernisation-6800):
+  //: a first visit took 170 to 300 ms from the press, of building and of waiting for the answer. The press takes what is
+  //: already on its way (`openSettingsSection`). Only sections that write to themselves alone are read ahead: the ones filled by
+  //: `renderPrefs` write to every open field, so a word being typed would be lost to a passing pointer.
+  const SECTIONS_READ_AHEAD = ["skills", "tools", "templates", "memory", "websearch", "privacy", "extras", "filing"];
+  function sectionAhead(name) {
+    const first = !$(`settings-${name}`)?.dataset.arrived;
+    const shown = name === currentSettingsSection && !$("settings-modal").classList.contains("hidden");
+    if (!first || shown || sectionAhead.kept?.name === name) return;
+    surfaceBuild(`settings-${name}`);
+    const pane = $(`settings-${name}`);
+    enhanceAllSelects(pane);
+    ensureSettingsPaneTitle(pane, name);
+    ensureSettingsFoldAll(pane);
+    if (!SECTIONS_READ_AHEAD.includes(name) || currentSettingsSection === "logs") return;
+    sectionAhead.works = [];
+    fillSettingsSection(name);
+    sectionAhead.kept = { name, at: performance.now(), work: Promise.all(sectionAhead.works) };
+  }
+  sectionAhead.works = [];
+  function openSettingsSection(name) {
+    const early = sectionAhead.kept;
+    sectionAhead.kept = null;
+    sectionAhead.works = [];
+    return early?.name === name && performance.now() - early.at < 4000 ? early.work : fillSettingsSection(name);
+  }
+  document.getElementById("settings-nav")?.addEventListener("pointerover", (event) => {
+    const name = event.target.closest?.("[data-section]")?.dataset.section;
+    if (name) setTimeout(sectionAhead, 0, name);
+  });
+
   //: What each section draws when it is shown: split out of showSettingsSection (L-world-class-914), with the
   //: Settings window's other lazy code, so a section opened from a boot file is drawn after settingsControls is in.
   function fillSettingsSection(name) {
@@ -42,6 +112,7 @@
     //: What a pane draws from a read comes with the pane (`pageArrives`): after it, Skills' Add your own went down 1,738px.
     const comes = (work) => {
       const drawn = Promise.resolve(work).catch(() => {});
+      sectionAhead.works.push(drawn);
       pageArrives.over(pane)?.wait(drawn);
     };
     //: Per pane, once it is built: on the window's open the pane shown first did not exist yet, so its long hints
@@ -233,6 +304,8 @@
     const help = wrap.querySelector(":scope > .fold-help");
     const slot = wrap.querySelector(":scope > details > summary .fold-help-slot");
     if (!help || !slot || !slot.checkVisibility()) return null;
+    //: A clipped head (`fold-echo`) has no slot to stand over: the '?' keeps the group's corner, from the stylesheet.
+    const clipped = slot.closest("summary").offsetWidth <= 2;
     const box = wrap.getBoundingClientRect();
     const at = slot.getBoundingClientRect();
     const layoutWidth = parseFloat(getComputedStyle(wrap).width);
@@ -242,9 +315,9 @@
     const top = `${(at.top - box.top) / scale}px`;
     const left = `${(at.left - box.left) / scale}px`;
     return () => {
-      help.style.top = top;
-      help.style.left = left;
-      help.style.right = "auto";
+      help.style.top = clipped ? "" : top;
+      help.style.left = clipped ? "" : left;
+      help.style.right = clipped ? "" : "auto";
     };
   }
 
@@ -500,5 +573,6 @@
     onSurface("settings", () => { for (const [name, entry] of SURFACES) if (entry.parent === "settings") onSurface(name, run); });
   }
 
-  Object.assign(window, { ensureSettingsPaneTitle, fillSettingsSection, renderJobOverview });
+  openSettingsModal.section = sectionAhead; //: the one the gear opens on, made ready with the window
+  Object.assign(window, { echoSettingsPaneTitle, ensureSettingsPaneTitle, watchPaneHead, fillSettingsSection: openSettingsSection, renderJobOverview });
 })();

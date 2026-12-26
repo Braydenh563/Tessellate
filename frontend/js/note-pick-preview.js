@@ -19,6 +19,8 @@
   const NOTE_PICK_IMAGE = /!\[[^\]\n]{0,200}\]\(([^)\s\n]{1,500})(?:\s[^)\n]{0,300})?\)/;
 
   function notePickText(line) {
+    //: An embed with no ending (a note, a board) is its name, never "!Name".
+    line = line.replace(/!(?=\[\[[^\].\n]{1,300}\]\])/g, "");
     return notePreviewText(line.replace(new RegExp(NOTE_PICK_IMAGE.source, "g"), "")).replace(/\s+/g, " ").trim();
   }
 
@@ -39,40 +41,23 @@
     return out;
   }
 
-  //: The note's first picture, drawn the way its card draws one: an inline
-  //: image through `mediaSrc`, else an attached one through
-  //: `attachmentObjectUrl`. Null when it has none.
-  function notePickThumb(entry) {
-    const img = document.createElement("img");
-    img.className = "attachment-thumb";
-    img.alt = "";
-    const inline = String(entry.content || "").match(NOTE_PICK_IMAGE);
-    //: Not a picture at another address: the page refuses it, and asking logs a CSP error (audit 1029 row 45).
-    if (inline && isRenderableUrl(inline[1]) && !isRemoteImage(inline[1])) {
-      img.src = mediaSrc(inline[1]);
-      return img;
-    }
-    const attached = (entry.attachments || []).find((a) => a.is_image);
-    //: A list row holds 300 characters (INBOX 1525), so a picture past them is read from the whole note.
-    if (!inline && !attached && entry.content_truncated) {
-      fullEntry(entry.id).then((whole) => {
-        const later = String(whole.content || "").match(NOTE_PICK_IMAGE);
-        if (later && isRenderableUrl(later[1]) && !isRemoteImage(later[1])) img.src = mediaSrc(later[1]);
-        else img.remove();
-      }, () => img.remove());
-      return img;
-    }
-    if (!attached) return null;
-    attachmentObjectUrl(attached).then((url) => (img.src = url)).catch(() => img.remove());
-    return img;
-  }
-
   function richPickerNote(pane, item) {
     const sample = document.createElement("div");
     //: The picture first: the pane fades out at its foot, which is a kinder
     //: place for a line of text to end than a picture's lower edge.
-    const thumb = notePickThumb(item.entry);
-    if (thumb) sample.appendChild(thumb);
+    const thumb = noteThumb(item.entry);
+    if (thumb) {
+      thumb.className = "attachment-thumb";
+      sample.appendChild(thumb);
+    }
+    //: Files, recordings, tables, said in words; a lone picture the pane draws says itself.
+    const holds = item.entry.holds;
+    if (holds && !(thumb && ["A sketch", "1 picture"].includes(holds))) {
+      const p = document.createElement("p");
+      p.className = "muted";
+      p.textContent = holds;
+      sample.appendChild(p);
+    }
     for (const text of notePickExcerpt(item.entry.content)) {
       const p = document.createElement("p");
       p.textContent = text;

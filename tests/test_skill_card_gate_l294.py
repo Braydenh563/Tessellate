@@ -34,11 +34,11 @@ def gate(off: bool, composer: bool) -> dict:
     script = f"""
 const aiIsOff = () => {json.dumps(off)};
 const SKILL_NEEDS_MODEL = "WHY";  // skills-boot.js since L-general-153: the card reads it before skills.js is in
-const run = {{ disabled: false, title: "" }}, gate = {{ hidden: true }};
+const run = {{ disabled: false, title: "", hidden: false }};
 const skill = {{ name: "S", composer: {json.dumps(composer)} }};
 {_sync()}
 syncGate();
-console.log(JSON.stringify({{ disabled: run.disabled, title: run.title, gateHidden: gate.hidden }}));
+console.log(JSON.stringify({{ disabled: run.disabled, title: run.title, hidden: run.hidden }}));
 """
     out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
@@ -46,16 +46,16 @@ console.log(JSON.stringify({{ disabled: run.disabled, title: run.title, gateHidd
 
 def test_no_model_greys_a_skill_that_writes_in_its_own_words():
     state = gate(off=True, composer=False)
-    assert state == {"disabled": True, "title": "WHY", "gateHidden": False}
+    assert state == {"disabled": True, "title": "WHY", "hidden": True}
 
 
 def test_no_model_leaves_a_composer_skill_open():
     assert gate(off=True, composer=True)["disabled"] is False
 
 
-def test_a_model_opens_every_skill_and_hides_the_reason():
+def test_a_model_opens_every_skill():
     state = gate(off=False, composer=False)
-    assert state["disabled"] is False and state["gateHidden"] is True
+    assert state["disabled"] is False and state["hidden"] is False
     assert state["title"].startswith("Run ")
 
 

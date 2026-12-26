@@ -351,7 +351,8 @@ function wbSyncMapEmpty(passed = null) {
   const panel = document.getElementById("wb-map-empty");
   if (!panel) return;
   const index = wbIsMap() ? passed || wbMapIndex() : null;
-  panel.hidden = !index || index.nodes.length > 0;
+  //: Centred, so only over nothing: with a note's card, a line or a picture there, `board-floats.js`'s bar says it.
+  panel.hidden = !index || index.nodes.length > 0 || Boolean(wbState.nodes?.length || wbState.sketches?.length || wbState.objects?.length);
 }
 
 function wbMapTemplatesDismissedKey(boardId) {
@@ -373,8 +374,8 @@ function wbSyncMapTemplates(passed = null) {
   const index = wbIsMap() ? passed || wbMapIndex() : null;
   // Not while focus is on: they share the strip under the top bar, and a map
   // being read one branch at a time is not a map anyone wants a starting shape
-  // for.
-  panel.hidden = !index || dismissed || Boolean(wbMapFocusState) || index.nodes.length !== 1;
+  // for. Nor on one that holds note cards: it has begun, and board-floats.js offers to join them.
+  panel.hidden = !index || dismissed || Boolean(wbMapFocusState) || index.nodes.length !== 1 || wbState.nodes?.length > 0;
   //: Drawn only while offered: its tiles come from the library, which this fetches (L-whiteboard-2500).
   if (!panel.hidden) wbRenderMapTemplates();
   wbSyncMapFirstHint(index);

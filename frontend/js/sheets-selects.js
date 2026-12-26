@@ -239,8 +239,8 @@ function enhanceSelect(select) {
         const label = document.createElement("div");
         label.className = "select-group-label";
         label.textContent = node.label || "";
-        menu.appendChild(label);
-        for (const option of visible) menu.appendChild(buildOptionRow(option));
+        menu.append(label, ...visible.map(buildOptionRow));
+        enhanceSelect.groups?.[node.dataset.menuGroup]?.(label, select, menu); // a lazy file's own look for it
       } else if (node.tagName === "OPTION") {
         if (node.hidden) continue;
         menu.appendChild(buildOptionRow(node));
@@ -1161,17 +1161,6 @@ function relativeTime(iso) {
 //: and eight is comfortably more than "the one before this one" while still
 //: fitting beside a conversation.
 const RECENT_CHATS_SHOWN = 8;
-
-// An edited answer is labelled, always. A transcript that silently presents
-// your words as the model's is worse than no transcript.
-function editedMarker() {
-  const tag = document.createElement("span");
-  tag.className = "edited-marker muted";
-  tag.textContent = "edited by you";
-  tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
-  return tag;
-}
-
 
 async function loadChatSuggestions() {
   // Only the welcome placeholder may be present, real messages hide the chips.

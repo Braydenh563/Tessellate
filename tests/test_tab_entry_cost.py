@@ -250,7 +250,7 @@ def test_a_grid_is_dealt_by_the_count_it_had_and_measured_only_by_its_observer()
         "let reads = 0, held = null; const libraryColumnCount = {}, window = { innerWidth: 1000 }, getComputedStyle = () => ({ columnGap: '24px' });"
         "const prefs = { rootPx: () => 16, json: (_, none) => held || none, setJSON: (_, v) => { held = v; } };"
         "const grid = { get clientWidth() { reads++; return 1000; } };"
-        + _body(frontend_text("library-doc-types.js"), "libraryColumnCount.kept = (").split("\n};\n", 1)[0] + "\n};\n"
+        + "libraryColumnCount.kept = (" + frontend_text("library-doc-types.js").split("libraryColumnCount.kept = (")[1].split("\n};\n", 1)[0] + "\n};\n"
         "const fit = (width = 0) => libraryColumnCount.kept('n', grid, width, 288, 24);"
         "const got = [fit(), fit(), reads, fit(600), fit(), reads]; window.innerWidth = 1200; got.push(fit(), reads); console.log(got.join());"
     )

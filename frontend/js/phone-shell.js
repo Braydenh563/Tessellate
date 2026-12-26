@@ -48,7 +48,7 @@ function emblemHsl(colour) {
 //: **The mark wears the page's accent.** Within 12 degrees of indigo (both
 //: Quiet defaults, Classic's) it keeps favicon.svg's colours exactly; other
 //: accents turn every colour by the hue difference, and a grey accent
-//: (saturation under a half) greys them as far.
+//: (saturation under a half) greys them as far. The flat looks' own: theme-boot.js `LOOK.emblem`.
 function emblemPalette(accentHex) {
   const [baseHue] = emblemHsl("#4664f0");
   const [hue, sat] = emblemHsl(accentHex);
@@ -88,7 +88,7 @@ function emblemArt(size, { arrive = false, still = false, head = false, brand = 
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
       "#4664f0";
-  const colours = emblemPalette(accentHex);
+  const colours = (!brand && LOOK.emblem?.(accentHex)) || emblemPalette(accentHex);
   const art = $("emblem-template").content.firstElementChild.cloneNode(true);
   const [shadow, top] = art.querySelectorAll(".emblem-shadow polygon, .emblem-lift polygon");
   for (const name of ["fill", "stroke"]) shadow.setAttribute(name, colours.shadow);
@@ -418,7 +418,9 @@ function tabPageScroller(tab) {
           best = area;
           target = el;
         }
-        if (depth < 4) walk(el, depth + 1);
+        //: Not into a closed fold: the browser skips what is in it, and one read lays all of that out (the new
+        //: reminder's 203 elements, 55 ms at 4x in the task after the press; L-general-6358).
+        if (depth < 4 && el.open !== false) walk(el, depth + 1);
       }
     };
     walk(page, 1);
@@ -1275,8 +1277,9 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
     //: **One Escape, one sheet.** A sheet can open over a sheet (a ⋯ action
     //: sheet over the note page, INBOX 392), and every sheet's listener is
     //: on the document, so one Escape closed both. Only the topmost answers.
-    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)");
-    if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    //: Nor one minimised to its pill: hidden, it closed on the page's Escape and left the pill behind.
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving, [data-panel-min])");
+    if (sheets[sheets.length - 1] !== overlay || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
     //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
     //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).
     //: Not the menu this sheet *is* (`openKebabSheet` moves a ⋯ menu in,

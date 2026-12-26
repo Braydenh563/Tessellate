@@ -24,11 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 LIBRARY = frontend_text("library.js")
 
 
-def test_activity_is_dealt_into_one_column() -> None:
-    body = LIBRARY[LIBRARY.index("function libraryColumnCount"):]
-    body = body[: body.index("\n}\n")]
-    assert 'if (libraryKind === "activity") return 1;' in body
-
+def test_activity_is_drawn_as_rows() -> None:
+    """Source text: a log line laid out in grid columns left its detail a letter wide (INBOX 426 z)."""
+    assert 'libraryView() === "list" || libraryKind === "activity"' in LIBRARY
 
 def test_an_activity_detail_is_plain_text_in_words() -> None:
     card = LIBRARY[LIBRARY.index("function libraryCard"):]

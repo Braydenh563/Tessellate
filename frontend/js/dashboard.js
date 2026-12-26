@@ -60,6 +60,7 @@ const DASH_WIDGETS = {
   //: The owner, 2026-12-05: goals "could maybe do with a dashboard widget". Open goals with their progress.
   goals: { title: "ph:target Goals", description: "Your open goals, each with how many steps are done.", render: null }, // drawn by dashboard-cards.js, no new global name
   today: { title: "ph:check-circle Today", description: "What is overdue and due today, reminders and tasks in time order, each with its tick.", due: true, render: (body) => lazyScript("/js/dash-today.js").then(() => renderRemindersWidget.today(body)) },
+  "still-open": { title: "ph:list-checks Still open", description: "Unfinished tasks, promises, questions and late reminders.", due: true, notes: true, render: (body) => ensureModule("stillOpen").then(() => renderRemindersWidget.stillOpen(body)) },
   reminders: { title: "ph:alarm Reminders", description: "Upcoming and overdue reminders, soonest first.", due: true, notes: true, render: (...args) => renderRemindersWidget(...args) },
   focus: { title: "ph:timer Focus timer", description: "A focus timer with breaks, a chime at the end and today's minutes.", render: (...args) => renderFocusTimerWidget(...args) },
   heatmap: { title: "ph:calendar-check Activity heatmap", description: "A calendar-style heatmap of note activity over the past months.", notes: true, render: (...args) => renderHeatmapWidget(...args) },
@@ -145,7 +146,7 @@ if (window.matchMedia?.("(max-width: 599.98px)").matches) DASH_DEFAULT_SHOWN.uns
 //: offered in the picker rather than appended to every existing dashboard.
 //: Applied only while a saved layout has never seen the widget: once anybody
 //: adds it, or saves a layout with it hidden, the saved layout decides.
-const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards", "today"];
+const DASH_OPT_IN = ["activity", "night", "week", "backups", "goals", "cards", "today", "still-open"];
 
 //: **The popup tools as widgets** (INBOX 1558, the owner: "cant add the timer,
 //: calculator, converter, stopwatch etc"). A widget draws the tool itself, not
@@ -1090,7 +1091,7 @@ const RECENT_SKILLS_KEY = "recentSkills";
 //: already has an array of plain strings on disk. Changing that shape in
 //: place means a migration, and the last time this list changed shape without
 //: one it left a `null` in every affected profile that broke the whole
-//: dashboard on load (see `noteSkillRun`). A separate map has no old shape to
+//: dashboard on load (see `noteSkillRun`, skills.js). A separate map has no old shape to
 //: be wrong about: a name that is missing from it simply has no time to show.
 const SKILL_RUN_TIMES_KEY = "recentSkillTimes";
 
@@ -1659,7 +1660,6 @@ function renderFirstStepsLazy() {
 //: 513): a render that never settled left its body loading for good. Promise.resolve() so a
 //: synchronous renderer cannot break the dashboard loop.
 const WIDGET_STALL_MS = 20000;
-
 
 function mountWidgetBody(widget, body) {
   const failed = (message) => {

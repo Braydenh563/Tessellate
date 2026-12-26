@@ -144,7 +144,7 @@
   //: layout frames the same with them open or shut. Names still keep out from under them. The dock is
   //: counted, but its menu opening inside it does not refit.
   //: While a fit still waits to be balanced on the names (`fitCheck`) they are not kept clear either, or the balance would measure fewer.
-  const GC_FLOATING = ["#graph-options", "#graph-help-panel", ".legend-open > .graph-legend-key"];
+  const GC_FLOATING = ["#graph-options", "#graph-help-panel", "#graph-scene-key", ".legend-open > .graph-legend-key"];
   const GC_FIT_MENUS = "#graph-card > .graph-overlay > .dock, #graph-selection-dock"; // the selected notes' bar stands on the key's line
 
   const GC_FIT_GAP = 4;
@@ -774,6 +774,20 @@
       }
     });
   }
+
+  //: **A frame the map asks of itself**, from its own draw or from a timer that draw set. Counted, so nothing the map
+  //: does alone can go on past the cap: its settle and rest timers asked as if from outside, which set the count
+  //: back to nothing each time, and a rebuild that kept starting again drew for as long as Graph was open
+  //: (L-general-6359: 28 to 42 draws a second with nobody at the screen).
+  gcRequestDraw.own = (s, cheap = true) => {
+    if ((s.selfFrames = (s.selfFrames || 0) + 1) > gcRequestDraw.selfCap) return;
+    s.drawAsking = true;
+    try {
+      gcRequestDraw(s, cheap);
+    } finally {
+      s.drawAsking = false;
+    }
+  };
 
   //: **The minimap rides the draw's frame.** A pan used to repaint it
   //: synchronously on every pointer event: measured over a forty-move pan,

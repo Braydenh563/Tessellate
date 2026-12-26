@@ -325,44 +325,36 @@
     $("shadow-intensity-value").textContent = `${value}%`;
   });
   // Custom accent + page background.
-  // A pick whose button words would read under 4.5:1 in the mode showing is
-  // refused, not quietly altered: the row says the ratio and offers the
-  // nearest shade that reads, one press to take it (Brief 95).
+  // A pick whose button words would read under 4.5:1 is shown toned (`accentTone`), and the colour popover says the
+  // ratio and offers the nearest shade that reads (`colourJudge`, Brief 95).
   function setCustomAccent(hex) {
-    $("accent-offer").classList.add("hidden");
-    prefs.set("accent-custom", hex);
+    if (hex) prefs.set("accent-custom", hex);
+    else prefs.remove("accent-custom");
     applyEffectiveAccent();
     renderAppearance();
     if (bgArtOn()) startBgArt();
     renderBrandLogo();
   }
-  wire("accent-custom").addEventListener("input", (e) => {
-    const pick = e.target.value;
-    const dark = resolvedTheme() === "dark";
-    const tone = accentTone(pick, dark);
-    if (tone === pick) return setCustomAccent(pick);
-    const ratio = hexRatio(pick, accentInk(dark)).toFixed(1);
-    $("accent-offer-text").textContent =
-      `Words on ${pick} read at ${ratio}:1 in ${dark ? "dark" : "light"} mode, under the 4.5:1 they need.`;
-    $("accent-offer-dot").style.setProperty("--swatch", tone);
-    $("accent-offer-label").textContent = `Use ${tone} (${hexRatio(tone, accentInk(dark)).toFixed(1)}:1)`;
-    $("accent-offer-use").dataset.tone = tone;
-    $("accent-offer").classList.remove("hidden");
+  //: What Escape in the popover puts back: the stored choice, none included.
+  const storedColour = (key, show) => () => {
+    const before = prefs.get(key, null);
+    return () => {
+      if (before === null) prefs.remove(key);
+      else prefs.set(key, before);
+      show(before);
+    };
+  };
+  //: Words sit on the accent: the ink of the mode showing (it is toned for each mode on its own).
+  const accentJudge = { kind: "words", on: { light: accentInk(false), dark: accentInk(true) } };
+  //: The value, snapshot and judge are the element's own: `wire` is a listener stub, so these wait for the pane.
+  onSurface("settings-appearance", () => {
+    const accent = $("accent-custom");
+    accent.addEventListener("input", () => applyCustomAccent(accent.value));
+    accent.addEventListener("change", () => setCustomAccent(accent.value));
+    accent.colourSnapshot = storedColour("accent-custom", setCustomAccent);
+    accent.colourJudge = accentJudge;
   });
-  wire("accent-offer-use").addEventListener("click", (e) => {
-    const tone = e.currentTarget.dataset.tone;
-    if (!tone) return;
-    $("accent-custom").value = tone;
-    setCustomAccent(tone);
-  });
-  wire("accent-custom-clear").addEventListener("click", () => {
-    $("accent-offer").classList.add("hidden");
-    prefs.remove("accent-custom");
-    applyEffectiveAccent();
-    renderAppearance();
-    if (bgArtOn()) startBgArt();
-    renderBrandLogo();
-  });
+  wire("accent-custom-clear").addEventListener("click", () => setCustomAccent(null));
   //: **Accent per tab** (L-ui-modernisation-508): one colour input and a Clear for each tab, stored as `accent-tabs`.
   function renderAccentTabs() {
     const holder = $("accent-tabs");
@@ -401,7 +393,17 @@
       clear.textContent = "Clear";
       clear.setAttribute("aria-label", `Clear the ${label} accent`);
       clear.hidden = !chosen[tab];
-      input.addEventListener("input", () => { clear.hidden = false; save(tab, input.value); });
+      //: Previewed while the popover is dragged, written when it settles.
+      input.addEventListener("input", () => { if (prefs.get("activeTab", null) === tab) applyCustomAccent(input.value); });
+      input.addEventListener("change", () => { clear.hidden = false; save(tab, input.value); });
+      input.colourJudge = accentJudge;
+      input.colourSnapshot = () => {
+        const before = prefs.json("accent-tabs", {})[tab];
+        return () => {
+          clear.hidden = !before;
+          save(tab, before);
+        };
+      };
       clear.addEventListener("click", () => { clear.hidden = true; save(tab, null); input.value = own(); });
       row.append(input, name, clear);
       return row;
@@ -409,9 +411,16 @@
   }
   document.addEventListener("appearance-rendered", renderAccentTabs);
   renderAccentTabs();
-  wire("page-bg-custom").addEventListener("input", (e) => {
-    prefs.set("page-bg", e.target.value);
-    applyPageBackground(e.target.value);
+  onSurface("settings-appearance", () => {
+    const pageBg = $("page-bg-custom");
+    pageBg.addEventListener("input", () => applyPageBackground(pageBg.value));
+    pageBg.addEventListener("change", () => {
+      prefs.set("page-bg", pageBg.value);
+      applyPageBackground(pageBg.value);
+    });
+    pageBg.colourSnapshot = storedColour("page-bg", applyPageBackground);
+    //: One colour for both themes, with the words of each written on it.
+    pageBg.colourJudge = { kind: "page", mode: "both" };
   });
   wire("page-bg-clear").addEventListener("click", () => {
     prefs.remove("page-bg");
@@ -525,7 +534,16 @@
 
   wire("theme-clear-overrides").addEventListener("click", clearManualOverrides);
 
-  wire("harmony-apply").addEventListener("click", applyHarmony);
+  //: Your own palette's row: its maker is lazy, and only Settings or wearing it fetches it.
+  ensureModule("ownPalette").then((ok) => ok && LOOK.own.wire());
+  //: Its file did not come: the first press on a button of the row tries again, then does what was pressed.
+  wire("own-row").addEventListener("click", async (e) => {
+    const button = e.target.closest("#harmony-apply, #own-picture");
+    if (!button || $("own-row").dataset.wired) return;
+    if (!(await ensureModule("ownPalette"))) return toast("Your own palette could not load.", true, { action: ["Try again", () => button.click()] });
+    LOOK.own.wire();
+    button.click();
+  });
   wire("custom-theme-save").addEventListener("click", () => {
     saveCurrentLook().catch((error) => toast(error.message, true));
   });
@@ -535,6 +553,13 @@
   wire("look-surprise").addEventListener("click", () => settingsLook.lookFile.surpriseNow());
   wire("look-export").addEventListener("click", () => settingsLook.lookFile.exportNow());
   wire("look-import").addEventListener("click", () => pickJsonFile("look-import-file", (data) => settingsLook.lookFile.importNow(data)));
+  wire("look-copy").addEventListener("click", () => settingsLook.lookText.copy());
+  wire("look-paste").addEventListener("click", () => settingsLook.lookText.paste());
+  wire("look-text").addEventListener("input", () => settingsLook.lookText.preview());
+  wire("look-text").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !$("look-text-apply").disabled) settingsLook.lookText.apply();
+  });
+  wire("look-text-apply").addEventListener("click", () => settingsLook.lookText.apply());
 
   wire("log-source").addEventListener("change", renderActiveLogView);
   wire("log-level").addEventListener("change", renderActiveLogView);
@@ -670,36 +695,6 @@
   wire("atlas-open").addEventListener("click", () => openHelpChat());
 
   //: Moved here from the boot files (W27): only this file calls them.
-  function applyHarmony() {
-    const base = $("harmony-base").value;
-    const kind = $("harmony-kind").value;
-    const scheme = harmonyScheme(base, kind, resolvedTheme() === "dark");
-    const note = $("harmony-note");
-    if (!scheme) {
-      note.textContent = "Couldn't read that colour. Pick it again.";
-      return;
-    }
-    prefs.set("accent-custom", scheme.accent);
-    // A scheme's background is worked out *for a mode*, the same accent wants a
-    // near-white page in light and a near-black one in dark. Storing only the one
-    // for whichever mode happened to be on is what made the light/dark toggle
-    // "stop working on the background": the stored value is written inline on
-    // <html>, and an inline custom property outranks every `[data-mode="dark"]`
-    // rule in the stylesheet, so the page stayed put while the rest of the UI
-    // changed around it. Both are computed and stored; `currentPageBackground`
-    // picks the right one whenever the mode changes.
-    const dark = harmonyScheme(base, kind, true);
-    const light = harmonyScheme(base, kind, false);
-    prefs.set("page-bg", light ? light.page : scheme.page);
-    prefs.set("page-bg-dark", dark ? dark.page : scheme.page);
-    applyCustomAccent(scheme.accent);
-    applyPageBackground(currentPageBackground());
-    renderAppearance();
-    note.textContent =
-      `Accent ${scheme.accent}, background ${scheme.page}. ` +
-      "Both have their own Clear buttons above if you'd rather start again.";
-  }
-
   async function copyLogs() {
     const shown = logRecords.filter(logMatchesFilters);
     if (!shown.length) {

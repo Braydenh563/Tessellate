@@ -70,6 +70,7 @@
       const shut = folds().some((d) => !d.open);
       button.dataset.foldAll = shut ? "expand" : "collapse";
       setLabel(button, shut ? "ph:arrows-out-line-vertical Expand all" : "ph:arrows-in-line-vertical Collapse all");
+      button.title = shut ? "Expand all" : "Collapse all";
       button.title = shut ? "Open every section on this page" : "Close every section on this page";
     };
     if (!button) {
@@ -92,8 +93,29 @@
       actions.insertBefore(button, actions.querySelector(".icon-only"));
       box.addEventListener("toggle", paint, true);
     }
-    if (box.id === "settings-appearance") ensureAppearancePopOut(box);
+    if (box.id === "settings-appearance") {
+      ensureAppearancePopOut(box);
+      //: Peek joins the pane's own buttons (L-ui-modernisation-6973: one row for the four).
+      const peek = $("settings-peek");
+      if (peek && peek.parentElement !== button.parentElement) button.parentElement.prepend(peek);
+    }
     paint();
+  }
+
+  //: **A lone open first section draws no head** (L-ui-modernisation-6972): its tab, chosen on arrival, says the
+  //: same word. Decided as the pane is shown, so opening a second section moves nothing; shutting the first gives
+  //: its head back, and a keyboard reaching it shows it. A head holding a control of its own stays.
+  function watchLoneFold(box, tabs, aim) {
+    const echoFold = () => {
+      const [first, ...rest] = tabs().map(aim).filter((fold) => fold?.matches("details"));
+      first?.classList.toggle("fold-echo", first.open && !rest.some((fold) => fold.open)
+        && !first.querySelector(":scope > summary :is(button, input, select, .pop-count)"));
+    };
+    echoFold();
+    document.addEventListener("settings-section-shown", () => afterFrames(echoFold, 1));
+    box.addEventListener("toggle", (event) => {
+      if (!event.target.open) event.target.classList.remove("fold-echo");
+    }, true);
   }
 
   //: **A pane's glyph tab row** (INBOX 1478, DESIGN.md "A popup's anatomy"): a
@@ -170,6 +192,7 @@
       if (tab.dataset.focus) $(tab.dataset.focus)?.focus({ preventScroll: true });
     });
     const choose = paneTabsFollow(box, { nav, home, tabs, aim, mark });
+    watchLoneFold(box, tabs, aim);
     mark(tabs()[0]);
     //: Dock and row are both sticky (01-forms-settings.css): their heights are the offsets the row sticks at and a jump target stops below.
     //: The dock may be written after this runs (`ensureSettingsPaneTitle`), so it is looked up on each measure.

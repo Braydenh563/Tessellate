@@ -51,25 +51,61 @@
     if (typeof paintDashEmblem === "function") paintDashEmblem();
   }
 
+  //: Skin and hair colour: the real tones as swatches, named, Automatic among them. The row keeps the `id`,
+  //: `data-part` and `value` a select had, so what fills and reads the parts is unchanged.
+  async function nameMarkToneRow(row, key, label, tones, autoLabel, read, write, id) {
+    if (!(await ensureModule("categories"))) return;
+    const group = swatchPicker({
+      label,
+      value: read()[key] || null,
+      palette: tones,
+      none: autoLabel,
+      onChoose: (value) => write({ ...read(), [key]: value || "" }),
+    });
+    group.id = id;
+    group.dataset.part = key;
+    Object.assign(group.style, { display: "flex", flexWrap: "wrap" });
+    Object.defineProperty(group, "value", {
+      get: () => read()[key] || "",
+      set: (value) => {
+        const want = swatchPicker.colourName(value || null, autoLabel);
+        for (const radio of group.children) {
+          const on = radio.getAttribute("aria-label") === want;
+          radio.setAttribute("aria-checked", String(on));
+          radio.tabIndex = on ? 0 : -1;
+        }
+      },
+    });
+    row.append(group);
+  }
+
   //: The part pickers, one select per part, for Your look and for your own
   //: companion alike: `read` gives the style as it is, `write` keeps a
   //: changed one.
   function nameMarkLookPickers(host, prefix, autoLabel, read, write) {
-    for (const [key, label, options] of PROFILE_LOOK_PARTS) {
-      const row = document.createElement("label");
+    for (const [key, label, options, tones] of PROFILE_LOOK_PARTS) {
+      const row = document.createElement(tones ? "div" : "label");
       row.className = "profile-look-part";
       const text = document.createElement("span");
       text.className = "muted";
       text.textContent = label;
+      if (tones) {
+        row.classList.add("profile-look-tones");
+        //: The tones take a row of their own; set here so start-up CSS does not grow for a settings page.
+        row.style.gridColumn = "1 / -1";
+        row.append(text);
+        host.appendChild(row);
+        nameMarkToneRow(row, key, label, tones(), autoLabel, read, write, `${prefix}${key}`);
+        continue;
+      }
       const select = document.createElement("select");
       select.className = "small-select";
       select.id = `${prefix}${key}`;
       select.dataset.part = key;
       const auto = new Option(autoLabel, "");
       const none = new Option("None", "none");
-      //: A face always has a skin and its hair a colour: no "None" for those.
       select.append(auto);
-      if (key !== "skin" && key !== "hairtone") select.append(none);
+      select.append(none);
       for (const value of options()) {
         const word = PROFILE_LOOK_WORDS[value] || value.replace(/([a-z])([A-Z])/g, "$1 $2");
         select.append(new Option(word.charAt(0).toUpperCase() + word.slice(1), value));

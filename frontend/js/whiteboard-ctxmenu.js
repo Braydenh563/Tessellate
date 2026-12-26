@@ -278,8 +278,7 @@
         //: (§12.5, above) had quietly stopped being true the moment the strip
         //: grew a colour well of its own with no row here to match it).
         //: Opens the exact same picker the strip's swatch does
-        //: (`showPicker()`, the `.click()` fallback documents-code.js's own
-        //: colour swatch already uses for a browser that lacks it), never a
+        //: (a press on it, which the board's popover answers), never a
         //: second colour control: the strip is already showing (this menu only
         //: exists for the node that is selected, which is the strip's own
         //: condition), so there is always a live well to open.

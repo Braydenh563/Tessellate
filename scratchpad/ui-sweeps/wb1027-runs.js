@@ -26,16 +26,16 @@ const { check, summary } = checker();
   check("the bar has a visible Text style button on selected card text", bar && !bar.hidden && bar.w > 0 && bar.shown, bar);
   const pick = async (word) => {
     await page.evaluate(() => document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })));
-    await page.waitForSelector("#wb-colour-menu:not(.hidden)");
-    await page.click(`#wb-colour-menu >> text="${word}"`, { timeout: 4000 }).catch(async () => { await page.click(`#wb-colour-menu [aria-label="${word}"]`); });
+    await page.waitForSelector("#wb-run-menu:not(.hidden)");
+    await page.click(`#wb-run-menu >> text="${word}"`, { timeout: 4000 }).catch(async () => { await page.click(`#wb-run-menu [aria-label="${word}"]`); });
   };
   const choose = async (group, label) => {
     await page.evaluate(() => document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })));
-    await page.waitForSelector("#wb-colour-menu:not(.hidden)");
-    await page.click(`#wb-colour-menu [aria-label="${group}"] >> text="${label}"`).catch(async () => { await page.click(`#wb-colour-menu [aria-label="${group}"] [aria-label="${label}"]`); });
+    await page.waitForSelector("#wb-run-menu:not(.hidden)");
+    await page.click(`#wb-run-menu [aria-label="${group}"] >> text="${label}"`).catch(async () => { await page.click(`#wb-run-menu [aria-label="${group}"] [aria-label="${label}"]`); });
     await page.waitForTimeout(300);
   };
-  const menuBox = await page.evaluate(() => { document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); const m = document.getElementById("wb-colour-menu"); const r = m.getBoundingClientRect(); return { w: r.width, h: r.height, x: r.x, y: r.y, vw: innerWidth, vh: innerHeight, text: m.innerText.replace(/\n+/g, " | ") }; });
+  const menuBox = await page.evaluate(() => { document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })); const m = document.getElementById("wb-run-menu"); const r = m.getBoundingClientRect(); return { w: r.width, h: r.height, x: r.x, y: r.y, vw: innerWidth, vh: innerHeight, text: m.innerText.replace(/\n+/g, " | ") }; });
   console.log("menu", JSON.stringify(menuBox));
   check("the menu opens inside the window with Size, Font, Text colour, Highlight and the whole-box link",
     menuBox.x >= 0 && menuBox.y >= 0 && menuBox.x + menuBox.w <= menuBox.vw && menuBox.y + menuBox.h <= menuBox.vh &&
@@ -85,8 +85,8 @@ const { check, summary } = checker();
   await page.evaluate((s) => { const el = document.querySelector(s); el.focus(); el.wbEditorSurface.setSelectionRange(0, 5); document.dispatchEvent(new Event("selectionchange")); }, sel);
   await page.waitForTimeout(400);
   await page.evaluate(() => document.querySelector("#selection-bar [data-board-run]").dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true })));
-  await page.waitForSelector("#wb-colour-menu:not(.hidden)");
-  await page.click("#wb-colour-menu >> text=Text settings for the whole box"); await page.waitForTimeout(600);
+  await page.waitForSelector("#wb-run-menu:not(.hidden)");
+  await page.click("#wb-run-menu >> text=Text settings for the whole box"); await page.waitForTimeout(600);
   const panel = await page.evaluate(() => ({ open: wbFormatIsOpen(), tab: wbFmtState.fmtTab, sizeVisible: Boolean(document.getElementById("wb-fmt-size")?.getClientRects().length) }));
   check("the Format panel's text controls open from the menu", panel.open && panel.tab === "text" && panel.sizeVisible, panel);
   check("no page errors", errors.length === 0, errors);

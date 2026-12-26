@@ -1309,17 +1309,18 @@ progress:indeterminate::-moz-progress-bar {
 .thinking-fold[open] > .fold-summary:not(:hover):not(:focus-visible) {
   background: transparent;
 }
-/* The Markdown inside the body, reached from the fold (the body keeps its
-   one rule, `test_ui_recipes.py`): the body is the fold's last child. */
-.thinking-fold > :last-child > :first-child {
+/* The Markdown inside the body, reached from the fold (the body keeps its one rule, `test_ui_recipes.py`), by the
+   body's own tag: `> :last-child > :last-child` names nothing, and any last child that came or went anywhere in the
+   app restyled its whole page (`tests/test_css_invalidation.py`). */
+.thinking-fold > div > :first-child {
   margin-top: 0;
 }
-.thinking-fold > :last-child > :last-child {
+.thinking-fold > div > :last-child {
   margin-bottom: 0;
 }
-.thinking-fold > :last-child p,
-.thinking-fold > :last-child ul,
-.thinking-fold > :last-child ol {
+.thinking-fold > div p,
+.thinking-fold > div ul,
+.thinking-fold > div ol {
   margin-block: 0 var(--space-2);
 }
 .answer {
@@ -1498,7 +1499,7 @@ input.md-task-inline:disabled,
    accent slab: this box is a mark at the text's size, not a target. Scoped
    by `.entry-list`, not `#entry-list`: the note page's list is
    `.note-page-list`, where the box kept the 44px slab at 360 (L-general-1771). */
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -1509,7 +1510,7 @@ input.md-task-inline:disabled,
   cursor: default;
   pointer-events: none;
 }
-.entry-list:not(#tool-list) .entry-content .entry-task > input[type="checkbox"]:disabled:checked {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) .entry-task > input[type="checkbox"]:disabled:checked {
   background: var(--muted);
   border-color: var(--muted);
 }
@@ -1533,7 +1534,7 @@ input.md-task-inline:disabled,
 #entry-list .entry-content.entry-content .md-task.md-task {
   padding-inline-start: 1.6em;
 }
-.entry-list:not(#tool-list) .entry-content :is(li, td, th) input[type="checkbox"]:disabled {
+:is(.entry-list:not(#tool-list) .entry-content, .art-read-words) :is(li, td, th) input[type="checkbox"]:disabled {
   width: 1.125rem;
   height: 1.125rem;
   min-width: 0;
@@ -3576,6 +3577,16 @@ mark.global-find-hit.global-find-current {
    2100 since INBOX 790: the Find anything and command palette overlays are
    2000, so "Name this search" opened behind its own star and the press looked
    like it only darkened the page. */
+/* Sheets open at one height, whatever is in them (they were centred: tops from 73 to 517). */
+@media (min-width: 600px) and (min-height: 521px) {
+  .modal-overlay.sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) {
+    align-items: flex-start;
+    padding-top: 10dvh;
+  }
+  .sheet-overlay:not(.sheet-modeless, .sheet-corner, [data-panel-moved]) > .sheet-card {
+    max-height: calc(90dvh - var(--space-8));
+  }
+}
 .modal-overlay.confirm-overlay {
   z-index: calc(var(--layer-over-modal) + 2);
 }
@@ -3722,7 +3733,7 @@ mark.global-find-hit.global-find-current {
 }
 .modal-nav button.active {
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .modal-content {
@@ -4576,7 +4587,8 @@ html.modal-open body {
 .is-streaming:not(:has(*))::after,
 .is-streaming > :last-child:not(:is(ul, ol, blockquote, .help-chat-prose))::after,
 .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-.is-streaming > :last-child:is(blockquote) > :last-child::after {
+.is-streaming > blockquote:last-child >
+  :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   content: "\200b";
   display: inline-block;
   width: 0.5rem;
@@ -4615,7 +4627,7 @@ html.modal-open body {
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming:not(:has(*))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root:where([data-motion="reduced"]):not([data-progress-motion="always"]) .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* `progress-motion: still` is the same request made in the app rather than in
@@ -4626,7 +4638,7 @@ html.modal-open body {
 :root[data-progress-motion="still"] .is-streaming:not(:has(*))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:not(:is(ul, ol, blockquote))::after,
 :root[data-progress-motion="still"] .is-streaming > :last-child:is(ul, ol) li:last-child:not(li:not(:last-child) li, :has(> :is(ul, ol)))::after,
-:root[data-progress-motion="still"] .is-streaming > :last-child:is(blockquote) > :last-child::after {
+:root[data-progress-motion="still"] .is-streaming > blockquote:last-child > :is(p, ul, ol, pre, h1, h2, h3, h4, h5, h6, blockquote, table):last-child::after {
   animation: none;
 }
 /* The animated indicator and the sentence that says what it is doing, on one

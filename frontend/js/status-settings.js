@@ -48,9 +48,14 @@
     const noServer = !status.ollama_running && !status.ollama_busy;
     if (ollamaLine.dataset.noServer !== String(noServer)) {
       ollamaLine.dataset.noServer = String(noServer);
-      for (const id of ["needle", "localllm"]) {
-        if (noServer) extraNoticeMount($(`xn-${id}`), id);
-        else $(`xn-${id}`)?.replaceChildren();
+      //: One notice at a time (L-ui-modernisation-6973): the second takes the first's place once it is
+      //: closed or has nothing to say; Settings, Packages lists both.
+      $("xn-localllm")?.replaceChildren();
+      if (!noServer) $("xn-needle")?.replaceChildren();
+      else {
+        extraNoticeMount($("xn-needle"), "needle").then(() => {
+          if (ollamaLine.dataset.noServer === "true" && !$("xn-needle").querySelector(".extra-notice:not(.hidden)")) extraNoticeMount($("xn-localllm"), "localllm");
+        });
       }
     }
     //: A slow poll keeps the last answer on screen (see refreshModelStatus), so

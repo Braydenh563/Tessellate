@@ -70,7 +70,7 @@ def test_the_scene_layers_are_warmed_in_bands_once_the_map_rests():
         assert guard in warm, guard
     # started when a whole frame comes to rest, by the composed draw when it stops moving, and behind a settled map's plain picture
     assert JS.count("gcSceneWarm(s);") == 4
-    assert "gcSceneWarm(s);" in _between(JS, "} else if (!moving) {", "return true;")
+    assert "gcSceneWarm(s);" in _between(JS, "if (moving) gcRequestDraw.own(s);", "return true;")
     # a hover that lands mid-way finishes the bands left before painting a layer whole
     # (the rest layer only where the frame needs no dimmed copy, L-graph-89)
     composed = _between(JS, "function gcDrawComposed(s) {", "s.warmDim = false;")

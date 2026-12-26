@@ -230,6 +230,7 @@ def test_the_dashboard_rows_show_a_table_and_a_task_as_words(content, title, res
 {_DOM}const stripFrontmatter = (t) => t;
 {_links()}
 {_function("shell-reminders.js", "previewBlocks")}
+const file = null, noteSays = {{ held: () => "" }};
 const entry = {{ content: {json.dumps(content)} }};
 {body}
 process.stdout.write(JSON.stringify([heading, rest]));

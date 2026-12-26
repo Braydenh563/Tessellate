@@ -782,21 +782,20 @@
     return (s.adj.get(node.id) || { size: 0 }).size + (node.pinned ? 3 : 0);
   }
 
-  //: Of two notes with as many links, the newer is named first.
-  const gcNewer = (a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  //: Of two notes with as many links, the newer is named first. The server's ISO stamps sort as text, so
+  //: by code unit: `localeCompare` built a collator's key at each of 33,000 comparisons on 3,000 notes.
+  function gcDrawnOrder(nodes, degree) {
+    const keyed = nodes.map((node) => ({ node, links: degree(node), at: String(node.created_at || "") }));
+    keyed.sort((a, b) => b.links - a.links || (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+    return { order: keyed.map((key) => key.node), degrees: keyed.map((key) => key.links) };
+  }
 
   //: The notes best-connected first, kept until the notes or the links are replaced.
   function gcDegreeOrder(s, degree) {
     const c = s._degreeOrder;
     if (c && c.nodes === s.nodes && c.adj === s.adj && c.n === s.nodes.length && c.e === s.edges.length) return c;
-    const order = s.nodes.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
-    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, order, degrees: order.map(degree) };
+    s._degreeOrder = { nodes: s.nodes, adj: s.adj, n: s.nodes.length, e: s.edges.length, ...gcDrawnOrder(s.nodes, degree) };
     return s._degreeOrder;
-  }
-
-  function gcDrawnOrder(drawn, degree) {
-    const order = drawn.slice().sort((a, b) => degree(b) - degree(a) || gcNewer(a, b));
-    return { order, degrees: order.map(degree) };
   }
 
   Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcFitSolid, gcLodInk, gcTreePath });

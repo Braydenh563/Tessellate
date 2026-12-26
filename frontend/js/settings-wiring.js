@@ -14,53 +14,9 @@ function savedSearches() {
   return prefsCache?.saved_searches || [];
 }
 
-function renderSavedSearches() {
-  const box = document.getElementById("saved-searches");
-  if (!box) return;
-  const saved = savedSearches();
-  box.replaceChildren();
-  box.classList.toggle("hidden", !saved.length);
-  for (const item of saved) {
-    const chipEl = document.createElement("span");
-    chipEl.className = "chip saved-search";
-    const apply = document.createElement("button");
-    apply.type = "button";
-    apply.className = "saved-search-apply";
-    setLabel(apply, `ph:star ${item.name}`);
-    apply.title = `Filter: ${item.query}`;
-    apply.addEventListener("click", () => {
-      $("note-search").value = item.query;
-      noteSearch = item.query;
-      renderEntries();
-      refreshNoteSearchWhy();
-      announce(`Applied the saved filter "${item.name}".`);
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "saved-search-remove";
-    setLabel(remove, "ph:x");
-    remove.title = `Forget “${item.name}”`;
-    remove.setAttribute("aria-label", remove.title);
-    remove.addEventListener("click", async () => {
-      const next = savedSearches().filter((s) => s.name !== item.name);
-      await persistSavedSearches(next);
-      toast(`Forgot “${item.name}”.`);
-    });
-    chipEl.append(apply, remove);
-    box.appendChild(chipEl);
-  }
-}
-
-async function persistSavedSearches(next) {
-  prefsCache = await apiJson("/preferences", {
-    method: "PUT",
-    body: JSON.stringify({ saved_searches: next }),
-  });
-  renderSavedSearches();
-}
-
 onSurface("notes", () => {
   $("save-search").addEventListener("click", () => saveCurrentSearch());
+  if (savedSearches().length) renderSavedSearches(); //: the preferences are read before this page is built
 });
 
 $("history-close").addEventListener("click", () => {
@@ -247,9 +203,6 @@ async function refreshActiveTab() {
   //: is the boot-time call that loads its data: `renderGraph`, `loadDocuments`
   //: and `loadLibrary` below are all defined in a file that is fetched here.
   if (TAB_MODULES[name]) await ensureModule(TAB_MODULES[name]);
-
-  // Relocate the back-to-top button so it aligns with the chat area bounds
-  document.querySelector(name === "chat" ? ".chat-dock" : "body")?.append(...document.querySelectorAll(".scroll-top"));
 
   if (name === "dashboard") return whenScriptsLoaded().then(() => renderDashboard());
   if (name === "graph") return renderGraph();
@@ -1025,6 +978,8 @@ const DEFAULT_SHORTCUTS = {
   lanPanel: { keys: "Alt+L", label: "Other devices on this network: open the switch and the trusted networks" },
   //: Tab types a tab in an editor, so Undo on a notice could not be reached from one (L-general-3300).
   toast: { keys: "Alt+T", label: "Go to the newest notice's buttons, and back" },
+  //: The notes beside what is being written are pressed, or reached from the words by this (margin-reader.js).
+  marginNote: { keys: "Alt+M", label: "Go to the earlier note beside your writing, and back" },
   //: The offer under the words just typed. Alt+Enter is the app's "at the caret" key (the editor's quick fixes).
   takeOffer: { keys: "Alt+Enter", label: "Go to the offer under the caret, and back" },
   navigateBack: { keys: "Alt+ArrowLeft", label: "Go back to the previous page or view" },

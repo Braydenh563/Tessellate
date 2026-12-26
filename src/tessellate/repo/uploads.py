@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import undo_bin
 from tessellate.core.database import Attachment, Entry, MediaUpload
+from tessellate.entry import holds
 
 
 def get(session: Session, upload_id: int) -> MediaUpload | None:
@@ -127,6 +128,16 @@ def restore_upload(session: Session, row: dict) -> MediaUpload:
 def by_filenames(session: Session, filenames: Iterable[str]) -> list[MediaUpload]:
     """The Library uploads stored under these names."""
     return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(list(filenames)))))
+
+
+def sketches_shown(session: Session, contents: Iterable[str]) -> set[str]:
+    """The stored names, among the pictures these texts show, that the sketch pad made: one query for a whole page."""
+    names = {name for content in contents for name in holds.media_files(content)}
+    if not names:
+        return set()
+    #: Two columns, not rows: a list of thousands of notes asks this on every read.
+    found = session.execute(select(MediaUpload.filename, MediaUpload.original_name).where(MediaUpload.filename.in_(names), MediaUpload.original_name.like("sketch-%")))
+    return {filename for filename, original in found if holds.is_sketch_name(original)}
 
 
 def attachment(session: Session, attachment_id: int) -> Attachment | None:

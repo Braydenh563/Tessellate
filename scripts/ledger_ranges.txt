@@ -58,4 +58,8 @@ claude/w-maptwo-1226 9350
 claude/w-speedthree-1226 9400
 claude/w-smallgen-1226 9450
 claude/w-loosends-1226 9550
+claude/w-stillopen-1226 9600
+claude/w-maplines-1226 9650
+claude/w-speedfour-1226 9700
+claude/w-roamthree-1226 9750
 worktree-agent-a8f5fbd081310b08f 9500

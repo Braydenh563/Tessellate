@@ -50,6 +50,7 @@
     card.facts.push(["Links", links ? String(links) : "None"]);
     card.facts.push(["Views", node.access_count ? String(node.access_count) : "Not opened yet"]);
     if (node.words) card.facts.push(["Words", String(node.words)]);
+    if (entry?.holds) card.facts.push(["Holds", entry.holds]);
     for (const [key, values] of Object.entries((entry && entry.properties) || {}).slice(0, 5)) {
       const shown = (values || []).filter(Boolean).map(wikiLinks.name);
       if (shown.length) card.props.push([key, shown.join(", ")]);
@@ -117,7 +118,7 @@
     //: One frame when the grace runs out, so a pointer that stopped on the
     //: crossed note gets that note's card.
     clearTimeout(s._holdTimer);
-    s._holdTimer = setTimeout(() => gcRequestDraw(s, true), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
+    s._holdTimer = setTimeout(() => gcRequestDraw.own(s), GC_CARD_GRACE_MS - (now - s._ptrAt) + 1);
     return true;
   }
 
@@ -245,7 +246,7 @@
     }
     const left = GC_CARD_REST_MS - (now - s._restAt);
     if (left <= 0) return true;
-    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw(s, true); }, left + 1);
+    if (!s._restTimer) s._restTimer = setTimeout(() => { s._restTimer = null; gcRequestDraw.own(s); }, left + 1);
     return false;
   }
 
@@ -371,13 +372,22 @@
     return best.at;
   }
 
+  //: A closed note gives the arrow keys its place on the map (`graphKeyboardId`); its card is for a hand on the keys, so a
+  //: press hides it until a key goes down. On a phone it lay over the next note, and every third tap hit it instead.
+  let pressed = false;
+  //: Escape closes what a press opened: it is no hand on the arrow keys.
+  const hand = (event) => { pressed = event.type === "pointerdown" || (pressed && event.key === "Escape"); };
+  const byKeys = (id) => (pressed ? null : id);
+  for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, hand, true);
+
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the
   //: map. Hidden while a drag or a pan moves the map, while the note's popup
   //: is open, and on a pane (which keeps the native tooltip).
   function gcHoverCardFrame(s) {
     if (s.size !== "full") return;
-    let id = s.hoveredId != null ? s.hoveredId : gcKeyboardId(s);
+    const keyed = byKeys(gcKeyboardId(s));
+    let id = s.hoveredId != null ? s.hoveredId : keyed;
     const shown = s._hoverCard && !s._hoverCard.hidden && s._hoverCard._for != null ? s._hoverCard : null;
     //: Off its note, the shown card stays while `gcCardHold` says so, and over
     //: empty map a moment after, to be reached.
@@ -389,10 +399,10 @@
       if (shown._lingerAt == null) shown._lingerAt = now;
       if (now - shown._lingerAt < GC_CARD_LINGER_MS) {
         id = shown._for;
-        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw(s, true); }, GC_CARD_LINGER_MS + 1);
+        if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw.own(s); }, GC_CARD_LINGER_MS + 1);
       }
     }
-    if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
+    if (shown && (id !== shown._for || s.hoveredId != null || keyed != null)) shown._lingerAt = null;
     //: A closed card stays closed until another note is pointed at: empty map between does not
     //: bring it back (L-graph-132, owner 2026-12-20).
     if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;
