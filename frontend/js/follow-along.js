@@ -15,6 +15,17 @@
   const NEEDS_HEADING = /^(ingredients|what you need|you(?:'ll| will)? need|materials|tools|equipment|parts|kit|before you start)\b/i;
   const SERVES = /\b(serves|makes|feeds|servings|yields?)\b\s*:?\s*(?:about\s+)?(\d{1,3})\b(?!\s*(?:min|hour|h\b|g\b|kg|ml|°|%))/i;
 
+  //: A heading typed as a plain or bold line, often straight under the last ingredient: "Method", "For the sauce:",
+  //: "**Steps**". Read as part of the item above it, it was "1 egg Method".
+  const PLAIN_HEADING = /^(?:ingredients|method|steps|instructions|directions|what you need|materials|tools|equipment|notes?)\s*:?$/i;
+  function headingOf(line) {
+    const marked = line.match(/^#{1,6}\s+(.+?)\s*#*$/) || line.match(/^(?:\*\*|__)([^*_]{2,60}?):?(?:\*\*|__):?\s*$/);
+    if (marked) return marked[1];
+    const plain = line.trimEnd();
+    const named = PLAIN_HEADING.test(plain) || (/^\p{Lu}[^.:]{1,40}:$/u.test(plain) && plain.split(/\s+/).length < 6);
+    return named ? plain.replace(/\s*:$/, "") : "";
+  }
+
   //: Every list item of the text, in order, each with the lines under it and the heading above it.
   function listItems(text) {
     const items = [];
@@ -35,9 +46,9 @@
       }
       const inner = item && /^(?: {2,}|\t)/.test(line);
       const found = line.match(ITEM);
-      const title = line.match(/^#{1,6}\s+(.+?)\s*#*$/);
+      const title = headingOf(line);
       if (title) {
-        heading = title[1];
+        heading = title;
         item = null;
       } else if (inner) {
         item.text += `${blank ? "\n" : ""}\n${line.replace(/^(?: {1,4}|\t)/, "")}`;
@@ -132,6 +143,23 @@
       return `${before}${amountWords(n * by)}${dash ? `${dash}${amountWords(amount(end) * by)}` : ""}`;
     };
     return LEADING.test(text) ? text.replace(LEADING, swap) : text.replace(MEASURED, swap);
+  }
+
+  //: The things listed as needed that a step names, by the last word of each: "200g strong flour" in "Mix the flour".
+  //: Of two that share it, icing sugar and caster sugar, the one the step names in full.
+  const NOT_A_THING = /^(?:.*\p{L}{3}ed|large|small|medium|fresh|fine|finely|roughly|warm|cold|hot|optional|each|more|extra|taste|serve|tbsp|tsp|cups?|grams?|pinch|handful|packs?|packets?)$/u;
+  const stem = (word) => word.replace(/ies$/, "y").replace(/oes$/, "o").replace(/s$/, "");
+  const wordsIn = (text) => (text.toLowerCase().match(/\p{L}{3,}/gu) || []);
+
+  function uses(needs, text) {
+    const said = new Set(wordsIn(text).map(stem));
+    const found = needs.flatMap((need) => {
+      const name = need.text.split("\n")[0].replace(/\([^)]*\)/g, " ").split(/[,;:]| (?:-|–|for|to) /i)[0];
+      const things = name.split(/\band\b|\bor\b|&/i).map((part) => wordsIn(part).filter((w) => !NOT_A_THING.test(w)).map(stem));
+      const thing = things.find((words) => words.length && said.has(words.at(-1)));
+      return thing ? [{ need, last: thing.at(-1), full: thing.every((word) => said.has(word)) }] : [];
+    });
+    return found.filter((one) => one.full || !found.some((other) => other.full && other.last === one.last)).map((one) => one.need);
   }
 
   //: --- The place, kept on this device ----------------------------------------------------------------------------
@@ -231,6 +259,7 @@
     }
 
     function tick() {
+      ringAgain(key);
       ui.paints.forEach((paint) => paint());
       drawOtherTimers(page);
     }
@@ -286,6 +315,7 @@
 
   function needRow({ state, serves, save }, need, i) {
     const row = node("label", "follow-need");
+    row.need = need;
     const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: state.got.has(i) });
     box.addEventListener("change", () => {
       state.got[box.checked ? "add" : "delete"](i);
@@ -305,6 +335,7 @@
         state.n = Math.min(99, Math.max(1, state.n + step));
         page.save();
         drawNeeds(page);
+        if (state.at >= 0) drawUses(page, page.steps[state.at]);
         ui.needs.querySelector(`[aria-label="${label}"]`)?.focus();
       });
       button.classList.add("icon-only", "ghost");
@@ -330,11 +361,24 @@
     });
     ui.needs.replaceChildren(node("h3", "", "What you need"));
     if (serves) ui.needs.append(servesLine(page));
-    if (serves && state.n !== serves.n) ui.needs.append(node("p", "muted text-sm", `Written for ${serves.n}. Amounts inside the steps are as written.`));
+    if (serves && state.n !== serves.n) ui.needs.append(node("p", "muted text-sm", `Written for ${serves.n}. Amounts written in the steps stay.`));
     ui.needs.append(rows);
   }
 
   //: --- Timers ----------------------------------------------------------------------------------------------------
+
+  //: Those that ran out and nobody has pressed yet: a toast is gone in seconds, and the cook was at the sink.
+  const rungOf = (key) => (window.utilityOps?.done || []).filter((clock) => clock.from?.startsWith(`${key}#`));
+  const RING_AGAIN = 10; // seconds
+  const RING_FOR = 60;
+
+  //: The chime again, every ten seconds for a minute, until the button that says so is pressed.
+  function ringAgain(key) {
+    for (const clock of rungOf(key)) {
+      clock.rang = (clock.rang || 0) + 1;
+      if (clock.rang <= RING_FOR && clock.rang % RING_AGAIN === 0 && utilityOps.soundOn()) window.focusChime?.();
+    }
+  }
 
   const timersOf = (key) => (window.utilityOps?.clocks || []).filter((clock) => clock.from?.startsWith(`${key}#`));
 
@@ -344,19 +388,24 @@
     const from = `${key}#${state.at}`;
     const name = timerName(state.at + 1);
     const running = () => timersOf(key).find((clock) => clock.from === from && clock.len === seconds * 1000);
+    const rung = () => rungOf(key).filter((clock) => clock.from === from && clock.len === seconds * 1000);
     const button = smallButton(`Start ${label}`, "", () => {
       const clock = running();
-      if (clock) utilityOps.stop(clock);
+      const over = rung();
+      if (over.length) over.forEach((done) => utilityOps.dismiss(done.id));
+      else if (clock) utilityOps.stop(clock);
       else utilityOps.named(name, seconds, from);
       paint();
     });
     function paint() {
       const clock = running();
       const left = clock && utilityOps.text(utilityOps.seconds(clock));
-      setLabel(button, clock ? `ph:stop ${left}` : `ph:timer Start ${label}`);
-      button.title = clock ? `Stop the ${label} timer` : `Start a ${label} timer for this step`;
-      button.setAttribute("aria-label", clock ? `Stop the ${label} timer, ${left} left` : button.title);
-      button.classList.toggle("is-running", Boolean(clock));
+      const over = rung().length > 0;
+      setLabel(button, over ? `ph:bell-ringing ${label} is up` : clock ? `ph:stop ${left}` : `ph:timer Start ${label}`);
+      button.title = over ? `The ${label} timer has finished: press to put it away` : clock ? `Stop the ${label} timer` : `Start a ${label} timer for this step`;
+      button.setAttribute("aria-label", clock && !over ? `Stop the ${label} timer, ${left} left` : button.title);
+      button.classList.toggle("is-running", Boolean(clock) && !over);
+      button.classList.toggle("is-over", over);
     }
     paint();
     ui.paints.push(paint);
@@ -367,16 +416,32 @@
   //: timer starts or ends, so the one the keyboard is on keeps it through each second.
   function drawOtherTimers({ key, state, steps, ui, go }) {
     const at = (clock) => Number(clock.from.slice(key.length + 1));
-    const clocks = timersOf(key).filter((clock) => at(clock) !== state.at && at(clock) < steps.length);
+    const rung = rungOf(key);
+    const clocks = [...rung, ...timersOf(key)].filter((clock) => at(clock) !== state.at && at(clock) < steps.length);
     const ids = clocks.map((clock) => clock.id).join();
     if (ui.others.of !== ids) {
       ui.others.replaceChildren(...clocks.map((clock) => smallButton("ph:timer", `Go to step ${at(clock) + 1}`, () => go(at(clock)))));
       ui.others.of = ids;
     }
-    clocks.forEach((clock, i) => setLabel(ui.others.children[i], `ph:timer Step ${at(clock) + 1} · ${utilityOps.text(utilityOps.seconds(clock))}`));
+    clocks.forEach((clock, i) => {
+      const over = rung.includes(clock);
+      ui.others.children[i].classList.toggle("is-over", over);
+      setLabel(ui.others.children[i], over ? `ph:bell-ringing Step ${at(clock) + 1} · time is up` : `ph:timer Step ${at(clock) + 1} · ${utilityOps.text(utilityOps.seconds(clock))}`);
+    });
   }
 
   //: --- The page --------------------------------------------------------------------------------------------------
+
+  //: What the step uses, with its amounts for the number being served: on the list beside it, or on a line of its own
+  //: where there is no room for the list.
+  function drawUses({ needs, serves, state, ui }, step) {
+    const used = uses(needs, step.text);
+    const other = serves && state.n !== serves.n;
+    const amounts = used.map((need) => noteNamePlain(scaled(need.text.split("\n")[0], other ? state.n / serves.n : 1), 60));
+    ui.uses.textContent = used.length ? `${other ? `For ${state.n}` : "You need"}: ${amounts.join(" · ")}` : "";
+    ui.written.textContent = other && MEASURED.test(step.text) ? `The amounts written in this step are for ${serves.n}.` : "";
+    for (const row of ui.needs.querySelectorAll(".follow-need")) row.classList.toggle("is-used", used.includes(row.need));
+  }
 
   function drawStep(page) {
     const { steps, state, ui } = page;
@@ -385,6 +450,7 @@
     ui.part.textContent = /^(?:method|steps|instructions|directions)$/i.test(step.heading) ? "" : step.heading;
     ui.words.replaceChildren();
     renderMarkdown(ui.words, step.text);
+    drawUses(page, step);
     ui.timers.replaceChildren(...times(step.text).map((seconds) => timerButton(page, seconds)));
     ui.after.textContent = next ? `Next: ${clipText(noteNamePlain(next.text), 120)}` : "";
   }
@@ -449,9 +515,11 @@
     ui.part = node("p", "muted follow-part");
     ui.words = node("div", "follow-words");
     ui.words.setAttribute("aria-live", "polite"); // the words alone: a timer beside them changes each second
+    ui.uses = node("p", "follow-uses");
+    ui.written = node("p", "muted");
     ui.timers = node("div", "follow-timers");
     ui.after = node("p", "muted follow-next");
-    ui.step.append(ui.part, ui.words, ui.timers, ui.after);
+    ui.step.append(ui.part, ui.words, ui.uses, ui.written, ui.timers, ui.after);
     ui.needs = node("aside", "follow-needs");
     ui.needs.setAttribute("aria-label", "What you need");
     ui.main = node("div", "follow-main");
@@ -483,5 +551,5 @@
     drawPage(page);
   }
 
-  ensureModule.follow.open = Object.assign(openFollowAlong, { read, times, scaled, timeWords });
+  ensureModule.follow.open = Object.assign(openFollowAlong, { read, times, scaled, timeWords, uses });
 })();

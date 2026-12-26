@@ -103,6 +103,22 @@
   background: var(--accent-soft);
 }
 
+/* Ran out, and nobody has pressed it yet. */
+:is(.follow-timers, .follow-others) > button.is-over:is(*, :hover) {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  font-weight: 600;
+}
+
+/* The list stands beside the step and marks its own rows. */
+.follow-uses {
+  display: none;
+}
+
+.follow-card:not(.is-start) .follow-need.is-used {
+  font-weight: 600;
+}
+
 .follow-others {
   flex: 1 1 auto;
   justify-content: center;
@@ -191,6 +207,10 @@
 
   .follow-card:not(.is-start) .follow-needs {
     display: none;
+  }
+
+  .follow-uses {
+    display: block;
   }
 }
 

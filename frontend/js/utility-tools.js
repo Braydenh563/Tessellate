@@ -175,7 +175,7 @@
 
   function utilityTimerDone(clock) {
     //: Kept for the Clock to say so, with Restart, until it is dismissed (the newest few).
-    utilityOps.done.unshift({ id: clock.id, name: clock.name, len: clock.len ?? clock.end - clock.start });
+    utilityOps.done.unshift({ id: clock.id, name: clock.name, len: clock.len ?? clock.end - clock.start, from: clock.from });
     utilityOps.done.splice(4);
     utilityDrop(clock);
     toast(`Time is up: the ${clock.name} timer has finished.`);

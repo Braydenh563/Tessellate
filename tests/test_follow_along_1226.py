@@ -164,3 +164,49 @@ def test_a_private_notes_words_are_never_kept_on_the_device():
     source = (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
     assert "places.keep(key, { of: steps.length, at: state.at, got: [...state.got], n: state.n })" in source
     assert "thing.is_private ? `Step ${n}`" in source
+
+
+@node
+def test_a_heading_with_no_blank_line_before_it_is_not_part_of_the_last_ingredient():
+    for heading in ("Method", "**Method**", "To finish:", "method:"):
+        plan = run(f"F.read({json.dumps(f'Ingredients{chr(10)}- 55 g butter{chr(10)}- 1 egg{chr(10)}{heading}{chr(10)}1. Rub.{chr(10)}2. Bake.')})")
+        assert [need["text"] for need in plan["needs"]] == ["55 g butter", "1 egg"], heading
+        assert plan["needs"][0]["heading"] == "Ingredients"
+    kept = run(r"F.read('1. Mix it.\nLeave it: an hour is best.\n2. Bake.')")
+    assert kept["steps"][0]["text"] == "Mix it.\nLeave it: an hour is best.", "a line of the step stays with it"
+
+
+NEEDS = ["225 g self raising flour", "55 g butter, softened", "150ml milk", "2 eggs", "100g icing sugar", "50g caster sugar",
+         "2 cloves of garlic", "salt and pepper", "butter for greasing", "1 baking tray", "3 tomatoes (ripe)"]
+
+
+@node
+@pytest.mark.parametrize("step, used", [
+    ("Rub the butter into the flour for 3 mins.", [NEEDS[0], NEEDS[1], NEEDS[8]]),
+    ("Add the milk and one egg, then chill.", [NEEDS[2], NEEDS[3]]),
+    ("Dust with icing sugar.", [NEEDS[4]]),
+    ("Stir in the sugar.", [NEEDS[4], NEEDS[5]]),
+    ("Season with pepper. Add a tomato and the garlic.", [NEEDS[6], NEEDS[7], NEEDS[10]]),
+    ("Keep baking until golden, then cool.", []),
+])
+def test_a_step_says_which_of_the_things_it_uses(step, used):
+    needs = json.dumps([{"text": text} for text in NEEDS])
+    assert run(f"F.uses({needs}, {json.dumps(step)}).map((need) => need.text)") == used
+
+
+def test_a_finished_timer_waits_on_its_step_until_it_is_pressed():
+    """A toast of six seconds was all that said it: the button reads "2 min is up", the foot names the step, and the
+    chime comes again, for a minute."""
+    page = (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
+    clocks = (JS_DIR / "utility-tools.js").read_text(encoding="utf-8")
+    kept = clocks[clocks.index("utilityOps.done.unshift("):]
+    assert "from: clock.from" in kept[:kept.index("\n")], "a finished timer keeps what started it"
+    assert "ph:bell-ringing ${label} is up" in page and "· time is up" in page
+    ring = page[page.index("function ringAgain"):page.index("const timersOf")]
+    assert "clock.rang <= RING_FOR" in ring and "utilityOps.soundOn()" in ring
+
+
+def test_follow_along_is_found_by_what_it_is_for():
+    rows = (JS_DIR / "app-features.js").read_text(encoding="utf-8").split("paletteCommands.everyday")[1]
+    row = next(line for line in rows.splitlines() if "Follow along" in line)
+    assert all(word in row for word in ("cook", "recipe", "step", "repair")) and "ensureModule.follow()" in row
