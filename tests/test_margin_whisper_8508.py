@@ -61,7 +61,8 @@ def test_everyday_words_in_common_are_not_a_whisper(client, paragraph):
     for place in ("archive", "library", "lab"):
         _note(client, f"The canal lock at the {place} went better than expected.")
         _note(client, f"The passport form at the {place} needs doing before the end of the month.")
-    assert _read(client, paragraph) == []
+    #: "The end of the month" is a day since `timewords` reads it, so its own date card may stand; no note is whispered.
+    assert [card for card in _read(client, paragraph) if card["kind"] != "date"] == []
 
 
 def test_one_shared_word_whispers_only_from_a_title(client):
