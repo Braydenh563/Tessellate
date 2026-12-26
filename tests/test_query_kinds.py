@@ -251,8 +251,6 @@ def test_birthdays_name_the_contacts_that_have_one_the_next_first(book, question
 
 
 def test_every_count_that_can_be_said_is_a_number_to_the_reader():
-    import re
-
     from tessellate.ai import query_read, recognise_windows
 
     said = recognise_windows.spoken_counts()
