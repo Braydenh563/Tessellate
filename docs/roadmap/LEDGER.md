@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
-| general | 0 | 87 | 5 | 2 | 21 | 92 |
-| all | 0 | 222 | 31 | 3 | 92 | 253 |
+| general | 0 | 86 | 5 | 2 | 21 | 91 |
+| all | 0 | 221 | 31 | 3 | 92 | 252 |
 
 ## Dispatch
 
@@ -245,7 +245,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6554** `general` open, M: Contacts and bookmarks: the side panel is mostly blank. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 33, 47, 119: 1440x900, two contacts, the detail ends near y 560 in a panel that runs to y 840; frontend/css/inbox-lazy.css:505; fill it (mentions, timeline) or size it to its content
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row Driven 2026-12-26, headless: 114 graph popup foot passes (dock ends 1 px inside the popup; 1366, 1440, 1920, 390, light and dark); 115 board View menu over an open sidebar passes (0 of 435 points covered; 1366, 1440, 1920, 900; not at 390); 153 About at 1366 to 1920 and 390 has no skeleton left, facts show dashes until read, data folder tile grows 22 to 45 px; lag (161, 162, 171 to 174, 176) measured, one fault, its own row for hub A. Still open: 131, 132, 167, whose words are not in the repo (the travel test, 72 pass, is the only check).
 - [ ] **L-general-7880** `general` open, M: ES modules next: stamp static import specifiers at serve time (app.py, like served_index_html) before a module may import another statically, and order a module with classic files in one bundle; then move the next leaf (semantic-notice.js). From L-general-3708 agent. Evidence: frontend/js/lazy-entries.js lazyScript.modules: 1 of 45+ lazy bundles; static import banned by tests/test_es_modules_3708.py
-- [ ] **L-general-7881** `general` open, S: app.js has about 3 bytes left under APP_JS_CAP: the next change to it must first move something out. From L-general-3708 agent. Evidence: tests/test_static_compression.py APP_JS_CAP = 12_950; app.js served about 12,947 bytes gzipped
 - [ ] **L-general-7876** `general` open, M: core still reaches up into api: the reminder notifier calls the reminders' route (entry/reminders.update is there now), first password and the night pass call routes, a job names a route's function. From w-layers 3734. Evidence: core/reminder_notifier.py:319,328; core/first_password.py:34; core/passes.py:109; core/jobstore.py:95
 - [ ] **L-general-7877** `general` open, S: entry modules log under the api.entries logger name; give each its own __name__ and check nothing filters on the old one. From w-layers 3734. Evidence: entry/capture.py:44 and six more entry modules: logging.getLogger("tessellate.api.entries")
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
