@@ -262,9 +262,12 @@ def _change(story: Story) -> str | None:
     return f"**{_cash(back, story.sign)} change**. {lead}{_cash(story.paid, story.sign)} − {_cash(total, story.sign)} = {_cash(back, story.sign)}."
 
 
+def _part(story: Story, part: str) -> list[Entry]:
+    return [e for e in story.entries if e.part == part]
+
+
 def _left(story: Story) -> str | None:
-    held = [e for e in story.entries if e.part == "held"]
-    spent = [e for e in story.entries if e.part == "spent"]
+    held, spent = _part(story, "held"), _part(story, "spent")
     unclear = story.paid or story.heads or story.factor != 1 or len(held) + len(spent) != len(story.entries)
     left = round(sum(e.value for e in held) - sum(e.value for e in spent), 2)
     if not held or not spent or unclear or left < 0:
