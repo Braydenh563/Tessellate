@@ -36,7 +36,7 @@ jobs:
           pip install -e . --no-deps
       - name: Checks
         shell: bash
-        run: python packaging/device_check.py --out out splash hotkey parse-memory overlay overlay-looks fullscreen launchers start-and-restart start-desktop display-scale
+        run: python packaging/device_check.py --out out splash hotkey parse-memory overlay overlay-looks fullscreen launchers start-and-restart start-desktop scale-150 splash fullscreen scale-200 splash fullscreen
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

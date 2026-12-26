@@ -252,7 +252,7 @@ def check_splash() -> str:
     try:
         first = wait_for(splash, 30, "the splash window")[0]
         time.sleep(2)
-        shot("splash-working", first[3])
+        shot(f"splash-working-{system_dpi()}", first[3])
         with status.open("a", encoding="utf-8") as f:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
@@ -264,14 +264,16 @@ def check_splash() -> str:
         failed = wait_for(splash, 30, "the failure card")[0]
         time.sleep(2)
         failed = splash()[0]
-        shot("splash-failed", failed[3])
+        shot(f"splash-failed-{system_dpi()}", failed[3])
         u = user32()
         u.ShowWindow(failed[0], 6)
         time.sleep(1)
         need(u.IsIconic(failed[0]), "the splash did not minimise")
         sizes = {(w[3][2] - w[3][0], w[3][3] - w[3][1]) for w in (first, second, failed)}
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
-        return f"drew at {sizes.pop()}, one size through a step and a failure, minimised, closed on __done__"
+        wide = round(520 * system_dpi() / 96)
+        need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure, minimised, closed on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
@@ -382,11 +384,11 @@ def check_overlay_looks() -> str:
     return f"whole on a {screen[0]}x{screen[1]} screen at 100%: {sizes}"
 
 
-def check_display_scale() -> str:
-    """Can a runner be put at 200%? Changes the scale live, then asks a new process what it gets."""
+def set_scale(percent: int, width: int, height: int) -> str:
+    """Change the virtual display's scale live, then ask a new process what it gets."""
     import ctypes
 
-    subprocess.run(["powershell", "-NoProfile", "-Command", "Set-DisplayResolution -Width 1920 -Height 1080 -Force"], capture_output=True)
+    subprocess.run(["powershell", "-NoProfile", "-Command", f"Set-DisplayResolution -Width {width} -Height {height} -Force"], capture_output=True)
     time.sleep(3)
     u = user32()
     paths, modes = (ctypes.c_byte * (72 * 16))(), (ctypes.c_byte * (64 * 32))()
@@ -402,7 +404,7 @@ def check_display_scale() -> str:
     need(got == 0, f"the display will not say its scales (error {got})")
     low, now, high = info.rel
     steps = [100, 125, 150, 175, 200]
-    want = min(len(steps) - 1 + low, high)
+    want = min(steps.index(percent) + low, high)
     info.type, info.size = -4, 24
     info.rel[0] = want
     got = u.DisplayConfigSetDeviceInfo(ctypes.byref(info))
@@ -410,8 +412,21 @@ def check_display_scale() -> str:
     time.sleep(3)
     ask = "import ctypes; u=ctypes.windll.user32; u.SetProcessDPIAware(); print(u.GetDpiForSystem())"
     dpi = int(subprocess.run([sys.executable, "-c", ask], capture_output=True, text=True).stdout.strip())
-    need(dpi >= 144, f"the scale was set to step {want} but a new process still gets {dpi} dpi (it changes at sign-in)")
-    return f"a new process gets {dpi} dpi"
+    need(dpi == 96 * percent // 100, f"asked for {percent}%, a new process gets {dpi} dpi (allowed steps {low}..{high})")
+    return f"virtual display, not a real screen: a new process gets {dpi} dpi"
+
+
+def check_scale_150() -> str:
+    return set_scale(150, 1920, 1080)
+
+
+def check_scale_200() -> str:
+    return set_scale(200, 2560, 1600)
+
+
+def system_dpi() -> int:
+    u = user32()
+    return int(u.GetDpiForSystem())
 
 
 def check_wayland_hotkey() -> str:
@@ -441,7 +456,8 @@ def check_overlay() -> str:
     pad = windows_of(title="Untitled - Notepad")[0][0]
     u.ShowWindow(pad, 1)
     u.MoveWindow(pad, 200, 250, 600, 350, True)
-    runner = OverlayRunner(w=w, on_died=lambda: None)
+    # A server has animations off, which declines Perch: the app's own movement setting overrides the OS flag.
+    runner = OverlayRunner(w=w, on_died=lambda: None, reduced=False)
     try:
         need(runner.start(30), "the overlay did not start")
         runner.show()
@@ -513,7 +529,7 @@ def check_fullscreen() -> str:
                 toggle()
                 time.sleep(2)
                 result[name] = (before, full, rect_of(hwnd), bool(u.IsZoomed(hwnd)))
-                shot(f"fullscreen-{name}")
+                shot(f"fullscreen-{name}-{system_dpi()}")
         except Exception as exc:  # noqa: BLE001 - reported below
             result["error"] = repr(exc)
         finally:
@@ -525,7 +541,7 @@ def check_fullscreen() -> str:
         need(full != before, f"{name}: full screen did not change the window")
         need(after == before, f"{name}: {before} came back as {after}")
         need(zoomed == (name == "maximised"), f"{name}: maximised reads {zoomed}")
-    return f"{result}"
+    return f"at {system_dpi()} dpi: {result}"
 
 
 # ---- launchers, Windows and macOS --------------------------------------------
