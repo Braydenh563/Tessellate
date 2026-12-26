@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, utilities
+from tessellate.ai import composer, composer_body, composer_done, composer_named_days, composer_opening, composer_versus, filed_name, note_recency, realise, recognise, recognise_questions, utilities
 from tessellate.ai.composer_metadata import is_metadata
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
@@ -414,7 +414,7 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     view, day, sentence = found
     the, verb = _the_and_verb(subject)
     the = the[:1].upper() + the[1:]
-    n = abs((day - today).days)
+    n, gap = abs((day - today).days), recognise_questions.asked_gap(asked, day, today, realise.count_word)
     if n == 0:
         line = f"{the} {verb} today." if tense == "future" else f"{the} was today."
     elif n == 1:
@@ -424,9 +424,9 @@ def _until(out, asked: str, views: list, today: date) -> bool:  # noqa: ANN001
     #: November" (the words "how many days until" is answered in); the count asked
     #: for stays exact.
     elif tense == "future":
-        line = f"{the} {verb} {realise.count_word(n)} days from today, on {_day(day, today)}."
+        line = f"{the} {verb} {gap} from today, on {_day(day, today)}."
     else:
-        line = f"{the} was {realise.count_word(n)} days ago, on {_day(day, today)}."
+        line = f"{the} was {gap} ago, on {_day(day, today)}."
     out.lines.append(line)
     _cite(out, view, sentence, line)
     return True

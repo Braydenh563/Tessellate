@@ -368,6 +368,19 @@ def privacy_line(question: str) -> str | None:
     return answer(question) if _PRIVACY.match(text) else None
 
 
+def _named(text: str) -> list[Capability]:
+    """The capabilities a tidied question asks after; none for the whole tour."""
+    if _PRIVACY.match(text):
+        return [c for c in CAPABILITIES if c.key == "privacy"]
+    return [] if _OVERVIEW.match(text) else [c for c in CAPABILITIES if c.words.search(text)]
+
+
+def asks_overview(question: str) -> bool:
+    """"What can you do?": the whole tour, which the app gives itself with a model up too (L-chat-3654). A question on one
+    thing ("can you search the web?") still reaches a model with the app's line (CHAT_PLAN decision 75)."""
+    return asks(question) and not _CHANGES.match(text := _clean(question)) and not _named(text)
+
+
 def answer(
     question: str, *, prefs: dict | None = None, model_running: bool = False, voice: str = "natural", recent=(), seed: str = "", subject: str = "", speaker: str = ""  # noqa: ANN001
 ) -> str:
@@ -378,9 +391,7 @@ def answer(
     if _CHANGES.match(text):
         #: The list the chip's own answer gives, so typed and pressed agree.
         return guide_intent.changes_line(question)
-    found = [c for c in CAPABILITIES if c.words.search(text)] if not _OVERVIEW.match(text) else []
-    if _PRIVACY.match(text):
-        found = [c for c in CAPABILITIES if c.key == "privacy"]
+    found = _named(text)
     if not found:
         return overview(question, model_running=model_running, voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
     c = found[0]

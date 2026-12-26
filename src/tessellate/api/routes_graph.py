@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import presets
 from tessellate.api import bounds, contact_between
 from tessellate.core import clock, text_memo
 from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
@@ -1540,6 +1541,7 @@ def topic_summary(body: TopicSummaryBody, session: Session = Depends(get_session
                     {"role": "system", "content": topic_finder.SUMMARY_SYSTEM},
                     {"role": "user", "content": f"{hint}The notes:\n" + "\n".join(lines)},
                 ],
+                mode=presets.BACKGROUND_MODE,
             )
         # Small local models write `&#39;` and `&amp;` (B71, Qwen2.5-1.5B): shown as the characters meant.
         summary = " ".join(html.unescape(str(reply.get("content") or "")).split()).strip("\"' ")

@@ -10,10 +10,11 @@ from __future__ import annotations
 import logging
 import re
 
-from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, tone
-from tessellate.ai import added_up, general_ask, quoted_words
+from tessellate.ai import AI_NAME, clock_words, context, drafting, fence, model_errors, presets, tone
+from tessellate.ai import added_up, answer_trim, general_ask, quoted_words, think_limit
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
+from tessellate.core import deadline
 
 OFFLINE_MESSAGE = (
     "The AI answer isn't available right now (the model doesn't seem to be "
@@ -50,16 +51,38 @@ _WITH_NOTES = " Here are the notes that match your question."
 def failed_message(with_notes: bool = False) -> str:
     """What an answer that broke off says: that its time ran out, or that the call failed. Never that the model is off,
     which `is_running` had just denied."""
-    from tessellate.core import deadline
-
     seconds = deadline.ran_out()
     said = _RAN_OUT_MESSAGE.format(seconds=seconds) if seconds else AI_FAILED_MESSAGE
     return said + (_WITH_NOTES if with_notes else "")
 
 
 def is_apology(said: str) -> bool:
-    """Whether `said` is one of the lines above and no answer, so it is neither kept nor shown as one."""
-    return said.startswith((OFFLINE_MESSAGE, BUSY_MESSAGE, NO_RESULTS_MESSAGE, AI_FAILED_MESSAGE, _RAN_OUT))
+    """Whether `said` is one of the lines above and no answer, or ends with one because it was cut short, so it is
+    neither kept nor shown as a whole answer."""
+    return said.startswith((OFFLINE_MESSAGE, BUSY_MESSAGE, NO_RESULTS_MESSAGE)) or any(
+        f"\n\n{said}".rfind(f"\n\n{line}") >= 0 for line in (AI_FAILED_MESSAGE, _RAN_OUT)
+    )
+
+
+def _written(ollama: OllamaClient, model: str, messages: list[dict], mode: str | None, with_notes: bool = False) -> tuple[str, str | None]:
+    """(the reply, the model's thinking or None), read as it is written: a reply cut short by the route's clock or a
+    failed call keeps its whole sentences and says why it stops (a lesson of 60 seconds' writing was thrown away)."""
+    said: list[str] = []
+    thought: list[str] = []
+    broke = False
+    try:
+        for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), mode, model):
+            said.append(piece.get("content_delta") or "")
+            thought.append(piece.get("thinking_delta") or "")
+    except OllamaError:
+        broke = True
+    text, thinking = "".join(said).strip(), "".join(thought).strip() or None
+    #: A stream the clock closed can also just end.
+    if not broke and not deadline.ran_out():
+        return text, thinking
+    if not text:
+        return failed_message(with_notes), None
+    return f"{answer_trim.to_last_sentence(text)}\n\n{failed_message()}", thinking
 
 
 NO_RESULTS_MESSAGE = "I couldn't find any saved notes matching that question."
@@ -1024,26 +1047,19 @@ def answer(
         model_manager.utility_model() if use_utility_model else model_manager.chat_model()
     )
     full_question = f"{question}\n\n{image_context}" if image_context else question
-    try:
-        reply = ollama.chat(
-            model,
-            build_messages(
-                full_question,
-                notes,
-                style=style,
-                profile=profile,
-                history=history,
-                persona_prompt=persona_prompt,
-                mode=mode,
-                images=images,
-                budget=plan_budget(model, ollama, style, profile, persona_prompt, mode),
-                ask_overview=ask_overview,
-            ),
-            mode=mode,
-        )
-        return reply["content"].strip(), reply["thinking"]
-    except OllamaError:
-        return failed_message(with_notes=True), None
+    messages = build_messages(
+        full_question,
+        notes,
+        style=style,
+        profile=profile,
+        history=history,
+        persona_prompt=persona_prompt,
+        mode=mode,
+        images=images,
+        budget=plan_budget(model, ollama, style, profile, persona_prompt, mode),
+        ask_overview=ask_overview,
+    )
+    return _written(ollama, model, messages, mode, with_notes=True)
 
 
 # Said without the model, when Ollama isn't up. A greeting shouldn't produce an
@@ -1110,25 +1126,20 @@ def converse(
         return (OFFLINE_ABOUT_APP if intent == "about_app" else OFFLINE_SMALLTALK), None
     model = model_override or model_manager.chat_model()
     full_question = f"{question}\n\n{image_context}" if image_context else question
-    try:
-        reply = ollama.chat(
-            model,
-            build_conversational_messages(
-                full_question,
-                intent,
-                style=style,
-                profile=profile,
-                history=history,
-                persona_prompt=persona_prompt,
-                mode=mode,
-                images=images,
-            ),
-            mode=mode,
-        )
-        text = reply["content"].strip()
-        return (f"{text}\n\n{general_ask.mark_for(question)}" if text and intent == "general" else text), reply["thinking"]
-    except OllamaError:
-        return failed_message(), None
+    messages = build_conversational_messages(
+        full_question,
+        intent,
+        style=style,
+        profile=profile,
+        history=history,
+        persona_prompt=persona_prompt,
+        mode=mode,
+        images=images,
+    )
+    text, thinking = _written(ollama, model, messages, mode)
+    #: An answer that never came is no general knowledge; one cut short is.
+    came = text and text != failed_message()
+    return (f"{text}\n\n{general_ask.mark_for(question)}" if came and intent == "general" else text), thinking
 
 
 # --- AI writing help -----------------------------------------------------
@@ -1186,7 +1197,7 @@ def improve_writing(
     messages = [{"role": "system", "content": system}, {"role": "user", "content": first or text}]
     if first:
         messages += [{"role": "assistant", "content": text}, {"role": "user", "content": custom_instruction}]
-    reply = ollama.chat(model_manager.utility_model(), messages)
+    reply = ollama.chat(model_manager.utility_model(), messages, mode=presets.BACKGROUND_MODE)
     # Thinking models may reason first; content already has think-tags split.
     return reply["content"].strip()
 
@@ -1213,7 +1224,7 @@ def generate_title(text: str, model_manager: ModelManager, ollama: OllamaClient)
         "leading '#'. It must actually describe what this specific note "
         "says, not a generic label like 'Quick note'."
     )
-    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}], mode=presets.BACKGROUND_MODE)
     #: The prompt's rules kept by the app: a 1.5B ended a title with "." and began one in lower case (L-chat-875).
     title = reply["content"].strip().strip("\"'").lstrip("#").strip()[:GENERATED_TITLE_MAX_CHARS].strip().rstrip(".,;:!").strip()
     return title[:1].upper() + title[1:]
@@ -1262,6 +1273,7 @@ def generate_link_reason(source_text: str, target_text: str, model_manager: Mode
             {"role": "system", "content": system},
             {"role": "user", "content": prompt},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     reason = reply["content"].strip().strip("\"'").strip()
     return reason
@@ -1328,6 +1340,7 @@ def suggest_tags(
             {"role": "system", "content": system},
             {"role": "user", "content": text},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     seen = {t.lower() for t in existing}
     tags: list[str] = []
@@ -1367,6 +1380,7 @@ def draft_template(
     reply = ollama.chat(
         model_manager.utility_model(),
         [{"role": "system", "content": system}, {"role": "user", "content": ask}],
+        mode=presets.BACKGROUND_MODE,
     )
     body = str(reply.get("content") or "").strip()
     #: A model that fenced it anyway: the fence is not the template.
@@ -1409,6 +1423,7 @@ def suggest_thinking_words(
     reply = ollama.chat(
         model_manager.utility_model(),
         [{"role": "system", "content": system}],
+        mode=presets.BACKGROUND_MODE,
     )
     words: list[str] = []
     seen: set[str] = set()
@@ -1496,6 +1511,7 @@ def propose_map_outline(
             {"role": "system", "content": system},
             {"role": "user", "content": f"Notes to map:\n{listing}"},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     return reply["content"].strip()
 

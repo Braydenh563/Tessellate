@@ -9,13 +9,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent, cite_marks, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
+from tessellate.ai import agent, capability, cite_marks, fact_check, general_ask, intent, librarian, meaning, own_facts, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
-from tessellate.core.database import Entry
 from tessellate.core.config import user_now
 from tessellate.core.sentence_end import SENTENCE_GAP
 
@@ -188,7 +186,7 @@ def stands_for(question: str, searched: str, history: list[dict] | None, by_mode
 
 
 def example_ask(session: Session, question: str, history: list[dict] | None) -> str:
-    """With no model: "show me an example" is one of the asks about the person's own notes after "what can you do?",
+    """For a turn the app answers: "show me an example" is one of the asks about the person's own notes after "what can you do?",
     and the last question again after one about the notes; "" for any other turn."""
     if not (general_ask.asks_example(question) and (last := general_ask.leans_on(question, history))):
         return ""
@@ -197,23 +195,15 @@ def example_ask(session: Session, question: str, history: list[dict] | None) -> 
     return next(iter(chat_recent.own_asks(session)), "What are my latest notes?")
 
 
-def example_facts(session: Session, question: str, history: list[dict] | None) -> str:
-    """For a model: the real asks an example of what it can do is made from. Without them a small one described a note
-    that is not there ("Tuesday Brain Dump"). "" for any other turn."""
-    if not general_ask.asks_example(question) or not (last := general_ask.leans_on(question, history)):
-        return ""
-    if general_ask.is_general(last) and intent.classify(last) == intent.NOTES:
-        return ""  # an example of what was taught
-    asks = "; ".join(f'"{ask}"' for ask in (chat_recent.own_asks(session) or ["What are my latest notes?"])[:3])
-    return f"Give one of these as the example, word for word, and say what they would get back. Never make up a note: {asks}."
+def is_own_example(body) -> bool:  # noqa: ANN001
+    """Whether the turn asks for an example of what the app itself does, right after asking that. The app answers it, with
+    a model up too (`example_ask`): a small one described notes that are not there ("Tuesday Brain Dump")."""
+    return general_ask.asks_example(body.question) and capability.asks_overview(general_ask.leans_on(body.question, asked_before(body)))
 
 
-def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
-    """The note numbers the model has seen this turn: the prompt's own, and any note a tool may have read to it."""
-    if "noted" not in prepared:
-        read = frozenset(req.session.scalars(select(Entry.id))) if req.use_tools else frozenset()
-        prepared["noted"] = cite_marks.noted_in(prepared.get("notes") or []) | read
-    return prepared["noted"]
+def noted(prepared: dict, t) -> frozenset[int]:  # noqa: ANN001
+    """The note numbers the model has been shown so far this turn: the prompt's own, and each note a tool gave it."""
+    return cite_marks.noted_in(prepared.get("notes") or []) | frozenset(t.touched_note_ids)
 
 
 def taught(kind: str, events, question: str = "") -> Iterator[dict]:  # noqa: ANN001

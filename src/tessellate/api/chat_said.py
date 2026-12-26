@@ -272,6 +272,12 @@ def _capability_answer(req: _StreamRequest, ollama_running: bool, voice: str, sp
                              voice=voice, recent=recent, seed=seed, subject=subject, speaker=speaker)
 
 
+def _tells_itself(req: _StreamRequest, prepared: dict) -> bool:
+    """Whether the app gives this turn's answer with a model up too: what it can do, from its own list (a small model said
+    once that it cannot read private notes and once that it can)."""
+    return prepared["intent"] == intent.ABOUT_APP and capability.asks_overview(req.question or "")
+
+
 def _app_answers(req: _StreamRequest, ollama_running: bool) -> bool:
     """Whether the app's own engine gives this turn's finished answer
     (CHAT_PLAN decision 75, the owner: "it SHOULD completely replace it if

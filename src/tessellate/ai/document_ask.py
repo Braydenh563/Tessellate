@@ -8,7 +8,7 @@ the route has no write to the text.
 
 from __future__ import annotations
 
-from tessellate.ai import offline
+from tessellate.ai import offline, presets
 from tessellate.ai.code_assist import MAX_CODE_CHARS
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaError
@@ -39,7 +39,7 @@ def answer(content: str, question: str, earlier: list[tuple[str, str]], models: 
     if not backend.is_running():
         return None
     try:
-        reply = backend.chat(models.chat_model(), build_messages(content, question, earlier))
+        reply = backend.chat(models.chat_model(), build_messages(content, question, earlier), mode=presets.BACKGROUND_MODE)
     except OllamaError:
         return None
     return (reply.get("content") or "").strip() or None

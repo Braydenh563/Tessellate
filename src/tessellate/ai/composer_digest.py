@@ -41,7 +41,7 @@ from tessellate.ai import composer_ages, composer_answer, composer_firstline, co
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
 from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
-from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
+from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions, utilities
 from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_sentences import (
     CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
@@ -1445,6 +1445,9 @@ def _kind_if_mine(asked: str) -> str | None:
     if composer_money.sums_a_measure(asked) or composer_span.now_and_then(asked):
         return "fact"
     kind = kind_of(asked)
+    #: "Weeks since the boiler service" is a count the composer makes where no list reads it; the digest gave the sentence and no count.
+    if utilities.kind_of(asked) == "until_note" and not composer_lists.computed_kind(asked):
+        return None
     return None if kind != "compare" and composer.compare_sides(asked) else kind
 
 

@@ -594,7 +594,7 @@ def _stream_round(
     required = False
     try:
         required, tools = _round_tools(question, plan, state, loop, session)
-        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode)
+        stream = think_limit.enough(lambda how: _round_stream(ollama, plan.agent_model, state.messages, tools, how, required), mode, plan.agent_model)
         yield from _relay_stream(stream, got, cap, plan.tier.name)
     except ToolsUnsupportedError as exc:
         yield from _unsupported_events(card, plan.agent_model, exc)

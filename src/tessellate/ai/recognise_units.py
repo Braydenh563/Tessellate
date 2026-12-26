@@ -329,6 +329,28 @@ def bare_prices(text: str) -> list[tuple[float, int, int]]:
     return [(float(m.group(1).replace(",", "") + m.group(2)), m.start(), m.end()) for m in _BARE_PRICE.finditer(text or "")]
 
 
+#: Money said in words. "Pounds" is a weight as often, so it is money only where its clause pays, prices or owes something;
+#: the other names are never anything else. A currency with no sign of its own ("85 rand") is left as it was.
+_SIGN_OF = {"pound": "£", "pounds": "£", "quid": "£", "gbp": "£", "dollar": "$", "dollars": "$", "bucks": "$", "euro": "€", "euros": "€", "eur": "€"}
+_WORDED = lazy_compile(rf"(?<![\w.,$£€¥-])(\d{{1,3}}(?:,\d{{3}})+(?:\.\d{{1,2}})?|\d{{1,9}}(?:\.\d{{1,2}})?)(k)? ?({'|'.join(sorted(_SIGN_OF, key=len, reverse=True))})\b", re.I)
+_PAYS = lazy_compile(
+    r"\b(?:pa(?:y|ys|id|ying)|charg\w+|cost\w*|spen[dt]\w*|pric\w+|quot\w+|ow(?:e|es|ed|ing)|rent|bills?|invoic\w+|budget\w*|fees?|fares?|deposits?|refund\w*|worth|earn\w*"
+    r"|salary|wages?|b(?:uy|ought)|s(?:ell|old)|lent|lend|borrow\w*|sav(?:e|ed|ings)|tips?|donat\w+|money|cash|cheque|bank|tickets?|due|for (?:petrol|fuel|food))\b", re.I)
+_WEIGHS = lazy_compile(r"\b(?:weigh\w*|weights?|lift\w*|bench\w*|squat\w*|deadlift\w*|dumb-?bells?|kettlebells?|reps?|sets?|lighter|heavier|overweight|body)\b", re.I)
+
+
+def worded_money(text: str, beside: str = "") -> list[tuple[str, float, int, int]]:
+    """(sign, amount, start, end) of each sum said in words: "charged 85 pounds", "20 euros", never "5 pounds of flour".
+    `beside` is what else says money is meant (the question asked of the text)."""
+    found, raw = [], text or ""
+    for m in _WORDED.finditer(raw):
+        name = m.group(3).lower()
+        if name in ("pound", "pounds") and (_WEIGHS.search(raw) or not _PAYS.search(f"{raw} {beside}") or re.match(r"\s+of\b", raw[m.end():])):
+            continue
+        found.append((_SIGN_OF[name], float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1), m.start(), m.end()))
+    return found
+
+
 #: A sum of money: the sign, the figure, "k" or "million".
 SUM_OF_MONEY = lazy_compile(
     #: "€1.200,50" and "1.200.000", then "12,50", then "1,200.50".

@@ -15,7 +15,7 @@ import re
 from datetime import date
 
 from tessellate.ai.composer_sides import heading_name
-from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, utilities, when as when_words
+from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, recognise_questions, utilities, when as when_words
 from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
@@ -1120,7 +1120,7 @@ def _until_note(out: _Answer, question: str, views: list[NoteView], today: date)
         sentence = next((s for s in view.sentences if s.start <= at < s.end), None)
         if sentence is None:
             continue
-        _say_until(out, day, today, ahead)
+        _say_until(out, question, day, today, ahead)
         out.t("until_by_note").q(sentence, list(wanted)).cite(view)
         return True
     return False
@@ -1134,15 +1134,14 @@ def _dated_either_way(view: NoteView, today: date, tense: str, ahead: bool) -> t
     return _days_named(view, today, "past" if ahead else "future"), not ahead
 
 
-def _say_until(out: _Answer, day: date, today: date, ahead: bool) -> None:
-    """"Ten days from today, on 21 October", or "That's today"."""
-    days = abs((day - today).days)
-    if days == 0:
+def _say_until(out: _Answer, question: str, day: date, today: date, ahead: bool) -> None:
+    """"Ten days from today, on 21 October", in the unit asked for, or "That's today"."""
+    if day == today:
         out.t("until_today")
         return
-    unit = "day" if days == 1 else "days"
+    gap = recognise_questions.asked_gap(question, day, today, out.count)
     #: The day by its date, never "yesterday" after "one day ago".
-    out.m(out.count(days).capitalize()).t(f"until_{'ahead' if ahead else 'ago'}_{unit}").m(composer_versus._said_day(day, "day", today))  # noqa: SLF001
+    out.m(gap[:1].upper() + gap[1:]).t("until_ahead" if ahead else "until_ago").m(composer_versus._said_day(day, "day", today))  # noqa: SLF001
 
 
 def _newest_lead(out: _Answer, count: int, guessing: bool) -> None:

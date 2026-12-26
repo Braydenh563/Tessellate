@@ -469,6 +469,48 @@ def since_question(text: str) -> tuple[str, str] | None:
     return (found.group("u") or found.group("u2") or "days").lower(), found.group("d").strip()
 
 
+#: The unit a count of time is asked in, read before the word that ends the frame ("weeks until the dentist's 3 days off").
+_UNIT_ASKED = lazy_compile(r"^.*?\b(?:(days|weeks|months|sleeps)|until|till|til|since|between|from|to)\b", re.I)
+
+
+def unit_asked(text: str) -> str:
+    """"weeks" for "how many weeks until the wedding", "days" when none is named ("how long until")."""
+    found = _UNIT_ASKED.match(text or "")
+    unit = (found.group(1) or "").lower() if found else ""
+    return unit if unit in ("weeks", "months") else "days"
+
+
+def gap_words(low: date, high: date, unit: str = "days") -> str:
+    """The time between two days in the unit asked, with the other beside it: "168 days (24 weeks)", "24 weeks (168 days)",
+    "5 months and 17 days (168 days)". Always in figures: "18 weeks and three days" reads as two hands."""
+    def said(n: int, noun: str) -> str:
+        return f"{n} {noun}{'' if n == 1 else 's'}"
+
+    def both(whole: int, noun: str, rest: int) -> str:
+        return said(whole, noun) + (f" and {said(rest, 'day')}" if rest else "")
+
+    days = (high - low).days
+    weeks, rest = divmod(days, 7)
+    if unit == "weeks" and weeks:
+        return f"{both(weeks, 'week', rest)} ({said(days, 'day')})"
+    if unit == "months":
+        months = (high.year - low.year) * 12 + high.month - low.month
+        months -= shift_day(low, months, "month", 1) > high
+        if months:
+            return f"{both(months, 'month', (high - shift_day(low, months, 'month', 1)).days)} ({said(days, 'day')})"
+    return said(days, "day") + (f" ({both(weeks, 'week', rest)})" if days >= 14 else "")
+
+
+def asked_gap(question: str, day: date, today: date, number=str) -> str:  # noqa: ANN001
+    """The time between today and `day` as the question asked for it: "26 days", or "3 weeks and 5 days (26 days)".
+    `number` writes a plain count of days (words up to twelve in the composer)."""
+    unit, (low, high) = unit_asked(question), sorted((day, today))
+    if unit != "days":
+        return gap_words(low, high, unit)
+    n = (high - low).days
+    return f"{number(n)} day{'' if n == 1 else 's'}"
+
+
 def states_its_date(text: str, now: datetime) -> bool:
     """Whether the first date `text` reads as is written out (a month and a
     day, or a numeric date), rather than counted from the day it was said on

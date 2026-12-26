@@ -15,7 +15,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets, think_limit
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -341,6 +341,7 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
                 {"role": "system", "content": system},
                 {"role": "user", "content": ask},
             ],
+            mode=presets.BACKGROUND_MODE,
         )
     except Exception:  # noqa: BLE001  # any model failure degrades to fallback
         return fallback
@@ -863,8 +864,9 @@ def weekly_digest_stream(session: Session = Depends(get_session)) -> StreamingRe
             ),
         )
         answer = []
+        model = model_manager.utility_model()
         try:
-            for piece in ollama.chat_stream(model_manager.utility_model(), messages):
+            for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), None, model):
                 if "content_delta" in piece:
                     answer.append(piece["content_delta"])
                     yield event({"type": "answer", "delta": piece["content_delta"]})

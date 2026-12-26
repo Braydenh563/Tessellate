@@ -589,6 +589,11 @@ def _meaning_scores(session: Session, query: str, embeddings: EmbeddingService):
     return [] if scored is None else scored
 
 
+#: Where a search leaves what it scored, for the one reader that asks the same question of it next (`meaning_leads`): the
+#: whole notebook was scored twice a turn. Taken, not kept, so no later write is answered from it.
+_SCORED = "meaning_scored"
+
+
 #: Under this many notes a mean says little about what an unrelated note scores.
 FEW_SCORES = 20
 
@@ -598,7 +603,9 @@ def meaning_leads(session: Session, query: str, embeddings: EmbeddingService) ->
     there were too few notes for that mean to say much. None for no search by meaning (`ai/relevance.py` reads it)."""
     import numpy as np
 
-    scored = _meaning_scores(session, query, embeddings)
+    asked, scored = session.info.pop(_SCORED, (None, None))
+    if asked != query:
+        scored = _meaning_scores(session, query, embeddings)
     if not scored:
         return None, True
     ids, scores, valid = scored
@@ -633,6 +640,7 @@ def semantic_search(
     import numpy as np
 
     scored = _meaning_scores(session, query, embeddings)
+    session.info[_SCORED] = (query, scored)
     if not scored:
         return scored
     entry_ids, scores, valid = scored

@@ -14,7 +14,7 @@ from tessellate.ai.ollama_client import OllamaError
 from sqlalchemy.orm import Session
 from tessellate.ai.tools._common import ToolError, _clip
 from tessellate.core import deps
-from tessellate.ai import librarian, skills
+from tessellate.ai import librarian, presets, skills
 
 
 #: How many choices an `ask_user` question may offer. Two is the minimum for a
@@ -236,6 +236,7 @@ def summarise_turns(turns: list[tuple[str, str]]) -> dict:
             {"role": "system", "content": COMPRESS_PROMPT},
             {"role": "user", "content": transcript},
         ],
+        mode=presets.BACKGROUND_MODE,
     )
     summary = (reply.get("content") or "").strip() if isinstance(reply, dict) else ""
     if not summary:

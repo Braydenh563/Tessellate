@@ -33,7 +33,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
+from tessellate.ai import fence, filing_certainty, learning, lexical_filing, librarian, model_category, presets
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.model_manager import ModelManager
@@ -1032,7 +1032,7 @@ def _chat_within_deadline(
                     if takes_mode:
                         reply = ollama.chat(model, messages, mode="quick")
                     else:
-                        reply = ollama.chat(model, messages)
+                        reply = ollama.chat(model, messages, mode=presets.BACKGROUND_MODE)
             except Exception as exc:  # noqa: BLE001 - re-raised on the caller's thread
                 if settle("error", exc):
                     logger.warning(

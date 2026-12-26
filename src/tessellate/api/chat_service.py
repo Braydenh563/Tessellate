@@ -43,7 +43,7 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
+from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _asks_capability, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
 from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
@@ -495,7 +495,9 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    if t.answer_text and not (t.conversational and not grounding and (prepared["intent"] in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
+    #: A model handed the app's own line on one thing Atlas can do says so there (decision 75).
+    told = t.will_answer and _asks_capability(req, prepared)
+    if t.answer_text and not (t.conversational and not grounding and not told and (prepared["intent"] in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})

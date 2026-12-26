@@ -83,7 +83,8 @@ WEEK_LEAP_LEFT = [
     ("was 2000 a leap year", "2000 was a leap year: it has 366 days, and February has 29.\n\n_Read as the leap year rule: every fourth year, except centuries not divisible by 400._"),
     ("is next year a leap year", "2027 is not a leap year: it has 365 days, and February has 28.\n\n_Read as the leap year rule: every fourth year, except centuries not divisible by 400._"),
     ("how many days are left in the year", "There are 53 days left in 2026, after today.\n\n_Read as the days from tomorrow to Thursday 31 December 2026._"),
-    ("how many weeks left in the year", "There are 7.6 weeks (53 days) left in 2026, after today.\n\n_Read as the days from tomorrow to Thursday 31 December 2026._"),
+    #: Moved 2026-12-26: weeks are said as weeks and days, never as a decimal (tests/test_asked_in_weeks_1226.py).
+    ("how many weeks left in the year", "There are 7 weeks and 4 days (53 days) left in 2026, after today.\n\n_Read as the days from tomorrow to Thursday 31 December 2026._"),
     ("days remaining in this year", "There are 53 days left in 2026, after today.\n\n_Read as the days from tomorrow to Thursday 31 December 2026._"),
 ]
 

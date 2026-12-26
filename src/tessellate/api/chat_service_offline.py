@@ -28,7 +28,7 @@ from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamReques
 from tessellate.api.chat_pool import _or_empty_notebook
 from tessellate.api.chat_web import _web_chip, _web_pref_on
 from tessellate.api.chat_elsewhere import _related_elsewhere
-from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
+from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _tells_itself, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
 
 from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
 
@@ -251,7 +251,7 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     goes on to compose or generate."""
     if figured := chat_extra.figures_events(req.session, req.body.question or "", req.history or [], user_now(deps.get_config()).date(), (req.body.open_note_id, *req.body.note_ids)):
         return figured  # F6: a sum or a comparison over what the last answer showed, with a model up or not
-    said = _app_said(req, prepared, ollama_running) if _app_answers(req, ollama_running) else None
+    said = _app_said(req, prepared, ollama_running) if _app_answers(req, ollama_running) or _tells_itself(req, prepared) else None
     if said is not None:
         return said
     if prepared["stats"] is not None:
@@ -407,7 +407,7 @@ def _small_talk_events(req: _StreamRequest, prepared: dict, ollama_running: bool
         #: Ask box's From your notes, or no model): "what can you do" or
         #: "hello" there used to get no answer at all (engine probe P2).
         return [{"type": "answer", "delta": _social_reply(req, prepared)}, *_ping_offer(req, prepared), *_persona_asks(req, prepared), *chat_service_walk.greeting_events(req)]
-    #: A question about what Atlas can do is not small talk: with a model
+    #: A question about one thing Atlas can do is not small talk: with a model
     #: up it goes to the model with the app's own line (decision 75).
     if req.body.notes_only and prepared["intent"] != intent.GENERAL and not _asks_capability(req, prepared):
         # The Notes tab's Ask box has one job (§35A). A greeting is the one
@@ -461,7 +461,6 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
         context="\n".join(
             part
             for part in (
-                chat_general.example_facts(req.session, req.question, req.history),
                 _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req, prepared) else "",
                 composer_aware.model_context(_awareness(req)) if req.body.screen else "", chat_extra.remark_facts(req.session, req.question or ""),  # remark parity, INBOX 1749
                 persona_smalltalk.MODEL_LINE if req.persona_prompt and composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS else "",  # persona small talk parity (the owner 2026-12-13)

@@ -32,6 +32,8 @@ MARKS = (NOT_FROM_NOTES, WRITTEN, PARTLY, A_GUESS)
 #: offers (`offered`), read back here (`sent_on`), and typed by hand just as well.
 FROM_KNOWLEDGE = "from general knowledge"
 
+#: What a person does with a thing of their own: "where do I keep the spare key" is asked of nobody else.
+_OWN_PLACE = r"keep|store|put|leave|hide|park|take (?:it|this|that|them)"
 #: "Teach me", "can you show me", "I want to learn": the asking, whose "me" and "I" are nobody's notes.
 _FRAME = re.compile(
     r"^(?:(?:hey|hi|ok|okay|so|and|please|atlas|well|now|then)[, ]+)*"
@@ -39,7 +41,7 @@ _FRAME = re.compile(
     r"(?:(?:teach|tell|show|give|help|remind|walk|talk|write|make|create|draft|compose|build|plan|quiz|test|sing|suggest|recommend) (?:me|us)\b(?: through)?"
     r"|explain (?:to )?(?:me|us)\b"
     r"|i(?:'d| would)? (?:want|need|like|have) to (?:learn|know|understand|see)|i (?:do not|don't|dont|can't|cannot) (?:understand|get|remember)"
-    r"|(?:how|where) (?:do|can|could|should|would) (?:i|we)\b|(?:can|could|should) (?:i|we)\b|do you know)",
+    r"|(?:how do|(?:how|where) (?:can|could|should|would)) (?:i|we)\b|where do (?:i|we)\b(?! (?:" + _OWN_PLACE + r")\b)|(?:can|could|should) (?:i|we)\b|do you know)",
     re.IGNORECASE,
 )
 #: An "I" that is anyone: "what should I say in an interview", "like I'm five", "and ask me a question", "help me with".

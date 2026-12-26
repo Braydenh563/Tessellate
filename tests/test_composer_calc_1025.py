@@ -26,7 +26,7 @@ TABLE = [
     ("how many days until 12 december?", r"\b52 days\b"),
     ("days until 12 dec", r"\b52 days\b"),
     ("how many days till christmas", r"\b65 days\b"),
-    ("how many weeks until christmas", r"9\.3 weeks|9 weeks"),
+    ("how many weeks until christmas", r"9 weeks and 2 days"),
     ("how many sleeps until christmas", r"\b65\b"),
     ("how many days until new year", r"\b72 days\b"),
     ("how many days to go until 31 december 2026", r"\b71 days\b"),
@@ -37,8 +37,9 @@ TABLE = [
     ("how many days ago was 1 october", r"\b20 days\b"),
     ("how many months until 12 december", r"1 month and 21 days|1 month"),
     ("how many days until tomorrow", r"\b1 day\b|tomorrow"),
-    ("how many weeks between 1 nov and 25 dec", r"7\.7 weeks"),
-    ("weeks between 1 november and 25 december", r"7\.7 weeks"),
+    #: Moved 2026-12-26: weeks are said as weeks and days, never as a decimal (tests/test_asked_in_weeks_1226.py).
+    ("how many weeks between 1 nov and 25 dec", r"7 weeks and 5 days"),
+    ("weeks between 1 november and 25 december", r"7 weeks and 5 days"),
 ]
 
 
@@ -77,7 +78,7 @@ UNITS = [
 
 ROUTE = [
     ("how many days until 12 Dec", r"52 days"),
-    ("how many weeks until christmas", r"9\.3 weeks"),
+    ("how many weeks until christmas", r"9 weeks and 2 days"),
     ("how many days since 1 october", r"20 days"),
     ("how long ago was 1 september", r"50 days"),
     ("how many days until new year", r"72 days"),

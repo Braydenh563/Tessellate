@@ -224,30 +224,19 @@ def _salted(salt: str, text: str, low: int, high: int) -> int:
     return low + int.from_bytes(digest[:4], "big") % (high - low + 1)
 
 
-def _weeks_and_days(days: int) -> str:
-    """17 days as "2 weeks and 3 days": "how many weeks until" is answered in weeks (L-chat-22)."""
-    whole, left = divmod(days, 7)
-    if not whole:
-        return numbered(left, "day")
-    return numbered(whole, "week") + (f" and {numbered(left, 'day')}" if left else "")
-
-
-_IN_WEEKS = lazy_compile(r"^(?:how many|(?:the )?(?:number of |count of )?)\s*weeks\b", re.I)
-
-
-def _days_to_or_from(asked: tuple, today: date, weeks: bool = False) -> list[tuple] | None:
+def _days_to_or_from(asked: tuple, today: date, question: str) -> list[tuple] | None:
     """"How many days until X" (future) or "since X" (past), or None when X is no day."""
     found = when_words.span(asked[1], today, asked[0] if asked[0] == "future" else "past")
     if found is None:
         return None
+    gap = recognise_questions.asked_gap(question, found[0], today)
     if asked[0] != "future":
-        days = (today - found[0]).days
-        return [("computed", f"{_day_words(found[0])} was {numbered(days, 'day')} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
+        return [("computed", f"{_day_words(found[0])} was {gap} ago."), ("computed", f"\nRead as the days from {recognise.proper_days(asked[1])} to today.")]
     days = (found[0] - today).days
     if days < 0:
-        return [("computed", f"{_day_words(found[0])} was {numbered(-days, 'day')} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
+        return [("computed", f"{_day_words(found[0])} was {gap} ago."), ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}.")]
     return [
-        ("computed", f"{_day_words(found[0])} is {_weeks_and_days(days) if weeks else numbered(days, 'day')} away." if days else "That is today."),
+        ("computed", f"{_day_words(found[0])} is {gap} away." if days else "That is today."),
         ("computed", f"\nRead as the days from today to {recognise.proper_days(asked[1])}."),
     ]
 
@@ -301,7 +290,7 @@ def _dates(text: str, now: datetime) -> list[tuple] | None:
     today = now.date()
     asked = recognise_questions.days_question(text)
     if asked:
-        return _days_to_or_from(asked, today, bool(_IN_WEEKS.match(text)))
+        return _days_to_or_from(asked, today, text)
     offset = recognise_questions.offset_question(text)
     if offset:
         return _offset_day(offset, today)
@@ -338,12 +327,8 @@ def _between(text: str, today: date) -> tuple[str, tuple[date, date]] | None:
 def _between_answer(unit: str, days_: tuple[date, date]) -> list[tuple]:
     """"1 March to 2 April is 32 days", or in weeks and days when asked so."""
     a, b = days_
-    days = abs((b - a).days)
-    said = numbered(days, "day")
-    if unit == "weeks":
-        rest = f" and {numbered(days % 7, 'day')}" if days % 7 else ""
-        said = f"{numbered(days // 7, 'week')}{rest}"
-    return [("computed", f"{_day_words(a)} to {_day_words(b)} is {said}."), ("computed", "\nRead as the days from the first to the second.")]
+    gap = recognise_questions.gap_words(*sorted((a, b)), unit) if unit == "weeks" else numbered(abs((b - a).days), "day")
+    return [("computed", f"{_day_words(a)} to {_day_words(b)} is {gap}."), ("computed", "\nRead as the days from the first to the second.")]
 
 
 def now_day() -> date:

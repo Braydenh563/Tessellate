@@ -103,19 +103,28 @@ _NOTE_BRACKETED = lazy_compile(
 )
 #: What may still become one at the end of a delta.
 _NOTE_OPEN = lazy_compile(r"[ \t]*[(\[](?:(?:see|from|in|per|sources?)[: ]*)?(?:(?:your |the )?n(?:o(?:t(?:es?)?)?)?[\s:#\d,&andor-]{0,24})?$|[ \t]+$", re.I)
-#: "According to note 6, the boiler…": the whole phrase goes, and the sentence starts at its next word.
-_NOTE_LEAD = lazy_compile(r"(^|[.!?:]\s+|\n)(?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|from|in) (?:your |the )?notes? " + _LIST + r"\b,? *(\w)", re.I)
-_NOTE_TAIL = lazy_compile(r",? (?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|see|from|in) (?:your |the )?notes? " + _LIST + r"\b(?!\s?[:.]\d)", re.I)
-#: The number as the sentence's own subject ("Note 6 says", "notes 6 and 15 mention").
-_NOTE_SUBJECT = lazy_compile(r"\b(?P<the>your |the )?(?P<word>notes?) " + _LIST + r"(?= (?:says?|said|mentions?|states?|shows?|lists?|describes?|covers?|is|are|was|were|has|have|contains?|includes?|tells?|explains?|notes?|also|both)\b)", re.I)
-
+#: "According to note 6, the boiler…": the whole phrase goes, and the sentence starts at its next word. Only up to a comma:
+#: "From note 1 to note 3 you go up" and "Based on notes 1 and 2 months of data" point at nothing the prompt numbered.
+_NOTE_LEAD = lazy_compile(r"(^|[.!?:]\s+|\n)(?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per|from|in) (?:your |the )?notes? " + _LIST + r", *(\w)", re.I)
+_NOTE_SURE_LEAD = lazy_compile(r"(^|[.!?:]\s+|\n)(?:as (?:stated|mentioned|noted|written|said|shown) in|according to|as per) (?:your |the )?notes? " + _LIST + r" +(\w)", re.I)
+#: The same phrase at a clause's end.
+_ENDS = r"(?=[ \t]*(?:$|[\n.,;:!?)\"\u201d'\u2019*_]))(?![:.]\d)"
+_NOTE_TAIL = lazy_compile(r",? (?:as (?:(?:stated|mentioned|noted|written|said|shown) )?in|according to|based on|as per|per) (?:your |the )?notes? " + _LIST + r"\b" + _ENDS, re.I)
+_NOTE_ASIDE = lazy_compile(r", (?:see|from|in) (?:your |the )?notes? " + _LIST + r"\b" + _ENDS, re.I)
 #: The same words in bold or italics ("**Note 10** says"), and as a label before the note's own ("- Note 10: new shoes").
 _NOTE_MARKED = lazy_compile(r"(?P<m>\*{1,3}|_{1,2})(?P<in>(?:your |the )?notes? " + _LIST + r":?)(?P=m)", re.I)
 _NOTE_LABEL = lazy_compile(r"(?m)^(?P<lead>[ \t]*(?:[-*+] |\d+[.)] )?)notes? " + _LIST + r"(?::|[ \t]+[-\u2013\u2014])[ \t]+(?=\S)", re.I)
-#: Any other place a number ends the phrase ("See note 4.", "### Note 7"). "Note 5 minutes" is not one: a count of something, a plural or a unit.
-_NOTE_ANY = lazy_compile(
-    r"\b(?P<the>your |the )?(?P<word>notes?) " + _LIST + r"(?=[ \t]*(?:$|[\n.,;:!?)\"\u201d'\u2019*_])(?![:.]\d)| (?!\w+s\b|(?:per|percent|people|children|second|minute|hour|day|week|month|year|time|thing|am|pm|min|sec|hr|kg|km|cm|mm|ml|more|or so|out of)\b)[a-z])", re.I
-)
+#: The number as a thing a sentence speaks of, read with the word before it (`_POINTS`): a verb of saying after it, the
+#: phrase's end, or, where a reader's verb came before ("Let me read note 9 fully"), any word that is not what is counted.
+_SAYS = r"(?= (?:says?|said|mentions?|states?|shows?|lists?|describes?|covers?|contains?|includes?|tells?|explains?|notes?|also|both|is (?:about|where|your|the one))\b)"
+_NOTE_SPOKEN = lazy_compile(r"(?P<before>(?!(?:your|the) notes? )[\w'\u2019-]+[ \t]+)?\b(?P<the>your |the )?(?P<word>notes?) " + _LIST + r"\b(?:(?P<says>" + _SAYS + r")|(?P<ends>" + _ENDS + r")|(?= [a-z]))", re.I)
+_COUNTED = lazy_compile(r" (?:\w+s|per|percent|people|children|second|minute|hour|day|week|month|year|time|thing|am|pm|min|sec|hr|kg|km|cm|mm|ml|more|or so|out of|of)\b", re.I)
+_READS = frozenset("read reads reading open opens opened opening check checks checked checking fetch fetched see look viewed".split())
+#: What may stand before a note the answer points at. Any other word names another sort of note ("Bank notes 2 and 3",
+#: "Lecture note 9", "Play notes 1, 2 and 3").
+_POINTS = _READS | frozenset("and or but in from of on at to by with that this as while so also both only then because if since where what your the using per".split())
+#: An answer about these speaks of their notes; its unbracketed numbers are left alone.
+_OTHER_NOTES = lazy_compile(r"\b(?:scales?|chords?|octaves?|melod(?:y|ies)|semitones?|fretboard|treble|arpeggios?|quavers?|crotchets?|banknotes?|bank notes?)\b", re.I)
 
 
 def _unless_known(m, noted: frozenset[int], said: str) -> str:  # noqa: ANN001
@@ -123,21 +132,33 @@ def _unless_known(m, noted: frozenset[int], said: str) -> str:  # noqa: ANN001
     return said if all(int(n) in noted for n in re.findall(r"\d+", m.group(0))) else m.group(0)
 
 
+def _spoken(m, noted: frozenset[int]) -> str:  # noqa: ANN001
+    """"Note 6 says" as "Your note says", where the words round it show it is a note of the person's."""
+    before = m.group("before") or ""
+    word = before.strip().lower()
+    if word and word not in _POINTS:
+        return m.group(0)
+    if m.group("says") is None and m.group("ends") is None and (word not in _READS or _COUNTED.match(m.string, m.end())):
+        return m.group(0)
+    said = "your notes" if m.group("word").lower() == "notes" else "your note"
+    named = m.group(0)[len(before):]
+    return _unless_known(m, noted, before + (said[0].upper() + said[1:] if named[0].isupper() else said))
+
+
 def without_note_numbers(text: str, noted: frozenset[int]) -> str:
-    """`text` without the numbers the prompt gave its notes (`noted`), said in any of the shapes a model uses."""
+    """`text` without the numbers the prompt gave its notes (`noted`), where a phrase certainly cites one; any other
+    "note 3" is the answer's own words and stays."""
     if not noted:
         return text
-
-    def subject(m) -> str:  # noqa: ANN001
-        said = "your notes" if m.group("word").lower() == "notes" else "your note"
-        return _unless_known(m, noted, said[0].upper() + said[1:] if m.group(0)[0].isupper() else said)
-
-    text = _NOTE_MARKED.sub(lambda m: _unless_known(m, noted, m.group("in")), text)
-    text = _NOTE_BRACKETED.sub(lambda m: _unless_known(m, noted, ""), text)
+    text = _NOTE_BRACKETED.sub(lambda m: _unless_known(m, noted, ""), _NOTE_MARKED.sub(lambda m: _unless_known(m, noted, m.group("in")), text))
+    if _OTHER_NOTES.search(text):
+        return text
     text = _NOTE_LABEL.sub(lambda m: _unless_known(m, noted, m.group("lead")), text)
-    text = _NOTE_LEAD.sub(lambda m: _unless_known(m, noted, m.group(1) + m.group(2).upper()), text)
-    text = _NOTE_TAIL.sub(lambda m: _unless_known(m, noted, ""), text)
-    return _NOTE_ANY.sub(subject, _NOTE_SUBJECT.sub(subject, text))
+    for lead in (_NOTE_LEAD, _NOTE_SURE_LEAD):
+        text = lead.sub(lambda m: _unless_known(m, noted, m.group(1) + m.group(2).upper()), text)
+    for tail in (_NOTE_TAIL, _NOTE_ASIDE):
+        text = tail.sub(lambda m: _unless_known(m, noted, ""), text)
+    return _NOTE_SPOKEN.sub(lambda m: _spoken(m, noted), text)
 
 
 def without_numbers(answer: str, noted: frozenset[int] = frozenset()) -> str:

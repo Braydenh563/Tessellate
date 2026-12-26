@@ -31,7 +31,7 @@ from tessellate.api.chat_pool import _Found
 from tessellate.api.chat_turn_change import _asks_change
 from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
 from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
-from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
+from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes, _tells_itself
 from tessellate.core import deps, private_turn, read_counts
 from tessellate.core.config import user_now
 from tessellate.entry import manager
@@ -175,7 +175,7 @@ def keep_composer_choice(body: ChatRequest) -> None:
     model it says it needs."""
     if body.model or body.skill or body.plan:
         return
-    if deps.get_model_manager().composes(chat_recent._feature_for(body)):
+    if deps.get_model_manager().composes(chat_recent._feature_for(body)) or chat_general.is_own_example(body):
         body.composer_only = True
 
 
@@ -486,7 +486,7 @@ def _will_answer(req: _StreamRequest, prepared: dict, t: _Turn) -> bool:
     """Whether a model writes this turn's prose."""
     if t.composed or prepared.get("tool_read"):
         return False
-    if _asks_capability(req, prepared) and _app_answers(req, t.ollama_running):
+    if _tells_itself(req, prepared) or (_asks_capability(req, prepared) and _app_answers(req, t.ollama_running)):
         return False
     if prepared["intent"] in (intent.UTILITY, intent.ACT):
         return False
@@ -686,7 +686,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
     #: before anything reads or saves it (`fence.AnswerScrubber`).
     scrubber = fence.AnswerScrubber()
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
-    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, frozenset() if t.composing else chat_general.noted(req, prepared))
+    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, frozenset() if t.composing else chat_general.noted(prepared, t))
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
@@ -703,6 +703,8 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             else:
                 yield from _flush_held(marks, scrubber, t)
             live_rows = _fold_event(t, kind, payload, live_grounder)
+            if kind == "tool" and not t.composing:
+                marks.noted = chat_general.noted(prepared, t)
             yield _event(payload)
             if live_rows:
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})
@@ -738,7 +740,7 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     trimmed = t.answer_text if t.composing or prepared["intent"] == intent.SMALLTALK else fix_weekdays(trim_assistant_padding(t.answer_text))
     if not t.composing and not t.written_by_app:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
-        trimmed = cite_marks.without_numbers(trimmed, prepared.get("noted") or cite_marks.noted_in(prepared.get("notes") or []))
+        trimmed = cite_marks.without_numbers(trimmed, chat_general.noted(prepared, t))
     if trimmed != t.answer_text:
         t.answer_text = trimmed
         #: The browser has already drawn the untrimmed text, so it is sent the

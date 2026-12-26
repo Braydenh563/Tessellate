@@ -13,6 +13,7 @@ import json
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import presets
 from tessellate.core.listing import listed
 from tessellate.entry.manager_text import extract_title
 from tessellate.repo import whiteboard as whiteboard_repo
@@ -133,5 +134,5 @@ def rewrite(text: str, model_manager, ollama) -> str:  # noqa: ANN001
         "Rewrite the facts you are given as one or two short, plain sentences. "
         "Add nothing that is not in them, change no name or number, no exclamation marks."
     )
-    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}])
+    reply = ollama.chat(model_manager.utility_model(), [{"role": "system", "content": system}, {"role": "user", "content": text}], mode=presets.BACKGROUND_MODE)
     return reply["content"].strip()[:600]

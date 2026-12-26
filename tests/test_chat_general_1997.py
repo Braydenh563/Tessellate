@@ -155,6 +155,11 @@ def _asked(fake) -> list[dict]:
     return next(m for m in reversed(fake.chat_calls) if "filing assistant" not in m[0]["content"].lower())
 
 
+def _own_calls(fake) -> list:
+    """The model calls the chat made, without the filing of the notes behind it."""
+    return [m for m in fake.chat_calls if "filing assistant" not in m[0]["content"].lower()]
+
+
 def _text(events):
     final = [e["text"] for e in events if e["type"] == "answer_final"]
     after = "".join(e.get("delta", "") for e in events if e["type"] == "answer")
@@ -190,12 +195,26 @@ def test_a_question_about_the_person_still_reads_their_notes(notebook, fake_olla
     assert general_ask.NOT_FROM_NOTES not in _text(events)
 
 
-def test_an_example_after_what_can_you_do_searches_nothing(notebook, fake_ollama):
-    history = [{"question": "what can you do?", "answer": "I can search your notes and add new ones."}]
-    events = _stream(notebook, "show me an example", use_tools=False, history=history)
-    assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
-    sent = "\n".join(m["content"] for m in _asked(fake_ollama))
-    assert "I can search your notes" in sent and "show me an example" in sent
+#: Moved 2026-12-26 (L-chat-3654, decided): these two turns were the model's, handed the app's list; a small model told of
+#: notes that are not there, so the app answers both itself.
+@pytest.mark.parametrize("tools", [False, True])
+@pytest.mark.parametrize("used", ["", "app"])
+def test_the_app_tells_what_it_can_do_and_shows_an_example_with_a_model_up(notebook, fake_ollama, tools, used):
+    fake_ollama.chat_calls.clear()
+    before = [{"question": "when is the boiler due", "answer": "In March.", "used": "notes"}]
+    first = _text(_stream(notebook, "what can you do?", use_tools=tools, history=before))
+    assert "your notes" in first and not _own_calls(fake_ollama)
+    history = [{"question": "what can you do?", "answer": first, **({"used": used} if used else {})}]
+    events = _stream(notebook, "show me an example", use_tools=tools, history=history)
+    assert not _own_calls(fake_ollama)
+    assert next(e for e in events if e["type"] == "meta")["raw_results"], _text(events)
+    assert "example" not in _text(events).lower()
+
+
+def test_an_example_after_a_lesson_is_the_models(notebook, fake_ollama):
+    history = [{"question": "teach me the quadratic equation", "answer": "x squared.", "used": "neither"}]
+    _stream(notebook, "show me an example", use_tools=False, history=history)
+    assert "teach me the quadratic equation" in "\n".join(m["content"] for m in _asked(fake_ollama))
 
 
 def test_an_example_with_no_model_is_an_ask_about_the_persons_own_notes(client):
@@ -207,7 +226,7 @@ def test_an_example_with_no_model_is_an_ask_about_the_persons_own_notes(client):
     assert "notes" in said, said
 
 
-@pytest.mark.parametrize("said", ["how are you doing today?", "what can you do?"])
+@pytest.mark.parametrize("said", ["how are you doing today?", "can you search the web?"])
 def test_small_talk_and_the_apps_own_questions_run_without_thinking(notebook, fake_ollama, said):
     _stream(notebook, said, use_tools=True)
     assert fake_ollama.chat_modes and set(fake_ollama.chat_modes) == {presets.CHAT_MODE}
@@ -274,16 +293,6 @@ def test_the_newest_notes_standing_in_for_a_miss_are_no_source_of_a_general_answ
     assert relevance.keep(None, "what did I write last", found, None) == found.entries
 
 
-def test_the_model_is_given_a_real_ask_for_an_example_of_what_it_can_do(notebook, fake_ollama):
-    before = [{"question": "what can you do?", "answer": "I can find your notes."}]
-    notebook.post("/chat/stream", json={"question": "show me an example", "history": before, "use_tools": False})
-    sent = "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
-    assert "Never make up a note" in sent
-    taught = [{"question": "teach me the quadratic equation", "answer": "x squared."}]
-    notebook.post("/chat/stream", json={"question": "show me an example", "history": taught, "use_tools": False})
-    assert "Never make up a note" not in "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
-
-
 def test_the_number_of_a_note_a_tool_read_leaves_the_prose_too(notebook, fake_ollama):
     far = notebook.post("/entries", json={"content": "Walked by the river and it helped."}).json()["id"]
     fake_ollama.librarian_reply = f"Your shoes are worn out. **Note {far}** mentions that you walked by the river."
@@ -313,7 +322,7 @@ class _Thinker:
 def test_normal_stops_a_long_think_and_answers(monkeypatch, mode, seconds, asked):
     thinker = _Thinker(seconds)
     monkeypatch.setattr(think_limit, "clock", [lambda: thinker.now])
-    pieces = list(think_limit.enough(lambda m: thinker.chat_stream("m", [], m), mode))
+    pieces = list(think_limit.enough(lambda m: thinker.chat_stream("m", [], m), mode, "m"))
     assert thinker.modes == asked
     assert [p["content_delta"] for p in pieces if "content_delta" in p] == ["Friday."]
     assert thinker.now <= max(seconds if len(asked) == 1 else 0, think_limit.THINK_SECONDS + 1)

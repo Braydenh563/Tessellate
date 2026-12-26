@@ -229,6 +229,7 @@ def page_caption_text(image_path: Path, index: int, count: int, model: str, olla
                     "images": [uri],
                 }
             ],
+            mode=presets.BACKGROUND_MODE,
         )
         return cut_reading_loops((reply.get("content") or "").strip())
     except Exception:
@@ -254,6 +255,7 @@ def caption_text(image_path: Path, model: str, ollama) -> str:
         reply = ollama.chat(
             model,
             [{"role": "user", "content": CAPTION_PROMPT, "images": [uri]}],
+            mode=presets.BACKGROUND_MODE,
         )
         return cut_reading_loops((reply.get("content") or "").strip())
     except Exception as exc:

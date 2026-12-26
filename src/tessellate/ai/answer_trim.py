@@ -36,8 +36,8 @@ _OPENERS = re.compile(
         # saved" loses its first word.
         (?:
             # The name said with it goes too: "Hello, Sam. The boiler..." opened on
-            # "Sam. The boiler..." (INBOX 1997, L-chat-3657).
-            (?:hello|hi|hey|greetings)(?:\s+there)?(?-i:,?\s+[A-Z][\w'-]{1,30}(?=[.!]))?
+            # "Sam. The boiler..." (INBOX 1997, L-chat-3657). "Hello World" is a thing, not a person.
+            (?:hello|hi|hey|greetings)(?:\s+there)?(?-i:,?\s+(?!World\b)[A-Z][\w'-]{1,30}(?=[.!]))?
             | (?:sure|certainly|of\s+course|absolutely|okay|ok)
             | (?:great|good|interesting)\s+question
         )\s*[,.!:]+

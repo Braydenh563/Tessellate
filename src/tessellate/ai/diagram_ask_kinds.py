@@ -19,6 +19,7 @@ from __future__ import annotations
 import copy
 import re
 
+from tessellate.ai import presets
 from tessellate.ai.diagram_ask import ASK_CHARS, DESCRIBED_CHARS, MAX_BLOCKS, MAX_OPS, TEXT_CHARS, _clean, _CLAUSES, _LEAD, _one_spaced, fold, read_reply
 
 __all__ = ["ASK_CHARS", "MAX_BLOCKS", "MAX_OPS", "TEXT_CHARS", "DESCRIBED_CHARS", "KINDS", "by_rule", "checked", "described", "prompt", "with_model"]
@@ -418,7 +419,7 @@ def with_model(kind: str, ask: str, model: dict, model_name: str, provider) -> d
         reply = provider.chat(model_name, [
             {"role": "system", "content": prompt(kind)},
             {"role": "user", "content": f"Blocks:\n{described(model)}\n\nAsk: {str(ask)[:ASK_CHARS]}"},
-        ])
+        ], mode=presets.BACKGROUND_MODE)
     except OllamaError:
         reply = {}
     wrote = read_reply((reply or {}).get("content") or "")

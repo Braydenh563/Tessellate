@@ -24,7 +24,7 @@ from tessellate.core.database import Conversation, like_escape, utcnow
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
-from tessellate.ai import consent_store, forms
+from tessellate.ai import consent_store, forms, presets
 from tessellate.api.onebox import LABELS
 from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
@@ -902,6 +902,7 @@ def retitle_conversation(
                     {"role": "system", "content": system},
                     {"role": "user", "content": transcript},
                 ],
+                mode=presets.BACKGROUND_MODE,
             )
             title = _clean_title(reply.get("content", "") if isinstance(reply, dict) else "")
         except Exception:  # noqa: BLE001  # a failed rename is never fatal

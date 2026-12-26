@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.ai import presets
+from tessellate.ai import presets, think_limit
 from tessellate.ai import librarian, offline
 from tessellate.ai.drafter_continue import ContinueStream, appends, continued
 from tessellate.ai.model_manager import ModelManager
@@ -357,6 +357,7 @@ def compose(
         reply = ollama.chat(
             model_manager.chat_model(),
             build_messages(thoughts, draft, instruction, kind, tone, length, sources, guide_text),
+            mode=presets.BACKGROUND_MODE,
         )
     except OllamaError:
         return (draft or ""), offline_message()
@@ -414,7 +415,7 @@ def compose_stream(
     thinking: list[str] = []
     reply = ContinueStream(draft, appends(kind, draft))
     try:
-        for piece in ollama.chat_stream(model, messages):
+        for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), None, model):
             thought = piece.get("thinking_delta")
             if thought:
                 thinking.append(thought)
@@ -558,6 +559,7 @@ def compose_document_edit(
         reply = ollama.chat(
             model_manager.chat_model(),
             [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            mode=presets.BACKGROUND_MODE,
         )
     except OllamaError:
         return empty_fallback, offline_message()
@@ -641,6 +643,7 @@ def rephrase(
                 {"role": "system", "content": REPHRASE_PROMPT.format(count=count)},
                 {"role": "user", "content": ask},
             ],
+            mode=presets.BACKGROUND_MODE,
         )
     except OllamaError:
         return []
@@ -773,7 +776,7 @@ def review_stream(
         return {"type": "item", **item}
 
     try:
-        for piece in ollama.chat_stream(model, messages):
+        for piece in think_limit.enough(lambda how: ollama.chat_stream(model, messages, how), None, model):
             if piece.get("thinking_delta"):
                 yield {"type": "thinking"}
             delta = piece.get("content_delta")

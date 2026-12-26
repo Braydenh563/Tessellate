@@ -19,7 +19,8 @@ ROWS = [
     ("how many minutes in a week", "10,080"), ("convert 1 GB to MB", "1,000"), ("how many bytes in a kilobyte", "1,000"),
     ("what is 1000 meters in feet", "3,280.8"), ("what is 3 hours in minutes", "180"), ("convert 5 stone to kg", "31.75"),
     ("how many days until 25 December", "46 days"), ("what day is 3 weeks from now", "30 November 2026"),
-    ("how many weeks between 1 March and 1 June", "13.1 weeks"), ("what week number is 3 March", "week 10"),
+    #: Moved 2026-12-26: weeks are said as weeks and days, never as a decimal (tests/test_asked_in_weeks_1226.py).
+    ("how many weeks between 1 March and 1 June", "13 weeks and 1 day"), ("what week number is 3 March", "week 10"),
     ("how old is 3 March 1990", "36 years"), ("how many days since 1 January", "312 days"),
     ("what is the date next Tuesday", "17 November 2026"), ("is 2028 a leap year", "leap year"),
     ("what time is it in Western Australia", "20:00"), ("time in Tokyo", "21:00"), ("what time is it in New York", "07:00"),
