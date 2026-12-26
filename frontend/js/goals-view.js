@@ -53,11 +53,24 @@
     };
   }
 
+  //: Out of a private space it is sealed no more, so what happened is said, and Undo puts it back.
+  async function takeOut(goal) {
+    const out = () => send(`/${goal.id}`, "PATCH", { space: "" }).then(loadGoals);
+    const back = () => apiJson(`/spaces/${encodeURIComponent(goal.space)}/move`, { method: "POST", body: JSON.stringify({ kind: "goal", ids: [goal.id] }) }).then(loadGoals);
+    const from = spacesCache.find((space) => space.id === goal.space);
+    try {
+      await out();
+    } catch (error) {
+      return toast(error.message || voiceLine("failed", "take it out"), true);
+    }
+    offerUndo(`Took a ${goal.kind} out of its space`, `Out of ${from?.name || "its space"}: it shows in every space now${from?.is_private ? ", and is no longer private" : ""}.`, back, out);
+  }
+
   //: A goal may be in a space or in none (L-general-8440): one in none shows in every space.
   function spaceLines(goal) {
     return [
       { label: "ph:stack Move to space…", title: `Move this ${goal.kind} to one space`, run: () => moveThingsToSpace("goal", [goal.id], loadGoals) },
-      ...(goal.space ? [{ label: "ph:circle-dashed Take out of its space", title: "It then shows in every space", run: () => change(() => send(`/${goal.id}`, "PATCH", { space: "" }), "take it out") }] : []),
+      ...(goal.space ? [{ label: "ph:circle-dashed Take out of its space", title: "It then shows in every space", run: () => takeOut(goal) }] : []),
       ...(goal.is_private ? [{ label: "ph:lock-open Make ordinary", title: "No longer private of its own", run: () => change(() => send(`/${goal.id}`, "PATCH", { private: false }), "make it ordinary") }] : []),
     ];
   }
@@ -366,7 +379,7 @@
   function fillSpaces() {
     const select = $("goal-new-space");
     const inside = activeSpaceId() === SPACE_ALL ? "" : activeSpaceId();
-    select.replaceChildren(new Option("No space", ""), ...spacesCache.map((space) => new Option(space.name, space.id)));
+    select.replaceChildren(new Option("No space: in every one", ""), ...spacesCache.map((space) => new Option(space.name, space.id)));
     select.value = inside;
   }
 
