@@ -1823,10 +1823,10 @@ function singleKeysOn() {
     surfaceBuild("finder");
     const overlay = $("finder-overlay");
     const input = $("finder-input");
-    const open = !overlay.classList.contains("hidden");
-    if (open && opts.toggle) return closeFinder();
     let early = window.findEarly;
-    if (!open) {
+    if (!overlay.classList.contains("hidden")) {
+      if (opts.toggle) return closeFinder();
+    } else {
       //: What was selected, before the box takes the focus (app-palette.js `paletteCaught`).
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
@@ -1837,9 +1837,8 @@ function singleKeysOn() {
       input.focus();
     }
     const shut = () => {
-      input.onkeydown = null;
       overlay.classList.add("hidden");
-      early?.returnFocus?.focus?.();
+      early?.returnFocus?.focus();
     };
     //: Escape before the file arrives: close at once; `cancelled` stops the late open (search.js).
     window.closeFinder ||= () => {
@@ -1849,9 +1848,7 @@ function singleKeysOn() {
     //: Still set after the load: the file never came, so close it here.
     return load(words, opts).finally(() => {
       input.onkeydown = null;
-      if (!window.findEarly) return;
-      window.findEarly = null;
-      shut();
+      if (window.findEarly) shut((window.findEarly = null));
     });
   };
 }

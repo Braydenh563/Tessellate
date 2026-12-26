@@ -117,6 +117,14 @@
     });
   });
 
+  //: It covers the window, so it goes with the tab it stands over: "Show in graph" from its menu opened the graph under it.
+  //: `revealTab` calls this as it changes tab, before it keeps the new one's name (navigation.js).
+  const more = syncPhoneMoreButton;
+  syncPhoneMoreButton = (tab) => {
+    if (tab !== prefs.get("activeTab", null)) notePageClose?.();
+    more(tab);
+  };
+
   function openNotePage(entry, returnFocus = null) {
     if (!entry || notePageOpenId === entry.id) return;
     //: The card is `entryItem` (entry-card.js, lazy): in by the time any list was drawn, fetched here if not.
@@ -124,10 +132,6 @@
     expandedNotes.add(entry.id);
     notePageOpenId = entry.id;
     const title = entry.title || noteNamePlain(entry.content, 80) || "Note";
-    //: It covers the window, so it goes with the tab it stands over: "Show in graph" from its menu opened the graph under it.
-    const under = document.querySelector(".tab-page:not(.hidden)");
-    const left = new MutationObserver(() => under.classList.contains("hidden") && notePageClose?.());
-    if (under) left.observe(under, { attributeFilter: ["class"] });
     notePageClose = openSheet({
       label: title,
       name: "note",
@@ -136,7 +140,6 @@
       onClose: () => {
         notePageOpenId = null;
         notePageClose = null;
-        left.disconnect();
       },
       build: (card) => {
         const list = document.createElement("ul");

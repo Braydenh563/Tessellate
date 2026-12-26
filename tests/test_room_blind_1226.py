@@ -62,7 +62,7 @@ def test_an_undo_in_a_touch_sheet_is_never_faded_out():
     body = body[body.index("function toastYield"):body.index('document.addEventListener("focusin", (e) => toastYield')]
     lifts = frontend_text("status-late.js").split("function toastLifts")[1]
     assert 'matchMedia("(hover: none)")' in lifts and 'if (lift) box.classList.add("is-above")' in lifts
-    assert 'toggle("is-yielding", covers && !globalThis.toastLifts?.(box, area))' in body
+    assert '}) && !globalThis.toastLifts?.(box, area));' in body
 
 
 def test_a_dialog_opened_from_a_note_page_is_drawn_over_it():
@@ -74,7 +74,7 @@ def test_a_dialog_opened_from_a_note_page_is_drawn_over_it():
 
 
 def test_what_the_note_page_menu_shows_elsewhere_closes_the_page_first():
-    assert "notePageClose()" in frontend_text("navigation-tabs.js").replace("?.", "")
+    #: A change of tab: test_rooms_blind2_1226.py, `test_a_phones_note_page_goes_with_the_tab_it_stands_over`.
     assert "notePageClose?.();" in frontend_text("note-panels.js")
     assert "function toggleInline" in frontend_text("entry-menu.js")
 

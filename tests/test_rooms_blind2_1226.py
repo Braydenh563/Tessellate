@@ -154,6 +154,7 @@ def test_finds_foot_names_both_keys_from_the_shortcuts():
 
 def test_a_phones_note_page_goes_with_the_tab_it_stands_over():
     """"Show in graph" from its menu opened the graph under a page that covers the window."""
-    page = frontend_text("phone-gestures.js").split("function openNotePage(")[1].split("build: (card)")[0]
-    assert 'left.observe(under, { attributeFilter: ["class"] })' in page and "notePageClose?.()" in page
-    assert "left.disconnect()" in page, "a closed page stops watching"
+    shell = frontend_text("phone-gestures.js").split("syncPhoneMoreButton = (tab) => {")[1][:140]
+    assert 'if (tab !== prefs.get("activeTab", null)) notePageClose?.();' in shell and "more(tab);" in shell
+    change = frontend_text("navigation.js").split("syncPhoneMoreButton?.(activeTabName);")[1][:90]
+    assert 'prefs.set("activeTab", name)' in change, "the page asks before the new tab's name is kept"
