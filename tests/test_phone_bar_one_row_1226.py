@@ -24,3 +24,8 @@ def test_the_filled_action_says_new_on_a_narrow_phone():
     assert 'aria-label="New goal"' in html and '<span class="dock-noun"> goal</span>' in html
     assert ".dock .dock-actions .dock-noun {\n    display: none;" in CSS
     assert 'id="draft-undo" class="ghost small" type="button" disabled data-fold-narrow' in html
+
+
+def test_asks_history_search_keeps_its_width():
+    css = (Path(__file__).resolve().parents[1] / "frontend/css/01-forms-settings.css").read_text(encoding="utf-8")
+    assert "flex: 1 1 12rem;" in css.split(".ask-history-toolbar > .ask-history-search {", 1)[1].split("}", 1)[0]

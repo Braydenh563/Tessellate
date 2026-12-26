@@ -2981,6 +2981,7 @@ li.link-source {
 .ask-history-toolbar {
   /* Clear and Close were 32 tall on a phone (L-chat-545): the target token is the floor. */
   --control-h: max(var(--control-h-lg), var(--target-min));
+  flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   margin-bottom: var(--space-3);
@@ -2992,8 +2993,9 @@ li.link-source {
   padding-block: 0;
   margin: 0;
 }
+/* The search keeps a usable width and the buttons take a second line (L-ui-modernisation-8200: 26px wide on a phone). */
 .ask-history-toolbar > .ask-history-search {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 .ask-history-list {

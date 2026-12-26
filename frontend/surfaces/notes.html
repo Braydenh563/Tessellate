@@ -702,9 +702,6 @@ Link to another note with [[its first few words]], or name somebody with @."></t
   click that fixes it, rather than leaving a reader to work out
   why the answer column went quiet. Written by
   `renderAiOfflineNotice` on every status tick. -->
-          <div id="ask-offline" class="ai-offline-note notice hidden"></div>
-          <div id="suggested-questions" class="recent hidden"></div>
-          <div id="recent-questions" class="recent hidden"></div>
           <!-- Question history (personal-notes-browser feature): every
   notes-only question the Ask box has answered, searchable and
   browsable rather than kept only as five reask chips. Collapsed
@@ -738,6 +735,9 @@ Link to another note with [[its first few words]], or name somebody with @."></t
               Questions you ask are kept here, so you can come back to them.</p>
             <button id="ask-history-more" class="ghost small hidden" type="button">Load more</button>
           </div>
+          <div id="ask-offline" class="ai-offline-note notice hidden"></div>
+          <div id="suggested-questions" class="recent hidden"></div>
+          <div id="recent-questions" class="recent hidden"></div>
           <p id="ask-status" class="status" role="status"></p>
           <!-- Shown until the first answer arrives, hidden by `showAskIdle`
   (app.js) from then on. A tab whose whole body is `hidden` until
