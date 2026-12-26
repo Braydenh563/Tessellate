@@ -10,15 +10,15 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, realise, run_query, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
 from tessellate.ai.tools._common import _visible
-from tessellate.api import chat_layout
+from tessellate.api import chat_layout, chat_table_gate
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
-from tessellate.core.config import user_now
+from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -90,7 +90,7 @@ def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str
 
 #: A change asked for that no act parses ("please edit board item for me") is the model's tool to park, never a
 #: records query for boards "about me" (tests/test_harness_l565.py).
-_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
+_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag|tag (?:my|the|this|that))\b", re.I)
 
 
 def _figures_first(session: Session, question: str, *, now: datetime, bare: str) -> list[dict] | None:
@@ -99,24 +99,96 @@ def _figures_first(session: Session, question: str, *, now: datetime, bare: str)
     return number_events(session, question, now=now) or money_events(session, question, now=now, bare=bare)
 
 
+#: What a question over the tables is not: the notes' own words on a subject, which the composer reads and cites.
+_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything (?:about|on|i|we|you|that)|remind me|draft|quiz|table|chart|graph|plot|csv|spreadsheet)\b", re.I)
+
+
+def _an_act(question: str, now: datetime) -> bool:
+    """An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a reader
+    answering it lists what exists and does nothing. A find is a search, which the readers answer as rows."""
+    from tessellate.ai import acts, starter_acts
+
+    act = acts.parse(question, now)
+    #: "Put it in today's note" is read by the starters alone, and listed what was written today.
+    return act is not None and act.get("intent") != "find" or _CHANGES.match(question) is not None or (starter_acts.read(question) or ("",))[0] in starter_acts.WRITES
+
+
+def _is_drawn(question: str) -> bool:
+    """"Chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows."""
+    from tessellate.ai import composer_mermaid
+
+    return bool(composer_extra.drawn_asks(question) or composer_mermaid.asks(question))
+
+
+def _share_events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """A share of the whole, or one stretch against the same days of the last: the ask box counts it by the day."""
+    from tessellate.ai import stats_ask, stats_say
+
+    if not _SHARE.search(question):
+        return None
+    read, counted = stats_say.reply(question, session, now, week_first_day(deps.get_config()))
+    return [{"type": "answer", "delta": counted.text, "records": True, "tabled": True}] if counted is not None and stats_ask.charted(read, question) else None
+
+
+def _asked_before(history: list[dict] | None) -> list[str]:
+    return [str(turn.get("question") or "") for turn in (history or [])[-6:]]
+
+
+def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model: bool) -> list[dict]:
+    if not for_model and not query_answer.on_cards(said):
+        return []
+    return chat_layout.records_events(session, result, "" if for_model else said.text)
+
+
+def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
+    """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
+    read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
+        return None
+    try:
+        if not for_model and (share := _share_events(session, question, now)) is not None:
+            return share
+        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the notebook's tables could not be read")
+        return None
+
+
+def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool, note_open: bool, ask: bool) -> list[dict] | None:
+    if query_answer.by_its_place(question) or chat_table_gate.picks_from_the_composer(question, earlier, session, now):
+        return None
+    said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
+    if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
+        return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
+    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question, ask=ask) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
+        return None
+    if note_open and chat_table_gate.of_the_open_note(said, question):
+        return None
+    result = query_answer.result(said, book)
+    asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
+
+
+#: The questions the counts by day answer better than a table does.
+_SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
+
+
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
                   model_up: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "my decisions in December as
     a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75); the event carries them as `result`
     (`composer_query.published`). `for_model`: the model's `read_records` call, so a table in its words still draws."""
-    from tessellate.ai import acts, composer_mermaid
-
-    #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
-    #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
-    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question):
+    if _an_act(question, now):
         return None
     #: One board picked (lane P), what documents hold (lane NT), a quiz or deck "on my golf notes" (L-chat-758): no list.
     if composer_kinds.not_rows(question):
         return None
     if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
         return figures
-    if composer_extra.drawn_asks(question) or composer_mermaid.asks(question):
-        return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
+    if for_model and (tabled := table_events(session, question, None, now, for_model=True)) is not None:
+        return tabled
+    if _is_drawn(question):
+        return None
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
     pool = None
 
@@ -218,7 +290,7 @@ def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = T
 
 
 def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
-                  bare: str = "", ask: bool = False) -> list[dict] | None:
+                  bare: str = "", ask: bool = False, as_of: bool = False) -> list[dict] | None:
     """The readers that go before any note is read. Each reads what was typed, not the rewritten
     question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
     #: "show me where the graph view is on screen" names the tool that takes the person there, not a find
@@ -232,6 +304,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if not as_of and (tabled := table_events(session, typed, history, now, note_open=note_open, ask=ask)) is not None:
+        return tabled
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
     #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
     if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
@@ -253,10 +327,10 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
 
 
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
-           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "") -> list[dict] | None:
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "", as_of: bool = False) -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
-    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask)) is not None:
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask, as_of=as_of)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)
     if any(item["kind"] != "note" for item in opened):

@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, questions, realise
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry.manager_text import PICTURE, unpictured
 
@@ -116,8 +117,9 @@ def _due(session: Session, now: datetime) -> list[dict]:
               #: What each counted part opens: the first of them, in its list (L-general-3326).
               "opens": [first[0].id for first in (
                   [r for r in rows if due_summary.day_of(r, now) == now.date()], [r for r in rows if (due_summary.day_of(r, now) or now.date()) < now.date()]) if first]}]
-    lines.extend({"part": "due", "kind": "quote", "quote": _cut(row.text), "source": {"reminder_id": row.id},
-                  "text": f"“{_cut(row.text)}”"} for row in rows[:QUOTES])
+    texts = reminder_texts(session, rows)
+    lines.extend({"part": "due", "kind": "quote", "quote": _cut(texts[row.id]), "source": {"reminder_id": row.id},
+                  "text": f"“{_cut(texts[row.id])}”"} for row in rows[:QUOTES])
     return lines
 
 
@@ -259,4 +261,4 @@ def _empty(session: Session, now: datetime) -> str:
     if row is None:
         return "Nothing is due and nothing changed since yesterday."
     day = due_summary.wall(row.due_at, now)
-    return f"Nothing is due today. Next up: {_cut(row.text)}, {day:%A} {realise.day_and_month(day)}."
+    return f"Nothing is due today. Next up: {_cut(reminder_texts(session, [row])[row.id])}, {day:%A} {realise.day_and_month(day)}."

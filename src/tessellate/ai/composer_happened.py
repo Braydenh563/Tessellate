@@ -168,7 +168,8 @@ def _ticked(text: str) -> str:
 def happened(notes: list[dict], done: list[str], said: str) -> str:
     """"This week: Dana asked for a plan by 20 December and you decided to hire
     a contractor for testing; launch moves to 15 January. You ticked off Pay
-    rent." for the period `said` names, or "" when nothing in it says so."""
+    rent." for the period `said` names, or "" when nothing in it says so.
+    `done` holds the reminders whose words may be shown (`reminder_private.sayable`)."""
     told = "; ".join(clause for _, clause in _account(notes, done))
     #: `said` is "" under a heading that has named the period already.
     opening = f"{said[:1].upper()}{said[1:]}: {told}" if said else f"{told[:1].upper()}{told[1:]}"

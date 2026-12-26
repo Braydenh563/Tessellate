@@ -167,12 +167,17 @@ def _read(text: str, dimension: str = "money") -> list:
     return found or (recognise.bare_money(text) if dimension == "money" else [])
 
 
-def _clause_items(view, sentence, refunds: bool, dimension: str = "money") -> list[Item]:  # noqa: ANN001
+#: What is still to pay is part of what a bill comes to ("deposit £60, balance £140"), though it is not spent yet.
+_OF_THE_BILL = lazy_compile(r"\b(?:due|balance|unpaid|quoted)\b", re.I)
+
+
+def _clause_items(view, sentence, refunds: bool, dimension: str = "money", billed: bool = False) -> list[Item]:  # noqa: ANN001
     found: list[Item] = []
     last = ""
     for clause in re.split(r"[;,.](?!\d)|\band\b", sentence.text):
         said = _read(clause, dimension)
-        if not said or bool(_REFUND.search(clause)) != refunds or (not refunds and (_NOT_SPENT if dimension == "money" else _NOT_DONE).search(clause)):
+        told = _OF_THE_BILL.sub(" ", clause) if billed else clause
+        if not said or bool(_REFUND.search(clause)) != refunds or (not refunds and (_NOT_SPENT if dimension == "money" else _NOT_DONE).search(told)):
             continue
         #: "Discounted from $150 to $68": what was paid is where the price went.
         pick = said[-1] if len(said) > 1 and _moved(clause, said) else said[0]

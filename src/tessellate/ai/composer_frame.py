@@ -569,6 +569,13 @@ def short_name(note: dict, lower=_lower) -> str:  # noqa: ANN001
     return name_of(note)
 
 
+def stopped_title(note: dict) -> str:
+    """A first sentence that stops before the note's end is its name ("Marcus Lee, chair of the garden committee"), else ""."""
+    content, title = " ".join(str(note.get("content") or "").split()), note_title(note)
+    stops = bool(title) and content.startswith(title) and content[len(title):len(title) + 2] in {". ", "! ", "? "}
+    return title if stops and not title.endswith("…") else ""
+
+
 def _first_line(content: str) -> str:
     """The note's first line, plain, without a heading's marks or a closing emoticon."""
     first = _plain(content.splitlines()[0]).rstrip(".") if content else ""
