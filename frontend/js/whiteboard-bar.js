@@ -36,6 +36,12 @@
       if (!wanted.has(el)) marked.delete(el);
     }
     window.wbPaintCommentMarks?.selected?.();
+    //: A finger has no hover, so the chosen topic's parent is marked and its fold control shows too (L-mindmap-6400).
+    const parent = lone?.classList.contains("wb-map-node") && wbMapIndex().byId.get(wbSelectedItem.id)?.parent_id;
+    const above = parent ? wbItemElement("object", parent) : null;
+    if (wbApplySelectionHighlight.above !== above) wbApplySelectionHighlight.above?.classList.remove("wb-map-chosen-parent");
+    above?.classList.add("wb-map-chosen-parent");
+    wbApplySelectionHighlight.above = above;
     // A sketch's resize handles have nowhere else to live between renders (a card/object has
     // 8 handle children of its own), recomputed here for a fresh selection or a finished move.
     // One item only: a multi-selection draws its own group box (`wbMultiSelectionEntries`).

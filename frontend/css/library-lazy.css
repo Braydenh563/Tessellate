@@ -15858,6 +15858,11 @@ textarea.field-lines,
     z-index: -2;
   }
 }
+@media (pointer: coarse) {
+  .wb-map-node[data-look="calm"].wb-map-chosen-parent > .wb-map-collapse {
+    visibility: visible;
+  }
+}
 .wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
   display: none;
 }
