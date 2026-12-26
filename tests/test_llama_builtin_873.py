@@ -129,13 +129,13 @@ def test_wiring_and_provider_route(ai_client, monkeypatch):
 
 
 def test_packages_rows_and_bundle():
-    engine, model = (extras.EXTRAS_BY_ID[i] for i in extras.LOCALLLM_IDS)
+    engine, model = (extras.EXTRAS_BY_ID[i] for i in extras.BUNDLES_BY_ID["builtinmodel"].extras)
     assert not engine.unavailable
     assert model.kind == "download" and model.version == extras_model.LOCAL_MODEL_VERSION
     (download,) = model.downloads
     assert "/resolve/9217f5db" in download.url and download.size == 491400032
     assert download.members == (("", extras_model.LOCAL_MODEL_FILE),)
-    assert extras.BUNDLES_BY_ID["builtinmodel"].extras == extras.LOCALLLM_IDS
+    assert (engine.id, model.id) == ("localllm", "localmodel")
 
 
 def test_settings_offers_built_in():

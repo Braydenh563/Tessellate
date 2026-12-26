@@ -306,4 +306,4 @@ def reset_for_tests() -> None:
 
 
 #: A reinstall or removal of the engine or the model replaces a file the runner holds open.
-extras.on_release(extras.LOCALLLM_IDS, stop)
+extras.on_release(extras.BUNDLES_BY_ID["builtinmodel"].extras, stop)
