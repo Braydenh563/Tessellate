@@ -405,10 +405,12 @@
   z-index: var(--layer-stuck);
 }
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
-  --glass-filter-float: blur(max(var(--glass-blur), 16px));
-  border-radius: 0;
   background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.94) * 100%), transparent);
   backdrop-filter: var(--glass-filter-float);
+}
+:where(:root:not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+  --glass-filter-float: blur(max(var(--glass-blur), 16px));
+  border-radius: 0;
 }
 #appearance-panel .stacked-label > .setting-reset {
   margin-inline-start: var(--space-2);
