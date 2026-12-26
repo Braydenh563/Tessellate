@@ -94,6 +94,8 @@ with its owner named in the entry.
     **The owner, ~11:47Z:** "oh yeah I give you permission to delete all old branches too" (373 of 437 are fully landed by GitHub's
     own comparison; the session's git access refuses the delete, so the owner has a script; 29 older ones hold commits that are not
     here and are read first).
+    **The owner, ~11:55Z:** "also keep removing slop code and optimising" (beside the open rows, not after them: hub B keeps a
+    worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
