@@ -716,15 +716,8 @@
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300, pressAt: performance.now(), lightAfter: 30000, light: false };
   const ATLAS_REST_MOVE_MS = 100;
-  //: **"Always alive" dozes** (L-general-3500: 760 to 889 ms/s of main thread on the Graph at 4x, 87 still): 30 s with no
-  //: input at all (`rest.input`: a far mouse and any key count here) and the morph is held and the planets, rings,
-  //: nebula, hair and hem stop, as on a slow machine; the CSS sway and breath, the blink and the looks go on.
-  //: Paused, never reset, so it comes back without a jump.
-  atlasTailCalm.rest.input = atlasTailCalm.rest.at;
-  atlasTailCalm.rest.dozeAfter = 30000;
-  atlasTailCalm.rest.dozed = new Set();
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
   //: +24) always rests, "mains" (opt-in) rests on battery, "always" never rests. Read once a second; a machine that cannot say (`getBattery`)
@@ -751,7 +744,25 @@
         }, () => {});
       }
     }
-    return r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    r.kept = r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    return r.kept || r.left();
+  };
+  //: **Left alone for thirty seconds, an "always" or "mains" figure moves in a lighter way** (L-general-3500, decided 2026-12-26):
+  //: its hundred loops are held as under "still", and the whole figure breathes and sways as one picture (`data-atlas-light`,
+  //: atlas-lazy.css), which the compositor moves with no restyle; it still blinks. A press, a key, a wheel or a touch anywhere
+  //: in the app is "in use", typing far from it too, so its clock is its own (`rest.at` counts only what is near the figure).
+  atlasTailCalm.rest.left = () => performance.now() - atlasTailCalm.rest.pressAt > atlasTailCalm.rest.lightAfter;
+  atlasTailCalm.rest.pressed = (type) => {
+    if (type === "pointermove") return;
+    const r = atlasTailCalm.rest;
+    r.pressAt = performance.now();
+    if (r.light) r.idle();
+  };
+  atlasTailCalm.rest.lighten = (box, on) => {
+    const r = atlasTailCalm.rest;
+    if (r.light === on) return;
+    r.light = on;
+    box.closest("#nm-buddy, #desk-pet")?.toggleAttribute?.("data-atlas-light", on);
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, no act (carried, `nmb-poofing`, is none), 2 s from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
@@ -815,7 +826,7 @@
     const acts = r.acts;
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
-    atlasTailCalm.dozeLook?.(box, resting);
+    r.lighten?.(box, resting && !r.kept);
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
       //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
@@ -864,6 +875,8 @@
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
       const r = atlasTailCalm.rest;
+      //: Back at the app: the light motion ends, at the first idle moment after what the press does.
+      r.pressed(type);
       if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
@@ -893,44 +906,6 @@
       else atlasTailCalm.rest.idle();
     }, { passive: true, capture: true });
   }
-  //: A dozing figure's ring loops are set aside, so the tail's beat cannot play them back.
-  atlasTailCalm.doze = (box, host, on) => {
-    if (!on === !box.atlasDozing) return;
-    //: The host is kept: a box swapped out while dozing has no `closest` left to find it by.
-    if (on) {
-      box.atlasHost = host;
-      host.setAttribute("data-atlas-idle", "");
-      box.atlasSetAside = box.atlasLoops || [];
-      box.atlasLoops = [];
-      for (const a of box.atlasSetAside) a.pause();
-    } else {
-      box.atlasHost?.removeAttribute("data-atlas-idle");
-      for (const a of box.atlasSetAside || []) a.play();
-      box.atlasLoops = [...(box.atlasSetAside || []), ...(box.atlasLoops || [])];
-      box.atlasSetAside = null;
-    }
-    box.atlasDozing = on;
-  };
-  //: Whether this figure should doze now; asked at each of the rest's syncs.
-  atlasTailCalm.dozeLook = (box, resting) => {
-    const r = atlasTailCalm.rest;
-    const figure = box.closest("#nm-buddy, #desk-pet");
-    if (!figure) return;
-    const dozing = !resting && r.mode === "always" && performance.now() - r.input > r.dozeAfter && !/\bnmb-(walking|think|music|reading|dodge|stir|fitting)/.test(figure.className) && !atlasTailCalm.busyAct(figure.className);
-    atlasTailCalm.doze(box, figure, dozing);
-    if (dozing) r.dozed?.add(box);
-    else r.dozed?.delete(box);
-  };
-  //: Any input at all ends every doze in its own event, a far mouse and a plain key included.
-  atlasTailCalm.rouse = () => {
-    const r = atlasTailCalm.rest;
-    r.input = performance.now();
-    if (!r.dozed?.size) return;
-    for (const box of r.dozed) atlasTailCalm.doze(box, box.closest("#nm-buddy, #desk-pet"), false);
-    r.dozed.clear();
-    r.wake.forEach((fn) => fn());
-  };
-  if (typeof document.addEventListener === "function") ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"].forEach((type) => document.addEventListener(type, atlasTailCalm.rouse, { passive: true, capture: true }));
   //: **Held while the page scrolls** (L-ui-modernisation-202): every scroll frame restyled the figure's running loops
   //: (companioncpu.js: 10 to 11 ms a wheel step more with Atlas shown). A wheel or a touch drag pauses every loop that
   //: never ends (`pause()`: each keeps its phase, so nothing jumps) and the morph draws nothing. After `quiet` ms

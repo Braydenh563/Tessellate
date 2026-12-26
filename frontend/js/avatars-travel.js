@@ -503,6 +503,7 @@
       if (gait) buddy.dataset.gait = gait;
       else delete buddy.dataset.gait;
     }
+    nmb.step?.(buddy);
     return gait;
   }
   function nameMarkBuddyFlies(buddy) {

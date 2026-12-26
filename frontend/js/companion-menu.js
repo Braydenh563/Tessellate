@@ -9,6 +9,7 @@
 (() => {
   lazyScript("/css/companion-travel-lazy.css");
   lazyScript("/js/companion-travel.js");
+  lazyScript("/js/companion-rides.js");
 
   //: **The large view.** A click on a face that is not part of a control
   //: opens it big, animated, with what it was read as, so the joke can be
@@ -180,8 +181,10 @@
   //: sleeping companion wakes for it first. One chip row, the interactive
   //: chip recipe (DESIGN.md), labelled for a screen reader as a group.
   const NM_VIEWER_ACTS = [
-    ["wave", "Wave"], ["cheer", "Cheer"], ["hop", "Hop"], ["stretch", "Stretch"], ["shrug", "Shrug"], ["wiggle", "Wiggle"],
+    ["wave", "Wave"], ["cheer", "Cheer"], ["hop", "Hop"], ["stretch", "Stretch"], ["shrug", "Shrug"], ["wiggle", "Wiggle"], ["trick", ""],
     ["juggle", "Juggle stars"], ["map", "Read its map"], ["meditate", "Meditate"],
+    //: A generated companion's doings (avatars-doings.js): offered once they have loaded, and not for Atlas.
+    ["tea", "Make tea", true], ["sketch", "Sketch", true], ["bubbles", "Blow bubbles", true], ["dance", "Dance", true],
   ];
   function nameMarkViewerActs(buddy) {
     const row = document.createElement("div");
@@ -189,9 +192,12 @@
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", "Ask it to");
     const atlas = nameMarkBuddyHasAtlas(buddy);
-    for (const [act, label] of NM_VIEWER_ACTS) {
+    for (const [act, said, ownOnly] of NM_VIEWER_ACTS) {
       const spec = NAME_MARK_BUDDY_ACTS[act];
-      if (!spec || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
+      if (!spec || (ownOnly && (atlas || !nmb.doings)) || !spec.poses.includes(nmb.pose) || (spec.atlas && !spec.plain && !atlas) || (spec.generated && atlas)) continue;
+      //: Its own trick goes by its own name ("Call lightning"), once the file that knows it is here.
+      if (act === "trick" && !nmb.micro) continue;
+      const label = said || nmb.micro.trickOf(nmb.reading).name;
       row.appendChild(chip(label, "nm-viewer-act", () => {
         //: Asked for an act, Atlas opens its eyes for it, in 0.6s. Its face dozes on its own mood (atlas.js), which the
         //: body's sleep does not cover, so a drowsy Atlas waved and cheered with its eyes shut (the owner, 2026-11-04).
@@ -255,6 +261,7 @@
     const items = [
       { group: "say", label: "ph:hand-waving Say hello", run: () => face.click() },
       { group: "say", label: "ph:arrows-out Enlarge", run: () => openNameMarkViewer(buddy.dataset.seed || "", { visit: true }) },
+      ...(nmb.rides?.menu() || []),
       //: **Pinned means pinned** (INBOX 426 l, the owner: "when I press the
       //: option to stay in the same spot across pages ... it still moves"):
       //: the place on screen and the pose are kept, and nothing but you moves
@@ -781,6 +788,24 @@
     window.addEventListener("fullscreenchange", () => document.fullscreenElement || nameMarkBuddyReact("fullscreen_app"), true);
   })();
 
+
+  //: **The generated companions' own doings** (L-general-8500): their props, sheet and table come a while after one is out
+  //: (avatars-doings.js), not from a pick, which Calm stops making once you are away; each pick after asks which of them
+  //: this figure can do.
+  function companionDoingsWake() {
+    const buddy = document.getElementById("nm-buddy");
+    if (!buddy || buddy.hasAttribute("data-atlas-figure")) return;
+    if (nmb.doings) return nmb.doings.suit(buddy);
+    nmb.doingsWait ||= setTimeout(() => {
+      nmb.doingsWait = 0;
+      if (!document.querySelector("#nm-buddy:not([data-atlas-figure])")) return;
+      lazyScript("/css/companion-doings-lazy.css");
+      lazyScript("/js/avatars-doings.js");
+    }, NMB_DOINGS_IDLE_MS);
+  }
+  const NMB_DOINGS_IDLE_MS = 12000;
+  nmb.doingsWake = companionDoingsWake;
+  companionDoingsWake();
 
   //: **The companion's mind** (B87c and B88c, the owner, 2026-10-17: "the
   //: companion needs a lot of improvements in behaviour, actions and lifelike

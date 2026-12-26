@@ -70,10 +70,31 @@ class AvatarStyle(BaseModel):
     # "feminine" or "masculine" chooses the look your face is drawn with;
     # empty leaves it to the name and to Appearance, Face looks.
     look: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    # The wider wardrobe (L-general-8500): what it is, a whole costume, and a
+    # part or a colour each; "set" is "fresh" once Shuffle dresses the rest.
+    kind: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    coat: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    costume: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    build: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    eyetone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    beard: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    marks: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    ears: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    neck: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    back: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    sleeves: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottoms: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    shoes: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    outfittone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    bottomtone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    hattone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    extratone: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
+    set: str = Field(default="", max_length=20, pattern=r"^[a-z]*$")
 
-    @field_validator("hand", "mood", "hair", "outfit", "hat", "eyewear", "skin", "hairtone", "look")
+    @field_validator("*", mode="after")
     @classmethod
-    def _not_retired(cls, value: str, info) -> str:
+    def _not_retired(cls, value: str | int, info) -> str | int:
         """A part taken out of the drawing is left to the name, not kept."""
         return "" if value in RETIRED_AVATAR_PARTS.get(info.field_name, ()) else value
 
@@ -86,6 +107,10 @@ class AvatarStyle(BaseModel):
 #: what has been retired, and drops it both ways: on save (the validator
 #: above) and on read (`_clean_avatar_style`), for a style saved before.
 RETIRED_AVATAR_PARTS: dict[str, frozenset[str]] = {"hand": frozenset({"middlefinger"})}
+
+
+#: The parts of the wider wardrobe. A style names some twenty of them, nearly always one or two, so an empty one is not sent.
+_NEW_AVATAR_PARTS = frozenset(list(AvatarStyle.model_fields)[list(AvatarStyle.model_fields).index("kind") :])
 
 
 def _clean_avatar_style(raw: object) -> dict:
@@ -102,7 +127,7 @@ def _clean_avatar_style(raw: object) -> dict:
             value = getattr(AvatarStyle(**{name: raw[name]}), name)
         except ValueError:
             continue
-        if value == "" and raw[name] != "":
+        if value == "" and (raw[name] != "" or name in _NEW_AVATAR_PARTS):
             continue
         clean[name] = value
     return clean

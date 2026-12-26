@@ -27,6 +27,9 @@
     ...((opts.skill || opts.displayText) && { skipPlanMode: true }),
   });
   const followsAPage = (opts) => !opts.modelText && chatWeb.lastUrl;
+  //: A message that opens with thanks: Atlas's grateful moment (`atlasOn`).
+  const CHAT_THANKS = /^\W*(?:many thanks|thanks|thank (?:you|u)|thx|cheers)\b/i;
+
   async function chatSendTurn(preset, opts = {}) {
     const input = $("chat-input");
     const status = $("chat-status");
@@ -58,6 +61,7 @@
     }
     await chatSendTurn.stage.persist(t);
     chatSendTurn.stage.afterAnswer(t);
+    if (CHAT_THANKS.test(question)) window.atlasOn?.("thanked");
   }
 
 

@@ -1,0 +1,133 @@
+// companion-studio.js: the top of the avatar builder: the figure as it is, a box to describe it in, and the costumes to try on (L-general-8500)
+// Your look (Profile) and your own companion (Appearance) share it; the part pickers below it are companion-settings.js.
+(() => {
+  const SHELVES = [
+    ["Stories and screens", "wizardpupil", "snowqueen"], ["Myths and legends", "zeus", "genielamp"], ["Every day", "astronaut", "rockstar"],
+  ];
+  const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text || "" });
+
+  function figure(seed, size, style) {
+    return AvatarKit.nameMarkTryOn(style, () => {
+      const svg = AvatarKit.drawCharacter(seed || "You", size, "figure");
+      svg.classList.add("nm-figure", "look-figure");
+      svg.setAttribute("aria-hidden", "true");
+      svg.querySelector("title")?.remove();
+      return svg;
+    });
+  }
+
+  //: One tile per costume, on you: drawn when the fold is first opened, and again only when what is under the costume changed.
+  function paintShelves(shelves, { seed, read, write }) {
+    const { costume, ...under } = read();
+    const key = JSON.stringify([seed(), under]);
+    if (shelves.dataset.drawn !== key) {
+      shelves.dataset.drawn = key;
+      const all = Object.keys(AvatarKit.NM_COSTUMES);
+      const held = shelves.contains(document.activeElement) ? document.activeElement.dataset.costume : "";
+      shelves.replaceChildren();
+      for (const [name, first, last] of SHELVES) {
+        const shelf = el("div", "look-costumes");
+        shelf.setAttribute("role", "group");
+        shelf.setAttribute("aria-label", name);
+        for (const value of all.slice(all.indexOf(first), all.indexOf(last) + 1)) {
+          const tile = el("button", "look-costume-tile");
+          tile.type = "button";
+          tile.dataset.costume = value;
+          tile.append(figure(seed(), 56, AvatarKit.nameMarkPutOn(under, { costume: value })), el("span", "", AvatarKit.nmTitle(value)));
+          tile.addEventListener("click", () => {
+            const style = read();
+            write(AvatarKit.nameMarkPutOn(style, { costume: style.costume === value ? "none" : value }));
+          });
+          shelf.append(tile);
+        }
+        shelves.append(el("h4", "profile-look-group", name), shelf);
+      }
+      //: The one just pressed changed what is under the costumes, so it is a new tile: the keyboard stays on it.
+      if (held) shelves.querySelector(`[data-costume="${held}"]`)?.focus({ preventScroll: true });
+    }
+    for (const tile of shelves.querySelectorAll(".look-costume-tile")) tile.setAttribute("aria-pressed", String(tile.dataset.costume === costume));
+  }
+
+  //: What the words became, or that they became nothing: said under the box, and to a screen reader.
+  function describe(input, note, { read, write, seed }) {
+    const { style, said, whole } = AvatarKit.nameMarkFromWords(input.value);
+    //: A colour with no thing named ("make him blue"): a creature's own, or a person's clothes.
+    if (whole) style[AvatarKit.nameMarkTryOn({ ...read(), ...style }, () => nameMood(seed() || "You")).animal ? "coat" : "outfittone"] = whole;
+    if (!Object.keys(style).length) {
+      note.textContent = input.value.trim() ? "None of those words is a part yet. Try a costume, an animal, or clothes and colours." : "Type what it should look like first.";
+      input.focus();
+      return;
+    }
+    write(AvatarKit.nameMarkPutOn(read(), style));
+    note.textContent = said.length ? `Drawn: ${said.join(", ")}.` : "Drawn.";
+  }
+
+  //: **Undo**, a step at a time, for everything the studio and its Shuffle change (each is saved at once). A step holds only the parts it
+  //: changed, as they were, so a part picked by hand since is left alone.
+  function withUndo({ read, write, ...one }, button, note) {
+    const steps = [];
+    const show = () => button.classList.toggle("hidden", !steps.length);
+    const keep = (style) => {
+      const before = read();
+      const changed = [...new Set([...Object.keys(before), ...Object.keys(style)])].filter((part) => (before[part] || "") !== (style[part] || ""));
+      if (changed.length) steps.push(Object.fromEntries(changed.map((part) => [part, before[part]])));
+      show();
+      note.textContent = "";
+      write(style);
+    };
+    const undo = () => {
+      const style = { ...read(), ...steps.pop() };
+      for (const part of Object.keys(style)) if (!style[part]) delete style[part];
+      show();
+      write(style);
+    };
+    show();
+    return { ...one, read, write: keep, undo };
+  }
+
+  const synced = [];
+  //: Returns the style's own `write`, with Undo, for the Shuffle and Start over beside it.
+  function nameMarkStudio(host, plain) {
+    if (!host || host.childElementCount) return plain;
+    const back = Object.assign(el("button", "ghost", "Undo"), { type: "button" });
+    const note = el("p", "muted look-note");
+    note.setAttribute("role", "status");
+    const one = withUndo(plain, back, note);
+    const stage = el("div", "look-stage");
+    const form = el("form", "look-describe");
+    const id = `${host.id}-words`;
+    const label = Object.assign(el("label", "stacked-label", one.who === "you" ? "Describe yourself" : "Describe it"), { htmlFor: id });
+    const row = el("div", "row field-row");
+    const input = Object.assign(el("input", ""), { id, type: "text", maxLength: 400, placeholder: "A fox samurai with a lantern", autocomplete: "off" });
+    const go = Object.assign(el("button", "ghost", "Draw"), { type: "submit" });
+    row.append(input, go, back);
+    form.append(label, row, note);
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      describe(input, note, one);
+    });
+    back.addEventListener("click", () => {
+      one.undo();
+      note.textContent = "Undone.";
+      if (back.classList.contains("hidden")) input.focus();
+    });
+    const fold = el("details", "settings-fold look-costume-fold");
+    const shelves = el("div", "look-shelves");
+    fold.append(el("summary", "", "Costumes"), shelves);
+    fold.addEventListener("toggle", () => fold.open && paintShelves(shelves, one));
+    const top = el("div", "look-top");
+    top.append(stage, form);
+    host.append(top, fold);
+    synced.push(() => {
+      if (!host.isConnected) return;
+      const key = JSON.stringify([one.seed(), one.read()]);
+      if (stage.dataset.drawn === key) return;
+      stage.dataset.drawn = key;
+      stage.replaceChildren(figure(one.seed(), 112, one.read()));
+      if (fold.open) paintShelves(shelves, one);
+    });
+    return one;
+  }
+  nameMarkStudio.sync = () => synced.forEach((run) => run());
+  Object.assign(AvatarKit, { nameMarkStudio });
+})();

@@ -41,6 +41,26 @@
     };
   }
 
+  //: **No message on show is covered, nor what it carries** (L-general-8510, the owner's picture: Atlas over the end of a
+  //: sent message, its small picture and its "..." menu; INBOX 443 kept only the latest clear). Each bubble, its line of time
+  //: and picture, and the sources beside them, cut to the pane they scroll in, so one scrolled out of sight blocks nothing.
+  //: Five pixels wider at the sides than drawn: the hair and the ribbon sway that far out of its shape.
+  const NMB_CHAT_WORDS = "#chat-messages .msg, #chat-messages .msg-meta, #tab-chat .chat-source-card";
+  function nameMarkBuddyChatBoxes(words = NMB_CHAT_WORDS) {
+    const pane = nameMarkBuddyShown(document.getElementById("chat-messages"));
+    if (!pane) return [];
+    const boxes = [];
+    for (const el of document.querySelectorAll(words)) {
+      const box = nameMarkBuddyShown(el);
+      if (!box) continue;
+      const inside = el.closest("#chat-messages");
+      const top = inside ? Math.max(box.top, pane.top) : box.top;
+      const bottom = inside ? Math.min(box.bottom, pane.bottom) : box.bottom;
+      if (bottom > top) boxes.push({ left: box.left - 5, right: box.right + 5, top, bottom });
+    }
+    return boxes;
+  }
+
   //: Every box it must stay clear of, measured once per placement: the tab's
   //: own controls, the chrome's, and whatever floats over the page. Inside
   //: `nameMarkBuddyMeasureOnce`, measured the first time only.
@@ -55,12 +75,10 @@
     boxes.push(...nameMarkBuddyControlBoxes(tab), ...nameMarkBuddyAttention());
     for (const root of nameMarkBuddyFloaters()) nameMarkBuddyControlsIn(root, boxes);
     //: **The chat's latest message is never covered** (INBOX 443): it is
-    //: what the reader is reading, an answer still being written included.
-    //: The words check alone let its legs hang over the bubble's empty edge.
+    //: what the reader is reading, an answer still being written included, so
+    //: it is read live; the others are kept with the controls (`nameMarkBuddyChatBoxes`).
     if (tab === "chat") {
-      const msgs = document.querySelectorAll("#chat-messages .msg");
-      const last = msgs.length ? nameMarkBuddyShown(msgs[msgs.length - 1]) : null;
-      if (last) boxes.push(last);
+      boxes.push(...nameMarkBuddyChatBoxes("#chat-messages .msg:last-of-type"));
       //: **Nor the composer below its top edge** (lane CB, the owner: it sat on
       //: the bottom bar with its body over the composer's strip, in the gap
       //: between controls, so no control box saw it). The top 24px stay free:
@@ -98,6 +116,7 @@
     if (nmb.covers?.tab === tab && performance.now() - nmb.covers.at < NMB_COVERS_MAX_MS) return nmb.covers.boxes;
     const boxes = [];
     for (const id of [`tab-${tab}`, "top-bar", "status-bar", "phone-tab-dock"]) nameMarkBuddyControlsIn(document.getElementById(id), boxes);
+    if (tab === "chat") boxes.push(...nameMarkBuddyChatBoxes());
     nmb.covers = { tab, boxes, at: performance.now() };
     return boxes;
   }

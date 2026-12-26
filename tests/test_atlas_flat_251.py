@@ -79,7 +79,8 @@ def _run(body: str) -> dict:
     passing = _block(LIFE, "atlasTailCalm.pass = () => {", "//: Typing in a field is not the companion's business")
     wake = _block(LIFE, 'for (const type of typeof document.addEventListener === "function" ? ["pointermove"', "//: **Held while the page scrolls**")
     hold = _block(LIFE, "atlasTailCalm.scroll = {", "//: End of the scroll hold.")
-    code = HARNESS + move_ms + rest_quiet + passing + wake + hold + body
+    pressed = _block(LIFE, "atlasTailCalm.rest.pressed = ", "atlasTailCalm.rest.lighten = ")
+    code = HARNESS + move_ms + pressed + rest_quiet + passing + wake + hold + body
     run = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr[-1500:]
     return json.loads(run.stdout)
