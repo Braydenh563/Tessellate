@@ -42,3 +42,11 @@ def test_a_phones_sheet_has_cancel_and_done_and_back_closes_it_alone():
     assert "if (window.ColourPicker?.tookBack()) return true;" in hook
     css = (JS.parent / "css" / "colour-picker-lazy.css").read_text(encoding="utf-8")
     assert ".action-menu.colour-picker[popover]:not(#_)" in css and "max-height: 62dvh" in css
+
+
+def test_a_look_without_its_rules_keeps_the_one_showing():
+    """Behaviour: ui-sweeps/colourlook.js (own palette arriving from the notebook painted a default frame)."""
+    apply = (JS / "ai-tools.js").read_text(encoding="utf-8")
+    apply = apply[apply.index("function applyPalette") :]
+    apply = apply[: apply.index("\n}\n")]
+    assert "LOOK.show(" in apply and "dataset.palette" not in apply

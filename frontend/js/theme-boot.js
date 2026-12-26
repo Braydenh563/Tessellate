@@ -99,9 +99,21 @@ const LOOK = {
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
   },
-  //: The rules of a palette that is not boot CSS: the lazy sheet's, or your own made from its seed. Kept for the
-  //: next first paint (`wear`) and worn now.
-  async fetch(id) {
+  //: The attribute and the rules together.
+  put(id, css) {
+    const root = document.documentElement.dataset;
+    if (id !== "default") root.palette = id;
+    else delete root.palette;
+    LOOK.wear(id, css);
+  },
+  //: A look from `applyPalette`: one whose rules are not kept yet leaves the look showing until they are here
+  //: (never a frame of `data-palette` with nothing behind it). Then the rules of a palette that is not boot CSS, the
+  //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
+  async show(id) {
+    LOOK.wanted = id;
+    const kept = prefs.get("lookCss", "");
+    if (!LOOK.lazy.test(id)) return LOOK.put(id, kept);
+    if (kept.includes(`="${id}"]`)) LOOK.put(id, kept);
     let css = "";
     if (id === "own") {
       await ensureModule("ownPalette");
@@ -111,9 +123,9 @@ const LOOK = {
       css = await LOOK.text;
       if (!css) LOOK.text = null;
     }
-    if (!css || document.documentElement.dataset.palette !== id) return;
+    if (!css || LOOK.wanted !== id) return;
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
-    LOOK.wear(id, css);
+    LOOK.put(id, css);
     if (bgArtOn()) startBgArt();
   },
 };
