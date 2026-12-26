@@ -1301,7 +1301,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "timer", "calculator", "currency-rates", "count-words", "insert-template",
     )),
     ("Look and feel", (
-        "appearance", "appearance-panel", "themes", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
+        "appearance", "appearance-panel", "themes", "colour-picker", "simple-mode", "accessibility", "movable-panels", "performance", "background-art",
         "statusbar", "companion", "companion-travel", "companion-remarks", "companion-habits", "companion-activities", "companion-throw", "screensaver", "screensaver-savers", "atlas-look", "faces",
     )),
     ("Models and the AI", (
@@ -1541,6 +1541,26 @@ TOPIC_META["slash-commands-make"] = {"title": "Commands that make things", "path
 TOPIC_META["patterns"] = {"title": "Patterns", "path": "The dashboard's line under the greeting, and Notes, Tidy"}
 
 
+#: L-ui-modernisation-8501: the one colour picker (colour-picker.js). Its own topic: Appearance's is at its length.
+MORE_TOPICS.append({
+    "id": "colour-picker",
+    "keywords": (
+        "choose a colour", "pick a colour", "custom colour", "any colour", "hex code", "rgb", "recent colours", "eyedropper", "from screen",
+        "hard to read", "contrast", "more colours", "colour picker",
+    ),
+    "body": (
+        "Every colour field opens one picker.\n"
+        "## In the picker\n"
+        "- Colours are the app's own swatches and Recent your last eight. Custom takes any colour by eye, hex or RGB.\n"
+        "- From screen takes a colour you can see, where the browser has a screen dropper.\n"
+        "- It says when words or a mark would be hard to read, and offers the nearest shade that reads.\n"
+        "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
+        "## In lists of swatches\n"
+        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+    ),
+    "badge": {"label": "Appearance", "section": "appearance"},
+})
+TOPIC_META["colour-picker"] = {"title": "Choosing a colour", "path": "Any colour field, or More colours in a row of swatches"}
 #: INBOX 1352: the quick sketch pad rebuilt as a paint pad (sketch-pad.js).
 MORE_TOPICS.append({
     "id": "quick-sketch",

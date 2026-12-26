@@ -38,24 +38,6 @@
     return /^[0-9a-f]{6}$/.test(typed) ? `#${typed}` : null;
   }
 
-  //: Hue 0 to 360, saturation and brightness 0 to 1: the three the picker's area and slider are.
-  function toHsv(colour) {
-    const [r, g, b] = rgb(colour).map((v) => v / 255);
-    const max = Math.max(r, g, b);
-    const span = max - Math.min(r, g, b);
-    let hue = 0;
-    if (span) hue = max === r ? ((g - b) / span + 6) % 6 : max === g ? (b - r) / span + 2 : (r - g) / span + 4;
-    return { h: hue * 60, s: max ? span / max : 0, v: max };
-  }
-
-  function fromHsv({ h, s, v }) {
-    const at = (n) => {
-      const k = (n + h / 60) % 6;
-      return 255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)));
-    };
-    return hex(at(5), at(3), at(1));
-  }
-
   //: Relative luminance of a `#rrggbb` or `rgb(...)` string, 0 to 1.
   function luma(colour) {
     const text = String(colour).trim();
@@ -81,7 +63,7 @@
     return [...kept, ...Array(PLACES - kept.length).fill(null)];
   }
 
-  parts.tint = { PLACES, PALETTE, hex, rgb, read, toHsv, fromHsv, luma, placed, restored };
+  parts.tint = { PLACES, PALETTE, hex, rgb, read, luma, placed, restored };
 
   // --- On the page --------------------------------------------------------------------------
 
@@ -90,7 +72,6 @@
   let P = null;
   let { S, h, icon, iconButton } = {};
   const words = { ink: "Ink", fill: "Fill" };
-  let hsv = { h: 0, s: 0, v: 0 };
   let part = {};
 
   const current = () => S[S.well].toLowerCase();
@@ -113,21 +94,18 @@
   function setWell(which) {
     S.well = which;
     paint();
-    if (part.panel) sync();
   }
 
-  function set(colour, fromPicker = false) {
+  function set(colour) {
     S[S.well] = colour;
     if (S.well === "ink") P.inked(colour);
     paint();
-    if (!fromPicker && part.panel) sync();
   }
 
   function swap() {
     [S.ink, S.fill] = [S.fill, S.ink];
     P.inked(S.ink);
     paint();
-    if (part.panel) sync();
   }
 
   // The palette and Yours
@@ -146,7 +124,7 @@
         h("span", { class: "sp-group-name", id: "sp-yours-name" }, "Yours"),
         h("span", { class: "sp-places", "data-sp": "places", onkeydown: placeKey, oncontextmenu: placeMenu })));
     return h("div", { class: "sp-colours", "data-sp": "colours" }, row,
-      h("button", { type: "button", class: "ghost sp-add", "data-sp": "add", title: "Add a colour of your own", "aria-label": "Add a colour of your own", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: () => P.pop.toggle(S.el.add, part.panel, part.area) },
+      h("button", { type: "button", class: "ghost sp-add", "data-sp": "add", title: "Add a colour of your own", "aria-label": "Add a colour of your own", "aria-haspopup": "dialog", "aria-expanded": "false", onclick: openPicker },
         h("span", { class: "sp-dot", "aria-hidden": "true" }, icon("plus"))));
   }
 
@@ -269,51 +247,26 @@
     ], `Colour ${colour}`, x, y, from);
   }
 
-  // The picker
+  // The picker: the app's own (colour-picker.js), with the pad's two rows under it.
 
-  function buildPicker() {
-    const area = h("div", { class: "sp-area", tabindex: "0", role: "slider", "aria-label": "Saturation and brightness", "aria-valuemin": "0", "aria-valuemax": "100", onkeydown: areaKey, onpointerdown: areaDown }, h("span", { class: "sp-area-thumb" }));
-    const hue = h("input", { type: "range", class: "sp-hue", min: "0", max: "359", "aria-label": "Hue", oninput: () => pick({ ...hsv, h: Number(hue.value) }) });
-    const code = h("input", { type: "text", class: "sp-hex", maxlength: "7", spellcheck: "false", autocomplete: "off", "aria-label": "Hex colour", oninput: typed, onkeydown: hexKey, onblur: () => sync() });
-    const keepIt = h("button", { type: "button", class: "sp-word-btn sp-keep", onclick: keepOrForget });
-    const chip = h("span", { class: "sp-dot", "aria-hidden": "true" });
-    const name = h("span", {}, "Ink colour");
-    const panel = h("div", { class: "sp-pop sp-picker", id: "sp-picker", role: "dialog", "aria-label": "Add a colour", "data-sp": "picker" },
-      h("p", { class: "sp-pop-name" }, chip, name), area, hue,
-      h("div", { class: "sp-pop-row" }, code, h("button", { type: "button", class: "ghost sp-word-btn sp-from-page", onclick: fromPage }, icon("eyedropper"), "Pick from the page")),
-      keepIt);
-    part = { panel, area, thumb: area.firstChild, hue, code, keepIt, chip, name };
-    return panel;
-  }
-
-  //: Every change shows at once in the well that is on, so the colour is judged on the page and not in the box.
-  function pick(next, from = null) {
-    hsv = next;
-    set(fromHsv(next), true);
-    show(from);
-  }
-
-  //: The picker from the state: the hue is kept through a grey, which has none of its own.
-  function sync() {
-    const next = toHsv(current());
-    hsv = next.s && next.v ? next : { h: hsv.h, s: next.v ? next.s : hsv.s, v: next.v };
-    show();
-  }
-
-  function show(from = null) {
-    const colour = current();
-    part.area.style.backgroundColor = fromHsv({ h: hsv.h, s: 1, v: 1 });
-    part.thumb.style.left = `${hsv.s * 100}%`;
-    part.thumb.style.top = `${(1 - hsv.v) * 100}%`;
-    part.thumb.style.background = part.chip.style.background = colour;
-    const [s, v] = [hsv.s, hsv.v].map((n) => Math.round(n * 100));
-    part.area.setAttribute("aria-valuenow", String(s));
-    part.area.setAttribute("aria-valuetext", `Saturation ${s}%, brightness ${v}%, ${colour}`);
-    part.hue.value = String(Math.round(hsv.h) % 360);
-    if (from !== part.code) part.code.value = colour;
-    part.code.removeAttribute("aria-invalid");
-    part.name.textContent = `${words[S.well]} colour`;
+  async function openPicker() {
+    if (!(await ensureModule("colourPicker"))) return;
+    const keepIt = h("button", { type: "button", class: "ghost small sp-keep", onclick: keepOrForget });
+    part.keepIt = keepIt;
     paintAdd();
+    const fromThePage = h("button", { type: "button", class: "ghost small sp-from-page", onclick: fromPage }, icon("eyedropper"), "Pick from the page");
+    const picker = await ColourPicker.open(S.el.add, {
+      title: `${words[S.well]} colour`,
+      value: current(),
+      //: Every change shows at once in the well that is on, so the colour is judged on the page and not in the box.
+      onInput: set,
+      onChange: set,
+      extras: { tools: [fromThePage], bottom: [keepIt] },
+    });
+    //: Enter in the hex box keeps the colour in yours too, as it always has.
+    picker?.menu.querySelector(".colour-hex input")?.addEventListener("keyup", (e) => {
+      if (e.key === "Enter" && e.target.getAttribute("aria-invalid") !== "true") add(current());
+    });
   }
 
   //: One button that says what it will do with the colour as it stands.
@@ -327,59 +280,12 @@
   function keepOrForget() {
     if (S.yours.includes(current())) forget(current());
     else add(current());
-  }
-
-  function areaTo(e) {
-    const r = part.area.getBoundingClientRect();
-    const share = (n, size) => Math.max(0, Math.min(1, n / (size || 1)));
-    pick({ h: hsv.h, s: share(e.clientX - r.left, r.width), v: 1 - share(e.clientY - r.top, r.height) });
-  }
-
-  function areaDown(e) {
-    if (e.button) return;
-    e.preventDefault();
-    part.area.focus();
-    part.area.setPointerCapture?.(e.pointerId);
-    areaTo(e);
-    const move = (ev) => areaTo(ev);
-    part.area.addEventListener("pointermove", move);
-    part.area.addEventListener("lostpointercapture", () => part.area.removeEventListener("pointermove", move), { once: true });
-  }
-
-  const AREA = { ArrowLeft: ["s", -1], ArrowRight: ["s", 1], ArrowDown: ["v", -1], ArrowUp: ["v", 1] };
-
-  function areaKey(e) {
-    if (!AREA[e.key]) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const [side, way] = AREA[e.key];
-    const step = way * (e.shiftKey ? 0.1 : 0.01);
-    pick({ ...hsv, [side]: Math.max(0, Math.min(1, hsv[side] + step)) });
-  }
-
-  function typed() {
-    const colour = read(part.code.value);
-    //: Three digits are a whole colour on the way to six: taken on Enter, not under the typing.
-    if (colour && part.code.value.replace("#", "").trim().length === 6) pick(toHsv(colour), part.code);
-    else part.code.setAttribute("aria-invalid", String(!/^#?[0-9a-f]{0,6}$/i.test(part.code.value.trim())));
-  }
-
-  function hexKey(e) {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    const colour = read(part.code.value);
-    if (!colour) {
-      part.code.setAttribute("aria-invalid", "true");
-      P.say("Type a colour as six digits, like #22c55e.");
-      return;
-    }
-    pick(toHsv(colour));
-    add(colour);
+    paintAdd();
   }
 
   //: The dropper, for this one colour: what it picks goes straight into yours.
   function fromPage() {
-    P.pop.close();
+    closeActionMenus();
     P.setTool("picker");
     S.keepPicked = true;
     P.say("Press the page where the colour is.");
@@ -395,6 +301,6 @@
   parts.colour = function sketchColour(pad) {
     P = pad;
     ({ S, h, icon, iconButton } = pad);
-    return { buildWells, buildPalette, buildStroke, buildPicker, paintYours, paint, reveal, set, setWell, swap, picked, sync };
+    return { buildWells, buildPalette, buildStroke, paintYours, paint, reveal, set, setWell, swap, picked };
   };
 })();

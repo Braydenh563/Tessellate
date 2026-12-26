@@ -16,6 +16,16 @@
     });
   }
 
+  //: Here since L-ui-modernisation-8501 (the board is its one caller); `editorSurfaceGone` stays with the editor.
+  function editorCloseOrphans() {
+    if (editorSurfaceGone(selectionBarState.textarea)) selectionBarHide();
+    if (editorMenuState.open && editorSurfaceGone(editorMenuState.textarea)) editorCloseMenu();
+    if (typeof selectionPopupField !== "undefined" && selectionPopupField?.el && !selectionPopupField.el.isConnected) {
+      selectionPopupField = null;
+      hideSelectionPopup();
+    }
+  }
+
   function wbCloseOrphanedPopovers() {
     editorCloseOrphans();
     for (const popover of WB_ITEM_POPOVERS) {

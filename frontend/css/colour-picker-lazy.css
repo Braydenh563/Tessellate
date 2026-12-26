@@ -1,0 +1,201 @@
+/* The one colour popover (js/colour-picker.js; DESIGN_RECIPES "A colour to choose"). It is a popover in the top
+   layer, so the browser's own popover box (centred, bordered) is undone and the menu shell's stands. */
+.colour-picker[popover] {
+  inset: auto;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2 * var(--space-4)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.colour-picker.hidden {
+  display: none;
+}
+.colour-picker > * {
+  flex-shrink: 0;
+}
+.colour-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+.colour-section {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+/* A see-through colour reads as see-through: the chip sits on a checker. */
+.colour-chip {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--divider) 0 25%, transparent 0 50%) 0 0 / var(--space-2) var(--space-2);
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.colour-picker .swatch-picker {
+  /* Eight to a row where there is room; a definite width lets a phone wrap to fewer. */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--target-min));
+  width: min(calc(8 * var(--target-min) + 7 * var(--space-2) + 2 * var(--space-1)), calc(100vw - 8 * var(--space-4)));
+  gap: var(--space-2);
+  padding: var(--space-1);
+}
+.colour-picker .swatch-option {
+  width: var(--target-min);
+  height: var(--target-min);
+  /* White and near-white swatches need an edge on a light card. */
+  border: 1px solid var(--divider);
+}
+/* Pinned to the foot while it has something to say: a warning below the fold is no warning. */
+.colour-picker .colour-judge:not(.colour-judge-quiet) {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--modal-bg-opaque);
+}
+.colour-none {
+  align-self: start;
+}
+.colour-area {
+  position: relative;
+  height: calc(7 * var(--control-h-hit));
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background-image: linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent);
+  box-shadow: inset 0 0 0 1px var(--divider);
+  touch-action: none;
+  cursor: crosshair;
+}
+.colour-thumb {
+  position: absolute;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
+  border-radius: var(--radius-pill);
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px black;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.colour-picker input.colour-hue {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--target-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red) center / 100% var(--space-3) no-repeat;
+  border-radius: var(--radius-pill);
+  touch-action: none;
+}
+.colour-picker input.colour-hue::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: 0 0 0 1px black;
+}
+.colour-picker input.colour-hue::-moz-range-thumb {
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  border: 2px solid white;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: 0 0 0 1px black;
+}
+.colour-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--space-2);
+}
+.colour-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.colour-label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.colour-fields input,
+.colour-picker .wb-colour-opacity input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  height: var(--target-min);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.colour-fields input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+.colour-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--error);
+}
+.colour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.colour-actions [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.colour-judge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  /* Its own width never widens the popover. */
+  width: 0;
+  min-width: 100%;
+}
+.colour-judge-quiet {
+  visibility: hidden;
+}
+/* A phone: a sheet at the foot, as the other popovers are. */
+@media (max-width: 599.98px) {
+  .action-menu.colour-picker.colour-picker[popover] {
+    position: fixed;
+    inset: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 85dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    align-items: stretch;
+  }
+  .colour-picker .swatch-picker {
+    width: auto;
+    grid-template-columns: repeat(auto-fill, var(--target-min));
+    justify-content: space-between;
+  }
+}
+/* Forced colours paint every background the system's: the colour is the content here, so it is kept. */
+@media (forced-colors: active) {
+  .colour-chip,
+  .colour-area,
+  .colour-thumb,
+  .colour-hue {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}

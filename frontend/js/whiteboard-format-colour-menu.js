@@ -1,25 +1,27 @@
-// whiteboard-format-colour-menu.js: the colour and paper menus, the eyedropper and the colour wiring, out of whiteboard-format.js (L-world-class-914 size cap).
+// whiteboard-format-colour-menu.js: the board's rows of the colour popover, the paper menu,
+// the eyedropper and the colour wiring, out of whiteboard-format.js (L-world-class-914 size cap).
 // Classic script, wrapped; loads right after whiteboard-format-colour.js, sharing the `window.WbFormatKit` kit.
 
 (() => {
   const kit = window.WbFormatKit;
-  const { WB_COLOUR_SWATCHES, wbColour, wbColourHeading, wbColourMenu, wbColourState } = kit;
+  const { wbColour, wbColourState } = kit;
 
-  //: The popover, built for one field each time it opens (the recent row and
-  //: the pair's two colours change between opens).
+  //: The popover, built for one field each time it opens (the pair's two
+  //: colours change between opens).
   async function wbOpenColourMenu(input) {
-    if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) {
+    if (!(await ensureModule("colourPicker"))) {
+      input.dataset.native = "1";
       try { input.showPicker(); } catch { /* no picker: the field stays as it is */ }
       return;
     }
-    const menu = wbColourMenu();
+    const menu = document.getElementById("wb-colour-menu");
     //: **A Fill or Border tab keeps the panel where it is** (the 22-10 bug doc,
     //: "it moved the popup panel"). The tabs reopen the menu on the other
     //: field, and placing it against that field moved it: 310px left from the
     //: rail's ink to the tool's fill, and to the top left when the other well
     //: had no box (wb1025-colourtabs.js). The 0.6.1 fallback only caught the
     //: second case. A press on some other well still places it there.
-    const open = !menu.classList.contains("hidden");
+    const open = Boolean(menu) && !menu.classList.contains("hidden");
     const partner = open && wbColourState.input ? kit.wbColourPairOf(wbColourState.input) : null;
     const own = input.getBoundingClientRect();
     //: And a field with no box (hidden with its group) never anchors it: that
@@ -27,18 +29,8 @@
     const keepAt = open && ((partner && (partner.fillEl === input || partner.borderEl === input)) || !(own.width || own.height))
       ? menu.getBoundingClientRect() : null;
     wbStopEyedrop();
-    wbColourState.input = input;
     const name = kit.wbColourName(input);
-    menu.setAttribute("aria-label", name);
-    const pick = (colour) => {
-      kit.wbSetColourField(input, colour);
-      closeActionMenus();
-    };
-    const head = document.createElement("p");
-    head.className = "wb-colour-head";
-    head.id = "wb-colour-head";
-    head.textContent = input.classList.contains("wb-mixed") ? `${name}: mixed, a pick sets them all` : name;
-    const rows = [head];
+    const rows = [];
     const pair = kit.wbColourPairOf(input);
     if (pair) {
       //: Which of the two is being set, and the other one press away.
@@ -93,35 +85,11 @@
         swap.title = "No fill to swap: pick a fill first"; swap.setAttribute("aria-description", "The shape has no fill to swap: pick a fill first");
       }
       const actions = document.createElement("div");
-      actions.className = "wb-colour-actions";
+      actions.className = "colour-actions";
       actions.append(match, swap);
       rows.push(seg, actions);
     }
-    const current = kit.wbHexOf(input.value);
-    const recent = kit.wbRecentColours();
-    rows.push(wbColourHeading("Recent"));
-    if (recent.length) {
-      const row = swatchPicker({ label: "Recent colours", value: current, palette: Object.fromEntries(recent.map((c) => [c, c])), none: null, onChoose: pick });
-      row.classList.add("wb-colour-recent");
-      rows.push(row);
-    } else {
-      const empty = document.createElement("p");
-      empty.className = "muted empty-line wb-colour-recent-empty";
-      empty.textContent = "Colours you pick show here.";
-      rows.push(empty);
-    }
-    rows.push(wbColourHeading("Colours"));
-    const byHex = Object.fromEntries(Object.entries(WB_COLOUR_SWATCHES).map(([k, v]) => [v, k]));
-    const board = swatchPicker({ label: "Board colours", value: byHex[current] || null, palette: WB_COLOUR_SWATCHES, none: null, onChoose: (key) => pick(WB_COLOUR_SWATCHES[key]) });
-    rows.push(board);
-    if (typeof wbLibState !== "undefined") rows.push(wbColour.palettes(pick, current));
-    let opacityRow = null;
-    const custom = wbColour.fields(input, (alpha) => opacityRow?.setValue(Math.round(alpha * 100)));
-    opacityRow = wbColour.opacity(input);
-    rows.push(wbColourHeading("Custom"), custom);
-    if (opacityRow) rows.push(opacityRow);
-    const tools = document.createElement("div");
-    tools.className = "wb-colour-actions";
+    const opacityRow = wbColour.opacity(input);
     const dropper = kit.wbColourButton("eyedropper", "Pick from the board",
       "Take a colour from a shape, a line, a text box or any colour button: Alt takes a shape's border", () => {
         if (wbColourState.eyedrop) wbStopEyedrop();
@@ -129,16 +97,6 @@
       });
     dropper.id = "wb-colour-eyedrop";
     dropper.setAttribute("aria-pressed", "false");
-    //: The browser's own eyedropper reads any pixel on the screen; where it
-    //: does not exist the board one above is all there is.
-    const screen = "EyeDropper" in window ? kit.wbColourButton("eyedropper", "From screen", "Take any colour on the screen", async () => {
-      try {
-        const picked = await new window.EyeDropper().open();
-        custom.commit(picked.sRGBHex);
-      } catch {
-        /* cancelled with Escape: nothing to take */
-      }
-    }) : null;
     //: What a press on a shape takes, said rather than only held under Alt
     //: (a touch screen has no Alt); shown while the eyedropper is on.
     const take = document.createElement("label");
@@ -154,64 +112,56 @@
     const takeWords = document.createElement("span");
     takeWords.textContent = "Take a shape's border";
     take.append(takeBox, takeWords);
-    tools.append(dropper);
-    if (screen) tools.append(screen);
-    rows.push(tools, take);
-    menu.replaceChildren(...rows);
-    closeActionMenus();
-    window._menuOpenedAt = performance.now();
-    menu._escapedOpener = input;
-    menu.classList.add("action-menu-escaped");
-    menu.classList.remove("hidden");
+    wbColourState.input = input;
+    wbColourState.handle = await ColourPicker.forField(input, {
+      plain: true,
+      id: "wb-colour-menu",
+      className: "wb-colour-menu",
+      name,
+      title: input.classList.contains("wb-mixed") ? `${name}: mixed, a pick sets them all` : name,
+      keepAt,
+      extras: {
+        top: rows,
+        palettes: typeof wbLibState !== "undefined" ? wbColour.palettes : null,
+        tools: [dropper],
+        bottom: [take, opacityRow],
+      },
+      onAlpha: (alpha) => opacityRow?.setValue(Math.round(alpha * 100)),
+      onEscape: () => {
+        if (!wbColourState.eyedrop) return false;
+        wbStopEyedrop();
+        return true;
+      },
+      //: Closed by anything (a pick, outside, Escape, another menu): the eyedropper goes with it.
+      onClose: () => {
+        wbStopEyedrop();
+        for (const el of document.querySelectorAll(".wb-colour-target")) {
+          el.classList.remove("wb-colour-target");
+          kit.wbWellExpanded(el, false);
+        }
+      },
+    });
     kit.wbWellExpanded(input, true);
     input.classList.add("wb-colour-target");
-    if (keepAt) {
-      //: The same corner, pulled back inside the window if the other field's
-      //: rows made the panel taller.
-      const box = menu.getBoundingClientRect();
-      menu.style.left = `${Math.round(Math.max(8, Math.min(keepAt.left, window.innerWidth - 8 - box.width)))}px`;
-      menu.style.top = `${Math.round(Math.max(8, Math.min(keepAt.top, window.innerHeight - 8 - box.height)))}px`;
-    } else {
-      placeEscapedMenu(menu, input);
-    }
-    (menu.querySelector('[role="radio"][tabindex="0"]') || menu.querySelector("button"))?.focus({ preventScroll: true });
   }
 
   //: A sticky note's paper in the same popover as the colour wells (INBOX 1300
-  //: C18): one row of the seven papers, the current one checked, arrow keys
-  //: moving along it, Escape closing and returning focus to the button.
+  //: C18): the seven papers, the current one checked, then any colour.
   async function wbOpenPaperMenu(button) {
-    if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) return;
-    const menu = wbColourMenu();
+    if (!(await ensureModule("colourPicker"))) return;
     wbStopEyedrop();
     wbColourState.input = null;
-    menu.setAttribute("aria-label", "Note colour");
-    const head = document.createElement("p");
-    head.className = "wb-colour-head";
-    head.textContent = "Note colour";
-    const byKey = Object.fromEntries(WB_STICKY_PAPERS.map((p) => [p.label.toLowerCase(), p.value]));
     const now = (button.dataset.paper || "").toLowerCase();
-    const row = swatchPicker({
-      label: "Note colours",
-      value: Object.keys(byKey).find((k) => byKey[k] === now) || null,
-      palette: byKey,
-      none: null,
-      onChoose: (key) => {
-        closeActionMenus();
-        wbSetStickyPaper(byKey[key]);
-        button.focus({ preventScroll: true });
-      },
+    wbColourState.handle = await ColourPicker.open(button, {
+      id: "wb-colour-menu",
+      className: "wb-colour-menu",
+      title: "Note colour",
+      value: now,
+      palette: Object.fromEntries(WB_STICKY_PAPERS.map((p) => [p.label.toLowerCase(), p.value])),
+      onChange: (colour) => wbSetStickyPaper(colour),
+      judge: { kind: "words", on: "#1f2430", mode: "both" },
     });
-    menu.replaceChildren(head, row);
-    closeActionMenus();
-    window._menuOpenedAt = performance.now();
-    menu._escapedOpener = button;
-    menu.classList.add("action-menu-escaped");
-    menu.classList.remove("hidden");
-    button.setAttribute("aria-expanded", "true");
     button.classList.add("wb-colour-target");
-    placeEscapedMenu(menu, button);
-    (menu.querySelector('[role="radio"][tabindex="0"]') || menu.querySelector("button"))?.focus({ preventScroll: true });
   }
 
   //: **The eyedropper** (the owner: "I tried to click the colour circle on the
@@ -230,7 +180,7 @@
   }
 
   function wbStartEyedrop() {
-    const menu = wbColourState.menu;
+    const menu = document.getElementById("wb-colour-menu");
     if (!menu || !wbColourState.input) return;
     wbColourState.eyedrop = true;
     const button = document.getElementById("wb-colour-eyedrop");
@@ -239,9 +189,8 @@
     button?.setAttribute("aria-pressed", "true");
     document.getElementById("wb-colour-take")?.classList.remove("hidden");
     //: The "Take a shape's border" row made the box taller: place it again so its foot stays in the window.
-    if (menu._escapedOpener) placeEscapedMenu(menu, menu._escapedOpener);
-    const head = document.getElementById("wb-colour-head");
-    if (head) head.textContent = `${kit.wbColourName(wbColourState.input)}: click a shape or a colour`;
+    ColourPicker.place();
+    wbColourState.handle?.title(`${kit.wbColourName(wbColourState.input)}: click a shape or a colour`);
     wbAnnounce(`Picking a colour for the ${kit.wbColourName(wbColourState.input).toLowerCase()}. Click a shape or a colour button; Alt takes a border. Escape stops.`);
   }
 
@@ -252,8 +201,7 @@
     wbEyedropCursor();
     document.getElementById("wb-colour-eyedrop")?.setAttribute("aria-pressed", "false");
     document.getElementById("wb-colour-take")?.classList.add("hidden");
-    const head = document.getElementById("wb-colour-head");
-    if (head && wbColourState.input) head.textContent = kit.wbColourName(wbColourState.input);
+    if (wbColourState.input) wbColourState.handle?.title(kit.wbColourName(wbColourState.input));
   }
 
   //: The colour a press would take, or null.
@@ -289,7 +237,7 @@
 
   window.addEventListener("pointerdown", (e) => {
     if (!wbColourState.eyedrop) return;
-    const menu = wbColourState.menu;
+    const menu = document.getElementById("wb-colour-menu");
     if (!menu || menu.classList.contains("hidden")) {
       wbStopEyedrop();
       return;
@@ -327,23 +275,15 @@
     }
   }, true);
 
-  //: Every board colour field opens the popover; a colour set any way at all
-  //: (the popover, the browser's dialog, the eyedropper) joins the recent row.
-  //: The fields are in the board template, so they are wired when it is stamped.
+  //: A board colour field opens the popover with the board's rows (the one listener at boot asks `colourOpener`); a
+  //: colour set any way at all (the popover, the eyedropper) joins the recent row. The fields are in the board
+  //: template, so they are wired when it is stamped.
   onSurface("board", () => {
-    for (const input of document.querySelectorAll('input[type="color"].wb-color-picker')) {
-      if (input.dataset.wbColourWell) continue;
-      input.dataset.wbColourWell = "1";
-      input.addEventListener("click", (e) => {
-        if (wbColourState.eyedrop) return;
-        e.preventDefault();
-        wbOpenColourMenu(input);
-      });
-    }
+    for (const input of document.querySelectorAll('input[type="color"].wb-color-picker')) input.colourOpener ||= () => wbOpenColourMenu(input);
   });
   onDomReady(() => {
     document.addEventListener("change", (e) => {
-      if (e.target instanceof HTMLInputElement && e.target.matches('input[type="color"].wb-color-picker')) kit.wbRememberColour(e.target.value);
+      if (e.target instanceof HTMLInputElement && e.target.matches('input[type="color"].wb-color-picker')) window.ColourPicker?.remember(e.target.value);
     }, true);
   });
   Object.assign(kit, { wbStopEyedrop });

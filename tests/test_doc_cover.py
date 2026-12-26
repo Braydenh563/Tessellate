@@ -24,7 +24,8 @@ const out = {};
 out.emoji = look("---\nicon: \u{1F4D8}\ncover: blue\n---\n# A");
 out.named = look("---\nicon: ph:rocket-launch\ncover: Violet\n---\n# A");
 out.quoted = look('---\nicon: "ph:rocket"\n---\n# A');
-out.bad = look("---\nicon: two words\ncover: #ff0000\n---\n# A");
+out.bad = look("---\nicon: two words\ncover: url(x)\n---\n# A");
+out.own = look("---\ncover: \"#FF0000\"\n---\n# A");
 out.list = look("---\nicon: [a, b]\ncover:\n  - blue\n---\n# A");
 out.none = look("---\ntags: [x]\n---\n# A");
 const base = "---\ntags: [one, two]\nstatus:    draft\n---\n\n# A\n";
@@ -59,6 +60,8 @@ def test_the_look_reads_an_emoji_a_named_icon_and_a_tint_and_nothing_else(result
     assert result["named"] == {"icon": {"kind": "icon", "value": "rocket-launch"}, "cover": "violet"}
     assert result["quoted"]["icon"] == {"kind": "icon", "value": "rocket"}
     assert result["bad"] == {"icon": None, "cover": None}
+    #: A cover may be any colour since L-ui-modernisation-8501 ("More colours"), written as a quoted six digit hex.
+    assert result["own"]["cover"] == "#ff0000"
     assert result["list"] == {"icon": None, "cover": None}
     assert result["none"] == {"icon": None, "cover": None}
 

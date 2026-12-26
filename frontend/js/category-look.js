@@ -146,6 +146,8 @@
           const colours = swatchPicker({
             label: "Colour",
             value: draft.colour,
+            custom: true,
+            judge: { kind: "mark", mode: "both" },
             onChange: (key) => {
               draft.colour = key;
               if (preview.isConnected) show();

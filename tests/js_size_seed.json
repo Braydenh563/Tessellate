@@ -84,7 +84,6 @@
  "whiteboard-export.js::wbBuildExportSvg": 316,
  "whiteboard-export.js::wbExportBoard": 222,
  "whiteboard-export.js::wbExportLook": 209,
- "whiteboard-format-colour-menu.js::wbOpenColourMenu": 169,
  "whiteboard-format-colour.js::arrow": 300,
  "whiteboard-format-table.js::arrow": 181,
  "whiteboard-format.js::arrow": 514,

@@ -13290,9 +13290,7 @@ sheet-host.doc-history-dialog {
   }
 }
 
-/* The colour well (DESIGN.md "A colour on a board"): every board colour
-   field opens this one popover. Recent sits over the palette; a shape's
-   fill and border are two labelled halves of one segmented control. */
+/* The text style popover's shell, and the board's own rows in the colour popover (colour-picker-lazy.css). */
 .wb-colour-menu {
   display: flex;
   flex-direction: column;
@@ -13306,23 +13304,22 @@ sheet-host.doc-history-dialog {
   font-weight: 600;
   font-size: var(--text-sm);
 }
-.wb-colour-section {
+.wb-colour-section,
+.wb-colour-label {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--muted);
 }
-.wb-colour-menu .swatch-picker {
-  /* Eight to a row where there is room; a definite width lets a phone wrap
-     to fewer instead of overflowing the popover (no width query needed). */
+.wb-colour-menu:not(.colour-picker) .swatch-picker {
+  /* Eight to a row where there is room; a definite width lets a phone wrap. */
   grid-template-columns: repeat(auto-fill, var(--target-min));
   width: min(calc(8 * var(--target-min) + 7 * var(--space-2) + 2 * var(--space-1)), calc(100vw - 8 * var(--space-4)));
   gap: var(--space-2);
   padding: var(--space-1);
 }
-.wb-colour-menu .swatch-option {
+.wb-colour-menu:not(.colour-picker) .swatch-option {
   width: var(--target-min);
   height: var(--target-min);
-  /* White and near-white swatches need an edge on a light card. */
   border: 1px solid var(--divider);
 }
 .wb-colour-pair [role="tab"] {
@@ -13337,62 +13334,6 @@ sheet-host.doc-history-dialog {
   /* The swatch recipe's own colour token, set on each dot by script. */
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px var(--muted);
-}
-.wb-colour-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-.wb-colour-actions [aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-/* The custom colour (INBOX 1685): a chip, a hex box and R, G, B on one line,
-   then Opacity, each on the glass menu's own tokens. The chip sits on a
-   checker so a see-through colour reads as see-through. */
-.wb-colour-fields {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
-  align-items: center;
-  gap: var(--space-2);
-}
-.wb-colour-chip {
-  width: var(--target-min);
-  height: var(--target-min);
-  border-radius: var(--radius-sm);
-  background: linear-gradient(var(--swatch), var(--swatch)), repeating-conic-gradient(var(--divider) 0 25%, transparent 0 50%) 0 0 / var(--space-2) var(--space-2);
-  box-shadow: inset 0 0 0 1px var(--muted);
-}
-.wb-colour-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-.wb-colour-hex {
-  grid-column: span 1;
-}
-.wb-colour-label {
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-.wb-colour-fields input,
-.wb-colour-opacity input[type="number"] {
-  width: 100%;
-  min-width: 0;
-  height: var(--target-min);
-  margin: 0;
-  padding-block: 0;
-  padding-inline: var(--space-2);
-  font-variant-numeric: tabular-nums;
-}
-.wb-colour-fields input[aria-invalid="true"] {
-  border-color: var(--error);
-}
-.wb-colour-hint {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--error);
 }
 .wb-colour-opacity {
   display: grid;
@@ -17635,7 +17576,6 @@ textarea.field-lines,
 
 /* L-documents-1556: the headings row of the properties (the styles themselves are written on the headings by documents-columns.js). */
 .doc-prop-headings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.doc-prop-headings .doc-prop-colour { width: var(--space-8); height: var(--space-6); padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; }
 
 /* The page break in Live: a labelled dashed rule where `\newpage` is, while the caret is elsewhere. */
 .cm-page-break-rule {

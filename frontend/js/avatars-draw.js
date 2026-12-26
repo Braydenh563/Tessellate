@@ -386,5 +386,5 @@
     K.drawCharacterFront(ctx);
     return svg;
   }
-  Object.assign(K, { NM_CHAR_HAIR_TONES, NM_CHAR_INK, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix });
+  Object.assign(K, { NM_CHAR_HAIR_TONES, NM_CHAR_INK, NM_CHAR_SKINS, drawCharacter, nmHex, nmLineFor, nmLuma, nmMix });
 })();

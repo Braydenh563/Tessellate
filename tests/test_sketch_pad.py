@@ -227,9 +227,11 @@ def test_the_paper_picker_is_a_field_that_is_seen():
     page = PAGE.read_text(encoding="utf-8")
     paper = re.search(r'h\("input", \{ type: "color",[^\n]*"data-sp": "paper"[^\n]*', page).group(0)
     assert "sp-hidden" not in paper
-    css = PAD_CSS.read_text(encoding="utf-8")
-    field = re.search(r'(?m)^\.sp-any input\[type="color"\] \{([^}]*)\}', css).group(1)
-    assert "display: none" not in field and "opacity" not in field and "width: 1.75rem" in field
+    #: It wears the app's one colour well since L-ui-modernisation-8501, at a control's size.
+    assert not re.search(r'sp-any input\[type="color"\][^{]*\{[^}]*(display: none|opacity)', PAD_CSS.read_text(encoding="utf-8"))
+    well = (PAD_CSS.parent / "04-chat-dock-appearance.css").read_text(encoding="utf-8")
+    rule = re.search(r'(?m)^input\[type="color"\]:not\([^)]*\) \{([^}]*)\}', well).group(1)
+    assert "width: var(--control-h);" in rule and "display: none" not in rule
 
 
 @needs_node

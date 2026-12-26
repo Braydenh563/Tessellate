@@ -136,7 +136,7 @@ def test_the_status_bar_titles_come_from_the_table():
 
 
 def test_stamping_runs_again_when_a_binding_changes():
-    wiring = _js_files()["settings-wiring.js"] + _js_files()["shortcut-run.js"]
+    wiring = _js_files()["settings-wiring.js"] + _js_files()["shortcut-run.js"] + _js_files()["shortcut-sheet.js"]
     for fn in ("saveShortcutOverrides", "resetShortcuts"):
         body = wiring[wiring.index(f"function {fn}(") :][:700]
         assert "restampShortcutHints()" in body, fn

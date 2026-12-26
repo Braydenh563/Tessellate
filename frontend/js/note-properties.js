@@ -355,6 +355,8 @@
         const picker = swatchPicker({
           label: `Colour for ${t.name}`,
           value: before,
+          custom: true,
+          judge: { kind: "mark", mode: "both" },
           onChange: show,
           onChoose: async (key) => {
             close();

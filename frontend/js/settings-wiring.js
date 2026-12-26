@@ -1171,17 +1171,6 @@ function hideChordGuide() {
   guide.classList.add("hidden");
 }
 
-function saveShortcutOverrides() {
-  // Only store what differs from the defaults, so improving a default later
-  // reaches everyone who never changed it.
-  const overrides = {};
-  for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
-    if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
-  }
-  prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
-  restampShortcutHints();
-}
-
 // A keyboard event -> the canonical string we compare against, e.g. "Ctrl+K".
 function comboFromEvent(event) {
   const parts = [];

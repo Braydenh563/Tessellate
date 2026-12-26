@@ -1889,14 +1889,25 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   margin-bottom: 0;
 }
 
-.setting-row input[type="color"] {
-  width: 2.6rem;
-  height: 2rem;
+/* **A colour well** (DESIGN_RECIPES "A colour to choose"): every colour field outside the board's bars is one rounded
+   chip at a control's height with a 3:1 edge; pressing it opens the app's picker. */
+input[type="color"]:not(.wb-color-picker, .doc-color-input) {
+  flex: none;
+  width: var(--control-h);
+  height: var(--control-h);
+  margin: 0;
   padding: 2px;
-  margin-bottom: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-edge);
+  border-radius: var(--radius-sm);
   background: var(--input-bg);
   cursor: pointer;
+}
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--radius-sm);
 }
 
 /* **A number in a setting row is a number's width** (wrapzoom 2026-11-11).

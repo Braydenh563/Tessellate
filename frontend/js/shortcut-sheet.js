@@ -6,6 +6,18 @@
   // from drifting apart; two copies of this logic is how one of them goes stale.
   const SHORTCUT_LIST_IDS = ["shortcut-list", "shortcut-list-settings"];
 
+  //: Here rather than in start-up code (L-ui-modernisation-8501): only a change made in this sheet saves.
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
+
   // While rebinding, this handler runs before everything else and swallows the
   // keypress: otherwise pressing Ctrl+K to rebind it would also open the
   // palette you're trying to move.

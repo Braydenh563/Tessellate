@@ -3172,10 +3172,6 @@
 #wb-bg-color-picker:focus-visible {
   border-color: var(--ghost-btn-border-hover);
 }
-#wb-color-picker::-webkit-color-swatch-wrapper,
-#wb-bg-color-picker::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
 #wb-color-picker::-webkit-color-swatch,
 #wb-bg-color-picker::-webkit-color-swatch {
   border: none;
