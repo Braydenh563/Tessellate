@@ -309,16 +309,16 @@
       captionRun.into = null;
       captionRun.save = true;
       const done = await apiJson(`/voice/captions/${id}/stop`, { method: "POST", body: JSON.stringify({ save: false }), silent: true }).catch((e) => console.warn("The caption take was not stopped:", e.message) || null);
+      if (done?.error) toast(done.error, true);
       return done?.text || "";
     }
     $("captions-dock").classList.add("hidden");
     captionTranslate.on = false;
     try {
       const done = await apiJson(`/voice/captions/${id}/stop`, { method: "POST", body: "{}" });
-      if (!done.entry_id) {
-        toast("Nothing was said, so nothing was saved.");
-        return;
-      }
+      if (done.error) toast(done.error, true);
+      else if (!done.entry_id) toast("Nothing was said, so nothing was saved.");
+      if (!done.entry_id) return;
       await refreshEntries([done.entry_id]);
       flashEntry(done.entry_id);
       toastAction(

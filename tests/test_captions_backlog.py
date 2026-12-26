@@ -95,6 +95,41 @@ def test_stop_waits_for_a_helper_still_starting(monkeypatch):
     assert session.transcript() == "said early"
 
 
+def test_stop_says_that_words_were_heard_and_could_not_be_read(monkeypatch):
+    """A helper that never came up made Stop say "Nothing was said"."""
+    monkeypatch.setattr(captions, "infer", lambda pcm, audio_ctx=0: pytest.fail("no helper to ask"))
+    session = captions.Session()
+    session.warming = True
+    session.feed(_voice(2000))
+    session.warming, session.warm_error = False, captions.CaptionsError("The captions helper didn't start.")
+    session.warmed.set()
+    session.flush()
+    assert session.transcript() == "" and session.unread == "The captions helper didn't start."
+
+    def fails(pcm, audio_ctx=0):
+        raise captions.CaptionsError("The captions helper stopped.")
+
+    monkeypatch.setattr(captions, "infer", fails)
+    late = captions.Session()
+    late.warming = True
+    late.feed(_voice(2000))
+    late.warming = False
+    late.warmed.set()
+    late.flush()
+    assert late.unread == "The captions helper stopped."
+
+    silent = captions.Session()
+    silent.warm_error = captions.CaptionsError("The captions helper didn't start.")
+    silent.flush()
+    assert silent.unread == ""
+
+
+def test_the_page_says_why_nothing_was_saved():
+    stop = _block("async function stopLiveCaptions()")
+    assert stop.count("done.error") + stop.count("done?.error") >= 2
+    assert "Nothing was said, so nothing was saved." in stop
+
+
 def _block(start: str) -> str:
     begin = JS.index(start)
     return JS[begin : JS.index("\n}\n", begin) + 3]

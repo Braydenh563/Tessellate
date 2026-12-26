@@ -208,6 +208,8 @@ class Session:
     warm_error: "CaptionsError | None" = None
     #: Set while no start is being waited for; `flush` waits on it.
     warmed: threading.Event = field(default_factory=threading.Event)
+    #: Why the last words could not be read at Stop, a sentence for the person; "" when nothing was lost.
+    unread: str = ""
     job: activity.Job | None = None
     lock: threading.Lock = field(default_factory=threading.Lock)
     #: **Keeping the audio** (ledger libr-1011 row 1226), only when the page
@@ -387,14 +389,18 @@ class Session:
         while True:
             with self.lock:
                 if not self.inflight:
-                    if self.warming or self.warm_error is not None or not self.dirty:
+                    if self.dirty and (self.warming or self.warm_error is not None):
+                        self.unread = str(self.warm_error or captions_process.NOT_STARTED_HINT)
+                    if self.unread or not self.dirty:
                         return
                     window = self._take()
                     break
             if not self.idle.wait(max(0.0, deadline - time.monotonic())):
                 return
+        text, error = _read(window)
+        self.unread = str(error or "")
         try:
-            self._settle(*_read(window), closing=True)
+            self._settle(text, error, closing=True)
         except CaptionsError:  # the fifth failure running: keep what is already written
             logger.info("captions: the last words could not be read")
 

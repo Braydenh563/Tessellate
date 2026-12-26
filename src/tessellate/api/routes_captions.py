@@ -158,5 +158,5 @@ def stop(session_id: str, body: StopBody | None = None, db: DbSession = Depends(
     session.flush()
     if body is not None and not body.save:
         session.discard_audio()
-        return {"entry_id": None, "text": session.transcript().strip()}
-    return _save(session, db)
+        return {"entry_id": None, "text": session.transcript().strip(), "error": session.unread}
+    return _save(session, db) | {"error": session.unread}
