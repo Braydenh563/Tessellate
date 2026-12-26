@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import contextvars
 import inspect
-import json
 import logging
 import threading
 import time
@@ -54,6 +53,7 @@ from tessellate.ai.ollama_client import OllamaClient, OllamaError
 # one.
 from tessellate.core import deps, power
 from tessellate.core.database import Category, Entry
+from tessellate.core.jsontext import wrapped_json_object
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import AUTO_FILED, UNCATEGORISED, WORDS_FILED, record_filing
 
@@ -688,7 +688,7 @@ def _ask_llm(
         )
         # Thinking models reason before answering; only the answer part
         # can contain the JSON we asked for.
-        data = _extract_json(reply["content"])
+        data = wrapped_json_object(reply["content"])
         category = model_category.known_category_or_propose(data["category"], existing)
         if category is None:
             return UNCATEGORISED, 0, "none"
@@ -853,7 +853,7 @@ def _late_answer(reply: dict, on_late) -> None:  # noqa: ANN001
     """The model's answer after the deadline, parsed as `_ask_llm` parses
     it and handed on; an unusable one is dropped and the stand-in stays."""
     try:
-        data = _extract_json(reply["content"])
+        data = wrapped_json_object(reply["content"])
         category = str(data["category"]).strip()
         if category:
             on_late(category, _confidence_of(data))  # `arrived` resolves it against the notebook
@@ -1039,17 +1039,3 @@ def _chat_within_deadline(
     finally:
         if slot:
             _model_slots.release()
-
-
-def _extract_json(text: str) -> dict:
-    """Small models often wrap JSON in chatter, grab the {...} part."""
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end <= start:
-        raise ValueError(f"no JSON object in reply: {text!r}")
-    try:
-        parsed = json.loads(text[start : end + 1])
-    except RecursionError as exc:
-        raise ValueError("reply JSON is nested too deeply") from exc
-    if not isinstance(parsed, dict):
-        raise ValueError("reply JSON is not an object")
-    return parsed

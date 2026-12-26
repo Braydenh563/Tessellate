@@ -92,7 +92,7 @@ MAX_PAIRS_PER_PASS = 40
 #: a single leading word rather than JSON is deliberate, the small local
 #: models this app targets are markedly better at "say YES or NO first" than
 #: at emitting well-formed JSON, and `ai/extractor.py` already carries a
-#: `_extract_json_object` helper written because they get that wrong.
+#: `wrapped_json_object` helper written because they get that wrong.
 _YES = "yes"
 _NO = "no"
 

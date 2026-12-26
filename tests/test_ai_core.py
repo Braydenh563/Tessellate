@@ -18,6 +18,7 @@ from tessellate.ai.embeddings import (
 from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.core import deps
 from tessellate.core.database import Category, EmbeddingRecord
+from tessellate.core.jsontext import wrapped_json_object
 from tessellate.entry import manager
 from tessellate.search import search_manager
 from tests.fakes import FakeEmbeddingService, FakeOllama, GarbageOllama
@@ -138,10 +139,10 @@ def test_janitor_survives_garbage_llm_reply(session, app_state):
 
 
 def test_extract_json_from_chatty_reply():
-    data = janitor._extract_json('Sure! {"category": "X", "confidence": 9} Hope that helps.')
+    data = wrapped_json_object('Sure! {"category": "X", "confidence": 9} Hope that helps.')
     assert data == {"category": "X", "confidence": 9}
     with pytest.raises(ValueError):
-        janitor._extract_json("no json here")
+        wrapped_json_object("no json here")
 
 
 # --- librarian ---------------------------------------------------------------

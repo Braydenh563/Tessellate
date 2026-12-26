@@ -1392,17 +1392,7 @@ def change_password(
     because a failure between the two would otherwise leave a notebook whose
     password no longer opens its own private notes.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # SEC-04 (audit 2026-10-05): the unlock throttle, or a session that never
-    # gave the password (sign-in off) could guess it here at bcrypt speed.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not _password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    user = _check_current_password(request, session, body.current_password)
     if body.current_password == body.new_password:
         raise HTTPException(status_code=400, detail="That's already your password.")
     problem = _new_password_problem(body.new_password)
