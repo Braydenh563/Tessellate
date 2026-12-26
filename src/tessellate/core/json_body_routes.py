@@ -37,12 +37,16 @@ def _route_table(app) -> list:  # noqa: ANN001
         for route in routes:
             if hasattr(route, "effective_candidates"):
                 yield from walk(route.effective_candidates())
+            elif hasattr(route, "compiled_path"):
+                # FastAPI 0.168 hands a plain route out before its dependencies are worked out: the route it was
+                # declared as, beside the path it is served at. Read as a route it has no body, and the table is empty.
+                yield route.original_route, route.compiled_path[0]
             else:
-                yield route
+                yield route, getattr(route, "path_regex", None)
 
     table = []
-    for route in walk(getattr(getattr(app, "router", None), "routes", [])):
+    for route, served_at in walk(getattr(getattr(app, "router", None), "routes", [])):
         body = getattr(getattr(route, "dependant", None), "body_params", None)
-        if body and not any(isinstance(field.field_info, params.Form) for field in body):
-            table.append((frozenset(route.methods or ()), route.path_regex))
+        if body and served_at and not any(isinstance(field.field_info, params.Form) for field in body):
+            table.append((frozenset(route.methods or ()), served_at))
     return table
