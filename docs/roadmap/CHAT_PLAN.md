@@ -510,6 +510,25 @@ engine, real models on the acts and the help register, contrast sweeps over
 the new quote style and the act card. Real notebooks' pasted text, jokes and
 quotes in the fact layer (INBOX 745 (b)) remain unmeasured.
 
+### Phase 7: the harness, against what helps a small local model (2026-12-26, L-chat-8401)
+
+Read: two studies of harnesses for small local models (arXiv 2611.21407 and 2610.02001, figures checked in the papers' text),
+the context and tool writing posts at anthropic.com/engineering, and llama.cpp's tool calling notes. Weighed for 0.5B to 8B.
+
+| Point | What the evidence says | What Tessellate does | The gap, and whether closing it pays |
+| --- | --- | --- | --- |
+| Tools offered | At 4B, 19 tools take 1.5 s to read and 256 take 5.6 s; at 2B, 256 take 33.6 s | A narrow box by size, plus the tools the request names, in short schemas | None |
+| The same call again | Without the one repeat rule the score falls 0.411 at 0.75B, the largest effect measured | A repeated read, write or failure is stopped before it runs; three failures spend a tool | None. Two tools called in turn get past most rules; four rounds end it here |
+| A nudge at five calls in a row, a stop at eight | Four guards off together cost 0.106 | A small model has four rounds, so neither count is reached | Not worth it |
+| Checks that the work is done | Six checks add 0.080 and 0.117 on the two smallest models and nothing from 3.7B up; every interval holds zero | A claim with no call behind it is asked once more, then corrected | None |
+| Ending the turn | 127 of 357 runs leave no result, and 85 of those end as if all went well | A card shows what waits | A small model spent 5 to 50 s more after its card, and read the app's instructions out. Pays |
+| Mending arguments | Never fired in the study | Mended by schema; a refusal names the fix | None |
+| What a tool returns | An error or an empty result says the next step | Most do | An unknown category, or one older than the newest forty notes, gave nothing. Pays |
+| Long results | Cut to a fixed size; the oldest cleared first | Shortened to the window; a repeated read is a pointer | None in four rounds |
+| Prompts shortened by a model | 4 to 5 points lost for half the tokens, large models only | Not done | Not worth it |
+| The first call | A required call is held to the schema by the server | An instruction's first round must be a call | "Make one new note" and "throw away" were not read as instructions. Tried, see the numbers |
+| Acts read with no model | Not studied | A plain act never reaches the model | An act with a second half was read as a name. Pays |
+
 ## 6. Consistency rules
 
 The answer renderer, the composer and the bubbles are one component each
@@ -583,37 +602,10 @@ session that builds the phase should confirm it in the product first.
   - **Decided (standing order 3, 2026-11-14, the design's own recommendation):** a chip filter narrows the Matching records column only; the answer text stays whole. **Not verified:** nothing here has run; slice 1's chip row at 360 px and the column's dimmed-versus-bright cards (INBOX 1743 follow-on) need a measured sweep before closing.
 - **Gather and Track-in-a-table taken up by a typed yes (OPEN O5, 2026-11-11).** The offer's note is parked server-side with an `offer_id` (`consent_store`, single use, 30 minutes); the page sends the id back on the last turn until the button is pressed; a bare yes in Chat makes the held note with Undo, never the page's text. Parity (75): with a model, the same yes becomes "make a note: ..." and its tool card asks Confirm. Ask still declines acts.
 
-## Placed from INBOX, 2026-09-09
+## Placed from INBOX, 2026-09-09 (two batches)
 
-### Found by an agent while measuring something else (2026-09-08, graph)
-
-~~71. Web search panel, extraction UI, agent tools.~~ **Built; checked and
-    finished 2026-10-05.** Moved to HISTORY.md, "Moved from the plans,
-    2026-10-05 (CHAT_PLAN's placed items)".
-~~72. Popup agent panel redesign.~~ **Built 2026-09-13** (`7002cd9`, INBOX
-    126); moved to the same HISTORY block.
-~~76. Inline citations accurate per sentence.~~ **Built 2026-10-05**:
-    twenty answers, precision 26 of 26 and recall 26 of 26, and the popover
-    names the matched words. Moved to the same HISTORY block.
-~~80. Citation hover/click preview.~~ **Built 2026-09-26.** Moved to
-    HISTORY.md, "Moved from the plans, 2026-09-26 (the Chat pass)".
-~~90. User chat bubbles.~~ **Built; checked 2026-09-26.** Moved to
-    HISTORY.md, "Moved from the plans, 2026-09-26 (the Chat pass)".
-~~63. Redesign the Ask sub-tab, Write with the AI and Capture.~~ **Closed
-    2026-10-05**, line by line against what renders: the last four lines
-    built (a word count and reading time in Capture's foot, a word count on
-    each Write pane, the draft in the body font, Escape clearing the Ask
-    question), the rest built by earlier passes or superseded by a later
-    decision of the owner's, each named. Moved to HISTORY.md, "Moved from
-    the plans, 2026-10-05 (INBOX 63 and 45)".
-
-## Placed from INBOX, 2026-09-09 (the owner's evening batch)
-
-**All four checked built, 2026-10-05**, measured at head and moved to
-HISTORY.md, "Moved from the plans, 2026-10-05 (CHAT_PLAN's placed items)":
-the answer head on one 32px line, the Skills button inside the arranged
-strip, the strip's two ends by the owner's own later layout, the panel's
-shadow 2px by 8px against a 52.8px gap.
+Items 63, 71, 72, 76, 80 and 90, and the evening batch's four, are built. HISTORY.md: "Moved from the plans, 2026-10-05
+(CHAT_PLAN's placed items)", "2026-10-05 (INBOX 63 and 45)" and "2026-09-26 (the Chat pass)".
 
 ## Placed from INBOX, 2026-09-21 (the Ask sub-tab, four reports in one pass)
 
