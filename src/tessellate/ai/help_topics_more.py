@@ -260,6 +260,7 @@ MORE_TOPICS: list[dict] = [
             "- Random theme picks one; you can save your own.\n"
             "- Export look and Import look move one between devices as JSON, with Undo.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, and Accent per tab.\n"
+            "- Dark mode palette gives dark mode a palette of its own.\n"
             "- Also Page background and Build a scheme from one colour, a picture or words (rainy library): your own palette, Yours. Hint, Tinted or Deep is how much of it the page carries.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour too faint for button words is offered at a readable shade.\n"

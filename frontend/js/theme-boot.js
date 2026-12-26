@@ -200,7 +200,7 @@ const LOOK = {
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 
   _r.dataset.pageWash = pref("page-wash", "on");
-  const palette = pref("palette", "default");
+  const palette = (_r.dataset.mode === "dark" && pref("palette-dark", "")) || pref("palette", "default");
   LOOK.wear(palette, pref("lookCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;

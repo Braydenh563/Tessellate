@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Dark mode can wear a palette of its own (Settings, Appearance, Colour, Dark mode palette), from the first paint; choosing a look wears it in both. The emblem and an open Appearance page follow the light and dark button.
 - A palette of your own can be said in words (rainy library, autumn forest), with no model, and carry a hint, a tint or a deep share of its colour on the page. Choosing Yours has an Undo. Make your own is beside All looks on the first view of Appearance. Going from one palette of your own to another recolours the emblem and the swatches too. Focus rings in Appearance's sections have their sides back.
 - Settings, Appearance opens on your look drawn as the app, Mode and six looks: one press changes it, with Undo. Each card is a small drawing in its own colours, font and corners; chips find Calm, Warm, Cool, Vivid or High contrast ones, arrow keys move through them, and the eye on a theme, a palette or a saved look previews it.
 - Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.

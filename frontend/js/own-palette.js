@@ -282,10 +282,10 @@ a0522d horse saddle cowboy western autumnal|4f7fa8 school uniform hospital clean
     for (const name of settingsLook.miniTokens) mini.style.setProperty(name, side[name]);
   }
 
-  function card(tag, name) {
+  function card(tag, name, palette = "") {
     const box = document.createElement(tag);
     box.className = "theme-card";
-    const preview = settingsLook.miniPage("", "", "theme-preview");
+    const preview = settingsLook.miniPage(palette, "", "theme-preview");
     const label = document.createElement("span");
     label.className = "theme-name";
     label.textContent = name;
@@ -320,7 +320,7 @@ a0522d horse saddle cowboy western autumnal|4f7fa8 school uniform hospital clean
     let own = grid.querySelector("[data-own]");
     if (!SPEC.test(kept)) return (own?.closest(".theme-card-cell") || own)?.remove();
     if (!own) {
-      own = card("button", "Yours");
+      own = card("button", "Yours", "own");
       own.type = "button";
       own.dataset.own = "";
       own.title = "Your own palette";
@@ -328,7 +328,6 @@ a0522d horse saddle cowboy western autumnal|4f7fa8 school uniform hospital clean
       grid.appendChild(own);
     }
     own.setAttribute("aria-pressed", String(activePalette() === "own"));
-    paint(own.firstChild, ownPalette(...kept.split("/"))[resolvedTheme() === "dark" ? "dark" : "light"]);
   }
 
   async function readPicture(file) {

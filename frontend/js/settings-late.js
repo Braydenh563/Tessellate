@@ -21,6 +21,7 @@ function applyThemePreset(name, chosenByUser = false) {
     // than read through `appearancePref`, so they need clearing by hand or a
     // custom accent outlives the palette it was picked against.
     if (THEME_PRESETS[name].values.palette) {
+      prefs.remove("palette-dark");
       prefs.remove("accent");
       prefs.remove("accent-custom");
       prefs.remove("page-bg");
@@ -36,7 +37,7 @@ function applyThemePreset(name, chosenByUser = false) {
   // manual choice, or merely picking a theme would pin its values as
   // overrides and the next theme couldn't change them.
   applyThemeChoice(appearancePref("theme"), false);
-  applyPalette(appearancePref("palette"), false);
+  applyPalette(activePalette(), false);
   renderBrandLogo();
   if (bgArtOn()) startBgArt();
 }

@@ -405,10 +405,10 @@
     const { preset = "", palette, saved } = card?.dataset || {};
     const values = !card || preset ? null : saved ? savedValues(saved) : { palette: palette || "own" };
     settingsLook.themePreview = preset;
-    settingsLook.held = values || {};
+    settingsLook.held = card ? { "palette-dark": "", ...values } : {};
     applyAppearance();
     applyThemeChoice(appearancePref("theme"), false);
-    applyPalette(appearancePref("palette"), false);
+    applyPalette(activePalette(), false);
     if (!values) return applyEffectiveAccent();
     //: As choosing it would: the look's own accent, not the one set on top.
     delete document.documentElement.dataset.accent;
@@ -526,6 +526,7 @@
     $("page-bg-custom").value = prefs.get("page-bg", null) || "#f5f7fb";
     $("custom-css").value = prefs.get("custom-css", null) || "";
     renderPaletteGrid();
+    renderDarkPalette();
     renderLookNow();
     _segActive("theme-seg", "themeChoice", effectiveTheme());
     _segActive("fontsize-seg", "fontsize", appearancePref("fontsize"));
@@ -553,6 +554,24 @@
   //: app's own Motion choice, Off; it deliberately does not override the operating
   //: system's, which can be on for a medical reason. `typingDots` still steps
 
+  //: Another palette for dark mode: the same names as the grid, and Yours once one is kept.
+  function renderDarkPalette() {
+    const select = $("palette-dark");
+    const own = prefs.get("palette-own", "") ? [{ id: "own", name: "Yours" }] : [];
+    const names = [{ id: "", name: "Same as light" }, ...PALETTES, ...own];
+    if (select.length !== names.length) select.replaceChildren(...names.map(({ id, name }) => new Option(name, id)));
+    select.value = appearancePref("palette-dark");
+    select.onchange = () => {
+      const name = select.selectedOptions[0].text;
+      settingsLook.lookFile.changeWithUndo("Dark mode palette", select.value ? `Dark mode wears ${name}.` : "Dark mode wears the same palette.", () => {
+        if (select.value) prefs.set("palette-dark", select.value);
+        else prefs.remove("palette-dark");
+        applyPalette(activePalette(), false);
+        renderAppearance();
+      });
+    };
+  }
+
   function renderPaletteGrid() {
     const grid = $("palette-grid");
     if (!grid) return;
@@ -564,17 +583,16 @@
         if (!ok) return;
         LOOK.own.card(grid);
         const own = grid.querySelector("[data-own]");
-        if (own && !own.querySelector(".look-mini")) {
-          own.firstChild.replaceWith(miniPage("own", "", "theme-preview"));
-          own.appendChild(chosenMark());
-        }
+        if (own && !own.querySelector(".look-check")) own.appendChild(chosenMark());
         settingsLook.eyes?.();
         lookSheet();
       });
     }
   }
   //: A look whose rules came after the press: the page's cards and swatches are read again.
-  LOOK.drawn = renderAppearance;
+  LOOK.drawn = () => {
+    if (!$("settings-modal").classList.contains("hidden") || document.querySelector("#appearance-panel:not(.hidden)")) renderAppearance();
+  };
   //: Also how your own palette is worn (own-palette.js).
   LOOK.choose = (id) => {
     prefs.remove("accent-custom");
@@ -620,7 +638,7 @@
   //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
   const RESET_KEYS = {
     themes: () => ["themePreset"],
-    colour: () => ["palette", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
+    colour: () => ["palette", "palette-dark", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
     type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
     glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
     effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],
