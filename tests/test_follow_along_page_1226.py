@@ -29,7 +29,8 @@ class El {
   get classList() {
     const all = () => new Set(this.className.split(" ").filter(Boolean));
     const put = (name, on) => { const set = all(); set[on ? "add" : "delete"](name); this.className = [...set].join(" "); };
-    return { add: (name) => put(name, true), remove: (name) => put(name, false), toggle: (name, on) => put(name, on ?? !all().has(name)), contains: (name) => all().has(name) };
+    return { add: (name) => put(name, true), remove: (name) => put(name, false), toggle: (name, on) => put(name, on ?? !all().has(name)),
+    contains: (name) => all().has(name) };
   }
   setAttribute(k, v) { this.attrs[k] = String(v); }
   getAttribute(k) { return this.attrs[k]; }
@@ -53,10 +54,12 @@ const document = {
 };
 const smallButton = (text, title, onClick) => { const b = new El("button"); b.textContent = text; b.title = title; b.addEventListener("click", onClick); return b; };
 const box = {
-  document, navigator: {}, console, setTimeout: () => 0, clearTimeout() {}, Option: function (text, value) { const o = new El("option"); o.textContent = text; o.value = value; return o; },
+  document, navigator: {}, console, setTimeout: () => 0, clearTimeout() {}, Option: function (text, value) { const o = new El("option");
+    o.textContent = text; o.value = value; return o; },
   Date: class extends Date { static now() { return now; } },
   $: (id) => (id === "lock-overlay" ? null : chip), prefsCache: {}, performance: { now: () => now },
-  prefs: { json: (k, d) => (stored.has(k) ? JSON.parse(stored.get(k)) : d), setJSON: (k, v) => stored.set(k, JSON.stringify(v)), set: (k, v) => stored.set(k, String(v)),
+  prefs: { json: (k, d) => (stored.has(k) ? JSON.parse(stored.get(k)) : d), setJSON: (k, v) => stored.set(k, JSON.stringify(v)), set: (k,
+    v) => stored.set(k, String(v)),
     get: (k, d) => (stored.has(k) ? stored.get(k) : d), has: (k) => stored.has(k), remove: (k) => stored.delete(k) },
   secondTick: { add: (fn) => ticks.add(fn), remove: (fn) => ticks.delete(fn) },
   smallButton, setLabel: (el, text) => { el.textContent = text; },
