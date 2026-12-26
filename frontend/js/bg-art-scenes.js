@@ -123,6 +123,8 @@
   //: put up, and a switch of theme whose picture did not finish left dark mode's pale grey on white cards (the owner,
   //: 2026-12-27: "hard to read on light theme", 1.6:1).
   //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
+  //: `--muted-plain` is the theme's own, kept on the root under a name that <body>'s deeper `--muted` does not shadow.
+  document.documentElement.style.setProperty("--muted-plain", "var(--muted)");
   const OVER = `color-mix(in srgb, var(--muted-plain) ${Math.round((1 - DEEPER) * 100)}%, var(--ink))`;
   function quietText(up) {
     for (const [el, shade] of [[document.body, OVER], [$("settings-modal"), "var(--muted-plain)"]]) {

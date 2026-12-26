@@ -503,25 +503,6 @@ function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
 }
 
-//: The empty state recipe (`.empty-state`): one sentence and, where there is
-//: one, the one thing to do about it.
-function notePickerEmpty(list, text, action) {
-  const li = document.createElement("li");
-  li.className = "empty-state note-picker-empty";
-  const line = document.createElement("p");
-  line.textContent = text;
-  li.appendChild(line);
-  if (action) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "ghost small";
-    setLabel(button, action.label);
-    button.addEventListener("click", action.run);
-    li.appendChild(button);
-  }
-  list.appendChild(li);
-}
-
 //: The phone sheet's own close while the panel is in one (`openNotePicker`, chat-picker.js), else null.
 let notePickerSheetClose = null;
 

@@ -1407,7 +1407,7 @@
       el.style.height = `${fit}px`;
     }
     //: A face still on its way (the bundled hand) is measured again once it is here.
-    if (document.fonts.status === "loading") document.fonts.ready.then(() => wbFitTextBoxes(objectUpdate));
+    if (document.fonts?.status === "loading") document.fonts.ready.then(() => wbFitTextBoxes(objectUpdate));
   }
 
   function renderWbObjects(canvas, stackRank = wbStackRanks()) {

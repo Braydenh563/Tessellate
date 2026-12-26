@@ -108,10 +108,6 @@ def _later(start: date, n: int, unit: str) -> date:
 _FROM = _rx(r"\b(?:after|from|starting(?: on| in)?)\b(?P<rest>[^,.;]+)")
 
 
-#: "2 weeks after Friday", "a month, starting in June": the length runs from the day named, not from the writing.
-_FROM = _rx(r"\b(?:after|from|starting)\b(?P<rest>[^,.;]+)")
-
-
 def when(sentence: str, written: datetime) -> date | None:
     """The day a guess can be marked: the day it names, else the end of the span it gives from when it was written."""
     span = _SPAN.search(sentence)

@@ -46,6 +46,7 @@ LIGHT = r"""
 const GC_LIGHT_ITEMS = %s;
 const gcTickSnaps = (s) => s.snaps;
 const graphTrace = null;
+const gcElsewhere = () => false; // the frame is drawn on the map's own canvas
 let graphHighlightIds = null;
 const box = { value: "" };
 const gcEl = () => box;

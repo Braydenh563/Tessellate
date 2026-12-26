@@ -130,7 +130,7 @@ def _release_version(release: dict) -> str:
     return str(release.get("tag_name") or "").lstrip("vV")
 
 
-def _readable(body: object) -> list[dict]:
+def _release_rows(body: object) -> list[dict]:
     """The releases in GitHub's list whose tag is a version. Any other is skipped: one odd tag
     raised in the comparison and hid every version."""
     rows = body if isinstance(body, list) else []
@@ -593,7 +593,7 @@ def _read_release(response, beta: bool):  # noqa: ANN001
         response.raise_for_status()
         release = response.json()
         if beta:
-            listed = _readable(release)
+            listed = _release_rows(release)
             if not listed:
                 return None, _no_releases()
             release = max(listed, key=lambda r: release_key(r["tag_name"]))
@@ -688,7 +688,7 @@ def list_releases() -> dict:
     try:
         response = _github("/releases", per_page=10)
         response.raise_for_status()
-        releases = _readable(response.json())
+        releases = _release_rows(response.json())
     except Exception:
         logger.info("release list fetch failed", exc_info=True)
         return {"available": False, "reason": "unreachable", "releases": []}
@@ -814,7 +814,7 @@ def _release_to_apply(tag: str | None) -> dict:
             "internet connection and try again.",
         ) from exc
     if tag:
-        release = next((r for r in _readable(body) if r["tag_name"] == tag), None)
+        release = next((r for r in _release_rows(body) if r["tag_name"] == tag), None)
         if release is None:
             raise HTTPException(status_code=404, detail="No release found for that tag.")
     else:

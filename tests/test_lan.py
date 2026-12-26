@@ -1138,15 +1138,18 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         # INBOX 867: a new device waits until this computer allows it. The
         # phone's sign-in is held open; the computer's window hears of it at
         # once (/auth/lan-watch) and Allow lets the same sign-in through.
-
+        # The phone is this machine at its own network address, which is not
+        # asked to allow itself; passed on for another, it is a device.
+        passed_on = {"X-Forwarded-For": "192.0.2.77"}
         result = {}
         asking = threading.Thread(
-            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}))
+            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}, passed_on))
         )
         asking.start()
         status, watch, _ = here.call("GET", "/auth/lan-watch?since=-1", headers=owner)
-        patience = Patience(10)
-        while not watch["pending"] and patience.left():
+        for _ in range(3):  # each look is held open for up to 25 s
+            if watch["pending"]:
+                break
             status, watch, _ = here.call("GET", f"/auth/lan-watch?since={watch['version']}", headers=owner)
         assert watch["pending"] and watch["pending"][0]["address"] == network_address
         assert lan.call("GET", "/auth/lan-watch", headers={"X-Auth-Token": owner["X-Auth-Token"]})[0] == 403

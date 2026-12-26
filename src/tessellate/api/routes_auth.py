@@ -1028,7 +1028,7 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     else:
         detail = (
             "This device is new, so the computer this notebook is on has to allow it first. "
-            "Sign in there, choose Allow in its notice, then press Unlock again."
+            "Sign in there, then choose Allow in its notice."
         )
     refused = JSONResponse(status_code=403, content={"detail": detail, "device_pending": decision is None})
     if minted:

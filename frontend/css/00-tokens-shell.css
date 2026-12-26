@@ -334,7 +334,6 @@ select optgroup {
   /* Darker than it was: the old value sat under 4.5:1 on the glass
      backgrounds (was a later override in 02, folded in, L-ui-modernisation-256). */
   --muted: #4c5563;
-  --muted-plain: var(--muted); /* the theme's own, where a page background deepens `--muted` (bg-art-scenes.js) */
   /* #4664f0, not the #4f6df5 the palette was born with: measured with
      scratchpad/ui-sweeps/contrast.js, white on the old indigo was 4.34:1 and
      the indigo as text on a card 4.26:1, both under AA's 4.5. Four percent

@@ -111,7 +111,7 @@ def test_the_route_asks_the_model_for_a_kind_and_checks_its_ops(ai_client, fake_
 def test_a_model_reply_with_nothing_usable_falls_back_to_the_rule_for_a_kind(ai_client, fake_ollama):
     fake_ollama.librarian_reply = "I would rename it."
     body = ai_client.post("/drafts/diagram-ask", json={"ask": "rename Hiring to Recruiting", "kind": "mindmap", "kind_model": MIND}).json()
-    assert body["by"] == "rule" and "rule" in body["said"]
+    assert body["by"] == "rule" and "done without it" in body["said"]
 
 
 def test_the_route_caps_a_kind_model_and_refuses_a_bad_kind(client):

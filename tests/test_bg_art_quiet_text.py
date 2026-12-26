@@ -74,7 +74,7 @@ const box = {
   afterFrames: noop, reducedMotionWanted: () => true, perfModeOn: () => false, Image: class {},
   CustomEvent: class {}, $: () => null, //: Settings is closed here
 };
-box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: {}, dispatchEvent: noop };
+box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: { style: { setProperty: noop } }, dispatchEvent: noop };
 for (const one of ["getElementById", "querySelector", "elementFromPoint"]) box.document[one] = () => null;
 box.document.querySelectorAll = () => [];
 box.document.body = { appendChild: noop, style: { setProperty: (name, value) => worn.add(`${name}: ${value}`), getPropertyValue: () => "", removeProperty: noop } };

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from tests._app_js import lazy_modules_source
 from tests._js_scope import unwrapped
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -148,8 +149,7 @@ def test_the_page_number_formats():
 
 
 def test_new_script_is_registered_with_its_siblings():
-    app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
-    assert '"/js/documents-notes.js"' in app
+    assert '"/js/documents-notes.js"' in lazy_modules_source()
     assert "documents-notes.js" in (ROOT / "tests" / "_app_js.py").read_text(encoding="utf-8")
 
 

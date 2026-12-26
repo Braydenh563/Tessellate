@@ -49,7 +49,7 @@ import re
 from collections import Counter
 from collections.abc import Iterator
 
-from tessellate.core import clock
+from tessellate.core import clock, text_memo
 from tessellate import SUPPORT_EMAIL
 from tessellate.ai.provider import ProviderError
 from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
@@ -465,7 +465,7 @@ def _matching_topics(question: str) -> list[dict]:
 
 #: One question is matched three or four times on its way to an answer (the source, the topics, the reply), about 45 ms
 #: each: the last few are kept. A question is not kept longer than that.
-@functools.lru_cache(maxsize=8)
+@text_memo.lru(8)
 def _matched(question: str, repaired: str) -> tuple[dict, ...]:
     lowered = _WHERE_FIND.sub("where", _normalise_keys(repaired.lower()))
     words = [w for w in _WORD.findall(lowered) if w not in _STOP]

@@ -98,4 +98,4 @@ def test_the_assistant_says_needs_a_model_once():
     """With no model the panel's notice and the answer under it said the same
     sentence (audit a3). The buttons themselves do open the model offer."""
     source = _js("documents-codekit.js")
-    assert re.search(r'body\.kind === "needs_model"\) return docAssistSay\(\$\("doc-assist-model-line"\)\.classList\.contains\("hidden"\) \? body\.text : "That question needs a model\."\);', source)
+    assert re.search(r'body\.kind === "needs_model"\) \{\s*docAssistSay\(\$\("doc-assist-model-line"\)\.classList\.contains\("hidden"\) \? body\.text : "That question needs a model\."\);', source)

@@ -495,10 +495,8 @@ function lockFieldForPin(pin) {
   $("lock-password").placeholder = label;
   $("lock-password").setAttribute("aria-label", label);
   if ($("lock-overlay").dataset.mode === "unlock") {
-    $("lock-message").textContent = lockFieldForPin.marked || (pin
-      ? "Enter your PIN or password to unlock your notebook."
-      : "Enter your password to unlock your notebook.");
-    $("lock-message").textContent += lockNow.kept?.() || "";
+    const words = lockFieldForPin.marked || `Enter your ${pin ? label : "password"} to unlock your notebook.`;
+    $("lock-message").textContent = words + (lockNow.kept?.() || "");
   }
 }
 

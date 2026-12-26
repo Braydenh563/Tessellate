@@ -7,6 +7,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from tests._app_js import lazy_modules_source
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -14,7 +16,7 @@ def test_the_semantic_question_toast_is_small_on_a_phone():
     #: In the lazy sheet semantic-notice.js loads, not the boot CSS (one byte over its budget).
     #: Keyed on the body class settings.js sets while open, not body:has() (test_css_body_has).
     css = (ROOT / "frontend" / "css" / "semantic-notice-lazy.css").read_text(encoding="utf-8")
-    app = (ROOT / "frontend" / "js" / "app.js").read_text(encoding="utf-8")
+    app = lazy_modules_source()
     assert '"/css/semantic-notice-lazy.css", "/js/semantic-notice.js"' in app
     phone = re.search(r"@media \(max-width: 599\.98px\) \{\s*\.toast\.semantic-install-toast \{([^}]*)\}", css)
     assert phone, "the phone rule for the persistent question toast is gone"

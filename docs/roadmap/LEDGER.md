@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 17 | 18 | 0 | 10 | 35 |
-| general | 0 | 89 | 5 | 2 | 21 | 94 |
-| all | 0 | 224 | 31 | 3 | 92 | 255 |
+| general | 0 | 90 | 5 | 2 | 21 | 95 |
+| all | 0 | 225 | 31 | 3 | 92 | 256 |
 
 ## Dispatch
 
@@ -261,6 +261,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8502** `general` open, M: The first start after an update takes about 40 seconds. From owner, 2026-12-26. Evidence: The first start after pulling an update took about 40 s on the owner's Windows PC: measure each step of start.bat and the launcher after an update (dependency check, codemap, compile, migrations, index), do what can be done beside or after the window, and say what is happening.
 - [ ] **L-general-8503** `general` open, M: The app's own window proves it is this computer by a secret of its launch, so an ad blocker's forwarding header cannot lock it out. From owner 2026-12-26, AdGuard log. Evidence: every request from the app's own window carried X-Forwarded-For and X-Real-IP with a made-up public address (AdGuard, Hide your IP address): PIN refused, password waited for Allow for ever; the lock now names the cause, but the window still cannot sign in until the blocker is paused
 - [ ] **L-general-8440** `general` open, M: A goal may belong to a space, and a private space's goals are sealed with it. From hub 15's decision for the owner, 2026-12-26 (their standing "do whatever you think is best"). Evidence: Goals belong to no space today (L-general-3833 said so, and the Guide does), so a private space's goals show while it is locked. Every goal there now stays in no space and shows as today; a new goal made inside a space starts in it, with the choice visible; one in a private space is sealed with it on every reader: Dashboard, chat, search, exports, briefs, link cards, timeline, statistics, sync, backup, bin. After the contacts branch; one reader at a time from a written list; an independent review; the Guide changes with it.
+- [ ] **L-general-8403** `general` open, M: One tick counts everywhere. From owner by way of hub 15, 2026-12-26. Evidence: The owner, of the Digest: "I already ticked buying gene and jayden a present". The Digest reads kept promises (hub 15: review_digest.py _promises_kept, composer_happened.py _finished). Left: an insight plan's Done (insights.done, learning kind dismiss_insight, reason done, rule drift) does not mark the promise itself, so Chat, Insights, the Dashboard and the Digest can disagree about one job. One tick anywhere (promise list, insight, the reminder made from it) marks the job done once; every answer, with and without a model, then says it is done and never that it is still to do; undo unticks everywhere. Tests first.
 
 ## Owner calls
 

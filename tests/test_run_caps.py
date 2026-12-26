@@ -59,7 +59,7 @@ def test_a_call_cap_and_a_step_cap_stop_with_a_reason():
     steps.count_step()
     assert steps.exceeded() == ""
     steps.count_step()
-    assert "cap of 1 step attempts" in steps.exceeded()
+    assert "limit of 1 step attempt." in steps.exceeded()
 
 
 def test_usage_reports_each_cap():

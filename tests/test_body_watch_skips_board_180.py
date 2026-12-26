@@ -18,8 +18,8 @@ JS = Path(__file__).resolve().parents[1] / "frontend" / "js"
 def test_board_layer_records_never_reach_the_subscribers():
     text = (JS / "status-bar.js").read_text()
     body = text[text.index("const bodyNodesAdded = "):]
-    body = body[: body.index("}).observe(document.body")]
-    skip = 'all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"))'
+    body = body[: body.index("bodyNodesAdded.observer.observe(document.body")]
+    skip = 'const records = all.filter((r) => !r.target.closest?.(".wb-html-layer, .wb-svg-layer"))'
     assert skip in body
     assert body.index(skip) < body.index("for (const each of bodyNodesAdded.watch) each(records);")
 

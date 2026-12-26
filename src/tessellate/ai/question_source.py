@@ -57,11 +57,13 @@ _RELATED = lazy_compile(r"^\W*what(?:'s| is| else is)? (?:related|linked|connect
 #: "How do I change a tyre": the thing a how-to is on.
 _ON_A_THING = lazy_compile(r"^\W*how (?:do|can|would|should) (?:i|you|we) \w+ an? (?P<thing>\w+)\W*$", re.I)
 #: What the notebook holds now, whatever part of the app its words name: "what is overdue", "what boards are there",
-#: "how many reminders this week", "latest notes", "when did the backup run".
+#: "how many reminders this week", "latest notes", "when did the backup run", "which notes are linked", "do I know a Sam".
+#: "Which file types can I import" asks what the app can do.
 _STATE = lazy_compile(
     r"\b(?:over)?due\b|\b(?:today|tonight|tomorrow|yesterday)\b|\b(?:this|next|last) (?:week|weekend|month|year)\b|\bmy (?:day|week|month)\b"
     r"|^\W*(?:the )?(?:latest|newest|recent|open|pinned|overdue|unfinished|upcoming)\b"
     r"|^\W*(?:what|which)\b.*\b(?:is|are|'s) (?:there|left|new|open|pinned|done|unfinished|important|happening)\b"
+    r"|^\W*(?:(?:and|so|but) )?which\b(?! (?:key|button|menu|tab|page)\b)(?!.*\b(?:can|could|does|do) (?:i|you|it|we|atlas)\b)|^\W*do (?:i|we) (?:know|have)\b(?! to\b)"
     r"|^\W*what(?:'s| is| are) (?:on|in|left|new)\b|^\W*how many\b(?!.*\bcan\b)|^\W*how much (?:did|was|were)\b|^\W*when (?:did|was|were|is|are|will)\b",
     re.I)
 #: "Where is the key": the person's own thing, unless it is the app's own name for a part ("where is the timeline").
@@ -89,7 +91,7 @@ class Choice:
         """The question that asks the other source, for the chip under a reply that was not sure."""
         if self.sure or self.used not in (NOTES, APP):
             return ""
-        said = re.sub(r"[\s?.!]+$", "", self.question)
+        said = self.question.rstrip("?.! \t\n")
         return f"{said[:1].upper()}{said[1:]}, {IN_APP if self.used == NOTES else IN_NOTES}?"
 
 

@@ -30,7 +30,8 @@
 //    "your notes stay portable" is the whole premise of a local-first
 //    notebook that stores plain markdown.
 
-// EDITOR-RANK-BEGIN (tests/test_md_blocks.py runs these lines)
+//: tests/test_md_blocks.py runs these lines.
+// EDITOR-RANK-BEGIN
 //: Rank rows for a query, best first, stable within a tier: a label equal
 //: to it ("table" finds Table before Table of contents), a label that
 //: starts with it, a word in the label that does, a keyword that does, the

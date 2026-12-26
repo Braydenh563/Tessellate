@@ -601,7 +601,7 @@ def test_the_quiet_button_recipe_holds() -> None:
         "the stepper is one quiet pill whose hairline is drawn inward, so it is the buttons' height"
     )
     #: The accent until 2026-12-26 (L-ui-modernisation-6951): the fill is the cue now, and the accent means "this one".
-    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead", ""), (
+    assert "color: var(--muted)" in rules.get("button.ghost:not(.icon-only, .icon-button) > .ph-lead:not(.spinner)", ""), (
         "a labelled quiet button's leading icon is muted; the accent is for the main action, the chosen thing and links"
     )
     html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

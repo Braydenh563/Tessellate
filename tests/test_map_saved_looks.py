@@ -37,7 +37,7 @@ def test_applying_clears_keys_the_saved_look_never_set_in_one_patch() -> None:
 
 def test_the_list_is_capped_and_a_bad_blob_reads_as_empty() -> None:
     body = _dialog()
-    assert ">= 20" in body and ".slice(0, 40)" in body
+    assert "LOOKS_MAX = 20;" in body and "length >= LOOKS_MAX" in body and ".slice(0, 40)" in body
     assert "prefs.json(looksKey, {})" in body
 
 
