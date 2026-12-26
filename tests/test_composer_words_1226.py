@@ -52,3 +52,46 @@ def test_somebody_wanting_a_thing_is_no_record_that_it_was_done(client, session,
     _notes(client, [LISTS[3], f"Committee\n{wish}"])
     said = _ask(client, "what's left on my garden jobs list")["text"].lower()
     assert "planting plan" in said and "as done" not in said, said
+
+
+ROTA = [
+    "Staff\nDana Whitlock is the branch manager. She signs off leave.",
+    "Outgoings\nI pay £152 council tax and £40 water each month.",
+    "Allotment\nThe allotment waiting list is run by the parish clerk.",
+    "Heating\nThe plumber is coming about the radiator on Friday.",
+    "Harbour walk\nThe lantern festival starts at the harbour.",
+]
+
+
+@pytest.mark.parametrize(
+    "ask, has",
+    [
+        ("who's my manger", "Dana Whitlock"),
+        ("whos the manger", "Dana Whitlock"),
+        ("how much is councel tax", "£152"),
+        ("what do i pay for councl tax", "£152"),
+        ("when is the plumper coming", "Friday"),
+        ("what about the allotmant list", "parish clerk"),
+        ("where does the lantarn festival start", "harbour"),
+    ],
+)
+def test_one_slip_from_a_word_of_the_notebook_is_that_word(client, session, ask, has):
+    _notes(client, ROTA)
+    said = _ask(client, ask)["text"]
+    assert has in said, said
+
+
+@pytest.mark.parametrize(
+    "word, vocabulary",
+    [
+        ("manage", {"manager"}),  # an everyday word is left alone
+        ("managers", {"manager"}),  # the same word with an ending
+        ("plumber", {"plumber", "number"}),  # held as typed
+        ("mango", {"manger", "mango"}),
+        ("lantarn", {"lantern", "lantarm"}),  # two it could be: no guess
+    ],
+)
+def test_a_word_that_is_not_a_slip_is_left_as_typed(word, vocabulary):
+    from tessellate.ai import typo_context
+
+    assert typo_context.notebook_word(word, frozenset(vocabulary)) is None

@@ -223,7 +223,8 @@ def compose(
     question = composer_topic_switch.strip(reading.question)
     #: In a conversation (decisions 34, 35): turn and salt choose the wording; a terse turn is read against the ones before.
     names = composer_names.names_of(notes)
-    asked, question = question, composer_small.only_list_question(composer_names.respell(composer_numbers.normalise(question), names), notes)
+    typed = typo_context.notebook_words(composer_numbers.normalise(question), _note_words(notes))
+    asked, question = question, composer_small.only_list_question(composer_names.respell(typed, names), notes)
     if dialogue is not None:
         question, salt, turn, said, prefer, previous = _read_in_dialogue(
             question, dialogue, salt=salt, turn=turn, said=said, prefer=prefer, previous=previous, resolved=resolved
@@ -328,7 +329,7 @@ def _acknowledged(result: dict, asked: str, *, voice: str, seed: str, history: l
         return result
     fixed: list[tuple[str, str]] = []
     tidy = question_noise.tidy(" ".join(asked.split()))
-    repaired = composer_names.respell(question_noise.repair(tidy, fixed=fixed, known=known), names, fixed, known)
+    repaired = composer_names.respell(question_noise.repair(typo_context.notebook_words(tidy, known, fixed), fixed=fixed, known=known), names, fixed, known)
     #: A worked answer says the reading the utility used, which may be a
     #: router's reading rather than the speller's: "what tmie is it in jaan"
     #: was answered for Tokyo under "I took that to mean 'what the is it in

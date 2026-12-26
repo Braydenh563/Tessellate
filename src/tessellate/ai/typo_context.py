@@ -23,6 +23,8 @@ from collections.abc import Iterable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import NamedTuple
+from tessellate.ai import common_words
+from tessellate.ai.help_words import one_edit_apart
 from tessellate.core.lazyre import lazy_compile
 
 _WORD = lazy_compile(r"[^\W\d_]{3,}")
@@ -93,6 +95,38 @@ def of_notes(notes: Iterable[dict] | None, names: Iterable[str] = (), previous: 
     last = list(history)[-1:] or [{}]
     said = f"{previous} {last[0].get('question') or ''}"
     return Context(own, frozenset(_WORD.findall(said.lower())), frozenset(pairs), note_words(notes))
+
+
+#: Endings that make two forms of one word ("managers", "manager"), which is no slip.
+_ENDINGS = ("s", "es", "d", "ed", "r", "er", "y", "ly")
+
+
+def notebook_word(word: str, vocabulary: frozenset[str]) -> str | None:
+    """The notebook's word `word` is one slip from, when no note holds it as typed and it is no everyday word
+    ("manger" for "manager": a word of the language, but not one anybody means here). None when two could be meant."""
+    if len(word) < 5 or not word.isalpha() or word in vocabulary or word in common_words.ordinary():
+        return None
+    near = [
+        v for v in vocabulary
+        if len(v) >= 5 and v[0] == word[0] and v.isalpha() and one_edit_apart(word, v)
+        and not any(v == word + e or word == v + e for e in _ENDINGS)
+    ]
+    return near[0] if len(near) == 1 else None
+
+
+def notebook_words(question: str, vocabulary: frozenset[str], fixed: list | None = None) -> str:
+    """`question` with every such slip read as the notebook's word; `fixed` gets (typed, chosen), as the speller's do.
+    A name typed with a capital and a line asked "As typed: ..." are left as they are."""
+    tokens = question.split(" ")
+    given = GIVEN.get()
+    for i, token in enumerate(tokens):
+        word = token.strip("?.!,;:")
+        if (word[:1].isupper() and i) or word.lower() in given or not (chosen := notebook_word(word.lower(), vocabulary)):
+            continue
+        tokens[i] = token.replace(word, chosen)
+        if fixed is not None:
+            fixed.append((token, tokens[i]))
+    return " ".join(tokens)
 
 
 class Cues(NamedTuple):
