@@ -256,3 +256,16 @@ def test_the_apps_lock_closes_the_page_of_steps():
 ])
 def test_a_typed_quarter_is_part_of_its_hours(text, seconds):
     assert run(f"F.times({json.dumps(text)})") == seconds
+
+
+@node
+@pytest.mark.parametrize("text, seconds", [
+    ("Bake for 2h", [7200]), ("Leave for 30m", [1800]), ("Microwave for about 90s", [90]), ("Wait another 45m, stirring", [2700]),
+    ("Cook for 30-40m", [1800]), ("Simmer for 2m 30s", [150]), ("Walk 30m to the gate", []), ("Run it 90s style", []),
+    ("Feed for 5m of cable", []), ("Bring 2 M bolts for 5M", []),
+    ("Boil 1 minute 30 seconds", [90]), ("Boil for 1 min and 30 secs", [90]), ("1 hour 2 minutes 5 seconds", [3725]),
+    ("Rest 1 hour 2 people can do it", [3600]), ("1hr30 in all", [5400]),
+    ("Rest 5 minutes, 10 minutes if cold", [300, 600]), ("Stir every 1 minute 30 seconds", []),
+])
+def test_short_units_need_a_lead_and_minutes_with_seconds_are_one_timer(text, seconds):
+    assert run(f"F.times({json.dumps(text)})") == seconds

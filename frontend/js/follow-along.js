@@ -92,20 +92,35 @@
   const N = `[1-3]/[2-4]|\\d+(?:\\.\\d+)?|half an?|${Object.keys(WORDS).filter((w) => !/ /.test(w)).sort((a, b) => b.length - a.length).join("|")}`;
   const HALF = "(?:\\s*(½)|\\s+(1/2)|\\s+and\\s+a\\s+(half))?";
   const SPAN = `(${N})${HALF}(?:\\s*(?:-|–|to|or)\\s*(?:${N}))?[\\s-]*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\\b`;
-  const EVERY = new RegExp(`\\b(?:every|per|each)\\s+${SPAN}`, "gi"); // how often, not how long
-  const TIME = new RegExp(
-    `(?<![\\w./])${SPAN}`
-    + `(\\s+and\\s+a\\s+half)?(?:\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?(?!\\s+(?:ago|earlier|a day))`, "gi");
+  //: One length in two or three parts, "1 hour 30 minutes" or "1 minute 30 seconds": minutes follow only hours, and
+  //: seconds only minutes, so "5 minutes, 10 minutes" stays two.
+  const LENGTH = `${SPAN}(\\s+and\\s+a\\s+half)?`
+    + `(?:(?<=(?:hours?|hrs?|half))\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:minutes?|mins?)\\b)?`
+    + `(?:(?<=(?:minutes?|mins?))\\s*(?:,|and)?\\s*(${N})[\\s-]*(?:seconds?|secs?)\\b)?`;
+  const EVERY = new RegExp(`\\b(?:every|per|each)\\s+${LENGTH}`, "gi"); // how often, not how long
+  const TIME = new RegExp(`(?<![\\w./])${LENGTH}(?!\\s+(?:ago|earlier|a day))`, "gi");
+
+  //: "30m" is as often metres as minutes, so h, m and s written against a number are a time only after a word that
+  //: leads to one (for, another, wait, rest, leave, or a cooking verb, with "about" and the like between), and not
+  //: before "of", "long", "away" and the like. Lower case only: "5M" is a size.
+  const LEAD = "(?:for|another|wait|rest|leave|bake|cook|simmer|boil|roast|fry|chill|prove|proof|soak|steep|microwave)";
+  const SHORT = new RegExp(
+    `\\b(${LEAD}\\s+(?:(?:about|around|roughly|another|a further)\\s+)?(?:\\d{1,3}\\s?[-–]\\s?)?)`
+    + "((?:\\d{1,3}[hms]\\b\\s?)+)(?!\\s*(?:of|long|wide|high|deep|away|apart|from)\\b)", "gi");
+  const UNITS = { h: "hours", m: "minutes", s: "seconds" };
+  const longUnits = (_, lead, short) => lead + short.replace(/(\d+)([hms])/g, (all, n, unit) => `${n} ${UNITS[unit] || all}`);
 
   //: Quarters of an hour and "2h 30m", as hours and minutes. A typed 1/4 or 3/4 before hours is its glyph first:
   //: "1 1/4 hours" read as 1/4 of an hour.
   const plainTimes = (text) => text
+    .replace(/\b(\d{1,2})(?:h|hrs?)(\d{2})\b/gi, "$1 hours $2 minutes")
+    .replace(SHORT, longUnits)
     .replace(/(?<![\d/])([13])\/4(?=\s*(?:of an\s+)?(?:hours?|hrs?)\b)/gi, (_, n) => (n === "1" ? "¼" : "¾"))
     .replace(/\b(\d{1,2})(?:\s+and)?\s?([¼¾])\s?(?:hours?|hrs?)\b/gi, (_, n, q) => `${n} hour ${q === "¼" ? 15 : 45} minutes`)
     .replace(/\bthree[\s-]quarters of an\s+hour\b|¾\s*(?:of an\s+)?hours?\b/gi, " 45 minutes")
     .replace(/\b(\d{1,2}|an?|one|two|three) hours? and (a|three) quarters?\b/gi, (_, n, q) => `${n} hour ${q === "a" ? 15 : 45} minutes`)
     .replace(/\b(?:a )?quarter (?:of an )?hour\b|¼\s*(?:of an\s+)?hours?\b/gi, "15 minutes")
-    .replace(/\b(\d{1,2})\s?h(?:rs?|ours?)?\s?(\d{1,2})(?:\s?(?:m|mins?|minutes?))?\b/gi, "$1 hours $2 minutes");
+    .replace(/\b(\d{1,2})\s?h(?:rs?|ours?)?\s?(\d{1,2})\s?(?:m|mins?|minutes?)\b/gi, "$1 hours $2 minutes");
 
   //: The times a step names, in seconds, each once; the shorter end of a range, so it is looked at in time.
   function times(text) {
@@ -115,7 +130,7 @@
       const unit = /^h/i.test(m[5]) ? 3600 : /^m/i.test(m[5]) ? 60 : 1;
       if (unit === 1 && /^(?:an?|one)$/i.test(m[1])) continue; // "wait a second"
       const half = m[2] || m[3] || m[4] || m[6] ? 0.5 : 0;
-      const seconds = Math.round((value(m[1]) + half) * unit + (m[7] && unit === 3600 ? value(m[7]) * 60 : 0));
+      const seconds = Math.round((value(m[1]) + half) * unit + (m[7] ? value(m[7]) * 60 : 0) + (m[8] ? value(m[8]) : 0));
       if (seconds >= 5 && seconds <= 86400 && !out.includes(seconds)) out.push(seconds);
     }
     return out;
