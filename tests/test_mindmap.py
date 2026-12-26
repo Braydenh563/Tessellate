@@ -309,7 +309,8 @@ def test_a_node_cannot_be_moved_under_its_own_descendant(client):
         json={"parent_id": grandchild["id"]},
     )
     assert refused.status_code == 422, refused.text
-    assert "descendant" in refused.json()["detail"].lower()
+    tree = client.get(f"/whiteboard/boards/{board['id']}/tree").json()
+    assert [n["id"] for n in tree["roots"]] == [root["id"]]
 
     # And the obvious degenerate case of the same thing.
     itself = client.put(
