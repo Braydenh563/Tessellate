@@ -113,6 +113,19 @@ below). Versioning is `0.x` while the app stabilises.
 - Graph: a map of thousands of notes pauses less while it first settles, because the names are prepared a few at a time.
 - Graph: the map's top bar is the head of its card like every other page's, and its `?` follows the count of notes. On a phone it stays in the `⋯` menu.
 - Graph: opening a map is smoother. The dots are drawn first and the names follow a moment later, instead of one long pause while every name is placed.
+- Ask: the "Ask again" menu button no longer wraps onto a line of its own.
+- Notes rows show "Needs a category" whole, the phone Notes bar keeps to its card, and the Dashboard question no longer overlaps its words under a finger.
+- The Dashboard says how many notes have no category and opens Tidy to sort them.
+- A reminder made from a note or a chat answer says its words, not its Markdown.
+- Back, with a question up over the manual or Statistics, closes the question and keeps the page.
+- The history list is called Recent places at every width.
+- A floating New note button and the screensaver preview no longer stay wrong after a busy load.
+- Loading placeholders on a first visit: Goals, Documents, saved links, contacts, boards and several Settings lists now stand at their rows' height and place instead of plain thin bars.
+- Background: quiet text stays readable where the soft accent light at the page's corner meets a background scene or art (it dipped just under the contrast line).
+- Colour: the fill in small meters (a reply's share bar, the microphone level, evidence scores, a running timer) stands out from its track in every theme and accent.
+- Glass: in the light theme, Settings and Appearance stay readable with Opacity and Blur at their lowest (their labels were grey on grey).
+- Glass: in the dark, Frosted is now visibly paler than Thick (the two looked nearly the same).
+- Glass: the Library's tabs are a glass pane that looks the same at rest and scrolled, and the bar under them now blurs the cards that pass behind it (its blur drew nothing, so their titles stayed readable).
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
 - Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.

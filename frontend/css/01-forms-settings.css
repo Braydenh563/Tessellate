@@ -2840,8 +2840,8 @@ button:not(.ghost) > .spinner {
   font-weight: 400;
 }
 
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive:hover,
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:hover,
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
 }
 #entry-list li:hover .chip.link,
