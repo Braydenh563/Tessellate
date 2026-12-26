@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
-| ui-modernisation | 0 | 56 | 0 | 0 | 23 | 56 |
+| ui-modernisation | 0 | 55 | 0 | 0 | 23 | 55 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 95 | 4 | 0 | 18 | 99 |
-| all | 0 | 252 | 8 | 1 | 88 | 260 |
+| all | 0 | 251 | 8 | 1 | 88 | 259 |
 
 ## Dispatch
 
@@ -118,7 +118,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8350** `ui-modernisation` open, M: Midnight palette says 'lamplight gold' over a gold accent: check against the no-gold taste, as Parchment was (6503). From w-smallui-1226. Evidence: frontend/js/settings.js:1547, accent #9a6a00 light #f2c14e dark
 - [ ] **L-ui-modernisation-8353** `ui-modernisation` open, M: Focus ring missing on some keyboard stops. From w-smallui-1226. Evidence: focusring.js light: 17 of 318 stops without a ring (capture text and tags, chat input, buddy face, timeline row title, code editor), lowest 3.56:1
 - [ ] **L-ui-modernisation-8355** `ui-modernisation` open, M: Focus rings clipped by horizontal scrollers. From w-smallui-1226. Evidence: clip685.js 1440: Writing room 3 rings and 1 border, Library Bookmarks 4, Contents 4, Documents Outline 1, chat skills panel 1; .draft-quickstarts, #bookmark-group-chips, .library-subtabs, .library-filters, .contents-rail, .doc-sidebar-section
-- [ ] **L-ui-modernisation-8356** `ui-modernisation` open, M: Phone targets under 44px on Notes and Dashboard. From w-smallui-1226. Evidence: phone.js 390: ghost buttons 44x32 (six) and dashboard buttons 34x44, 39.6x44; touch.js passed, so confirm which boxes are real targets
 - [ ] **L-ui-modernisation-8357** `ui-modernisation` open, M: Notes sidebar reported clipped at 390. From w-smallui-1226. Evidence: errors.js 390: aside#sidebar.sidebar-panel 855>710 on five Notes sub-tabs; not checked whether it is the off-canvas drawer
 - [ ] **L-ui-modernisation-6551** `ui-modernisation` open, S: Dashboard: one line says how many notes have no category and opens Tidy. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (a), owner chose it: under the greeting, e.g. "22 notes to sort", opens openTidySheet("shelves"); within the boot budget; nothing shown at zero
 - [ ] **L-ui-modernisation-6552** `ui-modernisation` open, S: Phone note card: 'Needs a category' keeps its words and the other chips fold. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (b), owner chose it: at 390 the chips fold to +1 and bare glyphs

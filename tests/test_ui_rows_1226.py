@@ -34,3 +34,9 @@ def test_a_tool_list_icon_never_shrinks_and_the_phone_list_opens_from_its_button
     rules = list(_rules(css_text()))
     assert any(sel == ".wb-tool-list > .wb-menu-item > svg" and "flex: none" in body for sel, body in rules)
     assert any(sel.endswith(".wb-rail .wb-shape-menu") and "calc(100% + var(--space-1))" in body for sel, body in rules)
+
+
+def test_narrow_dashboard_words_are_a_full_target_on_touch():
+    css = re.sub(r"/\*.*?\*/", "", css_text(), flags=re.S)
+    block = re.search(r"\.focus-presets-seg button,\s*\.dash-pace-caption > \.link-button \{\s*min-width: var\(--target-min\);", css)
+    assert block and "@media (pointer: coarse)" in css[: block.start()][-200:]
