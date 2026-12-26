@@ -10,7 +10,7 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from tessellate.api import contact_between
-from tessellate.entry import meeting_people, people, task_lines
+from tessellate.entry import meeting_people, meeting_reminder, people, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.repo import address_book
 from tessellate.repo import reminders as reminder_repo
@@ -22,7 +22,7 @@ MOST_EACH = 3
 #: A birthday this many days either side of the meeting is worth a word at it.
 NEAR = 7
 
-NOTHING: dict = {"last": None, "people": [], "birthdays": []}
+NOTHING: dict = {"remind": None, "last": None, "people": [], "birthdays": []}
 
 
 def reminders_by_task(session: Session, entry_id: int) -> dict:
@@ -64,6 +64,15 @@ def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | No
     }
 
 
+def _remind(session: Session, entry, meeting: meeting_people.Meeting, now) -> dict | None:  # noqa: ANN001
+    """Its own reminder, `id` null when it could have one; None for a day with no time, or one that has begun."""
+    if ":" not in meeting.at or meeting.starts is None or meeting.starts <= now:
+        return None
+    there = meeting_reminder.of(session, entry)
+    minutes = meeting_reminder.BEFORE_MINUTES if there is None else there.alert_minutes or 0
+    return {"id": there.id if there else None, "minutes": minutes}
+
+
 def _coming(session: Session, meeting, directory: people.Directory, met: list, last_id: int | None) -> list[dict]:  # noqa: ANN001
     """Each person coming who has something open with you, or was met before; what the last meeting left open is said once, above."""
     rows = []
@@ -97,6 +106,7 @@ def before(session: Session, entry) -> dict:  # noqa: ANN001
     contacts = {person.contact for name in meeting.attendees if (person := directory.named(name)) and person.contact}
     born = address_book.birthdays(session, starts.date() - timedelta(days=NEAR), starts.date() + timedelta(days=NEAR)) if contacts else []
     return {
+        "remind": _remind(session, entry, meeting, now),
         "last": _last(session, last),
         "people": _coming(session, meeting, directory, met, last.id if last else None),
         "birthdays": [row for row in born if row["contact_id"] in contacts],

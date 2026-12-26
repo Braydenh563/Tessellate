@@ -11,7 +11,8 @@ from datetime import datetime
 
 from tessellate.ai.promises_read import _GIVE, _MAX_SENTENCE, THEIRS, Line, _short, timed, words_of
 from tessellate.entry import meetings
-from tessellate.entry.task_lines import said
+from tessellate.entry.manager_text import wiki_plain
+from tessellate.entry.task_lines import shown, strip_cite
 
 #: `@Priya`, `@Priya Shah`, or the link a picked name writes: `[[@Priya Shah]]`, `[[@Priya Shah#4|@Priya Shah]]`.
 _NAME = r"(?:\[\[@(?P<link>[^\[\]|#\n]{1,90})[^\[\]\n]{0,120}\]\]|(?<![\w@])@(?P<bare>[^\W\d_][\w'’-]{0,39}(?: [A-Z][\w'’-]{0,39})?))"
@@ -42,14 +43,14 @@ def read(content: str, written: datetime) -> list[Line]:
         return []
     lines = []
     for item in meetings.action_items(content):
-        words = said(item["text"])[:_MAX_SENTENCE]
+        words = strip_cite(shown(item["text"]))[:_MAX_SENTENCE]
         text, due, guess = timed(words, written)
         if (owned := _owned(text.strip(" .,;"))) is None:
             continue
         who, task = owned
         deed = _DEED.match(task)
         lines.append(
-            Line("makes", THEIRS, who, _short(task), words, words_of(task, besides=who), due, item["done"], item["line"],
+            Line("makes", THEIRS, who, _short(wiki_plain(task)), words, words_of(task, besides=who), due, item["done"], item["line"],
                  (who,), deed=deed.group(0).lower() if deed else "", guess=guess)
         )
     return lines

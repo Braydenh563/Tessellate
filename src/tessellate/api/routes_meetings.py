@@ -31,7 +31,7 @@ from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, reminders, task_lines
+from tessellate.entry import manager_text, meeting_reminder, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -73,6 +73,16 @@ def read_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict
 def before_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
     """What to know going into it (`meeting_before`): asked beside the sheet, so the sheet never waits for it."""
     return meeting_before.before(session, _meeting_entry(session, entry_id))
+
+
+@router.post("/entries/{entry_id}/meeting/remind-start", status_code=201)
+def remind_start(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """A reminder of the meeting itself, a little before it starts. Pressed twice, the same reminder."""
+    reminder = meeting_reminder.make(session, _meeting_entry(session, entry_id))
+    if reminder is None:
+        raise HTTPException(status_code=422, detail="Give the meeting a time still to come first, with Date and people.")
+    session.commit()
+    return routes_reminders._to_out(session, reminder)
 
 
 class RemindBody(BaseModel):

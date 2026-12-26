@@ -25,6 +25,18 @@ MOST = 8
 _DATED = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?")
 
 
+def starts(at: str) -> datetime | None:
+    """A meeting's date as written, as a time."""
+    try:
+        return datetime.fromisoformat(at.strip().replace(" ", "T")).replace(tzinfo=None)
+    except ValueError:
+        return None
+
+
+def title_of(content: str) -> str:
+    return extract_title(content) or plain_label(content, 60)
+
+
 @dataclass(frozen=True)
 class Meeting:
     id: int
@@ -36,10 +48,7 @@ class Meeting:
 
     @property
     def starts(self) -> datetime | None:
-        try:
-            return datetime.fromisoformat(self.at.strip().replace(" ", "T")).replace(tzinfo=None)
-        except ValueError:
-            return None
+        return starts(self.at)
 
     @property
     def ends(self) -> datetime | None:
@@ -56,7 +65,7 @@ class Meeting:
 
 def read(entry) -> Meeting:  # noqa: ANN001
     content = entry.content or ""
-    return Meeting(entry.id, extract_title(content) or plain_label(content, 60), shape.meeting_date(content), tuple(shape.attendees(content)), content)
+    return Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
 
 
 def now() -> datetime:

@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.entry.manager_text import wiki_plain
+
 _BOX = re.compile(r"^([ \t]*)((?:[-*+]|\d{1,3}[.)])[ \t]+)\[([ xX])\][ \t]*(.*)$")
 _FENCE = re.compile(r"^[ \t]*(```|~~~)")
 _SOMEDAY = re.compile(r"(?:^|(?<=\s))#someday\b[ \t]*", re.I)
@@ -57,8 +59,8 @@ def strip_cite(text: str) -> str:
 
 
 def said(words: str) -> str:
-    """A task as a reminder says it: no marks, and not the citation a summary wrote after it."""
-    return strip_cite(shown(words))
+    """A task as a reminder says it: no marks, a link by the words it draws, and not the citation a summary wrote."""
+    return wiki_plain(strip_cite(shown(words)))
 
 
 def key(words: str) -> str:

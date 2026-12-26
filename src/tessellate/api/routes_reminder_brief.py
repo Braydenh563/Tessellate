@@ -11,7 +11,7 @@ from tessellate.ai import promises
 from tessellate.ai.promises_read import names_somebody, who_key
 from tessellate.api.routes_reminders import _existing, _notice
 from tessellate.core.deps import get_session
-from tessellate.entry import people_names
+from tessellate.entry import meeting_reminder, people_names
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import promises as promise_rows
@@ -35,7 +35,8 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
         return {"names": [], "notes": []}
     from tessellate.repo import entities as entities_repo
 
-    named = _named_in(reminder.text, entities_repo.unmerged(session), promise_rows.people(session))
+    words = meeting_reminder.about(session, reminder)
+    named = _named_in(words, entities_repo.unmerged(session), promise_rows.people(session))
     found = entities_repo.newest_notes_naming(
         session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
     )
@@ -53,11 +54,12 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
     """What is open between the person and anybody the reminder names (`ai/promises.py`), from the notes of the
     reminder's own space. The ledger is only worked out for a reminder with somebody in it."""
     reminder = _existing(session, reminder_id)
+    words = meeting_reminder.about(session, reminder)
     known = frozenset(who_key(name) for name in promise_rows.people(session))
-    if _notice(session, reminder) is not None or not names_somebody(reminder.text, known):
+    if _notice(session, reminder) is not None or not names_somebody(words, known):
         return {"names": [], "promises": []}
     ledger = promises.ledger(session, reminder.workspace_id)
-    between = ledger.named_in(reminder.text)[:BRIEF_NOTES]
+    between = ledger.named_in(words)[:BRIEF_NOTES]
     return {
         "names": list(dict.fromkeys(ledger.names(p.owing) for p in between)),
         "promises": [ledger.as_json(p) for p in between],

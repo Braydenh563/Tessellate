@@ -15,7 +15,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock, config, deps
-from tessellate.entry import task_lines
+from tessellate.entry import meeting_reminder, task_lines
 from tessellate.repo import reminders as reminder_repo
 
 #: A line changed by less than half is the same task reworded; past that it is another task in its place.
@@ -106,10 +106,11 @@ def _moved(session: Session, rows: list, before: str, after: str) -> set[int]:
 def follow(session: Session, entry, before: str) -> int:  # noqa: ANN001
     """How many of the note's reminders the edit from `before` took with it."""
     after = entry.content or ""
-    if entry.is_private or entry.is_board or "[" not in before or after == before:
+    if entry.is_private or entry.is_board or after == before:
         return 0
-    rows = reminder_repo.on_note(session, entry.id)
-    moved = _moved(session, rows, before, after) if rows else set()
+    if not (rows := reminder_repo.on_note(session, entry.id)):
+        return 0
+    moved = _moved(session, rows, before, after) | meeting_reminder.follow(rows, before, after)
     if moved:
         session.commit()
     return len(moved)

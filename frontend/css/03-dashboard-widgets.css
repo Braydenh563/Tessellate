@@ -266,6 +266,10 @@
   margin-bottom: 0;
 }
 
+.meeting-before p {
+  margin: 0;
+}
+
 .meeting-before > h4 {
   margin: 0 0 var(--space-1);
   font-weight: 500;

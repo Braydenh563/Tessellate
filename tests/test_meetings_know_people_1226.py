@@ -113,7 +113,43 @@ def test_what_is_open_with_each_person_coming_and_a_birthday_near(client) -> Non
 def test_a_meeting_gone_by_says_nothing(client) -> None:
     _meeting(client, "Harbour sync", "2026-12-01 14:00", ["Priya"], ["Ship on Friday"])
     gone = _meeting(client, "Harbour sync", "2026-12-20 14:00", ["Priya"])
-    assert _before(client, gone) == {"last": None, "people": [], "birthdays": []}
+    assert _before(client, gone) == {"remind": None, "last": None, "people": [], "birthdays": []}
+
+
+def _own_reminder(client, meeting: int) -> tuple | None:
+    remind = _before(client, meeting)["remind"]
+    rows = {r["id"]: r for r in client.get("/reminders?include_done=false").json()}
+    row = rows.get(remind["id"]) if remind else None
+    return row and (row["text"], row["due_at"][:16], row["alert_minutes"])
+
+
+def test_a_meeting_is_reminded_of_once_and_the_reminder_moves_with_it(client) -> None:
+    meeting = _meeting(client, "Harbour sync", "2026-12-28 14:00", ["Priya"])
+    assert _before(client, meeting)["remind"] == {"id": None, "minutes": 10}
+    first, again = (client.post(f"/entries/{meeting}/meeting/remind-start") for _ in range(2))
+    assert first.status_code == 201 and first.json()["id"] == again.json()["id"]
+    assert _own_reminder(client, meeting) == ("Harbour sync", "2026-12-28T14:00", 10)
+    text = client.get(f"/entries/{meeting}").json()["content"]
+    moved = text.replace("2026-12-28 14:00", "2026-12-29 09:30").replace("# Harbour sync", "# Harbour and boats")
+    saved = client.put(f"/entries/{meeting}", json={"content": moved}).json()
+    assert saved["reminders_moved"] == 1
+    assert _own_reminder(client, meeting) == ("Harbour and boats", "2026-12-29T09:30", 10)
+
+
+@pytest.mark.parametrize("when", ["2026-12-28", "2026-12-24 09:00", ""])
+def test_a_meeting_with_no_time_to_come_has_no_reminder_to_offer(client, when) -> None:
+    meeting = _meeting(client, "Harbour sync", when, ["Priya"])
+    assert _before(client, meeting)["remind"] is None
+    refused = client.post(f"/entries/{meeting}/meeting/remind-start")
+    assert refused.status_code == 422
+
+
+def test_a_meetings_reminder_brings_what_is_open_with_everybody_coming(client) -> None:
+    client.post("/entries", json={"content": "Tomas Reyes said he will lend me the projector."})
+    meeting = _meeting(client, "Harbour sync", "2026-12-28 14:00", ["Priya Shah", "Tomas Reyes"])
+    reminder = client.post(f"/entries/{meeting}/meeting/remind-start").json()["id"]
+    brief = client.get(f"/reminders/{reminder}/brief/promises").json()
+    assert [p["what"] for p in brief["promises"]] == ["Lend me the projector"]
 
 
 def test_the_sheet_ticks_and_opens_with_what_to_know_before() -> None:

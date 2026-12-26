@@ -10,6 +10,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Promises: an action item with somebody's name beside it in a meeting ("Send the form @Priya by Friday") is something they owe you, settled by its tick or by a later note. Yours stay in Tasks.
 - Reminders: a reminder that says only "Priya" brings the notes and the promises of the one Priya you have, and of nobody when there are two.
 - Meetings: the sheet of a meeting still to come opens with Before you meet: what the last one decided and left open (tick it there), what you and each person coming still owe each other, and a birthday within a week. Read from your notes, with no AI.
+- Meetings: Remind me, in the sheet of a meeting to come, sets a reminder ten minutes before it. Change the meeting's date or title and the reminder changes with it; when it rings, its brief is about everybody coming.
+- Meetings: a name picked with @ reads as the name in an action item and in the reminder made from it, not as [[@Name]].
 - Meetings: an action item's box in the sheet can be ticked, with Undo, and its reminder is done with it.
 - Contacts: a contact's page lists the meetings with them by the day they were held, says when you last met and when you meet next, and knows "Priya" for the one Priya you have.
 - A task and its reminder stay together when you edit the note: tick the box in the text and the reminder is done, untick it and it is open again, reword the line and the reminder has the new words. "By Friday" made "by Monday" moves a reminder that was set from those words; a time you picked by hand stays. A !high mark or a summary's citation on the line no longer parts the two, and unticking a task reopens its reminder.

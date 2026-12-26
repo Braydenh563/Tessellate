@@ -65,17 +65,19 @@
     return ul;
   }
 
+  const quiet = (words, name = "muted") => Object.assign(document.createElement("p"), { className: name, textContent: words });
   const plain = (words) => Object.assign(document.createElement("li"), { textContent: words });
 
   function lastTime(last, redraw, open) {
-    const link = Object.assign(document.createElement("button"), { type: "button", className: "link-button is-name", textContent: last.title || "the last meeting", title: "Open that meeting's sheet" });
+    const link = Object.assign(document.createElement("button"), { type: "button", className: "link-button is-name", title: "Open that meeting's sheet" });
+    link.textContent = last.title || "the last meeting";
     link.addEventListener("click", () => open(last.id));
     const parts = [heading(["Last time: "], link, `, ${kit.meetingWhenText(last.at)}`)];
     if (last.decisions.length) parts.push(list(last.decisions.map((words) => plain(`Decided: ${words}`))));
     if (last.open.length) {
       parts.push(list(last.open.map((item) => kit.meetingActionRow(last.id, item, redraw)), "meeting-actions-list"));
-      if (last.open_total > last.open.length) parts.push(Object.assign(document.createElement("p"), { className: "muted", textContent: `And ${last.open_total - last.open.length} more still open there.` }));
-    } else if (!last.decisions.length) parts.push(Object.assign(document.createElement("p"), { className: "muted", textContent: "Nothing was decided or left open." }));
+      if (last.open_total > last.open.length) parts.push(quiet(`And ${last.open_total - last.open.length} more still open there.`));
+    } else if (!last.decisions.length) parts.push(quiet("Nothing was decided or left open."));
     return parts;
   }
 
@@ -89,6 +91,41 @@
   }
 
   const bornWords = (b) => `Birthday ${day(b.day)}${b.age ? `, turning ${b.age}` : ""}`;
+
+  //: A reminder of the meeting itself (`entry/meeting_reminder.py`): made in one press, and it moves with the meeting.
+  function remindLine(entryId, remind, redraw) {
+    const line = document.createElement("div");
+    line.className = "meeting-action";
+    const ahead = nounCount(remind.minutes, "minute");
+    const mark = document.createElement("i");
+    mark.className = "ph ph-alarm meeting-action-mark";
+    mark.setAttribute("aria-hidden", "true");
+    line.append(mark);
+    if (remind.id) {
+      line.append(quiet(remind.minutes ? `You will be reminded ${ahead} before.` : "You will be reminded when it starts.", "meeting-action-main muted"));
+      line.append(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => flashReminder(remind.id)));
+      return line;
+    }
+    const press = smallButton("ph:alarm Remind me", `A reminder ${ahead} before it starts`, async () => {
+      press.disabled = true;
+      try {
+        const made = await apiJson(`/entries/${entryId}/meeting/remind-start`, { method: "POST" });
+        const told = async () => {
+          loadReminders().catch(() => {});
+          await redraw();
+        };
+        await told();
+        const take = () => apiJson(`/reminders/${made.id}`, { method: "DELETE" }).then(told);
+        const back = () => apiJson(`/entries/${entryId}/meeting/remind-start`, { method: "POST" }).then(told);
+        offerUndo("Reminder for the meeting", `Reminder set, ${ahead} before.`, take, back);
+      } catch (error) {
+        toast(error.message || voiceLine("failed", "make that reminder"), true);
+        press.disabled = false;
+      }
+    });
+    line.append(quiet("No reminder of it yet.", "meeting-action-main muted"), press);
+    return line;
+  }
 
   //: **Before you meet**: a part of the sheet that fills in when its answer comes, and stays away when there is nothing in it.
   kit.meetingBefore = (entryId, open) => {
@@ -104,7 +141,7 @@
         return personPart(person, said.last?.id, b && bornWords(b));
       });
       for (const b of born.values()) people.push(...personPart({ name: b.name, contact: b.contact_id, promises: [] }, null, bornWords(b)));
-      const parts = [...(said.last ? lastTime(said.last, draw, open) : []), ...people];
+      const parts = [...(said.remind ? [remindLine(entryId, said.remind, draw)] : []), ...(said.last ? lastTime(said.last, draw, open) : []), ...people];
       part.replaceChildren(...(parts.length ? [Object.assign(document.createElement("h3"), { textContent: "Before you meet" }), ...parts] : []));
       part.classList.toggle("hidden", !parts.length);
     };

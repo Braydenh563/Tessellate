@@ -1842,6 +1842,7 @@
     host.replaceChildren(audio);
     return true;
   }
-  Object.assign(kit, { meetingActionRow, meetingWhenText, meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
+  Object.assign(kit, { meetingActionRow, meetingWhenText });
+  Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
   Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openVoiceNote });
 })();

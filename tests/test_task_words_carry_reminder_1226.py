@@ -154,6 +154,16 @@ def test_the_sheets_box_is_ticked_through_the_tasks_own_route(client) -> None:
     assert _reminder(client, made)["done"] is True
 
 
+def test_a_picked_name_is_said_without_its_brackets_and_still_joins(client) -> None:
+    made = client.post("/meetings", json={"title": "Sync", "when": "2026-08-01 09:00", "attendees": ["Priya Shah"]}).json()["id"]
+    client.post(f"/entries/{made}/meeting/append", json={"section": "Action items", "lines": ["- [ ] Send [[@Priya Shah]] the form by 2026-08-07"]})
+    row = client.get(f"/entries/{made}/meeting").json()["actions"][0]
+    assert row["text"] == "Send @Priya Shah the form by 2026-08-07"
+    reminder = client.post(f"/entries/{made}/meeting/remind", json={"line": row["line"]}).json()
+    assert reminder["text"] == row["text"]
+    assert client.get(f"/entries/{made}/meeting").json()["actions"][0]["reminder_id"] == reminder["id"]
+
+
 def test_unticking_in_tasks_reopens_the_last_reminder_and_only_that(client, session) -> None:
     note = _note(client, "# Sync\n\n- [x] Water the plants\n")
     for day in (3, 9):
