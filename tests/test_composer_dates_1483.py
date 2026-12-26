@@ -24,7 +24,6 @@ from __future__ import annotations
 import contextvars
 import datetime as dt
 import re
-from datetime import date
 
 import pytest
 
@@ -33,7 +32,7 @@ from tessellate.ai import composer_digest_chips
 from tessellate.ai import composer_day_said, composer_digest_sentences
 from tessellate.api import chat_attach
 
-TODAY = date(2026, 10, 30)
+TODAY = dt.date(2026, 10, 30)
 
 
 @pytest.fixture(autouse=True)
@@ -41,7 +40,7 @@ def _monday_first(monkeypatch):
     monkeypatch.setattr(composer_day_said, "_week_first", lambda: 0)
 
 
-def _said(question: str, text: str, written: date) -> str:
+def _said(question: str, text: str, written: dt.date) -> str:
     #: In a copy of the context: the timing set here never reaches the
     #: next test in this worker (`test_gold_answers` pins against its own day).
     def run() -> str:
@@ -61,8 +60,8 @@ HOW_LONG = "how long ago did I miss the bus"
 THEIR_WEEK = "what did I do last week"
 
 # The note's day: today, yesterday, earlier this week, last week, months ago.
-DAYS = {"today": date(2026, 10, 30), "yesterday": date(2026, 10, 29), "this week": date(2026, 10, 27),
-        "last week": date(2026, 10, 20), "months ago": date(2026, 7, 20)}
+DAYS = {"today": dt.date(2026, 10, 30), "yesterday": dt.date(2026, 10, 29), "this week": dt.date(2026, 10, 27),
+        "last week": dt.date(2026, 10, 20), "months ago": dt.date(2026, 7, 20)}
 
 BUS = "you missed the bus"
 SAID = {
@@ -117,14 +116,14 @@ def test_never_a_bracketed_distance_after_a_date(question, day):
 def test_a_date_said_inside_a_sentence_closes_its_aside(question):
     """"had design class three weeks ago, on 8 October, for prototyping":
     the aside's second comma, before the words go on."""
-    said = _said(question, "had design class today for prototyping", date(2026, 10, 8))
+    said = _said(question, "had design class today for prototyping", dt.date(2026, 10, 8))
     assert re.search(r"8 October, (?:about three weeks ago, )?for prototyping$", said), said
 
 
 @pytest.mark.parametrize("question", [PLAIN, CASUAL, THEIR_WEEK])
 def test_a_distant_week_is_said_as_its_week(question):
     #: Said in the second person by then (`_second_person` runs first).
-    said = _said(question, "your uni days this week are tuesday and thursday", date(2026, 7, 17))
+    said = _said(question, "your uni days this week are tuesday and thursday", dt.date(2026, 7, 17))
     assert said == "in the week of 13 July, your uni days were tuesday and thursday", said
 
 
@@ -199,10 +198,10 @@ def test_when_chips_never_name_the_verb():
 
 
 @pytest.mark.parametrize(("said", "on", "line"), [
-    ("University is a regular subject of yours", date(2026, 10, 11),
+    ("University is a regular subject of yours", dt.date(2026, 10, 11),
      "University is a regular subject of yours, as you told me on 11 October."),
-    ("Golf is a hobby of yours", date(2026, 3, 2), "Golf is a hobby of yours, as you told me on 2 March."),
-    ("You write about running every week.", date(2026, 10, 29), "You write about running every week, as you told me on 29 October."),
+    ("Golf is a hobby of yours", dt.date(2026, 3, 2), "Golf is a hobby of yours, as you told me on 2 March."),
+    ("You write about running every week.", dt.date(2026, 10, 29), "You write about running every week, as you told me on 29 October."),
 ])
 def test_a_confirmed_fact_says_who_told_it(said, on, line):
     assert insights.confirmed_line(said, on) == line

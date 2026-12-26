@@ -30,13 +30,15 @@ import weakref
 from urllib.parse import urljoin, urlsplit
 
 import requests
-from requests import ConnectTimeout, HTTPError, ReadTimeout, RequestException, Response
 from requests.adapters import HTTPAdapter
 from urllib3.connection import HTTPConnection, HTTPSConnection
 from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
-from requests import ConnectionError as RefusedError
 
 from tessellate.core import egress, model_gate
+
+#: requests' own, under this module's name: callers catch and annotate with them.
+ConnectTimeout, HTTPError, ReadTimeout = requests.ConnectTimeout, requests.HTTPError, requests.ReadTimeout
+RequestException, Response, RefusedError = requests.RequestException, requests.Response, requests.ConnectionError
 
 __all__ = [
     "Cancelled", "ConnectTimeout", "HTTPError", "OffHostRedirect", "ReadTimeout", "RefusedError", "RequestException", "Response",

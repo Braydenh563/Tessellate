@@ -123,22 +123,22 @@ def test_a_time_phrase_carries_its_preposition(phrase, said):
     ("what do I know about the weekend", False), ("what do I know about October", False),
 ])
 def test_only_a_writing_question_keeps_the_window(question, kept):
-    from datetime import date
+    import datetime as _dt
 
     from tessellate.ai import composer
 
-    assert bool(composer.plan(question, date(2026, 10, 31)).window) is kept
+    assert bool(composer.plan(question, _dt.date(2026, 10, 31)).window) is kept
 
 
 def test_the_search_does_not_read_a_topic_holiday_as_a_range():
-    from datetime import date
+    import datetime as _dt
 
     from tessellate.search import query
 
     for question in ("who is coming for Christmas", "what do I know about Christmas", "tell me about Easter"):
-        understood = query.understand(question, date(2026, 10, 31))
+        understood = query.understand(question, _dt.date(2026, 10, 31))
         assert not understood.has_range and understood.subject, question
-    assert query.understand("what did I do at Christmas", date(2026, 10, 31)).has_range
+    assert query.understand("what did I do at Christmas", _dt.date(2026, 10, 31)).has_range
 
 
 # C12. A follow-on keeps its subject: a pronoun, a person, a total, "the last one".
@@ -335,15 +335,15 @@ def test_the_last_run_is_the_last_dated_one(notebook, question):
 
 
 def test_a_count_in_one_line_is_that_many_doings():
-    from datetime import date
+    import datetime as _dt
 
     from tessellate.ai import composer, composer_doings
 
     note = {"id": 1, "content": "# Weekly review\n\nRan twice, prepared the Atlas beta and booked nothing.", "created_at": "2026-10-30T20:00:00"}
     view = composer.read_note(note, 0)
     _lemma, _past, forms = composer_doings._forms("run")
-    done = composer_doings.doings([view], forms, [], date(2026, 10, 31))
-    assert [(d.day, d.times) for d in done] == [(date(2026, 10, 30), 2)]
+    done = composer_doings.doings([view], forms, [], _dt.date(2026, 10, 31))
+    assert [(d.day, d.times) for d in done] == [(_dt.date(2026, 10, 30), 2)]
 
 
 # C16. The lead is the sentence that holds the asked slot: the doing for "when did I", the length for "how long".
@@ -530,14 +530,14 @@ def test_a_pick_with_a_subject_or_an_act_is_no_pick(question):
     "a screenshot of a grassy hill with blue arrows",
 ])
 def test_a_caption_that_names_its_kind_is_said_once(caption):
-    from datetime import date
+    import datetime as _dt
 
     from tessellate.ai import composer
 
     note = {"id": 1, "created_at": "2026-10-20T10:00:00", "tags": [], "content": (
         "Random ahh sketch\n\n![hill.png](/media/hill.png)\n\n"
         f'[Pictures in this note, as this app read them:\n- hill.png: shows {caption}; text in it: "CRAZZYYYY 67"]')}
-    text = composer.compose("what is in my random ahh sketch note", [note], today=date(2026, 10, 31))["text"]
+    text = composer.compose("what is in my random ahh sketch note", [note], today=_dt.date(2026, 10, 31))["text"]
     assert not re.search(r"\b(picture|photo|image|screenshot)\b of an? (picture|photo|image|screenshot)\b", text, re.I), text
     assert "grassy hill" in text, text
 
@@ -720,11 +720,11 @@ def test_a_day_is_said_once_in_a_when_answer(notebook, question):
     ("Felt good after the run", False), ("Ran on 5 October", False), ("Ran on 125 October", False),
 ])
 def test_a_fact_that_names_the_day_is_not_given_it_again(text, said):
-    from datetime import date
+    import datetime as _dt
 
     from tessellate.ai import composer_digest_sentences
 
-    assert composer_digest_sentences._says_day(text, date(2026, 10, 25), date(2026, 10, 31)) is said
+    assert composer_digest_sentences._says_day(text, _dt.date(2026, 10, 25), _dt.date(2026, 10, 31)) is said
 
 
 # C20. A derived line is said only of what the question asked about.

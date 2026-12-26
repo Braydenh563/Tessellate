@@ -271,10 +271,9 @@ def test_a_count_by_a_dated_phrase(ask, q, must):
 def test_a_reminders_edge_word_is_its_due_day_not_a_stretch(text: str, due: str) -> None:
     #: The edge readers are for questions about the past; meetings and
     #: reminders read "before 14 November" as due that day (meeting rules 81).
-    from datetime import datetime
 
     from tessellate.ai.recognise import recognise
 
-    spans = recognise(text, now=datetime(2026, 10, 7, 14), tense="future")
+    spans = recognise(text, now=dt.datetime(2026, 10, 7, 14), tense="future")
     got = [str(s.value) for s in spans if s.kind == "date" and s.rank == 0]
     assert got == [due]

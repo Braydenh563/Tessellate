@@ -15,7 +15,6 @@ from __future__ import annotations
 from tests._clock import cpu_now
 import datetime as dt
 import re
-from datetime import date
 
 import pytest
 
@@ -27,7 +26,7 @@ from tests._clock import pin_clock
 
 NOW = dt.datetime(2026, 10, 29, 10, 0, 0)
 D = dt.datetime
-TODAY = date(2026, 10, 29)
+TODAY = dt.date(2026, 10, 29)
 MODES = pytest.mark.parametrize("chat", [False, True], ids=["ask", "chat"])
 
 
@@ -55,26 +54,26 @@ def notebook(client, session, monkeypatch):
 # --- the reader itself ------------------------------------------------------------------
 
 @pytest.mark.parametrize(("question", "span"), [
-    ("what is on 14 August", (date(2026, 8, 14), date(2026, 8, 14))),
-    ("what is on 25 October", (date(2026, 10, 25), date(2026, 10, 25))),
-    ("what was I doing on 2 August", (date(2026, 8, 2), date(2026, 8, 2))),
-    ("what did I do on 20 October", (date(2026, 10, 20), date(2026, 10, 20))),
-    ("what happened on 5 September", (date(2026, 9, 5), date(2026, 9, 5))),
-    ("what is on 3 January", (date(2027, 1, 3), date(2027, 1, 3))),
-    ("what is on 25 November", (date(2026, 11, 25), date(2026, 11, 25))),
-    ("what will be on 14 August", (date(2027, 8, 14), date(2027, 8, 14))),
-    ("what is on 14 August coming up", (date(2027, 8, 14), date(2027, 8, 14))),
-    ("what is due in the next two weeks", (TODAY, date(2026, 11, 11))),
-    ("what is on in the next 2 weeks", (TODAY, date(2026, 11, 11))),
-    ("what is on over the next three weeks", (TODAY, date(2026, 11, 18))),
-    ("anything in the coming week", (TODAY, date(2026, 11, 4))),
-    ("what is due in the next month", (TODAY, date(2026, 11, 28))),
-    ("what is due in the next 2 months", (TODAY, date(2026, 12, 28))),
-    ("the next 7 days", (TODAY, date(2026, 11, 4))),
-    ("what is due before December", (TODAY, date(2026, 11, 30))),
-    ("anything due before 1 December", (TODAY, date(2026, 11, 30))),
-    ("what is due by 15 November", (TODAY, date(2026, 11, 15))),
-    ("what is due until Friday", (TODAY, date(2026, 10, 30))),
+    ("what is on 14 August", (dt.date(2026, 8, 14), dt.date(2026, 8, 14))),
+    ("what is on 25 October", (dt.date(2026, 10, 25), dt.date(2026, 10, 25))),
+    ("what was I doing on 2 August", (dt.date(2026, 8, 2), dt.date(2026, 8, 2))),
+    ("what did I do on 20 October", (dt.date(2026, 10, 20), dt.date(2026, 10, 20))),
+    ("what happened on 5 September", (dt.date(2026, 9, 5), dt.date(2026, 9, 5))),
+    ("what is on 3 January", (dt.date(2027, 1, 3), dt.date(2027, 1, 3))),
+    ("what is on 25 November", (dt.date(2026, 11, 25), dt.date(2026, 11, 25))),
+    ("what will be on 14 August", (dt.date(2027, 8, 14), dt.date(2027, 8, 14))),
+    ("what is on 14 August coming up", (dt.date(2027, 8, 14), dt.date(2027, 8, 14))),
+    ("what is due in the next two weeks", (TODAY, dt.date(2026, 11, 11))),
+    ("what is on in the next 2 weeks", (TODAY, dt.date(2026, 11, 11))),
+    ("what is on over the next three weeks", (TODAY, dt.date(2026, 11, 18))),
+    ("anything in the coming week", (TODAY, dt.date(2026, 11, 4))),
+    ("what is due in the next month", (TODAY, dt.date(2026, 11, 28))),
+    ("what is due in the next 2 months", (TODAY, dt.date(2026, 12, 28))),
+    ("the next 7 days", (TODAY, dt.date(2026, 11, 4))),
+    ("what is due before December", (TODAY, dt.date(2026, 11, 30))),
+    ("anything due before 1 December", (TODAY, dt.date(2026, 11, 30))),
+    ("what is due by 15 November", (TODAY, dt.date(2026, 11, 15))),
+    ("what is due until Friday", (TODAY, dt.date(2026, 10, 30))),
 ])
 def test_the_one_reader_reads_every_shape(question, span):
     win = composer_plan.window(question, TODAY)

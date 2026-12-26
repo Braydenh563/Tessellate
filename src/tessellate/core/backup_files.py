@@ -27,7 +27,6 @@ import shutil
 import sqlite3
 import tempfile
 from collections.abc import Iterator
-from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import clock, paths
@@ -302,7 +301,7 @@ def named_by(plain_db: Path, whole: bool = False) -> set[str]:
     """The files a notebook's rows name, as paths in the data folder. A table an older notebook lacks names none.
     `whole`: raises for a table that is there and cannot be read, instead of naming fewer."""
     found: set[str] = set()
-    with closing(open_file(plain_db)) as connection:
+    with contextlib.closing(open_file(plain_db)) as connection:
         for folder, table, column in _NAMED:
             try:
                 rows = connection.execute(f"SELECT {column} FROM {table}").fetchall()  # noqa: S608  # fixed names

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import re
 
-from datetime import date
+import datetime as dt
 import json
 
 from tessellate.ai import composer
@@ -216,7 +216,7 @@ def test_a_time_with_no_note_in_it_is_said_as_that_with_where_the_notes_are(clie
     #: the wording varies where the notes are, so the window is given a first and a last day.
     assert composer_empty.empty_window("last month", None, None) == composer_empty.EMPTY_NOTEBOOK
     for voice in ("natural", "professional"):
-        lines = {composer_empty.empty_window("last month", date(2026, 10, 1), date(2026, 10, 9), voice=voice, seed=str(i), today=date(2026, 11, 10)) for i in range(60)}
+        lines = {composer_empty.empty_window("last month", dt.date(2026, 10, 1), dt.date(2026, 10, 9), voice=voice, seed=str(i), today=dt.date(2026, 11, 10)) for i in range(60)}
         assert len(lines) >= 8, (voice, lines)
         assert all("!" not in line and chr(0x2014) not in line and line[0].isupper() for line in lines), lines
 
