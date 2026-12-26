@@ -92,7 +92,8 @@ def test_the_background_is_seen_alone_at_full_strength(live):
 @node
 def test_everything_comes_back_as_it_was(live):
     got = live["view"]
-    assert got["back"] == [False, True, True], "[still up, focus, caret, scroll and dialog the same, the toast said meanwhile is seen now]"
+    assert got["start"] == ["probe-box", 3, 6, "half a thought", 130, True], "the page really is scrolled, the caret in its box"
+    assert got["back"] == [False, True, True], f"{got.get('changed')} [still up, focus, caret, scroll and dialog the same, the toast said meanwhile is seen now]"
     assert got["toastGoes"], "and it leaves after its usual time"
     assert got["ends"] == {name: [True, False, 0] for name in ("key", "press", "back")}
     assert got["settingsStays"] == "bg-view"

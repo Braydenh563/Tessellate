@@ -22,6 +22,7 @@ import logging
 from pathlib import Path
 from urllib.parse import urlparse, urlsplit
 
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
@@ -231,7 +232,10 @@ class BodyCapMiddleware:
             # need not pay for the session lookup below.
             await self.app(scope, receive, send)
             return
-        limit = _body_limit(scope.get("path") or "", headers, scope.get("app"), scope.get("method", "POST"))
+        asked = (scope.get("path") or "", headers, scope.get("app"), scope.get("method", "POST"))
+        # An upload's cap depends on its route, whose module may still have to be
+        # imported (seconds, just after a start): in a thread, so no other request waits.
+        limit = await run_in_threadpool(_body_limit, *asked) if _is_upload(headers) else _body_limit(*asked)
         if declared is not None:
             try:
                 too_big = int(declared) > limit
@@ -286,9 +290,12 @@ def _body_limit(path: str, headers: Headers, app=None, method: str = "POST") -> 
     return SMALL_BODY_BYTES if _notebook_has_password() else _signed_in_limit(path, headers, app, method)
 
 
+def _is_upload(headers: Headers) -> bool:
+    return (headers.get("content-type") or "").lower().startswith(_UPLOAD_TYPES)
+
+
 def _signed_in_limit(path: str, headers: Headers, app=None, method: str = "POST") -> int:  # noqa: ANN001
-    kind = (headers.get("content-type") or "").lower()
-    if path.startswith(_FILE_TEXT_PATHS) or (kind.startswith(_UPLOAD_TYPES) and not parses_json(app, method, path)):
+    if path.startswith(_FILE_TEXT_PATHS) or (_is_upload(headers) and not parses_json(app, method, path)):
         return LARGE_BODY_BYTES
     return JSON_BODY_BYTES
 
