@@ -595,7 +595,17 @@ onSurface("chat", () => {
   });
   const held = globalThis.keepWords?.read?.(key); // back before Chat was opened
   if (held && !box.value) put(held);
+  //: **The chat that was open comes back after a reload**, from wherever the reload was pressed; a new chat forgets it.
+  const open = "chat-open";
+  try {
+    const id = Number(sessionStorage.getItem(open));
+    if (id && !chatConv.id && !chatConv.turns.length && !/^#\/chat\/\d/.test(location.hash)) openConversation(id);
+  } catch {}
   addEventListener("pagehide", () => {
+    try {
+      if (chatConv.id && !chatConv.private) sessionStorage.setItem(open, chatConv.id);
+      else sessionStorage.removeItem(open);
+    } catch {}
     if (shut) return seal();
     try {
       if (words() && !chatConv.private) sessionStorage.setItem(key, words());

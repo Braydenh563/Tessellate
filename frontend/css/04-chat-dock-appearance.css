@@ -3174,6 +3174,22 @@ i.category-mark:not([data-emoji=""])::before {
 .chat-dock .att-chip-pill .att-chip-stem {
   max-width: 28ch;
 }
+/* The kind stands whole ("[Note]", not "[…"), and on a phone the pill takes the row: a name is read, not guessed at. */
+.att-chip-pill .att-chip-facts {
+  flex: 0 0 auto;
+}
+@media (max-width: 599.98px) {
+  .chat-dock .att-chip-pill {
+    max-width: 100%;
+  }
+  .chat-dock .att-chip-pill .att-chip-stem {
+    max-width: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+  }
+}
 
 /* --- the writing room -------------------------------------------------------- */
 #writing-room {
