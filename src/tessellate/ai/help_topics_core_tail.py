@@ -1598,7 +1598,7 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "On the map, Ctrl+S or Ctrl+Enter saves the New note form and an open note.\n"
-                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note.\n"
+                "- Atlas files a new note in the background, and a #tag in its text is kept. Private seals that one note, and ? says more.\n"
                 "- Esc or a click outside asks before typed text is thrown away.\n"
                 "## Views and Reset\n- Reset to defaults puts the Shape back too.\n"
                 "- A saved view keeps every option in the panel, the groups, the pan and zoom and where each note sits.\n"
