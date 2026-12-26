@@ -215,6 +215,7 @@ Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1
 Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created per refresh (was 120); a row added after first paint fades in and a removed one fades out (opacity, --ui-fast, off under reduced motion). Other lists remain on the L462 row.
 
 ## Moved from the LEDGER
+- [x] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24. Built: name-offer.js, mention.js namedIn; tests/test_name_offer_6354.py; 0 long tasks at 2,200 notes and 300 contacts, lookup 0.13 ms
 - [x] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24. Built: contact_relations table, contact page section, Graph way, vCard RELATED; tests/test_contact_relations_6352.py
 - [x] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24. Built: goals and bookmarks listed on the contact page, @ in their fields, tests/test_contacts_places_6353.py
 - [x] **L-chat-3659** `chat` open, S: Stop on a model's answer writes another without the model (C-I). From owner, 2026-12-26. Evidence: Stop must stop and keep what was written; agent_turn.py, chat_service*.py Built: core/activity.py tracked_stream, tests/test_chat_stop_keeps_the_words_l3659.py

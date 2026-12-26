@@ -241,13 +241,14 @@ MID_LATE_TOPICS.extend(
             "id": "contact-names",
             "keywords": (
                 "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
-                "nickname", "nicknames", "also called", "another name", "other names",
+                "nickname", "nicknames", "also called", "link a name", "stop offering", "another name", "other names",
             ),
             "body": (
                 "Type @ and a name to mention someone, wherever you write.\n"
                 "## Mentions\n- Contacts come first, then people in your notes, and New contact makes one with Undo.\n"
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"
+                "- Type a contact's name without @ and Link is offered: Tab to it. Stop offering turns that off.\n"
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"

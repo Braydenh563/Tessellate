@@ -95,6 +95,31 @@
   }
   // MENTION-READER-END
 
+  // MENTION-NAMED-BEGIN
+  //: A contact's name written without "@" (L-general-6354): the longest one that ends `text`, allowing the space or
+  //: stop just typed. Only the last few words are looked at, so the cost is the same at any length or contact count.
+  function namedIn(text, dir) {
+    const bit = /[ .,;:!?'’)\]]?$/.exec(text)[0];
+    const head = text.slice(0, text.length - bit.length);
+    //: The end of the line is enough for what a name can stand in, however long the line.
+    const line = head.slice(head.lastIndexOf("\n") + 1).slice(-NAME_MAX * 4);
+    if (line.split("`").length % 2 === 0 || line.lastIndexOf("[[") > line.lastIndexOf("]]") || /:\/\/\S*$/.test(line)) return null;
+    const words = [...line.slice(-NAME_MAX).matchAll(/(?<![\p{L}\p{N}_@.\/\\-])[\p{L}\p{N}]/gu)];
+    for (const word of words.slice(-8)) {
+      const typed = line.slice(-NAME_MAX).slice(word.index);
+      const { who, tier } = dir.called(typed);
+      //: A contact's own name or other name, never a first word alone; one word must be written as the name is.
+      if (who.length !== 1 || !who[0].contact || (tier !== 0 && tier !== 2) || mentionKey(typed) !== typed) continue;
+      if (!/\s/.test(typed) && !who[0].names.includes(typed)) continue;
+      if (dir.spans(head).some((span) => span.person === who[0])) return null;
+      const written = dir.written(who[0]).slice(2, -2).split("|", 1)[0];
+      const link = typed === mentionKey(who[0].name) ? dir.written(who[0]) : `[[${written}|${typed}]]`;
+      return { start: head.length - typed.length, end: head.length, words: typed, name: who[0].name, link };
+    }
+    return null;
+  }
+  // MENTION-NAMED-END
+
   // MENTION-MENU-BEGIN
   //: As many as a person would scroll through: the list scrolls, and what is typed after the "@" is its search.
   const CONTACT_ROWS = 60;
@@ -399,9 +424,15 @@
     return (asked || mentionRefresh()).then(() => paintMentions(root));
   }
 
+  /** `namedIn` of the book as last read; asks for it when it has not been, or is out of date. */
+  async function mentionNamed(text) {
+    if (book.state !== "ready" || book.space !== activeSpaceId()) await mentionRefresh();
+    return known() ? namedIn(text, book.dir) : null;
+  }
+
   //: The file's surface: the menu (editor.js), the page's chips, the peek and the contacts sheet call it.
   Object.assign(window, {
     mentionToken: (fragment) => mentionToken(fragment, book.dir),
-    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention,
+    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention, mentionNamed,
   });
 })();
