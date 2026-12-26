@@ -74,15 +74,17 @@
       if (!text || !crypto.subtle) return null;
       return crypto.subtle.importKey("raw", toBytes(text), "AES-GCM", false, ["encrypt", "decrypt"]);
     };
-    ring = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
+    const held = { needed: told.needed, use: told.use, vault: await open(told.vault), space: await open(told.space), older: [] };
     //: From before the vault was given a new key: they open what was sealed with them, and seal nothing.
-    for (const one of told.older || []) ring.older.push({ vault: await open(one.vault), space: await open(one.space) });
+    for (const one of told.older || []) held.older.push({ vault: await open(one.vault), space: await open(one.space) });
     //: Ready before a lock, for then the key is gone: `tab`, the keys as the library in place of the browser's reads them.
-    if (!crypto.subtle && told.needed && (await lazyScript(TAB_SEAL)) && ring) {
+    if (!crypto.subtle && told.needed && (await lazyScript(TAB_SEAL))) {
       const bytes = (one) => ({ vault: one.vault && toBytes(one.vault), space: one.space && toBytes(one.space) });
-      ring.tab = [told, ...(told.older || [])].map(bytes);
+      held.tab = [told, ...(told.older || [])].map(bytes);
     }
-    return ring;
+    //: Locked while they were on their way: not kept. The lock screen fading after an unlock is no lock (there is a
+    //: sign-in): taken for one, the keys were thrown away and the words typed before the lock stayed sealed, unsaid.
+    return (ring = locked() && !prefs.get("token", null) ? null : held);
   }
 
   //: To seal with: the ones in memory while they serve, so a file is written before a slow or absent server answers.

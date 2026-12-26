@@ -539,6 +539,7 @@
   });
 
   $("doc-export-md").addEventListener("click", exportDocumentMarkdown);
+  $("doc-export-txt").addEventListener("click", () => downloadDocumentExport("export.txt", "document.txt"));
 
 
   $("doc-export-slides").addEventListener("click", exportDocumentSlides);

@@ -137,6 +137,7 @@ def test_stop_the_model_stops_every_generation_first(client):
 THREAD_SITES = {
     "core/jobs.py": "collect: job- kinds (the pool) and its heartbeat; `jobs.thread`, the thread Jobs: threads() lists, stop_threads() at quit; callers reach Activity (transcription: activity.start, warm-up: collect embeddings)",
     "ai/captions_helper.py": "infrastructure: the captions helper is its own child process; its one thread watches stdin so it exits with the app (the app lists the helper itself: captions_process)",
+    "ai/llama_helper.py": "infrastructure: the built-in model runner is its own child process; its one thread watches stdin so it exits with the app (L-chat-873)",
 }
 
 

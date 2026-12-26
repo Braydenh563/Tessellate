@@ -114,6 +114,12 @@ def test_status_says_starting_while_a_start_is_in_progress(installed, child, clo
         captions_process.starting = False
 
 
+def test_the_stopped_message_names_the_step_that_works_first():
+    """A restart clears the crash count (seen with the real helper, L-world-class-7843); reinstall is for when it stops again."""
+    hint = captions_process.STOPPED_HINT
+    assert hint.index("Restart Tessellate") < hint.index("reinstall Live captions")
+
+
 def test_a_dead_child_is_restarted_on_the_next_use(installed, child, clock):
     first = captions_process.ensure_started()
     captions_process._proc.kill()

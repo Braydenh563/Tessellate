@@ -2,7 +2,7 @@
 // a card each with its progress, its items ticked off in place, an add line
 // and a menu (rename, target day, finish, delete with Undo).
 //
-// Lazy (app.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
+// Lazy (lazy-entries.js `LAZY_MODULES.goalsView`, with goals-lazy.css), like the
 // Questions view: nothing here runs until the Goals sub-tab is shown, which
 // hears `goals:show`, which `showNotesSection` fires after `ensureModule("goalsView")`. The agent's `edit_goals` tool writes the same rows.
 

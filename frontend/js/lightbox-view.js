@@ -1,4 +1,4 @@
-// The lightbox viewer, loaded on its first open (app.js, `LAZY_MODULES.lightbox`).
+// The lightbox viewer, loaded on its first open (lazy-entries.js, `LAZY_MODULES.lightbox`).
 //
 // Split out of lightbox.js on 2026-09-27 when the app's boot scripts passed
 // their gzip budget (`tests/test_static_compression.py`, TOTAL_CAP): this one

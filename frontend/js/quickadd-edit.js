@@ -8,7 +8,7 @@
 // field, so nothing is shown twice. A value set by hand is kept while the
 // words still read the same and is what the save carries.
 //
-// Lazy with quickadd.js (app.js `LAZY_MODULES.quickAdd`), after it: it hangs
+// Lazy with quickadd.js (lazy-entries.js `LAZY_MODULES.quickAdd`), after it: it hangs
 // off `quickAddAttach.edit`, a property, not a name in the shared scope.
 
 (() => {

@@ -469,9 +469,7 @@ async function lockRequest(mode, password, errorLine) {
         setBusy($("lock-submit"), false);
         throw error;
       }
-      //: At localhost there is no other computer to wait for: the server's line names what marked this page.
-      errorLine.textContent = /localhost$|^127\.|^\[::1\]$/.test(location.hostname) ? error.message
-        : "Waiting for the computer Tessellate runs on. Sign in there, then choose Allow in its notice.";
+      errorLine.textContent = error.message; // the server's own line: where to allow it, or what marked this page
       setBusy($("lock-submit"), true, "Waiting…");
       //: A full wait queue answers at once; a pause keeps that from spinning.
       await new Promise((resolve) => setTimeout(resolve, 3000));

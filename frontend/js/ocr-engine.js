@@ -18,7 +18,7 @@
 //    Reinstall, Remove and the progress bar, and a second set would be the
 //    duplicate this was told not to build.
 //
-// A lazy piece (app.js `LAZY_MODULES.ocrEngine`, entry point `ocrEngineMount`):
+// A lazy piece (lazy-entries.js `LAZY_MODULES.ocrEngine`, entry point `ocrEngineMount`):
 // the boot scripts only carry the stand-in.
 
 (() => {

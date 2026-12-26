@@ -1,6 +1,6 @@
 // tasks-acts.js: Notes, Tasks' acts on a due time (the reminder that says a task's words, and its chips) and on a
 // whole project (rename, order, copy, print, delete, and a task moved between two).
-// Lazy (app.js `LAZY_MODULES.tasksView`), before tasks-view.js, which hands each its doors.
+// Lazy (lazy-entries.js `LAZY_MODULES.tasksView`), before tasks-view.js, which hands each its doors.
 
 const taskActs = {
   due({ change, loadTasks, part }) {

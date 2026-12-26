@@ -4,7 +4,7 @@
 // operators in its '?' help, saved searches as rows in the Notes sidebar,
 // and the keyboard alone: arrows walk, Enter opens, Escape closes.
 //
-// Lazy (app.js `LAZY_MODULES.search`, fetched a few seconds after boot or
+// Lazy (lazy-entries.js `LAZY_MODULES.search`, fetched a few seconds after boot or
 // on first use; `openFinder` is its stand-in until then). The engine is the
 // server's (`GET /search`, search/engine.py); this file reads no query
 // itself: the operators are `search/query.py`'s (tests/test_one_reader.py).

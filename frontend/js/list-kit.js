@@ -1,7 +1,7 @@
 // list-kit.js: the parts a checklist shares, Goals steps and Tasks alike
 // (L-general-2782, the owner 2026-12-21): the drawn check, the thin bar, the
 // empty state and the collapsed add line. Lazy, loaded by both views
-// (app.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
+// (lazy-entries.js `LAZY_MODULES.goalsView` and `tasksView`, with goals-lazy.css).
 //
 // The add line rests as one quiet "+ Add a step" button; pressing it (or
 // Enter on it, or `listAddOpen`) opens the field in place: one drawn field,

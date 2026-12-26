@@ -956,6 +956,7 @@ function toastCloseButton(note, timer) {
   setLabel(button, "ph:x");
   button.title = "Dismiss";
   button.setAttribute("aria-label", "Dismiss this notification");
+  button.setAttribute("aria-live", "off");
   button.addEventListener("click", () => {
     clearTimeout(timer);
     dismissToast(note);
@@ -1266,11 +1267,12 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   if (isError && typeof nameMarkBuddyCue === "function") nameMarkBuddyCue("startle", "error");
   const note = document.createElement("div");
   note.className = isError ? "toast error" : "toast";
-  //: A failure is said at once, as the app's other failures are (load-failed.js); the
-  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
-  if (isError) note.setAttribute("role", "alert");
   const text = document.createElement("span");
   text.className = "toast-msg";
+  //: A failure is said at once, as the app's other failures are (load-failed.js); the
+  //: nearest live region wins, so it is not said twice by #toast-box (APG record, L440).
+  //: On the words alone: an alert on the whole card is atomic and reads its buttons too.
+  if (isError) text.setAttribute("role", "alert");
   toast.words(text, message, isError);
   note.appendChild(text);
   //: An error toast carries the way to report it (INBOX 256): one small
@@ -1379,6 +1381,8 @@ function toastProgress(message) {
 function toastActions(...buttons) {
   const row = document.createElement("div");
   row.className = "toast-actions";
+  //: Off inside the polite region, so a button's label is not announced as the notice's words.
+  row.setAttribute("aria-live", "off");
   row.append(...buttons);
   return row;
 }

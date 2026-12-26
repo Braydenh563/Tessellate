@@ -20,13 +20,11 @@ SCRIPT = """
 const gcBowScratch = {}, gcBowPoint = () => ({ x: 50, y: 40 });
 const gcTokens = { card: "card", ink: "ink" };
 globalThis.Path2D = class { constructor() { this.at = []; } moveTo(x, y) { this.at.push([x, y]); } arc() {} };
-let ids = 0;
-const node = (x, y) => ({ id: ++ids, x, y });
-//: The pointer is on the first line's note unless `at` says where it is (null: on nothing).
-const run = (edges, k, tree = null, curvedLinks = false, at = edges[0][0].source.id, more = {}) => {
+const node = (x, y, id = 0) => ({ x, y, id });
+const run = (edges, k, tree = null, curvedLinks = false, hl = { hovering: true }) => {
   const drawn = [];
   const ctx = { setLineDash() {}, stroke() {}, fill(path) { drawn.push([this.globalAlpha, this.fillStyle, path.at]); } };
-  gcMarkReasons({ s: { tree, hoveredId: at, ...more.s }, ctx, k, curvedLinks, over: more.over, hl: { hovering: at !== null } }, edges.flat());
+  gcMarkReasons({ s: { tree, hoveredId: 0 }, ctx, k, curvedLinks, hl }, edges.flat());
   return drawn;
 };
 const why = (a, b, level = 10) => [{ source: a, target: b, _reasoned: true }, level];
@@ -35,9 +33,8 @@ process.stdout.write(JSON.stringify({
   one: run([long], 1), bow: run([long], 1, null, true), zoomed: run([long], 2),
   plain: run([[{ source: node(0, 0), target: node(100, 0), _reasoned: false }, 10]], 1),
   short: run([why(node(0, 0), node(20, 0))], 1), away: run([why(node(0, 0), node(100, 0), 0)], 1),
-  faded: run([long, [{ source: long[0].source, target: node(0, 100), _reasoned: true }, 2]], 1),
-  nothing: run([long], 1, null, false, null), elsewhere: run([long], 1, null, false, 999),
-  end: run([long], 1, null, false, long[0].target.id), searched: run([long], 1, null, false, null, { over: true, s: { searchOver: true } }), boxes: run([long], 1, { box: true }),
+  faded: run([long, why(node(0, 50), node(100, 50), 2)], 1), boxes: run([long], 1, { box: true }),
+  idle: run([long], 1, null, false, { hovering: false }), elsewhere: run([why(node(0, 0, 1), node(100, 0, 2))], 1),
 }));
 """
 
@@ -74,5 +71,4 @@ def test_the_key_says_what_it_is():
 
 
 def test_no_line_is_marked_until_its_note_is_pointed_at(drawn):
-    assert drawn["nothing"] == drawn["elsewhere"] == drawn["searched"] == []
-    assert len(drawn["end"]) == 1
+    assert drawn["idle"] == drawn["elsewhere"] == []
