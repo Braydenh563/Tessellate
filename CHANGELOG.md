@@ -10,6 +10,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Companions: 73 kinds of creature are redrawn so each reads at a glance, down to the small round picture: a pig with folded ears, a snake with coils and one tail, a crab with real claws, an octopus and a kraken with tentacles, a shark, a sheep in its wool. A saved figure keeps every pick and gets the better body; people and costumed figures are as they were.
 - Companions: on Chat, the companion never rests over a message, its picture, its sources or a button, and when it hangs from the top bar its hands are whole.
 - Companions: Atlas and your own companion let go of what they were doing gently. Getting up from a book, a beanbag or a kneel used to start with a jerk.
 - Companions: your own companion now does things too. It makes tea, writes in a journal, fishes, knits, waters a plant, sketches, blows bubbles, chases a firefly, conducts, sneezes, hiccups, juggles, reads a map, plays a game, balances on a ball, floats in a ring, chases its tail and more, 45 in all, each with its own props drawn for its figure.

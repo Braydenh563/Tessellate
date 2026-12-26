@@ -412,7 +412,9 @@
     const mark = buddy.querySelector(".nm-figure:not(.nmb-fig-leaving) > .name-mark.nm-char");
     if (!mark) return;
     const arms = ["l", "r"].map((side) => mark.querySelector(`.nmb-arm-${side}`));
-    const turns = buddy.dataset.doSide === "l" && act === "wavepointer" ? [-spec.arms[1], -spec.arms[0]] : spec.arms;
+    //: A claw or a tail turns a sixth as far (characters-lazy.css says why), and what it holds is set upright by the same angle.
+    const share = mark.querySelector(".nmc-bigclaw, .nmc-tailarm") ? 0.16 : 1;
+    const turns = (buddy.dataset.doSide === "l" && act === "wavepointer" ? [-spec.arms[1], -spec.arms[0]] : spec.arms).map((turn) => turn * share);
     arms.forEach((limb, i) => limb?.style.setProperty("--nmd-a", `${turns[i]}deg`));
     if (mark.querySelector(`.nmd-${act}`)) return;
     const body = mark.querySelector(":scope > .nm-body");

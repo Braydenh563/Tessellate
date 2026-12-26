@@ -143,3 +143,17 @@ def test_the_shine_follows_a_head_of_its_own_shape() -> None:
     assert "d: bodyPath" in sheen
     body = (JS / "avatars-draw-body.js").read_text(encoding="utf-8")
     assert "K.nmSheen(ctx, torso)" in body and "M12 14 Q16 6 25 4" not in body
+
+
+def test_a_claw_and_a_tail_have_their_own_way_with_an_act() -> None:
+    """Turned as a pair of arms is, the snake's tail left its coil and the crab's claws lay over its face; raised, the claws
+    were bare arms; and what they hold is turned back by the same sixth."""
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    assert ".nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }" in css
+    doings = (JS / "avatars-doings.js").read_text(encoding="utf-8")
+    share = float(re.search(r'"\.nmc-bigclaw, \.nmc-tailarm"\) \? ([\d.]+) : 1', doings)[1])
+    mug = int(re.search(r"hideLeft \? (\d+) : 112", (JS / "avatars-draw-held.js").read_text(encoding="utf-8"))[1])
+    assert round(112 * share) == mug
+    wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
+    holds = wear[wear.index("function nmHolds") : wear.index("const nmWingGrown")]
+    assert "nmHandArt(ctx" in holds

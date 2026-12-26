@@ -265,10 +265,18 @@
   //: The two arms raised to a ledge (hanging, climbing); a tail-armed kind hangs by its tail alone.
   function nmHolds(ctx, back) {
     const { base, creature, make, outlined } = ctx;
-    for (const [side, d] of [["l", "M14 56 C-2 52 -6 18 6 -6"], ["r", "M50 56 C66 52 70 18 58 -6"]]) {
+    const claws = creature?.arm?.big;
+    const reach = claws ? [["l", "M12 54 C-4 50 -10 34 -2 16"], ["r", "M52 54 C68 50 74 34 66 16"]] : [["l", "M14 56 C-2 52 -6 18 6 -6"], ["r", "M50 56 C66 52 70 18 58 -6"]];
+    for (const [side, d] of reach) {
       const attrs = { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "14 56" : "50 56" };
-      if (side === "l" && creature?.arm?.hideLeft) make("g", attrs, back);
-      else nmSleeve(ctx, outlined(d, base, 6, back, attrs), side, "held");
+      if (side === "l" && creature?.arm?.hideLeft) {
+        make("g", attrs, back);
+        continue;
+      }
+      const arm = outlined(d, base, 6, back, attrs);
+      nmSleeve(ctx, arm, side, "held");
+      //: Raised, a claw is still a claw: the same art, smaller, on the end of the arm.
+      if (claws) nmHandArt(ctx, make("g", { transform: side === "l" ? "translate(-3 -23) scale(0.56)" : "translate(31.2 -23) scale(0.56)" }, arm), side);
     }
   }
 

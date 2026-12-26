@@ -349,16 +349,24 @@ svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56p
 /* A claw bigger than its arm turns about itself (the crab's `arm.big`): swung from the shoulder it covered the face. */
 svg.nm-figure .nmb-arm-l.nmc-bigclaw { transform-origin: 0 52px; }
 svg.nm-figure .nmb-arm-r.nmc-bigclaw { transform-origin: 64px 52px; }
+svg.nm-figure .nmb-arm-r.nmc-tailarm { transform-origin: 46px 82px; }
 /* A tail stays where it is while other kinds raise paws: it has none to raise. */
 #nm-buddy:not([data-atlas-figure]) .nm-figure .nmb-arm-r.nmc-tailarm.nmk { opacity: 1; }
 /* While the tail is up at a ledge it is not also curled in front: one tail. */
 #nm-buddy:not([data-atlas-figure]):is([data-pose="hang"], .nm-buddy-dragging, .nmb-act-stretch, .nmb-act-yawn, .nmb-act-cheer)
   .nm-figure .nmb-arm-r.nmc-tailarm.nmk { opacity: 0; }
-/* A fifth of the shoulder angle where an act raises both arms: the whole of it laid the claws over the face. */
-#nm-buddy:not([data-atlas-figure]):is(.nmb-act-balance, .nmb-act-dance, .nmb-act-skyfloat) .nm-figure :is(.nmb-arm-l, .nmb-arm-r).nmc-bigclaw.nmk {
-  transform: rotate(calc(var(--nmd-a) * 0.2));
+/* A claw and a tail have their own way with every act a pair of arms is turned for: a sixth of the angle (avatars-doings.js), about their own root,
+   and a wag where a hand would wave. The whole turn laid the claws over the face and pulled the tail off the coil it grows from.
+   The id twice, since some eighty rules turn an arm. */
+#nm-buddy#nm-buddy:not([data-atlas-figure]) .nm-figure .nmb-arm:is(.nmc-bigclaw, .nmc-tailarm) {
+  animation: none;
+  transform: rotate(var(--nmd-a));
 }
-#nm-buddy:not([data-atlas-figure]).nmb-act-dance .nm-figure :is(.nmb-arm-l, .nmb-arm-r).nmc-bigclaw.nmk { animation: none; }
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"])
+  #nm-buddy#nm-buddy:not([data-atlas-figure]):is(.nmb-act-wave, .nmb-act-wavepointer, .nmb-act-dance, .nmb-act-clap, .nmb-act-cheer) .nm-figure .nmb-arm:is(.nmc-bigclaw, .nmc-tailarm) {
+  animation: nmc-own-wag 0.7s ease-in-out 4 alternate;
+}
+@keyframes nmc-own-wag { from { rotate: -7deg; } to { rotate: 13deg; } }
 
 /* INBOX 591: under the system's reduced-motion hint the large view holds
    still but for its blink (the face's own reduce rules keep that), and the
