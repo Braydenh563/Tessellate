@@ -139,7 +139,8 @@ def test_a_day_a_clause_is_only_about_is_no_plan(client):
 
 
 def test_a_birthday_a_contact_already_holds_is_not_listed_from_the_note_too(client):
-    assert client.post("/contacts", json={"name": "Priya", "birthday": "1990-10-14"}).status_code in (200, 201)
+    made = client.post("/contacts", json={"name": "Priya", "birthday": "1990-10-14"})
+    assert made.status_code in (200, 201)
     _write(client, "Priya's birthday is 14 October")
     _write(client, "Mum's birthday is 14 October")
     assert _said(client) == [("Mum's birthday", "2026-10-14")]
