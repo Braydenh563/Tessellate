@@ -72,6 +72,15 @@ one of them and is judged by a count, not by looking at a screenshot.
 Standing order 3: a decision recorded here is not re-opened. A missing one
 becomes an INBOX entry with a one-line recommendation, which is then taken.
 
+- **The constellation is for seeing where notes gather and what is fresh, and for reading them there** (L-ui-modernisation-6600, 2026-12-26).
+  The Graph is where every note and link is worked on; this is a calm picture, read in seconds. A star is a note:
+  bigger is longer, brighter is newer (on the slider's day), a glint is this week, dust is older notes. A figure is the
+  category's own shape through its longest notes; a solid line is a real link. Places come from names and ids, so a new
+  note moves nothing and only Regenerate does. The larger view names the week's notes and each category's longest at
+  rest, the rest near the pointer; a one-line key says only what is in this sky. A press reads the note over the sky, a
+  second press or Open note leaves for Notes, and the sky comes back at that note. By keyboard: arrows walk, Enter reads,
+  Space looks closer, Escape goes back a step; Find a note dims the rest. A screen reader has the same notes as a list.
+  The card says in words how many notes are new and which is the newest.
 - **The formatting bar stays at the bottom of the editor card** (owner, 2026-12-05, via the hub): the same place as the phone's bottom dock (HISTORY 2840) and the chat composer; it does not move to the top. Folded or open it keeps one control order, mode switch, then outline, then the fold chevron last at the far right (L-ui-modernisation-34).
 - **A note's time ends its details line, and the line never wraps** (INBOX
   455 (1), 2026-10-03). Chosen over the head row beside the actions: Linear
