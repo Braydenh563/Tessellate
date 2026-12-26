@@ -160,3 +160,9 @@ def test_a_phones_composed_and_suggested_words_count_as_typing():
     kinds = ["insertText", "insertCompositionText", "insertReplacementText", "insertFromPaste", "deleteContentBackward", "insertFromDrop"]
     out = subprocess.run(["node", "-e", f"console.log(JSON.stringify({json.dumps(kinds)}.map((k) => /{pattern}/.test(k))))"], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == [True, True, True, False, False, False]
+
+
+def test_a_press_on_the_offer_reaches_nothing_that_closes_on_an_outside_press():
+    """Source text: pressed in the app on a board comment (CLAUDE.md 5); only the listener's place is kept here."""
+    offer = (ROOT / "frontend/js/name-offer.js").read_text(encoding="utf-8")
+    assert 'window.addEventListener("pointerdown"' in offer and "offer.bar.contains(event.target) ? event.stopPropagation() : close()" in offer

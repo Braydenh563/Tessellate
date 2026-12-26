@@ -151,7 +151,9 @@
     //: Any other key in the box goes on writing; a moved caret takes the offer with it.
     if (!inside && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) close();
   }, true);
-  document.addEventListener("pointerdown", (event) => offer && !offer.bar.contains(event.target) && close(), true);
+  //: On the window, ahead of everyone: a press on the offer is not a press outside the panel its box is in, which
+  //: would close that panel and take the box with it (a board comment's did).
+  window.addEventListener("pointerdown", (event) => offer && (offer.bar.contains(event.target) ? event.stopPropagation() : close()), true);
   document.addEventListener("scroll", () => offer && !place(offer.bar, offer.surface) && close(), { capture: true, passive: true });
   document.addEventListener("focusin", (event) => {
     if (offer && !offer.bar.contains(event.target) && event.target !== boxOf(offer.surface) && !boxOf(offer.surface).contains(event.target)) close();
