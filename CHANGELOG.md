@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Names: some 45 things with a technical name now say what they are (Model server, Background model, Test my models, Compression, Rearrange), with the technical name in the tooltip and the '?' card. Technical names, in Settings, Appearance, turns it round at once; search, the palette and the Guide find a thing by either name.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").

@@ -137,7 +137,8 @@
     //: Both names of every token in a text, for a search that has to find a thing by either.
     both: (text) => keysIn(text).flatMap((key) => TABLE[key]).join(" "),
     //: The same for everything an element holds, itself included.
-    bothIn: (root) => [root, ...root.querySelectorAll("[data-say]")].map((el) => appName.both(el.dataset?.say)).join(" ").trim(),
+    bothIn: (root) => [root, ...root.querySelectorAll(SELECTOR)]
+      .map((el) => appName.both(`${el.dataset?.say ?? ""} ${el.dataset?.sayLabel ?? ""}`)).join(" ").trim(),
     say(el, text) {
       el.dataset.say = text;
       dressOne(el);

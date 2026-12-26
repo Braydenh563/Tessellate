@@ -248,5 +248,6 @@
     stopRow: (job) => (job.kind === "ai-call" ? stopActivityModel() : stopActivityJob(job.id, job.kind)),
     openReport: openActivityReport,
   });
+  document.addEventListener("names-changed", () => { if (!$("activity-history").classList.contains("hidden")) renderActivityHistory(); });
   Object.assign(window, { setActivityTab, stopActivityModel });
 })();

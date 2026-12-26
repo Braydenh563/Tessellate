@@ -162,6 +162,15 @@ def test_what_the_server_lists_follows_the_request():
         assert names.plain("{name:tidyRun}") == TABLE["tidyRun"][0]
 
 
+def test_what_is_already_on_the_screen_follows_the_switch():
+    """Packages and Activity are drawn from a reply: each is read again, and a package's row holds its token (measured
+    in the browser: the open pane said "Voice notes" until it was left and opened again)."""
+    row = extras._status_row(extras.EXTRAS_BY_ID["semantic"])
+    assert row["says"] == "{name:pkgMeaning}" and row["label"] == TABLE["pkgMeaning"][0]
+    for name in ("settings-packages.js", "activity-panel.js", "settings-find.js"):
+        assert 'addEventListener("names-changed"' in (FRONTEND / "js" / name).read_text(encoding="utf-8"), name
+
+
 def test_the_switch_is_a_setting_like_the_others():
     code = app_js_text()
     assert '"technical-names": { default: "off"' in code  # in the preferences schema: exported, imported and reset with the rest
