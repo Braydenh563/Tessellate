@@ -1573,7 +1573,8 @@ const INLINE_ICON_RE = /:ph-([a-z0-9-]+):/g;
 
 function appendPlainText(element, text) {
   let cursor = 0;
-  for (const match of text.matchAll(/\[([ xX])\](?!\S)|:ph-([a-z0-9-]+):/g)) {
+  const found = [...text.matchAll(/\[([ xX])\](?!\S)|:ph-([a-z0-9-]+):/g)];
+  for (const [i, match] of found.entries()) {
     const icon = match[2] && appendPlainText.icon?.(match[2]);
     if (match[2] && !icon) continue;
     element.append(text.slice(cursor, match.index));
@@ -1584,7 +1585,7 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3, found.slice(i + 1).find((m) => m[1])?.index));
       element.append(box);
     }
     cursor = match.index + match[0].length;
@@ -1593,7 +1594,7 @@ function appendPlainText(element, text) {
 }
 
 //: A task box is named by its task, so two in one note are told apart (L-world-class-963).
-appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(/\n|\[[ xX]\]/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.match(/.*/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {
