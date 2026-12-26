@@ -3,6 +3,7 @@
 claude/w-syncprocess-1223 5750
 hub13-w-past 6450
 claude/w-startup-1226 7700
+claude/w-contacts-1226 6800
 claude/hub-b-1226 8400
 claude/hub-a-1226 6600
 claude/w-mapdesign-1226 6650
@@ -29,6 +30,7 @@ claude/hub-b-1226 8400
 claude/w-words-1226 8100
 claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
+claude/w-contacts-1226 7550
 claude/w-sealed-1226 7650
 claude/w-linuxdesk-1226 7805
 claude/w-onebox-1226 7910

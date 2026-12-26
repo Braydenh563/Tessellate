@@ -142,6 +142,7 @@
     if (name === "searchindex") {
       //: Search suggestions are kept on this device (search-suggest.js).
       $("pref-search-suggest").checked = prefs.get("searchSuggest", "on") !== "off";
+      $("pref-name-offer").checked = prefs.get("nameOffer", "on") !== "off";
       comes(renderEmbedChoices());
       comes(showSettingsSection.loadCurrencyRates());
     }

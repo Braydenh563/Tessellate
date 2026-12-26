@@ -7,11 +7,12 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
-from tessellate.core.database import Contact, ContactInteraction, Conversation, Goal, GoalItem, Reminder
-from tessellate.entry import manager, sync_left
+from tessellate.core.database import Bookmark, Contact, ContactInteraction, ContactRelation, Conversation, Goal, GoalItem, Reminder
+from tessellate.core import sync_state
+from tessellate.entry import manager, sync_extras, sync_kinds, sync_left, sync_people, sync_rows
 from tessellate.entry.bin import including_binned
 from tessellate.entry.manager_private import set_private
-from tessellate.repo import contacts, conversations, goal_notes, goals, other_names
+from tessellate.repo import bookmarks, contact_relations, contacts, conversations, goal_notes, goals, other_names
 from tests.test_folder_sync_q34 import settle, two  # noqa: F401
 from tests.test_sync_carries_1222 import keyed  # noqa: F401
 from tests.test_sync_media_1223 import change, every, png, put
@@ -150,6 +151,109 @@ def test_a_deleted_contact_goes_unless_it_was_changed_there(pair):  # noqa: F811
     a.session.commit()
     pull(b)  # emptied out of the bin there, so out of the one here
     assert {(c.description, c.deleted_at is None) for c in every(b, Contact)} == {("", False), ("Moved to Leeds", True)}
+
+
+def links_on(book: Notebook) -> set[tuple[str, str]]:
+    """(a contact's name, "kind name" of each contact on its page)."""
+    return {(c.name, f"{r['kind']} {r['name']}") for c in every(book, Contact) for r in contact_relations.listing(book.session, c)}
+
+
+def linked(book: Notebook, one: str, other: str, kind: str) -> None:
+    named = {c.name: c for c in every(book, Contact)}
+    contact_relations.link(book.session, named[one], named[other], kind)
+    book.session.commit()
+
+
+def unlinked(book: Notebook, one: str) -> None:
+    contact = next(c for c in every(book, Contact) if c.name == one)
+    contact_relations.unlink(book.session, contact, contact_relations.of(book.session, contact.id)[0].id)
+    book.session.commit()
+
+
+def test_links_between_contacts_travel_and_one_taken_off_goes(pair):  # noqa: F811
+    a, b, pull, _ = pair
+    person(b, "Takes the first id")
+    person(a, "Sam Lee")
+    person(a, "Ann Poe", 2)
+    linked(a, "Sam Lee", "Ann Poe", "manager")
+    pull(b)
+    assert links_on(b) == {("Sam Lee", "manager Ann Poe"), ("Ann Poe", "report Sam Lee")}
+    pull(a)  # the one only they had
+    assert quiet(pull(a), pull(b))
+    assert links_on(a) == links_on(b)
+    unlinked(b, "Ann Poe")
+    pull(a)
+    pull(b)
+    assert links_on(a) == links_on(b) == set()
+    linked(b, "Ann Poe", "Sam Lee", "friend")
+    pull(a)
+    assert links_on(a) == {("Sam Lee", "friend Ann Poe"), ("Ann Poe", "friend Sam Lee")}
+    pull(b)  # both have it now
+    unlinked(a, "Sam Lee")
+    linked(a, "Sam Lee", "Ann Poe", "colleague")  # its kind changed: both happen in one pull
+    pull(b)
+    assert links_on(b) == {("Sam Lee", "colleague Ann Poe"), ("Ann Poe", "colleague Sam Lee")}
+
+
+def test_a_link_to_a_private_contact_is_not_told(keyed):  # noqa: F811
+    a, b, pull, _ = keyed
+    person(a, "Doctor Who", is_private=True)
+    person(a, "Sam Lee", 2)
+    with including_binned(a.session):
+        sam, doctor = sorted(every(a, Contact), key=lambda c: c.is_private)
+        a.session.add(ContactRelation(contact_id=sam.id, other_id=doctor.id, kind="friend"))
+    a.session.commit()
+    pull(b)
+    assert [c.name for c in every(b, Contact)] == ["Sam Lee"] and b.session.scalars(select(ContactRelation)).all() == []
+    pull(a)
+    assert len(a.session.scalars(select(ContactRelation)).all()) == 1  # it stays here
+
+
+def test_the_contacts_list_keeps_the_key_an_older_version_reads(pair):  # noqa: F811
+    """A version from before contact links refuses a list with no "on" object in `more` as damaged."""
+    a, _b, _pull, _ = pair
+    person(a, "Sam Lee")
+    names = sync_extras.Names(a.session, a.device, sync_state.arrived(a.dir), a.dir)
+    more = sync_rows.export(a.session, a.dir, names, next(k for k in sync_kinds.KINDS if k.name == "contact"))["more"]
+    assert more["on"] == {} and "links" in more
+
+
+def test_a_link_to_one_made_private_and_back_is_still_here(keyed):  # noqa: F811
+    """The other computer no longer holds the contact, so its list saying nothing of the link is not an unlinking."""
+    a, b, pull, _ = keyed
+    person(a, "Sam Lee")
+    person(a, "Ann Poe", 2)
+    linked(a, "Sam Lee", "Ann Poe", "friend")
+    pull(b)
+    pull(a)
+    contacts.set_private(a.session, next(c for c in every(a, Contact) if c.name == "Ann Poe" or c.is_private), True)
+    a.session.commit()
+    pull(b)
+    contacts.set_private(a.session, next(c for c in every(a, Contact) if c.name == "Ann Poe" or c.is_private), False)
+    a.session.commit()
+    pull(a)  # before the other has it back
+    assert len(a.session.scalars(select(ContactRelation)).all()) == 1
+    pull(b)
+    pull(a)
+    assert len(a.session.scalars(select(ContactRelation)).all()) == 1 and len(b.session.scalars(select(ContactRelation)).all()) == 1
+
+
+def test_contact_links_leave_what_saved_links_are_put_on_alone(pair):  # noqa: F811
+    """Two kinds are attached three ways, each against its own last time: a note taken off a saved link stays off."""
+    a, b, pull, _ = pair
+    note = a.write("Read this", 1)
+    mark = bookmarks.create(a.session, url="https://example.com/a", title="A")
+    bookmarks.attach_to_entry(a.session, note.id, mark[0].id)
+    a.session.commit()
+    person(a, "Sam Lee")
+    person(a, "Ann Poe", 2)
+    linked(a, "Sam Lee", "Ann Poe", "friend")
+    pull(b)
+    pull(b)
+    bookmarks.detach_from_entry(b.session, b.notes()[0].id, every(b, Bookmark)[0].id)
+    b.session.commit()
+    pull(b)
+    assert bookmarks.attached_to_entry(b.session, b.notes()[0].id) == []
 
 
 # --- goals -------------------------------------------------------------------------

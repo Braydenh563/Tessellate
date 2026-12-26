@@ -95,6 +95,97 @@
   }
   // MENTION-READER-END
 
+  // MENTION-NAMED-BEGIN
+  //: One-word names that are also everyday words, and those of them that are months.
+  const EVERYDAY = new Set(("all am an and angel any april art as ash at august autumn baker bay be bear bell best bill bird bishop black blue bob bond book box brand bright "
+    + "brook brown buck buddy bud bush can case cash chance charity chase chip christian clay cliff coach cook count crane cross crystal dale dawn day dean deed destiny "
+    + "dew do dot dove drew duke dusty earl easter faith fawn fern field fisher flint flower ford fox frank free gale gay gene ginger glen glory good grace grant gray "
+    + "green grey guy happy hare harmony hart hay hazel he heath hill his holiday holly honey hope hunter if in iris is it ivy jack jade jay jewel jimmy joker joy "
+    + "judge june just king kit lake lance land lane lark law less little long lord love major man march mark marsh mason may me mercy miles mint more moss my "
+    + "nan nick no noble north not of olive on one or page park pat patience pearl penny pet pierce pike pink poppy porter precious price prince rain ray reed "
+    + "rich ride river rob robin rock rod rose royal ruby rush rusty sage sandy say see she sky skip small smart so sonny star sterling stone storm sue summer "
+    + "sun sunny swift tanner teddy that the they this to trip trinity true trust two up us van violet wade walker ward we well west white will win winter wolf "
+    + "wood worth wren yes young you").split(" "));
+  /** Whether one word, written after `before`, can be taken for a person: never one letter, and an everyday word
+      only capitalised, inside a sentence, and not where it reads as the word ("the Will", "in May", "3 May"). */
+  function meantAsName(word, before) {
+    if (word.length < 2) return false;
+    const low = word.toLowerCase();
+    if (!EVERYDAY.has(low)) return true;
+    const line = before.slice(before.lastIndexOf("\n") + 1).replace(/^\s*(?:(?:[-*+>]|\d{1,9}[.)]|#{1,6}|\[[ xX]?\])(?:\s+|$))*/, "");
+    if (!/^\p{Lu}/u.test(word) || /(?:^|[.!?…|:])["'”’“‘(*_\s]*$/u.test(line)) return false;
+    const last = (/([\p{L}\p{N}]+)[\s"'“‘(*_]*$/u.exec(line)?.[1] || "").toLowerCase();
+    if (/^(?:a|an|the|this|that|every|each|no)$/.test(last)) return false;
+    if (!/^(?:april|may|june|august|march)$/.test(low)) return true;
+    return !/^(?:in|by|on|of|since|until|till|from|during|early|late|mid|next|last|\d+(?:st|nd|rd|th)?)$/.test(last);
+  }
+
+  /** Whether the end of `text` is code or markup, not words: front matter, a fence, an indented block, a comment,
+      a code span, a bracket, a link's address or a tag left open. */
+  function inMarkup(text) {
+    if (/^---[ \t]*\n[\w-]+:/.test(text) && !/\n(?:---|\.\.\.)[ \t]*\n/.test(text)) return true;
+    let fence = "";
+    let list = false;
+    let blank = true;
+    let indented = false;
+    const prose = [];
+    for (const raw of text.split("\n")) {
+      const line = raw.replace(/^(?:[ \t]{0,3}>[ \t]?)+/, "");
+      const deep = /^(?: {4}| {0,3}\t)/.test(line);
+      const item = /^[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t]/.test(line);
+      const mark = /^[ \t]*(`{3,}(?=[^`]*$)|~{3,})(.*)$/.exec(line);
+      indented = false;
+      if (fence) {
+        if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = "";
+      } else if (!line.trim()) {
+        blank = true;
+        prose.push("");
+        continue;
+      } else if (deep && !list && blank) {
+        //: Stays "after a blank line", so the block's next line is code too.
+        indented = true;
+        continue;
+      } else if (mark && (list || !deep)) fence = mark[1];
+      else {
+        if (item) list = true;
+        else if (blank && !/^[ \t]/.test(line)) list = false;
+        prose.push(line);
+      }
+      blank = false;
+    }
+    if (fence || indented) return true;
+    const words = prose.join("\n").replace(/(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g, " ");
+    if (words.lastIndexOf("<!--") > words.lastIndexOf("-->")) return true;
+    if (words.slice(words.lastIndexOf("\n\n") + 1).includes("`")) return true;
+    const end = words.slice(words.lastIndexOf("\n") + 1);
+    return end.lastIndexOf("[") > end.lastIndexOf("]") || /(?:\]\([^()]*|<[a-z!\/][^<>]*|:\/\/\S*)$/i.test(end);
+  }
+
+  //: A contact's name written without "@" (L-general-6354): the longest one that ends `text`, allowing the space or
+  //: stop just typed. Only the last few words are looked at for a name; the text before is read once for markup.
+  function namedIn(text, dir) {
+    const bit = /[ .,;:!?'’)\]]?$/.exec(text)[0];
+    const head = text.slice(0, text.length - bit.length);
+    //: The end of the line is enough for what a name can stand in, however long the line.
+    const line = head.slice(head.lastIndexOf("\n") + 1).slice(-NAME_MAX * 4);
+    const words = [...line.slice(-NAME_MAX).matchAll(/(?<![\p{L}\p{N}_@.\/\\-])[\p{L}\p{N}]/gu)];
+    for (const word of words.slice(-8)) {
+      const typed = line.slice(-NAME_MAX).slice(word.index);
+      const { who, tier } = dir.called(typed);
+      //: A contact's own name or other name, never a first word alone; one word must be written as the name is.
+      if (who.length !== 1 || !who[0].contact || (tier !== 0 && tier !== 2) || mentionKey(typed) !== typed) continue;
+      if (!/\s/.test(typed) && !(who[0].names.includes(typed) && meantAsName(typed, head.slice(0, -typed.length)))) continue;
+      //: The "x" stands for the name, so a line holding only it is still read.
+      if (inMarkup(`${head.slice(0, -typed.length)}x`)) return null;
+      if (dir.spans(head).some((span) => span.person === who[0])) return null;
+      const written = dir.written(who[0]).slice(2, -2).split("|", 1)[0];
+      const link = typed === mentionKey(who[0].name) ? dir.written(who[0]) : `[[${written}|${typed}]]`;
+      return { start: head.length - typed.length, end: head.length, words: typed, name: who[0].name, link };
+    }
+    return null;
+  }
+  // MENTION-NAMED-END
+
   // MENTION-MENU-BEGIN
   //: As many as a person would scroll through: the list scrolls, and what is typed after the "@" is its search.
   const CONTACT_ROWS = 60;
@@ -184,14 +275,10 @@
 
   // ---- the menu ------------------------------------------------------------------------------------------
 
-  //: The boxes whose text is drawn with its links; every other box keeps the name as plain words.
-  const LINKS = new Set(["note", "document", "board", "topic", "comment"]);
-  const linked = (surface) => LINKS.has(editorSurfaceKind(surface));
-
   function personText(surface, person) {
     const written = book.dir.written(person);
     const plain = `@${mentionKey(person.name)}`;
-    if (linked(surface)) return written;
+    if (editorSurfaceKind.drawsLinks(surface)) return written;
     const [hit] = book.dir.spans(plain);
     return hit?.person === person && hit.end === plain.length ? plain : written;
   }
@@ -235,7 +322,7 @@
   /** Make the contact while the person goes on writing: the mention is there at once, the name goes to the book,
       and the toast has the rest (details, or taking it all back). */
   async function makeMentioned(surface, { name, joins }) {
-    const text = linked(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
+    const text = editorSurfaceKind.drawsLinks(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
     const at = putMention(surface, text);
     const post = () => apiJson("/contacts", { method: "POST", body: JSON.stringify({ name, ...(joins ? { entity_id: joins.entity } : {}) }) });
     let made;
@@ -399,9 +486,15 @@
     return (asked || mentionRefresh()).then(() => paintMentions(root));
   }
 
+  /** `namedIn` of the book as last read; asks for it when it has not been, or is out of date. */
+  async function mentionNamed(text) {
+    if (book.state !== "ready" || book.space !== activeSpaceId()) await mentionRefresh();
+    return known() ? namedIn(text, book.dir) : null;
+  }
+
   //: The file's surface: the menu (editor.js), the page's chips, the peek and the contacts sheet call it.
   Object.assign(window, {
     mentionToken: (fragment) => mentionToken(fragment, book.dir),
-    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention,
+    mentionRows, mentionRefresh, mentionStale, mentionLayer, mentionSays, openMention, mentionNamed,
   });
 })();

@@ -10174,3 +10174,15 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_an_offer_about_typed_words_keeps_the_box() -> None:
+    """DESIGN_RECIPES, "An offer about words just typed": read after a pause, pressed without moving the caret,
+    its own shortcut to reach it (never Tab, which is the box's) and Escape to put it away (name-offer.js,
+    L-general-6354)."""
+    js = frontend_text("name-offer.js")
+    assert "SETTLE_MS = 300" in js and 'addEventListener("mousedown", (event) => event.preventDefault())' in js
+    assert 'event.key === "Escape"' in js and "matchesShortcut(event, shortcuts.takeOffer.keys)" in js and 'shortcutHint("takeOffer")' in js
+    assert 'inside && event.key === "Tab"' in js
+    #: A touch screen has no key to press, so none is named there.
+    assert re.search(r"@media \(pointer: coarse\)\s*\{\s*\.name-offer > kbd\s*\{\s*display: none", sheets("library-lazy.css"))

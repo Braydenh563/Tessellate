@@ -521,7 +521,7 @@ HELP_TOPICS: list[dict] = [
             "## Change a key\n- Press its keys, marked with a pencil, then the new ones, or Remove keys. The field above finds one.\n- A setting with a shortcut shows its keys beside its name: press them to change them. On a Mac, Cmd works for Ctrl.\n"
             "## Everywhere\n- {keys:palette} command palette, {keys:findAnything} find anything, {keys:find} find on this page (in a note you edit, that note).\n"
             "- / jumps to search (Chat and Graph have their own), {keys:undo} undo, {keys:redo} redo (phones: More, Commands).\n"
-            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, double-click Notes or Library for their first sub-tab.\n"
+            "- {keys:navigateBack} and {keys:navigateForward} back and forward, {keys:renameRow} rename, {keys:takeOffer} to an offer under the caret, double-click Notes or Library for their first sub-tab.\n"
             "- {keys:settings} settings, {keys:toggleTheme} light or dark, {keys:toggleCompanion} companion (show or hide the companion), {keys:screensaver} start the screensaver, {keys:viewBackground} see the background without the app.\n"
             "- Ctrl+R or F5 reload, {keys:forceReload} reload clearing cached files.\n"
             "- Press t then a letter to jump to a tab (m works too).\n"

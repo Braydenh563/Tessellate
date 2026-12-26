@@ -415,6 +415,7 @@ CONTEXTUAL_CHORDS = {
     "attachNote": "clips the note in front to the next question",
     "whiteboard": "opens the Boards sub-tab; Go to Library and New whiteboard board are its palette doors",
     "toast": "goes to a notice that lasts seconds and back to the field in use; Open notifications is its palette row",
+    "takeOffer": "answers the offer under the caret, which the palette opening would put away",
 }
 
 

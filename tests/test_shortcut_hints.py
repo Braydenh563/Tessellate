@@ -31,6 +31,7 @@ ENTRY = re.compile(r'^\s*(\w+):\s*\{\s*keys:\s*"([^"]+)"', re.MULTILINE)
 #: either get a button that carries its chord or a line here; a line here for
 #: an action that has since grown a button fails (it would be stale).
 NO_BUTTON = {
+    "takeOffer": "the offer under the caret is the control, and prints the key from the table (name-offer.js)",
     "search": "the search field itself is the control; the key only focuses it",
     "help": "opened from Settings and the palette row, which prints its chord from the table",
     "quickNote": "a palette and Settings row that prints its chord (`chord:` in settings-panes.js)",

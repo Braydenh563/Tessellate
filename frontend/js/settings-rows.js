@@ -185,6 +185,7 @@
     { key: "hideBigModels", id: "suggested-hide-big", on: "1", base: "0" },
     { key: "ask-answer-from", id: "ask-answerer-select", base: "ai" },
     { key: "searchSuggest", id: "pref-search-suggest", on: "on", base: "on" },
+    { key: "nameOffer", id: "pref-name-offer", on: "on", base: "on" },
     { key: "singleKeys", id: "pref-single-keys", on: "on", base: "on" },
     { key: "simpleMode", id: "pref-simple-mode", on: "1", base: "0" },
     { key: "read-aloud-voice", id: "pref-read-aloud-voice", base: "browser" },

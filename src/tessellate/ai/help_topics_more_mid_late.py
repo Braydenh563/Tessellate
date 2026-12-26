@@ -207,15 +207,16 @@ MID_LATE_TOPICS.extend(
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
-                "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
+                "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "- Linked contacts: pick a kind, then Link a contact.\n"
+                "- Events, Promises and Named in list what names them, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
-                "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"
-                "- Delete removes the contact and its log (with Undo); the notes stay.\n"
+                "- Search reads a contact's words, never a private one.\n"
+                "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
-                "- The card waits for Confirm, with or without a model, and Undo takes it back. Private contacts are left alone."
+                "- The card waits for Confirm, and Undo takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -243,13 +244,14 @@ MID_LATE_TOPICS.extend(
             "id": "contact-names",
             "keywords": (
                 "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
-                "nickname", "nicknames", "also called", "another name", "other names",
+                "nickname", "nicknames", "also called", "link a name", "stop offering", "another name", "other names",
             ),
             "body": (
                 "Type @ and a name to mention someone, wherever you write.\n"
                 "## Mentions\n- Contacts come first, then people in your notes, and New contact makes one with Undo.\n"
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"
+                "- Type a contact's name without @ and Link is offered: the key shown on it reaches it. Stop offering turns that off.\n"
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"
