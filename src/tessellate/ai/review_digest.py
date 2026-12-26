@@ -140,7 +140,7 @@ def week(session: Session, now: datetime) -> str:
     paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None)["text"].strip()] if notes else []
     #: What the week held comes before its counts (L-chat-485).
     done = [r.text for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
-    paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, said)) else []
+    paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, reminder_private.sayable(done), said)) else []
     tail = _reminder_lines(rows, start, today, zone, ahead=7)
     if not paras and not tail:
         return f"Nothing was written or finished {said}."

@@ -106,10 +106,11 @@ _OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|sai
 def _an_act(question: str, now: datetime) -> bool:
     """An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a reader
     answering it lists what exists and does nothing. A find is a search, which the readers answer as rows."""
-    from tessellate.ai import acts
+    from tessellate.ai import acts, starter_acts
 
     act = acts.parse(question, now)
-    return act is not None and act.get("intent") != "find" or _CHANGES.match(question) is not None
+    #: "Put it in today's note" is read by the starters alone, and listed what was written today.
+    return act is not None and act.get("intent") != "find" or _CHANGES.match(question) is not None or (starter_acts.read(question) or ("",))[0] in starter_acts.WRITES
 
 
 def _is_drawn(question: str) -> bool:
@@ -139,7 +140,7 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
     return chat_layout.records_events(session, result, "" if for_model else said.text)
 
 
-def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False) -> list[dict] | None:
+def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
@@ -151,7 +152,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
         if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
             return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-        if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question):
+        if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question) or model_up and chat_table_gate.handed_to_the_model(said):
             return None
         result = query_answer.result(said, book)
     except Exception:  # noqa: BLE001  # the older readers answer

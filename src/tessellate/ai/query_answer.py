@@ -3,13 +3,15 @@ the Ask box and the Statistics page's ask box all call `answer`, so they give on
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import query_kinds, query_read, query_run, query_say
-from tessellate.ai.query_read import Plan, Unread
+from tessellate.ai import query_follow, query_kinds, query_read, query_run, query_say, query_tell
+from tessellate.ai.query_read import Cond, Plan, Unread
 from tessellate.ai.query_say import Said
 
 
@@ -17,23 +19,80 @@ from tessellate.ai.query_say import Said
 FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
+_NOT_ROWS = re.compile(r"^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
+
+
+#: The thing on the screen, which the caller knows and this reader does not.
+_THE_OPEN_ONE = re.compile(r"\b(?:in|on|about|of|is) (?:this|that) (?:note|page|document|doc|board|map|one)\b")
+
+
+#: A question to be told yes or no first: "any lacking tags", "do i have files over 5 mb".
+_YES_OR_NO = re.compile(r"(?:so |and |ok |are |is |have |has |got |do |did |there |i |we |my |you )*(?:any\b|(?<=have )(?!to\b)|(?<=there )(?=\w)|(?<=got )(?=\w))")
+
+
+def understood(question: str, book: query_kinds.Book, before: Plan | None = None) -> Plan | Unread | None:
+    """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
+    text = query_read.plain(question)
+    #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
+    #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
+    if _NOT_ROWS.search(text) or before is None and _THE_OPEN_ONE.search(text):
+        return None
+    if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
+        return None
+    for tried in dict.fromkeys((text, query_read._respelled(text, book))):
+        if (got := _read_plain(tried, book, before)) is not None and not isinstance(got, Unread):
+            return replace(got, asks_any=bool(_YES_OR_NO.match(tried)) and not got.sides)
+    return _read_plain(text, book, before)
+
+
+def _read_plain(text: str, book: query_kinds.Book, before: Plan | None) -> Plan | Unread | None:
+    said = query_read._in_turn(text, [key for _, key in query_read._kinds_said(text)])
+    if (told := query_tell.read(text, book, said, before)) is not None:
+        return told
+    if (against := query_follow.against(text, book, before)) is not None:
+        return against
+    if before is not None and (on := query_follow.go_on(text, book, before, said)) is not None:
+        return on
+    best, tried = query_read._best(text, book, said or query_read._UNNAMED)
+    if best is not None and query_read._enough(best, text, bool(said)):
+        return query_read._settled(best, text)
+    if said:
+        return query_read._unread(text, tried)
+    if hit := re.search(r"\bhow many (?P<what>[a-z][\w-]*(?: [\w-]+)?) (?:do|have|has|are|did|does)\b|\bhow many (?P<bare>[a-z][\w-]*)$", text):
+        return Unread(((hit["what"] or hit["bare"]),), "kind")
+    return None
+
+
 def plan_of(earlier: Iterable[str], book: query_kinds.Book) -> Plan | None:
     """The last question's plan, each read after the one before it; a question that is none of these ends the string."""
     plan: Plan | None = None
     for asked in earlier:
-        got = query_read.read(asked, book, plan)
+        got = understood(asked, book, plan)
         plan = got if isinstance(got, Plan) else None
     return plan
 
 
 def read(question: str, session: Session, now: datetime, earlier: Iterable[str] = ()) -> tuple[Plan | Unread | None, query_kinds.Book]:
     book = query_kinds.book(session, now)
-    return query_read.read(question, book, plan_of(earlier, book)), book
+    return understood(question, book, plan_of(earlier, book)), book
 
 
 def answer(question: str, session: Session, now: datetime, earlier: Iterable[str] = ()) -> Said | Unread | None:
     got, book = read(question, session, now, earlier)
     return query_say.say(got, book) if isinstance(got, Plan) else got
+
+
+def nearest(question: str, book: query_kinds.Book) -> Said | None:
+    """How many notes there are of what a question names ("summarise my garden notes"), where the question itself is
+    none a table answers: a category, tag or space in it, else the word of it the fewest notes say."""
+    words = [w.strip("'").removesuffix("'s") for w in re.findall(r"[\w'&-]+", question.lower())]
+    for key, said in (("category", "in {}"), ("tags", "tagged {}"), ("space", "in {}")):
+        held = book.values("note", key)
+        runs = (" ".join(words[at:at + size]) for size in (3, 2, 1) for at in range(len(words) - size + 1))
+        if name := next((held[run] for run in runs if run in held and len(run) > 2), None):
+            return query_say.say(Plan("note", conds=(Cond(key, "is", name, said.format(name)),), agg="count"), book)
+    counts = [query_say.say(Plan("note", conds=(Cond("", "says", w, f"that mention {w}"),), agg="count"), book) for w in dict.fromkeys(words) if len(w) > 2 and not query_read.says_little(w)]
+    return min((one for one in counts if one.value), key=lambda one: one.value, default=None)
 
 
 #: What a note's card says of it already; a list of notes asked for by anything else keeps its words.

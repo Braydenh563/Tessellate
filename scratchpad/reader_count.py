@@ -33,6 +33,8 @@ ALLOWED = {"src/tessellate/ai/recognise.py", "src/tessellate/ai/recognise_window
 # Hand verdicts, 2026-10-10 (Brief 64), for the files the scan finds. A new file
 # in the scan with no verdict prints "unjudged": judge it, then add it here.
 VERDICT = {
+    "src/tessellate/ai/query_read.py": "not a reader: its patterns in `_at_an_hour`, `_ago` and `_figures` are masks that tell a part of the day, an age and a count of days from a filter; the part is looked up in calendar_words.DAY_PARTS, sizes in recognise_units.UNITS and windows are read by recognise_windows",
+    "src/tessellate/ai/stats_ask.py": "not a reader: `_OF_TIME` is a mask that tells a figure set against a stretch of days from one set against a thing; no word becomes a value",
     "src/tessellate/core/calendar_words.py": "not a reader: the one table of month and day names, for writing dates; recognise reads with it, and no word becomes a value here",
     "src/tessellate/entry/people_names.py": 'not a reader: `_ENDS_THING` is a mask that tells where a name ends ("ring Gen tomorrow"); no word becomes a value',
     "src/tessellate/ai/act_synonyms.py": 'not a reader: `_AT_A_TIME` and `_WITH_SOMEONE` are masks that tell an event ("schedule lunch with Priya on Thursday") from a filing word; no word becomes a value, recognise reads the day and the time',

@@ -433,7 +433,7 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
     #: A plain count is written by the model from the figure it is handed (`chat_service_retrieve._counted`).
     figure = chat_service_retrieve._counted(req.session, req.body.question or question)
-    return ((None if req.body.open_note_id or figure else chat_extra.table_events(req.session, req.body.question or question, req.history, now))
+    return ((None if req.body.open_note_id or figure else chat_extra.table_events(req.session, req.body.question or question, req.history, now, model_up=True))
             or chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
             or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req)
             or chat_extra.worked_events(req.session, question, now))

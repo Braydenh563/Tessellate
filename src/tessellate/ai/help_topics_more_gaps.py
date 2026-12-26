@@ -236,10 +236,14 @@ GAPS_META["held-directives"] = {"title": "Talking your way in a conversation", "
 #: `help_topics_more.py`, which is at its size cap).
 GAPS_TOPICS.append({
     "id": "ask-decisions",
-    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words"),
+    "keywords": ("my decisions", "decisions with dates", "every time i changed my mind", "how many times did i change", "decisions i reversed", "first decision", "decisions as a table", "decisions from meetings", "last 12 notes", "notes as a table", "sorted by", "group by", "average words",
+                 "any lacking tags", "notes with no tag", "untagged notes", "biggest file", "which category is empty", "how many contacts", "longest recording"),
     "body": (
-        "Ask Chat about your notes, tags, categories, links, goals, documents and decisions like a table.\n"
-        "## What you can ask\n- Any wording works, with or without a model.\n"
+        "Ask in Chat, Ask or the Statistics page about anything the notebook keeps, like a table: notes, documents, boards, files, recordings, reminders, goals, contacts, bookmarks, chats, links, tags, categories and spaces.\n"
+        "## What you can ask\n- Any wording works, with or without a model. The answer says what it understood (\"notes with no tag, newest first\").\n"
+        "- What is missing: \"any lacking tags?\", \"contacts with no birthday\", \"which category is empty\".\n"
+        "- One thing's details: \"how big is the lease scan\", \"Lena's phone number\".\n"
+        "- Compare (\"more notes in Work or Garden\") and go on (\"only the ones from June\", \"which is the longest\").\n"
         "- Filter (tagged, in a category, containing a word, over 20 words, about a meaning).\n"
         "- Sort (by words, oldest first) or pick (the last 12, the 3 longest, skip the first 2).\n"
         "- Count, total or average, group (by month or category) and add linked notes.\n"

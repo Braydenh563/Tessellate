@@ -14,8 +14,9 @@ from calendar import month_name
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
+from functools import lru_cache
 
-from tessellate.ai import question_noise, recognise_windows, spelling
+from tessellate.ai import question_noise, recognise_units, recognise_windows, spelling
 from tessellate.ai.query_kinds import KINDS, Book, Field, Kind, Part
 from tessellate.core.calendar_words import DAY_PARTS
 
@@ -88,6 +89,10 @@ _FILLER = frozenset(
 #: Filler only in front of nothing else: a question left with one of these was about something not read.
 _NOT_FILLER = frozenset("work type new kind sort no more most".split())
 _FILLER = _FILLER - _NOT_FILLER
+#: What a question is asked with that no table answers: nothing to look for in the notes.
+_ASKED_WITH = frozenset("""summarise summarize summary rundown recap overview compare explain describe who what when where which why how whose best worst better worse
+work working getting going missing longest shortest random more most less least details author title notes note give tell find make write read think know
+""".split())
 
 _COUNT = re.compile(r"\bhow many(?! (?:times|words|minutes|hours))\b|\b(?:total )?(?:number|count|amount)(?: of\b|(?=\s*\|))|\b(?:what is|give me) (?:my|the) (?:\w+ )?count\b|\bcount(?: up)?\b|\b(?:\w+ )?count\b(?=\W*$)|\btally\b|\btotal\b(?= (?:notes|reminders|documents|files)\b)")
 _AVERAGE = re.compile(r"\b(?:on |the |an )?(?:average|avg|(?<!do you )(?<!you )(?<!i )mean|typical(?:ly)?|usual(?:ly)?)\b")
@@ -97,8 +102,12 @@ _LACK = rf"(?:with ?out|with(?: absolutely)? no|(?:that |which |who )?(?:have|ha
 _HOLD = r"(?:with|that have|which have|who have|have|has|having|got|containing|that contain|including)(?: got)?(?: an?| any| some| the| at least one)?"
 _OVER = r"(?:longer|bigger|larger|greater|more|over|above|higher|heavier|older|further)(?: in \w+)?(?: than)?|over|above|>|exceeding"
 _UNDER = r"(?:shorter|smaller|less|fewer|lower|lighter)(?: than)?|under|below|<"
-_UNITS = {"gb": ("bytes", 1e9), "gigabytes": ("bytes", 1e9), "mb": ("bytes", 1e6), "megabytes": ("bytes", 1e6), "megs": ("bytes", 1e6), "kb": ("bytes", 1e3), "kilobytes": ("bytes", 1e3), "bytes": ("bytes", 1),
-          "hours": ("ms", 3.6e6), "hour": ("ms", 3.6e6), "minutes": ("ms", 6e4), "minute": ("ms", 6e4), "mins": ("ms", 6e4), "min": ("ms", 6e4), "seconds": ("ms", 1e3), "secs": ("ms", 1e3), "second": ("ms", 1e3)}
+#: What a file's size and a recording's length are typed in, as this app's unit table has them: the field's type, and what one is worth of it.
+_UNITS = {
+    name: ("bytes", size) if of == "data" else ("ms", size * 1e3)
+    for name, (of, size, _) in [*recognise_units.UNITS.items(), ("megs", recognise_units.UNITS["mb"])]
+    if len(name) > 1 and (of == "data" and size >= 1 and "bit" not in name or of == "time" and 1 <= size <= 3600)
+}
 #: The end of an order: (words, which end, what they measure). "" measures the kind's own size, "when" its date.
 _ENDS = (
     (r"longest|biggest|largest|heaviest|wordiest|fullest|greatest|highest", True, ""), (r"shortest|smallest|tiniest|lightest|briefest|lowest", False, ""),
@@ -148,8 +157,30 @@ _BEFORE_THAT = re.compile(r"\b(?:the )?(?P<unit>day|week|month|year) (?P<way>bef
 _UNNAMED = tuple(KINDS)
 
 
+_A_NUMBER = re.compile(rf"(?<![\w-]){_NUM}")
+#: The types of field that are bigger in one thing than in another.
+_MEASURED = ("number", "bytes", "ms", "names")
+
+
+@lru_cache(maxsize=4096)  # `re` keeps 512 for the whole app: a pattern made afresh for each question cost two seconds of it
 def _word(text: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w-]){text}(?![\w-])")
+
+
+@lru_cache(maxsize=64)  # one for each kind, and a few where a person's own fields differ
+def _shapes_compared(called: tuple[str, ...]) -> tuple[tuple[re.Pattern[str], str], ...]:
+    """The ways a size is asked for, of the fields of one kind that have one, by what they are `called`."""
+    of = _any_of(called)
+    unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{of}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
+    lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{of}) (?:of |is |are )?)?"
+    shapes = (
+        (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
+        (rf"{lead}(?:at least|no (?:less|fewer) than|a minimum of) (?P<n>{_NUM}){unit}", "least"), (rf"{lead}(?:at most|no more than|up to|a maximum of) (?P<n>{_NUM}){unit}", "most"),
+        (rf"{lead}(?:{_OVER}) (?P<n>{_NUM}){unit}", "over"), (rf"{lead}(?:{_UNDER}) (?P<n>{_NUM}){unit}", "under"),
+        (rf"{lead}(?:exactly|only|just|precisely) (?P<n>{_NUM})(?: ?(?P<unit>{_any_of(_UNITS)}))? (?P<field>{of})", "exactly"),
+        (rf"(?:with|that have|have|has|having) (?P<before>)(?P<n>{_NUM})(?: ?(?P<unit>{_any_of(_UNITS)}))? (?P<field>{of})", "exactly"),
+    )
+    return tuple((_word(pattern), op) for pattern, op in shapes)
 
 
 def _any_of(words: Iterable[str]) -> str:
@@ -181,6 +212,11 @@ class _Words:
 
     def left(self) -> list[str]:
         return [w for w in re.findall(r"[^\s|,:()\"]+", self.text) if w.strip("'") not in _FILLER and w not in ("'", "'s", "-", "&", "/", ".")]
+
+
+def says_little(word: str) -> bool:
+    """A word of asking and not of a subject ("give", "summarise", "about")."""
+    return word in _FILLER or word in _ASKED_WITH
 
 
 def dated(text: str) -> str:
@@ -331,18 +367,11 @@ class _Reading:
 
     def _compared(self) -> None:
         """"longer than 25 words", "over 2mb", "3 or more tags", "between 10 and 20 words"."""
-        measures = self._called("number", "bytes", "ms", "names")
-        unit = rf"(?! (?:of )?(?:{_MONTHS})\b)(?: ?(?P<unit>{_any_of(_UNITS)}))?(?: (?:of |in )?(?P<field>{_any_of(measures)}))?(?: (?:long|big|in size|in length|or so|on (?:them|it)))?"
-        lead = rf"(?:(?:with|that have|have|has|having|which have)(?: got)? |(?:that |which )?(?:are|is) )?(?:an? |the )?(?:(?P<before>{_any_of(measures)}) (?:of |is |are )?)?"
-        shapes = (
-            (rf"{lead}between (?P<n>{_NUM}) and (?P<m>{_NUM}){unit}", "between"), (rf"{lead}(?P<n>{_NUM}) (?:or more|or over|or longer|or bigger|\+|plus){unit}", "least"), (rf"{lead}(?P<n>{_NUM}) (?:or fewer|or less|or under|or shorter){unit}", "most"),
-            (rf"{lead}(?:at least|no (?:less|fewer) than|a minimum of) (?P<n>{_NUM}){unit}", "least"), (rf"{lead}(?:at most|no more than|up to|a maximum of) (?P<n>{_NUM}){unit}", "most"),
-            (rf"{lead}(?:{_OVER}) (?P<n>{_NUM}){unit}", "over"), (rf"{lead}(?:{_UNDER}) (?P<n>{_NUM}){unit}", "under"),
-            (rf"{lead}(?:exactly|only|just|precisely) (?P<n>{_NUM})(?: ?(?P<unit>{_any_of(_UNITS)}))? (?P<field>{_any_of(measures)})", "exactly"),
-            (rf"(?:with|that have|have|has|having) (?P<before>)(?P<n>{_NUM})(?: ?(?P<unit>{_any_of(_UNITS)}))? (?P<field>{_any_of(measures)})", "exactly"),
-        )
-        for pattern, op in shapes:
-            while found := _word(pattern).search(self.words.text):
+        if not _A_NUMBER.search(self.words.text):
+            return
+        measures = self._called(*_MEASURED)
+        for shape, op in _shapes_compared(tuple(measures)):
+            while found := shape.search(self.words.text):
                 if not self._compares(found, op, measures):
                     break
                 self.words.take(re.compile(re.escape(found.group(0))))
@@ -850,32 +879,6 @@ def _best(text: str, book: Book, keys: Iterable[str], before: Plan | None = None
 _SHAPED = re.compile(r"\bhow many\b|\bhow much\b|\baverage\b|\bavg\b|\bnumber of\b|\b(?:list|show(?: me)?|which|what|any)\b.*\b(?:with(?:out)?|no|never|not|missing|lacking|most|least|tagged|have|has|over|under|more than|fewer than)\b|^(?:\w+ ){0,2}(?:notes|files|bookmarks|reminders|documents|docs|boards|recordings|contacts|goals|chats) (?:i (?:have )?)?(?:never|not|by|per|with|without|tagged|in|over|under)\b|\b(?:longest|shortest|biggest|smallest|oldest|newest)\b")
 
 
-_NOT_ROWS = re.compile(r"^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
-
-
-#: The thing on the screen, which the caller knows and this reader does not.
-_THE_OPEN_ONE = re.compile(r"\b(?:in|on|about|of|is) (?:this|that) (?:note|page|document|doc|board|map|one)\b")
-
-
-#: A question to be told yes or no first: "any lacking tags", "do i have files over 5 mb".
-_YES_OR_NO = re.compile(r"(?:so |and |ok |are |is |have |has |got |do |did |there |i |we |my |you )*(?:any\b|(?<=have )(?!to\b)|(?<=there )(?=\w)|(?<=got )(?=\w))")
-
-
-def read(question: str, book: Book, before: Plan | None = None) -> Plan | Unread | None:
-    """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
-    text = plain(question)
-    #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
-    #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
-    if _NOT_ROWS.search(text) or before is None and _THE_OPEN_ONE.search(text):
-        return None
-    if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
-        return None
-    for tried in dict.fromkeys((text, _respelled(text, book))):
-        if (got := _read_plain(tried, book, before)) is not None and not isinstance(got, Unread):
-            return replace(got, asks_any=bool(_YES_OR_NO.match(tried)) and not got.sides)
-    return _read_plain(text, book, before)
-
-
 def _respelled(text: str, book: Book) -> str:
     """Slips put right against this reader's own words and the notebook's names, only where the question as typed was not read."""
     known = _vocabulary(book)
@@ -904,26 +907,6 @@ def _vocabulary(book: Book) -> frozenset[str]:
         return frozenset(words)
 
     return book.once("vocabulary", made)  # type: ignore[return-value]
-
-
-def _read_plain(text: str, book: Book, before: Plan | None) -> Plan | Unread | None:
-    from tessellate.ai import query_follow, query_tell
-
-    said = _in_turn(text, [key for _, key in _kinds_said(text)])
-    if (told := query_tell.read(text, book, said, before)) is not None:
-        return told
-    if (against := query_follow.against(text, book, before)) is not None:
-        return against
-    if before is not None and (on := query_follow.go_on(text, book, before, said)) is not None:
-        return on
-    best, tried = _best(text, book, said or _UNNAMED)
-    if best is not None and _enough(best, text, bool(said)):
-        return _settled(best, text)
-    if said:
-        return _unread(text, tried)
-    if hit := re.search(r"\bhow many (?P<what>[a-z][\w-]*(?: [\w-]+)?) (?:do|have|has|are|did|does)\b|\bhow many (?P<bare>[a-z][\w-]*)$", text):
-        return Unread(((hit["what"] or hit["bare"]),), "kind")
-    return None
 
 
 def _enough(one: _Reading, text: str, said: bool) -> bool:

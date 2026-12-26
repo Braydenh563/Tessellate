@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from dataclasses import replace
 
 from tessellate.ai import query_read as qr
+from tessellate.ai import query_tell
 from tessellate.ai.query_kinds import KINDS, Book
 from tessellate.ai.query_read import Cond, Plan
 
@@ -28,9 +29,7 @@ _SHOW = re.compile(r"\b(?:list|show|which|name|what are|see|who|give)\b")
 
 def _names_two(text: str, book: Book) -> Plan | None:
     """"Which is longer, Deep Work or Atomic Habits": two things by name, measured by their own size."""
-    from tessellate.ai import query_tell
-
-    found = {row["_open"]: (kind, row, text.find(title), title) for kind, row, title in _all_whole(text, book, query_tell)}
+    found = {row["_open"]: (kind, row, text.find(title), title) for kind, row, title in _all_whole(text, book)}
     if len(found) != 2:
         return None
     (a, one, at, first), (b, two, then, second) = found.values()
@@ -47,7 +46,7 @@ def _names_two(text: str, book: Book) -> Plan | None:
     return Plan(a, agg="against", sides=tuple(sides), measure=sizes[0], down=not least)
 
 
-def _all_whole(text: str, book: Book, query_tell) -> list:  # noqa: ANN001
+def _all_whole(text: str, book: Book) -> list:
     taken, out = text, []
     for title, kind, row in query_tell._titles(book):
         if title in taken and re.search(rf"(?<!\w){re.escape(title)}(?!\w)", taken):

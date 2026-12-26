@@ -21,7 +21,7 @@ from tessellate.ai.stats_read import Ask, Miss
 from tessellate.ai.stats_say import Counted
 
 #: Two examples, not the capability paragraph: "hello" and every unknown got the whole list (second audit, composed list).
-HELP_LINE = 'That was not understood. Statistics counts notes by day or week, streaks, tags, links and use of the app. Try "summarise my month".'
+HELP_LINE = 'That was not understood. Ask how many, which or the longest of your notes, tags, reminders and files. Try "summarise my month".'
 #: What a hello or a thank you is answered with, after the reply Chat gives it.
 INVITE = "Ask me anything about your numbers."
 
@@ -119,13 +119,30 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
         return tabled
     if isinstance(read, Ask):
         return said or (_usage(usage_summary) if read.op == "usage" else _unused(usage_summary))
-    placed = _placed(asked, session, now)
-    if placed or missed or isinstance(read, Miss):
-        return placed or missed or said
+    if placed := _placed(asked, session, now) or missed:
+        return placed
+    if isinstance(read, Miss):
+        return read.why == "words" and _nearest(asked, session, now) or said
+    return _not_a_figure(asked, session, now)
+
+
+def _not_a_figure(asked: str, session: Session, now: datetime) -> Counted:
+    """What was done, a word said in passing, or the nearest figure to what was asked."""
     done = activity_ask.answer(asked, session, now) if asked else None
     if done:
         return Counted(done.kind, done.text, done.facts, done.offer)
-    return Counted("social", _spoken(asked, now)) if question_noise.social_kind(asked) else Counted("none", HELP_LINE)
+    if question_noise.social_kind(asked):
+        return Counted("social", _spoken(asked, now))
+    return _nearest(asked, session, now) or Counted("none", HELP_LINE)
+
+
+def _nearest(asked: str, session: Session, now: datetime) -> Counted | None:
+    """A question no figure answers, about something the notebook holds: its figure, and where the rest is answered."""
+    book = query_answer.query_kinds.book(session, now)
+    said = query_answer.nearest(asked, book)
+    if said is None:
+        return None
+    return Counted("none", f"{said.plain} That is what I can count of it here; Chat reads what the notes say.", said.facts, next=[query_say.question(said.plan, book), *said.next][:2])
 
 
 def _spoken(message: str, now: datetime) -> str:

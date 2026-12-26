@@ -88,10 +88,20 @@ def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
         #: "How many words", "when is it due", "what is its phone number": the name beats what "when" alone was taken for.
         if one not in out:
             out = [one] if len(out) < 2 else [*out, one]
-    #: "When is the exam" is asked of what the note says, not of the day it was written.
-    if (kind, out) == ("note", ["created_at"]) and not re.search(r"\b(?:notes?|entry|wr[io]te|written|made?|make|create[d]?|add(?:ed)?|saved?|start(?:ed)?)\b", " ".join([words.text, *words.taken])):
-        return None
-    return out or None
+    return None if kind == "note" and _of_what_it_says(out, " ".join([words.text, *words.taken])) else out or None
+
+
+_WRITTEN = re.compile(r"\b(?:notes?|entry|wr[io]te|written|made?|make|create[d]?|add(?:ed)?|saved?|start(?:ed)?)\b")
+_A_DAY = re.compile(r"\b(?:when|date|day|time|age|old|long|creation)\b")
+_FILED = re.compile(r"\b(?:notes?|entry|filed?|kept|keep|saved?|stored?|category|folder|under)\b")
+
+
+def _of_what_it_says(asked: list[str], text: str) -> bool:
+    """A note's own words are asked for, and not a fact of the note: "when is the exam" is not the day it was written,
+    "what have I saved about running" is no day at all, and "where is the wifi password" is not its category."""
+    if asked == ["created_at"]:
+        return not (_WRITTEN.search(text) and _A_DAY.search(text))
+    return asked == ["category"] and "where" in text.split() and not _FILED.search(text)
 
 
 def _left(words: _Words) -> list[str]:
@@ -132,12 +142,20 @@ def _by_words(left: list[str], kind: str, book: Book, also: Iterable[str] = ()) 
     return met[0] if len(met) == 1 else None
 
 
+_ON_A_SUBJECT = re.compile(r"(?:and |so |ok )*(?:what|how much|anything)(?: else)? (?:have|did|do) (?:i|we) (?:ever )?(?:(?P<knows>know|have|got)|written|write|saved?|noted?|said|say|put|kept|jotted|jot) (?:down )?(?:about|on)\b")
+
+
 def read(text: str, book: Book, said: list[str], before: Plan | None) -> Plan | None:
     """The question as one thing's fields, or None where it names no one thing or asks nothing of it."""
+    #: "What have I written about Tom" is what the notes say of a subject, not a fact of the one so called; "what do I know
+    #: about Tom" is of the person too, and of a reminder that names Lisbon it is not.
+    subject = _ON_A_SUBJECT.match(text)
+    if subject and not subject["knows"]:
+        return None
     if re.search(r"\b(?:compare|or|versus|vs|than|how many (?:notes|reminders|files))\b", text) and not _DETAILS.search(text):
         return None
     #: "Who wrote Thinking in Systems" asks for a person, which no field of a note holds.
-    only = ("contact",) if re.match(r"who\b", text) else tuple(KINDS)
+    only = ("contact",) if subject or re.match(r"who\b", text) else tuple(KINDS)
     told = _of_the_last(text, book, before) or _by_title(text, book, said, only)
     if told is None and not re.search(r"\b(?:not (?:in|on|under)|no|without|missing|lacking)\b", text):
         told = _by_its_words(text, book, said, only)

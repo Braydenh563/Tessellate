@@ -104,7 +104,7 @@ def _cell(row: dict, one: Field, today: date, *, counts: bool = False) -> str:
 #: One thing's field told in a sentence, by the field or by its type; the rest are told by `_Teller.fact`.
 _FACTS = {
     **dict.fromkeys(("phone", "email", "address", "link"), "{name}'s {what} is {said}."), **dict.fromkeys(("category", "space", "folder", "group_name"), "{name} is in {said}."), **dict.fromkeys(("mime", "file_type"), "{name} is {a} {said} file."),
-    "target_date": "{name} is due {said}.", "updated_at": "{name} was last changed on {said}.", "done_at": "{name} was finished on {said}.", **dict.fromkeys(("last_opened_at", "opened_at"), "{name} was last opened on {said}."),
+    "description": "{name}: {said}.", "target_date": "{name} is due {said}.", "updated_at": "{name} was last changed on {said}.", "done_at": "{name} was finished on {said}.", **dict.fromkeys(("last_opened_at", "opened_at"), "{name} was last opened on {said}."),
     "ms": "{name} is {said} long.", "bytes": "{name} is {said}.", "access_count": "You have opened {name} {said} time{s}.", "note": "{name} is in the note {said}.", "location": "{name} is at {said}.", "priority": "{name} is {said} priority.", "birthday": "{name}'s birthday is {said}.",
 }
 #: The same where there is nothing there.
@@ -503,6 +503,8 @@ def _asked_of_one(plan: Plan, teller: _Teller) -> str:
     if plan.tells == ("late",):
         return f"Is {title} overdue"
     one = teller.fields[plan.tells[0]]
+    if one.key == "created_at":
+        return f"When was the {title} {teller.noun(1)} {teller.kind_verb()}"
     return f"Is {title} {one.called[0]}" if one.type == "flag" else f"What is the {one.called[0]} of the {title} {teller.noun(1)}"
 
 

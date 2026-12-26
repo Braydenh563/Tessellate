@@ -15,6 +15,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from pathlib import PurePath
 
 from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
@@ -26,8 +27,10 @@ from tessellate.core.database import (
 )
 from tessellate.core.database_contacts import Contact
 from tessellate.core.database_models_more import Document, MediaUpload, Recording, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.core.read_scope import scope
 from tessellate.core.write_counts import writes
+from tessellate.entry import manager_text
 
 
 @dataclass(frozen=True)
@@ -254,6 +257,12 @@ def _heading(content: str) -> str:
     return first.lstrip("#").strip() if first.startswith("#") and first.lstrip("#").startswith((" ", "\t")) else ""
 
 
+def _name(content: str) -> str:
+    """A note as a list names it. "Your quick sketch note" is how a sentence says it: here it is "quick sketch"."""
+    said = short_name({"content": content}) or "Untitled"
+    return said[5:-5] if said.startswith("your ") and said.endswith(" note") else said
+
+
 def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:
     """The names of the notes each note is linked with, either way round."""
     joined: dict[int, list[str]] = defaultdict(list)
@@ -262,6 +271,28 @@ def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:
             joined[a].append(by_id[b]["_title"])
             joined[b].append(by_id[a]["_title"])
     return joined
+
+
+def _held(book: Book, notes: list[dict]) -> dict[int, list[dict]]:
+    """The files of each note: those attached to it, and those its text shows (`![](/media/...)`)."""
+    held: dict[int, list[dict]] = defaultdict(list)
+    shown = {}
+    for item in book.rows("file"):
+        if item["entry_id"] is None:
+            shown[item["filename"]] = item
+        else:
+            held[item["entry_id"]].append(item)
+    for note in notes:
+        if "/media/" in note["content"]:
+            names = dict.fromkeys(manager_text.MEDIA_NAME_RE.findall(note["content"]))
+            held[note["id"]].extend(shown.get(name) or _unnamed(name) for name in names)
+    return held
+
+
+def _unnamed(stored: str) -> dict:
+    """A file shown in a note whose own row is not there: it is counted, and its stored name says nothing."""
+    kind = _file_type("", stored)
+    return {"_title": "a picture" if kind == "image" else "a file", "mime": kind}
 
 
 def _unticked(content: str) -> list[str]:
@@ -275,14 +306,12 @@ def _notes(book: Book) -> list[dict]:
     for row in rows:
         content = row["content"]
         row["title"] = _heading(content)
-        row["_title"] = short_name({"content": content}) or "Untitled"
+        row["_title"] = _name(content)
         row["words"] = note_words(content)
         row["left"] = _unticked(content)
         row["_open"] = f"#/notes/{row['id']}"
     joined = _joined(book, by_id)
-    held: dict[int, list[dict]] = defaultdict(list)
-    for item in book.rows("file"):
-        held[item["entry_id"]].append(item)
+    held = _held(book, rows)
     for row in rows:
         files = held.get(row["id"], ())
         row["links"] = list(dict.fromkeys(joined.get(row["id"], ())))
@@ -357,11 +386,14 @@ def _boards(book: Book) -> list[dict]:
 
 def _file_type(mime: str, name: str) -> str:
     main, _, sub = (mime or "").partition("/")
-    if sub == "pdf":
+    suffix = PurePath(name).suffix.lower()
+    if sub == "pdf" or not main and suffix == ".pdf":
         return "PDF"
     if main in ("image", "audio", "video"):
         return main
-    return name.rsplit(".", 1)[-1].lower() if "." in name else "file"
+    if not main and suffix in PICTURES:
+        return "image"
+    return suffix[1:] or "file"
 
 
 def _files(book: Book) -> list[dict]:
@@ -373,7 +405,7 @@ def _files(book: Book) -> list[dict]:
         _placed(book, row).update(_title=row["filename"], _open=f"#/library/file/{row['id']}", note=live[row["entry_id"]], mime=_file_type(row["mime"], row["filename"]))
     for up in book.select(MediaUpload, MediaUpload.in_private_note.is_(False), MediaUpload.board_only.is_(False)):
         name = up["original_name"] or up["filename"]
-        rows.append({**_placed(book, up), "size": up["size_bytes"] or 0, "_title": name, "_open": f"#/library/image/{up['id']}", "note": "", "entry_id": None, "mime": "image"})
+        rows.append({**_placed(book, up), "size": up["size_bytes"] or 0, "_title": name, "_open": f"#/library/image/{up['id']}", "note": "", "entry_id": None, "mime": _file_type("", up["filename"])})
     return rows
 
 

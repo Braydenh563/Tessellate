@@ -72,7 +72,7 @@ def _an_empty_sum(said: query_say.Said, _question: str) -> bool:
 
 def _newest_on_a_subject(said: query_say.Said, _question: str) -> bool:
     plan = said.plan
-    return plan.kind == "note" and not (plan.group or plan.agg) and (plan.limit or 0) > 1 and plan.sort == "created_at" and all(c.op == "says" for c in plan.conds)
+    return plan.kind == "note" and not (plan.group or plan.agg) and (plan.limit or 0) > 1 and plan.sort == "created_at" and bool(plan.conds) and all(c.op == "says" for c in plan.conds)
 
 
 def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
@@ -98,7 +98,19 @@ def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
     return all(c.op == "says" for c in plan.conds)
 
 
-_BETTER_TOLD = (_whats_due, _all_that_is_open, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
+def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
+    """The composer draws the pictures themselves, each beside its note."""
+    plan = said.plan
+    return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
+
+
+_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
+
+
+def handed_to_the_model(said: query_say.Said) -> bool:
+    """One reminder's day, or whether there is any: the model writes that from the reminder it is handed
+    (`chat_extra.facts_events`), and a list or a figure is said word for word."""
+    return said.plan.kind == "reminder" and (said.plan.agg == "tell" or said.plan.asks_any)
 
 
 def left_to_the_composer(said: query_say.Said, question: str) -> bool:

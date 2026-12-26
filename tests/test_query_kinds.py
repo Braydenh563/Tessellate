@@ -106,7 +106,7 @@ def test_no_lister_of_reminders_says_the_words_of_one_on_a_private_thing(book, u
         review_digest.week(book, nb.NOW), review_digest.day(book, nb.NOW), review_digest.reminder_note(book, nb.NOW), day_digest.compose(book, nb.NOW), day_digest._empty(book, nb.NOW),
         briefing._lines(book, nb.NOW.replace(tzinfo=None), nb.NOW.replace(tzinfo=None) - timedelta(days=1)), slash_more._due(book, "week", nb.NOW), persona_jobs.next_step(book, f"{SECRET} next", [], nb.NOW),
         tool_events._list_events(book, {"include_past": True}), tool_write._list_reminders(book, {"include_done": True}), looking_back._month_figures(book, {"month": "this month"}),
-        activity.answer(book, "what did I finish this week", nb.NOW) if hasattr(activity, "answer") else "",
+        *(getattr(activity.answer(q, book, nb.NOW), "text", "") for q in ("what did I finish this week", "what did I do this week", "what did I do yesterday")),
     ]
     for one in told:
         assert SECRET not in repr(one).lower(), one
@@ -160,3 +160,83 @@ def test_chat_and_the_ask_box_say_one_share(client, book, question):
     a = asked.Asked("count", ((question, asked.Lacks("zzqq")),))
     chat, box = (run(client, a).turns[0][1] for run in (asked.in_chat, asked.in_statistics))
     assert chat == box
+
+
+def test_no_act_names_back_a_reminder_on_a_private_thing(book, unlocked_vault):
+    """The acts that look a reminder up by its words: rename, set a repeat twice, tick off."""
+    from tessellate.ai import commands_targets, reminder_private, rename_acts, task_acts
+
+    _private(book)
+    book.query(Reminder).filter(Reminder.text.like(f"{SECRET}%")).update({"recurring": "weekly"}, synchronize_session=False)
+    book.flush()
+    words = {"confirm": str, "card": lambda label, steps: (label, steps)}
+    renamed = rename_acts._reminder(book, {"old": f"{SECRET} due", "new": "Something else"}, words)  # noqa: SLF001
+    assert "card" not in renamed and renamed["line"].startswith("I found no reminder")
+    assert commands_targets.like_recurring(book, SECRET, "weekly") == ""
+    assert SECRET not in repr([task_acts._reminders(book, done) for done in (False, True)])  # noqa: SLF001
+    assert reminder_private.sayable([reminder_private.PRIVATE_REMINDER, "Pay rent"]) == ["Pay rent"]
+
+
+def _said(book, question, earlier=()):
+    got = query_answer.answer(question, book, nb.NOW, earlier)
+    return got.plain if isinstance(got, query_say.Said) else None
+
+
+def test_a_picture_shown_in_a_note_is_a_picture_of_that_note(book):
+    before = query_answer.answer("how many notes have pictures", book, nb.NOW).value
+    book.add(Entry(content="# Heron\n\n![A heron](/media/" + "a" * 32 + ".png)", created_at=nb.NOW))
+    book.commit()
+    assert query_answer.answer("how many notes have pictures", book, nb.NOW).value == before + 1
+    assert "Heron" in _said(book, "notes with images")
+
+
+@pytest.mark.parametrize("question", [
+    "what have I written about Lisbon", "what do I know about Lisbon", "what do I have about the dentist", "what have I saved about running", "where is the sourdough starter", "when is the dentist note's party",
+])
+def test_what_a_note_says_is_not_answered_with_a_fact_of_the_note(book, question):
+    """ "What have I saved about running" was told the day the note Running was written, "where is the wifi password" its category."""
+    got = query_answer.answer(question, book, nb.NOW)
+    assert not isinstance(got, query_say.Said) or got.plan.agg != "tell", got
+
+
+def test_a_fact_of_the_note_is_still_told(book):
+    assert "15 March" in _said(book, "when did I write the sourdough starter note")
+    assert "Kitchen" in _said(book, "which category is the sourdough starter note in")
+
+
+def test_a_question_of_the_whole_notebook_names_its_oldest_note(book):
+    oldest = min((r for r in query_kinds.book(book, nb.NOW).rows("note")), key=lambda r: r["created_at"])["_title"]
+    for question in ("what was the first note I ever wrote?", "my oldest note"):
+        assert oldest in _said(book, question)
+
+
+@pytest.mark.parametrize("question, never", [("notes not in Garden", "note in Garden"), ("notes not about bread", "note about bread")])
+def test_not_is_never_read_as_note(client, book, question, never):
+    said = asked.in_chat(client, asked.Asked("filter", ((question, asked.Lacks("zzqq")),))).turns[0][1]
+    garden = {r["_title"] for r in query_kinds.book(book, nb.NOW).rows("note") if (r["category"] == "Garden" if "Garden" in question else "bread" in r["content"].lower())}
+    assert garden and not any(f"**{title}**" in said for title in garden), said
+
+
+def test_a_group_of_nothing_says_there_is_nothing(book):
+    assert _said(book, "how many cards on each board", ()) is not None
+    assert _said(book, "and in Garden", ("how many cards on each board",)).startswith("You have no boards in Garden")
+
+
+def test_an_order_with_nothing_else_is_the_number_asked_for(client, book):
+    for run in (asked.in_chat, asked.in_the_ask_box, asked.in_statistics):
+        said = run(client, asked.Asked("extreme", (("my last 3 notes", asked.Lacks("zzqq")),))).turns[0][1]
+        newest = sorted(query_kinds.book(book, nb.NOW).rows("note"), key=lambda r: r["created_at"])[-3:]
+        assert all(r["_title"] in said for r in newest), said
+
+
+def test_the_statistics_box_offers_the_nearest_figure_and_never_a_bare_refusal(client, book):
+    said = asked.in_statistics(client, asked.Asked("summary", (("summarise my garden notes", asked.Lacks("zzqq")),))).turns[0][1]
+    held = sum(r["category"] == "Garden" for r in query_kinds.book(book, nb.NOW).rows("note"))
+    assert f"{held} notes in Garden" in said, said
+
+
+@pytest.mark.parametrize("question", ["put it in today's note", "add this to the daily note", "tag my untagged notes", "link related notes"])
+def test_a_starter_that_changes_the_notebook_is_never_answered_as_a_list(book, question):
+    from tessellate.api import chat_extra
+
+    assert chat_extra.table_events(book, question, None, nb.NOW) is None

@@ -453,6 +453,12 @@ def in_chat(client, asked: Asked, **body) -> Got:  # noqa: ANN001, ANN003
     return got
 
 
+def in_the_ask_box(client, asked: Asked) -> Got:  # noqa: ANN001
+    got = in_chat(client, asked, notes_only=True, answer_from="notes")
+    got.where = "ask"
+    return got
+
+
 def in_statistics(client, asked: Asked) -> Got:  # noqa: ANN001
     got, before = Got(asked, "statistics"), ""
     for question, right in asked.turns:
@@ -469,9 +475,13 @@ def kept(got: list[Got], folder: str) -> None:
     (Path(folder) / f"{got[0].where}.{got[0].asked.group}.json").write_text(json.dumps(rows))
 
 
-def share(got: list[Got], held: bool) -> tuple[int, int]:
-    turns = [why for g in got if g.asked.held == held for *_, why in g.turns]
-    return turns.count(""), len(turns)
+def right(got: list[Got], held: bool) -> int:
+    return [why for g in got if g.asked.held == held for *_, why in g.turns].count("")
+
+
+def openings(got: list[Got]) -> Counter:
+    """The first three words of each answer, for a class where one way of starting would be a machine's."""
+    return Counter(" ".join(re.findall(r"[\w']+", _plain(said).lower())[:3]) for g in got for _, said, _ in g.turns)
 
 
 def _table(folder: str, shown: list[str]) -> None:

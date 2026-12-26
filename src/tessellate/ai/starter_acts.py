@@ -62,6 +62,9 @@ _READS = (
     ("link_related", re.compile(r"^link (?:the )?(?:related notes|notes that (?:belong|go) together)$")),
 )
 
+#: The starters that change the notebook; the rest read it.
+WRITES = frozenset({"append_today", "tag_untagged", "tag_open", "save_answer", "link_related"})
+
 #: Acts the app does even with a model up: saving the last answer copies it
 #: word for word, which the app holds and a model would have to retype
 #: (L-chat-1460: Qwen2.5-1.5B saved nothing in 4 of 4 "save that as a note").

@@ -16,6 +16,11 @@ from tessellate.core.database_models_more import Document
 PRIVATE_REMINDER = "A reminder on a private note"
 
 
+def sayable(texts: list[str]) -> list[str]:
+    """The ones that are news: a reminder on a private note is counted and is not named."""
+    return [t for t in texts if t != PRIVATE_REMINDER]
+
+
 def private_note_ids(session: Session, ids: list) -> set[int]:
     """Which of these note ids are private (`PRIVATE_REMINDER`; the day's
     activity reads it too, `ai/activity.py`)."""
@@ -23,6 +28,12 @@ def private_note_ids(session: Session, ids: list) -> set[int]:
     if not wanted:
         return set()
     return set(session.scalars(select(Entry.id).where(Entry.id.in_(wanted), Entry.is_private.is_(True))).all())
+
+
+def nameable(session: Session, rows: list) -> list:
+    """The reminders an act may name back: one on a private note is not found by its words."""
+    texts = reminder_texts(session, rows)
+    return [r for r in rows if texts[r.id] != PRIVATE_REMINDER]
 
 
 def reminder_texts(session: Session, rows: list) -> dict[int, str]:
