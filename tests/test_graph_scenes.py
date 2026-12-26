@@ -121,3 +121,33 @@ def test_a_frame_that_began_before_the_hover_still_draws_its_lights():
     out = subprocess.run([NODE, "-e", "\n".join([stub, *files, body])], capture_output=True, text=True)
     assert out.returncode == 0, out.stderr[-400:]
     assert json.loads(out.stdout) == [True, 1, False]
+
+
+@needs_node
+@pytest.mark.parametrize("kind", SCENES)
+def test_a_notebook_of_one_big_category_and_a_few_strays_still_stands(kind):
+    """The City drew nothing at 60 notes and 1: the single note's plot was narrower than its street."""
+    out = _run(f"""
+    const out = [];
+    for (const [big, few] of [[60, 1], [160, 3], [2000, 1], [1, 1], [0, 300]]) {{
+      const list = told(big + few).map((n, i) => ({{ ...n, category: i < big ? "Work" : `Stray ${{i}}` }}));
+      const scene = make("{kind}", list);
+      const fine = (run) => !run || run.every((v) => Number.isFinite(v));
+      out.push([fine(scene.at), fine(scene.faces?.pos), fine(scene.points?.pos), scene.half === undefined || scene.half > 0.001]);
+    }}
+    console.log(JSON.stringify(out));
+    """)
+    assert out == [[True] * 4] * 5
+
+
+@needs_node
+def test_every_wall_and_window_of_the_city_says_whose_it_is():
+    """The time slider takes a building away with its note, by `whose`; the ground is no note's."""
+    out = _run("""
+    const scene = make("city", told(12));
+    const walls = new Set([...scene.faces.whose].filter((i) => i >= 0));
+    const ground = [...scene.faces.whose].filter((i) => i < 0).length;
+    console.log(JSON.stringify([walls.size, ground > 0, scene.faces.whose.length === scene.faces.light.length,
+      [...scene.points.whose].every((i) => i >= 0)]));
+    """)
+    assert out == [12, True, True, True]

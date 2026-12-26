@@ -32,7 +32,7 @@
   const about = (node) => `${node.preview || "Untitled"}, ${node.category || "Unfiled"}, ${nounCount(linksOf(node), "link")}`;
   const day = (ms) => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
   //: What the scene shows of a note besides its links, in words.
-  const FACT = { city: (n) => `, ${nounCount(n.words, "word")}, changed ${day(n.at2)}`, spiral: (n) => `, written ${day(n.at)}`, ocean: (n) => `, changed ${day(n.at2)}` };
+  const FACT = { city: (n) => `${n.words ? `, ${nounCount(n.words, "word")}` : ""}, changed ${day(n.at2)}`, spiral: (n) => `, written ${day(n.at)}`, ocean: (n) => `, changed ${day(n.at2)}` };
   const row3d = (node) => about(node) + (FACT[solid.kind]?.(solid.told[node._i3]) || "");
   const seen = (node) => node && GC.gcVisibleAtTime(node, s);
 

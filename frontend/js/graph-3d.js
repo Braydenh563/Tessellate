@@ -282,8 +282,19 @@
       GC.gcLodInk(s, GC.s.gcTokens.ink); // reads the page's own ground
       return (GC.s.gcTokens.ground || [18, 20, 28]).map((v) => v / 255);
     }
+    //: A scene's parts without those of a note the time slider has not reached: a building goes with its note.
+    present(parts3, corners) {
+      if (s.timeCutoff == null || !parts3.whose) return parts3;
+      const kept = [];
+      parts3.whose.forEach((i, k) => { if (i < 0 || GC.gcVisibleAtTime(s.nodes[i], s)) kept.push(k); });
+      const run = corners * 3;
+      const out = { pos: new Float32Array(kept.length * run) };
+      kept.forEach((k, n) => out.pos.set(parts3.pos.subarray(k * run, (k + 1) * run), n * run));
+      for (const [name, all] of Object.entries(parts3)) if (name !== "pos") out[name] = all.constructor.from(kept, (k) => all[k]);
+      return out;
+    }
     lights(ink, night) {
-      const { pos, tint, size, alpha } = this.points;
+      const { pos, tint, size, alpha } = this.present(this.points, 1);
       const tones = this.tones(ink, night);
       const rgba = new Float32Array(size.length * 4);
       for (let i = 0; i < size.length; i += 1) {
@@ -295,7 +306,7 @@
     //: The solid parts, each in its note's own colour or a tone of the page, already lit.
     ground3d(ink, night) {
       if (!this.faces) return null;
-      const { pos, tint, light } = this.faces;
+      const { pos, tint, light } = this.present(this.faces, 3);
       const [page, tones] = [this.page(), this.tones(ink, night)];
       const soft = { islands: 0.62, city: night ? 0.5 : 0.78, spiral: 0.45, ocean: 0.5 }[this.kind];
       const rgb = new Float32Array(light.length * 3);
@@ -338,9 +349,9 @@
     }
     //: The glow behind the Galaxy's notes, in their own colours: a category's arm is seen before a dot of it is.
     haze(night) {
-      const n = this.told.length;
-      const many = Math.min(n, 12);
-      const pick = Array.from({ length: many }, (_, k) => Math.floor((k * n) / many));
+      const seen = this.told.map((_, i) => i).filter((i) => GC.gcVisibleAtTime(s.nodes[i], s));
+      const many = Math.min(seen.length, 12);
+      const pick = Array.from({ length: many }, (_, k) => seen[Math.floor((k * seen.length) / many)]);
       const rgba = Float32Array.from(pick.flatMap((i) => [...this.inks[i], night ? 0.16 : 0.13]));
       return { pos: Float32Array.from(pick.flatMap((i) => [...this.at.subarray(i * 3, i * 3 + 3)])), rgba, size: new Float32Array(many).fill(0.34) };
     }
@@ -463,10 +474,10 @@
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
     }
-    paint(ctx, eye, run, dim) {
+    paint(ctx, eye, run, dim, sharp = s.dpr) {
       const { w, h } = s.dims;
       //: The live picture at up to two pixels a point; an export asks for its own (`gcExportPng`).
-      const dpr = Math.min(s.dpr, ctx.canvas === s.canvas ? (gcStill() ? 1.5 : 2) : 4);
+      const dpr = Math.min(sharp, ctx.canvas === s.canvas ? (gcStill() ? 1.5 : 2) : 4);
       paint.size(w, h, dpr);
       const calls = paint.draw(eye, {
         notes: run, dpr, dim, far: this.look3d.far, fog: this.page(), wide: s.nodes.length > 300 ? 1 : 1.4,
@@ -826,7 +837,7 @@
   const SAID = {
     galaxy: (view) => `the ${view.tree?.solid?.by === "age" ? "newest" : "best linked"} notes are at the centre, the rest on orbits; drag to turn it.`,
     brain: () => "each category has its own part of a brain; drag to turn it.",
-    islands: () => "each category is an island; the better linked a note, the higher it stands, and one with no links is adrift.",
+    islands: () => "each category is an island; the better linked a note, the higher it stands on it, and one with no links is adrift.",
     city: () => "each category is a district and each note a building, as tall as it is long; lit windows were changed lately.",
     spiral: (view) => `time is a stair, one turn a ${view.tree?.solid?.stair || "year"}; notes from the same time of the ${view.tree?.solid?.stair || "year"} stand in line.`,
     ocean: () => "notes you changed lately float, and those left alone sink.",
@@ -848,6 +859,7 @@
     const info = { near, degree: new Map([...near].map(([id, set]) => [id, set.size])) };
     try {
       Object.assign(s, { nodes: [...copies.values()], edges, dims: { ...held.dims, w, h } });
+      if (small?.lost()) S.pictureDone();
       paint = small ||= S.painter({ plain: S.plain, deep: true });
       const one = new Solid(kind, s.nodes, info, { ...S.camera(kind), ox: 0, oy: 0, fit: 3 });
       one.still = true;
@@ -861,7 +873,7 @@
       one.load(edges);
       ctx.scale(2, 2);
       one.ground(ctx);
-      one.paint(ctx, eye, one.notes({ searchOk: () => true, hoverOk: () => true }, 1e6).run, 1);
+      one.paint(ctx, eye, one.notes({ searchOk: () => true, hoverOk: () => true }, 1e6).run, 1, 2);
       return canvas;
     } finally {
       paint = held.paint;

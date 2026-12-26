@@ -15,29 +15,31 @@
   //: The faces of a scene, added a triangle at a time. `light` is how much of the sun each gets, by the way it looks.
   const SUN = [0.42, 0.78, 0.46];
   function solid() {
-    const [pos, tint, light] = [[], [], []];
+    const [pos, tint, light, whose] = [[], [], [], []];
     return {
-      face(a, b, c, tone, lift = 0) {
+      //: `own`: the note this is a part of, which goes when the note does (the time slider); most parts are no note's.
+      face(a, b, c, tone, lift = 0, own = -1) {
         const [u, v] = [b.map((n, k) => n - a[k]), c.map((n, k) => n - a[k])];
         const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
         const long = Math.hypot(...n) || 1;
         pos.push(...a, ...b, ...c);
         tint.push(tone);
+        whose.push(own);
         light.push(clamp(0.58 + 0.42 * Math.abs((n[0] * SUN[0] + n[1] * SUN[1] + n[2] * SUN[2]) / long) + lift, 0, 1.3));
       },
-      quad(a, b, c, d, tone, lift) {
-        this.face(a, b, c, tone, lift);
-        this.face(a, c, d, tone, lift);
+      quad(a, b, c, d, tone, lift, own) {
+        this.face(a, b, c, tone, lift, own);
+        this.face(a, c, d, tone, lift, own);
       },
-      done: () => ({ pos: Float32Array.from(pos), tint: Int32Array.from(tint), light: Float32Array.from(light) }),
+      done: () => ({ pos: Float32Array.from(pos), tint: Int32Array.from(tint), light: Float32Array.from(light), whose: Int32Array.from(whose) }),
     };
   }
   //: Small lights: `{pos, tint, size, alpha}`, one number run each.
   function lights() {
-    const [pos, tint, size, alpha] = [[], [], [], []];
+    const [pos, tint, size, alpha, whose] = [[], [], [], [], []];
     return {
-      put(at, tone, big, a) { pos.push(...at); tint.push(tone); size.push(big); alpha.push(a); },
-      done: () => ({ pos: Float32Array.from(pos), tint: Int32Array.from(tint), size: Float32Array.from(size), alpha: Float32Array.from(alpha) }),
+      put(at, tone, big, a, own = -1) { pos.push(...at); tint.push(tone); size.push(big); alpha.push(a); whose.push(own); },
+      done: () => ({ pos: Float32Array.from(pos), tint: Int32Array.from(tint), size: Float32Array.from(size), alpha: Float32Array.from(alpha), whose: Int32Array.from(whose) }),
     };
   }
   //: The notes of each category, largest category first, best linked note first: `[name, [index]]`.
@@ -50,19 +52,22 @@
   //: Round pieces of the radii given, side by side without touching: each where it is nearest the pieces it is tied to.
   function pack(radii, ties, gap) {
     const placed = [];
+    const EDGE = 40; // with very many, a piece looks for its place beside the last ones only: they are the shore by then
     for (let i = 0; i < radii.length; i += 1) {
       const kin = placed.map((p, j) => ({ ...p, w: ties(i, j) })).filter((p) => p.w);
       const sum = kin.reduce((t, p) => t + p.w, 0);
       const [px, pz] = sum ? [kin.reduce((t, p) => t + p.x * p.w, 0) / sum, kin.reduce((t, p) => t + p.z * p.w, 0) / sum] : [0, 0];
       let best = i ? null : { x: 0, z: 0, r: radii[0] };
-      for (const o of placed) for (let k = 0; k < 24; k += 1) {
+      const beside = (hosts) => { for (const o of hosts) for (let k = 0; k < 24; k += 1) {
         const a = (k / 24) * TAU + i;
         const reach = o.r + radii[i] + gap;
         const spot = { x: o.x + Math.cos(a) * reach, z: o.z + Math.sin(a) * reach, r: radii[i] };
         if (placed.some((p) => Math.hypot(p.x - spot.x, p.z - spot.z) < p.r + spot.r + gap * 0.98)) continue;
         spot.cost = Math.hypot(spot.x, spot.z) + 0.35 * Math.hypot(spot.x - px, spot.z - pz);
         if (!best || spot.cost < best.cost) best = spot;
-      }
+      } };
+      beside(placed.slice(-EDGE));
+      if (!best) beside(placed);
       placed.push(best);
     }
     const far = Math.max(...placed.map((p) => Math.hypot(p.x, p.z) + p.r), 0.001);
@@ -182,11 +187,14 @@
     const own = groups(nodes);
     if (!own.length) return { at, rings: [], foot, half: 0.02 };
     const side = 1.5;
-    const plots = lots(own.map(([, list]) => list.length + 0.8), { x: -side / 2, z: -side / 2, w: side, d: side });
+    //: A category of one note still has a plot a building stands on.
+    const least = Math.min(0.06, 0.5 / own.length) * nodes.length;
+    const plots = lots(own.map(([, list]) => Math.max(least, list.length + 0.8)), { x: -side / 2, z: -side / 2, w: side, d: side });
     const [mesh, glow, signs] = [solid(), lights(), []];
     const street = clamp(0.055 - own.length * 0.0015, 0.02, 0.05);
+    const inside = (plot) => [plot.w, plot.d].map((v) => Math.max(v - street, v * 0.6));
     const cells = own.map(([, list], k) => {
-      const [w, d] = [plots[k].w - street, plots[k].d - street];
+      const [w, d] = inside(plots[k]);
       let cell = Math.sqrt((w * d) / list.length);
       while (Math.floor(w / cell) * Math.floor(d / cell) < list.length) cell *= 0.97;
       return cell;
@@ -197,7 +205,7 @@
     const windows = clamp(Math.floor(16000 / nodes.length), 6, 60);
     own.forEach(([name, list], k) => {
       const plot = plots[k];
-      const [w, d] = [plot.w - street, plot.d - street];
+      const [w, d] = inside(plot);
       const [mx, mz] = [plot.x + plot.w / 2, plot.z + plot.d / 2];
       const cols = Math.max(1, Math.floor(w / cells[k] + 1e-6));
       const rows = Math.ceil(list.length / cols);
@@ -231,16 +239,16 @@
     const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * half, z + b * half]);
     c.forEach(([ax, az], k) => {
       const [bx, bz] = c[(k + 1) % 4];
-      mesh.quad([ax, 0, az], [ax, h, az], [bx, h, bz], [bx, 0, bz], i);
+      mesh.quad([ax, 0, az], [ax, h, az], [bx, h, bz], [bx, 0, bz], i, 0, i);
     });
-    mesh.quad([c[0][0], h, c[0][1]], [c[3][0], h, c[3][1]], [c[2][0], h, c[2][1]], [c[1][0], h, c[1][1]], i, 0.18);
+    mesh.quad([c[0][0], h, c[0][1]], [c[3][0], h, c[3][1]], [c[2][0], h, c[2][1]], [c[1][0], h, c[1][1]], i, 0.18, i);
     const across = half > 0.02 ? 3 : 2;
     const floors = clamp(Math.min(Math.floor(h / 0.026), Math.floor(windows / across / 4)), 1, 20);
     for (let f = 0; f < floors; f += 1) for (let k = 0; k < 4; k += 1) for (let m = 0; m < across; m += 1) {
       if (roll() > lit) continue;
       const t = ((m + 0.5) / across) * 2 - 1;
       const [dx, dz] = [[t, -1.03], [1.03, t], [t, 1.03], [-1.03, t]][k];
-      glow.put([x + dx * half, (h * (f + 0.6)) / floors, z + dz * half], TONE.light, Math.min(0.011, half * 0.4), 0.95);
+      glow.put([x + dx * half, (h * (f + 0.6)) / floors, z + dz * half], TONE.light, Math.min(0.011, half * 0.4), 0.95, i);
     }
   }
 

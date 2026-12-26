@@ -246,7 +246,14 @@ varying vec4 ink; varying float edge; void main() {
         strokes(eye, frame, scene.lines, frame.wide, frame.dim);
         strokes(eye, frame, lit, frame.wide * 1.8, 1);
         for (let i = 0; i < frame.notes.length; i += NOTE) {
-          const [x, y, r, red, green, blue, alpha] = frame.notes.subarray(i, i + NOTE);
+          const [x, y, r, red, green, blue, alpha, glow] = frame.notes.subarray(i, i + NOTE);
+          if (glow > 1) { // changed this week
+            ctx.globalAlpha = alpha * 0.22;
+            ctx.fillStyle = css(red, green, blue);
+            ctx.beginPath();
+            ctx.arc(x, y, r * 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.globalAlpha = alpha;
           ctx.fillStyle = css(red, green, blue);
           ctx.beginPath();
