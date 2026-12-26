@@ -576,6 +576,13 @@
       else if (rLo < start || rHi > start + span) start = middle;
       return a0 - start * k;
     };
+    //: A map that fits whole is simply centred; the edge rule is for one that does not, and it left a small
+    //: both-ways map under the toolbar with the screen empty beneath it (201px high at 1100x900).
+    const mid = (lo, hi, a0, a1) => (a0 + a1 - (lo + hi) * k) / 2;
+    const fits = (lo, hi, a0, a1) => (hi - lo) * k <= a1 - a0 - 2 * pad;
+    if (!phone && fits(bounds.minX, bounds.maxX, free.left, free.right) && fits(bounds.minY, bounds.maxY, free.top, free.bottom)) {
+      return { k, x: mid(bounds.minX, bounds.maxX, free.left, free.right), y: mid(bounds.minY, bounds.maxY, free.top, free.bottom) };
+    }
     return {
       k,
       x: axis(bounds.minX, bounds.maxX, rootBox.minX, rootBox.maxX, free.left, free.right),

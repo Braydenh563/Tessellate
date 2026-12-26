@@ -52,6 +52,15 @@ def test_a_central_root_is_centred_when_the_content_edge_would_hide_it() -> None
     assert abs(t["x"] - 420) <= 1 and abs(t["y"] - 270) <= 1
 
 
+@needs_node
+def test_a_map_that_fits_whole_is_centred() -> None:
+    """A both-ways map is small and lies around its root: the content's own
+    edge would pin it to the top of an empty screen."""
+    t = _target(box(-300, -100, 300, 100), box(-100, -22, 100, 22), FREE)
+    assert abs(t["x"] - (FREE["left"] + FREE["right"]) / 2) <= 1
+    assert abs(t["y"] - (FREE["top"] + FREE["bottom"]) / 2) <= 1
+
+
 def test_the_open_fallback_is_no_longer_a_fit() -> None:
     body = _function("wbFrameMapOnOpen")
     assert "wbFit.on = false" in body, "a refit must not undo the 1:1 view"
