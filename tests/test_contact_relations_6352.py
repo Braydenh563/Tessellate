@@ -102,8 +102,9 @@ def test_undoing_a_join_puts_back_a_link_to_a_contact_in_the_bin(client):
     _link(client, twin, ben, "manager")
     client.delete(f"/contacts/{ben['id']}")
     joined = client.post(f"/contacts/{ada['id']}/join", json={"other_id": twin["id"]}).json()["joined"]
-    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
-    assert client.post(f"/bin/contact/{ben['id']}/restore").status_code == 200
+    parted = client.post(f"/contacts/{ada['id']}/part", json=joined)
+    back = client.post(f"/bin/contact/{ben['id']}/restore")
+    assert parted.status_code == 200 and back.status_code == 200
     assert _relations(client, ada) == [] and _relations(client, twin) == [("Ben", "Manager")]
 
 
