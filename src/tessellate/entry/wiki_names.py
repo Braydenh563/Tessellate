@@ -54,7 +54,7 @@ def _kind(item) -> str:  # noqa: ANN001  # an Entry or a Document
 
 
 def _sealed(session: Session, item) -> bool:  # noqa: ANN001
-    return bool(item.is_private) or private_space.is_private_space(session, item.workspace_id)
+    return bool(getattr(item, "is_private", False)) or private_space.is_private_space(session, item.workspace_id)
 
 
 #: `session.info` key: the rename being worked is inside an open private space (`_in_its_space`).
