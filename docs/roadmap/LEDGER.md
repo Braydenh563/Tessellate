@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
-| general | 0 | 79 | 1 | 6 | 17 | 80 |
-| all | 0 | 183 | 4 | 9 | 66 | 187 |
+| general | 0 | 78 | 1 | 6 | 17 | 79 |
+| all | 0 | 182 | 4 | 9 | 66 | 186 |
 
 ## Dispatch
 
@@ -154,7 +154,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6365** `general` open, L: Deep audits, again and again, until a round finds nothing. From owner, 2026-12-26. Evidence: After the open rows: "the full suite of deep audits with bot opus and sonnet5.6 again, then fix all the findings. and then Ill want to do that again until there is nothing left to find and no issues left". The deep-audit skill; ensure full functionality of everything
 - [ ] **L-general-6366** `general` open, L: Speed by flame graph: rank where the time goes, fix the worst, measure each. From owner, 2026-12-26. Evidence: Owner sent a reel's method: py-spy or cProfile for the server, a performance trace for the page, pytest --durations and job timings for CI (80 min); a ranked list; one bottleneck an agent, looking for 10 times and not 10%; every change benchmarked before and after and kept only if the number moved. "speed up everuthing"
 - [ ] **L-general-6367** `general` open, L: Free-roam agents, Opus and Sonnet, left to their own devices. From owner, 2026-12-26. Evidence: "free roam opus and sonnet agents that are left to their own devices to do whatever they want with the repo". Own branch each, an open brief, reviewed before a merge; no feature removed
-- [ ] **L-general-7650** `general` open, S: After a lock that cannot seal the typed words, some note text stays in that tab's memory. From W claude/w-sealed-1226. Evidence: frontend/js/space-swap.js swapSpace.forget, settings-wiring.js lockNow.gone. Only where the browser gives no crypto.subtle (plain http from another device) or the seal fails: the page then stays, its lists and boxes empty, to keep the typed words; a heap snapshot still held 292 strings of 12 notes. With a key the page reloads and the snapshot held none. Found by a heap snapshot, not readable on the page.
 
 ## Owner calls
 
