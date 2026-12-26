@@ -65,7 +65,7 @@ def test_ask_again_s_menu_rides_with_the_last_question():
 
 def test_the_dashboard_says_what_has_no_category():
     """Source text: needs a loaded Dashboard with held notes; the line was checked there."""
-    assert 'bits.push(["sort", `${nounCount(loose, "note")} to sort`])' in JS
+    assert 'bits.push(["sort", `${nounCount(loose, "note")} to sort`])' in Path("frontend/js/dashboard.js").read_text(encoding="utf-8")
     assert 'openTidySheet("shelves")' in Path("frontend/js/dash-day.js").read_text(encoding="utf-8")
 
 
