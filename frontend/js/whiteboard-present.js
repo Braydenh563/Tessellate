@@ -601,10 +601,9 @@
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    //: A number being typed in the bar's page field keeps its own keys (value-field.js).
-    if (event.target.closest?.(".value-field")) return;
-    //: An open menu's or colour picker's own keys (Tab, arrows, Enter, Escape) are not the slides'.
-    if (event.target.closest?.(".action-menu")) return;
+    //: A number being typed in the bar's page field keeps its own keys (value-field.js), and an open menu or colour
+    //: picker keeps its own (Tab, arrows, Enter, Escape).
+    if (event.target.closest?.(".value-field, .action-menu")) return;
     if (event.target.id === "wb-present-notes-text") return wbStartPresenting.notes.key(event);
     const step = {
       ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, Enter: 1,

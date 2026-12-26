@@ -186,6 +186,9 @@
     intensifiers: "overly very extremely super ultra really totally too so mega incredibly absurdly wildly insanely ridiculously deeply utterly perpetually chronically hella terribly awfully massively most",
   };
 
+  //: A saved skin or hair colour: a named tone, or one of the person's own (`#rrggbb`); anything else is left to the name.
+  const nameMarkTone = (value, kinds) => (hexRgb.six(value) || kinds.includes(value) ? value : "");
+
   function nameMood(name) {
     const raw = String(name || "").trim();
     const own = nameMarkOwnFor(raw);
@@ -656,10 +659,10 @@
       if (mood) result.mood = mood === "none" ? null : mood;
       const hair = pick(own.hair, NAME_MARK_HAIR_KINDS.concat(Object.keys(NAME_MARK_HAIR_ALIASES)));
       if (hair) result.style.hair = hair === "none" ? null : NAME_MARK_HAIR_ALIASES[hair] || hair;
-      const skin = hexRgb.six(own.skin) ? own.skin : pick(own.skin, NAME_MARK_SKIN_KINDS);
-      if (skin && skin !== "none") result.style.skin = skin;
-      const tone = hexRgb.six(own.hairtone) ? own.hairtone : pick(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
-      if (tone && tone !== "none") result.style.hairTone = tone;
+      const skin = nameMarkTone(own.skin, NAME_MARK_SKIN_KINDS);
+      if (skin) result.style.skin = skin;
+      const tone = nameMarkTone(own.hairtone, NAME_MARK_HAIR_TONE_KINDS);
+      if (tone) result.style.hairTone = tone;
       const outfit = pick(own.outfit, ["tee", "hoodie", "scoop", "collar", "sweater", "blazer", "suit", "dress"]);
       if (outfit) result.style.outfit = outfit === "none" ? null : outfit;
       for (const [key, kinds, slot] of [["hat", NAME_MARK_HAT_KINDS, NAME_MARK_HEAD_KINDS], ["eyewear", NAME_MARK_EYEWEAR_KINDS, NAME_MARK_FACE_KINDS]]) {

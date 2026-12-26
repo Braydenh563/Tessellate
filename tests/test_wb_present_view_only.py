@@ -66,7 +66,7 @@ def test_the_board_edit_keys_do_nothing_while_presenting():
     """Source-text: key routing needs a full board session; measured live: Ctrl+A selects 0."""
     assert re.search(r'const WB_VIEW_ONLY_KEYS = new Set\(\[[^\]]*"a"[^\]]*"z"', JS)
     keys = JS[JS.index('window.addEventListener("keydown", (event) => {\n    if (!wbPresent) return;'):]
-    keys = keys[: keys.index("if (event.target.closest?.(\".value-field\")) return;")]
+    keys = keys[: keys.index("if (event.target.closest?.(\".value-field")]  # the first key left to a control
     assert "WB_VIEW_ONLY_KEYS.has(event.key.toLowerCase())" in keys
 
 

@@ -14,6 +14,9 @@
   const rowHandlers = new WeakMap(), rowHosts = new WeakSet();
   const ROW_EVENTS = ["click", "keydown", "change", "dragstart", "contextmenu", "remove-inline-image"];
   const rowOn = (el, type, fn) => { const kinds = rowHandlers.get(el) || {}; rowHandlers.set(el, kinds); (kinds[type] ||= []).push(fn); };
+  //: A note's colour: a swatch key, or one of the person's own as the shade of it that shows in this mode.
+  const noteSwatch = (colour) => CATEGORY_PALETTE[colour] || (hexRgb.six(colour) && readableTone.both(colour));
+
   function rowRun(event, host, type = event.type, ...rest) {
     for (let el = event.target; el; el = el === host ? null : el.parentNode) {
       for (const fn of rowHandlers.get(el)?.[type] || []) fn(event, ...rest);
@@ -399,8 +402,7 @@
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
     if (entry.pinned) li.classList.add("is-favourite-row");
-    //: A swatch key, or a colour of the person's own as the shade of it that shows in this mode.
-    const swatch = CATEGORY_PALETTE[entry.colour] || (hexRgb.six(entry.colour) && readableTone.both(entry.colour));
+    const swatch = noteSwatch(entry.colour);
     if (swatch) {
       li.dataset.colour = entry.colour;
       li.style.setProperty("--swatch", swatch);

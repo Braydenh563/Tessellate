@@ -1,8 +1,8 @@
-"""One way to choose a colour, everywhere (L-ui-modernisation-8501): the places that still offered only fixed
-swatches now keep any `#rrggbb` too. A stored key keeps working, and nothing but a key or six hex digits is kept.
+"""Source text: the wiring from each row to the picker shows only in a browser (ui-sweeps/colourpicks.js drives it).
 
-Source text: the wiring from each row to the picker shows only in a browser (ui-sweeps/colourpicks.js drives it);
-the server's validation runs through the app, and the drawing rules run in node.
+One way to choose a colour, everywhere (L-ui-modernisation-8501): the places that still offered only fixed swatches
+now keep any `#rrggbb` too. A stored key keeps working, and nothing but a key or six hex digits is kept. The server's
+validation runs through the app, and the drawing rules run in node.
 """
 
 from __future__ import annotations
@@ -107,7 +107,8 @@ def test_a_map_keeps_its_named_palettes_and_refuses_other_words(client):
 
 def test_the_companion_keeps_a_skin_and_hair_colour_of_your_own(client):
     style = {"skin": "#8fbf7f", "hairtone": "#3355ee"}
-    assert client.put("/preferences", json={"avatar_style": style}).status_code == 200
+    answer = client.put("/preferences", json={"avatar_style": style})
+    assert answer.status_code == 200
     kept = client.get("/preferences").json()["avatar_style"]
     assert (kept["skin"], kept["hairtone"]) == ("#8fbf7f", "#3355ee")
 
@@ -115,11 +116,13 @@ def test_the_companion_keeps_a_skin_and_hair_colour_of_your_own(client):
 @pytest.mark.parametrize("part", ["skin", "hairtone"])
 @pytest.mark.parametrize("bad", ["#FFF", "#ff0000;x", "rgb(1,2,3)"])
 def test_the_companion_refuses_anything_else(client, part, bad):
-    assert client.put("/preferences", json={"avatar_style": {part: bad}}).status_code == 422
+    answer = client.put("/preferences", json={"avatar_style": {part: bad}})
+    assert answer.status_code == 422
 
 
 def test_no_other_part_of_a_face_takes_a_colour(client):
-    assert client.put("/preferences", json={"avatar_style": {"hat": "#ff0000"}}).status_code == 422
+    answer = client.put("/preferences", json={"avatar_style": {"hat": "#ff0000"}})
+    assert answer.status_code == 422
 
 
 # --- what is drawn, in node -------------------------------------------------------------------------
@@ -192,8 +195,10 @@ def test_a_bookmark_keeps_a_colour_of_its_own_and_refuses_anything_else(client):
     bid = made.json()["id"]
     assert made.json()["color"] == "#ab12cd"
     for bad in ["#ff000", "red; x: y", "rgb(1,2,3)"]:
-        assert client.put(f"/bookmarks/{bid}", json={"color": bad}).status_code in (400, 422), bad
-    assert client.put(f"/bookmarks/{bid}", json={"color": "teal"}).json()["color"] == "teal"
+        answer = client.put(f"/bookmarks/{bid}", json={"color": bad})
+        assert answer.status_code in (400, 422), bad
+    answer = client.put(f"/bookmarks/{bid}", json={"color": "teal"})
+    assert answer.json()["color"] == "teal"
 
 
 # --- a run of words in a board's text box ------------------------------------------------------------
@@ -219,7 +224,7 @@ def test_the_laser_takes_any_colour_and_the_slides_leave_an_open_picker_its_keys
     assert "hexRgb.six(saved.colour)" in present and "wbLaser.own()" in present
     #: The presentation's capture listener took Tab, Enter and Escape from the picker, so Escape ended the slides.
     keys = present[present.index('window.addEventListener("keydown"') :]
-    assert keys.index('event.target.closest?.(".action-menu")) return;') < keys.index('if (event.key === "Tab")')
+    assert keys.index('event.target.closest?.(".value-field, .action-menu")) return;') < keys.index('if (event.key === "Tab")')
 
 
 def test_a_map_offers_a_scheme_made_from_one_colour():
@@ -235,6 +240,6 @@ def test_your_look_takes_a_skin_and_a_hair_colour_of_its_own():
     read = lambda name: (JS_DIR / name).read_text(encoding="utf-8")  # noqa: E731
     assert "custom: true" in read("companion-settings.js")
     assert "tonal && hexRgb.six(value)" in read("avatars.js")
-    assert "hexRgb.six(own.skin)" in read("avatars-mood.js") and "hexRgb.six(own.hairtone)" in read("avatars-mood.js")
-    assert "skin: style.skin" in read("avatars-draw.js")
-    assert "hexRgb.six(style.hairTone)" in read("avatars-draw-body.js")
+    assert "nameMarkTone(own.skin" in read("avatars-mood.js") and "nameMarkTone(own.hairtone" in read("avatars-mood.js")
+    assert "nmSkinFor(style.skin" in read("avatars-draw.js")
+    assert "nmOwnTone(style.hairTone" in read("avatars-draw-body.js")

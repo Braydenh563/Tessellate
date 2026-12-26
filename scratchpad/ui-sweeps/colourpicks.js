@@ -266,7 +266,7 @@ const ASKERS = {
       await page.evaluate(async () => { await openSettingsModal("preferences"); }); await W(page, 2500);
       await press(page, "#profile-look-skin .swatch-more"); await pick(page, hex);
       await press(page, "#profile-look-hairtone .swatch-more"); await pick(page, hex);
-      const drawn = await page.evaluate((h) => decodeURIComponent(document.querySelector("#profile-avatar img")?.src || "").toLowerCase().includes(h), hex);
+      const drawn = await page.waitForFunction((h) => decodeURIComponent(document.querySelector("#profile-avatar img")?.src || "").toLowerCase().includes(h), hex, { timeout: 5000 }).then(() => true, () => false);
       if (!drawn) throw new Error("the face does not wear the colour");
       await press(page, "#prefs-save"); await W(page, 1500);
     }, read: async (page) => {

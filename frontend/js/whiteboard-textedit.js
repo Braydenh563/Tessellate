@@ -241,8 +241,10 @@
       surface.el.focus({ preventScroll: true });
       surface.setSelectionRange(state.from, state.to);
     };
-    const colours = (label, field, none) =>
-      keepFocus(swatchPicker({ label, value: undefined, palette: WB_RUN_SWATCHES, none, custom: true, judge: { kind: "words", mode: "both" }, onChange: back, onChoose: (key) => apply({ [field]: key && key.replace("#", "") }) }));
+    const colours = (label, field, none) => keepFocus(swatchPicker({
+      label, value: undefined, palette: WB_RUN_SWATCHES, none, custom: true, judge: { kind: "words", mode: "both" },
+      onChange: back, onChoose: (key) => apply({ [field]: key && key.replace("#", "") }),
+    }));
     const whole = keepFocus(document.createElement("button"));
     whole.type = "button";
     whole.className = "ghost small";
