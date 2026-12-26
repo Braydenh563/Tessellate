@@ -64,8 +64,8 @@ def test_441_documents_dock_today_is_an_icon_on_phones():
 
 def test_443_reminder_removal_says_bin_like_the_toast():
     shell = read("frontend/js/shell-reminders.js")
-    assert '{ label: "ph:trash Move to bin", run: deleteReminder' in shell
-    assert 'label: "ph:trash Delete", run: deleteReminder' not in shell
+    assert '{ label: "ph:trash Move to bin", run: late(() => loadReminders.binOne(reminder))' in shell
+    assert 'label: "ph:trash Delete"' not in shell
     assert "to the bin?`" in read("frontend/js/reminder-triage.js")
 
 

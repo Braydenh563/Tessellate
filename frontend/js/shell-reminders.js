@@ -1202,7 +1202,8 @@ function reminderItem(reminder, label) {
 
   const actions = document.createElement("span");
   actions.className = "entry-actions";
-  const snooze = (when) => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo(reminder, when()));
+  const late = (run) => () => lazyScript("/js/reminder-edit.js").then(run);
+  const snooze = (when) => late(() => snoozeReminderTo(reminder, when()))();
   const inMinutes = (minutes) => () => new Date(Date.now() + minutes * 60 * 1000);
   const tomorrow = () => presetDate("tomorrow");
   const edit = () => {
@@ -1224,10 +1225,6 @@ function reminderItem(reminder, label) {
   quick("ph:pencil-simple Edit", "Edit this reminder", edit);
   //: One menu holds every act (INBOX 393). The snoozes and Edit are on the row
   //: for a mouse and in here too: a finger's row has the ⋯ alone.
-  //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
-  //: 10); Undo restores the same reminder, its id and its target kept.
-  //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
-  const deleteReminder = () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.binOne(reminder));
   const menuItems = [];
   if (target) menuItems.push({ label: target.label, run: target.open, group: "go" });
   if (!reminder.done) {
@@ -1240,7 +1237,7 @@ function reminderItem(reminder, label) {
   menuItems.push({ label: "ph:pencil-simple Edit", run: edit, group: "edit" });
   menuItems.push({ label: "ph:check-square-offset Select", title: "Pick several (Ctrl+click)", run: () => lazyScript("/js/row-select.js").then(() => document.dispatchEvent(new CustomEvent("rows:select", { detail: li }))), group: "edit" });
   menuItems.push(
-    { label: "ph:copy-simple Duplicate", run: () => lazyScript("/js/reminder-edit.js").then(() => loadReminders.duplicate(reminder)), group: "edit" },
+    { label: "ph:copy-simple Duplicate", run: late(() => loadReminders.duplicate(reminder)), group: "edit" },
     { label: "ph:stack Move to space…", run: () => moveThingsToSpace("reminder", [reminder.id], loadReminders), group: "edit" },
     { label: "ph:chat-circle Ask Atlas about this", run: () => askAtlasAboutThing("reminder", reminder.text, reminder.private), group: "go" },
     { label: "ph:arrow-u-up-left Referenced by", run: () => referencedBy("reminder", reminder.id, reminder.text), group: "go" },
@@ -1260,16 +1257,19 @@ function reminderItem(reminder, label) {
     //: private note's words are never in it. What a provider's page has no place for is said here, before the press;
     //: the calendar file above carries all of it.
     {
-      label: `ph:google-logo Add to Google Calendar${/X-SKIP=(?:[^;]*,)?(?!M\d)\w/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
-      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
+      label: `ph:google-logo Add to Google Calendar${/X-SKIP=(M\d+,)*(?!M\d)/.test(reminder.recurring) ? " (days left out stay in)" : ""}`,
+      run: late(() => snoozeReminderTo.calendarPage(reminder.id, "google")),
       group: "go",
     },
     {
-      label: `ph:microsoft-outlook-logo Add to Outlook${reminder.recurring && reminder.recurring !== "none" ? " (once, no repeat)" : ""}`,
-      run: () => lazyScript("/js/reminder-edit.js").then(() => snoozeReminderTo.calendarPage(reminder.id, "outlook")),
+      label: `ph:microsoft-outlook-logo Add to Outlook${reminder.repeat_words ? " (once, no repeat)" : ""}`,
+      run: late(() => snoozeReminderTo.calendarPage(reminder.id, "outlook")),
       group: "go",
     },
-    { label: "ph:trash Move to bin", run: deleteReminder, group: "remove", danger: true }
+    //: A deleted reminder goes to the recycle bin (WORLD_CLASS_PLAN 5 item
+    //: 10); Undo restores the same reminder, its id and its target kept.
+    //: Bin with Undo, in the lazy reminder-edit.js: only a press needs it.
+    { label: "ph:trash Move to bin", run: late(() => loadReminders.binOne(reminder)), group: "remove", danger: true }
   );
   actions.appendChild(kebabMenu(menuItems, `Actions for the reminder “${reminder.text}”`));
   row.appendChild(actions);
