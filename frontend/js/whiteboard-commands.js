@@ -621,7 +621,7 @@
         .then((got) => {
           if (wbActReading.q !== q || !got.act) return;
           wbActReading.act = got.act;
-          if ($("finder-input")?.value.trim() === q) finderState.refresh?.();
+          if ($("finder-input")?.value.trim() === q && typeof finderState !== "undefined") finderState.refresh?.();
         })
         .catch(() => {});
       return null;

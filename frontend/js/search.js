@@ -387,7 +387,7 @@ function openFinder(prefill = "", opts = {}) {
   if (!early) input.select();
   syncFinderStar();
   const start = () => {
-    if (caught) paletteOpened(caught);
+    if (caught) window.paletteOpened?.(caught);
     if (early?.enter) finderState.enter();
     else finderSearch();
   };

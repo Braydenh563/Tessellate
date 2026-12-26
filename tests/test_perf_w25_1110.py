@@ -1,5 +1,7 @@
 """W25 (OPEN.md, 2026-11-09 work order): palette ranking kept per word, no layout read on a hidden dashboard."""
 
+import re
+
 from tests._app_js import frontend_text
 from tests import _js_scope
 
@@ -19,7 +21,7 @@ def test_the_palette_keeps_its_ranking_for_the_same_words():
     open_body = _between(js, "function paletteOpened(caught) {", "function paletteText(")
     assert 'paletteGen.memo.q = ""' in open_body
     assert 'document.addEventListener("meaning-ready", () => {\n  paletteGen.memo.q = "";' in js
-    assert 'paletteUsage.clear();\n        paletteGen.memo.q = "";' in js
+    assert re.search(r'paletteUsage\.clear\(\);\s+paletteGen\.memo\.q = "";', js)
 
 
 def test_the_nearest_word_scan_splits_each_row_once():

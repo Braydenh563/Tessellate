@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import app_js_text, frontend_text
-from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
 

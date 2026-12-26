@@ -41,7 +41,6 @@ def test_find_anything_can_group_by_category():
 
     html = (JS_DIR.parent / "index.html").read_text(encoding="utf-8")
     assert '<option value="category">Group by category</option>' in html
-    js = (JS_DIR / "search.js").read_text(encoding="utf-8")
     box = (JS_DIR / "find-box.js").read_text(encoding="utf-8")
     assert 'value === "category"' in box
     assert "row.category" in box

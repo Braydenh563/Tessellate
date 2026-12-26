@@ -6,7 +6,6 @@ from __future__ import annotations
 from tests._app_js import frontend_text
 import re
 from pathlib import Path
-from tests import _js_scope
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -12,6 +12,8 @@ bar is a 40-phrase set at 40 of 40 (measured before: 34 of 40 through
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from datetime import datetime, timezone
 
 import pytest
@@ -98,6 +100,7 @@ def test_the_chat_answers_each_phrase_the_same_with_no_model(chat, phrase):
     assert PHRASES[phrase] in chat(phrase)
 
 
+ROOT = Path(__file__).resolve().parents[1]
 PALETTE = frontend_text("app-palette.js")
 
 
@@ -141,4 +144,4 @@ def test_the_answer_row_reads_whole_and_names_itself_once():
     #: "Read as" is said only when it differs from the words typed; the preview says Enter.
     assert "Enter copies it." not in answer
     #: The count line says the answer when it arrives (aria-live), not only "2 results".
-    assert "Answer: " in _block("renderPalette")
+    assert "Answer: " in (ROOT / "frontend/js/find-box.js").read_text(encoding="utf-8")

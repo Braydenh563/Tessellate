@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 from tests._app_js import frontend_text
-from tests._things import THINGS_JS, table_kinds
+from tests._things import THINGS_JS
 from tests._clock import SUITE_NOW, pin_clock
 
 from tessellate.core import deps

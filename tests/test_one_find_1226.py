@@ -1,4 +1,4 @@
-"""One Find box (L-general-8506): the person's notebook ranks above commands.
+"""Source text: the wiring needs a browser, so the markup and file shape are read; one Find box (L-general-8506).
 
 The order is one function (`findOrder`, find-order.js), run here in node as the other JS tests are.
 """

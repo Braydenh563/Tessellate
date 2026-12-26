@@ -11,7 +11,6 @@ with filters. Each help names the other, and so does the Guide topic.
 from __future__ import annotations
 
 from pathlib import Path
-from tests._guide import guide
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
