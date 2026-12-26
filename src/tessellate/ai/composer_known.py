@@ -411,8 +411,8 @@ def _stems(text: str) -> frozenset[str]:
 
 
 def _foods(text: str) -> frozenset[str]:
-    """The words of a text with "carrots" and "carrot" as one."""
-    return frozenset(_stem(w.rstrip("s")) for w in re.findall(r"[a-z]+", text.lower()))
+    """The words of a text with "carrots" and "carrot" as one, and spring onions as no onion."""
+    return frozenset(_stem(w.rstrip("s")) for w in re.findall(r"[a-z]+", text.lower().replace("spring onion", "springonion")))
 
 
 #: What a dish is made round: without it there is no dish.
