@@ -65,4 +65,6 @@ def test_hanging_its_hands_are_under_the_bar_not_half_behind_it():
 
 
 def test_a_peek_is_its_head_alone_not_its_ribbon_or_tail():
-    assert '#nm-buddy[data-legs="peek"] :is(.atl-band, .nmp-coil, .atl-lw-tail, .nmb-hold) { display: none; }' in CSS
+    rule = CSS[: CSS.index('#nm-buddy[data-legs="peek"] .nmb-hold { display: none; }')].rsplit("*/", 1)[1]
+    for part in (".atl-band", ".nmp-coil", ".atl-lw-tail"):
+        assert f'#nm-buddy[data-legs="peek"] {part},' in rule, part

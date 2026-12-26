@@ -82,3 +82,15 @@ function editedMarker() {
   tag.title = "Changed after the model wrote it"; tag.setAttribute("aria-description", "You changed this answer after the model wrote it");
   return tag;
 }
+
+//: The one-field dialog that renames a chat or a folder.
+async function promptTitle(message, initial) {
+  const asked = promptDialog(message, initial);
+  //: A blank title cannot be saved (the field is required, so Save says
+  //: so in place), which makes "" mean one thing: Esc or Cancel, and that
+  //: changes nothing, so nothing is said (AI19; it toasted "Title kept.").
+  const field = document.querySelector(".prompt-card input");
+  field.maxLength = 120;
+  field.required = true;
+  return (await asked)?.trim() || null;
+}
