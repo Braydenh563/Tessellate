@@ -94,6 +94,48 @@ def _swapper(session: Session, old: str, new: str) -> Callable[[str], str]:
     return lambda text: pattern.sub(swap, text or "")
 
 
+#: One `[[link]]`'s target as written: before any `|alias` or `#part`.
+_LINK_TARGET = re.compile(r"\[\[\s*([^\[\]|#\n]+?)\s*(?=[#|\]])")
+
+
+def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]:  # noqa: ANN001
+    """{short link as written: what to write instead}, for a note whose opening line `old` became `new`.
+
+    A note's link may be its first few words (`find_by_wiki_name`), so a rename breaks those
+    as well. Only where the words no longer start the new name and no other note answered them
+    first; the replacement is as many words of the new name as the link had, else all of it."""
+    words = old.split()
+    if isinstance(item, Document) or item.is_board or item.is_private or not words:
+        return {}
+    like = f"%[[%{like_part(words[0])}%"
+    holders = [*references_repo.entries_holding(session, like), *documents_repo.writing(session, like)]
+    broken = {name for row in holders for name in _LINK_TARGET.findall(row.content) if _broken(old, new, name)}
+    #: Only those this note answered: an exact name, or an older note starting with the words, comes first.
+    ours = [name for name in broken if all(_later_prefix(other, item) for other in _answering(session, name))]
+    found = {name: _stand_in(session, name, new, item) for name in ours}
+    return {name: now for name, now in found.items() if now}
+
+
+def _broken(old: str, new: str, written: str) -> bool:
+    """Whether `[[written]]` began the old opening line and does not begin the new one."""
+    low = written.lower()
+    return low != old.lower() and old.lower().startswith(low) and not new.lower().startswith(low)
+
+
+def _stand_in(session: Session, written: str, new: str, item) -> str | None:  # noqa: ANN001
+    """As many words of the new name as the link had, else all of it; None if neither means this note."""
+    for name in (" ".join(new.split()[: len(written.split())]).rstrip(".,:;!?"), new):
+        others = [other for other in _answering(session, name) if other[1] != item.id]
+        if writable_name(name) and all(_later_prefix(other, item) for other in others):
+            return name
+    return None
+
+
+def _later_prefix(other: tuple[str, int], item) -> bool:  # noqa: ANN001
+    """A newer note that only starts with the words: a link never read it while `item` answered."""
+    return other[0] == "prefix" and other[1] > item.id
+
+
 def _private_holders(session: Session, links: Callable[[str], bool], item) -> int | None:  # noqa: ANN001
     """How many private notes and documents write the name, or None while they are locked."""
     if vault.key() is None:
@@ -112,9 +154,10 @@ def _strings(value):  # noqa: ANN001, ANN202
             yield from _strings(part)
 
 
-def _holding(session: Session, links: Callable[[str], bool], old: str, item) -> tuple[list, list, bool]:  # noqa: ANN001
-    """The notes and documents whose `[[old]]` was read as `item`, and whether any note's could be."""
-    like, others, mine = f"%[[%{like_part(old)}%", _others(_answering(session, old), item), isinstance(item, Document)
+def _holding(session: Session, links: Callable[[str], bool], old: str, item, short: str = "") -> tuple[list, list, bool]:  # noqa: ANN001
+    """The notes and documents whose `[[old]]` (or `[[short]]`, the shortest of the short forms)
+    was read as `item`, and whether any note's could be."""
+    like, others, mine = f"%[[%{like_part(short or old)}%", _others(_answering(session, old), item), isinstance(item, Document)
     #: Only where the name was this item's to begin with.
     ours = {
         where: all(order.index(other) > order.index(_kind(item)) for other in others)
@@ -151,14 +194,22 @@ def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
 
 def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
     """What renaming `item` from `old` to `new` would touch, and what it would not."""
-    swap = _swapper(session, old, new)
+    short = _short_links(session, old, new, item)
+    swaps = [_swapper(session, old, new)] if writable_name(new) or not short else []
+    swaps += [_swapper(session, was, now) for was, now in short.items()]
+
+    def swap(text: str) -> str:
+        for one in swaps:
+            text = one(text)
+        return text or ""
+
     #: An imported note keeps its file's name, so links by it still reach it.
     stays = not isinstance(item, Document) and ("vault", item.id) in _answering(session, old)
 
     def links(text: str) -> bool:
         return not stays and swap(text) != (text or "")
 
-    notes, documents, in_notes = _holding(session, links, old, item)
+    notes, documents, in_notes = _holding(session, links, old, item, min(short, key=len, default=""))
     private = _private_holders(session, links, item)
     #: Locked, the holders cannot be read: said when a link could be there (a note's
     #: is known by the connection it made; documents and boards make none).
@@ -173,7 +224,9 @@ def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
         "boxes": _boxes(session, links) if in_notes else 0,
         "private": private,
         "locked": locked,
-        "blocked": _blocked(session, new, item),
+        "short": short,
+        #: Short forms carry a name no link can hold whole (a #tag in the first line).
+        "blocked": None if short and not _sealed(session, item) else _blocked(session, new, item),
     }
 
 
@@ -189,7 +242,8 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
     """What a rename leaves behind: {old, new, notes} plus, when there are any,
     documents, private, boxes, locked and blocked (why nothing may be rewritten)."""
     old, new = old.strip(), new.strip()
-    if not old or len(old) > 120 or not new or old.lower() == new.lower():
+    #: 300 is what `WikiRenameIn` takes back; a name over 120 is only ever linked by its first words.
+    if not old or len(old) > 300 or not new or old.lower() == new.lower():
         return None
     plan = _plan(session, old, new, item)
     if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"] or plan["locked"]):
@@ -198,7 +252,16 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
     for holder in [*plan["notes"], *plan["documents"]][:1]:
         spelt = re.search(r"\[\[\s*(" + re.escape(old) + r")", holder.content, re.IGNORECASE)
         old = spelt.group(1) if spelt else old
+    return _offered(session, old, new, item, plan)
+
+
+def _offered(session: Session, old: str, new: str, item, plan: dict) -> dict:  # noqa: ANN001
+    """The offer's facts, from a plan with something to say."""
     found = {"old": old, "new": new, "notes": len(plan["notes"]), **_left(plan)}
+    if plan["short"]:
+        #: What the offer says: the longest way it was written, not the whole line.
+        found["old_link"] = max(plan["short"], key=len)
+        found["new_link"] = plan["short"][found["old_link"]]
     if plan["documents"]:
         found["documents"] = len(plan["documents"])
     if plan["blocked"]:
