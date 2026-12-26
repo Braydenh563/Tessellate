@@ -14,7 +14,7 @@ const [PART, PARTS] = (process.env.PART || '1/1').split('/').map(Number);
 const HOLD = Number(process.env.HOLD || 1200);
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const { browser, page } = await boot({ viewport: { width, height }, serviceWorkers: 'block' });
+  const { browser, page } = await boot({ viewport: { width, height }, serviceWorkers: 'block', deviceScaleFactor: Number(process.env.SCALE || 1) });
   const cost = {};
   const shoot = (kind, id) => page.screenshot({ path: `${OUT}/${kind}-${id}-${THEME}-${width}.jpg`, type: 'jpeg', quality: 82 });
   const session = await page.context().newCDPSession(page);

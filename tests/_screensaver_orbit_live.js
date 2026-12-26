@@ -84,7 +84,7 @@ const HELPERS = () => {
 
   //: Reduced motion: one picture, and no frame asked for after it.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForFunction(() => AvatarKit.nameMarkMotionStill());
   out.quiet = await page.evaluate(async () => {
     const { kit, close } = await opened();
     kit.place.S.held = { ms: Date.UTC(2026, 5, 10, 7, 30) };
@@ -101,7 +101,7 @@ const HELPERS = () => {
     return { loops, moved };
   });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.waitForFunction(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  await page.waitForFunction(() => !AvatarKit.nameMarkMotionStill());
 
   //: The card takes the picture away and gives it back.
   Object.assign(out, await page.evaluate(async () => {

@@ -16,7 +16,7 @@ serve() {
 }
 serve "$out/base" 9012; serve "$here" 9011
 for port in 9011 9012; do for _ in $(seq 90); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
-export NODE_PATH=${NODE_PATH:-/opt/node22/lib/node_modules} ONLY=$only
+export NODE_PATH=${NODE_PATH:-/opt/node22/lib/node_modules} ONLY=$only SCALE=${SCALE:-2}
 for theme in light dark; do for size in $sizes; do for kind in bg saver; do
   shots=()
   for side in now:9012 proposed:9011; do

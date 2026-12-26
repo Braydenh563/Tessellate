@@ -233,6 +233,8 @@
     renderProgressMotionHint();
     $("bg-motion").value = appearancePref("bg-motion");
     $("bg-motion-row").classList.toggle("hidden", !bgArtOn());
+    $("bg-lean").checked = appearancePref("bg-lean") === "on";
+    $("bg-lean-row").classList.toggle("hidden", !bgArtOn());
     renderBgMotionHint();
     $("perf-mode").value = appearancePref("perf");
     const perfWhy = perfModeReason();
@@ -659,7 +661,7 @@
 
   // --- the rest of the fold --------------------------------------------------------
   const BG_OWN = { "bg-hour": "hour", "bg-sky": "sky", "bg-year": "year", "bg-face": "face", "bg-colours": "colours", "bg-pace": "moves" };
-  const BG_KEYS = ["bg-style", "bg-motion", "bg-intensity", "bg-turn", "bg-mix", "bg-skip", ...Object.keys(BG_OWN)];
+  const BG_KEYS = ["bg-style", "bg-motion", "bg-lean", "bg-intensity", "bg-turn", "bg-mix", "bg-skip", ...Object.keys(BG_OWN)];
   //: **The press marks the card, and the rest waits for that to be painted** (L-general-5608; the owner's log, 2026-12-23:
   //: 150 to 330 ms a press, nearly all of it the page's layout, settled for the swap inside it). Pressed twice, the last counts.
   let choosing = 0;
