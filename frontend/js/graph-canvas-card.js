@@ -371,13 +371,22 @@
     return best.at;
   }
 
+  //: A closed note gives the arrow keys its place on the map (`graphKeyboardId`); its card is for a hand on the keys, so a
+  //: press hides it until a key goes down. On a phone it lay over the next note, and every third tap hit it instead.
+  let pressed = false;
+  //: Escape closes what a press opened: it is no hand on the arrow keys.
+  const hand = (event) => { pressed = event.type === "pointerdown" || (pressed && event.key === "Escape"); };
+  const byKeys = (id) => (pressed ? null : id);
+  for (const kind of ["pointerdown", "keydown"]) document.addEventListener(kind, hand, true);
+
   //: Once a frame (`gcDraw`): which note the card is about, the pointer's or
   //: else the keyboard's, and where it stands, beside the dot and inside the
   //: map. Hidden while a drag or a pan moves the map, while the note's popup
   //: is open, and on a pane (which keeps the native tooltip).
   function gcHoverCardFrame(s) {
     if (s.size !== "full") return;
-    let id = s.hoveredId != null ? s.hoveredId : gcKeyboardId(s);
+    const keyed = byKeys(gcKeyboardId(s));
+    let id = s.hoveredId != null ? s.hoveredId : keyed;
     const shown = s._hoverCard && !s._hoverCard.hidden && s._hoverCard._for != null ? s._hoverCard : null;
     //: Off its note, the shown card stays while `gcCardHold` says so, and over
     //: empty map a moment after, to be reached.
@@ -392,7 +401,7 @@
         if (!s._lingerTimer) s._lingerTimer = setTimeout(() => { s._lingerTimer = null; gcRequestDraw(s, true); }, GC_CARD_LINGER_MS + 1);
       }
     }
-    if (shown && (id !== shown._for || s.hoveredId != null || gcKeyboardId(s) != null)) shown._lingerAt = null;
+    if (shown && (id !== shown._for || s.hoveredId != null || keyed != null)) shown._lingerAt = null;
     //: A closed card stays closed until another note is pointed at: empty map between does not
     //: bring it back (L-graph-132, owner 2026-12-20).
     if (s._cardOff != null && id != null && s._cardOff !== id) s._cardOff = null;

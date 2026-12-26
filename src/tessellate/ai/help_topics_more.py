@@ -1229,7 +1229,7 @@ TOPIC_META: dict[str, dict] = {
     "graph-select": {"title": "Selecting several notes on the graph", "path": "Graph tab"},
     "graph-options-help": {"title": "What the Options sections do", "path": "Graph tab, Options"},
     "graph-row-layouts": {"title": "Timeline, Arc and Subway layouts", "path": "Graph tab, Layout"},
-    "graph-3d-views": {"title": "Galaxy and Brain, the graph in 3D", "path": "Graph tab, Layout"},
+    "graph-3d-views": {"title": "Scenes, the graph in 3D", "path": "Graph tab, Layout"},
     "graph-map-keys": {"title": "Saving on the map, Reset and saved views", "path": "Graph tab, Options"},
     "graph-draft-map": {"title": "Draft from notes and the map of meaning", "path": "Graph tab, Options, View"},
     "properties": {"title": "Note properties and types", "path": "a note's ⋯, Manage, Properties; or the command palette, Note types"},

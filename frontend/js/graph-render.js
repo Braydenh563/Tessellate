@@ -173,7 +173,7 @@
     const first = !canvas.dataset.revealed;
     if (first) canvas.classList.add("graph-entering");
     try {
-      if (["galaxy", "brain"].includes(graphLayout())) await ensureModule("graph3d");
+      if (GRAPH_SCENES.includes(graphLayout())) await ensureModule("graph3d");
       renderGraphCanvas.visit = visit;
       return await renderGraphCanvas();
     } finally {
@@ -609,6 +609,7 @@
   function graphFitWhole() {
     if (!graphNodesRef?.length) return;
     gcTab.fitWhole = true;
+    gcTab.tree?.solid?.upright();
     if (gcTab.layoutRunning) gcTab.fitAgainAtEnd = true; //: Pressed while the notes still spread: framed once more at rest.
     fitGraphToView(graphSvg, graphZoom, graphNodesRef, graphDims.w, graphDims.h);
   }

@@ -1476,6 +1476,7 @@ switchTab.graph = () => {
   const layout = graphLayout();
   const layoutSelect = $("graph-layout");
   if (layoutSelect) layoutSelect.value = layout;
+  enhanceSelect.groups?.scenes?.before(); // the way back from a scene (graph-scene-menu.js); no `change` is heard here
   // Same for what the colours mean (and, INBOX 430, what the sizes mean): a
   // saved setting the control does not show is a control that lies about the
   // map beside it.
