@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: a question about a subject by name ("what do I need to study for accounting") finds the notes that use its
+  unit code (ACC2100) and says what each assessment covers.
 - Notes: a card's checkboxes are ready as soon as the list redraws, so a press just after Undo is no longer lost, and
   the keyboard stays on the box.
 - Reminders and dates: Halloween, Valentine's Day, April Fools' Day and Guy Fawkes are read as days, with either apostrophe.
