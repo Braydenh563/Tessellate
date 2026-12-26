@@ -138,6 +138,7 @@ def test_git_is_no_slip_for_gift(session):
 
     asked = "write me a git command to undo changes to one file"
     assert typed_line.read(asked, session).line == asked
+    assert typed_line.read("3/4 cup to ml", session).line == "3/4 cup to ml"
 
 
 def test_a_hello_with_a_question_gets_both(session):
@@ -181,3 +182,8 @@ def test_cards_on_a_country_come_from_what_is_built_in():
     from tessellate.ai import composer_maths
 
     assert "Portugal" in composer_maths.practice("portugal", 3)
+
+
+@pytest.mark.parametrize("asked", ["what is dad's blood pressure", "what was mums blood pressure", "whats grandma's blood type", "what do I know about golf holes"])
+def test_what_only_their_record_holds_is_the_notebooks(asked):
+    assert composer_general.answer(asked, datetime.date(2026, 12, 26)) is None

@@ -1365,11 +1365,11 @@ Go to the branch you want the work in, bring it up to date, then merge the other
 Git could not combine two edits to the same lines. Open each file `git status` lists as conflicted and look for:
 
 ```
-<<<<<<< HEAD
-your version
-=======
-their version
->>>>>>> other-branch
+  <<<<<<< HEAD
+  your version
+  =======
+  their version
+  >>>>>>> other-branch
 ```
 
 Edit it to what it should say and delete the three marker lines. Then `git add` the file and run `git commit` (or `git rebase --continue`). `git merge --abort` puts everything back as it was.

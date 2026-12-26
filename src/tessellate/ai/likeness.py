@@ -18,12 +18,14 @@ import zlib
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-
-import numpy as np
+from typing import TYPE_CHECKING
 
 from tessellate.ai import common_words
 from tessellate.core import text_memo
 from tessellate.data import DATA_DIR, table
+
+if TYPE_CHECKING:
+    import numpy as np  # the annotations only: each function that needs it loads it, so start-up does not
 
 MAGIC = b"ALIKE1"
 #: Askings looked at word by word, the nearest first.
@@ -52,6 +54,8 @@ def warm() -> None:
 @functools.lru_cache(maxsize=1)
 def _table() -> tuple[dict[str, int], np.ndarray]:
     """The words and their rows; none when the file is missing or damaged, and then nothing is alike."""
+    import numpy as np
+
     try:
         held = (DATA_DIR / "likeness.bin").read_bytes()
         if not held.startswith(MAGIC):
@@ -78,6 +82,8 @@ def _pieces(word: str) -> list[int]:
 
 @text_memo.lru(16384)
 def _row(word: str) -> np.ndarray:
+    import numpy as np
+
     _, rows = _table()
     made = rows[_pieces(word)].astype(np.float32).sum(0)
     size = float(np.linalg.norm(made))
@@ -141,6 +147,8 @@ class Askings:
 
     def _all_rows(self) -> np.ndarray:
         """Every asking's row at once: a quarter of a second one at a time, a tenth of that together."""
+        import numpy as np
+
         if not self.words or not _table()[0]:
             return np.zeros((0, 64), np.float32)
         place: dict[str, int] = {}
@@ -158,12 +166,16 @@ class Askings:
         return (0.35 if word in _ASKING else 1.0) * math.log((self.size + 1) / (self.count.get(_stem(word), 0) + 0.5))
 
     def _row_of(self, words: tuple[str, ...]) -> np.ndarray:
+        import numpy as np
+
         made = sum((self.weight(w) * _row(w) for w in words), np.zeros(64, np.float32))
         size = float(np.linalg.norm(made))
         return made / size if size else made
 
     def _held(self, words: tuple[str, ...], other: tuple[str, ...]) -> tuple[float, tuple[str, ...]]:
         """How much of what `words` say `other` says too, and the telling words it says nothing like."""
+        import numpy as np
+
         theirs = [w for w in other if w not in _SMALL]
         if not theirs:
             return 0.0, words
@@ -195,6 +207,8 @@ class Askings:
 
     def rank(self, question: str, without: int = -1) -> list[Fit]:
         """The best asking of each group, the likest first."""
+        import numpy as np
+
         words = split(question)
         if not len(self.rows) or not any(w not in _SMALL for w in words):
             return []

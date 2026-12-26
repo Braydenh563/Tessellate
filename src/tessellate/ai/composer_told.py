@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai.composer_verb_forms import base_of
 from tessellate.ai.proofread import _APOSTROPHE_RE, _APOSTROPHES
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
@@ -117,11 +118,10 @@ _SAID_TO = {"was": "were", "has": "have", "is": "are", "does": "do", "hasn't": "
 
 def to_them(text: str) -> str:
     """Words about a firm or a person turned to speak to them: "they charged me" is "you charged me", "she loves tea" is "you love tea"."""
-    from tessellate.ai.composer_reword import _base
 
     def verb(found: re.Match) -> str:
         word = found[2]
-        plain = _SAID_TO.get(word.lower()) or (_base(word) if word.lower().endswith("s") and not word.lower().endswith("ss") else "") or word
+        plain = _SAID_TO.get(word.lower()) or (base_of(word) if word.lower().endswith("s") and not word.lower().endswith("ss") else "") or word
         return f"you {found[1] or ''}{plain}"
 
     text = re.sub(r"\b(they|he|she)'(ve|re|s|ll|d)\b", lambda m: "you've" if m[2] == "ve" or m[2] == "s" and re.match(r" (?:been|got|had|done)\b", text[m.end():]) else "you're" if m[2] in ("re", "s") else f"you'{m[2]}", text, flags=re.I)
