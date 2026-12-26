@@ -10173,3 +10173,20 @@ def test_every_dialog_head_has_room_under_it() -> None:
     for card in (name.strip() for name in listed.split(",")):
         own = " ".join(body for selector, body in rules if re.search(re.escape(card) + r"(?![\w-])", selector.replace("#improve-card", ".improve-card")))
         assert re.search(r"(?<![\w-])(?:row-)?gap:", own), f"{card} gives up the head's space and has no gap of its own"
+
+
+def test_a_choice_among_pictures_is_the_selects_own_rows_in_a_grid() -> None:
+    """Every `data-menu-group` a surface names has a drawer, which dresses the select's option rows and makes none of
+    its own; its picture boxes keep their shape before there is a picture and hide from a screen reader."""
+    pages = [ROOT / "frontend" / "index.html", *sorted((ROOT / "frontend" / "surfaces").glob("*.html"))]
+    named = {name for page in pages for name in re.findall(r'data-menu-group="([\w-]+)"', page.read_text(encoding="utf-8"))}
+    assert named, "the recipe has a caller"
+    scripts = {path: path.read_text(encoding="utf-8") for path in JS}
+    css = "\n".join(path.read_text(encoding="utf-8") for path in CSS)
+    for name in named:
+        path, text = next((p, t) for p, t in scripts.items() if f"enhanceSelect.groups ||= {{}}).{name} =" in t)
+        assert 'createElement("button")' not in text, f"{path.name} draws rows of its own"
+        assert 'setAttribute("aria-hidden", "true")' in text
+        assert 'setAttribute("data-holds-notebook", "")' in text
+    shape = re.search(r"(?m)^\.scene-picture \{([^}]*)\}", css).group(1)
+    assert "aspect-ratio" in shape and "background: var(--surface-2)" in shape

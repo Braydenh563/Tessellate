@@ -1153,3 +1153,73 @@
     visibility: hidden;
   }
 }
+
+/* --- the Layout picker's scenes (graph-scene-menu.js) -----------------------
+   A choice among pictures: the group's label over a grid of the select's own
+   option rows, three across where they fit and two in a narrower menu, each a
+   picture of this notebook in that scene with its name under it. The menu is
+   moved to <body> while open, so nothing here hangs from the tab. */
+.select-menu .select-group.scene-grid {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  width: 20rem;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+  padding: 0 var(--space-3) var(--space-2);
+}
+.select-menu .scene-grid > .select-group-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) 0;
+  border: 0;
+}
+.select-menu .scene-grid > .select-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+/* The quiet surface is the box's own, so it holds the picture's exact size
+   before there is one, and when there is none. */
+.scene-picture {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.scene-name {
+  line-height: 1.3;
+}
+/* Which one is chosen: a tick and a heavier edge on its picture, not colour alone. */
+.scene-mark {
+  display: none;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--modal-bg-opaque);
+  color: var(--accent-text);
+}
+.scene-grid > .is-chosen > .scene-mark {
+  display: block;
+}
+.scene-grid > .is-chosen > .scene-picture {
+  border: 2px solid var(--accent-text);
+}

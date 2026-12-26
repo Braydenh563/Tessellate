@@ -1122,7 +1122,7 @@
           //: which left every select in the app without ArrowDown (and without
           //: this Escape, so inside Settings the Escape went on to close the
           //: whole Settings window and left the list floating over the page).
-          ':scope > [role="option"], ' +
+          ':scope > [role="option"], :scope > [role="group"] > [role="option"], ' +
           ':scope > [role="menuitem"], :scope > .menu-group > [role="menuitem"], :scope > [role="menuitemradio"], ' +
           //: `role="group"` as well as `.menu-group`, so a menu written in
           //: markup can use the wrapper ARIA actually names. `kebabMenu` builds
