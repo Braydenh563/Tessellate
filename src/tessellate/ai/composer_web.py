@@ -21,6 +21,7 @@ import re
 from urllib.parse import urlparse
 
 from tessellate.ai import page_analysis
+from tessellate.ai.toolwords import OPENS_ADDRESS
 
 _URL = re.compile(r"(?:https?://|www\.)[^\s<>\"“”]+", re.I)
 _TRAIL = ".,;:!?)]}>'\"”’"
@@ -49,20 +50,29 @@ def reads_link(question: str) -> bool:
     url_match = _URL.search(question or "")
     if not url_match:
         return False
-    rest = (question[: url_match.start()] + " " + question[url_match.end():]).strip(" .,;:!?()")
-    if not rest:
+    if opens_link(question):
         return True
+    rest = (question[: url_match.start()] + " " + question[url_match.end():]).strip(" .,;:!?()")
     if _KEEP.search(rest):
         return False
     return bool(_READ.search(rest))
+
+
+def opens_link(question: str) -> bool:
+    """The message is a link to open and nothing about the notes: alone, or after "open" or "go to"."""
+    text = (question or "").strip()
+    return not _KEEP.search(text) and bool(OPENS_ADDRESS.search(text) or (url_in(text) and len(text.split()) == 1))
 
 
 def _host(url: str) -> str:
     return (urlparse(url).hostname or url).removeprefix("www.")
 
 
-def web_off(url: str) -> dict:
-    """The reply to a link while web access is off: what is needed, where it is."""
+def web_off(url: str, setting_on: bool = False) -> dict:
+    """The reply to a link while web access is off: what is needed, where it is. With the setting on it is the
+    box that reads notes only, and "turn on web search" sent the person to a switch already on (L-general-720)."""
+    if setting_on:
+        return {"text": f"I can read {_host(url)} and tell you what it says, but not from here: this answers from your notes only. Send the link in Chat with Agent mode on.", "offer": None}
     return {
         "text": (
             f"I can read {_host(url)} and tell you what it says, but web access is off, and with it off I only read what is on this computer. "

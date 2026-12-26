@@ -503,13 +503,16 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return walked
     if (exact := _quiz_or_topic_events(req, follow, ollama_running)) is not None:
         return exact
+    link = composer_web.url_in(question)
     if not _app_answers(req, ollama_running):
+        #: A link to open, with no tool that could: a model was asked about notes instead (L-general-720).
+        if link and composer_web.opens_link(question) and not (req.use_tools and _web_allowed(req)):
+            return _link_events(req, link)
         return _model_on_events(req, question)
     if not req.skill:
         found = _held_or_open_events(req, follow)
         if found is not None:
             return found
-    link = composer_web.url_in(question)
     if link and composer_web.reads_link(question):
         return _link_events(req, link)
     #: "japanese note", "notes written in French" (INBOX 1490): notes found by

@@ -16,7 +16,7 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import note_recency
+from tessellate.ai import composer_web, note_recency
 from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"open_object"})
@@ -95,6 +95,8 @@ def read(text: str) -> dict | None:
     rest = rest.strip(_QUOTES)
     if not rest or rest.lower().removesuffix(" tab").removesuffix(" page").removesuffix(" view") in _surfaces():
         return None
+    if composer_web.url_in(rest.split()[0]):
+        return None  # a web address is a page to open: "I found no note called https://..." (L-general-720)
     kind, name = _split_kind(rest)
     if _is_a_topic(verb, name, kind, quoted, rest):
         return None

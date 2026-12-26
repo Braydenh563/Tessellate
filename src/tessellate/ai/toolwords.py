@@ -306,9 +306,9 @@ def asks_for_plan(question: str) -> bool:
 
 def named_tools(question: str) -> set[str]:
     """The tools a forced first round is narrowed to: the web pair for a web ask, else the named move, else none."""
-    if asks_web(question):
-        return {"web_search", "read_url"}
     move = named_move(question)
+    if asks_web(question) and not (move or "").startswith("browser_"):  # "look for it on the web page I have open" is that page
+        return {"web_search", "read_url"}
     return {move} if move else set()
 
 
@@ -320,6 +320,21 @@ _SEVERAL_JOBS = lazy_compile(
     r"|^\s*first(?:ly)?\b(?=[^?]*$)[^?]*\bthen\s+(?:tag|pin|unpin|remind|make|create|add|move|file|link|delete|rename|set|edit|archive)\b",
     re.IGNORECASE,
 )
+
+
+#: "Open https://..." and "on the page you have open, find ...": a 7B said there was no page (L-general-720).
+OPENS_ADDRESS = lazy_compile(r"^\s*(?:please\s+|can you\s+|could you\s+)?(?:open(?: up)?|go to|visit|load|pull up|bring up)\s+(?:https?://|www\.)\S", re.IGNORECASE)
+_ON_OPEN_PAGE = lazy_compile(
+    r"\b(?:on|in|within)\s+(?:the|this|that|my)\s+(?:open\s+(?:web ?)?page|(?:web ?)?page\s+(?:(?:that|which)(?:'s| is)\s+|(?:you|i)(?: have|'ve(?: got)?)\s+)?(?:open\b|in the (?:browser|web panel)))",
+    re.IGNORECASE,
+)
+_LOOKS_FOR = lazy_compile(r"\b(?:find|look for|search for|locate|where)\b", re.IGNORECASE)
+
+
+def _browser_move(text: str) -> str | None:
+    if OPENS_ADDRESS.search(text):
+        return "browser_open"
+    return "browser_find" if _ON_OPEN_PAGE.search(text) and _LOOKS_FOR.search(text) else None
 
 
 def named_move(question: str) -> str | None:
@@ -335,6 +350,8 @@ def named_move(question: str) -> str | None:
         return "ask_user"
     if _SEVERAL_JOBS.search(text):
         return "make_plan"
+    if browser := _browser_move(text):
+        return browser
     from tessellate.ai import utilities
     from tessellate.core import deps
     from tessellate.core.config import user_now
