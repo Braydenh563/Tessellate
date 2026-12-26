@@ -3,6 +3,8 @@
 Five audit questions opened on their topic's first sentence, one sent the reader to the
 wrong tab, and five source labels carried an internal id ("Act template_section").
 """
+import re
+
 from tessellate.ai import help_chat
 
 
@@ -39,3 +41,18 @@ def test_a_source_is_named_by_its_title_not_its_id():
     from tessellate.ai import act_registry
 
     assert help_chat.source_names([act_registry.act_topic("template_section")]) == ["Change a template"]
+
+
+def test_every_opening_still_finds_its_sentence():
+    """An opening names its sentence by the first words; five had been reworded away and led with
+    their topic's first sentence, unseen ("how do I search by tag" opened on what search looks through)."""
+    from tessellate.ai import guide_lead
+    from tessellate.ai.help_topics_core import HELP_TOPICS
+
+    topics = {topic["id"]: topic for topic in HELP_TOPICS}
+    lost = [
+        (topic_id, starts)
+        for _pattern, topic_id, starts in guide_lead._OPENINGS
+        if topic_id not in topics or not any(re.match(starts, s) for s in guide_lead._sentences(topics[topic_id]))
+    ]
+    assert not lost, f"reword the opening in guide_lead._OPENINGS with the Guide's sentence: {lost}"
