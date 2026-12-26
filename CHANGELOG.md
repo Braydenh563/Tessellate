@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Timeline: a document that opens with a property block previews its first words, not "---".
 - Whiteboard: a text box is never too short for its words (a larger size used to slice them), and the Hand face is a bundled handwriting font, not a serif where Windows and Mac fonts are missing.
 - Goals: a goal's preview card marks its steps with the app's own tick boxes, one to a line.
 - A change the server refuses says why; some buttons did nothing when it failed.
