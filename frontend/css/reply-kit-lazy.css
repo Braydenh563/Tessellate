@@ -843,11 +843,7 @@ button.reply-by.chip.item-label {
   text-overflow: clip;
 }
 
-/* **Grounded in, as a source list** (INBOX 1323, the owner: "the grounding
-   needs a redesign and modern/professional ui/ux"). A quiet heading over
-   bordered source cards, each led by its number as a badge, a cited note's
-   pictures inside its card. The boot rules (03-dashboard-widgets.css) are
-   the fallback until this file arrives. */
+/* The holder under an answer (its sources are answer-sources.js's): what else is offered there. */
 .answer-grounding {
   padding-top: var(--space-3);
   border-top: 1px solid var(--divider);
@@ -859,104 +855,8 @@ button.reply-by.chip.item-label {
   text-transform: var(--label-case);
 }
 
-/* The heading is the toggle (a native details, the Thinking fold's summary);
-   its body is the chip row. Ask and Chat share the one builder
-   (`renderAnswerGrounding`), so this is the one rule set. */
-.grounding-fold {
-  flex-basis: 100%;
-  min-width: 0;
-}
-
-.grounding-fold > .fold-summary {
-  gap: var(--space-2);
-}
-
-/* The heading of this fold reads as its siblings' do (Why this answer,
-   Thinking): sentence case at the disclosure's size, not the small
-   uppercase label the same class gives a plain caption elsewhere. */
-.grounding-fold > .fold-summary.answer-grounding-label {
-  font-size: var(--text-sm);
-  font-weight: inherit;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* The one disclosure caret (DESIGN.md, "A disclosure marker"), drawn here
-   because this fold lives in a lazy sheet; same glyph, turn and timing. */
-.grounding-fold > .fold-summary::before {
-  content: "\e136"; content: "\e136" / ""; /* ph-caret-down */
-  flex: none;
-  font-family: Phosphor, sans-serif;
-  font-size: 1em;
-  font-style: normal;
-  line-height: 1;
-  transform: rotate(-90deg);
-  transition: transform var(--ui-base) var(--ease-out);
-  /* At the row's end, where every full-width fold keeps it (A2). */
-  order: 1;
-  margin-inline-start: auto;
-}
-
-.grounding-fold > .fold-summary::after {
-  content: none;
-}
-
-.grounding-fold[open] > .fold-summary::before {
-  transform: none;
-}
-
-:where(:root[data-motion="reduced"]) .grounding-fold > .fold-summary::before {
-  transition: none;
-}
-
-.grounding-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding-top: var(--space-2);
-}
-
-.answer-grounding-chip,
-.answer-grounding-item {
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--card);
-}
-
-.answer-grounding-chip {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.answer-grounding-item {
-  flex-wrap: nowrap;
-  padding-inline-end: var(--space-1);
-}
-
-.answer-grounding-item > .answer-grounding-chip {
-  background: none;
-}
-
-.answer-grounding-chip:is(:hover, :focus-visible),
-.answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
-  text-decoration: underline;
-}
-
-.answer-grounding-chip .note-label-prefix {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.25rem;
-  line-height: 1.25rem;
-  margin-inline-end: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
 /* A cited note's pictures (INBOX 502, `groundingThumbs`): 32px squares that
-   open the picture, after the note's own label. */
+   open the picture, under the note's quoted line. */
 .answer-grounding-thumbs {
   display: inline-flex;
   align-items: center;
@@ -1122,4 +1022,10 @@ button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
 
 .reply-layout-open {
   text-align: start;
+}
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
 }

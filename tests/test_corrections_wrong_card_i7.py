@@ -68,13 +68,11 @@ def test_the_mark_is_a_correction_and_its_delete_undoes_it_for_filing(app_state,
 
 
 def test_each_evidence_card_carries_the_verdict_pair_outside_its_button():
+    #: The card is now the lit source in the list beside the answer (L-chat-8500).
     js = app_js_text()
-    start = js.index("function renderEvidenceView(")
-    body = js[start : js.index("\nfunction ", start + 10)]
-    assert "evidenceCardVerdict(" in body, "each card gets Is this line right? with Confirm and Not right"
-    # A button inside the card's button is not a button a screen reader can reach.
-    assert "answer-evidence-item" in body
-    helper = js[js.index("function evidenceCardVerdict(") :]
+    helper = js[js.index("function askVerdict(") :]
     helper = helper[: helper.index("\n}\n")]
     assert "citationVerdictRow(" in helper, "the one verdict pair a cited line's peek sends"
     assert 'ensureModule("askCompose")' in helper
+    # A button inside the source's button is not a button a screen reader can reach.
+    assert "row.li.append(pair)" in helper

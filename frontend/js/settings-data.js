@@ -283,7 +283,7 @@
   function backupScheduleWords(run, newest) {
     const parts = [];
     const day = (iso) =>
-      parseServerTime(iso)?.toLocaleString(undefined, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
+      clockOptions.day(parseServerTime(iso), { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", ...clockOptions() }) || "";
     if (run?.ran && run.status === "failed") {
       parts.push(`The last try failed${run.error ? `: ${run.error}` : ""}.`);
     } else if (run?.ran && run.finished_at) {
@@ -369,12 +369,12 @@
       size.className = "muted";
       size.textContent = relativeTime(item.created_at);
       const actions = rowActions([
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "Restore",
           title: "Roll the notebook back to this backup",
           run: () => BackupsKit.restore(item, renderBackups),
         },
-        onOtherDevice() ? null : {
+        window.whyHeldBack?.() ? null : {
           label: "ph:magnifying-glass Look inside",
           title: "See what is in it, and bring one back",
           run: () => BackupsKit.lookInside(item),
@@ -1084,6 +1084,7 @@
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
   function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
+    if (settingsLook.hush > change.at) quiet = true; //: a reset in settings-rows.js holds its own Undo
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
     const look = change.kind === "look" || change.changes.every((c) => c.key.startsWith("status_bar_"));
     if (look && settingsLook.quiet > change.at) {

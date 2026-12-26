@@ -8,8 +8,7 @@
   //: The owner, 2026-10-11: "Can you add like buttons in settings to run them
   //: in like the about page??", about doctor, reinstall, tools and uninstall.
   //: Every route is this computer only (api/this_computer.py): on a phone the
-  //: first read is refused, the buttons go off and the status line carries the
-  //: server's own sentence.
+  //: first read is refused and the rows carry the one note of markOtherDevice.
   const MAINTENANCE_MARKS = {
     ok: ["check-circle", "Passed"],
     warn: ["warning", "Worth a look"],
@@ -26,8 +25,9 @@
     try {
       state = await apiJson("/system/maintenance");
     } catch (error) {
-      for (const button of buttons) button.disabled = true;
       $("maintenance-reinstall-row").classList.add("hidden");
+      if (window.whyHeldBack?.()) return; // the note above the rows says so already
+      for (const button of buttons) button.disabled = true;
       maintenanceSay(error.message || "Couldn't read this computer's state.");
       $("maintenance-status").append(" ", smallButton("ph:arrow-clockwise Try again", "Read this computer's state again", () => renderMaintenance()));
       return;

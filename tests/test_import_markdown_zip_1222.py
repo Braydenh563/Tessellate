@@ -14,6 +14,7 @@ import zipfile
 import pytest
 
 from tessellate.api import routes_settings_transfer as transfer
+from tessellate.entry import dir_import
 from tessellate.entry import importer
 
 
@@ -105,9 +106,9 @@ def test_the_unpacked_export_read_from_its_folder_adds_nothing(client, tmp_path,
     binned = _write(client, "An old thought")
     client.delete(f"/entries/{binned}")
     zipfile.ZipFile(io.BytesIO(client.get("/export/markdown").content)).extractall(tmp_path)
-    monkeypatch.setattr(transfer, "_validated_import_directory", lambda _: tmp_path)
-    run = transfer.jobruns.Run("import", None)
-    transfer._import_directory_files(str(tmp_path), run)
+    monkeypatch.setattr(dir_import, "validated_import_directory", lambda _: tmp_path)
+    run = dir_import.jobruns.Run("import", None)
+    dir_import._import_directory_files(str(tmp_path), run)
     assert [n["content"] for n in _notes(client)] == ["Lime plaster needs three coats"]
     assert "2 already in" in run.result
 
@@ -143,7 +144,7 @@ def test_a_zip_that_cannot_be_read_says_so(client, data, says):
 
 
 def test_a_file_past_the_size_for_a_note_is_left_out_without_being_unpacked(client):
-    got = _import(client, _zip({"big.md": "a" * (transfer.MAX_IMPORT_BYTES + 1), "small.md": "Small note"})).json()
+    got = _import(client, _zip({"big.md": "a" * (dir_import.MAX_IMPORT_BYTES + 1), "small.md": "Small note"})).json()
     assert got["imported"] == 1 and any("big.md: larger than 1 MB" in line for line in got["skipped"])
 
 

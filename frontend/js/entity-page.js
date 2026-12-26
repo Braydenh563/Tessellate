@@ -185,6 +185,8 @@
       ...entitySection("Documents", rowsOf(parts.documents), parts.documents.total),
       ...entitySection("Boards", rowsOf(parts.boards), parts.boards.total),
       ...entitySection("Recordings", rowsOf(parts.recordings), parts.recordings.total),
+      ...entitySection("Goals and lists", rowsOf(parts.goals), parts.goals.total),
+      ...entitySection("Bookmarks", rowsOf(parts.bookmarks), parts.bookmarks.total),
       ...entitySection("Named with", others.length ? [entityNames(others)] : []),
       ...entitySection("Linked notes", linked),
       ...entitySection("Dates", page.dates.map(entityDateRow)),

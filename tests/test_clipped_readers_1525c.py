@@ -68,8 +68,10 @@ const from = {{ closest: () => ({{ querySelector: () => marker }}) }};
 
 
 def test_an_evidence_card_and_the_reveal_open_the_card_to_find_a_passage_past_the_preview():
-    answer = frontend_text("answer-kit.js")
-    assert "if (entry?.content_truncated) fullEntry(g.note_id).then(" in answer
+    #: A listed source (L-chat-8500) takes its line from the whole note, never the list's clipped preview.
+    answer = frontend_text("answer-sources.js")
+    assert "return fullEntry(g.note_id)" in answer
+    assert "const before = was?.content_truncated ? undefined : was?.content;" in answer
     reveal = _block(_text("reveal-targets.js"), "async function markNotePassage(")
     assert "await body.fillWhole?.()" in reveal
 

@@ -100,7 +100,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
     badges: done.badges || [],
     sources: done.sources || [],
     system: done.system || null,
-    composed: !!done?.composed, answered_by: done.answered_by || "", source: done.source || null,
+    composed: !!done.composed, answered_by: done.answered_by || "", source: done.source || null,
     greeting: !!done.greeting,
     asks: done?.asks || [], asks_to: done.asks_to || "chat",
     tip: done?.tip || "",

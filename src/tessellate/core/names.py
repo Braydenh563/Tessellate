@@ -85,6 +85,21 @@ def plain(text: str) -> str:
         return fill(text)
 
 
+def lowered(text: str) -> str:
+    """A label in small letters for the middle of a sentence, its names asked for that way and not spelt wrong."""
+    return "".join(f"{{name:{part[1]}|low}}" if isinstance(part, re.Match) else part.lower() for part in _parts(text))
+
+
+def _parts(text: str) -> list[str | re.Match[str]]:
+    """The text cut at its names: each name's match, and what stands between them."""
+    parts: list[str | re.Match[str]] = []
+    end = 0
+    for m in _TOKEN.finditer(text):
+        parts += [text[end : m.start()], m]
+        end = m.end()
+    return [*parts, text[end:]]
+
+
 class Named:
     """A dataclass field whose text may name something: kept as it is written, read as this person reads it."""
 

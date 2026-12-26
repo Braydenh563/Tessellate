@@ -43,7 +43,7 @@ def test_ctrl_shift_o_opens_the_symbol_list_in_the_code_editor_only():
 
 def _command_rows() -> dict[str, str]:
     text = (ROOT / "frontend" / "js" / "documents-commands.js").read_text(encoding="utf-8")
-    table = text[text.index("const DOC_COMMANDS = [") : text.index("// DOC-COMMANDS-END")]
+    table = text[text.index("const DOC_COMMANDS = appName.live([") : text.index("// DOC-COMMANDS-END")]
     rows = re.split(r"\n    \{ id: ", table)[1:]
     return {re.match(r'"([^"]+)"', row).group(1): row for row in rows}
 

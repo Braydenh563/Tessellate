@@ -470,7 +470,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: on the fallback path, whatever the timed reveal had reached.
     //: A composed answer (no model) is not typed out word by word: it lands
     //: whole and takes the one reveal every surface shares (`finishReply`).
-    const shown = result.shown ?? (result?.composed ? content : await helpChatReveal(pending, content, signal));
+    const shown = result.shown ?? (result.composed ? content : await helpChatReveal(pending, content, signal));
     const place = helpChatPlace($("help-chat-messages"));
     pending.remove();
     //: A stopped answer keeps its words and none of its buttons.

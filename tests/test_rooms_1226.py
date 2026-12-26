@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from sqlalchemy import update
 
-from tessellate.core.database import Document, Entry, Recording, Reminder, WhiteboardObject
+from tessellate.core.database import Bookmark, Document, Entry, Goal, Recording, Reminder, WhiteboardObject
 from tests._clock import pin_clock
 from tests.test_char_entity_page import _entity, _note
 
@@ -37,6 +37,10 @@ def library(client, session):
         Recording(title="Kick-off", state="saved", entry_id=note.id),
         Recording(title="Walk", state="saved", segments=json.dumps([{"start": 0, "end": 9, "text": "the seed library needs labels", "speaker": ""}])),
         Recording(title="Birds", state="saved", segments=json.dumps([{"start": 0, "end": 9, "text": "a blackbird", "speaker": ""}])),
+        Goal(title="Open the seed library"),
+        Goal(title="Learn to sew"),
+        Bookmark(url="https://example.org/a", title="How a seed library works"),
+        Bookmark(url="https://example.org/b", title="Bread"),
     ])
     session.commit()
     return {"note": note.id, "unread": unread.id}
@@ -50,6 +54,7 @@ def test_a_name_typed_by_hand_gathers_every_kind_with_no_model(client, session, 
     assert set(_titles(page, "boards")) == {"Launch wall", "Seed library drawers"}
     assert _titles(page, "reminders") == ["Post the seed library form"]
     assert set(_titles(page, "recordings")) == {"Kick-off", "Walk"}
+    assert _titles(page, "goals") == ["Open the seed library"] and _titles(page, "bookmarks") == ["How a seed library works"]
     #: The list says the same number the page does.
     body = client.get("/entities").json()
     assert [(e["name"], e["notes"]) for e in body] == [("seed library", 2)]
@@ -170,14 +175,16 @@ def test_making_a_page_can_be_taken_back_until_it_is_worked_on(client, session):
     made = client.post("/entities", json={"name": "seed library"}).json()
     again = client.post("/entities", json={"name": "Seed library"}).json()
     assert made["made"] and not again["made"]
-    client.get(f"/entities/{made['id']}?look=true")
-    gone = client.post(f"/entities/{made['id']}/unmake")
+    first = made["id"]
+    client.get(f"/entities/{first}?look=true")
+    gone = client.post(f"/entities/{first}/unmake")
     listed = client.get("/entities").json()
     assert gone.status_code == 204 and listed == []
     #: The next page has the number again, and none of the first one's looks.
     back = client.post("/entities", json={"name": "seed library"}).json()
     page = client.get(f"/entities/{back['id']}").json()
     assert page["since"] is None and page["notes"] == 1
-    client.patch(f"/entities/{back['id']}", json={"kind": "project"})
-    kept = client.post(f"/entities/{back['id']}/unmake")
+    second = back["id"]
+    client.patch(f"/entities/{second}", json={"kind": "project"})
+    kept = client.post(f"/entities/{second}/unmake")
     assert kept.status_code == 409

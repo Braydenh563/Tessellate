@@ -19,7 +19,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from urllib.parse import unquote
 
-from tessellate.core import names
+from tessellate.core import limits, names
 from tessellate.core.paths import bundle_root
 
 #: (on a Mac, the keys the person changed): the default is a page that changed nothing.
@@ -114,10 +114,21 @@ def brackets(action: str) -> str:
     return f" ({keys})" if keys else ""
 
 
+#: A chord the text typed, for a key no one can change (`prefs.chordsIn` in the page).
+_TYPED = re.compile(r"\b(?:(?:Ctrl|Alt|Shift)\+)+(?:\w+|[^\s\w)])|\bCtrl\b")
+
+
+def _as_mac(text: str) -> str:
+    if not _SCOPE.get()[0]:
+        return text
+    text = re.sub(r"Ctrl/Cmd|Cmd/Ctrl", "Ctrl", text)
+    return _TYPED.sub(lambda m: label(m[0], mac=True), text)
+
+
 def fill(text: str) -> str:
     """`{keys:palette}` written as the keys: "the palette ({keys:palette})" loses its brackets when
     there are none, and a bare one says the thing instead (`_UNSET`, or its own: `{keys:palette|Commands}`)."""
-    text = names.fill(text)
+    text = _as_mac(limits.fill(names.fill(text)))
     if "{keys:" not in text:
         return text
 

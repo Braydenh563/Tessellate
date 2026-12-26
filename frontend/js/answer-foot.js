@@ -25,18 +25,7 @@
         return words.join(" · ");
       },
     },
-    {
-      key: "grounding",
-      find: ".grounding-fold",
-      label: (parts) => {
-        const n = parts[0].querySelectorAll(".answer-grounding-chip").length;
-        return `ph:quotes Cites ${n} ${n === 1 ? "note" : "notes"}`;
-      },
-    },
-    //: A button that opens its own view (`evidenceToggle`): the chip presses it.
-    { key: "evidence", find: ".answer-evidence-toggle", press: true },
-    //: Beside "4 of 5 from your notes", the fold's own "From your notes"
-    //: read as the same claim twice.
+    //: The fold's own head, "From your notes", read as a claim about the answer above it.
     { key: "notes", find: ".from-notes-fold", label: () => "ph:note Notes-only answer" },
     //: A line answered (Confirm or Not right) loses its pair and is checked:
     //: the count to check is the lines that still carry one.
@@ -56,21 +45,19 @@
   //: **Two chips: the sources, then one Evidence** (UI_MODERNISATION
   //: decision 22, L-ui-modernisation-298): seven chips read as seven things
   //: to check. The parts stay where their renderers draw them; a chip opens
-  //: its group, and a group of several keeps each fold's own head.
-  const FOOT_SOURCES = new Set(["sources", "grounding"]);
-  const footGroup = (spec) => (FOOT_SOURCES.has(spec.key) ? "sources" : "evidence");
+  //: its group, and a group of several keeps each fold's own head. The notes
+  //: an answer's sentences came from are listed beside it (answer-sources.js);
+  //: the Sources chip holds what else was read.
+  const footGroup = (spec) => (spec.key === "sources" ? "sources" : "evidence");
   function footGroupLabel(key, items, none) {
     //: What was read and backs none of the answer is not its sources.
-    if (key === "sources") return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
-    const press = items.find((item) => item.spec.press);
-    if (press && none) return "ph:list-checks None of this is from your notes";
-    const count = press?.parts[0].textContent.trim().match(/^\d+ of \d+/)?.[0];
-    return `ph:list-checks Evidence${count ? `: ${count} from your notes` : ""}`;
+    if (key !== "sources") return "ph:list-checks Evidence";
+    return answerFootChipLabel(items[0].spec, items[0].parts).replace("Sources:", none ? "It read:" : "Sources:");
   }
   //: A phone's one line has no room for the words: a count in place of them, never "E…" (audit b1).
   function footShortLabel(label) {
-    const [, kind, words] = label.match(/(Sources|Evidence): (.*)/) || [];
-    const count = kind === "Sources" ? words.match(/\d+/g)?.reduce((sum, n) => sum + +n, 0) : words?.match(/^\d+ of \d+/)?.[0];
+    const [, kind, words] = label.match(/(Sources|Also read): (.*)/) || [];
+    const count = words?.match(/\d+/g)?.reduce((sum, n) => sum + +n, 0);
     return count ? `${kind} ${count}` : "";
   }
   let answerFootCount = 0;
@@ -78,27 +65,9 @@
   //: A fold's chip says what its summary says, icon included.
   function answerFootChipLabel(spec, parts) {
     if (spec.label) return spec.label(parts);
-    const from = spec.press ? parts[0] : parts[0].querySelector(":scope > summary");
+    const from = parts[0].querySelector(":scope > summary");
     const icon = from?.querySelector("i.ph")?.className.match(/\bph-([a-z0-9-]+)/)?.[1];
     return `${icon && icon !== "spin" ? `ph:${icon} ` : ""}${(from?.textContent || "").trim()}`;
-  }
-
-  //: **One list of sources** (L-ui-modernisation-3106): "Grounded in" is put away where every note it names has a card
-  //: among the sources. It stays where it says more: a note with no card, or a picture's thumb.
-  function answerFootOneList(found) {
-    const panel = found.find(({ spec }) => spec.key === "sources");
-    const at = found.findIndex(({ spec }) => spec.key === "grounding");
-    if (!panel || at < 0) return;
-    const carded = new Set(panel.parts.flatMap((part) => [...part.querySelectorAll("[data-cite]")].map((card) => card.dataset.cite)));
-    const repeats = found[at].parts.every(
-      (part) => !part.querySelector(".answer-grounding-thumbs") && [...part.querySelectorAll(".answer-grounding-chip")].every((chip) => carded.has(chip.dataset.cite))
-    );
-    if (!repeats) return;
-    //: Written only when different: this runs from the observer that would hear it.
-    for (const part of found.splice(at, 1)[0].parts) {
-      if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
-      if (!part.hidden) part.hidden = true;
-    }
   }
 
   /** The parts of the answer in `scope` that get a chip, and whether the page's side panel holds its sources. */
@@ -118,7 +87,6 @@
       if (held && spec.key === "related") parts.forEach((part) => (part.hidden = true));
       else if (parts.length) found.push({ spec, parts });
     }
-    answerFootOneList(found);
     return { held, found };
   }
 
@@ -148,7 +116,7 @@
     //: now a chip's words and state change in place, only when they differ.
     const had = new Map([...bar.querySelectorAll(":scope > .answer-foot-chip")].map((chip) => [chip.dataset.foot, chip]));
     const groups = [];
-    const none = found.some(({ spec, parts }) => spec.press && parts[0].matches(".answer-evidence-zero"));
+    const none = Boolean(scope.querySelector(".answer-support-zero"));
     for (const item of found) {
       const key = footGroup(item.spec);
       const group = groups.find((g) => g.key === key) || groups[groups.push({ key, items: [] }) - 1];
@@ -188,7 +156,6 @@
           //: runs from the observer that would hear it.
           if (!part.classList.contains("answer-foot-part")) part.classList.add("answer-foot-part");
           if (part.classList.contains("answer-foot-many") !== many) part.classList.toggle("answer-foot-many", many);
-          if (spec.press) return;
           part.hidden = !on;
           //: Alone, the part is the chip's whole content; among several it
           //: keeps its own head and its own open or shut.
@@ -215,11 +182,6 @@
     const was = scope.dataset.footOpen || "";
     if (was === key) delete scope.dataset.footOpen;
     else scope.dataset.footOpen = key;
-    //: The evidence view is drawn by its own button (`evidenceToggle`), so
-    //: the Evidence chip presses it in step; a switched-off one is skipped.
-    const evidence = [...scope.querySelectorAll(".answer-evidence-toggle")].find((el) => !el.parentElement.closest(".hidden"));
-    const want = scope.dataset.footOpen === "evidence";
-    if (evidence && (evidence.getAttribute("aria-expanded") === "true") !== want) evidence.click();
     answerFootGather(scope);
     if (scope.dataset.footOpen) answerFootReveal(scope);
   }

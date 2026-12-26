@@ -314,19 +314,29 @@ def _entry_titles(session, reminders) -> dict[int, str]:  # noqa: ANN001
     return {e.id: e.title for e in session.scalars(select(Entry).where(Entry.id.in_(ids))) if e.title}
 
 
+#: Who is signed in is the sign-in routes' to know: `api/routes_auth` registers its answer at import, the
+#: same hook as `passes.register_housekeeping`, so `core` imports nothing from `api`.
+_hooks: dict[str, Callable] = {}
+
+
+def register_notebook_open(answer: Callable) -> None:
+    """`answer(session, config)`: may a reminder's words go on screen without a request?"""
+    _hooks["notebook_open"] = answer
+
+
 def _notebook_open(session) -> bool:  # noqa: ANN001
-    """Signed in (or no password yet): a locked notebook shows no reminder text."""
-    from tessellate.api import routes_auth
+    """Signed in (or no password yet): a locked notebook shows no reminder text. Nobody to ask, no text."""
     from tessellate.core import deps
 
-    return routes_auth.notebook_open(session, deps.get_config())
+    answer = _hooks.get("notebook_open")
+    return answer is not None and answer(session, deps.get_config())
 
 
 def apply_action(reminder_id: int, action: str) -> None:
-    """Done or Snooze from a notification, through the routes' own code, so a
+    """Done or Snooze from a notification, through the app's own acts (`entry/reminders`), so a
     repeating reminder rolls on exactly as the app's Done does."""
-    from tessellate.api import routes_reminders as rr
     from tessellate.core import deps
+    from tessellate.entry import reminders
 
     db = deps.peek_db()
     if db is None:
@@ -334,14 +344,10 @@ def apply_action(reminder_id: int, action: str) -> None:
     session = db.session()
     try:
         if action == "done":
-            # `expected_due_at` is a Query default, truthy when the route is called as a
-            # function; None says no occurrence was named (b9f90aa made it a 409 otherwise).
-            rr.complete_reminder(
-                reminder_id, tz_offset_minutes=local_offset_minutes(), expected_due_at=None, session=session
-            )
+            reminders.complete(session, reminders.writable(session, reminder_id), local_offset_minutes())
         elif action == "snooze":
             when = _utcnow() + ring_times.snooze()
-            rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=when, done=False), tz_offset_minutes=0, session=session)
+            reminders.update(session, reminder_id, reminders.ReminderUpdate(due_at=when, done=False))
     finally:
         session.close()
 

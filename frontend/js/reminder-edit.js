@@ -556,14 +556,6 @@
     if (!matches) reminderComposeSheetClose();
     openReminderCompose();
   });
-  //: What a calendar left out, by the event's own name; a line number only for one with none.
-  function skippedEvents(rows) {
-    const [first] = rows;
-    if (!first) return "";
-    const why = first.text ? `“${first.text}” (${first.reason.replace(/^line \d+: /, "")})` : first.reason;
-    return ` Skipped ${rows.length}: ${why}${rows.length > 1 ? " and more" : ""}.`;
-  }
-
   //: Settings, Import & export offers the same import (L-general-4741): the
   //: Reminders page is built first, so its file box is wired and listening.
   const pickCalendar = () => {
@@ -649,6 +641,20 @@
       $("reminders-more-menu").removeAttribute("open");
       $("reminders-import-ics-file").click();
     });
+    //: Whole sentences, and nothing said about what did not happen (L-general-8501).
+    const icsImportSaid = ({ added, updated, once, skipped }) => {
+      const said = [];
+      if (added.length) said.push(`${nounCount(added.length, "reminder")} came in.`);
+      if (updated.length) said.push(`${nounCount(updated.length, "reminder")} ${updated.length === 1 ? "was" : "were"} brought up to date.`);
+      const more = (list, did) => (list.length > 1 ? ` ${list.length - 1} more ${list.length === 2 ? "was" : "were"} ${did}.` : "");
+      if (once.length) said.push(`"${once[0].text.slice(0, 60)}" came in once: its repeat cannot be kept.${more(once, "brought in the same way")}`);
+      if (skipped.length) {
+        const { line, text, reason } = skipped[0];
+        const what = text ? `"${text.slice(0, 60)}"` : `Line ${line}`;
+        said.push(`${what} was left out: ${reason.replace(/^line \d+: /, "")}.${more(skipped, "left out")}`);
+      }
+      return said.join(" ") || "That file has no reminders in it.";
+    };
     $("reminders-import-ics-file").addEventListener("change", async (event) => {
       const file = event.target.files?.[0];
       event.target.value = "";
@@ -664,13 +670,7 @@
         return;
       }
       loadReminders();
-      const skipped = skippedEvents(result.skipped);
-      const [first] = result.once;
-      const once = first ? ` ${result.once.length === 1 ? `“${first.text}” repeats` : `${result.once.length} repeat`} in a way reminders cannot, so only one time is in.` : "";
-      const [held] = result.excepted;
-      const others = result.excepted.length > 1 ? ` and ${result.excepted.length - 1} more` : "";
-      const excepted = held ? ` “${held.text}”${others} will still ring on later dates the calendar cancels or moves.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}${once}${excepted}`;
+      const message = icsImportSaid(result);
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();

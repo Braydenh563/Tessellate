@@ -450,7 +450,7 @@
       }
       ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
-      if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
+      if (question.length > prefs.limits.question_max) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
       if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
@@ -1294,7 +1294,7 @@
   //: after a second mark), composed and model answers alike, since the search is shared.
   //: The undo is the corrections' own Delete; the redo marks again.
   async function markAnswerNotRight(bubble, question) {
-    const ids = [...new Set([...bubble.querySelectorAll(".chat-source-card[data-note-id]")].map((card) => Number(card.dataset.noteId)).filter(Number.isInteger))].slice(0, 12);
+    const ids = [...new Set([...bubble.querySelectorAll(".answer-source[data-note-id], .chat-source-card[data-note-id]")].map((card) => Number(card.dataset.noteId)).filter(Number.isInteger))].slice(0, 12);
     if (!ids.length) return;
     const post = () => apiJson("/learned/answer-verdict", { method: "POST", body: JSON.stringify({ question, entry_ids: ids }) });
     try {
@@ -1435,7 +1435,7 @@
       String(text || "").trim().split(/\s+/).length < 4 ? null : { label: "ph:tree-structure", title: "Mind map this", onClick: () => chatKeep("map", fullText()) },
       { label: "ph:alarm", title: "Set a reminder from this answer", onClick: () => reminderFromChatAnswer(fullText()) },
       //: **This answer is wrong, on the whole answer** (audit 1028 E59; not worded "Not right", that pair is status.js's): only where it cites a note, and never in a private chat (nothing is learned there).
-      !chatConv?.private && question && bubble.querySelector(".chat-source-card[data-note-id]")
+      !chatConv?.private && question && bubble.querySelector(".answer-source[data-note-id], .chat-source-card[data-note-id]")
         ? { label: "ph:thumbs-down", title: "This answer is wrong", onClick: () => markAnswerNotRight(bubble, question) }
         : null,
       ...(onEdit ? [{ label: "ph:pencil-simple", title: "Edit this answer", onClick: onEdit }] : []),

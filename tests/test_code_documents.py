@@ -793,19 +793,19 @@ def test_the_evidence_checks_switch_hides_the_answers_evidence_view():
         [
             "let evidenceSwitchLoad = null; let evidenceChecksKnown = null; let calls = 0; let reply = { evidence_checks: false };",
             "const apiJson = async () => { calls += 1; return reply; };",
-            _fn(ask, "evidenceChecksOn"),
+            _fn(ask, "drawChecks"),
             _fn(ask, "evidenceSwitchReset"),
         ]
     )
     script = prelude + (
-        "\n(async () => { const off = await evidenceChecksOn(); const known = evidenceChecksKnown; await evidenceChecksOn();"
-        " const once = calls; reply = { evidence_checks: true }; evidenceSwitchReset(); const on = await evidenceChecksOn();"
+        "\n(async () => { const off = await drawChecks(); const known = evidenceChecksKnown; await drawChecks();"
+        " const once = calls; reply = { evidence_checks: true }; evidenceSwitchReset(); const on = await drawChecks();"
         " process.stdout.write(JSON.stringify({ off, known, once, on, calls })); })();"
     )
     done = subprocess.run([shutil.which("node") or "node", "-e", script], capture_output=True, text=True, timeout=60, check=False)
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout) == {"off": False, "known": False, "once": 1, "on": True, "calls": 2}
-    assert 'foot.classList.toggle("hidden", evidenceChecksKnown === false);' in ask
+    assert 'state.section.classList.toggle("hidden", evidenceChecksKnown === false);' in with_pieces("answer-sources.js")
     settings = with_pieces("settings.js")
     assert 'if (typeof evidenceSwitchReset === "function") evidenceSwitchReset();' in settings
 

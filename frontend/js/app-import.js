@@ -209,7 +209,8 @@
   async function markdownRefusal(file) {
     if (/\.zip$/i.test(file.name)) return "";
     if (!/\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name)) return "is not Markdown";
-    if (file.size > 1024 * 1024) return "is larger than 1 MB";
+    const mb = 1;
+    if (file.size > mb * 1024 * 1024) return `is larger than ${mb} MB`;
     const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
     const wide = { 65534: "utf-16be", 65279: "utf-16le" }[bytes[1] * 256 + bytes[0]];
     const binary = wide ? new TextDecoder(wide).decode(bytes).includes("\0") : bytes.includes(0);

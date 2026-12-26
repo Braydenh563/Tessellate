@@ -625,7 +625,7 @@ EXEMPT: dict[str, str] = {
     "boot-guard.js:report": "telemetry: telemetry or a background warm-up; no user data",
     "captions.js:startLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
     "captions.js:stopLiveCaptions": "read: reads or asks the model; shows a result, writes nothing",
-    "answer-ground.js:renderAnswerGrounding": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
+    "answer-sources.js:openSource": "telemetry: a click on a source records that the note was opened after the question, to rank later answers; there is nothing to take back",
     "ask-compose.js:renderAskFollowups": "read: reads or asks the model; shows a result, writes nothing",
     "capture-ask-more.js:scheduleCaptureTagSuggestions": "read: reads or asks the model; shows a result, writes nothing",
     "categories-panel.js:propose": "read: asks for a split proposal",

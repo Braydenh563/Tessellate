@@ -93,7 +93,6 @@
     //: `setNoteLabel`, not `setLabel`: a hit's title is the thing's own text and can begin with anything, a `#` or a
     //: `1.` included, so it must not go through the markdown renderer joined to an app-written icon token.
     setNoteLabel(title, names[hit.kind]?.icon || "ph:dot", hit.title || "(untitled)", 70, hit.matched);
-    finderState.mark(title);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46). The display chip, not a control: the row is the control.
     const kindWord = finderState.kinds.kindWord(hit, names);
@@ -103,7 +102,6 @@
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     const snippet = finderState.kinds.snippetLine(hit);
     if (snippet) {
-      finderState.mark(snippet);
       row.appendChild(snippet);
     }
     //: One line of facts, not a row of chips (DESIGN.md's `.library-file-meta`): where it lives first (L-general-179).

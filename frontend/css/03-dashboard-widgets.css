@@ -2215,11 +2215,6 @@ header#top-bar select,
   margin-top: var(--space-4);
 }
 
-/* The evidence button on its own line under the sources, at the left. */
-.ev-foot {
-  flex-basis: 100%;
-}
-
 /* A grounding chip is a control: the band's floor, not the chip's 21px. The
    history rows share it (audit 1031 AI15). */
 .answer-grounding .result-reason-chip,
@@ -2582,29 +2577,6 @@ button.chat-trail-link {
 
 .answer-grounding-label {
   font-size: var(--text-sm);
-}
-
-.answer-grounding-chip {
-  cursor: pointer;
-  border: none;
-}
-
-/* **A cited note's pictures beside its citation** (INBOX 502,
-   `groundingThumbs`): the chip that opens the note, then up to three 32px
-   squares that open the picture, one unit that wraps as one. */
-.answer-grounding-item {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  max-width: 100%;
-}
-
-/* The chip gives way first; on a phone the pictures wrap under it. */
-.answer-grounding-item > .answer-grounding-chip {
-  flex: 0 1 auto;
-  min-width: 0;
 }
 
 /* A picture the answer placed (INBOX 526): inside the bubble, never wider than
