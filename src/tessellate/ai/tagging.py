@@ -283,15 +283,22 @@ class _Vocab:
         return one != other and both * 2 < min(self.uses.get(one, 0), self.uses.get(other, 0))
 
 
+def _carried(docs: list) -> set[str]:
+    """Every tag the notes carry, once. A tag is folded per distinct tag, never per note: 2,000 notes' tags were
+    tokenised some 27,000 times a save, 0.2 s of its 0.3 (L-general-6366)."""
+    return {tag for _id, doc in docs for tag in doc.tags}
+
+
 def _vocabulary(docs: list) -> _Vocab:
     from tessellate.ai import taxonomy
 
     spellings: dict[str, dict[str, int]] = {}
     together: dict[str, dict[str, int]] = {}
+    key_of = {tag: _key(tag) for tag in _carried(docs)}
     for _id, doc in docs:
-        keys = {_key(tag) for tag in doc.tags}
+        keys = {key_of[tag] for tag in doc.tags}
         for tag in doc.tags:
-            spelled = spellings.setdefault(_key(tag), {})
+            spelled = spellings.setdefault(key_of[tag], {})
             spelled[tag] = spelled.get(tag, 0) + 1
         for key in keys:
             pairs = together.setdefault(key, {})
@@ -517,11 +524,12 @@ def _slips_as_tags(content: str, docs: list, related: bool = False) -> str:
     those notes are about, and "Call the lender" is not a meeting (audit 2026-12-22)."""
     from tessellate.ai import related_terms
 
-    known = {word for _id, doc in docs for tag in doc.tags for word in tag_words(tag)}
+    words_of = [tag_words(tag) for tag in _carried(docs)]
+    known = {word for words in words_of for word in words}
     #: A tag word in its bases too ("running" is held as "run"), so the lists' words meet it.
     by_form = {form: word for word in sorted(known) for form in related_terms.forms(word)}
     #: A related word is weaker than a said one, so it never completes a phrase tag ("thought" and "tools" are not #app idea).
-    single = {word for _id, doc in docs for tag in doc.tags if len(tag_words(tag)) == 1 for word in tag_words(tag)}
+    single = {words[0] for words in words_of if len(words) == 1}
     by_form = {form: word for form, word in by_form.items() if word in single}
 
     opening = _opening(content)
