@@ -79,7 +79,7 @@
         //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
         if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title, line });
         if (question) {
-          tellSeen("/learned/corrections", { kind: "open_after_ask", subject: { question, entry_id: noteId } }).catch(() => {});
+          tellQuietly("/learned/corrections", { kind: "open_after_ask", subject: { question, entry_id: noteId } }).catch(() => {});
         }
         flashEntry(noteId);
       });

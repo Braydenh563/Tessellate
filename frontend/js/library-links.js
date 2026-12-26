@@ -160,7 +160,7 @@
     const row = document.querySelector(`.bookmark-row[data-bookmark-id="${bookmark.id}"]`);
     row?.classList.add("is-read");
     row?.querySelector(".bookmark-unread-word")?.remove();
-    tellSeen(`/bookmarks/${bookmark.id}/opened`)
+    apiJson(`/bookmarks/${bookmark.id}/opened`, { method: "POST", silent: true })
       .then((saved) => {
         bookmark.opened_at = saved.opened_at;
         LinkShelf.page?.wasOpened(bookmark);

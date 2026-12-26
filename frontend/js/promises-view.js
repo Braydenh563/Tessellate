@@ -256,7 +256,7 @@
       const seen = [...inView].filter((node) => node.isConnected);
       if (own !== watching || document.hidden || !seen.length) return;
       for (const node of seen) own.unobserve(node), inView.delete(node);
-      tellSeen("/promises/guesses/asked", { ids: seen.map((node) => node.dataset.id) }).catch(() => {});
+      tellQuietly("/promises/guesses/asked", { ids: seen.map((node) => node.dataset.id) }).catch(() => {});
     }
     guessRows().forEach((node) => own.observe(node));
   }

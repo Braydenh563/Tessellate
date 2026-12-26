@@ -590,7 +590,8 @@ EXEMPT: dict[str, str] = {
     #: pictures uploaded first sit inside the step and the files attached after it are the exempt send.
     "capture-upload.js:uploadStagedFiles": "send: attaches the staged files to the note just saved; the save is the step (Undo bins the note with them)",
     "settings-rows.js:syncNow": "job: pulls the paired computer's changes (WORLD_CLASS_PLAN B6); an Undo would be pulled back by the next sync, each note keeps its own history",
-    "store.js:tellSeen": "telemetry: says something was seen or opened (a saved link, an answer's source, a guess that was asked about); looking is not an edit, so there is nothing to take back",
+    "library-links.js:opened": "telemetry: opening a saved link marks it read and says when, as visiting a page does; reading is not an edit",
+    "status-late.js:tellQuietly": "telemetry: says something was seen or opened (an answer's source, a guess that was asked about); looking is not an edit, so there is nothing to take back",
     "chat-undo.js:chatPut": "inverse: the chat undo helpers' own write",
     "batch-space.js:batchSpaceRequest": "inverse: the move request itself; batchMoveToSpace pushes the step with the answer's old places",
     "settings-controls-data.js:restoreFullBackup": "job: a confirmed restore that snapshots the current notebook first; the snapshot is the way back",
@@ -763,7 +764,7 @@ def test_exempt_only_shrinks():
 #: the owner 2026-12-06: "everything should be undo or redoable"). The counts
 #: as measured when the row was worked; each may only go down. A write whose
 #: undo is meaningless takes the place of one that gained an Undo.
-EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 33, "telemetry": 13}
+EXEMPT_CAPS = {"job": 71, "settings": 20, "board": 21, "purge": 4, "send": 22, "inverse": 17, "read": 55, "auth": 33, "telemetry": 14}
 
 
 def test_exempt_does_not_grow():
