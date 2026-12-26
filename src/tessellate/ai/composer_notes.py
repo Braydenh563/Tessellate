@@ -106,7 +106,7 @@ def _link(note: dict) -> str:
 
 
 def _day(made: object) -> str:
-    return realise.localised_days(f"{made:%a} {made.day} {made:%b}") if isinstance(made, datetime) else "an earlier day"
+    return realise.say_day(made, short=True) if isinstance(made, datetime) else "an earlier day"
 
 
 # --- what did I write about X this week ----------------------------------------------------

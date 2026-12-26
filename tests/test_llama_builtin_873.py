@@ -94,6 +94,14 @@ def test_supervisor_gives_a_sentence_when_the_child_dies(runner, monkeypatch):
         llama_process.ensure_started()
 
 
+def test_why_the_child_died_is_in_the_app_s_own_logs(runner, monkeypatch, caplog):
+    """On a computer its engine was not built for it died in 0.3 s and Logs said only that it did not start (L-chat-8450)."""
+    monkeypatch.setattr(llama_process, "_command", lambda m: [sys.executable, "-c", "import sys; sys.exit('no such instruction')"])
+    with caplog.at_level("WARNING", "tessellate.llama"), pytest.raises(llama_process.HelperError):
+        llama_process.ensure_started()
+    assert "ended with code 1" in caplog.text and "no such instruction" in caplog.text
+
+
 def test_not_installed_is_said_plainly(monkeypatch):
     monkeypatch.setattr(llama_process, "installed", lambda: False)
     monkeypatch.setattr(llama_process, "model_path", lambda: None)
@@ -310,7 +318,7 @@ def test_the_packaged_app_runs_the_helper_itself(monkeypatch, tmp_path):
 def test_the_engine_installs_from_prebuilt_wheels_held_to_the_lock():
     engine = extras.EXTRAS_BY_ID["localllm"]
     lock = extras._lock_path(engine).read_text(encoding="utf-8")
-    block = lock[lock.index("llama-cpp-python==0.3.38") :].split("# via")[0]
+    block = lock[lock.index(engine.packages[0]) :].split("# via")[0]
     assert all(digest in block for digest in engine.wheel_hashes) and len(engine.wheel_hashes) == 6
     assert "--prefer-binary" in engine.pip_args and engine.pip_args[0] == "--extra-index-url"
 

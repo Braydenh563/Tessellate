@@ -346,7 +346,7 @@ def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list
 
 
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
-    from tessellate.ai.tools.tool_write import reminder_texts
+    from tessellate.ai.reminder_private import reminder_texts
     from tessellate.core.database import Reminder
 
     out: list[_Event] = []

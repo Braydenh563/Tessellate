@@ -1910,7 +1910,7 @@ TAIL_TOPICS.extend(
                 "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much you wrote: press or drag.\n"
-                "- On a wide window the day in view is beside the feed; Options can hide it.\n"
+                "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
                 "- Above the feed, the calendar strip shows the last seven days and any ahead, with a dot under each day that has a page.\n"
                 "- Press a day to open or start its page, or a day ahead to see what is on it. Arrows move a week, and the month opens a calendar."
             ),
@@ -1932,14 +1932,14 @@ TAIL_TOPICS.extend(
             ),
             "body": (
                 "The box on Reminders takes a sentence, such as \"Call mum tomorrow evening, high priority\". Enter or Add works out the time and the priority.\n"
-                "## Times and repeats\n- \"tomorrow at 5pm\", \"next Friday\", \"tonight\", \"in 20 minutes\" or \"every Tuesday\" are read with no AI.\n"
-                "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
+                "## Times and repeats\n- \"tomorrow at 5pm\", \"on Halloween\", \"tonight\", \"in 20 minutes\" or \"every Tuesday\" are read with no AI.\n"
+                "- They show as chips before Enter: press one to leave it as words. A party at 7 is the evening; Make it 7 am swaps it.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
-                "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
+                "- Quick set: in 30 min, 1 or 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
                 "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
                 "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
                 "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add.\n"
-                "- With five or fewer open, the last five done are listed under them.\n"
+                "- With five or fewer open, the last five done show below.\n"
                 "## Work the list\n- Search narrows the list by words, details, place or people.\n"
                 "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"
                 "- Edit it in place, early alert too, or tick it done. One linked to a note asks for a one-line outcome.\n"

@@ -51,14 +51,16 @@ MORE_TOPICS: list[dict] = [
         "id": "answer-offers",
         "keywords": (
             "offer", "offers", "remind you to", "save it as a checklist", "gather them",
-            "track in a table", "typing yes", "no thanks", "story over many notes", "counting chart",
+            "track in a table", "typing yes", "no thanks", "tell chat", "update an older note", "something changed", "story over many notes", "counting chart",
         ),
         "body": (
             "An answer from your notes can end with one offer as a link.\n"
             "## The offers\n- Remind you to..., Save it as a checklist note, or Start a list of films to watch next.\n"
             "- Note the first as your pick, Gather them into one note, or Track your lifts in a table.\n"
             "- Press it and it is done, with Undo.\n"
-            "- In Chat, typing yes does the same, and the app keeps the note; no thanks drops it.\n"
+            "- In Chat, a yes in any words does the same (yeah sure, go on); no thanks drops it.\n"
+            "- Change it as you say yes: \"yes but call it Pottery\", or name the choice: \"the second one\".\n"
+            "- Tell Chat something new and it names the note it changes: update that one, or save a new one linked to it.\n"
             "## Stories, counts and finding\n- A story over many notes says how many it read (That tells five of the twelve).\n"
             "- Ask for a month or a tag to see the rest.\n"
             "- A counting question in Ask (how many notes per category this month) also gets a chart.\n"
@@ -383,7 +385,8 @@ MORE_TOPICS: list[dict] = [
             "- Each files a sample of notes you filed, and calls a search tool five times.\n"
             "- It also answers a question about each note from three notes shown to it.\n"
             "- It needs at least six filed notes and runs entirely on this computer.\n"
-            "- Forty notes over two models takes a few minutes to half an hour.\n"
+            "- Forty notes over two models takes from a few minutes up to its half-hour limit.\n"
+            "- At the time limit it compares the models on the notes all of them finished.\n"
             "- Stop, here or in Activity, ends a run; a stopped run makes no recommendation.\n"
             "- Untick Allow the test, at the top of {name:testModels}, to turn testing off.\n"
             "## Read the result\n- Each row shows Filing, Answers and Tools percentages.\n"
@@ -1307,7 +1310,7 @@ HELP_GROUPS: list[tuple[str, tuple[str, ...]]] = [
         "tags-categories", "filing", "filing-settings", "suggested-tags", "tag-manager", "manage-categories", "note-groups", "tidy", "improve-writing",
     )),
     ("Asking Atlas", (
-        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "studyhelp",
+        "ask-chat", "chat-typos", "answers-from-notes", "ask-answerer", "chat-controls", "chat-context", "context-window", "chat-private", "copy-save-chat", "chat-attach-cards", "pinned-chat-context", "chat-model-picker", "chat-list", "queued-messages", "wrap-lines", "slash-commands", "slash-commands-more", "slash-commands-make", "chat-acts", "chat-acts-boards", "answer-offers", "tasks", "nicknames", "follow-up-trail", "why-this-answer", "line-verdicts", "answer-menu", "answer-pictures", "answer-items", "answer-layouts", "time-and-recency", "notebook-questions", "ask-decisions", "ask-reminders", "ask-runs", "ask-money", "study-review", "studyhelp",
         "contradictions", "skills", "writing-guides", "settings-row-edit", "personas", "persona-draft", "chat-asking", "answer-style", "memory", "held-directives", "learned", "adapt", "open-questions", "goals-lists", "note-tasks", "promises", "guesses", "screen-driving",
     )),
     ("Documents and code", (
@@ -1551,7 +1554,7 @@ MORE_TOPICS.append({
         "## Answer one\n- Is this right? beside the line has Confirm, which says it as a fact from then on.\n"
         "- Not right never shows it, or anything like it, again. More of this or Less of this steers the rest.\n"
         "- Your answer is said on the line with an Undo beside it, on the dashboard and in Tidy.\n"
-        "- A plan still open also has Done, which removes your Confirm and never shows that plan again.\n"
+        "- A plan still open also has Done: its promise, box and reminder are done too, and Undo opens them all.\n"
         "- A later note sharing the plan's words does the same on its own.\n"
         "## Once confirmed\n- The button then reads Change. It has Edit, Not right and Remove, each with an Undo, and a plan's Done.\n"
         "- Edit sets your own words or what it is about, and its tag still reaches it.\n"

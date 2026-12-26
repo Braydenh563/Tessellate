@@ -62,7 +62,7 @@ def _on(session: Session, thing: set[str], words: ask_claim.Words, but: str = ""
     """Each person once, by the first name, the note titled for the thing first; none that `but` (the last answer) named."""
     from tessellate.repo import visible_notes
 
-    notes = [(row.id, row.content or "", set(words(study.note_title(row.content or ""))) | set(words(row.tags or ""))) for row in visible_notes.all_rows(session, boards=False)]
+    notes = [(row.id, row.content or "", set(words(study.note_title(row.content or ""))) | set(words(row.tags or ""))) for row in visible_notes.texts(session)]
     titled = {i for i, content, _ in notes if all(ask_claim.same(t, set(words(study.note_title(content)))) for t in thing)}
     found: dict[str, Part] = {}
     for part in (p for note in sorted(notes, key=lambda n: n[0] not in titled) for p in _parts(note, thing, words)):

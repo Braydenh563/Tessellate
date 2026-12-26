@@ -288,6 +288,7 @@
   font-weight: 500;
   text-decoration-color: transparent;
 }
+
 .room .inbox-row-title:hover,
 .room .inbox-row-title:focus-visible {
   text-decoration-color: currentcolor;
