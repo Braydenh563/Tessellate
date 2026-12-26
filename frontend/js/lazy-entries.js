@@ -20,7 +20,7 @@ Object.assign(LAZY_MODULES, {
   //: The OCR workspace's own files and its sheet, out of the Library list and the documents bundle (L-ui-modernisation-2053): fetched on the first read or reader open through the `libraryOcr` stand-ins below, after the Library list's own files (they call into library.js and library-docs-images.js; a file loads once). `library-ocr-reads.js` and the tile steps stay in `libraryList` and `library`. The order is the order they had.
   libraryOcr: [...LAZY_MODULES.libraryList, "/js/picture-name.js", "/js/library-ocr-live.js", "/js/library-ocr-regions.js", "/js/library-ocr-text.js", "/js/library-ocr-link.js", "/js/library-ocr-correct.js", "/js/library-ocr-actions.js", "/js/library-ocr-pages.js", "/js/library-ocr-workspace.js", "/js/library-ocr-readers.js", "/js/library-ocr-tools.js", "/js/library-ocr-edit.js", "/js/library-ocr-wire.js", "/css/ocr-lazy.css"],
   //: The contact book (contacts.js's header, L-general-747): its sheet wears the entity page's rows, "Also called" (other-names.js) among them.
-  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/picker-dialog.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
+  contacts: ["/css/inbox-lazy.css", "/css/file-preview-lazy.css", "/js/mention.js", "/js/other-names.js", "/js/side-pane.js", "/js/library-offers.js", "/js/contact-page.js", "/js/pick-row.js", "/js/contact-join.js", "/js/person-menu.js", "/js/contacts.js"],
   //: The .vcf preview (contacts-vcf.js), fetched when a file is chosen.
   contactsVcf: ["/css/inbox-lazy.css", "/js/contacts-vcf.js"],
   //: Typing on Chat or Ask goes to the message box (type-focus.js), fetched when either page is first built.
@@ -45,7 +45,7 @@ Object.assign(LAZY_MODULES, {
   libraryBulk: ["/js/phone-shell-late.js", "/js/library-bulk.js"],
   filed: ["/js/filed.js"],
   //: A selection's Move to space (batch-space.js's header).
-  batchSpace: ["/js/picker-dialog.js", "/js/batch-space.js"],
+  batchSpace: ["/js/pick-row.js", "/js/batch-space.js"],
   //: Boards and maps (audit D22): the `library` files, then d3 and the nine whiteboard files (820 KB gzipped) a first
   //: document open no longer pays for. A copy by spread so the lists cannot drift; tests/test_lazy_boards_split.py reads every name.
   boards: [
@@ -194,7 +194,7 @@ Object.assign(LAZY_MODULES, {
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
   noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/picture-name.js", "/js/picker-dialog.js", "/js/library-pick.js", "/js/pick-things.js"],
+  libraryPick: ["/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
@@ -683,12 +683,12 @@ installStandIns({
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
 //: Notes, Tasks (tasks-view.js), the card and the nesting in the Goals view's sheet.
-LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/picker-dialog.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
+LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js/pick-row.js", "/js/tasks-acts.js", "/js/row-select.js", "/js/list-kit.js", "/js/tasks-view.js"];
 //: Notes, Promises (promises-view.js): the drawn check and the chips are the Tasks view's.
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
 LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
 //: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
-LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/picker-dialog.js", "/js/library-bookmark-page.js"];
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
 //: A note or a document read beside the page (beside.js).
 LAZY_MODULES.beside = ["/css/beside-lazy.css", "/js/beside.js"];
 installStandIns({ beside: ["openBeside"] });

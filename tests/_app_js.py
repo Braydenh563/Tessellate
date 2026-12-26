@@ -114,7 +114,7 @@ MOVED_OUT = {
     "library.js": ("library-contents-more.js", "library-contents.js", "library-link-groups.js", "library-selectbars.js", "library-doc-types.js", "library-log.js", "library-render.js", "library-cards.js", "library-create-skills.js", "library-skills-docs.js", "filed.js", "media-acts.js", "library-docs-images.js", "library-ocr-reads.js", "library-ocr-live.js", "library-ocr-regions.js", "library-ocr-text.js", "library-ocr-link.js", "library-ocr-correct.js", "library-ocr-actions.js", "library-ocr-pages.js", "library-ocr-workspace.js", "library-ocr-readers.js", "library-ocr-tools.js", "library-ocr-edit.js", "library-ocr-wire.js", "library-readings.js", "library-media-select.js", "documents-actions.js",),
     "editor.js": ("editor-inline-ai.js", "editor-selection-bar.js", "editor-boot.js", "pick-things.js"),
     "timeline.js": ("timeline-boot.js", "timeline-rows.js", "timeline-scrubber.js", "timeline-late.js",),
-    "selection.js": ("picker-dialog.js", "library-pick.js", "selection-popup.js"),
+    "selection.js": ("pick-row.js", "library-pick.js", "selection-popup.js"),
     "dashboard.js": ("dash-day.js", "dash-night.js", "dash-orphans.js", "app-features.js", "features-sheet.js", "dash-art.js", "dashboard-activity.js", "dashboard-focus.js", "dashboard-cards.js", "dashboard-widgets.js"),
     "navigation.js": ("load-failed.js", "navigation-scroll.js", "navigation-tabs.js", "page-outline.js", "page-ahead.js", "navigation-late.js",),
     "settings-panes.js": ("app-features.js", "settings-panes-late.js",),

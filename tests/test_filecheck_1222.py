@@ -221,8 +221,10 @@ def test_a_repair_a_full_disk_stops_leaves_search_working(client, app_state, mon
         assert client.get("/backups/integrity").status_code == 200
 
     assert _notes(app_state.db_path) == before
-    assert client.post("/entries", json={"content": "saved after the full disk"}).status_code == 201
-    assert len(client.get("/search", params={"q": "disk"}).json()["hits"]) == 1
+    saved = client.post("/entries", json={"content": "saved after the full disk"})
+    assert saved.status_code == 201
+    found = client.get("/search", params={"q": "disk"}).json()
+    assert len(found["hits"]) == 1
 
 
 def test_damage_to_the_notes_is_still_damage(tmp_path):

@@ -1,4 +1,6 @@
-"""Settings, Packages, "Running code": a list the server did not answer says so and can be asked again."""
+"""Source text: the pane draws inside the Settings window, run here from its own text with a stand-in for the page.
+
+Settings, Packages, "Running code": a list the server did not answer says so and can be asked again."""
 
 import json
 import subprocess
