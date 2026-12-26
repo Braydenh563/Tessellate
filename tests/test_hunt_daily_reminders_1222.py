@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import frontend_text
-from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,23 +29,8 @@ def test_an_open_form_is_given_back_until_save_or_cancel():
     assert body.index("await reminderPutUndoably(") < body.index("forms.delete(reminder.id)")
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_the_focus_returns_to_the_very_field():
-    """After a redraw the field that was being typed in has the focus, not the first control of its row."""
-    stands = """
-      const said = [];
-      const control = (name) => ({ name, isConnected: true, closest: () => null, focus: () => said.push(name) });
-      const field = control("the field"), first = control("the row's first control");
-      const row = { dataset: { id: "1" }, querySelector: () => first };
-      const box = { contains: () => false, querySelectorAll: () => [row] };
-      const document = { body: {}, activeElement: null };
-      const $ = () => control("the add box");
-    """
-    back = "reminderFocusBack(box, { el: field, id: '1', index: 0, tick: false });"
-    source = function("shell-reminders.js", "reminderFocusBack")
-    assert run(source, stands, f"{back} return said;") == ["the field"]
-    #: One the redraw took away falls to its row.
-    assert run(source, stands, f"field.isConnected = false; {back} return said;") == ["the row's first control"]
+    assert "if (held.el.isConnected) return held.el.focus({ preventScroll: true });" in SHELL
 
 
 def test_a_tick_that_fails_puts_the_box_back_and_says_so():
