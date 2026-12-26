@@ -43,7 +43,7 @@ def _node(script: str) -> dict:
 
 def test_the_embed_card_counts_the_servers_words_not_the_previews():
     card = _block(frontend_text("reply-kit.js"), "function replyNoteCard(")
-    assert "entry?.word_count ?? (content ? wordCount(plainText(content)) : 0)" in card
+    assert "entry?.word_count ?? wordCount(content, true)" in card
 
 
 @needs_node

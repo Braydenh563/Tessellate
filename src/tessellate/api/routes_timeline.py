@@ -32,7 +32,7 @@ from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
-from tessellate.core import cjk, clock
+from tessellate.core import cjk, clock, note_words
 from tessellate.core.database import Entry, EntryDate, utcnow
 from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
@@ -254,7 +254,7 @@ def _place_notes(
                 "space": spaces.get(entry.workspace_id, entry.workspace_id),
                 # A word count, not a character count: it is the number people
                 # think in, and `_clip` has already thrown the characters away.
-                "words": len(text.split()),
+                "words": note_words.count(text),
                 "links": links.get(entry.id, 0),
                 "preview": _clip(text),
             }
@@ -317,7 +317,7 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "parent_id": None,
             "pinned": False,
             "space": spaces.get(document.workspace_id, document.workspace_id),
-            "words": cjk.word_count(document.content),
+            "words": cjk.prose_word_count(document.content),
             "links": 0,
             #: A private document keeps its opening line, title or not: skipping it would show one line more.
             "preview": _clip(_opening_line(document.content or "", "" if document.is_private else document.title or "")),

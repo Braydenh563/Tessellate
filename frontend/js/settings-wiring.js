@@ -1476,8 +1476,11 @@ const TEXT_READING_WPM = 220;
 //: One word count for every surface (notes audit 1031 N15): a Han or kana character is a word of its own
 //: (`core/cjk.py` word_count is the server's twin), everything else is counted by its spaces.
 const WORD_PER_CHARACTER = /[\u2e80-\u2fdf\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]/g;
-function wordCount(text) {
-  const value = String(text || "").replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
+//: `ofNote`: as `core/note_words.py`.
+function wordCount(text, ofNote) {
+  let value = String(text || "");
+  if (ofNote === true) value = value.replace(/^\s*#{1,6}\s.*/, "").replace(/^\s*\d+[.)](?=\s)|(?<!\S)(?:\[x\]|[^\p{L}\p{N}\s]+)(?!\S)/gimu, "");
+  value = value.replace(/[ー・\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]/g, " ");
   return (value.match(WORD_PER_CHARACTER) || []).length + (value.replace(WORD_PER_CHARACTER, " ").match(/\S+/g) || []).length;
 }
 

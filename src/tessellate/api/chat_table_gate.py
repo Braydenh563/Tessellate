@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say, question_noise, recognise
+from tessellate.ai import query_answer, query_say, question_noise, recognise, set_summary
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -25,8 +25,6 @@ _TOWARD = re.compile(r"\btowards? (?:my|the|our) (?:\S+ ){0,3}(?:goal|target)\b"
 _ABOUT_WHAT = re.compile(r"\bwhat\b.*\b(?:writ\w+|wrote|taking notes|noting)\b.*\babout(?: (?:lately|recently|most(?:ly)?))?\W*$", re.I)
 _THIS_ONE = re.compile(r"\b(?:it|this(?: note)?|that(?: note)?|this one|that one)\W*$", re.I)
 
-#: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
-_SUBJECT = frozenset({"tags", "category", "space"})
 
 
 def says_what_is_missing(question: str, unread: query_answer.Unread) -> bool:
@@ -135,7 +133,7 @@ def _newest_on_a_subject(said: query_say.Said, _question: str) -> bool:
 def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
     """ "My baking notes": by what they say too, and none of them tagged is not none. None where it is no such question."""
     plan = said.plan
-    if plan.kind != "note" or plan.group or len(plan.conds) != 1 or plan.conds[0].key not in _SUBJECT or plan.conds[0].op != "is":
+    if plan.kind != "note" or plan.group or len(plan.conds) != 1 or plan.conds[0].key not in set_summary.SUBJECT or plan.conds[0].op != "is":
         return None
     if plan.agg == "count" or not said.found.total:
         return not said.value
@@ -146,7 +144,7 @@ def _notes_on_a_subject(said: query_say.Said, question: str) -> bool | None:
 
 def _on_what_they_say(plan: query_answer.query_read.Plan) -> bool:
     """ "My notes about Lisbon", "my Health notes about the physio"."""
-    return any(c.op == "says" for c in plan.conds) and all(c.op == "says" or c.key in _SUBJECT and c.op == "is" for c in plan.conds)
+    return any(c.op == "says" for c in plan.conds) and all(c.op == "says" or c.key in set_summary.SUBJECT and c.op == "is" for c in plan.conds)
 
 
 def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
