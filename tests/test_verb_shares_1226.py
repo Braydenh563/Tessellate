@@ -16,6 +16,8 @@ def test_a_note_that_uses_the_verb_is_not_held_as_money(said):
     assert lexical_hold.sensitive_subject(said) is None
 
 
-@pytest.mark.parametrize("said", ["Sold my shares in BHP", "Shares fell today", "Bought shares with the bonus", "Stocks and bonds are both down", "Check the price of my stocks", "Sold my shares the day before the drop"])
+@pytest.mark.parametrize("said", ["Sold my shares in BHP", "Shares fell today", "Bought shares with the bonus", "Stocks and bonds are both down", "Check the price of my stocks", "Sold my shares the day before the drop",
+    "Sell the BHP shares this week", "Sold 200 shares the day before the results", "Bought 50 shares a month ago", "Move the shares that Dad left me",
+    "Check BHP shares this week", "Dividend on the shares their fund holds"])
 def test_a_note_about_money_still_waits(said):
     assert lexical_hold.sensitive_subject(said) in {"Investing", "Finance"}
