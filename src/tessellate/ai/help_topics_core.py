@@ -470,6 +470,7 @@ HELP_TOPICS: list[dict] = [
             "- Density's Auto (the default) is Compact on a window 700px tall or less, else the look's own spacing.\n"
             "- The sliders' numbers (Zoom, Corner rounding, Blur) type in too.\n"
             "## Glass and speed\n- Settings, Appearance, Glass has four kinds: Clear, Light, Frosted and Thick. Each sets opacity and blur.\n"
+            "- Thick is a milky slab, Frosted a matt sandblast, Light a thin bright sheet, Clear no frost and a lens edge.\n"
             "- Change either for a kind of your own. Lower Opacity shows more of the background.\n"
             "- Shine is the light along a panel's top edge. Turn Glass panels off for solid ones. Glass controls puts icon buttons in the same glass.\n"
             "- Performance mode turns off blur, large animations and background, and slows graph physics.\n"

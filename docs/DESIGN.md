@@ -261,13 +261,21 @@ panels, `--shadow-lg` for dialogs and dragged cards. A shadow never changes in a
 
 An offset is `calc(var(--layer-*) + 1)` or `+ 2`, never a bare number above 2.
 
-**Glass** belongs to the Classic looks and is off by default. Where it is on, only what floats over moving content
-blurs, always through `--glass-filter`, never a page card. A surface has to read the same with glass off.
-A bar that sticks over a list, a toolbar and an unfolded sidebar use `--bar-ground` and `--bar-blur`
-(`glass-bars-lazy.css`): the same dials with a floor, because words pass right behind their words. The card that holds
-such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing. A dock at the
-top of a card is that card's head, never a box in it: the card's corners, its tint (`--card`) and one hairline, on the
-Graph as in the Library.
+### Glass
+
+Glass belongs to the Classic looks and is off by default. A surface reads the same with glass off.
+
+- **Blur is spent once per place.** A surface blurs only if something moves behind it or it floats. At most six
+  blurred layers on a screen, none inside another, never a control, never a dim. Under an open dialog the page
+  stops blurring. Over still ground a card is tint and light alone.
+- **Three tiers:** `--glass-filter` (panes), `--bar-blur` with `--bar-ground` (bars over a scroller, a floor under
+  the dials, `glass-bars-lazy.css`), `--glass-filter-float` (menus, popovers, windows). No hand-written copy.
+- **Four kinds, one material** (`glass-material-lazy.css`, `--pane-fill`, `--glass-rim`), told apart with the labels
+  hidden: Thick (milky, tinted by the accent, light pooled along the top, a shaded lower edge), Frosted (widest
+  blur, grain, matt rim), Light (thin, saturated behind, bright hairline), Clear (no frost, a lens rim, words on a
+  faint plate). The dials scale a kind; `data-glass-kind` is the nearest one to them (`glass-material.js`).
+- A card that holds a sticky bar keeps its own glass on `::before`, since a blur inside a blurred box smears
+  nothing. A dock at the top of a card is that card's head, never a box in it.
 
 ## Focus and hover
 
