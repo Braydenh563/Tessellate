@@ -60,7 +60,7 @@ def _base() -> str:
 
 def _pictures() -> str:
     return "\n".join([
-        _grab("dashboard-cards.js", r"^const FIRST_MD_IMAGE = .*?;$"),
+        _grab("dashboard-cards.js", r"^firstNoteImage\.mark = .*?;$"),
         _fn("dashboard-cards.js", "firstNoteImage"),
         _fn("dashboard-cards.js", "noteRowImage"),
         _fn("dashboard-cards.js", "noteThumb"),
@@ -135,7 +135,7 @@ def test_a_found_row_with_no_words_says_what_it_holds():
 
 
 def _widget(entry: dict) -> dict:
-    script = _base() + _pictures() + _fn("dashboard-cards.js", "noteRowFile") + _grab("dashboard-cards.js", r"^const noteRowHeld = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
+    script = _base() + _pictures() + _fn("dashboard-cards.js", "noteRowFile") + _grab("dashboard-cards.js", r"^noteSays\.held = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
 const renderInlineMarkdown = (into, text) => (into.textContent = text), safeMdSlice = (text) => ({{ text, truncated: false }});
 const fileChip = (name) => {{ const chip = el("chip"); chip.textContent = name; return chip; }};
 const dashActionRow = () => {{}}, openEntry = () => {{}}, flashEntry = () => {{}};

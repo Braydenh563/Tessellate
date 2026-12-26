@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import chat_directives, help_chat
+from tessellate.ai import chat_directives, help_chat, meaning
 from tessellate.ai.provider import ProviderError
 from tessellate.api import chat_held, onebox_guide, typed_line
 from tessellate.api.chat_agent import stop_when_gone
@@ -72,10 +72,10 @@ _TOPICS_CACHE_MAX = 8
 
 
 def _said_once(topic: dict) -> str:
-    """A topic's keywords with each word once, and none its title has: "companion" stood 45 times in one entry. The
-    search matches words of the title and the keywords together, so none is lost, and the index is a tenth smaller."""
-    titled = set(topic["title"].lower().split())
-    return " ".join(word for word in dict.fromkeys(topic["find"].split()) if word not in titled)
+    """A topic's keywords with each word once, without its title's and those that name nothing ("the"): "companion"
+    stood 45 times in one entry. The search matches words of the title and the keywords together, so none is lost."""
+    said = set(topic["title"].lower().split()) | meaning.FILLER
+    return " ".join(word for word in dict.fromkeys(word.strip("(),") for word in topic["find"].split()) if word and word not in said)
 
 
 def _slim(topic: dict) -> dict:

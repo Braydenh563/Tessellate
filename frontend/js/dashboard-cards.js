@@ -98,9 +98,9 @@ function dashDayBars(rows, one, says) {
 // swaps every image for its alt text, right for a label-sized chip, but a
 // dashboard row has room for the real picture, so this widget-only path
 // pulls the first one out for a thumbnail instead.
-const FIRST_MD_IMAGE = /!\[([^\]\n]{0,200})\]\(([^)\s\n]{1,500})(?:\s[^)\n]{0,300})?\)/;
+firstNoteImage.mark = /!\[([^\]\n]{0,200})\]\(([^)\s\n]{1,500})(?:\s[^)\n]{0,300})?\)/;
 function firstNoteImage(content) {
-  const m = FIRST_MD_IMAGE.exec(content || "");
+  const m = firstNoteImage.mark.exec(content || "");
   if (!m) return null;
   const [, alt, url] = m;
   return isRenderableUrl(url) ? { alt: alt.split("|")[0], url } : null;
@@ -164,7 +164,7 @@ function noteSays(content, title) {
 }
 
 //: What a row of a note with no words of its own says it holds, unless its file chip already does.
-const noteRowHeld = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
+noteSays.held = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
 
 function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
@@ -218,8 +218,8 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const flat = raw.replace(/^\s*(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+\.\s+)/gm, "").trim();
     const split = flat.indexOf("\n");
     const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
-      || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
-    const rest = noteRowHeld(entry, heading, file) || (split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim());
+      || ((firstNoteImage.mark.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
+    const rest = noteSays.held(entry, heading, file) || (split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim());
 
     if (heading) {
       const title = document.createElement("span");

@@ -88,8 +88,8 @@ const { boot } = require('./lib.js');
   await step('reminders: add one in plain words', async () => {
     await js(() => switchTab('reminders'));
     await wait(800);
-    await page.fill('#reminder-text', `Call the dentist ${stamp}`);
-    await page.click('#reminder-add');
+    await page.fill('#reminder-magic', `Call the dentist ${stamp} tomorrow at 9am`);
+    await page.click('#reminder-magic-add');
     await wait(1500);
     const all = await js(() => apiJson('/reminders'));
     const list = Array.isArray(all) ? all : all.reminders || [];

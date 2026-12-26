@@ -96,12 +96,14 @@
   //: printed twice otherwise (L-chat-959). Moved here whole from `finderRender` (search.js), which calls it.
   function snippetLine(hit) {
     let own = hit.snippet || "";
-    //: A one-line note is its own title: nothing is quoted again, nor the few letters a long title was cut at ("r).").
+    //: A long title cut inside a word leaves its last letters ("r)."), which quote nothing.
+    const cut = hit.title && own.startsWith(hit.title) && /^\S{1,11}$/.test(own.slice(hit.title.length));
+    //: A one-line note is its own title: nothing is quoted again.
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
     //: A note with no words of its own says what it holds (`holds`, on the list's row).
     const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
     if (held) own = held;
-    else if (!own || hit.snippet === hit.title || (own.length < 12 && own !== hit.snippet)) return null;
+    else if (!own || hit.snippet === hit.title || cut) return null;
     //: A table is on one line by now, which `previewBlocks` reads by the row: its cells, as every other preview has them.
     if (/\|\s*:?-{2,}:?\s*\|/.test(own)) own = own.replace(/\|\s*:?-{2,}:?\s*(?=\|)/g, "").split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ");
     const snippet = document.createElement("span");

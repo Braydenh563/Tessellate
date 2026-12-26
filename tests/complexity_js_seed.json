@@ -211,7 +211,7 @@
  "status-bar.js::refreshModelStatus#0": 26,
  "status-settings.js::renderSettings#0": 27,
  "status-tasks.js::noticeTaskTransitions#0": 33,
- "timeline.js::timelineRow#0": 31,
+ "timeline.js::timelineRow#0": 26,
  "type-focus.js::chatTypeTarget#0": 35,
  "update-dialogs.js::checkForUpdate#0": 29,
  "whiteboard-arrange.js::wbResizeOnce#0": 28,

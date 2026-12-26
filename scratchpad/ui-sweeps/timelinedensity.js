@@ -51,7 +51,7 @@ const SIZES = [25, 48, 75, 100, 150, 200, 300, 500, 800, 1200, 2000];
       height: Math.round(box.height),
       days: Object.keys(timelineDensity).length,
       total: Object.values(timelineDensity).reduce((s, n) => s + n, 0),
-      threshold: `${TIMELINE_SCRUBBER_MIN_SLOTS} slots, peak ${TIMELINE_SCRUBBER_MIN_PEAK}`,
+      threshold: "minSlots and minPeak in timeline-ticks.js",
       slots: TIMELINE_SCRUBBER_SLOTS,
       d: (path.getAttribute('d') || '').length,
     };

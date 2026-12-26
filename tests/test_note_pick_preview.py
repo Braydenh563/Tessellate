@@ -34,7 +34,7 @@ def _function(name: str, file: str) -> str:
 
 
 def _constant(name: str, file: str) -> str:
-    match = re.search(rf"^const {name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
+    match = re.search(rf"^(?:const )?{name} =(?:\s*\{{\n.*?^\}}|.*?);$", (JS_DIR / file).read_text(encoding="utf-8"), re.S | re.M)
     assert match, f"{name} is gone from {file}"
     return match.group(0)
 
@@ -115,7 +115,7 @@ def test_the_preview_file_rides_the_note_panels_bundle():
 def _thumb(entry: dict, fail: bool = False) -> dict:
     """Run noteThumb, the picker's and the peek's picture, with a fake DOM and api, as the picker draws an attached picture (L516)."""
     thumb = "\n".join(_function(name, "dashboard-cards.js") for name in ("firstNoteImage", "noteRowImage", "noteThumb"))
-    image = _constant("FIRST_MD_IMAGE", "dashboard-cards.js")
+    image = _constant(r"firstNoteImage\.mark", "dashboard-cards.js")
     loader = re.search(
         r"^async function attachmentObjectUrl\(.*?^\}", (JS_DIR / "lightbox.js").read_text(encoding="utf-8"), re.S | re.M
     ).group(0)
