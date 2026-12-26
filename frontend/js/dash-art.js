@@ -5,8 +5,8 @@
 //
 // The notebook as a night sky: a cluster for each category and a star for each of
 // its newest notes, bigger the more the note says. Point at a star for its name,
-// press it to open the note, press a category to look closer. Seeded from the real
-// note counts, so the same notebook always grows the same sky (until Regenerate).
+// press it to open the note, press a category to look closer. Placed by name and by
+// note, so a notebook keeps its sky as it grows (until Regenerate).
 // dash-art-sky.js places and paints it, dash-art-touch.js is the pointer and the keys.
 
 (() => {
@@ -86,12 +86,11 @@
     return (sector * 60 + 360) % 360;
   }
 
-  // A deterministic seed from the category names + counts: the sky is
-  // stable for a given notebook, and shifts only as the notebook changes.
+  // A deterministic seed from the category names: the far stars behind a notebook stay where they are as it grows.
   function artSeed(categories) {
     let seed = 1;
     for (const c of categories) {
-      seed = (seed * 31 + hueFor(c.name) + c.count) % 1_000_000;
+      seed = (seed * 31 + hueFor(c.name)) % 1_000_000;
     }
     return seed;
   }
@@ -620,8 +619,8 @@
       //: One seed, so the ground painted again for a print has the same dust.
       const compose = (scale) => {
         p.randomSeed(artSeed(groups) + artNonce * 997);
-        const next = artLayout(p, groups, width, height);
-        return { ...next, ground: artGround(p, next.clusters, width, height, washHue, dark, scale) };
+        const next = artLayout(groups, width, height, artNonce);
+        return { ...next, ground: artGround(p, next.clusters, { width, height, washHue, dark, scale, dusty: !view }) };
       };
       const arrange = () => {
         const next = compose(pixels);

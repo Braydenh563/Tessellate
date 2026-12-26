@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Constellation: each category is a figure of its own shape in its own place, which a new note no longer reshuffles; a brighter star is a newer note; a long name is never cut by the sky's edge, and a phone's sky has no empty row.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
