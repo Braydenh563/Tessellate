@@ -14,7 +14,7 @@ from xdist.scheduler import LoadScopeScheduling
 
 #: A fixture kept for the module, in a file that starts something.
 _KEPT = re.compile(r"scope=[\"']module[\"']")
-_STARTS = re.compile(r"\bsubprocess\.|_live_server")
+_STARTS = re.compile(r"\bsubprocess\.|\bbrowser_run\b|_live_server")
 
 
 @lru_cache(maxsize=None)

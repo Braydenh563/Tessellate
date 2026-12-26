@@ -26,6 +26,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
+
 ROOT = Path(__file__).resolve().parents[1]
 #: Width, height and the root font share (150% is the browser's own text size).
 SIZES = {"desktop": (1440, 900, ""), "narrow": (320, 640, ""), "large text": (390, 844, "150")}
@@ -57,7 +59,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         found = {}
         for name, (width, height, text) in SIZES.items():
             sized = {**node_env, "WIDTH": str(width), "HEIGHT": str(height), "TEXT": text}
-            run = subprocess.run(["node", str(ROOT / "tests" / "_activity_panel_live.js")], capture_output=True, text=True, env=sized, timeout=180)
+            run = browser_run(["node", str(ROOT / "tests" / "_activity_panel_live.js")], capture_output=True, text=True, env=sized, timeout=180)
             if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
                 pytest.skip("needs playwright and its browser")
             assert run.returncode == 0, f"{name}: {run.stderr[-2000:]}"

@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 from datetime import datetime
 from pathlib import Path
-from tests._js_scope import unwrapped
 
 import pytest
+
+from tests._browsers import browser_run
+from tests._js_scope import unwrapped
 
 TURN = {"question": "what is in my notes?", "answer": "Not much yet."}
 
@@ -91,7 +92,7 @@ def _labels(pairs: list[tuple[str, str]]) -> list[str]:
         + f"\nconst pairs = {json.dumps(pairs)};\n"
         + "console.log(JSON.stringify(pairs.map(([at, now]) => chatTimeLabel(at, new Date(now))?.text ?? null)));"
     )
-    out = subprocess.run(
+    out = browser_run(
         ["node", "-e", script], capture_output=True, text=True, check=True,
         env={"TZ": "UTC", "LC_ALL": "en_GB.UTF-8", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin"},
     ).stdout
@@ -157,7 +158,7 @@ const {{ chromium }} = require('playwright');
 """
     path = tmp_path / "t.js"
     path.write_text(script, encoding="utf-8")
-    run = subprocess.run(
+    run = browser_run(
         ["node", str(path)], capture_output=True, text=True,
         env={"NODE_PATH": "/opt/node22/lib/node_modules", "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin", "HOME": str(tmp_path)},
     )
