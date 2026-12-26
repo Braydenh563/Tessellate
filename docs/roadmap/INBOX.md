@@ -35,6 +35,8 @@ with its owner named in the entry.
 
 ## Open items
 
+1998. **"Until March" on a repeat (w-tasklines-1226, L-general-6351).** Kept as stopping before 1 March ("through March" and
+    "the end of March" take March in), and said back as the date. Recommendation, taken: keep; the owner may say otherwise.
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design

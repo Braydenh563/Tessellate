@@ -8,6 +8,7 @@ sentence with `recognise.recognise` and resolves its day with
 from __future__ import annotations
 
 import re
+from calendar import monthrange
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import (
@@ -20,6 +21,7 @@ from tessellate.ai.recognise import (
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
+from tessellate.ai.repeat_exceptions import UNKNOWN, WHICH_COUNTRY, left_out, with_parts
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
@@ -43,7 +45,8 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
     r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?"
+    r"(?:;BYMONTH=\d{1,2}(?:,\d{1,2}){0,10})?(?:;BYSETPOS=(?:-1|1))?(?:;HOLIDAYS=[A-Z]{2}(?:-[A-Z0-9]{1,6})?)?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -69,6 +72,18 @@ def kept_repeat(said: str) -> str:
     return word.lower() if word.lower() in _STORED_REPEATS.values() else word if STORED_RULE.fullmatch(word) else "none"
 
 
+def _month_end(month: int, part: str, year: int, first: date) -> date:
+    """The last day of a repeat first due on `first` that stops at this part of a month; with no year, the next one."""
+    def of(y: int) -> date:
+        if part == "start":
+            return date(y, month, 1) - timedelta(days=1)
+        return date(y, month, 15 if part == "middle" else monthrange(y, month)[1])
+
+    if year:
+        return of(year)
+    return next(d for d in (of(first.year), of(first.year + 1), of(first.year + 2)) if d >= first)
+
+
 def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | None:
     """The last day of a repeat first due at `first` that these words end, or None when they cannot be kept."""
     if (end := end_said(limit)) is None:
@@ -83,6 +98,9 @@ def _last_day(limit: str, rule: str, first: datetime, now: datetime) -> date | N
         for _ in range(said - 1):
             at = next_occurrence(rule, at, first.day)
         return at.date()
+    if kind == "month":
+        last = _month_end(*said, first.date())
+        return last if last >= first.date() else None
     day = next((s.value for s in recognise(said, now=now, tense="future") if s.kind == "date" and s.rank == 0), None)
     if day is None:
         return None
@@ -94,11 +112,16 @@ def _with_its_end(text: str, limit: str, now: datetime, **how) -> dict | None:  
     """The reading of a sentence whose repeat ends ("every friday for 4 weeks"): read without those words, then kept as
     the rule's UNTIL. None when the end cannot be kept, and it is asked."""
     parsed = parse_reminder_text(" ".join(text.replace(limit, " ", 1).split()), now, **how)
-    if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")) or "UNTIL=" in rule:
-        return None
-    if (last := _last_day(limit, rule, parsed["due_at"], now)) is None:
+    if not parsed or parsed.get("ask") or parsed.get("confirm") or not (rule := parsed.get("recurring")):
         return None
     full = next((k for k, v in _STORED_REPEATS.items() if v == rule), rule)
+    if extra := left_out(limit, how.get("locale")):
+        if extra.get("HOLIDAYS") == UNKNOWN:
+            return {**parsed, "due_at": None, "recurring": "none", "ask": WHICH_COUNTRY}
+        kept = with_parts(full, extra)
+        return {**parsed, "recurring": kept, "due_at": on_its_repeat(kept, parsed["due_at"])}
+    if "UNTIL=" in full or (last := _last_day(limit, rule, parsed["due_at"], now)) is None:
+        return None
     return {**parsed, "recurring": f"{full};UNTIL={last:%Y%m%d}"}
 
 
@@ -121,7 +144,7 @@ def on_its_repeat(rule: str, due: datetime) -> datetime:
     parts = _rule_parts(rule)
     if _day_fits(due.date(), parts):
         return due
-    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY") if k in parts)
+    at = f"FREQ={parts['FREQ']}" + "".join(f";{k}={parts[k]}" for k in ("BYDAY", "BYMONTHDAY", "BYMONTH", "BYSETPOS", "HOLIDAYS") if k in parts)
     return first_of(f"{at};BYHOUR={due.hour};BYMINUTE={due.minute}", due) or due
 
 
@@ -362,6 +385,14 @@ def _ended(said: str, text: str, repeat: Span | None, now: datetime, **how) -> d
     return _with_its_end(said, limit, now, **how) if limit else None
 
 
+def _answered_early(said: str, text: str, spans: list, repeat, now: datetime, tense: str, **how) -> dict | None:
+    """The answer settled before a time is read: whose holidays is asked, or a repeat's end."""
+    if repeat is not None and f"HOLIDAYS={UNKNOWN}" in repeat.value:
+        rest, priority = _reminder_words(text, spans)
+        return {"text": (rest[0].upper() + rest[1:])[:500], "due_at": None, "priority": priority, "source": "rule", "ask": WHICH_COUNTRY}
+    return _ended(said, text, repeat, now, **how) if tense == "future" else None
+
+
 def parse_reminder_text(
     text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future"
 ) -> dict | None:
@@ -381,8 +412,8 @@ def parse_reminder_text(
     read = spans
     due_text, spans = _due_words(text, spans) if tense == "future" else (text, spans)
     repeat = _its_repeat(spans)
-    if tense == "future" and (ended := _ended(said, text, repeat, now, locale=locale, known=known)):
-        return ended
+    if early := _answered_early(said, text, spans, repeat, now, tense, locale=locale, known=known):
+        return early
     at = _reminder_instant(due_text, now, locale, tense, spans, repeat)
     ask = (_not_understood(said, text, read, repeat, now) or _what_to_ask(text, spans, repeat, at, now)) if tense == "future" else ""
     if at is None and not ask:

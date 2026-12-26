@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 
-from tessellate.ai import event_times
+from tessellate.ai import event_times, recognise_reminders
 from tessellate.api.downloads import attachment_headers
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
@@ -80,7 +80,38 @@ ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 def calendar_rule(rule: str) -> str:
     """A stored rule as a calendar takes it: its last day as a moment, the kind of value the event's start is."""
-    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z", rule)
+    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z", re.sub(r";HOLIDAYS=[^;]*", "", rule))
+
+
+#: How far ahead the holidays a repeat passes over are written into the file, for a repeat with no last day.
+_HOLIDAY_YEARS = 3
+
+
+def holiday_dates(reminder) -> list[str]:
+    """`EXDATE` for the turns a public holiday takes out, `RDATE` for the working day that stands in: RRULE has no
+    word for a holiday. Each is the start's own UTC clock on that turn's date, the instant a calendar works out."""
+    rule = reminder.recurring
+    if ";HOLIDAYS=" not in rule:
+        return []
+    start = clock.aware_utc(reminder.due_at).astimezone(timezone.utc)
+    first = loaded_users_clock(reminder.due_at).replace(tzinfo=None)
+    last = first.replace(year=first.year + _HOLIDAY_YEARS, day=min(first.day, 28))
+
+    def turns(said: str) -> set:
+        days, at = set(), first
+        while True:
+            at = recognise_reminders.next_occurrence(said, at, reminder.repeat_day or first.day)
+            if at > last or recognise_reminders.past_end(said, at.date()):
+                return days
+            days.add(at.date())
+
+    kept, raw = turns(rule), turns(re.sub(r";HOLIDAYS=[^;]*", "", rule))
+    shift = start.date() - first.date()
+    return [
+        f"{name}:{','.join(f'{day + shift:%Y%m%d}T{start:%H%M%S}Z' for day in sorted(days))}"
+        for name, days in (("EXDATE", raw - kept), ("RDATE", kept - raw))
+        if days
+    ]
 
 
 def ics_text(value: str) -> str:
@@ -142,6 +173,7 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
         lines.append(f"RRULE:FREQ={rule}")
     elif reminder.recurring.startswith("FREQ="):
         lines.append(f"RRULE:{calendar_rule(reminder.recurring)}")
+        lines += holiday_dates(reminder)
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [

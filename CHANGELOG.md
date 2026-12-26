@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: a repeat can leave days out ("not in August", "except bank holidays", "the last working day of the month") or end at a month ("until March" stops before it); it is said in words, rolled on past those days and written into the calendar file (BYMONTH, BYSETPOS, EXDATE and RDATE). The country comes from your region, and is asked when there is none.
 - Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.

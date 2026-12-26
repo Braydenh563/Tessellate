@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import functools
 import re
-from dataclasses import dataclass, field
+from dataclasses import replace, dataclass, field
 from datetime import date, datetime
 
 from tessellate.ai import act_registry, event_span
@@ -33,6 +33,7 @@ from tessellate.core.request_words import PLACES
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
 from tessellate.core import text_memo
+from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 
 #: The bands of decision 48, highest first: a reading is in the first band
@@ -185,13 +186,25 @@ def _reminder_slots(text: str, spans: list, now: datetime, locale: str | None, k
         return {"text": rec.strip_lead(text.strip()) or text.strip(), "due_at": None}, used
     slots = {"text": parsed["text"], "due_at": parsed["due_at"], "priority": parsed["priority"]}
     slots.update({k: parsed[k] for k in ("ask", "confirm") if k in parsed})
-    if "UNTIL=" in parsed.get("recurring", ""):
-        slots["recurring"] = parsed["recurring"]  # a repeat that ends: the span alone says no end
+    if parsed.get("recurring"):
+        slots["recurring"] = parsed["recurring"]  # an end or a day left out: the span alone says neither
+        _say_the_whole_repeat(spans, parsed["recurring"])
     if tense == "future" and "ask" in parsed and (both := recognise_reminders.both_reminders(text, now, locale)):
         #: Two questions, one answer: a field that can save both says so, any other asks for them one at a time.
         slots["both"] = f"{recognise_reminders.two_said(both)} Add again to save both."
         slots["ask"] = f"{recognise_reminders.two_said(both)} Add them one at a time."
     return slots, used
+
+
+def _say_the_whole_repeat(spans: list, rule: str) -> None:
+    """A repeat's chip says the days it leaves out and where it ends, not only the words that started it."""
+    if any(part in rule for part in ("BYMONTH=", "BYSETPOS=", "HOLIDAYS=", "UNTIL=")):
+        for at, span in enumerate(spans):
+            if span.kind == "recurrence":
+                bare = ";".join(p for p in rule.split(";") if not p.startswith(("BYMONTH=", "HOLIDAYS=", "UNTIL=")))
+                whole = rule_words(rule)
+                said = whole if "BYSETPOS=" in rule else span.read_as + whole.removeprefix(rule_words(bare))
+                spans[at] = replace(span, read_as=said)
 
 
 def _repeat_slots(slots: dict, spans: list) -> None:

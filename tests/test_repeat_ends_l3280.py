@@ -24,9 +24,9 @@ def test_an_end_is_kept(said, rule):
     assert not {"until", "times", "for"} & set(read["text"].lower().split())
 
 @pytest.mark.parametrize("said", [
-    "take bins out weekly until march",
+    "take bins out weekly until summer",
     "take pills every day for a few days",
-    "take bins out every friday except bank holidays",
+    "take bins out every friday except school holidays",
     "standup every weekday until 1 march except 25 december",
 ])
 def test_what_cannot_be_kept_is_still_asked(said):
