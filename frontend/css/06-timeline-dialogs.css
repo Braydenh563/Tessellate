@@ -652,7 +652,7 @@
 /* Which way round it is, drawn from the `aria-sort` the head already carries,
    so the mark and the announcement can never disagree. */
 .timeline-table th[aria-sort="ascending"] .timeline-sort::after {
-  content: "\e08e"; /* ph-arrow-up */
+  content: "\e08e"; content: "\e08e" / ""; /* ph-arrow-up */
   margin-left: .35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -660,7 +660,7 @@
   line-height: 1;
 }
 .timeline-table th[aria-sort="descending"] .timeline-sort::after {
-  content: "\e03e"; /* ph-arrow-down */
+  content: "\e03e"; content: "\e03e" / ""; /* ph-arrow-down */
   margin-left: .35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;

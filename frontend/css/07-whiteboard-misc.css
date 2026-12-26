@@ -948,7 +948,7 @@ textarea.drag-over {
   color: var(--warn);
 }
 .plan-step-retrying::after {
-  content: "\e094"; /* ph-arrows-clockwise */
+  content: "\e094"; content: "\e094" / ""; /* ph-arrows-clockwise */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -965,7 +965,7 @@ textarea.drag-over {
   color: var(--warn);
 }
 .plan-step-replanned::after {
-  content: "\e3b4"; /* ph-pencil-simple */
+  content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -980,7 +980,7 @@ textarea.drag-over {
   color: var(--muted);
 }
 .plan-step-paging::after {
-  content: "\e05c"; /* ph-arrow-line-down */
+  content: "\e05c"; content: "\e05c" / ""; /* ph-arrow-line-down */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -11403,7 +11403,7 @@ h3.wb-sidebar-title {
 .doc-dock-menu-list .doc-dock-menu-item[aria-pressed="true"]::after,
 .doc-dock-menu-list .doc-dock-menu-item.active::after,
 .doc-dock-menu-list .doc-dock-menu-item.is-on::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
