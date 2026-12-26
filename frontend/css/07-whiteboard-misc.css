@@ -16128,8 +16128,9 @@ header#top-bar[data-scrolled="1"],
     align-items: center;
   }
   /* Every child, not a list of ids: the editor wraps the textarea in
-     `.gutter-wrap`, which a list missed (the box came out 260px wide). */
-  .note-composer:has(> .note-toolbar.is-collapsed) > * {
+     `.gutter-wrap`, which a list missed (the box came out 260px wide).
+     It says nothing while the strip is open: the composer is no grid then. */
+  .note-composer > * {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
