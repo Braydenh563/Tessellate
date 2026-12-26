@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Screen readers: an unnamed chat's title is no longer announced the same as the New chat button.
 - Live captions keep up with a slow helper and no longer lose the last words at Stop.
 - Meeting recordings made in Firefox are kept; a browser that cannot record says so.
 - Screen readers: task boxes are named by their task, icons no longer add stray characters to names, phone sheets announce one dialog, and a composed answer no longer says a model is writing.

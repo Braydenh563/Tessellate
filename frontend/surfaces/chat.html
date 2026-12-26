@@ -90,8 +90,9 @@
   recognise this thread, while you are looking at it. Still a
   heading, with a real button inside it (a heading may not
   take `role="button"`), so it is read as something to press. -->
-              <h2 class="chat-title-line"><button type="button" id="chat-title" class="chat-title"
-                title="Click to rename this conversation">New chat</button></h2>
+              <h2 class="chat-title-line" aria-labelledby="chat-title"><button type="button" id="chat-title" class="chat-title"
+                aria-labelledby="chat-title chat-title-hint" title="Click to rename this conversation">New chat</button></h2>
+              <span id="chat-title-hint" hidden>(rename)</span>
               <span class="chat-subline">
                 <!-- A button, not a `<span>`. Its own tooltip already read
   "change it in Settings -> Models", so the app knew this is
