@@ -57,7 +57,7 @@ def test_an_age_every_card_shares_is_not_drawn() -> None:
     helper = re.search(r"\nrowActions\.sameOnEvery = .*?\n\};", _js("sheets-selects.js"), re.S)
     assert helper and '"data-same-fact"' in helper.group(0) and "words.length > 2" in helper.group(0)
     css = _css_all()
-    rule = re.search(r"\n\[data-same-fact\] :is\(([^{]*)\) \{\s*display: none;", css)
+    rule = re.search(r"\n(\[data-same-fact\] [^{}]*)\{\s*display: none;", css)
     assert rule
     for name, what in (("library-render.js", ".library-card-when"), ("library-docs-images.js", ".doc-list-when"), ("library.js", ".library-image-age")):
-        assert "rowActions.sameOnEvery(" in _js(name) and what in rule.group(1), name
+        assert "rowActions.sameOnEvery(" in _js(name) and f"[data-same-fact] {what}" in rule.group(1), name

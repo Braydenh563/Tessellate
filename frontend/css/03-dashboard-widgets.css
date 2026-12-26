@@ -2428,7 +2428,6 @@ button.chat-trail-link {
   .ai-offline-note > .icon-only {
     grid-area: 1 / 3 / 3 / 4;
     align-self: start;
-    margin-block: calc(-1 * var(--space-1));
   }
 
   /* With the keyboard up the composer is what matters: the line steps aside

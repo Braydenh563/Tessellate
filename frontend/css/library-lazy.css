@@ -9033,6 +9033,12 @@ Every other embed in this editor draws an *object* through the renderer
   margin-block: calc(-1 * var(--space-2));
   margin-inline-end: calc(-1 * var(--space-2));
 }
+/* A finger's 44px ⋯ hangs half as far, so it stays a step clear of the description (gaps.js at 390: 2.6px). */
+@media (max-width: 599.98px) {
+  .skill-card-more {
+    margin-block: calc(-1 * var(--space-1));
+  }
+}
 .skill-card-quick {
   flex: 0 0 auto;
   margin-block: calc(-1 * var(--space-2));
@@ -18815,6 +18821,10 @@ button.library-image-text:is(:hover, :focus-visible) {
 }
 
 /* A fact the same on every row is not drawn (`rowActions.sameOnEvery`, sheets-selects.js; DESIGN.md, "At rest"). */
-[data-same-fact] :is(.library-card-when, .doc-list-when, .library-file-when, .library-image-age, .library-image-age + .library-file-meta-sep) {
+[data-same-fact] .library-card-when,
+[data-same-fact] .doc-list-when,
+[data-same-fact] .library-file-when,
+[data-same-fact] .library-image-age,
+[data-same-fact] .library-image-age + .library-file-meta-sep {
   display: none;
 }
