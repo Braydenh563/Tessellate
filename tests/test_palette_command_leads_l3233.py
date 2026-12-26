@@ -18,16 +18,16 @@ from tests._app_js import frontend_text
 PALETTE = frontend_text("app-palette.js")
 
 
-def _tail(typed: str, commands: list[dict]) -> list[str]:
+def _tail(typed: str, commands: list[dict], act: dict | None = None, worked: list[dict] | None = None) -> list[str]:
     if shutil.which("node") is None:
         pytest.skip("node is not installed")
     at = PALETTE.index("const noteRows = paletteObjectRows(typed);")
     body = PALETTE[at : PALETTE.index("\n}\n", at)]
     script = f"""
-const typed = {json.dumps(typed)}, lowered = typed.toLowerCase(), commands = {json.dumps(commands)}, act = null;
+const typed = {json.dumps(typed)}, lowered = typed.toLowerCase(), commands = {json.dumps(commands)}, act = {json.dumps(act)};
 const handoff = {{ label: "Search everything" }};
 const paletteObjectRows = () => [{{ label: "the note" }}];
-const utilityPaletteRows = () => [];
+const utilityPaletteRows = () => {json.dumps(worked or [])};
 const paletteName = (row) => row.label;
 console.log(JSON.stringify((() => {{ {body} }})().map((row) => row.label)));
 """
