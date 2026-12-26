@@ -853,7 +853,8 @@
     if (!s.nodes?.length || !LOOK[kind] || !GC.s.gcTokens) return null;
     const held = { nodes: s.nodes, edges: s.edges, dims: s.dims, solid: s.solid, paint };
     const base = held.solid?.base;
-    const copies = new Map(held.nodes.map((n, i) => [n.id, { ...n, r: base?.[i] ?? n.r ?? 5 }]));
+    const fine = held.nodes.length > 200 ? 0.5 : 0.75; // a picture this small has less room for a dot
+    const copies = new Map(held.nodes.map((n, i) => [n.id, { ...n, r: (base?.[i] ?? n.r ?? 5) * fine }]));
     const edges = held.edges.map((e) => ({ source: copies.get(e.source.id ?? e.source), target: copies.get(e.target.id ?? e.target) })).filter((e) => e.source && e.target);
     const near = new Map([...s.adj].map(([id, links]) => [id, new Set(links.keys())]));
     const info = { near, degree: new Map([...near].map(([id, set]) => [id, set.size])) };
