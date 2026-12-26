@@ -22,6 +22,7 @@ import pytest
 from tessellate.core import desk_companion as dc
 from tessellate.core.overlay import engine as eng
 from tests._app_js import frontend_text
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 MINUTES = 3
@@ -46,7 +47,7 @@ def rested(tmp_path_factory: pytest.TempPathFactory) -> dict:
             except OSError:
                 time.sleep(0.5)
         run_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data), "MINUTES": str(MINUTES)}
-        run = subprocess.run(["node", str(ROOT / "tests" / "_companion_rest.js")], env=run_env, capture_output=True, text=True, timeout=240)
+        run = browser_run(["node", str(ROOT / "tests" / "_companion_rest.js")], env=run_env, capture_output=True, text=True, timeout=240)
     finally:
         server.terminate()
         server.wait(timeout=20)

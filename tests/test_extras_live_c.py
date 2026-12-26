@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -51,7 +52,7 @@ def scenario(tmp_path_factory: pytest.TempPathFactory):
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
         def run(name: str, **extra: str) -> dict:
-            got = subprocess.run(
+            got = browser_run(
                 ["node", str(ROOT / "tests" / "_lane_c_live.js")], capture_output=True, text=True,
                 env={**node_env, "SCENARIO": name, **extra}, timeout=240,
             )

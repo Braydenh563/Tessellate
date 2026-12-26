@@ -20,6 +20,7 @@ from pathlib import Path
 import pytest
 
 from tests._app_js import frontend_text
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,7 +44,7 @@ def faces(tmp_path_factory: pytest.TempPathFactory) -> dict:
             except OSError:
                 time.sleep(0.5)
         run_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
-        run = subprocess.run(["node", str(ROOT / "tests" / "_face_pictures.js")], env=run_env, capture_output=True, text=True, timeout=120)
+        run = browser_run(["node", str(ROOT / "tests" / "_face_pictures.js")], env=run_env, capture_output=True, text=True, timeout=120)
     finally:
         server.terminate()
         server.wait(timeout=20)

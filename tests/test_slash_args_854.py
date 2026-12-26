@@ -20,6 +20,7 @@ import pytest
 
 from tessellate.ai import slash, slash_args
 from tessellate.entry import manager
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -80,7 +81,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run([NODE, str(ROOT / "tests" / "_slash_args_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
+        run = browser_run([NODE, str(ROOT / "tests" / "_slash_args_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, run.stderr[-2000:]

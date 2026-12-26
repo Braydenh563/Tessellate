@@ -19,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -52,15 +53,15 @@ def live(tmp_path_factory: pytest.TempPathFactory):
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "SWEEPS": str(ROOT / "scratchpad" / "ui-sweeps"), "SCRATCH": str(data)}
         node_env.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_companion_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
+        run = browser_run(["node", str(ROOT / "tests" / "_companion_live.js")], capture_output=True, text=True, env=node_env, timeout=240)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, run.stderr[-2000:]
         result = json.loads(run.stdout.strip().splitlines()[-1])
-        calm = subprocess.run(["node", str(ROOT / "tests" / "_companion_calm.js")], capture_output=True, text=True, env=node_env, timeout=120)
+        calm = browser_run(["node", str(ROOT / "tests" / "_companion_calm.js")], capture_output=True, text=True, env=node_env, timeout=120)
         assert calm.returncode == 0, calm.stderr[-2000:]
         result["calm"] = json.loads(calm.stdout.strip().splitlines()[-1])
-        desk = subprocess.run(["node", str(ROOT / "tests" / "_companion_desk.js")], capture_output=True, text=True, env=node_env, timeout=120)
+        desk = browser_run(["node", str(ROOT / "tests" / "_companion_desk.js")], capture_output=True, text=True, env=node_env, timeout=120)
         assert desk.returncode == 0, desk.stderr[-2000:]
         result["desk"] = json.loads(desk.stdout.strip().splitlines()[-1])
         return result

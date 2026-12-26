@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
@@ -43,7 +44,7 @@ def test_keys_on_the_lock_screen_land_in_the_password_field(tmp_path) -> None:
             pytest.skip("the server did not come up")
         node_env = {**env, "BASE": f"http://127.0.0.1:{port}", "PLAYWRIGHT_BROWSERS_PATH": env.get("PLAYWRIGHT_BROWSERS_PATH", "/opt/pw-browsers")}
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
-        run = subprocess.run(["node", str(ROOT / "tests" / "_lock_type_anywhere.js")], capture_output=True, text=True, env=node_env, timeout=120)
+        run = browser_run(["node", str(ROOT / "tests" / "_lock_type_anywhere.js")], capture_output=True, text=True, env=node_env, timeout=120)
         if "Executable doesn't exist" in run.stderr or "Cannot find module" in run.stderr:
             pytest.skip("needs playwright and its browser")
         assert run.returncode == 0, run.stderr[-2000:]

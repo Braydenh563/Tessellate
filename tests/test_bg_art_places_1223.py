@@ -16,6 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 QUIET = ("turning", "moon", "faces", "leaf", "windows", "year")
@@ -50,7 +51,7 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
         def run(part: str) -> subprocess.CompletedProcess:
-            return subprocess.run(["node", str(ROOT / "tests" / "_bg_art_places_live.js")], capture_output=True, text=True, env={**node_env, "PART": part}, timeout=240)
+            return browser_run(["node", str(ROOT / "tests" / "_bg_art_places_live.js")], capture_output=True, text=True, env={**node_env, "PART": part}, timeout=240)
 
         found: dict = {"errors": []}
         with ThreadPoolExecutor(3) as pool:
@@ -198,7 +199,7 @@ def test_reset_and_undo_and_the_way_to_the_screensaver_and_back(live: dict) -> N
 def test_the_koi_use_the_whole_pond() -> None:
     """Two thirds of them stayed in the middle sixth of it (owner, 2026-12-24): an even share there is 17 in a hundred."""
     script = [shutil.which("node"), str(ROOT / "tests" / "_koi_spread.js"), str(ROOT / "frontend" / "js" / "screensaver-pond.js")]
-    for pond in json.loads(subprocess.run(script, capture_output=True, text=True, check=True, timeout=120).stdout):
+    for pond in json.loads(browser_run(script, capture_output=True, text=True, check=True, timeout=120).stdout):
         columns = [sum(pond["grid"][i::6]) for i in range(6)]
         assert pond["middle"] < 0.36 and min(columns[0], columns[5]) > 4, pond
         #: Still at home, still slow to turn, and the time's corner still all but clear.
