@@ -200,15 +200,18 @@ def test_the_editor_offers_the_no_model_edits_with_undo_l162():
     assert '"Advanced", "Edit", "AI"' in js
 
 
-def test_l165_rating_gold_set_and_gallery(client):
-    """B40: a rating lands in the local gold file, undo removes it, the gallery lists the week."""
+def test_l165_rating_gold_set(client):
+    """B40: a rating lands in the local gold file and undo removes it. The gallery route that read it back had no screen
+    and was taken out (L-general-8604)."""
+    from tessellate.api import routes_read
+
     first = client.post("/read/rate", json={"question": "When is rent due?", "answer": "On the 1st.", "good": True}).json()
     client.post("/read/rate", json={"question": "Who is Sam?", "answer": "Unknown.", "good": False})
-    gallery = client.get("/read/gallery").json()
-    assert gallery["count"] == 2
-    assert "## Good: When is rent due?" in gallery["text"] and "## Not good: Who is Sam?" in gallery["text"]
+    path = routes_read._gold_path()
+    assert len(path.read_text(encoding="utf-8").splitlines()) == 2
     client.delete("/read/rate", params={"at": first["at"]})
-    assert client.get("/read/gallery").json()["count"] == 1
+    assert "Who is Sam?" in path.read_text(encoding="utf-8") and "rent" not in path.read_text(encoding="utf-8")
+    assert client.get("/read/gallery").status_code == 404
 
 
 def test_l165_menu_has_rating_items():
