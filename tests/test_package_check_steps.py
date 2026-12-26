@@ -133,10 +133,13 @@ def test_startup_time_gives_up_past_the_limit_and_the_summary_is_written(tmp_pat
     assert out.read_text(encoding="utf-8") == "Frozen Windows startup: 2.0 s to the first 200 from /health\n"
 
 
-def test_the_workflow_records_startup_with_no_failing_threshold():
+def test_the_workflow_records_startup_and_fails_past_ten_seconds():
+    """The step writes the time to the summary, and a start over 10 s fails the job after the app is stopped."""
     block = FLOW[FLOW.index("- name: Record the frozen app's startup time") :].split("- name:", 2)[1]
     assert "packaging/startup_time.py" in block and "GITHUB_STEP_SUMMARY" in block
-    assert "|| true" in block
+    assert "--max 10 || failed=1" in block
+    assert block.index("kill $pid") < block.index("exit ${failed:-0}")
+    assert "continue-on-error" not in block
 
 
 def test_startup_time_fails_past_the_threshold(monkeypatch):
