@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "How many meetings did I have this month" counts meetings by their own date, and "when is my next meeting tomorrow" is read (it counted notes written).
 - Statistics reads "overview of notes tagged running" and "what is in the running tag" as the notes of that tag.
 - A reminder on a private document is sealed with it: its words were stored readable and could be printed by Chat or Ask, and it could show on the lock screen.
 - A model that says overdue reminders are due today is no longer believed.

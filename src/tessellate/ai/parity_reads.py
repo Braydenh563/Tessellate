@@ -178,6 +178,6 @@ def answer(session: Session, question: str, *, model: bool = False) -> str | Non
     for pattern, reader, bare in _READERS:
         if (found := pattern.match(text)) and not (bare and model):
             return reader(session, found)
-    from tessellate.ai import meetings_about, meetings_ask, promises_ask
+    from tessellate.ai import meetings_about, meetings_ask, meetings_when, promises_ask
 
-    return promises_ask.answer(session, text) or meetings_ask.answer(session, text) or meetings_about.answer(session, text)
+    return promises_ask.answer(session, text) or meetings_when.answer(session, text) or meetings_ask.answer(session, text) or meetings_about.answer(session, text)
