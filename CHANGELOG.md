@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "give me an overview of my finances" is read as a question about finances; it was offered a nickname.
 - Help: "does chat work without a model?" is answered yes; it opened with No.
 - Remind me on a note, on a map node and on a chat answer writes the reminder in plain words, without the note's marks or its "Follow up" preview.
 - Chat: after a dated answer, "when does my passport expire" is said as "my passport expires", not "expire".

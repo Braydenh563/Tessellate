@@ -521,6 +521,8 @@ def subject_terms(question: str) -> list[str]:
     #: bare "the list is slow" reads to the parser as a list command.
     question = re.sub(r"^how come\b", "why", question, flags=re.I)
     question = re.sub(r"^(?:what time|how many (?:of my )?notes (?:mention|are about|about|on))\b", "", question, flags=re.I)
+    #: "Give me an overview of my finances" is about finances: "give" and "overview" are no words to miss (audit 1222).
+    question = re.sub(r"^(?:(?:please|can you|could you) )*(?:give me )?(?:a |an |the )?(?:quick |short |brief )?(?:overview|summary|rundown|recap) (?:of|on) ", "", question, flags=re.I)
     question = rec.without_windows(question)
     understood = query_understanding.understand(question)
     source = understood.subject or question
