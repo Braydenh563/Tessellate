@@ -3,7 +3,7 @@ other time (the owner, 2026-12-22, superseding CHAT_PLAN decision 43's "never fe
 
 - Nothing here runs at start, on a timer or from a read; the Offline lock refuses it.
 - The file is asked for with nothing about the notebook, and read with a size limit, a time limit and the
-  reader that refuses document types and entities (`wb_import._parse_xml_document`).
+  reader that refuses document types and entities (`core.safe_xml.parse_xml_document`).
 - Only currencies the app names, and numbers near what it holds, are taken. A file that is not the one expected
   changes nothing.
 - The rates go under the ones a person typed, which stay in use until the person drops them.
@@ -67,10 +67,10 @@ def _dated_table(raw: bytes) -> tuple[date, dict[str, float]]:
     """The file's one day, and its sane numbers, each per euro."""
     from fastapi import HTTPException
 
-    from tessellate.api.wb_import import _parse_xml_document
+    from tessellate.core.safe_xml import parse_xml_document
 
     try:
-        root = _parse_xml_document(raw.decode("utf-8"), "Exchange rates")
+        root = parse_xml_document(raw.decode("utf-8"), "Exchange rates")
         days = [cube for cube in root.iter() if str(cube.tag).endswith("}Cube") and cube.get("time") is not None]
         if len(days) != 1:
             raise Unavailable("changed")

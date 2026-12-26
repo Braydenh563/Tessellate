@@ -114,7 +114,7 @@ let captureTagSuggestSeq = 0; // invalidated on every keystroke, a slow reply
 //: cannot accumulate over a session of near-misses.
 //: The note limit, said before Save (L-ui-modernisation-331); on `captureNeedsWords` so the shared scope gains no name.
 captureNeedsWords.overLimit = (text, show = (m) => { $("save-status").textContent = m; $("save-status").classList.add("error"); }) => {
-  const over = text.length - 500000; // MAX_NOTE_CONTENT, api/schemas.py
+  const over = text.length - 500000; // MAX_NOTE_CONTENT, entry/schemas.py
   if (over > 0) show(`This note is ${over.toLocaleString()} characters over the 500,000 limit. Shorten it or split it in two.`);
   return over > 0;
 };

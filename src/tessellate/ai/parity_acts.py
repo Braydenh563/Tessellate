@@ -234,7 +234,7 @@ def replaced(old: str, text: str) -> str:
 
 
 def _edit_text(session: Session, parsed: dict, note_ids: list[int] | None, helpers: dict) -> dict:
-    from tessellate.api.edit_conflicts import content_hash  # lazy: `ai` sits below `api`
+    from tessellate.core.content_hash import content_hash
 
     entry, question = helpers["resolve_one"](session, parsed.get("about"), note_ids, bool(parsed.get("these")), parsed.get("note_id"))
     if entry is None:
@@ -259,7 +259,7 @@ def _edit_text(session: Session, parsed: dict, note_ids: list[int] | None, helpe
 
 def _find_replace(entry, parsed: dict, helpers: dict, skipped: list, title: str) -> dict:  # noqa: ANN001
     """One find-and-replace over the note's text: every place the words stand, the rest untouched (Undo restores the whole)."""
-    from tessellate.api.edit_conflicts import content_hash
+    from tessellate.core.content_hash import content_hash
 
     old, now, content, clip = parsed["find"], parsed["replace_with"], entry.content or "", helpers["clip"]
     pattern = re.compile(re.escape(old), 0 if old in content else re.I)

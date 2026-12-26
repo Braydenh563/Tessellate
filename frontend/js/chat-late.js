@@ -78,3 +78,7 @@ function showCompressReview(result, covered) {
   panel.conv = chatConv;
   box.focus();
 }
+
+function compressSizeText(n) {
+  return n < 1000 ? `${Math.round(n)} characters` : `${Math.round(n / 10) / 100}k characters`;
+}

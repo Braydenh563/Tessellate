@@ -1,7 +1,6 @@
 """The Guide's reference, the controls block's final entries.
 
-Moved out of `help_topics_core_tail.py` whole (a pure move, text and order
-unchanged); `TAIL_TOPICS` extends itself with `TAIL_LATE_TOPICS` at the end, so the
+`TAIL_TOPICS` extends itself with `TAIL_LATE_TOPICS` at the end, so the
 Guide's order is the one it always had. Data only: no behaviour.
 """
 

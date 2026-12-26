@@ -683,6 +683,13 @@ button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
   margin-inline-start: var(--space-1);
 }
 
+/* What a model's answer drew on (L-general-3110), after its name: whole, since it is the shorter of the two. */
+:is(.msg-role, .answer-head) > .reply-from {
+  flex: none;
+  margin-inline-start: var(--space-1);
+  text-transform: none;
+}
+
 /* The badge no model wrote is a button (INBOX 1344): it keeps the chip's
    look and opens its `data-help-for` popover. */
 button.reply-by {

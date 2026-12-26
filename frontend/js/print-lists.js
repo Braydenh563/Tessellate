@@ -76,14 +76,15 @@
     return table;
   }
 
-  //: A week or a day is a list, with every day in it.
+  //: A week or a day is a list, with every day in it; a year is the days that hold something.
   function dayList(period) {
     const parts = [];
     const name = new Intl.DateTimeFormat(undefined, LONG);
     for (const key of daysBetween(period.first, period.last)) {
       const day = period.days.get(key);
-      const rows = [...(day?.items || []), ...(day?.dots || [])];
+      const rows = [...(day?.page ? [day.page] : []), ...(day?.items || []), ...(day?.dots || [])];
       const holiday = period.holidays[key];
+      if (period.span === "year" && !rows.length) continue;
       if (period.first !== period.last) parts.push(el("h2", "", name.format(timelineCalDate(key))));
       if (holiday) parts.push(el("p", "", holiday));
       if (rows.length) {

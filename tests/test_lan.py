@@ -2252,6 +2252,24 @@ def _trust_phone(client) -> TestClient:
     )
 
 
+def test_this_computer_by_its_own_network_address_is_not_asked_to_allow_itself(trust_lan_app, monkeypatch):
+    """The owner, 2026-12-26: "it didnt accept my pin and now it is stuck not signing in": the notice with Allow is in
+    the window this computer was being kept out of. Its PIN stays for loopback, and the answer says so."""
+    here = _trust_phone(trust_lan_app)
+    monkeypatch.setattr(netbind, "lan_addresses", lambda include_v6=None: ["192.168.0.50"])
+    monkeypatch.setattr(routes_auth.pinstore, "is_set", lambda _data_dir: True)
+    refused = here.post("/auth/unlock", json={"password": "482915"})
+    assert refused.status_code == 401 and "Your PIN works" in refused.json()["detail"]
+    assert here.post("/auth/unlock", json={"password": PASSWORD}).status_code == 200
+    #: Passed on for somebody else, or from another address, it is a device like any other.
+    lent = here.post("/auth/unlock", json={"password": PASSWORD}, headers={"X-Forwarded-For": "192.168.0.50"})
+    assert lent.status_code != 200
+    monkeypatch.setattr(netbind, "lan_addresses", lambda include_v6=None: ["192.168.0.51"])
+    phone = _trust_phone(trust_lan_app)
+    assert phone.post("/auth/unlock", json={"password": PASSWORD}).json()["device_pending"] is True
+    assert "Your PIN works" not in phone.post("/auth/unlock", json={"password": "482915"}).json()["detail"]
+
+
 def test_a_new_device_waits_and_this_computer_allows_it(trust_lan_app, monkeypatch):
     here, phone = _trust_here(trust_lan_app), _trust_phone(trust_lan_app)
     refused = phone.post("/auth/unlock", json={"password": PASSWORD})

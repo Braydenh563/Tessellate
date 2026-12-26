@@ -446,8 +446,9 @@
   }
   //: The moon's seas as they lie on the face we see: across, down (shares of its radius), how wide and how dark.
   const SEAS = [[-0.28, -0.44, 0.27, 1], [0.18, -0.42, 0.17, 1], [0.34, -0.17, 0.2, 1], [0.64, -0.27, 0.11, 1], [0.56, 0.08, 0.15, 0.8], [0.4, 0.27, 0.1, 0.8], [-0.6, -0.14, 0.3, 0.8], [-0.5, 0.14, 0.23, 0.7], [-0.2, 0.34, 0.18, 0.8], [-0.45, 0.42, 0.11, 0.9], [0.02, -0.17, 0.11, 0.7], [-0.12, -0.72, 0.2, 0.55], [0.14, -0.7, 0.17, 0.5]];
-  //: The moon with its seas and craters, lit by `phase` (0 new, 0.5 full).
-  function moon(phase, r = 60) {
+  //: The whole face, seas and craters: some 700 shapes, the same at every phase, so the last size's is kept.
+  let faced = null;
+  function moonFace(r) {
     const { canvas, ctx } = cloth(r * 2.4, r * 2.4, 1.5);
     const roll = dice(31);
     ctx.translate(r * 1.2, r * 1.2);
@@ -483,6 +484,14 @@
     ctx.fillStyle = limb;
     ctx.globalCompositeOperation = "source-atop";
     ctx.fillRect(-r * 1.2, -r * 1.2, r * 2.4, r * 2.4);
+    return canvas;
+  }
+  //: The moon lit by `phase` (0 new, 0.5 full).
+  function moon(phase, r = 60) {
+    if (faced?.r !== r) faced = { r, canvas: moonFace(r) };
+    const { canvas, ctx } = cloth(r * 2.4, r * 2.4, 1.5);
+    ctx.drawImage(faced.canvas, 0, 0, faced.canvas.width / 1.5, faced.canvas.height / 1.5); // pixel for pixel
+    ctx.translate(r * 1.2, r * 1.2);
     ctx.globalCompositeOperation = "destination-in";
     const k = Math.cos(phase * TAU);
     const side = phase < 0.5 ? 1 : -1;

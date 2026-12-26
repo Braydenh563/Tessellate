@@ -1,5 +1,5 @@
 // Drives lib/client.js and extension.js under plain node for
-// tests/test_vscode_extension.py. Reads one JSON job from argv:
+// tests/test_vscode_extension_routes.py. Reads one JSON job from argv:
 //   {"mode": "request", ...}  print the request the client would send
 //   {"mode": "reply", ...}    feed a recorded reply through the client
 //   {"mode": "activate"}      activate extension.js against a stub vscode

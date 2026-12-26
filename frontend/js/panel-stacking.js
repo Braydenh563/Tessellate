@@ -1,5 +1,5 @@
 // panel-stacking.js: whether one panel draws above another, from the real stacking, and the box it is clipped to.
-// Moved out of panel-movable.js whole for the file size cap (L624); loads right after it, and nothing here runs at load.
+// Loads right after it, and nothing here runs at load.
 (() => {
   //: **A panel is bounded by what it would go under** (INBOX 1504, the owner: "I
   //: cant drag the templates popup window to the left past the sidebar"). The

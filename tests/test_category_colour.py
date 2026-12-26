@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.api.schemas import NOTE_COLOURS
+from tessellate.entry.schemas import NOTE_COLOURS
 from tessellate.core.database_manager import DatabaseManager
 from tests._app_js import frontend_text
 

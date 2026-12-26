@@ -44,7 +44,15 @@ async function measure(ids) {
   const { moonAge, moonNext, moonName, starHour, wordsAt, LETTERS } = screensaverPaint.quietSums;
   const at = (...given) => Date.UTC(...given);
   const read = (h, m) => { const lit = wordsAt(new Date(2026, 0, 1, h, m)).map((one) => one.split(':')); return [lit.every(([row, word]) => LETTERS[row].includes(word)), lit.map((one) => one[1]).join(' ')]; };
+  //: The moon's face is painted once: a later phase is that picture again with its dark side cut away.
+  const P = screensaverPaint, shapes = CanvasRenderingContext2D.prototype.arc;
+  let drawn = 0;
+  P.moon(0.3, 90);
+  CanvasRenderingContext2D.prototype.arc = function (...given) { drawn += 1; return shapes.apply(this, given); };
+  P.moon(0.7, 90);
+  CanvasRenderingContext2D.prototype.arc = shapes;
   out.sums = {
+    again: drawn,
     //: New at the eclipses of 2024-04-08 and 2026-08-12, full at the eclipse of 2025-03-14.
     new: [moonAge(at(2024, 3, 8, 18, 21)), moonAge(at(2026, 7, 12, 17, 37))], full: moonAge(at(2025, 2, 14, 6, 55)),
     next: (moonNext(at(2025, 2, 1), 0.5) - at(2025, 2, 14, 6, 55)) / 60000, name: [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9].map(moonName),

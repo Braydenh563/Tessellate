@@ -77,17 +77,19 @@ _scheduled_for: dict = {}
 def _asked() -> bool:
     """Whether any page has asked for something this worker keeps warm (L-general-2210): the dashboard's
     remarks, the graph's projection or the duplicates scan. A notebook that never opened them is never built for."""
-    from tessellate.api import routes_duplicates, routes_graph
+    from tessellate.api import routes_duplicates
+    from tessellate.entry import graph_cache
 
-    return "key" in MEMO or "projection" in routes_graph._cache or "key" in routes_duplicates._GROUPS_MEMO
+    return "key" in MEMO or "projection" in graph_cache.slots or "key" in routes_duplicates._GROUPS_MEMO
 
 
 def _warm_others(session: Session) -> None:
     """Rebuild the graph projection and the duplicates scan, when they were asked for, so the first visit
     after a save reads them (cold at 1,200 notes: 924 ms and 430 ms)."""
-    from tessellate.api import routes_duplicates, routes_graph, routes_graph_projection
+    from tessellate.api import routes_duplicates, routes_graph_projection
+    from tessellate.entry import graph_cache
 
-    if held := routes_graph._cache.get("projection"):
+    if held := graph_cache.slots.get("projection"):
         rescope(session, held[0][0])
         routes_graph_projection.graph_projection(session, routes_graph_projection.MAX_PROJECTED)
     if "key" in routes_duplicates._GROUPS_MEMO:

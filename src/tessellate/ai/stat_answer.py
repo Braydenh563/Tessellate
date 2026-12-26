@@ -1,5 +1,5 @@
-"""The answer a counting reader returns, and the numbers in it (moved out of `notebook_stats` so a
-reader that `notebook_stats` itself asks, `activity`, can build one without importing it back)."""
+"""The answer a counting reader returns, and the numbers in it: its own module, so a reader that
+`notebook_stats` itself asks, `activity`, can build one without importing it back."""
 
 from __future__ import annotations
 

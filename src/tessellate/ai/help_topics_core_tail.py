@@ -757,7 +757,7 @@ TAIL_TOPICS.extend(
                 "- Each press adds one dot (up to 99), counted on the top-right corner.\n"
                 "- {keys:palette}, Take a vote dot off, removes one; Clear all vote dots empties the board; one Undo takes back a press.\n"
                 "- React with a stamp adds a thumb, heart, star, tick, question or flame chip under the item.\n"
-                "- A press on it takes yours back, as on a mind map topic.\n"
+                "- A press on it takes yours back, as on a mind map topic; right-click or hold it to remove counts.\n"
                 "## Group and ask\n- Group by theme… sorts selected stickies into named themes, showing the notes that back each.\n"
                 "- Tick themes to keep and rename them; each becomes a frame holding its stickies, in one Undo step.\n"
                 "- With no model running the stickies are grouped by the words they share.\n"
@@ -932,7 +932,7 @@ TAIL_TOPICS.extend(
                 "## Menu, ring, bar and size\n- Right-click a topic for its menu. On touch, hold it for the ring: Add child, Add beside, Fold, Delete, Move under, Cross-link and More.\n"
                 "- Hold Alt on the ring to remove instead of add.\n"
                 "- Double-click a line to label it.\n"
-                "- A selected topic's bar has colour, text size (S to XL), Text, Shape and Branch line, each with previews and a reset.\n"
+                "- A selected topic's bar (by it, or along the foot on a phone) has colour, size, Text, Shape and Branch line, with resets.\n"
                 "- Drag the square on its bottom right corner to resize it; hold Shift as you drag to scale its text with it.\n"
                 "- Pick several topics (drag round them, or Shift-click) to change colour, bold, tasks, fold or add a shared summary.\n"
                 "- A topic's menu has Summarise this branch: a few sentences about everything under it go into the topic's note, yours to change or keep.\n"
@@ -1878,6 +1878,7 @@ TAIL_TOPICS.extend(
                 "feed view",
                 "table view",
                 "calendar view",
+                "year view",
                 "month view",
                 "week view",
                 "reschedule",
@@ -1888,11 +1889,12 @@ TAIL_TOPICS.extend(
             "body": (
                 "The calendar, the filters and the keys on the Timeline.\n"
                 "## Views\n- Feed shows newest first, the date before each title. Table shows every column, sortable.\n"
-                "- Calendar shows a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
+                "- Calendar shows a year, a month, a week or a day, with reminders and meetings at their time.\n- Add, in any view, sets a reminder or an event.\n"
                 "- A day's page is at the top of its day, and each note is a chip with its title.\n"
                 "- Press a day to open it as a Day view; a +n opens the day in the feed.\n"
                 "- Below a tablet's width the calendar is a month with a dot under each day that holds something. Press a day for it and what follows.\n- Contacts' birthdays show each year; press one for the person.\n"
                 "- Public holidays for your browser's region are named in each day.\n"
+                "## A year in colour\n- Year colours each day by its main category, deeper the more it holds.\n- Press a category for only its days, a month or a day to open it.\n- On a phone the button beside the month shows the year.\n"
                 "## Filter and group\n- Pick the grouping: Auto, Day, Week, Month or Year. Auto keeps the headers few and filled.\n"
                 "- Group rows by Category, Tag, Thread, None or Everything, and show only one group.\n"
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"

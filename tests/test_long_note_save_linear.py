@@ -12,7 +12,7 @@ from datetime import timezone
 import pytest
 
 from tessellate.ai import lexical_filing, name_reading, offers, recognise, taxonomy
-from tessellate.api.schemas import EntryUpdate
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.entry import editing, link_offers, manager, timewords
 from tests._clock import SUITE_NOW, cpu_now
 from tests.fixtures import long_note

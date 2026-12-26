@@ -74,6 +74,29 @@ _PLACE = re.compile(
 _WORK_SENSE = re.compile(r"\bstocks?(?=\s+and\s+flows?\b)|\b(?:backlog|tickets?|support|bugs?|issues?|inbox) triage\b|\btriage(?=\s+(?:the\s+)?(?:backlog|tickets?|bugs?|issues?|inbox)\b)", re.I)
 
 
+#: "Mum shares her recipes", "the shop stocks our jam": the verb, said before what is shared, never an investment.
+#: "Shares in BHP", "bought shares with the bonus" keep the word.
+_SHARES_VERB = re.compile(r"(?<!\bmy )(?<!\bour )(?<!\bhis )(?<!\bher )\b(?:shares|stocks)(?=\s+(?:the|a|an|my|our|your|her|his|their|its|it|them|this|that|these|those)\b)", re.I)
+#: "the shares", "200 shares", "BHP shares": what is owned, whatever word follows it ("Sold 200 shares the day before").
+_SHARES_OWNED = re.compile(r"(?:\b(?:the|these|those|some|any|more|all|of|other)|\d[\d,.]*%?)\s+$", re.I)
+_TICKER = re.compile(r"\b[A-Z][A-Z0-9.]{1,5}\s+$")
+#: A sentence that buys, sells or prices speaks of money, so its shares are money too: a doubt keeps the hold.
+_MONEY_SENTENCE = re.compile(r"\b(?:buy|buying|bought|sell|selling|sold|own|owns|owned|trade[ds]?|trading|dividends?|invest\w*|portfolio|price[ds]?|worth|market|transfer\w*)\b", re.I)
+
+
+def _without_shared(text: str) -> str:
+    """`text` less the verbs "shares" and "stocks", where nothing near them says they are money."""
+
+    def verb(found: re.Match) -> str:
+        start = max(text.rfind(stop, 0, found.start()) for stop in ".!?\n") + 1
+        ends = [at for stop in ".!?\n" if (at := text.find(stop, found.end())) >= 0]
+        before = text[start:found.start()]
+        money = _SHARES_OWNED.search(before) or _TICKER.search(before) or _MONEY_SENTENCE.search(text[start:min(ends, default=len(text))])
+        return found.group() if money else " "
+
+    return _SHARES_VERB.sub(verb, text)
+
+
 def without_places(text: str) -> str:
     """`text` less a word of it said as a place's name (`_PLACE`)."""
     return _PLACE.sub(" ", text)
@@ -81,9 +104,9 @@ def without_places(text: str) -> str:
 
 def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
-    exercise, the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    exercise, the verb "shares", the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
     text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text)))))
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _without_shared(_RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text))))))
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)

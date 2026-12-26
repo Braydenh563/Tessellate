@@ -1,5 +1,5 @@
 // shortcut-sheet.js: the list of shortcuts a person can change, in the sheet and in Settings, and changing one.
-// Moved out of reveal-targets.js for the file size cap (L624); in the reveal bundle, with shortcut-fixed.js.
+// In the reveal bundle, with shortcut-fixed.js.
 (() => {
   // The same list is mounted twice, in the ? overlay and in Settings →
   // Keyboard shortcuts. Rendering both from one function is what keeps them

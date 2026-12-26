@@ -206,7 +206,7 @@ function showSelectionPopupAt(rect, text, source, point) {
   box.style.visibility = "";
 }
 
-//: Moved from selection.js (boot gzip budget): only this menu, and shortcut-run.js's keyboard opener, reach them.
+//: Only this menu, and shortcut-run.js's keyboard opener, reach them.
 // Turn the selection into a reminder, through the same parser the Reminders
 // tab's "magic add" box uses: not a second one.
 async function remindFromSelection(text, entryId = null) {
