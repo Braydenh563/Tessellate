@@ -31,7 +31,7 @@ from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text
+from tessellate.entry import manager_text, reminders
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -132,7 +132,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     if due.tzinfo is None:
         due = due.replace(tzinfo=zone)
     due = due.astimezone(timezone.utc)
-    routes_reminders._reject_if_in_the_past(due)
+    reminders.reject_if_in_the_past(due)
     reminder = reminder_repo.create(session, text=text, due_at=due, entry_id=entry.id, priority="normal")
     session.commit()
     return routes_reminders._to_out(session, reminder)
