@@ -104,6 +104,19 @@ def test_the_dashboard_has_an_opt_in_goals_widget():
     assert 'goals: () => showNotesSection("goals"' in js
 
 
+def test_the_goals_page_has_one_name_its_tabs():
+    """L-ui-modernisation-6962 (1): the tab said "Goals and lists" and the page under it "Goals". The page's title is read
+    from the tab, and an answer that sends somebody there says the same words."""
+    from pathlib import Path
+
+    notes = Path("frontend/surfaces/notes.html").read_text(encoding="utf-8")
+    tab = re.search(r'data-section="goals"[^>]*>([^<]+)</button>', notes).group(1)
+    assert tab == composer_goals.PAGE
+    assert '<h2 id="goals-heading"></h2>' in notes, "the title is not typed a second time"
+    init = Path("frontend/js/goals-view.js").read_text(encoding="utf-8").split("function initGoalsView", 1)[1]
+    assert """$("goals-heading").textContent = document.querySelector('#notes-subtabs [data-section="goals"]').textContent""" in init
+
+
 def test_the_guide_says_what_the_composer_and_widget_read():
     from tessellate.ai.help_topics_more_front import FRONT_TOPICS as TOPICS
 

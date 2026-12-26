@@ -366,9 +366,8 @@
   border-color: transparent;
 }
 .graph-link-peek-actions > button.ghost:not(.danger, [aria-pressed="true"]) {
-  background: transparent;
+  background: var(--btn-fill);
   border-color: transparent;
-  color: var(--accent-text);
 }
 .graph-link-peek-notes > button.ghost,
 .graph-link-peek-actions > button.ghost {

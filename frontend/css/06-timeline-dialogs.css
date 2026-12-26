@@ -2048,7 +2048,7 @@
   gap: var(--space-2);
   min-height: var(--notif-line);
 }
-/* The row's action is quiet text at the time line's end, never a block heavier
+/* The row's action is a quiet button at the time line's end, never a block heavier
    than the message. Its target has room of its own: taken back in margins it lay
    over the detail above and the next row below, and its ring was cut. */
 .notif-foot:has(> .notif-cta) {
@@ -3775,6 +3775,10 @@ aside[data-resizable="1"] {
   padding: 0 0 var(--space-2);
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+/* A day waits on the calendar's own ground: a fill here is a day chosen or shown. */
+.timeline-monthpop-grid .timeline-monthday.ghost.small:where(:not(:hover, :focus-visible, [aria-pressed="true"], .is-in-strip)) {
+  background: none;
 }
 /* A dot under the number for a day with a page, as the strip's days have. */
 .timeline-monthday.is-written::after {
