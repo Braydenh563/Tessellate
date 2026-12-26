@@ -2223,19 +2223,6 @@ p.status {
   text-decoration: underline;
 }
 
-/* The rows' hover transitions stand down while a page scrolls (app.js sets
-   `data-scrolling` on <html> for the length of a scroll gesture; the trace
-   is written there). The rows themselves only: a descendant selector here
-   would restyle every node of every list twice per gesture. */
-:root[data-scrolling] :is(#entry-list > li),
-:root[data-scrolling] :where(.library-card):is(.library-card, #entry-list > li),
-:root[data-scrolling] :where(.doc-list-item):is(.doc-list-item, #entry-list > li),
-:root[data-scrolling] :where(.bookmark-row):is(.bookmark-row, #entry-list > li),
-:root[data-scrolling] :where(.library-image-tile):is(.library-image-tile, #entry-list > li),
-:root[data-scrolling] :where(.skill-card):is(.skill-card, #entry-list > li) {
-  transition: none;
-}
-
 /* --- the status bar (§36D) ---------------------------------------------------
    A real flex row at the foot of the body, not a fixed overlay. The body is
    already `display: flex; flex-direction: column; overflow: hidden` with

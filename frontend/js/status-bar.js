@@ -723,6 +723,7 @@ bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true,
       //: Gone back behind the ⋯ with the focus on it, or on nothing because its panel closed: the ⋯ takes it.
       if ((held === target || (opened && held === document.body)) && !target.checkVisibility()) opener.focus({ preventScroll: true });
     }
+    if (ours.some((r) => r.attributeName === "aria-expanded")) bar.classList.toggle("has-panel", Boolean(bar.querySelector('[aria-expanded="true"]')));
     if (ours.length) syncSoon();
   });
   bodyNodesAdded.observer.observe(bar, { subtree: true, attributeFilter: ["class", "hidden", "aria-expanded", "data-live"] });

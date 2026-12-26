@@ -506,7 +506,7 @@ noteMetaFit.observe = (meta) => {
 //: What sizes a chip besides its words: the window, the fonts, the root's look and density, the list's view.
 noteMetaFit.key = () => {
   const root = document.documentElement;
-  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => (a.name === "data-scrolling" ? "" : `${a.name}=${a.value}`))].join("|");
+  return [innerWidth, document.fonts?.status, ...[...root.attributes].map((a) => `${a.name}=${a.value}`)].join("|");
 };
 //: The line's words but the "+N", which the fit itself rewrites.
 noteMetaFit.text = (meta, more) => [...meta.children].map((el) => (el === more ? "" : el.textContent + (el.dataset.categoryDot ? el.firstElementChild?.className : ""))).join("\u0001");

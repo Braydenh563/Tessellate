@@ -30,17 +30,11 @@ def _code(text: str) -> str:
     return "\n".join(line.split(" // ")[0] for line in text.splitlines() if not line.strip().startswith("//"))
 
 
-def test_the_chat_pane_scroll_sets_no_root_flag() -> None:
-    #: `data-scrolling` on <html> restyles every `li` and woke the companion's picture redraw at each pin of a turn.
+def test_a_scroll_writes_no_attribute() -> None:
+    #: `data-scrolling` on <html> restyled every `li` and woke the companion's picture redraw at each pin of a turn. No
+    #: scroll sets it now (`test_timeline_scroll_flag_160.py`), so the picture has no such flag to ignore.
     shell = frontend_text("shell-reminders.js")
-    start = shell.index('"scroll",', shell.index("let pageScrollingTimer"))
-    body = shell[start : start + 1800]
-    assert body.index('event.target.id === "chat-messages"') < body.index("setAttribute")
-
-
-def test_the_companions_picture_ignores_the_scroll_flag() -> None:
-    quiet = frontend_text("atlas-flat.js").split("atlasTailCalm.flat.quiet = ")[1].split("\n")[0]
-    assert '"data-scrolling"' in quiet
+    assert "setAttribute" not in _body(shell, "function onScrollEdge(")
 
 
 def test_the_jump_pill_reads_before_it_writes() -> None:

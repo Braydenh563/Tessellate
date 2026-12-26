@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Speed: scrolling a long list, typing in a note and most page changes and menus are quicker in a large notebook: a scroll no longer works out the look of every row (3,000 notes, 12 wheel ticks: 37 rows from 6,515).
+- Speed: Find in a document walks the text once for each search, not twice, and spelling suggestions for a badly mistyped word come in about half the time.
 - Speed: Profile, General, Search index, Personas and Account in Settings come in about half the time on a first visit (about 200 to 95 ms), as the other sections did (L-ui-modernisation-6800).
 - Speed: a large notebook's first page is answered in under half the time (3,000 notes: 2.0 s from 4.8): the start-up work goes on behind the lock screen, gives way to the page after it, and most sentences are passed over without the long search for a date (L-general-5706).
 - Speed: work at a start runs one job at a time and waits while the app is answering you, and the dashboard's statistics are worked out once instead of twice (L-general-5706).

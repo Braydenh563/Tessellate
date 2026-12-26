@@ -657,6 +657,7 @@ for (const kind of ["touchmove", "wheel"]) {
 //: The frame queued and the regions that scrolled in it (one object: shared-scope ratchet).
 const scrollEdgeQueue = { frame: 0, pending: new Set() };
 function onScrollEdge(event) {
+  scrollEdgeQueue.at = event.timeStamp;
   const region = event.target === document ? document.scrollingElement : event.target;
   if (!region || region.nodeType !== 1 || (scrollEdgeLastState.get(region) === true && performance.now() - (Number(region.dataset?.appScrollAt) || -1e9) < 250)) return;
   //: The same guard the edge effect uses: a menu, a dialog or a sheet scrolls *over* the page, and nothing
@@ -695,32 +696,14 @@ document.addEventListener("scroll", onScrollEdge, { capture: true, passive: true
 //: card's border or shadow repaints and re-rasterises the whole card every
 //: frame. A/B with the rows' transitions off: raster 940ms to 280ms, paint
 //: 250ms to 100ms. Hover still shows (the row under the pointer still changes
-//: its look); it only stops being animated during the scroll, and the
-//: transitions are back 150ms after the last scroll event. One attribute on
-//: <html>, set on the first event of a gesture and cleared once, so a scroll
-//: costs two style invalidations, not one per frame.
-let pageScrollingTimer = 0;
-document.addEventListener(
-  "scroll",
-  (event) => {
-    //: Settings holds none of those rows, and the attribute restyles every `li` in the page (`#entry-list > li`
-    //: names the tag): a pane switch scrolls its pane to the top, a 38 to 73 ms frame at 4x CPU (2026-11-21).
-    if (event.target.closest?.("#settings-modal")) return;
-    //: Nor does the Timeline's feed: its 2,000 row shells are `li`s, so the flag cost 300 ms of style recalc over 15
-    //: wheel ticks at 4x CPU (1,375 to 1,060), and its rows' hover fade is two properties on one row (L-general-160).
-    if (event.target.id === "timeline-scroll") return;
-    //: Nor does the chat pane: it scrolls on every streamed block (the pin), and the flag restyled every `li` in the page
-    //: each time and woke the companion's picture redraw (L-chat-534; the transcript has no list rows to calm).
-    if (event.target.id === "chat-messages") return;
-    if (pageScrollingTimer) clearTimeout(pageScrollingTimer);
-    else document.documentElement.setAttribute("data-scrolling", "");
-    pageScrollingTimer = setTimeout(() => {
-      pageScrollingTimer = 0;
-      document.documentElement.removeAttribute("data-scrolling");
-    }, 150);
-  },
-  { capture: true, passive: true }
-);
+//: its look); it only stops being animated during the scroll, and for 150ms after its last event.
+//: The one row that began an ease is told to finish it. A flag on <html> asked it of the rows in CSS before, and its rule
+//: named the `li` tag: each gesture restyled every `li` in the page twice, a third of a Notes scroll's style time.
+//: `scrollEdgeQueue.at` is the last scroll (`onScrollEdge`).
+document.addEventListener("transitionrun", (event) => {
+  if (!(event.timeStamp - scrollEdgeQueue.at < 150) || !event.target.matches?.("#entry-list > li, .library-card, .doc-list-item, .bookmark-row, .library-image-tile, .skill-card")) return;
+  for (const ease of event.target.getAnimations()) if (ease instanceof CSSTransition) ease.finish();
+});
 
 function syncScrollEdges() {
   const page = document.querySelector(".tab-page:not(.hidden)");

@@ -68,7 +68,10 @@ def test_the_palettes_help_sits_with_its_field() -> None:
 
 
 def test_back_to_top_waits_under_an_open_status_bar_panel() -> None:
-    assert "visibility: hidden;" in _rule('#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top')
+    assert "visibility: hidden;" in _rule("#status-bar.has-panel ~ .scroll-home > .scroll-top")
+    #: The class is the bar's own: on while any of its buttons is open.
+    bar = (ROOT / "frontend/js/status-bar.js").read_text(encoding="utf-8")
+    assert """classList.toggle("has-panel", Boolean(bar.querySelector('[aria-expanded="true"]')))""" in bar
 
 
 def test_a_topics_chosen_shadow_can_be_seen():

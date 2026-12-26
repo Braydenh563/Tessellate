@@ -2400,8 +2400,9 @@ span > .chip {
   display: contents;
 }
 
-/* A status bar panel opens over this corner: half a button stuck out from under it. */
-#status-bar:has([aria-expanded="true"]) ~ .scroll-home > .scroll-top {
+/* A status bar panel opens over this corner: half a button stuck out from under it. A class (status-bar.js), not a
+   `:has() ~`: one such rule anywhere makes a change inside any row that has a `:has()` restyle every row after it. */
+#status-bar.has-panel ~ .scroll-home > .scroll-top {
   visibility: hidden;
 }
 
