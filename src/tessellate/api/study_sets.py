@@ -14,6 +14,8 @@ import json
 
 from sqlalchemy.orm import Session
 
+from tessellate.api import study_review
+from tessellate.core import clock
 from tessellate.core.database_base import stamp
 from tessellate.core.database_models_more import Document
 from tessellate.repo import study as repo
@@ -42,22 +44,33 @@ def _find(session: Session, title: str, kind: str) -> Document | None:
     return next((d for d in rows if d.title == title and (marked(d) or {}).get("kind") == kind), None)
 
 
+def _by_retake(session: Session, topic: str) -> Document | None:
+    """A finished run names its topic as typed ("the Kyoto ideas note"), which is the deck's start line."""
+    line = f"Study flashcards from {topic}".casefold()
+    return next((d for d in repo.marked_rows(session) if str((marked(d) or {}).get("retake", "")).casefold() == line), None)
+
+
 def _save(session: Session, record: dict) -> Document | None:
     """Write the record; the document when it was made new by this call (L-chat-501), else None."""
     kind, name = record["kind"], record["name"]
     title = f"{KINDS[kind]}: {name}"[:200]
-    doc = _find(session, title, kind)
+    doc = _find(session, title, kind) or (_by_retake(session, name) if record.get("reviewed") else None)
     made = None
     if record.get("cards"):
         if doc is None:
             doc = made = repo.add(session, title)
         doc.content = _text(kind, name, record["cards"])
         kept = {**(marked(doc) or {}), "kind": kind, "retake": record.get("retake", ""), "cards": len(record["cards"]),
+                "notes": record.get("notes") or [],
                 **({"score": record["score"], "answered": record["answered"]} if record.get("answered") else {})}
     elif doc is not None and record.get("answered"):
         kept = {**(marked(doc) or {}), "score": record["score"], "answered": record["answered"]}
+    elif doc is not None and record.get("reviewed"):
+        kept = dict(marked(doc) or {})
     else:
         return None
+    if record.get("answered") or record.get("reviewed"):
+        kept["review"] = study_review.scheduled(kept.get("review"), study_review.passed(record), clock.today())
     doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": kept})
     doc.updated_at = stamp()
     session.flush()
@@ -107,8 +120,14 @@ def count(session: Session) -> int:
 
 
 def detail(record: dict) -> str:
-    """The Library card's line: a quiz's last score, else how many cards."""
+    """The Library card's line: a quiz's last score, else how many cards; then when it is next due for review."""
     if record.get("answered"):
-        return f"Last score {record['score']} of {record['answered']}"
-    cards = int(record.get("cards") or 0)
-    return f"{cards} card{'' if cards == 1 else 's'}" if record["kind"] == "deck" else f"{cards} question{'' if cards == 1 else 's'}, not taken yet"
+        said = f"Last score {record['score']} of {record['answered']}"
+    else:
+        n = int(record.get("cards") or 0)
+        noun = "card" if record["kind"] == "deck" else "question"
+        said = f"{n} {noun}{'' if n == 1 else 's'}" + ("" if record["kind"] == "deck" else ", not taken yet")
+    day = study_review.due_day(record, None)
+    if not day:
+        return said
+    return f"{said}, due for review" if day <= clock.today() else f"{said}, review on {day.day} {day:%b}"

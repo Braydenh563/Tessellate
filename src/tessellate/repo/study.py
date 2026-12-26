@@ -9,7 +9,7 @@ import json
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Document
+from tessellate.core.database import Document, Entry
 
 
 def marked_rows(session: Session, *, live_only: bool = True):
@@ -18,6 +18,14 @@ def marked_rows(session: Session, *, live_only: bool = True):
     if live_only:
         query = query.where(Document.deleted_at.is_(None))
     return session.scalars(query)
+
+
+def all_open(session: Session, note_ids: list[int]) -> bool:
+    """Whether every one of these notes can still be read and none is private (a set made from them may be named)."""
+    ids = set(note_ids)
+    if not ids:
+        return True
+    return session.scalar(select(func.count(Entry.id)).where(Entry.id.in_(ids), Entry.is_private.is_(False))) == len(ids)
 
 
 def add(session: Session, title: str) -> Document:

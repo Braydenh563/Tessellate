@@ -368,6 +368,7 @@ TOPIC_LEADS: dict[str, str] = {
     "credits": "The open-source libraries and data the app is built on, with their licences.",
     "ask-reminders": "Ask Chat about your reminders in any wording, as a list, a count or a table.",
     "answer-items": "See the tables, pictures and files an answer cites as cards that open their note.",
+    "study-review": "Saved quizzes and decks come back for review on a spaced schedule, so ask what is due.",
     "ask-money": "Ask about the money in your notes in any wording: by month, biggest, or as a table.",
 }
 TOPIC_LEADS.update(PAGE_LEADS)

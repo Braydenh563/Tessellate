@@ -42,9 +42,11 @@ from tessellate.ai.composer_study_base import (
 from tessellate.core.lazyre import lazy_compile
 
 
-def _kept(kind: str, name: str, retake: str, deck: list[study.Card]) -> dict:
-    """The Library's record of a quiz or deck made this turn (L-chat-285)."""
-    return {"kind": kind, "name": name, "retake": retake.strip(), "cards": [(c.q, c.a) for c in deck]}
+def _kept(kind: str, name: str, retake: str, deck: list[study.Card], notes: list[dict]) -> dict:
+    """The Library's record of a quiz or deck made this turn (L-chat-285); its source notes keep a set whose
+    note turns private out of the review queue (L-chat-3668)."""
+    ids = [n["id"] for n in notes if n.get("id") is not None]
+    return {"kind": kind, "name": name, "retake": retake.strip(), "cards": [(c.q, c.a) for c in deck], "notes": ids}
 
 
 def deck_text(note: dict, deck: list[study.Card]) -> str:
@@ -93,7 +95,7 @@ def _category_flashcards(ctx: Ctx, topic: str, group: list[dict], name: str | No
     lines += [f"From: {sources}.", "", DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text_titled(name, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(group[0])}"],
-                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck), cites=_sources(group))
+                 study=_kept("deck", f"{name} notes" if name else "your notes", f"Study flashcards from {topic}", deck, group), cites=_sources(group))
 
 
 _SUBJECT_WORDS = re.compile(r"^(?:my|the|all)\s+|\s+notes?$")
@@ -178,7 +180,7 @@ def _note_flashcards(ctx: Ctx, topic: str, note: dict, limit: int = 24, spec: st
     lines += [DECK_SAVE_LINE, "", label]
     return Reply("\n".join(lines), offer={"kind": "note", "label": label, "text": deck_text(note, deck), "items": []},
                  asks=[f"Study flashcards from {topic}", f"Quiz me on {composer_frame.note_title(note)}"],
-                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck), cites=_sources([note]))
+                 study=_kept("deck", composer_frame.note_title(note), f"Study flashcards from {topic}", deck, [note]), cites=_sources([note]))
 
 
 
@@ -277,6 +279,10 @@ def _deck(topic: str, ctx: Ctx, total: int, rounds: int = 1, retry: list[int] | 
         return found[1][0], _set_cards(topic, found[1], total, rounds, spec)
     whole = _set_cards(topic, found[1], MAX_QUIZ, rounds, spec)
     return found[1][0], [whole[i - 1] for i in retry if 0 < i <= len(whole)]
+
+
+def _quiz_notes(ctx: Ctx, topic: str) -> list[dict]:
+    return (_quiz_set(ctx, topic) or ("", []))[1]
 
 
 def _quiz_note(ctx: Ctx, topic: str) -> tuple[tuple[str, list[dict]] | None, Reply | None]:
@@ -392,7 +398,7 @@ def _quiz_command(ctx: Ctx, reply: str, place: tuple) -> Reply | None:
         so_far = f"So far you have {_points(score)} of {done}, with {total - n + 1} to go." if done else f"No answers yet; {total} questions to go."
         return Reply(f"{so_far}\n\n{head}\n\n{card.q}", asks=QUIZ_CHIPS)
     if mid.group("save"):
-        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS, study=_kept("quiz", topic, f"Quiz me on {topic}", deck))
+        return Reply(f"{head}\n\n{card.q}", asks=QUIZ_CHIPS, study=_kept("quiz", topic, f"Quiz me on {topic}", deck, _quiz_notes(ctx, topic)))
     if mid.group("choice"):
         options = _options(card, deck)
         if len(options) < 2:
@@ -620,7 +626,7 @@ def _save_quiz(ctx: Ctx) -> Reply:
     if not deck:
         return Reply(f"Your notes changed since that quiz on **{topic}**, so there is nothing left to save.", asks=[f"Quiz me on {topic}"])
     scored = _SCORED.search(ctx.last_answer)
-    record = {**_kept("quiz", topic, f"Quiz me on {topic}", deck), **({"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))} if scored else {})}
+    record = {**_kept("quiz", topic, f"Quiz me on {topic}", deck, _quiz_notes(ctx, topic)), **({"score": _kept_score(float(scored.group(1))), "answered": int(scored.group(2))} if scored else {})}
     return Reply(f"Keeping the quiz on **{topic}**, {len(deck)} questions, to retake from the Library.", study=record)
 
 

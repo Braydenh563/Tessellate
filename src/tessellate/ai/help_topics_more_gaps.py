@@ -304,6 +304,22 @@ GAPS_TOPICS.append({
 })
 GAPS_META["ask-money"] = {"title": "Asking about your money", "path": "Chat"}
 
+#: L-chat-3668: saved quizzes and flashcards come back for spaced review.
+GAPS_TOPICS.append({
+    "id": "study-review",
+    "keywords": ("due for review", "review queue", "spaced repetition", "what should i review", "what should i revise", "revision queue"),
+    "body": (
+        "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
+        "- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "- A new set is due the next day.\n"
+        "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
+        "- A weaker quiz comes back tomorrow.\n"
+        "- The Library card says when a set is next due."
+    ),
+    "badge": {"label": "Chat", "tab": "chat"},
+})
+GAPS_META["study-review"] = {"title": "Reviewing saved quizzes and decks", "path": "Chat"}
+
 #: The owner, 2026-12-13: tables, pictures, files, figures and checklists inside notes, cited as cards.
 GAPS_TOPICS.append({
     "id": "answer-items",

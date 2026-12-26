@@ -20,7 +20,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_review, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -453,6 +453,8 @@ def _quiz_or_topic_events(req: _StreamRequest, follow, ollama_running: bool) -> 
     "Brief me" writes the briefing here, in the chat, where it is stored with the conversation (L-chat-870)."""
     if briefing.asked(req.question or "") and not follow:
         return [{"type": "answer", "delta": briefing.on_request(req.session, user_now(deps.get_config()))}]
+    if study_review.asked(req.question or "") and not follow:
+        return study_review.events(req.session, user_now(deps.get_config()).date())
     quiz = _quiz_events(req, follow, ollama_running)
     if quiz is not None or req.skill:
         return quiz
