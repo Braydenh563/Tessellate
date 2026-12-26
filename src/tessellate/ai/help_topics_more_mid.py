@@ -239,7 +239,7 @@ MID_TOPICS.extend(
                 "- It needs a telling word, never an everyday one like ask or booked, and says why.\n"
                 "- For example: It mentions squat (Fitness), like the 9 notes in Gym.\n"
                 "- Unsure, it stays in Uncategorised as Needs a category, with File in and New buttons. New only acts when pressed.\n"
-                "- Presents and shopping file into Gifts or Shopping if you keep them.\n"
+                "- Presents, shopping lists and notes about a person file into Gifts, Shopping or People.\n"
                 "## While it files\n- A note showing Filing offers File by meaning now, Leave it where it is and File it myself.\n"
                 "- Stop in Settings, Background tasks files every waiting note by meaning.\n"
                 "- A note you file yourself is never moved by a late answer. Moving notes by hand teaches it.\n"

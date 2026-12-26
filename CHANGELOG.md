@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Filing with no model: a shopping list is offered Shopping and a note about a person People, not the subject of one item or of what they like (a grocery list was offered "Relationships", a friend's birthday "Art & Cooking").
 - The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
 - A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
 - **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.

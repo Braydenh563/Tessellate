@@ -94,6 +94,8 @@ class First:
 def kind_of(content: str) -> str | None:
     """The note's kind from its shape, or None."""
     text = content.strip()
+    if filing_errands.is_list(text):
+        return "errand"
     if _checkbox_lines(text) >= 2:
         return "checklist"
     if _QUOTE.match(text):
@@ -206,6 +208,9 @@ def read_first(session: Session, content: str, exclude_entry_id: int | None = No
     if linked:
         return First(linked[0], f"It links to {linked[1]}, as your {linked[0]} notes do.", KIND_CONFIDENCE)
     home = _home(kind, names) if kind else None
+    #: A shopping list with boxes, where no category keeps shopping, is still a checklist.
+    if home is None and kind == "errand" and _checkbox_lines(content) >= 2:
+        kind, home = "checklist", _home("checklist", names)
     if kind and home:
         return First(home, f"It reads as {'an' if kind[0] in 'aeiou' else 'a'} {kind} note, which you keep in {home}.", KIND_CONFIDENCE)
     return None
