@@ -35,9 +35,11 @@ class Unreadable(ValueError):
 
 @dataclass
 class Work:
-    """What is left of a file's cap, and the answers already worked out for a series like one before."""
+    """What is left of a file's cap, what of it went on days that never came, and the answers already worked out for a
+    series like one before."""
 
     left: int = MAX_WORK
+    missed: int = 0
     seen: dict = field(default_factory=dict)
 
 
@@ -113,6 +115,8 @@ class _Walk:
         self.parts = _filled(self.said, start)
         self.until = self._until(self.parts.pop("UNTIL", None))
         self.named_end = self.until
+        if self.freq not in _SHORT and self._per_period() is None:
+            self._must_come()
         count = self.parts.pop("COUNT", None)
         if count and self.freq not in _SHORT:
             self.until = self._counted(int(count))
@@ -125,6 +129,29 @@ class _Walk:
         if "T" in value:
             return datetime.strptime(value, "%Y%m%dT%H%M%S")
         return datetime.strptime(value, "%Y%m%d").replace(hour=23, minute=59, second=59)
+
+    def _must_come(self) -> None:
+        """Unreadable for a rule that names no day at all ("Tuesdays, every seventh day from a Monday"). dateutil looks
+        for one up to the year 9999 and `until` does not stop it, so it is looked for first from the same date a whole
+        number of 400 year cycles on, where the calendar is the same and the years left are few."""
+        rule = ";".join(f"{key}={value}" for key, value in self.parts.items())
+        key = ("comes", rule, self.start)
+        if key not in self.work.seen:
+            if self.work.missed > MAX_WORK // 2:
+                raise Unreadable("the file has too many repeats to work out")
+            far = self.start.replace(year=self.start.year + max(0, (9899 - self.start.year) // 400) * 400)
+            first = next(iter(rrulestr(rule, dtstart=far)), None)
+            #: A day walked costs about a fifth of a time yielded.
+            walked = ((first or datetime.max) - far).days // 5
+            self.work.left -= walked
+            self.work.missed += 0 if first else walked
+            self.work.seen[key] = first is not None
+        if not self.work.seen[key]:
+            raise Unreadable("its repeat never comes round")
+
+    def _steps(self, since: datetime, at: datetime) -> int:
+        """The periods dateutil went through to get from `since` to `at`: what a time costs, not one a time."""
+        return max(1, (at - since).days // (_PERIOD_DAYS[self.freq] * self.interval))
 
     def _period(self, number: int) -> datetime:
         """The first moment of the walk's `number`th period after the start's own (0 is the start)."""
@@ -163,14 +190,13 @@ class _Walk:
         if last < first:
             return
         begin = self._period(self._before(first))
-        found = False
+        walked = begin
         for at in self._from(begin, last):
-            self.work.left -= 1
+            self.work.left -= self._steps(walked, at)
+            walked = at
             if at >= first and at >= self.start:
-                found = True
                 yield at
-        if not found:
-            self.work.left -= (last - begin).days // (_PERIOD_DAYS[self.freq] * self.interval)
+        self.work.left -= self._steps(walked, max(walked, last))
 
     def _per_period(self) -> int | None:
         """How many times every period holds, when they all hold the same; else None."""
@@ -204,9 +230,10 @@ class _Walk:
                 whole, rest = divmod(count - len(head) - 1, per)
                 held = self._from(self._period(whole + 1), self._period(whole + 2) - timedelta(seconds=1))
                 return list(held)[rest]
-            at = None
+            at, walked = None, self.start
             for seen, at in enumerate(self._from(self.start, datetime.max), start=1):
-                self.work.left -= 1
+                self.work.left -= self._steps(walked, at)
+                walked = at
                 if seen == count:
                     return at
                 if self.work.left < 0:

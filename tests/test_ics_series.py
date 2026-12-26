@@ -327,3 +327,22 @@ def test_most_random_rules_in_the_persons_own_zone_are_kept():
                  "FREQ=MONTHLY;BYDAY=-1FR", "FREQ=MONTHLY;BYDAY=FR;BYSETPOS=2", "FREQ=YEARLY", "FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR", "FREQ=DAILY;COUNT=900"):
         event = _one("DTSTART:20260102T090000", f"RRULE:{rule}")
         assert event.recurring != "none" and not event.once, rule
+
+
+# --- cost: a day that never comes, and many of one UID -------------------------
+
+
+@pytest.mark.parametrize(
+    "rule",
+    ["FREQ=DAILY;INTERVAL=7;BYDAY=TU", "FREQ=MONTHLY;BYDAY=+9MO", "FREQ=WEEKLY;BYMONTH=2;BYMONTHDAY=29;BYDAY=TU;BYSETPOS=5"],
+)
+@pytest.mark.parametrize("count", ["", ";COUNT=2"])
+def test_a_day_that_never_comes_is_not_looked_for_up_to_the_year_9999(rule, count):
+    """Each took seconds: dateutil walks on until a day is found, and neither COUNT nor UNTIL stops it (38 s for 1 KB)."""
+    body = [[f"SUMMARY:o{i}", f"DTSTART:202601{5 + 7 * i:02d}T090000", f"RRULE:{rule}{count}"] for i in range(3)]
+    body += [[f"SUMMARY:p{i}", f"DTSTART:2026010{5}T09000{i}", f"RRULE:{rule}{count}"] for i in range(40)]
+    body.append(["SUMMARY:Good", "DTSTART:20260803T090000", "RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=3"])
+    began = cpu_now()
+    reading = _read(*body)
+    assert cpu_now() - began < 8
+    assert next(e for e in reading.events if e.text == "Good").recurring != "none"
