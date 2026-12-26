@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import bounds
 from tessellate.core import deps, first_line, zipread
 from tessellate.core.database import MediaUpload
-from tessellate.core.docexport import ASSET_DIR, BUNDLE_SOURCE
+from tessellate.core.docexport import ASSET_DIR, BUNDLE_SOURCE, bundle_markdown, heading_of
 from tessellate.core.picture_kinds import MEDIA
 from tessellate.repo import uploads as uploads_repo
 
@@ -101,18 +101,28 @@ def _markdown(files: dict[str, zipfile.ZipInfo]) -> zipfile.ZipInfo:
     return files[top[0]]
 
 
+def _lf(text: str) -> str:
+    return text.replace("\r\n", "\n")
+
+
 def _as_written(archive: zipfile.ZipFile, files: dict, text: str, fallback: str, cap: int) -> tuple[str, str]:
-    """(title, text) as the document was. The export says what it added (the zip's comment), for as
-    long as the Markdown is still the one it wrote; an edited or hand-made one is read as it stands."""
+    """(title, text) as the document was. The visible Markdown decides: the hidden source is read only where it still
+    says the same, and what the export added (the zip's comment, lost by a re-zip) comes off only while it is as written."""
     try:
         said = json.loads(archive.comment)
-        if said["sha"] == hashlib.sha256(text.encode("utf-8")).hexdigest():
-            if BUNDLE_SOURCE in files:
-                return str(said["title"])[:200], zipread.member_bytes(archive, files[BUNDLE_SOURCE], cap).decode("utf-8")
-            return str(said["title"])[:200], text[int(said["added"]) :]
+        title, added, sha = str(said["title"])[:200], int(said["added"]), said["sha"]
     except (ValueError, TypeError, KeyError):
-        pass  # no comment, or not ours
-    return _titled(text, fallback)
+        title, added, sha = "", 0, None  # no comment, or not ours
+    plain = _lf(text)
+    read = _titled(plain, fallback)
+    if BUNDLE_SOURCE in files:
+        source = zipread.member_bytes(archive, files[BUNDLE_SOURCE], cap).decode("utf-8")
+        for name in [title] if title else [read[0], heading_of(plain)]:
+            if name and _lf(bundle_markdown(source, name)) == plain:
+                return name, source if plain == text else _lf(source)
+    if sha in {hashlib.sha256(one.encode("utf-8")).hexdigest() for one in (text, plain)}:
+        return title, plain[added:]
+    return read
 
 
 def _store(session: Session, name: str, data: bytes) -> dict | None:

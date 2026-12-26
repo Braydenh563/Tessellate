@@ -108,13 +108,18 @@ def without_comments(text: str) -> str:
     return text
 
 
-def title_prefix(content: str, title: str) -> str:
-    """The heading an export puts above `content`: "" when its first line is already the title
-    as an H1 (the editor's habit), so there is never a second one."""
+def heading_of(content: str) -> str | None:
+    """The words of the heading `content` opens on, or None."""
     opening = first_line.of(content)
     # String steps, not a regex: `(.*?)\s*#*\s*` over a line of spaces is
     # polynomial backtracking on user text (CodeQL, PR 204).
-    heading = opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+    return opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+
+
+def title_prefix(content: str, title: str) -> str:
+    """The heading an export puts above `content`: "" when its first line is already the title
+    as an H1 (the editor's habit), so there is never a second one."""
+    heading = heading_of(content)
     if heading is not None and heading.casefold() == title.strip().casefold():
         return ""
     return f"# {title}\n\n"
@@ -124,6 +129,12 @@ def with_title(content: str, title: str) -> str:
     """`content` under its title, as a download carries it."""
     prefix = title_prefix(content, title)
     return prefix + content if prefix else content.lstrip("\n")
+
+
+def bundle_markdown(source: str, title: str) -> str:
+    """The Markdown a bundle carries for a document (before its picture links move): what its import compares with."""
+    converted = citations_to_footnotes(comments_to_footnotes(source or ""))
+    return title_prefix(converted, title) + converted
 
 
 def markdown_download(content: str | None, title: str) -> str:
@@ -315,7 +326,8 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
         except (OSError, sealed_files.SealedError):
             continue
         carried.append(name)
-    converted = citations_to_footnotes(comments_to_footnotes(text or ""))
+    source = text or ""
+    converted = citations_to_footnotes(comments_to_footnotes(source))
     prefix = title_prefix(converted, title)
     body = prefix + rewrite_media_links(converted, set(carried))
     #: What the import reads to take off only what was added here (`document_bundle`).
@@ -328,8 +340,10 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.comment = json.dumps(said).encode("utf-8")
         archive.writestr(f"{_stem(title)}.md", body)
-        if converted != (text or ""):
-            archive.writestr(BUNDLE_SOURCE, rewrite_media_links(text, set(carried)))
+        #: The document as written, whenever the Markdown alone cannot say it: footnotes, a heading of its own that is
+        #: the title, leading blank lines. A re-zipped export loses the comment above, and this is what is left.
+        if converted != source or not prefix or source.startswith("\n"):
+            archive.writestr(BUNDLE_SOURCE, rewrite_media_links(source, set(carried)))
         for name, data in files:
             archive.writestr(f"{ASSET_DIR}/{name}", data)
     return buffer.getvalue(), carried

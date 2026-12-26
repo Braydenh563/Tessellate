@@ -196,3 +196,59 @@ def test_nothing_lands_while_the_space_is_locked(client):
     refused = client.post("/documents/import", files={"file": ("a.zip", data, "application/zip")}, headers={"X-Workspace-ID": space})
     assert refused.status_code >= 400, refused.text
     _nothing_landed(client)
+
+
+def _bundle(client, title, body):
+    doc = _document(client, title, body)
+    return doc, zipfile.ZipFile(io.BytesIO(client.get(f"/documents/{doc['id']}/export.zip").content))
+
+
+def _repack(bundle, prefix="", change=lambda name, data: data, extra=None):
+    """The export's files zipped again by another tool: the zip's comment is gone."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name in bundle.namelist():
+            archive.writestr(prefix + name, change(name, bundle.read(name)))
+        for name, data in (extra or {}).items():
+            archive.writestr(name, data)
+    return buffer.getvalue()
+
+
+@pytest.mark.parametrize(
+    "title, body",
+    [
+        ("Plan", "# Plan\n\nbody"),
+        ("Plan", "\n\n## Sub\n\nbody\n"),
+        ("Plan", "body"),
+        ("Remarks", "Some ==words== %%about them%%.\n"),
+        ("Plan", "# plan #\nbody"),
+    ],
+)
+def test_a_repacked_export_still_comes_back_as_it_was(client, title, body):
+    doc, bundle = _bundle(client, title, body)
+    made = _ok(_import(client, f"{title}.zip", _repack(bundle)))
+    assert (made["title"].lower(), made["content"]) == (title.lower(), doc["content"])
+
+
+@pytest.mark.parametrize("body", ["# Plan\n\nbody\n", "Some ==words== %%about them%%.\n"])
+def test_windows_line_ends_add_no_blank_lines(client, body):
+    _, bundle = _bundle(client, "Plan", body)
+    crlf = _repack(bundle, change=lambda name, data: data.replace(b"\n", b"\r\n") if name == "Plan.md" else data)
+    made = _ok(_import(client, "Plan.zip", crlf))
+    assert made["content"] == body
+
+
+def test_a_hand_made_zip_with_windows_line_ends_starts_at_its_words(client):
+    made = _ok(_import(client, "a.zip", _zip(**{"a.md": "# Title\r\n\r\nwords\r\n"})))
+    assert (made["title"], made["content"]) == ("Title", "words\n")
+
+
+def test_a_hidden_source_that_disagrees_with_the_visible_markdown_is_not_read(client):
+    _, bundle = _bundle(client, "Plan", "Some ==words== %%about them%%.\n")
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as altered:
+        altered.comment = bundle.comment
+        for name in bundle.namelist():
+            altered.writestr(name, "something nobody sees" if name == "assets/.document.md" else bundle.read(name))
+    made = _ok(_import(client, "a.zip", buffer.getvalue()))
+    assert "nobody sees" not in made["content"] and "about them" in made["content"]
