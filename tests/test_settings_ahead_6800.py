@@ -81,14 +81,14 @@ const surfaceBuild = (name) => log.push(`build ${name}`), ensureModule = async (
 """
         + code
         + """
-on[0][4](); const beat = setInterval(() => log.push("-"), 0);
-setTimeout(() => { clearInterval(beat); console.log(JSON.stringify([on.map((o) => o.slice(0, 4)), log.join(" ").replace(/(- ?)+/g, "- ")])); }, 80);
+const wait = setTimeout;
+globalThis.setTimeout = (run, ms) => (log.push("|"), wait(run, ms)); //: a task of its own starts here
+on[0][4]();
+wait(() => console.log(JSON.stringify([on.map((o) => o.slice(0, 4)), log.join(" ")])), 80);
 """
     )
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr
     heard, order = json.loads(done.stdout)
     assert heard == [["settings-btn", kind, True, True] for kind in ("pointerover", "focusin", "touchstart")]
-    steps = [word for word in order.split() if word != "-"]
-    assert steps == ["load", "settings", "build", "settings", "settingsControls", "settingsUi"]
-    assert "setTimeout(next)" in code, "a task each"
+    assert order == "load settings | build settings | settingsControls | settingsUi"
