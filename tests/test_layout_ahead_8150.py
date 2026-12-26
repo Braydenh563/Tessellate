@@ -106,3 +106,9 @@ def test_the_back_to_top_button_has_a_home_that_is_not_body():
     js = frontend_text("navigation-scroll.js")
     assert "document.body.append(btn)" not in js and "document.body.append(button)" not in js
     assert "if (btn && place && btn.parentElement !== place) place.append(btn);" in js
+
+
+def test_nothing_else_moves_the_back_to_top_button_into_body():
+    """Each start put it back in `body` (`refreshActiveTab`), so the first Chat press paid the restyle its home avoids."""
+    fill = frontend_text("settings-wiring.js").split("async function refreshActiveTab(", 1)[1].split("\n}\n", 1)[0]
+    assert "scroll-top" not in fill
