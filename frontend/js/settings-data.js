@@ -1082,6 +1082,7 @@
   //: line; `quiet` keeps it off the toast (the caller raised its own Undo).
   function noteSettingChange(change, { quiet = false, noToast = false } = {}) {
     change.at = Date.now();
+    if (settingsLook.hush > change.at) quiet = true; //: a reset in settings-rows.js holds its own Undo
     //: A look the Appearance buttons changed raised its own toast and Undo (settings.js).
     const look = change.kind === "look" || change.changes.every((c) => c.key.startsWith("status_bar_"));
     if (look && settingsLook.quiet > change.at) {

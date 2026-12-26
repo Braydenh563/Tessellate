@@ -534,6 +534,8 @@
   //: One reset for a row and for a pane: every row named goes to its default, with one Undo over the lot.
   function resetSettingRows(rows, label, message) {
     const put = (which) => {
+      //: The controls' own saves raise no notice or Undo of their own: each replaced this one's and put back one row.
+      settingsLook.hush = Date.now() + 3000;
       for (const { row, was, base } of kept) putSettingRow(row, which === "was" ? was : base);
       scheduleSettingRowsPaint(currentSettingsSection, [60, 600]);
     };

@@ -46,3 +46,12 @@ def test_cancel_changes_nothing():
 
 def test_one_change_needs_no_dialog():
     assert _run(1, "null") == [0, [["r0"]]]
+
+
+def test_the_controls_own_saves_do_not_take_over_the_undo():
+    """Each save's notice replaced the reset's toast, so Undo put back one row of three."""
+    data = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "settings-data.js").read_text(encoding="utf-8")
+    rows = re.search(r"^  function resetSettingRows\(.*?^  \}", SOURCE, re.S | re.M).group(0)
+    assert "settingsLook.hush = Date.now()" in rows.split("for (const")[0]
+    note = re.search(r"^  function noteSettingChange\(.*?sig", data, re.S | re.M).group(0)
+    assert "if (settingsLook.hush > change.at) quiet = true;" in note
