@@ -313,7 +313,7 @@ def _bulleted(notes: list[dict], n: int, subject: str) -> Reply:
     return Reply(f"The short version{about}, in {realise.count_word(len(lines))} points:\n\n" + "\n".join(lines))
 
 
-def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
+def _summaries(ctx: Ctx, notes: list[dict], subject: str = "", *, head: str = "", cap: int = _SUMMARY_CAP) -> Reply:
     """Several notes asked for together ("summarise my COMP2001 notes"): each
     in a line or two, newest first, never the first one alone."""
     #: One ranking rule (L-chat-318): the note titled for the subject first, then the rest as they came;
@@ -322,9 +322,11 @@ def _summaries(ctx: Ctx, notes: list[dict], subject: str = "") -> Reply:
         notes = composer_rank.ranked(notes, subject)
     if (n := _bullets_asked(ctx.question)) and notes:
         return _bulleted(notes, n, subject)
-    shown = notes[:_SUMMARY_CAP]
+    shown = notes[:cap]
     #: The head counts the list below it (L-chat-334): "7 notes match" over six paragraphs disagreed.
-    if len(notes) > len(shown):
+    if head:
+        lines = [head, ""]
+    elif len(notes) > len(shown):
         lines = [f"{len(notes)} notes match. The short version of the first {realise.count_word(len(shown))}:", ""]
     else:
         lines = [pick(ctx.seed, "multihead", (f"{len(notes)} notes match. The short version of each:", f"Here are your {len(notes)} matching notes, one short paragraph each:")), ""]

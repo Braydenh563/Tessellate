@@ -969,6 +969,21 @@ def _left(ctx: Ctx) -> Reply | None:
     return Reply("\n".join(lines))
 
 
+def _open_list(ctx: Ctx, text: str) -> Reply | None:
+    """What is left, or open work by its age (L-chat-7412); with a note open, that note's own list answers."""
+    age = None if ctx.open_ids else open_work.age_ask(text, OPEN_LIMIT)
+    if age:
+        return _by_age(ctx, age)
+    return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
+
+
+def _by_age(ctx: Ctx, age: open_work.AgeAsk) -> Reply:
+    if callable(ctx.older_open) and (older := ctx.older_open()):
+        ctx = replace(ctx, notes=[*ctx.notes, *older])
+    said = open_work.aged(age, _open_reminders(ctx), _open_tasks(ctx, limit=len(ctx.notes) * 1000), composer_frame.name_of, _short)
+    return Reply(said) if said else Reply(compose.say("left_none", ctx.mood), empty=True)
+
+
 def _when_is(ctx: Ctx, subject: str) -> Reply | None:
     """"When is my exam": a reminder that names it first, then the note's own
     sentence. Left to the notes' reader when no reminder does."""
@@ -1080,8 +1095,8 @@ def _answer_text(ctx: Ctx, text: str) -> Reply | None:
     today = ctx.now.date()
     if _BARE_ON.match(text):
         return _due(ctx, ahead_default(today))
-    if _LEFT.match(text):
-        return None if _TODO_LIST.search(text) and _has_todo_note(ctx) else _left(ctx)
+    if _LEFT.match(text) or open_work.age_ask(text, 1):
+        return _open_list(ctx, text)
     if _OVERDUE.match(text):
         return _overdue(ctx)
     until = _UNTIL.match(text)

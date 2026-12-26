@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
+from tessellate.ai import open_work, act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, set_summary, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -143,7 +143,12 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
-    if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
+    #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
+    #: "sum up" too; a model reads them itself.
+    if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
+        return [{"type": "answer", "delta": summed, "records": True, "tabled": True}]
+    #: Open work by its age is the open-work writer's (L-chat-7412): "longest" is no size there.
+    if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question) or open_work.age_ask(question, 1):
         return None
     try:
         if not for_model and (share := _share_events(session, question, now)) is not None:

@@ -44,11 +44,11 @@ def category_ids_named(patterns: Iterable[str]):  # noqa: ANN201
 
 
 def outstanding(session: Session, clauses: list, limit: int) -> list[Entry]:
-    """Newest ordinary notes matching any of these clauses (no bin, private notes or boards)."""
+    """Newest ordinary notes matching any of these clauses (no bin, archived or private notes, no boards)."""
     return list(
         session.scalars(
             select(Entry)
-            .where(Entry.is_deleted == False, Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
+            .where(Entry.is_deleted == False, Entry.archived_at.is_(None), Entry.is_private == False, Entry.is_board == False, or_(*clauses))  # noqa: E712
             .order_by(Entry.created_at.desc())
             .limit(limit)
         )
@@ -56,11 +56,12 @@ def outstanding(session: Session, clauses: list, limit: int) -> list[Entry]:
 
 
 def filed_under(session: Session, clauses: list, limit: int) -> list[Entry]:
-    """Newest notes (no bin or private ones) matching any of these clauses."""
+    """Newest notes (no bin, archived or private ones) matching any of these clauses: a topic read whole counts no
+    archived note (L-general-526; L-chat-7404, "20 April" from an archived quote in a Work summary)."""
     return list(
         session.scalars(
             select(Entry)
-            .where(Entry.is_deleted == False, Entry.is_private == False, or_(*clauses))  # noqa: E712
+            .where(Entry.is_deleted == False, Entry.archived_at.is_(None), Entry.is_private == False, or_(*clauses))  # noqa: E712
             .order_by(Entry.created_at.desc())
             .limit(limit)
         )

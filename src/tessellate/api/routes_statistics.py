@@ -9,6 +9,7 @@ is sent whole and says since when.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Literal
 
@@ -16,8 +17,9 @@ from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import stats_ask, stats_book, stats_model, stats_page, stats_period, stats_widgets
-from tessellate.api import paging
+from tessellate.ai import activity, open_work, stats_ask, stats_book, stats_model, stats_page, stats_period, stats_widgets, study
+from tessellate.ai.stats_say import Counted
+from tessellate.api import chat_loaders, paging
 from tessellate.core import deps, usage
 from tessellate.core.config import user_now, week_first_day
 from tessellate.core.deps import get_session
@@ -113,13 +115,26 @@ class AskBody(BaseModel):
     last: date | None = Field(None, alias="to")
 
 
+def _by_age(age: open_work.AgeAsk, session: Session) -> Counted:
+    """Open work by when each was added (L-chat-7412), from the rows Chat reads, said without its links."""
+    notes = chat_loaders._notes(session)  # noqa: SLF001
+    older = chat_loaders._older_open(session, notes)  # noqa: SLF001
+    tasks = [(task, note) for note in [*notes, *(older() if older else [])] for task in study.open_tasks(note["content"])]
+    reminders = [r for r in chat_loaders._reminders(session) if not r["done"]]  # noqa: SLF001
+    said = open_work.aged(age, reminders, tasks, lambda n: activity._title_of(n["content"]), lambda d: f"{d.day} {d:%B %Y}")
+    return Counted("list" if said else "none", re.sub(r"\[([^\]]*)\]\(#[^)]*\)", r"\1", said) or "Nothing is open: no reminder waits and every box is ticked.", [])
+
+
 @router.post("/statistics/ask")
 def ask_statistics(body: AskBody, session: Session = Depends(get_session)) -> dict:
     """"Ask about your statistics": counted sentences with no model (ai/stats_ask.py), or the model's words on the same
     counts (ai/stats_model.py)."""
     config = deps.get_config()
     now, first_day = user_now(config), week_first_day(config)
-    done = stats_ask.ask(body.question, session, now, usage.summary(config.data_dir, []), first_day, body.before)
+    if age := open_work.age_ask(body.question, 8):
+        done = _by_age(age, session)
+    else:
+        done = stats_ask.ask(body.question, session, now, usage.summary(config.data_dir, []), first_day, body.before)
     sent = {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked", "things")}
     if done.kind == "none" and not done.next:
         #: Never a dead end: the questions this notebook has an answer for.
