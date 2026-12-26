@@ -910,15 +910,6 @@ function previewBlocks(text) {
     .replace(/^[ \t]*\|(.*)\|[ \t]*$/gm, (_row, cells) => cells.split("|").map((cell) => cell.trim()).filter(Boolean).join(" · "));
 }
 
-//: Whether a note's text has words of its own besides its name, pictures and embeds: with none, a small preview
-//: says what the note holds instead (`entry.holds`, the server's sentence).
-function noteSays(content, title = "") {
-  return stripFrontmatter(content || "")
-    .replace(/!\[\[[^\]\n]{0,300}\]\]|!\[[^\]\n]{0,300}\](?:\([^)\n]{0,1500}\)?)?/g, "")
-    .split("\n")
-    .some((line) => ![title.trim(), ""].includes(notePreviewText(line).trim()));
-}
-
 function notePreviewText(content) {
   return footnoteMarks(wikiLinks.unpictured(previewBlocks(stripFrontmatter(content || ""))), true)
     .replace(/[\u202a-\u202e\u2066-\u2069]/g, "") // bidi controls reorder a label (N20)

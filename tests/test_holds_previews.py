@@ -52,7 +52,7 @@ def _base() -> str:
         _fn("markdown.js", "footnoteMarks"),
         _fn("shell-reminders.js", "stripFrontmatter"),
         _fn("shell-reminders.js", "previewBlocks"),
-        _fn("shell-reminders.js", "noteSays"),
+        _fn("dashboard-cards.js", "noteSays"),
         _fn("shell-reminders.js", "notePreviewText"),
     ]
     return DOM + "\n".join(parts)
@@ -98,7 +98,7 @@ console.log(JSON.stringify([card({ holds: "A sketch" }).Holds, "Holds" in card({
 
 
 def _timeline(row: dict) -> dict:
-    script = _base() + _fn("navigation-tabs.js", "stripMarkdownPreview") + _fn("timeline.js", "timelineRow") + f"""
+    script = _base() + _fn("navigation-tabs.js", "stripMarkdownPreview") + _fn("timeline.js", "timelineSnippet") + _fn("timeline.js", "timelineRow") + f"""
 const mapBoardById = () => null, timelineRowMoment = () => null, timelineEvent = {{ facts: () => ({{}}) }};
 const row = timelineRow({json.dumps(row)});
 console.log(JSON.stringify([row.title, row.snippet]));
@@ -131,10 +131,11 @@ def test_a_found_row_with_no_words_says_what_it_holds():
     assert _found({**hit, "snippet": "Cat"}, rows) == "A sketch"
     assert _found({**hit, "snippet": "Cat\nHe purrs."}, rows) == "He purrs."
     assert _found({**hit, "snippet": "Cat", "kind": "document"}, rows) is None
+    assert _found({**hit, "snippet": "| Item | Grams | | --- | --- | | Tent | 1200 |"}, []) == "Item · Grams · Tent · 1200"
 
 
 def _widget(entry: dict) -> dict:
-    script = _base() + _pictures() + _fn("dashboard-cards.js", "noteRowFile") + _fn("dashboard-cards.js", "miniEntryList") + f"""
+    script = _base() + _pictures() + _fn("dashboard-cards.js", "noteRowFile") + _grab("dashboard-cards.js", r"^const noteRowHeld = .*?;$") + _fn("dashboard-cards.js", "miniEntryList") + f"""
 const renderInlineMarkdown = (into, text) => (into.textContent = text), safeMdSlice = (text) => ({{ text, truncated: false }});
 const fileChip = (name) => {{ const chip = el("chip"); chip.textContent = name; return chip; }};
 const dashActionRow = () => {{}}, openEntry = () => {{}}, flashEntry = () => {{}};
@@ -174,7 +175,7 @@ def test_the_link_picker_says_files_and_recordings_and_lets_a_lone_picture_speak
 
 def _peek(entry: dict) -> dict:
     script = _base() + _pictures() + _grab("citation-peek.js", r"^const CITATION_PEEK_CONTEXT.*?;$") + "\n" + "".join(
-        _fn("citation-peek.js", name) for name in ("citationTitleEnd", "citationPeekText", "openCitationPeek")
+        _fn("citation-peek.js", name) for name in ("citationTitleEnd", "citationPeekText", "citationPeekNote", "citationPeekHeld", "citationPeekPicture", "openCitationPeek")
     ) + f"""
 const noteNamePlain = (content) => String(content).split("\\n")[0];
 const plainText = (text) => notePreviewText(text).replace(/\\s+/g, " ").trim();

@@ -154,6 +154,18 @@ function noteRowFile(entry) {
   return attached ? { name: attached.filename || "", url: `/files/${attached.id}` } : null;
 }
 
+//: Whether a note's text has words of its own besides its name, pictures and embeds: with none, a small preview
+//: says what the note holds instead (`entry.holds`, the server's sentence).
+function noteSays(content, title) {
+  return stripFrontmatter(content)
+    .replace(/!\[\[?[^\]\n]{0,300}\]\]?(\([^)\n]{0,1500}\)?)?/g, "")
+    .split("\n")
+    .some((line) => !["", title.trim()].includes(notePreviewText(line).trim()));
+}
+
+//: What a row of a note with no words of its own says it holds, unless its file chip already does.
+const noteRowHeld = (entry, heading, file) => (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading) ? entry.holds : "");
+
 function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = null) {
   if (!entries.length) {
     if (emptyText) dashEmpty(body, emptyText, emptyAction);
@@ -207,9 +219,7 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const split = flat.indexOf("\n");
     const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
       || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
-    let rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
-    //: No words of its own: the row says what the note holds, unless the file chip below already does.
-    if (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading)) rest = entry.holds;
+    const rest = noteRowHeld(entry, heading, file) || (split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim());
 
     if (heading) {
       const title = document.createElement("span");

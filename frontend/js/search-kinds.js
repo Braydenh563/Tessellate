@@ -101,6 +101,8 @@
     const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
     if (held) own = held;
     else if (!own || hit.snippet === hit.title) return null;
+    //: A table is on one line by now, which `previewBlocks` reads by the row: its cells, as every other preview has them.
+    if (/\|\s*:?-{2,}:?\s*\|/.test(own)) own = own.replace(/\|\s*:?-{2,}:?\s*(?=\|)/g, "").split("|").map((cell) => cell.trim()).filter(Boolean).join(" · ");
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
     //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`
