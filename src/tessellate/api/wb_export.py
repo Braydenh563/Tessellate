@@ -14,7 +14,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from tessellate.entry.manager_text import extract_title
 from tessellate.core.deps import get_session
-from tessellate.api.wb_model import MAP_TOPIC_KIND
+from tessellate.core.board_model import MAP_TOPIC_KIND
 from tessellate.api.wb_tree import MAX_MAP_DEPTH, _build_tree, _cross_links, _map_objects
 from tessellate.api.wb_board import _board_entry, _board_numbered, _board_settings, _board_theme, _themed_style, _without_pins
 

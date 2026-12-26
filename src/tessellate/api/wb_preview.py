@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import board_thumbs, deps, text_memo
 from tessellate.core.deps import get_session
 from starlette.concurrency import run_in_threadpool
-from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
+from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 from tessellate.api.wb_board import _board_entry, _board_theme
 
 router = APIRouter()

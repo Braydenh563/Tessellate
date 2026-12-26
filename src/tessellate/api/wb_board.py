@@ -22,7 +22,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 from tessellate.core.deps import get_session
 from tessellate.entry import private_board
-from tessellate.api.wb_model import BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS, MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut, WhiteboardStateOut, _object_to_out
+from tessellate.core.board_model import BOARD_LAYOUTS, BOARD_TYPES, DEFAULT_BOARD_LAYOUT, DEFAULT_BOARD_TYPE, MAP_APP_DEFAULT_PINS, MAP_LEVELS, MAP_LEVEL_FIELDS, MAP_LEVEL_THEME_FIELDS, MAP_THEME_FIELDS, MAP_THEME_FONT_RANGE, MEDIA_URL_RE, WhiteboardSketchOut, WhiteboardStateOut, _object_to_out
 
 router = APIRouter()
 

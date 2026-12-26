@@ -355,7 +355,7 @@ def run_step(session: Session, name: str, args: dict) -> dict:
 
 def _refuse_drop(session: Session, row, link: bool) -> str:  # noqa: ANN001
     """Why `row` is not one `drop_board_link` or `drop_map_node` may take, or ""."""
-    from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
+    from tessellate.core.board_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
     from tessellate.core.database import Entry, WhiteboardObject
 
     board = session.get(Entry, row.board_id) if row.board_id is not None else None

@@ -19,7 +19,7 @@ version:
 Layers, in import order (each imports only those above it; this module
 imports them all and re-exports every name that anything else reads):
 
-1. `wb_model`: limits, kinds, layouts, and the models and state helpers for
+1. `core.board_model`: limits, kinds, layouts, and the models and state helpers for
    comments, nodes, sketches and objects.
 2. `wb_board`: a board as a whole (lookups, state route, settings, theme,
    layers, background, the board models).
@@ -41,7 +41,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from tessellate.api.wb_model import BOARD_LAYOUTS, Layer, MAP_APP_DEFAULT_PINS, MAP_LEVEL_FIELDS, MAP_REFERENCE_KINDS, MAP_THEME_FIELDS, MAP_TOPIC_KIND, MAX_SKETCH_CHARS, MEDIA_URL_RE, WhiteboardObjectBase, WhiteboardObjectData, WhiteboardSketchIn, _clamp, _is_one_emoji, _object_to_out, _require_object_data
+from tessellate.core.board_model import BOARD_LAYOUTS, Layer, MAP_APP_DEFAULT_PINS, MAP_LEVEL_FIELDS, MAP_REFERENCE_KINDS, MAP_THEME_FIELDS, MAP_TOPIC_KIND, MAX_SKETCH_CHARS, MEDIA_URL_RE, WhiteboardObjectBase, WhiteboardObjectData, WhiteboardSketchIn, _clamp, _is_one_emoji, _object_to_out, _require_object_data
 from tessellate.api.wb_board import BOARD_BG_COLOR_RE, BoardBackground, BoardOut, _board_filter, _board_settings, _clean_levels, _clean_theme, _drop_orphan_links, _forget_links_to, _on_current_layer, _require_board, _store_board_background, _store_board_settings, _store_board_theme, _themed_style
 #: The layers whose routers are included below.
 from tessellate.api import wb_binds, wb_board, wb_boards, wb_export, wb_items, wb_items_bulk, wb_make, wb_map, wb_preview

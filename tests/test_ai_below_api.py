@@ -12,8 +12,8 @@ from pathlib import Path
 AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
 
 STILL_UP: dict[str, set[str]] = {
-    "app_acts.py": {"sample_seed", "settings_apply", "study_sets", "wb_boards"},
-    "board_acts.py": {"wb_board", "wb_model"},
+    "app_acts.py": {"sample_seed", "settings_apply", "wb_boards"},
+    "board_acts.py": {"wb_board"},
     "commands.py": {"routes_meetings"},
     "currency_update.py": {"wb_import"},
     "open_acts.py": {"wb_boards"},

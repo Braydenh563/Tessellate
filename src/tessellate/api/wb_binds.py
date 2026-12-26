@@ -24,7 +24,7 @@ from tessellate.entry import properties as note_properties
 from tessellate.repo.content import BOARDS
 from pydantic import ValidationError
 
-from tessellate.api.wb_model import FrameBinds
+from tessellate.core.board_model import FrameBinds
 
 router = APIRouter()
 log = logging.getLogger(__name__)
