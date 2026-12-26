@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import (
     composer_advise,
+    composer_code_table,
     composer_draft,
     composer_figures_said,
     composer_known,
@@ -565,7 +566,9 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
-    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
+    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _cued_card(question, seed) or _found(question, today, seed)
+    if made is None or made.kind == "near":
+        made = _told_card(question, seed) or made
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
 
 
@@ -585,6 +588,49 @@ def _spelled_out(request: Request) -> General | None:
     if _EXAMPLES.search(request.low.rstrip(" ?.!")) and (card := composer_known.written("explain", _EXAMPLES.sub("", request.object.rstrip(" ?.!")).lower())):
         return General(_credited(card["answer"]), "teach", request.object)
     return None
+
+
+def _from_code_table(question: str, seed: str) -> General | None:
+    """Code, a tool or an error message asked about with no "write me" (`composer_code_table`). A pasted error holds a
+    colon, so the whole message is read, not the words before it."""
+    if read(question, seed).act == "rewrite" or urgent(question):
+        return None
+    made = composer_code_table.code(question.lower().replace("\u2019", "'"))
+    return General(made, "draft") if made else None
+
+
+#: A trouble or a question: what a card can be about, as against a day told.
+_WANTS_HELP = re.compile(
+    r"^(?:why|how|what (?:should|can|could|do|to|causes|actually)|is (?:it|there)|can (?:i|you)|any|where does|whats? (?:the )?(?:best|difference))\b|\b(?:what (?:do|should|can) (?:i|we) do|what now|what went wrong|any (?:way|ideas?|tips|advice)|best way|how (?:do|can) (?:i|you) |am i (?:entitled|owed|allowed)|anything (?:i|we) can|help)\b"
+    r"|\b(?:wont|won't|will not|wouldn't|not (?:working|charging|draining|heating|rising|starting|cooling|flushing|turning)|keeps?|stopped|stuck|broken|leak\w*|blocked|smells?|burnt|stung|bitten|twisted|hurts?|swollen|swelling|dropping|slow|mouldy|damp|flashing|beeping|chirping|"
+    r"sticking|dripping|split|sank|got wet|come on|came on|dropped to|too (?:much|salty|hot|cold|sweet|spicy)|has used|used my|temperature of|(?:all )?over the inside|is (?:full of|covered in)|going into the|really (?:high|slow|loud)|has gone|(?:dog|cat|puppy) (?:has )?(?:ate|eaten|swallowed)|caught fire|on fire)\b", re.I)
+#: Told of a day, not of a trouble.
+_A_STORY = re.compile(r"\b(?:yesterday|last (?:night|week|weekend)|we (?:had|went|laughed|saw)|i (?:saw|am reading|wrote)|he|she|they)\b|\bwas (?:lovely|great|fun|nice|good)\b", re.I)
+
+
+#: Asked of what they wrote or did, not of a trouble they are in ("ive got a nosebleed" is a trouble).
+_THEIR_PAST = re.compile(r"\b(?:(?:did|have|had|was|were) (?:i|we)\b|when (?:did|is|was)|who did|my boss|my notes?\b|(?:i|we) (?:wrote|saved|noted|promised|agreed|told|said)\b|(?:told|said|sent|lent|gave|recommended|suggested) (?:me|us)\b)")
+
+
+def _anyones(question: str, seed: str) -> Request | None:
+    """The request, when anyone could have said it: no record of theirs, no day told, nobody named."""
+    request = read(question, seed)
+    low = request.low
+    if request.given or len(low) > 300 or urgent(question) or not _WANTS_HELP.search(low) or _A_STORY.search(low) or _HELD.search(low) or _THEIR_PAST.search(low):
+        return None
+    return None if composer_known.names_in(low) else request
+
+
+def _as_card(card: dict | None, request: Request) -> General | None:
+    return General(_credited(card["answer"]), "advice", request.object, loose=True) if card else None
+
+
+def _cued_card(question: str, seed: str) -> General | None:
+    return _as_card(composer_known.cued(request.low), request) if (request := _anyones(question, seed)) else None
+
+
+def _told_card(question: str, seed: str) -> General | None:
+    return _as_card(composer_known.told(request.low), request) if (request := _anyones(question, seed)) else None
 
 
 def _found(question: str, today: datetime.date, seed: str) -> General | None:

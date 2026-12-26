@@ -389,6 +389,17 @@ def clearly(question: str) -> tuple[dict, bool, bool] | None:
     return found if found and found[1] else None
 
 
+def names_in(text: str) -> bool:
+    """A person's name is said ("tom burnt the dinner"), so it may be a story of theirs."""
+    return any(w in likeness.names() and w not in common_words.WORDS and w not in _asked_words() for w in re.findall(r"[a-z]+", text.lower()))
+
+
+@functools.lru_cache(maxsize=1)
+def _asked_words() -> frozenset[str]:
+    """Words a card is asked with ("wifi"), which are no one's name."""
+    return frozenset(w for name in _ANSWERS for card in cards(name) for ask in card["ask"] for w in re.findall(r"[a-z]+", ask.lower()))
+
+
 def titled(ask: str) -> str:
     """An asking as a line to press: a capital first, and "I" where it is one."""
     said = re.sub(r"\bi\b", "I", ask)
@@ -433,3 +444,56 @@ def _one_slip(a: str, b: str) -> bool:
 
     off = [x for x, y in zip(a.split(), b.split()) if x != y]
     return len(off) == 1 and len(off[0]) > 4 and off[0].isalpha() and not is_english(off[0])
+
+
+# --- a trouble told, not asked in a card's words ------------------------------------------------
+
+#: Words that change the form and not the thing, for reading a told trouble.
+_TOLD_AS = {"burnt": "burn", "stung": "sting", "bitten": "bite", "swollen": "swell", "swelling": "swell", "sank": "sink", "sunk": "sink", "froze": "freeze", "frozen": "freeze", "leaking": "leak", "leaks": "leak", "wont": "not", "won't": "not",
+            "cant": "not", "can't": "not", "doesnt": "not", "doesn't": "not", "isnt": "not", "isn't": "not", "broke": "break", "broken": "break", "woke": "wake", "waking": "wake", "ran": "run", "lost": "lose", "cut": "cut", "stuck": "stick"}
+#: From here the asking said inside a longer question covers enough of it to be what it is about.
+_COVERS = 0.45
+
+
+def _told_stems(text: str) -> frozenset[str]:
+    words = re.findall(r"[a-z0-9']+", text.lower().replace("\u2019", "'"))
+    return frozenset(_stem(_TOLD_AS.get(w, w.replace("'", ""))) for w in words if not likeness.is_small(w.replace("'", "")) or w.replace("'", "") in ("wont", "cant"))
+
+
+@functools.lru_cache(maxsize=1)
+def _cued() -> tuple[tuple[tuple[re.Pattern, ...], dict], ...]:
+    return tuple((tuple(re.compile(rf"\b(?:{group})", re.I) for group in card["when"]), card) for name in _ANSWERS for card in cards(name) if card.get("when"))
+
+
+def cued(question: str) -> dict | None:
+    """The card every one of whose `when` cues the question says: the one with most cues, then most said by them. "radiator
+    upstairs is cold at the top" says "radiator", "cold", "top", however the rest of it runs."""
+    low = question.lower().replace("\u2019", "'")
+    best: tuple[tuple[int, int], dict] | None = None
+    for cues, card in _cued():
+        found = [cue.search(low) for cue in cues]
+        if all(found) and (best is None or (len(found), sum(len(m[0]) for m in found)) > best[0]):
+            best = (len(found), sum(len(m[0]) for m in found)), card
+    return best[1] if best else None
+
+
+@functools.lru_cache(maxsize=1)
+def _told_askings() -> tuple[tuple[frozenset[str], int], ...]:
+    held, _ = _askings()
+    return tuple((stems, at) for at, card in enumerate(held) for ask in card["ask"] if len(stems := _told_stems(ask) - {_stem(w) for w in ASKING}) > 1)
+
+
+def told(question: str) -> dict | None:
+    """The card with an asking whose every telling word is in a longer question and which covers most of what that says."""
+    held, askings = _askings()
+    said = _told_stems(question) - {_stem(w) for w in ASKING}
+    whole = sum(askings.weight(w) for w in said)
+    fits: dict[int, float] = {}
+    for stems, at in _told_askings():
+        if stems <= said and (size := sum(askings.weight(w) for w in stems)) > fits.get(at, 0):
+            fits[at] = size
+    if not fits or max(fits.values()) < _COVERS * whole:
+        return None
+    best = max(fits.values())
+    top = [at for at, size in fits.items() if size == best]
+    return held[top[0]] if len(top) == 1 else None
