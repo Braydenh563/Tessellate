@@ -74,6 +74,11 @@ _PLACE = re.compile(
 _WORK_SENSE = re.compile(r"\bstocks?(?=\s+and\s+flows?\b)|\b(?:backlog|tickets?|support|bugs?|issues?|inbox) triage\b|\btriage(?=\s+(?:the\s+)?(?:backlog|tickets?|bugs?|issues?|inbox)\b)", re.I)
 
 
+#: "Mum shares her recipes", "the shop stocks our jam": the verb, said before what is shared, never an investment.
+#: "Shares in BHP", "bought shares with the bonus" keep the word.
+_SHARES_VERB = re.compile(r"(?<!\bmy )(?<!\bour )(?<!\bhis )(?<!\bher )\b(?:shares|stocks)(?=\s+(?:the|a|an|my|our|your|her|his|their|its|it|them|this|that|these|those)\b)", re.I)
+
+
 def without_places(text: str) -> str:
     """`text` less a word of it said as a place's name (`_PLACE`)."""
     return _PLACE.sub(" ", text)
@@ -81,9 +86,9 @@ def without_places(text: str) -> str:
 
 def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
-    exercise, the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
+    exercise, the verb "shares", the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
     text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text)))))
+    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _SHARES_VERB.sub(" ", _RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text))))))
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)
