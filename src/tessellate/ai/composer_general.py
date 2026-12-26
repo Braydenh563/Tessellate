@@ -633,7 +633,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
     question = composer_known.turned(composer_told.recast(question))
-    made = _hurt(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
+    made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
@@ -643,19 +643,28 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
 _DO_IT = re.compile(r"^(?:(?:please|can you|could you|just|now|ok|then) )*\w+ (?:it|them|that|this|those|these)(?: \w+)?(?: (?:please|again|now|then))*\W*$", re.I)
 
 
-#: A part of the person that is hurt, with the card for each way of hurting it. The words round it ("on a pan") are
-#: what did it, not what to look after.
-_HURT = re.compile(r"\b(?:(?P<burn>burn(?:t|ed)?|scalded)|(?P<cut>cut|sliced|gashed)|(?P<sprain>sprained|twisted|rolled|went over on)) "
-                   r"(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)", re.I)
-_FIRST_AID = {"burn": "how to treat a small burn", "cut": "how to treat a cut", "sprain": "how to treat a sprain"}
+#: Asks whose card is beyond doubt from a few words, whatever a likeness of words would find ("burnt" is also a pan):
+#: (what is said, the card's first asking). The words round a hurt are what did it, not what to look after.
+_HURT_PART = r"(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)"
+_OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask) for p, ask in (
+    (rf"\b(?:burn(?:t|ed)?|scalded) {_HURT_PART}", "how to treat a small burn"),
+    (rf"\b(?:cut|sliced|gashed) {_HURT_PART}", "how to treat a cut"),
+    (rf"\b(?:sprained|twisted|rolled|went over on) {_HURT_PART}", "how to treat a sprain"),
+    (r"\bsurprise\b.{0,40}\bparty\b|\bparty\b.{0,30}\bsurprise\b", "how to organise a surprise party"),
+    (r"\b(?:stop thinking|keep thinking|replaying|cringing)\b.{0,40}\b(?:embarrass\w*|stupid|awkward|cringe\w*)\b", "how to get over a mistake i keep replaying"),
+    (r"\bacoustic\b.{0,20}\belectric\b|\belectric\b.{0,20}\bacoustic\b", "acoustic or electric guitar first"),
+    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b", "gift for someone who has everything"),
+    (r"\b(?:repair|fix)\b.{0,60}\b(?:new one|buy a new|get a new)\b", "should i repair it or buy a new one"),
+    (r"\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
+))
 
 
-def _hurt(question: str, seed: str) -> General | None:
-    """The first aid card for a hurt, before anything a likeness of words would find ("burnt" a pan, "cut" a hole)."""
+def _outright(question: str, seed: str) -> General | None:
+    """The card an ask names beyond doubt, ahead of the drafts and of any card a likeness of words would find."""
     request = read(question, seed)
-    if not (hurt := _HURT.search(request.low)) or request.given or urgent(question) or _A_STORY.search(request.low) or composer_known.names_in(request.low):
+    if request.given or urgent(question) or composer_known.names_in(request.low):
         return None
-    card = composer_known.written("advice", _FIRST_AID[hurt.lastgroup])
+    card = next((composer_known.written("advice", ask) for said, ask in _OUTRIGHT if said.search(request.low)), None)
     return _as_card(card, request) if card else None
 
 
