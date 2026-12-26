@@ -72,10 +72,13 @@ _TOPICS_CACHE_MAX = 8
 
 
 def _said_once(topic: dict) -> str:
-    """A topic's keywords with each word once, and none its title has: "companion" stood 45 times in one entry. The
-    search matches words of the title and the keywords together, so none is lost, and the index is a tenth smaller."""
-    titled = set(topic["title"].lower().split())
-    return " ".join(word for word in dict.fromkeys(topic["find"].split()) if word not in titled)
+    """A topic's keywords with each word once, and none its title or a longer keyword already holds: "companion" stood
+    45 times in one entry, and "caption" is found inside "captions". The search looks for the typed letters in the title
+    and the keywords together, so none is lost."""
+    words = list(dict.fromkeys(topic["find"].split()))
+    titled = topic["title"].lower()
+    held = [*titled.split(), *words]
+    return " ".join(w for w in words if w not in titled.split() and not any(h.startswith(w) and h != w for h in held))
 
 
 def _slim(topic: dict) -> dict:

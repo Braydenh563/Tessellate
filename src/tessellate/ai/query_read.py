@@ -505,7 +505,7 @@ class _Reading:
                 continue
             if key in _IDLE and (idle := re.search(rf"\b(?:that |which )?(?:(?:i )?(?:have|did) not |have not been |not |never )(?:i |been )?(?:{_VERBS[key]})(?: for| in)? $", lead)):
                 self.words.text = f"{lead[:idle.start()]} | {self.words.text[end:]}"
-                self.add(key, "idle", (span[0], span[1]), f"not {_IDLE[key]} {_days_said(phrase, span[0], self.book.now.date())}")
+                self.add(key, "idle", (self._idle_from(key, typed, phrase, span[0]), span[1]), f"not {_IDLE[key]} {_days_said(phrase, span[0], self.book.now.date())}")
                 continue
             verb = re.search(rf"\b(?:(?:that |which )?(?:are |is |were |was |i |fall(?:s|ing)? )*(?:{self._verbs(key)}) (?:by |on |in |for |during |from )?|(?:from|in|on|by|for|during) )$", lead)
             self.words.text = f"{lead[:verb.start()] if verb else lead} | {self.words.text[end:]}"
@@ -519,6 +519,13 @@ class _Reading:
     def _ahead_of(self, key: str, phrase: str) -> str:
         """ "Due this week" asked at its end is the seven days ahead, and said as such (L-chat-484)."""
         return "the next seven days" if phrase == "this week" and key == self._due() and self.book.now.weekday() > 4 else phrase
+
+    def _idle_from(self, key: str, typed: str, phrase: str, first: date) -> date:
+        """ "Not touched since August": last touched in August or before, so the days counted start when August ends."""
+        if not phrase.startswith("since "):
+            return first
+        named = self._span_of(key, self._ahead_of(key, typed.removeprefix("since ")), "")
+        return named[1] + timedelta(days=1) if named and named[1] < self.book.now.date() else first
 
     def _span_of(self, key: str, phrase: str, lead: str) -> tuple[date, date] | None:
         """The days a phrase is, of the date it is held against, or None where it says nothing of one."""

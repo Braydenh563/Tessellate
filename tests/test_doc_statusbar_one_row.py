@@ -67,4 +67,4 @@ def test_the_suggestions_count_has_a_short_form_on_a_phone():
     css = (CSS / "library-lazy.css").read_text(encoding="utf-8")
     assert re.search(r"@media \(max-width: 599.98px\) \{\s*\.doc-prose-long \{\s*display: none;", css)
     js = (CSS.parent / "js" / "documents-prose-check.js").read_text(encoding="utf-8")
-    assert '"doc-prose-short"' in js and '"None"' in js
+    assert '"doc-prose-short"' in js and '"All clear"' in js and "to check" in js
