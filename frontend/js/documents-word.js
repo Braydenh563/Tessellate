@@ -542,7 +542,10 @@
       if (el.classList.contains("md-math-block")) {
         out.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [docWordBlob.math(D, el)] }));
       } else if (DOC_WORD_HEADINGS[tag]) out.push(new D.Paragraph({ heading: D.HeadingLevel[DOC_WORD_HEADINGS[tag]], children: docWordRuns(D, el, {}, ctx) }));
-      else if (tag === "p") out.push(new D.Paragraph({ keepNext: docWordKeepNext(el, ctx), ...(el.dataset.hanging && { indent: { left: 720, hanging: 720 } }), children: docWordRuns(D, el, {}, ctx) }));
+      else if (tag === "p") {
+        const hang = el.dataset.hanging && { indent: { left: 720, hanging: 720 } };
+        out.push(new D.Paragraph({ ...hang, keepNext: docWordKeepNext(el, ctx), children: docWordRuns(D, el, {}, ctx) }));
+      }
       else if (tag === "hr") out.push(new D.Paragraph({ thematicBreak: true, children: [] }));
       else if (tag === "pre" && ctx.diagrams?.has(el)) {
         const { alt, ...picture } = ctx.diagrams.get(el);
