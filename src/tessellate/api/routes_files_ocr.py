@@ -198,8 +198,8 @@ def _pdf_regions_for(
             source="none",
             pages=0,
             message=(
-                "Reading a PDF page needs the small PDF rasteriser: install "
-                "the “PDF pages” package in Settings, Packages."
+                "Reading a PDF page needs one more package. Install "
+                "“Read scanned PDFs” in Settings, Packages."
             ),
         )
     count = pdfpages.page_count(path)
@@ -263,8 +263,8 @@ def _pdf_regions_for(
         )
         if ocr.local_available():
             out.message += (
-                " Either reader works here, the AI vision model, or "
-                f"{ocr.engine_name()}, which is faster and marks where each block sits."
+                " Use the AI vision model or "
+                f"{ocr.engine_name()}. The second is faster and marks where each block sits."
             )
     if out.source == "stored-text":
         out.message = f"{stored_label}: this is the whole document's reading, not page {index + 1}."
@@ -541,7 +541,7 @@ def _regions_read(
             regions=[],
             source="none",
             message=(
-                "This page hasn't been read yet, read it and its sections "
+                "This page hasn't been read yet. Read it and its sections "
                 "will appear here."
             ),
         )
@@ -720,8 +720,8 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
         return OcrPageReadOut(
             page=index,
             message=(
-                "Reading a PDF page needs the small PDF rasteriser: install "
-                "the “PDF pages” package in Settings, Packages."
+                "Reading a PDF page needs one more package. Install "
+                "“Read scanned PDFs” in Settings, Packages."
             ),
         )
     if not deps.get_ollama().is_running():
@@ -865,7 +865,7 @@ def _local_pdf_text(path: Path, choice: str = "") -> str:
     if not pdfpages.available():
         raise HTTPException(
             status_code=409,
-            detail="This PDF has no text layer, and reading its pages needs the PDF viewer extra. Install it in Settings, then try again.",
+            detail="This PDF has no selectable text. Install “Read scanned PDFs” in Settings, Packages, then try again.",
         )
     if reason := ocr.unavailable_reason(choice):
         raise HTTPException(status_code=409, detail=reason)
@@ -1183,8 +1183,8 @@ def _describe_page(
         return OcrPageReadOut(
             page=index,
             message=(
-                "Describing a PDF page needs the small PDF rasteriser: install "
-                "the “PDF pages” package in Settings, Packages."
+                "Describing a PDF page needs one more package. Install "
+                "“Read scanned PDFs” in Settings, Packages."
             ),
         )
     if not deps.get_ollama().is_running():
@@ -1237,8 +1237,8 @@ def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageRea
         return OcrPageReadOut(
             page=index,
             message=(
-                "Reading a PDF page needs the small PDF rasteriser: install "
-                "the “PDF pages” package in Settings, Packages."
+                "Reading a PDF page needs one more package. Install "
+                "“Read scanned PDFs” in Settings, Packages."
             ),
         )
     reason = ocr.unavailable_reason(choice)

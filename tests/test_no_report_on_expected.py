@@ -75,7 +75,9 @@ def test_a_silent_write_refused_by_a_restarted_server_shows_the_lock_screen():
     # "Locked" with Open the logs and drew no lock screen, because the PUT is
     # silent. A silent read stays quiet; a silent write now draws it.
     api = (JS / "app.js").read_text(encoding="utf-8")
-    assert "if (!silent || fetchOptions.method) showLockScreen(false);" in api
+    assert "lockNow.over(key, !silent || fetchOptions.method)" in api
+    over = api[api.index("lockNow.over = ") :]
+    assert "else if (loud) showLockScreen(false);" in over[: over.index("\n};")]
 
 
 def test_the_model_sheets_missing_models_notice_has_a_button_to_settings():

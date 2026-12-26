@@ -111,7 +111,7 @@
     const mark = spot && words(lines[spot.line] ?? "") === spot.words ? marksIn(lines[spot.line])[spot.nth] : null;
     if (!mark) {
       box.checked = !box.checked;
-      toast("That line has changed since this was drawn. Try again.", "info");
+      toast("That line has changed since this was shown. Try again.", "info");
       return;
     }
     const at = lines.slice(0, spot.line).reduce((sum, line) => sum + line.length + 1, 0) + mark.at;

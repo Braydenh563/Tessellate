@@ -129,8 +129,8 @@ function renderChatActiveModelBadge() {
       ? `${shortModelName(name)}: not installed`
       : `${aiNameNow()} answers with ${shortModelName(name)}`;
   badge.setAttribute("aria-description", !name ? "" : missing
-    ? `${name} is set for chat but is not installed: click to pick a model you have`
-    : `${aiNameNow()} is answering with ${name}: click for what it is and what it can do`);
+    ? `${name} is set for chat but is not installed: press to pick a model you have`
+    : `${aiNameNow()} is answering with ${name}: press for what it is and what it can do`);
 }
 
 //: **What this model actually is.** Asked for: "in chat I want more details in
@@ -519,6 +519,7 @@ const MIRRORED_UI_EXTRAS = [
   "graph-colour",
   "graph-view-names",
   "graph-size",
+  "graph-orbits",
   "graph-lines",
   "graph-options-open",
   "graph-trace-open",

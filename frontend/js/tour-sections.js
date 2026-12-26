@@ -75,7 +75,7 @@
         {
           target: "#ai-status",
           side: "top",
-          title: "Atlas, on this machine",
+          title: "Atlas, on this computer",
           text: "This mark says what the local model is doing. It runs on this computer, so your notes are never sent away to be read.",
         },
         {
@@ -474,11 +474,11 @@
           side: "bottom",
           tab: "reminders",
           title: "Say it in words",
-          text: "Type a reminder as a sentence, call mum tomorrow evening, and the local model sets the time.",
+          text: "Type a sentence such as “call mum tomorrow evening” and the time is read from it.",
           // Below 1100 the form is a sheet that New reminder opens (app.js,
           // `openReminderCompose`), so the card points at the door to it.
           or: "#reminders-new",
-          orText: "Add a reminder opens the form: type one as a sentence and the local model sets the time.",
+          orText: "Add a reminder opens the form: type one as a sentence and the time is read from it.",
         },
         {
           target: "#reminder-presets-menu",
@@ -564,29 +564,21 @@
     {
       id: "status",
       label: "Status bar",
-      blurb: "Shortcuts along the bottom edge, from any tab",
+      blurb: "What the app is doing, and what you can reach from any tab",
       steps: [
         {
-          target: "#status-command",
+          target: "#ai-status",
           side: "top",
-          //: Hidden from 600 to 819.98 and on any coarse pointer
-          //: (`10-responsive.css`, the status bar's icon-only band), so a step
-          //: here has nothing to point at at those widths.
-          media: "(max-width: 599.98px), (min-width: 820px) and (pointer: fine)",
-          title: "Commands",
-          text: "Ctrl and K, or a press here, searches and runs anything by name.",
+          title: "The local model",
+          text: "Says whether the model on this computer is ready, working or off. Your notes work without it.",
         },
         {
-          target: "#status-agent",
+          target: "#status-more",
           side: "top",
-          title: "Ask",
-          text: "Ask the agent to do something for you, from any tab.",
-        },
-        {
-          target: "#status-guide",
-          side: "top",
-          title: "Guide",
-          text: "Ask Atlas how the app works without leaving the page you are on.",
+          title: "The rest",
+          text: "Commands, the agent, the Guide and the tray are in here. One comes out beside it while it has something to say.",
+          or: "#phone-more-btn",
+          orText: "The agent and the Guide are in More on a small screen, from any tab.",
         },
         {
           target: "#status-find",

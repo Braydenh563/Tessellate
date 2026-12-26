@@ -92,13 +92,13 @@ def test_a_link_carries_the_title_only_never_the_notes_text(client):
 def test_a_private_notes_words_never_go_in_a_link(client, session):
     vault.create(session, "a passphrase")
     session.commit()
-    note = client.post("/entries", json={"content": "The safe code is 4471"}).json()
+    note = client.post("/entries", json={"content": "The safe code is 4471km"}).json()
     private = client.post(f"/entries/{note['id']}/privacy", json={"private": True})
     assert private.status_code == 200
     made = _add(client, "Check the safe", entry_id=note["id"])
     links = client.get(f"/reminders/{made['id']}/calendar-links").json()
     for url in links.values():
-        assert "4471" not in url and "details" not in url and "body" not in url
+        assert "4471km" not in url and "details" not in url and "body" not in url
 
 
 def test_an_unknown_reminder_is_404(client):

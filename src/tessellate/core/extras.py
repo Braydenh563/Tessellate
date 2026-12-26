@@ -899,7 +899,7 @@ def _run_uninstall(extra: Extra) -> None:
         _state.step = (
             f"{extra.label} removed: restart Tessellate to free it."
             if code == 0
-            else _pip_reason(_state.log, f"pip exited with code {code}")
+            else _pip_reason(_state.log, f"Removing it stopped with error {code}")
         )
     except (OSError, subprocess.SubprocessError):
         # The exception text can carry a filesystem path or other local detail,
@@ -1201,7 +1201,7 @@ def _run_install(extra: Extra, reinstall: bool = False) -> None:
         code = process.wait()
         _state.outcome = "completed" if code == 0 else "failed"
         if code != 0:
-            _state.step = _pip_reason(_state.log, f"pip exited with code {code}")
+            _state.step = _pip_reason(_state.log, f"The install stopped with error {code}")
         elif extra.id == "ocr":
             _install_ocr_binary(extra)
         else:

@@ -145,7 +145,7 @@ def _first_agent_event(req: _StreamRequest, agent_events: Iterator[dict]) -> dic
             # detail out to the browser. The sanitiser the mid-stream arm
             # below already trusts.
             "delta": (
-                "Something went wrong before it could start: "
+                "It could not start: "
                 f"{safe_value(exc)}"
             ),
         }

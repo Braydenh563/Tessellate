@@ -18,20 +18,15 @@ from tessellate.ai import extractor, librarian
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api.query_guard import refuse_unknown_params
 from tessellate.api import bounds, chat_pinned, paging
-from tessellate.api.downloads import attachment_headers, safe_filename
+from tessellate.api.downloads import attachment_headers
+from tessellate.core.safe_filename import safe_filename
 from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
-from tessellate.api.edit_conflicts import (
-    content_hash,
-    entity_tag,
-    refuse_if_stale,
-    one_save_at_a_time,
-    refuse_if_tags_stale,
-    refuse_unless_match,
-)
+from tessellate.api.edit_conflicts import content_hash, entity_tag, refuse_if_stale, refuse_if_tags_stale, refuse_unless_match
+from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.api import entry_out
 from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch
-from tessellate.api.schemas import (
+from tessellate.entry.schemas import (
     ContextBody,
     EntryCreate,
     EntryOut,
@@ -807,7 +802,7 @@ def purge_entry(entry_id: int, session: Session = Depends(get_session)) -> dict:
     if not entry.is_deleted:
         raise HTTPException(
             status_code=400,
-            detail="Only notes in the recycle bin can be permanently deleted.",
+            detail="Only notes in the bin can be permanently deleted.",
         )
     removed = manager_purge.purge_entries(
         session, [entry], uploads_dir=deps.get_config().uploads_dir

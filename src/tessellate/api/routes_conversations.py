@@ -13,6 +13,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
+from tessellate.ai.question_source import USED
 from tessellate.api import bounds, chat_items, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
@@ -24,7 +25,8 @@ from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.core.deps import get_session
 from tessellate.ai import consent_store, forms
-from tessellate.api.schemas import TurnFrame
+from tessellate.api.onebox import LABELS
+from tessellate.entry.schemas import TurnFrame
 from tessellate.ai.grounding import composed_support, support as grounding_support
 from tessellate.entry.manager import log_action
 
@@ -466,7 +468,11 @@ def _picture_fields(turn: TurnBody) -> dict:
 def _by_field(turn: TurnBody) -> dict:
     if not turn.by:
         return {}
-    return {"by": {"composed": bool(turn.by.get("composed")), "model": str(turn.by.get("model") or "")[:120]}}
+    by = {"composed": bool(turn.by.get("composed")), "model": str(turn.by.get("model") or "")[:120]}
+    #: What it drew on (L-general-3110), in the app's own words for it, so a reopened chat says it and follows on from it.
+    source = turn.by.get("source")
+    used = source.get("used") if isinstance(source, dict) else None
+    return {"by": {**by, "source": {"used": used, "label": LABELS[used]}} if used in USED else by}
 
 
 def _turn_messages(turn: TurnBody) -> list[dict]:

@@ -7,8 +7,10 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 
 from __future__ import annotations
 
+
+from tessellate.core.safe_xml import parse_xml_document
+
 import json
-import logging
 import re
 
 from pydantic import BaseModel, Field, ValidationError, field_validator
@@ -17,8 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import zipread
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
 from tessellate.repo import whiteboard as wb_repo
-from tessellate.api.wb_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
-from tessellate.api.wb_model import MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
+from tessellate.entry.board_tree import MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
+from tessellate.core.board_model import MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
 from tessellate.api.wb_export import XMIND_LAYOUTS, _FREEMIND_EDGE_STYLE, _FREEMIND_PRIVATE, _OPML_PRIVATE
 
 #: The export's tables read backwards: FreeMind's edge STYLE to this map's line
@@ -49,62 +51,6 @@ class MapImport(BaseModel):
 #: MindMeister all write, which is what section 4's list meant by "an existing
 #: map can come in".
 IMPORT_FORMATS = ("markdown", "opml", "freemind", "xmind", "text", "mermaid")
-
-
-def _parse_xml_document(content: str, label: str):
-    """The XML door, for both formats that come through it.
-
-    **A document type declaration is refused outright**, before the parser
-    ever sees the string. `xml.etree` does not resolve *external* entities,
-    but it does expand internal ones, which is the billion-laughs shape: a
-    dozen nested entity definitions turn a 1KB file into gigabytes of memory
-    inside the parse call, where no size cap on the way in can see it coming.
-    Nothing else in this app parses XML from anywhere, and no real OPML or
-    FreeMind file needs a DTD: so the door refuses one, which is a check that
-    stays correct even if the parser behind it is swapped later.
-
-    The parser behind it is `defusedxml`, not the stdlib: the string check
-    above is belt, this is braces. defusedxml refuses entity declarations at
-    the parser level, and it is also the only shape CodeQL's `py/xml-bomb`
-    query accepts as safe, the stdlib call was flagged as a high-severity
-    alert on this PR even with the guard in front of it.
-
-    One function rather than one per format because a second copy of a
-    security check is a second copy that can drift: the FreeMind import
-    arrived after the OPML one and is exactly where the DOCTYPE guard would
-    otherwise have been quietly left out.
-    """
-    try:
-        from defusedxml import ElementTree as ET
-        from defusedxml.common import DefusedXmlException
-    except ImportError as exc:  # a hand-rolled install that skipped requirements.txt
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                f"{label} import needs a safe XML reader (the defusedxml package), "
-                "which is missing from this install. Install it, then restart Tessellate."
-            ),
-        ) from exc
-
-    lowered = content.lower()
-    if "<!doctype" in lowered or "<!entity" in lowered:
-        raise HTTPException(
-            status_code=422,
-            detail=(
-                f"That {label} file declares a document type, which is not allowed. "
-                "Remove that line and try again."
-            ),
-        )
-    try:
-        return ET.fromstring(content)
-    except (ET.ParseError, DefusedXmlException) as exc:
-        # The parser's own text names a line and column of the file, which is
-        # for the log; the person needs to know the file is the problem.
-        logging.getLogger("tessellate.whiteboard").warning("couldn't parse a %s file", label, exc_info=True)
-        raise HTTPException(
-            status_code=422,
-            detail=f"That isn't valid {label}. Check that the file is complete and try again.",
-        ) from exc
 
 
 #: A colour arriving from a file is held to a hex literal, which is stricter
@@ -236,7 +182,7 @@ def _parse_freemind(content: str) -> tuple[str, list[dict]]:
     thing this import is going to do: such a node comes in unlabelled rather
     than with its markup as its label.
     """
-    root = _parse_xml_document(content, "FreeMind")
+    root = parse_xml_document(content, "FreeMind")
     counted = [0]
 
     def walk(element, depth: int) -> list[dict]:
@@ -248,7 +194,7 @@ def _parse_freemind(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             text = (child.get("TEXT") or child.get("text") or "").strip()
             out.append(
@@ -293,11 +239,11 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
     but it does expand internal ones, which is the billion-laughs shape: a
     dozen nested entity definitions turn a 1KB file into gigabytes of memory
     inside the parse call, where no size cap on the way in can see it coming.
-    Both guards live in `_parse_xml_document`, which is the one XML door in
+    Both guards live in `parse_xml_document`, which is the one XML door in
     this app: see it for the billion-laughs reasoning and for why the parser
     is defusedxml rather than the stdlib.
     """
-    root = _parse_xml_document(content, "OPML")
+    root = parse_xml_document(content, "OPML")
 
     title = ""
     head_title = root.find("./head/title")
@@ -320,7 +266,7 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             text = (child.get("text") or child.get("title") or "").strip()
             out.append(
@@ -412,7 +358,7 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     try:
         sheets = json.loads(zipread.member_bytes(archive, archive.getinfo("content.json"), MAX_XMIND_JSON_BYTES).decode("utf-8"))
     except zipread.MemberTooLarge as err:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.") from err
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import. Split it up first.") from err
     except (ValueError, RecursionError) as err:  # damaged in the zip, not text, not JSON, or nested without end
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
@@ -433,7 +379,7 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             out.append(
                 {
@@ -597,7 +543,7 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
         if counted > MAX_IMPORT_NODES:
             raise HTTPException(
                 status_code=422,
-                detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
             )
         indent = _outline_indent(heading, line[: len(line) - len(stripped)])
         node = _outline_node(text)
@@ -609,76 +555,6 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
 #: The backslash `_markdown_note_lines` put in front of a note line that
 #: would have read as a bullet or a heading, taken off again.
 _MARKDOWN_NOTE_UNESCAPE = re.compile(r"^\\([\\\-*+#])")
-
-
-def _place_map_nodes(
-    db: Session,
-    board_id: int,
-    parsed: list[dict],
-    reference_for=None,
-    under: WhiteboardObject | None = None,
-) -> list[WhiteboardObject]:
-    """Write a parsed outline onto a board as map nodes, returning them.
-
-    Returns the objects rather than a count because both callers have to
-    record one `whiteboard_object`/`created` event each: a map whose nodes
-    have no events of their own replays to an empty board (Brief 7, open
-    item 4, `archive/agent-remaining/brief7-event-log.md`).
-
-    One walk for both doors onto a map made from text: an import, and the
-    AI proposal the user accepted. They differ in exactly one thing, whether
-    a line stands for a note the user already has, and that is what
-    `reference_for` answers: given a node's text it returns `(kind, ref_id)`
-    or None. An import passes nothing, because guessing that a line reading
-    "Chapter three" means a particular note in *this* notebook is the kind of
-    helpfulness whose mistakes are invisible until much later; the proposal
-    passes a lookup over the notes the user themselves chose, which is not a
-    guess.
-
-    A single running row counter is shared by the whole walk, so the map lands
-    as a readable ladder rather than with every branch stacked on top of the
-    last one at y=0.
-    """
-    created: list[WhiteboardObject] = []
-    row = [0]
-
-    def place(nodes: list[dict], parent: WhiteboardObject | None, depth: int) -> None:
-        for node in nodes:
-            #: A node built from a note already says which (the map made
-            #: from the graph's notes, `routes_map_from_notes`), and that is
-            #: not a guess from its text.
-            if node.get("note"):
-                reference = ("note", node["note"])
-            else:
-                reference = reference_for(node["text"]) if reference_for else None
-            kind, ref_id = reference if reference else (MAP_TOPIC_KIND, None)
-            data: dict = {"content": node["text"]}
-            if ref_id is not None:
-                data["ref_id"] = ref_id
-            # Whatever the file said the node looks like, already validated
-            # by `_clean_import_style`. A Markdown outline and an AI proposal
-            # carry no style at all, which is why this is a `get`.
-            data.update(node.get("style") or {})
-            #: Under an existing topic (a pasted outline), the ladder starts
-            #: beside it; the client's tidy lays it out properly after.
-            ox = float(under.x) + MAP_COL if under is not None else 0.0
-            oy = float(under.y) if under is not None else 0.0
-            obj = WhiteboardObject(
-                board_id=board_id,
-                kind=kind,
-                data=json.dumps(data),
-                x=ox + float(depth) * MAP_COL,
-                y=oy + float(row[0]) * MAP_ROW,
-                z=1,
-                parent_id=parent.id if parent is not None else None,
-            )
-            row[0] += 1
-            wb_repo.add_row(db, obj)  # flushed: its children need its id
-            created.append(obj)
-            place(node["children"], obj, depth + 1)
-
-    place(parsed, under, 0)
-    return created
 
 
 def _restore_import_links(

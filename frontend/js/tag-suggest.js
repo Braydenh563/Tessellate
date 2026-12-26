@@ -37,22 +37,36 @@
     tagSuggest = null;
   }
 
+  //: The Save buttons of the forms that have a tags field: Capture's, the graph
+  //: card's, and whatever marks itself `data-keep-clear` (the note's edit form).
+  const TAG_SUGGEST_KEEPS = "#save-btn, #graph-popup-save, [data-keep-clear]";
+
   function placeTagSuggest() {
     const { input, box } = tagSuggest;
     const field = input.getBoundingClientRect();
-    const room = { below: window.innerHeight - field.bottom, above: field.top };
-    box.style.left = `${Math.max(8, field.left)}px`;
+    const left = Math.max(8, field.left);
+    const width = Math.min(field.width, window.innerWidth - 16);
+    //: **Never over Save** (L-ui-modernisation-6602): the list opened under the
+    //: field and over "Save changes" on a phone, so the press took a tag. A
+    //: Save below is the floor, one above the ceiling.
+    const saves = [...document.querySelectorAll(TAG_SUGGEST_KEEPS)]
+      .map((button) => button.getBoundingClientRect())
+      .filter((r) => r.width && r.right > left && r.left < left + width);
+    const floor = Math.min(window.innerHeight, ...saves.filter((r) => r.top >= field.bottom).map((r) => r.top));
+    const ceil = Math.max(0, ...saves.filter((r) => r.bottom <= field.top).map((r) => r.bottom));
+    const room = { below: floor - field.bottom, above: field.top - ceil };
+    box.style.left = `${left}px`;
     box.style.width = `${Math.min(field.width, window.innerWidth - 16)}px`;
-    //: Below when it fits, above when the field is near the window's foot
-    //: (Capture's tags row usually is), never over the field itself.
+    //: Below when it fits, above when the field is near the window's foot or
+    //: Save is just under it, never over the field itself.
     if (room.below >= 180 || room.below >= room.above) {
       box.style.top = `${field.bottom + 4}px`;
       box.style.bottom = "auto";
-      box.style.maxHeight = `${Math.max(120, Math.min(280, room.below - 12))}px`;
+      box.style.maxHeight = `${Math.max(44, Math.min(280, room.below - 8))}px`;
     } else {
       box.style.top = "auto";
       box.style.bottom = `${window.innerHeight - field.top + 4}px`;
-      box.style.maxHeight = `${Math.max(120, Math.min(280, room.above - 12))}px`;
+      box.style.maxHeight = `${Math.max(44, Math.min(280, room.above - 8))}px`;
     }
   }
 
@@ -199,6 +213,10 @@
         event.preventDefault();
         event.stopPropagation();
         takeTagSuggest(state.rows[state.active].dataset.tag);
+      } else if (event.key === "Enter") {
+        //: Nothing typed or chosen: Enter (a phone keyboard's Done) is finished
+        //: with the field, so the list goes; typing opens it again.
+        closeTagSuggest();
       } else if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

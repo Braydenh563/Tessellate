@@ -199,7 +199,7 @@
                 openRelationTypesSheet();
                 relationTypeDeleteUndo(gone);
               } },
-            ], `Actions for ${t.name}`, { vertical: true }));
+            ], `Actions for ${t.name}`));
           }
           list.appendChild(row);
         }

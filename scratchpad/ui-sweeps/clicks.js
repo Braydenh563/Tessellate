@@ -36,7 +36,7 @@ const PATHS = [
   // New meeting is a sheet (title, when, who); "Start and open recorder" makes the
   // meeting and opens the recorder writing into it, so recording is two presses.
   ['Record a meeting', [dash('New meeting'), '#meeting-new-record'], () => Boolean(document.getElementById('meeting-record')?.checkVisibility())],
-  ['Learn how something works (the guide)', ['#status-guide'], () => Boolean(document.querySelector('[data-sheet="guide"]'))],
+  ['Learn how something works (the guide)', ['#status-more', '.action-menu:not(.hidden) [role^="menuitem"]:has(.ph-compass)'], () => Boolean(document.querySelector('[data-sheet="guide"]'))],
   ['Edit a note', ['#tab-btn-notes', '#tab-notes button[title="Edit this entry"]'], () => Boolean(document.querySelector('#tab-notes .cm-editor, #tab-notes textarea:not([hidden])'))],
   ['See the graph', ['#tab-btn-graph'], shown('tab-graph')],
   ['See the timeline', ['#tab-btn-timeline'], shown('tab-timeline')],

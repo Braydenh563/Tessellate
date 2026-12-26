@@ -7,7 +7,7 @@ replaced the object's bool one, so every new sticky (click, Enter, paste) was re
 import pytest
 from pydantic import ValidationError
 
-from tessellate.api.wb_model import WhiteboardObjectData
+from tessellate.core.board_model import WhiteboardObjectData
 
 
 def test_a_boards_sticky_flag_is_accepted():

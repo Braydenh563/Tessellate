@@ -63,7 +63,8 @@ libraryCard.footDetail = function libraryFootDetail(item, isNoteKind) {
   //: in the category's colour, then its name in ink), so a note reads the
   //: same in the Library as in the list.
   const detail = document.createElement("span");
-  if (item.detail === "Uncategorised") {
+  //: Nor is the kind's own word: the icon beside the name says a picture is a picture.
+  if (item.detail === "Uncategorised" || (item.kind === "image" && item.detail === "Image")) {
     detail.classList.add("library-card-detail-none");
   } else {
     setLabel(detail, item.detail);
@@ -216,10 +217,10 @@ function libraryCard(item) {
   return card;
 }
 //: A chat shows when it was last spoken in (`last_at`), not when its row last changed (a pin or a rename moves that).
+libraryCard.age = (item) => item.clock || relativeTime(item.last_at || item.updated_at);
 libraryCard.when = (when, item) => {
-  const shownAt = item.last_at || item.updated_at;
-  when.textContent = item.clock || relativeTime(shownAt);
-  when.title = whenText(shownAt);
+  when.textContent = libraryCard.age(item);
+  when.title = whenText(item.last_at || item.updated_at);
 };
 //: A picture goes by one name here and on Images: "harbour-dawn.jpg" there read "harbour dawn".
 libraryCard.called = (item) => (item.kind === "image" && pictureName({ original_name: item.title })) || item.title;

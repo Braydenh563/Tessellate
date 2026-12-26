@@ -313,8 +313,12 @@ OWN_WORDS = ("content", "title", "tags", "text", "said", "old", "new")
 
 #: What an act names keeps slang as typed but a misspelling put right (the
 #: lookup is helped by it); what it writes keeps every word as typed.
-_KEYS_NAMED = ("about", "asked")
 _WRITTEN = (*OWN_WORDS, "on_list")
+#: The slots that hold a thing's own name: "the Uni mind map" was looked for as "university" (L-chat-1907).
+#: A slot of the app's own words (a setting, a page) takes the spelled-out one: "change my bg" is the background.
+_KEYS_NAMED = ("about", "asked", "category", "other", "name", "from", "into", "source", "a", "b", "parent", "map", "root", "chat", "folder", "contact", "section", "goal", "step", "note", "tag")
+
+
 def _as_typed(found: dict, text: str, fixed: str, fixes: list) -> dict:
     """The person's own words back in the act (audit 1028 E9, 1029 C40):
     "delte my uni note" names their category Uni, not "university", and "add
@@ -328,7 +332,7 @@ def _as_typed(found: dict, text: str, fixed: str, fixes: list) -> dict:
         if key in out:
             out[key] = _put_back(out[key], [p for p in pairs if " " not in p[0]])
     for key in _KEYS_NAMED:
-        if key in out and slang:
+        if slang and isinstance(out.get(key), str):
             out[key] = _put_back(out[key], slang)
     return out
 
@@ -1366,12 +1370,18 @@ def _plan_read(session: Session, parsed: dict) -> dict:
 
 
 def _start_meeting(session: Session, args: dict) -> dict:
-    from tessellate.api.routes_meetings import MeetingCreate, create_meeting
     from tessellate.core import deps
     from tessellate.core.config import user_now
+    from fastapi import HTTPException
+
+    from tessellate.entry import capture, meetings, private_space
 
     now = user_now(deps.get_config())
-    out = create_meeting(MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M")), session)
+    body = meetings.MeetingCreate(title=str(args.get("title") or "")[:200], when=now.strftime("%Y-%m-%dT%H:%M"))
+    try:
+        out = capture.save(session, meetings.as_note(body)).entry
+    except private_space.NeedsKey as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     return {
         "id": out.id,
         "title": str(args.get("title") or ""),

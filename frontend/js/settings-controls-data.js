@@ -103,7 +103,7 @@
       aiBox.checked = aiReady;
       aiBox.disabled = !aiReady;
       useAi.append(aiBox, document.createTextNode(
-        aiReady ? " let Atlas write the merged note" : " Atlas is not running: notes will be joined"
+        aiReady ? " let Atlas write the merged note" : " Atlas is not running. The notes will be joined"
       ));
       card.dataset.aiBoxId = aiBox.id;
       row.append(merge, useAi);
@@ -173,7 +173,7 @@
     }
     if (
       !(await confirmDialog(
-        "Restore this backup? Your current notebook is snapshotted first, then replaced by the one in the file."
+        "Restore this backup? Your current notebook is backed up first, then replaced by the one in the file."
       ))
     )
       return;
@@ -273,7 +273,7 @@
     { key: "reminders", label: "Reminders", hint: "Open and due reminders" },
     { key: "nav", label: "Back and forward", hint: "Move between the pages you have visited" },
     { key: "undo", label: "Undo and redo", hint: "The same undo the rest of the app uses" },
-    { key: "command", label: "Command palette hint", hint: "The keys that open the command palette" },
+    { key: "command", label: "Commands", hint: "Search everything and jump anywhere" },
     {
       key: "agent",
       label: "Ask the agent",
@@ -554,7 +554,7 @@
     const actions = rowActions([
       { label: "Approve", title: "Let this app in", description: "Let this app in with the notes chosen above", run: approve },
       { label: "Deny", title: "Refuse this sign-in", danger: true, run: deny },
-    ], `${request.client_name} sign-in actions`);
+    ], `${request.client_name} sign-in actions`, { answer: true });
     row.append(name, facts, actions);
     li.append(row);
     return li;

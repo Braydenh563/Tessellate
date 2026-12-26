@@ -15,7 +15,7 @@ ROOT = TESTS.parent
 
 
 def _counts() -> dict[str, int]:
-    return {p.name: max(1, len(re.findall(r"^\s*(?:async\s+)?def test_", p.read_text(encoding="utf-8"), re.M))) for p in TESTS.glob("test_*.py")}
+    return _shard.on_disk(TESTS)
 
 
 @pytest.mark.parametrize("count", [1, 2, 3, 4])
@@ -44,19 +44,18 @@ def test_the_legs_are_within_a_fifth_of_each_other_by_estimated_seconds(count: i
     assert max(load) <= 1.2 * min(load), load
 
 
-class _Item:
-    def __init__(self, path: str) -> None:
-        self.path = Path(path)
-
-
-def test_split_keeps_each_item_in_one_leg_and_a_bad_spec_is_refused() -> None:
-    items = [_Item(f"tests/test_{c}.py") for c in "abcdefg" for _ in range(3)]
-    kept = [_shard.split(items, f"{i}/3")[0] for i in (1, 2, 3)]
-    assert sorted(id(x) for part in kept for x in part) == sorted(id(x) for x in items)
-    assert all(len({x.path for x in part} & {x.path for other in kept if other is not part for x in other}) == 0 for part in kept)
+def test_the_legs_files_make_up_the_whole_suite_and_a_bad_spec_is_refused() -> None:
+    legs = [_shard.files_of(TESTS, f"{i}/3") for i in (1, 2, 3)]
+    assert set().union(*legs) == {p.name for p in TESTS.rglob("test_*.py")}
+    assert sum(len(leg) for leg in legs) == len(set().union(*legs)), "a file is in two legs"
     for bad in ("0/2", "3/2", "x", "1-2"):
         with pytest.raises(ValueError):
-            _shard.split(items, bad)
+            _shard.files_of(TESTS, bad)
+
+
+def test_a_leg_is_told_apart_by_file_name_so_no_two_test_files_share_one() -> None:
+    names = [p.name for p in TESTS.rglob("test_*.py")]
+    assert len(names) == len(set(names))
 
 
 def test_the_ci_workflow_runs_every_leg_with_a_matching_count() -> None:

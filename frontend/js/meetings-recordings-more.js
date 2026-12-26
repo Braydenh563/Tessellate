@@ -131,7 +131,7 @@
 
   async function askTranscribe(rec) {
     if (voiceStatus === null) voiceStatus = await apiJson("/voice/status").catch(() => ({ available: false }));
-    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes add-on, in Settings, Packages.", "info");
+    if (!voiceStatus.available) return toast(voiceStatus.hint || "Transcribing needs the Voice notes package, in Settings, Packages.", "info");
     transcribeRecording(rec);
   }
 

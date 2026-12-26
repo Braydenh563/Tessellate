@@ -44,7 +44,7 @@
     if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
     const made = diagramModel.framed(svg, source, String(name || "").trim());
     const file = (extension) => saveFile.picture.name(name || made.own, extension, kind);
     if (how === "picture") return void (await copyPicture(made, file));
@@ -378,14 +378,14 @@
     //: A look that cannot be written (a front matter `config` this menu cannot edit) says so and changes nothing.
     const setLook = (hand) => {
       const next = withLook(history[at], hand);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };
     //: Normal spacing takes the engine line out, which would stop a set line shape drawing: the shape is written again after it.
     const setCurve = (shape) => {
       const next = withCurve(history[at], shape);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };
@@ -399,7 +399,7 @@
       const shape = curveOf(history[at]);
       let next = withSpacing(history[at], level);
       if (next !== null && shape !== "usual") next = withCurve(next, shape);
-      if (next === null) return toast("The front matter has a config line the menu cannot edit. Change it in Source.", "info");
+      if (next === null) return toast("The settings at the top of this diagram were written by hand, and the menu cannot edit them. Change them in Source.", "info");
       io.set(next);
       apply();
     };

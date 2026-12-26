@@ -85,6 +85,8 @@
                 <option value="tessellation">Tessellation</option>
                 <option value="matrix">Matrix</option>
                 <option value="subway">Subway</option>
+                <option value="galaxy">Galaxy</option>
+                <option value="brain">Brain</option>
               </optgroup>
             </select>
           </div>
@@ -128,6 +130,8 @@
                 </div>
                 <button id="graph-trace-toggle" class="doc-dock-menu-item" type="button" aria-expanded="false" aria-pressed="false"
                   title="See the path between two notes"><i class="ph ph-path ph-lead" aria-hidden="true"></i> Trace how two notes connect</button>
+                <button id="graph-tour3d" class="doc-dock-menu-item" type="button" hidden
+                  title="Visit the best linked notes"><i class="ph ph-compass ph-lead" aria-hidden="true"></i> Take a tour</button>
                 <button id="link-suggest-btn" class="doc-dock-menu-item" type="button"
                   title="Suggest links" aria-description="Let Atlas suggest links between notes that mean similar things"><i class="ph ph-link ph-lead" aria-hidden="true"></i> Suggest links</button>
                 <button id="graph-view-save" class="doc-dock-menu-item" type="button"
@@ -213,6 +217,14 @@
                 title="Cells or hexes" aria-description="Cells grow with Size; Hexes are one size and deepen in colour with it">
                 <option value="cells">Cells</option>
                 <option value="hexes">Hexes</option>
+              </select>
+            </div>
+            <!-- What sets a note's orbit in the Galaxy; shown under that layout only (`setGraphPhysicsEnabled`). -->
+            <div class="graph-option-row" id="graph-orbits-row" hidden>
+              <label for="graph-orbits" id="graph-orbits-label">Orbits</label>
+              <select id="graph-orbits" class="ghost small" aria-labelledby="graph-orbits-label" title="What puts a note nearer the centre">
+                <option value="links">Most links</option>
+                <option value="age">Newest</option>
               </select>
             </div>
             <!-- INBOX 693: how the Force layout arranges itself; dimmed under other layouts (`setGraphPhysicsEnabled`). -->
@@ -355,15 +367,15 @@
  switch is still the same 30px `.graph-option-row`) or
  touching a single word of copy. -->
             <div class="graph-toggle-grid">
-              <label class="graph-option-row tools-toggle" title="Meaning links" aria-description="Join each note to its two closest matches in meaning with a faint dashed line (needs semantic search)">
+              <label class="graph-option-row tools-toggle" title="Meaning links" aria-description="Join each note to its two closest matches in meaning with a faint dashed line (needs search by meaning)">
                 <span>Similar notes</span>
                 <input type="checkbox" id="graph-similarity">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show mentioned things" aria-description="Show people, projects and things a local model has found mentioned across your notes, as their own nodes">
+              <label class="graph-option-row tools-toggle" title="Show mentioned things" aria-description="Show people, projects and things a model has found in your notes, as their own dots">
                 <span>People and places</span>
                 <input type="checkbox" id="graph-entities">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show documents" aria-description="Show documents linked to a note, as their own nodes">
+              <label class="graph-option-row tools-toggle" title="Show documents" aria-description="Show documents linked to a note, as their own dots">
                 <span>Documents</span>
                 <input type="checkbox" id="graph-documents">
               </label>
@@ -372,35 +384,35 @@
  that are maps and draws a line to every note *on* a map. The
  §3.3 rule, decided once: a map's membership is a link; where a
  node sits on the canvas is not. -->
-              <label class="graph-option-row tools-toggle" title="Show boards" aria-description="Show mind maps and whiteboards as their own nodes, with a line from each to the notes on it">
+              <label class="graph-option-row tools-toggle" title="Show boards" aria-description="Show mind maps and whiteboards as their own dots, with a line from each to the notes on it">
                 <span>Boards</span>
                 <input type="checkbox" id="graph-maps">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show tags" aria-description="Show each tag as its own node, joined to the notes that carry it">
+              <label class="graph-option-row tools-toggle" title="Show tags" aria-description="Show each tag as its own dot, joined to the notes that carry it">
                 <span>Tags</span>
                 <input type="checkbox" id="graph-tags">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show files and pictures" aria-description="Show the files and pictures on your notes as their own nodes">
+              <label class="graph-option-row tools-toggle" title="Show files and pictures" aria-description="Show the files and pictures on your notes as their own dots">
                 <span>Attachments</span>
                 <input type="checkbox" id="graph-attachments">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show goals and lists" aria-description="Show each goal or list that points to something on the map, as its own node">
+              <label class="graph-option-row tools-toggle" title="Show goals and lists" aria-description="Show each goal or list that points to something on the map, as its own dot">
                 <span>Goals</span>
                 <input type="checkbox" id="graph-goals">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show reminders" aria-description="Show each reminder set on a note or a goal, as its own node">
+              <label class="graph-option-row tools-toggle" title="Show reminders" aria-description="Show each reminder set on a note or a goal, as its own dot">
                 <span>Reminders</span>
                 <input type="checkbox" id="graph-reminders">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show bookmarks" aria-description="Show each bookmark a note uses, as its own node">
+              <label class="graph-option-row tools-toggle" title="Show bookmarks" aria-description="Show each bookmark a note uses, as its own dot">
                 <span>Bookmarks</span>
                 <input type="checkbox" id="graph-bookmarks">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show recordings" aria-description="Show each recording a note holds or names, as its own node">
+              <label class="graph-option-row tools-toggle" title="Show recordings" aria-description="Show each recording a note holds or names, as its own dot">
                 <span>Recordings</span>
                 <input type="checkbox" id="graph-recordings">
               </label>
-              <label class="graph-option-row tools-toggle" title="Show unwritten notes" aria-description="Show each [[name]] that no note answers to as a faint node; click one to write that note">
+              <label class="graph-option-row tools-toggle" title="Show unwritten notes" aria-description="Show each [[name]] that has no note yet as a faint dot. Press one to write that note">
                 <span>Unwritten links</span>
                 <input type="checkbox" id="graph-unresolved">
               </label>
@@ -619,7 +631,7 @@
                 title="Link pull" aria-description="How hard each link pulls its two notes together">
             </div>
             <div class="graph-toggle-grid">
-              <label class="graph-option-row tools-toggle" title="Closer when related" aria-description="Strongly related notes sit closer together: a similarity line's score and a deduced link's confidence set its length">
+              <label class="graph-option-row tools-toggle" title="Closer when related" aria-description="The more alike two notes are, the shorter the line between them">
                 <span>Length by similarity</span>
                 <input type="checkbox" id="graph-length-score" checked>
               </label>

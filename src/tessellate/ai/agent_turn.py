@@ -1180,7 +1180,7 @@ def all_it_names(session: Session, state: _TurnState, name: str, arguments: dict
     return AWAITING_CONFIRMATION, [whole["card"]]
 
 
-# --- the end of a turn's rounds (moved from agent.py, which is at its line cap) ---
+# --- the end of a turn's rounds ---
 
 
 def _wrap_up_round(

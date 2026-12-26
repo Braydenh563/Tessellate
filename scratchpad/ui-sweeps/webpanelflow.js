@@ -22,7 +22,7 @@ let failed=0;const check=(ok,what)=>{console.log(`${ok?'ok  ':'FAIL'} ${what}`);
   await page.evaluate(()=>{prefsCache.web_search_enabled=true;localStorage.removeItem('webSearchHistory');switchTab('chat');toggleWebPanel(true);});
   await page.waitForTimeout(700);
   const dot=await page.evaluate(()=>{const d=document.getElementById('web-engine-dot');return {s:d.dataset.state,t:d.title};});
-  check(dot.s==='running'&&/stay on this machine/.test(dot.t),`engine dot says "${dot.t}"`);
+  check(dot.s==='running'&&/stay on this computer/.test(dot.t),`engine dot says "${dot.t}"`);
   await page.click('#web-panel-menu button');await page.waitForTimeout(200);
   const menu=await page.evaluate(()=>[...document.querySelectorAll('.action-menu:not(.hidden) .menu-item')].map(b=>b.textContent.trim()));
   check(menu[0]==='Stop SearXNG'&&menu.includes('Web search settings'),`head kebab: ${menu.join(' | ')}`);

@@ -34,8 +34,9 @@ def test_every_library_dock_is_in_the_sticky_selector_and_the_notes_window():
 
 def test_the_stuck_dock_stands_off_the_top_so_its_own_edge_shows():
     """The owner, 2026-12-22: "the top dock doesnt properly flaot off the top of the panel". Stuck flush, its top
-    border was cut by the scroller. Measured at 1280x752: 8px clear now, was 0."""
-    assert ".library-view-section {\n    --selectbar-top: var(--space-3);\n  }" in BLOCK
+    border was cut by the scroller. The scroller's top is `--ring-room` above the page's own gutter now
+    (L-ui-modernisation-6953), so that much puts the stuck dock where the resting one stands."""
+    assert ".library-view-section {\n    --selectbar-top: var(--ring-room);\n  }" in BLOCK
 
 
 def test_the_all_view_dock_sticks_inside_the_card_that_holds_its_list():

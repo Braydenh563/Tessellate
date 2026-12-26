@@ -747,16 +747,16 @@ def _named(session: Session, reminder_id: int) -> str:
 
 def run_step(session: Session, name: str, args: dict) -> dict:
     """Run `restore_reminder` (Undo of a cancel) or `snooze_reminder` through
-    the reminders' own routes: {"label", "undo"}, or {"error"}."""
+    the reminders' own acts (`entry/reminders`): {"label", "undo"}, or {"error"}."""
 
     from fastapi import HTTPException
 
-    from tessellate.api import routes_reminders as rr
+    from tessellate.entry import reminders
 
     reminder_id = int(args["reminder_id"])
     try:
         if name == "restore_reminder":
-            rr.restore_reminder(reminder_id, session)
+            reminders.restore(session, reminder_id)
             return {"label": f"Restored reminder {_named(session, reminder_id)}", "undo": {"tool": "delete_reminder", "arguments": {"reminder_id": reminder_id}}}
         #: restore=True: the time was checked against the person's clock when
         #: planned, and Undo's old time is usually past (see ReminderUpdate).
@@ -764,7 +764,7 @@ def run_step(session: Session, name: str, args: dict) -> dict:
             due = datetime.fromisoformat(str(args["due_at"]))
         except ValueError:
             return {"error": "That time is not a date I can read, such as 31 February."}
-        rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=due, restore=True), tz_offset_minutes=0, session=session)
+        reminders.update(session, reminder_id, reminders.ReminderUpdate(due_at=due, restore=True))
     except HTTPException as exc:
         return {"error": str(exc.detail)}
     back = {"reminder_id": reminder_id, "due_at": args["was"], "was": args["due_at"], **({"moved": True} if args.get("moved") else {})} if args.get("was") else None

@@ -56,7 +56,7 @@ _BASE = {
     "this_line": "Your note of {day}{where}{pause} says: {fact}.",
     "this_many": "You have {count} in {topic}‹, {span}›.",
     "this_many_any": "You have {count}‹, {span}›.",  # a tie of categories, none named: no place (L-chat-654)
-    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again; or name it: “summarise Travel”.",
+    "nothing_open": "Nothing is open to sum up. Open a note, or pick a category in the sidebar, and ask again. Or name it, for example “summarise Travel”.",
     "nothing_yet": "Nothing yet on {facets}.",
     "remind": "Remind you to {action}?",
     "checklist": "Save it as a checklist note?",
@@ -532,20 +532,33 @@ _ASKED = lazy_compile(r"^(?:what|what's|whats|when|who|whom|whose|how|how's|do|d
                     r"|^(?:the )?(?:latest|newest|most recent|news|updates?) (?:on|about|with)\b", re.I)
 
 
+#: What can be open and named as "this ...": a note or page, a board or mind map, a document.
+_OPEN = r"(?: note| page| mind ?map| map| whiteboard| board| doc(?:ument)?)"
+
+#: An ask that names the open board, map or document as "this ..." and has its own
+#: subject ("on this map, when do I water?"). Not a command or a how-to, which
+#: keep the whole notebook.
+_NAMES_OPEN = lazy_compile(
+    r"^(?=(?:(?:on|in|from) this |(?:what|what's|whats|when|who|who's|whom|whose|where|which|why|is|are|does|how (?!do i\b|can i\b|do you\b|to\b))\b))"
+    r".*\bthis (?:mind ?map|map|whiteboard|board|doc(?:ument)?)\b",
+    re.I,
+)
+
+
 #: "Summarise this", "what's this about", "tl;dr" (B10): a question about
 #: whatever is open where it was asked, with no subject of its own.
 _THIS = lazy_compile(
     r"^(?:(?:can|could) you |please )?(?:"
     r"(?:summari[sz]e|sum up|sum (?:this|it)(?: note| page)? up|recap|give me the gist of|what(?:'s| is| are) the (?:gist|main points) of)"
-    r"(?: (?:this|it|these|this note|the note|this page|this category|what(?:'s| is| i have) open))?"
-    r"|what(?:'s| is) (?:this|it) (?:note |page )?about|what does (?:this|it)(?: note| page)? say|tl;? ?dr"
+    r"(?: (?:this" + _OPEN + r"?|it|these|the note|this category|what(?:'s| is| i have) open))?"
+    r"|what(?:'s| is) (?:this|it) (?:note |page |mind ?map |map |board |whiteboard |doc(?:ument)? )?about|what does (?:this|it)" + _OPEN + r"? say|tl;? ?dr"
     #: Every demonstrative is the open note (audit 1030 Z54): "what is this",
     #: "what's in here", "explain this", "describe this note", "what is here".
-    r"|what(?:'s| is) (?:this|here)(?: note| page)?|what(?:'s| is) in (?:here|this(?: note| page)?)"
-    r"|what(?:'s| is) (?:going on|happening)(?: in)? (?:here|this(?: note| page)?)|what happened(?: in)? (?:here|this(?: note| page)?)"
-    r"|(?:explain|describe|read(?: out)?|go (?:over|through)|run (?:me )?through) (?:this|it)(?: note| page)?"
+    r"|what(?:'s| is) (?:this|here)" + _OPEN + r"?|what(?:'s| is) (?:in|on) (?:here|this" + _OPEN + r"?)"
+    r"|what(?:'s| is) (?:going on|happening)(?: in)? (?:here|this" + _OPEN + r"?)|what happened(?: in)? (?:here|this" + _OPEN + r"?)"
+    r"|(?:explain|describe|read(?: out)?|go (?:over|through)|run (?:me )?through) (?:this|it)" + _OPEN + r"?"
     #: "tell me about this", "give me a summary of this note" (L46): a request for the open note, said as a request.
-    r"|(?:tell|talk|walk) me (?:about|through) this(?: note| page| one)?|give me (?:a |an |the )?(?:summary|overview|rundown) of this(?: note| page| one)?"
+    r"|(?:tell|talk|walk) me (?:about|through) this(?:" + _OPEN + r"| one)?|give me (?:a |an |the )?(?:summary|overview|rundown) of this(?:" + _OPEN + r"| one)?"
     r"|what(?:'s| is) (?:the )?(?:main|key|big|core) (?:point|idea|takeaway)s?(?: of (?:this|it))?|(?:the )?(?:main|key) (?:points?|ideas?|takeaways?)|(?:key )?take-?aways?"
     r")(?: for me| please)?$",
     re.I,
@@ -572,6 +585,11 @@ def more_of_this(question: str) -> bool:
 def about_this(question: str) -> bool:
     """Whether `question` asks about what is open ("Summarise this")."""
     return bool(_THIS.match(clean(question).rstrip("?.! ")))
+
+
+def names_open_surface(question: str) -> bool:
+    """Whether `question` asks something of "this map", "this board" or "this document"."""
+    return bool(_NAMES_OPEN.match(clean(question).rstrip("?.! ")))
 
 
 def named_category(question: str, names: list[str]) -> str | None:

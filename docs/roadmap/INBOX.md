@@ -98,6 +98,22 @@ with its owner named in the entry.
     worker on slop, hub A one on speed, and every worker leaves the files it touches cleaner and no slower).
     **The owner, ~12:06Z:** "Im going to gym", then ~12:07Z: "run some more free roam agents" (now, not only after the last open
     row: one Opus from each hub as cloud sessions and one Sonnet here, each in ground the first three did not walk).
+    **The owner, ~12:15Z:** "also the point of the free roam agent is that it can do whatever it wants to improve the app and there
+    are no instructions, i mean i guess you cna point them towards certain areas" (a free roam brief is an area at most, no list of
+    things to try; told to the running one and both hubs; L-general-6367).
+    **The owner, ~12:13Z:** "keep progressing and dont get stuck" (both hubs told what stood still: 400 with a conflict and four
+    reds since 10:42Z, one session that never started; smaller landings, more often).
+    **The owner, ~12:57Z:** "Also opus, I want to see what improvements you can make to the generated companions and avatars. Can
+    you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars?? Can you make any
+    optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours?? Do more
+    pls." (three Opus workers, now: L-general-8500, L-ui-modernisation-8500, L-ui-modernisation-8501.)
+    **The owner, ~13:03Z:** "Also I'm curious, if left to their own devices, what design changes overall and globally and for each
+    feature and screen would sonnet and opus make?? Like for full redesigns, smaller redesigns, changes in UX, accessibility, style etc.
+    should we see what they each come up with and decide what to implement?" (yes: L-ui-modernisation-8502, from the head that holds 400.)
+    **The owner, ~13:04Z:** "Should we draft up some designs?" (yes, L-ui-modernisation-8502.) "Mane for the name change make it like
+    a toggle to use simple names or not or maybe use simple names but put it in the tool tips or smth? Or vice versa?" (decided: plain
+    names shown, the technical name in the tooltip, one switch in Settings to swap them; L-general-8600, hub B.) "Keep going I'm still
+    at gym so impress me"
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
@@ -110,7 +126,7 @@ with its owner named in the entry.
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
-    L-ui-modernisation-3262. N4 is fixed. N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
+    L-ui-modernisation-3262. N4 is fixed. N3 L-general-6450 to 6461, N5 L-ui-modernisation-6600, N6 L-mindmap-6600, N11 L-ui-modernisation-6601. N7 is L-ui-modernisation-3262 (w-designlook-1226 writes its small faults as rows). N8, N10 and S wait for hub 13's last two agents: check each has a row or a fix before this item closes. The slop hunt is L-general-6364 (hub B lists; hub A deletes in its own files once the owner has seen the list). N3, N5 to N8, N10, N11 and S: hub 13's last agents, their rows from 6400.
     N1 "cant change between models and composer now" (the sheet is empty with no server; no lasting "Composer, no model").
     N2 "these look selected?" (the Model select draws "Model: off" and "Connect a model" both as chosen).
     N3 "there is still a lot of lag" (tab switches 190 to 450 ms, an Appearance press 984 ms, the backdrop switch 678 ms,

@@ -216,7 +216,7 @@
     if (!currentDoc || currentDoc.id !== docId) return false;
     docIde.compare = { docId, label, text: String(full.content ?? "") };
     docIdeReconfigure();
-    toast(`Comparing with the version from ${label}. Reject puts a hunk back; Stop comparing ends it.`);
+    toast(`Comparing with the version from ${label}. Reject puts a change back. Stop comparing ends this.`);
     return true;
   }
 
@@ -240,7 +240,7 @@
           if (!currentDoc || currentDoc.id !== mine) return;
           docIde.compare = { docId: mine, label: `\u201c${d.title || "Untitled"}\u201d`, text: String(full.content ?? "") };
           docIdeReconfigure();
-          toast(`Comparing with \u201c${d.title || "Untitled"}\u201d. Reject puts a hunk back; Stop comparing ends it.`);
+          toast(`Comparing with \u201c${d.title || "Untitled"}\u201d. Reject puts a change back. Stop comparing ends this.`);
         },
       }))
       : [{ label: "ph:info No other documents yet", disabled: true, run: () => {} }];
@@ -265,7 +265,7 @@
     const chunk = docIdeChunks(CM, docIde.compare.text, view.state)
       .find((c) => head >= c.fromB && head <= Math.max(c.fromB, c.toB));
     if (!chunk) {
-      toast("The caret is not in a changed hunk.");
+      toast("The cursor is not on a changed line.");
       return false;
     }
     view.dispatch(docIdeRevertSpec(CM, docIde.compare.text, view.state, chunk));

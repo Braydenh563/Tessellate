@@ -44,7 +44,7 @@ from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _win
 from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
 from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
 from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, typed_line
+from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, onebox, typed_line
 from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
 from collections.abc import AsyncIterator
 from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
@@ -374,6 +374,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         and (t.ollama_running or t.tools_only)
         and req.use_tools
         and intent.needs_retrieval(prepared["intent"])
+        and "app" not in req.drew  # answered from the settings (`_first_events`), which no tool reads
     )
     if not can_agent:
         #: The composer's own words, said another way each chat (L-chat-393); a model's are its own.
@@ -399,6 +400,8 @@ def _check_model_prose(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterato
     stopped leaves the composed answer under MODEL_STOPPED_NOTE: the engine's
     words, not the model's."""
     #: No model and no tool fallback ran: the words are the engine's, dates read from rows (L-chat-299).
+    if "app" in req.drew:
+        return  # the app's own words, checked against no note (L-general-3110)
     if MODEL_STOPPED_NOTE in t.answer_text or t.exact_grounding is not None or not t.answer_text or not (t.ollama_running or t.tools_only):
         return
     if not _checks_grounding(prepared, t.agentic, t.composing, t.conversational):
@@ -685,7 +688,23 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
 def _lines_for(req):  # noqa: ANN001, ANN202
     """A skill with no model is the composer's (O7, `_skill_lines`); every
     other turn is `_stream_lines`."""
-    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, _stream_lines(req))
+    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, onebox.lines(req, _stream_lines, _keep_app_turn))
+
+
+def _keep_app_turn(req: _StreamRequest, text: str, *, composed: bool) -> None:
+    """The Ask box keeps a turn the app's help answered as it keeps any other, with no note under it."""
+    if not req.body.notes_only or req.body.peek or not text.strip() or private_turn.active() or chat_service_parts.inside():
+        return
+    prepared = {"raw_results": [], "search_mode": "command", "when_phrase": "", "match_info": {}, "connected_ids": []}
+    _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, [], composed=composed)
+
+
+def turn_lines(body: ChatRequest, session: Session) -> Iterator[str]:
+    """One turn for a box that is not Chat's (the Guide's, `api/onebox_guide.py`): the same parts and the same answer, listed
+    in Activity by the box that asked."""
+    req = _stream_request(body, session)
+    with model_gate.interactive():
+        yield from chat_service_parts.run(req, body, None, _stream_request, _lines_for) or _lines_for(req)
 
 
 def _answer_lines(req: _StreamRequest) -> Iterator[str]:

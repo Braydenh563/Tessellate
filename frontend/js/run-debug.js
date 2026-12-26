@@ -698,7 +698,6 @@
   function runDebugArrow(ctx, ref, depth) {
     const { source, edits, refuse } = ctx;
     const name = ref.name;
-    const text = () => source.slice(ref.from, ref.to);
     const kids = [];
     for (let c = ref.node.firstChild; c; c = c.nextSibling) kids.push(c);
     const arrow = kids.find((c) => c.name === "Arrow");
@@ -732,7 +731,6 @@
   function runDebugBinary(ctx, ref, depth) {
     const { source, edits, refuse } = ctx;
     const name = ref.name;
-    const text = () => source.slice(ref.from, ref.to);
     const kids = runDebugKids(ref.node);
     const op = kids[1];
     if (op && op.name === "ArithOp" && source.slice(op.from, op.to) === "**" && !ctx.powDone.has(`${ref.from}:${ref.to}`)) {
@@ -773,7 +771,6 @@
   function runDebugForOf(ctx, ref, depth) {
     const { source, edits, refuse } = ctx;
     const name = ref.name;
-    const text = () => source.slice(ref.from, ref.to);
     const kids = runDebugKids(ref.node);
     const target = kids.find((c) => c.name === "VariableDefinition");
     const pattern = kids.find((c) => c.name === "ArrayPattern" || c.name === "ObjectPattern");
@@ -827,7 +824,6 @@
   function runDebugTemplate(ctx, ref, depth) {
     const { source, edits, refuse } = ctx;
     const name = ref.name;
-    const text = () => source.slice(ref.from, ref.to);
     let at = ref.from + 1;
     runDebugEdit(edits, ref.from, ref.from + 1, '("', depth);
     for (let c = ref.node.firstChild; c; c = c.nextSibling) {
@@ -849,7 +845,7 @@
   //: naming the first construct it cannot lower.
   function runDebugLower(source) {
     const CM = window.CM6;
-    if (!CM?.javascript) throw new Error("The editor's JavaScript parser is not loaded.");
+    if (!CM?.javascript) throw new Error("Debug did not load. Try again.");
     const { tree, blanks } = runDebugBlank(CM.javascript.javascriptLanguage.parser, source);
     const lineAt = (pos) => source.slice(0, pos).split("\n").length;
     const refuse = (what, pos) => {
@@ -873,7 +869,7 @@
         const text = () => source.slice(ref.from, ref.to);
         //: The parser recovers from what it cannot read (an arrow whose parameter
         //: is a pattern with a default); lowering that tree would write garbage.
-        if (ref.type.isError) refuse("syntax the editor's parser could not read here", ref.from);
+        if (ref.type.isError) refuse("code the editor could not read", ref.from);
         if (Object.prototype.hasOwnProperty.call(RUN_DEBUG_REFUSED, name) && !ctx.handled.has(ref.from)) refuse(RUN_DEBUG_REFUSED[name], ref.from);
         if (name === "Spread" && !ctx.handled.has(ref.from)) refuse("spread and rest (...) here", ref.from);
         if ((name === "ObjectPattern" || name === "ArrayPattern") && !ctx.handled.has(ref.from)) refuse("destructuring here", ref.from);

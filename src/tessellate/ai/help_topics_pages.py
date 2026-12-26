@@ -119,9 +119,9 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Library", "tab": "library"},
         "body": (
             "Hold cards across pages, and reach a card menu's submenus.\n"
-            "## The tray\n- The tray in the status bar holds cards while you change page.\n"
+            "## The tray\n- The tray, in the status bar's ⋯, holds cards while you change page. It stands in the bar while you drag and while it holds something.\n"
             "- Drop a card on it (held over, it opens) or choose Add to tray.\n"
-            "- Drag cards out, or click one to paste it where you typed, attach it to the chat or open it.\n"
+            "- Drag cards out, or press one to paste it where you typed, attach it to the chat or open it.\n"
             "- Chat sources and diagrams carry too.\n"
             "## Card menu rows\n- A row with an arrow opens a list beside it, such as Text and description or Copy and arrange.\n"
             "- Point at it, press it or press Right arrow or Enter. Left arrow or Escape goes back.\n"
@@ -146,7 +146,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Chat", "tab": "chat"},
         "body": (
             "The popup agent asks or acts from any tab, without leaving it.\n"
-            "## Open and type\n- {keys:askAgent} opens and closes it, as does Agent in the status bar. On a phone it is a sheet from More.\n"
+            "## Open and type\n- {keys:askAgent} opens and closes it, as does Agent in the status bar's ⋯. On a phone it is a sheet from More.\n"
             "- {keys:editorMenu} where you are not writing opens it with the command list.\n"
             "- Enter sends, Shift+Enter starts a line, Down moves into the starters and Escape closes.\n"
             "- The ... menu's Open in chat carries the conversation on in the Chat tab.\n"
@@ -155,7 +155,7 @@ PAGE_TOPICS: list[dict] = [
             "- It remembers the conversation until you press Start over.\n"
             "## With no model\n- Every starter answers from your notes.\n"
             "- An act (remind me, tag, link, add to today's note) is a card you confirm and can undo.\n"
-            "## Plans and files\n- A plan it draws waits for Run the plan, listing each step's writes. Stop ends it between steps, and {keys:undo} undoes its last write.\n"
+            "## Plans and files\n- A plan waits for Run the plan, listing what each step changes. Stop ends it between steps, and {keys:undo} undoes its last change.\n"
             "- While it works, Enter queues what you type, with Edit and Remove.\n"
             "- Add up to four files of any kind by paperclip, drop or paste. Nothing is saved until you send."
         ),
@@ -228,7 +228,7 @@ PAGE_TOPICS: list[dict] = [
         "badge": {"label": "Import & export", "section": "data"},
         "body": (
             "What each export holds, and what an import brings along.\n"
-            "## Exports\n- A full backup is a zip of the database, media and settings. The one to keep for a new computer.\n"
+            "## Exports\n- A full backup is a zip of the notebook, media and settings. The one to keep for a new computer.\n"
             "- A model API key is left out, so enter it again.\n"
             "- JSON, CSV and Markdown hold your notes only, with categories and links.\n"
             "- Documents, boards, reminders, bookmarks, chats, pictures and files are left out of them.\n"
@@ -245,7 +245,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "Two numbers decide what a search by meaning shows.\n"
             "- Minimum similarity drops any match below that score, however few results that leaves.\n"
-            "- Above-average margin also asks a note to beat the rest of the results by that many standard deviations.\n"
+            "- Above-average margin also asks a note to stand that far above the other results.\n"
             "- It stops a model that scores everything closely from letting unrelated notes through.\n"
             "- Raise either for fewer, surer results, lower them if search feels strict. Reset to default undoes both."
         ),
@@ -269,11 +269,12 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "The badge by the name says who wrote an answer: Composer, or Atlas with the model's name. Hover or click the badge for what that means.\n"
             "## Without a model\n- Composer, from your notes, means no AI: the app picked sentences from your notes and joined them.\n"
-            "- From the help means the app's own help text, and Composer alone a greeting, count, time or sum.\n"
+            "- From the app means the app's own help text; a question about both says both. Composer alone is a greeting, time or sum.\n"
+            "- Chat, Ask and the Guide each answer either kind. End a question with in my notes, or in the app, to choose.\n"
             "- Every sentence in a notes answer is quoted from a note and cited.\n"
             "- The only words the app adds are joining words and the counts and dates it measured.\n"
             "- It does not guess, so it can miss what a model would work out.\n"
-            "## With a model\n- A model's answer shows the model's name, and its sentences are new wording.\n"
+            "## With a model\n- A model's answer shows the model's name and what it drew on, and its sentences are new wording.\n"
             "- To use a model, turn on the AI switch in Ask when a model is running.\n"
             "- Or connect one in Settings, Models."
         ),
@@ -323,7 +324,7 @@ PAGE_TOPICS: list[dict] = [
             "## Pictures and scans\n- Vision model on Auto-detect uses the first installed model that can see images.\n"
             "- Pick one by hand if you have several or Auto-detect misses the one you want.\n"
             "- OCR model on Automatic prefers GLM-OCR, DeepSeek-OCR or PaddleOCR-VL, then the vision model.\n"
-            "- Scanned PDFs also need the \"Read scanned PDFs\" extra, in Settings, Packages.\n"
+            "- Scanned PDFs need the “Read scanned PDFs” package (Settings, Packages).\n"
             "## Per feature\n- A feature left on \"inherited\" follows the chat model, or the utility model if it runs in background.\n"
             "- Give one its own model, such as a bigger one for drafting or a small one for the Guide.\n"
             "- The box in Chat, Ask and the Writing room has the same choice: change either and both follow.\n"
@@ -344,9 +345,8 @@ PAGE_TOPICS: list[dict] = [
             "## Run budget\n- It caps one skill run's tokens per step and seconds; 0 means no limit.\n"
             "- A run is one turn per step, plus a retry and up to two rewrites, each with fresh tool rounds.\n"
             "- A run that reaches the cap stops between rounds, says so, and shows its changes with Undo.\n"
-            "- A nine step skill gets nine times the token figure.\n"
+            "- A nine-step skill gets nine times the token figure.\n"
             "- There is no time limit out of the box: a local model is slow, not wrong.\n"
-            "- A nine step skill on a 4B model took 23 minutes to reach step three.\n"
             "- A skill may also cap its own tool calls and steps; a run past a cap stops, says which and keeps Undo."
         ),
     },
@@ -362,8 +362,8 @@ PAGE_TOPICS: list[dict] = [
             "## How it sends\n- The request looks like an ordinary browser's and never names Tessellate.\n"
             "- No cookies are kept between searches.\n"
             "- Words go in the body of the request and are not in the web address, so they stay out of access logs.\n"
-            "- Tracking parameters are stripped from result addresses before you see them.\n"
-            "- The full model is in docs/PRIVACY.md.\n"
+            "- Tracking codes are stripped from result addresses before you see them.\n"
+            "- The full details are in docs/PRIVACY.md.\n"
             "- Read walled sites like a browser asks a page again the way a browser would, when it refuses the plain reader. It needs a package from Settings, Packages."
         ),
     },
@@ -383,7 +383,7 @@ PAGE_TOPICS: list[dict] = [
             "- The app also repairs the one search uses, as a background task.\n"
             "## Install and rebuild\n- Running from source needs the fastembed package, with ONNX Runtime and no PyTorch.\n"
             "- The download is made once and needs the internet; off, keyword search keeps working.\n"
-            "- Rebuild search index redoes both the word index and what semantic search matches.\n"
+            "- Rebuild search index redoes both word search and search by meaning.\n"
             "- It re-reads every note with its category, tags and attached text, then every document, section by section.\n"
             "- Documents are read in the background as you write; the page says how many are ready. Private ones and code files are not."
         ),
@@ -452,7 +452,7 @@ PAGE_TOPICS: list[dict] = [
             "## Re-encrypting\n- Changing your password only re-locks the key; re-encrypt if a backup may have reached someone.\n"
             "- It is all or nothing: if one note fails, every note stays as it was.\n"
             "- Notes a reset sealed stay sealed, and a recovery key is replaced and shown once.\n"
-            "## Sessions\n- Unlocking makes a token kept in memory, so restarting the app locks it again.\n"
+            "## Sessions\n- Restarting the app locks your private notes again.\n"
             "- Changing your password ends other sessions; End signs one out, and yours ends with Lock."
         ),
     },
@@ -463,7 +463,7 @@ PAGE_TOPICS: list[dict] = [
         "body": (
             "The Edit mode of the AI panel proposes a change to a document, which you accept or discard.\n"
             "## Pick what it does\n- Edit rewrites what is selected, or the whole document when nothing is.\n"
-            "- Write adds new text at the caret, or at the end of the document.\n"
+            "- Write adds new text at the cursor, or at the document's end.\n"
             "- Remove takes out what you name, and shows you what it took.\n"
             "## Run and accept\n- Type what you want and press Suggest an edit. Stop ends a run and leaves the document untouched.\n"
             "- The answer arrives as a suggestion. Nothing is written into the file until you accept it.\n"
@@ -481,7 +481,7 @@ PAGE_TOPICS: list[dict] = [
             "## Tabs\n- Problems lists every underline: press a row to go to its line. The status line keeps the count, and pressing it opens the list.\n"
             "- Each test is listed with its time, and a failure is underlined on its line.\n"
             "- The Console (Ctrl+Shift+Y) evaluates a line in what the run left: Python for a .py file, JavaScript for the rest.\n"
-            "- It runs in its own worker, apart from any page the file shows. Up recalls the last line.\n"
+            "- It runs apart from any page the file shows. Up recalls the last line.\n"
             "- Debug (F5, or the Debug tab's first button) runs to the first breakpoint. See Debugging code.\n"
             "## Open and size it\n- The head shows what its tab can do: Run tests on Tests, Live on a preview, Stop while a run is on.\n"
             "- Ctrl+J shows or hides the panel. Ctrl+Shift+M opens Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
@@ -496,7 +496,7 @@ PAGE_TOPICS: list[dict] = [
             "The Snippets tab keeps ready-made code and your own.\n"
             "## Find and insert\n- It lists Yours first, then this file's language. Show every language lists the rest.\n"
             "- The search matches names, tags and languages, and #io matches the tag io.\n"
-            "- Press a row or Enter to insert it at the caret, or drag a row into the text and it lands where a bar shows.\n"
+            "- Press a row or Enter to insert it at the cursor, or drag it into the text to land where a bar shows.\n"
             "- The text scrolls when you drag near its top or bottom edge.\n"
             "- One Ctrl+Z takes it out. Built-in rows have stops that Tab walks.\n"
             "## Save your own\n- The panel's Save keeps the selected code, and #words in the name you give become its tags.\n"
@@ -677,10 +677,10 @@ PAGE_TOPICS: list[dict] = [
             "- Zoom a Web map far out and each category becomes one bubble. Press a bubble to go to its notes.\n"
             "- A bigger dot has more links, and a small dark spot on it means the note has references.\n"
             "## Layouts\n- Web lets links pull notes together. Tree, Radial and Arc lay them out from one note.\n"
-            "- Treemap boxes notes by category, sized by their links. Tessellation gives each note a cell of a tiled plane.\n"
+            "- Treemap boxes notes by category, sized by their links. Tessellation gives each note its own tile.\n"
             "- Matrix lists notes down and across, a filled square where two link. Past 300 notes it groups by category.\n"
             "- Timeline runs left to right by when notes were made, with links as arcs above.\n"
-            "- Subway draws each category as a line and each note as a station. It is under More.\n"
+            "- Subway draws each category as a line and each note as a station. Galaxy and Brain are in 3D.\n"
             "## Shape, colour and size\n- Organic follows the links, Clusters gathers each category and Galaxy puts the best-connected in the middle.\n"
             "- Colour paints dots by category, topic, note type, age, tag or another rule.\n"
             "- Size grows a dot for more connections, a longer note or a more recent one.\n"
@@ -692,9 +692,9 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("what the graph's options add to the map",),
         "badge": {"label": "Graph", "tab": "graph", "target": "graph-options-toggle"},
         "body": (
-            "Extra nodes, filters, groups and physics on the graph.\n"
-            "## Show\n- People and places draws who, where and what as nodes joined to the notes that mention them.\n"
-            "- Documents and Boards add a node per attached document, mind map or whiteboard.\n"
+            "More dots, filters, groups and physics on the graph.\n"
+            "## Show\n- People and places draws who, where and what as dots joined to the notes that mention them.\n"
+            "- Documents and Boards add a dot per attached document, mind map or whiteboard.\n"
             "- Similar notes joins each note to its two closest matches with a faint dashed line, darker when stronger.\n"
             "- Point at a note to see how close each match is, and raise Match strength to keep only the closest.\n"
             "## Filter and Groups\n- Show up to hides notes made after the slider's date, and Play replays them in order.\n"
@@ -705,7 +705,7 @@ PAGE_TOPICS: list[dict] = [
             "## Display\n- Labels name the best-connected notes and favourites, more as you zoom, and never cover a dot. Off, only the pointed-at note is named.\n"
             "- Text fade sets how far out names stay visible, and Link thickness how thick the lines are.\n"
             "- Cluster glow washes colour behind each cluster, and Label backgrounds puts a plate behind each name.\n"
-            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it.\n"
+            "- The minimap shows the whole map. Pick its corner or Off, drag on it to move, or fold it. The Tree folds it when that shows the whole tree.\n"
             "- Skin is Plain, Night sky (notes as stars) or Sea chart (ink on parchment).\n"
             "## Physics\n- Gravity pulls notes to the middle, Spread sets how far apart linked notes sit and Link force how hard they pull.\n"
             "- Length by similarity sits closer matches nearer, and Group by category gathers each category.\n"

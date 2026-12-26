@@ -197,7 +197,8 @@ def test_debug_sends_tests_for_a_python_file_of_tests():
 
     core = (Path(__file__).resolve().parents[1] / "frontend" / "js" / "run-core.js").read_text("utf-8")
     assert 'tests: runOnlyTests("py", String(request.source || ""))' in core
-    assert "e.data.tests ? emitTest : null" in run_sandbox._PY_WORKER
+    #: `undefined`, not `null`: Pyodide passes `null` as `jsnull`, which is not `None`.
+    assert "e.data.tests ? emitTest : undefined" in run_sandbox._PY_WORKER
 
 
 def test_a_variable_opens_into_children_of_children_and_stops_at_a_cycle():
@@ -211,3 +212,24 @@ def test_a_variable_opens_into_children_of_children_and_stops_at_a_cycle():
     loop = by["loop"]["children"]
     assert loop[1]["value"] == "[1, [...]]" and "children" not in loop[1]
     assert [c["name"] for c in stops[0]["watches"][0]["children"]] == ["[0]", "[1]"]
+
+
+def test_a_debug_run_with_no_tests_is_not_taken_for_a_file_of_tests():
+    #: Pyodide passes JavaScript's `null` as `jsnull`, which is not `None`: every
+    #: debug ran as a test file and no exception ever stopped.
+    space: dict = {}
+    exec(run_sandbox.PY_RUNNER, space)  # noqa: S102  # the runner is this repo's own text
+    stops: list[dict] = []
+
+    def exchange(message):
+        stops.append(json.loads(message))
+        return json.dumps({"cmd": "continue"})
+
+    jsnull = object()
+    trace = sys.gettrace()
+    try:
+        ended = space["_mm_debug"]("None.boom()\n", lambda *row: None, exchange, 0, "", "[]", "[]", jsnull)
+    finally:
+        sys.settrace(trace)
+    assert [s["reason"] for s in stops] == ["exception"]
+    assert ended == "error"

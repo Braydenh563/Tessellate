@@ -28,7 +28,6 @@ from tessellate.core.sentence_end import SENTENCE_END
 
 #: The miss line says nothing about a model: the model is not why there is no help.
 MISS = "I don't have help on that. Try a tab or feature name, or browse Settings, Help."
-NOTEBOOK = "That is one for your notebook, not the help: Chat answers it from your notes."
 
 _ARTICLES = frozenset({"a", "an", "the", "my", "your", "our", "this", "that"})
 _ASK = re.compile(
@@ -244,7 +243,7 @@ def lead_for(question: str, tab: str | None, topics: list[dict], by_id: dict[str
     return None if not subject or subject in _ABOUT_APP else _subject_lead(subject, topics, by_id, title_of)
 
 
-# --- what is not the help's to answer --------------------------------------
+# --- what the notebook answers --------------------------------------
 
 _MINE = (
     re.compile(r"^\W*(?:when|what time) (?:is|are|was|were) (?:my|the|our) \w", re.I),
@@ -260,16 +259,10 @@ _MINE = (
 )
 
 
-def hands_over(question: str) -> dict | None:
-    """A question about the person's own notes or reminders: one sentence and
-    a chip that asks it in Chat. The chip only asks; nothing is done here."""
+def asks_notes(question: str) -> bool:
+    """A question about the person's own notes, reminders or days: the notebook answers it (`question_source`)."""
     text = " ".join((question or "").split())
-    if not text:
-        return None
-    if review_kind(text) or any(rx.search(text) for rx in _MINE):
-        #: The chip is the question as a button says it: a capital first (L-chat-35).
-        return {"content": NOTEBOOK, "badges": [], "sources": [], "asks": [text[:1].upper() + text[1:]], "asks_to": "chat"}
-    return None
+    return bool(text) and bool(review_kind(text) or any(rx.search(text) for rx in _MINE))
 
 
 _NEEDS_MODEL = re.compile(
@@ -294,13 +287,13 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     if _NEEDS_MODEL.search(text):
         return (
             "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
-            "and Agent mode without the Needle extra wait for one."
+            "and Agent mode without the Needle package wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):
         return (
             "There is nothing to buy in the app: Tessellate is AGPL-3.0 open source (Settings, Help, Credits). "
-            "A hosted model you connect is billed by its own provider.",
+            "A hosted model you connect is billed by the company that runs it.",
             ["credits", "models"],
         )
     platform = _PLATFORM.search(text)
