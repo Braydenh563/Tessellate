@@ -1,0 +1,30 @@
+"""L-ui-modernisation-8351..8358: menu rows, focus rings, hover fills, phone targets.
+
+Source text: each fault is a CSS cascade one (specificity, order, a missing slot), measured in the running
+app with a browser; the words of the rules are all the suite can hold without one.
+"""
+
+from __future__ import annotations
+
+import re
+
+from tests._css_paths import css_text
+
+
+def _rules(css: str):
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    for m in re.finditer(r"(?:(?<=[{}])|\A)([^{}]+)\{([^{}]*)\}", css):
+        yield " ".join(m.group(1).split()), m.group(2)
+
+
+def test_an_unavailable_menu_row_draws_no_dashed_border():
+    css = css_text()
+    rules = list(_rules(css))
+    dashed = [i for i, (sel, body) in enumerate(rules) if "button.ai-unavailable" in sel and "dashed" in body]
+    cleared = [i for i, (sel, body) in enumerate(rules) if ".action-menu .menu-item.ai-unavailable" in sel and "border-style: none" in body]
+    assert dashed and cleared and max(cleared) > max(dashed)
+
+
+def test_a_category_dot_takes_the_icon_slot_in_a_menu():
+    slot = [body for sel, body in _rules(css_text()) if "i.category-mark:first-child" in sel]
+    assert any("width: 1.25em" in body and "font-size: round(1.15em, 2px)" in body for body in slot)
