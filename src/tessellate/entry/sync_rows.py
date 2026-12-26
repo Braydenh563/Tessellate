@@ -255,7 +255,7 @@ def export(session: Session, data_dir: Path, names: Any, kind: Kind) -> dict[str
         # What an older version does not read, under a name of its own: it would trip over a reminder in `gone`.
         more = {"purged": ended if kind.binned else [],
                 "home": [{"sid": here.named(i), "had": had.get(here.named(i), [])} for i in shut],
-                kind.told_under: {here.named(i): sorted(attached.get(i, [])) for i in here.held} if kind.attaches else {}}
+                "on": {}, kind.told_under: {here.named(i): sorted(attached.get(i, [])) for i in here.held} if kind.attaches else {}}
     gone = [] if kind.binned else ended
     return {"format": FORMAT, "rows": rows, "gone": gone, "digest": digest([rows, gone]), "more": more, "more_digest": digest(more)}
 

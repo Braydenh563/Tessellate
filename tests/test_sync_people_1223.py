@@ -8,7 +8,8 @@ from datetime import timedelta
 from sqlalchemy import select
 
 from tessellate.core.database import Bookmark, Contact, ContactInteraction, ContactRelation, Conversation, Goal, GoalItem, Reminder
-from tessellate.entry import manager, sync_left
+from tessellate.core import sync_state
+from tessellate.entry import manager, sync_extras, sync_kinds, sync_left, sync_people, sync_rows
 from tessellate.entry.bin import including_binned
 from tessellate.entry.manager_private import set_private
 from tessellate.repo import bookmarks, contact_relations, contacts, conversations, goal_notes, goals, other_names
@@ -206,6 +207,15 @@ def test_a_link_to_a_private_contact_is_not_told(keyed):  # noqa: F811
     assert [c.name for c in every(b, Contact)] == ["Sam Lee"] and b.session.scalars(select(ContactRelation)).all() == []
     pull(a)
     assert len(a.session.scalars(select(ContactRelation)).all()) == 1  # it stays here
+
+
+def test_the_contacts_list_keeps_the_key_an_older_version_reads(pair):  # noqa: F811
+    """A version from before contact links refuses a list with no "on" object in `more` as damaged."""
+    a, _b, _pull, _ = pair
+    person(a, "Sam Lee")
+    names = sync_extras.Names(a.session, a.device, sync_state.arrived(a.dir), a.dir)
+    more = sync_rows.export(a.session, a.dir, names, next(k for k in sync_kinds.KINDS if k.name == "contact"))["more"]
+    assert more["on"] == {} and "links" in more
 
 
 def test_contact_links_leave_what_saved_links_are_put_on_alone(pair):  # noqa: F811
