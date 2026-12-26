@@ -767,3 +767,13 @@ def test_each_character_wears_a_mood_its_own_way(tmp_path: Path) -> None:
         assert out[mood]["same"]
     # A mood with no leanings is drawn as the table has it.
     assert out["untouched"]
+
+
+def test_a_robot_word_and_a_costume_word_both_count(tmp_path: Path) -> None:
+    chef, pirate, alone, nerd, cat = _moods(["Robot chef", "Robot pirate", "Robot", "Robot nerd", "Robot cat chef"], tmp_path)
+    assert chef["animal"] == "robot" and chef["props"] == ["chefhat"], "a person with an antenna was neither"
+    assert pirate["animal"] == "robot"
+    # Named alone, or with something worn elsewhere, nothing was dropped: it draws as it did.
+    assert alone["animal"] is None and alone["props"] == ["antenna"]
+    assert nerd["animal"] is None and nerd["props"] == ["antenna", "squareglasses"]
+    assert cat["animal"] == "cat"

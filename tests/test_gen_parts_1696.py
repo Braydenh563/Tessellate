@@ -93,7 +93,7 @@ def test_the_sweater_has_a_ribbed_hem_and_cuffs() -> None:
     block = _block('} else if (outfit === "sweater") {', '} else if (outfit === "dress") {')
     assert "x += 3" in block and "L${x} 78" in block, "rib lines running down the hem"
     assert "cuff = {" in block
-    arms = _block("if (cuff) {", "if (claw)")
+    arms = _block("if (cuff && !own) {", "return arm;")
     assert "stroke-width" in arms and "arm)" in arms, "cuffs drawn on the arm so they move with it"
 
 

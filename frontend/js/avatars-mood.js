@@ -186,6 +186,15 @@
     intensifiers: "overly very extremely super ultra really totally too so mega incredibly absurdly wildly insanely ridiculously deeply utterly perpetually chronically hella terribly awfully massively most",
   };
 
+  //: **A robot in costume.** An antenna and another thing worn on the head are one slot, so "Robot chef" was a person with an
+  //: antenna, neither of the two. Where the words ask for both, the robot is the figure and wears the other. A robot named
+  //: alone keeps its antenna, as it was drawn.
+  function robotInCostume(heard) {
+    const antenna = heard.find((h) => h.key === "antenna");
+    const other = heard.some((h) => h !== antenna && h.kind === "prop" && nameMarkSlot(h.kind, h.key) === "head");
+    if (antenna && other && !heard.some((h) => h.kind === "animal")) Object.assign(antenna, { kind: "animal", key: "robot" });
+  }
+
   //: `plain` reads the words alone, with nothing the person picked: what a new Shuffle asks so it leaves alone what the name said.
   function nameMood(name, { plain = false } = {}) {
     const raw = String(name || "").trim();
@@ -310,6 +319,7 @@
     if (wingHit) hear("wing", wingHit.key, wingHit.order);
     if (limbsHit) hear("limbs", limbsHit.key, limbsHit.order);
     for (const hit of findAll(table.props)) hear("prop", hit.key, hit.order);
+    robotInCostume(heard);
     const outfitHit = find(table.outfits);
     if (outfitHit) hear("outfit", outfitHit.key, outfitHit.order);
     //: Flavours stack on the mood only where they do not fight it for the

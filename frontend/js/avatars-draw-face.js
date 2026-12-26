@@ -57,13 +57,13 @@
       //: A frog's eyes sit on its head bumps: a closed or happy eye there was a
       //: dark arc on green with no eye white, so the bump gets the white.
       if (creature?.eyesUp && ["happy", "content", "closed", "squeeze"].includes(s)) white(5.2, 5.2);
-      //: On a dark patch (a panda, a sloth) a closed eye is drawn in white.
-      const lidInk = ctx.art.dark ? "#ffffff" : NM_CHAR_INK;
+      //: On a dark patch (a panda, a sloth, a raccoon's mask) a closed eye is drawn in white.
+      const lidInk = K.nmFaceInk(ctx);
       if (K.nmEye(ctx, eye, s, [x, y, k])) return;
       if (s === "squeeze") stroke(`M${x + out * 3} ${y - 3} L${x - out * 3} ${y} L${x + out * 3} ${y + 3}`, eye, 2, lidInk);
       else if (s === "happy" || s === "content") stroke(`M${x - 3.6} ${y + 1.2} Q${x} ${y - (s === "content" ? 2 : 3.6)} ${x + 3.6} ${y + 1.2}`, eye, 2, lidInk);
       else if (s === "closed") stroke(`M${x - 3.6} ${y - 0.6} Q${x} ${y + 3} ${x + 3.6} ${y - 0.6}`, eye, 2, lidInk);
-      else if (s === "beady" && !beast?.patches) pupil(2.8, 0, 0);
+      else if (s === "beady" && !ctx.art.dark) pupil(2.8, 0, 0);
       else if (s === "heart") heart(x, y, 4.2 * k, "#e8364f", eye);
       else if (s === "star") star(x, y, 5 * k, "#f5c518", eye);
       else if (s === "x") stroke(`M${x - 3} ${y - 3} L${x + 3} ${y + 3} M${x + 3} ${y - 3} L${x - 3} ${y + 3}`, eye, 2);
@@ -100,7 +100,7 @@
       } else if (s === "mismatch") {
         white(index ? 3.4 : 5, index ? 3.8 : 5.6);
         pupil(index ? 1.6 : 2.4);
-      } else if (beast?.patches || (beast && nmLuma(base) < 0.12)) {
+      } else if (ctx.art.dark || (beast && nmLuma(base) < 0.12)) {
         //: On a dark patch or a dark coat a dark iris would vanish: whites.
         const big = s === "sparkle" || s === "glossy";
         white(big ? 5 : 4.4, big ? 5.8 : 5.2);
@@ -189,18 +189,19 @@
     const openMouth = (d) => {
       make("path", { d, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.4, "stroke-linejoin": "round" }, head);
     };
-    if (mouth === "smile") stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head);
-    else if (mouth === "lopsided") stroke(`M27 ${my} Q33 ${my + 3} 37.5 ${my - 2}`, head);
-    else if (mouth === "smirk") stroke(`M28 ${my + 0.5} Q33 ${my + 1.8} 37 ${my - 1.8}`, head);
+    const lip = K.nmLipInk(creature);
+    if (mouth === "smile") stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head, 1.8, lip);
+    else if (mouth === "lopsided") stroke(`M27 ${my} Q33 ${my + 3} 37.5 ${my - 2}`, head, 1.8, lip);
+    else if (mouth === "smirk") stroke(`M28 ${my + 0.5} Q33 ${my + 1.8} 37 ${my - 1.8}`, head, 1.8, lip);
     else if (mouth === "yum") {
       //: A smile licking its lip: the tip of a tongue at one corner.
-      stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head);
+      stroke(`M27 ${my - 1} Q32 ${my + 3.4} 37 ${my - 1}`, head, 1.8, lip);
       make("ellipse", { cx: 35.6, cy: my + 1.6, rx: 1.9, ry: 1.6, fill: "#ff7a95", stroke: NM_CHAR_INK, "stroke-width": 0.9 }, head);
     }
-    else if (mouth === "frown") stroke(`M27.5 ${my + 1.6} Q32 ${my - 2} 36.5 ${my + 1.6}`, head);
-    else if (mouth === "flat") stroke(`M28 ${my} L36 ${my}`, head);
-    else if (mouth === "wavy") stroke(`M26.5 ${my} Q28.5 ${my - 1.8} 30.5 ${my} Q32.5 ${my + 1.8} 34.5 ${my} Q36.5 ${my - 1.8} 38 ${my}`, head, 1.5);
-    else if (mouth === "cat") stroke(`M27 ${my - 1} Q29.5 ${my + 2} 32 ${my - 0.4} Q34.5 ${my + 2} 37 ${my - 1}`, head, 1.6);
+    else if (mouth === "frown") stroke(`M27.5 ${my + 1.6} Q32 ${my - 2} 36.5 ${my + 1.6}`, head, 1.8, lip);
+    else if (mouth === "flat") stroke(`M28 ${my} L36 ${my}`, head, 1.8, lip);
+    else if (mouth === "wavy") stroke(`M26.5 ${my} Q28.5 ${my - 1.8} 30.5 ${my} Q32.5 ${my + 1.8} 34.5 ${my} Q36.5 ${my - 1.8} 38 ${my}`, head, 1.5, lip);
+    else if (mouth === "cat") stroke(`M27 ${my - 1} Q29.5 ${my + 2} 32 ${my - 0.4} Q34.5 ${my + 2} 37 ${my - 1}`, head, 1.6, lip);
     else if (mouth === "o") make("ellipse", { cx: 32, cy: my + 0.5, rx: 2.2, ry: 2.6, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.3 }, head);
     else if (mouth === "gasp" || mouth === "yawn") make("ellipse", { cx: 32, cy: my + 1, rx: 3.4, ry: mouth === "yawn" ? 3.6 : 4.4, fill: inner, stroke: NM_CHAR_INK, "stroke-width": 1.4 }, head);
     else {

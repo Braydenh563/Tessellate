@@ -86,7 +86,7 @@
       ears: null, behind: [], torso: "slim",
       crest: both(["M14 8 C0 4 -10 18 -9 38 C-9 52 0 58 5 52 C9 46 7 32 10 24 C12 18 16 14 18 12 Z", "#9c755f"]),
     },
-    frog: { headShape: "flat", tall: true, hatLift: 9, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
+    frog: { headShape: "flat", tall: true, hatLift: 17, eyeX: 16.5, eyeY: 2, mouthY: 23, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
     pig: {
       ears: null, headShape: "wide", torso: "plump",
       behind: both(["M16 9 C10 2 0 3 -3 11 C-4 17 0 22 6 24 Z", "base-"]),
@@ -216,7 +216,9 @@
       crest: [["M20 8 L14 -10 L24 -5 L24 -18 L32 -8 L40 -19 L40 -5 L50 -11 L44 8 Z", "#8a4f2a"]], arm: { l: "M11 56 Q3 64 2 72", w: 9 },
     },
     genie: {
-      topknot: null, shape: "base", tall: true, outline: "M32 4 C48 4 59 14 59 29 C59 40 55 46 50.5 50 C58 56 46 66 36 70 C28 74 34 80 44 84 C36 92 16 86 16 74 C16 64 14 56 13.5 50 C9 46 5 40 5 29 C5 14 16 4 32 4 Z",
+      //: A garment ends at the waist, and the tail comes out from under it.
+      below: [["M-4 65 Q32 75 68 65 L68 98 L-4 98 Z", "base"], ["M-4 65 Q32 75 68 65", null, "base-", 2]],
+      topknot: null, shape: "base", tall: true, outline: "M32 4 C48 4 59 14 59 29 C59 40 55 46 50.5 50 C52.5 56 52 62 50 67 C47 73 38 73 38 78 C38.5 82 44 84 50 82 C43 95 14 91 13 70 C12.7 62 13.7 56 13.5 50 C9 46 5 40 5 29 C5 14 16 4 32 4 Z",
       stand: [], crest: [["M26 6 C24 -2 30 -6 28 -12 C36 -12 44 -18 50 -14 C46 -12 46 -8 42 -8 C40 -2 38 2 38 6 Z", "#2b2a28"], ["M26 2 L39 2 L38 7 L27 7 Z", "#f5c518", "#8a6d00"]],
     },
     mummy: {
@@ -324,7 +326,9 @@
     const { creature, bodyPath } = ctx;
     const look = { class: "nmc-sheen", fill: "none", stroke: "#ffffff", "stroke-opacity": 0.55, "stroke-width": 2.2, "stroke-linecap": "round" };
     const round = bodyPath.includes("C5 14 16 4 32 4");
-    if (round || !creature) return ctx.make("path", { ...look, d: "M14 16.5 Q17.5 9.5 25.5 7.6" }, parent);
+    //: A person's is where it always was: a saved figure draws as it did.
+    if (!creature) return ctx.make("path", { ...look, d: "M12 14 Q16 6 25 4" }, parent);
+    if (round) return ctx.make("path", { ...look, d: "M14 16.5 Q17.5 9.5 25.5 7.6" }, parent);
     const top = Number(bodyPath.match(/^M\S+ (\S+)/)[1]);
     return ctx.make("path", { ...look, d: bodyPath, pathLength: 100, "stroke-dasharray": "6 100", "stroke-dashoffset": -89, transform: `translate(4.8 ${((top + 26) * 0.15).toFixed(2)}) scale(0.85)` }, parent);
   };

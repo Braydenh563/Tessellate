@@ -337,7 +337,7 @@
     const light = nmMix(base, "#ffffff", 0.28);
     const shade = nmMix(base, "#000000", 0.16);
     const line = nmLineFor(base);
-    const spread = 9 + rnd() * 2.2;
+    const spread = K.nmEyeSpread(creature, 9 + rnd() * 2.2);
     const delay = rnd();
     const tailRoll = rnd();
     const serial = (kst.nameMarkSerial += 1);

@@ -208,3 +208,24 @@ def test_no_two_functions_of_the_desktop_page_share_a_name() -> None:
     desk = (ROOT / "frontend" / "js" / "desk-companion.js").read_text(encoding="utf-8")
     names = re.findall(r"^  (?:async )?function (\w+)\(", desk, re.M)
     assert len(names) == len(set(names)), sorted({n for n in names if names.count(n) > 1})
+
+
+def test_a_frogs_eyes_are_in_the_bulges_on_its_head(kinds) -> None:
+    frog = kinds["frog"]
+    bulge = next(row[0] for row in frog["behind"] if row[0].startswith("o 14 "))
+    _, x, y, r = bulge.split()[:4]
+    off = ((32 - frog["eyeX"] - float(x)) ** 2 + (frog["eyeY"] - float(y)) ** 2) ** 0.5
+    assert off + 4.4 <= float(r), "the whole eye, inside the bulge"
+
+
+def test_a_genies_clothes_end_at_the_waist_and_the_tail_comes_out(kinds) -> None:
+    assert kinds["genie"]["below"][0][1] == "base"
+    wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
+    assert "if (ctx.outfit) nmArt(ctx, clip, ctx.creature?.below, paint);" in wear
+
+
+def test_a_face_on_a_dark_mask_or_a_screen_is_inked_in_light() -> None:
+    wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
+    assert "beast?.patches || beast?.bandit || creature?.glow" in wear
+    face = (JS / "avatars-draw-face.js").read_text(encoding="utf-8")
+    assert "const lidInk = K.nmFaceInk(ctx);" in face and "const lip = K.nmLipInk(creature);" in face
