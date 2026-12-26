@@ -18,6 +18,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -1003,12 +1004,26 @@ class TestTheBrowserBootSplash:
         """In the markup, not made by boot-guard.js: it has to be there
         before first paint and survive a script that never runs, which is
         the case boot-guard.js itself exists for.
-
-        Source text: the fact is that the line is in the markup itself, before any script runs.
         """
-        html = _read(ROOT / "frontend" / "index.html")
-        assert 'class="boot-splash-tip"' in html
-        assert "Your notes never leave this computer." in html
+        tips = []
+
+        class Splash(HTMLParser):
+            open: list[str] = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag not in ("img", "br", "input", "meta", "link"):
+                    self.open.append(f"{dict(attrs).get('class') or ''}")
+
+            def handle_endtag(self, tag):
+                if self.open:
+                    self.open.pop()
+
+            def handle_data(self, data):
+                if self.open and "boot-splash-tip" in self.open[-1].split() and any("boot-splash" in c.split() for c in self.open[:-1]):
+                    tips.append(data.strip())
+
+        Splash().feed(_read(ROOT / "frontend" / "index.html"))
+        assert tips and len(tips[0].split()) >= 4 and tips[0].endswith("."), "the splash has no tip line of its own"
 
     def test_the_tip_line_is_styled_in_the_first_stylesheet(self):
         css = _read(ROOT / "frontend" / "css" / "00-tokens-shell.css")

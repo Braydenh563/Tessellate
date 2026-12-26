@@ -233,10 +233,10 @@ def citation_score(wanted: set, got: set) -> tuple[float, str]:
 
 def filing_right(reply: str, expected: str) -> tuple[bool, str]:
     """Did the model name the expected category? Returns (right, what it said)."""
-    from tessellate.ai.janitor import _extract_json  # the janitor's own parser
+    from tessellate.core.jsontext import wrapped_json_object
 
     try:
-        got = str(_extract_json(reply)["category"]).strip()
+        got = str(wrapped_json_object(reply)["category"]).strip()
     except (ValueError, KeyError, TypeError):
         got = (reply or "").strip()[:60]
         return False, got

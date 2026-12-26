@@ -32,6 +32,9 @@ from tests._layers import Z_DECL, resolve_z, z_in
 
 from tests._css_paths import css_text
 from tests._app_js import frontend_text
+from tests._js_run import function, run
+from tests._guide import guide
+from tests._app_js import index_html_text
 
 INDEX = Path(__file__).resolve().parents[1] / "frontend" / "index.html"
 
@@ -262,25 +265,43 @@ def test_the_settings_gear_takes_the_icon_button_corner_not_a_circle():
 def test_agent_with_no_model_says_it_runs_the_apps_tools_only():
     """"I can still select agent when the ai isnt running, is that
     intentional??" (INBOX 840). It is (CHAT_PLAN 22a), so the fix is
-    learnability: the segment's title opens "Agent, app tools only", and the
+    learnability: the segment's title says the app's own tools, and the
     first choice of Agent with no model shows one line under the composer.
-
-    Source text: the hint shows once, in a browser with no model; this keeps its words and the Guide's the same.
     """
-    
-    js = frontend_text("status.js")
-    assert '"Agent: the app\'s own tools only"' in js
-    assert "function showAgentNoModelHint(" in js and 'prefs.has("agentNoModelHint")' in js
+    source = "\n".join(
+        function("status-bar.js", name) for name in ("agentModeAvailable", "renderChatModeSeg", "showAgentNoModelHint", "setChatMode")
+    )
+    stands = """
+    let modelStatus = { model_ready: false, tools_engine: "needle" };
+    const stored = {}, prefs = { has: (key) => key in stored, set: (key, value) => (stored[key] = value) };
+    const el = (more) => ({ hidden: false, checked: false, title: "Agent", dataset: {}, attrs: {}, setAttribute(n, v) { this.attrs[n] = v; },
+      classList: { toggle(name, on) { if (name === "hidden") el_.hidden = on; } }, ...more });
+    let el_;
+    const hint = { hidden: true, classList: { toggle: (name, on) => (hint.hidden = on) } };
+    const agentButton = el({ classList: { toggle: () => {} } }), toggle = { checked: false };
+    const document = { getElementById: (id) => ({ "chat-agent-hint": hint, "tools-toggle": toggle })[id] || null,
+      querySelector: () => agentButton, querySelectorAll: () => [] };
+    const $ = (id) => document.getElementById(id), renderWebSearchToggle = () => {}, syncChatModeLine = () => {}, apiJson = async () => {};
+    """
+    body = """
+    const seen = [];
+    const look = () => seen.push({ shown: !hint.hidden, title: agentButton.title, off: agentButton.attrs["aria-disabled"] });
+    for (const mode of ["agent", "chat", "agent"]) { await setChatMode(mode); look(); }
+    modelStatus = { model_ready: false }; renderChatModeSeg(); look();
+    return seen;
+    """
+    first, left, again, gated = run(source, stands, body)
+    assert first["shown"] and not left["shown"] and not again["shown"], "the line is said once"
+    assert first["title"] == "Agent: the app's own tools only" and first["off"] is False
+    assert gated["off"] is True and "Needle" in gated["title"]
     #: The help panel says the buttons' own names (audit b1: it said "Librarian mode" and that Agent
     #: works with no model, where the button is greyed unless the Needle extra is installed).
-    panel = frontend_text("chat.js")
-    assert "Librarian mode" not in panel
-    #: Said in the Guide since the cards went short (2026-12-22), and on the greyed button itself.
-    guide = (INDEX.parents[1] / "src" / "tessellate" / "ai" / "help_topics_more_mid.py").read_text(encoding="utf-8")
-    assert "Agent mode is then greyed without the Needle package" in guide
-    assert 'data-needs-model="Agent mode needs a model, or the Needle extra' in INDEX.read_text(encoding="utf-8")
-    html = re.sub(r"<!--.*?-->", "", INDEX.read_text(encoding="utf-8"), flags=re.S)
-    assert 'id="chat-agent-hint"' in html and 'role="status"' in html
+    assert "Librarian mode" not in frontend_text("chat.js")
+    #: The Guide (the cards went short, 2026-12-22) and the greyed button name the same way out.
+    assert any("greyed" in line and "Needle" in line for line in guide("answers-from-notes").split("\n"))
+    html = re.sub(r"<!--.*?-->", "", index_html_text(), flags=re.S)
+    assert "Needle" in re.search(r'data-needs-model="(Agent mode[^"]*)"', html).group(1)
+    assert 'role="status"' in re.search(r'<[^>]*id="chat-agent-hint"[^>]*>', html).group(0)
 
 
 def test_web_on_with_the_panel_shut_opens_the_panel_rather_than_turning_off():
