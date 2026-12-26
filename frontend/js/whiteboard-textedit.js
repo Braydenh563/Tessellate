@@ -755,6 +755,8 @@
   //: kind; INBOX 898): the step writes `before` or `after` and repaints the
   //: board list, and reopens the board when the change redraws it (a kind).
   function wbBoardPutStep(label, boardId, before, after, reopen = false) {
+    //: Every rename's history step comes through here, so the "created" notice follows it.
+    if (after.title) toast.renamed("board-made", after.title);
     const put = (body) => async () => {
       const board = await apiJson(`/whiteboard/boards/${boardId}`, { method: "PUT", body: JSON.stringify(body) });
       await refreshBoardList(board);
