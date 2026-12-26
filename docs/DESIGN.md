@@ -226,7 +226,9 @@ An offset is `calc(var(--layer-*) + 1)` or `+ 2`, never a bare number above 2.
 blurs, always through `--glass-filter`, never a page card. A surface has to read the same with glass off.
 A bar that sticks over a list, a toolbar and an unfolded sidebar use `--bar-ground` and `--bar-blur`
 (`glass-bars-lazy.css`): the same dials with a floor, because words pass right behind their words. The card that holds
-such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing.
+such a bar keeps its own glass on a `::before` layer, since a blur inside a blurred box smears nothing. A dock at the
+top of a card is that card's head, never a box in it: the card's corners, its tint (`--card`) and one hairline, on the
+Graph as in the Library.
 
 ## Focus and hover
 
