@@ -6,6 +6,7 @@ row's evidence)."""
 import re
 from pathlib import Path
 
+from tessellate.core import limits
 from tests._app_js import app_js_text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,10 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_setup_note_is_one_short_line():
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
-    note = re.search(r'<p id="lock-setup-note"[^>]*>(.*?)</p>', html, re.S).group(1)
+    #: The page writes the app's own limit into the words, so they are read as a person reads them: filled in.
+    note = re.search(r'<p id="lock-setup-note"[^>]*data-limit-text="([^"]*)"', html).group(1)
+    note = note.replace("{password_min}", str(limits.PASSWORD_MIN))
     assert len(note.split()) <= 20, note
     #: L-ui-modernisation-494 said the floor as the error does ("at least 8 characters"), one way on the card.
-    assert "at least 8 characters" in note and "Private notes" in note
+    assert f"at least {limits.PASSWORD_MIN} characters" in note and "Private notes" in note
     #: Audit b3: nothing said a forgotten password without the key loses them.
     assert "without a recovery key" in note
 
