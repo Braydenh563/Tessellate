@@ -101,6 +101,27 @@ def test_the_child_is_launched_with_the_model_and_cleanly(installed, monkeypatch
     assert int(command[command.index("--threads") + 1]) >= 1
 
 
+def test_the_packaged_app_runs_the_helper_itself(installed, monkeypatch):
+    """The computer's own Python has none of the app's code, and kept the installed numpy open."""
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    command = captions_process._command(installed)
+    assert command[:2] == [sys.executable, "captions-helper"]
+
+
+@pytest.mark.parametrize("name", ["llama-helper", "captions-helper"])
+def test_a_helper_subcommand_runs_its_own_helper(name, monkeypatch):
+    from tessellate import __main__ as launcher
+    from tessellate.ai import captions_helper, llama_helper
+
+    ran = []
+    monkeypatch.setattr(captions_helper, "main", lambda argv: ran.append(("captions-helper", argv)) or 0)
+    monkeypatch.setattr(llama_helper, "main", lambda argv: ran.append(("llama-helper", argv)) or 0)
+    monkeypatch.setattr(sys, "argv", ["tessellate", name, "--model", "m"])
+    with pytest.raises(SystemExit):
+        launcher._run_subcommand()
+    assert ran == [(name, ["--model", "m"])]
+
+
 def test_the_log_is_truncated_per_start_and_named(installed, child, clock, tmp_path):
     captions_process.ensure_started()
     assert (tmp_path / "logs" / "captions-helper.log").is_file()
