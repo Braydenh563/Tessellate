@@ -66,14 +66,16 @@ _TOPICS_CACHE: dict[tuple, tuple[bytes, str]] = {}
 _TOPICS_CACHE_MAX = 8
 
 
-def _said_once(find: str) -> str:
-    """A topic's keywords with each word once: "companion" stood 45 times in one entry. The search matches words, so
-    none is lost, and the index is a tenth smaller."""
-    return " ".join(dict.fromkeys(find.split()))
+def _said_once(find: str, title: str) -> str:
+    """A topic's keywords with each word once, less the title's own: "companion" stood 45 times in one entry. The search
+    matches words, of the title and these together, so none is lost, and the index is an eighth smaller."""
+    words = dict.fromkeys(find.split())
+    named = set(title.lower().split())
+    return " ".join([w for w in words if w not in named] or words)
 
 
 def _slim(topic: dict) -> dict:
-    return {k: _said_once(v) if k == "find" else v for k, v in topic.items() if k not in ("body", "image")}
+    return {k: _said_once(v, topic["title"]) if k == "find" else v for k, v in topic.items() if k not in ("body", "image")}
 
 
 def _haystack(topic: dict) -> str:

@@ -198,11 +198,22 @@
     return settingVocabCache;
   }
   settingVocab.seen = new WeakSet();
+  //: **One word typed as two is that word** when the settings say it as one: "back up" was read as "up" ("back" is a
+  //: request's word, as in "get it back") and found "Load the search model when the app starts".
+  settingVocab.joined = (query, vocab) => {
+    const words = String(query || "").trim().split(/\s+/);
+    for (let i = words.length - 2; i >= 0; i--) {
+      const one = (words[i] + words[i + 1]).toLowerCase();
+      if (vocab.has(one) || vocab.has(`${one}s`)) words.splice(i, 2, one);
+    }
+    return words.join(" ");
+  };
 
   //: What a query asks for, as one list of words-meaning-the-same per thing
   //: named (`meaningAlts`); filterSettings (settings.js) asks it for the nav.
   function settingQueryAlts(query) {
-    return meaningAlts(query, settingVocab());
+    const vocab = settingVocab();
+    return meaningAlts(settingVocab.joined(query, vocab), vocab);
   }
 
   //: A query typed before the meaning tables landed is read again with them.
@@ -220,11 +231,13 @@
     return Boolean(row.keys) || row.section === "help";
   }
 
-  function findSettings(query, limit = 8) {
-    const words = meaningNamed(query);
-    if (!words.length) return [];
+  function findSettings(typed, limit = 8) {
+    if (!meaningNamed(typed).length) return [];
     const rows = settingRows();
-    const alts = meaningAlts(query, settingVocab(rows));
+    const vocab = settingVocab(rows);
+    const query = settingVocab.joined(typed, vocab);
+    const words = meaningNamed(query);
+    const alts = meaningAlts(query, vocab);
     //: Every thing named, or, when no row holds them all, all but one of two
     //: or more ("what the ai remembers about me" is a memory question first).
     //: A help topic is held by meaning in its title and keywords only (its body
