@@ -11,12 +11,11 @@ which ends it at its next step.
 from __future__ import annotations
 
 import threading
-import time
 
 import pytest
 
 from tessellate.core import jobs, passes
-from tests._wait import Patience
+from tests.test_embedding_switch import _wait
 
 
 @pytest.fixture(autouse=True)
@@ -24,15 +23,6 @@ def _clean():
     passes.reset_for_tests()
     yield
     passes.reset_for_tests()
-
-
-def _wait(check, seconds=10):
-    patience = Patience(seconds)
-    while patience.left():
-        if check():
-            return
-        time.sleep(0.02)
-    raise AssertionError("timed out")
 
 
 def test_the_overview_names_every_scheduled_pass_with_its_schedule(client):

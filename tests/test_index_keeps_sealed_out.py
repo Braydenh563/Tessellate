@@ -10,17 +10,10 @@ from datetime import datetime
 import pytest
 from sqlalchemy import select, text
 
-from tessellate.core import deps, vault
+from tessellate.core import deps
 from tessellate.core.database import AskTurn, Attachment, Bookmark, Conversation, Document, Entry, MediaUpload, Recording, Reminder
 
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 
 def _rows() -> list[tuple]:

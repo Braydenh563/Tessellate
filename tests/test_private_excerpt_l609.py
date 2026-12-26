@@ -13,20 +13,12 @@ import pytest
 from sqlalchemy import text
 
 from tessellate.ai import learning, librarian
-from tessellate.core import vault
 from tessellate.core.database import Entry
 from tessellate.entry import manager
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Zanzibarsecret golf membership number 99812"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _auto_filed(client, session, content):
