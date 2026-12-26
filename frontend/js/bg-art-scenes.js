@@ -284,16 +284,18 @@
     let done;
     const ready = new Promise((go) => { done = go; });
     const size = () => [view.clientWidth || 1, view.clientHeight || 1];
-    //: One resize can come as two events in two frames: the same size again would only make the canvases again.
+    //: The box's own size, after a layout and only when it changed: the window's event came twice for one resize, and once
+    //: before there was a box, which had the picture drawn at 1 by 1.
     let drawn = String(size());
-    const unsized = onViewportResize({
-      read: size,
+    const sized = {
+      read: ([entry]) => [Math.round(entry.contentRect.width), Math.round(entry.contentRect.height)],
       write(box) {
-        if (String(box) === drawn) return;
+        if (!box[0] || String(box) === drawn) return;
         drawn = String(box);
         say("size", box);
       },
-    });
+    };
+    observeSize(view, sized);
     const hold = () => say("held");
     let told = 0;
     const hand = ({ timeStamp }) => {
@@ -303,7 +305,7 @@
     };
     const stop = () => {
       worker.terminate();
-      unsized();
+      observeSize.stop(view, sized);
       window.screensaverHeld?.delete(hold);
       HANDS.forEach((type) => window.removeEventListener(type, hand, true));
       done(true);
