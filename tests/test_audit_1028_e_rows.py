@@ -38,7 +38,7 @@ def test_a_word_question_about_one_note_is_not_the_notebook_count(client, essay)
     """E15."""
     text = _said(client, "when is the history essay due and how many words")
     assert "Your notes hold" not in text and "in 2 notes" not in text and "Friday" in text
-    assert "words, in 2 notes" in _said(client, "how many words have I written")
+    assert "words in all, across 2 notes" in _said(client, "how many words have I written")  # the Ask box's own sentence (L-chat-3660)
 
 
 def test_a_reminder_with_only_a_time_asks_what_for(client):

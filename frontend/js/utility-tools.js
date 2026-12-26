@@ -446,12 +446,18 @@
     }
 
     //: The reminder's repeat for those days, and back again (null for a rule this form has no days for).
-    function repeat(days) {
+    //: `rest` is what else the rule says (days left out, a last day), set in Reminders: kept when the alarm changes.
+    function repeat(days, rest) {
       if (!days.length) return "none";
-      return days.length === 7 ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}`;
+      return days.length === 7 && !rest ? "daily" : `FREQ=WEEKLY;BYDAY=${inWeek(days).map((d) => DAYS[d]).join(",")}${rest ?? ""}`;
     }
 
-    function daysOf(rule, at) {
+    function restOf(rule) {
+      return (rule?.match(/;(?:BYMONTH|HOLIDAYS|NOTON|UNTIL)=[^;]*/g) || []).join("") || undefined;
+    }
+
+    function daysOf(full, at) {
+      const rule = full?.replace(restOf(full) ?? "", "");
       if (!rule || rule === "none") return [];
       if (rule === "daily" || rule === "FREQ=DAILY") return [0, 1, 2, 3, 4, 5, 6];
       if (rule === "weekly" || rule === "FREQ=WEEKLY") return [at.getDay()];
@@ -481,12 +487,12 @@
       return `${day} at ${face(new Date(at))}, in ${left}`;
     }
 
-    return { next, repeat, daysOf, daysWords, when, face, local, hhmm };
+    return { next, repeat, daysOf, restOf, daysWords, when, face, local, hhmm };
   })();
 
   //: And the list: what each press does to the reminder and the row.
   Object.assign(utilityOps.alarm, (() => {
-    const { next, repeat, daysOf, local, hhmm } = utilityOps.alarm;
+    const { next, repeat, daysOf, restOf, local, hhmm } = utilityOps.alarm;
     //: Bumped by every write, so a read that started before one is taken again.
     let writes = 0;
     const space = () => String(activeSpaceId());
@@ -524,7 +530,7 @@
       //: A day already gone rings at the next time instead: an alarm that is on must have one to ring at.
       const at = until ?? next(row.time, row.days, Date.now(), row.date) ?? next(row.time, row.days);
       const body = row.on
-        ? { text: row.label || "Alarm", due_at: new Date(at).toISOString(), recurring: repeat(row.days), done: false, kind: "alarm" }
+        ? { text: row.label || "Alarm", due_at: new Date(at).toISOString(), recurring: repeat(row.days, row.rest), done: false, kind: "alarm" }
         : { done: true, recurring: "none" };
       const there = await apiJson(`/reminders/${row.id}`, { method: "PUT", body: JSON.stringify(body) }).then(() => true, gone);
       loadReminders();
@@ -598,7 +604,7 @@
         if (alarm.days.length && due > Date.now()) return { ...row, roll: true };
       }
       const days = daysOf(r.recurring, due) ?? alarm.days;
-      return { ...row, time: hhmm(due), days, date: alarm.date && !days.length ? local(due).slice(0, 10) : undefined };
+      return { ...row, time: hhmm(due), days, rest: restOf(r.recurring), date: alarm.date && !days.length ? local(due).slice(0, 10) : undefined };
     }
 
     //: The rows of this space, squared with the open reminders; a reminder called "Alarm" made before this list is taken in.
@@ -613,7 +619,7 @@
       for (const r of open) {
         if (r.text !== "Alarm" || stored.some((a) => a.id === r.id)) continue;
         const due = new Date(r.due_at);
-        mine.push({ id: r.id, time: hhmm(due), days: daysOf(r.recurring, due) ?? [], label: "", on: true, space: here, due });
+        mine.push({ id: r.id, time: hhmm(due), days: daysOf(r.recurring, due) ?? [], rest: restOf(r.recurring), label: "", on: true, space: here, due });
       }
       const rows = [...stored.filter((a) => (a.space ?? here) !== here), ...mine.map(({ due: _due, roll: _roll, ...a }) => a)];
       rows.sort((a, b) => a.time.localeCompare(b.time));

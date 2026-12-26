@@ -2350,6 +2350,10 @@ label.setting-check,
 :is(.linklike, .link-button) > .ph {
   display: inline-block;
 }
+/* No flex gap in a link, so its icon brings its own: it stood 0px from the words. */
+:is(.linklike, .link-button) > .ph-lead {
+  margin-inline-end: 0.35em;
+}
 
 /* A badge sitting *in* a sentence, rather than in a row of its own. In a row
    the parent's `gap` spaces it; in prose there is no gap, so two chips or a
@@ -2999,6 +3003,23 @@ i.category-mark:not([data-emoji=""])::before {
 
 .chat-nudge.hidden {
   display: none;
+}
+
+/* L-chat-1110: the question, then its choices on a line of their own. */
+.chat-steps,
+.chat-steps-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chat-steps-row {
+  flex: 1 1 100%;
+}
+
+.chat-steps-word {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .chat-nudge-mark {

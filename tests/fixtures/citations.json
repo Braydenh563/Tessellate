@@ -1,0 +1,236 @@
+[
+ {
+  "name": "journal, book and page",
+  "text": "One [@s, p. 12][@four]. Smith [-@s2, 4-6] says. [@who, ch. 2]\n\n[@s]: Smith, Jane Ann; Lee, Kim (2020). \"On tiling\". In Nature, 12(3), 4-9. <https://doi.org/10.1/x>.\n[@s2]: Smith, Jane Ann; Lee, Kim (2020). \"Another\". Penguin.\n[@who]: World Health Organization (2021-03-04). \"Sleep and health?\". World Health Organization. <https://www.who.int/a_b>. Accessed 2026-12-26. Kept as [[Sleep]].\n[@four]: Ada, Bo; Cole, De; Émile, Fé; Gray, Hi (2019). \"Chapter one\". In The Big Book, pp. 10-20.",
+  "styles": {
+   "numbers": {
+    "marks": [
+     "(Smith and Lee, 2020, p. 12; Ada et al., 2019)",
+     "(2020, pp. 4–6)",
+     "(World Health Organization, 2021, ch. 2)"
+    ],
+    "entries": [
+     "Smith, J. A., & Lee, K. (2020). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020). *Another*. Penguin.",
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
+    ]
+   },
+   "apa": {
+    "marks": [
+     "(Smith & Lee, 2020b, p. 12; Ada et al., 2019)",
+     "(2020a, pp. 4–6)",
+     "(World Health Organization, 2021, ch. 2)"
+    ],
+    "entries": [
+     "Ada, B., Cole, D., Émile, F., & Gray, H. (2019). Chapter one. In *The Big Book* (pp. 10–20).",
+     "Smith, J. A., & Lee, K. (2020a). *Another*. Penguin.",
+     "Smith, J. A., & Lee, K. (2020b). On tiling. *Nature*, *12*(3), 4–9. <https://doi.org/10.1/x>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
+    ]
+   },
+   "harvard": {
+    "marks": [
+     "(Smith and Lee, 2020b, p. 12; Ada et al., 2019)",
+     "(2020a, pp. 4–6)",
+     "(World Health Organization, 2021, ch. 2)"
+    ],
+    "entries": [
+     "Ada, B. *et al.* (2019) 'Chapter one', in *The Big Book*, pp. 10–20.",
+     "Smith, J. A. and Lee, K. (2020a) *Another*. Penguin.",
+     "Smith, J. A. and Lee, K. (2020b) 'On tiling', *Nature*, 12(3), pp. 4–9. Available at: <https://doi.org/10.1/x>.",
+     "World Health Organization (2021) *Sleep and health?* World Health Organization. Available at: <https://www.who.int/a_b> (Accessed: 26 December 2026)."
+    ]
+   },
+   "mla": {
+    "marks": [
+     "(Smith and Lee 12; Ada et al.)",
+     "(4–6)",
+     "(World Health Organization ch. 2)"
+    ],
+    "entries": [
+     "Ada, Bo, et al. \"Chapter one.\" *The Big Book*, 2019, pp. 10–20.",
+     "Smith, Jane Ann, and Kim Lee. *Another*. Penguin, 2020.",
+     "Smith, Jane Ann, and Kim Lee. \"On tiling.\" *Nature*, vol. 12, no. 3, 2020, pp. 4–9, [doi.org/10.1/x](https://doi.org/10.1/x).",
+     "World Health Organization. \"Sleep and health?\" 4 Mar. 2021, [who.int/a_b](https://www.who.int/a_b)."
+    ]
+   },
+   "chicago": {
+    "marks": [
+     "(Smith and Lee 2020b, 12; Ada et al. 2019)",
+     "(2020a, 4–6)",
+     "(World Health Organization 2021, ch. 2)"
+    ],
+    "entries": [
+     "Ada, Bo, De Cole, Fé Émile, and Hi Gray. 2019. \"Chapter one.\" In *The Big Book*, 10–20.",
+     "Smith, Jane Ann, and Kim Lee. 2020a. *Another*. Penguin.",
+     "Smith, Jane Ann, and Kim Lee. 2020b. \"On tiling.\" *Nature* 12 (3): 4–9. <https://doi.org/10.1/x>.",
+     "World Health Organization. 2021. \"Sleep and health?\" World Health Organization. March 4. <https://www.who.int/a_b>."
+    ]
+   }
+  }
+ },
+ {
+  "name": "nobody named, and typed by hand",
+  "text": "[@anon] and [@old, 7]; [@web] [@note].\n\n[@anon]: (n.d.). \"The Long and winding road to here\". Some Site. <https://example.com/>. Accessed 2026-12-01.\n[@old]: Müller, J. (2018). Notes on tiling\n[@web]: <https://www.example.org/p>\n[@note]: [[Tiling notes]]",
+  "styles": {
+   "numbers": {
+    "marks": [
+     "(\"The Long and winding\", n.d.)",
+     "(Müller, 2018, p. 7)",
+     "(*example.org*, n.d.)",
+     "(*Tiling notes*, n.d.)"
+    ],
+    "entries": [
+     "*The Long and winding road to here*. (n.d.). Some Site. <https://example.com/>",
+     "Müller, J. (2018). Notes on tiling",
+     "<https://www.example.org/p>",
+     "[[Tiling notes]]"
+    ]
+   },
+   "apa": {
+    "marks": [
+     "(*The Long and winding*, n.d.)",
+     "(Müller, 2018, p. 7)",
+     "(*example.org*, n.d.)",
+     "(*Tiling notes*, n.d.)"
+    ],
+    "entries": [
+     "<https://www.example.org/p>",
+     "*The Long and winding road to here*. (n.d.). Some Site. <https://example.com/>",
+     "Müller, J. (2018). Notes on tiling",
+     "[[Tiling notes]]"
+    ]
+   },
+   "harvard": {
+    "marks": [
+     "(*The Long and winding*, no date)",
+     "(Müller, 2018, p. 7)",
+     "(*example.org*, no date)",
+     "(*Tiling notes*, no date)"
+    ],
+    "entries": [
+     "<https://www.example.org/p>",
+     "*The Long and winding road to here* (no date). Some Site. Available at: <https://example.com/> (Accessed: 1 December 2026).",
+     "Müller, J. (2018). Notes on tiling",
+     "[[Tiling notes]]"
+    ]
+   },
+   "mla": {
+    "marks": [
+     "(\"The Long and winding\")",
+     "(Müller 7)",
+     "(*example.org*)",
+     "(*Tiling notes*)"
+    ],
+    "entries": [
+     "<https://www.example.org/p>",
+     "\"The Long and winding road to here.\" *Some Site*, [example.com](https://example.com/). Accessed 1 Dec. 2026.",
+     "Müller, J. (2018). Notes on tiling",
+     "[[Tiling notes]]"
+    ]
+   },
+   "chicago": {
+    "marks": [
+     "(\"The Long and winding\" n.d.)",
+     "(Müller 2018, 7)",
+     "(*example.org* n.d.)",
+     "(*Tiling notes* n.d.)"
+    ],
+    "entries": [
+     "<https://www.example.org/p>",
+     "\"The Long and winding road to here.\" n.d. Some Site. Accessed December 1, 2026. <https://example.com/>.",
+     "Müller, J. (2018). Notes on tiling",
+     "[[Tiling notes]]"
+    ]
+   }
+  }
+ },
+ {
+  "name": "code is left alone, an undefined key stays, an uncited source is not listed",
+  "text": "`[@one]` [@one] [@nobody]\n```\n[@one]\n```\n[@one]: Okri, J.P. (2015-06). \"One: a life\". In The Guardian. <https://theguardian.com/one>.\n[@s2]: Smith, Jane Ann; Lee, Kim (2020). \"Another\". Penguin.",
+  "styles": {
+   "numbers": {
+    "marks": [
+     "(Okri, 2015)"
+    ],
+    "entries": [
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. <https://theguardian.com/one>"
+    ]
+   },
+   "apa": {
+    "marks": [
+     "(Okri, 2015)"
+    ],
+    "entries": [
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. <https://theguardian.com/one>"
+    ]
+   },
+   "harvard": {
+    "marks": [
+     "(Okri, 2015)"
+    ],
+    "entries": [
+     "Okri, J. P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>."
+    ]
+   },
+   "mla": {
+    "marks": [
+     "(Okri)"
+    ],
+    "entries": [
+     "Okri, J.P. \"One: a life.\" *The Guardian*, June 2015, [theguardian.com/one](https://theguardian.com/one)."
+    ]
+   },
+   "chicago": {
+    "marks": [
+     "(Okri 2015)"
+    ],
+    "entries": [
+     "Okri, J.P. 2015. \"One: a life.\" *The Guardian*. <https://theguardian.com/one>."
+    ]
+   }
+  }
+ },
+ {
+  "name": "nothing cited lists all",
+  "text": "[@who]: World Health Organization (2021-03-04). \"Sleep and health?\". World Health Organization. <https://www.who.int/a_b>. Accessed 2026-12-26. Kept as [[Sleep]].\n[@one]: Okri, J.P. (2015-06). \"One: a life\". In The Guardian. <https://theguardian.com/one>.",
+  "styles": {
+   "numbers": {
+    "marks": [],
+    "entries": [
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>",
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. <https://theguardian.com/one>"
+    ]
+   },
+   "apa": {
+    "marks": [],
+    "entries": [
+     "Okri, J. P. (2015, June). One: a life. *The Guardian*. <https://theguardian.com/one>",
+     "World Health Organization. (2021, March 4). *Sleep and health?* <https://www.who.int/a_b>"
+    ]
+   },
+   "harvard": {
+    "marks": [],
+    "entries": [
+     "Okri, J. P. (2015) 'One: a life', *The Guardian*. Available at: <https://theguardian.com/one>.",
+     "World Health Organization (2021) *Sleep and health?* World Health Organization. Available at: <https://www.who.int/a_b> (Accessed: 26 December 2026)."
+    ]
+   },
+   "mla": {
+    "marks": [],
+    "entries": [
+     "Okri, J.P. \"One: a life.\" *The Guardian*, June 2015, [theguardian.com/one](https://theguardian.com/one).",
+     "World Health Organization. \"Sleep and health?\" 4 Mar. 2021, [who.int/a_b](https://www.who.int/a_b)."
+    ]
+   },
+   "chicago": {
+    "marks": [],
+    "entries": [
+     "Okri, J.P. 2015. \"One: a life.\" *The Guardian*. <https://theguardian.com/one>.",
+     "World Health Organization. 2021. \"Sleep and health?\" World Health Organization. March 4. <https://www.who.int/a_b>."
+    ]
+   }
+  }
+ }
+]

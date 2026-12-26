@@ -189,6 +189,14 @@ def _topic_chips(kind: str, topic: str) -> list[str]:
     return [q.format(t=topic) for q in _NEXT_ABOUT.get(kind, _NEXT_ABOUT["fact"])]
 
 
+def _untold(said: list[str], topic: str, views: list, cited: set) -> list[str]:
+    """The chips without "What else" once the answer drew on every note that names `topic`: there is nothing else
+    (L-chat-8503). One note cited for one line may well hold more."""
+    named = set(composer._words(topic))  # noqa: SLF001
+    about = {v.id for v in views if len(str(v.note.get("content") or "").split()) > 1 and named <= set(composer._words(str(v.note.get("content") or "")))}  # noqa: SLF001
+    return [q for q in said if not re.match(r"what else\b", q, re.I)] if len(cited) > 1 and about <= cited else said
+
+
 def _next_asks(kind: str, question: str, rows: list[dict]) -> list[str]:
     """Two or three questions to ask next, built the way a composed answer
     builds them (`composer._next_questions`): a thread through the notes
@@ -205,7 +213,7 @@ def _next_asks(kind: str, question: str, rows: list[dict]) -> list[str]:
     if topic and topic != "this" and len(topic) <= 40 and not question_noise.filler_subject(topic) and query_understanding.is_chip_subject(topic):
         topic = composer_chip_subject.clean(_chip_subject(topic, question), views, question)
         said += _topic_chips(kind, topic) if topic else []
-    return _fresh_chips(said, question)[:3]
+    return _fresh_chips(_untold(said, topic, views, cited), question)[:3]
 
 
 def _asked(offer: dict) -> dict:

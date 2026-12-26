@@ -399,6 +399,7 @@ paletteCommands.everyday = () => [
   { label: "ph:export Share a note or copy its link", keywords: "share copy link export send", about: "A note's menu, Share and export.", act: () => switchTab("notes").then(() => hud("Open a note's menu, then Share and export")) },
   { label: "ph:list-numbers Follow along", keywords: "steps step by step recipe cook cooking repair instructions checklist timer one at a time", about: "A note's numbered steps one at a time in large type, with timers.", act: () => ensureModule.follow() },
   { label: "ph:folders Note groups", keywords: "groups gather collection set", about: "Notes you gathered by hand.", act: () => openNoteGroupsSheet() },
+  { label: "ph:download-simple Export your notes", keywords: "export download my notes markdown zip json csv take out copy save everything", about: "Markdown, a website, JSON or CSV, or a full backup.", reveal: "export-notes" },
 ];
 
 //: Activity's Agent runs and History tabs are rows of their own: they sat four presses deep (L-world-class-780).

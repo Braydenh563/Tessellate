@@ -257,7 +257,8 @@ def test_a_question_can_be_one_too(client, write):
 
 @pytest.mark.parametrize("line", ["# My knee says rain.", "> My knee says rain.", "```\nMy knee says rain.\n```"])
 def test_what_is_not_the_persons_own_sentence_is_not_marked(client, write, line):
-    assert _mark(client, write(1, f"Walked home.\n{line}"), "knee says").status_code == 409
+    answered = _mark(client, write(1, f"Walked home.\n{line}"), "knee says")
+    assert answered.status_code == 409
 
 
 def test_an_answered_guess_is_listed_with_its_answer_and_can_be_answered_again(client, write):
