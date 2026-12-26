@@ -13,3 +13,4 @@ agent/roam-sonnet2-1226 7350
 claude/w-sealed-1226 7650
 claude/w-linuxdesk-1226 7805
 claude/w-ci-1226 7500
+claude/w-builtin-model-1226 8450

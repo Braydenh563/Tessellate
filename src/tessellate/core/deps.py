@@ -131,6 +131,8 @@ def refuse_multiple_workers() -> None:
 DEFAULT_BASE_URLS = {
     "ollama": "http://localhost:11434",
     "openai": "http://localhost:1234/v1",
+    #: The built-in runner's port is chosen per run (`ai/llama_process.port`); this is its host, for the address check.
+    "builtin": "http://127.0.0.1/v1",
 }
 
 
