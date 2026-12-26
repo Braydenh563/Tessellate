@@ -887,6 +887,46 @@
   //: "No highlight" as the worded choice (INBOX 589).
   const categoryColourName = (key, none = "Automatic") => (key ? key[0].toUpperCase() + key.slice(1) : none);
 
+  //: The last swatch of a row that can keep any hex.
+  function moreColoursButton() {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "swatch-option swatch-more";
+    more.setAttribute("role", "radio");
+    more.setAttribute("aria-checked", "false");
+    more.setAttribute("aria-haspopup", "dialog");
+    more.setAttribute("aria-label", "More colours");
+    //: Set here, not in a stylesheet: the rows are drawn by a lazy file and start-up CSS must not grow for them.
+    Object.assign(more.style, { display: "grid", placeItems: "center", color: "var(--text)" });
+    more.style.setProperty("--swatch", "var(--input-bg)");
+    more.title = "More colours";
+    more.tabIndex = -1;
+    more.innerHTML = '<i class="ph ph-plus" aria-hidden="true"></i>';
+    return more;
+  }
+
+  //: **Previewed while choosing, chosen once, when the picker closes** (a caller saves and shuts its sheet on a choice, so
+  //: a choice per gesture shut it on the first arrow). Escape or no change: the row as it was (`held`).
+  async function openMoreColours(more, { title, judge, opening, preview, take, held }) {
+    if (!(await ensureModule("colourPicker"))) return;
+    let picked = opening;
+    ColourPicker.open(more, {
+      title,
+      value: opening,
+      judge,
+      onInput: (hex) => {
+        more.style.setProperty("--swatch", hex);
+        preview?.(hex);
+      },
+      onChange: (hex) => (picked = hex),
+      onClose: () => {
+        more.style.setProperty("--swatch", "var(--input-bg)");
+        if (picked !== opening) take(picked);
+        else preview?.(held);
+      },
+    });
+  }
+
   //: `custom` (a place that can store any hex): a last "More colours" swatch opens the colour popover, and a hex the
   //: swatches lack stands as its own checked one. `judge` is the popover's "would it read" line.
   function swatchPicker({ label, value, onChange, onChoose, palette = CATEGORY_PALETTE, none = "Automatic", custom = false, judge }) {
@@ -938,19 +978,7 @@
     });
     group.append(...radios);
     if (custom) {
-      const more = document.createElement("button");
-      more.type = "button";
-      more.className = "swatch-option swatch-more";
-      more.setAttribute("role", "radio");
-      more.setAttribute("aria-checked", "false");
-      more.setAttribute("aria-haspopup", "dialog");
-      more.setAttribute("aria-label", "More colours");
-      //: Set here, not in a stylesheet: the rows are drawn by a lazy file and start-up CSS must not grow for them.
-      Object.assign(more.style, { display: "grid", placeItems: "center", color: "var(--text)" });
-      more.style.setProperty("--swatch", "var(--input-bg)");
-      more.title = "More colours";
-      more.tabIndex = -1;
-      more.innerHTML = '<i class="ph ph-plus" aria-hidden="true"></i>';
+      const more = moreColoursButton();
       //: Among the swatches, ahead of the full-width Automatic pill; `keys` holds `undefined` in its place.
       const end = none === null ? radios.length : radios.length - 1;
       group.insertBefore(more, radios[end] || null);
@@ -975,29 +1003,9 @@
         onChoose(hex);
       };
       if (mine) mine.dataset.key = own;
-      //: **Previewed while choosing, chosen once, when the picker closes** (a caller saves and shuts its sheet on a
-      //: choice, so a choice per gesture shut it on the first arrow). Escape or no change: the row as it was.
-      more.addEventListener("click", async () => {
-        if (!(await ensureModule("colourPicker"))) return;
+      more.addEventListener("click", () => {
         const on = group.querySelector('[aria-checked="true"]');
-        const held = on ? keys[radios.indexOf(on)] : value;
-        const opening = on?.style.getPropertyValue("--swatch") || "#387fe3";
-        let picked = opening;
-        ColourPicker.open(more, {
-          title: label,
-          value: opening,
-          judge,
-          onInput: (hex) => {
-            more.style.setProperty("--swatch", hex);
-            onChange?.(hex);
-          },
-          onChange: (hex) => (picked = hex),
-          onClose: () => {
-            more.style.setProperty("--swatch", "var(--input-bg)");
-            if (picked !== opening) take(picked);
-            else onChange?.(held);
-          },
-        });
+        openMoreColours(more, { title: label, judge, opening: on?.style.getPropertyValue("--swatch") || "#387fe3", preview: onChange, take, held: on ? keys[radios.indexOf(on)] : value });
       });
     }
     if (radios.length) mark(keys.includes(value) ? value : undefined);

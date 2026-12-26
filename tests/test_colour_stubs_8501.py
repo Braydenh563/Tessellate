@@ -32,8 +32,9 @@ def test_a_junk_colour_in_the_store_is_dropped_on_load_and_never_painted():
 def test_more_colours_chooses_once_when_the_picker_closes():
     """Behaviour: ui-sweeps/colourmore.js. A choice per gesture shut the caller's sheet on the first arrow."""
     source = (JS / "categories-panel.js").read_text(encoding="utf-8")
-    opening = source[source.index('more.addEventListener("click"') :]
-    opening = opening[: opening.index("if (radios.length) mark(")]
+    opening = source[source.index("async function openMoreColours(") :]
+    opening = opening[: opening.index("function swatchPicker(")]
+    assert "openMoreColours(more, {" in source
     assert "onChange: (hex) => (picked = hex)" in opening and "onChange: take" not in opening
     assert "if (picked !== opening) take(picked)" in opening
 

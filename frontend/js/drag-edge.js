@@ -29,7 +29,7 @@
 //: reorder, copy and paste an object, the drag ghost, the tray). They are the
 //: same kind of late pointer code, and a row of their own in `LAZY_MODULES`
 //: would not fit the boot script's gzip cap; this file is already preloaded.
-["/css/objmove-lazy.css", "/js/chat-attach-late.js", "/js/obj-ref.js"].forEach(lazyScript);
+["/css/objmove-lazy.css", "/js/picture-name.js", "/js/chat-picker.js", "/js/obj-ref.js"].forEach(lazyScript);
 
 //: `press` is the element a held button went down on; its zone is looked up
 //: on the first frame of a drag, not in the press (INBOX 1530 c: the zone's

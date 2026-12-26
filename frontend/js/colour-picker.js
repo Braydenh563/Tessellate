@@ -216,7 +216,7 @@
     const under = opener.getBoundingClientRect().bottom - room;
     if (under <= 0) return;
     for (let box = opener.parentElement; box; box = box.parentElement) {
-      if (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY)) continue;
+      if (box.scrollHeight <= box.clientHeight || !nearestScrollParent.scrolls(box)) continue;
       box.scrollTop += under;
       return;
     }

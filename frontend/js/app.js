@@ -987,7 +987,7 @@ const LAZY_MODULES = {
   //: With the feature rows it lists (app-features.js).
   appPalette: ["/js/navigation-late.js", "/js/meaning.js", "/js/screensaver-list.js", "/js/app-features.js", "/js/palette-notes.js", "/js/palette-utility.js", "/js/palette-objects.js", "/js/app-palette.js"],
   notePanels: ["/js/notes-list-late.js", "/js/note-cards-late.js", "/js/note-panels.js", "/js/note-edit-kept.js", "/js/note-edit-panels.js", "/js/note-pick-preview.js"],
-  attachTo: ["/js/picture-name.js", "/js/chat-attach-late.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
+  attachTo: ["/js/picture-name.js", "/js/pick-row.js", "/js/chat-picker.js", "/js/attach-to.js"],
   vault: ["/js/vault-unlock.js"],
   //: The one icon and emoji picker, on first use (MINDMAP_PLAN decision 43): see icon-picker.js.
   iconPicker: ["/css/icon-picker.css", "/js/icon-picker.js", "/js/icon-picker-icons.js"],
@@ -1047,7 +1047,7 @@ const LAZY_MODULES = {
     "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
-    "/js/chat-attach-late.js", "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
+    "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
     "/css/value-field.css",
     "/js/value-field.js",
     "/css/image-edit-lazy.css",

@@ -138,7 +138,7 @@ def test_the_swatch_rows_that_can_keep_a_hex_offer_any_colour(name: str) -> None
 
 
 def test_more_colours_opens_it_and_arriving_there_chooses_nothing() -> None:
-    body = _slice(_read("categories-panel.js"), "function swatchPicker(", "\n  }\n")
+    body = _slice(_read("categories-panel.js"), "function moreColoursButton(", "// ---- from notes-list.js")
     assert '"More colours"' in body and "ColourPicker.open(more" in body and "swatch-more" in body
     assert "keys[to] !== undefined" in body
 
