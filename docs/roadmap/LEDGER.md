@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
-| ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
+| ui-modernisation | 0 | 29 | 0 | 0 | 23 | 29 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 58 | 6 | 0 | 21 | 64 |
-| all | 0 | 145 | 15 | 1 | 107 | 160 |
+| all | 0 | 147 | 15 | 1 | 107 | 162 |
 
 ## Dispatch
 
@@ -151,6 +151,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8506** `ui-modernisation` open, L: One rail and one line instead of three bars, and hold Alt to see every key. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A shell, keys; w-design-blend
 - [ ] **L-ui-modernisation-8507** `ui-modernisation` open, L: Today on the Dashboard: one sentence, one box, one floor of tiles. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A today; w-design-blend
 - [ ] **L-ui-modernisation-8508** `ui-modernisation` open, M: Margin whisper: past notes beside what is being written. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C06
+- [ ] **L-ui-modernisation-8509** `ui-modernisation` open, M: The splash, the lock screen and every loading state in the new design, one family: launcher splash to first page without a jump; placeholders take the shape of what is coming in the view chosen (rows, cards, columns, width). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'should the splash get a new design as well?? what about the loading screens and the skeleton loaders (they need to be dynamic)'. Now: scripts/splash.ps1, #boot-splash, js/skeleton-memory.js (remembers the last shape), 44 showSkeletons calls
+- [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 
 ## timeline
 
