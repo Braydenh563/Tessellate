@@ -154,7 +154,7 @@ def test_a_page_held_while_it_is_left_stays_where_it_was():
     assert "margin: 0;" in css.split("\n.page-staying:not(#_#_) {", 1)[1].split("}", 1)[0]
     phone = (JS_DIR.parent / "css/settings-controls-lazy.css").read_text(encoding="utf-8")
     assert "#settings-modal .settings-section:not(.page-staying):has(> .dock > .dock-identity > h3.jump-echo:only-child)" in phone
-    assert "if (!pageArrives.holds(h))" in frontend_text("js/phone-settings-jump.js")
+    assert "if (!pageArrives.holds(h))" in frontend_text("js/settings-sections.js")
     assert 'from.closest(".tab-page, .modal-content")' in TABS.split("pageArrives.stay = ", 1)[1].split("\n};", 1)[0]
 
 

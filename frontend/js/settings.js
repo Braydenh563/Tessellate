@@ -171,11 +171,6 @@ function showSettingsSection(name, settle = false) {
   document.dispatchEvent(new Event("settings-section-shown")); // the jump row marks the top again (`paneTabsFollow`)
   currentSettingsSection = name;
   if (name === "about") window.loadChangelog?.(); // the 1 MB changelog is fetched with About, not every open (L-general-161)
-  //: After the jump list has followed the nav (phone-shell.js), say the pane's name once.
-  setTimeout(() => {
-    const jump = document.getElementById("settings-jump");
-    if (jump) window.echoSettingsPaneTitle?.(jump);
-  }, 0);
   // Part of the same back/forward stack every tab and sub-tab already lives
   // in (app.js's tabHistory): asked for directly. Safe to call on every
   // section switch, restores included: recordTabVisit no-ops both when
@@ -189,6 +184,8 @@ function showSettingsSection(name, settle = false) {
   enhanceAllSelects($(`settings-${name}`));
   ensureSettingsPaneTitle($(`settings-${name}`), name);
   ensureSettingsFoldAll($(`settings-${name}`));
+  window.echoSettingsPaneTitle?.(name);
+  window.watchPaneHead?.($(`settings-${name}`));
   //: Loaded on the first open of Settings (settings-find.js).
   if (typeof settingsSectionOpened === "function") settingsSectionOpened(name);
   //: The chosen pane's row keeps a row of room in the sidebar (INBOX 1696 e).

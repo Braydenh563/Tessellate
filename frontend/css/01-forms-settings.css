@@ -3663,7 +3663,7 @@ mark.global-find-hit.global-find-current {
 }
 .modal-nav button.active {
   background: var(--accent-soft);
-  color: var(--ink);
+  color: var(--accent-text);
   font-weight: 600;
 }
 .modal-content {

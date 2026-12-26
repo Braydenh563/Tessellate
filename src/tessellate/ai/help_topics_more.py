@@ -332,8 +332,9 @@ MORE_TOPICS: list[dict] = [
             "- A card names the setting, and Undo puts it back.\n"
             "## Moving around\n- On a phone the list is one picker beside the search box.\n"
             "- A heading folds a section with three or more groups. Press it, or its ? at the right end, to open it.\n"
-            "- Those sections have a row of jump buttons under the title that stays in view (icons on a phone, hold one for its name).\n"
-            "- Expand all sits at the top (Collapse all once every group is open)."
+            "- Those sections have a row of jump buttons at the top that stays in view (icons on a phone, hold one for its name).\n"
+            "- Expand all sits at its end (Collapse all once every group is open), with Peek and Pop out on Appearance.\n"
+            "- A first group that is the only one open has no heading: its jump button names it.\n- On Appearance, Peek, Pop out and Expand all are icons (hover for the name)."
         ),
         "badge": {"label": "General", "section": "general"},
     },

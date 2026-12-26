@@ -891,14 +891,17 @@
 .heat-legend > span:not(.heat-cell) {
   margin-inline: var(--space-1);
 }
-/* The "N earlier records dropped" line above the log list. Styled as a
-   caution rather than an error: the log is working, it is just not the whole
-   story, and a red banner would read as a fault in the app being diagnosed. */
+/* The "N earlier records dropped" line above the log list: a notice like the
+   rest, grey, its icon carrying the caution (the log is working, it is just
+   not the whole story). */
+.log-dropped > .ph {
+  color: var(--warn);
+}
 .log-dropped {
   margin: 0 0 var(--space-4); /* the toolbar over it brings its own */
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  background: var(--surface-2);
   /* Was var(--text-muted, inherit): a token that is declared nowhere, so
      this silently inherited instead of going muted. The real one is
      --muted; the name would also now collide with the --text-* type
@@ -1256,10 +1259,12 @@
   border-style: solid;
   box-shadow: none;
 }
-#settings-modal .modal-card > .modal-body {
+#settings-modal .modal-card > .modal-body > .modal-nav,
+#settings-modal .modal-content > * > :not(.settings-pane-title) {
   transition: opacity var(--ui-base) var(--ease-out);
 }
-.modal-overlay.peeking .modal-card > .modal-body {
+.modal-overlay.peeking .modal-card > .modal-body > .modal-nav,
+.modal-overlay.peeking .modal-content > * > :not(.settings-pane-title) {
   opacity: 0.32;
 }
 .modal-overlay.peeking .modal-card > .dialog-head {

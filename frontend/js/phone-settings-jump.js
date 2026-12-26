@@ -23,20 +23,6 @@
 // reader accessible for free, and adds no custom popup to a dialog that is
 // already a popup. It is built from the nav rather than declared beside it,
 // so a section added to the markup appears here with nothing to remember.
-//: The jump list already says the pane's name, so the pane's own first heading
-//: saying it again one row below is dropped on a phone (`.jump-echo`, 07-whiteboard-misc.css;
-//: UX audit 2026-10-18). Only the h3: a dock holding actions keeps them.
-//: An h3 in a fold's summary is that fold's only name, so it stays (audit 1030 Y3).
-function echoSettingsPaneTitle(select) {
-  //: Written only when it changes: a remove and add on every call was two class mutations a key that marked the pane
-  //: stale for the search index (L-world-class-359). Never in the pane still on screen: it went down.
-  const head = document.querySelector(`#settings-${CSS.escape(select.value)} h3`);
-  //: A title with its '?' beside it stays: the '?' sits right after the words it explains (DESIGN.md "A help '?'").
-  const want = head && !head.closest("summary") && !head.parentElement.querySelector(":scope > [data-help-for]") && head.textContent.trim().toLowerCase() === select.selectedOptions[0]?.textContent.trim().toLowerCase() && head;
-  for (const h of document.querySelectorAll("#settings-modal h3.jump-echo")) if (!pageArrives.holds(h)) h.classList.toggle("jump-echo", h === want);
-  want && want.classList.toggle("jump-echo", true);
-}
-
 function buildSettingsJumpList() {
   const nav = $("settings-nav");
   if (!nav || document.getElementById("settings-jump")) return;
@@ -68,7 +54,7 @@ function buildSettingsJumpList() {
   // place, and a hidden button still answers `.click()`.
   select.addEventListener("change", () => {
     nav.querySelector(`button[data-section="${CSS.escape(select.value)}"]`)?.click();
-    echoSettingsPaneTitle(select);
+    window.echoSettingsPaneTitle?.(select.value);
   });
 
   // And follows them: the section can also change from a search result, from
@@ -78,7 +64,7 @@ function buildSettingsJumpList() {
     if (active && select.value !== active.dataset.section) {
       select.value = active.dataset.section;
     }
-    echoSettingsPaneTitle(select);
+    window.echoSettingsPaneTitle?.(active?.dataset.section || select.value);
   }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["class"] });
 
   // After the search field, which stays: searching the sections' contents and

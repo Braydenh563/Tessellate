@@ -310,6 +310,24 @@
     flex-basis: calc(16rem - var(--control-h-dense) - var(--space-2));
   }
 }
+@media (min-width: 820px) {
+  #appearance-panel .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    padding-inline-end: var(--pane-head-w);
+  }
+}
+#appearance-panel details.fold-echo[open] > summary:not(:focus-visible) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#appearance-panel .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+  padding-inline-end: var(--control-h-lg);
+}
 #appearance-panel .setting-check:not(.tool-picker > *) {
   grid-template-columns: minmax(0, max-content) auto minmax(min-content, 1fr) auto;
   column-gap: var(--space-2);

@@ -20,4 +20,4 @@ def test_the_jump_list_is_not_a_boot_script_and_loads_where_its_select_shows():
 def test_boot_callers_reach_the_echo_through_window():
     #: settings.js alone since the sidebar's section index, the other caller, was removed (2026-12-22).
     text = (ROOT / "js" / "settings.js").read_text(encoding="utf-8")
-    assert "window.echoSettingsPaneTitle?.(jump)" in text and "\n      echoSettingsPaneTitle(jump)" not in text
+    assert "window.echoSettingsPaneTitle?.(name)" in text and "\n  echoSettingsPaneTitle(name)" not in text

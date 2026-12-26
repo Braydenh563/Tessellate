@@ -137,8 +137,8 @@
   color: var(--ink);
 }
 
-/* The jump list says the pane's name, so the phone band hides the title
-   (`.jump-echo`). A pane whose dock held only that title was left a blank
+/* The list beside a pane, the jump list on a phone, says its name, so the
+   title is not drawn again (`.jump-echo`). A pane whose dock held only that title was left a blank
    bordered bar under the nav (Settings, Models at half width; the owner's
    22-10 screenshot). With nothing left in it the dock goes too.
    Both are clipped (the visually-hidden recipe), never `display: none`: a
@@ -153,18 +153,70 @@
   clip-path: inset(50%);
   border: 0;
 }
-@media (max-width: 819.98px) {
-  #settings-modal h3.jump-echo {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: -1px;
+#settings-modal h3.jump-echo {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* From 820px the head keeps no row either (L-ui-modernisation-8250): what it still holds, a '?' and the pane's
+   actions, stands over the end of the jump row, stuck with it. Below 820 the rules after this block say. */
+@media (min-width: 820px) {
+  #settings-modal .settings-section:not(.page-staying) > .dock.settings-pane-title:has(h3.jump-echo):has(
+    > .dock-actions, > .settings-reset-section, [data-help-for]) {
+    height: 0;
+    min-height: 0;
+    margin: 0;
     padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    border: 0;
+    overflow: visible;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    align-items: flex-start;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    z-index: calc(var(--layer-stuck) + 1);
+    & > * { flex: none; }
+    & > .dock-identity { margin-inline-start: auto; }
+    & > .dock-actions { margin-inline-start: 0; }
+  }
+  #settings-modal .settings-section.pane-head-over > :is(.dock.settings-pane-title ~ .pane-tabs-bar, .dock.settings-pane-title + :not(.pane-tabs-bar)) {
+    padding-inline-end: var(--pane-head-w);
+  }
+  /* Peek holds the head's buttons in the clear while the pane behind them is faded. */
+  #settings-modal.peeking .dock.settings-pane-title > .dock-actions {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    border-radius: var(--radius-md);
+  }
+  /* The row under it starts where the head did, so tabs and buttons share a middle line. */
+  #settings-modal .settings-section.pane-head-over > .dock.settings-pane-title + * {
+    margin-top: 0;
   }
 }
+/* The head of a lone open first section, clipped (`fold-echo`): the recipe, so it stays a summary and a heading. */
+#settings-modal details.fold-echo[open] {
+  position: relative;
+}
+#settings-modal details.fold-echo[open] > summary:not(:focus-visible) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The group's '?' keeps its corner, and the first row under it stops short of it. */
+#settings-modal .fold-help-wrap > .fold-echo[open] > :is(summary:not(:focus-visible) + :not(.help-body), summary:not(:focus-visible) + .help-body + *) {
+  padding-inline-end: var(--control-h-lg);
+}
+
 /* A dock left holding only its actions gives the row up: the dock shrinks
    to nothing, the actions sit at the pane's top right and the intro line
    leaves room for them (Memory at 390px: the dock was 62px tall for one 44px
@@ -212,6 +264,17 @@
     position: static;
     margin-inline-start: auto;
     padding-block: var(--ring-room);
+  }
+}
+
+/* Eleven jump tabs need the row: on the same line, Appearance's buttons keep their glyphs and give up their
+   words (each stays the button's name, and its title says it). */
+@media (min-width: 820px) {
+  #settings-appearance.pane-head-over > .dock :is(#settings-peek, [data-pop-out], .settings-fold-all) {
+    min-width: var(--target-min);
+    padding-inline: 0;
+    font-size: 0;
+    & > .ph { font-size: var(--text-lg); margin: 0; }
   }
 }
 

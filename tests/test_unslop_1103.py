@@ -109,7 +109,8 @@ def test_9_settings_peek_is_beside_the_title_not_among_the_utilities():
     head = html[html.index('<h2 class="dialog-head-title"><i class="ph ph-gear'):]
     head = head[: head.index('id="settings-close"')]
     assert head.index('id="settings-peek"') < head.index('id="settings-profile-btn"')
-    assert "margin-inline-end: auto" in _body("\n".join(_css(n) for n in ("01-forms-settings.css", "03-dashboard-widgets.css", "04-chat-dock-appearance.css", "05-sidebars-themes.css", "06-timeline-dialogs.css", "07-whiteboard-misc.css")), ".dialog-head > #settings-peek")
+    #: Since L-ui-modernisation-6973 it joins the Appearance pane's own buttons, so it takes nothing from the head at all.
+    assert "button.parentElement.prepend(peek)" in _js("settings-controls-panes.js")
 
 
 def test_11_dashboard_has_one_filled_button_and_no_tinted_edge_at_rest():

@@ -9533,6 +9533,14 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
     flex: 1 1 7rem;
     min-width: 0;
   }
+  /* While it is being searched the field takes the room and the jump list gives it (L-ui-modernisation-6972:
+     "squeezed to the word Search"), on the same row, so nothing below moves. */
+  .modal-nav .search-field:is(:focus-within, :has(input:not(:placeholder-shown))) {
+    flex: 100 1 9rem;
+  }
+  .modal-nav:has(.search-field:is(:focus-within, :has(input:not(:placeholder-shown)))) .settings-jump {
+    flex: 1 1 3rem;
+  }
   .modal-nav > div[role="group"] {
     display: none;
   }

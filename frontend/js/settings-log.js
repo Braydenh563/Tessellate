@@ -30,9 +30,8 @@
     const since = stats.oldest_kept
       ? ` The oldest record still kept is from ${new Date(stats.oldest_kept).toLocaleTimeString(undefined, clockOptions())}.`
       : "";
-    note.textContent =
-      `${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
-      `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`;
+    setLabel(note, `ph:warning ${stats.dropped.toLocaleString()} earlier record${stats.dropped === 1 ? "" : "s"} ` +
+      `dropped: this log keeps the most recent ${stats.capacity.toLocaleString()}.${since}`);
     note.classList.remove("hidden");
   }
 
@@ -503,7 +502,7 @@
     clearSkeletons($("log-list"));
     if (!records) {
       const note = $("logs-dropped");
-      note.textContent = "Couldn't load the server log. The records from this browser are shown.";
+      setLabel(note, "ph:warning Couldn't load the server log. The records from this browser are shown.");
       note.classList.remove("hidden");
     }
     const served = records || [];
