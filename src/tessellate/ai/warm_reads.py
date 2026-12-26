@@ -75,7 +75,7 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
     with afterunlock.turn():
         _DONE.update(ran=True, at=text_memo.times_forgotten())
         try:
-            words()
+            warm_code()
             if session_factory is not None:
                 from tessellate.ai import factgraph, insights, kept_numbers_store, promises
                 from tessellate.core import read_scope
@@ -89,6 +89,8 @@ def warm(session_factory=None) -> None:  # noqa: ANN001
                     #: About 0.4 ms a note holding a figure, once per process (`kept_numbers._READ`); no shut private space.
                     read_scope.rescope(session, read_scope.every_open_space(session))
                     kept_numbers_store.read_ahead(session, turns)
+                    for reader in READERS:
+                        reader(session, turns)
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logger.debug("reads warm-up did not run; the first request builds them", exc_info=True)
 

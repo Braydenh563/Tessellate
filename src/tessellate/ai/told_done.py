@@ -60,7 +60,7 @@ class Deed:
 
 
 _ASKS = re.compile(
-    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any|anything|all|everything|"
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any(?:thing)?|anything|all|everything|"
     #: "Did the washing" is a thing done and "did Tom pay" is asked.
     r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.

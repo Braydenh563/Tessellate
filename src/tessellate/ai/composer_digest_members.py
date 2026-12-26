@@ -23,6 +23,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
 from tessellate.ai.composer_digest_gist import _on_subject
+from tessellate.ai.event_span import _CLOCK
 
 
 
@@ -629,7 +630,11 @@ def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
     habit = days and len(re.findall(r"day", days.group(0), re.I)) + bool(re.search(r"days\b", days.group(0), re.I)) > 1
     if habit and (clause := asked_clause(clean(question), lead.body, lead.label)):
         return Fact(lead.view, lead.sentence, lead.label, clause, lead.action), None
-    return lead, days if habit else None
+    #: With the hour that follows them: "Wednesdays at 5pm" answers when, "Wednesdays" is half of it.
+    return lead, _DAYS_AT.match(lead.body, days.start()) if habit else None
+
+
+_DAYS_AT = lazy_compile(rf"{_DAYS_PLURAL.pattern}(?:\s*(?:at|from|@)\s*{_CLOCK}(?:\s*(?:to|until|till|-|\u2013)\s*{_CLOCK})?)?", re.I)
 
 
 def named_members(asked: str, views: list) -> list:

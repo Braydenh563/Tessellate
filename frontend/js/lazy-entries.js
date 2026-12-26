@@ -369,6 +369,7 @@ Object.assign(LAZY_MODULES, {
   privateSpaces: ["/js/private-spaces.js", "/js/hello-unlock.js"],
   //: What the companion says about the notebook now and then (companion-remark.js's header).
   companionRemark: ["/js/companion-remark.js"],
+  remindersLate: ["/js/shell-reminders-late.js"],
   //: The capture bar's card (capture-card.js; notes-list.js opens it on the first focus).
   captureCard: ["/css/capture-card-lazy.css", "/js/capture-card.js"],
   chatPrivate: ["/css/chat-private-lazy.css", "/js/chat-private.js"],
@@ -631,6 +632,7 @@ installStandIns({
   syncFolder: ["openFolderSync"],
   privateSpaces: ["privateSpaces"],
   companionRemark: ["nameMarkBuddyRemark", "nameMarkBuddyFiled"],
+  remindersLate: ["reminderMadeUndo"],
   chatPrivate: ["chatPrivateStart", "chatPrivateToggle", "chatPrivateLeave"],
   settingsPanes: ["renderTasks", "renderTaskHistory", "renderHealthBlock", "renderSamplingRows", "renderPersonas", "savePersonaList"],
   noteActions: ["openImprove", "closeImprove", "runImprove", "applyImprove", "reevaluateEntry", "attachFileTo", "attachFromLibrary"],

@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: "summarise everything tagged running" (or a category) covers every one of those notes, under the tag's own name, the note that defines the subject first.
+- Chat: "when are the swimming lessons?" keeps the hour ("Wednesdays at 5pm"); it said only the day. "What is X linked to" names every link when there are more than three.
+- Chat: "which board has the most cards", "list my files" and "my tags, most used first" are answered from the notebook's own rows; "got anything interesting for me?" is a question again, not a job said done.
 - Chat: tell it a thing is done ("I called the vet", "bought stamps and paid the plumber", "Tom sent me the photos") and it finds the open job, whether a tick box, a promise, a plan or a reminder, and asks "Mark it done?". Yes marks it everywhere it shows, and Undo opens all of it again. "I haven't called the vet yet" offers a reminder.
 - Chat: "can Marcus eat the pasta?" leads with the allergy or diet your notes give, then says what the recipe holds of it; "what should I cook tonight?" lists your recipes.
 - Chat: "anything outstanding with Priya?" and "what do I still have to do for Priya?" list what is open with that person, as "what do I owe Priya?" does.

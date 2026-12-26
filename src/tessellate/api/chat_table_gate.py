@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say, question_noise, recognise, set_summary
+from tessellate.ai import composer_links, query_answer, query_say, question_noise, recognise, set_summary
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -45,7 +45,10 @@ def _told_of_one(said: query_say.Said) -> bool:
     """A board's words and boxes, what a note has left to do and what links to it, are read by the readers that know a card from a drawing."""
     if said.plan.kind == "board":
         return said.plan.tells == ("cards",) and not said.found.rows[0].get("cards")
-    return said.plan.kind == "note" and said.plan.tells in (("left",), ("links",))
+    if said.plan.kind == "note" and said.plan.tells == ("links",):
+        #: The composer says the first few with their reasons; more than that, only the table names every one.
+        return len(said.found.rows[0].get("links") or ()) <= composer_links.LINKS_MAX
+    return said.plan.kind == "note" and said.plan.tells == ("left",)
 
 
 _TITLE = re.compile(r"\b(?:titled?|called|headings?)\b", re.I)
