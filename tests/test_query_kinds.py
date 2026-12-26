@@ -270,3 +270,30 @@ def test_what_notes_hold_can_be_said_before_the_noun(book):
         assert {r["_title"] for r in said.found.rows} == {r["_title"] for r in notes if r[key]}, question
     most = query_answer.answer("most linked note", book, nb.NOW).found.rows[0]
     assert len(most["links"]) == max(len(r["links"]) for r in notes)
+
+
+def test_a_checklist_is_a_note_that_has_one(book):
+    held = sum(bool(r["boxes"]) for r in query_kinds.book(book, nb.NOW).rows("note"))
+    for question in ("how many checklists", "number of checklists", "how many notes are checklists"):
+        assert query_answer.answer(question, book, nb.NOW).text == f"You have {held} checklists.", question
+
+
+def test_open_tasks_say_what_is_open_outside_the_notes_too(book):
+    kept = query_kinds.book(book, nb.NOW)
+    whole = sum(len(r["left"]) for kind in ("note", "document") for r in kept.rows(kind)) + sum(len(r["left"]) for r in kept.rows("goal") if not r["done"])
+    assert f"{whole} in all" in query_answer.answer("how many open tasks do I have", book, nb.NOW).text
+
+
+def test_every_tag_is_the_tags_and_not_a_split_by_tag(book):
+    said = query_answer.answer("show me every tag i have", book, nb.NOW)
+    assert said.plan.kind == "tag" and not said.plan.group
+
+
+def test_what_a_note_is_linked_to_comes_with_the_reasons_kept(book):
+    from tessellate.core.database import EntryLink
+
+    kept = query_kinds.book(book, nb.NOW)
+    names = {r["id"]: r["_title"] for r in kept.rows("note")}
+    link = next(x for x in book.query(EntryLink) if x.reason and x.source_entry_id in names and x.target_entry_id in names)
+    said = query_answer.answer(f"what is {names[link.source_entry_id]} linked to", book, nb.NOW).text
+    assert names[link.target_entry_id] in said and link.reason.rstrip(".") in said, said

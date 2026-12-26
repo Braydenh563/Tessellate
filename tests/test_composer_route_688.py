@@ -240,7 +240,7 @@ def test_through_the_route_a_typed_request_lists_with_its_links(client, session)
     manager.create_entry(session, "# Harbor launch\n\nShip the app on the 14th.", tags=["harbor"])
     session.commit()
     tags = _answer(client, "shwo me evry tag i hav plz")
-    assert "You have two tags" in tags and "[Open your notes](#/notes)" in tags, tags
+    assert tags.startswith("You have 2 tags") and "](#/notes?tag=harbor)" in tags, tags  # each opens its own notes
     notes = _answer(client, "shwo all my notes")
     assert re.search(r"\]\(#/notes/\d+\)", notes), notes
 

@@ -72,6 +72,8 @@ def measured(one: Field, n: float) -> str:
 
 
 def _noun(one: Field, n: float) -> str:
+    if one.key == "boxes":  # each line of a checklist, where the note as a whole has one
+        return "item on its checklist" if n == 1 else "items on its checklist"
     many = one.called[0]
     return many if n != 1 or not many.endswith("s") else {"things on it": "thing on it", "steps done": "step done", "tasks left": "task left", "steps left": "step left"}.get(many, many[:-1])
 
@@ -249,7 +251,16 @@ class _Teller:
 
     def tasks_left(self, value: float) -> str:
         holding = sum(bool(r.get("left")) for r in self.found.rows)
-        return f"You have {_number(value)} open {'task' if value == 1 else 'tasks'}, in {_number(holding)} {self.scope(holding)}."
+        return f"You have {_number(value)} open {'task' if value == 1 else 'tasks'}, in {_number(holding)} {self.scope(holding)}.{self.tasks_elsewhere(value)}"
+
+    def tasks_elsewhere(self, value: float) -> str:
+        """The documents' boxes and the goals' steps, which a list of what is open holds too (L-chat-745)."""
+        if self.plan.conds:
+            return ""
+        papers = sum(len(row["left"]) for row in self.book.rows("document"))
+        steps = sum(len(row["left"]) for row in self.book.rows("goal") if not row["done"])
+        others = [said for n, said in ((papers, f"{papers} in your documents"), (steps, f"{steps} goal {'step' if steps == 1 else 'steps'}")) if n]
+        return f" With {' and '.join(others)}, that is {_number(value + papers + steps)} in all." if others else ""
 
     def ago(self, at: object) -> str:
         """" (17 months ago)": how long since, where it is long enough to be asked."""
@@ -405,6 +416,12 @@ class _Teller:
             return _birthday(str(value))
         return measured(one, float(value)) if one.type in ("bytes", "ms") else _number(float(value)) if one.number else str(value)
 
+    @staticmethod
+    def with_reasons(row: dict, names: list[str]) -> str:
+        """Each linked note with the reason kept for it, or "" where none has one."""
+        whys = row.get("_reasons")
+        return whys and "; ".join(f"{name} ({whys[name].strip().rstrip('.')})" if name in whys else name for name in names) or ""
+
     def fact(self, row: dict, one: Field) -> str:
         name, value, said, what = self.name(row), row.get(one.key), self.value(row, one), one.called[0]
         if one.type == "flag":
@@ -416,7 +433,7 @@ class _Teller:
         if self.in_words(one):
             return self.fact_in_words(one, name, said, value)
         if one.key == "links":
-            return f"{name} is linked to {_number(len(value))} {'note' if len(value) == 1 else 'notes'}: {said}."
+            return f"{name} is linked to {_number(len(value))} {'note' if len(value) == 1 else 'notes'}: {self.with_reasons(row, value) or said}."
         if one.type == "names":
             return f"{name} has {_number(len(value))} {_noun(one, len(value))}: {said}."
         if one.key == "due_at" and row.get("done"):

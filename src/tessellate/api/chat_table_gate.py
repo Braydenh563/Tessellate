@@ -21,6 +21,10 @@ _LINK_OR_LIST = re.compile(r"\b(?:with|have|has|having|contain(?:s|ing)?) (?:an?
 _IN_A_PLACE = re.compile(r"\b(?:in|under|from) \w+\W*$", re.I)
 _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
 
+_TOWARD = re.compile(r"\btowards? (?:my|the|our) (?:\S+ ){0,3}(?:goal|target)\b", re.I)
+_ABOUT_WHAT = re.compile(r"\bwhat\b.*\b(?:writ\w+|wrote|taking notes|noting)\b.*\babout(?: (?:lately|recently|most(?:ly)?))?\W*$", re.I)
+_THIS_ONE = re.compile(r"\b(?:it|this(?: note)?|that(?: note)?|this one|that one)\W*$", re.I)
+
 #: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
 _SUBJECT = frozenset({"tags", "category", "space"})
 
@@ -28,6 +32,8 @@ _SUBJECT = frozenset({"tags", "category", "space"})
 def says_what_is_missing(question: str, unread: query_answer.Unread) -> bool:
     """A tag that is not there is said, and so is a field nothing here has where a figure was asked for: the older
     readers count something else then ("how many characters are in my longest note": "You have 37 notes")."""
+    if _TOWARD.search(question):  # the target and what counts towards it are both written in the notes
+        return False
     return unread.why == "value" or unread.why == "field" and _no_such_figure(question, unread)
 
 
@@ -87,11 +93,26 @@ def _any_today(said: query_say.Said, _question: str) -> bool:
 
 
 def _none_kept_as_one(said: query_say.Said, _question: str) -> bool:
-    """No goal and no meeting is kept as one, and the notes may hold them."""
+    """No goal, meeting or birthday is kept as one, and the notes may hold them."""
     plan = said.plan
-    if not said.found or said.found.total or any(c.key != "done" for c in plan.conds):
+    if not said.found or said.found.total:
+        return False
+    if plan.kind == "reminder" and (plan.part or any(c.said == "overdue" for c in plan.conds)) or plan.kind == "contact" and "birthday" in {plan.sort, *(c.key for c in plan.conds)}:
+        return True
+    if any(c.key != "done" for c in plan.conds):
         return False
     return plan.part is not None if plan.kind == "reminder" else plan.kind == "goal" and (plan.part is not None or not plan.group)
+
+
+def _links_of_a_note(said: query_say.Said, question: str) -> bool:
+    """ "What links to it", "what is linked to the dentist note": the composer says why each one is linked."""
+    plan = said.plan
+    return plan.kind == "link" and not (plan.agg or plan.sort or plan.group) and bool(plan.conds or _THIS_ONE.search(question))
+
+
+def _what_they_are_about(said: query_say.Said, question: str) -> bool:
+    """ "What have I been writing about" asks for the subjects, and not for the rows."""
+    return said.plan.kind == "note" and not said.plan.conds and bool(_ABOUT_WHAT.search(question))
 
 
 def _an_empty_sum(said: query_say.Said, _question: str) -> bool:
@@ -152,7 +173,7 @@ def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
 
 
 _BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
-                _notes_with_a_link_or_a_list, _newest_on_a_subject)
+                _notes_with_a_link_or_a_list, _newest_on_a_subject, _links_of_a_note, _what_they_are_about)
 
 
 def handed_to_the_model(said: query_say.Said) -> bool:

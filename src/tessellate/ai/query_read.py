@@ -296,6 +296,8 @@ class _Reading:
     def _quoted(self) -> None:
         if found := self.words.take(re.compile(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
             self.add("", "quotes", found["what"], f"that mention \u201c{found['what']}\u201d")
+        if found := self.words.take(r"(?:(?:that |which )?(?:say|have|has|use|contain|mention|include)s?|with|containing|mentioning|using) the (?:words?|phrase) (?P<what>[\w'-]+)"):
+            self.add("", "says", found["what"], f"that mention {found['what']}")
         if found := self.words.take(r"(?:without|lacking|missing|with no|(?:that |which )?(?:do|does)(?: not|n't) (?:have|use|contain|include)) (?:the (?:words?|phrase)|(?:any |a )?mention of) (?P<what>[\w'-]+)"):
             self.add("", "silent", found["what"], f"that do not mention {found['what']}")
 
@@ -615,6 +617,8 @@ class _Reading:
             self.add("", "silent" if no else "says", what, f"that {'do not ' if no else ''}mention {what}")
 
     def _group(self) -> None:
+        #: "Show me every tag I have" is all of them, and not a split by tag.
+        self.words.take(_ALL_OF)
         called = self._groupable()
         kind = next((k for k in ("mime", "file_type", "link_type") if k in self.fields), "")
         if kind and self.words.take(r"(?:what|which)(?: different)? (?:kinds?|types?|sorts?|formats?) of"):
@@ -906,9 +910,14 @@ def _kinds_said(text: str) -> list[tuple[int, str]]:
 _EACH = re.compile(rf"\b{_PER} (?P<what>[\w -]+)$")
 
 
+#: "Every tag I have", "show me each category": all of them, and not something counted per tag.
+_ALL_OF = re.compile(rf"^\W*(?:(?:can you |please )?(?:show|list|give|name)(?: me)? )?(?:every|each)(?= {_any_of(w for k in KINDS.values() for w in k.called)}(?! (?:has|have|does|how|what)\b))")
+
+
 def _in_turn(text: str, said: list[str]) -> list[str]:
     """The kinds to try, in order. In "tags per note" the average is of notes; "words per category" and "which are not in a
     category" name only the place of a thing, which is a note where nothing else is said."""
+    text = _ALL_OF.sub("", text)
     if len(said) > 1 and _AVERAGE.search(text) and (_EACH.search(text) or re.search(r"\bnumber of \w+ (?:of|in)\b", text)):
         said = [*said[1:], said[0]]
     return ["note", *said] if said and set(said) <= {"tag", "category", "space"} and (_EACH.search(text) or re.search(rf"\b{_LACK} |\bnot in\b", text)) else said

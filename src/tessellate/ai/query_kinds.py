@@ -276,8 +276,10 @@ def _titles_of(content: str) -> tuple[str, str]:
 def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:
     """The names of the notes each note is linked with, either way round."""
     joined: dict[int, list[str]] = defaultdict(list)
-    for a, b in book.session.execute(select(EntryLink.source_entry_id, EntryLink.target_entry_id).order_by(EntryLink.id)):
+    for a, b, why in book.session.execute(select(EntryLink.source_entry_id, EntryLink.target_entry_id, EntryLink.reason).order_by(EntryLink.id)):
         if a in by_id and b in by_id and a != b:
+            for one, other in ((a, b), (b, a)) if why else ():
+                by_id[one].setdefault("_reasons", {})[by_id[other]["_title"]] = why
             joined[a].append(by_id[b]["_title"])
             joined[b].append(by_id[a]["_title"])
     return joined
@@ -322,6 +324,7 @@ def _notes(book: Book) -> list[dict]:
         row["title"], row["_title"] = _titles_of(content)
         row["words"] = note_words(content)
         row["boxes"], row["left"] = _boxes(content), _unticked(content)
+        row["checklist"] = bool(row["boxes"])
         row["_open"] = f"#/notes/{row['id']}"
     joined = _joined(book, by_id)
     held = _held(book, rows)
@@ -370,7 +373,7 @@ def _documents(book: Book) -> list[dict]:
     rows = book.select(Document, Document.is_private.is_(False), Document.archived_at.is_(None), Document.deleted_at.is_(None), order=Document.created_at)
     for row in rows:
         _placed(book, row)
-        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=len((row["content"] or "").split()), code=filetypes.is_code(row["file_type"]))
+        row.update(_title=row["title"] or "Untitled", _open=f"#/docs/{row['id']}", words=len((row["content"] or "").split()), code=filetypes.is_code(row["file_type"]), left=_unticked(row["content"] or ""))
     return [row for row in rows if row["id"] not in sets]
 
 
@@ -506,7 +509,8 @@ _TYPED = ("image", "images", "photo", "photos", "picture", "pictures", "pic", "p
 _KINDS = [
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
-                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at")),
+                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "todo", "to do", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at"),
+         parts=(Part("checklist", "checklists", ("checklists", "checklist", "tick lists", "tick list"), "checklist", True),)),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
          worked=(_NOTE, _SPACE), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),
