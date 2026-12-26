@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
+- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
+- A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
@@ -146,6 +149,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still lists older releases, marked, and says when one cannot open this notebook in place of installing it (0.8.0 and before stop at the start on it; no note is touched). A release whose tag is no version is skipped, where one such tag hid them all, and only the installer's exact file name is taken.
 - Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
 - Fixed: the plainer model descriptions no longer drop the "long documents" and "writing" labels from two suggested models.
+- Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
+- Cleanup: the last copies in the AI and API code are one function each, forty tests check what the app does instead of the words of its source, and the "meaning and words" chip shows its percentage on hover.
 - Cleanup: eighteen copies of "read a stored JSON blob, answer empty if it is damaged" are now one reader (`core/jsontext.py`).
 - Cleanup: tests that stood twice, history entries repeated by merges, comments that only said where code had moved and nine old measuring scripts that nothing ran are gone, and copied helpers in the tests and the app's Python now have one home each. A second copy of the VS Code extension (`tools/vscode`, already replaced by `editors/vscode`) and its tests are gone.
 - Predictions read six more phrasings right: a plan of your own or a dare is no longer taken for a guess; "my estimate is 3 weeks", "I'm guessing", "reckon" and "5 quid says" are.
@@ -153,12 +158,12 @@ below). Versioning is `0.x` while the app stabilises.
 - A guess written in two notes keeps its answer when one goes, is not asked again for a changed full stop, cannot be marked before its day, and "this weekend" is asked after Sunday.
 - Names: every thing with a technical name, the packages included, now says what it is (Model server, Background model, Test my models, Compression, Rearrange), with the technical name in the tooltip and the '?' card. Technical names, in Settings, Appearance, turns it round at once; search, the palette and the Guide find a thing by either name.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
+- Live captions: when the helper does not start, the message says to restart Tessellate first, and to reinstall only if that does not help.
 - Chat: the model that answered is named once, by its short name; hover for the full one.
 - Documents: Download as .txt sits beside Download as .md, in Download or print and the command palette.
 - Back (or Escape) with a question up over the manual or Statistics closes the question and keeps the page.
 - Reminders: "the 31st" said late on the 31st means next month's.
 - Remind me on a note, and other labels taken from one, say the note's words without its Markdown; a private note's words are never copied into a reminder.
-- Live captions: when the helper does not start, the message says to restart Tessellate first, and to reinstall only if that does not help.
 - Live captions: when the helper has stopped, the message says to restart Tessellate first, which is enough; reinstalling is for when it stops again.
 - Screen readers: a note card in the list is named by its title or first line, not by every word on it.
 - Screen readers: a due reminder's notice says it is a reminder, and a notice's button labels are no longer read as part of its words.

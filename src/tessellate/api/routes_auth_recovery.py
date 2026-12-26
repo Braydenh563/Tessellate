@@ -11,7 +11,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from tessellate.core.passwords import hash_password, password_matches, new_password_problem, password_warning
+from tessellate.core.passwords import hash_password, new_password_problem, password_warning
 from tessellate.core import (
     mcp_clients,
     crypto,
@@ -34,6 +34,7 @@ from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
     PasswordBody,
     _clear_unlock_failures,
+    _check_current_password,
     _client_key,
     _from_this_computer,
     _get_user,
@@ -113,17 +114,7 @@ def rotate_vault_key(
     leaves the OLD key and OLD ciphertext exactly as they were; there is no
     step where a note is only half-migrated.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    # SEC-04 (audit 2026-10-05): the unlock throttle, or a session that never
-    # gave the password (sign-in off) could guess it here at bcrypt speed.
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    _check_current_password(request, session, body.current_password)
 
     if not vault.exists(session):
         raise HTTPException(status_code=400, detail="There are no private notes to re-encrypt yet.")
@@ -281,15 +272,7 @@ def make_recovery_key(
     reason `/auth/change-password` gives: an unlocked screen is not proof of
     knowing it, and this hands out a second way into private notes.
     """
-    user = _get_user(session)
-    if user is None:
-        raise HTTPException(status_code=400, detail="No password is set yet. Set one up first.")
-    client = _client_key(request)
-    _refuse_if_throttled(client)
-    if not password_matches(body.current_password, user.password_hash):
-        _unlock_failed(client)
-        raise HTTPException(status_code=401, detail="That isn't your current password.")
-    _unlock_succeeded(client)
+    _check_current_password(request, session, body.current_password)
     if vault.key() is None:
         # A session without the password (sign-in off): the one just checked
         # opens the vault for it, as change-password does.
