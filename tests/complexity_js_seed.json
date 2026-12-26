@@ -132,7 +132,7 @@
  "graph-canvas-frame-more.js::gcFrameEnd#0": 45,
  "graph-canvas-frame-more.js::gcLabelItems#0": 27,
  "graph-canvas-frame.js::gcCollectNodes#0": 74,
- "graph-canvas-frame.js::gcDraw#0": 63,
+ "graph-canvas-frame.js::gcDraw#0": 60,
  "graph-canvas-frame.js::gcDrawEdges#0": 79,
  "graph-canvas-overlays.js::drawRoute#0": 32,
  "graph-canvas-overlays.js::gcLabelText#0": 27,

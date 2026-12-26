@@ -129,6 +129,22 @@
     gcBalanceFit(s, placedLabels, left);
   }
 
+  //: The fit, then the reveal once it is settled and every name is seated. A frame that only seated names (`quiet`)
+  //: asks for the one that paints them; a seating still under way asks for its own.
+  function gcFitThenReveal(s, placedLabels, quiet) {
+    gcFitWhenSeated(s, placedLabels);
+    if (s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
+      s.revealAfterFit = false;
+      GC.gcReveal(s);
+    }
+    if (quiet && !s.seatJob) gcRequestDraw(s);
+  }
+
+  //: A canvas still at opacity 0, waiting for its reveal. Reduced motion cuts it in, so there it counts as shown.
+  function gcUnrevealed(s) {
+    return !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
+  }
+
   //: Whether this frame's label canvas may be kept for the next one: the map is at rest on its own canvas, no
   //: layout, drag or hover is running, the full draw is not dear, and the camera has been still a moment.
   function gcFrameKeepable(s) {
@@ -165,7 +181,7 @@
     //: names are seated, and one frame then draws the map at rest with them. It was drawn whole with the names of
     //: the moving map, then again with its own, and a third time once the fit had moved to them.
     const quiet = GC.gcSeatFirst(s);
-    const unseen = quiet || (!s.paintMode && s.canvas.style.opacity === "0" && !gcStill());
+    const unseen = quiet || gcUnrevealed(s);
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -270,18 +286,13 @@
     const keepable = gcFrameKeepable(s);
     let labelBase = null;
     if (s.paintMode !== "dim" && s.paintMode !== "still" && !unseen && GC.gcDrawLabels(ctx, s, placedLabels, fadeStep, k, keepable && !othersFading ? () => (labelBase = GC.gcDrawLabels.keep(s)) : null)) f.fading = true;
-    if (!over) gcFitWhenSeated(s, placedLabels);
-    if (!over && s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob) {
-      s.revealAfterFit = false;
-      GC.gcReveal(s);
-    }
+    if (!over) gcFitThenReveal(s, placedLabels, quiet);
 
     f.othersFading = othersFading;
     f.labelBase = labelBase;
     f.placedLabels = placedLabels;
     if (!unseen) GC.gcDrawScorePills(f, drawn, book);
     GC.gcFrameEnd(f, drawn);
-    if (quiet && !s.seatJob) gcRequestDraw(s);
   }
 
   //: The pieces of one `gcDraw` frame, in the order it paints them. `f` is the frame's

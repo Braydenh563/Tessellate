@@ -1,4 +1,4 @@
-"""L-general-3214: the Graph's first visit painted 2,000 notes whole two or three times on a slow computer.
+"""Source text: a paint needs a canvas, so the two decisions are lifted out and run under node (L-general-3214). The Graph's first visit painted 2,000 notes whole two or three times on a slow computer.
 
 A camera nudged a few pixels to balance the fit read every panel as moved (a panel's box is kept in the map's
 units), so every name was seated again and the map painted again for it. The kept names now stay while nothing is
@@ -82,6 +82,8 @@ def test_source_text_the_reveal_waits_for_the_names_and_a_quiet_frame_leaves_the
     """Source text: the frame and the reveal timer need a live canvas; the sweep above measures them."""
     draw = _fn("graph-canvas-frame.js", "gcDraw")
     assert "else if (!over && !quiet) ctx.clearRect(" in draw
-    assert "s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob" in draw
-    assert "if (quiet && !s.seatJob) gcRequestDraw(s);" in draw
+    assert "if (!over) gcFitThenReveal(s, placedLabels, quiet);" in draw
+    after = _fn("graph-canvas-frame.js", "gcFitThenReveal")
+    assert "s.revealAfterFit && !(s.fitCheck > 0) && !s.seatJob" in after
+    assert "if (quiet && !s.seatJob) gcRequestDraw(s);" in after
     assert "(s.seatJob || s.drawQueued) && waits-- > 0" in _fn("graph-canvas-pane.js", "gcRevealAfterBalance")

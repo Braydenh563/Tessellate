@@ -1,6 +1,7 @@
 // How many times the Graph's first visit paints the whole map (L-general-3214): on a browser that has
 // never seen it (a settle, drawn light), then after a reload, from the places kept for it (at rest).
-// A line per draw: when, whether the map was showing, what it drew; then the long tasks.
+// The long tasks too (L-graph-2138): how many, their sum, the longest, over the first visit's 10 s. LAYOUT=force by
+// default. LOUD=1 prints a line per draw (when, whether the map was showing, what it drew) and each long task.
 // Wants a notebook of 2,000 notes or so.
 //   BASE=http://127.0.0.1:8791 CPU=4 node scratchpad/ui-sweeps/graphfirstpaint.js
 const { boot } = require("./lib.js");
@@ -43,7 +44,7 @@ async function visit(page, name, wait) {
     return { at: window.__at, draws: window.__draws, tasks: window.__tasks.filter((x) => x[0] > window.__at - 5), notes: s.nodes.length, edges: s.edges.length, names: s.labelsDrawn };
   });
   const whole = out.draws.filter((d) => !d.hidden && (d.n.fill || 0) > 20);
-  console.log(`${name}: ${out.notes} notes, ${out.edges} lines, ${out.names} names; whole paints ${whole.length}, at ${whole.map((d) => Math.round(d.t - out.at)).join(", ")} ms; long tasks ${out.tasks.reduce((a, x) => a + x[1], 0)} ms`);
+  console.log(`${name}: ${out.notes} notes, ${out.edges} lines, ${out.names} names; whole paints ${whole.length}, at ${whole.map((d) => Math.round(d.t - out.at)).join(", ")} ms; long tasks ${out.tasks.length}, ${out.tasks.reduce((a, x) => a + x[1], 0)} ms, longest ${Math.max(0, ...out.tasks.map((x) => x[1]))}`);
   if (process.env.LOUD) for (const d of out.draws) console.log(`  ${Math.round(d.t - out.at)} ms ${d.hidden ? "hidden" : "shown "} ${d.ms || 0} ms ${JSON.stringify(d.n)}`);
   if (process.env.LOUD) console.log("  tasks", out.tasks.map(([a, b]) => `${Math.round(a - out.at)}+${b}`).join(" "));
 }
@@ -51,10 +52,11 @@ async function visit(page, name, wait) {
 (async () => {
   const rate = Number(process.env.CPU) || 1;
   const { browser, page } = await boot({ scale: Number(process.env.SCALE) || 1 });
+  await page.evaluate((l) => prefs.set("graph-layout", l), process.env.LAYOUT || "force");
   const cdp = await page.context().newCDPSession(page);
   await page.waitForTimeout(3000);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate });
-  await visit(page, "first ever", 9000);
+  await visit(page, "first ever", 10000);
   for (let i = 0; i < (Number(process.env.RUNS) || 3); i += 1) {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await page.evaluate(() => switchTab("dashboard"));
