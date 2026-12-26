@@ -412,6 +412,27 @@
     return button;
   }
 
+  //: The end of a row, in both panels: the count after the name, then the row's ⋯, or its empty place for a row
+  //: with nothing to do (Uncategorised) so the columns stay in line.
+  function manageRowTail(li, main, count, onShow, items, name) {
+    main.append(manageCountButton(count, onShow));
+    li.appendChild(main);
+    const tail = items ? kebabMenu(items, `Actions for ${name}`) : document.createElement("span");
+    tail.classList.add(items ? "manage-cat-menu" : "manage-cat-spacer");
+    tail.setAttribute("role", "gridcell");
+    li.appendChild(tail);
+    if (!items) return;
+    tail.addEventListener("click", (event) => event.stopPropagation());
+    tail.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      //: Left from the ⋯ goes back to the row's first cell, as Right came here.
+      if (event.key === "ArrowLeft" && event.target === tail.querySelector(":scope > button")) {
+        event.preventDefault();
+        main.focus();
+      }
+    });
+  }
+
   //: The dialog head: the title, its '?' beside it, a ghost icon Close at the
 
   //: right (the Manage categories panel's head, `manageCatHead`).
@@ -640,20 +661,8 @@
       label.className = "manage-cat-name";
       label.textContent = `${name} `;
       label.title = name;
-      main.append(glyph, label, manageCountButton(count, () => showTagNotes(name)));
-      li.appendChild(main);
-      const menu = kebabMenu(tagMenuItems(name), `Actions for ${name}`);
-      menu.classList.add("manage-cat-menu");
-      menu.setAttribute("role", "gridcell");
-      menu.addEventListener("click", (event) => event.stopPropagation());
-      menu.addEventListener("keydown", (event) => {
-        event.stopPropagation();
-        if (event.key === "ArrowLeft" && event.target === menu.querySelector(":scope > button")) {
-          event.preventDefault();
-          main.focus();
-        }
-      });
-      li.appendChild(menu);
+      main.append(glyph, label);
+      manageRowTail(li, main, count, () => showTagNotes(name), tagMenuItems(name), name);
       //: A click selects (Ctrl or Shift adds); a double click shows the notes.
       li.addEventListener("click", (event) => {
         if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
@@ -869,5 +878,7 @@
       },
     });
   }
-  Object.assign(window, { manageCountButton, manageListControls, manageRecent, manageScroll, manageSorted, manageStored, openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere, runTagEdit, tagChangeSheet });
+  Object.assign(window, { manageListControls, manageRecent, manageRowTail, manageScroll, manageSorted, manageStored });
+  Object.assign(window, { openBulkProperty, openBulkTags, openTagsSheet, removeTagFromNote, removeTagsEverywhere, renameTagEverywhere });
+  Object.assign(window, { runTagEdit, tagChangeSheet });
 })();

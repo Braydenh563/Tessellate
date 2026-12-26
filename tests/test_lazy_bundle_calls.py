@@ -546,7 +546,7 @@ LAZY_REACHED_AFTER_LOAD: dict[str, str] = {
     "capture-card.js:mountCaptureStage": "the .then of lazyScript(\"/js/capture-stage.js\"), which has loaded it",
     "capture-card.js:syncCaptureExtras": "behind `captureCard.root.dataset.extras`, which only mountCaptureExtras (capture-card-more.js) sets",
     "capture-card.js:uploadCapturePictures": "behind `captureCard.pictures.length`: a picture is added only by capture-stage.js",
-    "categories-panel.js:manageCountButton": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
+    "categories-panel.js:manageRowTail": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageRecent": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "categories-panel.js:manageSorted": "the panel's opener awaits ensureModule(\"tagManager\") (line 29) before it renders a row",
     "chat-turn.js:docSurfaceById": "typeof-guarded with a designed fallback (the textarea's own text) when documents.js has never loaded",

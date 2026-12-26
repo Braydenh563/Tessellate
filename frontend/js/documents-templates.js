@@ -515,26 +515,6 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
     ["creatingDocument", () => creatingDocument, (value) => { creatingDocument = value; }],
   ]) Object.defineProperty(window, name, { get, set, configurable: true });
 
-  function docTemplateListKeys(event) {
-    const rows = [...event.currentTarget.querySelectorAll(".doc-template-choice")];
-    if (!rows.length) return;
-    const index = rows.findIndex((row) => row.getAttribute("aria-checked") === "true");
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    let next = null;
-    if (step) next = rows[(index + step + rows.length) % rows.length];
-    else if (event.key === "Home") next = rows[0];
-    else if (event.key === "End") next = rows[rows.length - 1];
-    if (next) {
-      event.preventDefault();
-      chooseDocTemplate(DOC_TEMPLATES.find((t) => t.id === next.dataset.template), { focus: true });
-    } else if (event.key === "Enter") {
-      //: Enter on a focused button would fire its click, which only chooses;
-      //: on this list Enter is the confirmation, as it is on a form.
-      event.preventDefault();
-      useDocTemplate();
-    }
-  }
-
   function openDocTemplateDialog() {
     const dialog = $("doc-template-dialog");
     const list = $("doc-template-list");
@@ -652,7 +632,8 @@ print(f"mean {mean:.2f}, largest {max(numbers)}")
 
   $("doc-new-template")?.addEventListener("click", openDocTemplateDialog);
 
-  $("doc-template-list")?.addEventListener("keydown", docTemplateListKeys);
+  $("doc-template-list")?.addEventListener("keydown", (event) =>
+    choiceListKeys(event, (row) => chooseDocTemplate(DOC_TEMPLATES.find((t) => t.id === row.dataset.template), { focus: true }), useDocTemplate));
 
   $("doc-template-use")?.addEventListener("click", useDocTemplate);
 })();
