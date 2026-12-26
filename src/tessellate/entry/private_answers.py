@@ -361,6 +361,20 @@ def title_of(conversation: Conversation) -> str:
     return was["title"] if was else conversation.title
 
 
+def title_is_shut(conversation: Conversation) -> bool:
+    """Whether its real title is one this request cannot read: not to be named over by the app itself."""
+    return bool(conversation.sealed_title) and _readable(object_session(conversation), conversation.sealed_title) is None
+
+
+def copied_title(conversation: Conversation, suffix: str) -> tuple[str, str]:
+    """(`title`, `sealed_title`) for a copy of a chat whose title is held: still held, the suffix inside it."""
+    key = vault.key()
+    refs, was = _open(key, conversation.sealed_title) if key is not None else (set(), {})
+    if not was:
+        return TITLE_HELD, conversation.sealed_title
+    return TITLE_HELD, _seal(key, refs, {"title": f"{was['title']} ({suffix})"[:120]})
+
+
 class StillHeld(RuntimeError):
     """A change to a reply whose words this request may not read."""
 
@@ -668,7 +682,8 @@ def _renamed(chat: Conversation) -> None:
     """A title written over a held one is the chat's title now: what was sealed for the old one goes with it. A sync
     or an Undo writes both at once, and both stand."""
     attrs = inspect(chat).attrs
-    if chat.sealed_title and chat.title != TITLE_HELD and not attrs["sealed_title"].history.has_changes():
+    written = attrs["title"].history.has_changes() and not attrs["sealed_title"].history.has_changes()
+    if chat.sealed_title and chat.title != TITLE_HELD and written:
         chat.sealed_title = ""
 
 

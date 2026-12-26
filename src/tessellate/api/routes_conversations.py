@@ -925,7 +925,9 @@ def retitle_conversation(
         except Exception:  # noqa: BLE001  # a failed rename is never fatal
             title = None
 
-    conversation.title = title or fallback or conversation.title
+    #: The app's own naming never takes the place of a title that cannot be read now; the person's rename may.
+    if not private_answers.title_is_shut(conversation):
+        conversation.title = title or fallback or conversation.title
     conversation.updated_at = utcnow()
     session.commit()
     return {**_summary(conversation), "ai_named": bool(title)}
