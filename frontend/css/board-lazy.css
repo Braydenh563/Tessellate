@@ -1358,6 +1358,10 @@ button.icon-button:not(.ghost):not(.active):not(.status-item):not(.wb-tool):not(
   font-size: var(--text-md);
   user-select: none;
 }
+/* A map link with both ends inside one fold has no line, so its words go too. */
+.sketch-path[d=""] ~ .wb-link-label {
+  display: none;
+}
 
 .wb-topbar select,
 .wb-topbar input,

@@ -168,3 +168,41 @@ def test_a_calm_thumbnails_lines_stop_at_the_topics_sides(client):
     edge = row["preview_edges"][0]
     assert abs(edge["x1"] - (at["Root"]["x"] + at["Root"]["w"])) < 0.001
     assert abs(edge["x2"] - at["Child"]["x"]) < 0.001
+
+
+def test_a_link_into_a_folded_branch_ends_at_the_topic_that_holds_it():
+    """It hung in the empty place the hidden topic had; both ends inside one fold is no line."""
+    js = (FRONTEND_DIR / "js/whiteboard-map-radial.js").read_text(encoding="utf-8")
+    start = js.index("wbMapCrossLinkLook.shown = ")
+    shown = js[start : js.index("\n};", start) + 3]
+    got = _node_js(
+        "const nodes = [{id: 1}, {id: 2, parent_id: 1}, {id: 3, parent_id: 2}, {id: 4, parent_id: 3}, {id: 5}];\n"
+        "const index = {byId: new Map(nodes.map((n) => [n.id, n]))};\n"
+        "const wbMapCrossLinkMemo = {}, wbMapCrossLinkLook = {}, wbMapConcealed = () => new Set([3, 4, 5]);\n"
+        f"{shown}\n"
+        "console.log(JSON.stringify(nodes.map((n) => wbMapCrossLinkLook.shown(n, index)?.id ?? null)))"
+    )
+    assert got == [1, 2, 2, 2, None]
+    assert "source === target) return WB_MAP_CROSS_LINK_INSIDE" in js
+
+
+def _file(name):
+    return (FRONTEND_DIR / "js" / name).read_text(encoding="utf-8")
+
+
+def test_a_look_that_draws_boxes_gives_a_hugged_topic_its_box_back_and_lays_out_again():
+    """Classic inside the calm look's width broke "People" over two lines, and its boxes ran over each other."""
+    js = _file("whiteboard-map-record.js")
+    body = js[js.index("async function wbMapSetThemeNow") :]
+    body = body[: body.index("\n  }\n")]
+    assert body.index("const hugged = wbMapHuggedTopics()") < body.index("window.wbMapState =") < body.index("wbMapBoxTopics(hugged)")
+    assert 'calm !== wbMapLevelLooks.calm()) && wbMapLayout() !== "free") await wbMapTidy(' in body
+
+
+def test_a_calm_timeline_lists_beside_its_lines_and_a_radial_leaf_keeps_its_words_whole():
+    """Its lines ran through the words; a radial leaf was held to 120px and broke a short name over three lines."""
+    tidy, edges, link = (_file(f"whiteboard-map-{part}.js") for part in ("tidy", "edges", "link"))
+    assert "depth: r.depth + step" in tidy and 'layout === "timeline" && wbMapLevelLooks.calm() ? "elbow"' in tidy
+    assert '(layout === "timeline" && !fromRoot && wbMapLevelLooks.calm())' in edges
+    narrow = link[link.index("wbMapNodeSize.narrow = ") :]
+    assert narrow.startswith("wbMapNodeSize.narrow = (d) =>\n  !wbMapNodeSize.hugs(d) &&")

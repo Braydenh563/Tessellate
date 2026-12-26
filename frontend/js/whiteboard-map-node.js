@@ -375,8 +375,8 @@ wbMapLevelOf.words = (d, index) => {
   const kids = (index?.childrenOf.get(d.id) || []).length;
   const parent = level === 2 ? index?.byId.get(d.parent_id) : null;
   const words = [level === 0 ? "the centre" : level === 1 ? "main branch" : parent ? `under ${noteNamePlain(wbMapLabel(parent), 40)}` : ""];
-  if (kids) words.push(`${kids} under it`);
-  if (kids && d.data?.collapsed) words.push("folded");
+  //: Folded, the number is the one its count shows: everything inside, not the first row of it.
+  if (kids) words.push(d.data?.collapsed ? `folded, ${wbMapSubtree(index, d.id).length - 1} inside` : `${kids} under it`);
   return words.filter(Boolean).map((word) => `, ${word}`).join("");
 };
 

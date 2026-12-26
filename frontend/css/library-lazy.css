@@ -15899,7 +15899,7 @@ textarea.field-lines,
 .wb-map-node[data-look="calm"].wb-map-collapsed > .wb-map-collapse {
   display: none;
 }
-.wb-map-node[data-look="calm"] > .wb-map-count {
+.wb-map-node[data-look=calm] > .wb-map-count {
   top: 50%;
   translate: 0 -50%;
   /* 24px on screen down to 60%, where two folded neighbours (a 40px pitch) would meet. */
@@ -15909,7 +15909,17 @@ textarea.field-lines,
   background: var(--modal-bg-opaque);
   color: var(--ink);
 }
-.wb-map-down .wb-map-node[data-look="calm"] > .wb-map-count {
+/* A finger's reach: 44px across, and up and down no further than 40 board pixels, where the next folded row's begins. */
+@media (pointer: coarse) {
+  .wb-map-node[data-look=calm] > .wb-map-count::after {
+    content: "";
+    position: absolute;
+    inset: calc(max(0px, min(var(--target-min) * var(--wb-inv-zoom), 40px) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) / -2)
+      calc(max(0px, var(--target-min) * var(--wb-inv-zoom) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) * -1)
+      calc(max(0px, min(var(--target-min) * var(--wb-inv-zoom), 40px) / clamp(1, var(--wb-inv-zoom), 1.66) - 24px) / -2) 0;
+  }
+}
+.wb-map-down .wb-map-node[data-look=calm] > .wb-map-count {
   top: calc(100% + var(--space-1));
   left: 50%;
   translate: -50% 0;

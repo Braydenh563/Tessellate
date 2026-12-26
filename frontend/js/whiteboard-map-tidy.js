@@ -249,7 +249,10 @@ const WB_MAP_LAYOUT_NAMES = Object.freeze([
 ]);
 
 function wbMapEdgeStyle(child) {
-  return wbMapThemedData(child).edge_style || WB_MAP_LAYOUT_EDGE[child._bl || wbMapLayout()] || "curve";
+  const layout = child._bl || wbMapLayout();
+  //: A calm timeline's branches are lists of plain words: a curve down the middle ran through every one of them.
+  const list = layout === "timeline" && wbMapLevelLooks.calm() ? "elbow" : "curve";
+  return wbMapThemedData(child).edge_style || WB_MAP_LAYOUT_EDGE[layout] || list;
 }
 
 function wbMapColumnPositions(index, layout) {
@@ -306,9 +309,11 @@ function wbMapColumnPositions(index, layout) {
   if (layout === "timeline") {
     const axis = rs.h / 2;
     let x = rs.w + gapD;
+    //: Calm, the list stands one step in, so its lines run down beside it (`wbMapEdgeAnchors`) as a tree table's do.
+    const step = wbMapLevelLooks.calm() ? 1 : 0;
     kids.forEach((kid, i) => {
       const ks = size(kid);
-      const rows = rowsUnder(kid);
+      const rows = rowsUnder(kid).map((r) => ({ o: r.o, depth: r.depth + step }));
       const ext = extent(rows);
       positions.set(kid.id, { x, y: axis - ks.h / 2 });
       if (i % 2 === 0) stack(rows, x, axis + ks.h / 2 + gapB, false);

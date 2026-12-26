@@ -69,13 +69,15 @@ const WB_CONNECT_WORDS = {
 function wbMapCrossLinkLook(parsed) {
   const ends = wbMapCrossLinkLook.ends(parsed);
   if (!ends) return null;
-  const { source, target } = ends;
   if (!wbMapCrossLinkMemo) {
     const index = wbMapIndex();
     wbMapCrossLinkMemo = { index, colors: wbMapNodeColors(index), layout: wbMapLayout(), looks: new Map() };
     queueMicrotask(() => { wbMapCrossLinkMemo = null; });
   }
   const { index, colors, layout } = wbMapCrossLinkMemo;
+  const source = wbMapCrossLinkLook.shown(ends.source, index);
+  const target = wbMapCrossLinkLook.shown(ends.target, index);
+  if (!source || !target || source === target) return WB_MAP_CROSS_LINK_INSIDE;
   //: **Found once per link per pass** (W30 D26). One render asked for the same link's look three times
   //: (the path, the hand-drawn check, the label), 300 links at 4x CPU were about 640 ms of it. Keyed on
   //: everything the drawing reads from its two ends, so a node moved between two asks in one task is
@@ -93,6 +95,18 @@ function wbMapCrossLinkLook(parsed) {
   if (stamp) wbMapCrossLinkMemo.looks.set(stamp, found);
   return found;
 }
+
+//: **A link into a folded branch runs to the topic that holds it** (L-mindmap-6600): it hung from the empty place the
+//: hidden topic had. The topic a link's end is drawn at: itself, else the nearest one above it on show.
+wbMapCrossLinkLook.shown = function (node, index) {
+  const memo = wbMapCrossLinkMemo;
+  memo.hidden ||= wbMapConcealed(index);
+  let at = node;
+  for (let hops = 0; at && memo.hidden.has(at.id) && hops < 64; hops++) at = index.byId.get(at.parent_id);
+  return at && !memo.hidden.has(at.id) ? at : null;
+};
+//: Both ends inside one fold, or out of the view: a link with no line.
+const WB_MAP_CROSS_LINK_INSIDE = Object.freeze({ line: "", d: "", ribbon: false, colour: "", width: 0 });
 
 //: Whether a link is drawn by the map (both ends topics on a map), without drawing it.
 wbMapCrossLinkLook.ends = function (parsed) {
@@ -156,8 +170,8 @@ wbMapCrossLinkLook.round = function (source, target, index, layout, line) {
   const down = layout === "tree-down" || layout === "org";
   const memo = wbMapCrossLinkMemo;
   if (!memo.boxes) {
-    const hidden = wbMapConcealed(index);
-    memo.boxes = index.nodes.filter((o) => !hidden.has(o.id)).map((o) => {
+    memo.hidden ||= wbMapConcealed(index);
+    memo.boxes = index.nodes.filter((o) => !memo.hidden.has(o.id)).map((o) => {
       const { w, h } = wbMapNodeSize(o);
       return down ? { id: o.id, l: o.y, r: o.y + h, t: o.x, b: o.x + w } : { id: o.id, l: o.x, r: o.x + w, t: o.y, b: o.y + h };
     });
