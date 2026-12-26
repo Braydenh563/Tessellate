@@ -435,6 +435,21 @@ def meeting_date(content: str) -> str:
     return values[0] if values else ""
 
 
+#: The property Finish writes: when the meeting was over, on the writer's own clock.
+FINISHED = "finished"
+
+
+def finished_at(content: str) -> str:
+    """When Finish was pressed, "2026-10-07 14:40", or "" for a meeting still to finish."""
+    said = (note_properties.split(content or "")[0].get(FINISHED) or [""])[0]
+    return said if starts(said) else ""
+
+
+def finish(content: str, when: str) -> str:
+    found, _ = note_properties.split(content or "")
+    return note_properties.write(content, {**found, FINISHED: when})
+
+
 _ATTENDEE_LABELS = ("attendees", "present", "in attendance", "who was there")
 
 
@@ -581,6 +596,15 @@ def _as_owned(text: str, owner: str | None) -> str:
     if named.search(text):
         return named.sub(f"@{owner}", text, count=1)
     return f"{text} @{owner}"
+
+
+def named_first(text: str, people: list[str]) -> str:
+    """"Ines sends the invoice", of somebody who was there, is Ines's to do: the name it starts with is written as the
+    `@Name` an action's owner is read by."""
+    for name in sorted({n for person in people for n in (person.strip().lstrip("@"), person.strip().lstrip("@").split(" ")[0]) if n}, key=len, reverse=True):
+        if re.match(rf"{re.escape(name)} (?:to|will|can|should|must|has to|needs to|\w{{2,}}s)\b", text, re.I):
+            return f"@{text}"
+    return text
 
 
 def _is_decision(text: str) -> bool:

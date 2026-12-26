@@ -224,8 +224,12 @@
     return form;
   }
 
+  const knownWords = (page) => page.fields.filter((f) => f.value).map(({ label, value }) => (label ? `${label}: ${value}` : value));
+
   function aboutThem(page) {
     const rows = [];
+    //: First what is a fact to have in mind in the room: an allergy, a company, who their children are.
+    for (const words of knownWords(page)) rows.push(el("p", "contact-words", words));
     if (page.description) rows.push(el("p", "contact-words", page.description));
     for (const note of page.brief.lately) {
       const what = el("div", "contact-story-what", link(noteNamePlain(note.title) || "Untitled note", "Open this note", () => open(note)));
@@ -277,7 +281,7 @@
     add("They owe you", theirs.map((row) => row.text));
     add("Last time", held.flatMap((row) => [[day(moment(row)), row.title && noteNamePlain(row.title), row.said].filter(Boolean).join(": "), ...row.decided.map((text) => `Decided: ${text}`), ...row.left.map((text) => `Still open: ${text}`)]));
     add("Worth raising", raise.map((row) => row.text).filter((text) => !off.has(text)));
-    add("About them", [page.description, ...page.brief.lately.map((note) => [noteNamePlain(note.title), note.passage].filter(Boolean).join(": "))].filter(Boolean));
+    add("About them", [...knownWords(page), page.description, ...page.brief.lately.map((note) => [noteNamePlain(note.title), note.passage].filter(Boolean).join(": "))].filter(Boolean));
     return printDialog({ heading: "Print one page", without: ["comments", "suggestions", "tasks", "links"], live: () => paper, facts: () => ({ title }) });
   }
 

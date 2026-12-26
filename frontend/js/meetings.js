@@ -37,7 +37,7 @@
     if (!m) return String(value || "");
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0));
     const day = clockOptions.day(d, { weekday: "short", day: "numeric", month: "short" });
-    return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : day;
+    return m[4] ? `${day}, ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}` : day;
   }
 
   //: The people field: one chip per name and the field to type the next in,
@@ -166,10 +166,18 @@
         //: as it is read and names Ana; a chip pressed off puts When back.
         let typedWhen = whenInput.value;
         let chipWhen = false;
+        //: One for another day is planned, not started, and has nothing to record yet.
+        const drawStart = () => {
+          const ahead = new Date(whenInput.value) - Date.now() > 30 * 60000;
+          setLabel(create, ahead ? "ph:calendar-plus Plan the meeting" : "ph:users-three Start the meeting");
+          recordButton.classList.toggle("hidden", ahead);
+        };
         whenInput.addEventListener("input", () => {
           typedWhen = whenInput.value;
           chipWhen = false;
+          drawStart();
         });
+        whenInput.addEventListener("change", drawStart);
         body.append(
           meetingFormRow("Title", titleInput, "meeting-new-title"),
           meetingFormRow("When", whenInput, "meeting-new-when"),
@@ -178,18 +186,6 @@
         );
         people.field.previousElementSibling.htmlFor = "meeting-new-people";
         people.input.id = "meeting-new-people";
-        quickAddAttach(titleInput, "meeting", {
-          after: titleInput.closest(".prop-row"),
-          onSlots: (slots) => {
-            if (slots?.date || slots?.time) {
-              whenInput.value = `${slots.date || typedWhen.slice(0, 10)}T${slots.time || typedWhen.slice(11, 16)}`;
-              chipWhen = true;
-            } else if (chipWhen) {
-              whenInput.value = typedWhen;
-              chipWhen = false;
-            }
-          },
-        });
         const status = document.createElement("p");
         status.className = "status";
         status.setAttribute("role", "status");
@@ -204,7 +200,6 @@
         create.type = "button";
         create.className = "accent small";
         create.id = "meeting-new-create";
-        setLabel(create, "ph:users-three Start the meeting");
         //: `record`: "Start and open recorder" (INBOX 704: the redesign took the
         //: recorder's tile away and left recording two levels deep): the
         //: meeting is made, then the recorder opens writing into its Notes.
@@ -217,7 +212,8 @@
             const slots = await quickAddSlots(titleInput);
             const attendees = people.read();
             for (const name of slots?.people || []) {
-              if (!attendees.some((p) => p.toLowerCase() === name.toLowerCase())) attendees.push(name);
+              //: "with Ines" in the title is the Ines already in Who, not a second one.
+              if (!attendees.some((p) => `${p} `.toLowerCase().startsWith(`${name} `.toLowerCase()))) attendees.push(name);
             }
             made = await apiJson("/meetings", {
               method: "POST",
@@ -259,6 +255,20 @@
         setLabel(recordButton, "ph:microphone Start and open recorder");
         recordButton.addEventListener("click", () => make(true));
         create.addEventListener("click", () => make());
+        drawStart();
+        quickAddAttach(titleInput, "meeting", {
+          after: titleInput.closest(".prop-row"),
+          onSlots: (slots) => {
+            if (slots?.date || slots?.time) {
+              whenInput.value = `${slots.date || typedWhen.slice(0, 10)}T${slots.time || typedWhen.slice(11, 16)}`;
+              chipWhen = true;
+            } else if (chipWhen) {
+              whenInput.value = typedWhen;
+              chipWhen = false;
+            }
+            drawStart();
+          },
+        });
         for (const input of [titleInput, whenInput]) {
           input.addEventListener("keydown", (event) => {
             if (event.key === "Enter") {
@@ -284,7 +294,7 @@
       const due = parseServerTime(made.due_at) || new Date(made.due_at);
       const binned = meetingBinPair("reminder", made.id, redraw);
       pushUndo("Made a reminder from an action item", binned.undo, binned.redo);
-      toastAction(`Reminder set for ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}.`, "Show it",
+      toastAction(`Reminder set for ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() })}.`, "Show it",
         () => openThing("reminder", made.id));
       redraw();
     } catch (error) {

@@ -124,11 +124,14 @@
     return row;
   }
 
+  const kindOf = (value, asked) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? "email" : /^[+(\d][\d\s().+-]{4,}$/.test(value) ? "phone" : asked);
+
   /** The two kept lists, "details" and "fields": what a row of each is typed as, and read back from. */
   const LISTS = {
     details: {
       inputs: (d, word) => [{ value: d.value, label: word, hint: word, type: { phone: "tel", email: "email" }[d.kind] || "text" }, { value: d.label, label: "Label", hint: "Label, if any" }],
-      made: (d, [value, label]) => ({ ...d, value, label }),
+      //: An address typed where a phone number was asked for is still an email: "tel:" of it calls nobody.
+      made: (d, [value, label]) => ({ ...d, kind: ["phone", "email"].includes(d.kind) ? kindOf(value, d.kind) : d.kind, value, label }),
       empty: (d) => !d.value,
     },
     fields: {

@@ -3212,17 +3212,22 @@ body.notebook-locked #toast-box {
   pointer-events: none;
   transition: opacity var(--ui-fast) var(--ease-out);
 }
+/* Nor its buttons, which took the press of what is under them while nobody could see them. */
+:root #toast-box.is-yielding:not(.is-peek) > .toast :is(button, a) {
+  pointer-events: none;
+}
 /* No hover, no way to read it again: gone, not a ghost over the words. */
 @media (hover: none) {
   #toast-box.is-yielding > .toast.toast {
     opacity: 0;
   }
-  /* Never an error (L-ui-modernisation-2931): it goes to the top, where the focus is not. */
-  #toast-box.is-yielding:has(> .error) {
+  /* Never an error (L-ui-modernisation-2931), nor an Undo: it goes to the top, where the focus is not. */
+  #toast-box.is-yielding:has(> .error, .toast-action) {
     top: calc(env(safe-area-inset-top, 0px) + var(--space-3));
     bottom: auto;
   }
-  #toast-box.is-yielding:has(> .error) > .toast.toast {
+  #toast-box.is-yielding:has(> .error, .toast-action) > .toast.toast,
+  :root #toast-box.is-yielding:has(> .error, .toast-action) > .toast :is(button, a) {
     opacity: 1;
     pointer-events: auto;
   }

@@ -717,7 +717,8 @@ button.captions-off {
 }
 
 .meeting-page .mp-point.is-current .mp-words::before {
-  content: "Now: ";
+  content: "Now:\A0";
+  white-space: nowrap;
   color: var(--muted);
 }
 
