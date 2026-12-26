@@ -889,7 +889,7 @@ def check_launchers() -> str:
     before = set(desktop.iterdir())
     made = launch([start, "--shortcut"], "start-shortcut")
     says(made, "[done]", "start --shortcut")
-    new = sorted(p.name for p in set(desktop.iterdir()) - before)
+    new = sorted(p.name for p in set(desktop.iterdir()) - before if not p.name.startswith("."))  # Finder writes .DS_Store
     say(f"the shortcut left on the Desktop: {new}")
     need(new, "start --shortcut said done and nothing new is on the Desktop")
     dry = launch([uninstall, "--dry-run", "--shortcuts"], "uninstall-dry-run")
