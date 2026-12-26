@@ -2913,6 +2913,7 @@ button.dialog-head-btn.icon-only {
    the answer folds (`.fold-summary`, `.chat-sources-summary`) are flat, a
    heading of a folded section is bare, and none is named here. `list-item`
    display is preserved so the browser's own triangle stays where it is. */
+@layer base {
 summary {
   background: var(--btn-quiet-bg);
   border: 1px solid var(--ghost-btn-border);
@@ -2920,9 +2921,12 @@ summary {
   padding: var(--space-2) var(--space-3);
   transition: background var(--ui-fast) var(--ease-out), color var(--ui-fast) var(--ease-out);
 }
+}
+@layer base {
 summary:where(:hover, :focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
+}
 }
 /* **The panels were drawing at the page-card tier, not the floating one, and
    their own rule says otherwise.** `.whiteboard-floating-panel`
@@ -11063,8 +11067,12 @@ body .chip.item-label,
    `.ph-lead` keeps its margin everywhere else, which is where it is still
    the only thing providing the gap: an icon inside a paragraph or any other
    non-flex context is untouched by both rules below. */
+@layer base {
 button,
-summary,
+summary {
+  gap: var(--space-2);
+}
+}
 .menu-item,
 .doc-dock-menu-item,
 .doc-dock-menu-btn,

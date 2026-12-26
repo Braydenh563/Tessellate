@@ -22,7 +22,7 @@
     outline-offset: -2px;
   }
   /* A filled button has no border to stand on once its fill is gone. */
-  :is(button.small, button.accent, #chat-send, #reminder-add, #reminder-magic-add):not(
+  button:is(.small, .accent, #chat-send, #reminder-add, #reminder-magic-add):not(
     .ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]
   ) {
     border: 1px solid ButtonText;

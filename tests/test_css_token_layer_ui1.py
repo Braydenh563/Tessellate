@@ -15,6 +15,8 @@ pinned literals, `tests/test_theme_pins.py`, are untouched).
 import re
 from pathlib import Path
 
+from tests._css_buckets import split_top
+
 ROOT = Path(__file__).resolve().parent.parent
 CSS = ROOT / "frontend" / "css"
 TOKENS = (CSS / "00-tokens-shell.css").read_text(encoding="utf-8")
@@ -24,9 +26,9 @@ def _strip(css: str) -> str:
     return re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
 
-def _layer_bodies(css: str) -> list[str]:
+def _layer_bodies(css: str, name: str = "tokens") -> list[str]:
     out, i = [], 0
-    while (j := css.find("@layer tokens {", i)) >= 0:
+    while (j := css.find(f"@layer {name} {{", i)) >= 0:
         k = css.index("{", j)
         depth, m = 1, k + 1
         while depth:
@@ -66,10 +68,64 @@ def test_the_token_layer_holds_tokens_only() -> None:
             assert prop == "color-scheme", prop
 
 
-def test_only_the_token_sheet_opens_a_layer() -> None:
-    """Source text: "@layer tokens, base, components, surfaces, overrides".
-    One layer is built; another is added by name in the order statement first."""
-    for sheet in sorted(CSS.glob("*.css")):
-        if sheet.name == "00-tokens-shell.css":
+def _rules_with_layer(css: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Every rule's selector and the at-rules it sits in, outermost first."""
+    out: list[tuple[str, tuple[str, ...]]] = []
+    stack: list[str] = []
+    for m in re.finditer(r"([^{};]*)\{|\}", css):
+        if m.group(0) == "}":
+            stack.pop()
             continue
-        assert "@layer" not in _strip(sheet.read_text(encoding="utf-8")), sheet.name
+        head = " ".join(m.group(1).split())
+        if not head.startswith("@"):
+            out.append((head, tuple(s for s in stack if s.startswith("@"))))
+        stack.append(head)
+    return out
+
+
+def test_only_the_token_sheet_opens_the_token_layer() -> None:
+    """Source text: "@layer tokens, base, components, surfaces, overrides".
+    The base and components layers are built too (L-ui-modernisation-3060); another
+    is added by name in the order statement first, and here."""
+    for sheet in sorted(CSS.glob("*.css")):
+        names = set(re.findall(r"@layer ([\w-]+)", _strip(sheet.read_text(encoding="utf-8"))))
+        assert names <= ({"tokens"} if sheet.name == "00-tokens-shell.css" else {"base", "components"}), sheet.name
+
+
+#: A component whose own look is one rule: its class, and the sheet that holds it.
+COMPONENTS = {".chip": "01-forms-settings.css"}
+
+
+def test_a_component_is_written_once_in_the_components_layer() -> None:
+    """L-ui-modernisation-3060: `.chip` was set in four places in three sheets, so what
+    a kind of chip said held only if it stood later. In the layer it holds wherever it stands."""
+    found: dict[str, list[tuple[str, tuple[str, ...]]]] = {c: [] for c in COMPONENTS}
+    for sheet in sorted(CSS.glob("*.css")):
+        for head, at in _rules_with_layer(_strip(sheet.read_text(encoding="utf-8"))):
+            for one in split_top(re.sub(r":where\((\.[\w-]+)\)", r"\1", head)):
+                if one in found:
+                    found[one].append((sheet.name, at))
+    for name, places in found.items():
+        assert places and {s for s, _ in places} == {COMPONENTS[name]}, (name, places)
+        assert all(at[:1] == ("@layer components",) for _, at in places), (name, places)
+        #: At rest once; a second one is the phone's, beside it.
+        assert len([1 for _, at in places if at == ("@layer components",)]) == 1, (name, places)
+
+
+def test_what_an_element_is_sits_in_the_base_layer() -> None:
+    """A bare `button` or `summary` rule outside it would beat every layered component (`button.chip`'s fill)."""
+    for sheet in sorted(CSS.glob("*.css")):
+        for head, at in _rules_with_layer(_strip(sheet.read_text(encoding="utf-8"))):
+            if {s.strip() for s in split_top(head)} & {"button", "summary"} and "@layer base" not in at:
+                assert (sheet.name, head) in {("01-forms-settings.css", "button, .chip-interactive"), ("01-forms-settings.css", "button, summary")}, (
+                    f"{sheet.name}: `{head}` belongs in `@layer base`"
+                )
+
+
+def test_a_layer_holds_no_important() -> None:
+    """In a layer it would outrank every unlayered one."""
+    for sheet in sorted(CSS.glob("*.css")):
+        css = _strip(sheet.read_text(encoding="utf-8"))
+        for name in ("base", "components"):
+            for body in _layer_bodies(css, name):
+                assert "!important" not in body, sheet.name

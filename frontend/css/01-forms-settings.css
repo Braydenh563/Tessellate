@@ -398,6 +398,9 @@ input[aria-invalid="true"] {
 }
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
+/* **What an element is before it has a class sits in the base layer**, so a component (`@layer components`) and any
+   plain rule win over it. Its states (hover, press, disabled) are outside: they hold over a class's resting look. */
+@layer base {
 button {
   touch-action: manipulation; /* quick taps on a phone never zoom the page */
   /* The height is the control height, whatever the font: a padding drew 38 and 40px beside 32s. */
@@ -434,6 +437,7 @@ button {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-accent-glow);
+}
 }
 /* One step deeper, not brighter (INBOX 405): see `--accent-surface-hover`
    (05-sidebars-themes.css) for why a hover is never a `filter`. */
@@ -507,14 +511,18 @@ button:disabled {
    what it is in its own rule and is added to no list here. Two icon buttons
    stay filled: the surface's one action (`.icon-primary`: Send, INBOX 286)
    and a chosen one (`.active`). */
+@layer base {
 button:where(:is(.icon-only, .icon-button):not(.icon-primary, .active)) {
   background: transparent;
   border: 1px solid transparent;
   color: var(--muted);
 }
+}
+@layer base {
 button:where(:hover, :focus-visible, :has(:focus-visible)):where(:is(.icon-only, .icon-button):not(.icon-primary, .active, :disabled)) {
   background: var(--ghost-btn-bg);
   color: var(--ink);
+}
 }
 /* Reported: "control elements and buttons feel more like just shapes with
    text in them, rather than proper official buttons", traced to `.ghost`,
@@ -1968,6 +1976,9 @@ input.md-task-inline:disabled,
   gap: var(--space-2);
   align-items: center;
 }
+/* **A chip, once, in the components layer** (L-ui-modernisation-3060): what a
+   kind of chip says in its own rule wins, wherever that rule stands. */
+@layer components {
 .chip {
   /* inline-flex rather than inline-block: status-bar chips (offline, power-saver)
      carry a .ph-lead icon and a text label; inline-block leaves vertical alignment
@@ -1980,6 +1991,12 @@ input.md-task-inline:disabled,
   font-size: var(--text-sm);
   background: var(--accent-soft);
   font-weight: 600;
+  gap: var(--space-1);
+  /* 12px text, where AA is least forgiving: the muted ink was 3.54:1. A chip is a label, not secondary prose. */
+  color: var(--ink);
+  /* A chip is one height wherever it stands; a family with its own floor says so. */
+  min-height: 1.125rem;
+}
 }
 /* A badge with nothing in it is not drawn (INBOX 812: on the first Ask after
    boot, "Atlas" and "Matching records" showed empty tinted boxes, 19x18, until
@@ -6211,13 +6228,7 @@ select {
    never trimmed, so a chip's words and the untrimmed date beside it share a
    centre, and the icon moves by the live font's own gap. INBOX 503 trimmed
    them to the x-height band here; in Segoe UI that put the words 2px below
-   the date beside them and the icon 1.6px below the capitals. A chip keeps
-   the height floor that rule set (`:where`, so every family's own floor
-   wins). */
-:where(.chip) {
-  min-height: 1.125rem;
-}
-
+   the date beside them and the icon 1.6px below the capitals. */
 .entry-meta.note-meta > .chip.category + .chip.review,
 .entry-meta.note-meta > .chip.tag + .chip.tag,
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
