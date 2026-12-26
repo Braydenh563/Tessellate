@@ -26,16 +26,25 @@ def _own_notes(session, general: composer_general.General) -> tuple[bool, list]:
     """(whether the notes answer this better, the notes that only mention it)."""
     held: list = []
     named: list[bool] = []
-    for words in composer_general.subject_words(general):
+    sides = composer_general.subject_words(general)
+    for words in sides:
         if len(words) > 5:
             continue
         rows = chat_pool_repo.containing_text(session, max(words, key=len), 30)
         rows = [row for row in rows if set(words) <= set(composer_general.note_words(row.content or ""))]  # whole words: "tie" is not in "tiers"
         named.append(bool(rows))
         held += rows
-        if any(set(words) <= set(composer_general.note_words(_closing_name(row.content or ""))) or _tells(row.content or "", words, general) for row in rows):
+        #: A pair is theirs when one note weighs both: a note called "Coffee" does not settle tea or coffee.
+        both = {w for side in sides for w in side} if general.kind == "sides" else set(words)
+        if any(_settles(row.content or "", words, both, general) for row in rows):
             return True, held[:2]
     return general.loose and any(named), held[:2]
+
+
+def _settles(text: str, words: list[str], both: set[str], general: composer_general.General) -> bool:
+    if not both <= set(composer_general.note_words(text)):
+        return False
+    return set(words) <= set(composer_general.note_words(_closing_name(text))) or _tells(text, words, general)
 
 
 def _tells(text: str, words: list[str], general: composer_general.General) -> bool:

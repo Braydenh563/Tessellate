@@ -194,7 +194,7 @@ def mend(text: str) -> tuple[str, list[str]]:
     """(the text with its grammar and spelling put right, what changed and why)."""
     from tessellate.ai import proofread
 
-    why: list[str] = []
+    text, why = _put_right(text)
     for pattern, put, reason in _FIXES:
         made = pattern.sub(put, text)
         if made != text:
@@ -212,6 +212,42 @@ def mend(text: str) -> tuple[str, list[str]]:
     fixed, changes = proofread.proofread(text)
     why += ["a word was there twice" if "doubled word" in (a, b) else f"“{b}”, not “{a}”" for a, b in changes if b != "capitals" and a.lower() != b.lower()]
     return _stop(_cap(re.sub(r"\s+([,.;:!?])", r"\1", fixed))), why
+
+
+@functools.lru_cache(maxsize=1)
+def _overdone() -> dict[str, str]:
+    """Pasts made by the usual rule that English does not make that way: "buyed" is "bought", "goed" is "went"."""
+    from tessellate.ai.variants import is_english
+
+    made = {}
+    for base, past in _irregular().items():
+        for wrong in {f"{base}ed", f"{base}d" if base.endswith("e") else f"{base}ed", f"{base}{base[-1]}ed"}:
+            if wrong != past and not is_english(wrong):
+                made[wrong] = past
+    return made
+
+
+_PLURAL_IS = re.compile(r"\b(?:peoples|childrens|mens|womens|(?P<n>people|children|men|women|these|those|they|we|you)) (?P<v>is|was|has|does)\b", re.I)
+_TWICE = {"peoples": "people", "childrens": "children", "mens": "men", "womens": "women"}
+
+
+def _put_right(text: str) -> tuple[str, list[str]]:
+    """Two slips the proofreader leaves: an -ed on a verb that takes none, and "people is"."""
+    why: list[str] = []
+
+    def past(found: re.Match) -> str:
+        right = _overdone()[found[0].lower()]
+        why.append(f"the past of “{_lemma(right)}” is “{right}”")
+        return right
+
+    def agree(found: re.Match) -> str:
+        noun, verb = found[0].rsplit(" ", 1)
+        right = f"{_TWICE.get(noun.lower(), noun)} {({'is': 'are', 'was': 'were', 'has': 'have', 'does': 'do'})[verb.lower()]}"
+        why.append(f"“{right}”: more than one")
+        return right
+
+    text = re.sub(rf"\b(?:{'|'.join(map(re.escape, _overdone()))})\b", past, text, flags=re.I)
+    return _PLURAL_IS.sub(agree, text), why
 
 
 def _one_past(text: str) -> str:
@@ -276,6 +312,13 @@ def confident(text: str) -> str:
 
 _FRIENDLY = (("I am", "I'm"), ("it is", "it's"), ("cannot", "can't"), ("do not", "don't"), ("does not", "doesn't"), ("we are", "we're"), ("you are", "you're"), ("will not", "won't"), ("I will", "I'll"), ("we will", "we'll"), ("I have", "I've"), ("is not", "isn't"),
              ("Dear", "Hi"), ("regarding", "about"), ("assist", "help"), ("inform", "tell"), ("require", "need"), ("purchase", "buy"), ("Kind regards", "Thanks"), ("Yours sincerely", "Thanks"), ("therefore", "so"), ("however", "but"))
+
+
+def _eased(text: str) -> str:
+    """Orders become requests; what is not an order stays, so "friendlier" is not only shorter words."""
+    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    eased = [_asked(calm, calm != p.rstrip(".!")) if (calm := _RUSH.sub("", _RUDE.sub("", p.rstrip(".!"))).strip(" ,")) and _asked(calm, False).endswith("?") and not p.endswith("?") else p for p in parts]
+    return f"{' '.join(eased)} Thanks so much." if eased != parts and not re.search(r"\bthank", text, re.I) else text
 
 
 def casual(text: str) -> str:
@@ -408,7 +451,7 @@ def _corrected(request: Request) -> str:
     return f"{made}{_why(why)}"
 
 
-def _simply(text: str) -> str:
+def simply(text: str) -> str:
     """Plainer words, then what the hard ones mean: a rule cannot retell it, a dictionary can open it up."""
     from tessellate.ai import composer_reference as reference
     from tessellate.ai import composer_write
@@ -419,7 +462,7 @@ def _simply(text: str) -> str:
     meanings = []
     for word in hard:
         key, rows = reference.senses(word)
-        if key and rows and len(meanings) < 5 and rows[0][1]:
+        if key and word.startswith(key[:-1]) and rows and len(meanings) < 5 and rows[0][1]:  # never the meaning of a word a letter away
             meanings.append(f"- **{key}**: {rows[0][1]}")
     return made + ("\n\nThe harder words:\n\n" + "\n".join(meanings) if meanings else "")
 
@@ -431,6 +474,7 @@ def _passes() -> tuple:
         (r"\b(?:into|as|to) a question\b", _asked_as),
         (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|persuasive|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
         (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(r.given)),
+        (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(r.given))),
         (r"\bpast tense\b|\bin the past\b", lambda r: _stop(_cap(re.sub(r"\bi\b", "I", to_past(r.given))))),
         (r"\b(?:casual|friendl(?:y|ier)|informal|relaxed|warmer|less formal)\b", lambda r: casual(r.given)),
         (r"\b(?:formal|professional|business)\b", lambda r: formal(r.given)),
@@ -443,7 +487,7 @@ def _passes() -> tuple:
         (r"\blower ?case\b", lambda r: r.given.lower()),
         (r"\btitle case\b", lambda r: _titled(r.given)),
         (r"\b(?:reverse|backwards)\b", lambda r: r.given[::-1]),
-        (r"\b(?:explain|simpl\w+|plain(?:er)?|easier|what does this mean|clearer|eli5)\b", lambda r: _simply(r.given)),
+        (r"\b(?:explain|simpl\w+|plain(?:er)?|easier|what does this mean|clearer|eli5)\b", lambda r: simply(r.given)),
         (_CORRECT.pattern, _corrected),
         (r"\b(?:rewrite|reword|rephrase|paraphrase|improve|better|edit|polish|fix|flow)\b", _improved),
     )

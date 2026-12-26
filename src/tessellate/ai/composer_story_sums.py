@@ -204,11 +204,28 @@ def _scaled(low: str) -> str | None:
     return f"**{_say(need)}{gap}{unit}{of}**. {_say(_num(found[2]))} ÷ {_say(_num(found[1]))} is {_say(one)} a portion, times {_say(_num(found[5]))}."
 
 
-_KINDS = (_rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
+_TIPPED = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent) tip (?:on|for|of) (?:a |an )?[$£€]?(\d[\d,]*(?:\.\d+)?)|tip (?:on|for) (?:a |an )?[$£€]?(\d[\d,]*(?:\.\d+)?)(?: \w+)? at (\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
+_WAYS = re.compile(r"\b(?:split|shared?|divided?)\b\D{0,20}(\d+)|\b(?:between|among) (\d+)|\b(\d+) ways\b", re.I)
+
+
+def _tipped(low: str) -> str | None:
+    """A tip, the bill with it, and each one's part when it is split."""
+    found = _TIPPED.search(low)
+    if not found:
+        return None
+    rate, bill = (_num(found[1]), _num(found[2])) if found[1] else (_num(found[4]), _num(found[3]))
+    tip = round(bill * rate / 100, 2)
+    said = f"The tip is **{_money(low, tip)}**, so the bill comes to **{_money(low, bill + tip)}**."
+    ways = _WAYS.search(low[found.end():])
+    count = _num(next(g for g in ways.groups() if g)) if ways else 0
+    return said if count < 2 else f"**{_money(low, round((bill + tip) / count, 2))} each.** {said} Split {_say(count)} ways, that is {_say(bill + tip)} ÷ {_say(count)}."
+
+
+_KINDS = (_tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:
     low = _figures(request.low)
-    if request.given or not re.search(r"\d", low) or not _ASKS.search(low) or re.search(r"\b(?:remind|notes?|save|log)\b", low):
+    if request.given or not re.search(r"\d", low) or not (_ASKS.search(low) or _TIPPED.search(low)) or re.search(r"\b(?:remind|notes?|save|log)\b", low):
         return None
     return next((made for kind in _KINDS if (made := kind(low))), None)

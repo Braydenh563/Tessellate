@@ -274,11 +274,19 @@ def _card(request: Request) -> str | None:
     """A lesson, an explanation or a fact written for the app."""
     for name in ("facts", "maths", "explain"):
         if card := composer_known.find(name, request.low, request.object, _TO_DO.sub("", request.object)):
-            text = card["answer"]
+            text = card.get("simple") or _plainer(card["answer"]) if request.simple else card["answer"]
             if card.get("changes"):
                 text += "\n\n*That was so when the app shipped, and it can change.*"
             return _briefly(text) if request.brief else text
     return None
+
+
+def _plainer(text: str) -> str:
+    """The opening of a lesson in plainer words, with the harder ones opened up, for someone who asked for it simply."""
+    from tessellate.ai import composer_reword
+
+    first = [p for p in text.split("\n\n") if p.strip() and not p.startswith(("#", "|", "```", "1.", "- ")) and not p.rstrip().endswith(":")][:2]
+    return composer_reword.simply("\n\n".join(first)) if first else text
 
 
 def _briefly(text: str) -> str:

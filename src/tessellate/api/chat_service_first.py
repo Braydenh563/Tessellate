@@ -14,7 +14,7 @@ from dataclasses import replace
 
 from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
 from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
-from tessellate.ai import briefing, private_asks
+from tessellate.ai import briefing, capability, private_asks
 from tessellate.ai import (
     acts,
     intent,
@@ -28,7 +28,7 @@ from tessellate.api.chat_attach import _attached_notes
 from tessellate.api.chat_request import _StreamRequest, _Turn, take_up_offer, _composed
 from tessellate.api.chat_web import _torn_events, _link_events, _web_allowed, _web_first, _web_pref_on
 from tessellate.api.chat_agent import run_card_events, _starter_read
-from tessellate.api.chat_said import acts_on_listed_task, _app_answers, _chart_line, _current_notes, _diagram_events, _newest_titles, _reply_seed, _suggest_events
+from tessellate.api.chat_said import acts_on_listed_task, _app_answers, _capability_answer, _chart_line, _current_notes, _diagram_events, _newest_titles, _reply_seed, _suggest_events
 from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answers, _model_stream_events, _notes_messages
 
 from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
@@ -501,6 +501,8 @@ def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list
         return exact
     if not _app_answers(req, ollama_running):
         return _model_on_events(req, question)
+    if capability.bare_help(question):
+        return [{"type": "answer", "delta": _capability_answer(req, ollama_running, _composer_voice())}]
     if not req.skill:
         found = _general_events(req, follow, at_once=True) or _held_or_open_events(req, follow)
         if found is not None:

@@ -444,6 +444,9 @@ def _complaint(ask: Ask) -> Letter:
 def _apology(ask: Ask) -> Letter:
     what = ask.find(r"\b(?:sorry|apologi[sz]\w*|apology)\b.*?\b(?:for|about) (?!my (?:boss|friend|manager|teacher|mum|dad)\b)(.+)")
     what = proper(re.sub(r"^an? ", "the ", what)) if what else "what happened"
+    if owned := ask.find(r"\b(?:sorry|apologi[sz]\w*)(?: that)? (i (?:forgot|missed|broke|lost|was|didn't|couldn't|can't|never|ruined|spilt|spilled|shouted|snapped)\b.*)"):
+        done = re.sub(r"\b(?:their|his|her)\b", "your", re.sub(r"\bi\b", "I", owned))  # said to the person it is about
+        return Letter("Sorry", [f"I'm so sorry {done}. That's on me, and you deserved better.", "I'd like to make it up to you: [coffee, dinner, your pick]?"], "Love" if relation(ask) in _CLOSE else "", offer="")
     if relation(ask) in _CLOSE or ask.has(_SPOKEN) and not ask.has(r"\b(?:boss|manager|client|customer|teacher|formal)\b"):
         late = "You shouldn't have been left waiting. I'll set off earlier next time." if ask.has(r"\blate\b") else "You didn't deserve that, and I'll do better."
         return Letter("Sorry", [f"I'm so sorry for {what}. That's on me. {late}", "Let me make it up to you: [coffee, dinner, your pick]?"], "", offer="")
@@ -734,7 +737,27 @@ def _meeting(ask: Ask) -> Letter:
     return Letter(f"Meeting about {proper(about)}"[:90], body)
 
 
+def _telling(ask: Ask) -> Letter | None:
+    """"a text telling my flatmate to clean the kitchen nicely": the thing to do, asked of them."""
+    asked = ask.find(r"\b(?:telling|asking|tell|ask|remind(?:ing)?) (?:my |the |our |your )?(?:\w+ ){1,3}?(?:not )?to (?!(?:my|the|a|an)\b)(.+)")
+    if not asked:
+        return None
+    refuse = "stop " if ask.has(r"\bnot to\b") else ""
+    deed = re.sub(r"\bi\b", "I", re.sub(r"\b(?:their|his|her)\b", "your", re.sub(r"\s+(?:nicely|politely|kindly|gently|firmly)$", "", asked)))
+    if refuse:
+        return Letter("", [f"Would you mind not {_ing(deed)}?", "It would make a real difference to me."], "Thanks", offer="")
+    return Letter("", [f"Could you please {deed} when you get a chance?", "It would really help me out."], "Thanks", offer="")
+
+
+def _ing(deed: str) -> str:
+    verb, _, rest = deed.partition(" ")
+    verb = f"{verb[:-1]}ing" if verb.endswith("e") and not verb.endswith("ee") else f"{verb}ing"
+    return f"{verb} {rest}".strip()
+
+
 def _general(ask: Ask) -> Letter:
+    if (told := _telling(ask)) is not None and ask.has(r"\b(?:text|message|sms|note)\b"):
+        return told
     stated, words = topic(ask)
     if not stated:
         stated, words = "I'm writing about [what you need to say].", ""
@@ -763,6 +786,7 @@ def _general(ask: Ask) -> Letter:
 #: (what gives the kind away, its writer). Order matters: the narrower purpose is read first.
 _KINDS = (
     (r"\bcover(?:ing)? letter\b|\bjob application\b|\bapply(?:ing)? for (?:a |the )?(?:job|role|position)", _cover),
+    (r"\b(?:sorry|apologi[sz]\w*)\b(?: that)? i \w+", _apology),
     (r"\bget well\b|\bfeel(?:ing)? better\b", _get_well),
     (r"\bfarewell\b|\bgoodbye\b|\bwho is leaving\b", _farewell),
     (r"\bnew year\b", _new_year),

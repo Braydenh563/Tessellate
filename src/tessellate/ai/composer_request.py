@@ -41,9 +41,13 @@ _WRAP = re.compile(
     r"|(?:i want|i'd like|id like|i would like|i need|i want u|i need u) (?:you |u )?to (?=\w)"
     r"|(?:do you know|do u know|can i ask|i was wondering|i wonder|tell me|let me know|show me)(?=\s+(?:what|who|when|where|which|why|how)\b)\s+)", re.I)
 _TAIL = re.compile(r"(?:[\s,]+(?:please|pls|plz|thanks|thank you|thx|for me|asap|atlas))+[\s.!?]*$", re.I)
-_LEVEL = re.compile(r"[\s,]*\b(?:(?:to me )?(?:like|as if) (?:i'?m|i am|im) (?:a |an )?(?:\d+|five|ten|kid|child|beginner|dummy)(?: years? old| yo)?|in simple (?:terms|words)|simply|in plain english|for (?:dummies|beginners|kids)|eli5)\b", re.I)
+_LEVEL = re.compile(r"[\s,]*\b(?:(?:to me )?(?:like|as if) (?:i'?m|i am|im) (?:a |an )?(?:\d+|five|ten|kid|child|beginner|dummy)(?: years? old| yo)?|(?:to|(?<=explained )for) (?:a |an |my )?(?:\d+|five|six|seven|eight|nine|ten|twelve)[ -]years?[ -]old(?: (?:kid|child|boy|girl))?|to (?:a |my |an? absolute )?(?:kids?|child(?:ren)?|beginners?|toddler|grandma|dummy)|in simple (?:terms|words)|simply|in plain english|for (?:dummies|beginners|kids)|eli5)\b", re.I)
 _BRIEF = re.compile(r"[\s,]*\b(?:in (?:one|a|1|2|two|three|3) (?:sentences?|lines?|words?)|briefly|quickly|in short|short version)\b", re.I)
 _SHAPE = re.compile(r"\b(?:as|in|into|with) (?:a |an )?(?P<form>table|bullet points|bullets|list|numbered list|steps|paragraph)\b", re.I)
+
+
+#: "what year did the Titanic sink" asks when.
+_YEAR = re.compile(r"^(?:in )?(?:what|which) (?:year|date|day) (?=(?:did|was|were)\b)", re.I)
 
 
 @dataclass(frozen=True)
@@ -104,7 +108,7 @@ def read(question: str, seed: str = "") -> Request:
     head, given = _given(text)
     if given and (whole := _given(str(question).replace("’", "'").strip())[1]).startswith(given):
         given = whole  # the thanks and the "asap" of the text itself are not the asker's
-    words = head.split()
+    words = _YEAR.sub("when ", head).split()
     mended = [_mended(w.lower()) if i < 3 else w for i, w in enumerate(words)]
     head = " ".join(w if w.lower() == m else m for w, m in zip(words, mended))
     simple, brief, form = bool(_LEVEL.search(head)), bool(_BRIEF.search(head)), _SHAPE.search(head)

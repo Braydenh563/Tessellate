@@ -76,7 +76,7 @@ def _changes(act: dict | None) -> bool:
 
 
 def _label(part: str) -> str:
-    said = part.strip().rstrip("?.! ")
+    said = re.sub(r"^(what|who|where|when|how)s\b", r"\1's", part.strip().rstrip("?.! "), flags=re.I)
     return f"**{said[:1].upper()}{said[1:]}?**"
 
 

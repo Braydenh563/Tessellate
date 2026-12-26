@@ -65,6 +65,7 @@ def _source(raw: str) -> str:
 # -- names and ideas ----------------------------------------------------------
 
 _NAME_KINDS = (
+    ("baby", r"\b(?:baby|babies|girl|boy|daughter|son|newborn|child)(?:'?s)?\b"),
     ("pet", r"\b(?:cat|dog|pet|kitten|puppy|rabbit|bunny|fish|hamster|horse|bird|chicken)s?\b"),
     ("team", r"\b(?:team|quiz|trivia|group|club|squad)\b"),
     ("blog", r"\bblog|\bnewsletter|\bpodcast"),
@@ -108,10 +109,21 @@ def _stock(ask: Ask, kind: str, title: str, unit: str, default: int, extra: tupl
     return _numbered(title, items, _count(ask, unit, default))
 
 
+def _babies(ask: Ask) -> str:
+    """First names, by the letter and the kind asked for."""
+    held = tables()["babies"]
+    sort = "girl" if ask.has(r"\b(?:girl|daughter)") else "boy" if ask.has(r"\b(?:boy|son)\b") else ""
+    letter = ask.find(r"\b(?:start(?:ing|s)?|begin(?:ning|s)?) with (?:the letter |an? )?([a-z])\b").lower()
+    pool = [n for key in ([sort] if sort else ["girl", "boy", "either"]) for n in held[key].split()] + (held["either"].split() if sort else [])
+    fits = [n for n in shuffled(pool, ask.seed, ask.low) if not letter or n[0].lower() == letter]
+    title = f"{sort.title() + 's' if sort else 'Baby'} names{' starting with ' + letter.upper() if letter else ''}".replace("Girls names", "Girls' names").replace("Boys names", "Boys' names")
+    return _numbered(title, fits, _count(ask, "(?:[a-z]+ ){0,2}names?", 10)) if fits else _numbered("Baby names", shuffled(pool, ask.seed, ask.low), 10)
+
+
 def names(ask: Ask) -> str | None:
     kind = next((k for k, pattern in _NAME_KINDS if ask.has(pattern)), "")
-    if not kind:
-        return None
+    if kind in ("", "baby"):
+        return _babies(ask) if kind else None
     what = ask.find(r"\bnames? (?:ideas )?for (?:(?:my|a|an|the|our) )?(?:new )?([\w' -]{2,30}?)(?=$| that| which| who|[,.])")
     word = next((w for trade, w in _TRADES if kind == "business" and trade in what.lower()), "")
     extra = tuple(shuffled([f"The Daily {word}", f"Little {word} Co", f"{word} & Co", f"Corner {word}"], ask.seed, ask.low)[:3]) if word else ()
@@ -193,10 +205,11 @@ def starters(ask: Ask) -> str:
 
 
 def gifts(ask: Ask) -> str:
-    who = ask.find(r"\b(?:for) (?:(?:my|a|an|the|our) )?([\w' -]{2,30}?)(?= who| that|$|[,.])")
+    who = ask.find(r"\b(?:get|buy|give) (?:(?:my|a|an|the|our) )?([\w' -]{2,30}?)(?= for )") or ask.find(r"\b(?:for) (?:(?:my|a|an|the|our) )?([\w' -]{2,30}?)(?= who| that|$|[,.])")
+    whose = "your" if ask.has(r"\b(?:my|our)\b") else "a"
     loves = ask.find(r"\b(?:who|that) (?:really )?(?:likes?|loves?|is into|enjoys?) ([\w ,'-]{3,50}?)(?=$|[.])")
     extra = (f"Something for {loves} they wouldn't buy themselves", f"A class, book or day out built around {loves}") if loves else ()
-    return _stock(ask, "gift", f"Gift ideas{' for your ' + who if who else ''}", "(?:gift|present|idea)s?", 8, extra)
+    return _stock(ask, "gift", f"Gift ideas{f' for {whose} {who}' if who else ''}", "(?:gift|present|idea)s?", 8, extra)
 
 
 def dinners(ask: Ask) -> str:
@@ -228,7 +241,7 @@ def _poem_or_card(ask: Ask) -> str:
 
 _LETTER = (
     r"\be-?mails?\b|\bletter\b|\bmessage\b|\bsms\b|\btext (?:to|my|him|her|"
-    r"them)\b|\bnote to\b|\b(?:thank[- ]?you|sick) (?:note|card)\b|\bresignation\b"
+    r"them|telling|asking|saying|reminding|thanking|inviting)\b|\bnote to\b|\b(?:thank[- ]?you|sick) (?:note|card)\b|\bresignation\b"
     r"|\bcomplaint\b|\bapology\b|\binvit(?:ation|e)\b|\bcondolences?\b|"
     r"\bcongratulations\b|\breferee\b|\breference request\b|\bleave request\b|\bsick day\b"
     r"|\b(?:farewell|goodbye|new year|get well) (?:message|note|card|wish)|\bhappy new year\b|\bout[- ]of[- ]office\b|\bspeech\b(?! about)|"
@@ -246,7 +259,7 @@ _FORMS = (
     (r"\bpoe(?:m|try)\b", composer_draft_verse.poem),
     (r"\bsong\b|\blyrics\b", composer_draft_verse.song),
     (r"\bstory\b|\bbedtime tale\b|\btale about\b", composer_draft_verse.story),
-    (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
+    (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:baby|girl|boy|girls?'|boys?'|girls|boys|cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
     (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )listing\b", product),
     (r"\bcaptions?\b", captions),
     (r"\btweets?\b", tweets),
@@ -254,7 +267,7 @@ _FORMS = (
     (r"\bslogans?\b|\btaglines?\b", slogans),
     (r"\bice[- ]?breakers?\b", icebreakers),
     (r"\bconversation (?:starters?|topics?)\b", starters),
-    (r"\b(?:gift|present) (?:ideas?|suggestions?)\b|\bideas? for (?:a |an )?(?:[\w']+ ){0,2}(?:gift|present)\b|\b(?:gift|present)s? for\b", gifts),
+    (r"\b(?:gift|present) (?:ideas?|suggestions?)\b|\bideas? for (?:a |an )?(?:[\w']+ ){0,2}(?:gift|present)\b|\b(?:gift|present)s? for\b|\bwhat (?:should|can|could|do|to) (?:i |we )?(?:get|buy|give) .+ for (?:\w+ ){0,2}(?:christmas|birthday|anniversary|graduation|retirement|wedding|(?:mother|father)'?s'? day)\b", gifts),
     (r"\bdinner (?:ideas?|suggestions?)\b|\bideas? for (?:dinner|tea)\b|\bwhat (?:to|should i) (?:cook|make for dinner)\b", dinners),
     (_LETTER, composer_draft_letters.letter),
 )

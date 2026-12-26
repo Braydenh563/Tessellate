@@ -1040,6 +1040,12 @@ def _value(out, slot: Slot, ask: Ask, views: list, today: date) -> bool:  # noqa
     return _say_missing(out, slot.noun.format(unit=ask.unit or ""), ask, near, stems)
 
 
+def _near_the_thing(near: list, subject: str, flat: str) -> list:
+    """"leave for japan": a recipe that says "leave the rest chunky" is near the doing, not the thing."""
+    named = _subject_stems(_flat(subject.split(), _AUX | _SELF)) if subject and len(subject.split()) < len(flat.split()) else []
+    return [n for n in near if _score(n[2], n[3], named)] if named else near
+
+
 def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> bool:  # noqa: ANN001
     """No note holds the value: say so, with the nearest note when one names the thing, and the thing never its doing ("for bake lasagne", L-chat-478 and 620)."""
     if missing == "time":
@@ -1052,6 +1058,7 @@ def _say_missing(out, missing: str, ask: Ask, near: list, stems: list[str]) -> b
         near, out.held = about, bool(near) and not about  # a name the notes hold is the person's own: a miss is never "general knowledge"
     flat = " ".join(_flat(ask.subject, _AUX | _SELF))
     subject = composer_slot_words.thing(flat, written)
+    near = _near_the_thing(near, subject, flat)
     if not near:
         out.lines.append(f"I found no note about {subject or flat or stems[0]}, so I have no {missing} to give. Do you remember roughly when you wrote it?")  # a dead end names a way on (L-chat-1644)
         return True

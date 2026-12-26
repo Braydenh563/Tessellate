@@ -31,6 +31,8 @@ _LEAD = lazy_compile(
     re.I,
 )
 _OVERVIEW = lazy_compile(
+    #: "help" on its own asks what there is, whatever note holds the word.
+    r"^(?:please |pls )?help(?: please| pls)?$|"
     r"^(?:what|which things?) (?:else )?(?:can|could|do) (?:you|u|atlas|i)(?: (?:even|actually|really|also|else))? (?:do|help (?:me )?with)(?: (?:here|for me|in (?:this|the) app|on (?:this|the) app|with (?:you|this|it)))?$"
     #: "what can you show me?" was answered with whichever note held "show" (owner, 2026-12-24).
     r"|^what (?:else )?(?:can|could) (?:you|u|atlas) (?:show|tell|give|offer)(?: me)?$"
@@ -45,6 +47,14 @@ _OVERVIEW = lazy_compile(
     r"|^(?:are|r) (?:you|u) (?:a |an )?(?:model|ai|llm|bot|robot|chatbot|language model|real person|human|person)$",
     re.I,
 )
+_BARE_HELP = lazy_compile(r"^(?:please |pls )?help(?: please| pls)?$", re.I)
+
+
+def bare_help(question: str) -> bool:
+    """"help" and nothing else: what there is, before the act that would open the Help page and the notes that hold the word."""
+    return bool(_BARE_HELP.match(_clean(question)))
+
+
 _TOPIC_WORDS = frozenset({"subjects", "topics", "things", "thing", "information", "questions", "commands", "stuff"})
 _SKILL_WORDS = frozenset({"ask", "know", "help", "familiar", "aware", "versed", "allowed", "answer", "able", "commands", "do"})
 _OVERVIEW_OPENERS = ("what", "what's", "which", "tell", "are", "r", "list", "name", "how", "i")
@@ -346,6 +356,7 @@ def asks(question: str) -> bool:
     if not m:
         return False
     rest = next(g for g in (m.group("rest"), m.group("rest2"), m.group("rest3"), m.group("rest4")) if g)
+    rest = re.sub(r" (?:about|of|for) (?:things|stuff|anything|something)$", "", rest, flags=re.I)  # names nothing: still whether, not do it
     if _REQUEST.search(rest) or len(rest.split()) > 6 or _names_its_object(rest):
         return False
     return any(c.words.search(rest) for c in CAPABILITIES) or bool(re.match(r"^(?:help|do (?:things|stuff|anything))\b", rest, re.I))

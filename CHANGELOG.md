@@ -8,6 +8,7 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat with no model answers general requests: it teaches (the quadratic formula, photosynthesis), defines, compares, works out story sums, writes letters, plans, poems and lists, rewrites and tidies pasted text, gives advice, and answers how the app works from the Guide. Your notes come first when one is on the subject, and what is not from them says so.
+- Chat with no model: "my sink is blocked, what do I do" and "I have an interview tomorrow, what should I say" get the advice itself, an explanation is made plainer when it is asked for "like I'm 5", a tip is worked out and split, baby names and gift ideas are listed, "buyed" and "people is" are put right, and "help" says what it can do.
 - Chat with no model: a study plan for an exam your notes give a date to is laid out day by day up to that date.
 - Chat with no model: the groundwork for general answers. A dictionary, about 14,000 short encyclopedia entries and country facts ship offline (4.6 MB), and equations, fractions, averages, shapes, interest, calculus and 22 maths lessons are worked out by code with their steps.
 - Sums and dates: "what day was 25 december" answers the one that has been, not next year's, and "days between 1 jan and 1 mar" reads its two days together (59 days; it said 306, from next January back to last March).

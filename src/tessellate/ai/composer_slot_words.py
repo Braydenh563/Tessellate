@@ -7,7 +7,7 @@ import re
 #: The words whose "'s" is "is"; after any other word it is a possessive.
 _IS_SHORT = re.compile(r"\b(what|when|where|who|how|why|long|it|that|there|here)'s ")
 #: Said before the thing, never part of its name ("for bake lasagne").
-_LEAD = re.compile(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+|$))+")
+_LEAD = re.compile(r"^(?:(?:about|cook|bake|make|roast|heat|set|keep|leave)(?:\s+for\b)?(?:\s+|$))+")
 #: The question's own closing verb: "a date for the car tax", not "for the car tax due".
 _TAIL = re.compile(r"\s+(?:(?:run|runs) out|due|expires?|starts?|ends?|happens?|arrives?)$")
 _OWNER = re.compile(r"\b[\w-]+'s\b")

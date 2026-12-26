@@ -523,11 +523,25 @@ def asked_parts(question: str) -> list[str]:
     text = " ".join((question or "").split())
     if not text or _SHAPE_RULES[0][1].search(text) or toolwords.asks(text):
         return [text]
-    pieces = _pieces(text)
+    pieces = _with_examples(_pieces(text))
     #: Each piece opens with an ask of its own: "date distance and time" after "what runs have I done?" says how to answer it.
     if len(pieces) < 2 or not all(_OPENS_ASK.match(p) and _own_ask(p) for p in pieces):
         return [text]
     return pieces
+
+
+_ONLY_EXAMPLES = re.compile(r"^(?:give|show|tell) me (?:some |a few |an? |\w+ )?examples?\W*$", re.I)
+
+
+def _with_examples(pieces: list[str]) -> list[str]:
+    """"what is a verb and give me 3 examples" is one ask: the examples are of the thing before."""
+    out: list[str] = []
+    for piece in pieces:
+        if out and _ONLY_EXAMPLES.match(piece):
+            out[-1] = f"{out[-1]} and {piece}"
+        else:
+            out.append(piece)
+    return out
 
 
 def _pieces(text: str) -> list[str]:

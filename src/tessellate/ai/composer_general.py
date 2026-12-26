@@ -8,6 +8,7 @@ the presses that get the rest. Nothing here reads the notes: `api/chat_service_a
 from __future__ import annotations
 
 import datetime
+import functools
 import re
 from dataclasses import dataclass, field, replace
 
@@ -54,7 +55,7 @@ _BACK = re.compile(
     r"^(?:and |so |ok |but )?(?:what|who|how|why|when|where|which|tell me|explain|is|are|was|did|does|do)\b[^,]*"
     r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers)\s*(?:\?|$|about|again|more|mean|work|too|all)", re.I)
 #: A writing request or a feeling names "my boss" or "my presentation" with no note in mind.
-_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me)\b", re.I)
+_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell))\b", re.I)
 
 
 def of_the_notebook(request: Request) -> bool:
@@ -126,13 +127,19 @@ def _reworded(request: Request, today: datetime.date) -> General | None:
     return General(made, "reword") if made else None
 
 
-_ASKS_A_DRAFT = re.compile(r"^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$", re.I)
+_ASKS_A_DRAFT = re.compile(r"^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$", re.I)
+
+
+#: "what should i get my mum for christmas": a note of present ideas for them is the better answer.
+_PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give) (?:my |our )?(?P<who>[\w' ]{2,30}?) for \w+", re.I)
 
 
 def _drafted(request: Request, today: datetime.date) -> General | None:
     if not request.act and not _ASKS_A_DRAFT.search(request.low):
         return None
     made = composer_draft.draft(request, today)
+    if made and (theirs := _PRESENT.match(request.low)):
+        return General(made, "advice", f"{theirs['who']} gift", loose=True)
     return General(made, "draft") if made else None
 
 
@@ -165,9 +172,17 @@ def _sides(request: Request, today: datetime.date) -> General | None:
     return replace(made, kind="sides", loose=True) if made else None
 
 
+def _good_one(request: Request, today: datetime.date) -> General | None:
+    """"what is a good gift for a 12 year old" asks for ideas, as "give me gift ideas" does."""
+    if not re.search(r"\b(?:good|best|nice|great|cool|cute|popular|some)\b", request.low):
+        return None
+    several = functools.partial(re.sub, r"\b(?:a|an) ((?:good|nice|great|cool) )?(gift|present|name|caption|slogan)\b", r"\1\2 ideas", flags=re.I)
+    return _drafted(replace(request, act="write", raw=several(request.raw), text=several(request.text), low=several(request.low), object=several(request.object)), today)
+
+
 _ORDER = {
     "solve": (_worked, _taught, _advised), "write": (_drafted, _advised, _worked, _taught), "rewrite": (_reworded, _worked, _drafted), "compare": (_advised, _worked, _sides),
-    "advise": (_worked, _advised, _taught, _drafted), "define": (_taught, _worked), "teach": (_worked, _taught, _advised), "what": (_worked, _advised, _taught),
+    "advise": (_worked, _advised, _taught, _drafted), "define": (_taught, _worked), "teach": (_worked, _taught, _advised), "what": (_worked, _advised, _taught, _good_one),
     "": (_worked, _reworded, _drafted, _advised, _taught),
 }
 
@@ -193,7 +208,7 @@ def parts(question: str) -> list[str]:
     """The separate requests in one message; one when it asks one thing."""
     if len(question) > 400 or ":" in question or "\n" in question.strip():
         return [question]
-    found = [p.strip(" ,.;") for p in _JOIN.split(question) if p and p.strip(" ,.;")]
+    found = [p.strip(" ,.;") for p in _JOIN.split(_EXAMPLES.sub("", question.rstrip(" ?.!"))) if p and p.strip(" ,.;")]
     return found if 1 < len(found) < 5 and all(len(p.split()) > 1 or re.search(r"\d", p) for p in found) else [question]
 
 
@@ -246,11 +261,9 @@ def _summed(part: str) -> General | None:
 
 
 def _social(part: str, seed: str) -> General | None:
-    from tessellate.ai import composer_smalltalk
+    from tessellate.ai import composer_jokebook
 
-    if not re.search(r"\bjoke\b", part, re.I):
-        return None
-    return General(composer_smalltalk.social(part, seed=seed), "social")
+    return General(composer_jokebook.pick(seed), "social") if re.search(r"\bjoke\b", part, re.I) else None
 
 
 def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[str, str]:
@@ -333,6 +346,29 @@ def vague(request: Request) -> General | None:
     return None
 
 
+#: "my sink is blocked, what do i do", "i have an interview tomorrow what should i say": a plight, then the asking.
+_PLIGHT = re.compile(
+    r"^(?P<what>(?:my|the|our|i|i've|ive|i'm|im|there's|there is|we) .{4,90}?)[\s,.;:!-]+(?:and |so |but )?(?:i (?:don'?t|dont) know what to do|what (?:do|should|can|could) i (?:do|say|try|ask|wear|bring)(?: (?:about it|now|first))?"
+    r"|(?:any|got any|give me (?:some|any)) (?:tips|advice|ideas|suggestions)|how (?:do|can|should) i (?:fix|stop|solve|sort|deal with|handle|prepare)(?: (?:it|this|that|for it|with it))?|help(?: me)?|(?:please )?advise)$", re.I)
+
+
+def _plight(request: Request, today: datetime.date) -> General | None:
+    """The written card for what is wrong, whoever's sink it is; None when no card is about it."""
+    found = _PLIGHT.match(request.low.strip(" ?.!"))
+    return _advised(read(f"how to deal with {found['what']}", request.seed), today) if found else None
+
+
+#: What people take a chat for. It is none of them, and says so.
+_OTHER_AI = re.compile(r"^(?:so |wait )?(?:are|r) (?:you|u) (?:really |actually |just |basically |like )*(?P<who>chat ?gpt|gpt(?:-?\d)?|openai|claude|gemini|bard|copilot|siri|alexa|cortana|google(?: assistant)?|grok|llama|mistral|deepseek|bing)\b[\s?!.]*$", re.I)
+
+
+def _which_ai(request: Request) -> General | None:
+    if not _OTHER_AI.match(request.low):
+        return None
+    first = choose(request, ("No, I'm Atlas, the assistant built into this app.", "No. I'm Atlas, and I'm part of this app."), "who")
+    return General(f"{first} With no model connected I put answers together by rule, from your notes and the reference built in, and nothing you type leaves this computer.", "maths", asks=["What can you do"])
+
+
 #: Subjects worth telling someone who asked for anything.
 _LESSONS = ("Why is the sky blue", "How do volcanoes form", "What is a black hole", "How do vaccines work", "What is compound interest", "Why do we dream", "How do rainbows form", "What is photosynthesis")
 
@@ -370,6 +406,8 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
         return made
     if (made := composer_story_sums.answer(request)) is not None:  # "I earn 25 an hour" holds every figure it needs
         return General(made, "maths")
+    if (made := _which_ai(request) or _plight(request, today)) is not None:
+        return made
     if of_the_notebook(request):
         return None
     if (made := cannot(request)) is not None:
@@ -426,7 +464,8 @@ def about_the_app(question: str) -> tuple[dict, str] | None:
 def subject_words(general: General) -> list[list[str]]:
     """The words a note about it would hold: one list for each side of a comparison."""
     said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made)$", "", general.subject.lower()).strip(" ?.!")
-    sides = re.split(r",? (?:and|or|vs\.?|versus|with|to|from) |, ", said) if general.kind == "sides" else [said]
+    weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"
+    sides = [weighed[1]] if weighed else re.split(r",? (?:and|or|vs\.?|versus|with|to|from) |, ", said) if general.kind == "sides" else [said]
     return [words for side in sides if (words := composer_known.plain(side).split())]
 
 
