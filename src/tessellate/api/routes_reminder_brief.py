@@ -32,7 +32,7 @@ def reminder_briefs(session: Session = Depends(get_session)) -> dict[int, dict]:
     rows, _ = reminder_repo.page(session, limit=BRIEFED, offset=0, include_done=False)
     rows = [r for r in rows if _notice(session, r) is None]
     #: Everybody any of them names, found in one reading of all the words, before each is read by itself.
-    anywhere = _holding("\n".join(r.text for r in rows).casefold(), entities_repo.unmerged(session)) if rows else []
+    anywhere = _holding("\n".join(r.text for r in rows).casefold(), entities_repo.sayable(session)) if rows else []
     named = {r.id: _named_in(r.text, anywhere) for r in rows} if anywhere else {}
     naming = entities_repo.notes_naming_each(session, {e.id for found in named.values() for e in found})
     counted = {r.id: _counted(r, named.get(r.id, []), naming) for r in rows}
@@ -64,7 +64,7 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
         return {"names": [], "notes": []}
     from tessellate.repo import entities as entities_repo
 
-    named = _named_in(reminder.text, entities_repo.unmerged(session))
+    named = _named_in(reminder.text, entities_repo.sayable(session))
     found = entities_repo.newest_notes_naming(
         session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
     )

@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec
-from tessellate.entry import people_names
+from tessellate.entry import contact_people, people_names
 from tessellate.repo import Conflict, Invalid, NotFound, contacts, other_names
 from tessellate.repo.contacts import DETAIL_KINDS
 
@@ -31,7 +31,7 @@ def find(session: Session, ref) -> dict:  # noqa: ANN001
         raise ToolError(f"I found no contact called “{ref}”")
     if len(rows) > 1:
         raise ToolError(f"{len(rows)} contacts match “{ref}”: " + "; ".join(r["name"] for r in rows[:5]))
-    if rows[0]["is_private"]:
+    if contact_people.left_out(session)(contacts.get(session, rows[0]["id"])):
         raise ToolError(f"“{rows[0]['name']}” is private, so Chat leaves it alone")
     return rows[0]
 

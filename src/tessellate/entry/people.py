@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import by_address, private_space, wiki_names
+from tessellate.entry import by_address, name_matching, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -231,6 +231,9 @@ def listing(session: Session, limit: int) -> dict:
 
 def _entities_in(directory: Directory, text: str | None) -> dict[int, Person]:
     return {p.entity: p for _, _, p in directory.spans(text or "") if p.entity}
+
+
+name_matching.KNOWN, name_matching.MEANT = known, _entities_in
 
 
 def sync(session: Session, entry: Entry, before: str = "") -> None:

@@ -226,14 +226,12 @@ def _clear_dangling_similar() -> None:
 
 
 def join_contacts_to_notes() -> int:
-    """Match the contacts no note is a mention of yet to the notes that say their name: the ones made before a contact
-    was matched as it is made, and any a job was stopped for. How many mentions it made."""
-    from tessellate.core import deps
+    """Match the people kept by hand to the notes that say their name and are no mention of them yet: the contacts made
+    before a contact was matched as it is made, and any a job was stopped for. Nothing new costs no reading, and Stop
+    is honoured between chunks. How many mentions it made."""
     from tessellate.entry import name_matching
 
-    with deps.get_db().session() as session:
-        waiting = name_matching.unmatched_contacts(session)
-    return name_matching.match_all(waiting)
+    return name_matching.match_missed(lambda: stop_requested("maintenance"))
 
 
 def _join_contacts() -> None:
@@ -260,6 +258,10 @@ def _maintenance() -> None:
                 return
             run.say(f"{names[done]}.")
             step()
+            if step is _join_contacts and stop_requested("maintenance"):
+                run.cancel(f"stopped after {done} of {len(MAINTENANCE_STEPS)} steps")
+                run.say("Stopped part way through the last step; the next run finishes it.")
+                return
             done += 1
             run.step(done)
         run.result = "bin cleared of expired notes, edit history tidied, stale near-duplicate marks cleared, contacts joined to their notes"

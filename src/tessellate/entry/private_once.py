@@ -16,7 +16,7 @@ from tessellate.core import vault
 
 _log = logging.getLogger(__name__)
 #: Its own name: a notebook the earlier, narrower pass marked ("private_copies") still gets this one.
-MARK = ("backfilled", "private_sealed_4")
+MARK = ("backfilled", "private_sealed_5")
 _SAME_MOMENT = timedelta(seconds=1)
 
 

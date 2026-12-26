@@ -40,7 +40,7 @@ from tessellate.core.database import (
 )
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
-from tessellate.entry import private_space
+from tessellate.entry import names_let_go, private_space
 from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
@@ -151,15 +151,40 @@ def _match(session: Session, contact: Contact, entity: Entity) -> None:
         other_names.match_soon(session, entity)
 
 
+def _name_settled(session: Session, contact: Contact, name: str) -> None:
+    """A contact pointing at nobody has come to `name`, or gone from it: who else has it is matched by it only while
+    they alone do."""
+    if contact.entity_id is not None or other_names.is_sealed(session, contact):
+        return
+    session.flush()
+    entity = said.holder(session, name)
+    if entity is not None:
+        let_go_of_matches(session, entity, contact, unsaid_only=True)
+        other_names.match_soon(session, entity)
+
+
+def _leave_own(session: Session, contact: Contact) -> None:
+    """The contact is to be the record of somebody else, or of nobody: the person it made goes if nothing else uses it."""
+    made = session.get(Entity, contact.made_entity_id) if contact.made_entity_id is not None else None
+    if made is not None and made.id == contact.entity_id:
+        let_go_of_matches(session, made, contact)
+        contact.entity_id = None
+        names_let_go.let_go(session, [made.id])
+    contact.entity_id = contact.made_entity_id = None
+
+
 def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
     """Point the contact at the entity asked for."""
-    contact.made_entity_id = None
     entity = said.survivor(session, session.get(Entity, entity_id))
     if entity is None:
         raise NotFound("That name could not be found.")
     held = for_entity_ids(session, [entity.id])
     if held and held.get(entity.id) not in (None, contact.id):
         raise Conflict("That name already has a contact.")
+    if contact.entity_id == entity.id:
+        contact.made_entity_id = None
+    else:
+        _leave_own(session, contact)
     contact.entity_id = entity.id
     if entity.kind is None:
         entity.kind = "person"
@@ -171,8 +196,7 @@ def _relink(session: Session, contact: Contact, entity_id: int | None) -> None:
     if entity_id is not None:
         _link_to(session, contact, int(entity_id))
         return
-    contact.entity_id = None
-    contact.made_entity_id = None
+    _leave_own(session, contact)
 
 
 def link_by_name(session: Session, contact: Contact) -> None:
@@ -189,13 +213,21 @@ def link_by_name(session: Session, contact: Contact) -> None:
         session.flush()
         contact.entity_id = contact.made_entity_id = made.id
         _match(session, contact, made)
+        return
+    _name_settled(session, contact, contact.name)
 
 
 def relink_own_entity(session: Session, contact: Contact) -> None:
-    """Readable again: the person sealing took back is linked (or made) once more."""
+    """Readable again: the person sealing took back is linked (or made) once more, and the notes are matched to them."""
+    if other_names.is_sealed(session, contact):
+        return
     if contact.entity_id is None and contact.made_entity_id is not None:
         contact.made_entity_id = None
         link_by_name(session, contact)
+    elif contact.entity_id is not None:
+        entity = said.survivor(session, session.get(Entity, contact.entity_id))
+        if entity is not None:
+            _match(session, contact, entity)
 
 
 private_space.RELINK_CONTACT = relink_own_entity
@@ -529,14 +561,17 @@ def update(session: Session, contact: Contact, changes: dict) -> Contact:
 
 def keep_names(session: Session, contact: Contact, old: str) -> None:
     """After a rename the notes' person answers to both names (never written for a private contact)."""
+    #: One that pointed at nobody had a name somebody else has: that stays theirs alone.
+    theirs = contact.entity_id is None and said.holder(session, old) is not None
     if contact.entity_id is None:
+        _name_settled(session, contact, old)
         link_by_name(session, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
     if entity is None:
         return
     held = {entity.name.casefold(), *(str(a).casefold() for a in entity.aliases or [])}
     #: The new name stays another person's where the notes already gave it to one.
-    new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or said.holder(session, name) is None)]
+    new = [name for name in (old, contact.name) if name.casefold() not in held and ((name == old and not theirs) or said.holder(session, name) is None)]
     if new:
         entity.aliases = [*(entity.aliases or []), *new]
         _match(session, contact, entity)
@@ -565,8 +600,8 @@ def set_private(session: Session, contact: Contact, private: bool) -> Contact:
         else:
             unseal_row(item)
     if not private:
-        other_names.unseal(session, contact)
         relink_own_entity(session, contact)
+        other_names.unseal(session, contact)
     contact.updated_at = _now()
     session.flush()
     _log(session, "edited", contact, "private" if private else "ordinary")
@@ -581,6 +616,7 @@ def delete(session: Session, contact: Contact, unmade: bool = False) -> None:
     contact.deleted_at = _now()
     _log(session, "deleted", contact)
     session.flush()
+    _name_settled(session, contact, contact.name)
 
 
 def restore(session: Session, contact: Contact) -> None:
@@ -592,6 +628,8 @@ def restore(session: Session, contact: Contact) -> None:
     contact.deleted_at = None
     _log(session, "restored", contact)
     session.flush()
+    relink_own_entity(session, contact)  # what went from its person while it was in the bin
+    _name_settled(session, contact, contact.name)
 
 
 content.CONTACTS.own_restore = restore

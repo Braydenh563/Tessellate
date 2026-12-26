@@ -78,13 +78,15 @@ def test_undoing_a_contact_made_by_mistake_leaves_no_person(client, session):
     assert session.query(Entity).count() == 0 and session.query(EntityMention).count() == 0
 
 
-def test_a_contact_made_private_is_matched_to_no_more_notes(client, session, unlocked_vault):
-    note = _note(client, "Tom Bright rang")
+def test_a_contact_made_private_is_in_no_note(client, session, unlocked_vault):
+    _note(client, "Tom Bright rang")
     tom = _contact(client, "Tom Bright")
     _ok(client.post(f"/contacts/{tom['id']}/privacy", json={"private": True}))
     _note(client, "Tom Bright rang again")
     session.expire_all()
-    assert {m.entry_id for m in session.query(EntityMention)} == {note}, "the person the open note names stays, as a merge's guard needs"
+    #: Its name is not left in the plain table, as before contacts were matched. One given other names by hand stays
+    #: while an open note says them (`test_a_person_with_a_private_contact_is_not_merged_in_the_open`).
+    assert session.query(EntityMention).count() == 0 and session.query(Entity).count() == 0
 
 
 def test_housekeeping_joins_the_contacts_from_before(client, session):

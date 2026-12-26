@@ -10,14 +10,16 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.core import birthday
+from tessellate.entry import contact_people
 from tessellate.entry import people_names as said
 from tessellate.repo import contacts, other_names
 
 
 def _open(session: Session):
     """Each contact whose words may leave its own page, with its details and fields."""
+    hidden = contact_people.left_out(session)
     for contact, _entity in contacts.everyone(session):
-        if contact.is_private or contacts.row(contact)["locked"]:
+        if hidden(contact) or contacts.row(contact)["locked"]:
             continue
         yield contact, other_names.plain_details(contact), contacts._json_list(contact.fields)
 

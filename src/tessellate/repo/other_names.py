@@ -28,9 +28,9 @@ from tessellate.ai.entities import MERGE_ACTION, merge_entities
 from tessellate.core import database
 from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention, Entry, like_escape
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import contact_people, names_let_go, said_names
 from tessellate.entry import people_names as said
-from tessellate.entry import said_names
-from tessellate.entry.name_matching import match_all, mention
+from tessellate.entry.name_matching import let_go_of_matches, match_all, mention
 from tessellate.repo import Conflict, Invalid, NotFound
 
 logger = logging.getLogger("tessellate.other_names")
@@ -41,6 +41,7 @@ _TO_MATCH = "other_names_to_match"
 SEALED_KIND = "also_called"
 MAX_NAMES = 20
 LOCKED = "Unlock the app first: the encryption key isn't loaded."
+SHUT = "Open your private spaces first: this name belongs to one of their contacts."
 NOT_THEIRS = "That isn't one of their other names."
 
 
@@ -185,7 +186,7 @@ def _notes_count(session: Session, entity: Entity) -> int:
 
 def _bare(session: Session, entity: Entity, name: str) -> bool:
     """A name the notes gave and nobody has said more about: it can only be the same person or a stranger."""
-    return not entity.aliases and said.folded(entity.name) == said.folded(name) and entity.kind in (None, "person") and contact_of(session, entity) is None
+    return not entity.aliases and said.folded(entity.name) == said.folded(name) and entity.kind in (None, "person") and contact_of(session, entity) is None and entity.id not in contact_people.hidden(session)
 
 
 def _left_over(session: Session, entity: Entity) -> bool:
@@ -329,6 +330,7 @@ def add(session: Session, name: str, *, entity: Entity | None = None, contact: C
     contact = contact or (contact_of(session, entity) if entity is not None else None)
     if contact is not None and is_sealed(session, contact):
         return _add_sealed(session, contact, name, anyway)
+    _refuse_shut(session, entity, contact)
     entity = entity or _own_entity(session, contact)
     if _known(name, contact.name if contact is not None else entity.name, said.names_of(entity)[1:]):
         return _result(said.names_of(entity)[1:], None, entity)
@@ -339,6 +341,13 @@ def add(session: Session, name: str, *, entity: Entity | None = None, contact: C
     _give(session, entity, name, gone=gone)
     undo_id = _keep_undo(session, "add", entity, name, {})
     return _result(said.names_of(entity)[1:], undo_id, entity)
+
+
+def _refuse_shut(session: Session, entity: Entity | None, contact: Contact | None) -> None:
+    """A locked space's contact is in no read here, so its person looks like nobody's: a name given now would be
+    written in the open beside the sealed ones."""
+    if entity is not None and contact is None and entity.id in contact_people.hidden(session):
+        raise Conflict(SHUT)
 
 
 def _add_sealed(session: Session, contact: Contact, name: str, anyway: bool) -> dict:
@@ -395,6 +404,8 @@ def replace(session: Session, entity: Entity, names: list[str]) -> None:
     """The whole list at once (`PATCH /entities/{id}`): what is new is added and what is gone taken back. A new name
     of somebody whose contact is private goes to its sealed row; one kept there is only removed by `remove`."""
     contact = contact_of(session, entity)
+    if names:
+        _refuse_shut(session, entity, contact)
     sealed = contact is not None and is_sealed(session, contact)
     want = {said.folded(n): n for n in _once(said.clean(n) for n in names) if n and said.folded(n) != said.folded(entity.name)}
     for alias in list(entity.aliases or []):
@@ -423,6 +434,7 @@ def undo(session: Session, undo_id: int) -> dict:
     contact = contact_of(session, entity)
     if contact is not None and is_sealed(session, contact):
         raise Conflict("Their contact is private now, so this change can't be undone here.")
+    _refuse_shut(session, entity, contact)
     if state["op"] == "add":
         if has:
             state.update(_take(session, entity, name))
@@ -447,28 +459,46 @@ def _forget_log(session: Session, entity_id: int) -> None:
     session.execute(
         update(AuditLog)
         .where(AuditLog.action.in_((ACTION, MERGE_ACTION)), AuditLog.entity_type == "entity", AuditLog.entity_id == entity_id)
-        .values(detail="a private contact", payload=None)
+        .values(detail=names_let_go.SEALED_LINE, payload=None)
         .execution_options(synchronize_session="fetch")
     )
 
 
-def _only_theirs(session: Session, contact: Contact, entity: Entity) -> bool:
-    """Whether the entity is nothing but this contact's name, so sealing may take it from the plain table: made by
-    this contact, untouched since (same name, still a person, nothing merged either way), named by no note and held
-    by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
-    if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(contact.name):
+def _only_theirs(session: Session, contact: Contact, entity: Entity, names: list[str]) -> bool:
+    """Whether the person is nothing but this contact's name, so sealing may take it from the plain table: made by
+    this contact, untouched since (its name, or the one it had before a rename, `names` then holding the new one; still
+    a person, nothing merged either way) and held by no other contact in any space. Anything else is somebody's work,
+    or was there before: it stays."""
+    if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person"):
+        return False
+    if said.folded(contact.name) not in {said.folded(entity.name), *(said.folded(name) for name in names)}:
         return False
     if merged_into(session, [entity.id]).keys() - {entity.id}:
         return False
-    if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == entity.id).limit(1)) is not None:
-        return False
-    with database.impersonate_workspace(session, ""):
-        return session.scalar(select(Contact.id).where(Contact.entity_id == entity.id, Contact.id != contact.id).limit(1)) is None
+    return all(person != entity.id or i == contact.id or binned for i, person, _, binned, _ in contact_people.pointing(session))
+
+
+def _drop_person(session: Session, contact: Contact, entity: Entity, names: list[str]) -> None:
+    """Take the sealed contact's own person out of the plain table, with the mentions only its name had matched. One
+    given other names by hand stays while an open note says their main name, and goes with the last (`names_let_go`)."""
+    person, main = entity.id, entity.name
+    given = any(said.folded(name) != said.folded(contact.name) for name in names)
+    let_go_of_matches(session, entity, contact, binned_only=given)
+    if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == person).limit(1)) is not None:
+        return
+    if said.folded(main) != said.folded(contact.name):  # renamed since: the old name is in this row alone
+        _set_sealed(contact, _once([main, *sealed_names(contact)]))
+    for other, held, *_ in contact_people.pointing(session):
+        if held == person:
+            names_let_go.unlink(session, other, person)
+    session.flush()
+    session.delete(entity)
+    session.flush()
 
 
 def seal(session: Session, contact: Contact) -> None:
-    """The contact is about to be sealed: its other names leave the entity for its own row, and an entity made only
-    to hold them goes. Call it while the row is still readable."""
+    """The contact is about to be sealed: its other names leave the entity for its own row, and a person only it
+    made goes, with the notes matched to them. Call it while the row is still readable."""
     entity = said.survivor(session, session.get(Entity, contact.entity_id)) if contact.entity_id is not None else None
     if entity is None:
         return
@@ -476,12 +506,11 @@ def seal(session: Session, contact: Contact) -> None:
     for name in names:
         _take(session, entity, name)
     if names:
-        _set_sealed(contact, [*sealed_names(contact), *names])
+        _set_sealed(contact, _once([*sealed_names(contact), *names]))
     _forget_log(session, entity.id)
-    if _only_theirs(session, contact, entity):
-        contact.entity_id = None
-        session.flush()
-        session.delete(entity)
+    session.flush()
+    if _only_theirs(session, contact, entity, names):
+        _drop_person(session, contact, entity, names)
     session.flush()
 
 
@@ -504,6 +533,7 @@ def refuse_sealed_merge(session: Session, *entities: Entity) -> None:
         contact = contact_of(session, entity)
         if contact is not None and is_sealed(session, contact):
             raise Conflict("Their contact is private, so its other names stay sealed. Make it ordinary to merge.")
+        _refuse_shut(session, entity, contact)
 
 
 # ---- the match, once kept ----------------------------------------------------------------------------------------

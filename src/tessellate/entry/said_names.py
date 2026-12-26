@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entity, Entry, like_escape
 from tessellate.entry import people_names
+from tessellate.entry.contact_people import open_notes
 
 #: Short forms that do not open as the name does.
 _SHORT_FOR = {
@@ -120,7 +121,7 @@ def offered(session: Session, entity: Entity | None, known: Iterable[str], taken
     #: By their words, not their mention rows: with no model a name nobody has added to has none yet.
     saying = or_(*(Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in filter(None, (*names, first))))
     rows = session.execute(
-        select(Entry.id, Entry.content).where(saying, Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.archived_at.is_(None))
+        select(Entry.id, Entry.content).where(saying, open_notes(session), Entry.is_deleted.is_(False), Entry.archived_at.is_(None))
         .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
     have, out = {people_names.folded(n) for n in (*names, *known)}, []

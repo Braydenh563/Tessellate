@@ -1,28 +1,48 @@
 """A name read out of notes goes when nothing uses it any more (L-general-3000).
 
 The entity table is not sealed and nothing lists a name no note says, so one left behind by a note made private, or
-deleted for good, was only readable in the file. It stays while a note, a contact in any space, another name merged
-into it or the person's own work on it (a name, a kind, a merge: each is a row in the log) still uses it."""
+deleted for good, was only readable in the file. It stays while a note, an open contact in any space, another name
+merged into it or the person's own work on it (a name, a kind, a merge: each is a row in the log) still uses it.
+A sealed contact keeps nobody once their last note goes: its own row says the name, and a plain copy beside it is what
+sealing is against."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session, aliased
 
 from tessellate.core import database
 from tessellate.core.database import Contact, Entity, EntityMention
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import contact_people
 
 #: The log's row for a name or a kind set by hand; it says neither.
 EDITED = "entity_edited"
+#: What a line about a sealed contact's names is cut down to: it is no work of anybody's any more.
+SEALED_LINE = "a private contact"
 _CHUNK = 500
 
 
 def named_in(session: Session, entry_ids: Iterable[int]) -> set[int]:
     """The names these notes say, to be asked for before their mentions go."""
     return set(session.scalars(select(EntityMention.entity_id).where(EntityMention.entry_id.in_(list(entry_ids)))))
+
+
+def unlink(session: Session, contact_id: int, person: int) -> None:
+    """The contact has no person now, and keeps the number it had so that it can be given one again."""
+    held = session.identity_map.get(session.identity_key(Contact, contact_id))
+    if held is not None:
+        held.entity_id, held.made_entity_id = None, person
+        return
+    table = Contact.__table__  # sealed columns and a locked space's rows are left as they are
+    session.execute(update(table).where(table.c.id == contact_id).values(entity_id=None, made_entity_id=person))
+
+
+def _kept(pointing: list[tuple[int, int, bool, bool, bool]], sweep: bool) -> set[int]:
+    """The people a contact keeps. A sweep takes only what is provably the app's: a sealed contact's person, if it made them."""
+    return {person for _, person, sealed, binned, made in pointing if (not sealed and not binned) or (sweep and sealed and not made)}
 
 
 def let_go(session: Session, entity_ids: Iterable[int] | None = None) -> int:
@@ -33,16 +53,24 @@ def let_go(session: Session, entity_ids: Iterable[int] | None = None) -> int:
         Entity.merged_into.is_(None),
         ~select(EntityMention.id).where(EntityMention.entity_id == Entity.id).exists(),
         ~select(folded.id).where(folded.merged_into == Entity.id).exists(),
-        ~select(AuditLog.id).where(AuditLog.entity_type == "entity", AuditLog.entity_id == Entity.id).exists(),
+        ~select(AuditLog.id)
+        .where(AuditLog.entity_type == "entity", AuditLog.entity_id == Entity.id, func.coalesce(AuditLog.detail, "") != SEALED_LINE)
+        .exists(),
     )
     with database.impersonate_workspace(session, ""):  # a contact in any space
-        kept = set(session.scalars(select(Contact.entity_id).where(Contact.entity_id.is_not(None))))
+        pointing = contact_people.pointing(session)
+        kept = _kept(pointing, sweep=entity_ids is None)
         if entity_ids is None:
             rows = list(session.scalars(unused))
         else:
             ids = sorted(entity_ids)
             rows = [row for at in range(0, len(ids), _CHUNK) for row in session.scalars(unused.where(Entity.id.in_(ids[at : at + _CHUNK])))]
         gone = [row.id for row in rows if row.id not in kept and not row.aliases]
+        lost = set(gone)
+        for contact_id, person, *_ in pointing:
+            if person in lost:  # its number may be another name's one day; `made_entity_id` says there was one, to relink
+                unlink(session, contact_id, person)
         for at in range(0, len(gone), _CHUNK):
             session.execute(delete(Entity).where(Entity.id.in_(gone[at : at + _CHUNK])).execution_options(synchronize_session="fetch"))
+    session.flush()
     return len(gone)

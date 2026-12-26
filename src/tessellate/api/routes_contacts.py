@@ -196,9 +196,8 @@ def import_vcf(file: UploadFile = File(...), skip: str = Form(default="", max_le
             continue
         card = row["card"]
         if row["status"] == "new":
-            contact = contacts.create(session, **card)
-            people.adopt(session, contact)
-            made.append(contact.id)
+            #: No `people.adopt` each: the one match this commit starts reads the notes' `@` mentions for all of them.
+            made.append(contacts.create(session, **card).id)
         else:
             held = address_book.before(session, row["contact_id"], row["adds"])
             contacts.update(session, contacts.get(session, row["contact_id"]), row["adds"])

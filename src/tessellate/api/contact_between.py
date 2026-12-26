@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises
 from tessellate.ai.promises_read import MINE, THEIRS, who_key
 from tessellate.api import routes_entities
+from tessellate.entry import contact_people
 from tessellate.entry import people_names as said
 from tessellate.repo import contacts, other_names
 from tessellate.repo import entities as entities_repo
@@ -102,8 +103,9 @@ def _in_common(session: Session, page: dict) -> list[dict]:
     if not mine:
         return []
     who: dict[tuple[str, str], list[dict]] = {}
+    hidden = contact_people.left_out(session)
     for other, _entity in contacts.everyone(session):
-        if other.id == page["id"] or other.is_private:
+        if other.id == page["id"] or hidden(other):
             continue
         for key in mine.keys() & _shares(*contacts.kept_lists(other)).keys():
             who.setdefault(key, []).append({"id": other.id, "name": other.name})
@@ -166,7 +168,8 @@ class _Group:
 
 def _people(session: Session) -> list[_Person]:
     """Every contact that may be drawn: private ones are left out whether or not the key is loaded."""
-    found = [(c, e) for c, e in contacts.everyone(session) if not c.is_private]
+    hidden = contact_people.left_out(session)
+    found = [(c, e) for c, e in contacts.everyone(session) if not hidden(c)]
     others = other_names.of_contacts(session, [c for c, _ in found])
     return [
         _Person(c, e, _shares(*contacts.kept_lists(c)), [c.name, *([e.name] if e is not None else []), *others.get(c.id, [])])

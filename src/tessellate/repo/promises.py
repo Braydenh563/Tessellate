@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock
 from tessellate.core.database import WRITTEN_MODELS, Contact, Entity, Entry, PromiseMark, writes
-from tessellate.entry import people_names
+from tessellate.entry import contact_people, people_names
 
 
 def _readable(space: str | None) -> list:
@@ -63,9 +63,9 @@ def note(session: Session, entry_id: int) -> Entry | None:
 
 
 def people(session: Session) -> list[str]:
-    """Every person this notebook has a name for: its contacts (a private one is sealed, and left out) and the people
+    """Every person this notebook has a name for: its contacts (a private one, or a private space's outside it, is left out) and the people
     its notes name, with their other names."""
-    names = list(session.scalars(select(Contact.name).where(Contact.is_private.is_(False))))
+    names = list(session.scalars(select(Contact.name).where(contact_people.shown_contacts(session))))
     for name, aliases in session.execute(
         select(Entity.name, Entity.aliases).where(Entity.kind == "person", Entity.merged_into.is_(None))
     ):

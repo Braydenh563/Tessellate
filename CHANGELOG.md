@@ -11,6 +11,9 @@ below). Versioning is `0.x` while the app stabilises.
   reminder's note link no longer lose the tails of their letters.
 - Contacts: with no model, notes that say a contact's name are joined to it, the ones already written included, so the note's
   Connections names them and a reminder to call them brings those notes. A first name your notes use alone is offered as another name.
+- Contacts: making one private, or moving it into a private space, takes its name off the notes it was joined to and leaves no readable copy; made ordinary,
+  it is joined again. A private space's contact is outside it in no birthday, export, map or reminder. Importing 500 contacts takes about 3 seconds, not 14.
+- Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes or is renamed.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.

@@ -8,6 +8,8 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entity, EntityMention, Entry, EntryDate
+from tessellate.entry import contact_people
+from tessellate.entry.contact_people import open_notes
 
 #: A note naming more people than this says nothing about any one pair (the graph's co-mention lines, a contact's links).
 COMENTION_NOTE_CAP = 12
@@ -92,6 +94,12 @@ def unmerged(session: Session) -> list[Entity]:
     return list(session.scalars(select(Entity).where(Entity.merged_into.is_(None))))
 
 
+def sayable(session: Session) -> list[Entity]:
+    """`unmerged`, less the people whose contact is private: a brief names nobody it would not list."""
+    hidden = contact_people.hidden(session)
+    return [entity for entity in unmerged(session) if entity.id not in hidden]
+
+
 def name_of(session: Session, entity_id: int) -> str:
     return session.scalar(select(Entity.name).where(Entity.id == entity_id)) or ""
 
@@ -107,13 +115,14 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
 
 
 def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[int, str]]:
-    """`{entity id: {note id: its space}}` over the visible notes that name each, for a list that counts them."""
+    """`{entity id: {note id: its space}}` over the open notes that name each, for a list that counts them. An
+    archived note is in no count (L-general-526)."""
     out: dict[int, dict[int, str]] = {}
     if entity_ids:
         rows = session.execute(
             select(EntityMention.entity_id, Entry.id, Entry.workspace_id)
             .join(Entry, Entry.id == EntityMention.entry_id)
-            .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+            .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.archived_at.is_(None), open_notes(session))
         )
         for entity_id, note_id, space in rows:
             out.setdefault(entity_id, {})[note_id] = space
@@ -135,7 +144,8 @@ def newest_notes_naming(
         Entry.id.in_(named),
         Entry.workspace_id == workspace_id,
         Entry.is_deleted.is_(False),
-        Entry.is_private.is_(False),
+        Entry.archived_at.is_(None),
+        open_notes(session),
     )
     if skip is not None:
         query = query.where(Entry.id != skip)

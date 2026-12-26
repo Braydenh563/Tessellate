@@ -208,7 +208,7 @@ MID_LATE_TOPICS.extend(
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
                 "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
-                "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
+                "## Privacy and search\n- Make private seals it and its name with your password. No private or binned note is listed on a contact.\n"
                 "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"
                 "- Delete removes the contact and its log (with Undo); the notes stay.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
