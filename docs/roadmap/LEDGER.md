@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 27 | 0 | 0 | 23 | 27 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
-| general | 0 | 53 | 9 | 0 | 21 | 62 |
-| all | 0 | 134 | 19 | 1 | 107 | 153 |
+| general | 0 | 53 | 8 | 0 | 21 | 61 |
+| all | 0 | 134 | 18 | 1 | 107 | 152 |
 
 ## Dispatch
 
@@ -196,7 +196,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6700** `general` open, M: A note's date chip leaves out the date ahead: 'due December 2027' beside 'today', and one day said twice as 'Jun, Jun 9'. From free roam 2026-12-26. Evidence: Two made-up notes at 1440: 'Boiler serviced today by Dan. ... Next service due December 2027.' shows only 'Mentions Dec 26'; 'come back in six months. Next check-up is 9 June' shows 'Mentions Jun, Jun 9'. ai/recognise.py date_mentions, the card's date chip
 - [ ] **L-general-6701** `general` open, M: The suggested category of a note about a person is read from what they like, not from the person. From free roam 2026-12-26. Evidence: 'Priya's birthday is 3 February. Likes ceramics and anything with ginger.' is offered 'New: Art & Cooking' with no model
 - [ ] **L-general-8512** `general` open, M: Importing the same document twice says it is already here and offers to open it (warn, do not block). From roam-sonnet4 2026-12-26. Evidence: routes_documents.py import_document: importing butts.md twice made documents 2 and 3, identical, nothing said
-- [ ] **L-general-8504** `general` partly, M: A calendar series from a zone whose clocks change on other days than yours comes in once; a reminder that keeps its zone would repeat it. From roam review 2026-12-26. Evidence: core/ics_series.py 2026-12-26 (w-small4): built and tested (6134bef88: `reminders.repeat_zone`, migration e8b3c5a1f7d4). Left: see it in the running app (list chip, the edit form's Repeat, duplicate), test the migration upgrade, decide the Google link for an offset or custom zone (it carries no repeat).
 - [ ] **L-general-8505** `general` partly, L: Rooms: a page that gathers everything about one thing, built on the entity page. Built 2026-12-26: the page, what is new, tick off with Undo, any name can have one, private notes left out, about 100 ms on 5,000 notes. Left: a blind tester's try, and the way in from Find (L-general-8506). From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B C05
 - [ ] **L-general-8506** `general` open, M: One Find box where the notebook ranks above commands. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P03
 - [ ] **L-general-8507** `general` open, M: Still open: every loose end in one list. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A loops
