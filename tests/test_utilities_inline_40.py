@@ -16,6 +16,7 @@ import pytest
 
 import tests._seed_r9_1109 as sd
 from tests._app_js import frontend_text
+from tests._clock import SUITE_NOW, pin_clock
 from tests._consent import confirmed
 
 #: Each phrase with a piece its answer must hold (dates are read on the fixed clock).
@@ -39,7 +40,10 @@ def test_the_set_is_forty():
 
 
 @pytest.mark.parametrize("phrase", list(PHRASES))
-def test_each_phrase_is_answered_through_the_one_module(ai_client, phrase):
+def test_each_phrase_is_answered_through_the_one_module(ai_client, monkeypatch, phrase):
+    #: On the real clock "what day is 25 december" turned to next year's (a Saturday) the day after Christmas,
+    #: which is the answer the app means: it names "the next one from today".
+    pin_clock(monkeypatch, SUITE_NOW)
     got = ai_client.get("/utilities/work", params={"q": phrase}).json()
     assert "error" not in got, got
     assert PHRASES[phrase] in got["answer"], got
