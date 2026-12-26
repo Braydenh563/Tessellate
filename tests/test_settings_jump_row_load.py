@@ -26,7 +26,7 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
     bundles = {bundle: set(re.findall(r'"/js/([^"]+)"', row)) for bundle, row in rows}
     asks = {b: {n for n, text in source.items() if f'ensureModule("{b}")' in text} for b in bundles}
     #: These wait for the characters bundle whoever asks (`CHARACTER_DEPENDENTS`), so what it makes is there first.
-    after_characters = re.findall(r'"(\w+)"', re.search(r"CHARACTER_DEPENDENTS = \[(.*?)\]", lazy_modules_source()).group(1))
+    after_characters = re.findall(r'"(\w+)"', re.search(r"CHARACTER_DEPENDENTS = \[(.*?)\]", source["lazy-entries.js"]).group(1))
     assert "companionSettings" in after_characters
     early = []
     for bundle, row in rows:
