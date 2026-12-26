@@ -1558,7 +1558,7 @@ function editorHandleInput(textarea, typed = false) {
   }
   if (kind && editorHandleInput.fenceOpens(textarea, typed)) return editorOpenMenu(textarea, "```");
   //: A contact named without "@" (name-offer.js, fetched by the first typing where a link is drawn).
-  if (typed && ["note", "document", "board", "topic", "comment"].includes(kind) && prefs.get("nameOffer", "on") !== "off") {
+  if (typed && editorDrawsLinks(textarea) && prefs.get("nameOffer", "on") !== "off") {
     if (editorHandleInput.offerName) editorHandleInput.offerName(textarea);
     else ensureModule("nameOffer").then((ok) => ok && editorHandleInput.offerName(textarea));
   }

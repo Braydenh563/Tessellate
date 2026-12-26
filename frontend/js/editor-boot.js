@@ -177,6 +177,11 @@ function editorSurfaceFor(box) {
 const drawMentions = (root, text = root.textContent) => /(?:^|[^\w.@/+%\\-])@\w/m.test(text) && mentionLayer(root);
 
 let editorSurfaceModulePending = null;
+//: The boxes whose text is drawn with its links: a surface by its kind, a plain field by `data-mention="links"`.
+//: Only these have "[[@Name]]" written into them and are offered a link; every other box keeps the name as words.
+const EDITOR_LINK_KINDS = new Set(["note", "document", "board", "topic", "comment"]);
+const editorDrawsLinks = (surface) => EDITOR_LINK_KINDS.has(editorSurfaceKind(surface)) || surface?.el?.dataset?.mention === "links";
+
 //: An "@" just typed in any box brings the menu's files; they say whether the box takes a mention (`asSurface.mentions`).
 function editorEnsureSurfaceModule(box) {
   const el = box && box.nodeType === 1 ? box : null;

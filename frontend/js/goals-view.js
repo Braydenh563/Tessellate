@@ -81,7 +81,7 @@
     return kebabMenu(
       [
         { label: "ph:pencil-simple Rename", run: async () => {
-          const title = await promptDialog("Rename it", goal.title, { required: true });
+          const title = await promptDialog("Rename it", goal.title, { required: true, mention: true });
           if (title && title.trim() && title !== goal.title) await change(() => send(`/${goal.id}`, "PATCH", { title }), "rename that");
         } },
         ...(goal.kind === "goal" ? [{ label: "ph:calendar-blank Target day", title: "Pick a day or type one, like next Friday", run: async () => {
@@ -249,7 +249,7 @@
     const id = `goal-step-${goal.id}-${item.id}`;
     const check = listCheck(item.done, `Done: ${item.text}`, (box) => change(() => send(`/${goal.id}/items/${item.id}`, "PATCH", { done: box.checked }), "tick that"), id);
     //: The words edit in place; only the box ticks (L-general-4681, -4682).
-    const text = evidenceSpan("task-title", shownWords(item.text), "button");
+    const text = evidenceSpan("task-title", wikiLinks.words(item.text), "button");
     text.type = "button";
     text.title = "Edit this line";
     text.addEventListener("click", () => renameItem(goal, item, text));
@@ -325,8 +325,6 @@
     }, "add those");
   }
 
-  //: A step's "[[@Ada]]" read as "@Ada"; the field it is changed in keeps the words as written.
-  const shownWords = (text) => String(text).replace(/\[\[(@[^\]|#]*)(?:#\d+)?(?:\|([^\]]*))?\]\]/g, (all, name, alias) => alias || name);
 
   function addLine(goal) {
     const label = goal.kind === "goal" ? "Add a step" : "Add a line";
@@ -362,7 +360,7 @@
     const day = goal.target_date && evidenceSpan(late ? "goal-late" : "", late ? `Was due ${targetWords(goal.target_date)}` : `By ${targetWords(goal.target_date)}`);
     const facts = [total ? `${done} of ${total} done` : "Nothing in it yet", day, goal.term && (goal.term === "someday" ? "Someday" : TERMS.find(([value]) => value === goal.term)[1]), goal.repeat && `Repeats ${goal.repeat}`, goal.done_at && "Finished"].filter(Boolean);
     const bar = total ? [100, percent, `${goal.title}: ${done} of ${total} done`] : null;
-    const head = listHead({ lead: icon, title: shownWords(goal.title), facts, bar, menu: goalMenu(goal) });
+    const head = listHead({ lead: icon, title: wikiLinks.words(goal.title), facts, bar, menu: goalMenu(goal) });
     const list = document.createElement("ul");
     list.className = "goal-items task-items";
     for (const item of goal.items) list.appendChild(itemRow(goal, item));
@@ -437,7 +435,7 @@
 
   async function makeOne(kind) {
     if (kind === "goal") return newGoalDialog();
-    const title = await promptDialog("Name the list", "", { confirmLabel: "Add" });
+    const title = await promptDialog("Name the list", "", { confirmLabel: "Add", mention: true });
     if (!title || !title.trim()) return;
     showKind(kind);
     await change(() => send("", "POST", { title: title.trim(), kind }), `add that ${kind}`);

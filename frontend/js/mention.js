@@ -278,14 +278,10 @@
 
   // ---- the menu ------------------------------------------------------------------------------------------
 
-  //: The boxes whose text is drawn with its links; every other box keeps the name as plain words.
-  const LINKS = new Set(["note", "document", "board", "topic", "comment"]);
-  const linked = (surface) => LINKS.has(editorSurfaceKind(surface));
-
   function personText(surface, person) {
     const written = book.dir.written(person);
     const plain = `@${mentionKey(person.name)}`;
-    if (linked(surface)) return written;
+    if (editorDrawsLinks(surface)) return written;
     const [hit] = book.dir.spans(plain);
     return hit?.person === person && hit.end === plain.length ? plain : written;
   }
@@ -329,7 +325,7 @@
   /** Make the contact while the person goes on writing: the mention is there at once, the name goes to the book,
       and the toast has the rest (details, or taking it all back). */
   async function makeMentioned(surface, { name, joins }) {
-    const text = linked(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
+    const text = editorDrawsLinks(surface) ? `[[@${mentionKey(name)}]]` : `@${mentionKey(name)}`;
     const at = putMention(surface, text);
     const post = () => apiJson("/contacts", { method: "POST", body: JSON.stringify({ name, ...(joins ? { entity_id: joins.entity } : {}) }) });
     let made;

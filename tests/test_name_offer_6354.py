@@ -137,3 +137,17 @@ def test_a_board_keeps_its_box_open_while_the_offer_has_the_keyboard():
     """Source text: a blur handler, driven in the app (CLAUDE.md 5): without it Tab ended the edit and Enter did nothing."""
     hold = (ROOT / "frontend/js/whiteboard-undo.js").read_text(encoding="utf-8").split("function wbHoldEdit", 1)[1][:900]
     assert hold.count(".name-offer") == 1 and hold.count("closest?.(holds)") == 2
+
+
+def test_one_list_of_the_boxes_that_draw_links():
+    """Source text: which field is offered a link is markup and one set, pressed in the app (CLAUDE.md 5)."""
+    js = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "frontend/js").glob("*.js"))
+    assert js.count('["note", "document", "board", "topic", "comment"]') == 1
+    assert 'input.dataset.mention = "links"' in (ROOT / "frontend/js/documents-comments.js").read_text(encoding="utf-8")
+
+
+def test_a_goal_and_a_list_are_named_with_the_at_menu_and_read_by_the_one_reader():
+    """Source text: the menu is opened in a browser; the fields only have to ask for it."""
+    goals = (ROOT / "frontend/js/goals-view.js").read_text(encoding="utf-8")
+    assert goals.count("mention: true") == 2 and "shownWords" not in goals and "wikiLinks.words(goal.title)" in goals
+    assert 'id="goal-new-name" data-mention' in (ROOT / "frontend/index.html").read_text(encoding="utf-8")
