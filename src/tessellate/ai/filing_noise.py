@@ -105,8 +105,24 @@ def without_places(text: str) -> str:
 def without_senses(text: str) -> str:
     """`text` with words said in another sense taken out: the verb "book", the "a night" of a price, "run" that is not
     exercise, the verb "shares", the quote that is a price, the self assessment that is tax, the stocks of a loop, the triage of tickets and a place named like a subject (L-general-1001; audit 2026-12-22). None of them says what the note is about."""
-    text = _QUOTE_PRICE.sub(" ", _WORK_SENSE.sub(" ", _SELF_ASSESSMENT.sub("tax return", text)))
-    return _PRICE_NIGHT.sub(r"\1", _BOOK_VERB.sub(" ", _without_shared(_RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", without_places(text))))))
+    #: Each rule below runs only where a word it cannot match without is there: `GET /entries` read the reasons of a
+    #: page of notes through all nine, about a third of its cold second on 2,000 notes (L-general-5706).
+    said = text.casefold()
+    if "self" in said:
+        text = _SELF_ASSESSMENT.sub("tax return", text)
+    if "stock" in said or "triage" in said:
+        text = _WORK_SENSE.sub(" ", text)
+    if "quote" in said:
+        text = _QUOTE_PRICE.sub(" ", text)
+    if "is" in said or "ing" in said:
+        text = without_places(text)
+    if "run" in said or "ran" in said:
+        text = _RUN_VERB.sub(" ", _RUN_BY.sub(r"\1", text))
+    if "share" in said or "stock" in said:
+        text = _without_shared(text)
+    if "book" in said:
+        text = _BOOK_VERB.sub(" ", text)
+    return _PRICE_NIGHT.sub(r"\1", text) if "night" in said else text
 
 
 @functools.lru_cache(maxsize=65536)  # pure; a long note repeats a few thousand words (L-general-2066)
