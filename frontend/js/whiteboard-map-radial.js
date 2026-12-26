@@ -777,7 +777,9 @@ async function wbMapPinOnDrag(d, origin = null) {
   wbRenderMapEdges({ only: moved, plusesOnly: true });
 }
 
-const WB_MAP_BOUNDARY_PAD = 12;
+//: Room for what hangs off a topic's edge too (its resize grip, a folded branch's
+//: count): at 12 both lay across the box (L-mindmap-8502).
+const WB_MAP_BOUNDARY_PAD = 20;
 
 const WB_MAP_BRACE_GAP = 10;
 

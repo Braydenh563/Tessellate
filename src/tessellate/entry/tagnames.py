@@ -149,3 +149,14 @@ def families(lists: Iterable[Iterable[str]]) -> dict[str, int]:
             held |= {tag, *above}
         totals.update(held)
     return {name: totals[name] for name in parents}
+
+
+def without_tags(line: str) -> str:
+    """A line's words with its hashtags put away, for a title made from it: the tags it starts or ends with go, and
+    one inside the sentence keeps its word. Nothing but tags stays as their words."""
+    words = line.split()
+    tags = [word.startswith("#") and bool(inline_tags(word)) for word in words]
+    if not any(tags):
+        return line
+    plain = [i for i, tag in enumerate(tags) if not tag] or [0, len(words) - 1]
+    return " ".join(word[1:] if tag else word for word, tag in list(zip(words, tags, strict=True))[plain[0] : plain[-1] + 1])

@@ -461,10 +461,14 @@
     //: What one pick writes, as a patch of the topic's data or of the theme.
     patch(node, field, value) {
       const plain = { [field]: value, ...(field === "edge_line" ? { edge_dashed: null } : {}) };
+      //: A new shape is only a new shape: a line whose style nobody chose is
+      //: tapered as a curve and even as an elbow, so its style is written down.
+      if (field === "edge_style") plain.edge_line = this.now(node).edge_line;
       if (this.target(node) !== "branch") return plain;
-      const words = { ...wbMapLineWords(node.data?.branch_line), [field]: value };
+      const words = { ...wbMapLineWords(node.data?.branch_line), ...plain };
+      delete words.edge_dashed;
       //: The topic's own word on this would hide the branch's from its first line.
-      return { ...plain, [field]: null, branch_line: Object.values(words).join(" ") };
+      return { ...Object.fromEntries(Object.keys(plain).map((key) => [key, null])), branch_line: Object.values(words).join(" ") };
     },
     async pick(field, value) {
       this.end();
@@ -530,24 +534,31 @@
       }
       document.getElementById("wb-map-line-reset")?.addEventListener("click", () => this.reset());
     },
-    //: The drawings show what is drawn now, whoever said it.
+    //: What is drawn now for the reach, whoever said it: the topic's own line
+    //: as it stands, else (the centre, the whole map) what a new line would be.
+    now(node) {
+      const target = this.target(node);
+      if (target !== "map" && node.parent_id != null) {
+        return {
+          edge_line: wbMapRibbonD.line(node), edge_style: wbMapEdgeStyle(node),
+          edge_width: wbMapThemedData(node).edge_width || "normal", edge_arrow: wbMapEdgeHasArrow(node) ? "on" : "off",
+        };
+      }
+      const look = { ...wbMapTheme(), ...(target === "branch" ? wbMapLineWords(node.data?.branch_line) : {}) };
+      const shape = look.edge_style || WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve";
+      const line = look.edge_line || (look.edge_dashed ? "dashed" : shape === "curve" ? "tapered" : "even");
+      const bare = look.edge_line || line === "tapered";
+      return { edge_line: line, edge_style: shape, edge_width: look.edge_width || "normal", edge_arrow: look.edge_arrow || (bare ? "off" : "on") };
+    },
     sync(node) {
       const target = this.target(node);
-      const themed = target === "map" ? { data: {} } : node;
       for (const button of document.querySelectorAll("[data-line-for]")) {
         const on = button.dataset.lineFor === target;
         button.classList.toggle("active", on);
         button.setAttribute("aria-pressed", on ? "true" : "false");
         if (button.dataset.lineFor === "line") button.hidden = node.parent_id == null;
       }
-      const look = target === "map" || node.parent_id == null
-        ? { ...wbMapTheme(), ...(target === "branch" ? wbMapLineWords(node.data?.branch_line) : {}) } : wbMapThemedData(themed);
-      const shape = look.edge_style || (node.parent_id == null ? WB_MAP_LAYOUT_EDGE[wbMapLayout()] || "curve" : wbMapEdgeStyle(themed.id ? themed : node));
-      const line = target !== "map" && node.parent_id != null ? wbMapRibbonD.line(node)
-        : look.edge_line || (look.edge_dashed ? "dashed" : shape === "curve" ? "tapered" : "even");
-      const arrow = look.edge_arrow || (target !== "map" && node.parent_id != null ? (wbMapEdgeHasArrow(node) ? "on" : "off")
-        : look.edge_line || line === "tapered" ? "off" : "on");
-      const now = { edge_line: line, edge_style: shape, edge_width: look.edge_width || "normal", edge_arrow: arrow };
+      const now = this.now(node);
       const was = wbMapStripSyncing;
       wbMapStripSyncing = true;
       for (const [id, field] of Object.entries(this.fields)) {
@@ -560,7 +571,9 @@
       const held = target === "map" ? wbMapTheme() : node.data || {};
       const reset = document.getElementById("wb-map-line-reset");
       const said = [...Object.values(this.fields), "edge_dashed", ...(target === "branch" ? ["branch_line"] : [])].some((field) => held[field]);
-      if (reset) reset.parentElement.hidden = !said;
+      if (!reset) return;
+      reset.parentElement.classList.toggle("hidden", !said);
+      reset.lastElementChild.textContent = { line: "Reset this line", branch: "Reset its branch", map: "Reset the whole map" }[target];
     },
   };
 
@@ -708,10 +721,10 @@
       wbSyncMapFill(node);
       for (const draw of WB_MAP_CHOICE_REDRAWS) draw();
       //: The centre has no line of its own, so its menu is for its branch and the
-      //: whole map, without the rows about one line's label.
+      //: whole map. The label rows are about a label, so they come with one.
       const parented = node.parent_id != null;
       for (const id of ["wb-map-label-size", "wb-map-label-color", "wb-map-label-bold", "wb-map-label-chip"]) {
-        document.getElementById(id)?.closest(".wb-menu-row")?.classList.toggle("hidden", !parented);
+        document.getElementById(id)?.closest(".wb-menu-row")?.classList.toggle("hidden", !(parented && data.edge_label));
       }
       wbMapLines.sync(node);
       if (parented) {

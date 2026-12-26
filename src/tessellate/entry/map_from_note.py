@@ -10,6 +10,7 @@ from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.entry.tagnames import without_tags
 from tessellate.repo import whiteboard as whiteboard_repo
 
 
@@ -113,7 +114,8 @@ def note_outline(content: str) -> tuple[str, list[dict]]:
     if not title:
         title = _topic_text(paragraphs[0]) if paragraphs else ""
         roots = [r for r in roots if r["text"] != title]
-    return title, roots
+    #: A title says what the map is about; the note keeps its tags (L-mindmap-8450).
+    return without_tags(title), roots
 
 
 def map_from_note_entry(db: Session, entry: Entry, name: str = "") -> tuple[Entry, int]:

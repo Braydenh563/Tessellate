@@ -5118,6 +5118,15 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   gap: 2px;
 }
 
+/* Which lines a pick is for, and the way back: the row's whole width, no name column. */
+.wb-map-strip-menu .wb-map-line-for > :first-child {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+}
+.wb-map-strip-menu #wb-map-line-reset {
+  justify-self: start;
+}
+
 .wb-map-strip-menu .wb-menu-row.has-map-pick-grid {
   align-items: start;
   row-gap: var(--space-2);

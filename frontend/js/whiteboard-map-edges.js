@@ -507,7 +507,7 @@
       group.setAttribute("class", "wb-map-edges");
       group.setAttribute("aria-hidden", "true");
       zoomGroup.insertBefore(group, zoomGroup.firstChild);
-      //: A line's grips are built the first time it is pointed at or focused
+      //: A line's grips are built the first time it is pointed at
       //: (`wbMapEdgeElement.grips`): one listener each on the group, not three
       //: per line. `pointerover` is dispatched before the hover style is
       //: worked out, so the grips are there when `:hover` first matches them.
@@ -523,7 +523,10 @@
       };
       group.addEventListener("pointerover", grips);
       group.addEventListener("pointermove", grips);
-      group.addEventListener("focusin", grips);
+      //: **No focus listener here** (L-mindmap-8502): Chromium lets the keyboard
+      //: focus any SVG element that listens for focus, so the group of lines was
+      //: a Tab stop of its own, and its focus ring a box round the lines that
+      //: cut across the outermost topics. Nothing in it can take the focus.
     }
     const index = wbMapIndex();
     const colors = wbMapNodeColors(index);

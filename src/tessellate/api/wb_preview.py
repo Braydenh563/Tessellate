@@ -210,6 +210,43 @@ def _board_palette(theme: dict) -> list[str]:
     return MAP_BRANCH_PALETTES.get(map_look_names(theme)[1], MAP_BRANCH_PALETTE)
 
 
+#: What a map's or a topic's own line can say, and the words a branch says it in (`WB_MAP_LINE_WORDS`).
+LINE_FIELDS = ("edge_line", "edge_style", "edge_width", "edge_dashed")
+LINE_STYLES = ("tapered", "even", "dotted", "dashed", "double", "hand")
+LINE_SHAPES = ("curve", "elbow", "straight")
+#: The layouts that draw something other than a curve (`WB_MAP_LAYOUT_EDGE`).
+LAYOUT_SHAPES = {"logic-right": "elbow", "tree-table": "elbow", "fishbone": "straight"}
+
+
+def _said_line(data: dict) -> dict:
+    """What one topic, or the map's theme, says about its line: `{"line", "shape"}`, only what it says."""
+    said = {"line": data.get("edge_line") or ("dashed" if data.get("edge_dashed") else None), "shape": data.get("edge_style")}
+    return {key: word for key, word in said.items() if word}
+
+
+def _line_looks(parents: dict[int, int | None], topics: dict, theme: dict, layout: str) -> dict[int, tuple[int, str]]:
+    """Each topic's line as `(steps out, style)`: 1 for a main branch, 2 for the next, 3 for the twigs. A line's own
+    choice wins over its branch's, the nearest branch over one further in, and any of them over the map's."""
+    looks: dict[int, tuple[int, str]] = {}
+    children = _branch_children(parents)
+    top = {"shape": LAYOUT_SHAPES.get(layout, "curve"), **_said_line(theme)}
+    pending = [(root, 0, top) for root in children.get(None, [])]
+    while pending:
+        topic, step, above = pending.pop()
+        if topic in looks:
+            continue
+        data = topics.get(topic) or {}
+        words = str(data.get("branch_line") or "").split()
+        said = {**above}
+        for word in words:
+            if word in LINE_STYLES or word in LINE_SHAPES:
+                said["line" if word in LINE_STYLES else "shape"] = word
+        own = {**said, **_said_line(data)}
+        looks[topic] = (min(3, step), own.get("line") or ("tapered" if own["shape"] == "curve" else "even"))
+        pending.extend((child, step + 1, said) for child in children.get(topic, []))
+    return looks
+
+
 def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
     """`(name, colours, rainbow, calm)`: how this board's thumbnail is drawn.
 
@@ -223,6 +260,9 @@ def _preview_look(entry: Entry | None) -> tuple[str, list[str], bool, bool]:
         hierarchy = palette = "classic"
     calm = hierarchy == "calm"
     name = f"calm-{palette}" if calm else palette
+    if _board_settings(entry)[0] == "map":
+        #: The map's own line is in the picture too, and `taper` retires those drawn while every line was one width.
+        name = "-".join([name, "taper", *(f"{field}:{theme[field]}" for field in LINE_FIELDS if theme.get(field))])
     return name, MAP_BRANCH_PALETTES.get(palette, MAP_BRANCH_PALETTE), bool(theme.get("rainbow")), calm
 
 
@@ -891,11 +931,12 @@ def _edge_segments(parent: dict, child: dict, raw: tuple, raw_child: tuple, rib:
 
 
 def _preview_edges(
-    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple], ribbed: set
+    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple], ribbed: set, lines: dict
 ) -> list[dict]:
     """The lines from each kept child to its kept parent: one, or a fishbone rib's segments (`ribbed` names the
     parents that draw ribs). An edge takes the *child's* colour, which is what the canvas does: a branch is one
-    colour from where it leaves the trunk all the way out."""
+    colour from where it leaves the trunk all the way out. `step` and `line` are how thick and in which style
+    (`_line_looks`), so the picture thins from trunk to twig as the map does."""
     edges: list[dict] = []
     if not parent_of:
         return edges
@@ -910,6 +951,8 @@ def _preview_edges(
                 edge = dict(zip(("x1", "y1", "x2", "y2"), (round(v, 4) for v in ends), strict=True))
                 if child.get("color"):
                     edge["color"] = child["color"]
+                if child_id in lines:
+                    edge["step"], edge["line"] = lines[child_id]
                 edges.append(edge)
     return edges
 
@@ -954,7 +997,10 @@ def _board_preview(
     # canvas is colour-coded by branch. The rule is Coggle's and the canvas
     # already implements it; see `_map_branch_colors`.
     ribbed: set = set()
+    lines: dict = {}
     if tree_parents:
+        entry = whiteboard_repo.entry(db, board_id) if board_id else None
+        lines = _line_looks(tree_parents, topics, _board_theme(entry), _board_settings(entry)[1])
         branch_colors = _map_branch_colors(tree_parents, own_colors, palette, rainbow)
         rows = [
             (
@@ -985,7 +1031,7 @@ def _board_preview(
     # kept whole), so nothing about the items changes.
     kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
-    return items, _preview_edges(parent_of, owners, kept, items, rows, ribbed), _preview_aspect(rows, kept)
+    return items, _preview_edges(parent_of, owners, kept, items, rows, ribbed, lines), _preview_aspect(rows, kept)
 
 
 #: How many boards' thumbnails are remembered at once. The Library lists every

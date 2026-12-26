@@ -4170,6 +4170,12 @@ rect.board-minimap-card,
 .board-minimap-edge-accent {
   stroke: var(--accent);
 }
+.board-minimap-ribbon {
+  opacity: 0.65;
+}
+.board-minimap-ribbon-accent {
+  fill: var(--accent);
+}
 /* Strokes, as a stroke. Drawn rather than filled because a sketch is a line,
    and a filled rectangle here would claim it was a card.
    **Geometry only: no `stroke` and no `stroke-width`** (INBOX 164). Both arrive
