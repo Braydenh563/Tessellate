@@ -725,6 +725,9 @@ def _startup_maintenance() -> None:
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
+            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            ("_read_notes_for_filing", "Read your notes for filing"),
+            ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
         run.plan([words for _, words in steps])
         for index, (step, words) in enumerate(steps):
@@ -736,6 +739,27 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _maintenance_stopped() -> bool:
+    from tessellate.core import jobs, passes
+
+    return jobs.stop_requested() or passes.stop_requested("maintenance")
+
+
+def _read_notes_for_filing() -> None:
+    """So the first note saved is not the one that waits for it (`ai/lexical_filing.warm`)."""
+    from tessellate.ai import lexical_filing
+
+    with deps.get_db().session() as session:
+        lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_contacts_to_notes() -> None:
+    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+    from tessellate.core import passes
+
+    passes.join_contacts_to_notes(_maintenance_stopped)
 
 
 def _rewrite_old_pages() -> None:
@@ -1047,6 +1071,11 @@ def _start_services() -> Path:
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
         _warm_reads_again()
+    #: Before the tidy warm-up, whose duplicate scan takes a minute in a big notebook: a first save waits for whatever
+    #: of the filing read is left, and contacts from before wait to be joined. With no lock screen, housekeeping does both.
+    if afterunlock.armed():
+        afterunlock.defer("filing-read", _read_notes_for_filing)
+        afterunlock.defer("contact-join", _join_contacts_to_notes)
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
@@ -1638,6 +1667,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # started multi-worker: `python -m tessellate` hands uvicorn an app object
     # rather than an import string, and uvicorn cannot fork that.
     deps.refuse_multiple_workers()
+    #: Each registers its after-grant step on import, and an unlock can beat the lazy routes that would import it.
+    from tessellate.core import sealed_rekey  # noqa: F401
+    from tessellate.entry import manager_private, private_once, private_tags  # noqa: F401
+
     ledger_path = _start_services()
 
     # **Nothing stopped background work when the app quit, and that was the

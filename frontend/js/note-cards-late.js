@@ -74,6 +74,22 @@ async function binNoteWithUndo(entry) {
 function noteIsMeeting(entry) {
   return entry.tags.includes("meeting") || /^meeting$/i.test(entry.properties?.type?.[0] || "");
 }
+//: The numbered lines of a note, for its steps chip and Follow along (follow-along.js); its checklist when it has none
+//: and `tasks` asks. A clipped row carries the server's counts of the whole text (`step_count`, entry_out.py).
+noteIsMeeting.steps = (entry, tasks = true) => {
+  const count = (re) => {
+    let [fenced, found] = [false, 0];
+    for (const line of stripFrontmatter(entry.content || "").split("\n")) {
+      if (/^[ \t]*(?:```|~~~)/.test(line)) fenced = !fenced;
+      else if (!fenced && re.test(line)) found++;
+    }
+    return found;
+  };
+  const steps = entry.step_count ?? count(/^ ?\d{1,3}[.)][ \t]+\S/);
+  if (steps > 1 || !tasks) return steps;
+  const ticks = entry.tasks_open == null ? count({ test: (line) => /^ ?[-*+]/.test(line) && mdList.task(line)?.[2] }) : entry.tasks_open + entry.tasks_done;
+  return ticks > 1 ? ticks : 0;
+};
 
 //: A deduced link reason's confidence as a word, not a percentage (ledger
 //: 943): a percentage claimed a precision the guess does not have. Used
@@ -732,3 +748,11 @@ function fitNoteMetas(metas) {
     meta.classList.remove("is-measuring");
   }
 }
+
+//: **What a reminder about a note says**, the one way: the note's words, never its
+//: Markdown ("# Sourdough logLoaf 6"), and nothing of a private note's (a
+//: reminder's text is stored unencrypted).
+noteNamePlain.followUp = (entry) => {
+  if (entry.is_private) return "Follow up: private note";
+  return `Follow up: ${noteNamePlain(entry.title || entry.content, 60) || "a note"}`;
+};

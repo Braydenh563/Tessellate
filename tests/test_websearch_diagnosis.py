@@ -154,7 +154,6 @@ def test_a_bot_wall_is_named_rather_than_dumped_as_a_status(monkeypatch):
     url: https://162.159.142.170:443/…'. The IP-literal is our pinning, not
     something the user typed, and the 403 is the site's bot protection: the
     message should say that instead of leaving both to be puzzled over."""
-    import requests
 
     def refuse(url):
         response = requests.Response()

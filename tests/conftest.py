@@ -798,7 +798,6 @@ def _release_fastapi_callable_caches():
     to recompute). Found by `cache_clear` rather than by name so a FastAPI
     release that renames or adds one of them is still covered."""
     yield
-    import sys
 
     models = sys.modules.get("fastapi.dependencies.models")
     if models is not None:

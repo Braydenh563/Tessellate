@@ -413,8 +413,6 @@ def test_the_handoff_holds_the_boot_splash_plain():
 
 def test_the_splash_hides_the_console_only_when_settings_says_so():
     """`-WindowStyle Hidden` on a program that shares the console hides that console: "Show the console" came back hidden (Windows, 2026-12-26)."""
-    import re
-
     bat = (REPO / "start.bat").read_text(encoding="utf-8")
     line = next(row for row in bat.splitlines() if "splash.ps1\" start" in row)
     assert "-WindowStyle" not in line and "!MM_HIDE_CONSOLE!" in line

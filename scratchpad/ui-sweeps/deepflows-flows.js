@@ -1239,7 +1239,8 @@ flows.find = async (env) => {
   await env.overflow('find open');
   env.at('search');
   await env.page.keyboard.type('Alpha project');
-  const row = await until(env, () => ([...document.querySelectorAll('#finder-results *')].find((e) => e.offsetParent && e.children.length === 0 && /Alpha project/.test(e.textContent)) ? true : null), null, 10000);
+  //: The title's own words, each marked where it matched, so no one element inside it holds them all.
+  const row = await until(env, () => ([...document.querySelectorAll('#finder-results .finder-row-title')].find((e) => e.offsetParent && /Alpha project/.test(e.textContent)) ? true : null), null, 10000);
   if (!row) throw new Error('searching for a note by its title shows no row for it');
   await env.overflow('find results');
   env.at('open a result');

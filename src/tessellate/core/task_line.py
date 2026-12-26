@@ -16,6 +16,8 @@ BULLET = r"(?:[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)"
 OPEN = r" "
 DONE = r"[xX]"
 EITHER = r"[ xX]"
+#: The box alone, for a pattern that takes a list's marks off a line to quote it.
+BOX = rf"\[{EITHER}\]"
 _AFTER = r"(?=[ \t\r]|$)"
 
 
@@ -34,7 +36,7 @@ TASK = re.compile(head(), re.M)
 OPEN_TASK = re.compile(head(OPEN), re.M)
 DONE_TASK = re.compile(head(DONE), re.M)
 #: A box a line still carries, to strip before its words are said; more forgiving than a reader.
-LEAD = re.compile(rf"^\s*(?:{BULLET})?\s*\[[ xX]\]\s*")
+LEAD = re.compile(rf"^\s*(?:{BULLET})?\s*{BOX}\s*")
 #: Indent, list marker (with its space), mark and words, for a line that is rewritten in place.
 PARTS = re.compile(rf"^([ \t]*)({BULLET}[ \t]+)\[({EITHER})\]{_AFTER}[ \t]*(.*)$")
 

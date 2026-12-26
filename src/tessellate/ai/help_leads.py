@@ -70,6 +70,7 @@ TOPIC_LEADS: dict[str, str] = {
     "extract-notes": "Break a long block of pasted text into several linked notes.",
     "voice": "Dictate notes, record meetings and lectures, and hear answers read aloud.",
     "record-thought": "Say a note out loud and have it written down and filed.",
+    "follow-along": "Cook, repair or pack from a note with its steps one at a time in large type.",
     "live-captions": "See what the microphone hears written out live, on this computer only.",
     "audio-overview": "Have your notes, or a brief before a meeting, read aloud and saved as a recording.",
     "folder-sync": "Keep two computers level through an encrypted folder, off the home network.",
@@ -140,6 +141,7 @@ TOPIC_LEADS: dict[str, str] = {
     "open-questions": "Find the questions your notes asked in passing and mark them answered or dropped.",
     "screen-driving": "Ask Atlas where something is and it takes you there, in a frame you can stop.",
     "note-tasks": "See every checklist line of your notes as one list, by project, with sub-tasks.",
+    "guesses": "Have the guesses you write down asked about once, after their day.",
     "promises": "See what you owe people and what they owe you, read from the sentences in your notes.",
     "goals-lists": "Track each goal or list as a card with its items and a bar for how far along it is.",
     # Documents and code
@@ -162,6 +164,7 @@ TOPIC_LEADS: dict[str, str] = {
     "document-ai-ask": "Ask the AI a question about a document and keep the answers in a thread beside it.",
     "document-subpages": "Put a document under another one and find it again in the Library's tree.",
     "document-board": "Show a whiteboard or a mind map in a document, live to read or in a panel to edit.",
+    "web-page": "Save notes as one page with a search that anybody can open in a browser.",
     "print-lists": "Put your calendar, tasks or reminders on paper, with the pages shown first.",
     "document-print": "See a document's real pages, choose how they look, then print them or save a PDF.",
     "document-reading": "Tick boxes, fold sections, run code and pick up where you left off in a document.",

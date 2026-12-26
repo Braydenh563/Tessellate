@@ -12,8 +12,9 @@ from tests.test_chat_quiz_route_l283 import NOW, _chat
 
 
 def test_a_total_has_its_thousands_separator():
-    assert composer_amounts._amount(2235) == "2,235"  # noqa: SLF001
-    assert composer_amounts._amount(45) == "45"  # noqa: SLF001
+    assert composer_amounts.money_in()(2235) == "2,235"
+    assert composer_amounts.money_in()(45) == "45"
+    assert composer_amounts.money_in("# Paint\nPrimer £18.50\nBrushes £9.50")(2235) == "£2,235"
 
 
 def test_tied_categories_are_said_together(client, session, monkeypatch):
