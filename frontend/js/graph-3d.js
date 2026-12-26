@@ -10,7 +10,7 @@
   //: Each view's own numbers: `far` how much the back fades, `hold` the angles it may be tipped to, `bend` how far its links
   //: bow (up from the ground, or in towards the middle), `reach` how far behind the middle a note is still named.
   const LOOK = {
-    galaxy: { far: 0.5, reach: 0.9, stars: 900, dust: 2600 },
+    galaxy: { far: 0.5, reach: 0.9, stars: 700, dust: 1900 },
     brain: { far: 0.72, reach: 0.05, bend: -0.55, cloud: 7000 },
     islands: { far: 0.4, reach: 0.9, bend: 0.32, hold: [0.16, 1.4] },
     city: { far: 0.45, reach: 0.9, bend: 0.3, hold: [0.14, 1.4] },
@@ -22,7 +22,9 @@
   const TURN = 0.0055; // radians a pixel dragged
   const GLIDE_MS = 420;
   const HIDDEN = -99999; // a note behind the camera is off the view for everything that reads its place
-  const NAME = { size: 12, high: 18, pad: 5 };
+  const NAME = { size: 12, high: 18, pad: 5, dot: 12 };
+  const FRESH_MS = 7 * 86400000; // a note changed within a week glows wider
+  const SIGNAL_MS = 2600; // how long lights run along the links of a note newly pointed at
   const cams = {}; // where each view was left, for as long as the page is open
   let paint = null; // one painter for the two views; `free` lets it go
   const dark = () => { const ink = d3.rgb(GC.s.gcTokens.ink); return ink.r + ink.g + ink.b > 384; };
@@ -32,7 +34,7 @@
   const boxEl = () => document.getElementById("graph-box");
 
   class Solid {
-    constructor(kind, notes, info) {
+    constructor(kind, notes, info, cam = null) {
       this.kind = kind;
       this.by = prefs.get("graph-orbits", null) === "age" ? "age" : "links";
       const told = notes.map((n) => ({
@@ -44,8 +46,9 @@
       Object.assign(this, kind === "galaxy" ? S.galaxy(told, this.by) : S[kind](told, pairs));
       this.look3d = LOOK[kind];
       this.told = told;
-      this.fresh = !cams[kind];
-      this.cam = cams[kind] ||= { ...S.camera(kind), ox: 0, oy: 0, fit: 3 };
+      this.fresh = !cam && !cams[kind];
+      this.cam = cam || (cams[kind] ||= { ...S.camera(kind), ox: 0, oy: 0, fit: 3 });
+      this.recent = told.map((n) => Date.now() - n.at2 < FRESH_MS);
       this.lit = new Float32Array(notes.length).fill(1);
       this.depth = new Float32Array(notes.length);
       this.names = new Map();
@@ -142,7 +145,11 @@
     solidHull() {
       const pos = this.faces?.pos || [];
       const out = [...this.at];
-      const skip = Math.max(1, Math.ceil(pos.length / 3 / 1500)) * 3;
+      //: Never every third point: that is the same corner of each face, and a round floor would be all middle.
+      let step = Math.max(1, Math.ceil(pos.length / 3 / 1500));
+      if (step % 3 === 0) step += 1;
+      const skip = step * 3;
+      for (const { from } of this.lines || []) out.push(...from);
       for (let i = 0; i < pos.length; i += skip) out.push(pos[i], pos[i + 1], pos[i + 2]);
       return Float32Array.from(out);
     }
@@ -228,7 +235,7 @@
       const lines = edges.filter((e) => this.shows(e.source) && this.shows(e.target)).flatMap((e) => this.line(e, strong, edges.length));
       paint.load({ points, lines: [...this.orbits(ink, night), ...this.rails(ink, night), ...lines], faces: this.ground3d(ink, night) });
       this.ringTold = null;
-      S.tour.settle(this);
+      if (!this.still) S.tour.settle(this);
     }
     shows(node) {
       return node?._i3 !== undefined && GC.gcVisibleAtTime(node, s);
@@ -238,7 +245,7 @@
     way(source, target, many = s.edges.length) {
       const [a, b] = [source, target].map(({ _i3: i }) => this.at.subarray(i * 3, i * 3 + 3));
       const { bend } = this.look3d;
-      const pieces = bend ? (many > 2500 ? 3 : many > 900 ? 5 : 9) : 1;
+      const pieces = bend ? (many > 1200 ? 3 : many > 300 ? 5 : 9) : 1;
       if (pieces === 1) return [a, b];
       const far = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
       const mid = [0, 1, 2].map((k) => (a[k] + b[k]) / 2);
@@ -263,11 +270,11 @@
     tones(ink, night) {
       const page = this.page();
       const accent = parts(GC.s.gcTokens.accent);
-      const water = mix(page, mix(accent, [0.16, 0.5, 0.72], 0.7), night ? 0.34 : 0.3);
+      const water = mix(page, mix(accent, [0.1, 0.55, 0.8], 0.8), night ? 0.34 : 0.42);
       return {
-        [S.TONE.land]: this.kind === "spiral" ? mix(page, ink, 0.16) : mix(page, [0.86, 0.74, 0.52], night ? 0.55 : 0.8),
+        [S.TONE.land]: this.kind === "spiral" ? mix(page, ink, 0.1) : mix(page, [0.86, 0.74, 0.52], night ? 0.55 : 0.8),
         [S.TONE.water]: water,
-        [S.TONE.floor]: this.kind === "ocean" ? mix(page, water, 0.75) : mix(page, ink, night ? 0.1 : 0.14),
+        [S.TONE.floor]: this.kind === "ocean" ? mix(water, [0.86, 0.78, 0.6], night ? 0.22 : 0.65) : mix(page, ink, night ? 0.1 : 0.14),
         [S.TONE.light]: this.kind === "city" ? (night ? [1, 0.88, 0.58] : [1, 0.97, 0.82]) : mix(water, [1, 1, 1], night ? 0.55 : 0.75),
       };
     }
@@ -311,7 +318,7 @@
     sky(ink, night, less) {
       const roll = S.dice(3);
       const { dust, stars } = LOOK.galaxy;
-      const count = Math.round(S.clamp(dust + this.told.length * 4, dust, 7000) * less);
+      const count = Math.round(S.clamp(dust + this.told.length * 2.4, dust, 5200) * less);
       const cloud = S.dust(this.at, this.rings, count);
       const paints = (n, tone, size) => {
         const [rgba, sizes] = [new Float32Array(n * 4), new Float32Array(n)];
@@ -324,9 +331,18 @@
       const soft = mix(ink, parts(GC.s.gcTokens.accent), 0.45);
       const far = S.stars(Math.round(stars * less));
       return [
+        this.haze(night),
         { pos: far, ...paints(far.length / 3, (i, t) => [...mix(ink, soft, t), (night ? 0.35 : 0.14) + t * t * (night ? 0.65 : 0.3)], (t) => 0.03 + 0.07 * t ** 6) },
         { pos: cloud.pos, ...paints(count, (i, t) => [...(cloud.tint[i] >= 0 ? this.inks[cloud.tint[i]] : soft), (night ? 0.3 : 0.26) + 0.4 * t * t], (t) => 0.006 + 0.012 * t ** 3) },
       ];
+    }
+    //: The glow behind the Galaxy's notes, in their own colours: a category's arm is seen before a dot of it is.
+    haze(night) {
+      const n = this.told.length;
+      const many = Math.min(n, 12);
+      const pick = Array.from({ length: many }, (_, k) => Math.floor((k * n) / many));
+      const rgba = Float32Array.from(pick.flatMap((i) => [...this.inks[i], night ? 0.16 : 0.13]));
+      return { pos: Float32Array.from(pick.flatMap((i) => [...this.at.subarray(i * 3, i * 3 + 3)])), rgba, size: new Float32Array(many).fill(0.34) };
     }
     //: The brain's own points, each with a little of the colour of the notes nearest it, so a category's part is seen.
     cloud(ink, night, less) {
@@ -368,6 +384,8 @@
         const seen = eye.see(this.at[i * 3], this.at[i * 3 + 1], this.at[i * 3 + 2], out);
         [node.x, node.y] = seen ? out : [HIDDEN - i * 9, HIDDEN];
         node.r = seen ? S.clamp((this.base[i] * scale) / out[2], 1.8, 30) : 1;
+        //: A building's light is no wider than its roof.
+        if (this.foot && seen) node.r = S.clamp((this.half * 0.62 * eye.focal) / out[2], 1.8, node.r);
         node._grow = 0;
         this.depth[i] = out[2];
       }
@@ -396,7 +414,7 @@
         const node = s.nodes[i];
         const behind = 1 - (node._dim ? 1 : 0.8) * far * smooth(this.depth[i] - this.cam.dist);
         const alpha = (0.16 + 0.84 * this.lit[i]) * (node.type === "unresolved" ? 0.5 : 1) * behind;
-        run.set([node.x, node.y, node.r, ...this.inks[i], alpha, this.lit[i] > 0.5 && node.r > 2.6 ? 1 : 0], k * 8);
+        run.set([node.x, node.y, node.r, ...this.inks[i], alpha, this.lit[i] > 0.5 && node.r > 2.6 && !this.foot ? (this.recent[i] ? 2 : 1) : 0], k * 8);
       });
       return { run, order, easing };
     }
@@ -407,7 +425,29 @@
       if (this.litFor === key) return;
       this.litFor = key;
       const own = id == null ? (line ? [line] : []) : s.edges.filter((e) => (e.source.id === id || e.target.id === id) && this.shows(e.source) && this.shows(e.target));
+      this.lively = id == null || gcStill() ? null : { own: own.slice(0, 40), id, at: performance.now() };
       paint.light(own.flatMap((e) => this.line(e, 0.95, 1)));
+    }
+    //: Lights running out along the links of the note pointed at, twice, and then the view is at rest again.
+    signals(ctx, eye, now) {
+      const { lively } = this;
+      const t = lively ? (now - lively.at) / SIGNAL_MS : 1;
+      if (t >= 1) return false;
+      const out = [0, 0, 0];
+      ctx.fillStyle = GC.s.gcTokens.ink;
+      ctx.globalAlpha = Math.min(1, (1 - t) * 4);
+      for (const { source, target } of lively.own) {
+        const way = this.way(source, target, 1);
+        const run = source.id === lively.id ? (t * 2) % 1 : 1 - ((t * 2) % 1);
+        const k = Math.min(way.length - 2, Math.floor(run * (way.length - 1)));
+        const f = run * (way.length - 1) - k;
+        if (!eye.see(...mix([...way[k]], way[k + 1], f), out)) continue;
+        ctx.beginPath();
+        ctx.arc(out[0], out[1], 2.2, 0, S.TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      return true;
     }
     ground(ctx) {
       const { w, h } = s.dims;
@@ -442,8 +482,9 @@
       s.lightDrawn = true;
       this.take();
       const moving = this.step(started);
-      if (paint?.lost()) this.free();
-      paint ||= S.painter({ plain: S.plain });
+      const deep = Boolean(this.faces);
+      if (paint && (paint.lost() || paint.deep !== deep)) this.free(true);
+      paint ||= S.painter({ plain: S.plain, deep });
       const eye = this.lens();
       this.project(eye);
       this.load(s.edges);
@@ -455,9 +496,10 @@
       ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
       this.ground(ctx);
       const calls = this.paint(ctx, eye, run, hl.hovering || hl.active ? 0.28 : 1);
+      const running = this.signals(ctx, eye, started);
       const marks = this.marks(ctx, hl, order, open);
       const fading = this.said(ctx, eye, hl, order, marks, started);
-      this.end(started, calls, moving || easing || fading);
+      this.end(started, calls, moving || easing || fading || running);
     }
     //: This view's frame is the map's: its zoom at rest, its pointer wired, its words said.
     take() {
@@ -558,7 +600,7 @@
       if (w === undefined) this.widths.set(text, (w = Math.ceil(ctx.measureText(text).width) + NAME.pad * 2));
       return w;
     }
-    plate(ctx, { text, i }, x, y, w, h, alpha) {
+    plate(ctx, { text, i, tint }, x, y, w, h, alpha) {
       const { card, ink } = GC.s.gcTokens;
       ctx.globalAlpha = 0.86 * alpha;
       ctx.fillStyle = card;
@@ -568,7 +610,15 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = ink;
       ctx.font = `${i === undefined ? 500 : 600} ${NAME.size}px ${GC.s.gcTokens.font}`;
-      ctx.fillText(text, x + NAME.pad, y + h / 2 + 0.5);
+      ctx.fillText(text, x + NAME.pad + (tint ? NAME.dot : 0), y + h / 2 + 0.5);
+      if (!tint) return;
+      //: A category's name wears its colour: a dot before it and an edge round it, so it is not taken for a note's.
+      ctx.fillStyle = ctx.strokeStyle = d3.rgb(...tint.map((v) => v * 255)).toString();
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + NAME.pad + 4, y + h / 2, 3.5, 0, S.TAU);
+      ctx.fill();
     }
     //: What an orbit holds, said once on its near side: "12 to 30 links", "Back to 3 Dec 2026".
     captions(ctx, eye) {
@@ -582,7 +632,8 @@
         if (list && !list.some((i) => this.shows(s.nodes[i]))) return [];
         const [x, y, z] = rim ? [Math.sin(this.cam.yaw - 0.75) * rim, at[1], Math.cos(this.cam.yaw - 0.75) * rim] : at;
         if (!text || !eye.see(x, y, z, out) || (this.look3d.reach < 0.5 && out[2] > this.cam.dist + 0.25)) return [];
-        return [{ x: out[0], y: out[1], r: 0, w: this.wide(ctx, text), text }];
+        const tint = list && this.inks[list[0]];
+        return [{ x: out[0], y: out[1], r: 0, w: this.wide(ctx, text) + (tint ? NAME.dot : 0), text, tint }];
       });
     }
     //: The Galaxy's and the Brain's categories, named where their notes are: outside the arm, off the brain's surface.
@@ -666,11 +717,11 @@
       return near;
     }
     //: Lets the graphics memory go: another layout was drawn, or the tab was left. The next frame makes it again.
-    free() {
+    free(moving = false) {
       paint?.free();
       paint = null;
       this.painter = null;
-      this.move = this.spin = null;
+      if (!moving) this.move = this.spin = null;
     }
     leave() {
       this.free();
@@ -776,9 +827,45 @@
     brain: () => "each category has its own part of a brain; drag to turn it.",
     islands: () => "each category is an island; the better linked a note, the higher it stands, and one with no links is adrift.",
     city: () => "each category is a district and each note a building, as tall as it is long; lit windows were changed lately.",
-    spiral: (view) => `time as a stair, one turn a ${view.tree?.solid?.turn || "year"}; notes from the same time of the ${view.tree?.solid?.turn || "year"} stand in line.`,
+    spiral: (view) => `time as a stair, one turn a ${view.tree?.solid?.stair || "year"}; notes from the same time of the ${view.tree?.solid?.stair || "year"} stand in line.`,
     ocean: () => "notes you changed lately float, and those left alone sink.",
   };
   for (const [kind, line] of Object.entries(SAID)) window.gcLayouts[kind] = { layout: layout(kind), line };
   S.Solid = Solid;
+  S.said = SAID;
+
+  //: A small finished picture of this notebook in one scene, for the layout picker (graph-scene-menu.js). It is drawn by
+  //: the scene's own code over copies of the notes; the map's own notes, size and painter are back before it returns.
+  let small = null;
+  S.picture = (kind, w, h) => {
+    if (!s.nodes?.length || !LOOK[kind] || !GC.s.gcTokens) return null;
+    const held = { nodes: s.nodes, edges: s.edges, dims: s.dims, solid: s.solid, paint };
+    const base = held.solid?.base;
+    const copies = new Map(held.nodes.map((n, i) => [n.id, { ...n, r: base?.[i] ?? n.r ?? 5 }]));
+    const edges = held.edges.map((e) => ({ source: copies.get(e.source.id ?? e.source), target: copies.get(e.target.id ?? e.target) })).filter((e) => e.source && e.target);
+    const near = new Map([...s.adj].map(([id, links]) => [id, new Set(links.keys())]));
+    const info = { near, degree: new Map([...near].map(([id, set]) => [id, set.size])) };
+    try {
+      Object.assign(s, { nodes: [...copies.values()], edges, dims: { ...held.dims, w, h } });
+      paint = small ||= S.painter({ plain: S.plain, deep: true });
+      const one = new Solid(kind, s.nodes, info, { ...S.camera(kind), ox: 0, oy: 0, fit: 3 });
+      one.still = true;
+      const room = { left: w * 0.04, top: h * 0.05, right: w * 0.96, bottom: h * 0.95 };
+      const whole = S.fit(one.cam, { w, h, cx: w / 2, cy: h / 2 }, one.outline(), room);
+      Object.assign(one.cam, { dist: whole.dist, fit: whole.dist, ox: whole.cx - w / 2, oy: whole.cy - h / 2 });
+      const canvas = Object.assign(document.createElement("canvas"), { width: w * 2, height: h * 2 });
+      const ctx = canvas.getContext("2d");
+      const eye = one.lens();
+      one.project(eye);
+      one.load(edges);
+      ctx.scale(2, 2);
+      one.ground(ctx);
+      one.paint(ctx, eye, one.notes({ searchOk: () => true, hoverOk: () => true }, 1e6).run, 1);
+      return canvas;
+    } finally {
+      paint = held.paint;
+      Object.assign(s, { nodes: held.nodes, edges: held.edges, dims: held.dims });
+    }
+  };
+  S.pictureDone = () => { small?.free(); small = null; };
 })();

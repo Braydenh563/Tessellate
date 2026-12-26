@@ -105,7 +105,7 @@
         const r = land.land * 0.86 * Math.sqrt((j + (land.dry.length > 1 ? 0.35 : 0)) / Math.max(1, land.dry.length));
         const a = j * GOLDEN + p1;
         const edge = (r / land.land) * shore(a);
-        return { i, x: Math.cos(a) * edge, z: Math.sin(a) * edge, up: 0.55 + 4.2 * Math.sqrt(nodes[i].links / most) * Math.min(1, 0.45 + land.land / 9) };
+        return { i, x: Math.cos(a) * edge, z: Math.sin(a) * edge, up: 0.2 + land.land * 0.62 * Math.sqrt(nodes[i].links / most) };
       });
       //: The ground: at each place the height of the notes round it, down to the water at the shore.
       const height = (x, z) => {
@@ -116,7 +116,7 @@
           weight += w;
         }
         const out = Math.hypot(x, z) / shore(Math.atan2(z, x));
-        return (sum / weight) * clamp((1.02 - out) * 3.2, 0, 1) ** 0.7;
+        return (sum / weight) * clamp((1.02 - out) * 1.7, 0, 1);
       };
       const put = (x, y, z) => [(cx + x) * scale, y * scale, (cz + z) * scale];
       for (const d of dots) at.set(put(d.x, height(d.x, d.z) + 0.16, d.z), d.i * 3);
@@ -216,7 +216,7 @@
       const tall = [...list].sort((a, b) => (nodes[b].words || 0) - (nodes[a].words || 0) || byName(nodes[a].id, nodes[b].id));
       tall.forEach((i, j) => {
         const [x, z] = spots[middle[j]];
-        const h = 0.025 + 0.6 * Math.sqrt((nodes[i].words || 0) / longest);
+        const h = 0.02 + 0.55 * ((nodes[i].words || 0) / longest) ** 0.75;
         at.set([x, h, z], i * 3);
         foot.set([x, 0, z], i * 3);
         tower(mesh, glow, { x, z, h, half, i, windows, lit: Math.exp(-Math.max(0, now - nodes[i].at2) / DAY / LIT_DAYS), roll: dice(idSeed(nodes[i].id)) });
@@ -270,7 +270,7 @@
     if (!nodes.length) return { at, rings: [] };
     const times = nodes.map((n) => n.at);
     const [first, last] = [Math.min(...times), Math.max(...times)];
-    const turn = TURNS.find((t) => (last - first) / t.ms <= 13) || TURNS[3];
+    const turn = TURNS.find((t) => (last - first) / t.ms <= 16) || TURNS[3];
     const starts = [];
     for (let at0 = first; ;) {
       const [from, to] = turnStart(turn.kind, at0);
@@ -279,7 +279,7 @@
       at0 = +to;
     }
     const n = starts.length;
-    const rise = clamp(1.7 / n, 0.1, 0.42);
+    const rise = clamp(1.7 / n, 0.07, 0.42);
     const tall = rise * n;
     const inner = 0.5;
     const spot = (turns, r) => { const a = turns * TAU; return [Math.sin(a) * r, turns * rise - tall / 2, Math.cos(a) * r]; };
@@ -303,7 +303,7 @@
     for (let k = 0; k < n * steps; k += 1) {
       const [a, b] = [k / steps, (k + 1) / steps];
       const own = seats.get(k);
-      mesh.quad(spot(a, inner - 0.05), spot(a, wide(k)), spot(b, wide(k)), spot(b, inner - 0.05), own ? own[0].i : TONE.land, own ? 0.05 : -0.15);
+      mesh.quad(spot(a, inner - 0.05), spot(a, wide(k)), spot(b, wide(k)), spot(b, inner - 0.05), own ? own[0].i : TONE.land, own ? 0.05 : 0.1);
       lines.push({ from: spot(a, inner - 0.05), to: spot(b, inner - 0.05), alpha: 0.4 });
     }
     turn.parts.forEach((text, k) => {
@@ -318,7 +318,7 @@
       if (k % every) return;
       signs.push({ at: spot(k + 0.02, inner - 0.12), text: new Date(from).toLocaleDateString(undefined, TURN_NAME[turn.kind]) });
     });
-    return { at, rings: [], faces: mesh.done(), points: spark.done(), lines, signs, turn: turn.kind };
+    return { at, rings: [], faces: mesh.done(), points: spark.done(), lines, signs, stair: turn.kind };
   }
 
   // --- the ocean ------------------------------------------------------------------

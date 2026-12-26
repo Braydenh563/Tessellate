@@ -19,7 +19,7 @@ float back(float z) { return 1.0 - far * smoothstep(-0.35, 0.55, z - dist); }`;
   ink = mix(fog, rgb, back(v.z)); }`, `precision mediump float; varying vec3 ink; void main() { gl_FragColor = vec4(ink, 1.0); }`],
     points: [`${HEAD} attribute vec3 at; attribute vec4 rgba; attribute float size; varying vec4 ink; void main() {
   vec3 v = seen(at); if (v.z < 0.08) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 1.0; ink = vec4(0.0); return; }
-  gl_Position = clip(spot(v), v.z - 0.004); float s = size * view.z / v.z; gl_PointSize = clamp(s, 1.6, 26.0) * dpr;
+  gl_Position = clip(spot(v), v.z - 0.004); float s = size * view.z / v.z; gl_PointSize = clamp(s, 1.6, size > 0.1 ? 240.0 : 26.0) * dpr;
   ink = vec4(rgba.rgb, rgba.a * back(v.z) * smoothstep(0.08, 0.5, v.z)); }`, SOFT],
     lines: [`${HEAD} attribute vec3 at, to; attribute vec2 corner; attribute vec4 rgba; uniform float wide, dim;
 varying vec4 ink; varying float edge; void main() {
@@ -32,7 +32,7 @@ varying vec4 ink; varying float edge; void main() {
     `precision highp float; varying vec4 ink; varying float edge; uniform float wide, dpr; void main() {
   float a = ink.a * clamp(wide * dpr * 0.5 + 0.5 - abs(edge), 0.0, 1.0); gl_FragColor = vec4(ink.rgb * a, a); }`],
     notes: [`${HEAD} attribute vec3 disc; attribute vec4 rgba; attribute float glow; varying vec4 ink; varying vec2 r; void main() {
-  gl_Position = clip(disc.xy, 0.08); float all = glow > 0.0 ? disc.z * 2.6 : disc.z + 1.5; gl_PointSize = all * 2.0 * dpr;
+  gl_Position = clip(disc.xy, 0.08); float all = glow > 1.5 ? disc.z * 3.2 : glow > 0.0 ? disc.z * 2.6 : disc.z + 1.5; gl_PointSize = all * 2.0 * dpr;
   r = vec2(disc.z, all) * dpr; ink = rgba; if (glow <= 0.0) r.y = -r.y; }`,
     `precision highp float; varying vec4 ink; varying vec2 r; uniform vec3 rim; uniform float dpr, halo; void main() {
   float all = abs(r.y); float d = length(gl_PointCoord - 0.5) * 2.0 * all; float body = clamp(r.x + 0.5 - d, 0.0, 1.0);
@@ -91,8 +91,8 @@ varying vec4 ink; varying float edge; void main() {
     return run;
   }
 
-  function glPainter(canvas) {
-    const look = { alpha: true, antialias: false, depth: true, stencil: false, powerPreference: "low-power" };
+  function glPainter(canvas, deep) {
+    const look = { alpha: true, antialias: false, depth: deep, stencil: false, powerPreference: "low-power" };
     const gl = canvas.getContext("webgl2", look) || canvas.getContext("webgl", look);
     if (!gl) return null;
     const programs = Object.fromEntries(Object.entries(PROGRAMS).map(([name, texts]) => [name, build(gl, texts)]));
@@ -184,10 +184,10 @@ varying vec4 ink; varying float edge; void main() {
     const behind = (depth, dist, far) => (far ? 1 - far * Math.min(1, Math.max(0, (depth - dist + 0.35) / 0.9)) : 1);
     function dots(eye, frame) {
       const total = scene.points.reduce((sum, set) => sum + set.pos.length / 3, 0);
-      const skip = Math.max(1, Math.ceil(total / PLAIN_POINTS));
+      const skip = Math.max(1, Math.ceil(total / PLAIN_POINTS)); // the haze is left out: a soft edge is dear here
       const out = [0, 0, 0];
       for (const { pos, rgba, size } of scene.points) for (let i = 0; i < pos.length / 3; i += skip) {
-        if (!eye.see(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], out) || out[0] < 0 || out[1] < 0 || out[0] > eye.view.w || out[1] > eye.view.h) continue;
+        if (size[i] > 0.1 || !eye.see(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], out) || out[0] < 0 || out[1] < 0 || out[0] > eye.view.w || out[1] > eye.view.h) continue;
         const s = Math.min(8, Math.max(1, (size[i] * eye.focal * 0.6) / out[2]));
         ctx.globalAlpha = Math.min(1, rgba[i * 4 + 3] * behind(out[2], eye.cam.dist, frame.far));
         ctx.fillStyle = css(rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]);
@@ -260,18 +260,18 @@ varying vec4 ink; varying float edge; void main() {
     };
   }
 
-  //: A painter on its own canvas. `plain` asks for the Canvas 2D one.
-  function painter({ plain = false } = {}) {
+  //: A painter on its own canvas. `plain` asks for the Canvas 2D one, `deep` for a depth buffer (solid parts).
+  function painter({ plain = false, deep = false } = {}) {
     let canvas = document.createElement("canvas");
     let own = null;
     //: A browser that has WebGL and will not link these shaders still has its picture.
-    if (!plain) try { own = glPainter(canvas); } catch (error) { console.warn(error); }
+    if (!plain) try { own = glPainter(canvas, deep); } catch (error) { console.warn(error); }
     if (!own) {
       canvas = document.createElement("canvas"); // one that was asked for WebGL has no 2D
       own = flatPainter(canvas);
     }
     return {
-      ...own, canvas,
+      ...own, canvas, deep,
       size(w, h, dpr) {
         const [wide, high] = [Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr))];
         if (canvas.width !== wide) canvas.width = wide;
