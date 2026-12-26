@@ -26,14 +26,13 @@
     P.disc(b.ctx, (l + r) / 2, (t + foot) / 2 - 6, (r - l) * 0.24, css(GOLD));
     P.line(b.ctx, [[l - 5, t], [r + 5, t]], 5, css(GOLD));
   }
-  //: Weed along a ledge; `y` may be a line it follows, and only grows where that line is over `least`.
-  function grown(b, x0, x1, y, z, many, hangs = 0, least = -1e9) {
+  //: Weed along a ledge at `y`, or along the line `at`.
+  function grown(b, x0, x1, y, z, many, hangs = 0, at = () => y) {
     const { roll } = b;
     const tint = roll.pick(GREENS);
     for (let i = 0; i < (x1 - x0) / 60 * many; i += 1) {
       const x = roll.of(x0, x1);
-      const high = typeof y === "function" ? y(x) : y;
-      if (high > least) b.weed(x, high, z, mix(tint, roll.pick(GREENS), roll() * 0.6), hangs);
+      b.weed(x, at(x), z, mix(tint, roll.pick(GREENS), roll() * 0.6), hangs);
     }
   }
 
@@ -227,7 +226,7 @@
         tone(colour, 1.05)); } b.box(x + wide * 0.23, x + wide * 0.77, y + 34, y + 42, z - 48, z - 36, tone(colour, 1.1)); }
     if (whole) { b.box(x - 10, x1 + 10, tall, tall + 16, z - 16, z + 60, [172, 98, 72]); return; }
     grown(b, x, x1, floor + 6, z - 12, 0.8, 1.2);
-    grown(b, x, x1, (at) => Math.floor((top(at) + 11) / 24) * 24, z, 0.6);
+    grown(b, x, x1, 0, z, 0.6, 0, (at) => Math.floor((top(at) + 11) / 24) * 24);
   }
   function awning(b, x, y, z, wide, colour) {
     const [p, q, r, s] = [b.at(x - wide / 2, y, z), b.at(x + wide / 2, y, z), b.at(x + wide / 2, y - 26, z - 46), b.at(x - wide / 2, y - 26, z - 46)];
