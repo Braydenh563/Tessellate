@@ -77,7 +77,10 @@
     const numbers = from > 0 && of("number").length - from > 1 ? of("number").slice(from) : of("number");
     const steps = numbers.length > 1 ? numbers : of("task").length > 1 ? of("task") : [];
     const first = items.indexOf(steps[0]);
-    const needs = items.filter((item, i) => !steps.includes(item) && (i < first || NEEDS_HEADING.test(item.heading)));
+    const last = items.indexOf(steps.at(-1));
+    //: A later part's list, "Sauce" above its own steps: bullets under a heading the step before them is not under.
+    const nextPart = (item, i) => item.kind === "bullet" && i < last && item.heading !== steps.findLast((step) => items.indexOf(step) < i)?.heading;
+    const needs = items.filter((item, i) => !steps.includes(item) && (i < first || NEEDS_HEADING.test(item.heading) || nextPart(item, i)));
     const [, word = "", n = 0] = String(text || "").match(SERVES) || [];
     return {
       steps, needs: steps.length ? needs : [],

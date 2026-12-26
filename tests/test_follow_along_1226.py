@@ -281,3 +281,13 @@ def test_short_units_need_a_lead_and_minutes_with_seconds_are_one_timer(text, se
 ])
 def test_a_range_is_scaled_at_both_ends_and_a_count_in_words_is_a_count(text, out):
     assert run(f"F.scaled({json.dumps(text)}, 2)") == out
+
+
+@node
+def test_a_second_parts_ingredients_are_listed_and_a_remark_is_not():
+    text = ("## Pasta\n\n- 200g pasta\n\n## Method\n\n1. Boil it.\n- salt the water well\n2. Drain.\n\n"
+            "## Sauce\n\n- 2 tomatoes\n\n1. Simmer the tomato.\n2. Toss.\n\n## Notes\n\n- keeps a day\n")
+    plan = run(f"F.read({json.dumps(text)})")
+    assert [need["text"] for need in plan["needs"]] == ["200g pasta", "2 tomatoes"]
+    assert [need["heading"] for need in plan["needs"]] == ["Pasta", "Sauce"]
+    assert len(plan["steps"]) == 4
