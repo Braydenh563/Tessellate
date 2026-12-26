@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 32 | 4 | 1 | 21 | 36 |
+| chat | 0 | 31 | 4 | 1 | 21 | 35 |
 | whiteboard | 0 | 3 | 0 | 0 | 3 | 3 |
 | documents | 0 | 10 | 0 | 0 | 2 | 10 |
 | mindmap | 0 | 2 | 0 | 2 | 7 | 2 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
 | general | 0 | 49 | 8 | 0 | 21 | 57 |
-| all | 0 | 126 | 19 | 4 | 107 | 145 |
+| all | 0 | 125 | 19 | 4 | 107 | 144 |
 
 ## Dispatch
 
@@ -74,7 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7741** `chat` open, S: The newest notes asked of a model come as prose, not as the app's cards: list_notes draws no layout, read_records does (tool_read.py _list_notes). From w-realmodel 2026-12-26, records7 on Qwen2.5-7B. Evidence: tests/test_records_tool_evals.py: 3 of 3 whole turns called list_notes (limit 12, offset 0), none read_records; the answer had no cards
 - [ ] **L-chat-9200** `chat` open, S: Chat: a day named with a meeting question, and meetings counted by their own date. From w-roam-opus3-1226, 2026-12-26. Evidence: in the running app with no model, 'when is my next meeting tomorrow' and 'how many meetings did I have this month' (counts notes by the day written, not meetings by their date)
 - [ ] **L-chat-8504** `chat` open, S: An answer that speaks of a note names it and opens it, never only its date. From owner, 2026-12-26. Evidence: INBOX 1999: 'You linked your note from 17 July to ...' leaves the reader to search the cards for which note that is
-- [ ] **L-chat-8506** `chat` open, M: Elsewhere in your notebook is redrawn: the note first, its reason under it in full, only links worth a look. From owner, 2026-12-26. Evidence: INBOX 1999, picture: a reason line over each button, a reason cut at the edge, weak reasons (Both notes reference a student), four full-width bars
 
 ## whiteboard
 
