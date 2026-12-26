@@ -130,7 +130,7 @@ def times(r: dict, start: date, end: date, now: datetime) -> Iterator[tuple[date
     now = now.replace(tzinfo=None)
     rule = str(r.get("recurring") or "none")
     window = (datetime.combine(start, time()), datetime.combine(end, time(23, 59, 59)))
-    more = event_times.coming(rule, due, till, window, now, r.get("repeat_day"))
+    more = event_times.coming(rule, due, till, window, now, r.get("repeat_day"), event_times.skipped(r.get("skip_dates")))
     own = start <= due.date() <= end
     if len(more) + own > EACH_DAY:
         often = rule_words(rule)

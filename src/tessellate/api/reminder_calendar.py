@@ -141,10 +141,46 @@ def ics_span(reminder) -> list[str]:
     return [f"{name}:{loaded_users_clock(clock.aware_utc(at)):%Y%m%dT%H%M%S}" for name, at in (("DTSTART", reminder.due_at), ("DTEND", till))]
 
 
-def ics_event(session: Session, reminder, stamp: str) -> list[str]:
+def _uid(reminder) -> str:  # noqa: ANN001
+    return f"reminder-{reminder.id}@memorymap.local"
+
+
+def _left_out(reminders: list) -> tuple[dict, dict]:
+    """Each repeat's left-out days from its next time on: (the days to exclude, by series id), and (the series and day
+    a moved time's own reminder stands for, by its id). A moved one no longer here, or changed past knowing, is a day
+    excluded."""
+    by_time = {(r.text, f"{clock.naive_utc(r.due_at):%Y%m%dT%H%M%SZ}"): r for r in reminders if r.recurring == "none"}
+    excluded: dict[int, list] = {}
+    stands_for: dict[int, tuple] = {}
+    for series in reminders:
+        if series.recurring == "none" or not series.skip_dates:
+            continue
+        first = loaded_users_clock(clock.aware_utc(series.due_at)).date()
+        for day, moved in sorted(event_times.skipped(series.skip_dates).items()):
+            if day <= first:
+                continue
+            here = by_time.get((series.text, moved))
+            if here is not None and here.id not in stands_for:
+                stands_for[here.id] = (series, day)
+            else:
+                excluded.setdefault(series.id, []).append(day)
+    return excluded, stands_for
+
+
+def _at(name: str, series, days: list) -> str:  # noqa: ANN001
+    """`EXDATE` or `RECURRENCE-ID` for these days of a series, written as its DTSTART is (RFC 5545 3.8.4.4)."""
+    start = ics_span(series)[0]
+    if ";VALUE=DATE:" in start:
+        return f"{name};VALUE=DATE:" + ",".join(f"{day:%Y%m%d}" for day in days)
+    return f"{name}:" + ",".join(f"{day:%Y%m%d}T{start.rsplit('T', 1)[1]}" for day in days)
+
+
+def ics_event(session: Session, reminder, stamp: str, excluded: list | None = None, stands_for: tuple | None = None) -> list[str]:
     lines = [
         "BEGIN:VEVENT",
-        f"UID:reminder-{reminder.id}@memorymap.local",
+        f"UID:{_uid(stands_for[0] if stands_for else reminder)}",
+        #: A moved time of a series is the series' UID; this says which reminder it is here.
+        *([_at("RECURRENCE-ID", stands_for[0], [stands_for[1]]), f"X-TESSELLATE-ID:{_uid(reminder)}"] if stands_for else []),
         f"DTSTAMP:{stamp}",
         *ics_span(reminder),
         f"SUMMARY:{ics_text(reminder.text)}",
@@ -160,6 +196,8 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
     rule = repeat_rule(reminder, utc=False)
     if rule:
         lines.append(f"RRULE:{rule}")
+    if excluded:
+        lines.append(_at("EXDATE", reminder, excluded))
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [
@@ -176,8 +214,9 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
 def ics_response(session: Session, reminders: list, filename: str) -> Response:
     stamp = ics_time(utcnow())
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
+    excluded, stands_for = _left_out(reminders)
     for reminder in reminders:
-        lines += ics_event(session, reminder, stamp)
+        lines += ics_event(session, reminder, stamp, excluded.get(reminder.id), stands_for.get(reminder.id))
     lines.append("END:VCALENDAR")
     body = "".join(ics_fold(line) for line in lines)
     return Response(

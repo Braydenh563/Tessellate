@@ -41,7 +41,7 @@ def _days(reminder, row: dict, window: tuple, now: datetime, zone) -> list[dict]
     """`row` on each coming day of its reminder in the window."""
     start, end = event_times.wall(reminder.due_at, zone), event_times.wall(reminder.end_at, zone)
     out = []
-    for at, till in event_times.coming(reminder.recurring, start, end, window, now, reminder.repeat_day):
+    for at, till in event_times.coming(reminder.recurring, start, end, window, now, reminder.repeat_day, event_times.skipped(reminder.skip_dates)):
         last = event_times.last_day(at, till)
         out.append({**row, "key": f"{row['key']}@{at.date()}", "repeat": True, "at": _said(at, zone), "end_at": _said(till, zone),
                     "bucket": at.date().isoformat(), "until": last.isoformat() if last > at.date() else None})

@@ -1495,6 +1495,8 @@ class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
     #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: A repeat's left-out days, a JSON list (`ai/event_times.skipped`): a calendar's excluded and moved times; null: none.
+    skip_dates: Mapped[str | None] = mapped_column(Text, default=None)
     #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
     description: Mapped[str] = mapped_column(SealedText(locked=""), default="")
     location: Mapped[str] = mapped_column(SealedTitle(200, locked=""), default="")

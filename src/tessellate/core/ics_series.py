@@ -15,7 +15,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from dateutil.rrule import rrulestr
 
-from tessellate.ai import recognise_reminders, recognise_rules
+from tessellate.ai import event_times, recognise_reminders, recognise_rules
 
 #: The instances one file may be walked through, about four seconds of work; past it a repeat is not checked and
 #: its event comes in once.
@@ -340,10 +340,10 @@ def _exact_as_it_stands(walk: _Walk) -> bool:
     return walk.freq == "MONTHLY" and walk.start.day <= 28
 
 
-def _steps_alike(rule: str, anchor: int, moments: list[datetime], mine) -> bool:  # noqa: ANN001
+def _steps_alike(rule: str, anchor: int, moments: list[datetime], mine, skips: set[date]) -> bool:  # noqa: ANN001
     at = wall_in(moments[0], mine)
     for moment in moments[1:]:
-        at = recognise_reminders.next_occurrence(rule, at, anchor)
+        at = event_times.following(rule, at, anchor, skips)
         if utc(at, mine) != moment:
             return False
     return True
@@ -356,8 +356,8 @@ def _beside(walk: _Walk, first: datetime, after: datetime, out: set[datetime], e
     moments = list(walk.moments(after, _CHECKED_YEARS[walk.freq], out, extra))
     if not moments or moments[0] != first:
         return []
-    #: An exception later than what is stepped cannot be shown to fit.
-    late = any(moment > moments[-1] + timedelta(days=366) for moment in [*out, *extra] if moment >= after)
+    #: A time added later than what is stepped cannot be shown to fit; a left-out one is kept as its day.
+    late = any(moment > moments[-1] + timedelta(days=366) for moment in extra if moment >= after)
     return [] if late else moments
 
 
@@ -371,9 +371,10 @@ def _kept(walk: _Walk, after: datetime, mine, out: set[datetime], extra: list[da
     ahead = any(moment >= after for moment in [*out, *extra])
     same = str(walk.zone) == str(mine) and not ahead and _exact_as_it_stands(walk)
     moments = [] if same else _beside(walk, first, after, out, extra)
+    skips = {wall_in(moment, mine).date() for moment in out}
     for shape, anchor in _shapes(walk, local, shift):
         stored = recognise_reminders.stored_repeat(shape)
-        if stored is None or not (same or (moments and _steps_alike(shape, anchor, moments, mine))):
+        if stored is None or not (same or (moments and _steps_alike(shape, anchor, moments, mine, skips))):
             continue
         last = walk.last_day_before_end(out, mine, local.time())
         if last:

@@ -1,0 +1,148 @@
+"""A series keeps repeating with times left out (EXDATE) or moved (RECURRENCE-ID): the dates are kept with the
+reminder, passed over when it moves on, and written back out. It came in once, so the meeting never rang again."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests._clock import SUITE_NOW, pin_clock
+
+# SUITE_NOW is Saturday 1 August 2026, noon UTC.
+LONDON_SUMMER = 60
+
+
+@pytest.fixture(autouse=True)
+def _suite_clock(monkeypatch):
+    pin_clock(monkeypatch, SUITE_NOW)
+
+
+@pytest.fixture
+def book(client):
+    client.put("/preferences", json={"timezone": "Europe/London"})
+    return client
+
+
+def _cal(*events) -> str:
+    out = ["BEGIN:VCALENDAR"]
+    for lines in events:
+        out += ["BEGIN:VEVENT", *lines, "END:VEVENT"]
+    return "\r\n".join([*out, "END:VCALENDAR"])
+
+
+def _up(client, body: str) -> dict:
+    answer = client.post("/reminders/import.ics", files={"file": ("c.ics", body.encode(), "text/calendar")}, data={"tz_offset_minutes": str(LONDON_SUMMER)})
+    assert answer.status_code == 200, answer.text
+    return answer.json()
+
+
+def _rows(client) -> list[dict]:
+    return client.get("/reminders").json()
+
+
+def _tick(client, row_id: int) -> str:
+    return client.post(f"/reminders/{row_id}/complete?tz_offset_minutes={LONDON_SUMMER}").json()["due_at"][:16]
+
+
+def _wipe(client) -> None:
+    for row in _rows(client):
+        client.delete(f"/reminders/{row['id']}")
+
+
+CHOIR = ["UID:c@x", "SUMMARY:Choir", "DTSTART:20260803T180000", "RRULE:FREQ=WEEKLY"]
+SKIPS = [*CHOIR, "EXDATE:20260817T180000"]
+MOVED = ["UID:c@x", "SUMMARY:Choir", "RECURRENCE-ID:20260824T180000", "DTSTART:20260825T200000"]
+
+
+def test_a_later_excluded_day_is_passed_over_and_the_series_goes_on(book):
+    report = _up(book, _cal(SKIPS))
+    assert not report["once"] and not report["skipped"]
+    row, = _rows(book)
+    assert row["recurring"] == "weekly" and row["due_at"][:16] == "2026-08-03T17:00"
+    assert [_tick(book, row["id"]) for _ in range(3)] == ["2026-08-10T17:00", "2026-08-24T17:00", "2026-08-31T17:00"]
+
+
+def test_a_moved_time_is_its_own_reminder_and_the_series_skips_the_day_it_left(book):
+    report = _up(book, _cal(SKIPS, MOVED))
+    assert not report["once"] and len(report["added"]) == 2
+    series = next(r for r in _rows(book) if r["recurring"] == "weekly")
+    moved = next(r for r in _rows(book) if r["recurring"] == "none")
+    assert moved["due_at"][:16] == "2026-08-25T19:00"
+    assert [_tick(book, series["id"]) for _ in range(2)] == ["2026-08-10T17:00", "2026-08-31T17:00"]
+
+
+def test_the_timeline_draws_no_time_on_a_skipped_day(book):
+    _up(book, _cal(SKIPS))
+    answer = book.get("/timeline?scale=day&kind=reminder&start=2026-08-01&end=2026-09-01&tz=60&also=true").json()
+    days = sorted({item["bucket"] for item in answer["rows"] + answer["coming"]})
+    assert days == ["2026-08-03", "2026-08-10", "2026-08-24", "2026-08-31"], answer
+
+
+def test_the_export_writes_the_skips_back_and_a_second_import_doubles_nothing(book):
+    _up(book, _cal(SKIPS, MOVED))
+    body = book.get("/reminders/export.ics").text
+    assert "EXDATE:20260817T180000" in body and "RECURRENCE-ID:20260824T180000" in body
+    assert "EXDATE:20260817T180000,20260824" not in body, "the moved day is its override, not excluded as well"
+    before = sorted((r["id"], r["due_at"], r["recurring"]) for r in _rows(book))
+    _up(book, body)
+    assert sorted((r["id"], r["due_at"], r["recurring"]) for r in _rows(book)) == before
+    _wipe(book)
+    _up(book, body)
+    assert sorted((r["due_at"], r["recurring"]) for r in _rows(book)) == sorted((d, rule) for _, d, rule in before)
+    series = next(r for r in _rows(book) if r["recurring"] == "weekly")
+    assert [_tick(book, series["id"]) for _ in range(2)] == ["2026-08-10T17:00", "2026-08-31T17:00"]
+    assert book.get("/reminders/export.ics").text.count("BEGIN:VEVENT") == 2
+
+
+def test_a_moved_one_deleted_here_is_written_as_an_excluded_day(book):
+    _up(book, _cal(CHOIR, MOVED))
+    book.delete(f"/reminders/{next(r for r in _rows(book) if r['recurring'] == 'none')['id']}")
+    body = book.get("/reminders/export.ics").text
+    assert "EXDATE:20260824T180000" in body and "RECURRENCE-ID" not in body
+
+
+def test_the_same_file_again_adds_nothing_and_a_newly_cancelled_day_is_taken_in(book):
+    _up(book, _cal(SKIPS, MOVED))
+    again = _up(book, _cal(SKIPS, MOVED))
+    assert not again["added"] and not again["updated"] and len(_rows(book)) == 2
+    newer = _up(book, _cal([*CHOIR, "EXDATE:20260803T180000,20260817T180000,20260831T180000"], MOVED))
+    assert not newer["added"] and len(newer["updated"]) == 1 and len(_rows(book)) == 2
+    series = next(r for r in _rows(book) if r["recurring"] == "weekly")
+    assert series["due_at"][:16] == "2026-08-10T17:00"
+    assert [_tick(book, series["id"]) for _ in range(2)] == ["2026-09-07T17:00", "2026-09-14T17:00"]
+
+
+def test_a_new_repeat_forgets_the_old_ones_skips(book):
+    _up(book, _cal(SKIPS))
+    row, = _rows(book)
+    book.put(f"/reminders/{row['id']}", json={"recurring": "daily"})
+    assert "EXDATE" not in book.get("/reminders/export.ics").text
+
+
+def test_a_whole_day_series_writes_its_skips_as_days(book):
+    _up(book, _cal(["SUMMARY:Camp", "DTSTART;VALUE=DATE:20260803", "DTEND;VALUE=DATE:20260805", "RRULE:FREQ=WEEKLY", "EXDATE;VALUE=DATE:20260817"]))
+    assert "EXDATE;VALUE=DATE:20260817" in book.get("/reminders/export.ics").text
+
+
+def test_an_older_notebook_gains_the_column_and_keeps_its_reminders(tmp_path):
+    """The migration on a reminders table as the release before made it, and back."""
+    import sqlite3
+
+    from alembic import command
+
+    from tests.test_event_columns_migration import _config, _old_database
+
+    db = tmp_path / "old.db"
+    _old_database(db)
+    command.upgrade(_config(db), "head")
+    con = sqlite3.connect(db)
+    try:
+        assert con.execute("SELECT text, skip_dates FROM reminders").fetchall() == [("call the dentist", None)]
+    finally:
+        con.close()
+    command.downgrade(_config(db), "b3d8f1a6c2e4")
+    con = sqlite3.connect(db)
+    try:
+        assert "skip_dates" not in {row[1] for row in con.execute("PRAGMA table_info(reminders)")}
+        assert con.execute("SELECT text FROM reminders").fetchone() == ("call the dentist",)
+    finally:
+        con.close()

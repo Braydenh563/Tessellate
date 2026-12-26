@@ -330,10 +330,12 @@ def _bring_in(session: Session, event: ics_import.IcsReminder, held: dict, zone)
     """One event of the file as a reminder: ("added" or "updated", it), or (None, why it was left out)."""
     if _past_and_open(event):
         return None, "already past"
-    if reminder_repo.already_here(held, event, zone):
-        return None, "already here"
+    same = reminder_repo.already_here(held, event, zone)
+    if same is not None:
+        newer = reminder_repo.take_skips(session, same, event, zone)
+        return ("updated", newer) if newer else (None, "already here")
     verb, reminder = reminder_repo.import_event(session, event)
-    held.setdefault(reminder.text, []).append((event.due_at, reminder.recurring, reminder.repeat_day))
+    held.setdefault(reminder.text, []).append((event.due_at, reminder.recurring, reminder.repeat_day, reminder))
     return verb, reminder
 
 

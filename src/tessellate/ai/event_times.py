@@ -4,6 +4,7 @@ attached, unless a name says otherwise; nothing here reads a clock or the store.
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai import recognise_reminders
@@ -54,7 +55,38 @@ def rings(start: datetime, end: datetime | None) -> datetime:
     return datetime.combine(start.date(), RINGS_AT) if whole_day(start, end) else start
 
 
-def coming(rule: str, start: datetime, end: datetime | None, window: tuple[datetime, datetime], now: datetime, anchor: int | None = None) -> list[tuple[datetime, datetime | None]]:
+def skipped(kept: str | None) -> dict[date, str]:
+    """A repeat's left-out days (`Reminder.skip_dates`, a JSON list), the person's own days: each with "" or, when its
+    time was moved rather than dropped, the moment it moved to (`20260825T190000Z`). Anything else in it is not one."""
+    out: dict[date, str] = {}
+    try:
+        items = json.loads(kept or "[]")
+    except ValueError:
+        return out
+    for item in items if isinstance(items, list) else []:
+        day, _, moved = str(item).partition(">")
+        try:
+            out[date.fromisoformat(day)] = moved[:16]
+        except ValueError:
+            continue
+    return out
+
+
+def kept_skips(days: dict[date, str]) -> str | None:
+    """`skipped` back as the column holds it; None for none."""
+    return json.dumps([f"{day.isoformat()}>{moved}" if moved else day.isoformat() for day, moved in sorted(days.items())]) if days else None
+
+
+def following(rule: str, at: datetime, anchor: int | None, skips) -> datetime:  # noqa: ANN001
+    """The next time of a repeat after `at` that is not on a left-out day."""
+    for _ in range(len(skips) + 1):
+        at = recognise_reminders.next_occurrence(rule, at, anchor)
+        if at.date() not in skips:
+            break
+    return at
+
+
+def coming(rule: str, start: datetime, end: datetime | None, window: tuple[datetime, datetime], now: datetime, anchor: int | None = None, skips=()) -> list[tuple[datetime, datetime | None]]:  # noqa: ANN001, E501
     """The times a repeat falls on in the window after its own next one, each as long as the first. One already gone by
     `now` is left out: finishing the repeat rolls it past those (`repo.reminders.complete`)."""
     if not rule or rule == "none":
@@ -65,6 +97,6 @@ def coming(rule: str, start: datetime, end: datetime | None, window: tuple[datet
         at = recognise_reminders.next_occurrence(rule, at, day)
         if at > window[1] or len(out) >= MOST or recognise_reminders.past_end(rule, at.date()):
             break
-        if at > now and at + long >= window[0]:
+        if at > now and at + long >= window[0] and at.date() not in skips:
             out.append((at, at + long if end else None))
     return out

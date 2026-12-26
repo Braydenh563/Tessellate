@@ -71,9 +71,10 @@ def test_an_excluded_day_does_not_ring():
     assert event.recurring == "weekly" and not event.once
 
 
-def test_a_day_excluded_later_makes_the_series_come_in_once():
+def test_a_day_excluded_later_is_kept_as_a_skip_and_the_series_goes_on():
+    #: Came in once until the skips were kept with the reminder (the meeting never rang again).
     event = _one("DTSTART:20260803T090000", "RRULE:FREQ=WEEKLY", "EXDATE:20260831T090000")
-    assert event.once and event.recurring == "none" and event.due_at == _utc(datetime(2026, 8, 3, 9), LONDON)
+    assert event.recurring == "weekly" and not event.once and event.skips == '["2026-08-31"]'
 
 
 def test_a_moved_one_rings_once_at_its_new_time():
@@ -84,8 +85,9 @@ def test_a_moved_one_rings_once_at_its_new_time():
     assert not reading.skipped
     dues = sorted(e.due_at for e in reading.events)
     assert dues == [_utc(datetime(2026, 8, 3, 18), LONDON), _utc(datetime(2026, 8, 11, 20), LONDON)]
-    series = next(e for e in reading.events if e.once)
-    assert series.due_at == _utc(datetime(2026, 8, 3, 18), LONDON)
+    series = next(e for e in reading.events if e.recurring == "weekly")
+    assert series.due_at == _utc(datetime(2026, 8, 3, 18), LONDON) and not series.once
+    assert series.skips == '["2026-08-10>20260811T190000Z"]'
 
 
 def test_a_cancelled_one_is_not_added():

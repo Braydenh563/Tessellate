@@ -68,6 +68,9 @@ class IcsReminder:
     rule: str = ""
     repeat_day: int | None = None
     once: bool = False
+    #: A kept repeat's left-out days (`event_times.skipped`), and which reminder a moved time of one is (our export says).
+    skips: str | None = None
+    override_id: int | None = None
     #: The time the rule counts from, on the clock it was written by: (wall time, zone, a date alone).
     anchor: tuple | None = None
     uid: str = ""
@@ -240,6 +243,8 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
     elif name == "RECURRENCE-ID":
         event.instead_of = _anchor(value, params, local)
         event.from_here_on = params.get("RANGE", "").upper() == "THISANDFUTURE"
+    elif name == "X-TESSELLATE-ID":
+        event.override_id = _own_id(value.strip())
     elif name == "X-TESSELLATE-KIND":
         event.kind = value.strip().lower()
     elif name == "RRULE":
@@ -364,7 +369,7 @@ def _missing(event: IcsReminder) -> str:
 def _moment(anchor: tuple, of: tuple) -> datetime:
     """An exception's time as naive UTC: one given as a date alone is that day at the series' own time."""
     wall, zone, day_only = anchor
-    if day_only and not of[2]:
+    if day_only:
         wall, zone = datetime.combine(wall.date(), of[0].time()), of[1]
     return ics_series.utc(wall, zone)
 
@@ -375,12 +380,12 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
         return None if event.instead_of else f"line {event.line}: cancelled in the calendar"
     anchor = _whole_days(event, local)
     if event.instead_of:  # one time of a series, on its own
-        event.rule, event.own_id, event.once = "", None, event.from_here_on
+        event.rule, event.own_id, event.once = "", event.override_id, event.from_here_on
         return ""
     if not (event.rule or event.added):
         return ""
     start = event.due_at
-    series, cut = _series(event, anchor, others, local, now, work)
+    series, cut, out = _series(event, anchor, others, local, now, work)
     if series is None or (cut and series.due_at >= cut):
         return f"line {event.line}: the repeat is already over"
     if event.end_at:
@@ -388,7 +393,22 @@ def _placed(event: IcsReminder, others: list[IcsReminder], local, now: datetime,
     event.due_at, event.recurring, event.repeat_day, event.once = series.due_at, series.recurring, series.repeat_day, series.once
     if cut:
         event.recurring, event.repeat_day, event.once = "none", None, True
+    if event.recurring != "none":
+        event.skips = _skips(event, out, anchor, others, local, now)
     return ""
+
+
+def _skips(event: IcsReminder, out: set, anchor: tuple, others: list[IcsReminder], local, now: datetime) -> str | None:  # noqa: ANN001
+    """The person's coming days that the series leaves out, a moved one saying where it went."""
+    moved = {}
+    for other in others:
+        if not (other.cancelled or other.from_here_on or other.problem) and other.due_at:
+            _whole_days(other, local)
+            moved[_moment(other.instead_of, anchor)] = f"{other.due_at:%Y%m%dT%H%M%SZ}"
+    #: One before the next time is kept too: a reminder already here may still be standing on it. Long gone ones are not.
+    first = ics_series.wall_in(event.due_at, local).date()
+    days = {ics_series.wall_in(moment, local).date(): moved.get(moment, "") for moment in out if moment >= now}
+    return event_times.kept_skips({day: to for day, to in days.items() if day != first})
 
 
 def _whole_days(event: IcsReminder, local) -> tuple:  # noqa: ANN001
@@ -404,12 +424,12 @@ def _whole_days(event: IcsReminder, local) -> tuple:  # noqa: ANN001
 
 def _series(event: IcsReminder, anchor: tuple, others: list[IcsReminder], local, now: datetime, work) -> tuple:  # noqa: ANN001
     """The repeat from its next time (None when over), and the time from which other events stand for all of it."""
-    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others)]}
+    out = {_moment(one, anchor) for one in [*event.excluded, *(other.instead_of for other in others if not other.from_here_on)]}
     cut = min((_moment(other.instead_of, anchor) for other in others if other.from_here_on), default=None)
     start = event.due_at
     after = start if event.own_id or event.done else max(start, now)
     added = [_moment(one, anchor) for one in event.added]
     if event.rule:
-        return ics_series.resolve(event.rule, anchor[0], anchor[1], local, after, work, out, added), cut
+        return ics_series.resolve(event.rule, anchor[0], anchor[1], local, after, work, out, added), cut, out
     ahead = sorted(moment for moment in [start, *added] if moment >= after and moment not in out)
-    return (ics_series.Series(ahead[0], once=True) if ahead else None), cut
+    return (ics_series.Series(ahead[0], once=True) if ahead else None), cut, out
