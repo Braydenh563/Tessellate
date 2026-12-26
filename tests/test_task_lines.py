@@ -14,7 +14,7 @@ from datetime import timedelta
 import pytest
 
 from tessellate.core.database import utcnow
-from tessellate.entry import task_lines
+from tessellate.entry import tagnames, task_lines
 from tests._clock import SUITE_NOW, pin_clock
 
 @pytest.fixture(autouse=True)
@@ -378,3 +378,18 @@ def test_a_day_in_a_tasks_words_is_its_due_day(client):
     tasks = client.get("/note-tasks").json()["projects"][0]["tasks"]
     #: The suite's now is Saturday 1 August 2026, so Friday is the 7th.
     assert [task.get("due_day") for task in tasks] == ["2026-08-07", None, None]
+
+
+def test_parking_one_task_leaves_the_rest_of_its_note_open(client):
+    """`#someday` on a box is that task's word. Read as the note's tag it parked every task in the note."""
+    made = client.post("/entries", json={"content": "# Bench\n\n- [ ] Plane the top\n- [ ] Oil it", "defer_filing": True}).json()
+    park = {"line": 2, "text": "Plane the top", "someday": True}
+    after = client.post(f"/note-tasks/{made['id']}/someday", json=park).json()
+    assert after["counts"] == {"open": 1, "done": 0, "someday": 1} and after["someday"] is False
+    back = client.post(f"/note-tasks/{made['id']}/someday", json=park | {"someday": False}).json()
+    assert back["counts"]["open"] == 2
+
+
+def test_a_note_tagged_by_an_old_parked_task_opens_again_when_it_comes_back():
+    held = tagnames.follow_words(["garden", "someday"], "- [ ] Paint it #someday", "- [ ] Paint it")
+    assert held == ["garden"]

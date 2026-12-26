@@ -55,16 +55,14 @@
     switch (tab) {
       case "notes":
         return ROUTE_NOTES_SECTIONS.includes(section) ? `#/notes/${section}` : "#/notes";
-      case "chat":
-        return "#/chat";
       case "documents":
         return "#/docs";
       case "library": {
         const word = Object.keys(ROUTE_LIBRARY).find((key) => ROUTE_LIBRARY[key] === section);
         return word ? `#/library/${word}` : "#/library";
       }
-      case "graph":
-        return "#/graph";
+      case "reminders":
+        return section === "still-open" ? `#/reminders/${section}` : "#/reminders";
       case "settings":
         return section ? `#/settings/${section}` : "#/settings";
       default:
@@ -143,8 +141,8 @@
     const row = ROUTE_OBJECT_LIST.find((item) => item.path === path);
     if (row && at) return row === ROUTE_OBJECTS.board ? { tab: row.tab, section: row.prefix + id, at } : null;
     if (row) return { tab: row.tab, section: row.prefix + id };
-    //: What is left names a list's section, not one object.
-    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest] : tab === "settings" && /^[a-z-]+$/.test(rest) && rest;
+    const section = tab === "notes" ? ROUTE_NOTES_SECTIONS.includes(rest) && rest : tab === "library" ? ROUTE_LIBRARY[rest]
+      : /^(settings\/[a-z-]+|reminders\/still-open)$/.test(hash.slice(2)) && rest;
     return section ? { tab, section } : null;
   }
 

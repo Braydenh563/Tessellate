@@ -576,10 +576,10 @@ function paletteCommands() {
     { label: "ph:question Questions your notes ask", reveal: "notes-questions", keywords: "questions open questions", about: "The open questions found in your notes." },
     { label: "ph:check-square Tasks in your notes", reveal: "notes-tasks", keywords: "tasks to do todo checklist sub-tasks projects someday", about: "Every checklist line of your notes in one list, by project." },
     { label: "ph:handshake Promises in your notes", reveal: "notes-promises", keywords: "promises owe owed waiting on borrowed lent said I would follow up commitments people", about: "What you owe people and what they owe you, read from your notes." },
+    { label: "ph:list-checks Still open", reveal: "still-open", keywords: "loose ends open loops unfinished outstanding pending everything to do late waiting", about: "Every task, promise, question and late reminder in one list." },
     { label: "ph:target Goals and lists", reveal: "notes-goals", keywords: "goals lists checklist shopping packing progress", about: "Goals with steps and progress, and lists you tick off." },
     { label: "ph:chat-text Ask your notes", reveal: "notes-ask", keywords: "ask question answer search my notes", about: "An answer quoted from your own notes, with or without a model." },
-    //: The Guide had no row: "guide" found the tour (CHAT_PLAN 9 row 3).
-    { label: "ph:question Ask the Guide", reveal: "atlas-help", keywords: "guide help how do i how does where is question", about: "Ask how anything in the app works, or what your notes say." },
+    { label: "ph:question Ask the Guide", reveal: "atlas-help", keywords: "guide help how do i how does where is question", about: "Ask how anything in the app works, or what your notes say." }, //: "guide" found the tour (CHAT_PLAN 9 row 3)
     //: The tour's third door (the e2e flow pass): the Dashboard's first-run
     //: tile and Settings, Help were the only two (tests/test_palette_synonyms.py).
     { label: "ph:compass Take the guided tour", keywords: "tour walkthrough guide how to start show me around", about: "A short walk round the app, pointing at the real controls.", act: () => openTour("basics") },

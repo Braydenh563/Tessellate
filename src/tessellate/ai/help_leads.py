@@ -285,6 +285,7 @@ TOPIC_LEADS: dict[str, str] = {
     "timeline-controls": "Switch the Timeline's views, and filter and group what they show.",
     "calendar-events": "Add, move and finish reminders and events on the calendar.",
     "reminders": "Keep track of what is due, and set reminders in plain words.",
+    "still-open": "See every task, promise and question your notes leave open, in one list.",
     "reminders-controls": "Add a reminder from one sentence, with its time and priority worked out.",
     "dashboard": "Your home page, with what is due, recent notes and quick actions at a glance.",
     "dashboard-controls": "Arrange the dashboard's widgets and reach your usual actions from it.",

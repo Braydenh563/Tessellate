@@ -14093,23 +14093,23 @@ input[type="file"]:active::file-selector-button {
    the rules are harmless on a desktop: with no `--swipe-x` set nothing
    moves and both underlays are zero wide. */
 @media (max-width: 599.98px) {
-  .entry-list li {
+  :is(.entry-list, .open-list) li {
     --swipe-x: 0px;
     position: relative;
     touch-action: pan-y;
   }
   /* Only while it slides: at rest it cut the focus ring of every button on a row's edge. */
-  .entry-list li:is(.swipe-right, .swipe-left, .is-settling) {
+  :is(.entry-list, .open-list) li:is(.swipe-right, .swipe-left, .is-settling) {
     overflow: hidden;
   }
-  .entry-list li > * {
+  :is(.entry-list, .open-list) li > * {
     transform: translateX(var(--swipe-x));
   }
-  .entry-list li.is-settling > * {
+  :is(.entry-list, .open-list) li.is-settling > * {
     transition: transform var(--ui-base) var(--ease-out);
   }
-  .entry-list li::before,
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::before,
+  :is(.entry-list, .open-list) li::after {
     position: absolute;
     top: 0;
     bottom: 0;
@@ -14122,7 +14122,7 @@ input[type="file"]:active::file-selector-button {
     white-space: nowrap;
     pointer-events: none;
   }
-  .entry-list li::before {
+  :is(.entry-list, .open-list) li::before {
     content: attr(data-swipe-right);
     left: 0;
     justify-content: flex-start;
@@ -14130,7 +14130,7 @@ input[type="file"]:active::file-selector-button {
     background: var(--accent-soft);
     color: var(--accent-text);
   }
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::after {
     content: attr(data-swipe-left);
     right: 0;
     justify-content: flex-end;
@@ -14143,23 +14143,23 @@ input[type="file"]:active::file-selector-button {
      row's edge, a blue one on the left and a red one on the right of every
      note (INBOX 392, measured by phonechrome.js). The inset is only there
      while there is a gap to put it in, and never wider than the gap. */
-  .entry-list li::before,
-  .entry-list li::after {
+  :is(.entry-list, .open-list) li::before,
+  :is(.entry-list, .open-list) li::after {
     box-sizing: border-box;
     padding-inline: 0;
   }
-  .entry-list li.swipe-right::before {
+  :is(.entry-list, .open-list) li.swipe-right::before {
     width: var(--swipe-x);
     padding-left: min(var(--space-4), var(--swipe-x));
   }
-  .entry-list li.swipe-left::after {
+  :is(.entry-list, .open-list) li.swipe-left::after {
     width: calc(-1 * var(--swipe-x));
     padding-right: min(var(--space-4), calc(-1 * var(--swipe-x)));
   }
-  .entry-list li.swipe-armed.swipe-right::before {
+  :is(.entry-list, .open-list) li.swipe-armed.swipe-right::before {
     background: color-mix(in srgb, var(--accent) 32%, transparent);
   }
-  .entry-list li.swipe-armed.swipe-left::after {
+  :is(.entry-list, .open-list) li.swipe-armed.swipe-left::after {
     background: color-mix(in srgb, var(--error) 32%, transparent);
   }
 }

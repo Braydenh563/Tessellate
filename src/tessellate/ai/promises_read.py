@@ -27,6 +27,7 @@ from tessellate.core import text_memo
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
 from tessellate.core.note_marks import FENCE
 from tessellate.core.sentence_end import NOT_ABBREVIATED
+from tessellate.entry import task_lines
 
 MINE = "mine"
 THEIRS = "theirs"
@@ -405,7 +406,9 @@ class _Reader:
                 continue
             mark = _MARK.match(raw)
             box = None if not mark or mark.group("box") is None else mark.group("box") != " "
-            body = _EMPHASIS.sub("", raw[mark.end():] if mark else raw).strip()
+            said = raw[mark.end():] if mark else raw
+            #: Parking a task writes a mark on its line; the promise it is keeps its words, so what was said of it holds.
+            body = _EMPHASIS.sub("", said if box is None else task_lines.without_someday(said)).strip()
             for sentence in _SPLIT.split(body):
                 sentence = sentence[:_MAX_SENTENCE].strip()
                 if sentence:
