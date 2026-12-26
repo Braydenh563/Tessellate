@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Meetings are one page: a timed agenda, notes for each point, decisions and who does what, with Start and Finish, saving as you type.
 - **A contact is a page about a person now, not a form.** It opens with a sentence of what matters (when you meet next, the last time), then what is open between you, then one story, newest first, of what you logged and what your notes say. Press any line to change it; Add a detail holds every kind; write what happened and press Enter.
 - **Before you meet**: one page on a person with what you owe them, what they owe you, the last time and what is worth raising. Tick the points and Start meeting makes them its agenda, or print it. It opens from a contact, from an event on the Timeline and from a reminder that names them.
 - A note saved again while it was still being filed could be refused with an error, and search could keep its old words; both are fixed.

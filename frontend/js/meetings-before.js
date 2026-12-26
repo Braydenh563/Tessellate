@@ -1,4 +1,4 @@
-// meetings-before.js: what the meeting sheet knows beside its own lines: a tick on an action item, and, for a meeting still
+// meetings-before.js: what the meeting page knows beside its own lines: for a meeting still
 // to come, how the last one ended, what is open with each person coming and a birthday near it (`/meeting/before`, read
 // from the notes, no model). Classic script, wrapped; loads after meetings.js, sharing `window.MeetingsKit`.
 (() => {
@@ -30,8 +30,7 @@
     offerUndo(label, next ? `Done, next on ${next}.` : `${label}.`, undo, () => put("after", saved.content, saved.before_hash));
   }
 
-  //: An action item's box, for its row in the sheet.
-  kit.meetingTickBox = (entryId, item, redraw) =>
+  const tickBox = (entryId, item, redraw) =>
     listCheck(item.done, `${item.text}, done`, async (box) => {
       box.disabled = true;
       try {
@@ -42,6 +41,46 @@
       }
       box.disabled = false;
     });
+
+  //: An action item of the last meeting: the box (done or not), the task and its owner, and
+  //: the reminder it has or a press to make one. The row recipe (DESIGN.md, "A
+  //: row in a list"): mark, content, one actions cell centred on the row.
+  function meetingActionRow(entryId, item, redraw) {
+    const li = document.createElement("li");
+    li.className = "meeting-action";
+    if (item.done) li.classList.add("is-done");
+    const mark = tickBox(entryId, item, redraw);
+    const main = document.createElement("span");
+    main.className = "meeting-action-main";
+    const text = document.createElement("span");
+    text.className = "meeting-action-text";
+    text.textContent = item.text;
+    main.appendChild(text);
+    const facts = [];
+    if (item.done) facts.push("Done");
+    if (item.owner) facts.push(`Owner ${item.owner}`);
+    if (item.reminder_due) {
+      const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
+      facts.push(`Reminder ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
+    }
+    if (facts.length) {
+      const line = document.createElement("span");
+      line.className = "muted meeting-action-facts";
+      line.textContent = facts.join(" · ");
+      main.appendChild(line);
+    }
+    const act = document.createElement("span");
+    act.className = "meeting-action-act";
+    if (item.reminder_id) {
+      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => flashReminder(item.reminder_id)));
+    } else if (!item.done) {
+      const remind = smallButton("ph:alarm Remind me", "Make this action item a reminder: when it says, or when you say", () => kit.meetingRemind(entryId, item, remind, redraw));
+      remind.classList.add("meeting-remind");
+      act.appendChild(remind);
+    }
+    li.append(mark, main, act);
+    return li;
+  }
 
   const day = (iso) => clockOptions.day(new Date(`${iso.slice(0, 10)}T00:00`), { weekday: "short", day: "numeric", month: "short" });
 
@@ -70,16 +109,30 @@
   const quiet = (words, name = "muted") => Object.assign(document.createElement("p"), { className: name, textContent: words });
   const plain = (words) => Object.assign(document.createElement("li"), { textContent: words });
 
-  function lastTime(last, redraw, open) {
-    const link = Object.assign(document.createElement("button"), { type: "button", className: "link-button is-name", title: "Open that meeting's sheet" });
+  //: A point the last meeting never reached, and one press to talk about it at this one.
+  function pointLeft(text, add) {
+    const li = Object.assign(document.createElement("li"), { className: "meeting-action" });
+    const press = smallButton("ph:plus Add it here", `Talk about ${text} at this meeting`, async () => {
+      press.disabled = true;
+      await add(text);
+      li.remove();
+    });
+    li.append(Object.assign(document.createElement("span"), { className: "meeting-action-main", textContent: `Not reached: ${text}` }), press);
+    return li;
+  }
+
+  function lastTime(last, redraw, { open, add, has }) {
+    const left = last.points.filter((text) => !has(text));
+    const link = Object.assign(document.createElement("button"), { type: "button", className: "link-button is-name", title: "Open that meeting" });
     link.textContent = last.title || "the last meeting";
     link.addEventListener("click", () => open(last.id));
     const parts = [heading(["Last time: "], link, `, ${kit.meetingWhenText(last.at)}`)];
+    if (left.length) parts.push(list(left.map((text) => pointLeft(text, add))));
     if (last.decisions.length) parts.push(list(last.decisions.map((words) => plain(`Decided: ${words}`))));
     if (last.open.length) {
-      parts.push(list(last.open.map((item) => kit.meetingActionRow(last.id, item, redraw)), "meeting-actions-list"));
+      parts.push(list(last.open.map((item) => meetingActionRow(last.id, item, redraw)), "meeting-actions-list"));
       if (last.open_total > last.open.length) parts.push(quiet(`And ${last.open_total - last.open.length} more still open there.`));
-    } else if (!last.decisions.length) parts.push(quiet("Nothing was decided or left open."));
+    } else if (!last.decisions.length && !left.length) parts.push(quiet("Nothing was decided or left open."));
     return parts;
   }
 
@@ -130,7 +183,7 @@
   }
 
   //: **Before you meet**: a part of the sheet that fills in when its answer comes, and stays away when there is nothing in it.
-  kit.meetingBefore = (entryId, open) => {
+  kit.meetingBefore = (entryId, { open, add, has }) => {
     const part = document.createElement("section");
     part.className = "meeting-before hidden";
     const draw = async () => {
@@ -143,7 +196,7 @@
         return personPart(person, said.last?.id, b && bornWords(b));
       });
       for (const b of born.values()) people.push(...personPart({ name: b.name, contact: b.contact_id, promises: [] }, null, bornWords(b)));
-      const parts = [...(said.remind ? [remindLine(entryId, said.remind, draw)] : []), ...(said.last ? lastTime(said.last, draw, open) : []), ...people];
+      const parts = [...(said.remind ? [remindLine(entryId, said.remind, draw)] : []), ...(said.last ? lastTime(said.last, draw, { open, add, has }) : []), ...people];
       part.replaceChildren(...(parts.length ? [Object.assign(document.createElement("h3"), { textContent: "Before you meet" }), ...parts] : []));
       part.classList.toggle("hidden", !parts.length);
     };

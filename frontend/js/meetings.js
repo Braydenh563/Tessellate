@@ -1,6 +1,6 @@
 // meetings.js: meeting notes (INBOX 644). Loaded on first use by
 // `LAZY_MODULES.meetings` (lazy-entries.js), whose stand-ins for `openNewMeeting` and
-// `openMeetingSheet` fetch this file and call the real one: nothing here is
+// `openMeetingSheet` (meetings-page.js) fetch these files and call the real one: nothing here is
 // needed until someone starts or opens a meeting.
 //
 // The owner: "Can you also redesign and expand and improve the meeting notes
@@ -134,13 +134,13 @@
   //: agenda, notes, decisions and action items are written. `notes` and
   //: `then` are the recorder's: a recording saved as a new meeting arrives
   //: with its transcript under Notes.
-  async function openNewMeeting({ title = "", notes = "", then = null, stay = false } = {}) {
+  async function openNewMeeting({ title = "", people: named = [], agenda = [], when = "", notes = "", then = null, stay = false } = {}) {
     //: One at a time: a double click on a Create row (whose dialog fades
     //: rather than vanishing) pressed it twice and stacked two sheets.
     if (document.querySelector('[data-sheet="new-meeting"]')) return;
     openSheet({
       label: "New meeting",
-      sub: "A note with an agenda, notes, decisions and action items.",
+      sub: "A page for what to talk about, notes, decisions and who does what.",
       name: "new-meeting",
       build: (card, close) => {
         card.classList.add("inbox-card", "meeting-new");
@@ -155,8 +155,13 @@
         const whenInput = document.createElement("input");
         whenInput.type = "datetime-local";
         whenInput.className = "prop-value";
-        whenInput.value = meetingNowValue();
-        const people = meetingPeopleField();
+        whenInput.value = when ? when.replace(" ", "T") : meetingNowValue();
+        const people = meetingPeopleField(named);
+        const points = document.createElement("textarea");
+        points.className = "prop-value meeting-new-points";
+        points.rows = 3;
+        points.placeholder = "One point per line, like Cabinet 10 min";
+        points.value = agenda.join("\n");
         //: The title's chips (quickadd.js): "Sync with Ana friday 2pm" sets When
         //: as it is read and names Ana; a chip pressed off puts When back.
         let typedWhen = whenInput.value;
@@ -168,7 +173,8 @@
         body.append(
           meetingFormRow("Title", titleInput, "meeting-new-title"),
           meetingFormRow("When", whenInput, "meeting-new-when"),
-          meetingFormRow("Who", people.field)
+          meetingFormRow("Who", people.field),
+          meetingFormRow("To talk about", points, "meeting-new-points")
         );
         people.field.previousElementSibling.htmlFor = "meeting-new-people";
         people.input.id = "meeting-new-people";
@@ -219,6 +225,7 @@
                 title: slots ? slots.title : titleInput.value.trim(),
                 when: whenInput.value || "",
                 attendees,
+                agenda: points.value.split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 50),
                 notes,
               }),
             });
@@ -238,13 +245,10 @@
           pushUndo("Started a meeting", binned.undo, binned.redo);
           //: From the "/" menu: the link is written where the person is, so they stay there.
           if (stay && !record) return toastAction("Meeting started and linked here.", "Open it", () => openMeetingSheet(made.id));
-          //: Straight into the note: the meeting is where the writing happens.
+          //: Onto its page: the meeting is where the writing happens.
           await flashEntry(made.id);
           if (record) return meetingRecordInto(made.id, true);
-          await openNoteEditor(made.id);
-          //: After the editor's own focus frame, which was asked for first.
-          setTimeout(() => meetingCaretUnderNotes(made.id), 60);
-          toastAction("Meeting started. Its action items, summary and recording are under its meeting chip.", "Open it", () => openMeetingSheet(made.id));
+          await openMeetingSheet(made.id, { fresh: true });
         };
         const recordButton = document.createElement("button");
         recordButton.type = "button";
@@ -268,54 +272,6 @@
         requestAnimationFrame(() => titleInput.focus());
       },
     });
-  }
-
-  //: A meeting is written under Notes, so the caret starts on that empty line.
-  function meetingCaretUnderNotes(entryId) {
-    const box = noteRowFor(entryId)?.querySelector("textarea");
-    const surface = noteSurfaceIfAny(box) || box;
-    const at = surface?.value.indexOf("## Notes\n\n") ?? -1;
-    if (at >= 0) surface.setSelectionRange(at + 10, at + 10);
-  }
-
-  //: An action item's row: the box (done or not), the task and its owner, and
-  //: the reminder it has or a press to make one. The row recipe (DESIGN.md, "A
-  //: row in a list"): mark, content, one actions cell centred on the row.
-  function meetingActionRow(entryId, item, redraw) {
-    const li = document.createElement("li");
-    li.className = "meeting-action";
-    if (item.done) li.classList.add("is-done");
-    const mark = kit.meetingTickBox(entryId, item, redraw);
-    const main = document.createElement("span");
-    main.className = "meeting-action-main";
-    const text = document.createElement("span");
-    text.className = "meeting-action-text";
-    text.textContent = item.text;
-    main.appendChild(text);
-    const facts = [];
-    if (item.done) facts.push("Done");
-    if (item.owner) facts.push(`Owner ${item.owner}`);
-    if (item.reminder_due) {
-      const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
-      facts.push(`Reminder ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
-    }
-    if (facts.length) {
-      const line = document.createElement("span");
-      line.className = "muted meeting-action-facts";
-      line.textContent = facts.join(" · ");
-      main.appendChild(line);
-    }
-    const act = document.createElement("span");
-    act.className = "meeting-action-act";
-    if (item.reminder_id) {
-      act.appendChild(smallButton("ph:alarm Show", "Open this reminder in Reminders", () => flashReminder(item.reminder_id)));
-    } else if (!item.done) {
-      const remind = smallButton("ph:alarm Remind me", "Make this action item a reminder: when it says, or when you say", () => meetingRemind(entryId, item, remind, redraw));
-      remind.classList.add("meeting-remind");
-      act.appendChild(remind);
-    }
-    li.append(mark, main, act);
-    return li;
   }
 
   async function meetingRemind(entryId, item, button, redraw, when = "") {
@@ -343,101 +299,10 @@
     }
   }
 
-  //: **The meeting sheet**: when and who in its head, the decisions, the
-  //: action items and the next date, and three things to do with the meeting. Reached from the
-  //: meeting chip on the note's details line, the note's ⋯ menu, and after
-  //: New meeting.
-  async function openMeetingSheet(entryId) {
-    let data = null;
-    try {
-      data = await apiJson(`/entries/${entryId}/meeting`);
-    } catch (error) {
-      toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
-      return;
-    }
-    //: Only a meeting has a sheet; any other note is told so (L-general-636).
-    if (data.is_meeting === false) {
-      toast("That note isn't a meeting, so it has no meeting sheet.", false);
-      return;
-    }
-    const entry = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
-    const when = data.date ? meetingWhenText(data.date) : "No date yet";
-    const sub = document.createElement("span");
-    sub.append(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
-    openSheet({
-      label: entry?.title || "Meeting",
-      sub,
-      name: "meeting",
-      hasWork: () => kit.meetingWrapHasWork(entryId),
-      build: (card, close) => {
-        card.classList.add("inbox-card", "meeting-view");
-        const body = document.createElement("div");
-        body.className = "inbox-body";
-        const redraw = async () => {
-          try {
-            data = await apiJson(`/entries/${entryId}/meeting`);
-          } catch {
-            return;
-          }
-          fill();
-        };
-        const actionsHead = document.createElement("h3");
-        actionsHead.textContent = "Action items";
-        const actionsList = document.createElement("ul");
-        actionsList.className = "meeting-actions-list";
-        const decisionsHead = document.createElement("h3");
-        decisionsHead.textContent = "Decisions";
-        const decisionsList = document.createElement("ul");
-        decisionsList.className = "meeting-decisions";
-        const proposal = document.createElement("div");
-        proposal.className = "meeting-proposal hidden";
-        proposal.setAttribute("aria-live", "polite");
-        const fill = () => {
-          actionsList.replaceChildren();
-          for (const item of data.actions) actionsList.appendChild(meetingActionRow(entryId, item, redraw));
-          decisionsList.replaceChildren();
-          for (const text of data.decisions) {
-            const li = document.createElement("li");
-            li.textContent = text;
-            decisionsList.appendChild(li);
-          }
-        };
-        fill();
-        const status = document.createElement("p");
-        status.className = "status";
-        status.setAttribute("role", "status");
-        //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
-        const wrap = kit.meetingWrap(entryId, data, status, close);
-        const again = (id) => { close(); openMeetingSheet(id); };
-        body.append(kit.meetingBefore(entryId, again));
-        body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
-
-        const bar = document.createElement("div");
-        bar.className = "row right space-dialog-actions meeting-view-actions";
-        const details = smallButton("ph:users Date and people", "Change when it was and who was there", () => {
-          close();
-          const target = (typeof allEntries !== "undefined" ? allEntries : []).find((e) => e.id === entryId);
-          if (target) openNotePropertiesSheet(target);
-        });
-        const record = smallButton("ph:microphone Record into it", "Record, transcribe on this computer, and add the transcript under Notes", () => {
-          close();
-          meetingRecordInto(entryId);
-        });
-        const summarise = smallButton("ph:sparkle Summarise", "Find the decisions and action items in your notes, each with the words it came from", () =>
-          meetingSummarise(entryId, proposal, status, summarise, redraw)
-        );
-        summarise.id = "meeting-summarise";
-        bar.append(details, record, summarise, wrap.save);
-        card.append(body, status, bar);
-      },
-    });
-  }
-
   //: **Summarise** (decision 3): the server keeps only the lines whose source
   //: words are in the note; this shows them with those words and adds them
   //: only when asked, after the person's own lines, with Undo.
-  async function meetingSummarise(entryId, proposal, status, button, redraw) {
-    button.disabled = true;
+  async function meetingSummarise(entryId, proposal, status, redraw) {
     status.classList.remove("error");
     setLabel(status, "ph:spin Reading your notes…");
     let result = null;
@@ -446,10 +311,8 @@
     } catch (error) {
       status.textContent = error.message || "Couldn't summarise this meeting.";
       status.classList.add("error");
-      button.disabled = false;
       return;
     }
-    button.disabled = false;
     const lines = [...result.lines.decisions, ...result.lines.actions];
     const dropped = result.dropped
       ? ` ${result.dropped === 1 ? "One line had" : `${result.dropped} lines had`} no source in your notes and ${result.dropped === 1 ? "was" : "were"} left out.`
@@ -530,7 +393,7 @@
   //: there, or a new meeting in the one shape dated now with the transcript
   //: under Notes. The uncited summary this save used to prepend is gone: a
   //: line nobody can check against the transcript is not one to file under
-  //: the person's name; the meeting sheet's Summarise cites every line.
+  //: the person's name; the meeting page's Summarise cites every line.
   async function meetingSaveTranscript(content, title, target) {
     const status = $("meeting-status");
     const button = $("meeting-save");
@@ -608,8 +471,8 @@
   // **A recording is a meeting's, not a note of its own** (INBOX 644). Saved,
   // a transcript becomes a meeting note in the one shape (`POST /meetings`,
   // the transcript under Notes), or goes under Notes of the meeting it was
-  // opened from (`openMeetingRecorder({ entryId })`, the meeting sheet's
-  // Record into it). The action items and decisions are the meeting sheet's
+  // opened from (`openMeetingRecorder({ entryId })`, the meeting page's
+  // Record into it). The action items and decisions are the meeting page's
   // (meetings.js): each item a reminder on demand, and Summarise, whose every
   // line carries the words it came from. The uncited summary this save used
   // to prepend is gone: a line nobody can check against the transcript is
@@ -985,7 +848,7 @@
   }
 
   //: The meeting a recording goes into, or null for a new one: set by the
-  //: meeting sheet's Record into it (meetings.js `meetingRecordInto`), which
+  //: meeting page's Record into it (meetings.js `meetingRecordInto`), which
   //: also puts `.meeting-into` on the overlay (the name field goes, the save
   //: says where the words land). Every other way in is a new meeting.
   //: Held on the overlay (`data-target`), not a top-level `let` (the
@@ -1486,7 +1349,7 @@
   }
 
   //: The save itself is meetings.js's (`meetingSaveTranscript`, the lazy
-  //: bundle the meeting sheet is in): a new meeting in the one shape, or the
+  //: bundle the meeting page is in): a new meeting in the one shape, or the
   //: transcript under the Notes of the meeting it was opened from. The title,
   //: when one was typed, names the meeting (every list shows a note's first
   //: line as its name; without one a recording was named by its first word).
@@ -1860,7 +1723,7 @@
     host.replaceChildren(audio);
     return true;
   }
-  Object.assign(kit, { meetingActionRow, meetingWhenText });
-  Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
-  Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openVoiceNote });
+  Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, meetingRecordInto, meetingRemind });
+  Object.assign(kit, { meetingSummarise, meetingWhenText, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
+  Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openNewMeeting, openVoiceNote });
 })();

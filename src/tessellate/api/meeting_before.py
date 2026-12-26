@@ -1,7 +1,7 @@
 """What to know before a meeting: how the last one ended, what is open with each person coming, a birthday near it.
 
 All of it is read from the notes and the contacts as they stand, with no model. A meeting whose day has gone by says
-nothing: what it left open is on its own sheet."""
+nothing: what it left open is on its own page."""
 
 from __future__ import annotations
 
@@ -10,9 +10,10 @@ from datetime import timedelta
 from sqlalchemy.orm import Session
 
 from tessellate.api import contact_between
-from tessellate.entry import meeting_people, meeting_reminder, people, task_lines
+from tessellate.entry import manager, meeting_page, meeting_people, meeting_reminder, people, private_space, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.repo import address_book
+from tessellate.repo import meetings as meeting_repo
 from tessellate.repo import reminders as reminder_repo
 
 #: Decisions and open items carried from the last one: a glance, and its own sheet has the rest.
@@ -50,6 +51,12 @@ def action_rows(session: Session, entry_id: int, content: str) -> list[dict]:
     return rows
 
 
+def _not_reached(content: str) -> list[str]:
+    """The points it never got to; none when no point was ticked, since it may just never have been written up."""
+    points = meeting_page.read_page(content)["agenda"]
+    return [point["text"] for point in points if not point["done"]] if any(point["done"] for point in points) else []
+
+
 def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | None:
     if meeting is None:
         return None
@@ -59,6 +66,7 @@ def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | No
         "title": meeting.title,
         "at": meeting.at,
         "decisions": shape.section_items(meeting.content, shape.DECISIONS)[:MOST_LINES],
+        "points": _not_reached(meeting.content)[:MOST_LINES],
         "open": left[:MOST_LINES],
         "open_total": len(left),
     }
@@ -94,12 +102,29 @@ def _coming(session: Session, meeting, directory: people.Directory, met: list, l
     return rows
 
 
+def _privately(session: Session, entry) -> dict:  # noqa: ANN001
+    """A private meeting looks back only at the private ones beside it, and says nothing of anybody."""
+    beside = private_space.is_private_space(session, entry.workspace_id)
+    held = [
+        meeting_people.read(other)
+        for other in meeting_repo.private_notes(session)
+        if private_space.is_private_space(session, other.workspace_id) == beside
+    ]
+    met = [meeting for meeting in held if meeting.starts and shape.is_meeting(meeting.content)]
+    last = meeting_people.last_time(meeting_people.read(entry), people.known(session), met)
+    return {**NOTHING, "last": _last(session, last)}
+
+
 def before(session: Session, entry) -> dict:  # noqa: ANN001
+    if manager.note_is_sealed(entry.is_private):
+        return NOTHING
     meeting = meeting_people.read(entry)
     now = meeting_people.now()
     starts = meeting.starts or now
-    if entry.is_private or starts.date() < now.date():
+    if starts.date() < now.date():
         return NOTHING
+    if entry.is_private:
+        return _privately(session, entry)
     directory = people.known(session)
     met = meeting_people.every(session)
     last = meeting_people.last_time(meeting, directory, met)

@@ -1226,8 +1226,6 @@ LIST_ROWS = {
     ".wb-layer-row": ".wb-layers-tree",
     #: The board's named layers above that tree (canvasdepth, INBOX 797).
     ".wb-named-layer": ".wb-named-layer-list",
-    #: A meeting's action items, in its sheet (INBOX 644).
-    ".meeting-action": ".meeting-actions-list",
     #: A code file's snippets, in the code panel (INBOX 788).
     ".doc-snippet-row": ".doc-snippet-list",
     #: A diagram's blocks, in the block pane (1546 P2; the tree is the one list, groups nest inside it).

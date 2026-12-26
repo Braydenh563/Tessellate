@@ -27,11 +27,12 @@ from sqlalchemy.orm import Session
 from tessellate.api import meeting_before, routes_entries, routes_reminders
 from tessellate.entry.schemas import EntryOut, EntryUpdate
 from tessellate.core import activity, deps
+from tessellate.core.content_hash import content_hash
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, meeting_reminder, reminders, task_lines
+from tessellate.entry import manager_text, meeting_page, meeting_reminder, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -52,21 +53,114 @@ def _meeting_entry(session: Session, entry_id: int):  # noqa: ANN202
     return entry
 
 
-@router.get("/entries/{entry_id}/meeting")
-def read_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
-    """What the meeting sheet draws: when, who, the decisions and the action
-    items, each item with the reminder it already has."""
-    entry = _meeting_entry(session, entry_id)
+def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
+    """What the meeting page draws. A private note with the vault locked is only said to be locked."""
+    if manager.note_is_sealed(entry.is_private):
+        return {"id": entry.id, "is_meeting": True, "locked": True}
     content = manager_text.readable_content(entry)
+    parts = meeting_page.read_page(content)
+    held = _held_at(content) or routes_reminders._their_clock(0).replace(tzinfo=None)
+    lines = content.split("\n")
+    actions = [
+        {
+            **row,
+            #: Its own words are what an edit is written over; `what` is them as said.
+            "text": row["words"],
+            **meeting_page.as_read(row["words"], held),
+            #: An item read from an "Actions: ..." line has no box to tick and is edited as text.
+            "fixed": shape._task_words(lines[row["line"]]) is None,
+        }
+        for row in meeting_before.action_rows(session, entry.id, content)
+    ]
     return {
         "id": entry.id,
+        "locked": False,
+        "private": bool(entry.is_private),
         "is_meeting": shape.is_meeting(content, manager.entry_tags(entry)),
+        "title": manager_text.extract_title(content) or "",
+        "content_hash": content_hash(content),
         "date": shape.meeting_date(content),
         "attendees": shape.attendees(content),
+        "agenda": parts["agenda"],
+        "notes": parts["notes"],
+        "extra": parts["extra"],
         "decisions": shape.section_items(content, shape.DECISIONS),
-        "actions": meeting_before.action_rows(session, entry.id, content),
+        #: The same, with what names each one for a write.
+        "decision_rows": parts["decisions"],
+        "actions": actions,
         "has_notes": bool(shape.section_text(content, shape.NOTES)),
     }
+
+
+@router.get("/entries/{entry_id}/meeting")
+def read_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """When, who, the agenda and its notes, the decisions and the action items, each with the reminder it has."""
+    return _page_of(session, _meeting_entry(session, entry_id))
+
+
+class PointBody(BaseModel):
+    key: int | None = Field(default=None, ge=0)
+    text: str = Field(max_length=shape.MAX_POINT)
+    minutes: int | None = Field(default=None, ge=0, le=9999)
+    done: bool = False
+    took: int | None = Field(default=None, ge=0, le=9999)
+    notes: str | None = Field(default=None, max_length=100_000)
+    sub: str | None = Field(default=None, max_length=20_000)
+    #: Just typed on the page, so "10 min" at its end is its time.
+    typed: bool = False
+
+    def point(self) -> dict:
+        given = self.model_dump(exclude={"typed"})
+        if self.typed:
+            read = meeting_page.read_point(self.text, typed=True)
+            given.update(text=read["text"], minutes=read["minutes"] if read["minutes"] is not None else self.minutes)
+        return given
+
+
+class DecisionBody(BaseModel):
+    key: int | None = Field(default=None, ge=0)
+    text: str = Field(max_length=2_000)
+    fixed: bool = False
+
+
+class ActionBody(BaseModel):
+    line: int | None = Field(default=None, ge=0)
+    text: str = Field(max_length=20_000)
+    done: bool = False
+
+
+class PageBody(BaseModel):
+    """The parts of the meeting page that changed; a part left out is not touched."""
+
+    base_hash: str = Field(max_length=64)
+    agenda: list[PointBody] | None = Field(default=None, max_length=200)
+    notes: str | None = Field(default=None, max_length=200_000)
+    decisions: list[DecisionBody] | None = Field(default=None, max_length=300)
+    actions: list[ActionBody] | None = Field(default=None, max_length=300)
+    #: Finish: empty rows and headings are taken out.
+    tidy: bool = False
+
+
+@router.put("/entries/{entry_id}/meeting")
+def write_meeting(entry_id: int, body: PageBody, response: Response, session: Session = Depends(get_session)) -> dict:
+    """The meeting page's save. Only the parts sent are rewritten, through the notes' own write (history, filing,
+    privacy), and a note changed since it was read is refused, never written over."""
+    entry = _meeting_entry(session, entry_id)
+    if manager.note_is_sealed(entry.is_private):
+        raise HTTPException(status_code=409, detail="Unlock first.")
+    content = manager_text.readable_content(entry)
+    if not shape.is_meeting(content, manager.entry_tags(entry)):
+        raise HTTPException(status_code=422, detail="That note isn't a meeting, so nothing was changed.")
+    if content_hash(content) != body.base_hash:
+        raise HTTPException(status_code=409, detail="This meeting changed somewhere else since you opened it.")
+    parts = body.model_dump(include={"decisions", "actions"})
+    parts["agenda"] = None if body.agenda is None else [point.point() for point in body.agenda]
+    updated = meeting_page.write_page(content, notes=body.notes, **parts)
+    if body.tidy:
+        updated = meeting_page.tidy(updated)
+    if updated != content:
+        routes_entries.update_entry(entry.id, EntryUpdate(content=updated, base_hash=body.base_hash), response, session, None)
+    return _page_of(session, _meeting_entry(session, entry_id))
 
 
 @router.get("/entries/{entry_id}/meeting/before")
@@ -167,12 +261,14 @@ def append_to_meeting(
 
 
 class WrapBody(BaseModel):
-    """What the meeting sheet's Save sends: the lines typed since it opened, and the next date."""
+    """What Finish and Next meeting send: reminders wanted, the next date, and any lines to add first."""
 
     decisions: list[str] = Field(default_factory=list, max_length=60)
     actions: list[str] = Field(default_factory=list, max_length=60)
     #: Each new action item that says when is made a reminder too.
     remind: bool = True
+    #: Finish's offer: the open items already written, as well.
+    remind_open: bool = False
     #: The next meeting, on the writer's own clock; empty for none.
     next_when: str = Field(default="", max_length=20, pattern=r"^$|^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?$")
     tz_offset_minutes: int = Field(default=0, ge=-840, le=840)
@@ -212,16 +308,28 @@ def _remind_new(entry_id: int, items: list[dict], body: WrapBody, session: Sessi
 
 
 def _next_meeting(before: str, content: str, items: list[dict], when: str, session: Session) -> int:
-    """The next one takes this one's title and people, and what is still open is its agenda."""
+    """The next one takes this one's title and people; its agenda is the points not reached and the tasks still open."""
+    points = [meeting_page.write_point({"text": p["text"], "minutes": p["minutes"]}) for p in meeting_page.read_page(content)["agenda"] if not p["done"]]
     return create_meeting(
         MeetingCreate(
             title=(manager_text.extract_title(before) or "")[: shape.MAX_TITLE],
             when=when,
             attendees=shape.attendees(content)[: shape.MAX_ATTENDEES],
-            agenda=[item["text"] for item in items if not item["done"]][:50],
+            agenda=(points + [item["text"] for item in items if not item["done"]])[:50],
         ),
         session,
     ).id
+
+
+def _wants_reminder(session: Session, entry_id: int, items: list[dict], new: list[str], body: WrapBody) -> list[dict]:
+    """The items this press reminds about: the ones it added, and on Finish every open one without a reminder."""
+    made = meeting_before.reminders_by_task(session, entry_id)
+    return [
+        i
+        for i in items
+        if (body.remind and i["text"] in new)
+        or (body.remind_open and not i["done"] and task_lines.key(i["text"]) not in made)
+    ]
 
 
 @router.post("/entries/{entry_id}/meeting/wrap")
@@ -234,7 +342,7 @@ def wrap_meeting(entry_id: int, body: WrapBody, response: Response, session: Ses
         raise HTTPException(status_code=422, detail="That note isn't a meeting, so nothing was added to it.")
     decisions = _new_lines(before, shape.DECISIONS, body.decisions)
     actions = _new_lines(before, shape.ACTIONS, body.actions)
-    if not (decisions or actions or body.next_when):
+    if not (decisions or actions or body.next_when or body.remind_open):
         raise HTTPException(status_code=422, detail="Nothing new to save. Add a decision, an action item or the next date.")
     _next_day_or_422(body.next_when, body.tz_offset_minutes)
     content = shape.append_to_section(before, shape.DECISIONS, [f"- {line}" for line in decisions])
@@ -242,7 +350,7 @@ def wrap_meeting(entry_id: int, body: WrapBody, response: Response, session: Ses
     if content != before:
         routes_entries.update_entry(entry.id, EntryUpdate(content=content), response, session, None)
     items = shape.action_items(content)
-    reminders = _remind_new(entry.id, [i for i in items if body.remind and i["text"] in actions], body, session)
+    reminders = _remind_new(entry.id, _wants_reminder(session, entry.id, items, actions, body), body, session)
     following = _next_meeting(before, content, items, body.next_when, session) if body.next_when else None
     return {
         "before": before,
@@ -254,7 +362,7 @@ def wrap_meeting(entry_id: int, body: WrapBody, response: Response, session: Ses
     }
 
 
-#: What the sheet says under the list, one line each way (28.5 row 2).
+#: What the page says under the list, one line each way (28.5 row 2).
 RULES_NOTE = "Found by reading the words (decided, agreed, action, a name and a day); the local AI is off."
 FAILED_NOTE = "The local AI could not reword these just now, so they were found by reading the words."
 
@@ -304,7 +412,7 @@ def summarise_meeting(entry_id: int, session: Session = Depends(get_session)) ->
     """Decisions and action items read out of the meeting's notes, each with
     the words it came from. The rules read them first, with no model
     (`entry/meetings.find_items`); a model, when there is one, rewords the
-    same list. Nothing is written: the sheet shows them and the person adds
+    same list. Nothing is written: the page shows them and the person adds
     them (through `/meeting/append`, with Undo)."""
     from tessellate.ai import meeting_summary
 
@@ -313,6 +421,8 @@ def summarise_meeting(entry_id: int, session: Session = Depends(get_session)) ->
     #: The Notes section is what was said; the whole body when a meeting
     #: was written without the shape.
     source = shape.section_text(content, shape.NOTES) or shape.note_properties.strip(content)
+    #: A point's heading is a label, not something said.
+    source = "\n".join(line for line in source.split("\n") if not line.startswith("### "))
     if len(source.strip()) < 20:
         raise HTTPException(status_code=422, detail="Write some notes first: there is nothing to summarise yet.")
     found = shape.find_items(source, shape.attendees(content), _held_at(content))

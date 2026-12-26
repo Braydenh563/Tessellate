@@ -6,7 +6,7 @@ headed sections. Search, filing, links, the graph, the properties table and
 the notes filter (`type:meeting`) all work on it because it is a note; nothing
 here stores anything a note does not already hold. What this module adds is
 the one place that knows the shape: the writer every "New meeting" uses, and
-the readers the meeting sheet and the reminder button need.
+the readers the meeting page and the reminder button need.
 
 The audit that led here (docs/roadmap/archive/agent-remaining/meetings-644.md) found
 four meeting shapes that disagreed: a four-line Capture template, a document
@@ -126,6 +126,67 @@ MAX_ATTENDEES = 40
 def _clean(text: str, limit: int) -> str:
     return " ".join(str(text or "").split())[:limit]
 
+#: A part of the bracket after a point's words; anything else in it makes the bracket part of the words.
+_MINUTES = re.compile(r"(\d{1,4}) ?(?:m|min|mins)")
+_TOOK = re.compile(r"took (\d{1,4})")
+MAX_POINT = 300
+
+
+def one_line(text: str, limit: int = MAX_POINT) -> str:
+    return " ".join(str(text or "").split())[:limit]
+
+
+def _bracket(text: str, typed: bool) -> dict | None:
+    """The facts of a closing "(...)" and the words before it, or None where the bracket is part of the words."""
+    opened = text.rfind("(") if text.endswith(")") else -1
+    if opened <= 0 or text[opened - 1] != " ":
+        return None
+    parts = [part.strip() for part in text[opened + 1 : -1].split(",")]
+    found: dict = {}
+    for part in parts:
+        minutes, took = _MINUTES.fullmatch(part), _TOOK.fullmatch(part)
+        if minutes or (typed and len(parts) == 1 and part.isdigit() and len(part) <= 3):
+            found["minutes"] = int(minutes[1] if minutes else part)
+        elif took:
+            found.update(took=int(took[1]), done=True)
+        elif part == "done":
+            found["done"] = True
+        else:
+            return None
+    return {**found, "text": text[:opened].rstrip()}
+
+
+def _spoken_minutes(text: str) -> dict | None:
+    """"Cabinet 10 min" and "Cabinet 10m" as typed: the words and the minutes."""
+    head, _, tail = text.rpartition(" ")
+    minutes = re.fullmatch(r"(\d{1,3})(?:m|min|mins|minutes)", tail)
+    if not minutes and tail in ("m", "min", "mins", "minutes"):
+        head, _, number = head.rpartition(" ")
+        minutes = re.fullmatch(r"(\d{1,3})", number)
+    return {"text": head.rstrip(), "minutes": int(minutes[1])} if minutes and head else None
+
+
+def read_point(words: str, typed: bool = False) -> dict:
+    """`{"text", "minutes", "done", "took"}` from a point's words. `typed` also reads what a person types at the
+    end of a line ("Cabinet 10 min", "Cabinet 10m", "Cabinet (10)"); a stored line needs its unit."""
+    text = one_line(words)
+    point = {"text": text, "minutes": None, "done": False, "took": None}
+    closed = text.endswith(")")
+    found = _bracket(text, typed) if closed else _spoken_minutes(text) if typed else None
+    return {**point, **found} if found else point
+
+
+def write_point(point: dict) -> str:
+    """The words of an agenda line, with its bracket."""
+    facts = []
+    if point.get("minutes") is not None:
+        facts.append(f"{point['minutes']} min")
+    if point.get("took") is not None:
+        facts.append(f"took {point['took']}")
+    elif point.get("done"):
+        facts.append("done")
+    return one_line(point["text"]) + (f" ({', '.join(facts)})" if facts else "")
+
 
 def compose(
     title: str,
@@ -136,22 +197,17 @@ def compose(
 ) -> str:
     """The text of a new meeting note. `when` is `YYYY-MM-DD HH:MM` (or a
     date alone, or "") in the writer's own clock; the rest is what the New
-    meeting sheet asked for, any of it empty."""
+    meeting page asked for, any of it empty."""
     name = _clean(title, MAX_TITLE) or MEETING_TYPE
     people = []
     for person in attendees or []:
         cleaned = _clean(person, MAX_ATTENDEE).lstrip("@")
         if cleaned and cleaned.lower() not in {p.lower() for p in people}:
             people.append(cleaned)
-    items = [_clean(item, 300) for item in agenda or [] if _clean(item, 300)]
-    agenda_lines = "\n".join(f"{n}. {item}" for n, item in enumerate(items, 1)) or "1. "
-    body = (
-        f"# {name}\n\n"
-        f"## {AGENDA}\n\n{agenda_lines}\n\n"
-        f"## {NOTES}\n\n{str(notes or '').strip()}\n\n"
-        f"## {DECISIONS}\n\n- \n\n"
-        f"## {ACTIONS}\n\n- [ ] \n"
-    )
+    points = [write_point(read_point(item, typed=True)) for item in agenda or [] if _clean(item, 300)]
+    parts = {AGENDA: "\n".join(f"{n}. {point}" for n, point in enumerate(points, 1)), NOTES: str(notes or "").strip()}
+    #: Headings only, no empty bullets: a row with nothing in it showed on the card as a task nobody had written.
+    body = f"# {name}\n" + "".join(f"\n## {s}\n" + (f"\n{parts[s]}\n" if parts.get(s) else "") for s in SECTIONS)
     props: dict[str, object] = {"type": MEETING_TYPE, "date": _clean(when, 20), "attendees": people[:MAX_ATTENDEES]}
     return note_properties.write(body, props)
 
@@ -229,14 +285,18 @@ def _sections(content: str) -> dict[str, tuple[int, int]]:
     start, lines = _body_offset(content)
     found: dict[str, tuple[int, int]] = {}
     open_name: str | None = None
-    open_at = 0
+    open_at = open_level = 0
     for index in range(start, len(lines)):
         match = _HEADING.match(lines[index])
         if not match:
             continue
+        level, name = len(match.group(1)), _section_of(match.group(2))
+        #: A deeper heading is part of its section (a point's `### Cabinet` under Notes, where any name is one).
+        if open_name is not None and level > open_level and (name is None or open_name == NOTES):
+            continue
         if open_name is not None and open_name not in found:
             found[open_name] = (open_at, index)
-        open_name = _section_of(match.group(2))
+        open_name, open_level = name, level
         open_at = index + 1
     if open_name is not None and open_name not in found:
         found[open_name] = (open_at, len(lines))
@@ -355,6 +415,9 @@ def append_to_section(content: str, section: str, new_lines: list[str]) -> str:
     if span is None:
         return f"{text.rstrip()}\n\n## {section}\n\n" + "\n".join(additions) + "\n"
     first, stop = span
+    #: Under Notes, before the first point's own block: a transcript is the meeting's, not the last point's.
+    if section == NOTES:
+        stop = next((i for i in range(first, stop) if lines[i].startswith("### ")), stop)
     kept = [line for line in lines[first:stop] if not _is_placeholder(line)]
     while kept and not kept[-1].strip():
         kept.pop()

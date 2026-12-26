@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import config, deps
 from tessellate.entry import meetings as shape
 from tessellate.entry import people
-from tessellate.entry.manager_text import extract_title, plain_label
+from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.repo import references
 
 #: Meetings a contact's page lists; the notes naming them follow below.
@@ -56,7 +56,7 @@ class Meeting:
 
 
 def read(entry) -> Meeting:  # noqa: ANN001
-    content = entry.content or ""
+    content = readable_content(entry)
     return Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
 
 

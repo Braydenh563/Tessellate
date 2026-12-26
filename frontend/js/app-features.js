@@ -49,8 +49,8 @@ function paletteAbouts() {
 function featureCatalog() {
   const groups = [
     { group: "Audio", items: [
-      { name: "New meeting", desc: "A meeting note: when, who, agenda, notes, decisions and action items.", reveal: "meeting-new" },
-      { name: "Wrap up a meeting", desc: "Its decisions, action items and next date on one sheet, saved in one press.", reveal: "meeting-wrap" },
+      { name: "New meeting", desc: "A meeting on one page: a timed agenda, notes, decisions and who does what.", reveal: "meeting-new" },
+      { name: "Wrap up a meeting", desc: "Open the last meeting's page: decisions, who does what and the next date.", reveal: "meeting-wrap" },
       { name: "Record a meeting", desc: "Record a meeting or lecture, saved as you go; written out when the Voice notes package is installed.", reveal: "meeting" },
       { name: "Voice note", desc: "A voice memo, kept in Library, Recordings.", reveal: "voice-note" },
       { name: "Dictation", desc: "Speak a note into Capture; the Voice notes package types it.", reveal: "notes-dictation" },

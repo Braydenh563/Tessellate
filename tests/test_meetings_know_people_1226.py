@@ -171,15 +171,15 @@ def test_a_meetings_reminder_brings_what_is_open_with_everybody_coming(client) -
 
 
 def test_the_sheet_ticks_and_opens_with_what_to_know_before() -> None:
-    """Source text: the sheet's boxes are the shared drawn check, the part before a meeting is its own request, so the sheet
+    """Source text: its boxes are the shared drawn check, the part before a meeting is its own request, so the page
     never waits for it, and both files are in the meetings bundle."""
     from tests._app_js import all_js_text
 
     js = all_js_text()
     bundle = js[js.index('meetings: ["/css/meetings-lazy.css"'):].split("]", 1)[0]
     assert "/js/list-kit.js" in bundle and bundle.index("/js/meetings.js") < bundle.index("/js/meetings-before.js")
-    assert "const mark = kit.meetingTickBox(entryId, item, redraw);" in js
-    assert "`/entries/${entryId}/meeting/before`" in js and "body.append(kit.meetingBefore(entryId, again));" in js
+    assert "const mark = tickBox(entryId, item, redraw);" in js
+    assert "`/entries/${entryId}/meeting/before`" in js and "const before = kit.meetingBefore(s.id, { open: on.open," in js
 
 
 def _rows(client) -> list:

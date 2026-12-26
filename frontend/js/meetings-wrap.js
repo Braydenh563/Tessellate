@@ -1,65 +1,8 @@
-// meetings-wrap.js: the meeting sheet's wrap-up (TIMELINE_PLAN decision 35): the decisions, action items and next date typed
-// into it, saved in one press with one Undo. Classic script, wrapped; loads after meetings.js, sharing `window.MeetingsKit`.
+// meetings-wrap.js: the meeting page's wrap-up (TIMELINE_PLAN decision 35): reminders for what says when and the next
+// meeting, in one press with one Undo. Classic script, wrapped; loads after meetings.js, sharing `window.MeetingsKit`.
 "use strict";
 (() => {
-  //: **Lines to type into**: one field, and another under it as soon as it has words, so nothing has to be pressed to
-  //: write the next. Enter goes to the next, Backspace in an empty one takes it away, and pasted lines are a field each.
-  function meetingWrapLines(name, placeholder, typed, changed) {
-    const box = document.createElement("div");
-    box.className = "meeting-wrap-lines";
-    const fields = () => [...box.children];
-    const settle = () => {
-      if (!fields().length || fields().at(-1).value.trim()) box.appendChild(line());
-      fields().forEach((field, at) => {
-        field.placeholder = at ? "" : placeholder;
-        field.setAttribute("aria-label", `New ${name} ${at + 1}`);
-      });
-      changed();
-    };
-    const line = (text = "") => {
-      const field = document.createElement("input");
-      field.type = "text";
-      field.maxLength = 2000;
-      field.enterKeyHint = "next";
-      field.autocomplete = "off";
-      field.value = text;
-      return field;
-    };
-    box.addEventListener("input", settle);
-    box.addEventListener("paste", (event) => {
-      const lines = (event.clipboardData?.getData("text/plain") || "").split(/\r?\n/).map((t) => t.replace(/^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s*)?/, "").trim()).filter(Boolean);
-      if (lines.length < 2 || event.target.value) return;
-      event.preventDefault();
-      const fresh = lines.map(line);
-      event.target.replaceWith(...fresh);
-      settle();
-      fresh.at(-1).focus();
-    });
-    box.addEventListener("keydown", (event) => {
-      const at = fields().indexOf(event.target);
-      if (event.key === "Enter" && !event.isComposing) {
-        event.preventDefault();
-        fields()[at + 1]?.focus();
-      } else if (event.key === "Backspace" && !event.target.value && fields().length > 1) {
-        event.preventDefault();
-        event.target.remove();
-        settle();
-        fields()[Math.max(0, at - 1)].focus();
-      }
-    });
-    box.append(...typed.map(line));
-    settle();
-    return { box, read: () => fields().map((field) => field.value.trim()).filter(Boolean) };
-  }
-
-  window.MeetingsKit.meetingWrapLines = meetingWrapLines;
-})();
-
-(() => {
   const kit = window.MeetingsKit;
-  //: What was typed and not saved, by meeting: Escape, or leaving for the recorder, gives it back when the sheet reopens.
-  const drafts = new Map();
-
   //: The date a week or two after this meeting, at its time, and never one gone by.
   function meetingWrapAhead(held, weeks) {
     const at = held ? new Date(held.includes(":") ? held.replace(" ", "T") : `${held}T09:00`) : new Date();
@@ -102,60 +45,43 @@
     return appState.get("note") !== entryId;
   }
 
-  //: The sheet's three parts to fill: `decisions` and `actions` go under their own lists, `next` after them, `save` in the bar.
-  function meetingWrap(entryId, data, status, close) {
-    const kept = drafts.get(entryId) || { decisions: [], actions: [], when: "", remind: true };
+  //: What Finish (and the ⋯'s Next meeting) offers, in place: reminders for the actions that say when, and the next
+  //: meeting's date. Nothing is asked that can be decided, so leaving both as they are is fine.
+  function meetingFinishPanel(entryId, data, said, status, redraw) {
+    const panel = document.createElement("section");
+    panel.className = "meeting-finish";
+    const close = smallButton("ph:x", "Close", () => panel.remove());
+    close.classList.add("icon-only", "meeting-finish-close");
+    close.setAttribute("aria-label", "Close");
+    const head = Object.assign(document.createElement("p"), { textContent: said });
+    head.setAttribute("role", "status");
+    const open = data.actions.filter((a) => !a.done && !a.reminder_id && a.due).length;
     const remind = document.createElement("label");
     remind.className = "setting-check meeting-wrap-remind";
-    const tick = Object.assign(document.createElement("input"), { type: "checkbox", id: "meeting-wrap-remind", checked: kept.remind });
-    remind.append(tick, "Set a reminder for each one that says when");
-    const when = Object.assign(document.createElement("input"), { type: "datetime-local", className: "prop-value", value: kept.when });
-    const keep = () => {
-      const now = { decisions: decisions.read(), actions: actions.read(), when: when.value, remind: tick.checked };
-      remind.classList.toggle("hidden", !now.actions.length);
-      if (now.decisions.length || now.actions.length || now.when) drafts.set(entryId, now);
-      else drafts.delete(entryId);
-      return now;
-    };
-    //: Built before either is read: each settles its fields as it is made.
-    let ready = false;
-    const changed = () => ready && keep();
-    const decisions = kit.meetingWrapLines("decision", "What was decided", kept.decisions, changed);
-    const actions = kit.meetingWrapLines("action item", "Send the deck @Sam by Friday", kept.actions, changed);
-    ready = true;
-    tick.addEventListener("change", keep);
-    when.addEventListener("input", keep);
-    keep();
-
+    const tick = Object.assign(document.createElement("input"), { type: "checkbox", id: "meeting-wrap-remind", checked: true });
+    remind.append(tick, `Remind me about the ${open === 1 ? "one that says" : `${open} that say`} when`);
+    const when = Object.assign(document.createElement("input"), { type: "datetime-local", className: "prop-value" });
     const next = kit.meetingFormRow("Next meeting", when, "meeting-wrap-next");
     next.classList.add("meeting-wrap-next");
-    for (const [weeks, said] of [[1, "In a week"], [2, "In 2 weeks"]]) {
-      next.appendChild(smallButton(said, "A new meeting with the same name and people, its agenda the tasks still to do", () => {
+    for (const [weeks, words] of [[1, "In a week"], [2, "In 2 weeks"]]) {
+      next.appendChild(smallButton(words, "A new meeting with the same name and people, its agenda what is still to do", () => {
         when.value = meetingWrapAhead(data.date, weeks);
-        when.dispatchEvent(new Event("input", { bubbles: true }));
         when.dispatchEvent(new Event("change", { bubbles: true }));
       }));
     }
-
-    const save = smallButton("Save", "Save what you typed here, all at once", async () => {
-      const typed = keep();
-      status.classList.remove("error");
-      if (!drafts.has(entryId)) {
-        status.textContent = "Nothing new to save. Write a decision, an action item or the next date.";
-        return;
-      }
+    const save = smallButton("Save", "Make the reminders and the next meeting", async () => {
+      const body = { remind_open: Boolean(open) && tick.checked, next_when: when.value, tz_offset_minutes: -new Date().getTimezoneOffset() };
+      if (!body.remind_open && !body.next_when) return panel.remove();
       save.disabled = true;
+      status.classList.remove("error");
       try {
         if (!(await meetingNoteFormDone(entryId))) throw new Error("This note is open with changes that could not be saved. Save or cancel them first.");
-        const made = await apiJson(`/entries/${entryId}/meeting/wrap`, {
-          method: "POST",
-          body: JSON.stringify({ decisions: typed.decisions, actions: typed.actions, remind: typed.remind, next_when: typed.when, tz_offset_minutes: -new Date().getTimezoneOffset() }),
-        });
-        drafts.delete(entryId);
-        close();
+        const made = await apiJson(`/entries/${entryId}/meeting/wrap`, { method: "POST", body: JSON.stringify(body) });
+        panel.remove();
         await refreshEntries([entryId, made.next_id].filter(Boolean)).catch(() => {});
         if (made.reminder_ids.length) loadReminders();
-        meetingWrapUndo(entryId, made, meetingWrapSaid(made, typed.when));
+        meetingWrapUndo(entryId, made, meetingWrapSaid(made, body.next_when));
+        redraw();
       } catch (error) {
         save.disabled = false;
         status.textContent = error.message || "Couldn't save this meeting.";
@@ -163,7 +89,8 @@
       }
     }, false);
     save.id = "meeting-wrap-save";
-    return { decisions: decisions.box, actions: actions.box, remind, next, save };
+    panel.append(close, head, ...(open ? [remind] : []), next, save);
+    return panel;
   }
 
   //: Ctrl+K's "Wrap up a meeting": the last one held, or New meeting's sheet when there is none to wrap up.
@@ -177,7 +104,6 @@
     return toastAction("No meetings yet.", "New meeting", () => openNewMeeting());
   }
 
-  kit.meetingWrap = meetingWrap;
-  kit.meetingWrapHasWork = (entryId) => drafts.has(entryId);
+  Object.assign(kit, { meetingFinishPanel, meetingNoteFormDone });
   Object.assign(window, { openLastMeeting });
 })();

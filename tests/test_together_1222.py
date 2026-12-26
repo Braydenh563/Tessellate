@@ -355,7 +355,7 @@ def test_a_meeting_is_found_with_words_not_its_properties_fence(client):
         ("timeline-calendar.js", "openThing(row.kind"),
         ("notifications.js", 'action: { open: "reminder", id: reminder.id }'),
         ("status.js", 'action: { open: "reminder", id: reminder.id }'),
-        ("meetings.js", "flashReminder(item.reminder_id)"),
+        ("meetings-page.js", "flashReminder(item.reminder_id)"),
         ("contact-page.js", "flashReminder(event.id)"),
         ("reply-kit.js", "openThing(item.kind"),
         ("meetings-recordings.js", "flashEntry(rec.note.id)"),
