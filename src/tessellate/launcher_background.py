@@ -27,14 +27,14 @@ def window_shown(window) -> bool:  # noqa: ANN001
     return not getattr(window, "hidden", False)
 
 
-def serve_and_announce(serve: Callable[[], None], url: str, icon: Path) -> None:
+def serve_and_announce(serve: Callable[[], None], url: Callable[[], str], icon: Path) -> None:
     """The app with no window, posting due reminders itself: no page is open to do it."""
     from tessellate.core import reminder_notifier
     from tessellate.core.config import resolved_data_dir
 
     try:
         notifier = reminder_notifier.start(
-            resolved_data_dir(), on_open=lambda: webbrowser.open(url), icon=str(icon) if icon.is_file() else None
+            resolved_data_dir(), on_open=lambda: webbrowser.open(url()), icon=str(icon) if icon.is_file() else None
         )
     except Exception as exc:  # noqa: BLE001  # notifications never stop the app
         logger.warning("reminder notifications are off: %s", exc)

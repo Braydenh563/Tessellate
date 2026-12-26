@@ -69,7 +69,7 @@ function dashDayBars(rows, one, says) {
   chart.className = "dash-day-bars";
   chart.setAttribute("role", "img");
   const peak = Math.max(...rows.map((row) => row.value), 1);
-  const day = (label) => new Date(`${label}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const day = (label) => clockOptions.day(new Date(`${label}T12:00:00`), { weekday: "short", day: "numeric", month: "short" });
   const named = rows.map(({ label, value }) => `${day(label)}, ${nounCount(value, one)}`);
   chart.setAttribute("aria-label", `${says}: ${named.join("; ")}`);
   rows.forEach(({ label, value }, i) => {
@@ -529,7 +529,7 @@ async function renderHeatmapWidget(body) {
   summary.className = "muted";
   //: The busiest day is a date with its count ("10 March, 4 notes"), not a bare
   //: number that reads as a number of days (sweep 1028b W15).
-  const top = busiest && new Date(`${busiest.day}T12:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "long" });
+  const top = busiest && clockOptions.day(new Date(`${busiest.day}T12:00:00`), { day: "numeric", month: "long" });
   summary.textContent = `${said} in the last year${top ? ` · busiest day ${top} (${nounCount(busiest.value, "note")})` : ""}`;
   //: Brief 89 (statistics row 1): the page is one click from here, the
   //: grid itself and the button below, where it was three (Settings,

@@ -156,8 +156,8 @@
    rendered on the left. Kept as a pointer rather than deleted silently: the
    wrong property looks so obviously correct that it is worth naming once. */
 /* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
-textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body :is(p, li, h1, h2, h3, h4, blockquote, td, th),
-.conv-name, .chat-title, .said, .notes-rail-subject, #dash-greeting { unicode-bidi: plaintext; }
+textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body p, .msg-body li, .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body blockquote, .msg-body td, .msg-body th,
+.conv-name, .chat-title, .said, .notes-rail-subject, .dash-greeting { unicode-bidi: plaintext; }
 
 .msg-body {
   white-space: pre-wrap;

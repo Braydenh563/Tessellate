@@ -131,10 +131,6 @@ def test_the_app_factor_reproduces_the_seeded_hours() -> None:
 #: the act shows, the Mind's against the table's, within 4 both ways. Measured before: sniff, shrug, self_hug, meditate,
 #: lift_weights, beanbag over; meditate 11 against 5. After: meditate 9 against 5, lift_weights 10 against 7, none more than 4 off.
 RARE_SEVEN = ("sniff", "shrug", "self_hug", "meditate", "lift_weights", "lounge_beanbag", "facepalm")
-#: Floor acts still over the table by more than 4 hours (the Mind's pick rate, L-general-685 left them); this may only shrink.
-STILL_OVER = frozenset({"act.stretch"})
-
-
 def test_the_rare_acts_show_in_as_many_hours_as_the_table() -> None:
     by = catalogue.by_desk_name()
     mind = [_desk_hour(s, h) for h in HOURS for s in SEEDS]
@@ -146,8 +142,17 @@ def test_the_rare_acts_show_in_as_many_hours_as_the_table() -> None:
         if abs(seen - wanted) > 4:
             bad[name] = (seen, wanted)
     assert bad == {}, bad
-    over = {a for a in {e["id"] for e in by.values()} if sum(a in hr for hr in mind) - sum(a in hr for hr in table) > 4}
-    assert over <= STILL_OVER, over
+
+
+def test_no_floor_act_shows_in_far_more_hours_than_the_table() -> None:
+    """Over thirty seeds (120 hours, read per 12): three seeds put an act 4 over or 2 under on luck alone (toss_stars read 12
+    against 6 there and 11.0 against 9.3 here)."""
+    seeds, by = range(1, 31), catalogue.by_desk_name()
+    mind = [_desk_hour(s, h) for h in HOURS for s in seeds]
+    table = [seeded_hour(s, h, "desk")["acts"] for h in HOURS for s in seeds]
+    per12 = len(mind) / 12.0
+    over = {a for a in {e["id"] for e in by.values()} if (sum(a in hr for hr in mind) - sum(a in hr for hr in table)) / per12 > 4}
+    assert not over, over
 
 
 def test_meditate_stays_rare_across_many_seeds() -> None:

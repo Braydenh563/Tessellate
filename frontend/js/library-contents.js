@@ -193,8 +193,8 @@ const contentsNotePath = (entry) => (entry.is_private ? "" : entry.source_path |
 contentsNoteMark.holds = (entry) => {
   if (entry.is_private) return { glyph: "ph-lock", says: "Private" };
   const text = String(entry.content || "");
-  const boxes = text.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || [];
-  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => /[xX]\]$/.test(box)).length} of ${boxes.length} done` };
+  const boxes = text.split("\n").map((line) => mdList.task(line)).filter(Boolean);
+  if (boxes.length) return { glyph: "ph-check-square", says: "Has a checklist", fact: `${boxes.filter((box) => box[1] !== " ").length} of ${boxes.length} done` };
   const host = /https?:\/\/(?:www\.)?([^\s/?#)\]>"']+)/i.exec(text)?.[1];
   return host ? { glyph: "ph-link", says: "Has a link", fact: host } : {};
 };
@@ -390,7 +390,7 @@ function contentsNoteMark(entry) {
 }
 
 //: Made once, not per row (DESIGN.md, "A long list").
-const CONTENTS_DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const CONTENTS_DAY = clockOptions.days({ day: "numeric", month: "short" });
 
 //: The facts a row says, leaving out the one its group already says: under a
 //: category the row does not repeat it, under a month it gives the day.

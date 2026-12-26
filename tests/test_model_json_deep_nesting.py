@@ -16,7 +16,8 @@ import json
 
 import pytest
 
-from tessellate.ai import extractor, janitor, passive_capture, reminder_parser
+from tessellate.ai import passive_capture, reminder_parser
+from tessellate.core.jsontext import wrapped_json_object
 
 DEEP_OBJECT = "Sure! " + '{"a":' * 50000 + "1" + "}" * 50000
 DEEP_ARRAY = "Sure! " + "[" * 50000 + "]" * 50000
@@ -32,14 +33,9 @@ def too_deep(monkeypatch):
     monkeypatch.setattr(json, "loads", boom)
 
 
-def test_the_extractor_reads_a_too_deep_reply_as_unusable(too_deep):
+def test_the_shared_reader_calls_a_too_deep_reply_unusable(too_deep):
     with pytest.raises(ValueError):
-        extractor._extract_json_object(SMALL_OBJECT)
-
-
-def test_the_janitor_reads_a_too_deep_reply_as_unusable(too_deep):
-    with pytest.raises(ValueError):
-        janitor._extract_json(SMALL_OBJECT)
+        wrapped_json_object(SMALL_OBJECT)
 
 
 def test_passive_capture_finds_no_facts_in_a_too_deep_reply(too_deep):
@@ -52,7 +48,7 @@ def test_the_reminder_parser_finds_no_object_in_a_too_deep_reply(too_deep):
 
 def test_a_really_deep_reply_never_escapes_as_a_recursion_error():
     # Whether this version raises or parses it, no RecursionError gets out.
-    for reader in (extractor._extract_json_object, janitor._extract_json):
+    for reader in (wrapped_json_object,):
         try:
             reader(DEEP_OBJECT)
         except ValueError:

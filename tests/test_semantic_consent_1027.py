@@ -200,7 +200,7 @@ def _text(*parts: str) -> str:
 def test_the_offer_says_size_and_source_in_one_line_and_asks_before_anything():
     js = _text("frontend/js/semantic-notice.js")
     assert "function semanticOffer" in js
-    assert "about 130 MB" in js and "huggingface.co" in js
+    assert "${prefs.limits.search_download}" in js and "huggingface.co" in js
     assert "Download" in js and "No thanks" in js
     assert "semantic_auto_install" in js
     assert chr(0x2014) not in js
