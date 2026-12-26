@@ -20,6 +20,7 @@ from tessellate.ai import composer_smalltalk
 from tessellate.entry import manager
 from tests._clock import SUITE_LOCAL, SUITE_NOW, pin_clock
 from tessellate.core.calendar_words import MONTHS
+from tests.test_address_g7_1110 import _ask
 
 
 @pytest.fixture(autouse=True)
@@ -31,18 +32,6 @@ def _suite_clock(monkeypatch):
 #: "the 14th of next month", pinned to the day the note was written (B3).
 _NOW = SUITE_LOCAL.date()
 NEXT_14 = f"14 {MONTHS[_NOW.month % 12]}" + (f" {_NOW.year + 1}" if _NOW.month == 12 else "")
-
-
-def _ask(client, question: str, **body) -> dict:
-    events: dict[str, list] = {}
-    with client.stream("POST", "/chat/stream", json={"question": question, **body}) as response:
-        assert response.status_code == 200
-        for line in response.iter_lines():
-            if line.strip():
-                event = json.loads(line)
-                events.setdefault(event["type"], []).append(event)
-    events["text"] = "".join(e["delta"] for e in events.get("answer", []))
-    return events
 
 
 def _seed(session, written=None) -> None:

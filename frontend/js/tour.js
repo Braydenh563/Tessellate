@@ -1374,7 +1374,7 @@
     );
     toastYield();
     if (finished) {
-      toast("That is the tour. Settings, help and guide has it again whenever you want it.");
+      toast("That is the tour. Settings, Help has it again whenever you want it.");
     }
   }
 

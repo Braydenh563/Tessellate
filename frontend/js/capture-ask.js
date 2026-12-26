@@ -151,7 +151,7 @@ const SEARCH_MODE_LABELS = {
   // is up. Named for what it is: "semantic search" would now be a half-truth, and the label is the
   // app's own account of how it found what it is showing you.
   hybrid: "meaning + keywords",
-  semantic: "semantic search",
+  semantic: "search by meaning",
   keyword: "keyword search",
   recent: "recent notes", // broad question → showing recent entries
   // These two were missing and rendered raw, so the panel said "dated", the

@@ -33,7 +33,7 @@
       const key = at > 0 ? line.slice(0, at).trim().toLowerCase() : "";
       const value = at > 0 ? line.slice(at + 1).trim() : "";
       if (!KEYS.has(key)) {
-        model.errors.push(`"${line.slice(0, 40)}" is not a line a base reads. Use type, where, columns, sort, limit, view, group or date.`);
+        model.errors.push(`“${line.slice(0, 40)}” is not a line a base reads. Use type, where, columns, sort, limit, view, group or date.`);
       } else if (key === "type") {
         model.type = value;
       } else if (key === "where") {
@@ -143,7 +143,7 @@
       if (key === "limit") {
         const n = Number.parseInt(m[2], 10);
         if (n >= 1) model.limit = Math.min(n, 50);
-        else model.errors.push(`"${line.slice(0, 30)}" should be a number of results.`);
+        else model.errors.push(`“${line.slice(0, 30)}” should be a number of results.`);
       } else if (key === "search") model.text = m[2].trim();
       else if (key === "saved") model.name = m[2].trim();
       else if (!model.name && !model.text) model.name = line;

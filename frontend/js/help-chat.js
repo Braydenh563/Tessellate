@@ -465,7 +465,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
         actions: (await screenContext()).actions,
       },
     });
-    const content = result?.content || "Sorry, I couldn't answer that.";
+    const content = result?.content || "I couldn't answer that. Try asking another way.";
     //: What was on screen when the turn ended: the streamed text itself, or,
     //: on the fallback path, whatever the timed reveal had reached.
     //: A composed answer (no model) is not typed out word by word: it lands
@@ -499,7 +499,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
       renderHelpChatMessage("assistant", "Stopped.");
     } else {
       failed = true;
-      answerRow = renderHelpChatMessage("assistant", "Something went wrong asking that, try again.");
+      answerRow = renderHelpChatMessage("assistant", "That question didn't go through. Try again.");
     }
   } finally {
     //: **Closed before the answer arrived** (the owner, 2026-09-23). Closing

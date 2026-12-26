@@ -35,8 +35,9 @@ def test_the_note_editor_picker_reads_the_one_list():
 
 
 def test_the_one_list_names_no_audio_or_video_the_route_would_refuse():
+    """Source text: the list is one constant the file picker reads; its content is the whole fact."""
     accept = frontend_text("attach-accept.js")
     listed = re.search(r'const ATTACH_ACCEPT = "([^"]+)"', accept).group(1).split(",")
     assert not [t for t in listed if t.startswith(("audio", "video")) or t in (".mp3", ".wav", ".mp4", ".mov", ".webm", ".m4a")]
     routes = (ROOT / "src" / "tessellate" / "api" / "routes_files.py").read_text(encoding="utf-8")
-    assert "video and audio attachments aren't yet" in routes
+    assert "Video and audio can't be attached yet" in routes

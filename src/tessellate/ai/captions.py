@@ -75,7 +75,7 @@ LAST_LINES = 3
 MAX_FAILURES = 5
 
 NO_HELPER_HINT = "Live captions need a speech helper. Install Live captions in Settings, Packages."
-NOT_LOCAL_HINT = "Live captions only run on this computer, so the helper's address has to be local."
+NOT_LOCAL_HINT = "Live captions only run on this computer, so the helper has to be on this computer too."
 
 _probe: dict = {"at": 0.0, "url": "", "ok": False}
 

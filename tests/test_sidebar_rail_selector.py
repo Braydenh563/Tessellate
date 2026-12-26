@@ -15,10 +15,10 @@ from html.parser import HTMLParser
 
 from tests._css_paths import CSS_DIR, FRONTEND_DIR
 
-RAIL = re.compile(r"\.sidebar-panel\s*~\s*(:where\(([^)]*)\)|[^\s{,]+)\s*\{")
-#: The file and the number of scoped rail rules it holds: one was in
-#: 10-responsive.css until UI plan 13b moved it beside 07's.
-FILES = {"07-whiteboard-misc.css": 2}
+RAIL = re.compile(r"\.sidebar-panel\s*~\s*(:where\(([^)]*)\)|[^\s{,]+)\s*[,{]")
+#: The file and the number of scoped rail selectors it holds: two rules, each
+#: with one selector per class (a bucket per class, `test_css_rule_buckets.py`).
+FILES = {"07-whiteboard-misc.css": 6}
 
 
 def _css(name: str) -> str:

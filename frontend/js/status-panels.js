@@ -15,7 +15,7 @@ async function emailSupportReport(about) {
   const subject = encodeURIComponent(`Tessellate report${stamp ? ` (${stamp.split("-")[0]})` : ""}`);
   const body = encodeURIComponent(
     (about ? `What happened: ${about}\n\n` : "What happened: \n\n") +
-      "Please attach tessellate-support-bundle.zip, which was just saved to your downloads.\n"
+      "Attach tessellate-support-bundle.zip, which was just saved to your downloads.\n"
   );
   try {
     await navigator.clipboard?.writeText?.(SUPPORT_EMAIL);
@@ -153,7 +153,7 @@ function renderSearchEngineHealth(status) {
   const cover = status.embedding_coverage;
   const parts = [state];
   if (reindex?.status === "running" && reindex.total) {
-    parts.push(`indexing ${reindex.done} of ${nounCount(reindex.total, "note")}`);
+    parts.push(`reading ${reindex.done} of ${nounCount(reindex.total, "note")}`);
   } else if (status.embedding_ready && cover?.total) {
     parts.push(
       cover.indexed >= cover.total

@@ -211,23 +211,23 @@ _EXAMPLE_NOTES = [
     (
         "About Tessellate",
         ["welcome"],
-        "Local-first, always: Tessellate keeps everything on this machine, "
+        "Local-first, always: Tessellate keeps everything on this computer, "
         "notes, search, even the AI, if you point it at a local model. "
-        "Nothing is sent anywhere unless you explicitly turn on web search.",
+        "Nothing is sent anywhere unless you turn on something online, such as web search.",
         9,
     ),
     (
         "About Tessellate",
         ["welcome", "graph"],
         "Linking notes together: type [[Local-first, always]] and it "
-        "becomes a real link, click it, or see it drawn on the Graph tab. "
+        "becomes a real link. Press it, or see it drawn on the Graph tab. "
         "That's how a notebook here becomes a map instead of a pile.",
         7,
     ),
     (
         "About Tessellate",
         ["welcome", "ai"],
-        "Try asking a question: open the Ask tab and try something like "
+        "Try asking a question: open Ask your notes and try something like "
         "\"what's in my notebook about being local-first?\" The answer will "
         "point back to [[Local-first, always]] and show its reasoning.",
         5,
@@ -235,7 +235,7 @@ _EXAMPLE_NOTES = [
     (
         "Personal",
         ["example"],
-        "A running shopping list: not every note has to be deep, jot down "
+        "A running shopping list: not every note has to be deep. Jot down "
         "a shopping list, a name you don't want to forget, a link to read "
         "later. This one just fills out a second category and a different "
         "day on the Timeline.",
@@ -247,7 +247,7 @@ _EXAMPLE_NOTES = [
         "Delete these whenever: these five notes are just here so the "
         "Graph, Timeline and Dashboard have something to show on a "
         "brand-new notebook. Filter the Library by the welcome tag and "
-        "delete them any time, nothing about them is special.",
+        "delete them any time. Nothing about them is special.",
         1,
     ),
 ]

@@ -270,7 +270,7 @@ def _from_hf_url(url: re.Match, warnings: list[str]) -> tuple[str, str | None]:
         if found:
             quant = found.group(1).upper()
         else:
-            warnings.append("The file name does not say its quantisation, so Ollama will choose one from the repository.")
+            warnings.append("The file name does not say how compressed it is, so Ollama will choose a version from the repository.")
     return f"hf.co/{owner}/{repo}" + (f":{quant}" if quant else ""), None
 
 

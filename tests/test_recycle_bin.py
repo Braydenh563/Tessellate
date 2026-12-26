@@ -97,7 +97,7 @@ def test_a_note_still_in_the_notebook_cannot_be_purged(client, session):
 
     response = client.delete(f"/entries/{live.id}/purge")
     assert response.status_code == 400
-    assert "recycle bin" in response.json()["detail"]
+    assert "in the bin" in response.json()["detail"]
     assert session.get(Entry, live.id) is not None
 
 
