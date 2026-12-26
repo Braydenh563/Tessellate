@@ -499,3 +499,13 @@ def test_markdown_wires_the_tag_source_and_plain_text_stays_inert() -> None:
     # The md list also carries the reference and fence sources (added later);
     # the intent is that the tag source is in it and plain text gets none.
     assert 'override: type.ext === "md" ? [docPairInput.tagSource(CM), docPairInput.refSource(CM), docPairInput.fenceSource(CM)] : [], activateOnTyping: type.ext === "md"' in code
+
+
+def test_a_number_or_a_box_typed_after_the_one_enter_gave_is_taken_back():
+    """`- [ ] ` is on the next line already; typing it again made a box inside a box."""
+    calls = [["docBulletRetype", before, " "] for before in (
+        "- [ ] - [ ]", "  - [x] [ ]", "2. 2.",
+        #: Meant as written: another number, a box's first typing, words between.
+        "2. 3.", "- [ ]", "- [ ] -", "- [ ] milk [ ]",
+    )]
+    assert run(calls) == ["- [ ] ", "  - [x] ", "2. ", None, None, None, None]

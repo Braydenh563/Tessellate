@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Lists: typing `- [ ] ` or `2. ` on a line where Enter already put it no longer writes it twice.
+- Fixed: a note card's one-line gist could run two far apart lines together ("Serves 4 Wet your hands first.").
 - Fixed: on a phone the Timeline's "On this day" line ran off the edge of its card; it ends in an ellipsis now.
 - Fixed: on a touch screen the `...` of each category sat 22 px above its row and the counts stood in two columns; the name, count and `...` share one line now, and the panel's title is level with its button.
 - Fixed: Find anything quotes a note's words, not its markdown ("Ingredients · 500g flour", not "## Ingredients - 500g flour"), and finds the quote in a long document 11 times faster.
