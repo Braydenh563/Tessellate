@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 36 | 2 | 1 | 15 | 38 |
+| chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 93 | 1 | 6 | 17 | 94 |
-| all | 0 | 228 | 4 | 8 | 66 | 232 |
+| all | 0 | 227 | 4 | 8 | 66 | 231 |
 
 ## Dispatch
 
@@ -317,7 +317,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-chat-904** `chat` open, S: Check the desk overlay stops hiding and showing four times in three seconds on Windows. From BACKLOG audit 2026-12-19, BL-device-and-owner-35, area companions, impact 2. Evidence: Needs a Windows window list; L868, INBOX 1726 Checked 2026-12-21 (w-hw-chat): Needs the Windows window list: Linux container only: no Windows host, no WebView2 or layered window, nothing here draws the real desk overlay. Can be done on GitHub runner (windows-desktop): Open windows and count hide/show events over 3 s (trial).
 - [ ] **L-chat-905** `chat` open, S: Sweep the desk bust at 20 and 28 px and the light-theme p10 contrast of 2.6. From BACKLOG audit 2026-12-19, BL-device-and-owner-36, area companions, impact 1. Evidence: Needs a real desk or Windows render; atlasf1696-1108c.md; L869 Checked 2026-12-21 (w-hw-chat): The desk bust at 20 and 28 px is drawn by the Windows desk window and its light-theme p10 contrast of 2.6 needs that render: Linux container only: no Windows host, no WebView2 or layered window, nothing here draws the real desk overlay. Can be done on GitHub runner (windows-desktop): Screenshot the desk bust at 20 and 28 px and compute contrast.
 - [ ] **L-chat-906** `chat` open, M: Verify desk foot offsets, hang on a real title bar, z-order and UpdateLayeredWindow on Windows. From BACKLOG audit 2026-12-19, BL-device-and-owner-37, area companions, impact 2. Evidence: Fakes only so far; desk-1670.md; L870 Checked 2026-12-21 (w-hw-chat): Desk foot offsets, title-bar hang, z-order and UpdateLayeredWindow are Windows APIs: Linux container only: no Windows host, no WebView2 or layered window, nothing here draws the real desk overlay. Can be done on GitHub runner (windows-desktop): Check foot offsets, title-bar hang, z-order and UpdateLayeredWindow against real windows.
-- [ ] **L-chat-907** `chat` open, M: Verify the Linux desk with a real window manager: z-order, _NET_WORKAREA, suspend and per-monitor scale. From BACKLOG audit 2026-12-19, BL-device-and-owner-38, area companions, impact 1. Evidence: Xvfb has no WM; needs a real Linux desktop; L871 Checked 2026-12-21 (w-hw-chat): No window manager, no _NET_WORKAREA, no suspend and one fixed Xvfb scale here; needs a real Linux desktop. Can be done on this machine: z-order and _NET_WORKAREA run under a window manager here; suspend and two monitors stay open.
 - [ ] **L-chat-908** `chat` blocked-hardware, M: Build a desk companion reaction to media playing via the Windows audio session. From BACKLOG audit 2026-12-19, BL-device-and-owner-39, area companions, impact 1. Evidence: Needs the Windows audio session; the catalogue refuses an in-app-only entry; L-chat-4 Checked 2026-12-21 (w-hw-chat): Needs the Windows audio session API: Linux container only: no Windows host, no WebView2 or layered window, nothing here draws the real desk overlay.
 - [ ] **L-chat-909** `chat` open, S: Check the wider desk frame canvas, crop and window size on a real Windows desktop. From BACKLOG audit 2026-12-19, BL-device-and-owner-40, area companions, impact 1. Evidence: Masculine 289x304 and feminine 275x298 frames unchecked; L-chat-12 Checked 2026-12-21 (w-hw-chat): Frame canvas, crop and window size on a real Windows desktop: Linux container only: no Windows host, no WebView2 or layered window, nothing here draws the real desk overlay. Can be done on GitHub runner (windows-desktop): Screenshot the wider frame canvases and read window size.
 - [ ] **L-chat-910** `chat` blocked-hardware, S: Run five web searches from the owner's own network and check each source row. From BACKLOG audit 2026-12-19, BL-device-and-owner-41, area search, impact 2. Evidence: DuckDuckGo gave a bot challenge to 9 of 10 sandbox queries; websearch._search_duckduckgo; L164b Checked 2026-12-21 (w-hw-chat): Re-checked: web search from this sandbox gets a DuckDuckGo bot challenge; the row is about the owner's own network.
