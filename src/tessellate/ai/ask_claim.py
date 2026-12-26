@@ -238,7 +238,7 @@ def notes(session: Session, words: Words) -> list[tuple[int, str, tuple[str, ...
     from tessellate.repo import visible_notes
 
     out = []
-    for row in visible_notes.all_rows(session, boards=False):
+    for row in visible_notes.texts(session):
         content = row.content or ""
         sentences = ask_focus._sentences(content)
         heading = first_line.of(content)
