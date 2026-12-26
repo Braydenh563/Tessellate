@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
-| ui-modernisation | 0 | 57 | 0 | 0 | 23 | 57 |
+| ui-modernisation | 0 | 56 | 0 | 0 | 23 | 56 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 95 | 4 | 0 | 18 | 99 |
-| all | 0 | 253 | 8 | 1 | 88 | 261 |
+| all | 0 | 252 | 8 | 1 | 88 | 260 |
 
 ## Dispatch
 
@@ -130,7 +130,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6556** `ui-modernisation` open, S: Ask: a lone '...' button wraps onto its own line. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: Notes, Ask, 1440x900, while an answer is written: a lone button near x 303, y 316, under the Ask again chips
 - [ ] **L-ui-modernisation-6557** `ui-modernisation` open, S: The companion may still be cut in half after Alt+Shift+W. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: check Alt+Shift+W with the companion on; its report was that it is cut in half
 - [ ] **L-ui-modernisation-6558** `ui-modernisation` open, S: Notes rows view: the category badge is cut short. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: rows view at 1440 wide cuts it to "Needs a ca..." with room to spare
-- [ ] **L-ui-modernisation-6560** `ui-modernisation` open, S: The reply meter's fill reaches 3 to 1 against its track in both themes. From lost branch check 2026-12-26 (hub 15). Evidence: row L-ui-modernisation-1705 was lost with 7f1fa2f5c; measured then 2.89 light, 1.99 dark; reply-kit-lazy.css still puts --accent on --border: measure again
 - [ ] **L-ui-modernisation-6561** `ui-modernisation` open, S: First-run Dashboard: the greeting and the search share one row of the grid. From lost branch check 2026-12-26 (hub 15). Evidence: row L-ui-modernisation-647 (d54b3d025) was lost: reproduce at 1440 and 1024 first
 - [ ] **L-ui-modernisation-8500** `ui-modernisation` open, L: Backgrounds and screensavers: faster, better drawn, and more of them. From owner, 2026-12-26. Evidence: Owner: "Can you make any optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? ... Do more pls." Look at every bg-art-* scene and every saver at 390, 1366 and 2560, both themes: the weak ones redrawn, cost a frame measured before and after, new ones of a kind that is missing. With L-general-6553, L-general-7351 and L-ui-modernisation-6502. No scene removed; text over a background still reads at 4.5 to 1; still under reduced motion.
 - [ ] **L-ui-modernisation-8501** `ui-modernisation` open, L: Themes, palettes and choosing colours. From owner, 2026-12-26. Evidence: Owner: "improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours??" One way to choose a colour wherever the app asks (accent, category, board, map, sketch, highlight, companion): the app's own swatches, recent colours, a picker with hex, an eyedropper where the browser has one, a warning and a near readable shade when words would not read, keyboard and touch. More palettes and themes, each checked for contrast in light and dark; a theme from one colour or a picture; sharing one as text. Quiet, Paper and Mono stay as they are and different; no gold or navy look added. With L-ui-modernisation-6503.
