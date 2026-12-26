@@ -617,7 +617,7 @@
   flex-wrap: nowrap;
   overflow-x: auto;
 }
-.timeline-cal-year.by-month .timeline-cal-yearkey > * {
+.timeline-cal-year.by-month .timeline-cal-yearkey > button {
   flex: none;
 }
 @media (min-width: 600px) {
