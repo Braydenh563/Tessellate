@@ -10,12 +10,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, nullcontext
 
 from sqlalchemy.orm import Session
 
 from tessellate.core import events, vault
-from tessellate.core.database import Document, utcnow
+from tessellate.core.database import Document, impersonate_workspace, utcnow
 from tessellate.entry import manager, manager_wiki, private_space
 from tessellate.entry.manager_text import plain_label, readable_content
 from tessellate.repo import documents as documents_repo
@@ -103,17 +104,22 @@ def _short_links(session: Session, old: str, new: str, item) -> dict[str, str]: 
 
     A note's link may be its first few words (`find_by_wiki_name`), so a rename breaks those
     as well. Only where the words no longer start the new name and no other note answered them
-    first; the replacement is as many words of the new name as the link had, else all of it."""
+    first. Private pages (unlocked) and board text boxes are read too: they are counted."""
     words = old.split()
     if isinstance(item, Document) or item.is_board or item.is_private or not words:
         return {}
     like = f"%[[%{like_part(words[0])}%"
     holders = [*references_repo.entries_holding(session, like), *documents_repo.writing(session, like)]
-    broken = {name for row in holders for name in _LINK_TARGET.findall(row.content) if _broken(old, new, name)}
+    texts = [row.content for row in holders]
+    if vault.key() is not None:
+        texts += [readable_content(row) for row in references_repo.sealed_entries(session)]
+        texts += [row.content for row in documents_repo.sealed(session)]
+    texts += [text for box in _board_texts(session) for text in box]
+    broken = {name for text in texts for name in _LINK_TARGET.findall(text or "") if _broken(old, new, name)}
     #: Only those this note answered: an exact name, or an older note starting with the words, comes first.
     ours = [name for name in broken if all(_later_prefix(other, item) for other in _answering(session, name))]
-    found = {name: _stand_in(session, name, new, item) for name in ours}
-    return {name: now for name, now in found.items() if now}
+    now = _stand_in(session, new, item) if ours else None
+    return dict.fromkeys(ours, now) if now else {}
 
 
 def _broken(old: str, new: str, written: str) -> bool:
@@ -122,11 +128,19 @@ def _broken(old: str, new: str, written: str) -> bool:
     return low != old.lower() and old.lower().startswith(low) and not new.lower().startswith(low)
 
 
-def _stand_in(session: Session, written: str, new: str, item) -> str | None:  # noqa: ANN001
-    """As many words of the new name as the link had, else all of it; None if neither means this note."""
-    for name in (" ".join(new.split()[: len(written.split())]).rstrip(".,:;!?"), new):
+def _stand_in(session: Session, new: str, item) -> str | None:  # noqa: ANN001
+    """What a short link becomes: the whole new name, never its first few words. Where no link can
+    hold that (a #tag, over 120 characters), the first of these that one can: the first sentence
+    (two words or more), what is before the first such mark, the words that fit. None if it means another."""
+    names = [new]
+    if not writable_name(new):
+        sentence = re.split(r"[.!?](?=\s|$)|[\[\]|#]", new, maxsplit=1)[0].strip()
+        before = re.split(r"[\[\]|#]", new, maxsplit=1)[0].strip().rstrip(".,:;!?")
+        fits = before[:121].rsplit(" ", 1)[0].rstrip(".,:;!?")
+        names = [sentence] * (len(sentence.split()) > 1) + [before, fits]
+    for name in filter(writable_name, names):
         others = [other for other in _answering(session, name) if other[1] != item.id]
-        if writable_name(name) and all(_later_prefix(other, item) for other in others):
+        if all(_later_prefix(other, item) for other in others):
             return name
     return None
 
@@ -170,13 +184,16 @@ def _holding(session: Session, links: Callable[[str], bool], old: str, item, sho
     return notes, documents, ours["note"]
 
 
+def _board_texts(session: Session) -> Iterator[list[str]]:
+    """The words of each board text box that could hold a link."""
+    for data in references_repo.board_objects(session):
+        if "[[" in (data or ""):
+            yield list(_strings(json.loads(data)))
+
+
 def _boxes(session: Session, links: Callable[[str], bool]) -> int:
     """How many board text boxes write the name."""
-    return sum(
-        any(links(text) for text in _strings(json.loads(data or "{}")))
-        for data in references_repo.board_objects(session)
-        if "[[" in (data or "")
-    )
+    return sum(any(links(text) for text in box) for box in _board_texts(session))
 
 
 def _blocked(session: Session, new: str, item) -> str | None:  # noqa: ANN001
@@ -217,6 +234,7 @@ def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
         notes or documents or isinstance(item, Document) or item.is_board
         or references_repo.privately_linked(session, item.id)
     )
+    why = _blocked(session, new, item)
     return {
         "swap": swap,
         "notes": notes,
@@ -225,8 +243,8 @@ def _plan(session: Session, old: str, new: str, item) -> dict:  # noqa: ANN001
         "private": private,
         "locked": locked,
         "short": short,
-        #: Short forms carry a name no link can hold whole (a #tag in the first line).
-        "blocked": None if short and not _sealed(session, item) else _blocked(session, new, item),
+        #: Short forms can carry a name no link holds whole (a #tag in the first line).
+        "blocked": None if short and why == "unwritable" else why,
     }
 
 
@@ -238,6 +256,12 @@ def _left(plan: dict) -> dict:
     return left
 
 
+def _in_its_space(session: Session, item) -> AbstractContextManager:  # noqa: ANN001
+    """A link belongs to the space its page is in, so a rename reads and writes the renamed item's space
+    only, from whichever view it is asked. A sealed item is refused anyway, and keeps the asking view's counts."""
+    return nullcontext() if _sealed(session, item) else impersonate_workspace(session, item.workspace_id)
+
+
 def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: ANN001
     """What a rename leaves behind: {old, new, notes} plus, when there are any,
     documents, private, boxes, locked and blocked (why nothing may be rewritten)."""
@@ -245,14 +269,15 @@ def offer(session: Session, old: str, new: str, item) -> dict | None:  # noqa: A
     #: 300 is what `WikiRenameIn` takes back; a name over 120 is only ever linked by its first words.
     if not old or len(old) > 300 or not new or old.lower() == new.lower():
         return None
-    plan = _plan(session, old, new, item)
-    if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"] or plan["locked"]):
-        return None
-    #: Spelt as a holder wrote it (a note save knows the old name only in lower case).
-    for holder in [*plan["notes"], *plan["documents"]][:1]:
-        spelt = re.search(r"\[\[\s*(" + re.escape(old) + r")", holder.content, re.IGNORECASE)
-        old = spelt.group(1) if spelt else old
-    return _offered(session, old, new, item, plan)
+    with _in_its_space(session, item):
+        plan = _plan(session, old, new, item)
+        if not (plan["notes"] or plan["documents"] or plan["private"] or plan["boxes"] or plan["locked"]):
+            return None
+        #: Spelt as a holder wrote it (a note save knows the old name only in lower case).
+        for holder in [*plan["notes"], *plan["documents"]][:1]:
+            spelt = re.search(r"\[\[\s*(" + re.escape(old) + r")", holder.content, re.IGNORECASE)
+            old = spelt.group(1) if spelt else old
+        return _offered(session, old, new, item, plan)
 
 
 def _offered(session: Session, old: str, new: str, item, plan: dict) -> dict:  # noqa: ANN001
@@ -309,11 +334,12 @@ def rewrite(session: Session, old: str, new: str, item) -> dict | None:  # noqa:
     Each holder gets a revision first; the answer names each with it, which is how
     one Undo puts every one of them back (INBOX 898)."""
     old, new = old.strip(), new.strip()
-    plan = _plan(session, old, new, item)
-    if plan["blocked"]:
-        return None
-    entity = "document" if isinstance(item, Document) else "entry"
-    return apply(session, plan, entity, item.id, f"renamed [[{old}]]")
+    with _in_its_space(session, item):
+        plan = _plan(session, old, new, item)
+        if plan["blocked"]:
+            return None
+        entity = "document" if isinstance(item, Document) else "entry"
+        return apply(session, plan, entity, item.id, f"renamed [[{old}]]")
 
 
 def apply(session: Session, plan: dict, entity: str, item_id: int, said: str) -> dict:
