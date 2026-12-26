@@ -1023,6 +1023,7 @@ def _start_services() -> Path:
     from tessellate.ai import recognise_holidays
 
     recognise_holidays.configure_holiday_region(deps.get_config().get_preference("holiday_region", ""))
+    recognise_holidays.configure_holiday_locale(deps.get_config().get_preference("season_locale", ""))
     clock_words.configure_time_format(deps.get_config().get_preference("time_format", "auto"))
     from tessellate.ai import currency_rates
 

@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import re
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import HTTPException, Response
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times
+from tessellate.ai.recognise_rules import _rule_parts, next_occurrence
 from tessellate.api.downloads import attachment_headers
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
@@ -66,9 +67,58 @@ _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
 ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 
-def calendar_rule(rule: str) -> str:
-    """A stored rule as a calendar takes it: its last day as a moment, the kind of value the event's start is."""
-    return re.sub(r"(UNTIL=\d{8})$", r"\1T235959Z", rule)
+def calendar_repeat(rule: str, first: date, day_of_month: int | None = None) -> str:
+    """A stored repeat ("monthly", or a rule) first due on `first` as a calendar takes it, "" for none. Its last day is
+    a moment, the kind of value the event's start is. A day some months lack (the 29th to the 31st, 29 February) is
+    said as the last of the days up to it, or a calendar skips the short months; months left out are BYMONTH. What
+    else is left out has no RRULE part: `ics_exceptions`."""
+    head = ICS_RRULE.get(rule)
+    rule = f"FREQ={head}" if head else rule
+    if not rule.startswith("FREQ="):
+        return ""
+    parts = _rule_parts(rule)
+    day = int(parts.get("BYMONTHDAY", 0))
+    if "BYDAY" not in parts and parts["FREQ"] in ("MONTHLY", "YEARLY"):
+        day = day or day_of_month or first.day
+    upto = ",".join(map(str, range(28, day + 1)))
+    if parts["FREQ"] == "MONTHLY" and day > 28:
+        parts.update(BYMONTHDAY=upto, BYSETPOS="-1")
+    elif parts["FREQ"] == "YEARLY" and day == 29 and first.month == 2:
+        parts.update(BYMONTH="2", BYMONTHDAY=upto, BYSETPOS="-1")
+    out = [int(t[1:]) for t in parts.pop("X-SKIP", "").split(",") if t.startswith("M")]
+    if out:
+        parts["BYMONTH"] = ",".join(str(m) for m in range(1, 13) if m not in out)
+    if last := parts.pop("UNTIL", None):
+        parts["UNTIL"] = f"{last}T235959Z"
+    return ";".join(f"{k}={v}" for k, v in parts.items())
+
+
+def ics_exceptions(rule: str, due: datetime, day_of_month: int | None = None) -> list[str]:
+    """EXDATE (and, for a working day moved off a holiday, RDATE) lines for the days and holidays a rule leaves out
+    over three years, which RRULE cannot say."""
+    tokens = [t for t in _rule_parts(rule).get("X-SKIP", "").split(",") if t and not t.startswith("M")]
+    if not tokens:
+        return []
+    kept, plain = (re.sub(r";X-SKIP=[^;]*", ";X-SKIP=" + ",".join(t for t in _rule_parts(rule)["X-SKIP"].split(",") if t not in drop), rule)
+                   for drop in ((), tokens))
+    plain = plain.replace(";X-SKIP=;", ";").removesuffix(";X-SKIP=")
+    last = _rule_parts(rule).get("UNTIL", "99999999")
+    #: Days are counted on the person's calendar, as the app counts them; the file's times are the first one's, in UTC.
+    first = loaded_users_clock(due).replace(tzinfo=None)
+    horizon = first + timedelta(days=3 * 366)
+
+    def days(of: str) -> set[date]:
+        at, found = first, set()
+        while at <= horizon and f"{at:%Y%m%d}" <= last:
+            found.add(at.date())
+            at = next_occurrence(of, at, day_of_month or first.day)
+        return found
+
+    had, has = days(plain), days(kept)
+    return [
+        f"{name}:{','.join(ics_time(due + (day - first.date())) for day in sorted(gone))}"
+        for name, gone in (("EXDATE", had - has), ("RDATE", has - had)) if gone
+    ]
 
 
 def ics_text(value: str) -> str:
@@ -125,11 +175,12 @@ def ics_event(session: Session, reminder, stamp: str) -> list[str]:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
         lines.append(f"LOCATION:{ics_text(reminder.location)}")
-    rule = ICS_RRULE.get(reminder.recurring)
-    if rule:
-        lines.append(f"RRULE:FREQ={rule}")
-    elif reminder.recurring.startswith("FREQ="):
-        lines.append(f"RRULE:{calendar_rule(reminder.recurring)}")
+    first = loaded_users_clock(reminder.due_at).replace(tzinfo=None)
+    if rule := calendar_repeat(reminder.recurring, first.date(), reminder.repeat_day):
+        lines.append(f"RRULE:{rule}")
+        lines += ics_exceptions(reminder.recurring, clock.aware_utc(reminder.due_at), reminder.repeat_day)
+        # The import takes our own repeat back as it was stored, not as a calendar had to be told it.
+        lines.append(f"X-TESSELLATE-RRULE:{reminder.recurring}")
     if reminder.done:
         lines.append("STATUS:COMPLETED")
     lines += [

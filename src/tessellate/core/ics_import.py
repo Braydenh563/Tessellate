@@ -202,6 +202,8 @@ def _apply_when(event: IcsReminder, name: str, params: dict[str, str], value: st
         event.kind = value.strip().lower()
     elif name == "RRULE":
         event.recurring = recognise_reminders.stored_repeat(value.strip().upper()) or "none"
+    elif name == "X-TESSELLATE-RRULE" and (own := recognise_reminders.kept_repeat(value.strip())) != "none":
+        event.recurring = own  # ours, written after RRULE: the stored repeat itself (L-general-8450)
     else:
         return False
     return True

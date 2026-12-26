@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 
 from tessellate.api import bounds, paging, typed_line
 from tessellate.entry import reminder_events
-from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time
+from tessellate.api.reminder_calendar import calendar_repeat, complete_or_refuse, ics_response, ics_time
 from tessellate.entry.reminder_detail_schemas import DetailIn
 from tessellate.entry.schemas import not_blank
 from pydantic import BaseModel, Field, model_validator
@@ -24,7 +24,7 @@ from tessellate.ai import adapt_answers_use, recognise as rec
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
-from tessellate.core.config import on_users_clock
+from tessellate.core.config import loaded_users_clock, on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import private_space, reminders
@@ -286,11 +286,8 @@ def calendar_links(reminder_id: int, session: Session = Depends(get_session)) ->
         "text": reminder.text,
         "dates": f"{ics_time(reminder.due_at)}/{ics_time(end)}",
     }
-    rule = ICS_RRULE.get(reminder.recurring)
-    if rule:
-        google["recur"] = f"RRULE:FREQ={rule}"
-    elif reminder.recurring.startswith("FREQ="):
-        google["recur"] = f"RRULE:{calendar_rule(reminder.recurring)}"
+    if rule := calendar_repeat(reminder.recurring, loaded_users_clock(reminder.due_at).date(), reminder.repeat_day):
+        google["recur"] = f"RRULE:{rule}"
     outlook = {
         "path": "/calendar/action/compose",
         "rru": "addevent",

@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 250 | 7 | 3 | 89 | 257 |
+| general | 0 | 93 | 4 | 2 | 18 | 97 |
+| all | 0 | 249 | 7 | 3 | 89 | 256 |
 
 ## Dispatch
 
@@ -205,7 +205,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3602** `general` open, M: Opening a Library card draws the Notes tab with the note open in one frame. From w-lagtwo-1222, 2026-12-22. Evidence: 4x CPU: click on #library-grid 520 ms median, 71 to 75 ms of it the handler, the rest style, layout and paint of about 1,700 elements Measured again 2026-12-23 (w-speedall-1223, 4x CPU, six opens): a Library card that is a document opens with a longest task of 336 ms (419 before this branch); one that leads to a note (`flashEntry`) 115 ms in the press and about 390 (135 and 515 before), 1,700 to 1,830 elements in one restyle, all of them the Notes tab (the companion adds about 130). Tried and not kept: the tab shown in one frame and the note opened in the next (press 37 ms, but the tab is styled twice, 1,300 and 1,700 elements, and the longest task stayed 490 to 550). Measured 2026-12-26 (w-lagpress-1226, 250 notes, glass and background on, longest task median of three): a note from the Library (`flashEntry(id)`, no highlight card in the scratch data) 154 ms at 4x, 41 at 1x; a document card 156 at 4x, 47 at 1x. Left open: 1x meets 50, 4x is 4 to 6 ms over 150. The task is one restyle of the arriving Notes page (1,100 to 1,200 elements, style 58 to 105 ms, layout 13 to 34) plus the dock-fit resize jobs (19 to 24 ms). Tried: the list builds only the jumped-to row before the first frame (the rest at two a frame), so fewer rows is no lever; dropping all 191 universal-bucket selectors would save about 4 to 5 ms. Next: restyle less of the page's own chrome (sidebar, toolbar, rail) on arrival
 - [ ] **L-general-3604** `general` open, M: The desktop companion's picture is about 100 small strip transforms. From w-lagtwo-1222, 2026-12-22. Evidence: runner tick at 2560x1504, dpi 192, on Linux: p50 6.0 ms, p95 12.5, max 20.6 (aim under 8 on Windows, where slow ticks spent 27 to 38 ms drawing); no single stage leads: transform 1.7, encode 0.6, resize 0.6 ms a picture; the still upper body could be one transform Not started 2026-12-26 (w-lagscene-1226): the desk runner was not touched by the background and corner-companion fixes of that day
 - [ ] **L-general-5706** `general` open, M: First load on the owner's PC: an 1,837 ms frame, /most-opened 3,003 ms and /statistics 3,682 ms while the warm-ups and housekeeping run. From owner-log-2026-12-23.
-- [ ] **L-general-6351** `general` open, M: A repeat with days left out ("except bank holidays", "not in august", "last working day") or a vague end ("until march") is still asked, not kept. Evidence: recognise_repeats.py end_said returns None for them; the stored rule has no EXDATE or nth-working-day. From w-smallrows-1223.
 - [ ] **L-general-6352** `general` open, L: Contacts: links between two contacts (partner, colleague, parent) set by hand, shown on both pages and on the Graph. From owner 2026-12-24.
 - [ ] **L-general-6353** `general` open, M: Contacts linkable everywhere: attach or link a contact from documents, boards, reminders, goals and bookmarks, and list those places on its page. From owner 2026-12-24.
 - [ ] **L-general-6354** `general` open, M: A known contact's name typed without @ offers the link as you type, off by one press. From owner 2026-12-24.

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Reminders: repeats with days left out ("except bank holidays", "not in August", "except 25 December", "last working day of every month") and ends said by month ("until March") are saved, not asked.
+- Calendar export: a monthly repeat on the 29th to 31st, or a yearly 29 February, no longer skips short months in other calendar apps; left-out days go with it.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).

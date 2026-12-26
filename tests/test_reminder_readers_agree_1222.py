@@ -105,7 +105,7 @@ TABLE: list[tuple[str, str, Due | str]] = [
     ("T", "call Sam friday after next", "1 January or Friday 8 January"),
     ("T", "call Sam the weekend after next", "2 January or Saturday 9 January"),
     # 9: a repeat with an end, or with days off.
-    ("TSJ", "take bins out weekly until march", "until march"),
+    ("TSJ", "take bins out weekly until summer", "until summer"),
     ("T", "take bins out every friday for 4 weeks", Due("2026-12-25 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270121")),
     ("T", "take pills every day for a week", Due("2026-12-23 09:00", "Take pills", "FREQ=DAILY;UNTIL=20261229")),
     ("T", "take pills every day for the next 10 days at 9am", Due("2026-12-23 09:00", "Take pills", "FREQ=DAILY;UNTIL=20270101")),
@@ -113,10 +113,9 @@ TABLE: list[tuple[str, str, Due | str]] = [
     ("T", "take bins out every friday until 1 march", Due("2026-12-25 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270301")),
     ("T", "standup every weekday until 1 march at 7am", Due("2026-12-23 07:00", "Standup", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270301")),
     ("T", "take bins out every friday from 4 january to 1 march", Due("2027-01-08 09:00", "Take bins out", "FREQ=WEEKLY;UNTIL=20270301")),
-    ("T", "take bins out every friday except bank holidays", "except bank holidays"),
-    ("T", "standup every weekday except 25 december", "except 25 december"),
-    ("T", "gym on mondays not in august", "not in august"),
-    ("T", "pay card on the last working day of every month", "last working day"),
+    #: Kept since L-general-6351; holidays and working days need the reader's country: test_repeat_left_out_l6351.py.
+    ("T", "standup every weekday except 25 december at 7am", Due("2026-12-23 07:00", "Standup", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;X-SKIP=1225")),
+    ("T", "gym on mondays not in august at 6pm", Due("2026-12-28 18:00", "Gym", "FREQ=WEEKLY;X-SKIP=M8")),
     ("T", "team call every day except friday at 9am", Due("2026-12-23 09:00", "Team call", "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,SA,SU")),
     ("T", "take bins out every friday from 5 january at 8am", Due("2027-01-08 08:00", "Take bins out", "weekly")),
     # 11: the year said.

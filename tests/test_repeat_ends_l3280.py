@@ -24,10 +24,11 @@ def test_an_end_is_kept(said, rule):
     assert not {"until", "times", "for"} & set(read["text"].lower().split())
 
 @pytest.mark.parametrize("said", [
-    "take bins out weekly until march",
+    #: "until march" and "except 25 december" are kept since L-general-6351 (test_repeat_left_out_l6351).
+    "take bins out weekly until summer",
     "take pills every day for a few days",
     "take bins out every friday except bank holidays",
-    "standup every weekday until 1 march except 25 december",
+    "standup every weekday until 1 march except term time",
 ])
 def test_what_cannot_be_kept_is_still_asked(said):
     assert reminders.parse_reminder_text(said, NOW)["ask"]

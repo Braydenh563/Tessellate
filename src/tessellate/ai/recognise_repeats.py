@@ -14,7 +14,7 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
+from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, HOLIDAYS, _amount
 from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
@@ -73,6 +73,14 @@ _SOURCES = {
         rf"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\son\sthe\s(?P<on>last\sday|\d{{1,2}}(?:st|nd|rd|th)|{'|'.join(ORDINALS)})\b(?!\s(?:{_NAMES}))"
         r"|\b(?:(?:at|on|by)\s)?(?:the\s)?(?P<end>end\sof\s(?:every|each)\smonth|(?:every|each)\smonth[\s-]end)\b"
     ),
+    #: "the last working day of every month", "monthly on the first business day": Monday to Friday, holidays left
+    #: out where the country is known (`recognise_reminders._with_holidays`).
+    "working_day": (
+        r"\b(?:on\s)?(?:(?:every|each)\s)?(?:the\s)?(?P<nth>first|second|third|last|1st|2nd|3rd)\s(?:working|business|week)[\s-]?day"
+        r"\s(?:of|in)\s(?:every|each)\smonth\b"
+        r"|\b(?:(?:every|each)\smonth|monthly|once\sa\smonth)\s(?:on\s)?(?:the\s)?(?P<on>first|second|third|last|1st|2nd|3rd)\s(?:working|business|week)[\s-]?day\b"
+        r"|\b(?:every|each)\s(?P<each>first|second|third|last|1st|2nd|3rd)\s(?:working|business|week)[\s-]?day(?:\s(?:of|in)\sthe\smonth)?\b"
+    ),
     #: "31st monthly", "monthly pay card on 31st": the day of a monthly repeat, wherever in a reminder's words it is said.
     "monthly": r"\b(?:(?:every|each)\s(?:single\s)?month|once\s(?:a|every|each)\smonth|monthly)\b(?!\s(?:of|on\sthe)\b)",
     "its_day": (
@@ -115,6 +123,11 @@ def _days_words(codes: list[str], every: str) -> str:
 
 def rule_words(rule: str) -> str:
     """"every 3 weeks", "every last Friday of the month", "every Monday and Thursday": a stored repeat said back."""
+    if ";X-SKIP=" in rule:
+        head, rest = rule.split(";X-SKIP=")
+        tokens, *end = rest.split(";", 1)
+        words = rule_words(";".join([head, *end]))
+        return words if "BYSETPOS" in head else f"{words}, {_skip_words(tokens)}"
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
         day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
@@ -125,6 +138,8 @@ def rule_words(rule: str) -> str:
     n = int(parts.get("INTERVAL", 1))
     every = "every other" if n == 2 else f"every {n}" if n > 1 else "every"
     codes = [c for c in parts.get("BYDAY", "").split(",") if c]
+    if place := parts.get("BYSETPOS"):
+        return f"every {_NTH_WORDS.get(place, place)} working day of the month"
     if codes and codes[0] not in DAY_NAMES:
         return f"every {_NTH_WORDS.get(codes[0][:-2], codes[0][:-2])} {DAY_NAMES.get(codes[0][-2:], 'day')} of the month"
     if codes:
@@ -133,6 +148,21 @@ def rule_words(rule: str) -> str:
     words = f"{every} {unit}{'s' if n > 2 else ''}"
     day = int(parts.get("BYMONTHDAY", 0))
     return f"{words} on the {'last day' if day == 31 else _ordinal(day)}" if day else words
+
+
+def _skip_words(tokens: str) -> str:
+    """"not on public holidays or 25 December, not in August"."""
+    months, days = [], []
+    for token in tokens.split(","):
+        if re.fullmatch(r"M\d\d?", token):
+            months.append(f"{date(2000, int(token[1:]), 1):%B}")
+        elif token.isdigit():
+            day = date(2000, int(token[:2]), int(token[2:]))
+            days.append(localised_days(f"{day.day} {day:%B}"))
+        else:
+            days.append("public holidays")
+    out = [f"not on {listed(days, 'or')}"] if days else []
+    return ", ".join(out + ([f"not in {listed(months, 'or')}"] if months else []))
 
 
 def says_repeat(words: str) -> bool:
@@ -172,7 +202,8 @@ _LIMITS = (
     lazy_compile(rf"\b(?:up\s)?(?:until|till|til|through|ending|ends|stopping|before)\s(?:on\s|in\s)?{_DAY_SAID}"),
     lazy_compile(rf"(?:\bfrom\b[^.;]{{1,40}}?\s)(?P<said>(?:to|-)\s{_DAY_SAID})"),
     lazy_compile(
-        rf"\b(?:except|excluding|excl\.?|apart\sfrom|other\sthan|but\snot|not|bar|skipping|skip|unless\sit(?:'s|\sis)|only)\s(?:for\s|on\s|in\s|during\s|over\s|the\s)*{_DAY_SAID}"
+        rf"\b(?:(?:but|and)\s)?(?:except|excluding|excl\.?|apart\sfrom|other\sthan|not|bar|skipping|skip|unless\sit(?:'s|\sis)|only)\s(?:for\s|on\s|in\s|during\s|over\s|the\s)*{_DAY_SAID}"
+        rf"(?:(?:\s?,\s?(?:and\s|or\s)?|\s(?:and|or|&)\s)(?:on\s|in\s|the\s)*{_DAY_SAID})*"
     ),
     lazy_compile(rf"\b(?:in|during)\s(?:the\s)?(?:{_MONTH}|(?:term|school|half)[\s-](?:time|terms?|holidays?)|spring|summer|autumn|winter)\b"),
     lazy_compile(r"\b(?:last|first|second|third|1st|2nd|3rd)\s(?:working|business|week)\s?day\b"),
@@ -207,10 +238,45 @@ _ENDS_ON = lazy_compile(r"(?:up\s)?(until|till|til|through|ending|ends|stopping|
 _ONE_DAY = lazy_compile(r"(?<!\d)\d{1,2}(?!\d)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow")
 
 
-def end_said(limit: str) -> tuple[str, object] | None:
-    """What a limit's words end a repeat on: ("on" or "before", the day's words), ("days" | "months" | "times", how
-    many). None for days left out, which no stored rule says, and for an end too vague to keep."""
+_LEFT_OUT = lazy_compile(r"(?:(?:but|and)\s)?(?:except|excluding|excl\.?|apart\sfrom|other\sthan|not|bar|skipping|skip)\s(?:(?:for|on|in|during|over|the)\s)*(?P<what>.+)")
+_MONTH_END = lazy_compile(rf"(?:(?:the\s)?end\sof\s(?:the\s)?)?(?P<m>{_MONTH})(?:\s(?P<y>(?:19|20)\d\d))?")
+
+
+def _left_out(what: str, holidays: str | None) -> str | None:
+    """The X-SKIP tokens of "bank holidays, august and christmas", or None when any part of it cannot be said."""
+    tokens = []
+    for part in re.split(r"\s?,\s?(?:and\s|or\s)?|\s(?:and|or|&)\s", what):
+        part = re.sub(r"^(?:(?:on|in|the)\s)+|\sday$(?<!christmas day)", "", part.strip())
+        dated = re.fullmatch(rf"(\d{{1,2}})(?:st|nd|rd|th)?\s(?:of\s)?({_MONTH})|({_MONTH})\s(\d{{1,2}})(?:st|nd|rd|th)?", part)
+        if re.fullmatch(r"(?:(?:bank|public)[\s-])?holidays?", part) and holidays:
+            tokens.append(holidays)
+        elif part in _MONTHS:
+            tokens.append(f"M{_MONTHS[part]}")
+        elif part in HOLIDAYS:
+            tokens.append("{:02d}{:02d}".format(*HOLIDAYS[part]))
+        elif dated:
+            tokens.append(f"{_MONTHS[dated[2] or dated[3]]:02d}{int(dated[1] or dated[4]):02d}")
+        else:
+            return None
+    return ",".join(tokens)
+
+
+def _month_bound(said: str, word: str) -> tuple[str, str] | None:
+    """"march" as an end: "until" and "before" stop as it starts, "to", "through" and "end of march" run it out."""
+    if not (found := _MONTH_END.fullmatch(said)):
+        return None
+    out = word in ("through", "to", "-", "ending", "ends") or "end of" in said
+    return ("month_end" if out else "month_start", f"{_MONTHS[found['m']]}:{found['y'] or ''}")
+
+
+def end_said(limit: str, holidays: str | None = None) -> tuple[str, object] | None:
+    """What a limit's words do to a repeat: ("on" or "before", the day's words), ("month_start" or "month_end",
+    "3:"), ("days" | "months" | "times", how many) or ("skip", the X-SKIP tokens; `holidays` names whose). None for
+    what cannot be kept: an end or days left out too vague to place."""
     low = limit.lower()
+    if found := _LEFT_OUT.fullmatch(low):
+        tokens = _left_out(found["what"], holidays)
+        return ("skip", tokens) if tokens else None
     if found := _FOR_SO_LONG.fullmatch(low):
         said, unit = found["n"] or "one", found["u"]
         if said in ("a few", "several") or unit == "term" or not (n := _amount(said)):
@@ -220,8 +286,15 @@ def end_said(limit: str) -> tuple[str, object] | None:
         word = re.search(r"\d+", low)
         n = int(word[0]) if word else _amount(low.removeprefix("for ").split()[0])
         return ("times", n) if n else None
-    if (found := _ENDS_ON.fullmatch(low)) and _ONE_DAY.search(found[2]):
-        return ("before" if found[1] == "before" else "on", found[2])
+    if not (found := _ENDS_ON.fullmatch(low)):
+        return None
+    word, said = found[1], found[2]
+    if month := _month_bound(said, word):
+        return month
+    if year := re.fullmatch(r"next\syear|(?:19|20)\d\d", said):
+        return ("year_start", year[0])
+    if _ONE_DAY.search(said) or re.fullmatch(HOLIDAY_NAMES, said) or re.fullmatch(r"(?:end of )?(?:the |this |next )?(?:week|month|year)|end of the (?:week|month|year)", said):
+        return ("before" if word == "before" else "on", said)
     return None
 
 
@@ -302,6 +375,9 @@ def _month_rules(low: str):  # noqa: ANN202
         day = 31 if said == "last" else ORDINALS.get(said) or int(re.sub(r"\D", "", said))
         if 1 <= day <= 31:
             yield found, ["FREQ=MONTHLY", f"BYMONTHDAY={day}"]
+    for found in _rx("working_day").finditer(low):
+        nth = _ORDINAL_N[found["nth"] or found["on"] or found["each"]]
+        yield found, ["FREQ=MONTHLY", "BYDAY=" + ",".join(_WEEKDAY_SET), f"BYSETPOS={nth}"]
     for found in _rx("nth_weekday").finditer(low):
         every, nth, name, month = found.groups()
         if every or month:
