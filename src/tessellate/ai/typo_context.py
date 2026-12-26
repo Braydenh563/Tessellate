@@ -243,6 +243,8 @@ def lean(typed: str, readings: list[str], before: str, after_raw: str, sentence:
     ctx = CTX.get()
     words = sentence if isinstance(sentence, Counter) else seen(sentence)
     left, right, low = _plain(before), _plain(after_raw), typed.lower()
+    if real:
+        readings = [w for w in readings if left.removesuffix("s") != w]  # "notes not about bread": nobody writes "notes note"
     pool = list(dict.fromkeys([low, *readings])) if real else list(readings)
     ahead = {low: _COMMON_LEAD if low in _STAYS else _TYPED_LEAD} if real else {}
     hits = {w: _hits(w, left, right, after_raw, words) for w in pool}

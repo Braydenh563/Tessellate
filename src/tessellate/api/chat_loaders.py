@@ -21,8 +21,13 @@ NOTE_LIMIT = 400
 log = logging.getLogger("tessellate.chat")
 
 
+def _wall(at):  # noqa: ANN001, ANN202
+    """A stored time on the person's own clock: read raw, a note written at 9 in the morning in Hobart was "yesterday"."""
+    return loaded_users_clock(at).replace(tzinfo=None) if at else None
+
+
 def _shaped(rows: list[tuple]) -> list[dict]:
-    return [{"id": i, "content": c or "", "created_at": made, "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags), "edited_at": edited}
+    return [{"id": i, "content": c or "", "created_at": _wall(made), "category": cat or "", "archived": gone is not None, "draft": bool(draft), "tags": _tags(tags), "edited_at": _wall(edited)}
             for i, c, made, cat, gone, draft, tags, edited in rows]
 
 
@@ -65,7 +70,7 @@ def _documents_made(session: Session):  # noqa: ANN202
     from tessellate.repo import documents as documents_repo
 
     def made(first, last) -> list[dict]:  # noqa: ANN001
-        return [{"id": d.id, "content": f"{d.title}\n\n", "created_at": d.created_at, "kind": "document", "archived": False}
+        return [{"id": d.id, "content": f"{d.title}\n\n", "created_at": _wall(d.created_at), "kind": "document", "archived": False}
                 for d in documents_repo.made_between(session, first, last, 8)]
 
     return made
@@ -102,29 +107,26 @@ def _goals(session: Session) -> list[dict]:
 
 def _reminders(session: Session) -> list[dict]:
     #: Their times on the person's clock, as the chat's `now` is: read as stored (UTC), an evening's reminder was "tomorrow at 2am".
-    def wall(at):  # noqa: ANN001, ANN202
-        return loaded_users_clock(at).replace(tzinfo=None) if at else None
-
     from tessellate.ai.tools.tool_write import reminder_texts
 
     rows = reminder_repo.every(session, include_done=True, limit=300)
     #: One kept on a private note is said without its words or its place, as every other lister says it.
     words = reminder_texts(session, rows)
-    return [{"id": r.id, "text": words[r.id], "due_at": wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
-             "created_at": wall(r.created_at), "done_at": wall(r.done_at), "kind": r.kind or "reminder", "end_at": wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
+    return [{"id": r.id, "text": words[r.id], "due_at": _wall(r.due_at), "done": r.done, "entry_id": r.entry_id, "priority": r.priority,
+             "created_at": _wall(r.created_at), "done_at": _wall(r.done_at), "kind": r.kind or "reminder", "end_at": _wall(r.end_at), "location": (r.location or "") if words[r.id] == (r.text or "") else "",
              "recurring": r.recurring, "repeat_day": r.repeat_day} for r in rows]
 
 
 def _links(session: Session) -> list[dict]:
     from tessellate.repo import relations as relations_repo
 
-    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": r.created_at} for r in relations_repo.all_rows(session)]
+    return [{"source": r.source_entry_id, "target": r.target_entry_id, "reason": r.reason, "created_at": _wall(r.created_at)} for r in relations_repo.all_rows(session)]
 
 
 def _documents(session: Session) -> list[dict]:
     from tessellate.repo import documents as documents_repo
 
-    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": d.created_at, "updated_at": getattr(d, "updated_at", None),
+    return [{"id": d.id, "title": d.title, "file_type": d.file_type, "created_at": _wall(d.created_at), "updated_at": _wall(getattr(d, "updated_at", None)),
              "words": len((d.content or "").split())} for d in documents_repo.live(session, limit=200)]
 
 
@@ -137,7 +139,7 @@ def _boards(session: Session) -> list[dict]:
     nodes, sketches, objects, _links_, touched = whiteboard_repo.board_stats(session)
     rows = visible_notes.all_rows(session, boards=True)
     #: A board is changed by its cards, sketches and objects, not only its own row: "edited between" reads both.
-    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": e.created_at,  # noqa: SLF001
+    return [{"id": e.id, "title": activity._title_of(e.content), "kind": e.board_kind, "created_at": _wall(e.created_at),  # noqa: SLF001
              "updated_at": max(filter(None, (e.updated_at, touched.get(e.id))), default=None),
              "items": nodes.get(e.id, 0) + sketches.get(e.id, 0) + objects.get(e.id, 0)} for e in rows]
 

@@ -68,9 +68,12 @@ def _placed(question: str, session: Session, now: datetime) -> Counted | None:
     return Counted("note-order" if place.n > 1 else "latest-note" if place.newest else "first-note", text)
 
 
-def _tabled(asked: str, session: Session, now: datetime, before: str) -> tuple[Counted | None, Counted | None]:
+def _tabled(asked: str, session: Session, now: datetime, before: str, by_day: bool) -> tuple[Counted | None, Counted | None]:
     """(the answer from the notebook's own tables, what stopped it): the reader Chat asks too (`query_answer`)."""
     said, book = query_answer.answer(asked, session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
+    #: "When did I write the compost ratio note" names one note: no share of anything, whatever its title says.
+    if by_day and not (isinstance(said, query_say.Said) and said.plan.agg == "tell"):
+        return None, None
     if isinstance(said, query_answer.Unread):
         return None, Counted("none", query_say.miss(said, book), next=[f"List my {query_answer.query_kinds.KINDS[said.plan.kind if said.plan else 'note'].many}"])
     if said is None:
@@ -84,7 +87,7 @@ def _tabled(asked: str, session: Session, now: datetime, before: str) -> tuple[C
 _OF_TIME = re.compile(r"\b(?:today|yesterday|before|earlier|usual|last|20\d\d|jan\w*|feb\w*|mar(?:ch)?|apr\w*|may|june?|july?|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|days?|weeks?|months?|years?|hours?|weekdays?|when|time|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mornings?|evenings?|nights?)\b", re.I)
 
 
-def _charted(read: Ask | Miss | None, asked: str) -> bool:
+def charted(read: Ask | Miss | None, asked: str) -> bool:
     """What the counts by day answer better than a table can: a run of days, the use of the app, one stretch against the
     last, a chart by date."""
     if not isinstance(read, Ask):
@@ -111,7 +114,7 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
     raises for a question it cannot count: it says what it can."""
     asked = (question or "").strip()
     read, said = stats_say.reply(asked, session, now, first_day, before)
-    tabled, missed = (None, None) if _charted(read, asked) else _tabled(asked, session, now, before)
+    tabled, missed = _tabled(asked, session, now, before, charted(read, asked))
     if tabled:
         return tabled
     if isinstance(read, Ask):

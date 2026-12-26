@@ -297,7 +297,9 @@ def _own_fields(book: Book, kind: str) -> dict[str, Field]:
 
 
 def _reminders(book: Book) -> list[dict]:
-    private_docs = set(book.session.scalars(select(Document.id).where(Document.is_private.is_(True))))
+    #: Off the table itself: a session that reads for the AI is shown no private document, so it cannot say which are.
+    papers = Document.__table__.c
+    private_docs = set(book.session.scalars(select(papers.id).where(papers.is_private.is_(True))))
     titles = book.once("titles", lambda: {row["id"]: row["_title"] for row in book.rows("note")})
     docs = dict(book.session.execute(select(Reminder.id, Reminder.document_id).where(Reminder.document_id.is_not(None))).all())
     out = []
@@ -490,6 +492,14 @@ KINDS: dict[str, Kind] = {kind.key: _with_fields(kind) for kind in _KINDS}
 
 #: The tables a kind above is read with, as one of its fields.
 PARTS = frozenset("entry_properties goal_items whiteboard_nodes whiteboard_sketches whiteboard_objects media_uploads".split())
+#: Tables no question reads as a kind of thing: the app's own records, copies of what a kind already says, and what the
+#: app worked out about a note. A new table fails `tests/test_query_kinds.py` until it is a kind, a part or named here.
+LEFT_OUT = frozenset(
+    "activity_runs ask_turns audit_log binned_readings board_libraries board_library_items board_library_marks chunk_vectors contact_interactions contact_notes "
+    "derived_facts document_ai_edits document_ask_turns document_bookmarks document_links document_revisions document_vectors embeddings embeddings_staged entities "
+    "entity_mentions entry_bookmarks entry_categories entry_dates entry_opens entry_revisions goal_links goal_notes job_run_log job_runs jobs night_runs note_group_members "
+    "note_groups note_scores note_types page_reads promise_marks relation_types review_cards stays_home tensions user_preferences users vault web_pages".split()
+)
 
 _READ = (Entry, Reminder, Document, Attachment, MediaUpload, Recording, Contact, Goal, GoalItem, Bookmark, Conversation, Category, Space, EntryLink, EntryProperty, WhiteboardNode, WhiteboardSketch, WhiteboardObject)
 _BOOKS: dict[tuple, tuple[tuple, Book]] = {}

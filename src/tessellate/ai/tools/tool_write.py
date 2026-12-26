@@ -475,9 +475,11 @@ def reminder_texts(session: Session, rows: list) -> dict[int, str]:
     text otherwise. Every tool that lists reminders reads its text here (L-general-639), so a new lister
     cannot forget the guard."""
     private = private_note_ids(session, [r.entry_id for r in rows])
-    #: A private document's words are kept as a private note's are.
+    #: A private document's words are kept as a private note's are. Off the table itself: a session that reads for the
+    #: AI is shown no private document, so it cannot say which are.
+    papers_of = Document.__table__.c
     on = {r.document_id for r in rows if r.document_id is not None}
-    papers = set(session.scalars(select(Document.id).where(Document.id.in_(on), Document.is_private.is_(True)))) if on else set()
+    papers = set(session.scalars(select(papers_of.id).where(papers_of.id.in_(on), papers_of.is_private.is_(True)))) if on else set()
     return {r.id: PRIVATE_REMINDER if r.entry_id in private or r.document_id in papers else (r.text or "") for r in rows}
 
 

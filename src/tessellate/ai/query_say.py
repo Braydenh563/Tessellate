@@ -403,10 +403,12 @@ def question(plan: Plan, book: Book) -> str:
     teller = _Teller(Found(plan), book, False)
     if plan.agg == "tell":
         row = run(plan, book).rows[0]
+        if plan.tells and book.fields(plan.kind)[plan.tells[0]].type == "flag":
+            return f"Is {row['_title']} {book.fields(plan.kind)[plan.tells[0]].called[0]}"
         return (f"What is the {book.fields(plan.kind)[plan.tells[0]].called[0]} of the {row['_title']} {teller.noun(1)}" if plan.tells else f"Details of the {row['_title']} {teller.noun(1)}")
     scope, fields = teller.scope(), book.fields(plan.kind)
     measure = fields[plan.measure].called[0] if plan.measure in fields else ""
-    lead = {"count": "How many ", "sum": f"Total {measure} in ", "average": f"Average {measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
+    lead = {"count": "How many ", "sum": f"Total {measure} in ", "average": f"Average {'number of ' if plan.measure in fields and fields[plan.measure].type == 'names' else ''}{measure} of ", "median": f"Median {measure} of "}.get(plan.agg, "List ")
     out = f"{lead}{scope}"
     if plan.group:
         grain = plan.group.partition(":")[0] if ":" in plan.group else ""
@@ -415,7 +417,9 @@ def question(plan: Plan, book: Book) -> str:
         ends = _ENDS.get(plan.sort)
         n = f"{plan.limit} " if plan.limit and plan.limit > 1 else {1: "second ", 2: "third ", 3: "fourth ", 4: "fifth "}.get(plan.skip, "")
         if plan.group:
-            return f"{out}, {'top' if plan.down else 'bottom'} {plan.limit}"
+            grain = plan.group.partition(":")[0]
+            most = "most" if plan.down else "fewest"
+            return f"{out}, {'top' if plan.down else 'bottom'} {plan.limit}" if plan.limit != 1 or plan.group == "each" else f"Which {fields[grain].called[0] if grain in fields else grain} has the {most} {scope}"
         if plan.sort in ("_title", "next_birthday"):
             return f"{out} in alphabetical order" if plan.sort == "_title" else "Whose birthday is next"
         if plan.sort in ("due_at", "target_date"):

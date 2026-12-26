@@ -18,7 +18,7 @@ from tessellate.ai.tools._common import _visible
 from tessellate.api import chat_layout
 from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
 from tessellate.core import deps, first_line
-from tessellate.core.config import user_now
+from tessellate.core.config import user_now, week_first_day
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
@@ -109,7 +109,7 @@ _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
-    from tessellate.ai import acts, composer_mermaid
+    from tessellate.ai import acts, composer_mermaid, stats_ask, stats_say
 
     if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question) or _OF_THE_WORDS.search(question):
         return None
@@ -117,6 +117,11 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         return None
     earlier = [str(turn.get("question") or "") for turn in (history or [])[-6:]]
     try:
+        if not for_model and _SHARE.search(question):
+            #: A share of the whole, or one stretch against the same days of the last: the ask box counts it by the day.
+            read, counted = stats_say.reply(question, session, now, week_first_day(deps.get_config()))
+            if counted is not None and stats_ask.charted(read, question):
+                return [{"type": "answer", "delta": counted.text, "records": True, "tabled": True}]
         said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
         #: A tag that is not there is said, and so is a field nothing here has where a figure was asked for: the older
         #: readers count something else then ("how many characters are in my longest note": "You have 37 notes").
@@ -132,6 +137,9 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *drawn]
 
 
+_RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
+#: The questions the counts by day answer better than a table does.
+_SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
 
 
@@ -139,7 +147,7 @@ def _left_to_the_composer(plan: query_answer.Plan, question: str) -> bool:
     """"What did I write yesterday": the day's own recap, documents and all. And "My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
     if plan.kind != "note" or plan.agg or plan.sort or plan.group or not plan.conds:
         return False
-    return all(c.op == "within" for c in plan.conds) and not _NOTES_SAID.search(question) or all(c.op == "says" for c in plan.conds)
+    return all(c.op == "within" for c in plan.conds) and bool(_RECAP.search(question)) and not _NOTES_SAID.search(question) or all(c.op == "says" for c in plan.conds)
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,

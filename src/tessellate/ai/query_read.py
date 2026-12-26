@@ -119,7 +119,7 @@ _UN = (
     (r"uncaptioned|(?:have |are )?not (?:been )?captioned", "caption"), (r"ungrouped|(?:have |are )?not (?:been )?grouped", "group_name"),
     (r"(?:which |that )?never (?:been )?opened|unopened|(?:have |are )?not (?:been )?(?:opened|looked at|viewed)", "access_count"), (r"unused|never used|(?:are )?not used", "notes"),
 )
-_EMPTY = re.compile(r"\b(?:is |are |that are |which are )?(?:completely |totally )?(?:empty|blank|bare)\b|\bwith (?:absolutely )?nothing (?:in|on|inside)(?: (?:them|it))?\b|\bnothing (?:in|on) (?:them|it)\b|\b(?:that are |which are )?(?:just|only) (?:have )?(?:an? |the )?(?:titles?|headings?)(?: only)?\b|\btitle[- ]only\b|\bwith no (?:text|body|content|words)\b|\bhas nothing (?:in|on) it\b|\bwithout (?:any )?(?:text|body|content)\b")
+_EMPTY = re.compile(r"\bwith nothing in (?:them|it) (?:but|except) an? (?:title|heading|name)\b|\b(?:is |are |that are |which are )?(?:completely |totally )?(?:empty|blank|bare)\b|\bwith (?:absolutely )?nothing (?:in|on|inside)(?: (?:them|it))?\b|\bnothing (?:in|on) (?:them|it)\b|\b(?:that are |which are )?(?:just|only) (?:have )?(?:an? |the )?(?:titles?|headings?)(?: only)?\b|\btitle[- ]only\b|\bwith no (?:text|body|content|words)\b|\bhas nothing (?:in|on) it\b|\bwithout (?:any )?(?:text|body|content)\b")
 _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 1, "one time": 1}
 _TIMES = r"(?P<n>once|twice|(?:one|two|three|four|five|\d+) times?)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
@@ -225,6 +225,8 @@ class _Reading:
     def _quoted(self) -> None:
         if found := self.words.take(re.compile(r"(?:\b(?:(?:that )?(?:say|mention|contain|have|use)s?|with|containing|mentioning|about) (?:the (?:words?|phrase) )?)?\"(?P<what>[^\"]+)\"")):
             self.add("", "quotes", found["what"], f"that mention \u201c{found['what']}\u201d")
+        if found := self.words.take(r"(?:without|lacking|missing|with no|(?:that |which )?(?:do|does)(?: not|n't) (?:have|use|contain|include)) (?:the (?:words?|phrase)|(?:any |a )?mention of) (?P<what>[\w'-]+)"):
+            self.add("", "silent", found["what"], f"that do not mention {found['what']}")
 
     def _linked_to(self) -> None:
         if "links" not in self.fields:
@@ -352,7 +354,7 @@ class _Reading:
         made = _VERBS["created_at"]
         lead = rf"(?:(?:that |which )?(?:i |are |were )?(?:{made}) )?"
         typed = self.words.text
-        if found := self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)"):
+        if found := self.words.take(rf"{lead}(?:(?:on|at|over) (?:an? |the |my )?)?(?<!\bby )(?<!\bper )(?<!\bwhich )(?<!\bwhat )(?P<day>{'|'.join(_DAYS)})(?P<many>s)?(?! (?:the )?\d)"):
             days = _DAYS[found["day"]]
             if found["day"].startswith("week") and not re.search(r"\b(?:this|last|next|the)\s+weekend$", typed[: found.end()]) or found["many"] or re.search(r"\ban? \w+\s*$", found.group(0)):
                 self.add(self.kind.when, "weekday", days, f"{'due' if self.kind.when == self._due() else 'made'} on {'weekends' if len(days) == 2 else 'weekdays' if len(days) == 5 else found['day'].capitalize() + 's'}")
@@ -476,7 +478,7 @@ class _Reading:
             if found := self._value_run(rf"(?:(?:are |is )?(?:filed )?(?:in|from|under|inside|within|into|for|to|of|on)(?: the| my)?(?: {word})? )", key):
                 self._valued_as(key, found["what"], False, "tagged" if key == "tags" else "in")
             elif self.unknown is None and (missed := re.search(rf"\b(?:in|from|under) (?:the |my )?(?P<what>[\w'-]+(?: [\w'-]+)?) {word}(?![\w-])", self.words.text)):
-                if missed["what"].split()[-1] not in ("a", "an", "any", "each", "every", "which", "what", "the", "no", "same"):
+                if missed["what"].split()[-1] not in ("a", "an", "any", "each", "every", "which", "what", "the", "no", "same", "by", "per"):
                     self.unknown = (key, missed["what"])
 
     def _says(self) -> None:
@@ -509,6 +511,8 @@ class _Reading:
             #: "What day do I write the most" is a day of the week; "what day did I" is one day.
             habit = found["what"] == "day" and re.search(r"\bdo i\b", self.words.text)
             self.plan = replace(self.plan, group=f"{'weekday' if habit else _GRAINS[found['what']]}:{self.kind.when}")
+        elif found := self.words.take(rf"(?:which|what) (?P<what>{_any_of(called)}) (?:has|have|holds?|gets?|got|with)(?= (?:the |my )?(?:very )?(?:most|fewest|least)\b)"):
+            self.plan = replace(self.plan, group=called[found["what"]].key)
         elif found := self.words.take(rf"{_PER} (?P<what>{_any_of(called)})(?: (?:do i have|have|has|is there|are there|got|hold|holds|contain))?"):
             self.plan = replace(self.plan, group=called[found["what"]].key)
         elif found := self.words.take(r"(?P<what>monthly|weekly|yearly|daily)"):
@@ -697,7 +701,7 @@ _EACH = re.compile(rf"\b{_PER} (?P<what>[\w -]+)$")
 def _in_turn(text: str, said: list[str]) -> list[str]:
     """The kinds to try, in order. In "tags per note" the average is of notes; "words per category" and "which are not in a
     category" name only the place of a thing, which is a note where nothing else is said."""
-    if len(said) > 1 and _AVERAGE.search(text) and _EACH.search(text):
+    if len(said) > 1 and _AVERAGE.search(text) and (_EACH.search(text) or re.search(r"\bnumber of \w+ (?:of|in)\b", text)):
         said = [*said[1:], said[0]]
     return ["note", *said] if said and set(said) <= {"tag", "category", "space"} and (_EACH.search(text) or re.search(rf"\b{_LACK} |\bnot in\b", text)) else said
 
