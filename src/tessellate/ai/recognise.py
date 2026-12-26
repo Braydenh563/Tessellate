@@ -1932,6 +1932,14 @@ def amount_minutes(amount: str, unit: str) -> int:
     return round(n * per)
 
 
+#: "2027", "this year", "today": which year is meant is said. "3 May" leaves it open.
+_WHICH_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b|\b(?:this|last|next) year\b|\b(?:today|tomorrow|yesterday|tonight)\b", re.I)
+
+
+def says_which_year(text: str) -> bool:
+    return bool(_WHICH_YEAR.search(text))
+
+
 _NAMES_A_TIME = lazy_compile(r"\b(?:week|day|today|tomorrow|weekend|month|morning|afternoon|evening|tonight|" + WEEKDAY_ALT_LOWER + r")\b", re.I)
 
 

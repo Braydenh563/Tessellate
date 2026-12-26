@@ -68,7 +68,16 @@ def fallback_events(prepared: dict, stats: dict | None, composition: dict, strea
 _NOT_A_HANDOVER = frozenset({"answer", "answer_final", "thinking", "tool", "plan", "step", "stats", "status"})
 
 
-def agent_or_notes(agent_events: Iterator[dict], notes_events, composed: str = "") -> Iterator[dict]:  # noqa: ANN001
+def _says_words(event: dict) -> bool:
+    return event.get("type") in ("answer", "answer_final") and bool(str(event.get("delta") or event.get("text") or "").strip())
+
+
+def _composed_instead(event: dict, composed: str | None) -> dict:
+    """The composed answer in place of a made-up one, or the event's own line when nothing was composed."""
+    return {"type": event["type"], "text": f"{composed}\n\n{MODEL_UNBACKED_NOTE}" if composed else event["text"]}
+
+
+def agent_or_notes(agent_events: Iterator[dict], notes_events, composed: str | None = None) -> Iterator[dict]:  # noqa: ANN001
     """The agent's events, with the notes answer in place of a turn that gave the person nothing (L-chat-354).
 
     A model that died before it wrote a word (its one plain line is held back) or finished with no words
@@ -79,17 +88,14 @@ def agent_or_notes(agent_events: Iterator[dict], notes_events, composed: str = "
     spoke = handed = died = False
     why = ""
     for event in agent_events:
-        kind = event.get("type")
-        if kind == "answer" and event.get("offline") and not spoke:
+        if event.get("type") == "answer" and event.get("offline") and not spoke:
             died = True  # the failure line; the notes answer follows the rest of the turn's own events
             why = event.get("why", "")
             continue
         if event.get("made_up"):
-            event = {"type": kind, "text": f"{composed}\n\n{MODEL_UNBACKED_NOTE}" if composed else event["text"]}
-        if kind in ("answer", "answer_final") and str(event.get("delta") or event.get("text") or "").strip():
-            spoke = True
-        elif kind not in _NOT_A_HANDOVER:
-            handed = True
+            event = _composed_instead(event, composed)
+        spoke = spoke or _says_words(event)
+        handed = handed or event.get("type") not in _NOT_A_HANDOVER
         yield event
     if spoke or handed:
         return

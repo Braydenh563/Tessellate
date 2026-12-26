@@ -103,22 +103,30 @@ def _without_pages(sentence: str, made_up) -> str:  # noqa: ANN001
 def _code_lines(lines: list[str]) -> list[bool]:
     """Which lines are code: inside a fence of either kind (one still open runs on), or set in after a gap, outside a list."""
     code: list[bool] = []
-    fence, gap, in_list, set_in = "", True, False, False
+    fence, before, in_list = "", "", False
     for line in lines:
         bare = line.lstrip(" \t>")
         if fence:
             code.append(True)
-            if bare.startswith(fence) and not bare.strip().strip(fence[0]):
-                fence, gap = "", True
+            fence = "" if bare.startswith(fence) and not bare.strip().strip(fence[0]) else fence
+            before = ""
             continue
         opened = _FENCE.match(bare)
-        set_in = bool(bare) and line.startswith(("    ", "\t")) and (set_in or gap and not in_list) or not bare and set_in
-        code.append(bool(opened) or set_in and bool(bare))
-        fence = opened[0] if opened else ""
-        if bare:
-            in_list = bool(_ITEM.match(line)) or in_list and line[0].isspace()
-        gap = not bare
+        code.append(bool(opened) or _is_set_in(line, before, in_list, code))
+        fence, before = opened[0] if opened else "", bare
+        in_list = _still_in_list(line, in_list) if bare else in_list
     return code
+
+
+def _is_set_in(line: str, before: str, in_list: bool, code: list[bool]) -> bool:
+    """A line set in by four: code when it follows a gap outside a list, or a line that is code."""
+    if not line.strip() or not line.startswith(("    ", "\t")):
+        return False
+    return bool(before.strip() and code and code[-1]) or not before.strip() and not in_list
+
+
+def _still_in_list(line: str, in_list: bool) -> bool:
+    return bool(_ITEM.match(line)) or in_list and line[0].isspace()
 
 
 def _without_links(line: str, made_up) -> str:  # noqa: ANN001
@@ -209,6 +217,12 @@ def _holds_code(m: re.Match, reads: list[figure_match.Read]) -> bool:
     return any(re.search(rf"\b{m['group']} ?{sign}", r.text) for r in reads)
 
 
+def _on_point(question: str, claims: list[Claim]) -> list[bool]:
+    """Whether each claim that would answer the question is backed."""
+    kinds = _asked_kinds(question)
+    return [c.backed for c in claims if not kinds or c.kind in kinds]
+
+
 def _claims(answer: str, question: str, reads: list[figure_match.Read], now: datetime) -> list[Claim]:
     """What the answer states: its days, times, figures and names, each held against what was read. What it only says
     back from the question is no claim."""
@@ -239,6 +253,13 @@ def says_something_read(question: str, answer: str, reads: list[figure_match.Rea
     return any(claim.backed for claim in _claims(answer, question, reads, now))
 
 
+def _dated_by_the_day_written(question: str, about: set[str], reads: list[figure_match.Read]) -> list[figure_match.Read]:
+    """"When did I plant the basil", over a note that says only that it was done: the day it was written."""
+    if not _PAST.search(question):
+        return reads
+    return [r._replace(text=f"{r.text} {r.written}") if r.written and about & _stems(r.text) else r for r in reads]
+
+
 def judge(question: str, answer: str, reads: list[figure_match.Read], now: datetime) -> Verdict:
     """What an answer about the person is worth, against what was read this turn: the notes, the rows and what the person
     said of themselves, never the question or the date."""
@@ -246,37 +267,35 @@ def judge(question: str, answer: str, reads: list[figure_match.Read], now: datet
     sentences = [s.strip() for s in SENTENCE_GAP.split(answer) if s.strip()]
     if not about or not sentences or _denies(sentences[0]):
         return Verdict(STANDS)
-    stems = [_stems(r.text) for r in reads]
-    if _PAST.search(question):
-        #: "When did I plant the basil", over a note that says only that it was done: the day it was written.
-        reads = [r._replace(text=f"{r.text} {r.written}") if r.written and about & own else r for r, own in zip(reads, stems)]
-    bears, held = any(about & s for s in stems), set().union(*stems)
-    claims, kinds = _claims(answer, question, reads, now), _asked_kinds(question)
+    held = set().union(*(_stems(r.text) for r in reads))
+    claims = _claims(answer, question, _dated_by_the_day_written(question, about, reads), now)
+    on_point = _on_point(question, claims)
     unsaid = tuple(dict.fromkeys(c.said for c in claims if not c.backed))
-    on_point = [c for c in claims if not kinds or c.kind in kinds]
-    if any(c.backed for c in on_point):
-        return Verdict(IN_DOUBT if unsaid else STANDS, unsaid, bears)
-    if on_point:
+    bears = bool(about & held)
+    if on_point and not any(on_point):
         return Verdict(MADE_UP, unsaid, bears)
-    if bears:
-        return Verdict(IN_DOUBT if unsaid else STANDS, unsaid, True)
-    return _beside_the_point(question, sentences, about, held, claims, unsaid)
+    if on_point or bears:
+        return Verdict(IN_DOUBT if unsaid else STANDS, unsaid, bears)
+    return Verdict(_beside_the_point(question, sentences, about, held, claims), unsaid)
 
 
-def _beside_the_point(question: str, sentences: list[str], about: set[str], held: set[str], claims: list[Claim], unsaid: tuple[str, ...]) -> Verdict:
-    """An answer that states nothing of the kind asked for, when nothing read is on the subject."""
+def _says_no_time(sentences: list[str], about: set[str], held: set[str]) -> bool:
+    """Asked when: "your passport is due soon", "you have a trip planned" say nothing that was read, or no time."""
     of_it = [s for s in sentences if about & _stems(s) and not _denies(s)]
-    if _WHEN.search(question):
-        tied = any(_TIED_TO.search(s) for s in sentences)
-        unread = [s for s in of_it if not _mostly_read(s, about, held)]
-        #: "Your passport is due soon", "you have a trip planned": asked when, it says nothing that was read, or no time.
-        if unread or not of_it and not tied:
-            return Verdict(MADE_UP, unsaid)
-    if unsaid and not any(c.backed for c in claims):
-        return Verdict(MADE_UP, unsaid)
-    if unsaid or not any(c.backed for c in claims) and not any(_mostly_read(s, about, held) for s in sentences):
-        return Verdict(IN_DOUBT, unsaid)
-    return Verdict(STANDS)
+    if of_it:
+        return any(not _mostly_read(s, about, held) for s in of_it)
+    return not any(_TIED_TO.search(s) for s in sentences)
+
+
+def _beside_the_point(question: str, sentences: list[str], about: set[str], held: set[str], claims: list[Claim]) -> str:
+    """The word for an answer that states nothing of the kind asked for, when nothing read is on the subject."""
+    if _WHEN.search(question) and _says_no_time(sentences, about, held):
+        return MADE_UP
+    backed = [c.backed for c in claims]
+    if backed and not any(backed):
+        return MADE_UP
+    stands = all(backed) if backed else any(_mostly_read(s, about, held) for s in sentences)
+    return STANDS if stands else IN_DOUBT
 
 
 def from_notes(notes: list[dict]) -> list[figure_match.Read]:

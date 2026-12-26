@@ -398,7 +398,7 @@ def _choose_events(req: _StreamRequest, prepared: dict, t: _Turn) -> tuple:
         # carries the remedy; the caller forwards it before the plain stream.
         return events, first
     t.agentic = True
-    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False), prepared.get("fallback_text") or ""), None
+    return chat_degrade.agent_or_notes(chain([first], agent_events), lambda: _plain_events(req, prepared, False), prepared.get("fallback_text")), None
 
 
 def _a_model_wrote(req: _StreamRequest, t: _Turn) -> bool:

@@ -10,13 +10,14 @@ worse than a doubtful one left."""
 
 from __future__ import annotations
 
-import calendar
 import re
 from collections.abc import Iterable
 from datetime import date, datetime, time, timedelta
+from itertools import combinations
 from typing import NamedTuple
 
 from tessellate.ai import recognise, utilities
+from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
@@ -56,8 +57,6 @@ _NEAR = lazy_compile(
 _SO = lazy_compile(r"^ ?(?:or so|ish|-ish|\+)", re.IGNORECASE)
 _WEEKDAY_ONLY = lazy_compile(rf"^(?:(?:on|this|next|last|every) )*(?:{WEEKDAY_ALT_LOWER})s?$", re.IGNORECASE)
 _WITH_YEAR = lazy_compile(r"\b(?:19|20)\d\d\b")
-#: Which year is meant is said without its number.
-_YEAR_MEANT = lazy_compile(r"\b(?:19|20)\d\d\b|\b(?:this|last|next) year\b|\b(?:today|tomorrow|yesterday|tonight)\b", re.IGNORECASE)
 #: The day a word gives by counting from today: "in three weeks" may mean any day of that week.
 _COUNTED = lazy_compile(r"\b(day|week|fortnight|month|year)s?\b", re.IGNORECASE)
 _SLACK = {"day": 0, "week": 3, "fortnight": 4, "month": 15, "year": 183}
@@ -81,44 +80,45 @@ def _near(text: str, start: int, end: int) -> bool:
 
 
 def _numbers(text: str) -> list[Figure]:
-    found = []
-
-    def add(value: float, m: re.Match, others: tuple = ()) -> None:
-        found.append(Figure(NUMBER, frozenset((value, *others)), m.group(0).strip(), m.start(), m.end(), _near(text, m.start(), m.end())))
-
-    for m in _DIGITS.finditer(text):
-        value = float(m["n"].replace(",", "")) + (0.5 if m["half"] else 0)
-        scale = _SCALES.get((m["scale"] or "").lower())
-        add(value * scale if scale else value, m, (value,) if m["scale"] in ("k", "m") else ())
+    found = [_figure_of(text, m.start(), m.end(), _in_digits(m)) for m in _DIGITS.finditer(text)]
     taken = [(f.start, f.end) for f in found]
-    for m in _WORDED.finditer(text):
-        add(2 if m["pair"] else _SCALES[m["scale"].lower()] * (0.5 if m["half"] else 2 if (m["one"] or "").lower().startswith("a c") else 1), m)
-    for start, end, value in utilities.word_numbers(text):
-        if not any(a < end and start < b for a, b in taken):
-            found.append(Figure(NUMBER, frozenset((float(value),)), text[start:end], start, end, _near(text, start, end)))
-    return found
+    found += [_figure_of(text, m.start(), m.end(), (_in_words(m),)) for m in _WORDED.finditer(text)]
+    free = [w for w in utilities.word_numbers(text) if not any(a < w[1] and w[0] < b for a, b in taken)]
+    return found + [_figure_of(text, start, end, (float(value),)) for start, end, value in free]
+
+
+def _figure_of(text: str, start: int, end: int, values: tuple[float, ...]) -> Figure:
+    return Figure(NUMBER, frozenset(values), text[start:end].strip(), start, end, _near(text, start, end))
+
+
+def _in_digits(m: re.Match) -> tuple[float, ...]:
+    """"30k" is 30,000; "5 m" is five metres as well as five million."""
+    value = float(m["n"].replace(",", "")) + (0.5 if m["half"] else 0)
+    scale = _SCALES.get((m["scale"] or "").lower())
+    if not scale:
+        return (value,)
+    return (value * scale, value) if m["scale"] in ("k", "m") else (value * scale,)
+
+
+def _in_words(m: re.Match) -> float:
+    """"Half a million", "a couple of hundred", "a pair"."""
+    if m["pair"]:
+        return 2.0
+    many = 0.5 if m["half"] else 2 if (m["one"] or "").lower().startswith("a c") else 1
+    return _SCALES[m["scale"].lower()] * many
 
 
 def _of_span(span: recognise.Span, said: str, near: bool) -> list[Figure]:
     """What one thing the recogniser read says, as figures; nothing for a number, which `_numbers` reads."""
     value, at = span.value, (said, span.start, span.end, near)
-    if isinstance(value, datetime):
-        return [Figure(DAY, (value.date(), value.date()), *at), Figure(TIME, value.hour * 60 + value.minute, *at)]
-    if isinstance(value, date):
-        return [Figure(DAY, (value, value), *at)]
-    if isinstance(value, time):
-        return [Figure(TIME, value.hour * 60 + value.minute, *at)]
     if isinstance(value, timedelta):
         return [] if _RATE.match(said) else [Figure(SPAN, value.total_seconds(), *at)]
-    if isinstance(value, tuple) and len(value) >= 2:
-        first, last = value[0], value[1]
-        if isinstance(first, datetime) and isinstance(last, datetime):
-            return [Figure(DAY, (first.date(), last.date()), *at), *(Figure(TIME, end.hour * 60 + end.minute, *at) for end in (first, last))]
-        if isinstance(first, date) and isinstance(last, date):
-            return [Figure(DAY, (first, last), *at)]
-        if isinstance(first, time) and isinstance(last, time):
-            return [Figure(TIME, end.hour * 60 + end.minute, *at) for end in (first, last)]
-    return []
+    ends = value[:2] if isinstance(value, tuple) and len(value) >= 2 else (value, value)
+    if not all(isinstance(end, (date, time)) for end in ends) or isinstance(ends[0], time) != isinstance(ends[1], time):
+        return []
+    days = tuple(end.date() if isinstance(end, datetime) else end for end in ends if isinstance(end, date))
+    clocks = dict.fromkeys(end.hour * 60 + end.minute for end in ends if isinstance(end, (datetime, time)))
+    return [*([Figure(DAY, days, *at)] if days else []), *(Figure(TIME, clock, *at) for clock in clocks)]
 
 
 def figures(text: str, now: datetime) -> list[Figure]:
@@ -141,6 +141,10 @@ def _as_hour(number: Figure, text: str) -> Figure:
         return number
     late = said["late"] and hour != 12
     return number._replace(kind=TIME, value=(int(hour) + (12 if late else 0)) * 60, said=text[number.start : said.end()], end=said.end())
+
+
+def _values(numbers: Iterable[Figure]) -> set[float]:
+    return {v for f in numbers for v in f.value}
 
 
 def _listed(text: str) -> set[int]:
@@ -189,37 +193,28 @@ class Held:
         """One read thing's figures, and the sums of money in it."""
         text = read.text[:_MOST]
         now = datetime.combine(read.written, time(12)) if read.written else self.now
-        days: list[tuple[date, date, bool]] = []
-        spans: list[float] = []
-        lengths: list[tuple[float, str]] = []
-        times: list[int] = []
-        for f in figures(text, now):
-            if f.kind == NUMBER:
-                self.numbers |= f.value
-            elif f.kind == DAY:
-                days.append((*f.value, bool(_WITH_YEAR.search(f.said)) or read.written is not None or bool(_COUNTED.search(f.said))))
-            elif f.kind == TIME:
-                times.append(f.value)
-            elif f.kind == SPAN:
-                spans.append(f.value)
-                lengths.append((f.value, f.said))
-        for s in recognise.recognise(text, now=now):
-            if s.kind == "ordinal":
-                self.month_days.add(int(s.value))
-        self.hours |= {v for f in _numbers(text) for v in f.value}
-        self.years |= {int(y) for y in _WITH_YEAR.findall(text)}
+        found = figures(text, now)
+        days = [(*f.value, read.written is not None or _fixes_the_year(f.said)) for f in found if f.kind == DAY]
+        self.numbers |= _values(f for f in found if f.kind == NUMBER) | set(map(float, _listed(text)))
+        self.month_days |= {int(s.value) for s in recognise.recognise(text, now=now) if s.kind == "ordinal"}
+        self.hours |= _values(_numbers(text))
+        self.years |= set(map(int, _WITH_YEAR.findall(text)))
         self.squeezed += re.sub(r"[\s\-().,]", "", text) + " "
-        self.days += [*days, *((_later(a, *s), _later(b, *s), True) for a, b, _ in days[:6] for s in lengths[:4] if s[0] >= _DAY_SECONDS)]
-        self.times |= set(times)
-        self.spans |= set(spans)
-        self.spans |= {abs(b - a) * 60.0 for i, a in enumerate(times[:6]) for b in times[i + 1 : 6]}
-        single = [a for a, b, _ in days[:6] if a == b]
-        self.spans |= {abs((b - a).days) * _DAY_SECONDS for i, a in enumerate(single) for b in single[i + 1 :]}
-        self.spans |= {(b - a).days * _DAY_SECONDS for a, b, _ in days if b > a}
-        self.numbers |= {float(n) for n in _listed(text)}
+        self._take_times(days, found)
         measured = recognise.measures(text)
         self.measures |= {(m[0], m[1]) for m in measured}
         return self._worked(text, [m[1] for m in measured if m[0] == "money"])
+
+    def _take_times(self, days: list[tuple[date, date, bool]], found: list[Figure]) -> None:
+        """The days, times and lengths of time of one thing, and what follows: the end of a lease, the hours between two."""
+        lengths, times = [f for f in found if f.kind == SPAN], [f.value for f in found if f.kind == TIME]
+        ends = [(_later(a, f), _later(b, f), True) for a, b, _ in days[:6] for f in lengths[:4] if f.value >= _DAY_SECONDS]
+        self.days += [*days, *ends]
+        self.times |= set(times)
+        single = [a for a, b, _ in days[:6] if a == b]
+        self.spans |= {f.value for f in lengths} | {(b - a).days * _DAY_SECONDS for a, b, _ in days if b > a}
+        self.spans |= {abs(b - a) * 60.0 for a, b in combinations(times[:6], 2)}
+        self.spans |= {abs((b - a).days) * _DAY_SECONDS for a, b in combinations(single, 2)}
 
     def _worked(self, text: str, money: list[float]) -> list[float]:
         """The sums that follow from a note's money: its total, and a rate over another length of time."""
@@ -249,17 +244,13 @@ class Held:
         first, last = figure.value
         if _WEEKDAY_ONLY.match(figure.said):
             return any(a == b and a.weekday() == first.weekday() for a, b, _ in self.days)
-        counted = None if _YEAR_MEANT.search(figure.said) else _COUNTED.search(figure.said)
-        slack = timedelta(days=_SLACK[counted[1].lower()] if counted else 0)
-        loose = not _YEAR_MEANT.search(figure.said)
         if first == last and first.day in self.month_days or figure.said.isdigit() and first.year in self.years:
             return True
-        for a, b, exact in self.days:
-            if first - slack <= a and b <= last + slack:
-                return True
-            if (loose or not exact) and abs(a.year - first.year) <= 1 and _in_year(a, first) >= first and _in_year(b, last) <= last:
-                return True
-        return False
+        open_year = not recognise.says_which_year(figure.said)
+        slack = _slack(figure.said) if open_year else timedelta(0)
+        if any(first - slack <= a and b <= last + slack for a, b, _ in self.days):
+            return True
+        return any(_same_in_its_year(a, b, first, last) for a, b, exact in self.days if open_year or not exact)
 
     def _backs_time(self, figure: Figure) -> bool:
         said, bare = figure.value, not re.search(r"[ap]\.?m|\d\d:\d\d|noon|midnight|morning|evening|afternoon|night", figure.said, re.IGNORECASE)
@@ -288,18 +279,23 @@ class Held:
         return count in dated or any(count in (today.year - y, today.year - y - 1) for y in self.years if y < today.year - 1)
 
 
-def _later(day: date, seconds: float, said: str) -> date:
+def _later(day: date, length: Figure) -> date:
     """`day` and a length of time: "two years from May 2026" keeps the day of the month, which adding days does not."""
-    unit = _unit_seconds(said)
-    months = round(seconds / unit) * (12 if unit > 300 * _DAY_SECONDS else 1) if unit > 28 * _DAY_SECONDS else 0
-    if not months:
-        return day + timedelta(seconds=seconds)
-    year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
-    if not 1 <= year <= 9999:
+    unit = _unit_seconds(length.said)
+    try:
+        if unit <= 28 * _DAY_SECONDS:
+            return day + timedelta(seconds=length.value)
+        months = round(length.value / unit) * (12 if unit > 300 * _DAY_SECONDS else 1)
+        #: The last day of a month moves to the last of the other: the day after it, moved, less one.
+        after = day + timedelta(days=1)
+        return same_day_months_on(after, months) - timedelta(days=1) if after.day == 1 else same_day_months_on(day, months)
+    except (OverflowError, ValueError):
         return day
-    last = calendar.monthrange(year, month + 1)[1]
-    ends = day.day == calendar.monthrange(day.year, day.month)[1]
-    return date(year, month + 1, last if ends else min(day.day, last))
+
+
+def _same_in_its_year(a: date, b: date, first: date, last: date) -> bool:
+    """Whether a day held is the one said, the year of one of them left open."""
+    return abs(a.year - first.year) <= 1 and _in_year(a, first) >= first and _in_year(b, last) <= last
 
 
 def _in_year(day: date, other: date) -> date:
@@ -307,6 +303,15 @@ def _in_year(day: date, other: date) -> date:
         return day.replace(year=other.year)
     except ValueError:  # 29 February
         return day.replace(year=other.year, day=28)
+
+
+def _slack(said: str) -> timedelta:
+    counted = _COUNTED.search(said)
+    return timedelta(days=_SLACK[counted[1].lower()] if counted else 0)
+
+
+def _fixes_the_year(said: str) -> bool:
+    return bool(_WITH_YEAR.search(said) or _COUNTED.search(said))
 
 
 def _unit_seconds(said: str) -> float:
