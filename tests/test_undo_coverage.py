@@ -665,7 +665,6 @@ EXEMPT: dict[str, str] = {
     "meetings.js:meetingBinPair": "inverse: builds the undo and redo pair its callers hand to pushUndo",
     "meetings.js:meetingSummarise": "read: asks the model for a summary",
     "meetings.js:meetingTakeFinish": "send: closes the take started by meetingTakeBegin; the finished recording is the step (Undo bins it)",
-    "meetings-page-model.js:send": "send: the page's one save; each act pushes its own Undo through `act`, and typing is the field's own",
     "meetings.js:meetingTakeBegin": "job: opens the recording's object when a take starts; the finished recording is the step (Undo bins it)",
     "model-bench.js:benchRow": "settings: a setting with its own Reset or the settings history",
     "model-bench.js:runModelBench": "job: starts or stops work or a model; deletes no user data",

@@ -584,6 +584,7 @@
     wireNotes(s, ui);
     const unlisten = listen(s, clockRun);
     s.chose = undefined;
+    s.typing = null;
     s.sel = clockRead(s.id)?.at ?? -1;
     s.draw.all();
     clockRun.run();

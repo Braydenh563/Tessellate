@@ -121,6 +121,8 @@
     s.fresh = null;
     const put = (words) => kit.page.change(s.id, (model) => {
       const point = model.agenda.find((p) => p.text === run.point);
+      //: A point gone since: its words are not put over the general notes.
+      if (run.point !== null && !point) return [];
       if (point) point.notes = words();
       else model.notes = words();
       return point ? "agenda" : "notes";
