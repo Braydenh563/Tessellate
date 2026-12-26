@@ -19,6 +19,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
 - Capture: line numbers now sit on their lines' baselines.
 - Lock screen over the network: "Install the certificate" now sits level with its '?' button.
+- Filing with no model: a note about as close to two categories as to one now waits, unless the words of your notes settle it. With the search model that comes with the app, 5 of 38 new notes went to a wrong category instead of 11, and the same 22 went to the right one.
+- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about, and filed other notes there too (39 of 47 right after twenty moves, now 45).
 - Chat: what you say after an act may lean on it: "and the wifi one too", "same for the rent note", "delete it" after you turned a card down, "move the rent note there" after making a category, "add a node Exams to it" after making a mind map, "what's on it now" after adding a line, and "remind me the day before" after a note of a coming day. Each still waits on its own Confirm card.
 - Chat with no model: a one or two word line added to the end of a note ("Bread") is read back with the rest of the note; it was left out.
 - Chat: a mind map, category or board you call "Uni" is found by that name, and no longer looked for as "university".

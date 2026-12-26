@@ -379,6 +379,8 @@ def _semantic_category(
         session, content, embeddings, exclude_entry_id=exclude_entry_id,
         labelled=labelled, excluded=excluded,
     )
+    if match is not None and match.also:
+        return _near_tie(session, content, match, exclude_entry_id)
     if match is not None and match.similarity >= CONFIDENT_MATCH:
         confidence = min(filing_certainty.CAP, round(match.similarity * 100))
         logger.info(
@@ -527,6 +529,20 @@ def _best_centroid_match(
          for name, centroid in zip(order, centroids) if not (excluded and name in excluded)),
         key=lambda m: -m.similarity,
     ))
+
+
+def _near_tie(session: Session, content: str, match: CentroidMatch, exclude_entry_id: int | None) -> tuple[str, int, str] | None:
+    """A note as close to two categories as to one: filed only where the notebook's own words name one of them.
+
+    An encoder's scores all sit high (bge-small: 0.58 to 0.72 for a note that belongs nowhere), so being
+    over `CONFIDENT_MATCH` says little and the lead over the next category says most. With the bundled
+    model (`tests/test_near_tie_filing.py`), all 14 test notes with no home led by 0.03 or less."""
+    words = lexical_filing.lexical_category(session, content, exclude_entry_id=exclude_entry_id)
+    if words is None or words.name not in {match.name, *(one.name for one in match.also)}:
+        logger.info("janitor: as close to '%s' as to '%s', so not filed by meaning", safe_value(match.name, 60), safe_value(match.also[0].name, 60))
+        return None
+    logger.info("janitor: filed by meaning and your notebook's words -> '%s' (%d%%)", safe_value(words.name, 60), words.confidence)
+    return words.name, words.confidence, "semantic-match"
 
 
 def _with_near_ties(scored: list[CentroidMatch]) -> CentroidMatch | None:
