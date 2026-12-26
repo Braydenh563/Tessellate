@@ -100,14 +100,18 @@
     { air: [[1, 0.8, 0.5], [0.98, 0.66, 0.62], [0.72, 0.8, 1]], water: [[0.6, 0.92, 0.9], [0.8, 0.76, 1], [1, 0.84, 0.6]] },
   ];
 
-  screensaverPlaces.lanterns = (kit) => {
-    const { roll, cells } = kit;
-    const T = P.travel(kit);
-    const dark = document.documentElement.dataset.mode === "dark";
-    const kind = roll.pick(Object.keys(TOWNS));
-    const colour = roll.pick(COLOURS);
-    const [far, near] = [bank(kind, 0.62), bank(kind, 1)];
-    const wrap = (x, span) => ((x % span) + span) % span;
+  const strung = [0.08, 0.24, 0.41, 0.58, 0.76, 0.92];
+  const hang = (u) => 24 + 150 * 4 * u * (1 - u);
+  function string(c) {
+    c.beginPath();
+    for (let i = 0; i <= 60; i += 1) c.lineTo(i * 25, hang(i / 60));
+    c.lineWidth = 2.6;
+    c.strokeStyle = css([60, 52, 58]);
+    c.stroke();
+  }
+  const wrap = (x, span) => ((x % span) + span) % span;
+  function people(kit, colour) {
+    const { roll } = kit;
     //: They are let go in crowds, so the sky is never evenly dotted: a lantern's turn is that of its crowd, give or take.
     const crowds = L.list(4, () => [roll(), roll()]);
     const most = kit.run.small ? 26 : kit.run.behind ? 44 : 78;
@@ -117,6 +121,60 @@
       return { z, x: where + roll.near(0.34), at: when + roll.near(0.2), v: roll.of(0.8, 1.2), p: roll() * 9, tint: roll.pick(colour.air), cell: roll() < 0.72 ? cut.tall : roll() < 0.5 ? cut.round : cut.box };
     }).sort((a, b) => a.z - b.z);
     const floats = L.list(kit.run.behind ? 16 : 28, () => { const z = 0.16 + 0.9 * roll() ** 1.5; return { z, x: roll(), v: roll.of(4, 9), p: roll() * 9, tint: roll.pick(colour.water), cell: roll() < 0.6 ? cut.bloom : cut.box }; }).sort((a, b) => a.z - b.z);
+    return { air, floats };
+  }
+  //: What is drawn of lanterns: one, the dragon made of them, and a boat with some hung up in it.
+  function lit(kit, colour) {
+    const { cells } = kit;
+    const beat = (one, t) => 0.86 + 0.14 * Math.sin(t * 5.1 + one.p * 7) * Math.sin(t * 2.7 + one.p);
+    const lantern = (stage, k, one, x, y, size, alpha, lean = 0) => {
+      const glow = beat(one, k.t) * alpha;
+      stage.sprite(k.sheet, cells.glow, x, y + size * 0.1, size * 3.4, size * 3.4, 0, one.tint, 0.3 * glow, 1);
+      stage.sprite(k.papers, one.cell, x, y, size, size, lean, mix(one.tint, [1, 0.96, 0.84], 0.32), alpha);
+      stage.sprite(k.sheet, cells.glow, x, y + size * 0.2, size * 0.9, size * 0.9, 0, [1, 0.86, 0.6], 0.5 * glow, 1);
+    };
+    function dragon(stage, k, one, go) {
+      const n = 22;
+      const x0 = one.way > 0 ? -160 + go * (k.size[0] + 1300) : k.size[0] + 160 - go * (k.size[0] + 1300);
+      for (let i = n; i >= 0; i -= 1) {
+        const x = x0 - one.way * i * 40;
+        const y = one.y + Math.sin(k.t * 0.9 - i * 0.34 + one.p) * 58 + Math.sin(k.t * 0.37 + i * 0.12) * 22;
+        const size = i ? 62 * (1 - 0.6 * (i / n) ** 2) : 88;
+        lantern(stage, k, { p: i, tint: i % 2 ? [1, 0.36, 0.2] : [1, 0.68, 0.24], cell: cut.round }, x, y, size, 1);
+        if (i) continue;
+        for (const dy of [-1, 1]) stage.sprite(k.sheet, cells.streak, x + one.way * 34, y + dy * 40, 8, 54, one.way * (1.1 + dy * 0.7), [1, 0.8, 0.4], 0.9);
+        stage.sprite(k.sheet, cells.disc, x + one.way * 20, y - 12, 13, 13, 0, [1, 1, 0.9], 1);
+        stage.sprite(k.sheet, cells.disc, x + one.way * 23, y - 12, 6, 6, 0, [0.1, 0.05, 0.05], 1);
+      }
+    }
+    function boat(stage, k, x, one) {
+      const y = LINE + 96;
+      stage.layer(k.pictures.boat, P.box(one.way < 0, x - 120, y - 64 + Math.sin(k.t * 0.8) * 2, 240, 84), { rim: 1, season: false });
+      for (let i = 0; i < one.n; i += 1) lantern(stage, k, { p: i * 2.1, tint: colour.air[i % 3], cell: cut.round }, x - 70 + 140 * i / Math.max(1, one.n - 1), y - 62 + Math.sin(k.t * 0.8) * 2, 25, 1);
+      stage.sprite(k.sheet, cells.glow, x, y + 44, 210, 70, 0, [1, 0.56, 0.24], 0.34, 1);
+    }
+    return { beat, lantern, dragon, boat };
+  }
+  function pictures(kit, far, near) {
+    const seeded = (made, i) => (ctx, r, w, h) => { r.seeded = kit.seed + i * 977; made(ctx, r, w, h); };
+    return [
+        L.moonly(kit), ["papers", 512, 128, papers, { share: 1.5 }], ["papersNear", 512, 128, papers, { front: true }], ["string", 1500, 210, string, { front: true }],
+        ["hills", 1900, 240, (c, r, w, h) => { const line = P.wave(r, 0.0024, 4); const top = (x) => h - 60 - 130 * P.inner(x, w) * (0.5 + 0.5 * line(x)); P.land(c, w, h, top, { colour: [92, 104, 124], roll: r, strokes: 0.6 }); P.wood(c, w, top, { colour: [70, 84, 100], roll: r, tall: 15, gap: 8 }); P.feather(c, w, h); }, { share: 0.7 }],
+        ...[0, 1].flatMap((i) => [[`far${i}`, BANK, 166, seeded(far.wall, i), { share: 0.8 }], [`far${i} lit`, BANK, 166, seeded(far.lit, i), { share: 0.8 }], [`near${i}`, BANK, ROOFS, seeded(near.wall, i + 4)], [`near${i} lit`, BANK, ROOFS, seeded(near.lit, i + 4)]]),
+        ["boat", 240, 84, (c) => { P.shape(c, css([92, 66, 54]), () => { c.moveTo(4, 44); c.quadraticCurveTo(120, 74, 236, 38); c.quadraticCurveTo(206, 82, 120, 82); c.quadraticCurveTo(34, 82, 4, 44); }); P.line(c, [[44, 60], [44, 8], [196, 8], [196, 58]], 3, css([70, 50, 44])); P.shape(c, css([54, 44, 52]), () => { c.moveTo(146, 60); c.quadraticCurveTo(150, 26, 162, 26); c.quadraticCurveTo(176, 28, 176, 60); }); P.disc(c, 162, 22, 8, css([54, 44, 52])); }],
+      ];
+  }
+
+  screensaverPlaces.lanterns = (kit) => {
+    const { roll, cells } = kit;
+    const T = P.travel(kit);
+    const dark = P.darkly(kit);
+    const kind = roll.pick(Object.keys(TOWNS));
+    const colour = roll.pick(COLOURS);
+    const [far, near] = [bank(kind, 0.62), bank(kind, 1)];
+    const { air, floats } = people(kit, colour);
+    const { beat, lantern, dragon, boat } = lit(kit, colour);
+    const sheet = (k) => ({ picture: k.pictures.papers, name: "papers" });
     const S = {
       kind, stars: L.stars(kit, 260, { line: 520 }), mist: L.mist(kit, 6, { y: [LINE - 40, LINE + 20], far: 0.3 }),
       boat: T.passer({ far: 0.5, gap: [14, 70], speed: [10, 18], room: 190, start: () => ({ n: 3 + Math.floor(roll() * 4) }) }),
@@ -125,17 +183,6 @@
       row: { far: T.land("far", { far: 0.16, wide: BANK, kinds: ["far0", "far1"], turned: false }), near: T.land("near", { far: 0.34, wide: BANK, kinds: ["near0", "near1"], turned: false }), hills: T.land("hills", { far: 0.07, wide: 1900, kinds: ["hills"] }) },
       strings: T.land("strings", { far: 1.3, wide: 1500, lap: 0, kinds: ["string"], turned: false }),
     };
-    const beat = (one, t) => 0.86 + 0.14 * Math.sin(t * 5.1 + one.p * 7) * Math.sin(t * 2.7 + one.p);
-    const sheet = (k) => ({ picture: k.pictures.papers, name: "papers" });
-    const lantern = (stage, k, one, x, y, size, alpha, lean = 0) => {
-      const glow = beat(one, k.t) * alpha;
-      stage.sprite(k.sheet, cells.glow, x, y + size * 0.1, size * 3.4, size * 3.4, 0, one.tint, 0.3 * glow, 1);
-      stage.sprite(k.papers, one.cell, x, y, size, size, lean, mix(one.tint, [1, 0.96, 0.84], 0.32), alpha);
-      stage.sprite(k.sheet, cells.glow, x, y + size * 0.2, size * 0.9, size * 0.9, 0, [1, 0.86, 0.6], 0.5 * glow, 1);
-    };
-    const strung = [0.08, 0.24, 0.41, 0.58, 0.76, 0.92];
-    const hang = (u) => 24 + 150 * 4 * u * (1 - u);
-    const seeded = (made, i) => (ctx, r, w, h) => { r.seeded = kit.seed + i * 977; made(ctx, r, w, h); };
     const wide = (k) => k.size[0] + 500;
     //: All that is over the water, which the water then gives back.
     function above(stage, k, t) {
@@ -160,20 +207,6 @@
       }
       S.dragon.draw((go, one) => dragon(stage, k, one, go));
     }
-    function dragon(stage, k, one, go) {
-      const n = 22;
-      const x0 = one.way > 0 ? -160 + go * (k.size[0] + 1300) : k.size[0] + 160 - go * (k.size[0] + 1300);
-      for (let i = n; i >= 0; i -= 1) {
-        const x = x0 - one.way * i * 40;
-        const y = one.y + Math.sin(k.t * 0.9 - i * 0.34 + one.p) * 58 + Math.sin(k.t * 0.37 + i * 0.12) * 22;
-        const size = i ? 62 * (1 - 0.6 * (i / n) ** 2) : 88;
-        lantern(stage, k, { p: i, tint: i % 2 ? [1, 0.36, 0.2] : [1, 0.68, 0.24], cell: cut.round }, x, y, size, 1);
-        if (i) continue;
-        for (const dy of [-1, 1]) stage.sprite(k.sheet, cells.streak, x + one.way * 34, y + dy * 40, 8, 54, one.way * (1.1 + dy * 0.7), [1, 0.8, 0.4], 0.9);
-        stage.sprite(k.sheet, cells.disc, x + one.way * 20, y - 12, 13, 13, 0, [1, 1, 0.9], 1);
-        stage.sprite(k.sheet, cells.disc, x + one.way * 23, y - 12, 6, 6, 0, [0.1, 0.05, 0.05], 1);
-      }
-    }
     function afloat(stage, k, t) {
       const span = wide(k);
       let sailed = false;
@@ -188,21 +221,10 @@
       }
       if (!sailed) sail();
     }
-    function boat(stage, k, x, one) {
-      const y = LINE + 96;
-      stage.layer(k.pictures.boat, P.box(one.way < 0, x - 120, y - 64 + Math.sin(k.t * 0.8) * 2, 240, 84), { rim: 1, season: false });
-      for (let i = 0; i < one.n; i += 1) lantern(stage, k, { p: i * 2.1, tint: colour.air[i % 3], cell: cut.round }, x - 70 + 140 * i / Math.max(1, one.n - 1), y - 62 + Math.sin(k.t * 0.8) * 2, 25, 1);
-      stage.sprite(k.sheet, cells.glow, x, y + 44, 210, 70, 0, [1, 0.56, 0.24], 0.34, 1);
-    }
     return {
       endless: true, line: LINE, S, going: 13,
       world: { sky: ["clear", "fair"], hour: dark ? "night" : "dusk", moonlit: 1.5 },
-      paint: () => [
-        L.moonly(kit), ["papers", 512, 128, papers, { share: 1.5 }], ["papersNear", 512, 128, papers, { front: true }], ["string", 1500, 210, string, { front: true }],
-        ["hills", 1900, 240, (c, r, w, h) => { const line = P.wave(r, 0.0024, 4); const top = (x) => h - 60 - 130 * P.inner(x, w) * (0.5 + 0.5 * line(x)); P.land(c, w, h, top, { colour: [92, 104, 124], roll: r, strokes: 0.6 }); P.wood(c, w, top, { colour: [70, 84, 100], roll: r, tall: 15, gap: 8 }); P.feather(c, w, h); }, { share: 0.7 }],
-        ...[0, 1].flatMap((i) => [[`far${i}`, BANK, 166, seeded(far.wall, i), { share: 0.8 }], [`far${i} lit`, BANK, 166, seeded(far.lit, i), { share: 0.8 }], [`near${i}`, BANK, ROOFS, seeded(near.wall, i + 4)], [`near${i} lit`, BANK, ROOFS, seeded(near.lit, i + 4)]]),
-        ["boat", 240, 84, (c) => { P.shape(c, css([92, 66, 54]), () => { c.moveTo(4, 44); c.quadraticCurveTo(120, 74, 236, 38); c.quadraticCurveTo(206, 82, 120, 82); c.quadraticCurveTo(34, 82, 4, 44); }); P.line(c, [[44, 60], [44, 8], [196, 8], [196, 58]], 3, css([70, 50, 44])); P.shape(c, css([54, 44, 52]), () => { c.moveTo(146, 60); c.quadraticCurveTo(150, 26, 162, 26); c.quadraticCurveTo(176, 28, 176, 60); }); P.disc(c, 162, 22, 8, css([54, 44, 52])); }],
-      ],
+      paint: () => pictures(kit, far, near),
       frame(k, t) {
         const { back: stage, world, cam } = k;
         k.papers = sheet(k);
@@ -213,23 +235,16 @@
       //: A string of them over the near bank, close enough to be out of the light.
       fore(k, t) {
         S.strings.each((one, sx) => {
-          const sway = Math.sin(t * 0.5 + one.i) * 5;
           k.front.layer(k.pictures.string, [sx, -34, 1500, 210], { own: 0.1, season: false });
           strung.forEach((u, i) => {
-            const [x, y] = [sx + u * 1500 + sway * 0.4, -34 + hang(u) + 34];
+            const [x, y] = [sx + u * 1500, -34 + hang(u) + 34];
             const tint = colour.air[(i + (one.i & 7)) % 3];
+            const turn = Math.sin(t * 0.8 + i) * 0.07; // from its hook
             k.front.sprite(k.frontSheet, cells.glow, x, y, 260, 260, 0, tint, 0.24 * beat({ p: i }, t), 1);
-            k.front.sprite({ picture: k.pictures.papersNear, name: "papersNear" }, cut.round, x, y, 84, 84, Math.sin(t * 0.8 + i) * 0.07, mix(tint, [1, 0.9, 0.7], 0.2), 1);
+            k.front.sprite({ picture: k.pictures.papersNear, name: "papersNear" }, cut.round, x - Math.sin(turn) * 42, y - 42 + Math.cos(turn) * 42, 84, 84, turn, mix(tint, [1, 0.9, 0.7], 0.2), 1);
           });
         });
       },
     };
-    function string(c) {
-      c.beginPath();
-      for (let i = 0; i <= 60; i += 1) c.lineTo(i * 25, hang(i / 60));
-      c.lineWidth = 2.6;
-      c.strokeStyle = css([60, 52, 58]);
-      c.stroke();
-    }
   };
 })();

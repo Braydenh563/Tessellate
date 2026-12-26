@@ -84,11 +84,44 @@ void main(){
   //: Boards for the floor, waxed.
   const floor = (own) => (ctx, roll, w, h) => P.boards(ctx, 0, 0, w, h, { colour: own.wood.map((v) => v * 215), roll, wide: w / 8 });
 
+  function pictures(own) {
+    return [
+        ["shelf", 1024, 512, shelves(own), { share: 1 }], ["stone", 256, 256, floor(own), { share: 1 }],
+        ["page", 48, 62, (c, r) => { c.fillStyle = "#fff"; c.fillRect(2, 2, 44, 58); for (let y = 10; y < 54; y += 5) P.line(c, [[7, y], [r.of(24, 41), y]], 1.4, "rgba(90,84,80,0.55)"); }, { share: 1.4 }],
+        ["lamp", 96, 96, (c) => { const g = c.createRadialGradient(48, 52, 4, 48, 50, 34); g.addColorStop(0, "#fff6dc"); g.addColorStop(0.6, "#ffcf86"); g.addColorStop(1, "#d98a44"); P.shape(c, g, () => { c.moveTo(24, 66); c.bezierCurveTo(16, 34, 34, 22, 48, 22); c.bezierCurveTo(62, 22, 80, 34, 72, 66); }); for (const y of [22, 67]) P.line(c, [[y === 22 ? 38 : 22, y], [y === 22 ? 58 : 74, y]], 5, "#5a4028"); for (const x of [30, 48, 66]) P.line(c, [[48 + (x - 48) * 0.5, 23], [x, 66]], 1.6, "rgba(80,50,30,0.7)"); }, { share: 1.4 }],
+      ];
+  }
+  //: Without a graphics card's shader: the shelves in slices, each bay a step smaller, to the light at the end.
+  function flat(ctx, k, { S, own, haze, seen }) {
+    const [w, h] = k.size;
+    ctx.fillStyle = css(haze.map((v) => v * 255));
+    ctx.fillRect(0, 0, w, h);
+    const from = Math.floor(S.go / BAY);
+    const rib = (z) => { const [a, b] = [seen(k, -2, 1.5, z), seen(k, 2, -1.5, z)]; return a && b ? [a[0], a[1], b[0], b[1]] : null; };
+    for (let i = SEEN; i >= 0; i -= 1) {
+      const [near, far] = [Math.max(0.4, (from + i) * BAY - S.go), (from + i + 1) * BAY - S.go];
+      const [a, b] = [rib(near), rib(far)];
+      if (!a || !b) continue;
+      const dim = clamp(0.95 - i / SEEN);
+      ctx.globalAlpha = 1;
+      for (const [x, y, colour] of [[0, 1, 0.5], [2, 1, 0.5], [1, 0, 0.3], [3, 0, 0.62]]) {
+        ctx.fillStyle = css(P.mix(haze, tone(own.wood, colour * 1.5), dim).map((v) => v * 255));
+        ctx.beginPath();
+        const corner = (r, n) => (y ? [r[x], r[n ? 3 : 1]] : [r[n ? 2 : 0], r[x]]);
+        ctx.moveTo(...corner(a, 0)); ctx.lineTo(...corner(a, 1)); ctx.lineTo(...corner(b, 1)); ctx.lineTo(...corner(b, 0));
+        ctx.fill();
+      }
+      ctx.strokeStyle = css(tone(own.wood, 255 * (0.5 + 0.4 * dim)));
+      ctx.lineWidth = Math.max(1, 12 * dim);
+      ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+    }
+  }
+
   screensaverPlaces.library = (kit) => {
     const { roll, cells } = kit;
     const own = roll.pick(WOODS);
-    const dark = document.documentElement.dataset.mode === "dark";
-    const day = !dark && kit.rec.hour !== "night" && kit.rec.hour !== "dusk";
+    const dark = P.darkly(kit, true);
+    const day = !dark;
     const S = {
       go: roll.of(0, 400), eye: [0, 0.1], look: [0, 0], windows: roll.pick([0.2, 0.34, 0.5]), side: roll.near(0.0001),
       motes: L.list(kit.run.behind ? 26 : 70, () => ({ x: roll.near(1.8), y: roll.of(-1.2, 2.6), z: roll() * 18, p: roll() * 9 })),
@@ -114,7 +147,7 @@ void main(){
         const a = faint(z);
         stage.sprite(k.sheet, cells.disc, x, y - s * 0.95, s * 0.018 + 0.6, s * 1.7, 0, [0.2, 0.14, 0.1], a);
         stage.sprite(k.sheet, cells.glow, x, y, s * 2.1, s * 2.1, 0, own.lamp, 0.42 * a, 1);
-        stage.sprite({ picture: k.pictures.lamp, name: "lamp" }, [0, 0, 1, 1], x, y, s * 0.4, s * 0.4, Math.sin(k.t * 0.5 + i) * 0.02, [1, 1, 1], a);
+        stage.sprite({ picture: k.pictures.lamp, name: "lamp" }, [0, 0, 1, 1], x, y, s * 0.4, s * 0.4, 0, [1, 1, 1], a);
         stage.sprite(k.sheet, cells.glow, x, y + s * 0.02, s * 0.5, s * 0.5, 0, [1, 0.88, 0.66], 0.8 * a, 1);
       }
     }
@@ -149,15 +182,11 @@ void main(){
         S.look = [Math.sin(k.t * 0.047 + 1) * 0.1, Math.sin(k.t * 0.039) * 0.035];
       },
       light: () => ({ amb: [1, 1, 1], key: [0, 0, 0], air: haze, rim: [0, 1, 0], rimC: [0, 0, 0], season: [0, 0, 0, 0] }),
-      paint: () => [
-        ["shelf", 1024, 512, shelves(own), { share: 1 }], ["stone", 256, 256, floor(own), { share: 1 }],
-        ["page", 48, 62, (c, r) => { c.fillStyle = "#fff"; c.fillRect(2, 2, 44, 58); for (let y = 10; y < 54; y += 5) P.line(c, [[7, y], [r.of(24, 41), y]], 1.4, "rgba(90,84,80,0.55)"); }, { share: 1.4 }],
-        ["lamp", 96, 96, (c) => { const g = c.createRadialGradient(48, 52, 4, 48, 50, 34); g.addColorStop(0, "#fff6dc"); g.addColorStop(0.6, "#ffcf86"); g.addColorStop(1, "#d98a44"); P.shape(c, g, () => { c.moveTo(24, 66); c.bezierCurveTo(16, 34, 34, 22, 48, 22); c.bezierCurveTo(62, 22, 80, 34, 72, 66); }); for (const y of [22, 67]) P.line(c, [[y === 22 ? 38 : 22, y], [y === 22 ? 58 : 74, y]], 5, "#5a4028"); for (const x of [30, 48, 66]) P.line(c, [[48 + (x - 48) * 0.5, 23], [x, 66]], 1.6, "rgba(80,50,30,0.7)"); }, { share: 1.4 }],
-      ],
+      paint: () => pictures(own),
       frame(k, t) {
         const { back: stage, pictures: pic } = k;
         const values = { view: k.size, eye: S.eye, look: S.look, lampC: own.lamp, moonC: light, haze, wood: own.wood, go: S.go, windows: S.windows, lampS: 0 };
-        stage.draw("hall", HALL_FS, values, undefined, { shelf: pic.shelf, stone: pic.stone }, (ctx) => flat(ctx, k));
+        stage.draw("hall", HALL_FS, values, undefined, { shelf: pic.shelf, stone: pic.stone }, (ctx) => flat(ctx, k, { S, own, haze, seen }));
         lamps(stage, k);
         for (const one of S.pages) {
           const z = ((one.z - S.go * 1.05) % 30 + 30) % 30;
@@ -171,30 +200,5 @@ void main(){
         }
       },
     };
-    //: Without a graphics card's shader: the shelves in slices, each bay a step smaller, to the light at the end.
-    function flat(ctx, k) {
-      const [w, h] = k.size;
-      ctx.fillStyle = css(haze.map((v) => v * 255));
-      ctx.fillRect(0, 0, w, h);
-      const from = Math.floor(S.go / BAY);
-      const rib = (z) => { const [a, b] = [seen(k, -2, 1.5, z), seen(k, 2, -1.5, z)]; return a && b ? [a[0], a[1], b[0], b[1]] : null; };
-      for (let i = SEEN; i >= 0; i -= 1) {
-        const [near, far] = [Math.max(0.4, (from + i) * BAY - S.go), (from + i + 1) * BAY - S.go];
-        const [a, b] = [rib(near), rib(far)];
-        if (!a || !b) continue;
-        const dim = clamp(0.95 - i / SEEN);
-        ctx.globalAlpha = 1;
-        for (const [x, y, colour] of [[0, 1, 0.5], [2, 1, 0.5], [1, 0, 0.3], [3, 0, 0.62]]) {
-          ctx.fillStyle = css(P.mix(haze, tone(own.wood, colour * 1.5), dim).map((v) => v * 255));
-          ctx.beginPath();
-          const corner = (r, n) => (y ? [r[x], r[n ? 3 : 1]] : [r[n ? 2 : 0], r[x]]);
-          ctx.moveTo(...corner(a, 0)); ctx.lineTo(...corner(a, 1)); ctx.lineTo(...corner(b, 1)); ctx.lineTo(...corner(b, 0));
-          ctx.fill();
-        }
-        ctx.strokeStyle = css(tone(own.wood, 255 * (0.5 + 0.4 * dim)));
-        ctx.lineWidth = Math.max(1, 12 * dim);
-        ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
-      }
-    }
   };
 })();

@@ -515,5 +515,10 @@
     return canvas;
   }
 
-  window.screensaverPaint = { TAU, dice, clamp, ease, mix, css, tone, wave, cloth, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
+  //: Is the page this is for a dark one? A scene whose hour can be chosen (`hours`) has it by the hour, and so has a
+  //: background: it is told one always, and is drawn in a thread of its own where there is no page to look at.
+  const BY_HOUR = { night: true, dusk: true, dawn: false, day: false };
+  const darkly = ({ rec, run }, hours = false) => (hours || run.behind ? BY_HOUR[rec.hour] : null) ?? document.documentElement.dataset.mode === "dark";
+
+  window.screensaverPaint = { darkly, TAU, dice, clamp, ease, mix, css, tone, wave, cloth, line, shape, disc, glow, fade, land, wood, limb, leaves, broadleaf, pine, blades, bloom, mace, seeds, stone, boards, sheet, cells, moon };
 })();

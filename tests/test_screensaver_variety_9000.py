@@ -97,3 +97,14 @@ def test_a_borrowed_background_is_in_its_own_colours_and_another_page_each_time(
     assert out["seen"] and set(out["seen"]) == {None}
     assert out["after"] == {"most": 0.2}
     assert len(set(out["starts"])) == 2
+
+
+def test_a_scene_that_is_a_background_asks_nothing_of_the_page() -> None:
+    """Balloon morning read the page's theme for itself. A background is drawn in a thread that has no page, so it failed
+    there without a word and was drawn on the page's own thread: 772 ms of every second, 6 once it had stopped."""
+    text = (JS / "screensaver-list.js").read_text(encoding="utf-8")
+    scenes = json.loads(text[text.index("= [") + 2 : text.rindex("]") + 1])
+    files = {name for scene in scenes if scene.get("behind") for name in scene["files"]}
+    assert len(files) > 20
+    lines = [(name, line.strip()) for name in files for line in (JS / f"screensaver-{name}.js").read_text(encoding="utf-8").splitlines()]
+    assert [one for one in lines if "document.documentElement" in one[1] and "!kit.run.behind" not in one[1]] == []

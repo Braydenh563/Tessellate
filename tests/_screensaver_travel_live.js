@@ -69,7 +69,8 @@ async function measure([id, flat]) {
     await nap();
   }
   if (out.travels) {
-    //: On and on in small steps: what was not there a step ago has to have come in at an edge.
+    //: On and on in small steps: what was not there a step ago has to have come in at an edge, or be only a breath of itself
+    //: yet, coming out of the haze (the palace of Atlantis, a hundredth stronger at each step).
     const GO = 24;
     let last = null;
     out.pops = [];
@@ -77,7 +78,7 @@ async function measure([id, flat]) {
       const now = shown(at(x), w);
       if (last) for (const call of now) {
         const was = last.some((old) => old.name === call.name && Math.abs(old.w - call.w) < 1 && Math.abs(old.y - call.y) < 1 && old.x - call.x > -1 && old.x - call.x < GO * 2.6);
-        if (!was && call.x < w - GO * 2.6 && call.x + call.w > GO * 2.6) out.pops.push(`${call.name} at ${Math.round(call.x)} (${Math.round(x)})`);
+        if (!was && call.alpha > 0.1 && call.x < w - GO * 2.6 && call.x + call.w > GO * 2.6) out.pops.push(`${call.name} at ${Math.round(call.x)} (${Math.round(x)})`);
       }
       last = now;
       if (x % 480 === 0) await nap();

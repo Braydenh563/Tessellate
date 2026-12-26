@@ -465,8 +465,9 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
         me.avenue.pairs(stage, pic, 0, 3);
         way.mid.each(midly);
         veil(stage, pic, MID, footAt(MID) - 60, 520, 0.28);
-        me.avenue.pairs(stage, pic, 3, 6);
+        me.avenue.pairs(stage, pic, 3, 5);
         life.lantern(stage, pic, t, life.lanterns[0]);
+        me.avenue.pairs(stage, pic, 5, 6);
         life.shoaling(stage, t, false);
         shafts(stage, pic, t, true);
         way.row.each(greatly);
@@ -476,8 +477,8 @@ void main(){ float a = texture(mist, vec2(fract(along.x + uv.x * along.y), uv.y)
         events.walking(stage, pic, t);
         life.flying(stage, pic);
         way.street.each(courtly);
-        me.avenue.pairs(stage, pic, 6, 7);
         life.lantern(stage, pic, t, life.lanterns[1]);
+        me.avenue.pairs(stage, pic, 6, 7);
         events.shade(stage);
         lying(stage, pic);
         P.sea.school(kit, look, stage, life.passing[1], t);

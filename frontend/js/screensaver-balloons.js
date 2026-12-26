@@ -100,7 +100,7 @@
   screensaverPlaces.balloons = (kit) => {
     const { roll, cells } = kit;
     const T = P.travel(kit);
-    const dark = document.documentElement.dataset.mode === "dark";
+    const dark = P.darkly(kit, true);
     const asked = { dawn: "dawn", day: "day", dusk: "dusk", night: "night" }[kit.rec.hour];
     const colours = roll.pick(SETS);
     const names = Object.keys(SEWN).map((name) => [roll(), name]).sort((a, b) => a[0] - b[0]).slice(0, 5).map(([, name]) => name);

@@ -7,7 +7,7 @@
   const { css, tone, mix, ease, clamp } = P;
   const EVERY = 5120; // from one avenue to the next: every second round mosaic lies in the crossing
   const HALF = 330; // from the middle of the way to a pillar
-  const PALACE = 0.115;
+  const PALACE = 0.146;
   const STEPS = [5.28, 4.58, 3.88, 3.18, 2.48, 1.78, 1.08].map((deep) => ({ deep, far: 1 / deep })); // how far off each pair is: as many paces each
   const [TALL, WIDE, FOOT] = [660, 220, 34];
   const HEARTS = [[1, 0.74, 0.36], [0.42, 0.94, 0.9], [1, 0.56, 0.5], [0.7, 0.72, 1]];
@@ -117,7 +117,7 @@
       paint: () => [["palace", 1000, 860, palace(run), { share: 0.62 }], ["pillar0", WIDE, TALL, pillar(run, false), { share: 0.95 }], ["pillar1", WIDE, TALL, pillar(run, true), { share: 0.8 }]],
       hall: (stage, pic) => hall(stage, pic, nearest()),
       //: The pairs from one place in `STEPS` up to another, the far ones first.
-      pairs(stage, pic, from, to) { const n = nearest(); for (let i = from; i < to; i += 1) pair(stage, pic, n, i); },
+      pairs(stage, pic, from, to) { const n = nearest(); for (let i = from; i < to; i += 1) for (let by = -1; by < 2; by += 1) pair(stage, pic, n + by, i); },
     };
   }
   P.city.avenue = { clear, avenue };
