@@ -261,6 +261,8 @@ MORE_TOPICS: list[dict] = [
             "- Export look and Import look move one between devices as JSON, with Undo.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, and Accent per tab.\n"
             "- Also Page background and Build a scheme from one colour (or a picture): your own palette, Yours.\n"
+            "- Page material puts faint grain, linen, dots, grid or contours on the page, never on cards; off with background art.\n"
+            "- A palette also colours the selection, caret, scrollbar and code; Quiet, Paper and Mono stay plain.\n"
             "- Mix palette, accent and density picks those three at random, with Undo.\n"
             "- A colour too faint for button words is offered at a readable shade.\n"
             "- {keys:toggleTheme} switches light and dark from anywhere.\n"

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Looks reach further: a palette now colours the text selection, caret, scrollbar, code keywords and the constellation's uncategorised stars. Quiet, Paper and Mono are unchanged.
+- Settings, Appearance, Colour: Page material puts a faint grain, linen, dots, grid or contours on the page behind your cards, off while background art is on.
 - Settings, Appearance opens on your look drawn as the app, Mode and six looks: one press changes it, with Undo. Each card is a small drawing in its own colours, font and corners; chips find Calm, Warm, Cool, Vivid or High contrast ones, arrow keys move through them, and the eye on a theme, a palette or a saved look previews it.
 - Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
 - Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.

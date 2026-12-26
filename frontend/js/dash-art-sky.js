@@ -388,7 +388,18 @@
   }
 
   //: `roll` is Regenerate's: another number is another arrangement of the same notes.
+  //: The greys (notes with no category, and the far threads) in the look's own hue, held faint. Read as the sky is
+  //: laid out, which a change of look does (`refreshArtForTheme`).
+  function tint() {
+    const root = document.documentElement.dataset;
+    const grey = /^(utilitarian|paper|mono)$/.test(root.palette) ? undefined : [Math.round(emblemHsl(currentAccentHex())[0]), 28];
+    if (String(grey) === String(artCss.grey)) return;
+    artCss.grey = grey;
+    ART_CSS.clear();
+  }
+
   function layout(groups, width, height, roll = 0) {
+    tint();
     const clusters = artClusters(groups, width, height, roll);
     const byName = new Map(groups.map((group) => [group.name, group]));
     //: This notebook's shortest note is the smallest star and its longest the largest, by the logarithm
@@ -426,7 +437,9 @@
   const artCss = (hue, sat, light, alpha) => {
     const key = `${hue}|${sat}|${light}|${alpha}`;
     let css = ART_CSS.get(key);
-    if (!css) ART_CSS.set(key, (css = `hsla(${Math.abs(hue)}, ${hue < 0 ? 8 : sat}%, ${light}%, ${alpha})`));
+    //: A negative hue is a grey: Quiet, Paper and Mono keep theirs, any other look turns it its own way (`tint`).
+    const [h, s] = hue < 0 ? (artCss.grey ?? [-hue, 8]) : [hue, sat];
+    if (!css) ART_CSS.set(key, (css = `hsla(${h}, ${s}%, ${light}%, ${alpha})`));
     return css;
   };
   const ART_LINE_STEP = 0.03;

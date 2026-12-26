@@ -801,6 +801,8 @@ const APPEARANCE_DEFAULTS = {
   "glass-controls": "off",
   // The flat looks' soft ground light (owner: "maybe it can be togglable").
   "page-wash": "on",
+  //: A faint tile on the page ground (look-reach.js).
+  "page-material": "none",
   // 0-100, how strong the sheen reads when it's on: its own dial, separate
   // from whether it's on at all.
   "glass-sheen-strength": "100",
@@ -1399,6 +1401,7 @@ function applyAppearance() {
   // Cards thin out slightly while the art is on, so it reads through the page
   // rather than only in the margins.
   root.dataset.bgArt = bgArtOn() ? "on" : "off";
+  if (LOOK.material || appearancePref("page-material") !== "none") ensureModule("lookReach").then((ok) => ok && LOOK.material());
   root.style.setProperty("--radius", `${appearancePref("radius")}px`);
   root.style.setProperty("--glass-blur", `${appearancePref("glass-blur")}px`);
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
