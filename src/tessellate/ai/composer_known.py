@@ -434,6 +434,11 @@ def _held(items: list, words) -> int:  # noqa: ANN001
     return sum(any(w in words for w in item) for item in items)
 
 
+def written_so(phrase: str) -> bool:
+    """Whether a recipe writes these words together ("soy sauce"): one thing, not two."""
+    return any(phrase in card["answer"].lower() for card in cards("advice"))
+
+
 def dish_from(items: list[str]) -> tuple[dict, int] | None:
     """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
     wanted = [_foods(item) for item in items]

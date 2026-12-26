@@ -139,3 +139,60 @@ def test_not_every_tasks_is_a_note(client, session, ask):
     _notes(client, DATED)
     said = _ask(client, ask)["text"]
     assert "end of “Errand tasks”" not in said, said
+
+
+def _general(ask):
+    from datetime import date
+
+    from tessellate.ai import composer_general
+
+    made = composer_general.answer(ask, date(2026, 12, 26), "s")
+    return made.text if made else ""
+
+
+@pytest.mark.parametrize(
+    "ask, has",
+    [
+        ("python reverse a string", "[::-1]"),
+        ("python to reverse a string", "[::-1]"),
+        ("SELECT title FROM books WHERE year < 1990", "`year` is less than 1990"),
+        ("explain select * from orders order by total desc limit 3", "largest or latest"),
+        ("SELECT id FROM pets", "every row comes back"),
+        ("5k at 5 min per km how long", "25 minutes"),
+        ("at 9:30 per mile how long will 3 miles take", "28 minutes"),
+        ("how long to run a marathon at 6 min per km", "4 hours 13 minutes"),
+        ("marathon in km", "42.195 km"),
+        ("30 biscuits between 7 kids, how many each", "4 each, with 2 left over"),
+        ("18 stickers, 3 children, how many does each get", "6 stickers each"),
+        ("write a joke about owls", "Not from your notes"),
+        ("my exam is on monday and i'm freaking out", "nerves"),
+        ("screenshot on android", "**Android:**"),
+        ("how do i take a screenshot on windows", "**Windows:**"),
+    ],
+)
+def test_a_general_ask_is_answered_by_its_own_writer(ask, has):
+    assert has in _general(ask), _general(ask)
+
+
+def test_naming_one_device_gives_that_device_alone():
+    assert "**Windows:**" not in _general("sending a screenshot on a mac")
+    both = _general("how do i take a screenshot")
+    assert "**Mac:**" in both and "**Windows:**" in both
+
+
+@pytest.mark.parametrize("ask", ["python reverse the decision in my notes", "how long is my 10k plan", "6 friends came, how many notes mention each"])
+def test_an_ask_of_the_notebook_is_not_taken(ask):
+    said = _general(ask)
+    assert "per km" not in said and "each**" not in said and "[::-1]" not in said, said
+
+
+@pytest.mark.parametrize("ask", ["python code to reverse a string", "python reverse a string"])
+def test_code_is_answered_over_a_notes_reader(client, session, ask):
+    _notes(client, ["Decisions\nWe decided to reverse the discount."])
+    assert "[::-1]" in _ask(client, ask)["text"]
+
+
+@pytest.mark.parametrize("ask", ["what can i make with eggs spinach and feta", "what could I cook with feta, eggs and spinach"])
+def test_ingredients_named_give_a_dish_using_all_of_them(client, session, ask):
+    said = _ask(client, ask)["text"]
+    assert "uses all of it" in said, said

@@ -288,6 +288,39 @@ def style(low: str) -> str | None:
     return f"```css\n{thing}{state} {{\n{body}\n}}\n```\n\n{told}"
 
 
+_SELECT = re.compile(
+    r"^\s*(?:(?:what does|explain)\s+)?(?P<query>select\s+(?P<cols>[\w*, .()]{1,120}?)\s+from\s+(?P<table>\w+)(?:\s+where\s+(?P<where>[^;]{1,160}?))?"
+    r"(?:\s+order\s+by\s+(?P<order>\w+)(?P<way>\s+(?:asc|desc))?)?(?:\s+limit\s+(?P<limit>\d+))?)\s*;?(?:\s+(?:do|mean))?\s*\??\s*$",
+    re.I,
+)
+_TEST = re.compile(r"^(?P<col>\w+)\s*(?P<sign>>=|<=|<>|!=|=|>|<| like )\s*(?P<value>'[^']*'|\"[^\"]*\"|[\w.-]+)$", re.I)
+_MEANS = {">": "is more than", "<": "is less than", ">=": "is at least", "<=": "is at most", "=": "is", "<>": "is not", "!=": "is not", "like": "matches"}
+
+
+def explained(said: str) -> str | None:
+    """A SELECT typed on its own, or asked about, said in words."""
+    found = _SELECT.match(said or "")
+    if not found:
+        return None
+    cols = "every column" if found["cols"].strip() == "*" else f"`{found['cols'].strip()}`"
+    lines = [f"That query reads {cols} from the `{found['table']}` table."]
+    if found["where"]:
+        parts = re.split(r"\s+(and|or)\s+", found["where"].strip(), flags=re.I)
+        tests = [t if i % 2 else _TEST.match(t) for i, t in enumerate(parts)]
+        if all(tests):
+            kept = " ".join(t.lower() if i % 2 else f"`{t['col']}` {_MEANS[t['sign'].strip().lower()]} {t['value']}" for i, t in enumerate(tests))
+        else:
+            kept = f"`{found['where'].strip()}` is true"
+        lines.append(f"It keeps only the rows where {kept}.")
+    else:
+        lines.append("It has no `WHERE`, so every row comes back.")
+    if found["order"]:
+        lines.append(f"They come sorted by `{found['order']}`, {'largest or latest' if (found['way'] or '').strip().lower() == 'desc' else 'smallest or earliest'} first.")
+    if found["limit"]:
+        lines.append(f"At most {found['limit']} rows come back.")
+    return " ".join(lines)
+
+
 def code(ask: Ask) -> str | None:
     """The formula, command or style the ask spells out, or None when it leaves a part out."""
     return formula(ask.low) or files(ask.low) or style(ask.low)

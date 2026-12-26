@@ -454,7 +454,43 @@ def _paid(low: str) -> str | None:
 
 
 #: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
-_CERTAIN = (_in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
+_PACE = re.compile(r"\b(\d{1,2})(?::([0-5]\d))? ?(?:min(?:ute)?s?)? ?(?:per|/|a|an|each) ?(km|k|kilomet(?:re|er)|mile)\b")
+_DISTANCE = re.compile(r"(?<![\d:.])(\d+(?:\.\d+)?) ?(k|km|kms|kilomet(?:re|er)s?|miles?)\b|\b(half[ -])?marathon\b")
+
+
+def _at_a_pace(low: str) -> str | None:
+    """"10k at 6 min per km how long": the distance times the pace."""
+    pace = _PACE.search(low)
+    if not pace or not re.search(r"\bhow (?:long|much time)\b|\bfinish(?:ing)? time\b|\bwhat time\b", low):
+        return None
+    far = _DISTANCE.findall(low[: pace.start()] + " " + low[pace.end() :])
+    if len(far) != 1:
+        return None
+    figure, unit, half = far[0]
+    miles = pace[3] == "mile"
+    km = float(figure) * (1.609344 if unit.startswith("mile") else 1) if figure else (21.0975 if half else 42.195)
+    each = int(pace[1]) + int(pace[2] or 0) / 60
+    total = round(km / (1.609344 if miles else 1) * each)
+    ran = f"{figure} {'miles' if unit.startswith('mile') else 'km'}" if figure else f"a {'half ' if half else ''}marathon"
+    return f"**{_span(total)}** for {ran} at {pace[1]}:{pace[2] or '00'} per {'mile' if miles else 'km'}."
+
+
+#: "24 sweets, 6 friends, how many each": the things, then who shares them.
+_EACH_OF = re.compile(r"\b(\d+) (?P<what>[a-z]+)\b[ ,]*(?:and |between |among |for |shared (?:between|by|among) |split (?:between|by|among) )?(\d+) "
+                      r"(?:friends|people|kids|children|students|guests|boxes|bags|plates|teams|groups|of us)\b")
+
+
+def _each_gets(low: str) -> str | None:
+    found = _EACH_OF.search(low)
+    if not found or not re.search(r"\beach\b", low) or len(re.findall(r"\d+", low)) != 2 or not int(found[3]) or found["what"] in ("each", "per"):
+        return None
+    whole, ways = int(found[1]), int(found[3])
+    each, over = divmod(whole, ways)
+    spare = f", with {over} left over" if over else ""
+    return f"**{each} {found['what'] if each != 1 else found['what'].rstrip('s')} each**{spare}. {whole} ÷ {ways} = {_say(whole / ways)}."
+
+
+_CERTAIN = (_at_a_pace, _each_gets, _in_ratio, _split_bill, _part_left, _before, _part_of, _paid, _flour)
 _KINDS = (_saved_up, _by_what_percent, _at_that_rate, _saved, _worked_by, _tipped, _rounded, _priced, _clocked, _scaled, _shared, _times, _kept)
 
 
