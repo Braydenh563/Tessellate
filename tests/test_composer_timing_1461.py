@@ -24,7 +24,6 @@ from __future__ import annotations
 import contextvars
 import datetime as dt
 import re
-from datetime import date
 
 import pytest
 
@@ -74,7 +73,7 @@ def ask(client, session, monkeypatch):
 # 1. Time words against the note's own day, by the rule table.
 
 
-def _pinned(question: str, text: str, written: date) -> str:
+def _pinned(question: str, text: str, written: dt.date) -> str:
     #: In a copy of the context: the timing set here never reaches the
     #: next test in this worker (`test_gold_answers` pins against its own day).
     def run() -> str:
@@ -97,30 +96,30 @@ EXACT = ["when did I have design class", "what date was my design class", "when 
 def test_plain_leads_with_how_far_back(question):
     #: INBOX 1483 moved this intent: was "on 20 July (three months ago)".
     #: The owner, 2026-12-13, moved this: a day gone by is named, never "back in July", which hid it.
-    assert _pinned(question, "had design class today for prototyping", date(2026, 7, 20)) == \
+    assert _pinned(question, "had design class today for prototyping", dt.date(2026, 7, 20)) == \
         "had design class on 20 July for prototyping"
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago, on 8 October"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 8)) == "I missed the bus three weeks ago, on 8 October"
     #: Close: the relative word alone.
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 29)) == "I missed the bus yesterday"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 29)) == "I missed the bus yesterday"
 
 
 @pytest.mark.parametrize("question", CASUAL)
 def test_casual_is_relative_and_distant_by_its_day(question):
     #: The owner, 2026-12-13, moved this: a day gone by is named, never "back in July", which hid it.
-    assert _pinned(question, "had design class today for prototyping", date(2026, 7, 20)) == \
+    assert _pinned(question, "had design class today for prototyping", dt.date(2026, 7, 20)) == \
         "had design class on 20 July for prototyping"
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus three weeks ago"
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 29)) == "I missed the bus yesterday"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 8)) == "I missed the bus three weeks ago"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 29)) == "I missed the bus yesterday"
 
 
 @pytest.mark.parametrize("question", EXACT)
 def test_when_did_i_gets_the_exact_date_first(question):
     #: Yesterday goes without its date even here: the owner's rule of
     #: 2026-10-31 (composer-1031), "today and yesterday said relatively only".
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 29)) == "I missed the bus yesterday"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 29)) == "I missed the bus yesterday"
     #: The date first, then how far back in words (INBOX 1483: never bracketed).
-    assert _pinned(question, "I missed the bus today", date(2026, 10, 8)) == "I missed the bus on 8 October, about three weeks ago"
-    assert _pinned(question, "had design class today", date(2026, 7, 20)) == "had design class on 20 July, about three months ago"
+    assert _pinned(question, "I missed the bus today", dt.date(2026, 10, 8)) == "I missed the bus on 8 October, about three weeks ago"
+    assert _pinned(question, "had design class today", dt.date(2026, 7, 20)) == "had design class on 20 July, about three months ago"
 
 
 @pytest.mark.parametrize("question", PLAIN[:2] + CASUAL[:2] + EXACT[:2])
@@ -139,7 +138,7 @@ def test_today_in_todays_note_stays_today(question, text):
     ("my shifts this week are long", "my shifts in the week of 13 July were long"),
 ])
 def test_a_time_gone_by_is_said_in_the_past(question, text, said):
-    written = date(2026, 7, 17) if "week" in text else date(2026, 7, 20)
+    written = dt.date(2026, 7, 17) if "week" in text else dt.date(2026, 7, 20)
     assert _pinned(question, text, written) == said
 
 
@@ -150,7 +149,7 @@ def test_last_week_counts_from_the_persons_first_day(monkeypatch, first, monday,
     monkeypatch.setattr(composer_day_said, "_week_first", lambda: first)
     #: Asked "when", so the week is said by its first day (a plain question
     #: says the day or its week, not its first day).
-    said = _pinned("when did I have three lectures", "I had three lectures last week", date(2026, 7, 26))
+    said = _pinned("when did I have three lectures", "I had three lectures last week", dt.date(2026, 7, 26))
     #: 109 and 103 days back, rounded as "about" rounds.
     assert said == f"I had three lectures in the week of {monday}, about {back} months ago", said
 

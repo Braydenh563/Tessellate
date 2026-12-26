@@ -6,7 +6,6 @@ from __future__ import annotations
 
 from tests._clock import cpu_now
 import datetime as dt
-from datetime import date
 
 import pytest
 
@@ -86,16 +85,16 @@ def test_a_weekday_window_tail_is_linear():
 # --- 2. a holiday asked by pointer names the year it read -----------------------------------------------
 
 @pytest.mark.parametrize(("phrase", "first"), [
-    ("last christmas", date(2025, 12, 25)), ("last christmas eve", date(2025, 12, 24)), ("this christmas", date(2026, 12, 25)),
-    ("next christmas", date(2026, 12, 25)), ("last new year", date(2026, 1, 1)),
+    ("last christmas", dt.date(2025, 12, 25)), ("last christmas eve", dt.date(2025, 12, 24)), ("this christmas", dt.date(2026, 12, 25)),
+    ("next christmas", dt.date(2026, 12, 25)), ("last new year", dt.date(2026, 1, 1)),
 ])
 def test_a_pointed_holiday_is_one_day(phrase, first):
-    found = recognise.span(phrase, date(2026, 11, 11), "past")
+    found = recognise.span(phrase, dt.date(2026, 11, 11), "past")
     assert found == (first, first, "day"), found
 
 
 def test_last_christmas_is_the_latest_one_gone_even_just_after_it():
-    assert recognise.span("last christmas", date(2026, 12, 30), "past")[0] == date(2026, 12, 25)
+    assert recognise.span("last christmas", dt.date(2026, 12, 30), "past")[0] == dt.date(2026, 12, 25)
 
 
 @pytest.mark.parametrize("question", [
@@ -114,10 +113,10 @@ def test_the_year_follows_the_holiday_it_read(r5, question, named):
 
 
 def test_a_holiday_without_a_pointer_and_other_windows_carry_no_year():
-    assert recognise_holidays.with_holiday_year("at Christmas", date(2025, 12, 25)) == "at Christmas"
-    assert recognise_holidays.with_holiday_year("last week", date(2026, 11, 2)) == "last week"
+    assert recognise_holidays.with_holiday_year("at Christmas", dt.date(2025, 12, 25)) == "at Christmas"
+    assert recognise_holidays.with_holiday_year("last week", dt.date(2026, 11, 2)) == "last week"
     assert recognise_holidays.with_holiday_year("last Christmas", None) == "last Christmas"
-    assert recognise_holidays.with_holiday_year("last Christmas", date(2025, 12, 25)) == "last Christmas (2025)"
+    assert recognise_holidays.with_holiday_year("last Christmas", dt.date(2025, 12, 25)) == "last Christmas (2025)"
 
 
 # --- 3. one day, one head -----------------------------------------------------------------------------
@@ -195,4 +194,4 @@ def test_the_contact_verbs_are_one_synonym_group():
 
 
 def test_long_form_still_reads_a_plain_fact():
-    assert composer_ahead.long_form("Thu 12 Nov 9:30", date(2026, 11, 9)) == "Thursday 12 November, 9:30"
+    assert composer_ahead.long_form("Thu 12 Nov 9:30", dt.date(2026, 11, 9)) == "Thursday 12 November, 9:30"

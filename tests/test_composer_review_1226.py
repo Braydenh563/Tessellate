@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import query_answer
-from tessellate.core.database import Entry, Goal, GoalItem, Reminder, utcnow
+from tessellate.core.database import Entry, Goal, GoalItem, Reminder
 
 NOW = datetime(2026, 12, 26, 12, 0)
 
@@ -15,7 +15,7 @@ NOW = datetime(2026, 12, 26, 12, 0)
 @pytest.fixture
 def book(session):
     goal = Goal(title="Run a half marathon")
-    session.add_all([goal, Reminder(text="Call the dentist", due_at=utcnow() + timedelta(days=3))])
+    session.add_all([goal, Reminder(text="Call the dentist", due_at=NOW + timedelta(days=3))])
     session.flush()
     session.add(GoalItem(goal_id=goal.id, text="first step"))
     session.commit()
