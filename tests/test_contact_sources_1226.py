@@ -410,3 +410,22 @@ def test_a_sweep_takes_no_ordinary_name(client, session, suite_clock):
     before = _state(session)
     names_let_go.let_go(session)
     assert _state(session) == before
+
+
+def test_with_the_vault_locked_a_private_notes_words_are_in_no_list_and_no_export(client, session, suite_clock):
+    """While it is unlocked the owner's own list and exports hold them; the key gone, a signed-in session gets none."""
+    _signed_in(client)
+    _unlock(client)
+    tom = _contact(client, "Tom Bright")
+    note = _note(client, "Tom Bright rang about the marrow")
+    _seal(client, tom)
+    _ok(client.post(f"/entries/{note}/privacy", json={"private": True}))
+    routes = ("/entries", f"/entries/{note}", "/export/csv", "/export/json", "/contacts", "/library?q=Tom")
+
+    def told():
+        return [any(word in client.get(route).text for word in ("Tom Bright", "marrow")) for route in routes]
+
+    assert told() == [True] * len(routes)
+    vault.close()
+    assert told() == [False] * len(routes)
+    assert client.get("/entries").status_code == 200

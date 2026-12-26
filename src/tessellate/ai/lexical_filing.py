@@ -40,6 +40,7 @@ import math
 import re
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
 
@@ -1209,7 +1210,9 @@ def _read_stamps(connection, corpus: _Corpus, now: float) -> dict[int, tuple]:  
         return current
     # What moved since the last read, binned and made private included
     # (found by `updated_at`: neither is an edit, and both must leave the corpus now). `>=`, so a write in the same instant as the
-    # mark is read again rather than missed; its stamp then matches.
+    # mark is read again rather than missed; its stamp then matches. A note older than all of a full corpus is not: it was read,
+    # and dropped, five times for each save (5,000 notes of one instant, 1.5 s a time).
+    floor = min(corpus.docs) if len(corpus.docs) >= MAX_EXAMPLES else 0
     for row in connection.exec_driver_sql(
         f"SELECT {_STAMP_COLUMNS}, is_deleted, is_private FROM entries "  # noqa: S608  # constant columns
         f"WHERE {_STAMP} >= ? OR ((is_deleted = 1 OR is_private = 1) AND updated_at >= ?)",
@@ -1218,14 +1221,15 @@ def _read_stamps(connection, corpus: _Corpus, now: float) -> dict[int, tuple]:  
         entry_id = int(row[0])
         if row[7] or row[8]:
             corpus.remove(entry_id)
-        else:
+        elif entry_id >= floor:
             current[entry_id] = tuple(row[1:7])
     return current
 
 
-def _read_stale(connection, corpus: _Corpus, current: dict[int, tuple]) -> None:  # noqa: ANN001
-    """Fetch the text of every note whose stamp differs from the kept one, in batches."""
+def _read_stale(connection, corpus: _Corpus, current: dict[int, tuple], at_most: int | None = None) -> bool:  # noqa: ANN001
+    """Fetch the text of every note whose stamp differs from the kept one, in batches. Whether that was all of them."""
     stale = [entry_id for entry_id, stamp in current.items() if (doc := corpus.docs.get(entry_id)) is None or doc.stamp != stamp]
+    every, stale = len(stale), stale[:at_most]
     for start in range(0, len(stale), 500):
         batch = stale[start : start + 500]
         placeholders = ",".join("?" for _ in batch)
@@ -1238,15 +1242,17 @@ def _read_stale(connection, corpus: _Corpus, current: dict[int, tuple]) -> None:
                 int(entry_id),
                 _make_doc(stamp, content or "", _tags(raw_tags), workspace, category_id, by_hand, board),
             )
+    return len(stale) == every
 
 
-def _corpus_for(session: Session) -> _Corpus:
+def _corpus_for(session: Session, at_most: int | None = None) -> _Corpus:
     """The kept corpus for this notebook, brought up to date. Call under
     `_corpus_lock`.
 
     Driver SQL, not an ORM select, on purpose: the corpus is every space's
     notes (the space hook would otherwise narrow it to whichever space the
     first caller had), and `_scope` narrows at read time instead.
+    `at_most` notes are read, and with some left the mark is not set, so the next call reads the rest.
     """
     global _corpus
     bind = session.get_bind()
@@ -1256,12 +1262,13 @@ def _corpus_for(session: Session) -> _Corpus:
     corpus = _corpus
     connection = session.connection()
     current = _read_stamps(connection, corpus, time.monotonic())
+    if not _read_stale(connection, corpus, current, at_most):
+        return corpus
     marks = [stamp[0] for stamp in current.values() if stamp[0] is not None]
     if marks:
         corpus.mark = max([*marks, corpus.mark] if corpus.mark is not None else marks)
     elif corpus.mark is None:
         corpus.mark = ""
-    _read_stale(connection, corpus, current)
     # The newest `MAX_EXAMPLES`, as the full read takes them.
     if len(corpus.docs) > MAX_EXAMPLES:
         for entry_id in sorted(corpus.docs)[: len(corpus.docs) - MAX_EXAMPLES]:
@@ -1285,6 +1292,19 @@ def _scope_key(session: Session) -> tuple:
     """What `_scope` narrows by, as a key for a kept per-scope sum."""
     workspace = session.info.get("workspace_id")
     return (workspace, tuple(sorted(session.info.get("hidden_workspaces") or ())) if workspace == "all" else ())
+
+
+#: Notes read at a time by `warm`, and its rest between: about 0.15 s of one core, then somebody else's turn.
+WARM_NOTES, WARM_REST = 100, 0.02
+
+
+def warm(session: Session, stop: Callable[[], bool] = lambda: False) -> None:
+    """Read the notes filing compares with before the first save has to (6 s for 4,000 notes of 1,000 characters)."""
+    while not stop():
+        with _corpus_lock:
+            if _corpus_for(session, WARM_NOTES).mark is not None:
+                return
+        time.sleep(WARM_REST)
 
 
 def forget_corpus() -> None:

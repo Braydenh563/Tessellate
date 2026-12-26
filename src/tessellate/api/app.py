@@ -715,7 +715,8 @@ def _startup_maintenance() -> None:
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
-            #: Last: the one step whose length is the notebook's, and Stop ends it between two chunks.
+            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            ("_read_notes_for_filing", "Read your notes for filing"),
             ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
         run.plan([words for _, words in steps])
@@ -730,11 +731,25 @@ def _startup_maintenance() -> None:
         run.result = "at start"
 
 
-def _join_contacts_to_notes() -> None:
-    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+def _maintenance_stopped() -> bool:
     from tessellate.core import jobs, passes
 
-    passes.join_contacts_to_notes(lambda: jobs.stop_requested() or passes.stop_requested("maintenance"))
+    return jobs.stop_requested() or passes.stop_requested("maintenance")
+
+
+def _read_notes_for_filing() -> None:
+    """So the first note saved is not the one that waits for it (`ai/lexical_filing.warm`)."""
+    from tessellate.ai import lexical_filing
+
+    with deps.get_db().session() as session:
+        lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_contacts_to_notes() -> None:
+    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+    from tessellate.core import passes
+
+    passes.join_contacts_to_notes(_maintenance_stopped)
 
 
 def _rewrite_old_pages() -> None:

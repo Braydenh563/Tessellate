@@ -281,7 +281,8 @@ def let_go_of_matches(session: Session, entity: Entity, binned_only: bool = Fals
     notes' own, and stays. `binned_only` leaves the notes that are not in the bin, `unsaid_only` those that still name
     them, by a name nobody shares or an `@`."""
     with database.impersonate_workspace(session, ""):
-        theirs = select(EntityMention.id, Entry).join(Entry, Entry.id == EntityMention.entry_id).where(EntityMention.entity_id == entity.id, name_sources.ours())
+        theirs = select(EntityMention.id, Entry).join(Entry, Entry.id == EntityMention.entry_id)
+        theirs = theirs.where(EntityMention.entity_id == entity.id, name_sources.ours())
         rows = session.execute(theirs.where(Entry.is_deleted.is_(True)) if binned_only else theirs).all()
         if unsaid_only:
             people, who = _people(session), {entity.id}

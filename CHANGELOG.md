@@ -13,7 +13,10 @@ below). Versioning is `0.x` while the app stabilises.
   Connections names them and a reminder to call them brings those notes. A first name your notes use alone is offered as another name.
 - Contacts: making one private, or moving it into a private space, takes its name off the notes it was joined to and leaves no readable copy; made ordinary,
   it is joined again. A private space's contact is outside it in no birthday, export, map or reminder. Importing 500 contacts takes about 3 seconds, not 14.
-- Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes or is renamed.
+- Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes, is made private or is renamed.
+- Contacts: what a model found in your notes, and what another contact brought, stays when a contact is deleted, renamed, joined or made private. Undo puts
+  back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
+- Speed: the notes that filing compares with are read as the app starts, so the first note you save after opening it does not wait for them.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").
