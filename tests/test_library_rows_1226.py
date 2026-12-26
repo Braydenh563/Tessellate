@@ -36,3 +36,11 @@ def test_contents_has_two_sizes_and_the_rail_has_air() -> None:
     assert "var(--text-lg)" in rule(".contents-heading-name")
     rail = rule(".contents-rail")
     assert "gap: var(--space-1);" in rail and "padding: var(--ring-room);" in rail
+
+
+def test_a_pictures_facts_wait_for_the_pointer_and_are_in_its_menu():
+    """Source text: hover and touch are only seen in a browser (measured there); these hold the two rules and the menu row."""
+    css = css_text()
+    assert '.library-image-tile:not(:hover, :focus-within, :has([aria-expanded="true"])) .library-image-meta {\n    opacity: 0;' in css
+    assert "@media (hover: none) {\n  .library-image-tile .library-image-meta {\n    display: none;" in css
+    assert "label: `ph:clock Added ${relativeTime(image.created_at)}" in frontend_text("library.js")

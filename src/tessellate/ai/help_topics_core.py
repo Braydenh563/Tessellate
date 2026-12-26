@@ -253,7 +253,7 @@ HELP_TOPICS: list[dict] = [
             "- Other sub-tabs are Documents, Boards & maps (whiteboards and mind maps), Images and Files.\n"
             "- Documents show as rows or cards, by the Rows and Cards buttons beside Sort, with first lines or picture.\n"
             "- Each sub-tab's top bar ends with a ? that says what it holds.\n"
-            "## Chips and search\n- Cards are one height a row; a run of the same time is said once, and hovering shows it.\n- An empty page keeps its create button at the top; search, sort and filter wake once there is something.\n"
+            "## Chips and search\n- Cards are one height a row; a run of the same time is said once, and hovering shows it; a picture's date and note are in its ⋯.\n- An empty page keeps its create button at the top; search, sort and filter wake once there is something.\n"
             "- Filter chips narrow All to one kind. Filter can also match by meaning or include the bin.\n"
             "- The Highlights chip lists every passage you marked in a note, each with its note.\n"
             "- The Activity chip lists everything you and Atlas did, by day. Export activity saves a spreadsheet: when, who, what, which item.\n"

@@ -18121,6 +18121,19 @@ textarea.field-lines,
   white-space: nowrap;
 }
 
+/* At rest a picture is its name (L-ui-modernisation-6964): the facts come with the pointer or focus, and under a finger they are in the ⋯. */
+@media (hover: hover) {
+  .library-image-tile:not(:hover, :focus-within, :has([aria-expanded="true"])) .library-image-meta {
+    opacity: 0;
+  }
+}
+
+@media (hover: none) {
+  .library-image-tile .library-image-meta {
+    display: none;
+  }
+}
+
 /* The date is whole; where it is used gives way. */
 .library-image-meta > span:last-of-type {
   min-width: 0;
