@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises
 from tessellate.ai.promises_read import MINE, THEIRS, who_key
 from tessellate.api import routes_entities
+from tessellate.entry import meeting_people
 from tessellate.entry import people_names as said
 from tessellate.repo import contacts, other_names
 from tessellate.repo import entities as entities_repo
@@ -42,7 +43,8 @@ _PUBLIC = re.compile(
 )
 
 
-def _promises(session: Session, names: list[str]) -> list[dict]:
+def open_promises(session: Session, names: list[str]) -> list[dict]:
+    """The promises open with whoever goes by any of `names`."""
     book = promises.ledger(session)
     keys = {who_key(name) for name in names if name}
     open_now = [
@@ -112,11 +114,17 @@ def _in_common(session: Session, page: dict) -> list[dict]:
 
 
 def between(session: Session, page: dict) -> dict:
-    """`page` with `promises`, `named_with` and `in_common`."""
+    """`page` with `meetings`, `promises`, `named_with` and `in_common`."""
     if page["locked"]:
-        return {**page, "promises": [], "named_with": [], "in_common": []}
+        return {**page, "meetings": [], "promises": [], "named_with": [], "in_common": []}
     names = [page["name"], page.get("entity_name") or "", *page["also_called"]]
-    return {**page, "promises": _promises(session, names), "named_with": _named_with(session, page["entity_id"]), "in_common": _in_common(session, page)}
+    return {
+        **page,
+        "meetings": meeting_people.with_contact(session, page["id"]),
+        "promises": open_promises(session, names),
+        "named_with": _named_with(session, page["entity_id"]),
+        "in_common": _in_common(session, page),
+    }
 
 
 # ---- the contacts web ------------------------------------------------------------------------------------------

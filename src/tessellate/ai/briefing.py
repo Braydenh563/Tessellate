@@ -79,11 +79,17 @@ def due_slot(now: datetime, frequency: str, at: time, last: str) -> datetime | N
 
 
 def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
-    """The briefing's own lines: what is due, what is overdue, what changed."""
+    """The briefing's own lines: the day's meetings, what is due, what is overdue, what changed."""
     day_start = datetime.combine(slot.date(), time.min)
     #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
     due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))]
-    today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
+    from tessellate.ai import meetings_today
+
+    meetings = meetings_today.on(session, slot.date())
+    today = [
+        (r, at) for r, at in due
+        if day_start <= at < day_start + timedelta(days=1) and not meetings_today.is_its_own(session, r, meetings)
+    ]
     overdue = [(r, at) for r, at in due if at < day_start]
     changed = session.scalars(
         #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).
@@ -95,7 +101,7 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
         .order_by(Entry.updated_at.desc())
         .limit(50)
     ).all()
-    out: list[str] = []
+    out = meetings_today.briefing(session, meetings)
     if today:
         out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
     if overdue:

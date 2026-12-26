@@ -112,6 +112,14 @@ class Directory:
             return None
         return min(called, key=lambda p: (p.contact is None, p.contact or p.entity or 0), default=None)
 
+    def named(self, name: str) -> Person | None:
+        """Who a name written on its own means ("Priya", "@Priya Shah", a link), when only one person can be meant."""
+        words = name.strip()
+        if words.startswith("[[") and words.endswith("]]"):
+            return self.resolve(words[2:-2])
+        called, _ = self._called(words.lstrip("@"))
+        return called[0] if len(called) == 1 else None
+
     def written(self, person: Person) -> str:
         """The link that means exactly this person."""
         name = mention_key(person.name)

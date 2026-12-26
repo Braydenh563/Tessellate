@@ -22,6 +22,7 @@
     const opens = {
       //: The reminder a line quotes, or the first of the ones a number counts (`opens`), in its list.
       due: (line, at = 0) => openThing("reminder", line.source?.reminder_id ?? line.opens?.[at]),
+      meetings: (line) => openThing("note", line.source.entry_id),
       questions: async () => {
         await switchTab("notes");
         showNotesSection("questions");
