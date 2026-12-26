@@ -104,6 +104,8 @@
 
 # HANDOVER
 
+**Now (2026-12-26 ~09:30Z, hub A, session_01NKjURuCnpupEpZrir3QXvm, claude/hub-a-1226):** wave one, each on its own branch from the hub's: cloud w-mapdesign, w-constellation, w-statspage, w-tabmotion, w-lagsettings, w-designlook (its rows start wave two), w-runmore (all -1226); local agent/updsign-1226 (L-general-3820; the trial pre-release still to be asked) and agent/bgtone-1226 (3259). To do: merge each as it reports, review by someone else, gate, push; hub 13's last work from claude/hub-1219-ledger when it says so. After: rows 3060, 3061, 3735 (CSS, once nobody else has the sheets open), L-graph-2803, the audits.
+
 **Now (2026-12-26 ~09:15Z, hub 13 ending, session_01NKjURvVMGTxbVP8n71yLRR, claude/hub-1219-ledger, no PR: the owner said "Just push to main"):** the reports of 2026-12-25 are fixed (companion looks, settings quick nav, glass, chat follow-ons, microbes, graph reasons, shuffle, no reload of its own) and pushed with this line. Next: the two hubs above.
 
 **Now (2026-12-24 ~13:30Z, hub 13, session_01NKjURvVMGTxbVP8n71yLRR, claude/hub-1219-ledger, PR 391 merged into `main` 12:46Z, dependabot 395 to 397 closed as folded in):** the owner's small asks since (ask box, shuffle backgrounds, koi, small talk in Chat) go straight to `main` by their word. Next, after the weekly reset (Saturday 2026-12-26 07:00): the open LEDGER rows first, L-general-3820 with one trial pre-release, then the second full bug audit.
