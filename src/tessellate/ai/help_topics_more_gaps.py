@@ -438,6 +438,7 @@ GAPS_TOPICS.append({
         "Draft with Atlas makes a persona from a few words, such as a blunt editor who hates adverbs.\n"
         "- Type them in Settings, Personas, Add your own.\n"
         "- The button fills in a name and a prompt for you to edit; nothing is saved until you press Add persona.\n"
+        "- The dice beside Name picks a random one.\n"
         "- Stop ends a draft part way and Undo puts back what the form held.\n"
         "- With no model connected the draft is put together from your words alone and the form says so."
     ),

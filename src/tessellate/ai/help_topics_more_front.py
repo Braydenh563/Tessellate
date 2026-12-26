@@ -185,6 +185,7 @@ FRONT_TOPICS: list[dict] = [
             "## Stillness and power\n- With Motion off, or Interface animations off, it only fades or stays put.\n"
             "- Two seconds after your last move it can go still to save power, and your next move wakes it.\n"
             "- Motion at rest is still when idle (the default), alive on mains power only (still the moment you unplug), or always alive.\n"
+            "- Alive or always alive, it moves in a lighter way after 30 seconds without a press, until your next one.\n"
             "- Always alive still goes quiet on a computer too slow for it.\n"
             "- To stop the rides, turn off Ride something to get somewhere far under What it does on its own.\n"
             "- To keep it still, set Corner companion to Off in Settings, Appearance, Atlas and faces."
@@ -275,6 +276,7 @@ FRONT_TOPICS: list[dict] = [
             "- Describe yourself takes plain words: \"a fox samurai with a lantern\", \"Thor with pink hair\". No model is needed.\n"
             "- Costumes holds heroes of myth, story and work. Naming a film, show or game picks one in its spirit, not a copy.\n"
             "- Shuffle dresses it in things that go together and keeps what you picked. In a costume it changes only the face, hair and build.\n"
+            "- The dice beside a companion's name gives it a random one that suits what it is.\n"
             "- Choose parts yourself sets each part, from kind of figure to shoes, and its colour.\n"
             "## Settings\n- In Settings, Appearance, Atlas and faces, Avatar animation (Always, On hover, Off) sets blinking and moods.\n"
             "- Faces follow the pointer turns eyes and heads toward your mouse.\n"
@@ -292,11 +294,11 @@ FRONT_TOPICS: list[dict] = [
             "call me", "what you call me", "call me by", "make atlas call me",
         ),
         "body": (
-            "Settings, Profile is you, kept on this computer.\n"
-            "- Your name shows in the greeting and on your mark.\n"
-            "- Your look is a figure drawn from your name. Describe it, pick a costume, Shuffle it, or choose its parts yourself.\n"
+            "Settings, Profile is you, kept here.\n"
+            "- Your name shows in the greeting and on your mark. The dice picks a random one.\n"
+            "- Your look is a figure drawn from your name. Describe it, pick a costume, Shuffle it, or choose its parts.\n"
             "- Back to my name's own undoes that.\n"
-            "- Atlas reads About me only while \"Let Atlas read your name and About me\" is on.\n"
+            "- Atlas reads About me while \"Let Atlas read your name and About me\" is on.\n"
             "- Delete my profile data clears it; answers just get less personal.\n"
             "- Telling Atlas \"call me Sam\" sets Your name for you."
         ),

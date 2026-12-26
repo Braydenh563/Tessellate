@@ -1553,3 +1553,14 @@
 
 @keyframes atl-bow { 0%, 100% { rotate: 0deg; translate: 0 0; } 30%, 62% { rotate: 9deg; translate: 0 2px; } }
 @keyframes atl-bask { 0%, 100% { scale: 1; } 35% { scale: 1.035; } 65% { scale: 0.995; } }
+
+/* Left alone for thirty seconds on "Always alive" (atlas-life.js, `rest.lighten`, L-general-3500): every loop inside is held,
+   and the figure breathes and sways as one layer about its feet, or its hands where it hangs. `atl-ds-` keeps the rest from holding it. */
+:root:not([data-avatar-motion="off"]):is(:not([data-motion="reduced"]), [data-buddy-motion="full"]) :is(#nm-buddy, #desk-pet)[data-atlas-light] .atl-figure-box { animation: atl-ds-light 11.2s ease-in-out infinite; }
+:root:not([data-avatar-motion="off"]) #nm-buddy[data-atlas-light][data-pose="hang"] .atl-figure-box { transform-origin: 50% 0; }
+@keyframes atl-ds-light {
+  0%, 100% { scale: 1; rotate: 0deg; }
+  25% { scale: 0.992 1.016; rotate: -0.7deg; }
+  50% { scale: 1; rotate: 0deg; }
+  75% { scale: 0.992 1.016; rotate: 0.7deg; }
+}

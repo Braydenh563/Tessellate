@@ -196,6 +196,8 @@ function showSettingsSection(name, settle = false) {
   //: rects laid the window out inside the press (54ms style and 14 layout at 4x, INBOX 1111).
   if (!$("settings-search").value) afterFrames(() => nearestScrollParent.reveal(document.querySelector(`#settings-nav button[data-section="${name}"]`)), 1);
   updatePeekAvailability(name);
+  //: The pane already in front has no arrival, and is filled all the same: an Undo there left the old value in its field.
+  if (!arrival) fillSettingsSection(name);
   arrival?.ready(fillSettingsSection(name));
   //: The "Last run" lines on this section's controls, and the Background jobs
   //: overview (INBOX 438): one fetch fills every line on the page.

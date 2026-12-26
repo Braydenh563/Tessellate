@@ -1544,16 +1544,16 @@
   }
 }
 
-/* Address names: both fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
+/* Address names, and a name with its random button: the fields one width, the ".localhost" ending beside its field (it had wrapped under it). */
 @media (min-width: 600px) {
-  .setting-row > .address-name-field {
+  .setting-row > :is(.address-name-field, .name-field) {
     width: min(20rem, 45vw);
   }
 }
-#settings-modal .settings-section .row.address-name-field {
+#settings-modal .settings-section .row:is(.address-name-field, .name-field) {
   flex-wrap: nowrap;
 }
-#settings-modal .settings-section .row.address-name-field > input[type="text"] {
+#settings-modal .settings-section .row:is(.address-name-field, .name-field) > input[type="text"] {
   min-width: 0;
 }
 

@@ -160,6 +160,8 @@ def test_each_pose_is_reachable_from_the_decide_path_in_its_poses_only() -> None
         + "const NMB_BOARD_WANDER = 0.35;\n"
         + _fn("nameMarkBuddyNapWeight")  # split out of the decide path (L-general-1764)
         + "\n"
+        + _fn("nameMarkBuddyDrive")  # split out of it too (L-general-8500)
+        + "\n"
         + _fn("nameMarkBuddyDecide")
         + """
 const seen = {};
