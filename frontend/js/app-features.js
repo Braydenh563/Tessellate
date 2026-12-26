@@ -648,7 +648,7 @@ function paletteCommands() {
     { label: "ph:globe Save notes as a web page", keywords: "export html website share publish browser", about: "Every note in one page that opens in any browser.", act: () => saveWebCopy() },
     { label: "ph:palette Appearance panel", keywords: "pop out theme colour text font layout background art motion peek look panel", about: "Every look setting in a panel beside the app.", act: () => openAppearancePanel() },
     { label: "ph:arrows-out Toggle full screen", keywords: "fullscreen maximise window f11", about: "The whole window fills the screen, and back (F11 outside the editor).", act: () => appFullscreen.toggle() },
-    { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", chord: "toggleTheme", act: toggleTheme },
+    { label: "ph:circle-half Toggle light/dark", keywords: "theme dark mode light mode night", names: ["dark", "dark mode", "light", "light mode"], chord: "toggleTheme", act: toggleTheme },
     //: INBOX 430: also in Find anything; the row says which it will do, since this list is built per query.
     { label: nameMarkBuddyShowing() ? "ph:eye-slash Hide companion" : "ph:person-simple Show companion", chord: "toggleCompanion", act: () => nameMarkBuddyToggle() },
     ...(nameMarkBuddyShowing() ? [{ label: "ph:crosshair Focus companion", keywords: "companion atlas keyboard tab reach arrow keys menu", about: "Put the keyboard on it: arrow keys move it, Enter says hello, Shift+F10 opens its menu.", act: () => setTimeout(() => document.querySelector("#nm-buddy .nm-buddy-face")?.focus(), 150) }] : []),

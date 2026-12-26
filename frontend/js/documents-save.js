@@ -329,7 +329,11 @@
   $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
   $("doc-title").addEventListener("change", async () => {
     const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
-    titleAtFocus = $("doc-title").value;
+    //: "# Trip plan" typed as a heading is the name "Trip plan".
+    const field = $("doc-title");
+    const bare = field.value.replace(/^\s*#{1,6}\s+/, "");
+    if (bare !== field.value) { field.value = bare; markDocDirty(); }
+    titleAtFocus = field.value;
     //: A name ending in a known extension sets the type, with Undo: "app.js" stayed Python and downloaded as app.js.py (L-general-4663).
     const ext = /\.([a-z0-9]+)$/i.exec(titleAtFocus.trim())?.[1].toLowerCase();
     if (id && ext && ext !== "md" && docFileTypes.some((type) => type.ext === ext)) await docTypeState.choose(ext);

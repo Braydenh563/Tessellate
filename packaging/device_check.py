@@ -657,7 +657,7 @@ def check_splash() -> str:
         wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on __done__")
         status.write_text("2|5|Installing|no network|failed\n", encoding="utf-8")
         proc = splash_process(status)
-        failed = wait_for(splash, 30, "the failure card")[0]
+        wait_for(splash, 30, "the failure card")
         time.sleep(2)
         failed = splash()[0]
         shot(f"splash-failed-{system_dpi()}", failed[3])
