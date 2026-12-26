@@ -15,7 +15,6 @@ import pytest
 from sqlalchemy import select
 
 from tessellate.api import wb_preview
-from tessellate.core import vault
 from tessellate.core.database_models_more import AuditLog, WhiteboardObject
 from tests._app_js import frontend_text
 
@@ -27,15 +26,6 @@ def _fn(source: str, head: str) -> str:
     start = source.index(head)
     close = "\n}\n" if head.startswith("function ") else "\n  }\n"
     return source[start : source.index(close, start) + len(close)]
-
-
-@pytest.fixture()
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def _private(client, text="Zebrasecret plan\n\nthe zebraword"):

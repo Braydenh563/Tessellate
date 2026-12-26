@@ -9,7 +9,6 @@ treated as unreferenced.
 
 from __future__ import annotations
 
-import pytest
 from sqlalchemy import text
 
 from tessellate.core import vault
@@ -262,20 +261,6 @@ def test_usage_and_the_orphan_check_agree(ai_client):
     assert used["url"] not in orphan_urls
     assert listed[unused["url"]]["used_by"] == []
     assert unused["url"] in orphan_urls
-
-
-@pytest.fixture
-def open_vault(session):
-    """A note can only be made private once a vault exists, `POST
-    /entries/{id}/privacy` answers 409 otherwise, which is what an earlier
-    version of the test below actually hit. Opened by hand because these tests
-    do not go through setup/unlock, and closed again so the state cannot leak
-    into the next test."""
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_a_private_note_contributes_the_link_but_not_its_words(ai_client, session, open_vault):
