@@ -124,7 +124,7 @@
     if (head && !head.firstChild) {
       const { wrap, opener } = docTypeMenu((ext) => startBlankDocument(ext), "Start a document of another type");
       opener.id = "doc-new-type";
-      opener.classList.remove("icon-only", "ghost");
+      opener.classList.remove("icon-only");
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "New document of another type";

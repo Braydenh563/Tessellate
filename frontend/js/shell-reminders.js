@@ -12,16 +12,9 @@
 function tickClocks() {
   const now = new Date();
   const time = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
-  const date = now.toLocaleDateString([], {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
   for (const el of document.querySelectorAll(".live-clock")) {
     const t = el.querySelector(".clock-time");
-    const d = el.querySelector(".clock-date");
     if (t) t.textContent = time;
-    if (d) d.textContent = date;
   }
 }
 //: **Clocks wake once a minute, aligned to the wall clock** (INBOX 266 (7);
@@ -1284,11 +1277,10 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
   facts.className = "entry-links reminder-facts";
   const due = document.createElement("span");
   due.className = "entry-date";
-  //: The day and clock, then how far off (dog2 item 8); an event's start and end, under a calendar's icon (L-general-4725).
+  //: The day and clock, then how far off (dog2 item 8); an event's start and end, called one (L-general-4725).
   if (reminder.kind === "event") {
     const on = new Date(reminder.due_at) <= Date.now() && reminderDueText.over(reminder) >= Date.now() ? "on now" : relativeWhen(reminder.due_at);
-    setLabel(due, `ph:calendar-check ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`);
-    due.title = "An event";
+    due.textContent = `Event, ${reminderDueText.span(reminder.due_at, reminder.end_at)} · ${on}`;
   } else due.textContent = `${reminderDueText(reminder.due_at)} · ${relativeWhen(reminder.due_at)}`;
   //: Under a heading that names the day, the clock (decision 29): the full date stays in the title.
   if (reminder.kind !== "event" && ["Today", "Tomorrow"].includes(label)) {
@@ -1296,35 +1288,29 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     due.textContent = `${parseServerTime(reminder.due_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() })}${label === "Today" ? ` · ${relativeWhen(reminder.due_at)}` : ""}`;
   }
   facts.appendChild(due);
-  //: A flag before the words says "high" to the eye, and the words go to a screen reader in the
-  //: row (uisweep-1011: a state shown only by colour). Low is a quieter text, so it is said.
-  if (reminder.priority === "high") {
-    const said = Object.assign(document.createElement("span"), { className: "visually-hidden", textContent: "High priority. " });
-    text.prepend(Object.assign(document.createElement("i"), { className: "ph ph-flag reminder-flag", ariaHidden: "true" }), " ", said);
-  } else if (reminder.priority === "low") {
-    const level = chip("ph:flag Low priority", "tag");
+  //: Either priority is words on the facts line, so neither is colour alone (uisweep-1011) and both are said one way.
+  if (reminder.priority === "high" || reminder.priority === "low") {
+    const level = chip(reminder.priority === "high" ? "High priority" : "Low priority", "tag");
+    level.classList.add("chip-priority");
     level.title = "Set in Edit this reminder";
     facts.appendChild(level);
   }
   if (reminder.recurring && reminder.recurring !== "none") {
     const words = reminder.repeat_words || reminder.recurring;
-    const repeat = chip(`ph:repeat ${words}`, "tag");
-    repeat.title = `Repeats ${words}`;
+    const repeat = chip(`Repeats ${words}`, "tag");
     facts.appendChild(repeat);
   }
   if (reminder.alert_words) {
-    const early = chip(`ph:bell-ringing ${reminder.alert_words}`, "tag");
-    early.title = `An alert ${reminder.alert_words} it is due`;
-    facts.appendChild(early);
+    facts.appendChild(chip(`Alert ${reminder.alert_words}`, "tag"));
   }
 
-  if (reminder.location) facts.appendChild(chip(`ph:map-pin ${reminder.location}`, "tag"));
+  if (reminder.location) facts.appendChild(chip(`At ${reminder.location}`, "tag"));
   if (target && (reminder.target_title || reminder.entry_preview)) {
-    const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
+    const noteChip = chip(`${target.word}: ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
-  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
+  if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("Time assumed · change", "link", () => edit()));
   return facts;
 };
 
@@ -1335,14 +1321,14 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
 function reminderTarget(reminder) {
   const kind = reminder.target_kind || (reminder.entry_id ? "note" : null);
   if (kind === "document" && reminder.document_id) {
-    return { icon: thingIcon("document"), label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
+    return { icon: thingIcon("document"), word: "Document", label: `${thingIcon("document")} Open its document`, open: () => openThing("document", reminder.document_id) };
   }
   if ((kind === "board" || kind === "map") && reminder.entry_id) {
     const icon = thingIcon(kind);
-    return { icon, label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
+    return { icon, word: kind === "map" ? "Map" : "Board", label: `${icon} Open its ${kind}`, open: () => openThing(kind, reminder.entry_id) };
   }
   if (kind === "note" && reminder.entry_id) {
-    return { icon: thingIcon("note"), label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
+    return { icon: thingIcon("note"), word: "Note", label: `${thingIcon("note")} Open its note`, open: () => openThing("note", reminder.entry_id) };
   }
   return null;
 }

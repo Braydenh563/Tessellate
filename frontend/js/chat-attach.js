@@ -742,7 +742,7 @@ function newChatConversation() {
   // the common path (a chat that already had messages).
   clearChatEmptyState();
   $("chat-messages").replaceChildren();
-  $("chat-title").textContent = "New chat";
+  $("chat-title").textContent = "Chat"; // the page's name until the chat has its own (the list's row says New chat)
   renderChatUsage(0);
   //: A fresh pane has no turn to measure, so the meter goes away rather than
   //: keeping the last conversation's number over an empty one.

@@ -6831,6 +6831,11 @@ textarea.has-gutter {
 .dock #doc-title {
   font-size: var(--text-h3);
 }
+/* The page's first heading says the name (documents-scroll-status.js `docTitleStep`). */
+.dock #doc-title.is-quiet {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
 /* --- the code editor: gutter + monospace ------------------------------------ */
 
 /* The textarea and its line-number gutter, as one unit. #doc-panes lays out
@@ -10981,6 +10986,11 @@ button.ghost.doc-template-choice.wb-template-choice {
   margin-inline-start: -1px;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
+}
+
+/* In the documents' side panel New is a framed ghost (`--btn-fill`); its caret takes the same ground. */
+.doc-new-split .menu-wrap > .split-button-caret.ghost {
+  background: var(--btn-fill);
 }
 
 .split-button > .split-button-main.ghost:hover,

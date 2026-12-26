@@ -448,9 +448,45 @@
 
   //: The counts. A whole-document pass, which is why it is scheduled rather
   //: than run on the keystroke (see `scheduleDocFacts`).
+  //: **The name is said once, loudly** (L-ui-modernisation-6971): while the page's own first heading is on screen, the
+  //: bar's title steps down to a label. A CodeMirror line out of view has no coordinates.
+  function docFirstHeadingShown(title) {
+    const floor = title.getBoundingClientRect().bottom;
+    if (docPreviewShowing() && docView === "rendered") {
+      const head = $("doc-preview").firstElementChild;
+      return !!head && /^H[1-6]$/.test(head.tagName) && head.getBoundingClientRect().bottom > Math.max(floor, $("doc-preview").getBoundingClientRect().top);
+    }
+    const surface = docSurface();
+    const lead = /^(?:---\n[\s\S]*?\n---\n)?\s*#{1,6} /.exec(docText().slice(0, 2000));
+    if (!lead || surface?.kind !== "codemirror") return false;
+    const at = surface.view.coordsAtPos(lead[0].length);
+    return !!at && at.bottom > Math.max(floor, surface.view.scrollDOM.getBoundingClientRect().top);
+  }
+
+  //: A scroll is already once a frame; in the editor the read waits for the engine's own measure pass (as the outline spy's).
+  function docTitleStep() {
+    const title = $("doc-title");
+    if (!title) return;
+    const mark = (shown) => title.classList.toggle("is-quiet", shown && !docIsCodeFile());
+    const surface = docSurface();
+    if (surface?.kind !== "codemirror") return mark(docFirstHeadingShown(title));
+    surface.view.requestMeasure({ key: docTitleStep, read: () => docFirstHeadingShown(title), write: mark });
+  }
+
+  //: One capture listener hears every scroller under the tab (editor, preview, the page itself).
+  function docTitleWatch() {
+    const tab = $("tab-documents");
+    if (!tab.dataset.titleWatch) {
+      tab.dataset.titleWatch = "1";
+      tab.addEventListener("scroll", docTitleStep, { capture: true, passive: true });
+    }
+    docTitleStep();
+  }
+
   function renderDocCounts() {
     const counts = $("doc-counts");
     if (!counts) return;
+    docTitleWatch();
     //: A table is rows, not reading: a CSV said "4 words, under a min".
     if (docIsCodeFile() || docFileType().ext === "csv") return renderDocCodeCounts(counts);
     counts.title = DOC_COUNTS_TITLE_PROSE;

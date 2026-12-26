@@ -2631,12 +2631,6 @@ body.resizing-sidebar {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .conv-count {
-    display: none;
-  }
-}
 #conversation-list .entry-actions {
   flex: 0 0 auto;
 }
