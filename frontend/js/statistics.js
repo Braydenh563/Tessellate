@@ -597,7 +597,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector(".confirm-overlay, #stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
       if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
       else if (page.back) page.back();
