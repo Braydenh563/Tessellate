@@ -248,7 +248,7 @@ def _parse_freemind(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             text = (child.get("TEXT") or child.get("text") or "").strip()
             out.append(
@@ -320,7 +320,7 @@ def _parse_opml(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             text = (child.get("text") or child.get("title") or "").strip()
             out.append(
@@ -412,7 +412,7 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
     try:
         sheets = json.loads(zipread.member_bytes(archive, archive.getinfo("content.json"), MAX_XMIND_JSON_BYTES).decode("utf-8"))
     except zipread.MemberTooLarge as err:
-        raise HTTPException(status_code=422, detail="That XMind map is too large to import: split it up first.") from err
+        raise HTTPException(status_code=422, detail="That XMind map is too large to import. Split it up first.") from err
     except (ValueError, RecursionError) as err:  # damaged in the zip, not text, not JSON, or nested without end
         raise HTTPException(status_code=422, detail="That XMind file's map could not be read.") from err
     sheet = sheets[0] if isinstance(sheets, list) and sheets else {}
@@ -433,7 +433,7 @@ def _parse_xmind(content: str) -> tuple[str, list[dict]]:
             if counted[0] > MAX_IMPORT_NODES:
                 raise HTTPException(
                     status_code=422,
-                    detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                    detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
                 )
             out.append(
                 {
@@ -597,7 +597,7 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
         if counted > MAX_IMPORT_NODES:
             raise HTTPException(
                 status_code=422,
-                detail=f"That outline has more than {MAX_IMPORT_NODES} nodes: split it up first.",
+                detail=f"That outline has more than {MAX_IMPORT_NODES} topics. Split it up first.",
             )
         indent = _outline_indent(heading, line[: len(line) - len(stripped)])
         node = _outline_node(text)

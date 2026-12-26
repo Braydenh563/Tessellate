@@ -74,7 +74,7 @@ def test_a_node_cannot_be_its_own_parent_and_a_parent_must_be_on_the_board(rig):
     _, _, node, move, _ = rig
     root = node(text="r")
     own = move([{"id": root["id"], "reparent": True, "parent_id": root["id"]}])
-    assert (own.status_code, own.json()["detail"]) == (422, "A node can't be its own parent.")
+    assert (own.status_code, own.json()["detail"]) == (422, "A topic can't go under itself.")
     gone = move([{"id": root["id"], "reparent": True, "parent_id": 99999}])
     assert (gone.status_code, gone.json()["detail"]) == (404, "That node is not on this board.")
 
@@ -94,7 +94,7 @@ def test_a_ring_names_the_node_and_writes_nothing(rig):
     before = len(events())
     res = move([{"id": root["id"], "reparent": True, "parent_id": kid["id"]}, {"id": kid["id"], "x": 7.0}])
     assert res.status_code == 422
-    assert res.json()["detail"] == f"That would make node {root['id']} a descendant of itself. Move the branch out first."
+    assert res.json()["detail"] == f"That would put topic {root['id']} inside itself. Move the branch out first."
     assert len(events()) == before
 
 

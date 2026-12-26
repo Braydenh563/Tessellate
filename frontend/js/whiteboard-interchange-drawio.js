@@ -603,7 +603,7 @@
         const edges = [];
         for (const raw of dir("connect")) {
           let rule = null;
-          try { rule = JSON.parse(raw); } catch { dropped["csv connect not JSON"] = (dropped["csv connect not JSON"] || 0) + 1; continue; }
+          try { rule = JSON.parse(raw); } catch { dropped["unreadable connect lines"] = (dropped["unreadable connect lines"] || 0) + 1; continue; }
           const to = rule.to === "id" && identity ? identity : rule.to;
           if (!rule.from || !to) continue;
           for (const n of nodes) {

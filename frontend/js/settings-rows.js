@@ -708,7 +708,7 @@
       );
       scheduleSettingRowsPaint(currentSettingsSection, [0, 500]);
     } catch (error) {
-      const words = error instanceof SyntaxError ? "That file is not a settings file (it is not JSON)." : error.message;
+      const words = error instanceof SyntaxError ? "That file is not a settings file. Choose one made with Export settings." : error.message;
       status.textContent = words;
       //: A file the import cannot use is the person's pick, not a fault: it says
       //: why, and the server names each setting it skipped and its reason.

@@ -312,7 +312,7 @@ function meaningEngineMissing() {
   return Boolean(modelStatus) && modelStatus.embedding_ready === false && !modelStatus.embedding_warming;
 }
 
-const MEANING_ENGINE_WORDS = "The meaning engine is not ready, so only the words are compared. Set it up in Settings, Models.";
+const MEANING_ENGINE_WORDS = "Search by meaning is not ready, so only the words are compared. Set it up in Settings, Models.";
 
 //: The `is:` words the filter knows (`matchesSearch` below). Any other is a typo or a
 //: filter that does not exist, and an empty list says so (audit 1031 N18).

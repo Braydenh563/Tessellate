@@ -821,3 +821,13 @@ def _interpreter_state_guard():
     (gc.enable if before[3] else gc.disable)()
     gc.set_threshold(*before[4])
     pytest.fail("test left interpreter state changed (" + "; ".join(changed) + "); restore it in a finally", pytrace=False)
+
+
+@pytest.fixture()
+def open_vault(session):
+    """An unlocked private vault for one test, locked again afterwards."""
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    yield
+    vault.close()

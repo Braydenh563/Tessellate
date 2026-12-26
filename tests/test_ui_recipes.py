@@ -6828,6 +6828,7 @@ PANEL_FIXED_JS = {
     "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
+    "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",
     "edit-conflict.js": "a blocking choice",
     "editor-inline-ai.js": "an anchored overlay",
     "editor-selection-bar.js": "the formatting bar",
@@ -6994,6 +6995,8 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     One rule (`docLiveSpanTouched`), named in DESIGN.md's recipe index; the
     line-wide reveal survives only as the code fence's block rule, and the
     Guide says what the editor does.
+
+    Source text: a recipe index lint; the behaviour is driven by scratchpad/ui-sweeps/cm-reveal.js.
     """
     design = design_text()
     assert "| A markdown mark in Live view" in design and "`docLiveSpanTouched(ranges, from, to)`" in design
@@ -7006,7 +7009,7 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     )
     topics = help_chat_text()
     assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the caret" in topics
+    assert "shows its markdown only while the cursor" in topics
 
 
 def test_an_equation_field_has_one_door() -> None:

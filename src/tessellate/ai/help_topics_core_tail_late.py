@@ -188,7 +188,7 @@ TAIL_LATE_TOPICS.extend(
                 "- Private notes, drafts and binned notes are never read for it.\n"
                 "## Look at them\n- Open Numbers you keep from the command palette or a number under a note's Connections.\n"
                 "- The dashboard's Digest also names one when it reaches a new lowest or highest.\n"
-                "- Its page has a line of it and every reading with its day. Click one to open its note at that sentence.\n"
+                "- Its page has a line of it and every reading with its day. Press one to open its note at that sentence.\n"
                 "- A box for today's number saves an ordinary note in the words you use.\n"
                 "- Its ⋯ has Copy as a list, to paste or print, and Put away for a number you do not follow.\n"
                 "- The list keeps those under Put away, each with Bring back.\n"

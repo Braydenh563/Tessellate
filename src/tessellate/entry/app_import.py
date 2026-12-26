@@ -137,7 +137,7 @@ class _Room:
     def hold(self, size: int) -> None:
         self.held += size
         if self.held > MAX_ARCHIVE_BYTES:
-            raise TooBig("That export is larger than 200 MB unpacked.")
+            raise TooBig(f"That export is larger than {MAX_ARCHIVE_BYTES // (1024 * 1024)} MB unpacked.")
 
     def wait(self, size: int) -> None:
         self.waiting += size
@@ -463,9 +463,9 @@ def read_evernote(files: list[tuple[str, bytes]]) -> ReadResult:
             continue
         try:
             root = ElementTree.fromstring(data)
-        except Exception as exc:  # noqa: BLE001  # defusedxml refuses entities by raising
+        except Exception:  # noqa: BLE001  # defusedxml refuses entities by raising
             logging.getLogger(__name__).debug("read_evernote: defusedxml refuses entities by raising", exc_info=True)
-            result.skipped.append(f"{name}: not a readable Evernote export ({type(exc).__name__})")
+            result.skipped.append(f"{name}: not a readable Evernote export")
             continue
         notebook = posixpath.splitext(posixpath.basename(name))[0]
         for note in root.iter("note"):

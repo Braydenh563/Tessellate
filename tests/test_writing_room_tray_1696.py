@@ -43,7 +43,7 @@ def test_a_note_from_the_tray_is_a_note_it_writes_from_not_a_link_in_the_box() -
     assert out["a"] and out["again"] and out["b"] and out["full"]
     assert out["sources"] == [{"id": 7, "label": "Uni is done"}, {"id": 8, "label": "Second"}]
     assert out["toasts"] == [] and out["status"][0] == ["Writing from “Uni is done” too.", False]
-    assert out["status"][-1] == ["Six notes is the most one draft can be written from.", True]
+    assert out["status"][-1] == ["One draft can be written from up to 2 notes.", True]
     # A note never becomes a raw link in the box; a document is still its link.
     assert len(out["inserted"]) == 1 and "Essay" in out["inserted"][0] and out["doc"]
 

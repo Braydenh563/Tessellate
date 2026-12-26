@@ -197,7 +197,9 @@ def test_an_item_with_its_own_address_opens_as_itself():
     #: The router's one-item door (`routerOpen`) hands all four to the peek's, which opens each at its own list.
     assert "reminder|goal|bookmark|contact):(\\d+)$" in router
     peek = (ROOT / "frontend" / "js" / "citation-peek.js").read_text(encoding="utf-8")
-    assert "return flashReminder.one(own[1], own[2]);" in peek
+    #: Moved: the address and a row's peek card share `openOwnRow`, which loads the opener's module first.
+    assert "return openOwnRow(own[1], own[2]);" in peek
+    assert re.search(r"async function openOwnRow\(kind, id\) \{\s*await ensureModule\(\"captureAskMore\"\);\s*return flashReminder\.one\(kind, id\);", peek)
     #: The openers are lazy (the boot gzip cap), beside `flashReminder` itself.
     lazy = (ROOT / "frontend" / "js" / "capture-ask-more.js").read_text(encoding="utf-8")
     opener_of_one = lazy[lazy.index("flashReminder.one = ") :][:1600]

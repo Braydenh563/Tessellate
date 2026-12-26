@@ -9,19 +9,11 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import text
 
-from tessellate.core import vault
 from tessellate.core.database import Reminder
 
+pytestmark = pytest.mark.usefixtures("open_vault")
+
 SECRET = "Quillfeather canary reminder 55103"
-
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 #: The index's tables: its text sits in the side table since L-general-1564.

@@ -724,7 +724,7 @@ def _startup_maintenance() -> None:
                 getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
-                run.say(f"That step did not finish: {words.lower()}. The server log has the detail.")
+                run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
 

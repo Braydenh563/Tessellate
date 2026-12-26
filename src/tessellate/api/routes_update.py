@@ -309,8 +309,8 @@ def _download(url: str, dest: Path) -> None:
         # except block for why an exception's `str()` never reaches
         # `_state.error` at all, not even one this module wrote itself.
         _state.error = (
-            f"Download incomplete: got {written} of {_state.total_bytes} bytes "
-            ", check your connection and try again."
+            f"Download incomplete: got {written} of {_state.total_bytes} bytes"
+            ". Check your connection and try again."
         )
         raise OSError("download truncated")
 
@@ -382,7 +382,7 @@ def _run_apply(download_url: str, asset_name: str, asset: dict | None = None) ->
         if not _state.error:
             _state.error = "Download failed: see Settings, Logs for details."
         _state.step = (
-            "Couldn't download the update, this can happen if a firewall, "
+            "Couldn't download the update. This can happen if a firewall, "
             "proxy, or antivirus is blocking the download, or if you're "
             "offline. Check your connection and try again from Settings, "
             "About."
@@ -432,9 +432,9 @@ def _run_apply(download_url: str, asset_name: str, asset: dict | None = None) ->
         _state.outcome = "failed"
         # Not str(exc): a WinError from Popen/the filesystem can carry a
         # real local path. See the download except block's own comment.
-        _state.error = "Couldn't start the installer, see Settings, Logs for details."
+        _state.error = "Couldn't start the installer. See Settings, Logs for details."
         _state.step = (
-            "The downloaded update was blocked from running, this is "
+            "The downloaded update was blocked from running. This is "
             "usually antivirus or Windows SmartScreen quarantining a new "
             "download. Check your antivirus's quarantine/history, allow "
             "the file, and try again, or download the installer manually "
@@ -444,7 +444,7 @@ def _run_apply(download_url: str, asset_name: str, asset: dict | None = None) ->
         logger.exception("update apply failed")
         _state.outcome = "failed"
         _state.error = "Update failed: see Settings, Logs for details."
-        _state.step = "Couldn't apply the update, see Settings, Logs for why."
+        _state.step = "Couldn't apply the update. See Settings, Logs for why."
     finally:
         _state.running = False
 
@@ -538,7 +538,7 @@ def _update_check_refused(config, manual: bool) -> dict | None:  # noqa: ANN001
             "message": (
                 "This copy follows the newest changes: start.bat and "
                 "start.sh pull them on every launch, so it is already up to "
-                "date. Turn off \"Follow the newest changes\" below to be "
+                "date. Turn off “Follow the newest changes” below to be "
                 "told about finished releases instead."
             ),
         }
@@ -573,8 +573,8 @@ def _fetch_release_answer(beta: bool):
             "checked": False,
             "reason": "rate_limited",
             "message": (
-                "GitHub is rate-limiting this machine. The check will work "
-                "again within the hour."
+                "GitHub is limiting how often this computer can ask. Try "
+                "again in an hour."
             ),
         }
     return response, None
@@ -789,8 +789,8 @@ def apply_update(tag: str | None = None) -> dict:
     if not config.get_preference("update_check_enabled", False):
         raise HTTPException(
             status_code=403,
-            detail="Turn on 'Check GitHub for a newer version' in Settings, "
-            "About first: this needs to know a release actually exists.",
+            detail="Turn on “Check GitHub for a newer version” in Settings, "
+            "About first, so the app knows there is a release.",
         )
     # No `auto_update_enabled` guard (INBOX 1440): this request is the press on
     # the update bar's or Settings' Update button, the consent itself. That

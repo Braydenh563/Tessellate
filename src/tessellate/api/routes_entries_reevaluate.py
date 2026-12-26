@@ -155,7 +155,7 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
                 else "Kept where it was"
             )
         else:
-            refiling.fail("No filing model or embeddings were available.")
+            refiling.fail("No model was available to file this note.")
     except Exception as exc:
         #: One line: a model that is off (connection refused) is a state, not a bug.
         logger.warning(
@@ -163,7 +163,7 @@ def _reevaluate_refile(session: Session, entry) -> tuple[str | None, str | None]
             exc_info=not isinstance(exc, (OllamaError, ConnectionError)),
         )
         filed_by = None  # AI down, keep the note exactly as it was
-        refiling.fail("The filing step stopped before it finished. The log has the reason.")
+        refiling.fail("The filing step stopped before it finished. Settings, Logs has the reason.")
     finally:
         #: Every way out, a cancel included: nothing stays "running" (B77).
         refiling.finish()

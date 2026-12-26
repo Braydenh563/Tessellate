@@ -484,7 +484,7 @@
     const pathInput = $("import-dir-path").value.trim();
     const status = $("import-dir-status");
     if (!pathInput) {
-      status.textContent = "Please enter a directory path.";
+      status.textContent = "Type a folder path first.";
       return;
     }
     setLabel(status, "ph:spin Starting import…");

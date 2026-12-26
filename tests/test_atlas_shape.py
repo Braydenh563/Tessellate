@@ -8,13 +8,12 @@ away from coming back, and nothing else in the suite draws Atlas.
 """
 
 import re
-import os
-import tempfile
 from pathlib import Path
 from tests._app_js import with_pieces, frontend_text
 from tests._js_scope import unwrapped
 from tests._js_scope import raw_whole, unwrapped_whole
 from tests._css_paths import css08_text
+from tests.test_atlas_draw_rows import _atlas_joined
 
 ROOT = Path(__file__).resolve().parent.parent
 #: atlas.js and its lazy halves, atlas-motion.js (the blink clock and the arm
@@ -24,15 +23,6 @@ CSS = css08_text()
 AVATARS = frontend_text("avatars.js")
 #: The large view's visit and home moved to companion-menu.js (boot budget).
 MENU = unwrapped((ROOT / "frontend" / "js" / "companion-menu.js").read_text(encoding="utf-8"))
-
-
-def _atlas_joined() -> Path:
-    """atlas.js and its geometry, look and drawing pieces as one file, for the
-    node harnesses that load the character source from a path."""
-    handle, name = tempfile.mkstemp(suffix=".js")
-    with os.fdopen(handle, "w", encoding="utf-8") as out:
-        out.write(with_pieces("atlas.js"))
-    return Path(name)
 
 
 def _look(name: str) -> str:
