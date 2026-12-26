@@ -35,6 +35,7 @@ from tessellate.ai import (
     composer_told_sums,
     composer_weighed,
     guide_outside,
+    question_noise,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
@@ -1044,6 +1045,20 @@ def one_of_theirs(question: str) -> bool:
 
 def unknown(question: str, seed: str = "") -> str:
     return not_held(read(question, seed)) + (NEAREST_BELOW if near_asks(question) else "")
+
+
+def meant(question: str, today: datetime.date, seed: str = "") -> General | None:
+    """What answers the question once one word nothing here is written with is read as the word it is a slip from: "bleu" is
+    a name in a list of names and blue under a sky. Asked last, when nothing answers the words as they stand."""
+    known = composer_known.prose()
+    for typed in dict.fromkeys(re.findall(r"\b[a-z]{4,}\b", question)):
+        if typed in known:
+            continue
+        for word in question_noise.one_slip_from(typed, known)[:3]:
+            found = answer(re.sub(rf"\b{typed}\b", word, question), today, seed)
+            if found is not None and found.kind not in ("near", "cannot", "vague"):
+                return replace(found, text=f"Taking “{typed}” as “{word}”.\n\n{found.text}")
+    return None
 
 
 def near_asks(question: str) -> list[str]:

@@ -266,6 +266,8 @@ def _stems(word: str):
             #: drops it before an ending that starts with a vowel.
             if ending == "es" and not core.endswith(("s", "x", "z", "ch", "sh", "o")):
                 continue
+            if ending == "s" and core.endswith("s"):  # "venuss" is no plural of "venus"
+                continue
             dropped_e = ending[:1] in ("i", "e") and ending not in ("es", "ies", "ied") and core.endswith("e") and not core.endswith("ee")
             for back in backs:
                 if back == "" and dropped_e:

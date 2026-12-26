@@ -190,6 +190,8 @@ def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[
     if not (missed or _only_shares_a_word(result, words, held)):
         return None
     asks = [f"What do my notes say about {max(held, key=len)}"] if held else []
+    if (meant := composer_general.meant(question, today, seed)) is not None:
+        return _said(meant.text, [*asks, *meant.asks])
     near = composer_general.answer(question, today, seed)
     if near is not None and near.kind == "near":
         return _said(near.text, asks)

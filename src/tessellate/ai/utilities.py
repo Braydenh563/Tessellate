@@ -135,6 +135,8 @@ _GENERATE = lazy_compile(
     r"|(?:give me|get me|i need|i want|i'd like) (?:an?|some) " + _ADJECTIVES + r"(?:" + _THING + r")\b)",
     re.I,
 )
+#: "give me a joke" is told one, as "tell me a joke" is; a model is for a joke written to order.
+_A_JOKE = lazy_compile(r"^(?:give me|get me|i need|i want|i'd like) (?:an?|some) (?:[\w'-]+ ){0,3}?jokes?$", re.I)
 #: "explain the Krebs cycle simply": a plain-words rewrite of knowledge no note holds.
 _EXPLAIN_SIMPLY = lazy_compile(
     r"^explain \S.*(?:\bsimply$|\bin (?:simple|plain|easy) (?:terms|words|english|language)$|\blike i(?:'m| am) (?:5|five|a (?:child|kid))$|\bto a (?:child|kid|beginner)$|\beli5$)",
@@ -617,7 +619,7 @@ def _generative(text: str) -> bool:
     """Whether `text` asks for something written: a verb, then a thing made.
     "give me a plan" is generative, "give me my schedule" and "make a note"
     are not (the article, and the notebook's own nouns, decide)."""
-    return bool(_GENERATE.match(text) or _EXPLAIN_SIMPLY.match(text) or writing_acts.matches(text))
+    return bool(_GENERATE.match(text) and not _A_JOKE.match(text) or _EXPLAIN_SIMPLY.match(text) or writing_acts.matches(text))
 
 
 def _other_kind(text: str) -> str | None:

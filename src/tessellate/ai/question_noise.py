@@ -990,7 +990,7 @@ def guided(text: str, accepts, vocabulary=None, *, real_to=_COMMAND_GLUE, known=
         if low in vocabulary or low in known or not _may_be_a_command(core, i):
             continue
         pool = vocabulary if real_to is None or not spelling.is_word(low) else vocabulary & real_to
-        for word in _one_slip_from(low, pool):
+        for word in one_slip_from(low, pool):
             #: A word that is a title, tag or name of the notebook's own is not the command word (INBOX 1745).
             if typo_context.prefers(low, word):
                 continue
@@ -1006,7 +1006,7 @@ def _may_be_a_command(core: str, at: int) -> bool:
     return core.isalpha() and len(core) >= (3 if at or line_reading.written(core.lower()) else 2) and core.lower() not in _HOW_MANY and not (at and core[0].isupper())
 
 
-def _one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001
+def one_slip_from(low: str, pool) -> list[str]:  # noqa: ANN001
     """The words of `pool` one slip from `low`, nearest first. One slip
     changes at most two letters of the set, so the weighted distance is
     measured only for words that pass that (13 ms a question without it,

@@ -517,7 +517,8 @@ def _of_the_world(req: _StreamRequest) -> str:
         return own or personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
     if composer_general.one_of_theirs(question):  # "what day does the bin lorry come", "where is my umbrella"
         return "None of your notes has that yet. Keep it in one and I can tell you whenever you ask."
-    return _near_card(req) or composer_general.not_held(composer_general.read(question, _reply_seed(req)[1]))
+    meant = composer_general.meant(question, user_now(deps.get_config()).date(), _reply_seed(req)[1])
+    return meant.text if meant else _near_card(req) or composer_general.not_held(composer_general.read(question, _reply_seed(req)[1]))
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:

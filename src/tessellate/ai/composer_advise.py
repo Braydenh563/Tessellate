@@ -127,6 +127,9 @@ def _two_meanings(a: str, b: str) -> str | None:
 
     held = [reference.article(side) for side in (a, b)]
     if all(held) and held[0].title != held[1].title:
+        named = [article.title.lower() for article in held]
+        if named != [a.lower(), b.lower()] and (card := composer_known.written("explain", "difference between " + " and ".join(named))):
+            return card["answer"]  # the encyclopedia knows "bactria" for bacteria
         said = [f"**{article.title}:** {' '.join(composer_teach.sentences(article.text)[:2])}" for article in held]
         return "\n\n".join(said) + "\n\nThose are the built-in encyclopedia's words on each. It has no side by side of the two.\n\n" + "\n".join(article.credit for article in held)
     rows = [reference.senses(side) for side in (a, b)]

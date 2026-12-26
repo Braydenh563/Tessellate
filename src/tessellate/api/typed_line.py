@@ -41,8 +41,8 @@ _NAMED = re.compile(
 )
 _WORD = re.compile(r"[^\W\d_]{3,}")
 _JOINS = frozenset("a an and as called for from in it my named of on the this to with".split())
-#: How a note's word weighs against a title's (`typo_context`).
-_BODY, _TITLE = 0.5, 2.0
+#: How a note's word weighs against a title's, and a word of the general answers against both (`typo_context`).
+_BODY, _TITLE, _GENERAL = 0.5, 2.0, 0.25
 
 
 class Reading(NamedTuple):
@@ -84,6 +84,8 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     odd = [w for w in said if w not in titles and not variants.is_english(w) and w not in spelling.NAMED]
     near = search_manager.nearest_words(session, odd) if odd else {}
     own.update((w, _BODY) for w in near.values() if w not in own)
+    #: "Captial of frnace": near nothing written here, it is read as a word the general answers use, France and not fence.
+    own.update((w, _GENERAL) for typed in odd if typed not in near for w in question_noise.one_slip_from(typed, AS_SPELT[0]())[:1] if w not in own)
     kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 

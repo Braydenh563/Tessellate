@@ -178,7 +178,25 @@ def _bare(name: str) -> str:
     return re.sub(r"^(?:the|planet) ", "", name.strip().lower())
 
 
+_HOW_WIDE = re.compile(r"^(?:how (?:big|large|wide|small) is|(?:what'?s|what is) the (?:size|diameter|width) of) (?P<a>.+?)\W*$", re.I)
+
+
+def _how_wide(low: str) -> str | None:
+    """"how big is Jupiter": the figure held for "which is bigger", beside one people can picture."""
+    found = _HOW_WIDE.match(low)
+    name = _bare(found["a"]) if found else ""
+    if name not in _ACROSS:
+        return None
+    beside = "the Moon" if name == "earth" else "Earth"
+    ratio = _ACROSS[name] / _ACROSS[_bare(beside)]
+    against = f"about {ratio:.0f} times as wide as {beside}" if ratio >= 1.5 else f"nearly as wide as {beside}" if ratio > 0.9 else f"about {ratio * 100:.0f}% as wide as {beside}"
+    said = _titled(name)
+    return f"{said[:1].upper()}{said[1:]} is **{_ACROSS[name]:,} km** across, {against}."
+
+
 def bigger(request: Request) -> str | None:
+    if (wide := _how_wide(request.low)) is not None:
+        return wide
     found = _BIGGER.search(request.low)
     if not found:
         return None
