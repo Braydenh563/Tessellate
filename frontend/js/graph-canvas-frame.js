@@ -394,12 +394,11 @@
     );
   }
 
-  //: **A small diamond on a line says it has a reason** (the owner, 2026-12-25: "because of the colour on links in the
-  //: graph now, I cant tell if links do or dont have a reason"). Weight alone said it (`GC_EDGE_REASONED`), and a line
-  //: between two categories is thinned and one the app is unsure of thinner still, so a reasoned bridge drew finer
-  //: than a plain link. The mark is the ink on every line, whatever its colour or weight, and dots are round, so it
-  //: is not a note. A line too short on screen to carry it goes without.
-  const GC_REASON_PX = 4.5;
+  //: **A dot on a line says it has a reason, on the links of the note pointed at** (the owner, 2026-12-25: "I cant tell
+  //: if links do or dont have a reason"; then 2026-12-26, of a diamond on every such line: "they look wierd and out of
+  //: place"). Most links have one, so a mark on each covered the map; at rest the heavier line says it. A line too
+  //: short on screen to carry the dot goes without.
+  const GC_REASON_PX = 3;
   const GC_REASON_LINE_PX = 34;
 
   //: The middle of the line as it is drawn: the bow's own middle, or a computed layout's path measured once.
@@ -431,11 +430,8 @@
       const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
       const r = GC_REASON_PX / k;
       const path = levels.get(level);
-      path.moveTo(x, y - r);
-      path.lineTo(x + r, y);
-      path.lineTo(x, y + r);
-      path.lineTo(x - r, y);
-      path.closePath();
+      path.moveTo(x + r, y);
+      path.arc(x, y, r, 0, 2 * Math.PI);
     }
     ctx.setLineDash([]);
     ctx.lineWidth = 2 / k;
@@ -501,7 +497,7 @@
       const level = Math.round(gcSmooth(lit) * 10);
       if (edge._styleEpoch !== s.epoch) gcEdgeLook(edge, a, b, simLo, simHi, s.epoch);
       const similar = edge._similar;
-      reasoned.push(edge, level);
+      if (over ? !s.searchOver : hl.hovering && byHover) reasoned.push(edge, level);
       //: **A line between clusters is quiet until asked about** (INBOX 693,
       //: the owner: cross-cluster links "thin and muted (only highlighted on
       //: hover)"). The clusters are what the map says; the lines between them

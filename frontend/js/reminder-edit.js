@@ -1,8 +1,7 @@
 //: The reminder edit form, split out of shell-reminders.js (the boot-script
 //: gzip budget): only the one row being edited needs it. `reminderItem`
 //: loads this file with `lazyScript` and swaps the form in; the Save and
-//: Cancel handlers use the always-loaded `editingReminderId`, `reminderPutUndoably`
-//: and `loadReminders`.
+//: Cancel handlers use the always-loaded `editingReminderId` and `loadReminders`.
 
 // A <select> from [value, label] pairs, with one option preselected.
 (() => {
@@ -667,5 +666,20 @@
       offerUndo("Imported reminders", message, each((id) => `/reminders/${id}`, "DELETE"), each((id) => `/reminders/${id}/restore`, "POST"));
     });
   });
+  //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
+  //: and edit join delete, snooze and clear on the app's one stack. A PUT's
+  //: inverse is the PUT of the fields it changed, as they were.
+  async function reminderPutUndoably(id, label, before, after, message = "") {
+    const put = (body) => async () => {
+      await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
+      await loadReminders();
+    };
+    await put(after)();
+    //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
+    if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
+    return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
+  }
+  window.reminderPutUndoably = reminderPutUndoably;
+
   setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

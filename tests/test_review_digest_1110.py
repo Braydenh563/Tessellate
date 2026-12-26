@@ -80,8 +80,9 @@ def test_the_week_is_a_summary_not_a_log(book):
     for log_line in ("set the reminder", "made the note", "From your notes, no AI"):
         assert log_line not in said
     #: Reminders made are a count; only overdue and next are named.
-    #: None of the four was made since Monday (L-chat-484, the calendar week); the one done today counts.
-    assert "Reminders: 1 done." in said
+    #: None of the four was made since Monday (L-chat-484, the calendar week), and the one done today
+    #: was named in the first line, so its count is not said as well (owner, 2026-12-26: "this looks messy").
+    assert "Reminders:" not in said
     assert "Overdue: Renew passport (due 3 November)." in said
     assert "Next: Pay phone bill (due today); Take bins out (due today); Dentist check-up (due tomorrow)." in said
 
@@ -136,7 +137,7 @@ def test_the_day_phrases_reach_the_review_in_ask_and_chat(book, client, phrase, 
 
 def test_the_digest_with_no_model_is_the_review(book, client):
     said = client.post("/insights/digest").json()["digest"]
-    assert said == review_digest.week(book, NOW)
+    assert said == review_digest.week(book, NOW, headed=True)
     assert "From your notes, no AI" not in said
 
 
@@ -148,3 +149,41 @@ def test_the_digest_with_a_model_gets_the_reminders_in_its_prompt(book, ai_clien
 
 def test_activity_week_is_gone():
     assert not hasattr(activity, "week")
+
+
+def test_a_small_week_says_each_thing_once(client, session, monkeypatch):
+    """The owner's card, 2026-12-26: one note named three times, the ticked reminder named and counted,
+    "This week" under a "This week" heading, "at at" where a time had stood, and a span of one day."""
+    pin_clock(monkeypatch, NOW)
+    entry = manager.create_entry(session, "I still need to buy Gene and Jayden a christmas present", "Shopping")
+    entry.created_at = entry.updated_at = dt.datetime(2026, 11, 9, 10)
+    session.add(Reminder(text="I'm going to go and play golf at at Boomerang Hills", due_at=dt.datetime(2026, 11, 9, 17),
+                         done=True, done_at=dt.datetime(2026, 11, 9, 18), created_at=dt.datetime(2026, 11, 9, 8)))
+    session.commit()
+    said = review_digest.week(session, NOW, headed=True)
+    assert said.startswith("You still need to buy Gene and Jayden a christmas present"), said
+    assert said.count("I still need to buy") == 1 and "What stands out" not in said
+    assert "You ticked off “I'm going to go and play golf at Boomerang Hills”." in said
+    assert "You wrote one note this week, on yesterday" not in said and "You wrote one note this week, yesterday." in said
+    assert "It is not linked to anything yet." in said
+    assert "Reminders: 1 made." in said
+
+
+def test_a_job_ticked_off_is_not_still_to_do(client, session, monkeypatch):
+    """The owner, 2026-12-26: "I already ticked buying gene and jayden a present", under a digest that said
+    "you still need to buy Gene and Jayden a christmas present"."""
+    from tessellate.ai import promises
+    from tessellate.core import clock
+
+    pin_clock(monkeypatch, NOW)
+    entry = manager.create_entry(session, "I still need to buy Gene and Jayden a christmas present", "Shopping")
+    entry.created_at = entry.updated_at = dt.datetime(2026, 11, 9, 10)
+    session.commit()
+    assert "till need to buy" in review_digest.week(session, NOW, headed=True)
+    monkeypatch.setattr(clock, "utc", lambda: dt.datetime(2026, 11, 10, 7))
+    promises.set_state(session, promises.ledger(session).promises[0], "done")
+    session.commit()
+    said = review_digest.week(session, NOW, headed=True)
+    assert "till need to" not in said and "What stands out" not in said, said
+    assert said.startswith("You ticked off “Buy Gene and Jayden a christmas present”."), said
+    assert "since been done" in review_digest.reminder_note(session, NOW)

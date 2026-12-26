@@ -3186,9 +3186,12 @@ body.notebook-locked #toast-box {
     pointer-events: auto;
   }
 }
-/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+/* Hover or Alt reads it again (L-general-1767). Clicks pass through its words, but a button that is drawn works. */
 #toast-box.is-yielding.is-peek > .toast.toast {
   opacity: 1;
+}
+#toast-box.is-yielding.is-peek > .toast button {
+  pointer-events: auto;
 }
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */

@@ -31,8 +31,6 @@ def test_sizing_waits_for_a_visible_grid():
 
 
 def test_the_digest_widget_is_drawn_only_when_its_day_lines_are():
-    text = frontend_text("dashboard.js")
-    start = text.index("async function renderDigestWidget(")
-    body = text[start : text.index("\n}\n", start)]
-    assert "const dayDrawn = renderDayDigest(dayBox);" in body
+    body = _fn(frontend_text("js/dash-day.js"), "renderDigestWidget")
+    assert "const dayDrawn = renderDayDigest(dayBox, quietBox);" in body
     assert body.rstrip().endswith("await dayDrawn;"), "resolving early left a short card that grew a fetch later"

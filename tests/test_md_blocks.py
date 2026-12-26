@@ -134,7 +134,7 @@ def result() -> dict:
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
-    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + DRIVER
+    source = region(APP_JS, "MD-BLOCKS") + "\n" + region(EDITOR_JS, "EDITOR-BLOCKS") + "\n" + region(EDITOR_JS.with_name("editor.js"), "EDITOR-RANK") + "\n" + DRIVER
     proc = subprocess.run([node, "-e", source], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
     return json.loads(proc.stdout)
