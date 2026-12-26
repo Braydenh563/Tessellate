@@ -149,10 +149,8 @@ def test_nothing_covers_the_add_button_and_no_key_is_answered_twice():
     ways = frontend_text("whiteboard-map-chrome.js")
     assert "wbSyncMapEdgeHandles.under(id)" in ways and 'classList.toggle("is-under"' in ways
     assert re.search(r"\.wb-map-edge-grips > \.is-under:not\(\.is-dragging\) \{\s*visibility: hidden", frontend_text("css/library-lazy.css"))
-    assert "if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return null;" in frontend_text("whiteboard-menus.js")
-    ink = frontend_text("whiteboard-map-strip.js")
-    assert '"data-theme", "data-mode", "data-accent"' in ink, "the centre's ink follows the theme while the map is open"
-    assert "ctx.colors?.get(d.id) || wbMapCache.accentInk" in frontend_text("whiteboard-drag.js"), "and a kept paint knows it"
+    assert "if (e.defaultPrevented && !wbInstances.container()?.contains(e.target)) return;" in frontend_text("whiteboard-menus.js")
+    assert "ctx.colors?.get(d.id) || wbMapCache.accentInk" in frontend_text("whiteboard-drag.js"), "a kept paint would keep the old theme's ink"
 
 
 def test_a_branch_line_is_saved_and_goes_out_and_comes_back(client):

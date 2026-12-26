@@ -598,8 +598,6 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
   el.toggleAttribute("data-wb-zoom-far", Number(inv) > 2);
   //: The clone arrows stand a fixed number of screen pixels off their sides.
   wbLayoutCloneGrips();
-  const held = window.wbIsMap?.() ? wbSelectedMapNode() : null;
-  if (held) requestAnimationFrame(() => wbSyncMapEdgeHandles.under(held.id));
   window.wbPaintCommentMarks?.zoomed?.();
   const supported =
     typeof CSSStyleSheet !== "undefined"
@@ -614,6 +612,9 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, wbInvZoomSheet];
   }
   wbInvZoomSheet.replaceSync(wbInvZoomRules());
+  //: Which grips the selected topic's buttons lie over changes with the zoom.
+  const held = window.wbIsMap?.() ? wbSelectedMapNode() : null;
+  if (held) wbSyncMapEdgeHandles.under(held.id);
 }
 
 //: The page board's rule, then one per embed, scoped to its box: `:is()` takes

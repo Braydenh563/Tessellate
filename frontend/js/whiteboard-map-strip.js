@@ -591,13 +591,6 @@
   function wbWireMapChoices() {
     wbWireMapIconMore();
     wbMapLines.wire();
-    //: **The centre's ink follows a change of theme or accent at once** (L-mindmap-8500): it was written when the map was
-    //: drawn, so white stayed on the dark theme's pale accent (2.4 to 1) until something else redrew the map.
-    new MutationObserver(() => {
-      if (!wbIsMap()) return;
-      const was = wbMapCache.accentInk;
-      if (wbMapAccentInk() !== was) renderWhiteboardNow();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-mode", "data-accent", "style"] });
     for (const select of document.querySelectorAll("#wb-map-strip select")) {
       if (select.id === "wb-map-text-size") wbMapSizeStepper(select);
       else wbMapPickRow(select);
