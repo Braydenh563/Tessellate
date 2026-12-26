@@ -1,4 +1,6 @@
-"""Share a look as one line of text (L-ui-modernisation-8501).
+"""Source text: the shipped block is lifted out and run in node, since the page needs a browser.
+
+Share a look as one line of text (L-ui-modernisation-8501).
 
 The shipped LOOK FILE block, run under node: every theme and 200 random looks come back whole, and a hostile
 line is proved as a hostile file is."""
@@ -6,8 +8,11 @@ line is proved as a hostile file is."""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 from tests.test_look_share_1108 import SETTINGS, _block, _run
+
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_every_theme_and_random_looks_round_trip():
@@ -45,7 +50,8 @@ def test_every_theme_and_random_looks_round_trip():
 
 
 def test_every_theme_round_trips():
-    body = _block(SETTINGS, "const THEME_PRESETS = {", "\n};").replace("const THEME_PRESETS", "const REAL")
+    boot = _block((ROOT / "frontend/js/theme-boot.js").read_text(encoding="utf-8"), "const LOOK = {", "\n};")
+    body = boot + _block(SETTINGS, "const THEME_PRESETS = {", "\n};").replace("const THEME_PRESETS", "const REAL")
     bad = _run(
         body + """
         const L = settingsLook.lookText;

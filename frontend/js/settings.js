@@ -944,55 +944,31 @@ const THEME_PRESETS = {
     label: "Rosewood",
     values: { palette: "rosewood", font: "serif", glass: "on", radius: "16" },
   },
-  //: The six flat ones: each a ground of its own, one accent, and the shape that goes with it.
+  //: The twelve flat ones; what each sets is in theme-boot.js, which paints it first.
   fjord: {
-    label: "Fjord",
-    values: { palette: "fjord", glass: "off", radius: "10" },
-  },
+    label: "Fjord", values: LOOK.themes.fjord },
   moss: {
-    label: "Moss Garden",
-    values: { palette: "moss", font: "literata", glass: "off", radius: "6", density: "spacious" },
-  },
+    label: "Moss Garden", values: LOOK.themes.moss },
   pine: {
-    label: "Pine Forest",
-    values: { palette: "pine", glass: "on", radius: "16" },
-  },
+    label: "Pine Forest", values: LOOK.themes.pine },
   dusk: {
-    label: "Dusk",
-    values: { palette: "dusk", glass: "on", radius: "14" },
-  },
+    label: "Dusk", values: LOOK.themes.dusk },
   cocoa: {
-    label: "Cocoa",
-    values: { palette: "cocoa", font: "serif", glass: "off", radius: "12" },
-  },
+    label: "Cocoa", values: LOOK.themes.cocoa },
   onyx: {
-    label: "Onyx",
-    values: { palette: "onyx", glass: "off", radius: "3" },
-  },
+    label: "Onyx", values: LOOK.themes.onyx },
   blossom: {
-    label: "Blossom",
-    values: { palette: "blossom", glass: "on", radius: "18", density: "spacious" },
-  },
+    label: "Blossom", values: LOOK.themes.blossom },
   heather: {
-    label: "Heather",
-    values: { palette: "heather", font: "literata", glass: "off", radius: "8" },
-  },
+    label: "Heather", values: LOOK.themes.heather },
   clay: {
-    label: "Clay",
-    values: { palette: "clay", font: "serif", glass: "off", radius: "5", density: "spacious" },
-  },
+    label: "Clay", values: LOOK.themes.clay },
   newsprint: {
-    label: "Newsprint",
-    values: { palette: "newsprint", font: "serif", glass: "off", radius: "0", density: "compact" },
-  },
+    label: "Newsprint", values: LOOK.themes.newsprint },
   seaglass: {
-    label: "Seaglass",
-    values: { palette: "seaglass", font: "readable", glass: "on", radius: "20" },
-  },
+    label: "Seaglass", values: LOOK.themes.seaglass },
   aurora: {
-    label: "Aurora",
-    values: { palette: "aurora", font: "lexend", glass: "on", radius: "12" },
-  },
+    label: "Aurora", values: LOOK.themes.aurora },
 };
 
 //: A theme under the pointer in Settings (settings-controls.js previewTheme):

@@ -1,4 +1,6 @@
-"""`wire(id)` in the settings controls is a listener stub, not the element (settings-controls.js).
+"""Source text: the wiring from each field to the picker shows only in a browser (ui-sweeps/colourpicks.js drives it); the arithmetic runs in node.
+
+`wire(id)` in the settings controls is a listener stub, not the element (settings-controls.js).
 
 Held in a variable and given `.value` or a property, it reads `undefined` and the property never reaches the input:
 custom accent and page background saved nothing (and "undefined") that way. Behaviour: ui-sweeps/colourpicks.js.
