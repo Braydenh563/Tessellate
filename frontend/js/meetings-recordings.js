@@ -67,8 +67,6 @@
     if (rows.some((row) => row.transcribed)) extraNoticeMount($("xn-speakers"), "speakers");
     if (!q) recordingsTotal = rows.length;
     nounCount.dock?.("library-recordings", rows.length, "recording", undefined, Math.max(recordingsTotal, rows.length));
-    //: With none, the empty state's Open recorder is the one button (as on Documents and Images).
-    if (!q) $("recordings-record")?.classList.toggle("hidden", !rows.length);
     const was = document.activeElement;
     const refocus = recordingsFocus && (was === document.body || list.contains(was) || was?.closest(".toast")); // a toast's Undo goes with its toast
     clearSkeletons(list);
@@ -171,7 +169,7 @@
     actions.className = "row empty-actions";
     const record = document.createElement("button");
     record.type = "button";
-    record.className = "small"; // the header's own steps aside while there is nothing
+    record.className = "ghost small";
     const mic = document.createElement("i");
     mic.className = "ph ph-microphone ph-lead";
     mic.setAttribute("aria-hidden", "true");

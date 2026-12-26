@@ -587,25 +587,9 @@ body.scroll-top-visible .library-view-section {
   align-content: start;
 }
 
-/* With nothing in it, its empty state sits in the middle of that room. */
-:is(.library-view-section, #wb-boards-landing) > section.card:has(> .empty-state:not(.hidden), .recordings-empty, .contacts-empty) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch; /* Files starts its columns at the top: its bar stopped at 970 of 1424px here */
-
-  & > .empty-state,
-  & .recordings-empty,
-  & .contacts-empty {
-    margin-block: auto;
-  }
-
-  /* These two draw theirs as the list's one row. */
-  & > .beside-list:has(> :is(.contacts-list, .recordings-list)),
-  & > .beside-list > :is(.contacts-list, .recordings-list) {
-    display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-  }
+/* Nothing to find, sort or filter yet (`nounCount.dock`). */
+.dock .dock-group[inert] {
+  opacity: 0.45;
 }
 
 /* AI skills overrides the rule above rather than using it: reported "the ai

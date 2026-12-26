@@ -200,8 +200,6 @@ renderLibrary.empty = (items, query) => {
       createBtn.replaceChildren(...[...dockCreate.childNodes].map((n) => n.cloneNode(true)));
       createBtn.title = dockCreate.title;
     }
-    //: One Create at a time (unslop 1103, 18): the empty state's is the action while there is nothing, so the dock's steps aside, as Documents' does.
-    dockCreate?.classList.toggle("hidden", offerCreate && Boolean(dockCreate));
   }
   const bin = libraryKind === "archived" && !query;
   const fresh = !items.length && !query && !madeAnything && !bin;

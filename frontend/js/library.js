@@ -274,7 +274,6 @@ function filterLibraryImagesGallery() {
   const filterMenu = $("library-media-filter-menu");
   const filters = libraryFilter.sync(filterMenu);
   //: The empty state's Upload is the action while there is nothing (unslop 1103, 18); the dock's steps aside.
-  $("library-images-upload")?.classList.toggle("hidden", !ofKind.length);
   const matched = query
     ? filtered.filter((i) => [pictureName(i), i.original_name, i.caption, i.ocr_text, i.vision_ocr_text].some((words) => (words || "").toLowerCase().includes(query)) || filedLine.filter.has(i, query))
     : filtered;

@@ -83,6 +83,12 @@
 nounCount.dock = function (dock, n, one, many = `${one}s`, of = n) {
   const title = document.querySelector(`.dock[data-dock-name="${dock}"] .dock-identity h2`);
   if (!title) return;
+  //: With nothing in the view, search, sort and filter have nothing to act on: they keep their place, dimmed. A control already holding
+  //: a value stays live, so it can be taken off; All stays live, since its Show binned finds what is not counted.
+  const bar = title.closest(".dock");
+  const asked = [...bar.querySelectorAll('.dock-find :is(input[type="search"], select)')].some((el) => !["", "all"].includes(el.value));
+  const idle = !of && dock !== "library" && !asked;
+  for (const group of bar.querySelectorAll(".dock-find, .dock-arrange")) group.inert = idle;
   title.textContent = n < of ? `${n} of ${nounCount(of, one, many)}` : n ? nounCount(n, one, many) : many[0].toUpperCase() + many.slice(1);
   if (n < of) announce(title.textContent, { settle: 600, once: true });
 };

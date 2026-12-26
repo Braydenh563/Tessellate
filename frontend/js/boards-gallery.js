@@ -217,7 +217,6 @@
       return;
     }
     surfaceRecovered(empty);
-    boardsNewShown(boards.length > 0);
     const counts = drawLibraryBoardsGallery.counts(boards);
     renderBoardTypeFilter(counts);
     //: The picker's static "Default board" row is not a board while the gallery
@@ -410,11 +409,6 @@
     wbFmtState.look.setLook(board.id, true);
     openWhiteboardBoard(board.id);
   });
-  //: With none, the empty state's two buttons are the way in (as on Documents and Images).
-  function boardsNewShown(shown) {
-    $("wb-boards-new")?.closest(".split-button")?.classList.toggle("hidden", !shown);
-  }
-
   //: The boards counted per type, with the just-made empty one added back; split from `drawLibraryBoardsGallery`.
   //: The gallery goes away with the open: the focus moves to the board, not to the body (L-whiteboard-100).
   drawLibraryBoardsGallery.open = async function (board) {
