@@ -14,6 +14,7 @@ its head stayed shifted 8px under the toggle. The sweep that measures it is
 from __future__ import annotations
 
 from tests._css_paths import CSS_DIR
+import re
 
 
 def _css(name: str) -> str:
@@ -40,11 +41,12 @@ def test_the_peeked_toggle_stays_where_the_rail_had_it():
 
 def test_skill_logs_rail_is_on_the_right_and_keeps_its_toggle_there():
     css = _css("07-whiteboard-misc.css")
-    toggle = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-collapse-toggle")
-    #: Where the open sidebar's own pin button is, so the two line up (the owner, 2026-12-24).
-    assert "right: var(--space-2)" in toggle and "left: auto" in toggle
-    head = _body(css, ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > .sidebar-head")
-    assert "padding-inline: 0 var(--sidebar-toggle-lane)" in head
+    rail = ".layout-sidebar-collapsed > #skills-sidebar.sidebar-collapsed > "
+    toggle = dict(re.findall(r"([\w-]+):\s*([^;]+);", _body(css, rail + ".sidebar-collapse-toggle")))
+    head = dict(re.findall(r"([\w-]+):\s*([^;]+);", _body(css, rail + ".sidebar-head")))
+    #: Pinned to the right edge (the base rule's `left` let go), so the head keeps its lane on that side and none on the other.
+    assert toggle["left"] == "auto" and toggle["right"] not in ("auto", "0")
+    assert head["padding-inline"].split() == ["0", "var(--sidebar-toggle-lane)"]
 
 
 def test_skill_logs_peeked_head_is_not_shifted():

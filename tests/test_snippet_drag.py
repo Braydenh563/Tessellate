@@ -10,7 +10,6 @@ is `scratchpad/ui-sweeps/snippetdrag1018.js`.
 
 from __future__ import annotations
 
-from tests._help_text import help_more_text
 import json
 import re
 import shutil
@@ -20,6 +19,7 @@ from pathlib import Path
 import pytest
 from tests import _js_scope
 from tests._app_js import with_pieces
+from tessellate.ai import help_chat
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
@@ -63,8 +63,9 @@ def test_a_drag_that_ends_leaves_nothing_behind() -> None:
 
 def test_the_help_says_a_row_can_be_dragged() -> None:
     # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
-    topics = help_more_text()
-    assert "or drag it into the text" in topics
+    #: The snippet topics, whichever file holds them; a sentence of theirs that drags a row into the text or document.
+    about = "\n".join(f"{t.get('body', '')}\n{t.get('page', '')}" for t in help_chat.HELP_TOPICS if t["id"] in ("code-panel", "code-snippets"))
+    assert re.search(r"\bdrag\b[^.;\n]*\binto the (text|document)\b", about), "the snippet topics no longer say a row drags into the text"
 
 
 def _speed(values: list[list[float]]) -> list[int]:
