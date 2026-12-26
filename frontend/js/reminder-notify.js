@@ -126,7 +126,7 @@
     const late = new Promise((done) => setTimeout(() => done(null), wait));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
     const [about, open, who] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`), inTime(`/reminders/${id}/brief/contacts`)]);
-    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [], contacts: who?.contacts || [] };
+    const brief = { names: [about?.names, open?.names, who?.contacts?.map((one) => one.name)].find((names) => names?.length) || [], notes: about?.notes || [], promises: open?.promises || [], contacts: who?.contacts || [] };
     return brief.notes.length || brief.promises.length || brief.contacts.length ? brief : null;
   }
 

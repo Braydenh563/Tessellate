@@ -148,7 +148,7 @@ def test_a_point_of_your_own_is_kept_in_a_note_and_taken_off_again(client):
     who = _contact(client)
     first = _post(client, f"/contacts/{who}/raise", {"text": "The spring dates"})
     again = _post(client, f"/contacts/{who}/raise", {"text": "Who has the key?"})
-    assert first["entry_id"] == again["entry_id"] and first["created"] and not again["created"]
+    assert first["entry_id"] == again["entry_id"] and first["added"] and again["added"]
     assert _raised(client, who) == ["The spring dates", "Who has the key?"]
     for text in ("Who has the key?", "The spring dates"):
         gone = client.request("DELETE", f"/contacts/{who}/raise", json={"text": text, "entry_id": first["entry_id"]})
@@ -254,3 +254,171 @@ def test_an_action_item_with_their_name_is_said_once_with_its_day_and_done_ticks
     _post(client, f"/promises/{row['id']}", {"state": "open"})
     kept = client.get(f"/entries/{note}").json()["content"]
     assert "- [ ] Send the plan" in kept
+
+
+# ---- a point is kept, seen and taken off by whose it is, not by how it is spelled ---------------------------------
+
+
+def _raise(client, contact_id, text):
+    return _post(client, f"/contacts/{contact_id}/raise", {"text": text})
+
+
+def _take_off(client, contact_id, point, text=None):
+    return client.request("DELETE", f"/contacts/{contact_id}/raise", json={"text": text or point["text"], "entry_id": point["entry_id"]})
+
+
+def test_every_new_point_says_it_was_added_and_one_there_already_is_not_written_twice(client):
+    who = _contact(client)
+    assert [_raise(client, who, text)["added"] for text in ("The spring dates", "Who has the key?", "the spring dates!")] == [True, True, False]
+    assert _raised(client, who) == ["The spring dates", "Who has the key?"]
+
+
+def test_a_point_that_was_on_an_agenda_can_be_raised_again(client):
+    who = _contact(client)
+    _raise(client, who, "The spring dates")
+    _meeting(client, "2026-12-14T18:00", agenda=["The spring dates"])
+    assert _raised(client, who) == []
+    assert _raise(client, who, "The spring dates")["added"]
+    assert _raised(client, who) == ["The spring dates"]
+
+
+def test_two_people_of_one_name_each_keep_their_own_points(client):
+    one, two = _contact(client, "Sam Lee"), _contact(client, "Sam Lee")
+    first, second = _raise(client, one, "The spring dates"), _raise(client, two, "Who has the key?")
+    assert first["entry_id"] != second["entry_id"]
+    assert _raise(client, one, "The invoice")["entry_id"] == first["entry_id"]
+    assert (_raised(client, one), _raised(client, two)) == (["The spring dates", "The invoice"], ["Who has the key?"])
+    assert _take_off(client, two, second).status_code == 200
+    assert (_raised(client, one), _raised(client, two)) == (["The spring dates", "The invoice"], [])
+
+
+def test_a_renamed_contact_keeps_their_points_and_the_note_takes_the_new_name(client):
+    other, who = _contact(client, "Sam Lee"), _contact(client, "Sam Lee")
+    kept = _raise(client, who, "The spring dates")
+    client.patch(f"/contacts/{who}", json={"name": "Robin Vale"})
+    assert (_raised(client, who), _raised(client, other)) == (["The spring dates"], [])
+    more = _raise(client, who, "Who has the key?")
+    assert more["entry_id"] == kept["entry_id"] and more["title"] == "To raise with Robin Vale"
+    assert "# To raise with Robin Vale" in client.get(f"/entries/{kept['entry_id']}").json()["content"]
+    assert _take_off(client, who, kept).status_code == 200
+
+
+def test_a_joined_contacts_points_come_with_them(client):
+    keep, gone = _contact(client, "Sam Lee"), _contact(client, "Sam Leigh")
+    kept = _raise(client, gone, "The spring dates")
+    _post(client, f"/contacts/{keep}/join", {"other_id": gone})
+    assert _raised(client, keep) == ["The spring dates"]
+    assert _take_off(client, keep, kept).status_code == 200
+    assert _raised(client, keep) == []
+
+
+@pytest.mark.parametrize("text", ["Read [the plan](https://example.com/plan) with them", "Whether " + "the long story of the boat " * 14 + "is true", "Say **thanks** @Beatriz"])
+def test_a_point_is_taken_off_by_the_words_the_page_shows_and_comes_back_as_it_was(client, text):
+    who = _contact(client)
+    _raise(client, who, "The spring dates")
+    added = _raise(client, who, text.strip())
+    shown = _raised(client, who)[1]
+    gone = _take_off(client, who, added, shown)
+    assert gone.status_code == 200, gone.text
+    assert gone.json()["text"] == text.strip()
+    assert _raised(client, who) == ["The spring dates"]
+    _raise(client, who, "Who has the key?")
+    _post(client, f"/contacts/{who}/raise", {"text": gone.json()["text"], "line": gone.json()["line"]})
+    assert _raised(client, who) == ["The spring dates", shown, "Who has the key?"]
+
+
+def test_an_event_ticked_before_its_end_is_the_last_time(client):
+    who = _contact(client)
+    made = _post(client, "/reminders", {"text": "Coffee", "due_at": "2026-12-21T10:15:00Z", "end_at": "2026-12-21T11:15:00Z", "kind": "event", "people": [NAME]})
+    assert _brief(client, who)["next"]["text"] == "Coffee"
+    client.put(f"/reminders/{made['id']}", json={"done": True})
+    brief = _brief(client, who)
+    assert brief["next"] is None and brief["last"]["title"] == "Coffee"
+
+
+# ---- a first name two people have ------------------------------------------------------------------------------
+
+
+def _two_sams(client):
+    lee, price = _contact(client, "Sam Lee"), _contact(client, "Sam Price")
+    return lee, price
+
+
+def test_an_action_for_a_first_name_two_people_have_is_nobodys_until_the_full_name_says_so(client):
+    lee, price = _two_sams(client)
+    note = _meeting(client, "2026-12-14T18:00", attendees=["Sam Lee", "Sam Price"])
+    content = client.get(f"/entries/{note}").json()["content"]
+    client.put(f"/entries/{note}", json={"content": f"{content.rstrip()}\n\n- [ ] Send the deck @Sam\n- [ ] Book the hall @Sam Price\n"})
+    said = {who: [row["text"] for row in _brief(client, who)["owe"] + _brief(client, who)["owed"]] for who in (lee, price)}
+    assert not any("deck" in text for rows in said.values() for text in rows), said
+    assert not any("hall" in text for text in said[lee]) and any("hall" in text for text in said[price]), said
+
+
+@pytest.mark.parametrize(
+    "note, whose",
+    [
+        ("Lunch with Sam Lee and Sam Price. Ask Sam Price about the unpaid invoice.", "price"),
+        ("Lunch with Sam Lee and Sam Price. Ask Sam about the unpaid invoice.", ""),
+        ("# Questions for Sam\n\nSam Lee, Sam Price\n\n- The unpaid invoice", ""),
+        ("# Questions for Sam Price\n\nNot Sam Lee.\n\n- The unpaid invoice", "price"),
+    ],
+)
+def test_what_is_raised_with_a_first_name_two_people_have(client, note, whose):
+    lee, price = _two_sams(client)
+    _note(client, note)
+    raised = {"lee": _raised(client, lee), "price": _raised(client, price)}
+    assert {name for name, rows in raised.items() if rows} == ({whose} if whose else set()), raised
+
+
+def test_a_contact_with_one_name_is_who_that_name_says(client):
+    sam, lee = _contact(client, "Sam"), _contact(client, "Sam Lee")
+    _note(client, "Lunch with @Sam and Sam Lee. Ask Sam about the unpaid invoice.")
+    assert (_raised(client, sam), _raised(client, lee)) == (["Ask Sam about the unpaid invoice."], [])
+
+
+def test_a_first_name_before_a_strangers_surname_is_not_the_one_contact_of_that_name(client):
+    who = _contact(client, "Sam Lee")
+    _note(client, "Lunch with Sam Lee. Ask Sam Price about the unpaid invoice. Ask Sam I guess about the boat.")
+    assert _raised(client, who) == ["Ask Sam I guess about the boat."]
+
+
+# ---- a meeting that is on now ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("began, still", [("10:30", True), ("09:45", True), ("09:00", False)])
+def test_a_meeting_is_the_next_one_until_it_ends(client, began, still):
+    who = _contact(client)
+    note = _meeting(client, f"2026-12-21T{began}")
+    brief = _brief(client, who)
+    assert (brief["next"] or {}).get("id") == (note if still else None)
+    assert (brief["last"] or {}).get("id") == (None if still else note)
+    assert not still or brief["next"]["on"]
+
+
+def test_an_event_is_the_next_one_until_its_end(client):
+    who = _contact(client)
+    _post(client, "/reminders", {"text": "Away day", "due_at": "2026-12-21T08:00:00Z", "end_at": "2026-12-21T17:00:00Z", "kind": "event", "people": [NAME]})
+    brief = _brief(client, who)
+    assert brief["next"]["text"] == "Away day" and brief["next"]["on"] and brief["last"] is None
+
+
+# ---- a reminder says whose turn it is --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text, side",
+    [
+        (f"{NAME} to pay me back", "owed"),
+        ("Beatriz to send the deck", "owed"),
+        ("Get the drill back from Beatriz", "owed"),
+        ("Pay Beatriz back", "owe"),
+        ("Call Beatriz", "owe"),
+        ("Devon to send Beatriz the plans", ""),
+    ],
+)
+def test_a_reminder_is_owed_the_way_it_says(client, text, side):
+    who = _contact(client)
+    _contact(client, "Devon Ashby")
+    _post(client, "/reminders", {"text": text, "due_at": "2026-12-23T18:00:00Z", "people": [NAME]})
+    brief = _brief(client, who)
+    assert {name for name in ("owe", "owed") if text in [row["text"] for row in brief[name]]} == ({side} if side else set()), brief

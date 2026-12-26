@@ -67,7 +67,8 @@
     const { next, last, owe, owed, raise, lately } = page.brief;
     const brief = (words) => link(words, `Before you meet ${first(page)}`, () => openBrief(page.id));
     const parts = [];
-    if (next) parts.push(["You see ", first(page), " ", link(said(next), `Open “${next.text}”`, () => open(next)), "."]);
+    if (next?.on) parts.push(["You are seeing ", first(page), " now, since ", link(clock(moment(next)), `Open “${next.text}”`, () => open(next)), "."]);
+    else if (next) parts.push(["You see ", first(page), " ", link(said(next), `Open “${next.text}”`, () => open(next)), "."]);
     else if (last && last.kind !== "log") parts.push(["You last met ", link(said({ ...last, at: last.at.slice(0, 10), kind: "meeting" }), `Open “${last.title}”`, () => open(last)), "."]);
     if (owe.length && owed.length) parts.push(["You owe them ", brief(count(owe.length, "thing")), " and they owe you ", brief(COUNTS[owed.length] || String(owed.length)), "."]);
     else if (owe.length) parts.push(["You owe them ", brief(count(owe.length, "thing")), "."]);
@@ -165,7 +166,7 @@
       return row;
     });
     const hint = rows.length ? el("p", "muted", "The ticked ones become the agenda.") : null;
-    return part("Worth raising", ...(hint ? [hint] : []), ...rows, ...(page.is_private ? [] : [addPoint(page)]));
+    return part("Worth raising", ...(hint ? [hint] : []), ...rows, ...(page.brief.keeps ? [addPoint(page)] : []));
   }
 
   const point = (id, method, body) => apiJson(`/contacts/${id}/raise`, { method, body: JSON.stringify(body) });
@@ -181,17 +182,19 @@
       await refresh(page.id);
     };
     await add();
-    if (!made.created) return toast("It is on the list already.");
-    offerUndo("Added something to raise", `Kept in your note “To raise with ${page.name}”.`, drop, add);
+    if (!made.added) return toast("It is on the list already.");
+    offerUndo("Added something to raise", `Kept in your note “${made.title}”.`, drop, add);
   }
 
   async function dropPoint(page, { text, entry_id }) {
+    let line = null;
     const drop = async () => {
-      await point(page.id, "DELETE", { text, entry_id });
+      //: The line as it was written, its link too, and where: what Undo puts back.
+      ({ text, line } = await point(page.id, "DELETE", { text, entry_id }));
       await refresh(page.id);
     };
     const add = async () => {
-      ({ entry_id } = await point(page.id, "POST", { text }));
+      ({ entry_id } = await point(page.id, "POST", { text, line }));
       await refresh(page.id);
     };
     try {

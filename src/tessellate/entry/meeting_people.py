@@ -9,7 +9,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
+from functools import cached_property
 
 from sqlalchemy.orm import Session
 
@@ -23,6 +24,8 @@ from tessellate.repo import references
 MOST = 8
 #: A title that is only the word and its day ("Meeting 2026-10-07 14:00") names no series.
 _DATED = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?")
+#: How long a meeting or an event is that says no end of its own.
+USUAL = timedelta(hours=1)
 
 
 def title_of(content: str) -> str:
@@ -37,16 +40,23 @@ class Meeting:
     at: str
     attendees: tuple[str, ...]
     content: str
+    #: When Finish was pressed, None for one nobody has finished.
+    over: datetime | None = None
 
     @property
     def starts(self) -> datetime | None:
         return shape.starts(self.at)
 
-    @property
+    @cached_property
     def ends(self) -> datetime | None:
-        """When it is over for a list: its start, or the end of a day with no time."""
+        """When it is over: once it is finished, else after an hour or as long as its agenda says, or with the day
+        where it has no time."""
         start = self.starts
-        return start if start is None or ":" in self.at else datetime.combine(start.date(), time.max)
+        if start is None:
+            return None
+        planned = timedelta(minutes=sum(shape.read_point(row)["minutes"] or 0 for row in shape.section_items(self.content, shape.AGENDA))) if " min" in self.content else USUAL
+        usual = start + max(USUAL, planned) if ":" in self.at else datetime.combine(start.date(), time.max)
+        return min(self.over, usual) if self.over else usual
 
     @property
     def series(self) -> str:
@@ -57,10 +67,12 @@ class Meeting:
 
 def read(entry) -> Meeting:  # noqa: ANN001
     content = readable_content(entry)
-    meeting = Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
-    #: Held early, or on a day with no time: it is over once Finish says so, not when its date comes.
-    over = shape.finished_at(content)
-    return replace(meeting, at=over) if meeting.ends and over and shape.starts(over) < meeting.ends else meeting
+    finished = shape.finished_at(content)
+    over = shape.starts(finished) if finished else None
+    meeting = Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content, over)
+    #: Held early, or on a day with no time: it was held when Finish says so, not when its date comes.
+    early = over and meeting.starts and over < (meeting.starts if ":" in meeting.at else meeting.ends)
+    return replace(meeting, at=finished) if early else meeting
 
 
 def now() -> datetime:

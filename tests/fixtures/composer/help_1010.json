@@ -286,8 +286,8 @@
    "id": "help-31",
    "question": "how do I add an action item to a meeting",
    "topic": "meetings",
-   "sentence_id": "meetings#5",
-   "cue": "Write an action item",
+   "sentence_id": "meetings#9",
+   "cue": "In the notes, start a line with []",
    "controls": []
   },
   {

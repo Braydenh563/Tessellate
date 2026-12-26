@@ -55,7 +55,8 @@
     agenda: copy(data.agenda || []),
     notes: data.notes || "",
     decisions: copy(data.decision_rows || []),
-    actions: copy(data.actions || []),
+    //: The line as it was written, marks and links too: what an edit is written over. `what` is it as said.
+    actions: (data.actions || []).map((a) => ({ ...a, text: a.words })),
   });
 
   function session(id) {
