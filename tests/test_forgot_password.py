@@ -328,7 +328,9 @@ def test_the_open_status_says_nothing_about_the_notebook(client):
     #: `hello_here` (INBOX 1727, core/hellostore.py) is the same kind of fact.
     #: `restore_offer` (INBOX 1573) is null once a notebook has its account:
     #: it is offered only to a notebook with none, on this computer.
-    assert set(status) == {"setup_required", "auto_session", "reset_here", "pin_here", "hello_here", "restore_offer"}
+    #: `marked` says why this caller's own page counts as another device, "" when it does not.
+    assert set(status) == {"setup_required", "auto_session", "reset_here", "pin_here", "hello_here", "marked", "restore_offer"}
+    assert status["marked"] == ""
     assert status["restore_offer"] is None
 
 

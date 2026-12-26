@@ -838,3 +838,4 @@ async function batchDelete() {
     toast("Notes restored.");
   }, { also: GO_TO_BIN });
 }
+

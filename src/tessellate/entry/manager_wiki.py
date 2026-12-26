@@ -32,8 +32,21 @@ def wiki_link_targets(content: str) -> list[str]:
     return list(seen.values())
 
 
+#: The order the screen reads notes in (`GET /entries`, so `resolveWikiTarget`): pinned, then newest.
+SCREEN_ORDER = (Entry.pinned.desc(), Entry.created_at.desc(), Entry.id.desc())
+
+
+def screen_rank(entry: Entry, content: str | None) -> tuple:
+    """Which of two notes that only start with a name the screen opens: the greater. An opening line that starts
+    with the words as written beats one behind a heading marker, then `SCREEN_ORDER`."""
+    from tessellate.entry.properties import strip as strip_properties
+
+    plain = not strip_properties(content or "").lstrip().startswith("#")
+    return plain, bool(entry.pinned), entry.created_at, entry.id
+
+
 def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[Entry]:
-    """The imported notes whose file is called `wanted` (lower case), oldest first."""
+    """The imported notes whose file is called `wanted` (lower case), in `SCREEN_ORDER`."""
     #: **A vault's links name the file, not the first words.** An imported
     #: note carries the path it came from (`Entry.source_path`), and Obsidian
     #: writes `[[Roadmap]]` for `Projects/Roadmap.md`, so without this an
@@ -60,7 +73,7 @@ def vault_matches(session: Session, wanted: str, deleted: bool = False) -> list[
             Entry.is_private == False,  # noqa: E712
             or_(*vault_clauses),
         )
-        .order_by(Entry.id)
+        .order_by(*SCREEN_ORDER)
     ).all()
     return [
         entry for entry in found
@@ -84,9 +97,10 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
     """The note a [[name]] refers to, or None (`deleted`: the one in the bin).
 
     Matched against the start of the note, because a note has no title, its
-    opening words are what a person would call it. An exact opening beats a
-    partial one, and among equals the oldest wins so a link doesn't silently
-    change meaning when a newer note happens to start the same way.
+    opening words are what a person would call it. Read as the screen reads it
+    (`resolveWikiTarget`, notes-list.js), so a stored link and a click agree: an
+    exact opening beats a partial one, a board answers its exact name only, and
+    among equals the first in `SCREEN_ORDER` wins.
     """
     wanted = wiki_target(name).lower()
     if not wanted:
@@ -114,16 +128,22 @@ def find_by_wiki_name(session: Session, name: str, deleted: bool = False) -> Ent
                 Entry.content.ilike(f"---%{escaped}%", escape=LIKE_ESCAPE),
             ),
         )
-        .order_by(Entry.id)
+        .order_by(*SCREEN_ORDER)
     ).all()
     candidates = [e for e in candidates if wiki_opening(e.content).startswith(wanted)]
     if not candidates:
         return _note_of_heading(session, wanted, deleted)
-    for entry in candidates:
-        if wiki_opening(entry.content) == wanted:
-            return entry  # its name, exactly: the whole opening line
+    return _the_one_read(candidates, wanted)
+
+
+def _the_one_read(candidates: list[Entry], wanted: str) -> Entry | None:
+    """Of the notes and boards starting with `wanted`, in `SCREEN_ORDER`, the one a click opens."""
+    exact = [e for e in candidates if wiki_opening(e.content) == wanted]
+    if exact:  # its name, exactly: the whole opening line
+        return next((e for e in exact if e.is_board), exact[0])
     #: `[[@Ada]]` is a person (`entry/people.py`), never the note that only starts "@Ada rang".
-    return None if wanted.startswith("@") else candidates[0]
+    notes = [] if wanted.startswith("@") else [e for e in candidates if not e.is_board]
+    return max(notes, key=lambda e: screen_rank(e, e.content), default=None)
 
 
 

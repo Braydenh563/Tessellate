@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.attachments in app.js): what a click on an
+// Lazily loaded (LAZY_MODULES.attachments in lazy-entries.js): what a click on an
 // attachment card does. The card itself (`attachmentCard`, notes-list.js) is
 // drawn at boot because a note list needs it at once; everything behind its
 // button and its ⋯ menu waits for the first click, so it stays off the boot

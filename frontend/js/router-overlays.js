@@ -20,7 +20,10 @@ const routerBack = { swallow: 0, timer: 0, browse: null };
 //: The top overlay, closed the way its own Escape closes it. True when one was
 //: open. Topmost first: a sheet or a dialog sits over the palettes. Settings is
 //: not here: it has a history entry of its own, and Back already closes it.
+//: `.place` names the manual or Statistics when the history is on it: only what
+//: lies over it closes here, never it or what it was opened from.
 function routerCloseTopOverlay() {
+  const place = routerCloseTopOverlay.place;
   //: The screensaver lies over everything: Back ends it, as any key does, and what is under it stays.
   if (document.querySelector("body > .screensaver")) {
     screensaverDo("end");
@@ -52,8 +55,10 @@ function routerCloseTopOverlay() {
     "doc-ai-panel": "doc-ai-close",
     "features-overlay": "features-close",
   };
-  const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
-  if (sheets.length) {
+  //: The top sheet closed by its own X, if one is up.
+  const sheetClosed = () => {
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving):not(.hidden)");
+    if (!sheets.length) return false;
     //: A dialog the phone shows as a sheet (PHONE_SHEET_DIALOGS, the OCR reader) keeps its own X and has no `.sheet-close`: Back pressed nothing and kept the step (W12 at 390, 8 of 9).
     const top = sheets[sheets.length - 1];
     const own = document.getElementById(OVERLAY_CLOSE_BUTTONS[top.id]);
@@ -63,14 +68,15 @@ function routerCloseTopOverlay() {
     else top.querySelector("sheet-host:not([hidden])")?.close();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
-  }
+  };
+  if (sheetClosed()) return true;
   const dialog = document.querySelector("dialog[open]");
   if (dialog) {
     if (typeof dialog.requestClose === "function") dialog.requestClose();
     else dialog.close();
     return true;
   }
-  if (typeof manualOpen !== "undefined" && manualOpen.close) {
+  if (place !== "Manual" && typeof manualOpen !== "undefined" && manualOpen.close) {
     manualOpen.close();
     return true;
   }
@@ -80,7 +86,7 @@ function routerCloseTopOverlay() {
   }
   //: The graph's note panel is a sheet at a phone and floats on a desktop; Back left it open on the hidden map (L593).
   const popup = document.getElementById("graph-popup");
-  if (popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
+  if (!place && popup && popup.offsetParent !== null && !popup.classList.contains("hidden")) {
     call("closeGraphPopup");
     return true;
   }
@@ -125,10 +131,11 @@ function routerBackHook(event) {
     return true;
   }
   //: Settings has an entry of its own and is not in the closer table, so an overlay over it (a sheet, a dialog) takes this Back first and Settings stays (L-world-class-75: it used to close under the sheet).
-  //: The manual and Statistics have entries of their own, as Settings does.
-  if (!document.querySelector("body > .screensaver") && OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
+  //: The manual and Statistics have entries of their own, as Settings does; a question over one takes Back first (L-general-7350).
+  const place = OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab] ? tabHistory.stack[tabHistory.index].tab : null;
+  routerCloseTopOverlay.place = place;
   //: Ask's trail (ask-browser.js, L-chat-58): a step back off a thread or a note opened around.
-  if (routerBack.browse?.(event.state)) return true;
+  if (!place && routerBack.browse?.(event.state)) return true;
   const navId = event.state && event.state.navId;
   const to = navId ? tabHistory.stack.findIndex((entry) => entry.navId === navId) : -1;
   const delta = to - tabHistory.index;

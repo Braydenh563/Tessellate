@@ -181,5 +181,16 @@
     //: Thirty-five rows: typed to (row 1643, `listFilter`; the sets' names leave while it is, in the stylesheet).
     listFilter(list, { label: "Filter shortcuts", rows: ":scope > li[data-shortcut]" })?.refresh();
   }
+  function saveShortcutOverrides() {
+    // Only store what differs from the defaults, so improving a default later
+    // reaches everyone who never changed it.
+    const overrides = {};
+    for (const [id, def] of Object.entries(DEFAULT_SHORTCUTS)) {
+      if (shortcuts[id].keys !== def.keys) overrides[id] = shortcuts[id].keys;
+    }
+    prefs.set(SHORTCUT_STORE, JSON.stringify(overrides));
+    restampShortcutHints();
+  }
+
   Object.assign(window, { captureShortcutKey, renderShortcutList });
 })();

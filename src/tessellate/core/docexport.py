@@ -20,6 +20,8 @@ implementations of one rule honest.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import io
 import re
 import zipfile
@@ -106,16 +108,33 @@ def without_comments(text: str) -> str:
     return text
 
 
-def with_title(content: str, title: str) -> str:
-    """The first line is already the title as an H1 (the editor's habit), so
-    an export does not put a second one above it."""
+def heading_of(content: str) -> str | None:
+    """The words of the heading `content` opens on, or None."""
     opening = first_line.of(content)
     # String steps, not a regex: `(.*?)\s*#*\s*` over a line of spaces is
     # polynomial backtracking on user text (CodeQL, PR 204).
-    heading = opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+    return opening[1:].strip().rstrip("#").strip() if opening.startswith("#") and opening[1:2].isspace() else None
+
+
+def title_prefix(content: str, title: str) -> str:
+    """The heading an export puts above `content`: "" when its first line is already the title
+    as an H1 (the editor's habit), so there is never a second one."""
+    heading = heading_of(content)
     if heading is not None and heading.casefold() == title.strip().casefold():
-        return content.lstrip("\n")
-    return f"# {title}\n\n{content}"
+        return ""
+    return f"# {title}\n\n"
+
+
+def with_title(content: str, title: str) -> str:
+    """`content` under its title, as a download carries it."""
+    prefix = title_prefix(content, title)
+    return prefix + content if prefix else content.lstrip("\n")
+
+
+def bundle_markdown(source: str, title: str) -> str:
+    """The Markdown a bundle carries for a document (before its picture links move): what its import compares with."""
+    converted = citations_to_footnotes(comments_to_footnotes(source or ""))
+    return title_prefix(converted, title) + converted
 
 
 def markdown_download(content: str | None, title: str) -> str:
@@ -241,8 +260,11 @@ def to_plain_text(markdown: str) -> str:
 #: markdown file is the first thing a person sees when they open the zip, and
 #: a name that says what is in it without being clever about it.
 ASSET_DIR = "assets"
+#: The document as written, carried when the Markdown had to say it differently (footnotes).
+BUNDLE_SOURCE = f"{ASSET_DIR}/.document.md"
 
-_IMAGE_LINK = re.compile(r"(!?\[[^\]]*\]\()(/media/([A-Za-z0-9._-]+))(\))")
+#: The address may be followed by a quoted caption, which stays.
+_IMAGE_LINK = re.compile(r"(!?\[[^\]]*\]\()(/media/([A-Za-z0-9._-]+))((?:[ \t]+(?:\"[^\"\n]*\"|'[^'\n]*'))?\))")
 
 
 def rewrite_media_links(text: str, names: set[str]) -> str:
@@ -304,15 +326,24 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
         except (OSError, sealed_files.SealedError):
             continue
         carried.append(name)
-    body = with_title(citations_to_footnotes(comments_to_footnotes(text or "")), title)
-    body = rewrite_media_links(body, set(carried))
+    source = text or ""
+    converted = citations_to_footnotes(comments_to_footnotes(source))
+    prefix = title_prefix(converted, title)
+    body = prefix + rewrite_media_links(converted, set(carried))
+    #: What the import reads to take off only what was added here (`document_bundle`).
+    said = {"title": title, "added": len(prefix), "sha": hashlib.sha256(body.encode("utf-8")).hexdigest()}
     buffer = io.BytesIO()
     #: Deflate, and one archive written in memory: a document with its images
     #: is a handful of megabytes at the outside, and streaming a zip to disk
     #: first would need a temporary file whose cleanup is one more thing to get
     #: wrong on a crash.
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.comment = json.dumps(said).encode("utf-8")
         archive.writestr(f"{_stem(title)}.md", body)
+        #: The document as written, whenever the Markdown alone cannot say it: footnotes, a heading of its own that is
+        #: the title, leading blank lines. A re-zipped export loses the comment above, and this is what is left.
+        if converted != source or not prefix or source.startswith("\n"):
+            archive.writestr(BUNDLE_SOURCE, rewrite_media_links(source, set(carried)))
         for name, data in files:
             archive.writestr(f"{ASSET_DIR}/{name}", data)
     return buffer.getvalue(), carried

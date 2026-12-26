@@ -1,4 +1,6 @@
-"""Renaming a file from the Library, for both kinds of row.
+"""Source text: the frontend's half of a route's shape has no server behaviour to assert.
+
+Renaming a file from the Library, for both kinds of row.
 
 Reported: *"i cant rename or delete files via a kebab button in the files
 subtab."* The kebab was there and Delete worked; Rename was withheld from
@@ -14,6 +16,8 @@ answers with the upload.
 """
 
 from __future__ import annotations
+
+import tracemalloc
 
 import io
 
@@ -63,3 +67,43 @@ def test_an_empty_name_is_refused(ai_client, session):
 
 def test_renaming_a_file_that_is_not_there_is_a_404(ai_client):
     assert ai_client.put("/files/999999", json={"filename": "x.pdf"}).status_code == 404
+
+
+def test_the_same_file_twice_on_a_note_is_one_file(client):
+    """Dropped or picked again, a file already on the note is not a second copy of it; a changed one is."""
+    note = client.post("/entries", json={"content": "bed plan"}).json()["id"]
+
+    def put(body: bytes) -> list:
+        return client.post(f"/entries/{note}/files", files={"file": ("plan.txt", body, "text/plain")}).json()["attachments"]
+
+    assert len(put(b"beans")) == 1
+    assert len(put(b"beans")) == 1
+    assert len(put(b"peas!")) == 2
+
+
+def test_telling_two_big_files_apart_reads_a_piece_at_a_time(client, tmp_path):
+    """A 20 MB upload beside five copies of the same size was 200 MB of memory (L-general-8511)."""
+    from types import SimpleNamespace
+
+    from tessellate.api import routes_files
+    from tessellate.core import deps
+
+    uploads = deps.get_config().uploads_dir
+    uploads.mkdir(parents=True, exist_ok=True)
+    size = 20 * 1024 * 1024
+    held = []
+    for i in range(5):
+        (uploads / f"big{i}").write_bytes(bytes([65 + i]) + b"a" * (size - 1))
+        held.append(SimpleNamespace(filename="big.txt", size=size, stored_name=f"big{i}"))
+    new = tmp_path / "new"
+    new.write_bytes(b"z" + b"a" * (size - 1))
+    tracemalloc.start()
+    try:
+        assert not routes_files._already_attached(held, "big.txt", size, new)
+        new.write_bytes((uploads / "big4").read_bytes())
+        tracemalloc.reset_peak()
+        assert routes_files._already_attached(held, "big.txt", size, new)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < size + 8 * 1024 * 1024, peak  # the one `read_bytes` above is still held

@@ -39,7 +39,7 @@ def test_every_local_script_tag_is_under_js_or_vendor():
 
 
 def test_every_lazy_module_path_resolves():
-    source = APP_JS.read_text(encoding="utf-8")
+    source = (APP_JS.parent / "lazy-entries.js").read_text(encoding="utf-8")
     block = source.split("const LAZY_MODULES = {", 1)[1].split("\n};", 1)[0]
     paths = re.findall(r'"(/[^"]+\.js)"', block)
     assert len(paths) >= 10, "LAZY_MODULES was not found"

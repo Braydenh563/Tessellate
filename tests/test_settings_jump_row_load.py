@@ -26,8 +26,11 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
     bundles = {bundle: set(re.findall(r'"/js/([^"]+)"', row)) for bundle, row in rows}
     asks = {b: {n for n, text in source.items() if f'ensureModule("{b}")' in text} for b in bundles}
     early = []
+    listed: dict[str, list[str]] = {}
     for bundle, row in rows:
-        files = re.findall(r'"/js/([^"]+)"', row)
+        #: `...LAZY_MODULES.graph` loads that bundle's files first.
+        files = [f for base, own in re.findall(r'\.\.\.LAZY_MODULES\.(\w+)|"/js/([^"]+)"', row) for f in ([own] if own else listed.get(base, []))]
+        listed[bundle] = files
         for at, name in enumerate(files):
             for kit in set(_READ.findall(source.get(name, ""))):
                 made = makers.get(kit, set())
