@@ -42,6 +42,10 @@ below). Versioning is `0.x` while the app stabilises.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
   right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
+- A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
+- **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
+- A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
+- Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
@@ -68,6 +72,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Quit and Restart also stop the built-in model engine and the grammar checker; both went on running with nothing using them.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
 - Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
+- Desktop app: a reminder due as the app starts is announced at once. The first check always failed, and the next came half a minute later; the notebook is also no longer opened on the window's own thread.
+- Settings can now download the llama.cpp engine on Windows, macOS and Linux: each file's address, size and hash is pinned, and the Windows one was fetched, started and asked on a real runner.
+- A touch screen connected after the app opened, or a remote session's, now pinches the graph and drags on boards; only taps and scrolling worked.
+- Windows: a reminder's own notification with Done and Snooze now appears; Windows refused how its buttons were listened to, and nothing was shown.
+- A reminder notification the system refused to show is now named in the logs with the reason; it failed silently.
+- Windows: Done and Snooze on a reminder's notification still work from the notification centre after its banner has faded, for ten minutes; they did nothing once it had gone.
+- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
+- Windows Setup: Needle, the small model that runs the app's tools without Ollama, is a third unticked choice (about 36 MB, no Python needed).
+- Windows, from source: every line of the launcher's log says when it was written.
+- Model bench: a local engine's file sizes show again; the line that drew them called something that was gone.
 - Windows: a source install with the console hidden ("User view") never opened its window; `start.bat` started itself over and over. It opens now.
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one.
@@ -342,7 +356,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Find anything: a search held to a date that finds nothing says it is the date, and offers the same words at any date.
 - Reminders: a calendar app can follow a space's open reminders by a link (Settings, Other devices). Off until made, answered only while network access is on, no words of private notes, and stopped at once by New link or Turn off. A new password, Lock everywhere, a restore or making the space private ends it too.
 - Phones: each block of Settings that only the app's computer can use says so above it; Settings had lost the line since it loads when first opened.
-- Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
 - Desktop companion: it stretches, holds its lantern and knits starlight in about as many hours of a day as the table says, not in nearly every one.
 - Docker: the host's own browser now gets the controls kept for the computer the app runs on (offline lock, web search, restores, tool links, a PIN), only through the loopback-published port. Those that run a program or open a window stay off there, and one line says why. Publishing wider means removing `TESSELLATE_PUBLISHED_ON_LOOPBACK` (docs/DOCKER.md).
 - Docker: Make a link for another app (and its Undo) now works from the host's own browser.
