@@ -44,7 +44,7 @@
     if (how === "mermaid") return void (await copyText(source, "Mermaid source"));
     const svg = await svgOf(source);
     if (!svg) return;
-    if (!(await ensureModule("pictureFrame"))) return toast("The picture writer could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
+    if (!(await ensureModule("pictureFrame"))) return toast("The part that saves files could not be loaded.", true, { action: ["Try again", () => out(how, source, name, kind)] });
     const made = diagramModel.framed(svg, source, String(name || "").trim());
     const file = (extension) => saveFile.picture.name(name || made.own, extension, kind);
     if (how === "picture") return void (await copyPicture(made, file));
