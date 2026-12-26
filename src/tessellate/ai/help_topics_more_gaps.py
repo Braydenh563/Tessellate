@@ -324,6 +324,7 @@ GAPS_TOPICS.append({
         "- Chats, spaces, searches, templates and meaning-only finds are listed, not read; never the open chat.\n"
         "## In the answer\n- The answer reads them too, with a model or without, naming each by kind; its mark opens it.\n"
         "- An empty board or mind map is named as empty.\n"
+        "- List my gym stuff names notes, documents, boards, files and reminders.\n"
         "- A reminder, goal, document, board, file, picture, recording, bookmark or contact named is a link.\n"
         "- A reminder card shows when it is due, with Done and Tomorrow, also in Chat's Sources."
     ),

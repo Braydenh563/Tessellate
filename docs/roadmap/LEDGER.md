@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 43 | 2 | 1 | 15 | 45 |
+| chat | 0 | 42 | 3 | 1 | 15 | 45 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 100 | 1 | 0 | 18 | 101 |
-| all | 0 | 245 | 4 | 1 | 67 | 249 |
+| all | 0 | 244 | 5 | 1 | 67 | 249 |
 
 ## Dispatch
 
@@ -73,9 +73,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3664** `chat` open, S: Chat: the new chat page's starter cards wrap unevenly. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 155: three cards of unequal width wrap 2 and 1, then a lone "What can you change?" chip; frontend/js/chat.js:373
 - [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
-- [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only
+- [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only Not started (w-chat25back, context): old study_review.py, study_sets.py review_events and Guide topic apply from c62544198; old test tests/test_study_review_l828.py in that commit.
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
-- [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
+- [ ] **L-chat-3672** `chat` partly, M: Retest leftovers of the list asks. Done: list and "everything about" asks name documents, boards and reminders (tests/test_list_every_kind_3672.py); thanks in a persona and exam, golf date and tutorial leftovers no longer fail. Still failing: multiple choice and true or false quizzes from notes, with the chip row at 360 px (old L-chat-1700; "make it multiple choice" is not understood, composer_study_settings.py was never landed); no count cards under the per week, per tag and per category tables (old L-chat-1701, api/chat_layout.py). Not checked: model briefs setting the meaning reader (old 1704), chartHost in ask-compose.js (old 1702).
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.

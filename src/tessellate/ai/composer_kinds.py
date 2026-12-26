@@ -43,7 +43,7 @@ _NOUNS = (
 )
 _NOUN = {kind: re.compile(rf"\b(?:{words})\b", re.I) for kind, words, _ in _NOUNS}
 _SEARCHED = {kind: kinds for kind, _, kinds in _NOUNS}
-_WORD = {"code": "code file", "diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "note": "note", "graph_view": "graph view"}
+_WORD = {"code": "code file", "diagram": "diagram", "document": "document", "board": "board", "map": "mind map", "image": "image", "file": "file", "recording": "recording", "reminder": "reminder", "note": "note", "graph_view": "graph view"}
 
 _FIND = re.compile(
     r"^(?:(?:can|could|would) you |please |pls )*(?:find|search(?: for| through)?|look (?:for|up)|show me|where(?:'s| is| are)|"
@@ -84,7 +84,7 @@ def _wanted(said: str | None, found: str) -> bool:
 
 def _name(kind: str, ident: int, title: str) -> str:
     """The thing as a link the peek previews (lane P); a saved graph view has no address and stays bold."""
-    return activity._link("document" if kind in ("diagram", "code") else kind, ident, title)
+    return activity.thing_link("document" if kind in ("diagram", "code") else kind, ident, title)
 
 
 def _card(kind: str, ident: int, title: str) -> dict:
@@ -642,8 +642,9 @@ def random_asked(typed: str) -> bool:
 #: "what do I have about garden", "everything about garden": every kind that holds the words.
 _ABOUT = re.compile(
     r"^(?:(?:what|which things?|anything|what else) (?:do|did) i (?:have|got|keep|save|saved|make|made) (?:about|on)"
-    r"|(?:show me |find |list )?(?:everything|anything|all) (?:i have |i've got )?(?:about|on)) (?P<rest>.+)$", re.I)
-_ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording")
+    r"|(?:show me |find |list )?(?:everything|anything|all) (?:i have |i've got )?(?:about|on)"
+    r"|(?:list|show me) (?:all )?(?:of )?my(?= .+ (?:stuff|things)$)) (?P<rest>.+?)(?: (?:stuff|things))?$", re.I)
+_ABOUT_ORDER = ("note", "board", "map", "document", "code", "diagram", "image", "file", "recording", "reminder")
 _ABOUT_SHOWN = 4
 
 
@@ -697,7 +698,7 @@ def _all_hits(session: Session, query: str) -> list:
     from tessellate.search import engine
 
     try:
-        return [h for h in engine.search(session, query, limit=24, hybrid=False) if h.kind not in ("chat", "reminder", "bookmark")]
+        return [h for h in engine.search(session, query, limit=24, hybrid=False) if h.kind not in ("chat", "bookmark")]
     except Exception:  # noqa: BLE001  # the search's own failure leaves the question to the notes' readers
         log.debug("every-kind search failed", exc_info=True)
         return []
