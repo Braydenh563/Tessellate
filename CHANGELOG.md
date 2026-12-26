@@ -20,6 +20,34 @@ below). Versioning is `0.x` while the app stabilises.
 - **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
 
+- Chat with a model: a question about your own things ("how much did the plumber cost", "is Farah coming on Sunday") reads your notes and is never answered as general knowledge; a short follow-on ("and how much was that") keeps to the note before it.
+- Chat: a question that names a month finds the note that says it, whenever you wrote it; "can you remind me how much..." answers instead of explaining reminders; "what happened in 1066" no longer lists your notes.
+- Chat with a model: a sum is said as worked out, not as something your notes state, and "Lecture note 5" in an answer keeps its number.
+- Guide: "what is a board", "what is a tag" and "what is a map" open on what the thing is.
+- Chat: "file my note under Work", "pin my note" or "tag the note health" uses the note you attached, and asks which note you mean when none is. It looked for a note about the word "my" or "note" and said there was none.
+- Models: when the search model can't be switched, the message says why. It said only that it had failed, with the reason left in the logs.
+- Viewer: two fingers on a PDF zoom its pages. On a phone the pinch enlarged the whole app and left the PDF at 100%.
+- Chat with a model: "ask me whether to continue" draws the question. When the model offered one choice the question was dropped and it answered for you; a second choice (No, or Something else) is added now.
+- Chat: "open https://..." opens or reads the page, or says what is needed for it; it was answered "I found no note called https://...". In a box that reads notes only the reply says so, and no longer sends you to a web search switch that is already on. With a small model, "on the page you have open, find ..." looks in that page.
+- Personas: Draft with Atlas keeps a voice the model wrote without its label; half the drafts of a 7B model were set aside for one built from your words alone.
+- Chat with a model: a message that lists its jobs ("do three things: ...", "first ..., then ...") is planned as you listed them, at once. A model was asked to write the plan, took up to a minute, and could drop a job or make one up.
+- Filing with a model: the filed notes shown to it as examples come from the whole notebook; only the newest 200 were looked at.
+- Filing with no model: a note about as close to two categories as to one now waits, unless the words of your notes settle it, and so does one where a single word points to a category its meaning is far from. With the search model that comes with the app, 2 of 38 new notes went to a wrong category instead of 11, and the same 22 went to the right one.
+- Filing with a model: it is told only about the moves you made to notes like the one it is filing. It used to see your last five moves whatever they were about. Over the test notes as a whole the two file equally well.
+- Chat: what you say after an act may lean on it: "and the wifi one too", "same for the rent note", "delete it" after you turned a card down, "move the rent note there" after making a category, "add a node Exams to it" after making a mind map, "what's on it now" after adding a line, and "remind me the day before" after a note of a coming day. Each still waits on its own Confirm card.
+- Chat with no model: a one or two word line added to the end of a note ("Bread") is read back with the rest of the note; it was left out.
+- Chat: a mind map, category or board you call "Uni" is found by that name, and no longer looked for as "university".
+- Chat: "the dozen notes I wrote most recently", "my latest twenty notes" and "pull up my last 12 notes" list that many of the newest notes, instead of three, or a search for a note by those words.
+- Models: stopping a download no longer leaves an error in the log; the next download goes on from where it stopped.
+- Filing: a note that says someone "shares" or "stocks" something (a recipe, a kitchen, a freezer) is no longer held as being about investing.
+- Models: "Composer, no model" is a choice of its own for Chat and Ask, in the composer's Model menu, the model sheet and Settings, and it stays until you choose again. With no model server answering, the models it last had are still listed, with Connect a model and Try again.
+- Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
+- Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
+- Chat with a model: "teach me the quadratic equation" is taught, from what the model knows, and a line under it says it is not from your notes; what is about you still comes only from your notes.
+- Chat: "show me an example" is an example of the answer before it, with or without a model, and no longer a search for the word example.
+- Chat with a model: notes that do not bear on the question are no longer sent to the model or listed as its sources, and the numbers the app gives notes in the prompt ("(Note 6, 15)") never reach the answer.
+- Chat with a model: small talk and questions about the app are answered without a thinking pass, and on Normal a model that has thought for 20 seconds with no answer begun is asked again without thinking.
+- Chat: a greeting is no longer cut down to a bare name, no empty Evidence chip shows where no notes were read, and the model's name is short and shown once.
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
 - Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
@@ -51,6 +79,16 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
 - The Library's first open loads about 30 KB less script, and starting up about 1 KB less.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
+- Promises: select words in a note and choose Mark as a guess for one the app missed; it is asked about once, like the others. The guesses still ahead of their day are behind one line under your promises, each with Not a guess for a sentence read wrongly. Both have Undo (L-world-class-2443).
+- Fixed: Undo on the notice for a changed look said "renderAppearance is not defined" when Settings had not been opened since the app started, though the look did go back.
+- Promises opens sooner the first time after a start: reading 2,000 notes takes about a third less time, and finds the same things (L-world-class-2443).
+- Promises: the guesses you have answered are listed under Settled, with how each turned out, and can be given another answer or have it taken back; the ones you put aside are under Set aside. After Undo had gone they were in no list.
+- Promises: plain facts and plans ("expecting a parcel", "I need to book the van", "we meet on Tuesday") are no longer taken for guesses: 0 of 154 in three fresh trials, from 24.
+- Promises: marking "delivered on December 20" as a guess just after that day asks about it now, not next year.
+- On a phone, the Undo after a row's menu can be seen and pressed when the next row takes the focus.
+- Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
+- Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
+- Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
 - Settings: "Reset N changes" on a settings page now lists them first, so you can untick the ones to keep.
 - Settings: Undo after resetting several settings at once puts all of them back, not one.
 - Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
@@ -90,16 +128,6 @@ below). Versioning is `0.x` while the app stabilises.
 - macOS: `start.sh --shortcut` names its Finder alias Tessellate, so `uninstall.sh --shortcuts` finds it (it was called "start.sh alias" and was left behind); one an earlier version made is removed too.
 - Cleanup: the Library and the notes list share one "add or take off tags" dialog, and style rules nothing could produce are gone.
 - Cleanup: the last copies in the AI and API code are one function each, forty tests check what the app does instead of the words of its source, and the "meaning and words" chip shows its percentage on hover.
-- Promises: select words in a note and choose Mark as a guess for one the app missed; it is asked about once, like the others. The guesses still ahead of their day are behind one line under your promises, each with Not a guess for a sentence read wrongly. Both have Undo (L-world-class-2443).
-- Fixed: Undo on the notice for a changed look said "renderAppearance is not defined" when Settings had not been opened since the app started, though the look did go back.
-- Promises opens sooner the first time after a start: reading 2,000 notes takes about a third less time, and finds the same things (L-world-class-2443).
-- Promises: the guesses you have answered are listed under Settled, with how each turned out, and can be given another answer or have it taken back; the ones you put aside are under Set aside. After Undo had gone they were in no list.
-- Promises: plain facts and plans ("expecting a parcel", "I need to book the van", "we meet on Tuesday") are no longer taken for guesses: 0 of 154 in three fresh trials, from 24.
-- Promises: marking "delivered on December 20" as a guess just after that day asks about it now, not next year.
-- On a phone, the Undo after a row's menu can be seen and pressed when the next row takes the focus.
-- Promises: a guess is asked about once only. One you have seen and left is not asked again after that day (it came back at every visit for two months), and the row says when you wrote it.
-- Predictions: Promises notices a guess by its shape (how sure you are, a claim about what is to come, when it can be told) rather than by a list of words, so far more of the ways people put one are found; one with no day is asked about after three months (L-world-class-2443).
-- Promises: a promise or guess added to an old note counts from the edit that added it, or from the date written beside or above it, not from the day the note began (L-world-class-8550).
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.

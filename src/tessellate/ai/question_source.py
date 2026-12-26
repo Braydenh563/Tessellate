@@ -25,7 +25,7 @@ from dataclasses import dataclass, replace
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_new, app_howto, guide_lead, guide_outside, help_chat, intent, notebook_stats, personal, question_noise, setting_asks
+from tessellate.ai import activity_new, app_howto, guide_lead, guide_outside, help_chat, intent, notebook_stats, personal, question_noise, setting_asks, utilities
 from tessellate.core.lazyre import lazy_compile
 
 NOTES, APP, BOTH, NEITHER = "notes", "app", "both", "neither"
@@ -93,6 +93,12 @@ class Choice:
             return ""
         said = self.question.rstrip("?.! \t\r\n")
         return f"{said[:1].upper()}{said[1:]}, {IN_APP if self.used == NOTES else IN_NOTES}?"
+
+
+#: "What's a tag", "what is a mind map".
+_DEFINED = lazy_compile(r"^\W*what(?:'s| is| are|s) (?:an? |the )?(?P<word>[\w -]+?)\W*$", re.I)
+#: The utilities that work a figure out.
+_SUMS = frozenset({"sum", "list", "root", "factorial", "percent", "units", "currency"})
 
 
 def read_as(question: str) -> str:
@@ -164,6 +170,8 @@ def _by_its_shape(text: str, lean: str) -> Choice | None:
         return Choice(APP)
     if lean == NOTES and (_a_line_for_chat(text) or _of_the_notebook_itself(text)):
         return Choice(NOTES)
+    if utilities.kind_of(text) in _SUMS:
+        return Choice(NOTES)  # a sum is Chat's to work out: "the square root of 144" met the board's help by its words
     if _names_the_app(text):
         return Choice(APP)
     if _HOW_I.match(text):
@@ -214,6 +222,9 @@ def _foreign(text: str) -> bool:
 
 
 def _help_has(text: str, words: list[str], topic: dict) -> bool:
+    #: "What's a tag": one of the topic's own words, too short for `holds`, and the notes were asked for it.
+    if (named := _DEFINED.match(text)) and {named["word"].lower(), text.rstrip("?.! ").lower()} & set(topic["keywords"]):
+        return True
     return help_chat.names_app(text) or not words or app_howto.holds(" ".join(words), topic)
 
 

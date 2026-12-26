@@ -14,13 +14,13 @@ from datetime import timezone
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
+from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise, utilities
 from tessellate.ai import (
     intent,
     librarian,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_by_name, chat_extra, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import chat_by_name, chat_extra, chat_general, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
@@ -287,12 +287,13 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     notes = chat_unsure.notes_for(req.session, prepared, facts)
     messages = librarian.build_facts_messages(
         _in_full(req), facts, style=prepared["style"], profile=prepared["profile"], history=req.history,
-        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes,
+        persona_prompt=req.persona_prompt, mode=req.mode, notes=notes, worked=(worked := not notes and utilities.kind_of(req.question or "") is not None),
     )
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    if facts and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    credits = worked and fact_check.credits_notes(prose, req.question or "")
+    if facts and not credits and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return
@@ -459,6 +460,7 @@ def _conversational_messages(req: _StreamRequest, prepared: dict, ollama_running
         context="\n".join(
             part
             for part in (
+                chat_general.example_facts(req.session, req.question, req.history),
                 _capability_answer(req, ollama_running, _composer_voice(), _speaker(req)) if _asks_capability(req, prepared) else "",
                 composer_aware.model_context(_awareness(req)) if req.body.screen else "", chat_extra.remark_facts(req.session, req.question or ""),  # remark parity, INBOX 1749
                 persona_smalltalk.MODEL_LINE if req.persona_prompt and composer_smalltalk.social_kind(req.question or "") in persona_smalltalk.KINDS else "",  # persona small talk parity (the owner 2026-12-13)

@@ -107,6 +107,8 @@ _THESE = {
     "these notes": False, "these": False, "those notes": False, "those": False,
     "them": False, "these ones": False, "the notes": False,
     "this note": True, "this": True, "it": True, "that note": True,
+    #: Named by nothing: the attached note, else the person is asked which. "my note" was looked up as a note about "my".
+    "my note": True, "the note": True, "my notes": False,
 }
 _ABOUT_WORDS = ("about ", "on ", "for ", "mentioning ", "that mention ", "called ", "named ", "titled ")
 _NOTE_HEADS = lazy_compile(
