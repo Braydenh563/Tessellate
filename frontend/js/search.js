@@ -66,6 +66,20 @@ finderState.terms = () => {
   const query = parseNoteQuery(finderQuery);
   return [...query.phrases, ...query.words].filter((t) => t.length > 1);
 };
+//: **The words you typed, marked in the rows** as the Notes filter marks them: each text node of a
+//: rendered title or quote on its own, so the markdown around a match (bold, links) stays as drawn.
+finderState.mark = (element) => {
+  const terms = finderState.terms();
+  if (!terms.length) return;
+  const nodes = [];
+  const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) nodes.push(node);
+  for (const node of nodes) {
+    const holder = document.createElement("span");
+    highlightInto(holder, node.textContent, terms);
+    node.replaceWith(...holder.childNodes);
+  }
+};
 
 function finderOverlay() { return document.getElementById("finder-overlay"); }
 
@@ -484,6 +498,7 @@ function finderRender() {
     //: and can begin with anything, a `#` or a `1.` included, so it must not
     //: go through the markdown renderer joined to an app-written icon token.
     setNoteLabel(title, icons[hit.kind] || "ph:dot", hit.title || "(untitled)", 70);
+    finderState.mark(title);
     head.appendChild(title);
     //: **A kind chip on every row** (decision 46): the group heading names a
     //: kind only while the list is grouped, and a date sort or a filtered
@@ -510,7 +525,10 @@ function finderRender() {
     row.appendChild(head);
     if (hit.thumb) row.appendChild(finderState.kinds.thumb(hit));
     const snippet = finderState.kinds.snippetLine(hit);
-    if (snippet) row.appendChild(snippet);
+    if (snippet) {
+      finderState.mark(snippet);
+      row.appendChild(snippet);
+    }
     //: One line of facts, not a row of chips: this is what the row *is*,
     //: which is DESIGN.md's `.library-file-meta` recipe ("short statements,
     //: dot separators, `--text-sm`, `--muted`, one rank"). Chips here read as
