@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import (
     composer_advise,
+    composer_asked,
     composer_code_table,
     composer_details,
     composer_draft,
@@ -22,6 +23,7 @@ from tessellate.ai import (
     composer_ledger_sums,
     composer_maths,
     composer_maths_figures,
+    composer_occasion,
     composer_origins,
     composer_pieces,
     composer_reword,
@@ -30,6 +32,7 @@ from tessellate.ai import (
     composer_story_sums,
     composer_teach,
     composer_told,
+    composer_weighed,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
@@ -609,11 +612,20 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 _THEIR_DAYS = re.compile(r"^(?:(?:please|now|ok|so|can you|could you|help me|help me to) )*plan (?:out )?my (?:day|week|weekend|month|evening)\W*$", re.I)
 
 
+def _told_with_its_facts(question: str, today: datetime.date, seed: str) -> General | None:
+    """A piece or a choice whose figures and facts are all in the message, read whole before it is cut to its ask."""
+    if urgent(question) is not None or not (held := composer_occasion.answer(question, today, seed) or composer_weighed.answer(question)):
+        return None
+    return General(held[0], held[1], read(question, seed).object)
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
-    question = composer_known.turned(composer_told.recast(question))
+    if (told := _told_with_its_facts(question, today, seed)) is not None:
+        return told
+    question = composer_known.turned(composer_told.recast(composer_asked.plain_ask(question)))
     made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
@@ -644,14 +656,14 @@ _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask)
     (r"\bsurprise\b.{0,40}\bparty\b|\bparty\b.{0,30}\bsurprise\b", "how to organise a surprise party"),
     (r"\b(?:stop thinking|keep thinking|replaying|cringing)\b.{0,40}\b(?:embarrass\w*|stupid|awkward|cringe\w*)\b", "how to get over a mistake i keep replaying"),
     (r"\bacoustic\b.{0,20}\belectric\b|\belectric\b.{0,20}\bacoustic\b", "acoustic or electric guitar first"),
-    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b(?!.*\bbudget\b)", "gift for someone who has everything"),
+    (r"\b(?:gift|present)s?\b.{0,60}\b(?:(?:doesn'?t|does not) (?:want|need) anything|has everything)\b(?!.*(?:\bbudget\b|[£$€] ?\d))", "gift for someone who has everything"),
     (r"\b(?:repair|fix)\b.{0,60}\b(?:new one|buy a new|get a new)\b", "should i repair it or buy a new one"),
     (r"\b(?:clear(?:ing)? out|sort(?:ing)? out|declutter) (?:the |my |our )?(?:loft|garage|shed|attic|spare room|cupboards?)\b", "how to declutter"),
     (r"^(?=.*\bcheap\b)(?=.*\bdate\b)(?=.*\bideas?\b)", "how to celebrate on a tight budget"),
     (r"\b(?:more|\d+) (?:push|press)[- ]?ups?\b", "how to build up to 20 push ups"),
     (r"\bbored\b.{0,30}\b(?:\d{1,2}[- ]year[- ]old|kids?|child\w*|toddler)\b", "rainy day ideas for a young child"),
     (r"\b(?:organi[sz]e|plan|arrange|sort out)\b.{0,30}\b(?:leaving (?:do|party|drinks)|farewell|send[- ]off)\b", "how to organise a leaving do or farewell"),
-    (r"\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
+    (r"\bcouch\b.{0,30}\b5 ?k\b|\b5 ?k\b.{0,60}\bplan\b|\bplan\b.{0,30}\b5 ?k\b", "couch to 5k plan"),
 ))
 
 
@@ -675,7 +687,8 @@ def _outright(question: str, seed: str) -> General | None:
 
 def _asked_piece(question: str, today: datetime.date, seed: str) -> General | None:
     """A piece written from the ask's own details comes before any card about its subject; never before the crisis line."""
-    return None if urgent(question) else _piece(read(question, seed), today)
+    request = read(question, seed)
+    return None if urgent(question) or request.given and request.act == "rewrite" else _piece(request, today)
 
 
 #: "is it 'fewer people' or 'less people'": the words quoted are the question, not text given to work on.

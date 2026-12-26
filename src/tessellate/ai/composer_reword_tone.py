@@ -29,7 +29,7 @@ def excited(request) -> str:  # noqa: ANN001
 
 #: long words a child may not know -> plain ones
 _PLAIN = tuple((re.compile(rf"\b{a}\b", re.I), b) for a, b in (pair.split(":") for pair in (
-    "the process by which:the way|organisms:living things|organism:living thing|chlorophyll-containing:green|convert:change|converts:changes|converted:changed|chemical energy:food|light energy:light|utili[sz]e:use|utili[sz]es:uses|"
+    "the process by which:the way|light energy:sunlight|glucose:sugar|organisms:living things|organism:living thing|chlorophyll-containing:green|convert:change|converts:changes|converted:changed|chemical energy:food|light energy:light|utili[sz]e:use|utili[sz]es:uses|"
     "approximately:about|sufficient:enough|demonstrate:show|demonstrates:shows|require:need|requires:needs|obtain:get|numerous:many|commence:start|terminate:end|purchase:buy|assist:help|consequently:so|therefore:so|however:but|"
     "nevertheless:still|furthermore:also|in order to:to|due to:because of|prior to:before|subsequently:later|endeavou?r:try|facilitate:help|comprehend:understand|enormous:huge|minuscule:tiny|phenomenon:thing that happens|"
     "atmosphere:air around the Earth|precipitation:rain or snow|evaporates:turns into vapour|species:kinds of living thing|environment:surroundings|temperature:how hot or cold it is|approximately:about|individuals:people|"
@@ -43,6 +43,7 @@ def for_a_child(request) -> str:  # noqa: ANN001
     made = request.given.strip()
     for pattern, put in _PLAIN:
         made = pattern.sub(put, made)
+    made = re.sub(r"\b\w+ is (?:how|the way) (plants|green living things) [\w ]+?,? using (.+?) to (?:produce|make) (.+?)(?=\.|$)", r"This is how \1 make their food using sunlight. They take in \2, and make \3", made, flags=re.I)
     made = re.sub(r"\bthe way (green living things) (change) (.+?) into (.+?)([.]|$)", r"how \1 make \4. They \2 \3 into \4.", made, flags=re.I)
     made = re.sub(r";\s*|,\s+(?:and|but|so) (?=\w+ \w+)|,? which (?=(?:is|are|was|were)\b)", lambda m: ". It " if "which" in m[0] else ". ", made)
     made = re.sub(r",? (?=because\b)", ". That is ", made) if len(made.split()) > 20 else made
@@ -50,7 +51,7 @@ def for_a_child(request) -> str:  # noqa: ANN001
     hard = []
     for word in dict.fromkeys(re.findall(r"[a-z]{9,}", made.lower())):
         key, rows = reference.senses(word) if word not in WORDS else ("", [])
-        if key and word.startswith(key[:-1]) and rows and rows[0][1] and len(hard) < 2:
+        if key and word.startswith(key[:-1]) and rows and rows[0][1] and len(hard) < 2 and all(len(w) < 9 for w in re.findall(r"[a-z]+", rows[0][1].split(";")[0])):
             hard.append(f"- **{key}**: {rows[0][1].split(';')[0]}")
     return made + ("\n\nA hard word:\n\n" + "\n".join(hard) if hard else "")
 

@@ -205,7 +205,7 @@ def _pointed(heads: list[str], reasons: list[str]) -> str | None:
 
 def _hours(heads: list[str], low: str) -> str | None:
     """A longer journey against a dearer home: the hours in a working year, and the price of one of them."""
-    if not (far := _FURTHER.search(low)):
+    if not (far := _FURTHER.search(low)) or not re.search(r"\b(?:commute|commuting|travel\w*|journey|drive|train|each way|both ways|there and back)\b", low):
         return None
     minutes = (int(far["n"]) if far["n"].isdigit() else 1) * (60 if far["unit"].startswith("h") else 1) * (2 if far["ways"].lower() in ("each way", "both ways") else 1)
     week, year = minutes * 5 / 60, round(minutes * 5 * 45 / 60 / 10) * 10
@@ -318,6 +318,9 @@ _LEANS: tuple[tuple[str, str, str], ...] = (
     (r"\b(?:never leaves|stays on) (?:my |the |a )?desk\b|\bpc gam\w+|\bheavy (?:video|games)\b", "desktop", "it can stay put, so the money goes on power and not on being thin"),
     (rf"{_NO_MONEY}|\bbudget (?:is|of) [£$]?(?:[5-9]\d|1\d\d|2\d\d)\b|\bcheap\w*\b", "android", "of the money: there are sound new Android phones at that price, and no new iPhone near it"),
     (r"\b(?:toddler|baby|kids?|child(?:ren)?|little one)\b", "induction", "there is a small child about: the hob only heats the pan, cools quickly and has no flame"),
+    (r"\b(?:out|away|at work)\b[^.?]{0,20}\b(?:[89]|1\d) hours\b|\bwork long hours\b", "cat", "you're out for most of the day: a cat copes with that far better than a dog, which shouldn't be left that long. Two cats keep each other company"),
+    (r"\b(?:work|get (?:in|home)|back)\b[^.?]{0,10}\blate\b|\bhate (?:washing up|cleaning up)\b", "slow cooker", "dinner is ready when you get in and it's one pot, which a liner makes easier still"),
+    (r"\b(?:civil|mechanical|structural) engineer\w*|\barchitect\w*", "windows", "much of the software on that sort of course, Revit and Civil 3D among it, runs on Windows only. Check your course's list before buying"),
     (r"\bpower cuts?\b", "gas", "it still lights when the power is off"),
     (r"\b(?:work|read|sleep|study|revise)\b[^.?]{0,25}\bon the way\b|\bget (?:some )?work done\b|\bcan'?t drive\b", "train", "you want the journey to be time you can use, and driving gives you none of it"),
     (r"\b(?:lots of|loads of|too much) (?:luggage|stuff|kit)\b|\bwith (?:the|a|our) dog\b", "drive", "of what you are taking: a car carries it door to door"),
@@ -351,7 +354,7 @@ def lean(low: str) -> str | None:
     if len(named) != 1:
         return None
     side, reason = next(iter(named.items()))
-    lead = {"rent": "Rent", "buy": "Buy", "drive": "Drive", "train": "Take the train", "induction": "Go for induction", "gas": "Go for gas", "android": "Get an Android"}.get(side, f"Get a {side}")
+    lead = {"rent": "Rent", "buy": "Buy", "drive": "Drive", "train": "Take the train", "induction": "Go for induction", "gas": "Go for gas", "android": "Get an Android", "cat": "A cat", "windows": "Windows", "slow cooker": "Get the slow cooker"}.get(side, f"Get a {side}")
     return f"**{lead}.** I say that because {reason}."
 
 

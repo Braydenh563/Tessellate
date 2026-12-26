@@ -285,7 +285,19 @@ def _less_blame(text: str) -> str:
     return f"I've noticed that {'you often ' + what if found['how'].lower() != 'keep' else 'this keeps happening: ' + what}. Could we find another way?"
 
 
+#: "You still haven't sent the report", "I need it now": the chasing said as what is missing and when it is wanted.
+_NOT_SENT = re.compile(r"\byou (?:still )?(?:haven'?t|have not) (?:sent|given|emailed|shared|returned|forwarded)(?: me| us)? (?:the|that|my|our) ([\w ]{2,30}?)(?=[.!?,]|$)", re.I)
+_NEED_NOW = re.compile(r"\bi (?:really )?need (?:it|this|that|them) (?:right )?(?:now|immediately|asap|today)\b[.!]*", re.I)
+
+
+def _chased(text: str) -> str:
+    made = _NOT_SENT.sub(lambda m: f"I haven't had the {m[1].strip()} yet", text)
+    return _NEED_NOW.sub("Could you send it over today, please? It's quite urgent.", made)
+
+
 def polite(text: str) -> str:
+    if (chased := _chased(text)) != text:
+        return chased if re.search(r"\bthank", chased, re.I) else f"{_cap(chased)} Thank you."
     if (kinder := _less_blame(text)) != text:
         said = _cap(kinder[kinder.index("Could you try"):] if "Could you try" in kinder else kinder)
         return f"I've been finding this frustrating. {said}" if _FED_UP.search(text) else said
@@ -540,8 +552,26 @@ def _why(changes: list[str]) -> str:
     return "\n\nWhat changed:\n\n" + "\n".join(f"- {c[0].upper()}{c[1:]}" for c in listed) if listed else ""
 
 
+#: Slips that read as words: the sound-alike in its place, and a past story kept in the past.
+_SOUNDS = ((re.compile(r"\byou're (?=(?:fingers|toes|eyes|own|name|phone|car|house|help|time|email|message|work|order|head|hands)\b)", re.I), "your ", "“your” shows it belongs to you"),
+           (re.compile(r"\blong weight\b", re.I), "long wait", "“wait” is the time, “weight” is how heavy"),
+           (re.compile(r"\b(i|we|they) seen\b", re.I), r"\1 saw", "“saw”, not “seen”, with no “have”"),
+           (re.compile(r"(\b(?:saw|went|was|were|had|told|found)\b[^.!?]*?\bso (?:i|we|they) )come\b", re.I), r"\1came", "the story is in the past, so “came”"),
+           (re.compile(r"\bit were\b", re.I), "it was", "“it was”"))
+
+
+def _by_ear(text: str, why: list[str]) -> str:
+    for said, put, reason in _SOUNDS:
+        made = said.sub(put, text)
+        if made != text:
+            text, why = made, why.append(reason) or why
+    return text
+
+
 def _corrected(request: Request) -> str:
     made, why = mend(request.given)
+    why = list(why)
+    made = _by_ear(made, why)
     if re.sub(r"[^\w']", "", made) == re.sub(r"[^\w']", "", request.given.replace("’", "'")):
         return "That reads as correct to me: the spelling and the common grammar slips are fine. My check is by rule, so an unusual slip could still get past it."
     if re.search(r"\bis (?:this|it)\b", request.low):
@@ -565,9 +595,33 @@ def simply(text: str) -> str:
     return made + ("\n\nThe harder words:\n\n" + "\n".join(meanings) if meanings else "")
 
 
+#: How a line about one's own work opens, and the stronger opening that claims no more than it says.
+_WORK_VERBS = tuple((re.compile(rf"^(?:{a})\b", re.I), b) for a, b in (
+    (r"did the (?=rota|schedule|timetable)", "Organised the "), (r"did the", "Looked after the"), (r"did", "Carried out"), (r"helped (?=new|the new)", "Supported "), (r"helped", "Helped"),
+    (r"sorted(?: out)?", "Resolved"), (r"dealt with", "Handled"), (r"looked after", "Managed"), (r"made", "Produced"), (r"worked on", "Delivered work on"), (r"was in charge of", "Led"), (r"answered", "Handled"),
+    (r"showed", "Trained"), (r"served", "Served")))
+
+
+def _strengthened(text: str) -> str | None:
+    """"I did the rota and helped new staff": one line each, opening on what was done."""
+    parts = [p.strip(" .") for p in re.split(r",\s*(?:and )?|\s+and (?=(?:i |also )?\w+(?:ed|id)\b)|\.\s+", text.strip(" .")) if p.strip(" .")]
+    lines = []
+    for part in parts:
+        part = re.sub(r"^(?:and )?(?:i )?(?:also )?", "", part, flags=re.I)
+        for said, put in _WORK_VERBS:
+            if said.search(part):
+                part = said.sub(put, part, count=1)
+                break
+        lines.append(f"- {_cap(part)}")
+    if not lines:
+        return None
+    return "\n".join(lines) + "\n\n*Add a number where you have a true one: how many people, how often.*"
+
+
 def _passes() -> tuple:
 
     return (
+        (r"\b(?:cv|resume|résumé)\b|\bsounds? (?:a bit )?(?:flat|weak|boring|dull)\b", lambda r: _strengthened(r.given)),
         (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
         (r"\bpolite|\bnic(?:e|er|ely)\b|\bkinder\b|\bless (?:rude|harsh|blunt|angry|aggressive)\b|\bsoft(?:er|en)\b|\bgentl(?:er|y)\b", lambda r: polite(_tidied(r.given))),
         (r"\b(?:into|as|to) a question\b", _asked_as),
@@ -656,10 +710,11 @@ def _weight(sentence: str, at: int) -> float:
 #: What says only that something is about to be said. Dropped from the front of a sentence.
 _THROAT = re.compile(
     rf"{_S}(?:(?:i am|i'm) (?:just )?reaching out(?: to you)?(?: today)? (?:in order )?to (?:let you know|inform you|tell you|say)(?: that)?,? |i (?:just )?(?:wanted|want|would like|wish) to (?:reach out(?: to you)?|write|get in touch|touch base|let you know|say|inform you)(?: (?:to|and|in order to|so as to|just to) (?:let you know|say|tell you|inform you))?(?: that)?,? |"
-    r"(?:i am|i'm) (?:just )?(?:writing|emailing|reaching out|getting in touch) to (?:let you know|inform you|tell you|say)(?: that)?,? |i(?: just)? (?:wanted|want) to let you know that |"
+    r"(?:i am|i'm) (?:just )?(?:writing|emailing|reaching out|getting in touch)(?: to you)?(?: today)?(?: in order)? to (?:let you know|inform you|tell you|say)(?: that)?,? |i(?: just)? (?:wanted|want) to let you know that |"
     r"(?:please (?:be advised|note|be aware)|it (?:should|must) be noted|it is (?:important|worth) (?:to note|noting)|as you (?:may|might|probably) (?:already )?know|i would like to (?:point out|say|mention))(?: that)?,? )", re.I)
 _PADDED = tuple((re.compile(p, re.I), r) for p, r in (
     (r"(?:\b(?:i am|we are|you are|they are)|\b(?:i|we|you|they)'(?:m|re)) not (?:going to be )?able to (?=\w)", lambda m: f"{m[0].split()[0].split(chr(39))[0]} can't "), (r"\bcan't make it to\b", "can't make"), (r"\b(?:the|our) ([\w-]+) (?:that|which) (?:is|was|has been) (?:currently )?(?:scheduled|planned|due|arranged|booked) for ((?:tomorrow|today|this)(?: morning| afternoon| evening)?)\b", lambda m: f"{m[2]}'s {m[1]}"), (r"\b(?:that is|which is|that's|that was|which was) (?:currently )?(?:scheduled|planned|due|arranged|booked)(?: to take place)?(?: for| on)? (?=(?:tomorrow|today|next|this|mon|tue|wed|thu|fri|sat|sun))", ""),
+    (r"\bunfortunately,? (?=not\b)|(?<=will )unfortunately |(?<=we )unfortunately ", ""), (r",? (?:as|that) (?:was |had been )?(?:previously|originally) (?:planned|arranged|scheduled|agreed)\b", ""),
     (r"\b(?:are|is|am) not able to\b", "can't"), (r"\b(?:were|was) not able to\b", "couldn't"), (r"\bwill not be able to\b", "can't"), (r"\bwill be able to\b", "can"), (r"\bhave made the decision to\b", "have decided to"),
     (r"\bat (?:this|the present|the current) (?:point in time|moment in time|moment|time)\b,? ?", "now "), (r"\boffer you a refund\b", "refund you"), (r"\bin the event that\b", "if"), (r"\bin spite of the fact that\b", "although"),
     (r"\b(?:due to|because of|owing to|in light of) the fact that\b", "because"), (r"\bthe reason (?:why )?(.{3,40}?) is (?:because|that)\b", r"\1 because"), (r"\bif it (?:is|would be) (?:at all )?possible\b,? ?", ""), (r"\b(?:as soon as (?:you )?possibl[ey](?: can)?|at your earliest convenience)\b", "soon"),
