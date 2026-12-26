@@ -3042,10 +3042,10 @@ body.resizing-sidebar {
    wells and chips), and a dark inset panel is 7% light, not 5%, so it reads
    apart from the card it sits in.
    ============================================================================= */
-/* --- Parchment: paper, ink and a little gold. Made for long writing. --------- */
+/* --- Parchment: paper and walnut ink. Made for long writing. --------- */
 :root[data-palette="parchment"] {
   --page: linear-gradient(135deg, #f6efe2 0%, #f3e9d8 45%, #efe4d2 100%);
-  --blob-a: rgba(181, 138, 62, 0.16);
+  --blob-a: rgba(150, 100, 74, 0.14);
   --blob-b: rgba(140, 106, 74, 0.10);
   --card: color-mix(in srgb, rgba(255, 252, 245, 0.62) calc(var(--glass-opacity) * 100%), transparent);
   --inner: color-mix(in srgb, rgba(255, 253, 247, 0.5) calc(var(--glass-opacity) * 100%), transparent);
@@ -3058,14 +3058,14 @@ body.resizing-sidebar {
      model chip (contrast.js LOOK=manuscript: 17 texts under 4.5:1 in
      Search and index, Account, Skills and Tools); this is 4.89 to 5.05:1. */
   --muted: #655949;
-  --accent: #9a6b1f;
-  --accent-soft: rgba(154, 107, 31, 0.16);
+  --accent: #7d4a32;
+  --accent-soft: rgba(125, 74, 50, 0.13);
   --border: rgba(63, 51, 30, 0.13);
   --chip-bg: rgba(63, 51, 30, 0.08);
 }
 :root[data-palette="parchment"][data-mode="dark"] {
   --page: linear-gradient(135deg, #1b1710 0%, #221c13 45%, #1a1611 100%);
-  --blob-a: rgba(214, 173, 96, 0.13);
+  --blob-a: rgba(190, 130, 100, 0.12);
   --blob-b: rgba(160, 122, 78, 0.09);
   --card: color-mix(in srgb, rgba(43, 36, 25, 0.58) calc(var(--glass-opacity) * 100%), transparent);
   --inner: color-mix(in srgb, rgba(255, 245, 224, 0.07) calc(var(--glass-opacity) * 100%), transparent);
@@ -3075,8 +3075,8 @@ body.resizing-sidebar {
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.5 * var(--shadow-low) + 0.4 * var(--shadow-t)));
   --ink: #efe6d4;
   --muted: #bbae99;
-  --accent: #e0b458;
-  --accent-soft: rgba(224, 180, 88, 0.13);
+  --accent: #d9a58a;
+  --accent-soft: rgba(217, 165, 138, 0.13);
   --border: rgba(238, 224, 196, 0.12);
   --chip-bg: rgba(238, 224, 196, 0.09);
 }
