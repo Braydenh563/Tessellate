@@ -1341,7 +1341,8 @@ def delete_conversation(
 class RestoreBody(BaseModel):
     id: int
     title: str = Field(max_length=120)
-    sealed_title: str = Field(default="", max_length=2000)
+    #: No length bound: it grows with what it quotes, and a refusal here would lose the chat (`messages` likewise).
+    sealed_title: str = ""
     messages: str
     pinned: bool = False
     folder: str = Field(default="", max_length=60)

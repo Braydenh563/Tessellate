@@ -537,7 +537,7 @@ def _whole(message: dict, key: bytes) -> dict:
     return {} if message.get("redacted") else dict(message)
 
 
-def _title_quotes(title: str, messages: list, shut: Shut, key: bytes) -> set[Ref]:
+def _title_quotes(title: str, messages: list, shut: Shut, key: bytes, held: bool) -> set[Ref]:
     """What a chat's title quotes. The person's own question is theirs to read; any other title of a chat with a held
     reply that takes a word from that reply is a short paraphrase of it, which no run of words would find."""
     asked = [m for m in messages if isinstance(m, dict) and m.get("role") == "user"]
@@ -547,11 +547,22 @@ def _title_quotes(title: str, messages: list, shut: Shut, key: bytes) -> set[Ref
         return set()
     own = {w for w in words if len(w) > 3 and w not in _ANY_TITLE and f" {w} " not in asked}
     quoted = shut.titled_in(title)
-    for message in _held(messages):
-        refs, was = _open(key, message[SEALED])
-        if own.intersection(_words(str(was.get("content")))):
-            quoted |= refs
-    return quoted
+    drawn = _drawn_on(own, messages, key)
+    #: Its own refs only: of what those replies quote, what has one of the title's words itself, when any can be told.
+    spoken = _saying(own, drawn, shut)
+    #: `held`: it has refs already, and a later note with none of its words adds none.
+    return quoted | (spoken or (set() if quoted or held else drawn))
+
+
+def _drawn_on(words: set[str], messages: list, key: bytes) -> set[Ref]:
+    """What the held replies that say one of these words quote."""
+    held = (_open(key, message[SEALED]) for message in _held(messages))
+    return set().union(*(refs for refs, was in held if words.intersection(_words(str(was.get("content"))))))
+
+
+def _saying(words: set[str], refs: set[Ref], shut: Shut) -> set[Ref]:
+    """Which of these have one of the words in their own text."""
+    return {ref for said, ref in shut.said if ref in refs and any(f" {word} " in said for word in words)}
 
 
 def _hold_title(conversation: Conversation, messages: list, shut: Shut, key: bytes) -> int:
@@ -559,7 +570,7 @@ def _hold_title(conversation: Conversation, messages: list, shut: Shut, key: byt
     refs, was = _open(key, conversation.sealed_title) if conversation.sealed_title else (set(), {"title": conversation.title})
     if not was:
         return 0
-    quoted = _title_quotes(was["title"] or "", messages, shut, key)
+    quoted = _title_quotes(was["title"] or "", messages, shut, key, bool(refs))
     if quoted <= refs:
         return 0
     _put_title(conversation, was, _seal(key, refs | quoted, was))
