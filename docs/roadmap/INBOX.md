@@ -35,6 +35,8 @@ with its owner named in the entry.
 
 ## Open items
 
+1999. **The owner to hub 15, 2026-12-26 09:56Z:** "should hub b open its own pr from 399?" Answered yes: from its own branch
+    into `claude/hub-1219-ledger`, as hub A did with 400; passed on to hub B word for word.
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design
