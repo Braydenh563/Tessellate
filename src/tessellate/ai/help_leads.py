@@ -141,6 +141,7 @@ TOPIC_LEADS: dict[str, str] = {
     "open-questions": "Find the questions your notes asked in passing and mark them answered or dropped.",
     "screen-driving": "Ask Atlas where something is and it takes you there, in a frame you can stop.",
     "note-tasks": "See every checklist line of your notes as one list, by project, with sub-tasks.",
+    "guesses": "Have the guesses you write down asked about once, after their day.",
     "promises": "See what you owe people and what they owe you, read from the sentences in your notes.",
     "goals-lists": "Track each goal or list as a card with its items and a bar for how far along it is.",
     # Documents and code

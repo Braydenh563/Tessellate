@@ -72,26 +72,37 @@ _OF_A_KIND = lazy_compile(r"^(?:(?:when|where) (?:do|does|can|should|are|is) (?:
 _WH = lazy_compile(r"^(what|where|who|when|how|why)(?:'?s|'re) ", re.IGNORECASE)
 
 
+def _of_the_world(text: str) -> bool:
+    """A thing of the wide world: a country's, a famous person's deed, or something named after one."""
+    return bool(_WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text))
+
+
+def _of_a_life(text: str) -> bool:
+    """A thing somebody's, dear, priced, kept or gone by, that no reference book holds."""
+    return any(shape.search(text) for shape in (_OF_THEIRS, _LOOKED_UP, _PRICED, _ITS_KEPT)) or bool(_PAST.match(text))
+
+
 def asks_one_thing(question: str) -> bool:
     """Whether `question` (its lead-in off, its spaces single) asks after one thing of the person's own life."""
     text = _WH.sub(lambda m: f"{m[1]} is ", question).rstrip("?.! ")
-    if _WORLD.search(text) or _FAMOUS_DEED.search(text) or _NAMED_AFTER.search(text):
+    if _of_the_world(text):
         return False
-    theirs = bool(_THEIRS.search(text))
-    if theirs and re.search(_PERSON_VERB, text, re.IGNORECASE):
+    theirs, named = bool(_THEIRS.search(text)), bool(_NAMED.search(text))
+    does = bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
+    if theirs and does or not does and _PUBLIC_NAME.search(text):
+        return does
+    if _TEACHES.match(text) and not _OF_THEIRS.search(text):
+        return theirs and not _ONE_THING.search(text) or named and does
+    if _of_a_life(text):
         return True
-    if _PUBLIC_NAME.search(text) and not re.search(_PERSON_VERB, text, re.IGNORECASE):
-        return False
-    named = bool(_NAMED.search(text))
-    if _OF_THEIRS.search(text):
-        return True
-    if _TEACHES.match(text):
-        return theirs and not _ONE_THING.search(text) or named and bool(re.search(_PERSON_VERB, text, re.IGNORECASE))
-    one = theirs or named or bool(_ONE_THING.search(text))
-    if _LOOKED_UP.search(text) or _PRICED.search(text) or _ITS_KEPT.search(text) or _PAST.match(text):
-        return True
+    return _asks_which(text, theirs, named)
+
+
+def _asks_which(text: str, theirs: bool, named: bool) -> bool:
+    """The rest of `asks_one_thing`: how much, yes or no, which one it is, of what sort, or of a thing named as somebody's."""
     if _MAY.match(text) and not theirs:
         return named
+    one = theirs or named or bool(_ONE_THING.search(text))
     if _AMOUNT.match(text) or re.match(r"(?:is|are|was|were|do|does|did|has|have|can|could|should|would|will)\b", text, re.IGNORECASE):
         return one or bool(_ANY_KEPT.search(text))
     if _WHICH_ONE.match(text):

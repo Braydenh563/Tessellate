@@ -306,7 +306,8 @@ def test_which_sentences_ask_for_a_change(question: str, change: bool) -> None:
 def _facts_prompted(fake) -> bool:
     from tessellate.ai import librarian
 
-    return any(librarian.FACTS_BRIEF[:60] in str(m.get("content") or "") for call in fake.chat_calls for m in call)
+    briefs = [b[:60] for b in (librarian.FACTS_BRIEF, librarian.FACTS_WORKED_BRIEF)]  # of the records, or of a sum
+    return any(any(b in str(m.get("content") or "") for b in briefs) for call in fake.chat_calls for m in call)
 
 
 @SURFACES

@@ -263,6 +263,12 @@ def _exact_events(req: _StreamRequest, prepared: dict, ollama_running: bool) -> 
     return None
 
 
+def _listed(prepared: dict, answers: list[dict]) -> list[dict]:
+    """The list the engine drew under its answer, or the figures' own."""
+    drawn = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
+    return drawn or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
+
+
 def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict]:
     """**The engine's facts, the model's words** (CHAT_PLAN decision 75; the
     owner, 2026-10-27: "I want the ai to be able to do what the composer can
@@ -279,8 +285,7 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     under it (a second `meta`, which every client reads as the latest)."""
     engine = list(_exact_events(req, prepared, True) or [])
     answers = [e for e in engine if e.get("type") == "answer"]
-    listed = [{"type": "answer", "delta": e["delta"]} for e in answers if e.get("attached")]
-    listed = listed or (_stats_listed(prepared["stats"]) if prepared["stats"] is not None else [])
+    listed = _listed(prepared, answers)
     facts = "".join(str(e.get("delta") or "") for e in answers)
     counts = _engine_counts(prepared, answers)
     #: A reading of the notes goes as a draft with them (L-chat-495, `chat_unsure`).
@@ -292,8 +297,8 @@ def _fact_events(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[dict
     held = _held_reply(req, messages)
     prose = trim_assistant_padding(held["prose"]).strip()
     needs_figure = chat_unsure.needs_figure(prepared, bool(listed), bool(notes), req.question or "")
-    credits = worked and fact_check.credits_notes(prose, req.question or "")
-    if facts and not credits and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
+    #: A sum worked out here is not something the notes said.
+    if facts and not (worked and fact_check.credits_notes(prose, req.question or "")) and fact_check.keeps(prose, facts, req.question or "", counts, needs_figure, user_now(deps.get_config())):
         yield from held["thinking"]
         yield from _model_said(prose, listed, engine, held["stats"])
         return

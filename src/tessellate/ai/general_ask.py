@@ -140,10 +140,14 @@ def _asks_a_slot(text: str) -> bool:
 _ASKS_ON = re.compile(r"^(?:(?:and|but|so|ok|okay)[, ]+)*(?:(?:for|with|at|by|from|to|in) )?(?:what|who|whom|whose|when|where|why|which|how|any|is|are|was|were|did|does|do)\b", re.IGNORECASE)
 
 
+def _names_nothing(text: str) -> bool:
+    """Whether a turn has no subject of its own: an example asked for, one more part of the last answer, or "why is that"."""
+    return asks_example(text) or _asks_a_slot(text) or bool(_POINTS_BACK.search(text)) and not subject_stems(text) and not is_personal(text)
+
+
 def leans_on(question: str, history: list[dict] | None) -> str:
     """The question a turn with no subject of its own leans on: the last one asked that names one, or ""."""
-    text = _tidy(question)
-    if not (asks_example(text) or _asks_a_slot(text) or (_POINTS_BACK.search(text) and not subject_stems(text) and not is_personal(text))):
+    if not _names_nothing(_tidy(question)):
         return ""
     asked = (str((t or {}).get("question") or "").strip() for t in reversed(history or []))
     return next((q for q in asked if q and not asks_example(q) and not _asks_a_slot(q) and (subject_stems(q) or not _POINTS_BACK.search(q))), "")
