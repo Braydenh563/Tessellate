@@ -74,7 +74,7 @@ def test_back_closes_a_dialog_that_a_sheet_host_draws_with_no_x_of_its_own():
     end = source.index("\n}\n", start) + 3
     script = (
         "let closed=0;const host={close(){closed++;}};"
-        "const sheet={id:'',classList:{contains:()=>false},querySelector:(s)=>s==='sheet-host'?host:null};"
+        "const sheet={id:'',classList:{contains:()=>false},querySelector:(s)=>s.startsWith('sheet-host')?host:null};"
         "const document={querySelector:()=>null,getElementById:()=>null,querySelectorAll:(s)=>s.startsWith('.sheet')?[sheet]:[]};"
         + source[start:end]
         + "console.log(routerCloseTopOverlay(), closed);"

@@ -60,7 +60,7 @@ function routerCloseTopOverlay() {
     const x = top.querySelector(".sheet-close") || own;
     //: A `<sheet-host>` (quick note, New goal, templates) draws no X of the sheet's: close the host, as Escape does.
     if (x) x.click();
-    else top.querySelector("sheet-host")?.close();
+    else top.querySelector("sheet-host:not([hidden])")?.close();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
   }
