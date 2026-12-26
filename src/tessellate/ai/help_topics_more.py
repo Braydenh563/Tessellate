@@ -18,6 +18,7 @@ id, which `openSettingsModal(section, target)` scrolls to and lights).
 
 from __future__ import annotations
 
+from tessellate.core import runtable
 from tessellate.ai.help_topics_more_canvas import CANVAS_META, CANVAS_TOPICS
 from tessellate.ai.help_topics_more_front import FRONT_TOPICS
 from tessellate.ai.help_topics_more_gaps import GAPS_META, GAPS_TOPICS
@@ -1120,13 +1121,13 @@ TOPIC_META: dict[str, dict] = {
     "code-tabs": {"title": "Tabs for open documents", "path": "A document, the strip above the editor"},
     "vim-keys": {"title": "Vim keys in the editor", "path": "A document, the ... menu, Vim keys"},
     "code-run": {"title": "Running, previewing and testing code", "path": "A code document, Run", "steps": (
-        "Open a code document (.js, .ts, .sql, .py, .html, .css, .svg).",
+        f"Open a code document ({', '.join('.' + ext for ext, way in runtable.TABLE.items() if way.page)}).",
         "Press Run, or Ctrl+Shift+Enter. The arrow beside it runs the selected lines or the tests, debugs, and sets input lines and the time limit.",
         "Read the Output panel under the editor; Line N goes to the line.",
         "Ctrl+Shift+Y opens the Console tab: type a line and press Enter. It runs in its own worker, apart from any page the file shows. A line still running after the run time limit (10 seconds unless the palette sets another) is stopped, and the console says so; the output above stays. A script with top-level await runs as one async body, so the console sees only what it put on self.", "On a CSV document, Query as SQL opens a new SQL document that selects its first 50 rows as a table, and runs it.")},
     "code-panel": {"title": "The code panel: assistant, snippets and text sections", "path": "A code document, Assistant (beside Run) or ⋯, Snippets (on a phone, rows of the ⋯ menu); a text document, Sections"},
     "debugger": {"title": "Debugging code", "path": "A code document, the gutter beside a line number, F5", "steps": (
-        "Open a JavaScript, TypeScript or Python document.",
+        f"Open a {runtable.debugged('or')} document.",
         "Click beside a line number, or press F9 on it, for a breakpoint.",
         "Press F5; at the stop, F10, F11 and Shift+F11 step, F5 continues.",
         "Read Variables, Watch and the Call stack in the panel's Debug tab.")},

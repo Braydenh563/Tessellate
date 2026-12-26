@@ -404,24 +404,15 @@ function docFindInDocuments(typed = "") {
   return true;
 }
 
-//: The types that run, and the sandbox page each runs in. The languages
-//: themselves (what a run sends) are `RUN_LANGS` in run-core.js, the lazy
-//: bundle loaded on the first Run; this table is only what the toolbar and
-//: the panel need before it is in.
-const DOC_RUN_KINDS = { js: "main", ts: "main", sql: "main", html: "main", css: "main", svg: "main", csv: "main", py: "python" };
-
-//: The types the button shows rather than runs: its word and its title.
-docRunSyncAvailability.shown = {
-  css: { word: "Preview", title: "Preview this stylesheet on a sample page" },
-  svg: { word: "Preview", title: "Preview this drawing" },
-  csv: { word: "Preview", title: "Preview this file as a table" },
-};
+//: What Run does with a type: its row of the served table (`core/runtable.py`: `page`, `tests`, `debug`, `preview`,
+//: `reads`, `why`, `no_tests`, `no_debug`), only `why` for a type with nothing to run. The languages themselves (what a run
+//: sends) are `RUN_LANGS` in run-core.js, the lazy bundle loaded on the first Run.
+function docRunWay(ext) {
+  return docFileTypes.find((t) => t.ext === ext)?.run || { why: "This kind of file does not run here." };
+}
 
 //: Preview live (D6): how long after the last keystroke a preview refreshes.
 const DOC_RUN_LIVE_MS = 400;
-
-//: The types whose tests run (D7): the panel's Run tests button.
-const DOC_RUN_TESTS = new Set(["js", "ts", "py"]);
 
 //: The last test run's failures, as diagnostics on their lines in the
 //: editor (D7), for the document they came from. One object, not a `let`.
@@ -485,7 +476,7 @@ function docRunKeys() {
 
 //: Whether a type shows Run: the three that run, and the one that says why not.
 function docRunnable(type) {
-  return Boolean(DOC_RUN_KINDS[type.ext]);
+  return Boolean(type.run?.page);
 }
 
 //: Is the Pyodide extra installed? Asked on each Python run (one small
@@ -577,7 +568,8 @@ $("doc-py-chip")?.addEventListener("click", () => revealFeature("extra-row", "py
 async function docRunSyncAvailability(type) {
   const run = $("doc-code-run");
   if (!run) return;
-  const python = DOC_RUN_KINDS[type.ext] === "python";
+  const way = docRunWay(type.ext);
+  const python = way.page === "python";
   const ready = python ? await docRunPythonReady() : true;
   //: Another document opened while that was asked: its own call decides.
   if (docFileType().ext !== type.ext) return;
@@ -586,11 +578,17 @@ async function docRunSyncAvailability(type) {
   const chip = $("doc-py-chip");
   if (chip) chip.hidden = !(python && !ready);
   //: A stylesheet, a drawing and a table are shown, not run: the button and its title say so (L-documents-166).
-  const shown = docRunSyncAvailability.shown[type.ext];
-  run.title = ready ? (shown ? `${shown.title} (Ctrl+Shift+Enter)` : "Run in a sandbox (Ctrl+Shift+Enter)") : "Needs the Python package";
+  const shown = way.preview;
+  run.title = ready ? (shown ? `${shown} (Ctrl+Shift+Enter)` : "Run in a sandbox (Ctrl+Shift+Enter)") : "Needs the Python package";
   if (!ready) run.setAttribute("aria-description", "Running Python needs the Python package: install it in Settings, Packages");
   else run.removeAttribute("aria-description");
-  const word = shown ? shown.word : "Run";
+  //: A language that needs a program on the computer keeps its Run: the press, or the title, says why not.
+  if (way.why) {
+    run.title = `${type.label} does not run here`;
+    run.setAttribute("aria-description", way.why);
+  }
+  $("doc-run-more-slot")?.classList.toggle("hidden", !way.page);
+  const word = shown ? "Preview" : "Run";
   run.setAttribute("aria-label", word);
   const wordEl = run.querySelector(".toolbar-word");
   if (wordEl) wordEl.textContent = ` ${word}`;
@@ -608,15 +606,8 @@ function docDebugOn() {
   return Boolean(DOC_DEBUG.on && docRun && docRun.debug);
 }
 
-//: The types Debug steps: Python through `bdb` in the Pyodide worker (D2),
-//: JavaScript and TypeScript through JS-Interpreter (D3).
-const DOC_DEBUG_KINDS = new Set(["js", "ts", "py"]);
-
-//: Why Debug does not start where Run can, in one line.
-const DOC_DEBUG_CANNOT = {
-  kind: "Debug steps JavaScript, TypeScript and Python files; this one runs with Run.",
-  isolation: "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.",
-};
+//: Why Debug does not start in a window that could run the file (the table's `no_debug` covers the other types).
+const DOC_DEBUG_ISOLATION = "Debug needs SharedArrayBuffer, and this window is not cross-origin isolated (a webview without the two headers): Run still works.";
 
 //: A stop from the sandbox (D2, D3): the stopped line, its variables, the
 //: stack and the watches. The line is lit and brought into view; the caret
@@ -664,7 +655,7 @@ function docDebugEnded(ended, quiet = false) {
 //: a fresh stop). Continue with no session starts one, as F5 does in VS Code.
 function docDebugAct(cmd) {
   if (!docRun || !docRun.debug) {
-    if (cmd === "continue" && docCmView && DOC_RUN_KINDS[docFileType().ext]) {
+    if (cmd === "continue" && docCmView && docRunWay(docFileType().ext).page) {
       docRunCode({ mode: "debug" });
       return true;
     }
@@ -758,7 +749,7 @@ docShowReferences.rename = () => docShowReferences((names) => names.rename());
 //: only Debug does (L-documents-2129), so the dots do not look broken. A property, not a global (the scope ratchet).
 docDebugBreaks.notice = function (prepared, type) {
   if (prepared.notice) return prepared.notice;
-  const breaks = !prepared.debug && !prepared.tests && DOC_DEBUG_KINDS.has(type.ext) && docDebugBreaks().length;
+  const breaks = !prepared.debug && !prepared.tests && docRunWay(type.ext).debug && docDebugBreaks().length;
   return breaks ? "Run does not stop at breakpoints. Press F5 to debug and stop at them." : "";
 };
 docDebugBreaks.before = (prepared, type, id) => {

@@ -42,12 +42,22 @@
     surfaceFailed(failed, "the packages", renderExtras);
   }
 
+  //: What Run does with each kind of code file, in the server's own lines (`core/runtable.py`), so a package's row
+  //: and this list never disagree. Read once: it changes only with the app.
+  async function packagesRunTypes() {
+    const list = $("run-types-list");
+    if (!list || list.firstChild) return;
+    const body = await apiJson("/documents/file-types", { silent: true }).catch(() => null);
+    list.replaceChildren(...(body?.run_summary || []).map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+  }
+
   async function renderExtras() {
     const list = $("extras-list");
     if (!list) return;
     //: Skeleton rows until the catalogue answers (INBOX 596): only into an empty list, never over the rows of
     //: a running install. As many as the catalogue had, so what lands pushes nothing down (K21).
     showSkeletons(list, packagesUi.body?.extras.length || 12, "li");
+    packagesRunTypes();
     const body = await apiJson("/extras", { silent: true }).catch(() => null);
     clearSkeletons(list);
     if (!body) return packagesFailed();
