@@ -1108,8 +1108,12 @@ async function wbOutlineCommit(node, field) {
   }
   delete live._fresh;
   live.data = { ...live.data, content: edited };
+  const step = wbStacks.undo[wbStacks.undo.length - 1];
   await wbSaveObject(live);
   wbScheduleRender();
+  //: The canvas rename's own rule: a new name is a new size, so the layout makes room.
+  wbMapNodeSizeCache?.delete(live.id);
+  await wbMapTidy.makeRoom(live, step);
 }
 
 async function wbOutlineIndent(node, field) {

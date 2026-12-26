@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Mind map: a topic no longer stands apart from its siblings once named (left of the centre a new width moved nothing, and the gap stayed after a reload); names typed in the outline make room the same way.
 - Mind map: an arrow key goes to the topic drawn that way, on every layout (from the centre Left, Up and Down did nothing, and on a left-hand branch Left and Right were swapped).
 - Mind map: Alt+Shift+L opens the selected topic's Branch line menu; arrows walk its drawings, Enter picks. Arrow keys inside any board menu no longer move the map or what is selected under it.
 - Still open: Undo of an added task no longer writes over what was typed into the Inbox note since; asking what is still open on something reads your notes, not the Guide; the 3D spiral's hours follow the 12 or 24 hour setting.
