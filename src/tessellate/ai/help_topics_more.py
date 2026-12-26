@@ -415,7 +415,7 @@ MORE_TOPICS: list[dict] = [
             "- With no room, as on a phone, the best one is one line at the foot.\n"
             "- The text and the cursor never move. With nothing to say, nothing is there.\n"
             "- Press a note to read it beside the page. Cite it here puts a link to it at the cursor.\n"
-            "- Not this hides it beside that document or note, with Undo. Settings, Learned from your notes, brings it back.\n"
+            "- Not this hides it beside that document or note, with Undo. To bring one back: Settings, What it knows about you, Learned from your notes.\n"
             "- Alt+M goes to it from the text, and Escape goes back.\n"
             "## What the labels mean\n"
             "- Differs means the same thing with a different number or a not, or what the model judges a disagreement.\n"

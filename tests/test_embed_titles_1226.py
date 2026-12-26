@@ -1,4 +1,6 @@
-"""A note that is only an embed is named by what it embeds, never by the raw mark (LEDGER L-ui-modernisation-9200)."""
+"""Source text: the client's own naming functions are cut from the shipped scripts and run under node, to compare them with the server's.
+
+A note that is only an embed is named by what it embeds, never by the raw mark (LEDGER L-ui-modernisation-9200)."""
 
 import json
 import re

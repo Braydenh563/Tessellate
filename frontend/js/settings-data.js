@@ -1297,17 +1297,7 @@
         //: The path a fresh load applies the look by (the saved themes' own Apply).
         applyThemeChoice(prefs.get("theme", "system"), false);
         applyAppearance();
-        //: What a control of its own draws besides `applyAppearance`.
-        if (kept.changes.some((c) => c.key === "contrast")) document.documentElement.dataset.contrast = prefs.get("contrast", "off");
-        if (kept.changes.some((c) => /^(atlas|face|assistant|dash|avatar)-/.test(c.key))) {
-          await ensureModule("characters");
-          await ensureModule("companionSettings");
-          atlasRepaint();
-          nameMarkRepaintAll();
-          repaintAssistantAvatars();
-          paintDashEmblem();
-          nameMarkBuddyMotionApply();
-        }
+        await settingsRedrawOwn(kept.changes);
         settingsLookDrawn();
         //: The Undo's own copy to the notebook, sent now and marked, so the debounced mirror has nothing left to send. A
         //: 2.5 s busy window used to cover it and swallowed the next real change too (L-world-class-49).
@@ -1362,6 +1352,19 @@
     if (bgArtOn()) startBgArt();
     else stopBgArt();
     if (currentSettingsSection === "appearance") renderAppearance();
+  }
+
+  //: What a control of its own draws besides `applyAppearance`, for an Undo of the look it set.
+  async function settingsRedrawOwn(changes) {
+    if (changes.some((c) => c.key === "contrast")) document.documentElement.dataset.contrast = prefs.get("contrast", "off");
+    if (!changes.some((c) => /^(atlas|face|assistant|dash|avatar)-/.test(c.key))) return;
+    await ensureModule("characters");
+    await ensureModule("companionSettings");
+    atlasRepaint();
+    nameMarkRepaintAll();
+    repaintAssistantAvatars();
+    paintDashEmblem();
+    nameMarkBuddyMotionApply();
   }
 
   async function settingsHistoryUndo(change) {

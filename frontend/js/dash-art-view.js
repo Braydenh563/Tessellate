@@ -537,6 +537,16 @@
     };
   }
 
+  //: The category's count on a past day, said under it (L-ui-modernisation-9201): a floor ("12+") where there are
+  //: older notes than the stars drawn and their days are not in. Nothing for today, whose own count stands.
+  function artCountOnDay(cluster, drawn, state, counts) {
+    if (state.days.at === null) return undefined;
+    if (counts.known) return counts.upTo(cluster.name, state.days.at);
+    const group = state.view.groups.find((g) => g.name === cluster.name);
+    if (!group || group.notes.length >= group.count) return drawn;
+    return drawn ? `${drawn}+` : "";
+  }
+
   function open(kit) {
     if (up) return artAgain(kit);
     const holder = el("div", "art-holder art-holder-large");
@@ -576,12 +586,7 @@
         for (const c of clusters) {
           const drawn = stars.filter((star) => star.cat === c.name && made(star) <= days.at).length;
           const older = days.at === null || !counts.known ? c.dust : counts.upTo(c.name, days.at) - drawn;
-          //: The category's count on that day, said under it (L-ui-modernisation-9201): a floor ("12+") where there are
-          //: older notes than the stars drawn and their days are not in.
-          const group = state.view.groups.find((g) => g.name === c.name);
-          const whole = !group || group.notes.length >= group.count;
-          const least = whole ? drawn : drawn ? `${drawn}+` : "";
-          c.onDay = days.at === null ? undefined : counts.known ? counts.upTo(c.name, days.at) : least;
+          c.onDay = artCountOnDay(c, drawn, state, counts);
           ctx.globalAlpha = state.view.camera.lit(c.name) * (state.finder.on ? 0.3 : 1);
           still.sky.artDust(ctx, c, dark, Math.max(0, Math.min(older, c.dust)));
         }
