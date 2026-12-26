@@ -3716,8 +3716,8 @@ button.answer-figure-open {
    (`.segmented-control`), and the flat looks' raised-neutral selection above
    named only the button form, so this one alone kept a solid accent block
    in a dark well. One selected state for both forms, as DESIGN.md says. */
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control label:has(input[type="radio"]:checked),
-:root:is([data-palette="utilitarian"], [data-palette="paper"], [data-palette="mono"]) .segmented-control input[type="radio"]:checked + span {
+:root[data-flat] .segmented-control label:has(input[type="radio"]:checked),
+:root[data-flat] .segmented-control input[type="radio"]:checked + span {
   background: var(--accent-soft);
   color: var(--accent-text);
   box-shadow: var(--pick-ring);

@@ -296,7 +296,17 @@
       style.setProperty("--sw-accent", swatch.accent);
       style.setProperty("--sw-border", swatch.border);
     }
+    if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) ensureModule("ownPalette").then(() => LOOK.own.card(grid));
   }
+  //: Also how your own palette is worn (own-palette.js).
+  LOOK.choose = (id) => {
+    prefs.remove("accent-custom");
+    applyCustomAccent(null);
+    applyAccent("indigo");
+    applyPalette(id);
+    renderAppearance();
+  };
+
   function buildPaletteGrid(grid) {
     for (const palette of PALETTES) {
       const card = document.createElement("button");
@@ -319,11 +329,7 @@
         // below is still there to deviate from the palette afterwards.
         const hadAccent =
           activeAccent() !== "indigo" || prefs.get("accent-custom", null);
-        prefs.remove("accent-custom");
-        applyCustomAccent(null);
-        applyAccent("indigo");
-        applyPalette(palette.id);
-        renderAppearance();
+        LOOK.choose(palette.id);
         toast(
           hadAccent
             ? `Palette: ${palette.name}. Its own accent is back, pick another below if you'd rather.`
@@ -338,7 +344,7 @@
   //: the reader unticks. The screensaver goes through its own reset, and the bar's slots and clock are the notebook's.
   const RESET_KEYS = {
     themes: () => ["themePreset"],
-    colour: () => ["palette", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
+    colour: () => ["palette", "palette-own", "theme", "accent", "accent-custom", "accent-tabs", "page-bg"],
     type: () => ["fontsize", "font", "note-font", "code-font", "density", "read-leading", "read-measure", "radius", "zoom"],
     glass: () => ["glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-sheen-strength", "glass-controls"],
     effects: () => ["perf", "motion", "ui-motion", "reply-motion", "progress-motion", "contrast", "page-wash"],

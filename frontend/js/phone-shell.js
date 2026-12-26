@@ -48,8 +48,18 @@ function emblemHsl(colour) {
 //: **The mark wears the page's accent.** Within 12 degrees of indigo (both
 //: Quiet defaults, Classic's) it keeps favicon.svg's colours exactly; other
 //: accents turn every colour by the hue difference, and a grey accent
-//: (saturation under a half) greys them as far.
-function emblemPalette(accentHex) {
+//: (saturation under a half) greys them as far. `soft` (the flat looks and your
+//: own): every tone is the accent's own chroma at a mid lightness near its own,
+//: since a turned hue at indigo's saturation read as neon on the greens.
+function emblemPalette(accentHex, soft = false) {
+  if (soft) {
+    const tone = (l, c, turnBy) => `oklch(from ${accentHex} ${l} ${c} calc(h + ${turnBy}))`;
+    return {
+      stops: [tone("clamp(0.54, l + 0.06, 0.68)", "c", -12), tone("clamp(0.48, l, 0.62)", "c", 0), tone("clamp(0.38, l - 0.08, 0.52)", "c", 18)],
+      pearl: tone(0.9, "calc(c * 0.5)", 0),
+      shadow: tone(0.22, "calc(c * 0.5)", 0),
+    };
+  }
   const [baseHue] = emblemHsl("#4664f0");
   const [hue, sat] = emblemHsl(accentHex);
   const turn = ((hue - baseHue + 540) % 360) - 180;
@@ -88,7 +98,8 @@ function emblemArt(size, { arrive = false, still = false, head = false, brand = 
     : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
       prefs.get("accent-custom", null) ||
       "#4664f0";
-  const colours = emblemPalette(accentHex);
+  const soft = !brand && typeof LOOK !== "undefined" && LOOK.lazy.test(document.documentElement.dataset.palette || "default");
+  const colours = emblemPalette(accentHex, soft);
   const art = $("emblem-template").content.firstElementChild.cloneNode(true);
   const [shadow, top] = art.querySelectorAll(".emblem-shadow polygon, .emblem-lift polygon");
   for (const name of ["fill", "stroke"]) shadow.setAttribute(name, colours.shadow);

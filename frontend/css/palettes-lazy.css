@@ -1,0 +1,556 @@
+/* The twelve flat palettes: flat grounds (Aurora alone lets a violet tint into its ground), solid panes, one accent each.
+   Not a boot stylesheet: look-sheet.js adopts it when one is worn or previewed, and theme-boot.js adopts the
+   cached copy before first paint. Only tokens here; the flat looks' shared chrome keys on `[data-flat]`.
+   With the glass on, the Glass opacity slider thins the panes, as it does Quiet's. Contrast is held by
+   tests/test_palette_contrast_8501.py. */
+/* --- Fjord: Slate water and low cloud. --- */
+:root[data-palette="fjord"] {
+  --page: #c8dde9;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #f8fafb;
+  --inner: #e7f0f5;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #f8fafb;
+  --glass-shadow: 0 1px 2px rgba(23, 34, 43, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(23, 34, 43, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #17222b;
+  --muted: #4b5a66;
+  --accent: #35627c;
+  --accent-soft: rgba(53, 98, 124, 0.11);
+  --border: rgba(23, 34, 43, 0.12);
+  --chip-bg: rgba(23, 34, 43, 0.055);
+}
+:root[data-palette="fjord"][data-mode="dark"] {
+  --page: #151b21;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #1d252d;
+  --inner: #232c35;
+  --input-bg: #171e25;
+  --glass-border: var(--border);
+  --modal-bg: #1f2831;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e4ebf0;
+  --muted: #a7b5c0;
+  --accent: #8fbdd6;
+  --accent-soft: rgba(143, 189, 214, 0.16);
+  --border: rgba(228, 235, 240, 0.11);
+  --chip-bg: rgba(228, 235, 240, 0.07);
+}
+/* --- Moss: Lichen on a north wall. --- */
+:root[data-palette="moss"] {
+  --page: #e4e7cd;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #f9faf5;
+  --inner: #eef0e6;
+  --input-bg: #fefff9;
+  --glass-border: var(--border);
+  --modal-bg: #f9faf5;
+  --glass-shadow: 0 1px 2px rgba(32, 36, 26, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(32, 36, 26, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #20241a;
+  --muted: #525845;
+  --accent: #55691c;
+  --accent-soft: rgba(85, 105, 28, 0.11);
+  --border: rgba(32, 36, 26, 0.12);
+  --chip-bg: rgba(32, 36, 26, 0.055);
+}
+:root[data-palette="moss"][data-mode="dark"] {
+  --page: #161911;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #1f2318;
+  --inner: #262b1d;
+  --input-bg: #191c13;
+  --glass-border: var(--border);
+  --modal-bg: #21261a;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e9ecdf;
+  --muted: #abb29b;
+  --accent: #b5c96a;
+  --accent-soft: rgba(181, 201, 106, 0.16);
+  --border: rgba(233, 236, 223, 0.11);
+  --chip-bg: rgba(233, 236, 223, 0.07);
+}
+/* --- Pine: Deep woods, one coral. --- */
+:root[data-palette="pine"] {
+  --page: #cfe3d2;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #f9fbf9;
+  --inner: #edf3ef;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #f9fbf9;
+  --glass-shadow: 0 1px 2px rgba(22, 36, 28, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(22, 36, 28, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #16241c;
+  --muted: #485a4f;
+  --accent: #a9412b;
+  --accent-soft: rgba(169, 65, 43, 0.11);
+  --border: rgba(22, 36, 28, 0.12);
+  --chip-bg: rgba(22, 36, 28, 0.055);
+}
+:root[data-palette="pine"][data-mode="dark"] {
+  --page: #0b1b15;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #11271e;
+  --inner: #173126;
+  --input-bg: #0d2019;
+  --glass-border: var(--border);
+  --modal-bg: #132b21;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e3efe8;
+  --muted: #9fb7aa;
+  --accent: #ff9d84;
+  --accent-soft: rgba(255, 157, 132, 0.16);
+  --border: rgba(227, 239, 232, 0.11);
+  --chip-bg: rgba(227, 239, 232, 0.07);
+}
+/* --- Dusk: The blue hour and a rose. --- */
+:root[data-palette="dusk"] {
+  --page: #d2d8f8;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #fafafd;
+  --inner: #e9ecfb;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #fafafd;
+  --glass-shadow: 0 1px 2px rgba(30, 33, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(30, 33, 48, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #1e2130;
+  --muted: #50556b;
+  --accent: #a0416a;
+  --accent-soft: rgba(160, 65, 106, 0.11);
+  --border: rgba(30, 33, 48, 0.12);
+  --chip-bg: rgba(30, 33, 48, 0.055);
+}
+:root[data-palette="dusk"][data-mode="dark"] {
+  --page: #161823;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #1f222f;
+  --inner: #262a39;
+  --input-bg: #191b27;
+  --glass-border: var(--border);
+  --modal-bg: #222634;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e8e9f2;
+  --muted: #abafc4;
+  --accent: #f29bb8;
+  --accent-soft: rgba(242, 155, 184, 0.16);
+  --border: rgba(232, 233, 242, 0.11);
+  --chip-bg: rgba(232, 233, 242, 0.07);
+}
+/* --- Cocoa: Warm brown, cool mint. --- */
+:root[data-palette="cocoa"] {
+  --page: #e1d7ca;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #fbf9f7;
+  --inner: #f0e9e2;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #fbf9f7;
+  --glass-shadow: 0 1px 2px rgba(42, 34, 29, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(42, 34, 29, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #2a221d;
+  --muted: #62564e;
+  --accent: #14695a;
+  --accent-soft: rgba(20, 105, 90, 0.11);
+  --border: rgba(42, 34, 29, 0.12);
+  --chip-bg: rgba(42, 34, 29, 0.055);
+}
+:root[data-palette="cocoa"][data-mode="dark"] {
+  --page: #201611;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #2d201a;
+  --inner: #37281f;
+  --input-bg: #241914;
+  --glass-border: var(--border);
+  --modal-bg: #31231c;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #efe9e4;
+  --muted: #b7aba2;
+  --accent: #74d6bf;
+  --accent-soft: rgba(116, 214, 191, 0.16);
+  --border: rgba(239, 233, 228, 0.11);
+  --chip-bg: rgba(239, 233, 228, 0.07);
+}
+/* --- Onyx: White by day, black at night. --- */
+:root[data-palette="onyx"] {
+  --page: #ffffff;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #ffffff;
+  --inner: #f5f5f6;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #ffffff;
+  --glass-shadow: none;
+  --ink: #0b0b0c;
+  --muted: #52535a;
+  --accent: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.11);
+  --border: rgba(11, 11, 12, 0.16);
+  --chip-bg: rgba(11, 11, 12, 0.055);
+}
+:root[data-palette="onyx"][data-mode="dark"] {
+  --page: #000000;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #000000;
+  --inner: #0e0e10;
+  --input-bg: #000000;
+  --glass-border: var(--border);
+  --modal-bg: #0b0b0d;
+  --glass-shadow: none;
+  --ink: #f2f2f4;
+  --muted: #a3a4ac;
+  --accent: #8ab4ff;
+  --accent-soft: rgba(138, 180, 255, 0.16);
+  --border: rgba(242, 242, 244, 0.2);
+  --chip-bg: rgba(242, 242, 244, 0.07);
+}
+/* --- Blossom: Petals on a plum branch. --- */
+:root[data-palette="blossom"] {
+  --page: #f8edf0;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #fffbfc;
+  --inner: #fcf2f4;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #fffbfc;
+  --glass-shadow: 0 1px 2px rgba(43, 26, 34, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(43, 26, 34, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #2b1a22;
+  --muted: #6a4f5b;
+  --accent: #b3265e;
+  --accent-soft: rgba(179, 38, 94, 0.11);
+  --border: rgba(43, 26, 34, 0.12);
+  --chip-bg: rgba(43, 26, 34, 0.055);
+}
+:root[data-palette="blossom"][data-mode="dark"] {
+  --page: #1c1117;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #291a22;
+  --inner: #33212b;
+  --input-bg: #21141b;
+  --glass-border: var(--border);
+  --modal-bg: #2d1d25;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #f3e6ec;
+  --muted: #c1a7b3;
+  --accent: #ff9cc0;
+  --accent-soft: rgba(255, 156, 192, 0.16);
+  --border: rgba(243, 230, 236, 0.11);
+  --chip-bg: rgba(243, 230, 236, 0.07);
+}
+/* --- Heather: Moor under a grey sky. --- */
+:root[data-palette="heather"] {
+  --page: #e5d5ed;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #f9f8fb;
+  --inner: #f1e9f5;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #f9f8fb;
+  --glass-shadow: 0 1px 2px rgba(34, 31, 42, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(34, 31, 42, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #221f2a;
+  --muted: #55505f;
+  --accent: #4c6b2f;
+  --accent-soft: rgba(76, 107, 47, 0.11);
+  --border: rgba(34, 31, 42, 0.12);
+  --chip-bg: rgba(34, 31, 42, 0.055);
+}
+:root[data-palette="heather"][data-mode="dark"] {
+  --page: #1a1820;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #24212c;
+  --inner: #2d2a37;
+  --input-bg: #1e1c25;
+  --glass-border: var(--border);
+  --modal-bg: #282531;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #eae7f1;
+  --muted: #b2adbf;
+  --accent: #aecf86;
+  --accent-soft: rgba(174, 207, 134, 0.16);
+  --border: rgba(234, 231, 241, 0.11);
+  --chip-bg: rgba(234, 231, 241, 0.07);
+}
+/* --- Clay: Unglazed pot, deep glaze. --- */
+:root[data-palette="clay"] {
+  --page: #f1d4ca;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #fbf4f1;
+  --inner: #f5e8e2;
+  --input-bg: #fffbf9;
+  --glass-border: var(--border);
+  --modal-bg: #fbf4f1;
+  --glass-shadow: 0 1px 2px rgba(45, 30, 25, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(45, 30, 25, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #2d1e19;
+  --muted: #66504a;
+  --accent: #1f6070;
+  --accent-soft: rgba(31, 96, 112, 0.11);
+  --border: rgba(45, 30, 25, 0.12);
+  --chip-bg: rgba(45, 30, 25, 0.055);
+}
+:root[data-palette="clay"][data-mode="dark"] {
+  --page: #241713;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #30201b;
+  --inner: #3b2923;
+  --input-bg: #291b17;
+  --glass-border: var(--border);
+  --modal-bg: #35241e;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #f2e5df;
+  --muted: #c2aaa1;
+  --accent: #86c9d8;
+  --accent-soft: rgba(134, 201, 216, 0.16);
+  --border: rgba(242, 229, 223, 0.11);
+  --chip-bg: rgba(242, 229, 223, 0.07);
+}
+/* --- Newsprint: Black type, one red. --- */
+:root[data-palette="newsprint"] {
+  --page: #dcdddf;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #efeff0;
+  --inner: #e5e6e8;
+  --input-bg: #f9f9f9;
+  --glass-border: var(--border);
+  --modal-bg: #efeff0;
+  --glass-shadow: 0 1px 2px rgba(8, 8, 10, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(8, 8, 10, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #08080a;
+  --muted: #3d3f43;
+  --accent: #a8182d;
+  --accent-soft: rgba(168, 24, 45, 0.11);
+  --border: rgba(8, 8, 10, 0.12);
+  --chip-bg: rgba(8, 8, 10, 0.055);
+}
+:root[data-palette="newsprint"][data-mode="dark"] {
+  --page: #1a1c1f;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #23262a;
+  --inner: #2c3034;
+  --input-bg: #1e2023;
+  --glass-border: var(--border);
+  --modal-bg: #272a2f;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #efeff0;
+  --muted: #b0b2b6;
+  --accent: #ff8a8f;
+  --accent-soft: rgba(255, 138, 143, 0.16);
+  --border: rgba(239, 239, 240, 0.11);
+  --chip-bg: rgba(239, 239, 240, 0.07);
+}
+/* --- Seaglass: Tumbled glass and sea plum. --- */
+:root[data-palette="seaglass"] {
+  --page: #cfefeb;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #f6fcfa;
+  --inner: #e8f5f1;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #f6fcfa;
+  --glass-shadow: 0 1px 2px rgba(19, 38, 35, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(19, 38, 35, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #132623;
+  --muted: #43605a;
+  --accent: #7a3a72;
+  --accent-soft: rgba(122, 58, 114, 0.11);
+  --border: rgba(19, 38, 35, 0.12);
+  --chip-bg: rgba(19, 38, 35, 0.055);
+}
+:root[data-palette="seaglass"][data-mode="dark"] {
+  --page: #0e1f1e;
+  --blob-a: transparent;
+  --blob-b: transparent;
+  --card: #152a28;
+  --inner: #1c3432;
+  --input-bg: #112423;
+  --glass-border: var(--border);
+  --modal-bg: #182f2d;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e2f0ec;
+  --muted: #9fbcb5;
+  --accent: #e2a6d8;
+  --accent-soft: rgba(226, 166, 216, 0.16);
+  --border: rgba(226, 240, 236, 0.11);
+  --chip-bg: rgba(226, 240, 236, 0.07);
+}
+/* --- Aurora: Frost by day, green sky by night. --- */
+:root[data-palette="aurora"] {
+  --page: #e7fcf1;
+  --blob-a: transparent;
+  --blob-b: rgba(139, 108, 240, 0.12);
+  --card: #fbfdff;
+  --inner: #effcf5;
+  --input-bg: #ffffff;
+  --glass-border: var(--border);
+  --modal-bg: #fbfdff;
+  --glass-shadow: 0 1px 2px rgba(20, 32, 43, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(20, 32, 43, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --ink: #14202b;
+  --muted: #4b5a69;
+  --accent: #0f6b57;
+  --accent-soft: rgba(15, 107, 87, 0.11);
+  --border: rgba(20, 32, 43, 0.12);
+  --chip-bg: rgba(20, 32, 43, 0.055);
+}
+:root[data-palette="aurora"][data-mode="dark"] {
+  --page: #050d0b;
+  --blob-a: transparent;
+  --blob-b: rgba(139, 108, 240, 0.16);
+  --card: #0c1815;
+  --inner: #12211d;
+  --input-bg: #08120f;
+  --glass-border: var(--border);
+  --modal-bg: #0e1c18;
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
+  --ink: #e4f2ee;
+  --muted: #9ab5ad;
+  --accent: #6fe8c0;
+  --accent-soft: rgba(111, 232, 192, 0.16);
+  --border: rgba(228, 242, 238, 0.11);
+  --chip-bg: rgba(228, 242, 238, 0.07);
+}
+:root[data-palette="fjord"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f8fafb calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e7f0f5 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="fjord"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #1d252d calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #232c35 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #171e25 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="moss"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f9faf5 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #eef0e6 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #fefff9 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="moss"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #1f2318 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #262b1d calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #191c13 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="pine"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f9fbf9 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #edf3ef calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="pine"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #11271e calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #173126 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #0d2019 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="dusk"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #fafafd calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e9ecfb calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="dusk"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #1f222f calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #262a39 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #191b27 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="cocoa"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #fbf9f7 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f0e9e2 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="cocoa"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #2d201a calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #37281f calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #241914 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="onyx"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f5f5f6 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="onyx"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #000000 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #0e0e10 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #000000 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="blossom"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #fffbfc calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #fcf2f4 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="blossom"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #291a22 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #33212b calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #21141b calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="heather"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f9f8fb calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f1e9f5 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="heather"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #24212c calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #2d2a37 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1e1c25 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="clay"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #fbf4f1 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f5e8e2 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #fffbf9 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="clay"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #30201b calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #3b2923 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #291b17 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="newsprint"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #efeff0 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e5e6e8 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #f9f9f9 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="newsprint"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #23262a calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #2c3034 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1e2023 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="seaglass"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #f6fcfa calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e8f5f1 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="seaglass"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #152a28 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #1c3432 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #112423 calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="aurora"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #fbfdff calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #effcf5 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
+}
+:root[data-palette="aurora"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --card: color-mix(in srgb, #0c1815 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #12211d calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #08120f calc(var(--glass-opacity) * 100%), transparent);
+}

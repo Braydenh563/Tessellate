@@ -1938,6 +1938,15 @@
                     <button id="look-import" class="ghost small"
                       title="Apply a look from a JSON file" aria-description="Apply a look from a JSON file; Undo puts yours back">Import look</button>
                     <input id="look-import-file" aria-label="Import a look from a JSON file" title="Import a look from a JSON file" type="file" accept=".json" class="hidden">
+                    <button id="look-copy" class="ghost small" aria-description="One line of text to paste into a message">Copy as text</button>
+                    <button id="look-paste" class="ghost small" aria-description="Apply a look from a line of text; Undo puts yours back">Paste a look</button>
+                  </div>
+                  <div class="hidden" id="look-text-row">
+                    <div class="row">
+                      <input id="look-text" type="text" class="grow" maxlength="4000" autocomplete="off" spellcheck="false" aria-label="A look as text">
+                      <button id="look-text-apply" class="ghost small">Apply</button>
+                    </div>
+                    <p class="muted" id="look-text-note" role="status"></p>
                   </div>
                 </div>
               </div>
@@ -2038,26 +2047,34 @@
                    accent is easy; picking a background that goes with it is
                    the part people give up on, so the relationships are done
                    arithmetically rather than by eye. -->
-              <div class="setting-row setting-row-stack">
+              <div class="setting-row setting-row-stack" id="own-row">
                 <div class="setting-label">
                   <span>Build a scheme from one colour</span>
                   <small class="muted">
-                    Choose a colour and how the rest should relate to it, and
-                    the accent and page background are worked out together.
+                    A whole palette, light and dark, from a colour you choose or one in a picture. It is kept as Yours.
                   </small>
                 </div>
-                <div class="row setting-control">
-                  <input id="harmony-base" type="color" value="#4f6df5"
-                    aria-label="Colour to build the scheme from">
-                  <select id="harmony-kind" class="small-select" aria-label="Colour relationship">
-                    <option value="monochromatic">Monochromatic: one hue</option>
-                    <option value="analogous">Analogous: neighbouring hues</option>
-                    <option value="complementary">Complementary: opposite hue</option>
-                    <option value="triadic">Triadic: three even hues</option>
-                  </select>
-                  <button id="harmony-apply" class="ghost small">Apply</button>
+                <div class="custom-themes-block accent-custom-block">
+                  <div class="row setting-control">
+                    <input id="harmony-base" type="color" value="#4f6df5"
+                      aria-label="Colour to build the scheme from">
+                    <select id="harmony-kind" class="small-select" aria-label="Colour relationship">
+                      <option value="monochromatic">Monochromatic: one hue</option>
+                      <option value="analogous">Analogous: neighbouring hues</option>
+                      <option value="complementary">Complementary: opposite hue</option>
+                      <option value="triadic">Triadic: three even hues</option>
+                    </select>
+                    <div class="row">
+                      <button id="harmony-apply" class="ghost small">Apply</button>
+                      <button id="own-picture" class="ghost small"
+                        aria-description="Or drop or paste a picture on this row. It stays on this computer">From a picture…</button>
+                    </div>
+                    <input id="own-picture-file" type="file" accept="image/*" class="hidden" aria-label="A picture to take colours from">
+                  </div>
+                  <div class="row" id="own-swatches" role="group" aria-label="Colours in the picture"></div>
+                  <div class="theme-grid hidden" id="own-preview" aria-hidden="true"></div>
+                  <p class="muted" id="harmony-note" role="status"></p>
                 </div>
-                <p class="muted" id="harmony-note"></p>
               </div>
             </details>
 

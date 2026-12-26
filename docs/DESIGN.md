@@ -123,7 +123,9 @@ No shadow on a ghost button. Hover and keyboard focus take the same fill (`--gho
 - **No side stripes, gradients, glows or tinted boxes** to say that something matters. A notice is a quiet grey line
   whose icon carries the tone. A quotation is the one thing with a bar, and it is grey: `--quote-bar`.
 - Never `var(--token, #fallback)` for a colour: a missing token then hides, in both modes.
-- Hex and `rgb()` live in `00-tokens-shell.css` and `05-sidebars-themes.css` only.
+- Hex and `rgb()` live in `00-tokens-shell.css`, `05-sidebars-themes.css` and `palettes-lazy.css` only.
+- **A new palette** is a light and a dark block of tokens in `palettes-lazy.css` (not boot CSS), a `PALETTES` card and a
+  theme; flat ones wear `[data-flat]` and never add themselves to a `data-palette` list.
 - A light grey is a share of the look's own ink, `color-mix(in srgb, var(--ink) 7%, transparent)`: a look that sets
   its ink gets its greys.
 - Contrast: words 4.5:1; edges, glyphs and focus rings 3:1.
