@@ -168,7 +168,7 @@ def test_a_days_number_reads_on_any_colour_a_reader_picks() -> None:
     """#000000 gave 2.55:1 in light and #ffffff 1.86:1 in dark; the held lightness gives 4.5:1 on all 216 web colours."""
     css = (CSS / "timeline-calendar-lazy.css").read_text(encoding="utf-8")
     for held in ("max(l, 0.55)", "min(l, 0.62)"):
-        assert css.count(f"background: oklch(from var(--category-dot) {held} c h / ") == 4, held
+        assert css.count(f"background: oklch(from var(--swatch) {held} c h / ") == 4, held
 
 
 def test_the_key_of_a_year_by_tag_does_not_promise_colours() -> None:

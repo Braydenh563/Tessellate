@@ -52,7 +52,7 @@ EMPTY: dict[str, tuple[str, ...]] = {
     "superhero": ("The notebook is empty, so your first note saves the day.",),
     "alien": ("The Earth notebook is empty, so write the first note.",),
     "teen": ("The notebook is literally empty, so write a first note.",),
-    "parent": ("The notebook is empty, so let us write one, sweetheart.",),
+    "parent": ("Let us write a first note, sweetheart.",),
     "hippie": ("The page is open, so write the first note.",),
     "caveman": ("The wall is empty, so write the first note.",),
     "royal": ("The royal record is empty, so write the first note.",),

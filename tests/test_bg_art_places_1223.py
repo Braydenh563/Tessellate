@@ -21,7 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 QUIET = ("turning", "moon", "faces", "leaf", "windows", "year")
 PLACES = ("home", "sky", "meadow", "pond")
 LOOKS = [f"{','.join(ids)}:{mode}" for ids in (QUIET, PLACES) for mode in ("dark", "light")]
-PARTS = ("choices", "quiet", "apart", *LOOKS)
+#: These read a clock, so each has the machine to itself: beside three other browsers the moon took twice as long.
+TIMED = ("quiet", "apart")
+TOGETHER = ("choices", *LOOKS)
 
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
@@ -52,7 +54,8 @@ def live(tmp_path_factory: pytest.TempPathFactory) -> dict:
 
         found: dict = {"errors": []}
         with ThreadPoolExecutor(3) as pool:
-            for part, done in zip(PARTS, pool.map(run, PARTS), strict=True):
+            parts = [*((part, run(part)) for part in TIMED), *zip(TOGETHER, pool.map(run, TOGETHER), strict=True)]
+            for part, done in parts:
                 if "Executable doesn't exist" in done.stderr or "Cannot find module" in done.stderr:
                     pytest.skip("needs playwright and its browser")
                 assert done.returncode == 0, f"{part}: {done.stderr[-2000:]}"
