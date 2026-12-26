@@ -257,7 +257,6 @@
     APPEARANCE_PANEL.timers.forEach(clearTimeout);
     //: A theme held under its Apply and Cancel notice ends with the panel, as it
     //: does with Settings.
-    settingsLook.endPause?.();
     if (settingsControlState.themeHold) releaseThemeHold();
     appearanceSetPeek(false);
     APPEARANCE_PANEL.el.hidden = true;

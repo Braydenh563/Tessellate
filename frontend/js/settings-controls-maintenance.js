@@ -230,52 +230,45 @@
   wire("maintenance-shortcut").addEventListener("click", makeMaintenanceShortcut);
   wire("start-with-computer").addEventListener("change", setStartWithComputer);
   wire("maintenance-uninstall").addEventListener("click", openUninstallSteps);
-  //: Settings, Appearance, Themes (ledger 1451, 1452; INBOX 1300 C21, the
-  //: owner: "if the eye preview buttons are there on the themes then the hover
-  //: preview doesn't need to be a thing ... make sure that the preview ...
-  //: undoes if the user switches tabs"). The eye in a card's corner shows its
-  //: theme on the whole app and holds it under a notice with Apply and Cancel;
-  //: closing Settings, another section, leaving the window, Escape or a card
-  //: chosen ends it. No hover preview. The preview is `settingsLook.themePreview`
-  //: (settings.js), read ahead of the manual layer and never stored.
-  function previewTheme(name) {
-    if (settingsLook.themePreview === name) return;
-    settingsLook.themePreview = name;
-    applyAppearance();
-    applyThemeChoice(appearancePref("theme"), false);
-    applyPalette(appearancePref("palette"), false);
-  }
-  settingsLook.preview = previewTheme;
+  //: Settings, Appearance: the eye on a look (ledger 1451, 1452; INBOX 1300 C21, the owner: "if the eye preview buttons
+  //: are there on the themes then the hover preview doesn't need to be a thing ... make sure that the preview ... undoes if
+  //: the user switches tabs"). It shows the card's theme, palette or saved look on the whole app and holds it under a
+  //: notice with Apply and Cancel; closing Settings, another section, leaving the window or a card chosen ends it. The
+  //: look is worn by `settingsLook.wear` (settings-appearance.js), read ahead of the manual layer and never stored.
   function releaseThemeHold() {
-    settingsControlState.themeHold = "";
-    for (const b of document.querySelectorAll("#theme-presets .theme-eye")) {
-      b.setAttribute("aria-pressed", "false");
-      b.classList.remove("is-on");
-    }
+    const card = settingsControlState.themeHold;
+    settingsControlState.themeHold = null;
+    if (card) markEye(card, false);
     const note = settingsControlState.themeNotice;
     settingsControlState.themeNotice = null;
     if (note) dismissToast(note);
-    previewTheme("");
+    if (card) settingsLook.wear(null);
+  }
+  settingsLook.endHold = releaseThemeHold;
+  function markEye(card, on) {
+    const eye = card.closest(".theme-card-cell, .saved-look")?.querySelector(".theme-eye");
+    eye?.setAttribute("aria-pressed", String(on));
+    eye?.classList.toggle("is-on", on);
   }
   //: The held preview's notice: the toast recipe with two actions, kept up
   //: until one is pressed (unstamped, so the stack never folds it away).
-  function themePreviewNotice(name, label) {
-    if (settingsControlState.themeNotice) dismissToast(settingsControlState.themeNotice);
+  function themePreviewNotice(card, what) {
     const box = toastHost();
     const note = document.createElement("div");
     note.className = "toast theme-preview-notice";
     note.setAttribute("role", "status");
     const text = document.createElement("span");
     text.className = "toast-msg";
-    text.textContent = `Previewing the ${label} theme.`;
+    text.textContent = `Previewing ${what}.`;
     const apply = document.createElement("button");
     apply.type = "button";
     apply.className = "small toast-action";
     apply.textContent = "Apply";
     apply.addEventListener("click", () => {
       releaseThemeHold();
-      applyThemePreset(name, true);
-      renderAppearance();
+      //: The card's own press, with its Undo; the theme in use is worn again as designed, not turned off.
+      if (card.dataset.preset) settingsLook.chooseTheme(card.dataset.preset);
+      else card.click();
     });
     const cancel = document.createElement("button");
     cancel.type = "button";
@@ -286,53 +279,49 @@
     settingsControlState.themeNotice = note;
     toastStack(box, () => box.appendChild(note));
   }
-  function themeEyeButton(name, label) {
+  function lookEye(card) {
+    const label = card.dataset.saved || card.querySelector(".theme-card-name, .theme-name")?.textContent || "";
+    const what = card.dataset.saved ? `your look ${label}` : `the ${label} ${card.dataset.preset ? "theme" : "palette"}`;
     const eye = document.createElement("button");
     eye.type = "button";
-    eye.className = "theme-eye icon-only ghost small";
-    eye.dataset.preset = name;
-    eye.title = `Preview the ${label} theme`;
-    eye.setAttribute("aria-label", `Preview the ${label} theme`);
-    const held = settingsControlState.themeHold === name;
-    eye.setAttribute("aria-pressed", String(held));
-    eye.classList.toggle("is-on", held);
+    eye.className = "theme-eye icon-only ghost quiet small";
+    eye.title = `Preview ${what}`;
+    eye.setAttribute("aria-label", `Preview ${what}`);
+    eye.setAttribute("aria-pressed", "false");
     const icon = document.createElement("i");
     icon.className = "ph ph-eye";
     icon.setAttribute("aria-hidden", "true");
     eye.appendChild(icon);
     eye.addEventListener("click", (event) => {
       event.stopPropagation();
-      const wasHeld = settingsControlState.themeHold === name;
+      const wasHeld = settingsControlState.themeHold === card;
       releaseThemeHold();
       if (wasHeld) return;
-      settingsControlState.themeHold = name;
-      eye.setAttribute("aria-pressed", "true");
-      eye.classList.add("is-on");
-      previewTheme(name);
-      themePreviewNotice(name, label);
+      settingsControlState.themeHold = card;
+      markEye(card, true);
+      settingsLook.wear(card);
+      themePreviewNotice(card, what);
     });
     return eye;
   }
-  function decorateThemeCards() {
-    for (const card of document.querySelectorAll("#theme-presets > .theme-card")) {
+  //: Every card that has none yet; `renderAppearance` and the saved looks call it after they draw.
+  settingsLook.eyes = () => {
+    for (const card of document.querySelectorAll("#theme-presets > .theme-card, #palette-grid > .theme-card")) {
       const cell = document.createElement("span");
       cell.className = "theme-card-cell";
       card.before(cell);
-      cell.append(card, themeEyeButton(card.dataset.preset, card.querySelector(".theme-card-name")?.textContent || ""));
+      cell.append(card, lookEye(card));
     }
-  }
+    for (const card of document.querySelectorAll("#custom-themes [data-saved]")) {
+      const foot = card.parentElement.querySelector(".saved-look-foot");
+      if (!foot.querySelector(".theme-eye")) foot.lastElementChild.before(lookEye(card));
+    }
+  };
   (() => {
-    //: The cards are redrawn by settings.js on every Appearance render.
-    const draw = renderThemePresets;
-    renderThemePresets = function renderThemePresetsWithEyes() {
-      draw();
-      decorateThemeCards();
-    };
-    decorateThemeCards();
+    settingsLook.eyes();
     //: The ways out that are not the notice's buttons.
     const close = closeSettingsModal;
     closeSettingsModal = function closeSettingsModalEndingPreview() {
-      globalThis.settingsLook?.endPause?.();
       if (settingsControlState.themeHold) releaseThemeHold();
       //: Closed, panes stay five minutes, then park (L-general-498: parked at 600 ms, a reopen rebuilt 3,180 nodes).
       clearTimeout(settingsControlState.parkTimer);
@@ -346,18 +335,16 @@
     };
     const show = showSettingsSection;
     showSettingsSection = function showSettingsSectionEndingPreview(name, settle) {
-      if (name !== currentSettingsSection) globalThis.settingsLook?.endPause?.();
       if (settingsControlState.themeHold && name !== currentSettingsSection) releaseThemeHold();
       return show(name, settle);
     };
     //: settings.js hangs helpers on the function (`showSettingsSection.loadCurrencyRates`) and calls them through the global name, which is now this wrapper: copy them over or opening Search and index throws.
     Object.assign(showSettingsSection, show);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) globalThis.settingsLook?.endPause?.();
       if (document.hidden && settingsControlState.themeHold) releaseThemeHold();
     });
     //: Capture: a card chosen ends the preview before its own click applies it.
-    wire("theme-presets").addEventListener("click", (event) => {
+    for (const id of ["theme-presets", "palette-grid", "custom-themes"]) wire(id).addEventListener("click", (event) => {
       if (settingsControlState.themeHold && !event.target.closest?.(".theme-eye")) releaseThemeHold();
     }, true);
   })();

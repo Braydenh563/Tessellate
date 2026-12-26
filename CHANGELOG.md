@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Settings, Appearance opens on your look drawn as the app, Mode and six looks: one press changes it, with Undo. Each card is a small drawing in its own colours, font and corners; chips find Calm, Warm, Cool, Vivid or High contrast ones, arrow keys move through them and resting on one previews it.
+- Settings, Appearance opens on your look drawn as the app, Mode and six looks: one press changes it, with Undo. Each card is a small drawing in its own colours, font and corners; chips find Calm, Warm, Cool, Vivid or High contrast ones, arrow keys move through them, and the eye on a theme, a palette or a saved look previews it.
 - Settings, Glass: choose the kind first, from four cards of the glass itself; try it on real controls below; Opacity, Blur, Shine and Background intensity are under Fine tune.
 - Looks: four glass themes, Ice, Smoke, Dew and Opal (a pearl edge in two hues), one for each kind of glass.
 - Glass: the dashboard's greeting and tiles wear the chosen kind, Frosted's grain covers the notes list in the dark, and Light has a pale sheet there that tells it from Clear.

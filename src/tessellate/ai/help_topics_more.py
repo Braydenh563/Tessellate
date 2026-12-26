@@ -256,7 +256,7 @@ MORE_TOPICS: list[dict] = [
             "## Themes\n- Settings, Appearance shows your look, Mode and six suggestions. One press changes the app; Undo puts it back.\n"
             "- All looks lists every theme. A palette changes colours only.\n"
             "- Chips list Calm, Warm, Cool, Vivid or High contrast looks; arrow keys move through cards.\n"
-            "- To try one, rest on its card (moving away undoes it) or press its eye, then Apply or Cancel.\n"
+            "- To try a look first, press the eye on its card, then Apply or Cancel.\n"
             "- Random theme picks one; you can save your own.\n"
             "- Export look and Import look move one between devices as JSON, with Undo.\n"
             "## Colour\n- It has Palette, Accent colour or a custom one, and Accent per tab.\n"

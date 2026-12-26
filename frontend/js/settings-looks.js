@@ -431,6 +431,7 @@
     for (const theme of themes) {
       box.appendChild(savedThemeCard(theme));
     }
+    settingsLook.eyes?.();
   }
 
   //: One saved look, shown as the look rather than as its name.

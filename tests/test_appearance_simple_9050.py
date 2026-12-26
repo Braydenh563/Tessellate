@@ -5,7 +5,7 @@ Appearance in thirty seconds (brief magic-1226, points 13, 2 and 3).
 Owner: "it must be seamless and instinctual to use. I should be able to figure
 it out in 30 seconds". The first view is the look in use drawn as the app, the
 mode, six looks and "All looks"; every card is a drawing made from the look's
-own tokens; the grids have mood chips, arrow keys and a preview on a rest.
+own tokens; the grids have mood chips and arrow keys, and every look an eye that previews it.
 """
 
 from __future__ import annotations
@@ -97,18 +97,51 @@ def test_the_mood_chips_are_worked_out_not_typed():
         assert f'["{name}",' in moods
 
 
-def test_a_rest_previews_and_nothing_is_stored():
-    pause = APPEARANCE[APPEARANCE.index("const LOOK_GRIDS") : APPEARANCE.index("function renderAppearance")]
-    assert int(re.search(r"PAUSE_PREVIEW_MS = (\d+)", pause).group(1)) >= 600
-    assert "prefs.set" not in pause and "prefs.remove" not in pause
-    # A move, so a card scrolled under a still pointer previews nothing.
-    assert '"pointermove"' in pause and '"pointerover"' not in pause
-    for key in ("ArrowRight", "ArrowDown", "Home", "End", "Escape"):
-        assert key in pause, key
-    # The held preview ends on every way out.
+def test_every_look_has_the_same_eye_and_a_preview_stores_nothing():
+    """INBOX 1300 C21: with an eye on the card "the hover preview doesn't need to be a thing", so none of them has one."""
+    grids = APPEARANCE[APPEARANCE.index("const LOOK_GRIDS") : APPEARANCE.index("function renderAppearance")]
+    assert "pointer" not in re.sub(r"//.*", "", grids) and "setTimeout" not in grids
+    assert "prefs.set" not in grids and "prefs.remove" not in grids
+    for key in ("ArrowRight", "ArrowDown", "Home", "End"):
+        assert key in grids, key
     maintenance = (ROOT / "frontend" / "js" / "settings-controls-maintenance.js").read_text(encoding="utf-8")
-    panel = (ROOT / "frontend" / "js" / "appearance-panel.js").read_text(encoding="utf-8")
-    assert maintenance.count("endPause") >= 3 and "endPause" in panel
+    eyes = maintenance[maintenance.index("settingsLook.eyes = ") : maintenance.index("const close = closeSettingsModal")]
+    for grid in ("#theme-presets", "#palette-grid", "#custom-themes"):
+        assert grid in eyes, grid
+
+
+def test_a_preview_wears_the_card_and_null_puts_yours_back():
+    start = APPEARANCE.index("  settingsLook.wear = ")
+    said = run(
+        APPEARANCE[start : APPEARANCE.index("\n  };\n", start) + 5],
+        """
+        const settingsLook = {};
+        const accents = [];
+        const applyAppearance = () => {}, applyThemeChoice = () => {}, applyPalette = () => {};
+        const appearancePref = () => "";
+        const applyEffectiveAccent = () => accents.push("yours");
+        const applyCustomAccent = (hex) => accents.push(hex);
+        const document = { documentElement: { dataset: { accent: "rose" } } };
+        const savedValues = () => ({ palette: "moss", "accent-custom": "#336699" });
+        """,
+        """
+        return [{ preset: "fjord" }, { palette: "sage" }, { own: "" }, { saved: "Mine" }, null].map((dataset) => {
+          settingsLook.wear(dataset && { dataset });
+          return [settingsLook.themePreview, settingsLook.held, accents.at(-1)];
+        });
+        """,
+    )
+    assert said == [
+        ["fjord", {}, "yours"], ["", {"palette": "sage"}, None], ["", {"palette": "own"}, None],
+        ["", {"palette": "moss", "accent-custom": "#336699"}, "#336699"], ["", {}, "yours"],
+    ]
+
+
+def test_every_class_the_picture_colours_wear_is_styled():
+    """The dot beside each colour read from a picture lost its rule when the saved looks stopped using dots."""
+    own = (ROOT / "frontend" / "js" / "own-palette.js").read_text(encoding="utf-8")
+    dot = re.search(r'dot\.className = "([\w-]+)"', own).group(1)
+    assert f".{dot} {{" in LAZY_CSS
 
 
 def test_one_press_changes_a_look_and_offers_undo():

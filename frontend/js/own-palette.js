@@ -233,7 +233,7 @@
   function gridCard(grid) {
     const kept = appearancePref("palette-own");
     let own = grid.querySelector("[data-own]");
-    if (!SPEC.test(kept)) return own?.remove();
+    if (!SPEC.test(kept)) return (own?.closest(".theme-card-cell") || own)?.remove();
     if (!own) {
       own = card("button", "Yours");
       own.type = "button";
@@ -282,7 +282,7 @@
       button.type = "button";
       button.className = "ghost small";
       const dot = document.createElement("span");
-      dot.className = "saved-look-dot";
+      dot.className = "picture-dot";
       dot.style.background = hex;
       button.append(dot, ` ${name}`);
       button.title = `${hex}, ${Math.max(1, Math.round(share * 100))}% of the picture`;

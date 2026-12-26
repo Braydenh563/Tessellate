@@ -3659,18 +3659,7 @@ aside[data-resizable="1"] {
     font-size: var(--text-sm);
   }
 }
-/* Below 380, Peek keeps its eye and gives up its word (the word stays the
-   button's name), so Appearance's head is one row at 360 and 320 too. */
 @media (max-width: 379.98px) {
-  #settings-peek {
-    width: var(--target-min);
-    padding: 0;
-    font-size: 0;
-  }
-  #settings-peek > .ph {
-    margin: 0;
-    font-size: var(--text-body);
-  }
   /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
   .dock .timeline-view-seg > #timeline-view-calendar::after {
     content: none;

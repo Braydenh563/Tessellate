@@ -1,5 +1,5 @@
 // settings-appearance.js: the Appearance pane's drawing: theme presets, glass rows, the pane render, the palette grid and the reset.
-// Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-maintenance.js (which wraps `renderThemePresets` at load) and settings-controls-appearance.js, so it is here before the Settings window can be drawn.
+// Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-maintenance.js (whose eyes sit on the cards) and settings-controls-appearance.js, so it is here before the Settings window can be drawn.
 // Shared `let`s stay in settings.js; this file reads and writes them as globals.
 
 (() => {
@@ -134,12 +134,15 @@
   const MINI_TOKENS = ["--page", "--card", "--ink", "--muted", "--accent", "--accent-soft", "--border"];
   const miniLook = { sheet: null, built: null, text: null, tokens: {}, pending: null };
 
+  //: The look in use is drawn with real words in every role, so its type and its quiet and accent words can be judged.
+  const LARGE_PAGE = '<i class="lm-side"></i><span class="lm-card"><b>Your notes</b><span>Words look like this, <span class="lm-quiet">quieter ones like this</span>, <span class="lm-link">links like this</span>.</span><span class="lm-row">A chosen row</span><span class="lm-row lm-rest">A row at rest</span><span class="lm-press">A button</span></span>';
+
   function miniPage(palette, theme = "", extra = "") {
     const mini = Object.assign(document.createElement("span"), { className: `look-mini ${extra}`.trim() });
     mini.setAttribute("aria-hidden", "true");
     if (palette) mini.dataset.mini = palette;
     if (theme) mini.dataset.miniTheme = theme;
-    mini.innerHTML = '<i class="lm-side"></i><span class="lm-card"><b>Aa</b><i class="lm-lines"></i></span>';
+    mini.innerHTML = extra === "is-large" ? LARGE_PAGE : '<i class="lm-side"></i><span class="lm-card"><b>Aa</b><i class="lm-lines"></i></span>';
     return mini;
   }
 
@@ -219,13 +222,15 @@
   const SUGGESTED_LOOKS = ["utilitarian", "paper", "fjord", "moss", "dusk", "clay"];
 
   function chooseTheme(name) {
-    settingsLook.endPause?.();
+    settingsLook.endHold?.();
     const label = THEME_PRESETS[name]?.label;
     settingsLook.lookFile.changeWithUndo("Theme", label ? `${label} theme.` : "Theme off: the default look.", () => {
       applyThemePreset(name, true);
       renderAppearance();
     });
   }
+
+  settingsLook.chooseTheme = chooseTheme;
 
   //: Opens the themes and brings the one in use into view.
   function showAllLooks() {
@@ -259,9 +264,9 @@
     }
     const active = activeThemePreset();
     for (const card of row.children) card.setAttribute("aria-pressed", String(card.dataset.suggest === active));
-    const own = manualOverrides().filter((key) => key !== "theme").length;
+    const own = manualOverrides().some((key) => key !== "theme");
     const name = THEME_PRESETS[active]?.label || "Default look";
-    box.querySelector("[data-look-name]").textContent = own ? `${name}, with ${nounCount(own, "change")} of yours` : name;
+    box.querySelector("[data-look-name]").textContent = own ? `${name}, with changes of yours` : name;
     afterFrames(lookSheet);
   }
 
@@ -315,7 +320,7 @@
 
   const LOOK_GRIDS = {
     "theme-presets": { cells: ":scope > *", palette: (card) => THEME_PRESETS[card.dataset.preset]?.values.palette },
-    "palette-grid": { cells: ":scope > .theme-card", palette: (card) => card.dataset.palette || ("own" in card.dataset ? "own" : "") },
+    "palette-grid": { cells: ":scope > *", palette: (card) => card.dataset.palette || ("own" in card.dataset ? "own" : "") },
   };
 
   function renderLookFilters() {
@@ -382,85 +387,34 @@
     card.focus();
   }
 
-  // --- preview on a pause ---------------------------------------------------------
-  //: Resting on a card shows its look on the whole app; leaving puts yours back and nothing is stored. A rest, not a
-  //: hover: crossing the grid repaints nothing.
-  const PAUSE_PREVIEW_MS = 700;
-  const pause = { timer: 0, card: null, on: null };
-
-  //: The values a card stands for, over the stored ones; a theme goes through the eye's own `previewTheme`.
-  function pausedValues(card) {
-    if (card.dataset.palette) return { palette: card.dataset.palette };
-    if ("own" in card.dataset) return { palette: "own" };
-    return null;
-  }
-
-  function repaintPaused() {
+  // --- a look tried on ------------------------------------------------------------
+  //: What a card stands for, worn by the whole app and stored nowhere; `null` puts yours back. The eye on a card calls it
+  //: (`lookEye`, settings-controls-maintenance.js): one way to preview, the same for a theme, a palette and a saved look.
+  settingsLook.wear = (card) => {
+    const { preset = "", palette, saved } = card?.dataset || {};
+    const values = !card || preset ? null : saved ? savedValues(saved) : { palette: palette || "own" };
+    settingsLook.themePreview = preset;
+    settingsLook.held = values || {};
     applyAppearance();
     applyThemeChoice(appearancePref("theme"), false);
     applyPalette(appearancePref("palette"), false);
-  }
-
-  function endPause() {
-    clearTimeout(pause.timer);
-    pause.card = null;
-    const on = pause.on;
-    pause.on = null;
-    for (const said of document.querySelectorAll(".look-said")) if (said.textContent.startsWith("Previewing")) said.textContent = "";
-    if (on === "theme") settingsLook.preview?.("");
-    else if (on) {
-      settingsLook.held = {};
-      repaintPaused();
-      applyEffectiveAccent();
-    }
-  }
-  settingsLook.endPause = endPause;
-
-  function showPause(card, grid) {
-    if (!card.isConnected || settingsControlState.themeHold || card.getAttribute("aria-pressed") === "true") return;
-    const name = card.querySelector(".theme-card-name, .theme-name")?.textContent;
-    const values = card.dataset.saved ? savedValues(card.dataset.saved) : pausedValues(card);
-    if (card.dataset.preset) {
-      pause.on = "theme";
-      settingsLook.preview?.(card.dataset.preset);
-    } else if (values) {
-      pause.on = "values";
-      settingsLook.held = values;
-      repaintPaused();
-      //: As choosing it would: the look's own accent, not the one set on top.
-      delete document.documentElement.dataset.accent;
-      applyCustomAccent(values["accent-custom"] || null);
-    } else return;
-    const said = grid.parentElement.querySelector(".look-filters .look-said");
-    if (said) said.textContent = `Previewing ${name}. Move away to go back.`;
-  }
-
-  function armPause(card, grid) {
-    if (card === pause.card) return;
-    endPause();
-    pause.card = card;
-    if (card) pause.timer = setTimeout(() => showPause(card, grid), PAUSE_PREVIEW_MS);
-  }
+    if (!values) return applyEffectiveAccent();
+    //: As choosing it would: the look's own accent, not the one set on top.
+    delete document.documentElement.dataset.accent;
+    applyCustomAccent(values["accent-custom"] || null);
+  };
 
   function wireLookGrid(grid) {
     rove(grid);
-    grid.addEventListener("keydown", (event) => (event.key === "Escape" && pause.on ? (event.stopPropagation(), endPause()) : arrowLooks(grid, event)));
-    //: A move, not a pointer-over: a card that slides under a still pointer is not one being looked at.
-    grid.addEventListener("pointermove", (event) => event.pointerType === "mouse" && armPause(event.target.closest(".theme-card"), grid));
-    grid.addEventListener("pointerleave", endPause);
+    grid.addEventListener("keydown", (event) => arrowLooks(grid, event));
     grid.addEventListener("focusin", (event) => {
       const card = event.target.closest(".theme-card");
       if (card) rove(grid, card);
-      armPause(card?.matches(":focus-visible") ? card : null, grid);
     });
-    grid.addEventListener("focusout", (event) => grid.contains(event.relatedTarget) || endPause());
-    //: Before the card's own click, so what it applies starts from what is stored.
-    grid.addEventListener("click", endPause, true);
   }
 
   function renderAppearance() {
-    //: Through `window`: settings-controls-maintenance.js wraps the global to add the cards' preview eyes.
-    window.renderThemePresets();
+    renderThemePresets();
     document.dispatchEvent(new Event("appearance-rendered")); // the per-tab colours redraw on it (settings-controls-appearance.js)
     const holder = $("accent-swatches");
     if (!holder.childElementCount) {
@@ -577,6 +531,7 @@
     settingsReadouts.auto?.();
     renderFoldValues();
     renderLookFilters();
+    settingsLook.eyes?.();
   }
 
   // A frozen background with no explanation reads as a broken app, which is
@@ -592,7 +547,7 @@
     if (!grid) return;
     if (!grid.childElementCount) buildPaletteGrid(grid);
     const current = activePalette();
-    for (const [i, palette] of PALETTES.entries()) grid.children[i].setAttribute("aria-pressed", String(palette.id === current));
+    for (const card of grid.querySelectorAll("[data-palette]")) card.setAttribute("aria-pressed", String(card.dataset.palette === current));
     if (prefs.get("palette-own", "") || grid.querySelector("[data-own]")) {
       ensureModule("ownPalette").then((ok) => {
         if (!ok) return;
@@ -602,6 +557,7 @@
           own.firstChild.replaceWith(miniPage("own", "", "theme-preview"));
           own.appendChild(chosenMark());
         }
+        settingsLook.eyes?.();
         lookSheet();
       });
     }
