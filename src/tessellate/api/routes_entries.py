@@ -42,7 +42,7 @@ from tessellate.core.validation_copy import Said
 from tessellate.entry import manager, private_space, private_words
 from tessellate.entry import assist, capture, editing, filing_background, listing, manager_wiki
 from tessellate.entry import manager_links, manager_text, note_file
-from tessellate.entry import manager_purge
+from tessellate.entry import manager_purge, task_follow
 from tessellate.entry import service as entry_service
 from tessellate.repo import content as content_repo
 from tessellate.repo.content import NOTES
@@ -706,12 +706,14 @@ def _save_entry(session: Session, entry_id: int, body: EntryUpdate, response: Re
     )
     chat_pinned.refuse_if_unpinnable(session, entry, body)
     refuse_private_write(session, entry, body)
+    before = "" if entry.is_private or body.content is None else entry.content or ""
     try:
         rename = editing.update(session, entry, body)
     except private_space.NeedsKey as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     out = entry_out.to_out(session, entry)
     out.wiki_rename = rename
+    out.reminders_moved = task_follow.follow(session, entry, before)
     response.headers["ETag"] = entity_tag(out.content_hash)
     return out
 

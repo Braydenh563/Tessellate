@@ -200,6 +200,34 @@
     return row;
   }
 
+  /** A meeting with them, by the day it is or was held; its name opens the meeting's sheet. */
+  function contactMeetingRow(meeting) {
+    const row = document.createElement("div");
+    row.className = "inbox-row";
+    const what = document.createElement("button");
+    what.type = "button";
+    what.className = "linklike inbox-row-title";
+    what.title = "Open this meeting";
+    what.append(contactIcon("ph-users-three"), noteNamePlain(meeting.title) || "Meeting");
+    what.addEventListener("click", () => {
+      on.leave();
+      openMeetingSheet(meeting.id);
+    });
+    const when = document.createElement("span");
+    when.className = "muted entity-row-sub";
+    when.textContent = `${meeting.coming ? "Next: " : ""}${meetingDay(meeting)}`;
+    row.append(what, when);
+    return row;
+  }
+
+  //: "Mon 28 Dec 2026, 14:00": the meeting's own clock, which has no zone.
+  function meetingDay({ at }) {
+    const [day, time] = at.split(/[T ]/);
+    const when = new Date(`${day}T${time || "00:00"}`);
+    const words = when.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return time ? `${words}, ${when.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : words;
+  }
+
   /** A promise still open with them: its words open the note it was made in. */
   function contactPromiseRow(promise) {
     const row = document.createElement("div");
@@ -301,6 +329,9 @@
   function contactFacts(page) {
     const facts = [page.is_private ? "Private" : "Contact"];
     if (page.interactions) facts.push(`${nounCount(page.interactions, "interaction")}, last ${contactWhen(page.last_at)}`);
+    const [met, next] = [page.meetings.find((m) => !m.coming), page.meetings.find((m) => m.coming)];
+    if (met) facts.push(`last met ${contactWhen(met.at.slice(0, 10))}`);
+    if (next) facts.push(`next meeting ${contactWhen(next.at.slice(0, 10))}`);
     const named = page.named_in.map((note) => note.at).filter(Boolean).sort().pop();
     if (named) facts.push(`last mentioned ${contactWhen(named)}`);
     if (page.entity_name && page.entity_name !== page.name) facts.push(`named ${page.entity_name} in notes`);
@@ -346,6 +377,9 @@
     const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
     const listed = new Set(page.events.map((event) => event.id));
     const events = [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)];
+    //: A meeting is said once, by its own day, not again as a note that names them.
+    const met = new Set(page.meetings.map((meeting) => meeting.id));
+    const naming = [...page.named_in.filter((note) => !met.has(note.id)).map(contactNamedRow), ...places.map(mention)];
     const known = (title, rows) => (rows.length ? contactSection(title, rows, "") : null);
     body.append(
       side(
@@ -357,13 +391,14 @@
         contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field),
       ),
       side(
+        known("Meetings", page.meetings.map(contactMeetingRow)),
         known("Promises", page.promises.map(contactPromiseRow)),
         known("Events", events),
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
         known("Named with", page.named_with.map(contactNamedWithRow)),
         known("In common", page.in_common.map(contactInCommonRow)),
         //: Last: the one that can run to a hundred rows.
-        contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note."),
+        contactSection("Named in", naming, `${met.size ? "Nothing else" : "Nothing"} names them yet. Type @ and their name in a note.`),
       ),
     );
     return body;

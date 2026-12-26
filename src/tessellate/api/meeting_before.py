@@ -1,0 +1,103 @@
+"""What to know before a meeting: how the last one ended, what is open with each person coming, a birthday near it.
+
+All of it is read from the notes and the contacts as they stand, with no model. A meeting whose day has gone by says
+nothing: what it left open is on its own sheet."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from sqlalchemy.orm import Session
+
+from tessellate.api import contact_between
+from tessellate.entry import meeting_people, people, task_lines
+from tessellate.entry import meetings as shape
+from tessellate.repo import address_book
+from tessellate.repo import reminders as reminder_repo
+
+#: Decisions and open items carried from the last one: a glance, and its own sheet has the rest.
+MOST_LINES = 6
+#: Promises for each person coming.
+MOST_EACH = 3
+#: A birthday this many days either side of the meeting is worth a word at it.
+NEAR = 7
+
+NOTHING: dict = {"last": None, "people": [], "birthdays": []}
+
+
+def reminders_by_task(session: Session, entry_id: int) -> dict:
+    """The note's reminders by the task each names, so an item already turned into one says so instead of offering
+    to make a second."""
+    return {task_lines.key(r.text or ""): r for r in reminder_repo.on_note(session, entry_id)}
+
+
+def action_rows(session: Session, entry_id: int, content: str) -> list[dict]:
+    """The meeting's action items as the sheet draws them, each with the reminder it already has."""
+    made = reminders_by_task(session, entry_id)
+    rows = []
+    for item in shape.action_items(content):
+        reminder = made.get(task_lines.key(item["text"]))
+        rows.append(
+            {
+                **item,
+                #: The line's own words name it for a tick; `text` is them as said, without a priority's mark.
+                "words": item["text"],
+                "text": task_lines.said(item["text"]),
+                "reminder_id": reminder.id if reminder else None,
+                "reminder_due": reminder.due_at.isoformat() if reminder else None,
+            }
+        )
+    return rows
+
+
+def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | None:
+    if meeting is None:
+        return None
+    left = [row for row in action_rows(session, meeting.id, meeting.content) if not row["done"]]
+    return {
+        "id": meeting.id,
+        "title": meeting.title,
+        "at": meeting.at,
+        "decisions": shape.section_items(meeting.content, shape.DECISIONS)[:MOST_LINES],
+        "open": left[:MOST_LINES],
+        "open_total": len(left),
+    }
+
+
+def _coming(session: Session, meeting, directory: people.Directory, met: list, last_id: int | None) -> list[dict]:  # noqa: ANN001
+    """Each person coming who has something open with you, or was met before; what the last meeting left open is said once, above."""
+    rows = []
+    for written in meeting.attendees:
+        person = directory.named(written)
+        names = [written.strip().lstrip("@"), *(person.names if person else ())]
+        open_now = [p for p in contact_between.open_promises(session, names) if p["entry_id"] not in (last_id, meeting.id)]
+        held = [m for m in meeting_people.of(directory, person, met) if not m["coming"] and m["id"] != meeting.id]
+        if open_now or held:
+            rows.append(
+                {
+                    "name": person.name if person else names[0],
+                    "contact": person.contact if person else None,
+                    "promises": open_now[:MOST_EACH],
+                    "more": max(0, len(open_now) - MOST_EACH),
+                    "last_met": {key: held[0][key] for key in ("id", "title", "at")} if held else None,
+                }
+            )
+    return rows
+
+
+def before(session: Session, entry) -> dict:  # noqa: ANN001
+    meeting = meeting_people.read(entry)
+    now = meeting_people.now()
+    starts = meeting.starts or now
+    if entry.is_private or starts.date() < now.date():
+        return NOTHING
+    directory = people.known(session)
+    met = meeting_people.every(session)
+    last = meeting_people.last_time(meeting, directory, met)
+    contacts = {person.contact for name in meeting.attendees if (person := directory.named(name)) and person.contact}
+    born = address_book.birthdays(session, starts.date() - timedelta(days=NEAR), starts.date() + timedelta(days=NEAR)) if contacts else []
+    return {
+        "last": _last(session, last),
+        "people": _coming(session, meeting, directory, met, last.id if last else None),
+        "birthdays": [row for row in born if row["contact_id"] in contacts],
+    }

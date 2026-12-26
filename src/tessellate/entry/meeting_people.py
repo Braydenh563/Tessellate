@@ -1,0 +1,104 @@
+"""Who was in which meeting: a contact's meetings, by the day they were held, and what the next one follows on from.
+
+Read from the notes, as the meeting is (`entry/meetings.py`): nothing is stored, so a changed date or a name taken off
+is right the next time it is asked. An attendee is written as people say it ("Priya"), so a first name counts for the
+one contact it can mean (`entry/people.Directory`), and for nobody where two share it."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime, time
+
+from sqlalchemy.orm import Session
+
+from tessellate.core import config, deps
+from tessellate.entry import meetings as shape
+from tessellate.entry import people
+from tessellate.entry.manager_text import extract_title, plain_label
+from tessellate.repo import references
+
+#: Meetings a contact's page lists; the notes naming them follow below.
+MOST = 8
+#: A title that is only the word and its day ("Meeting 2026-10-07 14:00") names no series.
+_DATED = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?")
+
+
+@dataclass(frozen=True)
+class Meeting:
+    id: int
+    title: str
+    #: As written: "2026-10-07 14:00", a day alone, or "" for none.
+    at: str
+    attendees: tuple[str, ...]
+    content: str
+
+    @property
+    def starts(self) -> datetime | None:
+        try:
+            return datetime.fromisoformat(self.at.strip().replace(" ", "T")).replace(tzinfo=None)
+        except ValueError:
+            return None
+
+    @property
+    def ends(self) -> datetime | None:
+        """When it is over for a list: its start, or the end of a day with no time."""
+        start = self.starts
+        return start if start is None or ":" in self.at else datetime.combine(start.date(), time.max)
+
+    @property
+    def series(self) -> str:
+        """The name the meetings of one series share, "" when it is only "Meeting"."""
+        name = " ".join(_DATED.sub(" ", self.title).split()).casefold()
+        return "" if name == shape.MEETING_TYPE.casefold() else name
+
+
+def read(entry) -> Meeting:  # noqa: ANN001
+    content = entry.content or ""
+    return Meeting(entry.id, extract_title(content) or plain_label(content, 60), shape.meeting_date(content), tuple(shape.attendees(content)), content)
+
+
+def now() -> datetime:
+    """The reader's own clock with no zone, as a meeting's date is written."""
+    return config.user_now(deps.get_config()).replace(tzinfo=None)
+
+
+def every(session: Session) -> list[Meeting]:
+    """Every meeting that may be shown: not a private or a binned one, nor one with no date."""
+    held = (read(e) for e in references.entries_holding(session, "%meeting%") if not e.is_board and shape.is_meeting(e.content or ""))
+    return [meeting for meeting in held if meeting.starts]
+
+
+def _met(meeting: Meeting, directory: people.Directory, person: people.Person) -> bool:
+    return any(directory.named(name) == person for name in meeting.attendees)
+
+
+def of(directory: people.Directory, person: people.Person | None, meetings: Iterable[Meeting]) -> list[dict]:
+    """A person's meetings, those to come first (soonest first), then those held, the last one first."""
+    if person is None:
+        return []
+    mine = [m for m in meetings if _met(m, directory, person)]
+    at = now()
+    coming = sorted((m for m in mine if m.ends >= at), key=lambda m: m.starts)
+    held = sorted((m for m in mine if m.ends < at), key=lambda m: m.starts, reverse=True)
+    return [{"id": m.id, "title": m.title, "at": m.at, "coming": m in coming} for m in [*coming[: MOST // 2], *held][:MOST]]
+
+
+def with_contact(session: Session, contact_id: int) -> list[dict]:
+    """The meetings of one contact, for their page."""
+    directory = people.known(session)
+    return of(directory, next((p for p in directory.people if p.contact == contact_id), None), every(session))
+
+
+def _who(meeting: Meeting, directory: people.Directory) -> set:
+    return {directory.named(name) or name.strip().casefold() for name in meeting.attendees}
+
+
+def last_time(meeting: Meeting, directory: people.Directory, meetings: Iterable[Meeting]) -> Meeting | None:
+    """The one this follows on from: the latest before it of the same name, else with exactly the same people."""
+    starts = meeting.starts or now()
+    before = sorted((m for m in meetings if m.id != meeting.id and m.starts < starts), key=lambda m: m.starts, reverse=True)
+    who = _who(meeting, directory)
+    series = next((m for m in before if m.series and m.series == meeting.series), None)
+    return series or next((m for m in before if who and _who(m, directory) == who), None)

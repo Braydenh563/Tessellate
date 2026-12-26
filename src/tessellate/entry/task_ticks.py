@@ -23,10 +23,10 @@ def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
             if entry.is_private:
                 return
             text = manager_text.readable_content(entry)
-            wanted = (reminder.text or "").strip().casefold()
-            same = [t for t in task_lines.flat(task_lines.parse(text)) if t["done"] != done and t["text"].casefold() == wanted]
+            wanted = task_lines.key(reminder.text or "")
+            same = [t for t in task_lines.flat(task_lines.parse(text)) if t["done"] != done and task_lines.key(t["text"]) == wanted]
             if len(same) != 1:
                 return
-            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, same[0]["line"], wanted, done)))
+            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, same[0]["line"], same[0]["text"], done)))
     except (HTTPException, LookupError, private_space.NeedsKey):
         return

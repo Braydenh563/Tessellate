@@ -285,9 +285,7 @@
     const li = document.createElement("li");
     li.className = "meeting-action";
     if (item.done) li.classList.add("is-done");
-    const mark = document.createElement("i");
-    mark.className = `ph ${item.done ? "ph-check-square" : "ph-square"} meeting-action-mark`;
-    mark.setAttribute("aria-hidden", "true");
+    const mark = kit.meetingTickBox(entryId, item, redraw);
     const main = document.createElement("span");
     main.className = "meeting-action-main";
     const text = document.createElement("span");
@@ -409,6 +407,8 @@
         status.setAttribute("role", "status");
         //: The wrap-up (meetings-wrap.js): each list ends in fields to type the next into, then the next date.
         const wrap = kit.meetingWrap(entryId, data, status, close);
+        const again = (id) => { close(); openMeetingSheet(id); };
+        body.append(kit.meetingBefore(entryId, again));
         body.append(decisionsHead, decisionsList, wrap.decisions, actionsHead, actionsList, wrap.actions, wrap.remind, proposal, wrap.next);
 
         const bar = document.createElement("div");
@@ -1842,6 +1842,6 @@
     host.replaceChildren(audio);
     return true;
   }
-  Object.assign(kit, { meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
+  Object.assign(kit, { meetingActionRow, meetingWhenText, meetingBinPair, meetingClockText, meetingContainerName, meetingFormRow, noteRecoveredRecordings, openVoiceNote, syncCaptionsDoors });
   Object.assign(window, { closeMeetingRecorder, meetingRecordingLive, micControlsInto, noteRecording, noteRecoveredRecordings, openMeetingRecorder, openMeetingSheet, openNewMeeting, openVoiceNote });
 })();

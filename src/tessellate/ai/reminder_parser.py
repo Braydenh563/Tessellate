@@ -504,3 +504,11 @@ def in_passing(text: str) -> str | None:
         return None
     when_said = re.sub(r"^(?:for|on) ", "", after, flags=re.I)
     return unhedged(f"remind me to {task} {when_said}".strip())
+
+
+def due_said(text: str, local_now: datetime) -> dict | None:
+    """The time a line's own words name, with no model: `{"due_at"}`, `{"ask"}` when it names two, or None."""
+    from tessellate.ai import when
+
+    text = heard(text)
+    return parse_relative(text, local_now) or when.parse_reminder_text(text, local_now)

@@ -24,14 +24,14 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_entries, routes_reminders
+from tessellate.api import meeting_before, routes_entries, routes_reminders
 from tessellate.entry.schemas import EntryOut, EntryUpdate
 from tessellate.core import activity, deps
 from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, reminders
+from tessellate.entry import manager_text, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -52,39 +52,27 @@ def _meeting_entry(session: Session, entry_id: int):  # noqa: ANN202
     return entry
 
 
-def _reminders_for(session: Session, entry_id: int) -> dict:
-    """The note's reminders by their text, so an item already turned into
-    one says so instead of offering to make a second."""
-    rows = reminder_repo.on_note(session, entry_id)
-    return {(r.text or "").strip().lower(): r for r in rows}
-
-
 @router.get("/entries/{entry_id}/meeting")
 def read_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
     """What the meeting sheet draws: when, who, the decisions and the action
     items, each item with the reminder it already has."""
     entry = _meeting_entry(session, entry_id)
     content = manager_text.readable_content(entry)
-    made = _reminders_for(session, entry.id)
-    actions = []
-    for item in shape.action_items(content):
-        reminder = made.get(shape.reminder_text(item).lower())
-        actions.append(
-            {
-                **item,
-                "reminder_id": reminder.id if reminder else None,
-                "reminder_due": reminder.due_at.isoformat() if reminder else None,
-            }
-        )
     return {
         "id": entry.id,
         "is_meeting": shape.is_meeting(content, manager.entry_tags(entry)),
         "date": shape.meeting_date(content),
         "attendees": shape.attendees(content),
         "decisions": shape.section_items(content, shape.DECISIONS),
-        "actions": actions,
+        "actions": meeting_before.action_rows(session, entry.id, content),
         "has_notes": bool(shape.section_text(content, shape.NOTES)),
     }
+
+
+@router.get("/entries/{entry_id}/meeting/before")
+def before_meeting(entry_id: int, session: Session = Depends(get_session)) -> dict:
+    """What to know going into it (`meeting_before`): asked beside the sheet, so the sheet never waits for it."""
+    return meeting_before.before(session, _meeting_entry(session, entry_id))
 
 
 class RemindBody(BaseModel):
@@ -98,10 +86,9 @@ class RemindBody(BaseModel):
 
 
 def _read_due(text: str, local_now: datetime) -> datetime | None:
-    from tessellate.ai import reminder_parser, when
+    from tessellate.ai import reminder_parser
 
-    text = reminder_parser.heard(text)
-    parsed = reminder_parser.parse_relative(text, local_now) or when.parse_reminder_text(text, local_now)
+    parsed = reminder_parser.due_said(text, local_now)
     if parsed and parsed.get("ask"):
         #: Two days or two times in one line: asked, never the first of them.
         raise HTTPException(status_code=422, detail=parsed["ask"])
@@ -118,7 +105,7 @@ def remind_action(entry_id: int, body: RemindBody, session: Session = Depends(ge
     if item is None:
         raise HTTPException(status_code=409, detail="That action item has changed. Open the meeting again.")
     text = shape.reminder_text(item)
-    existing = _reminders_for(session, entry.id).get(text.lower())
+    existing = meeting_before.reminders_by_task(session, entry.id).get(task_lines.key(text))
     if existing is not None:
         return routes_reminders._to_out(session, existing)
     zone = timezone(timedelta(minutes=body.tz_offset_minutes))
