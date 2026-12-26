@@ -765,6 +765,16 @@ def _import_bundle(session: Session, file: UploadFile, name: str) -> dict:
             "already_here": None}
 
 
+def _said_of_import(viewed: docview.ViewedFile, suffix: str) -> dict:
+    """What the person is told about how the file was read."""
+    return {
+        "truncated": viewed.truncated,
+        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
+        if viewed.encoding == "windows-1252" else "",
+        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
+    }
+
+
 @router.post("/import", status_code=201)
 def import_document(
     file: UploadFile, session: Session = Depends(get_session)
@@ -838,12 +848,7 @@ def import_document(
         )
 
     title = document_files.import_title(name, suffix, viewed)
-    said = {
-        "truncated": viewed.truncated,
-        "encoding_note": "Read as Windows-1252, as older Windows apps save text. Check the accents."
-        if viewed.encoding == "windows-1252" else "",
-        "kept_chars": docview.MAX_VIEW_CHARS if viewed.source == "converted" else docview.view_limit(suffix),
-    }
+    said = _said_of_import(viewed, suffix)
     if here := _already_here(session, title, viewed.text):
         return {**_kept(session, here), **said}
     document = document_repo.create(
