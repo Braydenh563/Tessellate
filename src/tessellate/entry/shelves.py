@@ -30,7 +30,7 @@ from collections import Counter, defaultdict
 
 from sqlalchemy import select
 
-from tessellate.ai import filing_noise, lexical_filing, taxonomy
+from tessellate.ai import filing_errands, filing_noise, lexical_filing, taxonomy
 from tessellate.core import events, text_memo
 from tessellate.core.database import Category, Entry
 from tessellate.entry import manager, manager_categories, manager_text, tidy
@@ -238,7 +238,12 @@ class _Vocabulary:
 
 @text_memo.lru(_KEPT)
 def _subject(text: str):  # noqa: ANN202
-    """(name, topic, why) from the pack's subjects, a garden job or a family word."""
+    """(name, topic, why) from what the note is for, the pack's subjects, a garden job or a family word."""
+    found = filing_errands.reading(text.strip())
+    if found:
+        kind, phrase = found
+        topic = {"gift": "Shopping", "errand": "Shopping", "person": "Relationships"}[kind]
+        return filing_errands.NEW[kind], topic, f"Mentions “{phrase.lower()}”"
     text = filing_noise.without_senses(text)
     topics = [t for t in taxonomy.strong_topics(text) if t not in taxonomy.functional_categories()]
     topic = topics[0] if topics else None
