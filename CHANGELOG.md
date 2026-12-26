@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **New: a numbered series says what changed since the last one** ("Since Sourdough, attempt 3: water 350g to 375g"), with no model; pressing it opens the earlier note beside this one
+- A paste too long for a note can be kept as a plain-text document (several, past two million characters) from the capture box and Quick capture
 - A note's connections show up to three lines of each title and drop the repeated "Uncategorised", and Back after following a link from one note to another returns to the first
 - Importing a file whose words are already a document says so and offers the first one, from every place a file is imported
 - A note's date chip keeps the date ahead and says a day once: "due December 2027" beside "today" was dropped, and "in six months" beside "9 June" read "Jun, Jun 9". Notes already saved are read again once.

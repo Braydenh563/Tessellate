@@ -136,19 +136,33 @@
     });
 
     fill(data);
+    if (data.since) strip.append(sinceLine(data.since));
     return Object.assign(strip, { again: { show, has: (other) => data.items.some((item) => item.id === other) } });
+  }
+
+  //: What this one changed from the one before, the earlier note a press away, beside (L-world-class-6700).
+  function sinceLine(since) {
+    const button = Object.assign(part("button", "small ghost note-again-since"), { type: "button", title: "Read it beside this one" });
+    button.textContent = `Since ${since.title}: ${since.changes.join(", ")}`;
+    button.addEventListener("click", () => openBeside("note", since.id));
+    return button;
   }
 
   async function read(id) {
     const data = await apiJson(`/entries/${id}/again`, { silent: true }).catch(() => null);
-    return data?.count ? data : null;
+    return data?.count || data?.since ? data : null;
   }
 
   //: The strip for a note, or null for a note of its own. `turn(item)` opens another of the run where this one stands;
   //: false from it keeps the strip as it is.
   async function noteAgain(id, turn) {
     const [data] = await Promise.all([read(id), lazyScript("/css/note-again-lazy.css")]);
-    return data && build(id, data, turn);
+    if (!data) return null;
+    if (data.count) return build(id, data, turn);
+    //: A pair is no run yet: the change alone.
+    const strip = part("div", "note-again");
+    strip.append(sinceLine(data.since));
+    return Object.assign(strip, { again: { show: () => {}, has: () => false } });
   }
 
   Object.assign(window, { noteAgain });

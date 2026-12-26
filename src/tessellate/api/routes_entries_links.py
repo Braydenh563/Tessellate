@@ -94,14 +94,18 @@ def written_again(entry_id: int, session: Session = Depends(get_session)) -> dic
     entry = _existing_entry(session, entry_id)
     content = "" if entry.is_private or entry.is_deleted or entry.is_draft else entry.content
     word = again.word_to_find(again.name_of(manager_text.display_title(content)))
-    found = again.gather(content, visible_notes.named_with(session, word, limit=AGAIN_LIMIT)) if word else None
+    found = again.gather(content, visible_notes.named_with(session, word, limit=AGAIN_LIMIT), least=2) if word else None
     at = next((i for i, row in enumerate(found.rows) if row[0] == entry_id), None) if found else None
     if at is None:
         return {"count": 0}
+    since = _since(session, found.rows, at, content)
+    if len(found.rows) < again.LEAST:
+        return {"count": 0, **since}
     settings = deps.get_config()
     days = [on_users_clock(settings, when.replace(tzinfo=timezone.utc)).date() for _, _, when in found.rows]
     first = max(0, min(at - again.SHOWN // 2, len(found.rows) - again.SHOWN))
     return {
+        **since,
         "label": found.label,
         "count": len(found.rows),
         "at": at + 1,
@@ -110,6 +114,15 @@ def written_again(entry_id: int, session: Session = Depends(get_session)) -> dic
         "items": [{"id": i, "title": title, "created_at": when} for i, title, when in found.rows[first : first + again.SHOWN]],
         "next": {"title": again.next_title(found, user_now(settings).date()), "body": again.headings(visible_notes.content_of(session, found.rows[-1][0]) or "")},
     }
+
+
+def _since(session: Session, rows: list[tuple], at: int, content: str) -> dict:
+    """What this note's readings say changed since the one before it (L-world-class-6700), else nothing."""
+    before = again.previous(rows, at)
+    if before is None:
+        return {}
+    changes = again.since(visible_notes.content_of(session, rows[before][0]) or "", content)
+    return {"since": {"id": rows[before][0], "title": rows[before][1], "changes": changes}} if changes else {}
 
 
 @router.post("/{entry_id}/links", response_model=EntryOut)

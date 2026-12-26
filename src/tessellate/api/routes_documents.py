@@ -402,7 +402,8 @@ def list_file_types() -> dict:
     parameter typed `int`, registered the other way round this would 422 on
     every call instead of answering.
     """
-    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary()}
+    return {"default": filetypes.DEFAULT_FILE_TYPE, "types": filetypes.as_dicts(), "run_summary": runtable.summary(),
+            "code_max_chars": filetypes.MAX_CODE_CHARS}
 
 
 class SyntaxCheckBody(BaseModel):

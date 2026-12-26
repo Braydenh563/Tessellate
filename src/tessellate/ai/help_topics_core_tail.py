@@ -1906,7 +1906,7 @@ TAIL_TOPICS.extend(
                 "- Choose how far back (3 months, a year, everything or a range) and which kinds show. Jump to today returns.\n"
                 "- A note naming a date (\"2026-10-25\") sits on that day, marked with a clock. A second date has an arrow chip.\n"
                 "## Rows and strips\n- Arrow keys, Home and End walk the rows, Enter opens a row and Esc closes it.\n"
-                "- Three or more notes of one name (Kiln log 3) get a strip that steps between them.\n"
+                "- Notes of one name (Kiln log 3) get a strip between them that says what changed.\n"
                 "- In Select mode Space ticks a row, and the bar moves, tags or deletes them.\n"
                 "- The density strip beside the feed shows how much you wrote: press or drag.\n"
                 "- On a wide window The day beside the feed, in Options, shows or hides it.\n"
