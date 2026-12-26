@@ -11,6 +11,9 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Companions: 73 kinds of creature are redrawn so each reads at a glance, down to the small round picture: a pig with folded ears, a snake with coils and one tail, a crab with real claws, an octopus and a kraken with tentacles, a shark, a sheep in its wool. A saved figure keeps every pick and gets the better body; people and costumed figures are as they were.
+- Names: a dice button gives a random name, beside your name in Settings, Profile and on the welcome, beside your companion's name and a saved companion's, and beside a new persona's. A companion's name suits what it is, and Undo brings back one you typed.
+- Settings: Undo of a setting shows the old value in its field again at once. The value was put back, but the page in front kept showing the other.
+- Atlas on "Always alive": after 30 seconds without a press it breathes, sways and blinks in a lighter way that costs about as little as "Still when idle", and your next press brings the full motion back.
 - Companions: on Chat, the companion never rests over a message, its picture, its sources or a button, and when it hangs from the top bar its hands are whole.
 - Companions: Atlas and your own companion let go of what they were doing gently. Getting up from a book, a beanbag or a kneel used to start with a jerk.
 - Companions: your own companion now does things too. It makes tea, writes in a journal, fishes, knits, waters a plant, sketches, blows bubbles, chases a firefly, conducts, sneezes, hiccups, juggles, reads a map, plays a game, balances on a ball, floats in a ring, chases its tail and more, 45 in all, each with its own props drawn for its figure.

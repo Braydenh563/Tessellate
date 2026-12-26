@@ -424,6 +424,15 @@
     syncNameMarkBuddy();
     nameMarkBuddySizeSelect();
   });
+  //: A random name for the field beside each (name-maker.js); a companion's suits its kind and is none of the saved ones'.
+  for (const id of ["pref-display-name-random", "avatar-buddy-name-random", "avatar-buddy-preset-random", "persona-name-random"]) {
+    wire(id).addEventListener("click", async (e) => {
+      const button = e.currentTarget;
+      await ensureModule("nameMaker");
+      const own = button.dataset.nameKind === "companion";
+      SURFACES.nameMaker.fill(button, own ? { about: nameMarkBuddyCustom().style.kind, avoid: prefs.json("avatar-buddy-presets", []).map((p) => p.name) } : { saves: button.dataset.nameKind === "person" });
+    });
+  }
   wire("avatar-buddy-size").addEventListener("change", (e) => nameMarkBuddySetSize(Number(e.target.value)));
   wire("avatar-buddy-motion").addEventListener("change", (e) => {
     try {

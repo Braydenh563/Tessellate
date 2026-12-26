@@ -716,7 +716,7 @@
   //: second, 20 to 27 restyles a second at rest, the dress morph alone 35 path writes a second). The CSS loops (sway,
   //: breath, glow) stay on the compositor; what stops is the script that rewrites SVG paths. `rest.at` is the last
   //: pointer, key, wheel or touch; the first input after a rest calls every waker, so a stopped loop starts within a frame.
-  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300 };
+  atlasTailCalm.rest = { at: performance.now(), wake: new Set(), after: 2000, wakeMs: 300, pressAt: performance.now(), lightAfter: 30000, light: false };
   const ATLAS_REST_MOVE_MS = 100;
   //: **Whether the rest may hold now** (the owner, 2026-11-10, decision 55: a setting, the full animation on mains power only): Settings, Appearance,
   //: "Motion at rest" (`avatar-buddy-rest`): "still" (the default, L-general-47: alive at rest was +340 to +563 ms/s of main thread, resting
@@ -744,7 +744,19 @@
         }, () => {});
       }
     }
-    return r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    r.kept = r.mode === "still" || globalThis.Power?.allows("animations") === false || !!r.shed || (r.mode === "mains" && (!!r.battery || !!globalThis.document?.body?.classList.contains("desk-page")));
+    return r.kept || r.left();
+  };
+  //: **Left alone for thirty seconds, an "always" or "mains" figure moves in a lighter way** (L-general-3500, decided 2026-12-26):
+  //: its hundred loops are held as under "still", and the whole figure breathes and sways as one picture (`data-atlas-light`,
+  //: atlas-lazy.css), which the compositor moves with no restyle; it still blinks. A press, a key, a wheel or a touch anywhere
+  //: in the app is "in use", typing far from it too, so its clock is its own (`rest.at` counts only what is near the figure).
+  atlasTailCalm.rest.left = () => performance.now() - atlasTailCalm.rest.pressAt > atlasTailCalm.rest.lightAfter;
+  atlasTailCalm.rest.lighten = (box, on) => {
+    const r = atlasTailCalm.rest;
+    if (r.light === on) return;
+    r.light = on;
+    box.closest("#nm-buddy, #desk-pet")?.toggleAttribute?.("data-atlas-light", on);
   };
   //: At rest: a corner companion, in a calm lower-body state, not walking, no act (carried, `nmb-poofing`, is none), 2 s from the last input.
   //: **A board panned or zoomed under it is not its input** (`nameMarkBuddyCanvasZoom`): the pan's pointer moves woke the
@@ -808,6 +820,7 @@
     const acts = r.acts;
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
+    r.lighten?.(box, resting && !r.kept);
     if (resting && !r.held) {
       const host = box.closest("#nm-buddy, #desk-pet");
       //: Under a board gesture the looks already easing are held too (a gaze's translate, a lean's rotate): each eased frame repainted the figure (zoom step 58 to 66ms, 15 to 34 with no companion).
@@ -855,8 +868,13 @@
   //: Typing in a field is not the companion's business (B54: 3.4 times the layouts), nor is a key elsewhere (`rest.mine`).
   for (const type of typeof document.addEventListener === "function" ? ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] : []) {
     document.addEventListener(type, (event) => {
-      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       const r = atlasTailCalm.rest;
+      //: Back at the app: the light motion ends, at the first idle moment after what the press does.
+      if (type !== "pointermove") {
+        r.pressAt = performance.now();
+        if (r.light) r.idle();
+      }
+      if (type === "keydown" && !atlasTailCalm.rest.mine(event)) return;
       //: Nor is a board's own pan or zoom (`resting`): counted, it played the 103 loops after every gesture (mapperf zoom step 0, 39 to 145ms).
       if (globalThis.document?.querySelector?.("#nm-buddy")?.hasAttribute?.("data-board-moving")) return;
       if ((type === "pointermove" || type === "pointerdown") && atlasTailCalm.rest.far(event)) return;

@@ -556,9 +556,9 @@
     justify-self: stretch;
   }
 }
-#appearance-panel .settings-section .row.address-name-field {
+#appearance-panel .settings-section .row:is(.address-name-field, .name-field) {
   flex-wrap: nowrap;
 }
-#appearance-panel .settings-section .row.address-name-field > input[type="text"] {
+#appearance-panel .settings-section .row:is(.address-name-field, .name-field) > input[type="text"] {
   min-width: 0;
 }
