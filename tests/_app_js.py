@@ -167,6 +167,7 @@ LOADS_BEFORE = {"whiteboard-interchange.js": ("whiteboard-interchange-drawio.js"
 _KIT_HEAD = re.compile(r"^ *window\.\w+Kit = window\.\w+Kit \|\| \{ state: \{\} \};\n| *const kit = window\.\w+Kit;\n| *const \{[^}\n]*\} = kit;\n| *Object\.assign\(kit, \{[^}\n]*\}\);\n", re.M)
 
 
+@lru_cache(maxsize=None)  # the same hundred pieces, 14,000 times over at collection
 def _flat(text: str) -> str:
     """One piece of a carved file read as part of one scope: a kit's header, its destructuring and its
     registration are how the pieces share names as separate scripts, so they go, and `kit.name` is `name`
@@ -177,6 +178,7 @@ def _flat(text: str) -> str:
     return re.sub(r"\bkit\.(?!state\b)([A-Za-z_$][\w$]*)", r"\1", flat)
 
 
+@lru_cache(maxsize=None)
 def with_pieces(name: str) -> str:
     """A boot script's text plus the lazy files its code moved into (the kits that share names between
     them flattened back into one scope, see `_flat`)."""

@@ -24,7 +24,8 @@ from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
-from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
+from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
+from tessellate.core.database_manager import DatabaseManager
 from tests import _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
@@ -343,8 +344,19 @@ def unlocked_vault(app_state):
     yield
 
 
+@pytest.fixture(scope="session")
+def _db_template(tmp_path_factory):
+    """One fresh notebook database, built once per process by the app's own start and copied for each test: making
+    the schema, its indexes and the search tables anew cost about 0.1 s in each of 21,000 tests. It is what a second
+    start of a new notebook opens. A test that is about creating one builds its own `DatabaseManager`."""
+    path = tmp_path_factory.mktemp("db-template") / "tessellate.db"
+    DatabaseManager(path).engine.dispose()  # the last close folds the log into the file
+    assert not Path(f"{path}-wal").exists(), "the template's write-ahead log was not folded in"
+    return path
+
+
 @pytest.fixture()
-def app_state(tmp_path, monkeypatch):
+def app_state(tmp_path, monkeypatch, _db_template):
     """Fresh singletons pointed at a temp dir. Yields the ConfigManager."""
     # Make sure a developer's real .env can't leak into tests.
     monkeypatch.setenv("TESSELLATE_DATA_DIR", str(tmp_path / "data"))
@@ -374,7 +386,16 @@ def app_state(tmp_path, monkeypatch):
     # running at teardown) stayed "running" for the next test, which saw
     # "Installing ... (needle)" in `/tasks`.
     extras.reset_for_tests()
-    deps.init_app_state(data_dir=tmp_path / "data")
+    (tmp_path / "data").mkdir(exist_ok=True)
+    database = tmp_path / "data" / _db_template.name
+    with pytest.MonkeyPatch.context() as start:
+        if not database.exists():
+            shutil.copyfile(_db_template, database)
+            selfcheck.observe_start(tmp_path / "no-database-yet")  # to the app this is still a first start
+            # A start's catch-up of the search table (six reconciles, 40 ms) reads an empty notebook here and
+            # writes nothing. Held off for this one start only: a reload, or a test's own start, runs it.
+            start.setattr(DatabaseManager, "_ensure_search_index", lambda self: None)
+        deps.init_app_state(data_dir=tmp_path / "data")
     # The last confirmed card's Undo is process-global: a card a test confirmed
     # answered the next test's bare "undo" ("Undone: add the note ..."), so the
     # keys line it asserts depended on what ran before it.
