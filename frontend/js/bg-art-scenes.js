@@ -9,7 +9,6 @@
 // wrapped; loads after bg-art.js, whose table it adds to.
 (() => {
   const { BG_ART_BUILDERS } = window.BgArtKit;
-  const READ_MS = 300000;
   const PROBE = [96, 54];
   const PASS = 4.5;
   const DEEPER = 0.6;
@@ -253,46 +252,92 @@
     say(`The background changes ${{ quarter: "every 15 minutes", hour: "every hour", day: "every day", open: "each time the app opens" }[pace]} now.`);
   }
 
-  function mount(id, layer, ctx, quiet) {
-    let scene = null;
-    let [gone, awake] = [false, true];
-    let [stops, alone] = [null, false];
-    const tone = (curve) => {
-      const stages = [scene.kit.back, scene.kit.front];
-      if (stages[0].toned) stages.forEach((stage) => stage.toned(curve && new Float32Array(curve)));
-      else layer.style.filter = curve ? filterOf(layer, curve) : "none";
+  //: **A place is drawn in a thread of its own** where the browser can hand a canvas to one (screensaver-worker.js): on the
+  //: page it was up to 476 ms at once while it was built, and 904 ms of every second while it moved, without a graphics card
+  //: (L-general-5704, 5705). Else on the page, as it was. Both are the same handle; `ready` says false where it came to nothing.
+  const HANDS = ["pointermove", "pointerdown", "wheel", "touchstart"];
+  const HAND_MS = 10000; // the water slows when no hand has moved for 30 s: that one has is said this often
+  async function apart(layer, rec, how, { seen, flat }) {
+    if (!window.Worker || !HTMLCanvasElement.prototype.transferControlToOffscreen) return null;
+    const files = await screensaverDo("files", rec.scene);
+    const view = Object.assign(document.createElement("div"), { className: "screensaver-view", ariaHidden: "true" });
+    const canvases = ["back", "front"].map((name) => Object.assign(document.createElement("canvas"), { className: `screensaver-${name}` }));
+    view.append(...canvases);
+    layer.prepend(view);
+    layer.dataset.kind = rec.scene;
+    const url = "/js/screensaver-worker.js";
+    const worker = new Worker(url + lazyAssetStamp(url));
+    const say = (act, value, given) => worker.postMessage({ act, value }, given);
+    let done;
+    const ready = new Promise((go) => { done = go; });
+    const size = () => [view.clientWidth || 1, view.clientHeight || 1];
+    const unsized = onViewportResize({ read: size, write: (box) => say("size", box) });
+    const hold = () => say("held");
+    let told = 0;
+    const hand = ({ timeStamp }) => {
+      if (timeStamp - told < HAND_MS) return;
+      told = timeStamp;
+      say("hand");
     };
+    const stop = () => {
+      worker.terminate();
+      unsized();
+      window.screensaverHeld?.delete(hold);
+      HANDS.forEach((type) => window.removeEventListener(type, hand, true));
+      done(true);
+    };
+    const heard = {
+      set: ([key, value]) => { layer.dataset[key] = value; },
+      seen: async (data) => say("curve", await seen(data)),
+      flat,
+      up: () => done(true),
+      no() {
+        done(false);
+        stop();
+        view.remove();
+      },
+    };
+    worker.onmessage = ({ data }) => heard[data.act](data.value);
+    //: Once it is up, a fault leaves the picture standing, as it does on the page.
+    worker.onerror = () => layer.dataset.read || heard.no();
+    const look = getComputedStyle(document.documentElement);
+    const accent = rec.colours === "theme" ? look.getPropertyValue("--accent").trim() : "";
+    const { flat: plain = false, seed = 0, hold: skies = null } = window.screensaverScene || {};
+    const given = canvases.map((canvas) => canvas.transferControlToOffscreen());
+    const kept = { "screensaver-sky": prefs.json("screensaver-sky", {}) };
+    say("draw", { files, size: size(), ratio: window.devicePixelRatio, accent, kept, rec, how, set: { flat: plain, seed, hold: skies }, canvases: given }, given);
+    window.screensaverHeld?.add(hold);
+    HANDS.forEach((type) => window.addEventListener(type, hand, { capture: true, passive: true }));
+    return { ready, stop, alone: (on) => say("alone", on), wake: (on) => say("wake", on) };
+  }
+  async function here(layer, rec, how, hooks) {
+    await screensaverDo("fetch", rec.scene);
+    return screensaverScene.behind(layer, rec, how, hooks);
+  }
+
+  function mount(id, layer, ctx, quiet) {
+    let [scene, gone, awake, alone] = [null, false, true, false];
     const deaf = watched((on) => {
       alone = on;
-      if (!stops) return;
-      tone(on ? null : stops);
-      if (scene.kit.run.quiet) scene.kit.once();
+      scene?.alone(on);
     });
-    //: Asked again now and then: the hour turns, and the page's own colours can change under it.
-    const look = () => new Promise((done) => {
-      const { kit } = scene;
-      kit.read = () => {
-        kit.back.glimpse(...PROBE).then((data) => {
-          if (gone || !data) return void done();
-          stops = toneFor(layer, [data]);
-          if (!alone) tone(stops);
-          //: The first time the card has the curve to make: the scene is shown when it has been drawn with it.
-          Promise.resolve(kit.back.caughtUp?.(() => kit.once())).then(done);
-        });
-      };
-      if (kit.run.quiet || !layer.dataset.read) kit.once();
-      kit.run.later("strength", READ_MS, look);
-    });
+    const hooks = {
+      seen: (data) => (gone ? null : toneFor(layer, [data])),
+      flat: (stops) => { layer.style.filter = stops ? filterOf(layer, stops) : "none"; },
+    };
     layer.style.opacity = "0";
     const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
     const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
+    //: True when it is up, or no longer wanted.
+    const up = async (draw) => {
+      const made = await draw(layer, rec, { quiet, asked: ctx.requested, alone }, hooks);
+      if (gone) made?.stop();
+      if (gone || !made) return gone;
+      scene = made;
+      return (await made.ready) !== false;
+    };
     const ready = (async () => {
-      await screensaverDo("fetch", id);
-      if (gone) return;
-      scene = screensaverScene(layer, rec, { quiet, behind: true, asked: ctx.requested });
-      await scene.ready;
-      if (gone) return;
-      await look();
+      if (!(await up(apart))) await up(here);
       if (!awake && !gone) scene.wake(false);
     })();
     return {
@@ -300,7 +345,7 @@
       wake(on) {
         if (on === awake) return;
         awake = on;
-        if (layer.dataset.ready) scene.wake(on);
+        if (layer.dataset.read) scene?.wake(on);
       },
       stop() {
         gone = true;

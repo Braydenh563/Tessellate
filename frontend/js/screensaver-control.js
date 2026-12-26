@@ -130,6 +130,20 @@
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
   }
+  //: The same as addresses, for a scene drawn in a thread of its own (screensaver-worker.js): nobody is in it, and of the
+  //: bundle one stands on it needs the backgrounds that are drawn.
+  const ALONE = { bgArt: ["bg-art", "bg-art-nature"] };
+  function filesOf(id) {
+    const { files: own, from } = scenes().find((scene) => scene.id === id);
+    const shared = LAZY_MODULES.screensaverDraw.filter((file) => !file.endsWith("-companion.js"));
+    const more = [...(ALONE[from] || []), ...own.map((name) => `screensaver-${name}`)].map((name) => `/js/${name}.js`);
+    return [...shared, ...more].map((file) => file + lazyAssetStamp(file));
+  }
+  //: While Settings is scrolled every scene holds its picture (screensaver.js): each adds what holds it.
+  const held = (window.screensaverHeld = new Set());
+  document.addEventListener("scroll", ({ target }) => {
+    if (held.size && target.closest?.("#settings-modal, #appearance-panel")) held.forEach((hold) => hold());
+  }, { capture: true, passive: true });
   //: The ones ticked for the shuffle; all but the battery savers until some are.
   const ticked = (rec) => {
     const own = rec.mix.split(" ").filter((id) => CHOICES.scene.includes(id));
@@ -516,6 +530,7 @@
     battery,
     ticked,
     fetch: fetchScene,
+    files: filesOf,
     //: **A place's small picture is a file, not a drawing** (the owner, 2026-12-24): drawn live, each card cost the scene's
     //: code, its shaders and a frame, one after another. scripts/render_scene_cards.js makes them. True when it is there.
     card: async ({ canvas, id, hour }) => {
