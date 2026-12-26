@@ -61,6 +61,12 @@ class Source:
 
 
 SOURCES: tuple[Source, ...] = (
+    #: Routes' own sentences that moved down with the work they belong to (L-general-3734).
+    Source("entry/board_place.py", calls=("_fail",), keywords=("detail",)),
+    Source("entry/boards.py", keywords=("detail",)),
+    Source("entry/reminders.py", keywords=("detail",)),
+    Source("entry/reminder_events.py", keywords=("detail",)),
+    Source("entry/sample_notebook.py", keywords=("detail",)),
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
     Source("ai/edit_lock.py", consts=("SAID",)),
     Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
@@ -344,7 +350,6 @@ REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
     ("routes_hello.py", "NO_LOCALHOST"): "a constant in routes_hello.py, checked below",
     ("routes_hello.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
     ("routes_origin_handoff.py", "REFUSAL"): "api/this_computer.py REFUSAL, one fixed sentence",
-    ("routes_board_library.py", "detail"): "_fail's callers pass literals and f-strings of counts and names, which collect() checks",
     ("routes_import.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_settings_transfer.py", "importer.too_many(exc.count)"): "entry/importer.py too_many, one sentence with two numbers",
     ("routes_import.py", "str(exc)"): "TooBig from entry/app_import.py, one fixed sentence",

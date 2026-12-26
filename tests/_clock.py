@@ -74,6 +74,7 @@ HOLDERS: tuple[tuple[str, str], ...] = (
     ("tessellate.api.remarks_warm", "user_now"),
     ("tessellate.api.chat_turn", "user_now"),
     ("tessellate.api.routes_board_library", "utcnow"),
+    ("tessellate.entry.board_place", "utcnow"),
     ("tessellate.api.routes_chat_meta", "user_now"),
     ("tessellate.api.routes_code_snippets", "utcnow"),
     ("tessellate.api.routes_conversations", "utcnow"),
