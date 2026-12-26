@@ -35,6 +35,8 @@ Object.assign(LAZY_MODULES, {
   statusAiPill: ["/js/status-ai-pill.js"],
   //: The once-per-problem notice for a broken search engine (status-embedding.js, out of status.js; L698).
   statusEmbedding: ["/js/status-bar-late.js", "/js/status-embedding.js"],
+  //: The one-time question before search by meaning is downloaded (semantic-notice.js).
+  semanticNotice: ["/css/semantic-notice-lazy.css", "/js/semantic-notice.js"],
   //: What a list showed, for its next placeholders (skeleton-memory.js): measured idle, a second after a draw. Nobody reads a return value.
   skeletonMemory: ["/js/skeleton-memory.js"],
   //: The web panel (web-panel.js): toggling, Stop, the engine menu, Ask about and Cite. The `webClip` bundle lists it too (a file loads once).

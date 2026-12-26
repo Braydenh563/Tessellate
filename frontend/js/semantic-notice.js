@@ -1,5 +1,5 @@
 // semantic-notice.js: the one-time question before search by meaning is
-// downloaded. Lazy (app.js `LAZY_MODULES.semanticNotice`), reached from the
+// downloaded. Lazy (lazy-entries.js `LAZY_MODULES.semanticNotice`), reached from the
 // model status poll (status.js) only when /models/status says `semantic_offer`
 // (a save wanted the model, nothing is on this computer and the question is
 // not yet answered), so the boot scripts carry a few lines of it and nothing else.
