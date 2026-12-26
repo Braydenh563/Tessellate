@@ -74,6 +74,10 @@ with its owner named in the entry.
     told, not asked; the decisions they have made already stand).
     **The owner, ~11:30Z:** "what's the progress to finishing everything?", "I mean all the open items", "then we'll focus on all
     the other stuff" (open rows first, by every session; no new free roam or audit until they are closed).
+    **The owner, ~11:35Z and 11:40Z:** "I thought there were 187 open items?? whatg added to it?" (answered: 121 added, one
+    closed; duplicates are joined, a new row needs its hub's yes), then "focus on finishing the things with the smallest counts to
+    get them out of the way and push harder to finish the rest of the open items" (documents, timeline, whiteboard, graph, mindmap
+    emptied first).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
