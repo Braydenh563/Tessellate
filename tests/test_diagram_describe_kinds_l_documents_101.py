@@ -41,7 +41,7 @@ def test_the_rule_path_draws_the_kind_and_the_builder_reads_it_back(kind):
     text, phrase = CASES[kind]
     made = cm.diagram(text, want=cm.wanted(phrase), today=TODAY)
     assert made is not None and made.shape == kind, (kind, made)
-    assert "no model" in made.note
+    assert "without a model" in made.note
     back = _node(kind, made.source, "return { again: A.print(m), n: dakFlatten(A, ko, m).length };")
     assert back["n"] >= 2, (kind, made.source)
     assert back["again"].strip() == made.source.strip(), (kind, made.source, back["again"])

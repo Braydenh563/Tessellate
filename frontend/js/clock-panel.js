@@ -219,6 +219,7 @@
       utilityOps.dismiss(done.id);
       const made = startUtilityTimer(seconds / 60);
       made.name = done.name;
+      made.from = done.from; //: the step it is timing (follow-along.js)
       utilityOps.changed();
       say(`${done.name} timer started`);
     };

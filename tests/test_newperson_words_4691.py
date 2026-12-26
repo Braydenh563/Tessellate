@@ -36,7 +36,7 @@ def _guide(question: str) -> str:
 
 def test_the_guide_renames_a_task_where_tasks_are():
     said = _guide("how do I rename a task?")
-    assert "click its title" in said and "gym note" not in said, said
+    assert "press its title" in said and "gym note" not in said, said
 
 
 def test_the_guide_says_select_then_tags_for_many_notes():

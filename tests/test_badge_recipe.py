@@ -114,15 +114,13 @@ def test_a_chips_height_floor_survives_the_untrimmed_words():
     """INBOX 503 trimmed a chip's words to the x-height band; INBOX 592 took
     the trim off (a trimmed chip beside the untrimmed date sat on another
     centre line in Segoe UI; `tests/test_icon_label_align.py` holds the
-    recipe now). The floor it added stays: zero specificity, so every
-    family's own floor wins."""
-    css = _css()
-    assert re.search(r":where\(\.chip\)\s*\{\s*min-height: 1\.125rem;", css)
+    recipe now). The floor it added stays: in the chip's one rule, in the
+    components layer, so every family's own floor wins."""
+    assert re.search(r"@layer components \{\s*\.chip \{[^}]*\bmin-height: 1\.125rem;", _css())
 
 
 def test_a_chips_icon_gap_is_a_token():
-    css = _css()
-    assert re.search(r"\n\.chip\s*\{\s*gap: var\(--space-1\);\s*\}", css)
+    assert re.search(r"\n\.chip \{[^}]*\bgap: var\(--space-1\);", _css())
 
 
 def test_every_chip_builder_puts_its_words_in_a_span():

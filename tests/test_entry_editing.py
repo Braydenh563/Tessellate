@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from tessellate.api.schemas import EntryUpdate
+from tessellate.entry.schemas import EntryUpdate
 from tessellate.entry import editing, manager, manager_wiki
 
 

@@ -1352,7 +1352,7 @@
         if (mode === "new") {
           const entry = await apiJson("/entries", { method: "POST", body: JSON.stringify({ content: block, defer_filing: true }) });
           await refreshEntries([entry.id]);
-          const action = pushEntryCreateUndo(entry, "Made a note from a selection");
+          const action = await pushEntryCreateUndo(entry, "Made a note from a selection"); // the undo kit may still be loading
           toastAction("Made a note from the selection.", "Undo", async () => {
             settleUndoFromToast(action);
             await action.undo();

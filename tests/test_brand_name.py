@@ -87,7 +87,7 @@ def test_strings_that_secure_or_find_existing_data_keep_the_old_name():
     """Changing any of these would lock a person out of their own data, or
     make a phone distrust the computer it already trusts."""
     src = ROOT / "src" / "tessellate"
-    assert b'b"memorymap-bcrypt-input"' in (src / "api" / "routes_auth.py").read_bytes()
+    assert b'b"memorymap-bcrypt-input"' in (src / "core" / "passwords.py").read_bytes()
     assert '"MemoryMap AI on this computer"' in (src / "core" / "lancert.py").read_text(encoding="utf-8")
     assert 'Path(base) / "MemoryMap AI", Path(base) / "Tessellate"  # brand: keep' in (src / "core" / "config.py").read_text(encoding="utf-8")
 

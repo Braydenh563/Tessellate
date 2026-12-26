@@ -105,3 +105,10 @@ def test_a_press_before_the_tray_has_loaded_is_answered_when_it_has():
     wired = tray.index("wireHelpPopover(button, panel);")
     late = tray[wired:].split('if (button.classList.contains("status-reveal")', 1)[1]
     assert 'matches("body, #status-bar *")) button.click();' in late, "it opens over whatever the person went on to"
+
+
+def test_the_more_menu_is_read_after_the_frame_not_in_the_observers_turn():
+    """Source text: the cost is a forced restyle inside a MutationObserver callback, which no fake DOM has (L-general-6366)."""
+    source = frontend_text("status-bar.js")
+    assert "if (ours.length) syncSoon();" in source
+    assert "if (!due) afterFrames(() => ((due = false), sync()));" in source

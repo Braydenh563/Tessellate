@@ -30,6 +30,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._app_js import app_js_files
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -196,13 +197,21 @@ def test_the_documented_count_matches_the_code():
 
 
 def test_the_lock_card_and_the_welcome_card_agree_on_what_goes_online():
-    """Source text: both cards are drawn by the page's script, so the wording is read from it (L-general-629)."""
-    from tests._app_js import frontend_text
-
-    lock = frontend_text("js/app.js")
-    welcome = frontend_text("js/onboarding.js")
-    assert "nothing goes online unless you turn it on later" not in lock
+    """Both first screens are drawn by script; run, they list the same things going online, the two opt-ins among them."""
+    lock = run(function("app.js", "showLockScreen"), """
+    const made = {}; const element = () => ({ classList: { add() {}, remove() {}, toggle() {} }, dataset: {}, setAttribute() {}, focus() {} });
+    const $ = (id) => (made[id] ||= element()), settleLockPrompt = () => {}, screensaverArm = () => {}, lockFieldForPin = () => {}, pinHere = false;
+    const setTimeout = () => 0;
+    """, "showLockScreen(true); return made['lock-message'].textContent;")
+    welcome = run(function("onboarding.js", "WELCOME"), "", "return WELCOME.kept;")
     #: One list on both cards (audit c3, 1222: the welcome left model downloads out).
-    for card in (lock, welcome):
-        assert "It goes online only when you ask: downloads, web search, update checks." in card
-    assert "Web search and the update check stay off until you turn them on." in welcome
+    lists = [re.search(r"only when you ask: ([^.]*)\.", card) for card in (lock, welcome)]
+    assert all(lists), (lock, welcome)
+    assert lists[0][1] == lists[1][1]
+    for name in ("downloads", "web search", "update check"):
+        assert name in lists[0][1], name
+    #: The welcome also says the two switches start off, as the defaults have them.
+    assert re.search(r"(?i)web search and the update check stay off", welcome)
+    from tessellate.core.config import DEFAULT_PREFERENCES
+
+    assert not DEFAULT_PREFERENCES["web_search_enabled"] and not DEFAULT_PREFERENCES["update_check_enabled"]

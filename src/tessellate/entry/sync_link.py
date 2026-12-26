@@ -32,6 +32,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 from tessellate.core import egress, sync_state
+from tessellate.core.jsontext import json_dict
 from tessellate.entry import sync_facts, sync_keys
 from tessellate.entry.sync_segments import SAME_ID, SegmentError
 
@@ -117,11 +118,7 @@ class _Wire:
 
 
 def _json(raw: bytes) -> dict:
-    try:
-        found = json.loads(raw or b"{}")
-    except ValueError:
-        return {}
-    return found if isinstance(found, dict) else {}
+    return json_dict(raw)
 
 
 def _authority(host: str, port: int) -> str:

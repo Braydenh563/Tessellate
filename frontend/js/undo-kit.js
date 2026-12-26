@@ -1,5 +1,5 @@
 // The undo kit (INBOX 898, undo everywhere), loaded on the first act that
-// needs it (`LAZY_MODULES.undoKit`, app.js) so the boot scripts stay inside
+// needs it (`LAZY_MODULES.undoKit`, lazy-entries.js) so the boot scripts stay inside
 // their gzip budget. Each helper puts one step on the stack through
 // `pushUndo` (status.js), the one contract (tests/test_undo_contract.py); the
 // writes it covers are held to it by tests/test_undo_coverage.py. A caller
@@ -67,9 +67,19 @@ function pushRequestUndo(label, path, method, before, after, refresh) {
 //: **Several notes written at once** (a bulk tag, a bulk move, a bulk flag):
 //: one step on the stack that puts each note's own fields back. `changes` is
 //: `[{ id, before, after }]` with the PUT bodies; `after(key)` is told which way it went.
+//: A body with a `base_hash` over a note edited since is refused and said so, and the step leaves the stack
+//: (`refused`, status.js). Redone last first: a task moved to another note is put there before it leaves this one.
 function pushEntriesPutUndo(label, changes, after) {
   const putEach = async (key) => {
-    for (const change of changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
+    try {
+      for (const change of key === "after" ? [...changes].reverse() : changes) await api(`/entries/${change.id}`, { method: "PUT", body: JSON.stringify(change[key]) });
+    } catch (error) {
+      if (error.detail?.code !== "edit_conflict") throw error;
+      const said = `Not ${key === "before" ? "undone" : "redone"}: the note was edited since.`;
+      //: A refusal by design, so its notice offers no log or report (status.js).
+      toast.refused.add(said);
+      throw Object.assign(new Error(said), { refused: true });
+    }
     await refreshEntries(changes.map((change) => change.id)).catch(() => {});
     await after?.(key);
   };

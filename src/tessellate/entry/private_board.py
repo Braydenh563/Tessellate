@@ -12,9 +12,17 @@ from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch, note_private, seal_row, unseal_row
+from tessellate.core.database import (
+    Entry,
+    WhiteboardNode,
+    WhiteboardObject,
+    WhiteboardSketch,
+    note_private,
+    seal_row,
+    unseal_row,
+)
 from tessellate.core.database_models_more import AuditLog
-
+from tessellate.core.jsontext import json_dict
 
 #: The column itself, for a query that selects or filters on it. The one name
 #: for it outside `core/database.py` (`tests/test_private_board_settings_164.py`
@@ -34,11 +42,7 @@ def settings_of(entry: Entry | None) -> dict:
 
 def parse_settings(text_value: str | None) -> dict:
     """A settings column's text as a dict; tolerant of every shape."""
-    try:
-        parsed = json.loads(text_value or "{}")
-    except (TypeError, ValueError):
-        return {}
-    return parsed if isinstance(parsed, dict) else {}
+    return json_dict(text_value)
 
 
 def settings_text(entry: Entry) -> str | None:

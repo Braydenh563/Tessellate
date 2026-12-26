@@ -447,6 +447,18 @@ function mdFillTocs(container) {
 //: starts, the next continues; `cur.count` items so far), so "A. Smith" is text. `cur === false` is a
 //: line inside a paragraph, where only a bullet or a number opens a list.
 globalThis.mdList = {
+  //: The one reader of a task line in the page, the same lines core/task_line.py counts (L-general-3731):
+  //: tests/fixtures/task_lines.json holds both to it. `box` takes an item's text, `task` a whole source line;
+  //: both answer [all, mark, words] or null.
+  box(text) {
+    const m = /^\[([ xX])\](?:[ \t]+(.*))?$/.exec(text.trimEnd());
+    if (m) m[2] = m[2] || "";
+    return m;
+  },
+  task(line) {
+    const m = /^[ \t]*(?:[-*+]|\d{1,9}[.)]|[a-z]{1,9}\.)[ \t]+(.*)$/.exec(line.trimEnd());
+    return m ? mdList.box(m[1]) : null;
+  },
   item(line, cur = null) {
     const m = /^(\s*)(?:([-*+])(\s+)|(\d+)([.)])\s+|([a-z]{1,9})\.\s+)(.*)$/.exec(line);
     if (!m) return null;
@@ -684,6 +696,7 @@ function mdEmbedElement(name, depth) {
     body.textContent = "…(embedded too deep to show)";
   } else if (target && target.kind === "note") {
     renderMarkdown(body, target.entry.content || "", depth + 1);
+    wikiLinks.layer?.(body);
   } else if (target && target.kind === "document") {
     // Documents have no content in the list payload (routes_documents._summary),
     // so this is a way in rather than an inline copy. See renderMarkdown's own
@@ -907,6 +920,23 @@ function linkCard(url, text) {
 //: ratchet that keeps the next one from being hand-built.
 let pointerMenuHost = null;
 
+//: **The button that opened a menu shuts it** (owner, 2026-12-26: "clicking this meatball button again doesnt close the
+//: menu"). A menu opened at a point has no opener of its own to toggle: the press shut it and the same click opened it
+//: again, on every button that opens one this way. So the button clicked last is remembered as the menu's, and a click
+//: that began on it while the menu was open is spent on shutting it.
+const pointerMenu = {};
+document.addEventListener("pointerdown", ({ target }) => {
+  pointerMenu.spent = pointerMenu.menu?.checkVisibility() && pointerMenu.by?.contains(target);
+  pointerMenu.pressed = null; // a right-click or a hold opens a menu no button owns
+}, true);
+document.addEventListener("click", (event) => {
+  if (pointerMenu.spent && event.detail) {
+    event.stopImmediatePropagation();
+    closeActionMenus();
+  } else pointerMenu.pressed = event.target.closest("button, summary");
+  pointerMenu.spent = false;
+}, true);
+
 function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = null) {
   closeActionMenus();
   if (!pointerMenuHost) {
@@ -935,6 +965,8 @@ function openMenuAtPoint(items, ariaLabel, x, y, returnFocus = null, align = nul
   pointerMenuHost.appendChild(wrap);
   const menu = wrap.querySelector(".action-menu");
   openActionMenu(menu, opener);
+  pointerMenu.menu = menu;
+  pointerMenu.by = pointerMenu.pressed;
   //: **A pointer click needs a press that began on the menu** (L-general-83: companionmenu, a touch long-press at
   //: 1280x800@1.5). A hold opens this menu under the finger, and the lift then arrived as a click on the row beneath
   //: it, which ran it and closed the menu 200ms after it opened. A click with `detail` 0 (Enter, Space, a script) is

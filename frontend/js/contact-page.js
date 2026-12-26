@@ -102,7 +102,27 @@
     return row;
   }
 
-  function contactNoteLink(note, onRemove = null) {
+  // NAMED-PARTS-BEGIN
+  //: A passage cut at the contact's names, each a whole word, and `place`: the few words from the first one, which
+  //: the note is opened at (its own text has no "…" and may be marked up further on).
+  function namedParts(passage, names) {
+    const alternatives = names.filter(Boolean).sort((a, b) => b.length - a.length).map((n) => escapeForFind(n));
+    const found = alternatives.length ? [...passage.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}])`, "giu"))] : [];
+    const parts = [];
+    let at = 0;
+    for (const m of found) {
+      if (m.index > at) parts.push({ text: passage.slice(at, m.index), hit: false });
+      parts.push({ text: m[0], hit: true });
+      at = m.index + m[0].length;
+    }
+    if (at < passage.length) parts.push({ text: passage.slice(at), hit: false });
+    let place = found.length ? passage.slice(found[0].index).replace(/…$/, "") : "";
+    if (place.length > 60) place = place.slice(0, 61).replace(/\s+\S*$/, "");
+    return { parts, place: place.trim() };
+  }
+  // NAMED-PARTS-END
+
+  function contactNoteLink(note, onRemove = null, place = "") {
     const wrap = document.createElement("span");
     wrap.className = "contact-note";
     const open = document.createElement("button");
@@ -112,7 +132,8 @@
     open.title = "Open this note";
     open.addEventListener("click", () => {
       on.leave();
-      flashEntry(note.id);
+      if (place) openNoteAtPassage(note.id, place);
+      else flashEntry(note.id);
     });
     wrap.appendChild(open);
     if (onRemove) {
@@ -189,15 +210,49 @@
     return row;
   }
 
-  function contactNamedRow(n) {
+  function contactNamedRow(n, names) {
     const row = document.createElement("div");
     row.className = "inbox-row";
-    row.appendChild(contactNoteLink(n));
+    const { parts, place } = namedParts(n.passage || "", names);
+    row.appendChild(contactNoteLink(n, null, place));
     const when = document.createElement("span");
     when.className = "muted entity-row-sub";
     when.textContent = contactWhen(n.at);
     row.appendChild(when);
+    if (n.passage) {
+      const words = Object.assign(document.createElement("p"), { className: "contact-passage muted" });
+      words.append(...parts.map((p) => (p.hit ? Object.assign(document.createElement("mark"), { textContent: p.text }) : p.text)));
+      row.appendChild(words);
+    }
     return row;
+  }
+
+  /** A meeting with them, by the day it is or was held; its name opens the meeting's sheet. */
+  function contactMeetingRow(meeting) {
+    const row = document.createElement("div");
+    row.className = "inbox-row";
+    const what = document.createElement("button");
+    what.type = "button";
+    what.className = "linklike inbox-row-title";
+    what.title = "Open this meeting";
+    what.append(contactIcon("ph-users-three"), noteNamePlain(meeting.title) || "Meeting");
+    what.addEventListener("click", () => {
+      on.leave();
+      openMeetingSheet(meeting.id);
+    });
+    const when = document.createElement("span");
+    when.className = "muted entity-row-sub";
+    when.textContent = `${meeting.coming ? "Next: " : ""}${meetingDay(meeting)}`;
+    row.append(what, when);
+    return row;
+  }
+
+  //: "Mon 28 Dec 2026, 14:00": the meeting's own clock, which has no zone.
+  function meetingDay({ at }) {
+    const [day, time] = at.split(/[T ]/);
+    const when = new Date(`${day}T${time || "00:00"}`);
+    const words = when.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    return time ? `${words}, ${when.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}` : words;
   }
 
   /** A promise still open with them: its words open the note it was made in. */
@@ -301,10 +356,44 @@
   function contactFacts(page) {
     const facts = [page.is_private ? "Private" : "Contact"];
     if (page.interactions) facts.push(`${nounCount(page.interactions, "interaction")}, last ${contactWhen(page.last_at)}`);
+    const [met, next] = [page.meetings.find((m) => !m.coming), page.meetings.find((m) => m.coming)];
+    if (met) facts.push(`last met ${contactWhen(met.at.slice(0, 10))}`);
+    if (next) facts.push(`next meeting ${contactWhen(next.at.slice(0, 10))}`);
     const named = page.named_in.map((note) => note.at).filter(Boolean).sort().pop();
     if (named) facts.push(`last mentioned ${contactWhen(named)}`);
     if (page.entity_name && page.entity_name !== page.name) facts.push(`named ${page.entity_name} in notes`);
     return facts.join(" · ");
+  }
+
+  //: A link set by hand (L-general-6352): who, what they are to this one, and the cross that takes it off.
+  function contactRelationRow(page, relation) {
+    const row = document.createElement("div");
+    row.className = "inbox-row contact-relation-row";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "linklike";
+    open.append(contactIcon("ph-user"), relation.name);
+    open.title = `Open ${relation.name}`;
+    open.addEventListener("click", () => openContact(relation.id));
+    const kind = Object.assign(document.createElement("span"), { className: "muted", textContent: relation.label });
+    const x = smallButton("ph:x", `Take off the link with ${relation.name}`, () => on.unlink(page, relation));
+    x.classList.add("icon-only", "quiet");
+    row.append(open, kind, x);
+    return row;
+  }
+
+  //: The kind first, then who: the server's own list of kinds.
+  function contactRelationAdd(page) {
+    const wrap = document.createElement("span");
+    wrap.className = "contact-relation-add";
+    const kind = document.createElement("select");
+    kind.id = "contact-relation-kind";
+    kind.setAttribute("aria-label", "Kind of link");
+    kind.append(...page.relation_kinds.map((k) => new Option(k.label, k.kind)));
+    const add = smallButton("ph:plus Link a contact", "Choose who they are to this contact", () => on.relate(page, kind.value));
+    add.id = "contact-relation-add";
+    wrap.append(kind, add);
+    return wrap;
   }
 
   function contactPageBody(page) {
@@ -346,6 +435,9 @@
     const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
     const listed = new Set(page.events.map((event) => event.id));
     const events = [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)];
+    //: A meeting is said once, by its own day, not again as a note that names them.
+    const met = new Set(page.meetings.map((meeting) => meeting.id));
+    const naming = [...page.named_in.filter((note) => !met.has(note.id)).map((note) => contactNamedRow(note, [page.name, ...(page.also_called || [])])), ...places.map(mention)];
     const known = (title, rows) => (rows.length ? contactSection(title, rows, "") : null);
     body.append(
       side(
@@ -357,15 +449,19 @@
         contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field),
       ),
       side(
+        known("Meetings", page.meetings.map(contactMeetingRow)),
+        contactSection("Linked contacts", page.relations.map((r) => contactRelationRow(page, r)), "Nobody yet: a partner, a parent, a colleague.", contactRelationAdd(page)),
         known("Promises", page.promises.map(contactPromiseRow)),
         known("Events", events),
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
         known("Named with", page.named_with.map(contactNamedWithRow)),
         known("In common", page.in_common.map(contactInCommonRow)),
-        //: Last: the one that can run to a hundred rows.
-        contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note."),
       ),
     );
+    //: Last and the full width: the one that can run to a hundred rows, each with the words that name them (L-general-6554).
+    const namedIn = contactSection("Named in", naming, `${met.size ? "Nothing else" : "Nothing"} names them yet. Type @ and their name in a note.`);
+    namedIn.classList.add("contact-named-in");
+    body.append(namedIn);
     return body;
   }
 

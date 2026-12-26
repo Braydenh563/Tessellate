@@ -43,7 +43,9 @@ QUIET_POLL_SECONDS = 0.1
 
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
-_pending: list[tuple[str, Callable[[], None]]] = []
+_pending: list[tuple[str, Callable[[], None], bool]] = []
+#: What any later unlock may have to do again: a name, whether it is due now, and the work.
+_again: list[tuple[str, Callable[[], bool], Callable[[], None], bool]] = []
 
 
 def arm(held: bool = True) -> None:
@@ -54,6 +56,7 @@ def arm(held: bool = True) -> None:
         _state["armed"] = held
         _state["fired"] = False
         _pending.clear()
+        _again.clear()
 
 
 def disarm() -> None:
@@ -64,6 +67,7 @@ def disarm() -> None:
         _state["armed"] = False
         _state["fired"] = False
         _pending.clear()
+        _again.clear()
 
 
 def armed() -> bool:
@@ -72,25 +76,34 @@ def armed() -> bool:
         return _state["armed"] and not _state["fired"]
 
 
-def defer(name: str, run: Callable[[], None]) -> None:
-    """Run `run` after the first unlock; at once when nothing is held."""
+def defer(name: str, run: Callable[[], None], *, gentle: bool = False) -> None:
+    """Run `run` after the first unlock; at once when nothing is held. `gentle` work rests between its pieces (`Turns`),
+    so it starts with the unlock and has no quiet to wait for: a question asked in the first seconds needs it."""
     with _lock:
         held = _state["armed"] and not _state["fired"]
         if held:
-            _pending.append((name, run))
+            _pending.append((name, run, gentle))
     if not held:
         run()
 
 
+def again(name: str, due: Callable[[], bool], run: Callable[[], None], *, gentle: bool = False) -> None:
+    """Run `run` after each unlock past the first for which `due()` is true: a lock empties what the launch's own
+    work had filled (`core/text_memo.py`), and a second device's unlock empties nothing."""
+    with _lock:
+        _again.append((name, due, run, gentle))
+
+
 def fire() -> None:
     """A token has been issued: release the held work after the settle. Safe
-    to call on every unlock; only the first does anything."""
+    to call on every unlock; past the first, only what is due again runs."""
     with _lock:
-        if not _state["armed"] or _state["fired"]:
-            return
+        first = _state["armed"] and not _state["fired"]
         _state["fired"] = True
         work = list(_pending)
         _pending.clear()
+        if not first:
+            work = [(name, run, gentle) for name, due, run, gentle in _again if due()]
     if work:
         jobs.thread("after-unlock", lambda: _run_all(work))
 
@@ -101,6 +114,26 @@ def _busy() -> int:
     from tessellate.core import deps
 
     return deps.requests_in_flight()
+
+
+class Turns:
+    """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
+    every few milliseconds of work, which lets a request in, and then until the ones being answered are done. One
+    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
+
+    WORK, REST, LONGEST = 0.005, 0.002, 1.0
+
+    def __init__(self) -> None:
+        self._since = time.monotonic()
+
+    def rest(self) -> None:
+        now = time.monotonic()
+        if now - self._since < self.WORK:
+            return
+        time.sleep(self.REST)
+        while _busy() and time.monotonic() - now < self.LONGEST:
+            time.sleep(self.REST)
+        self._since = time.monotonic()
 
 
 def _wait_for_quiet() -> None:
@@ -120,9 +153,15 @@ def _wait_for_quiet() -> None:
         time.sleep(QUIET_POLL_SECONDS)
 
 
-def _run_all(work: list[tuple[str, Callable[[], None]]]) -> None:
-    time.sleep(SETTLE_SECONDS)
-    _wait_for_quiet()
+def _run_all(work: list[tuple[str, Callable[[], None], bool]]) -> None:
+    _run([(name, run) for name, run, gentle in work if gentle])
+    if rest := [(name, run) for name, run, gentle in work if not gentle]:
+        time.sleep(SETTLE_SECONDS)
+        _wait_for_quiet()
+        _run(rest)
+
+
+def _run(work: list[tuple[str, Callable[[], None]]]) -> None:
     for name, run in work:
         try:
             run()

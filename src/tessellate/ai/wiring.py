@@ -60,6 +60,10 @@ def build_llm_client(config: ConfigManager) -> Provider:
             )
             base_url = ""
 
+    if provider == "builtin":
+        from tessellate.ai.llama_client import BuiltinLlamaClient
+
+        return BuiltinLlamaClient()
     if provider == "openai":
         return OpenAICompatClient(
             base_url=base_url or deps.DEFAULT_BASE_URLS["openai"],

@@ -1,0 +1,11 @@
+{
+  "name": "tessellate-noble-ciphers-bundle",
+  "private": true,
+  "description": "Pins the AES-GCM bundled into noble-gcm.min.js; see build.sh.",
+  "dependencies": {
+    "@noble/ciphers": "2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

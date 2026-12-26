@@ -51,7 +51,7 @@ ROWS: tuple[Row, ...] = (
          "accessibility", "Settings, Appearance has", where="Settings, Appearance"),
     _row(_NOT_BOARD + r".*\b(?:add|insert|make|create)\b.{0,8}\btables?\b", "markdown", "To add a table"),
     _row(r"\b(?:use|write|format)\w*\b.{0,12}\bmarkdown\b|^\W*what(?:'s| is) markdown\W*$", "markdown", "Notes and documents take Markdown"),
-    _row(r"\b(?:merge|combine|join)\b.{0,20}\bnotes?\b", "merge-duplicate", "There is no button", "Notes that say much the same"),
+    _row(r"\b(?:merge|combine|join)\b.{0,20}\bnotes?\b", "merge-duplicate", "In Notes, choose Select", "Tidy, Near-duplicate notes"),
     _row(r"\bduplicate (?:a|this|my|the) note\b|\bmake a copy of (?:a|this|my) note\b", "merge-duplicate", "To duplicate a note"),
     _row(r"\bexport\b.{0,20}\bpdf\b|\bsave\b.{0,15}\bas (?:a )?pdf\b", "documents", "Download as and Print", "A note has no PDF"),
     _row(r"\b(?:export|download)\b.{0,8}\b(?:one|a|this|a single) note\b", "share-note", "Share a note"),

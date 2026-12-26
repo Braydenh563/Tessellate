@@ -141,6 +141,7 @@ STARTER_SUGGESTIONS = [
     "What have I saved recently?",
     "Summarise my notes.",
     "What are my most common topics?",
+    "What did I save this week?",
 ]
 
 

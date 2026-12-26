@@ -209,7 +209,7 @@ def test_a_row_value_survives_the_bin_s_json(value):
 
 
 # Export then import: a note's markdown file comes back as the same words, category, tags and pin.
-from tessellate.api.routes_settings_transfer import _parse_frontmatter  # noqa: E402
+from tessellate.entry.dir_import import parse_frontmatter  # noqa: E402
 from tessellate.entry.export_folder import note_markdown  # noqa: E402
 
 TAG = st.from_regex(r"[a-z][a-z0-9-]{0,10}", fullmatch=True)
@@ -223,7 +223,7 @@ BODY = st.text(alphabet=st.characters(blacklist_categories=("Cs", "Cc")) | st.ju
 def test_a_note_exported_as_markdown_imports_as_itself(content, category, tags, pinned):
     record = {"id": 1, "category": category, "created_at": "2026-01-02T03:04:05", "tags": tags, "pinned": pinned,
               "content": content, "sealed": False, "attachments": []}
-    meta, body = _parse_frontmatter(note_markdown(record, "notes"))
+    meta, body = parse_frontmatter(note_markdown(record, "notes"))
     assert body.strip() == content.strip()
     assert meta.get("category") == category
     assert meta.get("tags", []) == tags

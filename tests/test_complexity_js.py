@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,7 +22,12 @@ cjs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cjs)
 
 SEED: dict[str, int] = json.loads((Path(__file__).parent / "complexity_js_seed.json").read_text(encoding="utf-8"))
-NOW = cjs.over(cjs.measure())
+
+
+@cache
+def _now() -> dict[str, int]:
+    """Measured by the first test that asks, not at import: every worker imports this file, and 9 s each went on it."""
+    return cjs.over(cjs.measure())
 
 
 def _base(key: str) -> str:
@@ -32,11 +38,12 @@ def _matched() -> tuple[dict[str, str], list[str], list[str]]:
     """Seed rows matched to today's, by key, else by file and name (a `#k` that
     moved when a function of the same name was added above it). Unmatched
     rows on either side are returned."""
-    pairs = {key: key for key in NOW if key in SEED}
+    now = _now()
+    pairs = {key: key for key in now if key in SEED}
     spare = [key for key in SEED if key not in pairs]
     new = []
-    for key in sorted(k for k in NOW if k not in pairs):
-        twin = next((s for s in spare if _base(s) == _base(key) and SEED[s] >= NOW[key]), None)
+    for key in sorted(k for k in now if k not in pairs):
+        twin = next((s for s in spare if _base(s) == _base(key) and SEED[s] >= now[key]), None)
         if twin is None:
             new.append(key)
         else:
@@ -46,20 +53,23 @@ def _matched() -> tuple[dict[str, str], list[str], list[str]]:
 
 
 def test_no_new_function_over_the_bound() -> None:
+    now = _now()
     _, new, _ = _matched()
-    lines = [f"{k}: complexity {NOW[k]}" for k in new]
+    lines = [f"{k}: complexity {now[k]}" for k in new]
     assert not new, f"over {cjs.MAX_COMPLEXITY} and not seeded; split it by job:\n  " + "\n  ".join(lines)
 
 
 def test_no_seeded_function_grew() -> None:
+    now = _now()
     pairs, _, _ = _matched()
-    grew = sorted(f"{k}: {SEED[s]} -> {NOW[k]}" for k, s in pairs.items() if NOW[k] > SEED[s])
+    grew = sorted(f"{k}: {SEED[s]} -> {now[k]}" for k, s in pairs.items() if now[k] > SEED[s])
     assert not grew, "complexity grew; split it by job, never raise the seed:\n  " + "\n  ".join(grew)
 
 
 def test_the_seed_only_shrinks() -> None:
+    now = _now()
     pairs, _, spare = _matched()
-    lower = sorted(f"{s}: {SEED[s]} -> {NOW[k]}" for k, s in pairs.items() if NOW[k] < SEED[s])
+    lower = sorted(f"{s}: {SEED[s]} -> {now[k]}" for k, s in pairs.items() if now[k] < SEED[s])
     assert not spare, f"now under {cjs.MAX_COMPLEXITY} or gone; delete the row in complexity_js_seed.json:\n  " + "\n  ".join(spare)
     assert not lower, "lower now; write the new number in complexity_js_seed.json:\n  " + "\n  ".join(lower)
 

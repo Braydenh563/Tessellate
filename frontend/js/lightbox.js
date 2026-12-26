@@ -1,6 +1,5 @@
 // lightbox.js: re-evaluate, attachments, the lightbox, the
-// selection popup's state. Moved out of app.js on 2026-09-26 as one contiguous
-// range (INBOX 426 cc, docs/roadmap/agent-remaining/appjs-split.md). A classic
+// selection popup's state. A classic
 // script sharing app.js's globals, loaded in app.js's old order; nothing in an
 // earlier file calls into it while the page loads (scratchpad/appjs-map.js
 // --check).
@@ -37,7 +36,7 @@ function captionCredit(model, short = (name) => name) {
 }
 
 // `openLightbox`, the viewer itself, is in lightbox-view.js and loads on the
-// first open (app.js, `LAZY_MODULES.lightbox`); see that file's header.
+// first open (lazy-entries.js, `LAZY_MODULES.lightbox`); see that file's header.
 
 // A small kebab (⋯) near whatever the user just selected, anywhere in the
 // app's actual content: a document, the graph, a web search result, a chat

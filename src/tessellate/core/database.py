@@ -486,6 +486,9 @@ class Vault(Base):
     recovery_salt: Mapped[bytes | None] = mapped_column(LargeBinary(32), default=None)
     recovery_wrapped_dek: Mapped[bytes | None] = mapped_column(LargeBinary(128), default=None)
     recovery_created_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: When every saved answer was looked through for private words (`entry/private_answers.sweep`). A vault made
+    #: before that was done has none (the auto-migrator adds the column empty), and the next unlock does it.
+    answers_checked_at: Mapped[datetime | None] = mapped_column(DateTime, default=stamp)
 
 
 #: Where notes land when no AI is available or it cannot decide: the lack of a filing, kept as a category's name.
@@ -851,6 +854,9 @@ class Entity(Base):
     #: `created_at` the when. Null on every entity from before the column,
     #: whose finder was never kept; the page then says only when.
     model: Mapped[str | None] = mapped_column(String(80), default=None)
+    #: The contact that made this person, and where each other name came from (`entry/name_sources.py`); null is "not known".
+    made_by: Mapped[int | None] = mapped_column(Integer, default=None)
+    names_from: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), default=None)
 
 
 #: The kinds an entity can be (GRAPH_PLAN KG5). Closed, like LINK_TYPES: the
@@ -867,6 +873,8 @@ class EntityMention(Base):
     entity_id: Mapped[int] = mapped_column(ForeignKey("entities.id"))
     entry_id: Mapped[int] = mapped_column(ForeignKey("entries.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
+    #: Who found it: a model, a name kept by hand or an "@" (`entry/name_sources.py`); null is "not known".
+    found_by: Mapped[str | None] = mapped_column(String(8), default=None)
 
 
 class LinkProps(TypeDecorator):
@@ -1495,6 +1503,8 @@ class Reminder(Base, WorkspaceMixin, PermanentIds, EventFields):
     alert_minutes: Mapped[int | None] = mapped_column(Integer, default=None)
     #: The day a monthly or yearly repeat means (29 to 31), kept when a short month clamps `due_at`; null: the due day. Cleared on a move (Brief 101b).
     repeat_day: Mapped[int | None] = mapped_column(Integer, default=None)
+    #: A repeat's left-out days, a JSON list (`ai/event_times.skipped`): a calendar's excluded and moved times; null: none.
+    skip_dates: Mapped[str | None] = mapped_column(Text, default=None)
     #: L-general-750, 751: detail beyond the words (sealed in a private space); `people` is a JSON list; importance normal|important|critical, apart from `priority`.
     description: Mapped[str] = mapped_column(SealedText(locked=""), default="")
     location: Mapped[str] = mapped_column(SealedTitle(200, locked=""), default="")
@@ -1820,10 +1830,10 @@ from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     WhiteboardObject,
     WhiteboardSketch,
 )
-from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402  (L-general-747; exported below)
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote, ContactRelation  # noqa: E402  (L-general-747; exported below)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
-__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
+__all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "ContactRelation", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
            "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "ReviewCard",

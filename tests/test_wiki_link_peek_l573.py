@@ -9,7 +9,7 @@ a delegate in app.js, so the boot scripts carry three lines, not a card.
 from __future__ import annotations
 
 from pathlib import Path
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, lazy_modules_source
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -25,7 +25,7 @@ def test_hover_and_focus_load_the_peek_lazily():
     text = (JS / "app.js").read_text(encoding="utf-8")
     assert '["mouseover", "focusin"]' in text
     assert '".wiki-link[data-wiki]"' in text
-    assert 'wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"]' in text
+    assert 'wikiPeek: ["/js/capture-ask-late.js", "/js/citation-peek.js", "/js/wiki-peek.js"]' in lazy_modules_source()
     # A failed load never calls into a file that did not arrive.
     assert 'ensureModule("wikiPeek").then((ok) => ok && wikiPeek(' in text
     index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")

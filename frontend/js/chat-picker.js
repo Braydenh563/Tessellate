@@ -3,6 +3,7 @@
 // board's note picker draws from the same table, so every bundle that draws those rows (pick-row.js) names this file too.
 
 (() => {
+  lazyScript("/js/chat-stage.js"); // attachBoardToChat, attachDocumentToChat
   //: Fetched once per opening (`openNotePicker` empties it) and per source, not
   //: all up front: a notebook can hold thousands of files, and a session that
   //: only wanted a note never looks at the other lists. It used to be emptied

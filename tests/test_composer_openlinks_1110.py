@@ -69,7 +69,8 @@ def test_the_same_links_with_a_model_up(ai_client, fake_ollama, session):
 def test_the_links_of_a_note_named_in_the_sentence(client, session, question):
     _linked(session)
     said = _post(client, question)
-    assert "linked to [**Dentist**]" in said and "same clinic" in said, said
+    #: The tables say it the other way about: "Dentist is linked to 1 note: ... (same clinic)" (L-chat-3660).
+    assert ("linked to [**Dentist**]" in said or "[**Dentist**](#/notes/6) is linked to" in said) and "same clinic" in said, said
 
 
 def test_a_name_that_is_no_note_is_left_to_the_other_readers(client, session):

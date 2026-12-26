@@ -28,9 +28,9 @@
       const disposition = response.headers.get("content-disposition") || "";
       await saveFile(dispositionName(disposition) || fallbackName, await response.blob());
       const assets = Number(response.headers.get("X-Assets") || 0);
-      if (assets > 0) {
-        toast(`Saved with ${nounCount(assets, "image")} beside it`);
-      }
+      const note = response.headers.get("X-Reimport"); // why this zip would be turned away here (`document_bundle`)
+      if (note) toast(`Saved. ${note}`);
+      else if (assets > 0) toast(`Saved with ${nounCount(assets, "image")} beside it`);
     } catch (error) {
       $("doc-status").classList.add("error");
       $("doc-status").textContent = error.message;
@@ -194,6 +194,8 @@
     //: document says. Disabled, because ticking it in an exported file would
     //: change nothing anywhere and a control that does nothing is a lie.
     for (const box of root.querySelectorAll('input[type="checkbox"]')) {
+      //: The file is written from the markup, where only the attribute says a box is ticked.
+      box.toggleAttribute("checked", box.checked);
       box.setAttribute("disabled", "disabled");
       box.removeAttribute("onclick");
     }
@@ -539,6 +541,7 @@
   });
 
   $("doc-export-md").addEventListener("click", exportDocumentMarkdown);
+  $("doc-export-txt").addEventListener("click", () => downloadDocumentExport("export.txt", "document.txt"));
 
 
   $("doc-export-slides").addEventListener("click", exportDocumentSlides);

@@ -388,7 +388,8 @@
     const input = document.createElement("input");
     input.type = "text";
     input.className = "doc-comment-reply-input";
-    input.dataset.mention = "";
+    //: A reply is drawn as markdown, so a name in it is a link like anywhere else.
+    input.dataset.mention = "links";
     input.maxLength = 2000;
     input.placeholder = "Write a reply";
     input.setAttribute("aria-label", editing ? "Edit this reply" : "Reply to this comment");

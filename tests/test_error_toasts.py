@@ -209,7 +209,7 @@ EXPECTED = {
         '"That SVG was not exported from a board here, so it has no board inside it. Insert it as a picture instead."',
     ],
     'whiteboard-library.js': [
-        '"That file is too large to be a library (8 MB at most)."',
+        "`That file is too large to be a library (${mb} MB at most).`",
         '"That file is not a Tessellate library."',
     ],
     'whiteboard-map-marks.js': [
@@ -262,6 +262,12 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'timeline-detail.js': {
+        'voiceLine("failed", "open that note")': 'a note the strip had just listed could not be read; the one on screen stays, and it offers Try again',
+    },
+    "captions.js": {
+        "message": "the captions helper never started or stopped, so words that were heard could not be read",
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },
@@ -330,6 +336,7 @@ FAULTS = {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'app.js': {
+        '"Part of the app did not load."': 'a file of the app threw while loading, so its control is dead',
         '"Can\'t reach the Tessellate server. Is it running?"': 'network failure: the server cannot be reached',
     },
     'chat-turn.js': {
@@ -358,6 +365,12 @@ FAULTS = {
         'voiceLine("failed", "open that document", "the one on screen is unchanged")': 'fetching a document failed (audit 1028 D35); the editor keeps the one it had',
         '"Replace in every document could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'compare-notes.js': {
+        '"Those two notes could not be compared."': 'a note could not be read, or a lazy script failed to load',
+    },
+    'web-copy.js': {
+        '"The web page could not be made."': 'a lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'print-lists.js': {
         '"The print dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
@@ -388,6 +401,9 @@ FAULTS = {
     },
     'documents-links-panels.js': {
         '"The links panel could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
+    'documents-cite.js': {
+        '"The form could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'documents-block-ids.js': {
         '"The block references could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
@@ -701,7 +717,7 @@ def test_retry_sites_are_reads_or_reloads():
             lines = (JS / name).read_text(encoding="utf-8").split("\n")
             window = "\n".join(lines[max(0, line - 12) : line])
             tail = window[window.rfind("try {") :] if "try {" in window else window
-            #: Its Clear completed retries only the rows that failed, never the whole batch.
+            #: reminder-triage.js's Clear completed retries only the rows that failed (`left`), never the whole batch.
             if name == "reminder-triage.js":
                 continue
             assert not re.search(r'method: "(POST|PUT|PATCH|DELETE)"', tail), f"{name}:{line}: a retry beside a write"

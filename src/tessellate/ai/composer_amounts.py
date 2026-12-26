@@ -9,8 +9,9 @@ arithmetic over them.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
-from tessellate.ai import composer_frame, composer_study, study
+from tessellate.ai import composer_frame, composer_money, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.core.calendar_words import MONTH_ALT_LOWER
@@ -48,8 +49,15 @@ def lines(note: dict, runs: bool = False) -> list[tuple[str, float]]:
     return out
 
 
-def _amount(value: float) -> str:
-    return f"{value:,.2f}".rstrip("0").rstrip(".") if value != int(value) else f"{int(value):,}"
+def money_in(*contents: str) -> Callable[[float], str]:
+    """How a figure of these notes is said: with the currency they all write theirs in, or bare where they write none or two."""
+    signs = {found.group(1) for text in contents for raw in text.splitlines()[1:] if (found := re.search(r"([$£€]?)\s*\d", raw))}
+    sign = signs.pop() if len(signs) == 1 else ""
+    return lambda value: ("−" if value < 0 else "") + composer_money._money(sign, abs(value))  # noqa: SLF001
+
+
+def _said_in(*notes: dict) -> Callable[[float], str]:
+    return money_in(*(str(n.get("content") or "") for n in notes))
 
 
 def _priced(ctx: Ctx, runs: bool = False) -> list[dict]:
@@ -77,8 +85,9 @@ def _total(ctx: Ctx, topic: str) -> Reply | None:
     note = found[0]
     rows = lines(note, True)
     total = sum(n for _l, n in rows)
-    shown = ", ".join(f"{label} {_amount(n)}" for label, n in rows)
-    return Reply(f"Your {composer_study._link(note)} note adds up to **{_amount(total)}**: {shown}.")  # noqa: SLF001
+    say = _said_in(note)
+    shown = ", ".join(f"{label} {say(n)}" for label, n in rows)
+    return Reply(f"Your {composer_study._link(note)} note adds up to **{say(total)}**: {shown}.")  # noqa: SLF001
 
 
 def _pair(ctx: Ctx, topic: str) -> list[dict]:
@@ -92,15 +101,15 @@ def _pair(ctx: Ctx, topic: str) -> list[dict]:
     return (named if len(named) >= 2 else pool)[:2]
 
 
-def _row(label: str, a: dict, b: dict, names: tuple[str, str]) -> tuple[str, bool]:
+def _row(label: str, a: dict, b: dict, names: tuple[str, str], say: Callable[[float], str]) -> tuple[str, bool]:
     """One label's line and whether it differs between the two notes."""
     if label in a and label in b:
         if a[label] == b[label]:
-            return f"{label} {_amount(a[label])}", False
+            return f"{label} {say(a[label])}", False
         gap = b[label] - a[label]
-        return f"- {label}: {_amount(a[label])} in {names[0]}, {_amount(b[label])} in {names[1]} ({_amount(abs(gap))} {'more' if gap > 0 else 'less'})", True
+        return f"- {label}: {say(a[label])} in {names[0]}, {say(b[label])} in {names[1]} ({say(abs(gap))} {'more' if gap > 0 else 'less'})", True
     side, value = (names[0], a[label]) if label in a else (names[1], b[label])
-    return f"- {label}: {_amount(value)}, only in {side}", True
+    return f"- {label}: {say(value)}, only in {side}", True
 
 
 def _side_note(ctx: Ctx, side: str) -> dict | None:
@@ -115,9 +124,10 @@ def _two_labels(ctx: Ctx, found: re.Match) -> Reply | None:
     if not both:
         return None
     (note, a_label, a_value), (_n, b_label, b_value) = both
+    say = _said_in(note)
     gap = b_value - a_value
-    tail = "the same" if gap == 0 else f"{_amount(abs(gap))} {'more' if gap > 0 else 'less'} for {b_label}"
-    return Reply(f"{a_label} is {_amount(a_value)} and {b_label} is {_amount(b_value)}, {tail}, from {composer_study._link(note)}.")  # noqa: SLF001
+    tail = "the same" if gap == 0 else f"{say(abs(gap))} {'more' if gap > 0 else 'less'} for {b_label}"
+    return Reply(f"{a_label} is {say(a_value)} and {b_label} is {say(b_value)}, {tail}, from {composer_study._link(note)}.")  # noqa: SLF001
 
 
 def _versus(ctx: Ctx, found: re.Match) -> Reply | None:
@@ -137,11 +147,12 @@ def _compare(ctx: Ctx, topic: str) -> Reply | None:
 def _compare_notes(first: dict, second: dict, runs: bool = False) -> Reply:
     a, b = dict(lines(first, runs)), dict(lines(second, runs))
     names = (composer_frame.note_title(first), composer_frame.note_title(second))
-    rows = [_row(label, a, b, names) for label in dict.fromkeys([*a, *b])]
+    say = _said_in(first, second)
+    rows = [_row(label, a, b, names, say) for label in dict.fromkeys([*a, *b])]
     differ, same = [r for r, d in rows if d], [r for r, d in rows if not d]
     total_a, total_b = sum(a.values()), sum(b.values())
-    gap = f", {_amount(abs(total_b - total_a))} {'more' if total_b > total_a else 'less'} in the second." if total_a != total_b else ", the same."
-    out = [f"{composer_study._link(first)} comes to {_amount(total_a)} and {composer_study._link(second)} to {_amount(total_b)}{gap}"]  # noqa: SLF001
+    gap = f", {say(abs(total_b - total_a))} {'more' if total_b > total_a else 'less'} in the second." if total_a != total_b else ", the same."
+    out = [f"{composer_study._link(first)} comes to {say(total_a)} and {composer_study._link(second)} to {say(total_b)}{gap}"]  # noqa: SLF001
     if differ:
         out += ["", "What differs:", *differ]
     if same:
@@ -181,13 +192,14 @@ def _which(ctx: Ctx, found: re.Match) -> Reply | None:
     if not both:
         return None
     (note, a_label, a_value), (_n, b_label, b_value) = both
+    say = _said_in(note)
     cmp = found.group("cmp").lower()
     if a_value == b_value:
-        return Reply(f"{a_label} and {b_label} are the same, {_amount(a_value)} each, in {composer_study._link(note)}.")  # noqa: SLF001
+        return Reply(f"{a_label} and {b_label} are the same, {say(a_value)} each, in {composer_study._link(note)}.")  # noqa: SLF001
     lower = cmp in _LESS_WORDS
     win, other = ((a_label, a_value), (b_label, b_value)) if (a_value < b_value) == lower else ((b_label, b_value), (a_label, a_value))
     verb = f"costs {cmp.split()[-1]}" if cmp.startswith("cost") else f"is {cmp}"
-    return Reply(f"{win[0]} {verb}: {_amount(win[1])} against {_amount(other[1])} for {other[0]}, from {composer_study._link(note)}.")  # noqa: SLF001
+    return Reply(f"{win[0]} {verb}: {say(win[1])} against {say(other[1])} for {other[0]}, from {composer_study._link(note)}.")  # noqa: SLF001
 
 
 def _gap(ctx: Ctx, found: re.Match) -> Reply | None:
@@ -198,13 +210,14 @@ def _gap(ctx: Ctx, found: re.Match) -> Reply | None:
     if not both:
         return None
     (note, a_label, a_value), (_n, b_label, b_value) = both
+    say = _said_in(note)
     gap = a_value - b_value
-    facts = f"{a_label} is {_amount(a_value)} and {b_label} is {_amount(b_value)}, from {composer_study._link(note)}."  # noqa: SLF001
+    facts = f"{a_label} is {say(a_value)} and {b_label} is {say(b_value)}, from {composer_study._link(note)}."  # noqa: SLF001
     if gap == 0:
         return Reply(f"The same: {facts}")
     word = "more" if gap > 0 else "less"
     asked_more = found.group("dir").lower() == "more"
-    lead = f"{_amount(abs(gap))} {word}" if (gap > 0) == asked_more else f"No, {_amount(abs(gap))} {word}"
+    lead = f"{say(abs(gap))} {word}" if (gap > 0) == asked_more else f"No, {say(abs(gap))} {word}"
     return Reply(f"{lead}: {facts}")
 
 
@@ -220,15 +233,16 @@ def _more(ctx: Ctx, found: re.Match) -> Reply | None:
     if first is None or not rest:
         return None
     other = rest[0]
+    say = _said_in(first[0], other[0])
     gap = first[2] - other[2]
     asked_more = found.group("dir").lower() == "more"
     title_month = re.search(MONTH_ALT_LOWER, composer_frame.note_title(other[0]), re.I)
     m1, m2 = found.group("m1").capitalize(), (found.group("m2") or (title_month.group(0) if title_month else "")).capitalize() or composer_frame.note_title(other[0])
-    facts = f"{first[1]} was {_amount(first[2])} in {m1} ({composer_study._link(first[0])}) and {_amount(other[2])} in {m2} ({composer_study._link(other[0])})."  # noqa: SLF001
+    facts = f"{first[1]} was {say(first[2])} in {m1} ({composer_study._link(first[0])}) and {say(other[2])} in {m2} ({composer_study._link(other[0])})."  # noqa: SLF001
     if gap == 0:
         return Reply(f"The same: {facts}")
     word = "more" if gap > 0 else "less"
-    lead = f"{_amount(abs(gap))} {word}" if (gap > 0) == asked_more else f"No, {_amount(abs(gap))} {word}"
+    lead = f"{say(abs(gap))} {word}" if (gap > 0) == asked_more else f"No, {say(abs(gap))} {word}"
     return Reply(f"{lead} in {m1}: {facts}")
 
 
@@ -264,10 +278,11 @@ def _yearly(ctx: Ctx, text: str) -> Reply | None:
     note, monthly = hit
     price = float((monthly.group("n") or monthly.group("m")).replace(",", ""))
     cur = monthly.group("cur") or monthly.group("cur2")
-    said = f"{cur}{_amount(price * 12)} a year. {name[:1].upper() + name[1:]} is {cur}{_amount(price)} a month, and a year is twelve of those ({composer_study._link(note)})."  # noqa: SLF001
+    say = composer_money._money  # noqa: SLF001
+    said = f"{say(cur, price * 12)} a year. {name[:1].upper() + name[1:]} is {say(cur, price)} a month, and a year is twelve of those ({composer_study._link(note)})."  # noqa: SLF001
     plain = _YEARLY_PRICE.search(str(note.get("content") or ""))
     if plain:
-        said += f" The note also names {plain.group('cur') or plain.group('cur2')}{_amount(float((plain.group('n') or plain.group('m')).replace(',', '')))} for a year."
+        said += f" The note also names {say(plain.group('cur') or plain.group('cur2'), float((plain.group('n') or plain.group('m')).replace(',', '')))} for a year."
     return Reply(said)
 
 

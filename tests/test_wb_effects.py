@@ -14,7 +14,7 @@ import pytest
 
 from tessellate.ai import help_chat
 from tessellate.api.routes_whiteboard import WhiteboardObjectData
-from tessellate.api.wb_model import check_sketch_data
+from tessellate.core.board_model import check_sketch_data
 from tessellate.core.validation_copy import Said
 from tests._app_js import frontend_text
 

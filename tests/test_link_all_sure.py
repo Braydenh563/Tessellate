@@ -44,4 +44,4 @@ def test_the_guide_names_it_where_the_card_leads():
     """The card is four short rows; its Guide link holds the detail."""
     assert '"links#Suggested links"' in INBOX
     body = next(topic["body"] for topic in HELP_TOPICS if topic["id"] == "links")
-    assert "Link N above 70%" in body  # the button carries its count now (audit b3)
+    assert "Link N at 70% or more" in body  # the button carries its count now (audit b3)

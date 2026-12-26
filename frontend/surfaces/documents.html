@@ -69,7 +69,7 @@
   caret is the type picker (`docTypeMenu`) and starts a blank
   file of the type chosen. -->
               <div class="split-button doc-new-split">
-                <button id="doc-new" class="small split-button-main" type="button" title="Start a new document"
+                <button id="doc-new" class="ghost small split-button-main" type="button" title="Start a new document"
                   aria-label="Start a new document"><i class="ph ph-plus ph-lead" aria-hidden="true"></i><span class="toolbar-word">New</span></button>
                 <span id="doc-new-type-slot" class="split-button-slot"></span>
               </div>
@@ -358,7 +358,7 @@
             <button type="button" class="icon-only ghost small graph-help-toggle"
               data-help-for="doc-dock-help" aria-controls="doc-dock-help" aria-expanded="false"
               title="About these controls" aria-label="About these controls"><i class="ph ph-question" aria-hidden="true"></i></button>
-            <div class="help-body hidden" id="doc-dock-help" role="dialog" aria-label="About the document controls" data-guide="documents-toolbar">
+            <div class="help-body hidden" id="doc-dock-help" role="dialog" data-names="theCursor cursorPosition putBackChange bulletStyles" aria-label="About the document controls" data-guide="documents-toolbar">
               <p>Write a page, some code or a diagram, saved as you go.</p>
               <ul class="doc-help-view">
                 <li><b>Add things</b> Type / for headings, tables, pictures and more.</li>
@@ -442,6 +442,8 @@
                   title="Map from headings" aria-description="Make a new mind map from this document's headings, with a topic that leads back here"><i class="ph ph-tree-structure ph-lead" aria-hidden="true"></i> Map the headings</button>
                 <button id="doc-export-md" class="menu-item doc-dock-menu-item" type="button"
                   title="Download as a .md file"><i class="ph ph-download-simple ph-lead" aria-hidden="true"></i> Download as .md</button>
+                <button id="doc-export-txt" class="menu-item doc-dock-menu-item" type="button"
+                  title="Download the words, with no Markdown"><i class="ph ph-text-t ph-lead" aria-hidden="true"></i> Download as .txt</button>
                 <!-- A diagram's picture (DOCUMENTS_PLAN 22, R10): shown for a diagram only, drawn by the lazy export file. The .svg row is built in documents.js (buildDiagramControls), before this one. -->
                 <button id="doc-export-picture" class="menu-item doc-dock-menu-item hidden" type="button"
                   title="Download the diagram as a PNG picture"><i class="ph ph-file-png ph-lead" aria-hidden="true"></i> Download as .png</button>
@@ -495,6 +497,11 @@
   Alt+Z and "render whitespace". Hidden for prose, which
   always wraps (`syncDocFileType`); a check keeps the menu
   open, as the writing switches below do. -->
+                <label id="doc-line-numbers-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label"
+                  title="Show line numbers" aria-description="Show each line's number beside the text">
+                  <i class="ph ph-list-numbers ph-lead" aria-hidden="true"></i> <span>Line numbers</span>
+                  <input type="checkbox" id="doc-line-numbers">
+                </label>
                 <label id="doc-code-wrap-row" class="menu-item doc-dock-menu-item doc-dock-menu-check checkbox-label hidden"
                   title="Wrap long lines (Alt+Z)" aria-description="Wrap a code file's long lines at the edge of the pane (Alt+Z)">
                   <i class="ph ph-text-align-left ph-lead" aria-hidden="true"></i> <span>Wrap long lines</span>
@@ -901,7 +908,7 @@
             title="Python runner missing" aria-description="Running Python files needs the Python runner. Opens Settings at its package row."><i class="ph ph-warning ph-lead" aria-hidden="true"></i> Python runner</button>
           <span class="doc-statusbar-spacer"></span>
           <span id="doc-caret" class="doc-statusbar-item doc-statusbar-fact"
-            title="Caret position" aria-description="Where the cursor is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
+            data-say-title="{name:cursorPosition}" aria-description="Where the cursor is (and how far through a long document), and what is selected">Ln 1, Col 1</span>
           <!-- The file type, where VS Code puts the language: a button that
   opens the grouped picker (`docTypeMenu`, INBOX 1482). -->
           <!-- The indent, as VS Code shows it ("Spaces: 4"): a code file only (`docIndent`, L-documents-1103). -->

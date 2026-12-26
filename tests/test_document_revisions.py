@@ -334,3 +334,12 @@ def test_a_version_needs_a_name_and_belongs_to_its_document(client):
     rid = client.get(f"/documents/{other['id']}/revisions").json()[0]["id"]
     foreign = client.put(f"/documents/{doc['id']}/revisions/{rid}", json={"name": "x"})
     assert foreign.status_code == 404
+
+
+def test_keeping_mine_over_another_window_keeps_their_text(client):
+    """A save that answers the conflict prompt replaces text no autosave sitting holds (w-landd review of L-general-3734)."""
+    doc = _make(client, "Original.")
+    theirs = client.put(f"/documents/{doc['id']}", json={"content": "Original. Theirs."}).json()
+    client.put(f"/documents/{doc['id']}", json={"content": "Original. Mine.", "base_hash": theirs["content_hash"], "revision_source": "conflict"})
+    kept = [client.get(f"/documents/{doc['id']}/revisions/{r['id']}").json()["content"] for r in client.get(f"/documents/{doc['id']}/revisions").json()]
+    assert "Original. Theirs." in kept

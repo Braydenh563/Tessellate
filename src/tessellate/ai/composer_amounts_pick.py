@@ -34,7 +34,7 @@ def _yes_no(ctx: Ctx, found: re.Match) -> Reply | None:
     (note, a_label, a_value), (_n, b_label, b_value) = both
     high = found.group("cmp").lower() in _HIGH
     said = "Yes" if a_value != b_value and (a_value > b_value) == high else "No"
-    amount = composer_amounts._amount  # noqa: SLF001
+    amount = composer_amounts._said_in(note)  # noqa: SLF001
     return Reply(f"{said}: {a_label} is {amount(a_value)} and {b_label} is {amount(b_value)}, from {composer_study._link(note)}.")  # noqa: SLF001
 
 
@@ -49,7 +49,7 @@ def _best(ctx: Ctx, found: re.Match) -> Reply | None:
     word = found.group("w").lower()
     label, value = (min if word in _LOW else max)(rows, key=lambda r: r[1])
     noun = found.group("noun").strip()
-    return Reply(f"Your {word} {noun} is {label}, {composer_amounts._amount(value)}, from {composer_study._link(notes[0])}.")  # noqa: SLF001
+    return Reply(f"Your {word} {noun} is {label}, {composer_amounts._said_in(notes[0])(value)}, from {composer_study._link(notes[0])}.")  # noqa: SLF001
 
 
 def answer(ctx: Ctx) -> Reply | None:

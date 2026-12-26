@@ -1,4 +1,4 @@
-// Lazily loaded (LAZY_MODULES.chipMenus in app.js): the small menus a note
+// Lazily loaded (LAZY_MODULES.chipMenus in lazy-entries.js): the small menus a note
 // card's category chip and tag chips open (INBOX 447), so they stay off the
 // boot scripts' gzip budget (tests/test_static_compression.py). The chip's
 // press is boot code (note-cards.js); the menu is built here, on first use.

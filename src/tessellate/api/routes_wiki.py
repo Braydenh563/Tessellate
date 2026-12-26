@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from tessellate.api.schemas import WikiRenameIn, WikiUndoIn
+from tessellate.entry.schemas import WikiRenameIn, WikiUndoIn
 from tessellate.core.database import MediaUpload
 from tessellate.core.deps import get_or_404, get_session
 from tessellate.entry import manager_text, manager_wiki, media_names, wiki_names

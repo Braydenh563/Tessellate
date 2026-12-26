@@ -1,7 +1,9 @@
-"""What the Library offers to add (an address in a note, somebody the notes name) and its "Not now".
+"""What the Library offers to add (an address in a note, somebody the notes name), the dates in your notes a reminder is
+offered for, and their one "Not now".
 
 A no is remembered whether or not Adapt to me is on, so it is a setting and not a correction: a list of marks, a hash
-for an address and a number for a person, never a note's words. Both routes' `/offers/not-now` are `keep_back`.
+for an address, a number for a person, a note's number and a day for a date, never a note's words. Every route's
+`not-now` is `keep_back`.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ MOST_KEPT = 2000
 
 
 class NotNow(BaseModel):
-    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18})$")
+    key: str = Field(max_length=60, pattern=r"^(?:link:[0-9a-f]{20}|person:\d{1,18}|date:\d{1,18}:\d{4}-\d\d-\d\d)$")
     undo: bool = False
 
 

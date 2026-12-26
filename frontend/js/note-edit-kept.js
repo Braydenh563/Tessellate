@@ -15,6 +15,8 @@
   //: key (`held`, /kept-words), at a pause in the typing, or at once (`now`) when the page goes or the app locks.
   //: Answers null when the server refuses for want of the key: private words, and private notes locked.
   async function holdDraft(key, text) {
+    //: The session is gone and this tab with it: vault-unlock.js seals what lands here (`leaveTyped`).
+    if (api.heldAway) return { held: (api.heldAway[key] = text) !== null };
     const body = JSON.stringify({ held: { [key]: text } });
     //: `keepalive` outlives the page, for a body under the browser's 64 KB.
     const init = { method: "PUT", body, silent: true, readOnly: true, ownsAuthErrors: true, keepalive: new Blob([body]).size < 6e4 };

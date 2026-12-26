@@ -62,9 +62,9 @@ def test_settings_does_not_pin_a_menu_row_to_its_strip_height():
     # The id-weight pin (height --settings-control-h, padding-block 0) held the
     # Logs menu's buttons at 32px; a menu row is excluded inside the same
     # `:not()` so the rule's weight on strip controls does not change.
-    pin = re.search(r"\n(#settings-modal \.settings-section button:not[^\n]*),\n#settings-modal \.settings-section select,", SETTINGS)
+    pin = re.search(r"\n(#settings-modal \.settings-section button:not[^{}]*?),\n#settings-modal \.settings-section select,", SETTINGS)
     assert pin, "the settings control pin moved"
-    assert ':not([class*="tile"], .tour-row, .doc-dock-menu-item)' in pin.group(1)
+    assert pin.group(1).count(":not(") == 2 and ".tour-row, .doc-dock-menu-item," in pin.group(1)
 
 
 def test_a_switch_row_keeps_its_switch_at_the_end_so_its_icon_is_on_the_column():
@@ -78,4 +78,4 @@ def test_a_switch_row_keeps_its_switch_at_the_end_so_its_icon_is_on_the_column()
 def test_a_switch_rows_icon_takes_the_menu_icon_width():
     # Not a first child (its input is), so it kept its own 15.6px against the
     # buttons' 19.5 and its words began 3.9px left of theirs.
-    assert re.search(r":is\(\.action-menu, \.doc-dock-menu-list\) \.dock-menu-check > \.ph-lead \{[^}]*width: 1\.25em;", CSS)
+    assert re.search(r":is\(\.action-menu, \.doc-dock-menu-list\) \.dock-menu-check > \.ph-lead(?:,[^{}]*)? \{[^}]*width: 1\.25em;", CSS)

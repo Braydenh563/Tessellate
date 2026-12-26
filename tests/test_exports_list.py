@@ -14,7 +14,8 @@ import base64
 import os
 from pathlib import Path
 
-from tessellate.api.routes_files_exports import EXPORTS_DIRNAME, EXPORTS_LIST_LIMIT  # moved with the exports router (L-world-class-914)
+from tessellate.api.routes_files_exports import EXPORTS_LIST_LIMIT  # moved with the exports router (L-world-class-914)
+from tessellate.core.exports_folder import EXPORTS_DIRNAME  # moved with the exports router (L-world-class-914)
 
 
 def _save(client, filename: str, data: bytes):

@@ -4,13 +4,18 @@
 invisible there. This prints the files by total seconds and the share of the whole, to the job summary.
 
     python scripts/ci_durations.py junit.xml [top]
+    python scripts/ci_durations.py junit.xml [more.xml ...] --write    # tests/shard_times.json, what the CI legs split by
 """
 
 from __future__ import annotations
 
+import json
 import sys
 import xml.etree.ElementTree as ET
 from collections import defaultdict
+from pathlib import Path
+
+TIMES = Path(__file__).resolve().parents[1] / "tests" / "shard_times.json"
 
 
 def by_file(path: str) -> tuple[dict[str, float], dict[str, int]]:
@@ -25,7 +30,21 @@ def by_file(path: str) -> tuple[dict[str, float], dict[str, int]]:
     return secs, count
 
 
+def write_times(paths: list[str]) -> None:
+    """Seconds by test file, summed over the files given (one a leg), for `tests/_shard.py`."""
+    secs: dict[str, float] = defaultdict(float)
+    for path in paths:
+        for key, s in by_file(path)[0].items():
+            secs[key.rsplit("/", 1)[-1]] += s
+    kept = {name: round(s, 1) for name, s in sorted(secs.items()) if name.startswith("test_")}
+    TIMES.write_text(json.dumps(kept, indent=0) + "\n", encoding="utf-8")
+    print(f"{len(kept)} files, {sum(kept.values()):,.0f} s -> {TIMES}")
+
+
 def main(argv: list[str]) -> int:
+    if "--write" in argv:
+        write_times([a for a in argv[1:] if a != "--write"])
+        return 0
     path = argv[1] if len(argv) > 1 else "junit.xml"
     top = int(argv[2]) if len(argv) > 2 else 40
     secs, count = by_file(path)

@@ -8,10 +8,10 @@ Fake transport: the refusal is read off the installed list, no real model server
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 from tests._app_js import app_js_text
+from tests._js_run import function, run
 
 EMBED = "nomic-embed-text:latest"
 
@@ -60,9 +60,30 @@ def test_no_answering_picker_lists_every_installed_name():
 
 def test_with_no_model_the_feature_picker_offers_to_connect_one():
     """A list holding only "Model: off" led nowhere (audit c1). The row is drawn by the lazy menu: no boot bytes."""
-    menu = (Path(__file__).resolve().parents[1] / "frontend/js/model-menu.js").read_text()
-    assert 'setLabel(connect, "ph:plugs Connect a model")' in menu
-    assert "cloneNode" not in menu  # L-chat-3652: a copy of the chosen row looked chosen itself
-    assert 'openSettingsModal("models")' in menu
-    assert "modelStatus?.ollama_running === false" in menu
-    assert 'row.dataset.value && !row.dataset.value.startsWith("__")' in menu  # no search box over no models
+    source = "\n".join(function("model-menu.js", name) for name in ("modelMenuConnect", "decorateModelMenu"))
+    stands = """
+    const did = [];
+    let modelStatus = { ollama_running: false };
+    const make = (tag) => ({ tag, dataset: {}, className: "", on: {}, addEventListener(type, hear) { this.on[type] = hear; } });
+    const document = { createElement: make };
+    const setLabel = (el, label) => (el.label = label), closeActionMenus = () => did.push("closed");
+    const openSettingsModal = (pane) => did.push(pane);
+    const menuOf = () => ({ added: [], flags: {}, rows: [{ dataset: { value: "" } }, { dataset: { value: "__off" } }],
+      querySelectorAll() { return this.rows; }, append(el) { this.added.push(el); },
+      classList: { toggle: (name, on) => (menu.flags[name] = on), contains: (name) => !!menu.flags[name] } });
+    let menu;
+    """
+    body = """
+    menu = menuOf(); decorateModelMenu(menu, {}, {});
+    const [connect] = menu.added;
+    connect.on.click({ stopPropagation: () => {} });
+    const got = { model: menu.flags["model-menu"], label: connect.label, value: connect.dataset.value ?? null, cls: connect.className, did };
+    modelStatus = { ollama_running: true }; menu = menuOf(); decorateModelMenu(menu, {}, {});
+    got.served = menu.added.length;
+    return got;
+    """
+    got = run(source, stands, body)
+    assert got["model"] is False, "no search box over no models"
+    assert "Connect a model" in got["label"] and got["did"] == ["closed", "models"] and got["served"] == 0
+    #: L-chat-3652: a copy of the chosen row looked chosen itself.
+    assert got["value"] is None and "selected" not in got["cls"] and "select-option" not in got["cls"]

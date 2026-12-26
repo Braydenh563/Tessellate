@@ -261,6 +261,7 @@
     if (preview.classList.contains("hidden")) return;
     const text = docText();
     if (docPreviewHasTick(text)) return;
+    window.docWrittenDates?.redrawn(preview);
     preview.classList.remove("doc-body-cols-2", "doc-body-cols-3"); // L-documents-1104: a diagram keeps no old columns
     if (docFileType().ext === "mmd") return docPreviewDiagram(preview);
     const back = renderMarkdown.tasks.keep(preview, currentDoc?.id, shown);
@@ -313,7 +314,7 @@
     //: notes" over "Meeting notes", so the name only goes on when it is not.
     const opens = body.trimStart().split("\n", 1)[0];
     const lead = !!title && !(/^#\s/.test(opens) && opens.slice(1).trim().toLowerCase() === title.toLowerCase());
-    docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body);
+    docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body, { style: CiteEngine.styleOf(text).id, kept: !comments });
     docPreviewRestamp(preview, gone, lead ? 2 : 0);
     docColumnsField.headings(preview, fm);
     //: Named, so a phone can leave it to the head row that already shows it
@@ -328,7 +329,7 @@
       if (head) preview.prepend(head);
     }
     //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
-    if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (fm && (fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY)) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
     if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
@@ -367,11 +368,12 @@
   //: blocks the model finds, and each column is rendered by that same renderer
   //: into its own element. The result is one pass over the document either way,
   //: and a document with no columns in it takes exactly the path it always did.
-  function docRenderBody(container, raw) {
+  function docRenderBody(container, raw, { style = "", kept = false } = {}) {
     //: Footnotes over the whole document, before it is cut into pieces (audit
     //: FEAT-03): a note defined at the foot is cited from every piece above it,
     //: and each piece's own `renderMarkdown` would see only its half.
-    const footnotes = mdFootnotePrepare(docPairInput.citeFootnotes(String(raw ?? "")).split("\n"));
+    const cited = docCite.forPage(String(raw ?? ""), style, { kept });
+    const footnotes = mdFootnotePrepare(cited.text.split("\n"));
     const text = footnotes.lines.join("\n");
     const pieces = () => {
       const blocks = docColumnsBlocks(text);
@@ -379,6 +381,7 @@
         container.replaceChildren();
         docRenderFlow(container, text);
         mdFootnotesFinish(container, footnotes.notes);
+        cited.finish(container);
         //: Once more over the whole page: the flow is rendered in pieces (around
         //: block embeds and columns), and a `[TOC]` has to list every heading,
         //: not only the ones in its own piece.
@@ -410,6 +413,7 @@
       }
       if (at < text.length) docRenderFlow(container, text.slice(at), lineOf(at));
       mdFootnotesFinish(container, footnotes.notes);
+      cited.finish(container);
       mdFillTocs(container);
     };
     //: Equation labels over the whole document too: `\eqref{k}` above its `\label{k}` names the number below it (OPEN F1).
@@ -489,6 +493,7 @@
     const box = document.createElement("div");
     box.className = "doc-props doc-props-read";
     for (const entry of fm.entries) {
+      if (entry.key === docCite.KEY) continue; //: How the citations are set is seen in the citations.
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -521,57 +526,24 @@
   // every other caller. Skips text inside <code>/<pre> so a literal "[[x]]" in
   // a fenced snippet isn't turned into a button.
   function layerDocWikiLinks(container) {
-    const targets = [];
-    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        if (node.parentElement && node.parentElement.closest("code, pre")) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return node.nodeValue.search(wikiLinks.pattern) >= 0
-          ? NodeFilter.FILTER_ACCEPT
-          : NodeFilter.FILTER_SKIP;
-      },
+    wikiLinks.layer(container, (host, _text, name) => {
+      //: Through `docResolveWikiTarget` (documents-embeds.js), which is the Notes tab's own resolver with documents tried first.
+      const target = docResolveWikiTarget(name);
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "wiki-link";
+      link.dataset.wiki = name;
+      //: The words, not the syntax the target happens to open with (`wikiLinkLabel`).
+      link.textContent = wikiLinkLabel(name);
+      link.title = target
+        ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${docWikiTargetLabel(target)}”`
+        : `Nothing called “${name}” yet.`;
+      link.addEventListener("click", (event) => {
+        event.stopPropagation();
+        docOpenResolvedWikiTarget(target, name);
+      });
+      host.append(link);
     });
-    let node;
-    while ((node = walker.nextNode())) targets.push(node);
-
-    for (const textNode of targets) {
-      const text = textNode.nodeValue;
-      const frag = document.createDocumentFragment();
-      let cursor = 0;
-      for (const match of text.matchAll(wikiLinks.pattern)) {
-        if (match.index > cursor) {
-          frag.appendChild(document.createTextNode(text.slice(cursor, match.index)));
-        }
-        const name = match[1].trim();
-        //: Through `docResolveWikiTarget` (above), which is the Notes tab's own
-        //: resolver with documents tried first. This pane used to run its own
-        //: exact-match-on-`e.title` lookup, which could not resolve the note
-        //: form the `[[` picker actually inserts; see that function's comment.
-        const target = docResolveWikiTarget(name);
-        const label = docWikiTargetLabel(target);
-        const link = document.createElement("button");
-        link.type = "button";
-        link.className = "wiki-link"; link.dataset.wiki = name;
-        //: The words, not the syntax the target happens to open with: see
-        //: `wikiLinkLabel` in shell-reminders.js for why the raw `name` stays in the
-        //: document and only what is drawn is cleaned.
-        link.textContent = window.wikiLinkLabel ? window.wikiLinkLabel(name) : name;
-        link.title = target
-          ? `Open ${target.kind === "document" ? "" : target.kind + " "}“${label}”`
-          : `Nothing called “${name}” yet.`;
-        link.addEventListener("click", (event) => {
-          event.stopPropagation();
-          docOpenResolvedWikiTarget(target, name);
-        });
-        frag.appendChild(link);
-        cursor = match.index + match[0].length;
-      }
-      if (cursor < text.length) {
-        frag.appendChild(document.createTextNode(text.slice(cursor)));
-      }
-      textNode.parentNode.replaceChild(frag, textNode);
-    }
   }
   wikiLinkLabel.layer = layerDocWikiLinks; // documents-word.js runs the same pass
   // The PDF export needs the rendered pane on screen for the duration of the
@@ -690,15 +662,19 @@
     if (!docGutterObserver) {
       docGutterObserver = new ResizeObserver((entries) => {
         const boxes = [];
+        const pages = new Set(); // Read with its dates shown (documents-written.js): the page, and each block in it
         for (const entry of entries) {
+          const page = [entry.target, entry.target.parentElement].find((el) => el?.docResized);
+          if (page) pages.add(page);
           //: The status bar's counts ride this one observer (the wake sources are
           //: capped): a box that has no width is not a tab stop (audit 1102 DX21).
-          if (entry.target.id === "doc-counts") entry.target.tabIndex = entry.target.clientWidth >= 1 ? 0 : -1;
+          else if (entry.target.id === "doc-counts") entry.target.tabIndex = entry.target.clientWidth >= 1 ? 0 : -1;
           else boxes.push(entry.target);
         }
         //: One pass for the whole delivery, reads before writes (see
         //: `syncDocGutterMetrics`).
         if (boxes.length) syncDocGutterMetrics(boxes);
+        for (const page of pages) page.docResized();
       });
     }
     //: Observing the same element twice replaces the registration rather than
@@ -706,6 +682,7 @@
     //: toggle.
     docGutterObserver.observe(box);
   }
+  watchDocGutter.stop = (box) => docGutterObserver?.unobserve(box);
   function renderDocGutter(only = null) {
     const pairs = docGutters().filter(({ gutter, box }) => (!only || box === only) && !gutter.classList.contains("hidden"));
     //: The layout reads first, for the reason `syncDocGutterMetrics` gives.

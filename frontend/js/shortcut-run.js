@@ -134,6 +134,8 @@ function runShortcut(id, keys) {
     toast: () => {
       if (!globalThis.toastPlace?.go()) $("notif-btn").click();
     },
+    //: The offer answers it itself, in the capture phase (name-offer.js), and the global loop passes it by.
+    takeOffer: () => {},
     // Same call the status bar's own Back/Forward buttons already make.
     navigateBack: () => stepTabHistory(-1),
     navigateForward: () => stepTabHistory(1),

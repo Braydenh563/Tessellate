@@ -205,9 +205,11 @@ def test_a_compacted_moment_is_listed_but_not_shown(client):
         session.commit()
     finally:
         session.close()
-    assert client.get(f"/whiteboard/history/{first}", params={"board_id": bid}).status_code == 410
+    shown = client.get(f"/whiteboard/history/{first}", params={"board_id": bid})
+    assert shown.status_code == 410 and shown.json()["detail"].endswith("cannot be shown.")
     assert any(m["kept"] is False for m in _history(client, bid)["moments"])
-    assert client.post(f"/whiteboard/history/{first}/restore", params={"board_id": bid}, json={}).status_code == 410
+    back = client.post(f"/whiteboard/history/{first}/restore", params={"board_id": bid}, json={})
+    assert back.status_code == 410 and back.json()["detail"].endswith("cannot be put back.")
 
 
 def test_the_scratch_board_has_a_history_too(client):

@@ -32,7 +32,7 @@ ROUTER_NAMES = frozenset({"router", "app"})
 SCRIPT_SRC = re.compile(r'<script src="/js/([^"?]+)', re.IGNORECASE)
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 ID_ATTRIBUTE = re.compile(r'(?<![\w-])id="([^"]*)"')
-FUNCTION_DECLARATION = re.compile(r"^(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
+FUNCTION_DECLARATION = re.compile(r"^(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(")
 ARROW_CONSTANT = re.compile(r"^const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?\(")
 #: A script that is one closure from its first code line to its last
 #: (sketch-pad.js): its functions sit one step in, and are listed too.

@@ -12,7 +12,7 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, phrasing, question_noise
+from tessellate.ai import composer_compose, composer_lines, composer_long, composer_parts, composer_replies, composer_tables, phrasing, question_noise
 from tessellate.ai.composer_answer import _SESSION
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
@@ -450,3 +450,23 @@ def call_asks(seed: str = "", count: int = 3) -> list[str]:
     asks = list(composer_replies.CALL_ASKS)
     start = int(hashlib.sha1(f"asks|{seed}".encode()).hexdigest(), 16) % len(asks)
     return [asks[(start + i) % len(asks)] for i in range(count)]
+
+
+# --- an entry about the writer's day ---------------------------------------------------
+
+#: "cycled to the lighthouse today, felt great": one short sentence about the day, its "I" often left out. The word
+#: after the verb keeps out a search for things of a day ("completed tasks today").
+_ENTRY = re.compile(
+    r"^(?:(?:so|well|and|just|finally|today|yesterday|this morning|last night|tonight)[,\s]+)*(?:(?:i|we)\s+(?:(?:just|finally|also)\s+)?)?"
+    r"(?:went|had|saw|met|ran|ate|made|got|took|spent|slept|felt|bought|swam|drove|rode|did|was|came|won|lost|read|[a-z]{2,}ed)\s+"
+    r"(?:to|the|a|an|my|our|with|for|at|in|on|up|out|off|down|back|home|so|really|very|about|over|round|around|some|\d+|(?-i:[A-Z])\w+)\b", re.I)
+_DAY_WORD = re.compile(r"\b(?:today|tonight|yesterday|this (?:morning|afternoon|evening)|last night|just now)\b", re.I)
+
+
+def entry(text: str) -> str | None:
+    """"long" or "short" when `text` is an entry about the writer's day, with nothing asked; else None."""
+    if composer_long.read(text).statement:
+        return "long"
+    if "?" in text or len(text.split()) < 4 or composer_long.RECALLS.search(text):
+        return None
+    return "short" if _ENTRY.match(text.strip()) and _DAY_WORD.search(text) else None

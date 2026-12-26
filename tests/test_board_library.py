@@ -20,7 +20,7 @@ from tests._js_scope import unwrapped
 
 import pytest
 
-from tessellate.api.routes_board_library import transform_path
+from tessellate.entry.board_place import transform_path
 
 
 def _board(client, name="Library board", kind="board"):

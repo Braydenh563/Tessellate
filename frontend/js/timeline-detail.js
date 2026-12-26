@@ -93,6 +93,10 @@
       return;
     }
 
+    await noteDetail(detail, row, beside, actions);
+  }
+
+  async function noteDetail(detail, row, beside, actions) {
     const body = document.createElement("div");
     body.className = "timeline-row-body";
     body.appendChild(loadingLine("Loading the note…"));
@@ -100,53 +104,67 @@
     media.className = "timeline-row-media hidden";
     detail.append(body, media, actions);
 
+    //: The note in the row: the row's own, or another of its run the strip turned to (note-again.js), read where it stands.
+    let shown = row.id;
+    let strip = null;
     actions.appendChild(
       smallButton("ph:pencil-simple Open in editor", "Open this note in the Notes tab", () => {
         switchTab("notes");
         showNotesSection("browse");
-        flashEntry(row.id);
+        flashEntry(shown);
       })
     );
 
-    const entry = await apiJson(`/entries/${row.id}${beside ? "" : "?open=1"}`).catch(() => null);
-    // The row may have been closed, or the feed repainted, while this was in
-    // flight; writing into a detached node would be invisible and confusing.
-    if (!detail.isConnected) return;
-    if (!entry) {
-      body.textContent = "Couldn't load this note.";
-      return;
-    }
-    //: Its boxes tick here, as in a document's Read (read-tasks.js).
-    const draw = (content) => {
-      const back = renderMarkdown.tasks?.keep(body, row.id);
-      renderMarkdown(body, content);
-      dropSaidTitle(detail, body, row);
-      ensureModule("readTasks").then((ok) => {
-        if (!ok || !body.isConnected) return;
-        renderMarkdown.tasks.note(body, { id: row.id, content }, redraw);
-        back?.();
-      });
-    };
-    const redraw = async (content) => {
-      draw(content);
+    const read = async (id) => {
+      const entry = await apiJson(`/entries/${id}${beside ? "" : "?open=1"}`).catch(() => null);
+      // The row may have been closed, or the feed repainted, while this was in
+      // flight; writing into a detached node would be invisible and confusing.
+      if (!detail.isConnected) return false;
+      if (!entry) {
+        if (id === row.id) body.textContent = "Couldn't load this note.";
+        else toast(voiceLine("failed", "open that note"), true, { action: ["Try again", async () => (await read(id)) && strip?.again.show(id)] });
+        return false;
+      }
+      shown = id;
+      body.scrollTop = 0;
+      //: Its boxes tick here, as in a document's Read (read-tasks.js).
+      const draw = (content) => {
+        const back = renderMarkdown.tasks?.keep(body, id);
+        renderMarkdown(body, content);
+        wikiLinks.layer(body);
+        if (id === row.id) dropSaidTitle(detail, body, row);
+        ensureModule("readTasks").then((ok) => {
+          if (!ok || !body.isConnected || shown !== id) return;
+          renderMarkdown.tasks.note(body, { id, content }, redraw);
+          back?.();
+        });
+      };
+      const redraw = async (content) => {
+        draw(content);
+        await lazyScript("/js/image-layout.js");
+        imageWireAll(body);
+      };
+      draw(entry.content || "");
+      renderTimelineRowMedia(entry, media);
+      //: A picture here takes the same grip and align menu as in the note form
+      //: (image-layout.js), and the view draws itself again with the saved text.
+      body.dataset.imageEdit = String(id);
+      //: The save repaints the feed, which closes an open row: it is opened
+      //: again (it reads the saved note), or drawn again when it stayed open.
+      body.imageEditAfter = (content) => {
+        const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
+        if (!beside && el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
+        else redraw(content);
+      };
       await lazyScript("/js/image-layout.js");
-      imageWireAll(body);
+      if (detail.isConnected && shown === id) imageWireAll(body);
+      return true;
     };
-    draw(entry.content || "");
-    //: A picture here takes the same grip and align menu as in the note form
-    //: (image-layout.js), and the view draws itself again with the saved text.
-    body.dataset.imageEdit = String(row.id);
-    await lazyScript("/js/image-layout.js");
-    if (!detail.isConnected) return;
-    imageWireAll(body);
-    //: The save repaints the feed, which closes an open row: it is opened
-    //: again (it reads the saved note), or drawn again when it stayed open.
-    body.imageEditAfter = (content) => {
-      const el = document.querySelector(`.timeline-row[data-key="${CSS.escape(row.key)}"]`);
-      if (!beside && el && !timelineRowIsOpen(el)) toggleTimelineRow(el, row);
-      else redraw(content);
-    };
-    renderTimelineRowMedia(entry, media);
+
+    //: Asked with the note, so the strip is there as the words are and nothing moves under the reader.
+    const again = lazyScript("/js/note-again.js").then((ok) => ok && noteAgain(row.id, (item) => read(item.id)));
+    [, strip] = await Promise.all([read(row.id), again]);
+    if (strip && detail.isConnected) body.before(strip);
   }
 
   //: **Everything attached, not only the pictures.** Reported twice against the

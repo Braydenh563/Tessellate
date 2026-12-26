@@ -30,8 +30,8 @@ MID_LATE_TOPICS.extend(
                 "A .js or .ts file with no syntax errors is also checked for likely mistakes, underlined as warnings.\n"
                 "## JavaScript and TypeScript\n- It flags a duplicate key, an assignment in a condition, code after a return and a duplicate case.\n"
                 "- It flags a comparison with NaN, and a typeof compared with a word it never gives.\n"
-                "## Python\n- A .py file that compiles is checked by Ruff once you install Python lint (Ruff) in Settings, Packages.\n"
-                "- It is a 3.7 MB download, 10 MB on disk. Unused imports, variables and undefined names are underlined.\n"
+                "## Python\n- A .py file that compiles is checked by Ruff once you install {name:pkgLint} in Settings, Packages.\n"
+                "- It is a {size:ruff} download, {disk:ruff} on disk. Unused imports, variables and undefined names are underlined.\n"
                 "- Ruff's own fix shows in the hover card where it has one.\n"
                 "- Format then lays a .py file out with Ruff's formatter; without it Format only trims line ends and offers the package.\n"
                 "## Limits\n- It runs on this computer and works offline.\n"
@@ -117,13 +117,15 @@ MID_LATE_TOPICS.extend(
                 "Notes, Promises lists what you owe people and what they owe you.\n"
                 "## What it reads\n- It reads sentences you write: I told Lena I'd send her two case studies, borrowed Dan's drill.\n"
                 "- Also still waiting on Tom for the budget, or Priya to test the wording.\n"
+                "- In a meeting, an action item with @Priya beside it is something they owe you.\n"
                 "- No model is used; a row is the sentence, and pressing it opens the note there.\n"
                 "- Likely by means the day was guessed from what it is, as in a Christmas present.\n"
                 "- Private and archived notes ask for nothing.\n"
                 "## How a row moves\n- A later note saying it happened (Sent Priya the scope) moves it to Settled, with that sentence.\n"
                 "- One raised in more than one note is marked Came up again, and one with a day shows when it is due.\n"
                 "- One unmentioned for two months moves to Gone quiet.\n"
-                "- Tick one when it is done; a tick box in its note is ticked too.\n"
+                "- Tick it here, its box in a note or its reminder: one tick does all three, and answers say it is done.\n"
+                "- Undo opens it again in every one. A repeating reminder rolls on and settles nothing.\n"
                 "## Rows and questions\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"
                 "- The row's menu has Remind me, and Set aside for a row that is not a promise.\n"
@@ -131,6 +133,21 @@ MID_LATE_TOPICS.extend(
                 "- Ask or Chat answer what do I owe people, what am I waiting on or what have I borrowed.\n"
                 "- Also what's outstanding with Priya and did I ever send Lena the case studies.\n"
                 "- A reminder that names a person brings what is open between you in its Brief."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        {
+            "id": "guesses",
+            "keywords": ("guess", "guesses", "my guesses", "prediction", "predictions", "mark as a guess", "not a guess", "how did my guess turn out"),
+            "body": (
+                "Notes, Promises also keeps the guesses you write down and asks once how each turned out.\n"
+                "## What counts\n- A guess of yours about what will happen: I bet it rains Saturday, no way Tom sells by June, 70% the lease is renewed.\n"
+                "- Plans, hopes, questions, advice and what somebody else reckons are left alone.\n"
+                "- One it missed: select words of it in the note, then Mark as a guess in the menu.\n"
+                "- A line added to an old note counts from that edit, or from a date written by it.\n"
+                "## How it turned out\n- After its day (three months on, if it has none) it is asked once: Right, Wrong, Partly or Drop it.\n"
+                "- Those still ahead are behind one line; a row's menu has Not a guess.\n"
+                "- One you see and leave is not asked again; one not seen for two months is let go.\n- Your answers are under Settled, to read or change; from five, the counts show."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -148,7 +165,7 @@ MID_LATE_TOPICS.extend(
                 "## Limits\n- Atlas only points at places in Tools and features; it never presses, types or changes anything.\n"
                 "- Changes still ask you first.\n"
                 "- Each place shown, not found or stopped is a row in Library, Activity.\n"
-                "- Turn it off in Settings, Tools it can use, Which ones it may use (find_on_screen)."
+                "- Turn it off in Settings, Tools it can use, Which ones it may use, Find on screen."
             ),
             "badge": {"label": "Chat", "tab": "chat"},
         },
@@ -204,15 +221,16 @@ MID_LATE_TOPICS.extend(
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
-                "- An import only adds what is missing and has Undo. Export contacts (.vcf) saves all but private ones.\n"
+                "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Events, Promises and Named in list what names them, by @ or by full name.\n- Under a short list are people your notes name often, with Add and Not now.\n"
-                "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
-                "- Search in Contacts finds any of a contact's words, and so does Find anything, never a private one.\n"
-                "- Delete removes the contact and its log (with Undo); the notes stay.\n"
+                "- Linked contacts: pick a kind, then Link a contact. Meetings lists those they come to.\n"
+                "- Events, Promises and Named in list what names them by @ or full name, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "## Privacy and search\n- Make private seals it and its name with your password. No private or binned note is listed on a contact.\n"
+                "- Search reads a contact's words, never a private one.\n"
+                "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
-                "- The card waits for Confirm, with or without a model, and Undo takes it back. Private contacts are left alone."
+                "- The card waits for Confirm, and Undo takes it back."
             ),
             "badge": {"label": "Library", "tab": "library"},
         },
@@ -240,17 +258,20 @@ MID_LATE_TOPICS.extend(
             "id": "contact-names",
             "keywords": (
                 "@ mention", "mention someone", "mention a person", "at sign", "tag a person", "mention",
-                "nickname", "nicknames", "also called", "another name", "other names",
+                "nickname", "nicknames", "also called", "link a name", "stop offering", "another name", "other names",
             ),
             "body": (
                 "Type @ and a name to mention someone, wherever you write.\n"
                 "## Mentions\n- Contacts come first, then people in your notes, and New contact makes one with Undo.\n"
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"
+                "- Type a contact's name without @ and Link is offered: the key shown on it reaches it. Stop offering turns that off.\n"
+                "- Notes that say a contact's name join it by themselves, old ones too: see Connections, or a reminder that names them.\n"
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"
-                "- A name your notes give, like Gen, is offered there.\n"
+                "- While private spaces are closed, only people with an ordinary contact can be given other names, merged, listed or briefed.\n"
+                "- A name your notes use, like Gen or a first name alone, is offered there.\n"
                 "- In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),
             "badge": {"label": "Library", "tab": "library"},

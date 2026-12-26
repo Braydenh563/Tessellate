@@ -340,16 +340,17 @@ wbMapCache.make = function (node, name) {
     case "tags":
       e = add("div");
       e.addEventListener("pointerdown", (event) => {
-        if (event.target.closest(".wb-map-stamp-wrap")) event.stopPropagation();
+        if (event.target.closest(".wb-map-stamp")) event.stopPropagation();
       });
       e.addEventListener("click", (event) => {
         const stamp = event.target.closest(".wb-map-stamp");
-        if (event.target.closest(".wb-map-stamp-wrap")) event.stopPropagation();
-        if (stamp) wbMapStampSet(live(), stamp.dataset.stamp, "toggle");
+        if (!stamp) return;
+        event.stopPropagation();
+        wbMapStampSet(live(), stamp.dataset.stamp, "toggle");
       });
       e.addEventListener("dblclick", (event) => {
         event.stopPropagation();
-        if (!event.target.closest(".wb-map-stamp-wrap")) wbMapEditLabels(live());
+        if (!event.target.closest(".wb-map-stamp")) wbMapEditLabels(live());
       });
       return e;
     case "count":

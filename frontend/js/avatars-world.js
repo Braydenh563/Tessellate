@@ -44,6 +44,22 @@
   //: Every box it must stay clear of, measured once per placement: the tab's
   //: own controls, the chrome's, and whatever floats over the page. Inside
   //: `nameMarkBuddyMeasureOnce`, measured the first time only.
+  //: The messages seen in the chat's pane, newest first, each cut to the pane:
+  //: read from the bottom up and stopped at the first one above it.
+  function nameMarkBuddyMessages() {
+    const pane = nameMarkBuddyShown(document.querySelector("#chat-messages"));
+    if (!pane) return [];
+    const msgs = document.querySelectorAll("#chat-messages .msg");
+    const boxes = [];
+    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+      const box = nameMarkBuddyShown(msgs[i]);
+      if (box && box.top < pane.bottom && box.bottom > pane.top) {
+        boxes.push({ left: box.left, right: box.right, top: Math.max(box.top, pane.top), bottom: Math.min(box.bottom, pane.bottom) });
+      } else if (boxes.length) break; // one column: nothing further up is in the pane
+    }
+    return boxes;
+  }
+
   function nameMarkBuddyObstacles(tab) {
     const held = nmb.obstaclesHeld;
     if (held?.tab === tab) return held.boxes.slice();
@@ -54,13 +70,10 @@
     const boxes = nameMarkBuddyPopups();
     boxes.push(...nameMarkBuddyControlBoxes(tab), ...nameMarkBuddyAttention());
     for (const root of nameMarkBuddyFloaters()) nameMarkBuddyControlsIn(root, boxes);
-    //: **The chat's latest message is never covered** (INBOX 443): it is
-    //: what the reader is reading, an answer still being written included.
-    //: The words check alone let its legs hang over the bubble's empty edge.
+    //: **No chat message is ever covered** (INBOX 443, L-general-8510).
+    //: The words check alone let its legs hang over a bubble's empty edge.
     if (tab === "chat") {
-      const msgs = document.querySelectorAll("#chat-messages .msg");
-      const last = msgs.length ? nameMarkBuddyShown(msgs[msgs.length - 1]) : null;
-      if (last) boxes.push(last);
+      boxes.push(...nameMarkBuddyMessages());
       //: **Nor the composer below its top edge** (lane CB, the owner: it sat on
       //: the bottom bar with its body over the composer's strip, in the gap
       //: between controls, so no control box saw it). The top 24px stay free:

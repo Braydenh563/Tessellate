@@ -16,7 +16,7 @@
   }
 
   //: The day a task was due when it has passed; its project otherwise, since it has no time.
-  const taskWhen = (row) => (row.late ? `Due ${row.at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}` : row.project.title);
+  const taskWhen = (row) => (row.late ? `Due ${clockOptions.day(row.at, { weekday: "short", day: "numeric", month: "short" })}` : row.project.title);
 
   function reminderRow(reminder, now) {
     const at = parseServerTime(reminder.due_at);

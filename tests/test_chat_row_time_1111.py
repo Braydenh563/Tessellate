@@ -21,6 +21,6 @@ def test_the_chat_row_hover_leads_with_the_exact_time_of_the_last_message() -> N
 
 def test_the_chat_row_text_stays_relative() -> None:
     row = _row_builder()
-    # The count sits in its own span, so a 192px sidebar can drop it whole instead of cutting "8 exchang...".
-    assert "meta.textContent = bits[0];" in row and 'className: "conv-count"' in row
+    # The row says the time and nothing else (L-ui-modernisation-6970); the count is in the hover.
+    assert "meta.textContent = bits[0];" in row and "conv-count" not in row
     assert "const bits = [relativeTime(conversation.last_at)];" in row

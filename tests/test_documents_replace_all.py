@@ -8,7 +8,7 @@ the replace sends the results, its undo the originals. Driven in the app by
 from __future__ import annotations
 from tests._js_scope import unwrapped
 
-from tessellate.api.edit_conflicts import content_hash
+from tessellate.core.content_hash import content_hash
 from tests._app_js import documents_text, with_pieces, shared_js
 
 

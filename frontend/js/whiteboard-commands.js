@@ -157,7 +157,7 @@
   //: action has no key); `menu` is the shorter words a menu row uses where its
   //: group heading says the rest ("Left edges" under "Align"); `surface` is
   //: "board", "map" or "both"; `needs` names a `wbCommandNeeds` test.
-  const WB_COMMANDS = [
+  const WB_COMMANDS = appName.live([
     // Edit
     { id: "undo", needs: "undoable", group: "Edit", icon: "ph:arrow-counter-clockwise", label: "Undo", get keys() { return shortcuts.undo.keys; }, surface: "both", run: () => wbUndo() },
     { id: "redo", needs: "redoable", group: "Edit", icon: "ph:arrow-clockwise", label: "Redo", get keys() { return shortcuts.redo.keys; }, surface: "both", run: () => wbRedo() },
@@ -271,7 +271,7 @@
     { id: "align-top", group: "Arrange", icon: "ph:align-top", label: "Align top edges", menu: "Top edges", keys: "", surface: "board", needs: "two", run: () => wbAlignSelection("top") },
     { id: "align-vcenter", group: "Arrange", icon: "ph:align-center-vertical", label: "Align centres vertically", menu: "Centres, vertically", keys: "", surface: "board", needs: "two", run: () => wbAlignSelection("vcenter") },
     { id: "align-bottom", group: "Arrange", icon: "ph:align-bottom", label: "Align bottom edges", menu: "Bottom edges", keys: "", surface: "board", needs: "two", run: () => wbAlignSelection("bottom") },
-    { id: "key-object", group: "Arrange", icon: "ph:push-pin", label: "Align to this one (key object)", menu: "Align to this one", keys: "", surface: "board", needs: "two", run: () => wbSetKeyObject() },
+    { id: "key-object", group: "Arrange", icon: "ph:push-pin", label: "{name:alignTo}", keys: "", surface: "board", needs: "two", run: () => wbSetKeyObject() },
     { id: "distribute-h", group: "Arrange", icon: "ph:columns", label: "Distribute evenly, left to right", menu: "Evenly, left to right", keys: "", surface: "board", needs: "three", run: () => wbDistributeSelection("horizontal") },
     { id: "distribute-v", group: "Arrange", icon: "ph:rows", label: "Distribute evenly, top to bottom", menu: "Evenly, top to bottom", keys: "", surface: "board", needs: "three", run: () => wbDistributeSelection("vertical") },
     { id: "same-width", group: "Arrange", icon: "ph:arrows-out-line-horizontal", label: "Same width as the widest", menu: "Same width", keys: "", surface: "board", needs: "two", run: () => wbSameSizeSelection("width") },
@@ -416,8 +416,8 @@
     { id: "delete-board", group: "Board", icon: "ph:trash", label: "Delete this board and everything on it", menu: "Delete this board", keys: "", surface: "both", run: wbClickId("wb-delete-board") },
     { id: "keys", group: "Board", icon: "ph:keyboard", label: "Every key and gesture on a board", menu: "Keys and controls", keys: "?", surface: "both", run: wbClickId("wb-help-btn") },
     { id: "show-hints", group: "Board", icon: "ph:lightbulb", label: "Show the card of first steps on this board again", menu: "Show hints", keys: "", surface: "board", run: wbClickId("wb-show-hints") },
-    { id: "export-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Export the board configuration", menu: "Export board configuration", keys: "", surface: "board", run: () => wbFmtState.config.export() },
-    { id: "import-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Import a board configuration", menu: "Import board configuration", keys: "", surface: "board", run: () => wbFmtState.config.import() },
+    { id: "export-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Export {name:boardSettings|low}", keys: "", surface: "board", run: () => wbFmtState.config.export() },
+    { id: "import-board-config", group: "Board", icon: "ph:sliders-horizontal", label: "Import {name:boardSettings|low}", keys: "", surface: "board", run: () => wbFmtState.config.import() },
     { id: "export-plantuml", group: "Insert", icon: "ph:file-code", label: "Export the board as PlantUML", menu: "Export as PlantUML", keys: "", surface: "board", run: () => wbFmtState.plantuml.export() },
     { id: "export", group: "Board", icon: "ph:download-simple", label: "Export this board", menu: "Export…", keys: "", surface: "both", run: wbClickId("wb-export") },
     { id: "copy-image", group: "Board", icon: "ph:copy", label: "Copy as an image", keys: "Ctrl+Alt+X", surface: "both", run: () => wbCopyAsImage() },
@@ -432,7 +432,7 @@
     { id: "clear", group: "Board", icon: "ph:eraser", label: "Clear this board", menu: "Clear everything on it", keys: "", surface: "both", run: wbClickId("wb-clear-board") },
     { id: "snapshots", group: "Board", icon: "ph:camera", label: "Snapshots: named versions of this board", menu: "Snapshots…", keys: "", surface: "both", run: () => wbOpenSnapshots() },
     { id: "history", group: "Board", icon: "ph:clock-counter-clockwise", label: "History: see the board as it was, and put it back", menu: "History…", keys: "", surface: "both", run: () => wbOpenHistory() },
-  ];
+  ]);
 
   const WB_COMMAND_BY_ID = new Map(WB_COMMANDS.map((c) => [c.id, c]));
 
@@ -595,6 +595,7 @@
     return WB_COMMANDS.filter((command) => wbCommandApplies(command)).map((command) => ({
       group: wbIsMap() ? "This map" : "This board",
       label: `${command.icon} ${command.menu || command.label}`,
+      keywords: command.words || "",
       keys: command.keys,
       run: later(() => command.run()),
     }));
@@ -826,7 +827,7 @@
       row.type = "button";
       row.className = "menu-item wb-more-map";
       row.setAttribute("role", "menuitem");
-      setLabel(row, command.label);
+      setLabel(row, command.says || command.label);
       if (command.keys) row.title = `${words(command.label)} (${chordLabel(command.keys)})`;
       row.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -913,7 +914,7 @@
       WB_COMMANDS.map((command) => ({
         //: The row shows the short `menu` name; the long sentence is its tooltip.
         //: A sentence in the row clips at 390 (L-general-84).
-        label: `${command.icon} ${command.menu || command.label}`,
+        label: `${command.icon} ${command.says}`,
         title: command.keys ? `${command.label} (${chordLabel(command.keys)})` : command.label,
         run: () => wbRunCommand(command.id),
       })),

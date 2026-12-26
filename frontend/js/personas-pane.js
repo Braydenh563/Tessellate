@@ -28,11 +28,12 @@
   //: too so a mistake reads as one clear sentence beside the box.
   function wordsWrong(text) {
     const words = wordsOf(text);
-    if (words.length && (words.length < 8 || words.length > 40)) {
-      return `${nounCount(words.length, "word")}: use 8 to 40, or leave it empty for the default list.`;
+    const { words_min: min, words_max: max, word_chars: long } = prefs.limits;
+    if (words.length && (words.length < min || words.length > max)) {
+      return `${nounCount(words.length, "word")}: use ${min} to ${max}, or leave it empty for the default list.`;
     }
-    const tooLong = words.find((w) => w.length > 40);
-    if (tooLong) return `“${tooLong}” is longer than 40 characters.`;
+    const tooLong = words.find((w) => w.length > long);
+    if (tooLong) return `“${tooLong}” is longer than ${long} characters.`;
     //: Built from its code point, not typed literally: this file is
     //: itself swept for the character by `tests/test_no_em_dashes.py`.
     const emDash = String.fromCharCode(8212);
@@ -80,7 +81,7 @@
         { name: "prompt", label: "How this persona speaks and works", value: persona.prompt, rows: 5, max: 2000, required: "A persona needs its prompt." },
         {
           name: "words",
-          label: "Thinking words (one per line, 8 to 40)",
+          label: `Thinking words (one per line, ${prefs.limits.words_min} to ${prefs.limits.words_max})`,
           value: (persona.thinkingWords || []).join("\n"),
           rows: 6,
           hint: "Shown beside the thinking dots while this persona answers. Leave empty to use the default list.",

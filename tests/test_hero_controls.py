@@ -18,7 +18,7 @@ import pytest
 
 from tessellate.ai import greeting_fact
 from tessellate.api import routes_insights
-from tessellate.api.settings_apply import _HERO_LOOK, _validated_hero_look
+from tessellate.entry.settings_apply import _HERO_LOOK, _validated_hero_look
 
 ROOT = Path(__file__).resolve().parents[1]
 HERO = (ROOT / "frontend" / "js" / "dash-hero.js").read_text(encoding="utf-8")

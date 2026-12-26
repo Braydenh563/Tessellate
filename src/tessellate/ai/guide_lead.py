@@ -28,7 +28,6 @@ from tessellate.core.sentence_end import SENTENCE_END
 
 #: The miss line says nothing about a model: the model is not why there is no help.
 MISS = "I don't have help on that. Try a tab or feature name, or browse Settings, Help."
-NOTEBOOK = "That is one for your notebook, not the help: Chat answers it from your notes."
 
 _ARTICLES = frozenset({"a", "an", "the", "my", "your", "our", "this", "that"})
 _ASK = re.compile(
@@ -204,6 +203,19 @@ def _bare(words: str) -> str:
     return " ".join(w for w in words.lower().split() if w not in ("a", "an", "the"))
 
 
+def _own_word_lead(subject: str, topic: dict) -> str:
+    """What the best topic says of X, when X is one of that topic's own words: "what is a board" was led by "the board
+    asks once" from the topic on dropping a PDF, and "what is a tag" by a line on reading a document."""
+    words = {_bare(k) for k in topic.get("keywords") or ()}
+    if not words & {_bare(subject), f"what is {_bare(subject)}"}:
+        return ""
+    if found := _subject_sentence(subject, [topic]):
+        return found[1]
+    wanted = set(_stems(subject))
+    said = _sentences(topic)
+    return _first_clause(next((s for s in said if wanted <= set(_stems(s))), said[0])) if said else ""
+
+
 def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], title_of) -> Led | None:  # noqa: ANN001
     """"what is X": the topic titled X, else the sentence about X, else a
     miss when the ranked topics do not name X at all."""
@@ -212,6 +224,9 @@ def _subject_lead(subject: str, topics: list[dict], by_id: dict[str, dict], titl
     if topic is not None:
         first = _sentences(topic)
         return Led(_fronted(topic, topics), _first_clause(first[0]) if first else "")
+    own = _own_word_lead(subject, topics[0])
+    if own:
+        return Led(topics, own)
     found = _subject_sentence(subject, everything)
     if found is not None:
         return Led(_fronted(found[0], topics), found[1])
@@ -244,7 +259,7 @@ def lead_for(question: str, tab: str | None, topics: list[dict], by_id: dict[str
     return None if not subject or subject in _ABOUT_APP else _subject_lead(subject, topics, by_id, title_of)
 
 
-# --- what is not the help's to answer --------------------------------------
+# --- what the notebook answers --------------------------------------
 
 _MINE = (
     re.compile(r"^\W*(?:when|what time) (?:is|are|was|were) (?:my|the|our) \w", re.I),
@@ -257,19 +272,15 @@ _MINE = (
     re.compile(r"^\W*(?:what(?:'s| is| have i got)|what do i have)(?: happening)? on (?:(?:next|this) )?"
                r"(?:today|tomorrow|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\W*$", re.I),
     re.compile(r"^\W*do (?:i|we) have (?:any |a |an )?(?:reminders?|notes?|tasks?|appointments?|meetings?|deadlines?|exams?)\b", re.I),
+    #: One of the asker's own by its place in line ("which reminder is next"), though the help has "my next reminder" in its words.
+    re.compile(r"^\W*(?:which|what) (?:reminder|alarm|meeting|event|task|goal) (?:is|was|comes|came)(?: up)? (?:the )?(?:next|first|soonest|last|latest)\b", re.I),
 )
 
 
-def hands_over(question: str) -> dict | None:
-    """A question about the person's own notes or reminders: one sentence and
-    a chip that asks it in Chat. The chip only asks; nothing is done here."""
+def asks_notes(question: str) -> bool:
+    """A question about the person's own notes, reminders or days: the notebook answers it (`question_source`)."""
     text = " ".join((question or "").split())
-    if not text:
-        return None
-    if review_kind(text) or any(rx.search(text) for rx in _MINE):
-        #: The chip is the question as a button says it: a capital first (L-chat-35).
-        return {"content": NOTEBOOK, "badges": [], "sources": [], "asks": [text[:1].upper() + text[1:]], "asks_to": "chat"}
-    return None
+    return bool(text) and bool(review_kind(text) or any(rx.search(text) for rx in _MINE))
 
 
 _NEEDS_MODEL = re.compile(
@@ -294,7 +305,7 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     if _NEEDS_MODEL.search(text):
         return (
             "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
-            "and Agent mode without the Needle package wait for one."
+            "and Agent mode without “{name:pkgTools}” wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):

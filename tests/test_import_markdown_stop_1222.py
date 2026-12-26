@@ -47,7 +47,7 @@ def watched(monkeypatch):
     """The Activity row as it stood when each note was written; `at` presses Stop on that note."""
     seen: list[dict] = []
     press: dict[str, int] = {}
-    write = transfer._note_from_vault_file
+    write = transfer.note_from_vault_file
 
     def watching(session, meta, body, relative, folder=""):
         entry = write(session, meta, body, relative, folder)
@@ -58,7 +58,7 @@ def watched(monkeypatch):
             assert activity.stop(row["id"])[0]
         return entry
 
-    monkeypatch.setattr(transfer, "_note_from_vault_file", watching)
+    monkeypatch.setattr(transfer, "note_from_vault_file", watching)
     return seen, press
 
 

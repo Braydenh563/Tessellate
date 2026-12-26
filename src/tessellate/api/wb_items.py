@@ -20,9 +20,12 @@ from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.api import wb_binds
-from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
+from tessellate.core.board_model import (
+    WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut,
+    _object_to_out, _require_object_data,
+)
 from tessellate.core.events import DELETED as _DELETED, node_state as _node_state, object_state as _object_state, sketch_state as _sketch_state
-from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _require_board, _require_entry
+from tessellate.entry.board_state import _forget_links_to, _on_current_layer, _require_board, _require_entry
 
 router = APIRouter()
 
@@ -138,6 +141,22 @@ def _save_node(db: Session, node: WhiteboardNode, node_in: WhiteboardNodeBase) -
     )
 
 
+def _delete_linked_row(db: Session, kind: str, row, before: dict, summary: str) -> dict:
+    """Delete a card or a drawing: its event, the links that ended on it, the row."""
+    events.record(
+        db,
+        "deleted",
+        f"whiteboard_{kind}",
+        row.id,
+        summary,
+        payload={"before": before, "after": dict(_DELETED)},
+    )
+    _forget_links_to(db, row.board_id, kind, row.id)
+    whiteboard_repo.delete_row(db, row)
+    db.commit()
+    return {"status": "ok"}
+
+
 @router.delete("/nodes/{node_id}")
 @events.writes("whiteboard_node", "deleted")
 def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
@@ -145,18 +164,7 @@ def delete_node(node_id: int, db: Session = Depends(get_session)) -> dict:
     # is how a client finds out its board is stale, and swallowing it left
     # ghost cards on screen until a reload.
     node = deps.get_or_404(db, WhiteboardNode, node_id, "That node could not be found.")
-    events.record(
-        db,
-        "deleted",
-        "whiteboard_node",
-        node.id,
-        f"card off board {node.board_id}",
-        payload={"before": _node_state(node), "after": dict(_DELETED)},
-    )
-    _forget_links_to(db, node.board_id, "node", node.id)
-    whiteboard_repo.delete_row(db, node)
-    db.commit()
-    return {"status": "ok"}
+    return _delete_linked_row(db, "node", node, _node_state(node), f"card off board {node.board_id}")
 
 
 @router.post("/sketches", response_model=WhiteboardSketchOut)
@@ -232,18 +240,7 @@ def _save_sketch(db: Session, sketch: WhiteboardSketch, sketch_in: WhiteboardSke
 @events.writes("whiteboard_sketch", "deleted")
 def delete_sketch(sketch_id: int, db: Session = Depends(get_session)) -> dict:
     sketch = deps.get_or_404(db, WhiteboardSketch, sketch_id, "That sketch could not be found.")
-    events.record(
-        db,
-        "deleted",
-        "whiteboard_sketch",
-        sketch.id,
-        f"drawing off board {sketch.board_id}",
-        payload={"before": _sketch_state(sketch), "after": dict(_DELETED)},
-    )
-    _forget_links_to(db, sketch.board_id, "sketch", sketch.id)
-    whiteboard_repo.delete_row(db, sketch)
-    db.commit()
-    return {"status": "ok"}
+    return _delete_linked_row(db, "sketch", sketch, _sketch_state(sketch), f"drawing off board {sketch.board_id}")
 
 
 # --- objects: images and text boxes, neither tied to a note -----------------

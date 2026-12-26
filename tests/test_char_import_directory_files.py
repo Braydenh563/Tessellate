@@ -1,4 +1,4 @@
-"""Characterisation of routes_settings_transfer._import_directory_files (complexity seed L-world-class-916):
+"""Characterisation of entry/dir_import._import_directory_files (complexity seed L-world-class-916):
 the counts, the run's result line, the activity log and the stale-index mark for each kind of file."""
 
 from __future__ import annotations
@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 from sqlalchemy import select
 
-from tessellate.api import routes_settings_transfer as rst
+from tessellate.entry import dir_import as rst
 from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.core.database_models_more import AuditLog

@@ -746,6 +746,12 @@
         padding: "var(--space-3) var(--space-5)",
         margin: "0 calc(var(--space-5) * -1)",
       },
+      //: A citation in its style, and its source at the foot set as the list sets it (documents-cite.js): quiet until pointed at.
+      ".cm-md-cite-source": { cursor: "pointer", textDecoration: "underline dotted var(--muted)", textUnderlineOffset: "0.2em" },
+      ".cm-md-cite-source:hover": { color: "var(--accent-text)", textDecorationStyle: "solid" },
+      ".cm-md-cite.is-numbers .cm-md-cite-source": { verticalAlign: "super", fontSize: "0.72em", color: "var(--accent-text)", fontWeight: "600", textDecoration: "none", padding: "var(--space-3) var(--space-5)", margin: "0 calc(var(--space-5) * -1)" },
+      ".cm-md-cite.is-entry": { display: "inline-block", boxSizing: "border-box", width: "100%", paddingInlineStart: "var(--space-6)", textIndent: "calc(var(--space-6) * -1)" },
+      ".cm-md-cite.is-entry .cm-md-cite-source": { textDecoration: "none" },
       //: The toggle's chevron sits with the callout's own label, in the same
       //: muted ink, because it is part of the same control.
       ".cm-md-callout-fold": { fontSize: "0.9em", opacity: "0.8" },

@@ -1,7 +1,7 @@
 // account-recovery.js: "Forgot your password?" and the recovery key (INBOX 663).
 //
 // The owner: "there is no forgot password option in the lock screen", then
-// "it needs to be robust and secure." Lazy (app.js `LAZY_MODULES.accountRecovery`,
+// "it needs to be robust and secure." Lazy (lazy-entries.js `LAZY_MODULES.accountRecovery`,
 // with recovery-lazy.css): nothing here is needed until the link is pressed,
 // setup has just finished, or Settings asks for a key, and the boot budget
 // (tests/test_boot_budget.py) is not the place for it.
@@ -97,6 +97,8 @@
     const here = status?.reset_here !== false;
     $("lock-forgot-card").classList.remove("hidden");
     $("lock-forgot-remote").classList.toggle("hidden", here);
+    //: Focus lands on Close, so the card itself says why there is nothing to type (L-world-class-984).
+    if (!here) $("lock-forgot-card").setAttribute("aria-describedby", "lock-forgot-remote");
     $("lock-forgot-paths").classList.toggle("hidden", !here);
     $("lock-reset-submit").disabled = true;
     $("lock-reset-where").classList.add("hidden");
@@ -127,7 +129,7 @@
   }
 
   //: "I have my recovery key". The same checks as setup before the request
-  //: (eight characters, typed twice alike), so a typo costs a moment rather
+  //: (long enough, typed twice alike), so a typo costs a moment rather
   //: than a password you did not mean; the server checks again.
   async function submitRecovery() {
     const fields = recoveryFields();
@@ -135,7 +137,8 @@
     const fresh = fields.fresh.value;
     forgotError("");
     if (!key) return forgotError("Enter your recovery key.", fields.key);
-    if (fresh.length < 8) return forgotError("Use at least 8 characters for the new password.", fields.fresh);
+    if (fresh.length < prefs.limits.password_min)
+      return forgotError(`Use at least ${prefs.limits.password_min} characters for the new password.`, fields.fresh);
     if (fresh !== fields.again.value) return forgotError("The two new passwords don't match.", fields.again);
     const button = $("lock-recovery-submit");
     setBusy(button, true, "Checking…");

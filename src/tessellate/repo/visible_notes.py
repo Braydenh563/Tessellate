@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
@@ -31,6 +31,17 @@ def holding(session: Session, words: str, *, limit: int, besides: Iterable[int] 
     return session.execute(query.limit(limit)).all()
 
 
+def named_with(session: Session, word: str, *, limit: int) -> list:
+    """(id, the start of its text, created_at) of the newest notes that hold `word` near the top: what
+    `entry/again.py` reads names from. No draft and no board."""
+    start = func.substr(Entry.content, 1, 600)
+    return session.execute(
+        select(Entry.id, start, Entry.created_at)
+        .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, start.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE))  # noqa: E712
+        .order_by(Entry.created_at.desc()).limit(limit)
+    ).all()
+
+
 def by_ids(session: Session, ids: Iterable[int]) -> list:
     """(id, content) of the visible notes among `ids`: client input, so read again."""
     return session.execute(select(Entry.id, Entry.content).where(Entry.id.in_(list(ids)), *_visible())).all()
@@ -47,6 +58,12 @@ def all_rows(session: Session, *, boards: bool | None = None) -> list[Entry]:
     if boards is not None:
         query = query.where(Entry.is_board == boards)  # noqa: E712
     return list(session.scalars(query).all())
+
+
+def texts(session: Session) -> list:
+    """(id, content, tags, created_at) of every visible note, boards left out: what a question reads the whole notebook
+    for. Columns, not entries: a turn reads this several times, and 2,000 entries took 60 ms to build each time."""
+    return list(session.execute(select(Entry.id, Entry.content, Entry.tags, Entry.created_at).where(*_visible(), Entry.is_board == False)))  # noqa: E712
 
 
 def content_of(session: Session, note_id: int) -> str | None:
@@ -85,6 +102,11 @@ def with_figures(session: Session, *, limit: int) -> list:
         .where(*_visible(), Entry.is_board == False, Entry.is_draft == False, Entry.content.op("GLOB")("*[0-9]*"))  # noqa: E712
         .order_by(Entry.created_at.desc()).limit(limit)
     ).all()
+
+
+def ids_here(session: Session) -> frozenset[int]:
+    """The ids of the visible notes in the asker's space."""
+    return frozenset(session.scalars(select(Entry.id).where(*_visible())))
 
 
 def ids_anywhere(session: Session) -> set[int]:

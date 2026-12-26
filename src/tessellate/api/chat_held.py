@@ -127,7 +127,7 @@ def _regrounded(event: dict, keys: list[str]) -> dict:
     return {**event, "sentences": fixed}
 
 
-def _asks_offer(offer: dict | None, asks: list[str]) -> dict:
+def asks_offer(offer: dict | None, asks: list[str]) -> dict:
     """The one-tap choice, with whatever offer the answer already made."""
     mine = {"kind": "ask", "label": "", "asks": list(asks)}
     if not isinstance(offer, dict):
@@ -164,7 +164,7 @@ def _reply_events(turn: Turn) -> list[dict]:
     if turn.held is not None:
         out.append({"type": "held", "held": turn.held})
     if turn.asks:
-        out.append({"type": "offer", "offer": _asks_offer(None, turn.asks)})
+        out.append({"type": "offer", "offer": asks_offer(None, turn.asks)})
     return out
 
 
@@ -217,7 +217,7 @@ def _closing(shape: _Shape, offer: dict | None) -> Iterator[str]:
     if shape.turn.held is not None:
         yield _line({"type": "held", "held": shape.turn.held})
     if shape.turn.asks:
-        yield _line({"type": "offer", "offer": _asks_offer(offer, shape.turn.asks)})
+        yield _line({"type": "offer", "offer": asks_offer(offer, shape.turn.asks)})
 
 
 # Chat, one piece: POST /chat -----------------------------------------------------

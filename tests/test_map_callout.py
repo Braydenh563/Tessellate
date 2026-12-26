@@ -106,7 +106,7 @@ def test_a_stamp_press_toggles_yours_and_never_starts_a_drag():
     and the stamp set stay."""
     made = _make()
     tags = made[made.index('case "tags":') :]
-    assert 'event.target.closest(".wb-map-stamp-wrap")) event.stopPropagation()' in tags
+    assert 'event.target.closest(".wb-map-stamp")) event.stopPropagation()' in tags
     assert 'wbMapStampSet(live(), stamp.dataset.stamp, "toggle")' in tags
     set_ = _body(MAP, "async function wbMapStampSet(")
     assert "wbMapSetExtra(node, { stamps: patch.stamps" in set_ and "count >= 999" in _body(MAP, "function wbMapStampPatch(")

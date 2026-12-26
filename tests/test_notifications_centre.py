@@ -98,5 +98,8 @@ def test_the_panel_does_not_inherit_nowrap_from_the_header():
 
 
 def test_it_does_not_promise_what_a_local_first_app_cannot_do():
-    """§36C's honest note, on screen rather than only in the roadmap."""
-    assert "Nothing rings while Tessellate is closed" in INDEX
+    """§36C's honest note, on screen rather than only in the roadmap: the panel says nothing rings with the app shut."""
+    panel = INDEX[INDEX.index('<div id="notif-panel"') : INDEX.index('id="notif-clear"')]
+    words = re.findall(r'(?:title|aria-description)="([^"]*)"|>([^<>]+)<', re.sub(r"<!--.*?-->", "", panel, flags=re.S))
+    said = " ".join(a or b for a, b in words)
+    assert re.search(r"\b(nothing|no \w+)\b[^.]*\b(ring|arrive|reach)\w*\b[^.]*\bclosed\b", said, re.I), "the panel promises or hides too much"

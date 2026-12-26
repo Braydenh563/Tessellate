@@ -209,6 +209,7 @@
     const kept = panel.querySelector("template");
     if (kept) kept.replaceWith(kept.content);
     paintKeys(panel);
+    appName.helpLine(panel);
     const { guide } = panel.dataset;
     if (!guide || panel.querySelector(".help-more")) return;
     const more = document.createElement("button");
@@ -217,7 +218,7 @@
     more.textContent = "More in the manual";
     more.addEventListener("click", async () => {
       closeHelpPopovers();
-      if (await lazyScript("/js/manual.js")) openManual(...guide.split("#"));
+      if (await lazyScript("/js/manual.js")) openManual(...appName.fill(guide).split("#"));
     });
     panel.append(more);
   }
@@ -324,6 +325,8 @@
       if (!panel._helpStop) {
         panel._helpStop = true;
         panel.addEventListener("click", (event) => event.stopPropagation());
+        panel.addEventListener("keydown", (event) => wireHelpPopover.tab?.(event, entry));
+        lazyScript("/js/help-tab.js"); //: Tab leaving the card closes it
       }
       placeHelpPopover(panel, trigger);
       //: After it is placed: a panel that fills or focuses into itself once open (lan-watch.js, obj-tray.js).

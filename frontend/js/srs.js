@@ -1,5 +1,5 @@
 // srs.js: the spaced-repetition sheet (L-chat-828, routes_review.py). Loaded on first use by
-// `LAZY_MODULES.utilities` (app.js) from the palette row "Review due cards".
+// `LAZY_MODULES.utilities` (lazy-entries.js) from the palette row "Review due cards".
 //
 // One card at a time: the question, Show answer, then Again, Hard, Good or Easy, which reschedules it
 // (core/spaced.py). Notes join by category here; a card's words are read from the note each time.

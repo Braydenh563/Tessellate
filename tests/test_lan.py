@@ -975,7 +975,15 @@ def _print_log_tail(log: Path) -> None:
     print("server.log tail:\n" + "\n".join(log.read_text(errors="replace").splitlines()[-60:]))
 
 
-def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Path]:
+#: One machine plays both parts here, and the app knows its own addresses and never makes itself wait (2f41236b).
+#: For a test whose phone is this machine's network address, that one answer is "no, another device".
+_PHONE_HERE = (
+    "from tessellate.api import routes_auth; routes_auth._from_own_address = lambda _request: False; "
+    "from tessellate.__main__ import main; main()"
+)
+
+
+def _start(tmp_path: Path, preferences: dict, *, phone_here: bool = False) -> tuple[subprocess.Popen, int, Path]:
     """The real launcher. The HTTPS port other devices use is `port + 1000`,
     pinned through `TESSELLATE_LAN_PORT` (see `_lan_port`)."""
     data = tmp_path / "data"
@@ -991,7 +999,7 @@ def _start(tmp_path: Path, preferences: dict) -> tuple[subprocess.Popen, int, Pa
         "TESSELLATE_LAN_PORT": str(_lan_port(port)),
     }
     proc = subprocess.Popen(  # noqa: S603  # our own launcher, fixed argv
-        [sys.executable, "-m", "tessellate"],
+        [sys.executable, *(("-c", _PHONE_HERE) if phone_here else ("-m", "tessellate"))],
         cwd=str(tmp_path),
         env=env,
         stdout=log.open("w"),
@@ -1076,7 +1084,7 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         assert status == 200
     finally:
         _stop(proc)
-    proc, port, log = _start(tmp_path, prefs)
+    proc, port, log = _start(tmp_path, prefs, phone_here=True)
     try:
         cert = tmp_path / "data" / "lan-tls" / "cert.pem"
         lan = _Http(network_address, _lan_port(port), cafile=cert)
@@ -1138,15 +1146,18 @@ def test_lan_mode_end_to_end(tmp_path, network_address):
         # INBOX 867: a new device waits until this computer allows it. The
         # phone's sign-in is held open; the computer's window hears of it at
         # once (/auth/lan-watch) and Allow lets the same sign-in through.
-
+        # The phone is this machine at its own network address, which is not
+        # asked to allow itself; passed on for another, it is a device.
+        passed_on = {"X-Forwarded-For": "192.0.2.77"}
         result = {}
         asking = threading.Thread(
-            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}))
+            target=lambda: result.update(r=lan.call("POST", "/auth/unlock", {"password": PASSWORD}, passed_on))
         )
         asking.start()
         status, watch, _ = here.call("GET", "/auth/lan-watch?since=-1", headers=owner)
-        patience = Patience(10)
-        while not watch["pending"] and patience.left():
+        for _ in range(3):  # each look is held open for up to 25 s
+            if watch["pending"]:
+                break
             status, watch, _ = here.call("GET", f"/auth/lan-watch?since={watch['version']}", headers=owner)
         assert watch["pending"] and watch["pending"][0]["address"] == network_address
         assert lan.call("GET", "/auth/lan-watch", headers={"X-Auth-Token": owner["X-Auth-Token"]})[0] == 403

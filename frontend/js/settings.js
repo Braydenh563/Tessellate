@@ -269,6 +269,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
+  if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.
@@ -305,7 +306,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
   openSettingsModal.refresh();
   //: The setting search's results, each long section's index and the model
-  //: cards arrive with the first open (app.js `LAZY_MODULES.settingsUi`);
+  //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.
   await ensureModule("settingsUi");
   //: The search rows are read in idle slots from here, so the first key finds them (settings-find.js).
@@ -1309,6 +1310,7 @@ function applyZoomVar() {
 
 function applyAppearance() {
   const root = document.documentElement;
+  appName.refresh();
   root.dataset.fontsize = appearancePref("fontsize");
   root.dataset.font = appearancePref("font");
   measureLabelOptics();
@@ -1355,6 +1357,8 @@ function applyAppearance() {
   root.style.setProperty("--glass-opacity", Number(appearancePref("glass-opacity")) / 100);
   //: Glass this clear leaves words straight on the picture: they get a soft edge (00-tokens-shell.css).
   root.dataset.glassClear = root.dataset.glass === "on" && Number(appearancePref("glass-opacity")) <= 30 ? "on" : "off";
+  //: Much blur on a thinned pane is ground glass, which the dark draws paler (glass-bars-lazy.css).
+  root.dataset.glassFrost = Number(appearancePref("glass-blur")) >= 16 && Number(appearancePref("glass-opacity")) < 90 ? "on" : "off";
   applyZoomVar();
   root.style.setProperty("--border-style", appearancePref("border-style", "solid"));
   // Belt and braces over the two fixes above. A custom property will happily
@@ -1883,8 +1887,6 @@ $("settings-profile-btn")?.addEventListener("click", () => showSettingsSection("
 // once the job has had time to finish), and every two seconds while any line
 // on screen says "Running…". It stops by itself: no visible line, no timer.
 
-const JOB_STATUS_WORDS = { ok: "succeeded", failed: "failed", cancelled: "stopped" };
-
 let jobRunsList = null;
 let jobRunsTimer = 0;
 let jobRunsInFlight = false;
@@ -1922,7 +1924,7 @@ function jobRunLine(run, bare) {
   if (run.status === "failed") {
     return { text: `${head} · failed: ${run.error || "no reason was recorded"}`, title, failed: true, running: false };
   }
-  const word = JOB_STATUS_WORDS[run.status] || run.status;
+  const word = { ok: "succeeded", cancelled: "stopped" }[run.status] || run.status;
   return {
     text: `${head} · ${word}${run.result ? ` · ${run.result}` : ""}`,
     title,

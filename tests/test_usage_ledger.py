@@ -77,9 +77,14 @@ def test_capture_from_anywhere_opens_the_running_app(monkeypatch):
     """`memorymap --capture` opens capture.html on the running copy, and says
     so plainly when nothing is running."""
     import tessellate.__main__ as entry
+    from tessellate.core import instance_lock
 
     class Lock:
         port = 8123
+        token = "t"
+
+    #: A copy too old to hand out tickets: the plain address (tests/test_launch_proof.py has the ticketed one).
+    monkeypatch.setattr(instance_lock, "request_tickets", lambda _lock: [])
 
     opened = []
     monkeypatch.setattr(entry, "_existing_instance", lambda: ("live", Lock()))

@@ -1,8 +1,8 @@
-"""The person's keyboard shortcuts for the length of one request (core/shortcut_keys.py)."""
+"""The person's keyboard shortcuts, and which names they read (core/names.py), for the length of one request."""
 
 from __future__ import annotations
 
-from tessellate.core import shortcut_keys
+from tessellate.core import names, shortcut_keys
 
 
 class ShortcutScope:
@@ -12,11 +12,10 @@ class ShortcutScope:
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:  # noqa: ANN001  # ASGI
-        header = b""
-        if scope.get("type") == "http":
-            header = next((value for name, value in scope.get("headers") or () if name == b"x-shortcuts"), b"")
-        if not header:
+        sent = dict(scope.get("headers") or ()) if scope.get("type") == "http" else {}
+        keys, named = sent.get(b"x-shortcuts", b""), sent.get(b"x-names", b"")
+        if not keys and not named:
             await self.app(scope, receive, send)
             return
-        with shortcut_keys.scope(header.decode("latin-1")):
+        with shortcut_keys.scope(keys.decode("latin-1")), names.scope(named == b"technical"):
             await self.app(scope, receive, send)

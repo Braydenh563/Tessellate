@@ -1,6 +1,6 @@
 // tasks-acts.js: Notes, Tasks' acts on a due time (the reminder that says a task's words, and its chips) and on a
 // whole project (rename, order, copy, print, delete, and a task moved between two).
-// Lazy (app.js `LAZY_MODULES.tasksView`), before tasks-view.js, which hands each its doors.
+// Lazy (lazy-entries.js `LAZY_MODULES.tasksView`), before tasks-view.js, which hands each its doors.
 
 const taskActs = {
   due({ change, loadTasks, part }) {
@@ -70,7 +70,7 @@ const taskActs = {
       const glyph = document.createElement("i");
       glyph.className = "ph ph-calendar-blank ph-lead";
       glyph.setAttribute("aria-hidden", "true");
-      chip.append(glyph, document.createTextNode(day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })));
+      chip.append(glyph, document.createTextNode(clockOptions.day(day, { weekday: "short", day: "numeric", month: "short" })));
       return chip;
     }
 
@@ -164,7 +164,7 @@ const taskActs = {
         { label: "ph:copy Copy as a list", group: "note", run: () => copyToClipboard([project.title, ...asList(project.tasks)].join("\n")) },
         { label: "ph:printer Print", group: "note", run: () => printList("tasks", project.title, [{ title: project.title, tasks: paperTasks(project, project.tasks) }]) },
         { label: "ph:note Open the note", group: "note", run: () => flashEntry(project.entry_id) },
-        { label: "ph:trash Delete", title: "The note goes to the bin", danger: true, group: "note", run: () => deleteProject(project) },
+        { label: "ph:trash Move to bin", title: "The note goes to the bin", danger: true, group: "note", run: () => deleteProject(project) },
       ], `Menu for ${project.title}`);
     }
 

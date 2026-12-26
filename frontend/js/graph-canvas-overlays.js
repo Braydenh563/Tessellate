@@ -449,6 +449,7 @@
     }
     return (width * size) / GC_LABEL_REF_PX;
   }
+  gcLabelWidth.forget = () => gcLabelWidths.clear(); // the texts are the notes' titles (space-swap.js)
 
   //: **A name is cut at a word, and the pointed-at one is whole** (INBOX 443
   //: (1), "labels truncated with ..."): every label was the first 21 characters
@@ -583,7 +584,7 @@
       //: Looked up in the set the render built, not found by a walk of every note per name (L-graph-49).
       const twin = s.dupTwinKeys ? s.dupTwinKeys.has(`${text}\u0000${node.category || ""}`) : false;
       const at = Date.parse(node.created_at || "");
-      const where = twin && Number.isFinite(at) ? new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : node.category || "Unfiled";
+      const where = twin && Number.isFinite(at) ? clockOptions.day(new Date(at), { month: "short", day: "numeric" }) : node.category || "Unfiled";
       return `${cut} (${where})`;
     };
     const out = made();

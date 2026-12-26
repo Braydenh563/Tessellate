@@ -20,6 +20,7 @@ ADDS = {
     "if (entry.is_private) draftFromNote = entry.id;",
     "draftFromNote ||= point.from;",
     "else draftFromNote ||= desk.from;",
+    'if (id.startsWith("draft-") && rest["@desk-from"]) draftFromNote ||= JSON.parse(rest["@desk-from"]).from;',
     "if (deskFree) ({ from: draftFromNote, note: draftNoteId, label: draftNoteLabel } = desk);",
 }
 _WRITE = re.compile(r"\b(?:draft(?:Versions|Sources|NoteId|NoteLabel|FromNote))\s*(?:\|\|=|=(?![=>]))|:\s*draft(?:FromNote|NoteId|NoteLabel)\b[^?]*\}\s*=")

@@ -20,7 +20,7 @@ def test_the_tab_its_section_and_its_help_are_there():
 
 def test_the_view_is_lazy_and_shown_by_its_event():
     js = app_js_text()
-    assert 'LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/list-kit.js", "/js/promises-view.js"]' in js
+    assert 'LAZY_MODULES.promisesView = ["/css/goals-lazy.css", "/css/promises-lazy.css", "/js/status-late.js", "/js/list-kit.js", "/js/promises-view.js"]' in js
     # one line for the three lazy sub-tabs: the module and the event are named from the sub-tab
     assert 'if (["goals", "tasks", "promises"].includes(name)) {' in js
     assert "const show = new Event(`${name}:show`);" in js
@@ -79,3 +79,22 @@ def test_a_name_is_wide_enough_to_press_and_stays_inside_its_row():
     css = frontend_text("css/promises-lazy.css")
     rule = css[css.index(".promise-head .promise-who {") :].split("}")[0]
     assert "min-width: var(--target-min)" in rule and "* -1" not in rule
+
+
+def test_due_guesses_are_asked_in_the_open_view_only_with_four_answers_and_an_undo():
+    """Source text: drawn by the browser, and there is no unit harness for this view."""
+    view = frontend_text("promises-view.js")
+    assert 'view.state === "open" && !view.person && asked && (asked.due.length || asked.later_total || asked.score)' in view
+    for state in ("right", "wrong", "partly", "dropped"):
+        assert f'["{state}", "ph:' in view
+    assert 'offerUndo(label, said, () => send(item.state || "clear").then(() => load()).then(back_to)' in view
+    assert 'focusBack(guessRows(), item.id, control)' in view
+    assert "`Written ${dayWords(item.at)}`" in view
+    assert '"/promises/guesses/asked"' in view and "document.hidden" in view
+
+
+def test_answered_guesses_are_under_settled_and_the_rest_under_set_aside():
+    """Source text: drawn by the browser, and there is no unit harness for this view."""
+    view = frontend_text("promises-view.js")
+    assert 'view.state === (one.state === "dropped" ? "dropped" : "settled")' in view
+    assert "if (told.length) root.append(toldGuesses(told));" in view

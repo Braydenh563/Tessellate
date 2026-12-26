@@ -1,5 +1,4 @@
-"""The measures a digest reads out of notes: a figure beside the word it is of, its change, and the one that went quiet
-(moved from `composer_digest_lines.py` for its line cap)."""
+"""The measures a digest reads out of notes: a figure beside the word it is of, its change, and the one that went quiet."""
 
 from __future__ import annotations
 

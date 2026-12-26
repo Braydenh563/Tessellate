@@ -153,6 +153,14 @@ function measure(opIdx) {
     const rr = r.getBoundingClientRect();
     const marks = [...r.querySelectorAll('i.ph, svg, img, .swatch, [class*="dot"], input[type="checkbox"], input[type="radio"]')]
       .filter(visible).map((i) => i.getBoundingClientRect())
+      //: A masked `::before` is a mark too (the arrowhead list draws its end there): without it the
+      //: group labels read 50.8px left of rows that start exactly where they do.
+      .concat((() => {
+        const b = getComputedStyle(r, '::before');
+        if (!b.maskImage || b.maskImage === 'none') return [];
+        const left = rr.left + parseFloat(getComputedStyle(r).paddingLeft);
+        return [{ left, right: left + parseFloat(b.width), width: parseFloat(b.width), top: rr.top, height: rr.height }];
+      })())
       // a trailing mark (a chevron, a check at the end) is not the icon column
       .filter((ir) => ir.left - rr.left <= rr.width / 2);
     return marks.length ? marks.reduce((a, b) => (b.left < a.left ? b : a)) : null;

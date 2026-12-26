@@ -1,17 +1,18 @@
 """How a due time is said back: the clock, "in 45 minutes", the day, and whether a time is ahead.
 
-Moved out of `commands.py` for its size cap; `commands` imports every name here, so
+`commands` imports every name here, so
 `commands.reminder_when` and the rest still work."""
 
 from __future__ import annotations
 
 from datetime import datetime
 
-from tessellate.core.calendar_words import day_said, localised_days
+from tessellate.ai.realise import say_day
+from tessellate.core.calendar_words import day_said
 
 
 def _when_words(due: datetime) -> str:
-    return localised_days(f"{due.strftime('%a')} {due.day} {due.strftime('%b')} at {due.strftime('%H:%M')}")
+    return f"{say_day(due, short=True)} at {due:%H:%M}"
 
 
 def _clock(due: datetime) -> str:

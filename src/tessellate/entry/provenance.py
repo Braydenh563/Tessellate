@@ -34,6 +34,7 @@ APP_LABELS = {
     "obsidian": "Obsidian",
     "evernote": "Evernote",
     "apple": "Apple Notes",
+    "keep": "Google Keep",
     "memorymap": "a Tessellate folder",
     "readwise": "Readwise",
     "kindle": "Kindle",

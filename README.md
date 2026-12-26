@@ -289,6 +289,8 @@ None is needed for the core app.
 | --- | --- |
 | Search by meaning (fastembed) | Matching ideas rather than words; comes with the installed app, about 130 MB from source |
 | Voice notes (faster-whisper) | Local dictation for the microphone buttons |
+| Built-in model runner (llama-cpp-python) | Runs a small model inside the app, for chat with no Ollama |
+| Built-in model (Qwen2.5 0.5B Instruct) | The 491 MB model it runs; the Built-in model bundle installs both |
 | Desktop window (pywebview) | The app in its own window, and a tray icon on Windows |
 | Import documents (markitdown) | PDF, Word and slide decks become notes |
 | Read scanned PDFs (pypdfium2) | Scanned pages become images a vision or OCR model can read |
@@ -380,7 +382,7 @@ Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 The one rule is that every feature must work with no cloud service.
 
 ```
-pytest -n auto                  # 37,500+ tests, fully offline, every AI call faked
+pytest -n auto                  # 38,500+ tests, fully offline, every AI call faked
 bash scripts/gate.sh --changed  # lints, node --check, ruff, and the tests for your files
 ruff check .
 ```

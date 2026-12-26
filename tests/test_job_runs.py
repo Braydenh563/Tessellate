@@ -54,7 +54,7 @@ def test_every_kind_is_listed_even_before_it_has_run(client):
     assert set(runs) >= set(jobruns.KINDS)
     never = runs["reindex"]
     assert never["ran"] is False and never["status"] == "never"
-    assert never["label"] == "Search index rebuild"
+    assert never["label"] == jobruns.kind_label("reindex")
 
 
 def test_a_clean_block_records_ok_with_its_result_and_duration(client):

@@ -141,7 +141,7 @@ MID_TOPICS.extend(
                 "- Each source row shows its count (On this computer, 4 models); press it to fold or open it.\n"
                 "## Pin and choose\n- Every model has a pin that lifts it to the top.\n"
                 "- The arrows move, Enter chooses (in the search, the first match) and Escape closes it.\n"
-                "- “Composer, no model” answers from your notes without a model, for Chat and Ask, until you choose again.\n"
+                "- “{name:withoutModel}” answers from your notes alone, for Chat and Ask, until you choose again.\n"
                 "- With no server answering, the models it last had stay listed; Connect a model is under them.\n"
                 "- It is the same choice as Settings, Models."
             ),
@@ -156,7 +156,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats, under New chat.\n"
-                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to 32 matches.\n"
+                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to {limit:chats_found} matches.\n"
                 "- A fork, or a chat with forks, wears a branch mark.\n"
                 "- Press it, or Forks of this chat in the chat's ⋯ menu, for the tree of copies.\n"
                 "- Each shows the turn it was forked after; press one to open it.\n"
@@ -429,7 +429,7 @@ MID_TOPICS.extend(
                 "- It marks Changed, Contradicts then, No longer says or Says now. With a model on, it judges each pair.\n"
                 "- In Ask, the clock button answers from your notes on a day you pick, by date or slider.\n"
                 "- Back to now returns to today. Notes are grouped by the month each version was written.\n"
-                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Keep your version, take the other or compare first."
+                "## Two windows\n- In two windows, a save over text changed elsewhere is refused. Choose Keep mine, Take theirs or Compare.\n- A document you overwrite keeps theirs in History.\n- Undo after Keep mine puts theirs back in a note or file."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -610,7 +610,7 @@ MID_TOPICS.extend(
                 "## Model or no model\n- On, your model writes the answer, marked Atlas and the model's name.\n"
                 "- Off, it is marked Composer, from your notes, with no AI.\n"
                 "- With no model running, the Chat tab answers the same way and its box stays open.\n"
-                "- Agent mode is then greyed without the Needle package (the app's own tools go first).\n"
+                "- Agent mode is then greyed without “{name:pkgTools}” (the app's own tools go first).\n"
                 "## What the answer says\n- It opens with the answer. A topic opens with how many notes and which months.\n"
                 "- For example: You have eleven notes about uni, from one semester, July to early November.\n"
                 "- Three or more dated notes read as a few short paragraphs, related notes in one sentence.\n"
@@ -628,7 +628,7 @@ MID_TOPICS.extend(
                 "## The No model connected line\n- The No model connected line sits above the Chat box and the Ask box; its close button hides it.\n"
                 "- It returns at the next start of the app.\n"
                 "- Connecting a model in Settings, Models always brings the answers back.\n"
-                "- Hide the line for good under Model backend."
+                "- Hide the line for good under {name:modelServer}."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -692,8 +692,8 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "Under an answer in Ask, Chat and the popup agent is one row of two text buttons with arrows.\n"
-                "## The two buttons\n- One is the sources (Sources or Cites); the other is Evidence, counting sentences your notes back.\n"
-                "- Evidence shows each sentence beside its passage, with patterns to check and elsewhere in your notebook.\n"
+                "## The two buttons\n- One is the sources (Sources, or Also read); the other is Evidence.\n"
+                "- Evidence holds this trail, patterns to check and elsewhere in your notebook.\n"
                 "- The filled chips after Next: are questions to ask.\n"
                 "- In Chat and the popup agent the row ends with the time; Copy and other actions sit at the end.\n"
                 "- Each opens its part below, one at a time.\n"
@@ -721,7 +721,7 @@ MID_TOPICS.extend(
                 "is this line right", "confirm a line",
             ),
             "body": (
-                "Press a numbered mark in an answer, or open Show the evidence.\n"
+                "Press a numbered mark in an answer, or a sentence to light its source.\n"
                 "- Under the note's words, Is this line right? has Confirm and Not right.\n"
                 "## What each does\n- Not right leaves those sentences out of every later answer and out of what filing reads.\n"
                 "- No pattern that quotes them is offered.\n"
@@ -1181,7 +1181,7 @@ MID_TOPICS.extend(
                 "- A change comes back as a diff: Apply puts it in the editor, where one Ctrl+Z takes it out, and Reject leaves the file alone.\n"
                 "- With no model, Fix applies the quick fix. Find uses and Rename act on the name at the cursor and never need one.\n"
                 "- A question those tools answer runs the tool: format, run tests, where a name is used, symbols.\n"
-                "- Any other goes to the Needle package if installed; otherwise a Needs a model line links to Settings.\n"
+                "- Any other goes to “{name:pkgTools}” if installed; otherwise a Needs a model line links to Settings.\n"
                 "- Explain, Write tests, Refactor and the selection bar's Ask row ({keys:inlineAi}) stay on screen, disabled, and a press says why.\n"
                 "## Snippets\n- The Snippets tab holds ready-made code and your own; a row goes in at the cursor, or drag it into the text.\n"
                 "- Tab walks a built-in row's stops.\n"

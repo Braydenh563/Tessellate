@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import act_steps, composer_frame, composer_talk, task_acts
+from tessellate.ai import act_steps, composer_frame, task_acts, yes_no
 from tessellate.api.chat_agent import run_card_events
 from tessellate.api.chat_attach import _attached_notes
 from tessellate.repo import chat_pool as chat_pool_repo
@@ -119,7 +119,7 @@ def events(req) -> list[dict] | None:  # noqa: ANN001
         return [{"type": "answer", "delta": f"Okay, I will leave “{composer_frame.note_title(note.content or '')}” for now."}]
     go = _GO.match(question)
     target = go.group("t").lower() if go else ""
-    if note is not None and (composer_talk.is_yes(question) or target in _IT):
+    if note is not None and (yes_no.is_yes(question) or target in _IT):
         return _step_events(note, 0)
     note = _asked_note(req, go.group("t"), target) if go else None
     return _step_events(note, 0) if note is not None else None

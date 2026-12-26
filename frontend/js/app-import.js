@@ -209,7 +209,8 @@
   async function markdownRefusal(file) {
     if (/\.zip$/i.test(file.name)) return "";
     if (!/\.(md|markdown|txt)$/i.test(file.webkitRelativePath || file.name)) return "is not Markdown";
-    if (file.size > 1024 * 1024) return "is larger than 1 MB";
+    const mb = 1;
+    if (file.size > mb * 1024 * 1024) return `is larger than ${mb} MB`;
     const bytes = new Uint8Array(await file.arrayBuffer().catch(() => new ArrayBuffer(0)));
     const wide = { 65534: "utf-16be", 65279: "utf-16le" }[bytes[1] * 256 + bytes[0]];
     const binary = wide ? new TextDecoder(wide).decode(bytes).includes("\0") : bytes.includes(0);
@@ -250,6 +251,7 @@
     { source: "obsidian", button: "import-obsidian", input: "import-obsidian-file", label: "Obsidian", folder: true },
     { source: "evernote", button: "import-evernote", input: "import-evernote-file", label: "Evernote" },
     { source: "apple", button: "import-apple", input: "import-apple-file", label: "Apple Notes", folder: true },
+    { source: "keep", button: "import-keep", input: "import-keep-file", label: "Google Keep" },
     { source: "readwise", button: "import-readwise", input: "import-readwise-file", label: "Readwise" },
     { source: "kindle", button: "import-kindle", input: "import-kindle-file", label: "Kindle" },
     { source: "tasks", button: "import-tasks", input: "import-tasks-file", label: "a task list", none: "No tasks" },

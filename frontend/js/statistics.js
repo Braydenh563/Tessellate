@@ -179,8 +179,8 @@
     const list = el("div", "cat-bars");
     const top = Math.max(...rows.map((row) => row.value), 1);
     for (const row of rows) {
-      const line = el("button", "cat-row stats-bar");
-      line.type = "button";
+      const line = el(row.opens ? "button" : "div", "cat-row stats-bar");
+      if (row.opens) line.type = "button";
       const track = el("span", "cat-track");
       const fill = el("span", "cat-fill");
       fill.style.width = row.value ? `${Math.max(2, (row.value / top) * 100)}%` : "0";
@@ -193,7 +193,7 @@
       name.append(row.label);
       name.title = row.label;
       line.append(name, track, el("span", "cat-count", says(row)));
-      line.addEventListener("click", () => open(row.opens));
+      if (row.opens) line.addEventListener("click", () => open(row.opens));
       list.appendChild(line);
     }
     return list;
@@ -628,7 +628,7 @@
       if (typeof overlayClosed === "function") overlayClosed("Statistics", { stay: opts?.stay === true });
     };
     const onKey = (event) => {
-      if (event.key !== "Escape" || document.querySelector("#stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
+      if (event.key !== "Escape" || document.querySelector(".confirm-overlay, #stats-help:not(.hidden), .sheet-overlay:not(.hidden), .menu-pop, .date-pop:not(.hidden), .select-menu:not(.hidden), [role=menu]:not(.hidden)")) return;
       event.stopPropagation();
       if (event.target.id === "stats-ask-input" && event.target.value) event.target.value = "";
       else if (page.back) page.back();
@@ -717,7 +717,7 @@
   //: with the rest, so they hang on the one object this file already shares rather than on new globals.
   Object.assign(statsCard, {
     tiles: statsTiles, chips: statsChips, openFeature: statsOpenFeature,
-    el, date: statsDate, bars: statsBars, change: statsChange, number: statsNumber, days: statsDays, view: statsView, keepView: statsKeepView, arranged: statsArranged,
+    el, date: statsDate, bars: statsBars, rows: statsRows, change: statsChange, number: statsNumber, days: statsDays, view: statsView, keepView: statsKeepView, arranged: statsArranged,
     repaint: () => shown && statsPaint(shown),
   });
 

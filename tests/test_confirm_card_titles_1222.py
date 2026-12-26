@@ -62,3 +62,23 @@ def test_a_private_note_among_them_keeps_its_number(session, ids):
 def test_a_call_with_no_target_still_draws_no_card(session):
     assert not tools.confirm_resolves("link_notes", {"note_id": None}, session)
     assert not tools.confirm_resolves("delete_reminder", {}, session)
+
+
+def test_a_board_its_cards_and_topics_are_named(session):
+    """L-chat-8600: "to map #3" and "card #12" meant nothing to the person pressing Confirm."""
+    import json
+
+    from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject
+
+    board = Entry(content="# Kiln plan", is_private=False)
+    card = Entry(content="Fire on Saturday", is_private=False)
+    session.add_all([board, card])
+    session.flush()
+    node = WhiteboardNode(board_id=board.id, entry_id=card.id)
+    topic = WhiteboardObject(board_id=board.id, kind="text", data=json.dumps({"content": "Glaze"}))
+    session.add_all([node, topic])
+    session.commit()
+    assert tools.confirm_label("add_map_node", {"text": "Clay", "board_id": board.id}, session) == "Add “Clay” to the map “Kiln plan”"
+    assert tools.confirm_label("link_map_nodes", {"from_id": topic.id, "to_id": topic.id, "board_id": board.id}, session) == "Link the topic “Glaze” to the topic “Glaze” on the board “Kiln plan”"
+    assert "the card “Fire on Saturday”" in tools.confirm_label("add_whiteboard_link", {"from_card_id": node.id, "to_card_id": node.id}, session)
+    assert tools.confirm_label("add_map_node", {"text": "Clay", "board_id": board.id}) == f"Add “Clay” to map #{board.id}"

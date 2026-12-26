@@ -366,6 +366,13 @@ def writing(session: Session, like: str) -> list[Document]:
     ))
 
 
+def title_holding(session: Session, like: str) -> list[Document]:
+    """Every document that is neither binned nor private whose title matches."""
+    return list(session.scalars(
+        select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(False), Document.title.ilike(like, escape=LIKE_ESCAPE)).order_by(Document.id)
+    ))
+
+
 def sealed(session: Session) -> list[Document]:
     """Private documents that are not in the bin."""
     return list(session.scalars(select(Document).where(Document.deleted_at.is_(None), Document.is_private.is_(True))))

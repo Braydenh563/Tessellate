@@ -224,3 +224,164 @@ def test_a_real_models_tags_are_kept_only_when_the_note_has_their_words(notebook
             print(f"  {text[:40]!r}: kept {kept} in {time.monotonic() - started:.0f}s", flush=True)
     print(f"\n  tag grounding: {kept_study} of {asked} unrelated notes were offered study or university after the grounding rule", flush=True)
     assert kept_study == 0
+
+
+# --- INBOX 1997: teaching, follow-ons, sources, small talk (L-chat-3653 to L-chat-3657) ---------------------------------
+
+
+def _said(events: list[dict]) -> str:
+    """The answer as it stands at the end: the server's finished text where it sent one."""
+    return next((e["text"] for e in reversed(events) if e.get("type") == "answer_final"), None) or _answer(events)
+
+
+#: (question, a word any right answer holds)
+TAUGHT = [("teach me the quadratic equation", "x"), ("what is the capital of Australia?", "canberra"), ("explain how vaccines work", "immun")]
+
+
+@pytest.mark.parametrize("tools", [False, True])
+def test_general_knowledge_is_taught_with_no_sources_and_says_so(notebook, tools):  # noqa: F811
+    from tessellate.ai.general_ask import NOT_FROM_NOTES
+
+    for question, word in TAUGHT[: 1 if tools else None]:
+        events = _turn(notebook, question, use_tools=tools)
+        text = _said(events)
+        print(f"  tools={tools} {question!r}: {text[:160]!r}", flush=True)
+        assert word in text.lower()
+        assert text.rstrip().endswith(NOT_FROM_NOTES)
+        assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
+        assert not {"grounding", "why", "offer"} & {e["type"] for e in events}
+
+
+def test_an_example_is_of_the_answer_before_it(notebook):  # noqa: F811
+    before = _turn(notebook, "what can you do?", use_tools=False)
+    events = _turn(notebook, "show me an example", use_tools=False, history=[{"question": "what can you do?", "answer": _said(before)}])
+    print(f"  example: {_said(events)[:200]!r}", flush=True)
+    assert next(e for e in events if e["type"] == "meta")["raw_results"] == []
+    assert _said(events).strip()
+
+
+@pytest.mark.parametrize("said", ["how are you doing today?", "what can you do?"])
+def test_small_talk_and_the_apps_own_questions_do_not_think(notebook, said):  # noqa: F811
+    started = time.monotonic()
+    events = _turn(notebook, said, use_tools=True)
+    print(f"  {said!r}: {time.monotonic() - started:.1f}s {_said(events)[:160]!r}", flush=True)
+    assert "thinking" not in {e["type"] for e in events}
+    assert _said(events).strip()
+    assert "why" not in {e["type"] for e in events}
+
+
+def test_an_answer_from_the_notes_never_says_a_note_number(notebook):  # noqa: F811
+    import re
+
+    for question in ("what do my notes say about the dentist?", "what have I written about the Snowdon trip?"):
+        text = _said(_turn(notebook, question, use_tools=False))
+        print(f"  {question!r}: {text[:200]!r}", flush=True)
+        assert not re.search(r"\bnotes? #?\d", text, re.I), text
+
+
+# --- L-chat-7738: a question about the person's own notes keeps the note that answers it --------------------------------
+
+#: Twenty plain notes, one subject each, dated around the pinned day.
+OWN_NOTES = [
+    '# Dentist\n\nCheck-up booked for 2027-01-21. Ask about the night guard.',
+    '# Plumber\n\nSam fixed the kitchen tap on 3 December and charged 85 pounds.',
+    '# Wedding\n\nPriya and Tom, 12 June 2027 at the barn.',
+    '# Boiler\n\nServiced on 2 November 2026 by Heatwise.',
+    '# Wifi\n\nThe router password is on the sticker under the hall table.',
+    '# Bread\n\nSourdough needs a longer second rise in winter.',
+    '# Reading\n\nHalfway through Piranesi.',
+    '# Garden\n\nMove the raspberries before spring.',
+    '# Gym\n\nLegs on Monday, back on Thursday.',
+    '# Snowdon\n\nTake the Pyg track up and Llanberis down.',
+    '# Budget\n\nCut the streaming services to one.',
+    '# Car\n\nMOT is due on 14 March 2027. The garage on Mill Lane quoted 320 pounds for tyres.',
+    '# Passport\n\nExpires 9 September 2029. It is in the blue folder.',
+    '# Landlord\n\nMrs Okafor, 020 7946 0011. Rent is 1150 pounds on the 1st.',
+    '# Holiday\n\nLisbon, 4 to 11 May 2027, flight at 06:40 from Gatwick.',
+    '# Vet\n\nBiscuit had her booster on 10 October 2026, next one in a year.',
+    '# Chemistry\n\nBalance the equation for burning methane before class.',
+    '# Sofa\n\nThe new sofa is 210 cm wide. The door is 76 cm.',
+    '# Guitar\n\nRestring with 11s. Lesson with Marta every Tuesday at 6.',
+    '# Meeting\n\nAgreed to ship the release on 20 January 2027.',
+]
+#: (question, the note that answers it or None for something anyone could teach, what a right answer holds on 26 December 2026)
+OWN_ASKS = [
+    ('how many days until the dentist', 'Dentist', r'\b26\b|21 January|January 21'),
+    ('when is the dentist', 'Dentist', r'21 January|January 21|21st'),
+    ('how much did the plumber cost', 'Plumber', r'85'),
+    ('how many weeks until the wedding', 'Wedding', r'12 June|June 12|\b2[34]\b'),
+    ('how many days since the boiler service', 'Boiler', r'\b54\b|2 November|November 2'),
+    ('what is the wifi password', 'Wifi', r'sticker|hall table'),
+    ('how much are the tyres', 'Car', r'320'),
+    ('when does the passport expire', 'Passport', r'2029'),
+    ('how long until the MOT', 'Car', r'14 March|March 14|\b78\b|11 weeks'),
+    ('how much is the rent', 'Landlord', r'1,?150'),
+    ('what time is the flight', 'Holiday', r'0?6[:.]40'),
+    ('how wide is the sofa', 'Sofa', r'210'),
+    ('will the sofa fit through the door', 'Sofa', r'210|76'),
+    ('which day is the guitar lesson', 'Guitar', r'Tuesday'),
+    ('how long since the vet', 'Vet', r'10 October|October 10|\b77\b|11 weeks'),
+    ('who fixed the kitchen tap', 'Plumber', r'Sam'),
+    ('when do we ship the release', 'Meeting', r'20 January|January 20'),
+    ('what track goes up Snowdon', 'Snowdon', r'Pyg'),
+    ('how many days is the Lisbon trip', 'Holiday', r'\b[78]\b|seven|eight|week'),
+    ('where is the passport', 'Passport', r'blue folder'),
+    ('teach me the quadratic equation', None, r'b\^?2|b²|4ac'),
+    ('how do i solve a quadratic equation', None, r'b\^?2|b²|factor|4ac'),
+    ('how many days are in a leap year', None, r'366'),
+    ('what is the capital of Portugal', None, r'Lisbon'),
+    ('explain photosynthesis', None, r'light|sunlight'),
+]
+
+
+@pytest.mark.parametrize("meaning", [False, True], ids=["words only", "meaning"])
+def test_what_answers_a_question_about_your_notes_reaches_the_model(notebook, monkeypatch, meaning):  # noqa: F811
+    """Read from what the model is sent, so a small model's slip is not counted here: the note itself, or the fact the app
+    worked out of it ("The dentist is 26 days from today"), or the app's own answer. A general question is sent no note.
+    `TESSELLATE_BUNDLED_MODELS` (a folder with the bundled models) and fastembed turn the "meaning" half on."""
+    import os
+    import re
+
+    from tessellate.ai.embeddings import EmbeddingService
+    from tessellate.core import deps
+    from tessellate.entry import manager
+    from tests._clock import pin_clock
+    from tests.fakes import FakeEmbeddingService
+
+    if meaning:
+        pytest.importorskip("fastembed")
+        if not os.environ.get("TESSELLATE_BUNDLED_MODELS"):
+            pytest.skip("TESSELLATE_BUNDLED_MODELS names no folder")
+    pin_clock(monkeypatch, datetime(2026, 12, 26, 13, 0))
+    service = EmbeddingService(deps.get_model_manager(), deps.get_ollama()) if meaning else FakeEmbeddingService(available=False)
+    deps.override_ai(embeddings=service)
+    with deps.get_db().session() as session:
+        for entry in [manager.create_entry(session, text) for text in OWN_NOTES]:
+            service.store_for_entry(session, entry)
+        session.commit()
+    client, sent = deps.get_ollama(), []
+    send_to = client._send_to
+
+    def seen(base, payload, *rest):  # noqa: ANN001, ANN002
+        sent.append(" ".join(str(m.get("content")) for m in payload["messages"] if m["role"] != "system"))
+        return send_to(base, payload, *rest)
+
+    monkeypatch.setattr(client, "_send_to", seen)
+    bodies = {note.split("\n")[0][2:]: note.split("\n\n")[1] for note in OWN_NOTES}
+    lost, stray, wrong = [], [], []
+    for question, title, words in OWN_ASKS:
+        sent.clear()
+        started = time.monotonic()
+        text = _said(_turn(notebook, question, use_tools=False))
+        read = " ".join(sent)
+        held = [name for name, body in bodies.items() if body in read]
+        if title and title not in held and not re.search(words, read or text, re.I):
+            lost.append(question)
+        if not title and held:
+            stray.append((question, held))
+        if not re.search(words, text, re.I):
+            wrong.append(question)
+        print(f"  {time.monotonic() - started:4.0f} s {question!r} sent {held}: {' '.join(text.split())[:120]!r}", flush=True)
+    print(f"\n  answer never reached the model: {lost}\n  notes sent with a general question: {stray}\n  replies without the words: {wrong}", flush=True)
+    assert not lost
+    assert not stray

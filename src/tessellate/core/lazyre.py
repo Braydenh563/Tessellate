@@ -15,8 +15,11 @@ from __future__ import annotations
 
 import re
 import threading
+from collections.abc import Callable
 
 _lock = threading.Lock()
+#: Every pattern made and not compiled yet, for `compile_ahead`.
+_waiting: list[LazyPattern] = []
 
 
 class LazyPattern:
@@ -26,6 +29,7 @@ class LazyPattern:
         self.pattern = pattern
         self.flags = flags
         self._compiled: re.Pattern[str] | None = None
+        _waiting.append(self)
 
     def compiled(self) -> re.Pattern[str]:
         if self._compiled is None:
@@ -41,5 +45,25 @@ class LazyPattern:
         return f"LazyPattern({self.pattern!r})"
 
 
+def compile_ahead(rest: Callable[[], None]) -> None:
+    """Compile what no question has reached yet, `rest` between two: 2,000 patterns take about half a second, which the
+    first question paid (L-chat-8503)."""
+    while _waiting:
+        _waiting.pop().compiled()
+        rest()
+
+
 def lazy_compile(pattern: str, flags: int = 0) -> LazyPattern:
     return LazyPattern(pattern, flags)
+
+
+def outside(pattern, said, text: str) -> str:
+    """`text` with `said` run over everything `pattern` does not match; its matches kept as written."""
+    out: list[str] = []
+    last = 0
+    for match in pattern.finditer(text):
+        out.append(said(text[last : match.start()]))
+        out.append(match.group(0))
+        last = match.end()
+    out.append(said(text[last:]))
+    return "".join(out)

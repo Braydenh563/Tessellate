@@ -20,7 +20,7 @@ import subprocess
 import pytest
 
 from tessellate.api.routes_whiteboard import MAP_BRANCH_PALETTES
-from tessellate.api.wb_model import MAP_THEME_FIELDS, map_look_names
+from tessellate.core.board_model import MAP_THEME_FIELDS, map_look_names
 from tests._app_js import FRONTEND_DIR
 
 THEME_JS = (FRONTEND_DIR / "js/whiteboard-map-theme.js").read_text(encoding="utf-8")

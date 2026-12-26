@@ -44,7 +44,7 @@ function wireSidebarRowKeys(li) {
 
 function categoryMenuItems(meta, { inPanel = false } = {}) {
   const inIt = (e) => noteListed(e) && (e.category === meta.name || (e.also_in || []).includes(meta.name));
-  const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter(inIt)));
+  const out = (how) => ensureModule("skills").then(() => downloadBlob.rows(how, allEntries.filter(inIt), meta.name));
   const items = [
     { label: "ph:pencil-simple Rename…", title: `Rename ${meta.name}`, run: () => renameCategory(meta, meta.name) },
     { label: "ph:palette Colour and icon…", title: `Choose how ${meta.name} looks`, run: () => openCategoryLook([meta]) },
@@ -52,6 +52,7 @@ function categoryMenuItems(meta, { inPanel = false } = {}) {
     { label: "ph:arrows-split Split…", title: `Split ${meta.name} in two`, run: () => splitCategoryFromPanel(meta) },
     { label: "ph:download-simple Download .md", title: "Save its notes as markdown files", group: "out", run: () => out("md") },
     { label: "ph:printer Print or save as PDF", title: "Print its notes, or save a PDF", group: "out", run: () => out("print") },
+    { label: "ph:globe Save as a web page", title: "One page that opens in any browser", group: "out", run: () => out("web") },
     { label: "ph:trash Delete…", title: `Delete ${meta.name}; its notes are kept`, danger: true, group: "danger", run: () => deleteCategoryFromPanel(meta) },
     { label: "ph:sliders-horizontal Manage categories", title: "Open the panel with every category", group: "all", run: () => openManageCategories(meta.name) },
   ];

@@ -32,7 +32,7 @@ from tessellate.api.chat_request import (
     _resolve_mode,
     _with_hunks_skipped,
 )
-from tessellate.core import deps, model_gate
+from tessellate.core import deadline, deps, model_gate
 from tessellate.core.config import user_now
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
@@ -86,10 +86,12 @@ def suggestions(session: Session = Depends(get_session)) -> list[str]:
 
     if not categories:
         if not notes_repo.any_live(session):
-            return _fill(EMPTY_STARTERS, asked)
+            #: Actions, not questions already answered: pressed or not, all four stay while nothing is saved.
+            return list(EMPTY_STARTERS)
         #: No category yet: the notebook's own tags, then the generic three (L-chat-773: 46 tagged notes got only those).
         own = [f"What have I saved about {subject}?" for subject in own_subjects(session)]
-        return _fill([*own, *STARTER_SUGGESTIONS], asked)
+        #: The generics again at the end: four cards, however many were already asked (two columns, L-chat-3664).
+        return _fill([*own, *STARTER_SUGGESTIONS], asked if own else set())
 
     # The first four are what this endpoint has always offered, in the order it
     # offered them. The rest are reserves, reached only when one of the four is
@@ -132,12 +134,13 @@ def chat_followups(body: FollowupBody) -> list[str]:
     if model_gate.busy() or chat_turn.save_power():
         # Save power wakes no model for a suggestion; a second call while the person asks the next thing would queue their question behind it (ARCH-16).
         return []
-    return followups.suggest_followups(
-        body.question,
-        body.answer,
-        deps.get_model_manager(),
-        deps.get_ollama(),
-    )
+    with deadline.background():
+        return followups.suggest_followups(
+            body.question,
+            body.answer,
+            deps.get_model_manager(),
+            deps.get_ollama(),
+        )
 
 
 @router.get("/commands")

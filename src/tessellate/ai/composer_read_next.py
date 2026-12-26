@@ -21,6 +21,7 @@ _ASK = lazy_compile(
 )
 _LIST_TITLE = lazy_compile(r"\b(?:reading\s+list|books?|to\s+read|tbr)\b", re.I)
 _UNDER_WAY = lazy_compile(r"\b(?:reading|read|finished|started|halfway|loved)\b", re.I)
+#: Looser than core/task_line on purpose: a reading list is ticked with a bare "[x]" or struck out.
 _DONE = lazy_compile(r"^\s*(?:[-*+]\s+)?\[[xX]\]|~~")
 _MARKS = lazy_compile(r"^\s*(?:[-*+]|\d+[.)])?\s*(?:\[[ xX]\]\s*)?")
 _AFTER = 2

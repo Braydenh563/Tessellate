@@ -16,7 +16,8 @@ from tests.test_harness_evals import EVALS_MODEL, EVALS_URL, _calls, _turn, need
 
 pytestmark = [pytest.mark.evals, needs_a_model]
 
-ASKS = ["What have I been writing lately? Show me my twelve most recent notes.", "Pull up the dozen notes I wrote most recently."]
+#: The first two sentences here are read by the app itself since 2026-12-26 (`note_recency`), so no model was asked.
+ASKS = ["Which twelve notes did I add last, newest at the top?", "Put my freshest dozen notes side by side for me."]
 RUNS = 2
 
 
@@ -54,6 +55,8 @@ def test_the_model_reaches_for_the_records_and_draws_the_app_rows(records_notebo
 
     with deps.get_db().session() as session:
         app_rows = [r["_note"] for r in record_events(session, "the last 12 notes I wrote", now=base.NOW)[0]["result"]["rows"]]
+        for ask in ASKS:
+            assert not record_events(session, ask, now=base.NOW), f"a rule reads {ask!r}: no model is asked"
     used = 0
     for ask in ASKS:
         for _ in range(RUNS):

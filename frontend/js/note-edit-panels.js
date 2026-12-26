@@ -3,7 +3,7 @@
 // a saved link. Moved out of notes-list.js on 2026-10-05 (the boot-script gzip
 // budget, ratchet in tests/test_static_compression.py): they draw only after a
 // person presses Edit. Loaded on first use, in the same bundle as
-// note-panels.js (`LAZY_MODULES.notePanels`, app.js; `similarNoteRow` is
+// note-panels.js (`LAZY_MODULES.notePanels`, lazy-entries.js; `similarNoteRow` is
 // there), whose stand-ins for `renderRelatedWhileEditing` and
 // `renderNoteBookmarksWhileEditing` fetch this file and then call the real
 // one. `renderEditForm` calls both and reads neither's result (they are
@@ -280,14 +280,13 @@
       changed: () => { noteFormDirty = true; keepDraft(); },
     });
     tagField.prepend(tagsInput);
-    if (focusTagsAfterRender === entry.id) {
-      focusTagsAfterRender = null;
-      // The form is not in the document yet; focus once it is.
-      requestAnimationFrame(() => tagEntry.focus());
-    }
+    //: The wish for the caret waits for a form that reached the page: with this file still on the way, each draw of the
+    //: list asked for one, and the first, never shown, took the wish with it.
+    if (focusTagsAfterRender === entry.id) requestAnimationFrame(() => tagEntry.isConnected && ((focusTagsAfterRender = null), tagEntry.focus()));
     if (focusBodyAfterRender === entry.id) {
-      focusBodyAfterRender = null;
       requestAnimationFrame(() => {
+        if (!textarea.isConnected) return;
+        focusBodyAfterRender = null;
         const surface = noteSurfaceIfAny(textarea) || textarea;
         renderEditForm.caret?.(entry.id, surface);
         surface.focus();
@@ -408,6 +407,8 @@
               const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
               if (answer === "mine") {
                 base = current.content_hash;
+                //: Undo gives back what this save replaces, which is now the other window's.
+                for (const key of Object.keys(before)) before[key] = current[key];
                 continue;
               }
               if (answer === "theirs") takeText(current);

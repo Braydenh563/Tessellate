@@ -79,7 +79,7 @@ def test_an_edit_that_keeps_the_name_offers_nothing(client):
 
 
 def test_the_fingerprint_sees_a_link_swapped_for_another(client, session):
-    from tessellate.api.routes_graph import _graph_fingerprint
+    from tessellate.entry.graph_cache import fingerprint as _graph_fingerprint
 
     a, b, c = (_save(client, f"note {i}") for i in range(3))
     first = client.post(f"/entries/{a['id']}/links", json={"target_id": b["id"]}).json()

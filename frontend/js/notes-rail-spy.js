@@ -16,7 +16,7 @@
   // - the subject card wears `.rail-subject`, a left accent hairline, so it is
   //   plain which note the column is about; the column cross-fades on a change.
   //
-  // A lazy piece (app.js `LAZY_MODULES.notesRail`), loaded by `renderNotesRail`
+  // A lazy piece (lazy-entries.js `LAZY_MODULES.notesRail`), loaded by `renderNotesRail`
   // at 1280px and wider, where the rail is drawn: the boot scripts are at their
   // gzip cap. Phones keep the note's Connections sheet; nothing here runs there.
 

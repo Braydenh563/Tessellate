@@ -860,6 +860,7 @@ function docToggleCodeDraw(name, on) {
   return true;
 }
 
+$("doc-line-numbers")?.addEventListener("change", () => docToggleLineNumbers());
 $("doc-code-wrap")?.addEventListener("change", (event) => docToggleCodeDraw("codeWrap", event.target.checked));
 $("doc-whitespace")?.addEventListener("change", (event) => docToggleCodeDraw("whitespace", event.target.checked));
 

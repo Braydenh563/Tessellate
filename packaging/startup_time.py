@@ -1,11 +1,11 @@
 """Seconds from launch to the first 200 from /health (L-world-class-72).
 
-    python packaging/startup_time.py --base http://127.0.0.1:8767 [--summary FILE] [--limit 120]
+    python packaging/startup_time.py --base http://127.0.0.1:8767 [--summary FILE] [--limit 120] [--max 10]
 
-Run beside a just-started app. Prints one line, appends it to the CI job
-summary file when given, and always exits 0 (no threshold yet: the numbers
-first, a limit once there are enough runs). Exit 1 only if /health never
-answers within `--limit`, since then there is no number to record.
+Run beside a just-started app. Prints one line and appends it to the CI job
+summary file when given. Exit 1 if /health never answers within `--limit`, or
+takes longer than `--max` (package-check: 10 s, against 2.2 to 2.9 s on the six
+runs of 2026-12 that set it).
 """
 
 from __future__ import annotations
@@ -54,13 +54,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--base", required=True)
     parser.add_argument("--summary", help="a file to append the line to (GITHUB_STEP_SUMMARY)")
     parser.add_argument("--limit", type=float, default=120.0)
+    parser.add_argument("--max", type=float, help="fail when the answer took longer than this")
     args = parser.parse_args(argv)
-    line = summary_line(seconds_to_health(args.base, args.limit))
+    seconds = seconds_to_health(args.base, args.limit)
+    line = summary_line(seconds)
     print(line)
     if args.summary:
         with open(args.summary, "a", encoding="utf-8") as out:
             out.write(line + "\n")
-    return 0 if "never" not in line else 1
+    if seconds is None or (args.max and seconds > args.max):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

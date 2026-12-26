@@ -125,6 +125,7 @@
     return title || `${kind.charAt(0).toUpperCase()}${kind.slice(1)} ${entry.section.slice(ROUTE_OBJECTS[kind].prefix.length)}`;
   }
 
+  const OVERLAY_TABS = ["Manual", "Statistics"];
   //: The entry a hash names, or null when the hash is not a route (an empty
   //: one, an in-page anchor, a tab that does not exist, an id that is not one).
   function routeEntry(hash) {
@@ -149,7 +150,7 @@
   }
 
   //: What the window title calls a view.
-  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings" };
+  const ROUTE_VIEW_NAMES = { dashboard: "Dashboard", notes: "Notes", chat: "Chat", documents: "Documents", library: "Library", graph: "Graph", timeline: "Timeline", reminders: "Reminders", settings: "Settings", Manual: "Manual", Statistics: "Statistics" };
 
   //: The address the page was opened with, read before anything below rewrites
   //: it: the boot's own first visit (the Dashboard) replaces the address, and
@@ -217,6 +218,13 @@
   //: the same code the history walk uses, replacing the address it came from.
   async function routerOpen(entry, boot) {
     if (!entry) return false;
+    //: An overlay is a visit of its own, so closing it steps back off it. The quick-note bundle's file opens it, and an
+    //: address typed early (`#/statistics`) comes before that file has: it was read as a tab and threw.
+    if (OVERLAY_TABS.includes(entry.tab)) {
+      await ensureModule("quickNote");
+      await openHistoryEntry(entry);
+      return true;
+    }
     routerReplacing = true;
     try {
       //: One item (an image, a file, a recording, a reminder, a goal, a link, a contact) opens at its own card, by the peek's door.
@@ -269,9 +277,9 @@
       //: A reload is a request to start the view over, not to land in a modal; a pasted or bookmarked `#/settings` still opens it
       //: (L-general-663, the owner's call: Settings does not persist across a reload).
       if (entry.tab === "settings" && performance.getEntriesByType?.("navigation")?.[0]?.type === "reload") return false;
-      //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it; the file that opens it is the quick-note bundle's.
-      if (entry.tab === "Manual" || entry.tab === "Statistics") {
-        ensureModule("quickNote").then(() => openHistoryEntry(entry));
+      //: An overlay opens over the tab the boot draws, as a visit of its own so closing steps back off it.
+      if (OVERLAY_TABS.includes(entry.tab)) {
+        void routerOpen(entry);
         return false;
       }
       return await routerOpen(entry, true);

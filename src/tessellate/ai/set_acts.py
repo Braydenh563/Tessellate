@@ -12,9 +12,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise, task_acts, task_times
 from tessellate.core.lazyre import lazy_compile
-
-#: More than this many at once is a clear-out, which has a page of its own.
-_MOST = 50
+from tessellate.core.limits import CHANGE_MAX
 
 _NOTES = r"(?:notes?|entr(?:y|ies))"
 _EVERYWHERE = rf"(?:(?:all|every|each)(?: (?:single )?(?:one )?of)?(?: (?:my|the|our))?(?: single)? {_NOTES}|(?:my|the) {_NOTES[:-1]})|everything|everywhere|all of them)"
@@ -123,9 +121,9 @@ def _plan_untag(session: Session, parsed: dict, helpers: dict) -> dict:
     ids = [i for i, tags in repo.tags.tagged(session, limit=5000) if wanted & {t.casefold() for t in tags}]
     if not ids:
         return {"line": f"There is no note tagged {named}, so there is nothing to take off."}
-    ok, skipped = helpers["split_allowed"](helpers["attached"](session, ids[:_MOST]))
+    ok, skipped = helpers["split_allowed"](helpers["attached"](session, ids[:CHANGE_MAX]))
     label = f"Take {named} off " + (f"“{helpers['note_title'](ok[0].content, size=48)}”, the only note with it" if len(ids) == 1 else f"all {len(ids)} notes that have it")
-    if len(ids) > _MOST:
+    if len(ids) > CHANGE_MAX:
         label = f"Take {named} off the newest {len(ok)} of the {len(ids)} notes that have it"
     steps = [{"name": "tag_note", "arguments": {"note_ids": [e.id for e in ok], "remove": parsed["tags"]}}]
     return {"line": helpers["confirm"](label), "card": helpers["card"](label, steps, skipped, [helpers["item"](e) for e in ok])}
@@ -169,7 +167,7 @@ def _plan_reminders(session: Session, parsed: dict, helpers: dict, now) -> dict:
     items, which = _chosen(task_acts._reminders(session, False), parsed, now)
     if not items:
         return {"line": f"You have no reminder {which}, so there is nothing to {'tick off' if parsed['intent'] == 'complete' else 'cancel'}."}
-    if len(items) > _MOST:
+    if len(items) > CHANGE_MAX:
         return {"line": f"You have {len(items)} reminders {which}, more than I change in one go. Say a shorter time or a subject as well."}
     ticks = parsed["intent"] == "complete"
     count = f"the reminder {which}: “{items[0]['text']}”" if len(items) == 1 else f"{len(items)} reminders {which}"

@@ -149,7 +149,8 @@
     recordNotification({
       kind: "info",
       title,
-      detail: "No other device opened the app for 14 days, so it closed itself. Turn it on again from Other devices in the status bar's ... menu.",
+      detail: `No other device opened the app for ${nounCount(prefs.limits.lan_unused_days, "day")}, so it closed itself.`
+        + " Turn it on again from Other devices in the status bar's ... menu.",
       key: `lan-off:${date}`,
       action: { settings: "account", focus: "account-allow-lan", label: "Review" },
     });
@@ -179,7 +180,7 @@
       return {
         name: "off",
         glyph: "wifi-slash",
-        words: switchedOff ? `Off since ${switchedOff}: unused for 14 days.` : "Off. Only this computer can open the app.",
+        words: switchedOff ? `Off since ${switchedOff}: unused for ${nounCount(prefs.limits.lan_unused_days, "day")}.` : "Off. Only this computer can open the app.",
       };
     }
     if (!listening) {
@@ -266,8 +267,8 @@
   //: The shortcut (`lanPanel`, Alt+L) and the notices' Review: the bar's own
   //: button, so the popover, the sheet and the refusal stay in one place.
   function lanOpenPanel() {
-    if (typeof onOtherDevice === "function" && onOtherDevice()) {
-      toast(THIS_COMPUTER_ONLY, "info");
+    if (window.whyHeldBack?.()) {
+      toast(window.whyHeldBack?.(), "info");
       return;
     }
     const button = $("status-lan");
@@ -341,7 +342,8 @@
       });
       const notice = document.createElement("div");
       notice.className = "notice lan-panel-notice";
-      notice.append(lanPanelLine(`ph:clock-countdown No other device opened the app for ${state.unused_days || 14} days, so it turned itself off.`), dismiss);
+      const idle = nounCount(state.unused_days || prefs.limits.lan_unused_days, "day");
+      notice.append(lanPanelLine(`ph:clock-countdown No other device opened the app for ${idle}, so it turned itself off.`), dismiss);
       parts.push(notice);
     }
 

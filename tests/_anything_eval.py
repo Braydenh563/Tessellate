@@ -507,7 +507,7 @@ def stream(client, question: str, **body) -> list[dict]:  # noqa: ANN001
 
 def _saved_decks(keep: bool) -> None:
     """The Library's saved decks made exactly one ("Kyoto ideas"), or none (`keep` False)."""
-    from tessellate.api import study_sets
+    from tessellate.entry import study_sets
     from tessellate.core import deps
     from tessellate.repo import study as repo
 

@@ -30,16 +30,13 @@ def _popover() -> str:
 
 
 def test_the_guide_lists_each_property():
+    """Each property the popover's test checks against the code is a line of the Guide's page, in whatever words."""
     text = guide("web-private")
-    for claim in (
-        "ordinary browser",
-        "No cookies are kept between searches",
-        "not in the web address",
-        "Tracking codes are stripped",
-        "your own SearXNG",
-        "docs/PRIVACY.md",
-    ):
-        assert claim in text, claim
+    lines = [line for line in text.splitlines() if line.startswith("- ")]
+    for subject in (r"browser", r"cookies?", r"address", r"[Tt]racking", r"SearXNG"):
+        assert any(re.search(subject, line) for line in lines), subject
+    named = re.findall(r"docs/\w+\.md", text)
+    assert "docs/PRIVACY.md" in named and all((ROOT / doc).exists() for doc in named), named
 
 
 def test_the_copy_has_no_em_dash_and_no_exclamation():

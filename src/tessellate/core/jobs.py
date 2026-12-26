@@ -56,6 +56,7 @@ import itertools
 import logging
 import os
 import queue
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -139,14 +140,14 @@ KIND_LANES: dict[str, str] = {
     "tidy-link-reasons": "batch",
     #: The dates in notes saved before `timewords` read written-out ones (`entry/redate.py`).
     "redate": "batch",
-    "names": "batch",  # notes already written, matched to an other name just given (`entry/name_matching.py`)
+    "names": "batch",  # notes already written, matched to a contact or an other name just given (`entry/name_matching.py`)
     #: The reminder notifier's loop (`core/reminder_notifier.py`).
     "reminder-notifier": "notify",
     #: Brief 9: a model download, and an autonomous pass (see the lanes).
     "pull": "download",
     "autonomous": "agent",
     #: A chosen folder of notes: a notebook-wide write, nothing a person
-    #: waits behind (`routes_settings_transfer._run_directory_import`).
+    #: waits behind (`entry/dir_import.run_directory_import`).
     "import": "batch",
 }
 
@@ -218,7 +219,7 @@ LABELS: dict[str, str] = {
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
-    "names": "Finding a person's other names",
+    "names": "Finding people in your notes",
     "clear-copies": "Clearing old copies of private text",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",
@@ -986,6 +987,15 @@ CANCELLABLE_KINDS = frozenset(CANCELLERS)
 #: part-way through a write finishes it) and a SearXNG service this app started.
 #: Each returns the kind it stopped, or "".
 AT_QUIT = ("tessellate.ai.autonomous:stop_for_quit", "tessellate.search.searxng_manager:stop_for_quit")
+#: The programs a run may have started. Each also stops itself at a normal exit,
+#: which Quit and Restart are not: they end the process at once, and the model
+#: engine (with the whole model in memory) or the grammar checker ran on alone.
+CHILDREN = (
+    "tessellate.ai.llama_server:stop",
+    "tessellate.ai.captions_process:stop",
+    "tessellate.core.languagetool:stop",
+    "tessellate.core.parse_guard:stop_all",
+)
 
 
 def _resolve(path: str) -> Callable[..., object]:
@@ -1019,6 +1029,13 @@ def stop_all() -> list[str]:
             if kind := _resolve(path)():
                 stopped.append(kind)
         except Exception as exc:  # noqa: BLE001  # one stuck stopper must not keep the others running
+            logger.warning("couldn't stop %s at quit: %s", path, exc)
+    for path in CHILDREN:
+        if path.partition(":")[0] not in sys.modules:
+            continue  # never used in this run, so it has no process
+        try:
+            _resolve(path)()
+        except Exception as exc:  # noqa: BLE001  # as above
             logger.warning("couldn't stop %s at quit: %s", path, exc)
     if stopped:
         logger.info("stopped background work at shutdown: %s", ", ".join(sorted(set(stopped))))
@@ -1080,6 +1097,10 @@ def forget(durable_id: int) -> bool:
     return current.forget(durable_id) if current is not None else False
 
 
+#: Durable kinds nobody pressed anything for.
+_OWN_KINDS = frozenset({"autonomous", "pass"})
+
+
 def resume(db=None) -> dict:  # noqa: ANN001
     """At launch: prune old endings, then queue again what the last run
     left (`jobstore.resume`). Never raises."""
@@ -1087,7 +1108,13 @@ def resume(db=None) -> dict:  # noqa: ANN001
     database = jobstore.peek_db(db)
 
     def again(kind, func, args, kwargs, name, dedupe_key, durable_id):  # noqa: ANN001, ANN202
-        return resubmit(kind, func, args, kwargs, name, dedupe_key, durable_id, database)
+        job = (kind, func, args, kwargs, name, dedupe_key, durable_id, database)
+        #: The app's own passes sit out the sign-in's quiet window; what a
+        #: person queued (a reading, a filing, a pull) goes at once (L-general-6457).
+        wait = model_gate.quiet_in() if kind in _OWN_KINDS else 0.0
+        if wait:
+            return timer(wait, resubmit, *job)
+        return resubmit(*job)
 
     return jobstore.resume(db=database, enqueue=again)
 

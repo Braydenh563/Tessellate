@@ -188,8 +188,7 @@
   //: learn to ignore, and a number that silently compacted the chat when
   //: pressed was the other mistake (the owner, 2026-10-10). chat.js loads this
   //: file when the pill first shows, so the popover is wired before it can be
-  //: pressed. Its stylesheet is fetched from here rather than listed in
-  //: `LAZY_MODULES`: app.js is at its own gzip cap (APP_JS_CAP).
+  //: pressed. Its stylesheet is fetched from here.
   onSurface("chat", () => {
     wireHelpPopover($("chat-context"), $("chat-context-pop"));
     $("chat-context-compact").addEventListener("click", () => {

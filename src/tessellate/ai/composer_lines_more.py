@@ -18,7 +18,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("Welcome. No notes yet, so start anywhere. A line is enough.", "w", ""), ("This notebook is new, so there is plenty of room.", "w", ""),
         ("Empty. Add a note.", "t", ""), ("Nothing yet. Write one line.", "t", ""),
         ("No notes. Start now.", "t", ""),
-        ("Welcome. The notebook holds no entries; the first will begin its record.", "f", ""), ("Welcome. Please add a first note whenever you are ready.", "f", ""),
+        ("Welcome. The notebook holds no entries; the first will begin its record.", "f", ""), ("Welcome. Add a first note whenever you are ready.", "f", ""),
         ("Welcome. A notebook with no notes yet, and every page ahead of us.", "p", ""), ("Fresh binding, blank pages. Write the first line.", "p", ""),
     ),
     #: No verb here takes the count as its subject: "There are 1 reminder due today" (audit 1222).
@@ -80,7 +80,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
     "social_sorry": (
         ("No harm done. What would you like next?", "w", ""), ("It is all right. Shall we carry on?", "w", ""),
         ("Fine. Go on.", "t", ""), ("No problem.", "t", ""),
-        ("Please do not mention it. How may I help?", "f", ""),
+        ("Do not mention it. How may I help?", "f", ""),
         ("Nothing to forgive. Where to next?", "p", ""),
     ),
     "social_laugh": (
@@ -98,7 +98,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
     "social_confused": (
         ("Sorry, let me say that another way.", "w", ""), ("That may have been unclear, so ask me again and I will try.", "w", ""),
         ("Unclear, sorry. Again?", "t", ""), ("My miss. Try me again.", "t", ""),
-        ("My apologies. Please rephrase and I will try again.", "f", ""), ("I regret the confusion. Shall I try once more?", "f", ""),
+        ("My apologies. Rephrase and I will try again.", "f", ""), ("I regret the confusion. Shall I try once more?", "f", ""),
         ("Well, that came out muddled. One more go?", "p", ""), ("My wires crossed there. Ask again?", "p", ""),
     ),
     "social_ack": (
@@ -142,7 +142,7 @@ MORE: dict[str, tuple[tuple[str, str, str], ...]] = {
         ("I could not make a date of “{said}”. Try “Friday at 3pm”.", "w", ""), ("“{said}” is not a date I can read. A day and a time will do.", "w", ""),
         ("I did not catch a date in “{said}”. Try “tomorrow at 9”.", "w", ""), ("Could you give me a day and a time instead of “{said}”?", "w", ""),
         ("Not a date: “{said}”. Try “Friday 3pm”.", "t", ""), ("No date in “{said}”.", "t", ""), ("“{said}”: no date read.", "t", ""),
-        ("I could not interpret “{said}” as a date. Please give a day and a time.", "f", ""), ("“{said}” is not a date I can read. “Friday at 3pm” is.", "f", ""),
+        ("I could not interpret “{said}” as a date. Give a day and a time.", "f", ""), ("“{said}” is not a date I can read. “Friday at 3pm” is.", "f", ""),
         ("“{said}” sounds lovely but is not a date. Try “Friday at 3pm”.", "p", ""), ("No calendar knows “{said}”. Try a day and a time.", "p", ""), ("I cannot pin a date on “{said}”. Give me a day and a time.", "p", ""),
     ),
     "act_none": (

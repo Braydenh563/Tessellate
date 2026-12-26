@@ -6,7 +6,9 @@ Why: `f.slice(4)` turned "/vendor/d3.v7.min.js" into "dor/d3.v7.min.js", /bundle
 boards bundle never loaded (a board could not open, so every open retried). Measured: a board
 open and back, 9 cycles, 237 listeners flat after the fix."""
 
+import json
 import re
+import subprocess
 
 from tests._app_js import app_js_text
 
@@ -17,10 +19,21 @@ def _runs_source():
     return js[start : js.index("\n}\n", js.index("function lazyFiles(", start)) + 3]  # lazy-entries.js now (boot gzip cap), not before ensureModule in app.js
 
 
+def _runs_of(files):
+    js = app_js_text()
+    start = js.index("function lazyBundleRuns(")
+    src = js[start : js.index("\n}\n", start) + 3]
+    script = (
+        "const lazyFileLoads = new Map(); const lazyAssetStamp = (f) => 'x';\n" + src +
+        f"\nconsole.log(JSON.stringify(lazyBundleRuns({json.dumps(files)}).map((r) => r.js)));"
+    )
+    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
 def test_only_js_files_join_a_bundle_and_a_vendor_file_ends_the_run():
-    src = _runs_source()
-    assert 'f.startsWith("/js/")' in src
-    assert "else if (cur.length)" in src  # any other file closes the run, so d3 still runs before what needs it
+    before, after = [f"/js/a{i}.js" for i in range(4)], [f"/js/b{i}.js" for i in range(5)]
+    assert _runs_of([*before, "/vendor/d3.v7.min.js", *after]) == [before, after]  # d3 still runs before what needs it
+    assert _runs_of([*before, "/css/graph-lazy.css", *after]) == [before, after]
 
 
 def test_lazy_files_creates_each_bundle_script_where_its_first_file_sits():
@@ -31,16 +44,5 @@ def test_lazy_files_creates_each_bundle_script_where_its_first_file_sits():
 
 def test_a_run_is_cut_at_eight_files_so_no_bundle_evaluates_as_one_long_task():
     """L-world-class-2073: 26 character files in one /bundle.js evaluated in one 43 to 65 ms task at 4x CPU."""
-    import json
-    import subprocess
-
-    js = app_js_text()
-    start = js.index("function lazyBundleRuns(")
-    src = js[start : js.index("\n}\n", js.index("function lazyBundleRuns(", start)) + 3]
-    script = (
-        "const lazyFileLoads = new Map(); const lazyAssetStamp = (f) => 'x';\n" + src +
-        "\nconst files = Array.from({length: 26}, (_, i) => `/js/a${i}.js`);\n"
-        "console.log(JSON.stringify(lazyBundleRuns(files).map((r) => r.js.length)));"
-    )
-    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout
-    assert json.loads(out) == [8, 8, 8]  # the tail of two is under four files and loads one by one
+    runs = _runs_of([f"/js/a{i}.js" for i in range(26)])
+    assert [len(run) for run in runs] == [8, 8, 8]  # the tail of two is under four files and loads one by one

@@ -230,12 +230,12 @@ def test_the_open_tab_answers_only_what_points_at_it():
 
 
 def test_a_request_for_the_persons_own_list_is_not_a_help_topic():
-    """A18: "what are my tasks" matched Mind map controls; the list is Chat's, the Guide says so honestly."""
-    from tessellate.ai import help_chat
+    """A18: "what are my tasks" matched Mind map controls; the list is the notebook's (read there by the Guide's own box since L-general-3110)."""
+    from tessellate.ai import guide_lead, help_chat
 
     for question in ("what are my tasks", "show my tasks", "what tasks do I have", "what's on my to do list", "what are my reminders", "list my tasks"):
         assert not help_chat.topics_for(question, "mindmap"), question
-        assert help_chat.offline_answer(question, "mindmap", "Mind map")["content"].startswith("That is one for your notebook"), question
+        assert guide_lead.asks_notes(question), question
     for question in ("how do I see my tasks", "how do I set a reminder", "what are reminders"):
         assert help_chat.topics_for(question, "mindmap"), question
 

@@ -2,7 +2,7 @@
 topics but maybe I can interface with them more directly?"; "topics?" had me
 stumped and "can I search the different topics I have?" got the graph's help).
 
-The topics are the graph's own (`routes_graph.topics_now`: the found topics
+The topics are the graph's own (`graph_topics.topics_now`: the found topics
 with the person's renames, merges and removals laid over), the one source the
 legend, the note cards' chips and this reader share. Five asks, each a list of
 links: every topic, largest first ("topics?", "what topics do I have"); how
@@ -152,7 +152,7 @@ def _search(topics: list[dict], titles: dict[int, str], query: str) -> str:
 
 def answer(question: str, topics: list[dict], titles: dict[int, str]) -> str | None:
     """The answer to a topics read, or None when the words are not one (a how-to included).
-    `topics` is `routes_graph.topics_now`'s, largest first; `titles` is each readable note's title by id."""
+    `topics` is `graph_topics.topics_now`'s, largest first; `titles` is each readable note's title by id."""
     text = _clean(question)
     if not asks(text):
         return None

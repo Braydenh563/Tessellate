@@ -194,7 +194,8 @@ drawSidebar.filterRow = (ul, label, count, current, title, run) => {
   return li;
 };
 //: Notes that could not be read are not none (L-general-4810): no number, while the list beside it offers Try again.
-drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count);
+//: No figure for zero (DESIGN.md, "Numbers"): an empty row says so by being bare.
+drawSidebar.counted = (count) => (loadEntries.failed && !allEntries.length ? "" : count || "");
 drawSidebar.toggleFilter = (drafts) => () => {
   clearSidebarQuery(false);
   if (drafts) draftsOnly = !draftsOnly;

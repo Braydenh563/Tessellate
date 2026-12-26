@@ -73,3 +73,22 @@ if (window.BroadcastChannel) {
     noteChanges.busy ? (noteChanges.again = true) : followNoteChanges();
   };
 }
+
+//: **Left open overnight**, "today" and "tomorrow" move: the tab on screen that says them is drawn again the
+//: first minute of a new day, or when the window comes back. Not under a hand that is typing.
+(() => {
+  const dayShown = { day: new Date().toDateString(), tabs: ["dashboard", "library", "reminders", "timeline"] };
+  function followDayChange() {
+    const day = new Date().toDateString();
+    const at = document.activeElement;
+    //: Text entry only: a ticked box or a pressed button keeps the focus, and the day would wait on it for ever.
+    const typing = at?.isContentEditable || at?.tagName === "TEXTAREA"
+      || (at?.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"].includes(at.type));
+    if (day === dayShown.day || document.hidden || !authToken() || typing) return;
+    dayShown.day = day;
+    clearApiCache();
+    if (dayShown.tabs.includes(document.body.dataset.tab || "dashboard")) refreshActiveTab();
+  }
+  setInterval(followDayChange, 60_000);
+  document.addEventListener("visibilitychange", followDayChange);
+})();

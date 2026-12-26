@@ -391,7 +391,7 @@
                     : packagesBulk("uninstall", removable, bundle.id),
               },
             ],
-            `More for the ${bundle.label} bundle`)
+            `More for ${bundle.label}`)
         );
         head.appendChild(actions);
         li.appendChild(head);
@@ -399,13 +399,17 @@
         const about = document.createElement("p");
         about.className = "muted extras-enables";
         about.textContent = bundle.about;
-        const meta = document.createElement("p");
-        meta.className = "muted extras-meta";
-        //: The names people read, and only a few: the languages bundle listed forty raw model ids.
-        const names = members.map((extra) => extra.label || extra.id);
-        meta.textContent = names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
         const more = packagesMore();
-        more.append(about, meta);
+        more.append(about);
+        //: The names people read, and only a few: the languages bundle listed forty raw model ids. One package
+        //: needs no list: the bundle is that package.
+        const names = members.map((extra) => extra.label || extra.id);
+        if (names.length > 1) {
+          const meta = document.createElement("p");
+          meta.className = "muted small";
+          meta.textContent = names.length > 4 ? `${names.slice(0, 3).join(", ")} and ${names.length - 3} more` : names.join(", ");
+          more.append(meta);
+        }
         li.append(more);
         //: No Install above when every missing package cannot be installed in one click: say so (W24).
         //: The package's own reason, as a line of the card and not in the head's action column: there a long reason
@@ -505,7 +509,7 @@
     //: (`.extras-name`) so the name wraps beside its tick rather than under it
     //: (measured at 390 without it: the tick alone on a line, the name below).
     const name = document.createElement("strong");
-    name.textContent = extra.label;
+    appName.put(name, extra.says);
     const named = document.createElement("span");
     named.className = "extras-name";
     const pick = packagesPick(extra);
@@ -660,7 +664,7 @@
   }
 
   async function packagesFetchMissing() {
-    const text = "Download the missing search files?\n\n67 MB, from huggingface.co. It needs the internet.";
+    const text = `Download the missing search files?\n\n${prefs.limits.search_model_size}, from huggingface.co. It needs the internet.`;
     if (await confirmDialog(text, { confirmLabel: "Download" })) await packagesPost("/embedding-models/bge-small/download");
   }
 
@@ -813,5 +817,8 @@
   $("packages-embed-link")?.addEventListener("click", () => openSettingsModal("searchindex"));
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
+  //: The rest of a row says a package by name too: read again from the server, which names it as this browser asks.
+  document.addEventListener("names-changed", () => { if ($("extras-list")?.firstElementChild) renderExtras(); });
+
   Object.assign(window, { renderExtras });
 })();

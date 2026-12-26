@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.core import passwords
 from tessellate.api import routes_auth
 from tessellate.core import deps
 from tessellate.core.database import User
@@ -68,6 +69,6 @@ def test_change_password_holds_the_same_floor(client):
 def test_an_older_short_password_still_opens_the_notebook(client):
     """Set before the floor existed: it must keep working, never lock anyone out."""
     with deps.get_db().session() as s:
-        s.add(User(username="owner", password_hash=routes_auth._hash_password("4417")))
+        s.add(User(username="owner", password_hash=passwords.hash_password("4417")))
         s.commit()
     assert client.post("/auth/unlock", json={"password": "4417"}).status_code == 200

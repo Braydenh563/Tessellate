@@ -13,7 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from tests._app_js import frontend_text
+from tests._app_js import frontend_text, md_lists_js
 
 ROOT = Path(__file__).resolve().parent.parent
 JS = ROOT / "frontend" / "js"
@@ -68,7 +68,7 @@ HOLDS = (
 
 
 def test_a_mark_says_what_differs_and_a_plain_note_has_none():
-    script = HOLDS + _lift(CONTENTS, "contentsNoteMark.holds = ", "\n};\n") + """
+    script = md_lists_js() + HOLDS + _lift(CONTENTS, "contentsNoteMark.holds = ", "\n};\n") + """
 const say = (content, extra = {}) => { const h = contentsNoteMark.holds({ content, ...extra }); return [h.glyph || "", h.fact || ""]; };
 console.log(JSON.stringify([
   say("Bread needs flour"),

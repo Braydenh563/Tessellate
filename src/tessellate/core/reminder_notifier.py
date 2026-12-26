@@ -194,19 +194,38 @@ def pick_backend(platform: str = sys.platform, which=shutil.which) -> str | None
     return None
 
 
+#: Windows PowerShell's own Register-ObjectEvent refuses a Windows Runtime event ("cannot subscribe to Windows RT events"),
+#: and ended the script before the notification was shown; its script blocks cannot run on the thread the event comes on.
+#: So a compiled method hears both events and queues what they say. No double quote in it: it goes through a command line.
+_TOAST_EARS = (
+    "public static class MmEars {"
+    " public static System.Collections.Concurrent.BlockingCollection<object> Heard = new System.Collections.Concurrent.BlockingCollection<object>();"
+    " public static void Hear(object sender, object said) { Heard.Add(said); }"
+    " public static void Listen(object toast, System.Type kind, string ear, string[] adders) { foreach (string name in adders) {"
+    " System.Reflection.MethodInfo add = kind.GetMethod(name);"
+    " add.Invoke(toast, new object[] { System.Delegate.CreateDelegate(add.GetParameters()[0].ParameterType, typeof(MmEars).GetMethod(ear)) }); } } }"
+)
+
 _TOAST_SCRIPT = (
     "$ErrorActionPreference = 'Stop';"
     "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;"
     "[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null;"
     "$xml = New-Object Windows.Data.Xml.Dom.XmlDocument; $xml.LoadXml($env:MM_TOAST_XML);"
-    "$toast = New-Object Windows.UI.Notifications.ToastNotification $xml;"
-    "Register-ObjectEvent -InputObject $toast -EventName Activated -SourceIdentifier mmAct | Out-Null;"
-    "Register-ObjectEvent -InputObject $toast -EventName Dismissed -SourceIdentifier mmGone | Out-Null;"
+    "$toast = New-Object Windows.UI.Notifications.ToastNotification $xml; $deaf = '';"
+    f"try {{ Add-Type -TypeDefinition '{_TOAST_EARS}';"
+    " [MmEars]::Listen($toast, [Windows.UI.Notifications.ToastNotification], 'Hear', [string[]]('add_Activated', 'add_Dismissed')) }"
+    " catch { $deaf = [string]$_ };"
     "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($env:MM_TOAST_APP).Show($toast);"
-    "$e = Wait-Event -Timeout " + str(ACTION_WAIT_S) + ";"
-    "if ($e -and $e.SourceIdentifier -eq 'mmAct') {"
-    " try { [Console]::Out.WriteLine(([Windows.UI.Notifications.ToastActivatedEventArgs]$e.SourceEventArgs).Arguments) }"
-    " catch { [Console]::Out.WriteLine('open') } }"
+    "if ($deaf) { [Console]::Error.WriteLine('its buttons do not answer: ' + $deaf); exit 3 };"
+    # A banner that fades is "dismissed" for the reason TimedOut and stays in the notification centre with its
+    # buttons: still listened for. Closed by hand, it is over.
+    "$until = (Get-Date).AddSeconds(" + str(ACTION_WAIT_S) + ");"
+    "while (($left = [int]($until - (Get-Date)).TotalSeconds) -gt 0) {"
+    " $said = $null; if (-not [MmEars]::Heard.TryTake([ref]$said, $left * 1000)) { break };"
+    " if ($said -is [Windows.UI.Notifications.ToastDismissedEventArgs, Windows.UI.Notifications, ContentType = WindowsRuntime]) {"
+    " if ([string]$said.Reason -in 'UserCanceled', 'ApplicationHidden') { break }; continue };"
+    " try { [Console]::Out.WriteLine(([Windows.UI.Notifications.ToastActivatedEventArgs, Windows.UI.Notifications, ContentType = WindowsRuntime]$said).Arguments) }"
+    " catch { [Console]::Out.WriteLine('open') }; break }"
 )
 
 
@@ -314,19 +333,29 @@ def _entry_titles(session, reminders) -> dict[int, str]:  # noqa: ANN001
     return {e.id: e.title for e in session.scalars(select(Entry).where(Entry.id.in_(ids))) if e.title}
 
 
+#: Who is signed in is the sign-in routes' to know: `api/routes_auth` registers its answer at import, the
+#: same hook as `passes.register_housekeeping`, so `core` imports nothing from `api`.
+_hooks: dict[str, Callable] = {}
+
+
+def register_notebook_open(answer: Callable) -> None:
+    """`answer(session, config)`: may a reminder's words go on screen without a request?"""
+    _hooks["notebook_open"] = answer
+
+
 def _notebook_open(session) -> bool:  # noqa: ANN001
-    """Signed in (or no password yet): a locked notebook shows no reminder text."""
-    from tessellate.api import routes_auth
+    """Signed in (or no password yet): a locked notebook shows no reminder text. Nobody to ask, no text."""
     from tessellate.core import deps
 
-    return routes_auth.notebook_open(session, deps.get_config())
+    answer = _hooks.get("notebook_open")
+    return answer is not None and answer(session, deps.get_config())
 
 
 def apply_action(reminder_id: int, action: str) -> None:
-    """Done or Snooze from a notification, through the routes' own code, so a
+    """Done or Snooze from a notification, through the app's own acts (`entry/reminders`), so a
     repeating reminder rolls on exactly as the app's Done does."""
-    from tessellate.api import routes_reminders as rr
     from tessellate.core import deps
+    from tessellate.entry import reminders
 
     db = deps.peek_db()
     if db is None:
@@ -334,14 +363,10 @@ def apply_action(reminder_id: int, action: str) -> None:
     session = db.session()
     try:
         if action == "done":
-            # `expected_due_at` is a Query default, truthy when the route is called as a
-            # function; None says no occurrence was named (b9f90aa made it a 409 otherwise).
-            rr.complete_reminder(
-                reminder_id, tz_offset_minutes=local_offset_minutes(), expected_due_at=None, session=session
-            )
+            reminders.complete(session, reminders.writable(session, reminder_id), local_offset_minutes())
         elif action == "snooze":
             when = _utcnow() + ring_times.snooze()
-            rr.update_reminder(reminder_id, rr.ReminderUpdate(due_at=when, done=False), tz_offset_minutes=0, session=session)
+            reminders.update(session, reminder_id, reminders.ReminderUpdate(due_at=when, done=False))
     finally:
         session.close()
 
@@ -390,8 +415,8 @@ class ReminderNotifier:
         """One look: announce what is due, return how long to sleep."""
         now = now or _utcnow().replace(tzinfo=None)
         session = self.session_source()
-        if session is None:
-            return MAX_SLEEP_S
+        if session is None:  # the app is still starting
+            return 1.0
         try:
             if not self.notebook_open(session):
                 return MAX_SLEEP_S
@@ -461,7 +486,7 @@ class ReminderNotifier:
     def _listen(self, argv: list[str], extra: dict[str, str], reminder_id: int | None) -> None:
         try:
             proc = subprocess.Popen(  # noqa: S603  # argv is built by build_command, never from a shell string
-                argv, env={**os.environ, **extra}, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                argv, env={**os.environ, **extra}, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, creationflags=NO_WINDOW,
             )
         except (OSError, subprocess.SubprocessError) as exc:
@@ -477,16 +502,16 @@ class ReminderNotifier:
             if proc.poll() is None and time.monotonic() < give_up:
                 waiting.append((proc, give_up, reminder_id))
                 continue
-            if proc.poll() is None:
+            gave_up = proc.poll() is None
+            if gave_up:
                 proc.kill()
             try:
-                answer = (proc.stdout.read() if proc.stdout else "").strip().splitlines()
-            except (OSError, ValueError):
-                answer = []
-            finally:
-                if proc.stdout:
-                    proc.stdout.close()
-                proc.wait()
+                out, wrong = proc.communicate(timeout=5)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                out, wrong = "", ""
+            if proc.returncode and not gave_up:  # it showed nothing, and nobody would know
+                logger.warning("the reminder notification went wrong: %s", " ".join((wrong or "").split())[:300] or f"exit {proc.returncode}")
+            answer = (out or "").strip().splitlines()
             self.answer(answer[-1] if answer else "", reminder_id)
         self.listening = waiting
 

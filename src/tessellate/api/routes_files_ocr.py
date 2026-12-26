@@ -236,7 +236,7 @@ def _pdf_regions_for(
             message=f"Page {index + 1} could not be rendered.",
         )
     with tempfile.TemporaryDirectory() as tmp:
-        page_path = Path(tmp) / f"page-{index}.png"
+        page_path = Path(tmp) / "page.png"
         page_path.write_bytes(png)
         #: Stored text belongs to the *document*, not to this page. Offering
         #: the whole file's reading as page 7's fallback would be the app
@@ -715,6 +715,19 @@ def _reader_model(reader: str, installed: list[dict] | None = None) -> str:
     return manager.resolve_ocr_model(ollama, installed) or ""
 
 
+def _page_png(path: Path, index: int) -> tuple:
+    """The page count, the page asked for clamped to it, and its picture; in the
+    picture's place, the answer that says why there is none."""
+    count = pdfpages.page_count(path)
+    if count <= 0:
+        return count, index, OcrPageReadOut(page=index, message="That PDF could not be opened.")
+    index = max(0, min(index, count - 1))
+    png = pdfpages.render_page(path, index)
+    if not png:
+        return count, index, OcrPageReadOut(page=index, message=f"Page {index + 1} could not be rendered.")
+    return count, index, png
+
+
 def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPageReadOut:
     if not pdfpages.available():
         return OcrPageReadOut(
@@ -733,15 +746,11 @@ def _vision_read_page(path: Path, index: int, reader: str = "vision") -> OcrPage
             detail="No installed model can read images. Install or "
             "pick one in Settings, Models.",
         )
-    count = pdfpages.page_count(path)
-    if count <= 0:
-        return OcrPageReadOut(page=index, message="That PDF could not be opened.")
-    index = max(0, min(index, count - 1))
-    png = pdfpages.render_page(path, index)
-    if not png:
-        return OcrPageReadOut(page=index, message=f"Page {index + 1} could not be rendered.")
+    _, index, png = _page_png(path, index)
+    if isinstance(png, OcrPageReadOut):
+        return png
     with tempfile.TemporaryDirectory(prefix="mm-pageocr-") as scratch:
-        page_path = Path(scratch) / f"page-{index}.png"
+        page_path = Path(scratch) / "page.png"
         page_path.write_bytes(png)
         text = vision_ocr.vision_ocr_text(page_path, model, deps.get_ollama()) or ""
     return OcrPageReadOut(
@@ -1196,20 +1205,16 @@ def _describe_page(
             detail="No installed model can read images. Install or "
             "pick one in Settings, Models.",
         )
-    count = pdfpages.page_count(path)
-    if count <= 0:
-        return OcrPageReadOut(page=index, message="That PDF could not be opened.")
-    index = max(0, min(index, count - 1))
-    png = pdfpages.render_page(path, index)
-    if not png:
-        return OcrPageReadOut(page=index, message=f"Page {index + 1} could not be rendered.")
+    count, index, png = _page_png(path, index)
+    if isinstance(png, OcrPageReadOut):
+        return png
     #: Registered in the same running-reads list a page read uses, so a
     #: describe shows up in Settings, Background tasks like everything else, 
     #: "make sure eveyrhting appears in the bg processes in settings."
     token = vision_ocr.register_page_read(f"Describing page {index + 1} of {path.name}", model=model)
     try:
         with tempfile.TemporaryDirectory(prefix="mm-pagecap-") as scratch:
-            page_path = Path(scratch) / f"page-{index}.png"
+            page_path = Path(scratch) / "page.png"
             page_path.write_bytes(png)
             caption = captioning.page_caption_text(
                 page_path, index, count, model, deps.get_ollama()
@@ -1244,15 +1249,11 @@ def _tesseract_read_page(path: Path, index: int, choice: str = "") -> OcrPageRea
     reason = ocr.unavailable_reason(choice)
     if reason:
         raise HTTPException(status_code=409, detail=reason)
-    count = pdfpages.page_count(path)
-    if count <= 0:
-        return OcrPageReadOut(page=index, message="That PDF could not be opened.")
-    index = max(0, min(index, count - 1))
-    png = pdfpages.render_page(path, index)
-    if not png:
-        return OcrPageReadOut(page=index, message=f"Page {index + 1} could not be rendered.")
+    _, index, png = _page_png(path, index)
+    if isinstance(png, OcrPageReadOut):
+        return png
     with tempfile.TemporaryDirectory(prefix="mm-pagetess-") as scratch:
-        page_path = Path(scratch) / f"page-{index}.png"
+        page_path = Path(scratch) / "page.png"
         page_path.write_bytes(png)
         text = rf._local_text(page_path, choice)
     if text is None:

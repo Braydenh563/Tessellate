@@ -1,6 +1,6 @@
 """The hashes of a page's inline scripts, for the Content-Security-Policy (`core/security.py` builds the policy).
 
-Moved out of `security.py` whole (L624, a pure move); `security.inline_script_hashes` is still the name callers use.
+`security.inline_script_hashes` is still the name callers use.
 """
 
 from __future__ import annotations

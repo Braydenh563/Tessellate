@@ -115,7 +115,7 @@
         //: server (`currentDoc` is replaced by every save's answer), so a
         //: save over text another window has since saved is refused with 409
         //: rather than overwriting it (WORLD_CLASS_PLAN 22.1 item 5).
-        body: JSON.stringify({ title, content, file_type: currentDoc.file_type || "md", base_hash: currentDoc.content_hash, base_threads_hash: currentDoc.threads_hash, threads: renderDocComments.threads() }),
+        body: JSON.stringify({ title, content, file_type: currentDoc.file_type || "md", base_hash: currentDoc.content_hash, base_threads_hash: currentDoc.threads_hash, threads: renderDocComments.threads(), revision_source: currentDoc.kept_mine }),
       });
       //: A name another document already has is said once per document and name, on the
       //: first save under it (a new document's first autosave, or a rename), and left as
@@ -242,7 +242,7 @@
     }
     if (!currentDoc || currentDoc.id !== current.id) return;
     if (answer === "mine") {
-      currentDoc = { ...currentDoc, content_hash: current.content_hash, threads_hash: current.threads_hash };
+      currentDoc = { ...currentDoc, content_hash: current.content_hash, threads_hash: current.threads_hash, kept_mine: "conflict" }; //: their text goes to History
       //: Directly, not through saveDocument, when this runs inside the save in
       //: flight; from the banner there is none, so the queue is the way in.
       if (fromSave) await docSaveOnce(silent);
@@ -329,7 +329,11 @@
   $("doc-title").addEventListener("focus", () => { titleAtFocus = currentDoc?.title || ""; });
   $("doc-title").addEventListener("change", async () => {
     const [id, old] = [currentDoc?.id, titleAtFocus.trim()];
-    titleAtFocus = $("doc-title").value;
+    //: "# Trip plan" typed as a heading is the name "Trip plan".
+    const field = $("doc-title");
+    const bare = field.value.replace(/^\s*#{1,6}\s+/, "");
+    if (bare !== field.value) { field.value = bare; markDocDirty(); }
+    titleAtFocus = field.value;
     //: A name ending in a known extension sets the type, with Undo: "app.js" stayed Python and downloaded as app.js.py (L-general-4663).
     const ext = /\.([a-z0-9]+)$/i.exec(titleAtFocus.trim())?.[1].toLowerCase();
     if (id && ext && ext !== "md" && docFileTypes.some((type) => type.ext === ext)) await docTypeState.choose(ext);
