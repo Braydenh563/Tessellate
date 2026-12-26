@@ -68,6 +68,7 @@ SOURCES: tuple[Source, ...] = (
     Source("entry/reminder_events.py", keywords=("detail",)),
     Source("entry/sample_notebook.py", keywords=("detail",)),
     Source("core/bundled_updates.py", consts=("UNREADABLE",)),
+    Source("core/update_verify.py", consts=("UNCHECKABLE", "MISMATCH", "UNSIGNED", "UNNAMED", "WRONG_VERSION", "WRONG_FILE", "NOT_NEWER", "CANNOT_OPEN")),
     Source("ai/edit_lock.py", consts=("SAID",)),
     Source("ai/currency_update.py", consts=("SENTENCES",), returns=("locked",)),
     Source("ai/recognise_reminders.py", returns=("_what_to_ask", "second_question"), consts=("_TWO_DAYS", "_TWO_TIMES")),
@@ -324,6 +325,7 @@ def test_the_collector_finds_what_it_is_pointed_at():
 #: Each computed `detail=` in the API, and where its text is written. A row
 #: here is a promise that the source is in `SOURCES` above (or is fixed text).
 REVIEWED_COMPUTED: dict[tuple[str, str], str] = {
+    ("routes_update.py", "reason"): "update_verify.NOT_NEWER or CANNOT_OPEN, checked in SOURCES",
     ("chat_request.py", "{'detail': edit_lock.SAID[body.name], 'code': edit_lock.STALE}"): "fixed sentences keyed by tool, ai/edit_lock.py (in SOURCES)",
     ("routes_reminders.py", "UNREAD_TIME"): "a constant in routes_reminders.py, one fixed sentence (in SOURCES)",
     ("routes_reminders.py", "parsed['ask']"): "the question a sentence's times leave open, ai/recognise_reminders.py (in SOURCES)",

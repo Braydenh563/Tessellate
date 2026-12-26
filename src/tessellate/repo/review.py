@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry, ReviewCard
@@ -21,12 +21,23 @@ def add(session: Session, entry_id: int, key: str, now: datetime) -> ReviewCard:
     return card
 
 
+def _seen():  # noqa: ANN202
+    """A card of a note still visible: not binned, not private."""
+    return and_(Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+
+
+def days(session: Session) -> list[tuple[int, int, datetime]]:
+    """Every card as (its id, its note, when it is due), the soonest first: what the Statistics page counts."""
+    query = select(ReviewCard.id, ReviewCard.entry_id, ReviewCard.due).join(Entry, Entry.id == ReviewCard.entry_id).where(_seen())
+    return [tuple(row) for row in session.execute(query.order_by(ReviewCard.due, ReviewCard.id))]
+
+
 def due(session: Session, now: datetime, limit: int) -> list[ReviewCard]:
-    """Due cards of notes still visible (not binned, not private), most overdue first."""
+    """Due cards of notes still visible, most overdue first."""
     query = (
         select(ReviewCard)
         .join(Entry, Entry.id == ReviewCard.entry_id)
-        .where(ReviewCard.due <= now, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
+        .where(ReviewCard.due <= now, _seen())
         .order_by(ReviewCard.due, ReviewCard.id)
         .limit(limit)
     )
@@ -35,9 +46,7 @@ def due(session: Session, now: datetime, limit: int) -> list[ReviewCard]:
 
 def counts(session: Session, now: datetime) -> tuple[int, int]:
     """`(due now, all)` over notes still visible."""
-    base = select(func.count(ReviewCard.id)).join(Entry, Entry.id == ReviewCard.entry_id).where(
-        Entry.is_deleted == False, Entry.is_private == False  # noqa: E712
-    )
+    base = select(func.count(ReviewCard.id)).join(Entry, Entry.id == ReviewCard.entry_id).where(_seen())
     return session.scalar(base.where(ReviewCard.due <= now)) or 0, session.scalar(base) or 0
 
 

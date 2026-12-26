@@ -14,10 +14,13 @@
     //: row says what it is and opens the editor, which is where a document is
     //: read (TIMELINE_PLAN Phase 4).
     if (row.kind === "document") {
-      const line = document.createElement("p");
-      line.className = "timeline-row-body";
-      line.textContent = row.snippet || "This document is empty.";
-      detail.appendChild(line);
+      //: No snippet is not no words: a document that is only its title line says neither.
+      if (row.snippet || row.words === 0) {
+        const line = document.createElement("p");
+        line.className = "timeline-row-body";
+        line.textContent = row.snippet || "This document is empty.";
+        detail.appendChild(line);
+      }
       actions.appendChild(
         smallButton("ph:file-text Open this document", "Open it in the editor", () => {
           switchTab("documents");
@@ -80,8 +83,9 @@
       // A map has no prose to render. Its own chip says what it is and how big
       // it is, which is what the Library and the dashboard show for one too.
       detail.append(mapChip(row.board, { interactive: false }));
+      const map = row.board?.type === "map";
       actions.appendChild(
-        smallButton("ph:tree-structure Open this map", "Open this map on the whiteboard", () =>
+        smallButton(map ? "ph:tree-structure Open this map" : "ph:squares-four Open this board", `Open this ${map ? "map" : "board"} on the whiteboard`, () =>
           openWhiteboardBoard(row.board.id)
         )
       );

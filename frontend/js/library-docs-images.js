@@ -251,6 +251,7 @@ async function renderLibraryDocuments() {
     document.getElementById("library-docs-page-next").disabled = libraryDocsCurrentPage >= totalPages;
   }
 
+  rowActions.sameOnEvery(list, docs.map((doc) => relativeTime(doc.updated_at))); // `.doc-list-when`
   for (const doc of docs) list.appendChild(libraryDocsScroll.item(doc));
   if (scrolled) libraryDocsScroll.watch(list);
   syncLibraryDocsSelectbar();
@@ -525,6 +526,8 @@ const LIBRARY_MEDIA_COPY = {
 
 function setLibraryMediaKind(kind) {
   libraryMediaKind = kind === "files" ? "files" : "images";
+  //: Placeholders still up are the other kind's shape: the render draws its own.
+  clearSkeletons($("library-images-grid"));
   //: The view toggle only means something on Files, so it appears and
   //: disappears with the sub-tab, see `applyLibraryMediaView`.
   applyLibraryMediaView();

@@ -2903,7 +2903,7 @@
                   <i class="ph ph-question" aria-hidden="true"></i>
                 </button>
             <details class="settings-group settings-fold" data-fold-key="appearance-screensaver" id="screensaver-group"
-              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
+              data-synonyms="screen saver lock screen picture idle scene companion home lake aurora constellation galaxy brain deep water tiles dusk hills firefly meadow rain window koi pond pen strokes paper watercolour clock battery shuffle dim">
               <summary><div class="row help-head">
                 <h3 class="inline-h3">Screensaver</h3>
                 <span class="fold-help-slot" aria-hidden="true"></span>
@@ -3158,6 +3158,7 @@
                 <p>Choose what shows in the strip along the bottom.</p>
                 <ul>
                   <li><b>Always shown</b> Warnings, such as being offline. Click one to read it.</li>
+                  <li><b>The ... menu</b> What you use less waits there, and comes out while it has news.</li>
                 </ul>
               </div>
               <label class="setting-check">
@@ -3260,6 +3261,7 @@
               <button type="button" data-target='[data-fold-key="extras-bundles"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Bundles</button>
               <button type="button" data-target='[data-fold-key="extras-packages"]'><i class="ph ph-package pop-tab-glyph ph-lead" aria-hidden="true"></i>Each package</button>
               <button type="button" data-target='[data-fold-key="extras-dictation"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Dictation</button>
+              <button type="button" data-target='[data-fold-key="extras-run"]'><i class="ph ph-play pop-tab-glyph ph-lead" aria-hidden="true"></i>Running code</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="extras-bundles" open>
               <summary><h3 class="inline-h3">Bundles</h3></summary>
@@ -3344,6 +3346,10 @@
               <label for="voice-vocabulary" class="form-label form-label-spaced">Words to expect</label>
               <input type="text" id="voice-vocabulary" maxlength="200"
                 placeholder="Names, places and terms you say often, separated by commas">
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-run" open>
+              <summary><h3 class="inline-h3">Running code</h3></summary>
+              <ul id="run-types-list" class="muted"></ul>
             </details>
 
             <!-- Embedding models live in Search and index (INBOX 700): they

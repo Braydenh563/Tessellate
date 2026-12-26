@@ -58,7 +58,7 @@ onSurface("notes", () => {
       ),
     );
   }
-  document.addEventListener("filing-options", () => render());
+  document.addEventListener("filing-options", (event) => { event.drawn = render(); });
   //: Delegated: `$()` on a Settings id would build it at load.
   document.addEventListener("change", (e) => {
     if (e.target?.id === "pref-ask-when-unsure") render(e.target.checked);

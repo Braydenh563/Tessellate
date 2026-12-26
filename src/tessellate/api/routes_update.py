@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import logging
 import os
-import re
 import subprocess
 import sys
 import tempfile
@@ -47,6 +46,7 @@ from pydantic import BaseModel
 from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
 from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.core.update_verify import release_key
 
 router = APIRouter(prefix="/update", tags=["system"])
 logger = logging.getLogger("tessellate.update")
@@ -64,8 +64,6 @@ def _github(path: str, **params):  # noqa: ANN202
     asked = {"params": params} if params else {}
     with fetch_deadline.within(GITHUB_DEADLINE_SECONDS):
         return requests.get(f"{GITHUB_REPO_API}{path}", timeout=4, headers=GITHUB_HEADERS, **asked)
-ASSET_PREFIX = "Tessellate-Setup-"
-ASSET_SUFFIX = ".exe"
 
 #: The only hosts an installer may be downloaded from, and the reason is that
 #: this file downloads an executable and then runs it.
@@ -77,7 +75,7 @@ ASSET_SUFFIX = ".exe"
 #: whatever URL the release names": one asset row pointing somewhere else,
 #: through a compromised account or a redirect service, is an arbitrary
 #: executable downloaded and run silently, and nothing else in this path would
-#: notice (the download is checked for truncation, not for a signature).
+#: notice before `update_verify` reads the file.
 #:
 #: Both names are needed: the API hands back `github.com/...` release links,
 #: which redirect to `objects.githubusercontent.com` for the bytes (measured
@@ -103,16 +101,13 @@ def _download_url_is_allowed(url: str) -> bool:
         return False
     return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_DOWNLOAD_HOSTS
 
-#: Every tag this repo's own release workflow ever creates looks like this
-#: (`resolve-version` in release.yml: `v$VERSION`, VERSION always three dot-
-#: separated numbers). `POST /apply`'s `tag` query param is client-supplied
-#: and was being interpolated straight into a GitHub API URL, flagged by
-#: CodeQL as a partial SSRF (`py/partial-ssrf`): the host is fixed, but the
-#: *path* wasn't, so a crafted value could still steer the request to a
-#: different path than "a release tag" was ever meant to name. Validated
-#: against this pattern before it ever reaches a URL, rather than trusting
-#: it because the host happens to be hardcoded.
-_TAG_RE = re.compile(r"^v\d+\.\d+\.\d+$")
+#: `POST /apply`'s `tag` is client-supplied and was once put into a GitHub API
+#: URL (CodeQL py/partial-ssrf). It no longer reaches one, and only `v` and a
+#: version the updater can compare gets as far as the listing: `v0.9.0`, or a
+#: beta's `v0.9.0-beta.1`.
+def _is_release_tag(tag: object) -> bool:
+    return isinstance(tag, str) and tag.startswith("v") and update_verify.VERSION_RE.fullmatch(tag[1:]) is not None
+
 
 #: How long `_exit_once_launched` waits after the apply thread finishes
 #: before calling the real `os._exit`, a module constant specifically so
@@ -131,37 +126,37 @@ _TAG_RE = re.compile(r"^v\d+\.\d+\.\d+$")
 EXIT_DELAY_SECONDS = 2
 
 
-def _version_tuple(text: str) -> tuple[int, ...]:
-    parts = []
-    for piece in text.split("."):
-        digits = "".join(ch for ch in piece if ch.isdigit())
-        parts.append(int(digits) if digits else 0)
-    return tuple(parts) or (0,)
+def _release_version(release: dict) -> str:
+    return str(release.get("tag_name") or "").lstrip("vV")
 
 
-def _release_key(text: str) -> tuple:
-    """A sortable key for a release tag: the numbers, then final above any
-    pre-release of the same numbers, then the pre-release's own parts
-    (`beta.2` below `rc.1`, `beta.10` above `beta.9`)."""
-    base, _, pre = str(text).strip().lstrip("vV").partition("-")
-    parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split(".") if p)
-    return (_version_tuple(base), 0 if pre else 1, parts)
+def _readable(body: object) -> list[dict]:
+    """The releases in GitHub's list whose tag is a version. Any other is skipped: one odd tag
+    raised in the comparison and hid every version."""
+    rows = body if isinstance(body, list) else []
+    return [r for r in rows if isinstance(r, dict) and not r.get("draft") and _is_release_tag(r.get("tag_name"))]
 
 
 def _windows_asset(release: dict) -> dict | None:
+    if not _is_release_tag(release.get("tag_name")):
+        return None
+    #: The exact name, never one the listing makes up: it becomes a path (`_run_apply`).
+    name = update_verify.installer_name(_release_version(release))
     assets = release.get("assets") or []
     for candidate in assets:
-        name = str(candidate.get("name") or "")
-        if name.startswith(ASSET_PREFIX) and name.endswith(ASSET_SUFFIX):
-            #: The digest GitHub lists for the asset and the detached signature
-            #: asset beside it, both from this same answer (`update_verify`).
-            signature = next((a for a in assets if a.get("name") == name + ".sig"), None)
+        if candidate.get("name") == name:
+            #: The digest GitHub lists for the asset, and the signed manifest and
+            #: old signature beside it, all from this same answer (`update_verify`).
+            links = {a.get("name"): a.get("browser_download_url") for a in assets}
             return {
                 "name": name,
+                "version": _release_version(release),
                 "download_url": candidate.get("browser_download_url"),
                 "size": candidate.get("size"),
                 "digest": candidate.get("digest"),
-                "signature_url": signature.get("browser_download_url") if signature else None,
+                "signature_url": links.get(name + ".sig"),
+                "manifest_listed": name + ".manifest" in links,
+                "manifest_url": links.get(name + ".manifest"),
             }
     return None
 
@@ -251,8 +246,8 @@ def _open(url: str):
 
 @egress.labelled("Fetching an update's signature")
 def _fetch_signature(url: str | None) -> bytes | None:
-    """The detached signature (a few dozen bytes), or None when the release has
-    none or it cannot be fetched: either way a pinned key refuses the update."""
+    """A signature or signed manifest (under 1 KB), or None when the release has
+    none or it cannot be fetched."""
     if not url:
         return None
     try:
@@ -315,13 +310,25 @@ def _download(url: str, dest: Path) -> None:
         raise OSError("download truncated")
 
 
-def _verified(installer_path: Path, asset: dict) -> bool:
+def _verified(installer_path: Path, asset: dict, allow_older: bool = False) -> bool:
     """Check the download before it can run (`update_verify`). A refusal is on
     `_state` as a sentence, the file is deleted, and nothing is started."""
     _state.step = "Checking the update…"
     try:
-        signature = _fetch_signature(asset.get("signature_url")) if update_verify.PUBLIC_KEYS else None
-        reason = update_verify.refusal(installer_path, digest=asset.get("digest"), signature=signature)
+        signature = manifest = None
+        if update_verify.PUBLIC_KEYS and asset.get("manifest_listed"):
+            #: Listed but not fetched is `b""`, a refusal: never the old form instead.
+            manifest = _fetch_signature(asset.get("manifest_url")) or b""
+        elif update_verify.PUBLIC_KEYS:
+            signature = _fetch_signature(asset.get("signature_url"))
+        reason = update_verify.refusal(
+            installer_path,
+            offered=asset.get("version") or "",
+            digest=asset.get("digest"),
+            signature=signature,
+            manifest=manifest,
+            allow_older=allow_older,
+        )
     except Exception:
         logger.exception("update verification failed")
         reason = update_verify.UNCHECKABLE
@@ -335,7 +342,7 @@ def _verified(installer_path: Path, asset: dict) -> bool:
     return False
 
 
-def _run_apply(download_url: str, asset_name: str, asset: dict | None = None) -> None:
+def _run_apply(download_url: str, asset_name: str, asset: dict | None = None, allow_older: bool = False) -> None:
     # Two distinct failure phases below, caught separately on purpose: a
     # download blocked by a firewall/proxy/antivirus and an installer
     # execution blocked by antivirus/SmartScreen *after* a good download
@@ -390,7 +397,7 @@ def _run_apply(download_url: str, asset_name: str, asset: dict | None = None) ->
         _state.running = False
         return
 
-    if not _verified(installer_path, asset or {}):
+    if not _verified(installer_path, asset or {}, allow_older):
         return
 
     try:
@@ -586,11 +593,11 @@ def _read_release(response, beta: bool):  # noqa: ANN001
         response.raise_for_status()
         release = response.json()
         if beta:
-            listed = [r for r in release if isinstance(r, dict) and not r.get("draft") and r.get("tag_name")]
+            listed = _readable(release)
             if not listed:
                 return None, _no_releases()
-            release = max(listed, key=lambda r: _release_key(r["tag_name"]))
-        if not isinstance(release, dict):
+            release = max(listed, key=lambda r: release_key(r["tag_name"]))
+        if not isinstance(release, dict) or not _is_release_tag(release.get("tag_name")):
             raise ValueError("GitHub did not answer with a release")
     except Exception:
         logger.info("update check got an answer it could not read", exc_info=True)
@@ -638,17 +645,20 @@ def check_for_update(manual: bool = False, request: Request = None) -> dict:  # 
     release, failure = _read_release(response, beta)
     if failure:
         return failure
-    latest = str(release.get("tag_name") or "").lstrip("vV")
+    latest = _release_version(release)
 
-    update_available = bool(latest) and _release_key(latest) > _release_key(__version__)
+    prerelease = bool(release.get("prerelease")) or "-" in latest
+    update_available = bool(latest) and release_key(latest) > release_key(__version__)
     asset = _windows_asset(release) if (update_available and _can_auto_apply()) else None
 
     return {
         "checked": True,
         "current": __version__,
         "latest": latest,
+        #: A beta is asked for by its tag: "the latest release" is never one (L-general-7050).
+        "apply_tag": release.get("tag_name") if prerelease else None,
         "update_available": update_available,
-        "prerelease": bool(release.get("prerelease")) or "-" in latest,
+        "prerelease": prerelease,
         "url": (
             release.get("html_url")
             if beta and str(release.get("html_url") or "").startswith("https://github.com/")
@@ -678,7 +688,7 @@ def list_releases() -> dict:
     try:
         response = _github("/releases", per_page=10)
         response.raise_for_status()
-        releases = response.json()
+        releases = _readable(response.json())
     except Exception:
         logger.info("release list fetch failed", exc_info=True)
         return {"available": False, "reason": "unreachable", "releases": []}
@@ -688,11 +698,16 @@ def list_releases() -> dict:
         asset = _windows_asset(release)
         if not asset or not asset.get("download_url"):
             continue  # a source-only tag (no installer attached) can't be applied here
-        tag = str(release.get("tag_name") or "")
+        tag = release["tag_name"]
         out.append(
             {
                 "tag": tag,
-                "version": tag.lstrip("vV"),
+                "version": asset["version"],
+                #: Read from the tag, never the release's name: what the row and the
+                #: confirm say, and whether the press must say `older` (`apply_update`).
+                "older": release_key(asset["version"]) < release_key(__version__),
+                #: Said in place of the confirm; "" when it opens this notebook.
+                "cannot_open": update_verify.cannot_open(asset["version"]) or "",
                 "name": release.get("name") or tag,
                 "published_at": release.get("published_at"),
                 "prerelease": bool(release.get("prerelease")),
@@ -771,18 +786,57 @@ def source_update_status() -> dict:
     return {"just_updated": False, "from": "", "to": ""}
 
 
+def _release_to_apply(tag: str | None) -> dict:
+    """The release the press asked for, from GitHub now: `tag`'s, or the newest finished one."""
+    # A fresh check, not the one the popup already has cached client-
+    # side: the release may have moved on, and this is the one request
+    # in the whole flow that is about to run an executable, so it gets
+    # its own source of truth rather than trusting a payload the client
+    # could (even accidentally, via a stale page) send stale.
+    #
+    # Always one of these two *fixed* URLs, `tag` (already validated
+    # by _is_release_tag) never gets interpolated into a request URL
+    # at all, not even a validated one: when a tag is given, the release
+    # is found by matching `tag_name` in the plain `/releases` listing's
+    # own response instead. Belt-and-suspenders on top of that
+    # check: CodeQL (py/partial-ssrf) flagged the interpolated version
+    # even with that validation in place, so this removes the
+    # client-influenced value from the URL entirely rather than trust
+    # a sanitizer its data-flow analysis doesn't recognise.
+    try:
+        response = _github("/releases" if tag else "/releases/latest")
+        response.raise_for_status()
+        body = response.json()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Couldn't reach GitHub to fetch the update. Check your "
+            "internet connection and try again.",
+        ) from exc
+    if tag:
+        release = next((r for r in _readable(body) if r["tag_name"] == tag), None)
+        if release is None:
+            raise HTTPException(status_code=404, detail="No release found for that tag.")
+    else:
+        release = body
+    return release
+
+
 @router.post("/apply", dependencies=[Depends(this_computer_only)])
 @egress.labelled(lambda tag=None, *a, **k: f"Fetching version {tag or 'latest'} from GitHub")
-def apply_update(tag: str | None = None) -> dict:
+def apply_update(tag: str | None = None, older: bool = False) -> dict:
     """Download the official installer for `tag` (or the latest release
     when omitted) and hand off to it. Never accepts a URL from the request
     body: only ever an asset this endpoint itself just looked up by tag
     name, the same "never trust client-cached data for the thing about to
-    run an executable" reasoning the latest-only version always used."""
+    run an executable" reasoning the latest-only version always used.
+
+    `older` is the person's own choice, in Settings, About's list, of a release
+    that is not newer than this one. It counts only beside the `tag` they picked;
+    without it, nothing older installs, whatever the listing says."""
     from tessellate.core import deps
 
-    if tag is not None and not _TAG_RE.match(tag):
-        # Never reaches a URL otherwise, see _TAG_RE's own comment.
+    if tag is not None and not _is_release_tag(tag):
         raise HTTPException(status_code=400, detail="Not a valid release tag.")
 
     config = deps.get_config()
@@ -805,37 +859,7 @@ def apply_update(tag: str | None = None) -> dict:
     with _lock:
         if _state.running:
             raise HTTPException(status_code=409, detail="An update is already being applied.")
-        # A fresh check, not the one the popup already has cached client-
-        # side: the release may have moved on, and this is the one request
-        # in the whole flow that is about to run an executable, so it gets
-        # its own source of truth rather than trusting a payload the client
-        # could (even accidentally, via a stale page) send stale.
-        #
-        # Always one of these two *fixed* URLs, `tag` (already validated
-        # against _TAG_RE above) never gets interpolated into a request URL
-        # at all, not even a validated one: when a tag is given, the release
-        # is found by matching `tag_name` in the plain `/releases` listing's
-        # own response instead. Belt-and-suspenders on top of the _TAG_RE
-        # check: CodeQL (py/partial-ssrf) flagged the interpolated version
-        # even with that validation in place, so this removes the
-        # client-influenced value from the URL entirely rather than trust
-        # a sanitizer its data-flow analysis doesn't recognise.
-        try:
-            response = _github("/releases" if tag else "/releases/latest")
-            response.raise_for_status()
-            body = response.json()
-        except Exception as exc:
-            raise HTTPException(
-                status_code=502,
-                detail="Couldn't reach GitHub to fetch the update. Check your "
-                "internet connection and try again.",
-            ) from exc
-        if tag:
-            release = next((r for r in body if r.get("tag_name") == tag), None)
-            if release is None:
-                raise HTTPException(status_code=404, detail="No release found for that tag.")
-        else:
-            release = body
+        release = _release_to_apply(tag)
         asset = _windows_asset(release)
         download_url = asset.get("download_url") if asset else None
         if not download_url:
@@ -843,6 +867,13 @@ def apply_update(tag: str | None = None) -> dict:
                 status_code=502,
                 detail="That release has no Windows installer attached.",
             )
+        #: Said before 70 MB are fetched; `refusal` checks it again on the file.
+        allow_older = older and tag is not None
+        reason = update_verify.not_newer(asset["version"], __version__)
+        if reason and allow_older:
+            reason = update_verify.cannot_open(asset["version"])
+        if reason:
+            raise HTTPException(status_code=409, detail=reason)
         _state.attempt += 1
         attempt = _state.attempt
         watched = _state
@@ -854,7 +885,7 @@ def apply_update(tag: str | None = None) -> dict:
         _state.total_bytes = 0
     from tessellate.core import jobs
 
-    jobs.thread("update-apply", lambda: _run_apply(download_url, asset["name"], asset))
+    jobs.thread("update-apply", lambda: _run_apply(download_url, asset["name"], asset, allow_older))
     jobs.thread("update-exit-watch", lambda: _exit_once_launched(watched, attempt))
     return {"started": True}
 

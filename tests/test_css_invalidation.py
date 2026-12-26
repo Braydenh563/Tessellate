@@ -427,3 +427,41 @@ def test_no_hidden_class_before_a_featureless_subject():
         "makes every `hidden` toggle in the app restyle a whole subtree (see above). Name the subject's "
         "class, or have the hidden element set a custom property its children read:\n" + "\n".join(offenders)
     )
+
+
+def _rules(pattern: str):
+    for path in sorted((FRONTEND_DIR / "css").glob("*.css")):
+        for m in re.finditer(r"([^{};]+)\{([^{}]*)\}", _strip_comments(path.read_text(encoding="utf-8"))):
+            if re.search(pattern, m.group(2)):
+                yield path.name, " ".join(m.group(1).split()), m.group(2)
+
+
+def test_an_inherited_colour_is_not_mixed_again_on_every_element():
+    """L-general-6454: `scrollbar-color` inherits, so `*` set it 1,960 times a restyle; the root and the lock screen do now.
+
+    A setting's press at 1x: 92ms of style with it on `*`, 80ms without.
+    """
+    everywhere = [f"{name}: {sel}" for name, sel, _ in _rules(r"scrollbar-color\s*:") if "*" in sel.split(",")]
+    assert not everywhere, everywhere
+    assert any(":root" in sel and "#lock-overlay" in sel for _, sel, _ in _rules(r"scrollbar-color\s*:"))
+
+
+def test_a_fold_of_appearance_off_screen_is_not_restyled():
+    """L-general-6454: with its folds open Appearance is 1,450 of the window's 1,960 elements (85ms of style to 25ms)."""
+    held = [body for _, sel, body in _rules("content-visibility") if sel == "#settings-appearance .settings-group[open]::details-content"]
+    assert len(held) == 1 and "auto" in held[0]
+    #: Without a size to stand in for the body, the page's own height jumps as folds come near.
+    assert re.search(r"contain-intrinsic-size:\s*auto \d+px", held[0])
+
+
+def test_the_same_custom_css_again_does_not_swap_the_sheet():
+    """`applyAppearance` comes through `applyCustomCss` on every press, and an equal sheet swapped in restyles the page."""
+    body = _function_body(_js("settings.js"), "function applyCustomCss(")
+    assert body.index("applyCustomCss.now ===") < body.index("userCssSheet.replaceSync(")
+
+
+def test_settings_keeps_the_theme_s_quiet_text_over_a_picture():
+    """Source text: what a write restyles is timing. L-general-6459: the background's switch deepened `--muted` on <body>, so
+    every row of Settings was styled again (55 ms at 1x, 19 with the window keeping the theme's own)."""
+    body = _function_body(_js("bg-art-scenes.js"), "function quietText(")
+    assert 'document.body, colour' in body and '$("settings-modal"), colour && colours["--muted"]' in body

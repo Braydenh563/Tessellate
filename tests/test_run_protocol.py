@@ -21,6 +21,7 @@ from types import SimpleNamespace
 import pytest
 
 from tessellate.api import run_sandbox
+from tessellate.core import runtable
 from tessellate.core import activity as activity_core
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,9 +45,8 @@ def _js(name: str) -> str:
 
 
 def _kinds_offered() -> set[str]:
-    line = re.search(r"^const DOC_RUN_KINDS = \{([^}]*)\};", _js("documents-code.js"), re.M)
-    assert line, "DOC_RUN_KINDS moved: read it from its new home"
-    return set(re.findall(r"(\w+): \"", line.group(1)))
+    """What the toolbar offers to run: the served table's rows with a sandbox page (moved from documents-code.js, L-general-4516)."""
+    return {ext for ext, way in runtable.TABLE.items() if way.page}
 
 
 def _language_rows() -> set[str]:
@@ -114,7 +114,7 @@ def _node(script: str, *args: str) -> str:
 def test_typescript_runs_with_its_types_stripped_and_its_lines_kept():
     """D4: sucrase strips the types and checks nothing; a row's line is the
     document's because the pass keeps every line where it was."""
-    assert 'ts: "main"' in _js("documents-code.js")
+    assert runtable.TABLE["ts"].page == "main"
     assert "TypeScript runs once it is compiled" not in _js("documents-code.js")
     core = _js("run-core.js")
     assert '"/vendor/sucrase/sucrase.min.js", "SUCRASE"' in core
@@ -279,7 +279,7 @@ def test_python_input_past_the_box_is_asked_mid_run_and_falls_back_without_the_b
     assert gone[-1][0] == "error" and "Input box" in gone[-1][1]
     none = _run_py("input('Name? ')\n")
     assert none[-1][0] == "error" and "Input box" in none[-1][1]
-    assert "shared ? ask : null" in run_sandbox._PY_WORKER
+    assert "shared ? ask : undefined" in run_sandbox._PY_WORKER  # not null: Pyodide makes that jsnull
     code = _js("documents-code.js")
     #: d4a426d35: the run listener is a handler table now, `input(data) {`, not an `if (data.t ...)` chain.
     assert "  input(data) {" in code and "docRunAsk(String(data.prompt" in code

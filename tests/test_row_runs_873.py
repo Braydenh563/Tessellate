@@ -97,7 +97,7 @@ const opened = list.kids.length;
 list.kids.forEach((k, i) => { k.top = i < 2 ? 0 : 20000; });
 list.kids[60].tabIndex = 0; // the one Tab stop is never folded
 io.cb([]);
-timers.forEach((fn) => fn());
+timers.forEach((fn) => fn()); frames.splice(0).forEach((fn) => fn()); // the timer waits for a frame, then folds
 process.stdout.write(JSON.stringify({ opened, kids: list.kids.length, count: count(list), stop: list.kids.some((k) => k.tabIndex === 0 && !k.classList.contains('row-run')),
   order: win.keys(list).slice(0, 3) }));
 """)

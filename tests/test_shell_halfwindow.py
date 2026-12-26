@@ -58,7 +58,9 @@ def test_chat_suggestions_wrap_under_600_instead_of_fading():
 
 def test_ask_box_hides_the_lone_sparkle_and_the_model_picker_takes_the_row():
     assert ".ask-composer-icon {\n    display: none;" in "\n".join(_css(n) for n in ("02-chat-graph.css", "03-dashboard-widgets.css", "07-whiteboard-misc.css"))
-    assert "max-width: none;" in sheets(*FORMER_10).split("#ask .ask-header-actions > .select-shell:has(#ask-feature-model)", 1)[1].split("}", 1)[0]
+    # The picker is the arrange zone of Ask's dock now (L-ui-modernisation-6953): folded, it has the menu's whole width.
+    folded = _css("07-whiteboard-misc.css").split(".dock-menu-list > .dock-arrange-folded > .select-shell,", 1)[1]
+    assert "width: 100%;\n  max-width: none;" in folded.split("}", 1)[0]
 
 
 def test_documents_dock_closes_up_so_the_more_menu_stays_on_the_row():
@@ -74,6 +76,8 @@ def test_companion_blocks_browser_touch_scroll_so_a_drag_is_not_cancelled():
 
 
 def test_ask_header_group_shrinks_and_wraps_instead_of_running_past_the_card():
-    text = _css("01-forms-settings.css")
-    block = text.split("#ask > .row.space-between > .ask-header-actions {", 1)[1].split("}", 1)[0]
-    assert "flex: 1 1 auto" in block and "min-width: 0" in block
+    # Every dock's fold keeps it inside the card now, Ask's with the rest (L-ui-modernisation-6953).
+    from tests._app_js import index_html_text
+
+    assert '<div class="dock" data-dock-name="ask" data-dock-more="ask-more-menu"' in index_html_text()
+    assert "ask-header-actions" not in _css("01-forms-settings.css"), "the group's own rule went with it"

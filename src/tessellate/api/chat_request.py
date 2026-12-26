@@ -524,6 +524,9 @@ def _apply_open(session: Session, body: ChatRequest) -> None:
     if composer_digest_sentences.about_this(body.question):
         if _apply_open_this(session, body):
             return
+    elif composer_digest_sentences.names_open_surface(body.question) and _open_surface(session, body):
+        #: "On this map, when do I water?" is answered from that map alone.
+        body.attached_notes_only = True
     elif body.open_note_id and (composer_open.kind(body.question) or composer_open.subjectless(body.question)):
         _apply_open_note_ask(session, body)
     else:

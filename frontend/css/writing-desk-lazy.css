@@ -25,3 +25,7 @@
   font-size: var(--text-sm);
   line-height: 1.4;
 }
+/* The no-model notice over the desk already says it; the line speaks when that is closed or hidden. */
+#draft-offline:not(.hidden) ~ .draft-columns .draft-rule-line {
+  display: none;
+}

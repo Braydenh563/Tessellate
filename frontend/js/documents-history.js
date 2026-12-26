@@ -624,7 +624,7 @@
         })
       );
     }
-    return kebabMenu(items, "More for this version", { vertical: true });
+    return kebabMenu(items, "More for this version");
   }
 
   async function docNameVersion(entry) {

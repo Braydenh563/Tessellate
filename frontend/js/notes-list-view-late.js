@@ -138,7 +138,7 @@ Object.assign(noteWindow.masonry, (() => {
   //: The least card width (`CARD_MIN_REM`) in px, and the gap between cards (`--space-3`, the card's own margin in
   //: one column).
   function tokens(list) {
-    const min = CARD_MIN_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+    const min = CARD_MIN_REM * prefs.rootPx();
     if (!list.style.columnGap) list.style.columnGap = "var(--space-3)";
     return { min, gap: Math.round(parseFloat(getComputedStyle(list).columnGap) || 8) };
   }
