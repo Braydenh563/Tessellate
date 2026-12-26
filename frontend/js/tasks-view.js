@@ -37,7 +37,10 @@
     refreshEntries(notes.map((n) => n.entry_id)).catch(() => {});
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
     if (saved.next_due) label = `Done, next on ${dayOf(saved.next_due)}`;
-    const action = await pushEntriesPutUndo(label, notes.map((n) => ({ id: n.entry_id, before: { content: n.before, base_hash: n.content_hash }, after: { content: n.content, base_hash: n.before_hash } })), settle);
+    //: Each body carries the other's hash, so neither Undo nor Redo writes over a later edit.
+    const bodies = (n) => ({
+      id: n.entry_id, before: { content: n.before, base_hash: n.content_hash }, after: { content: n.content, base_hash: n.before_hash } });
+    const action = await pushEntriesPutUndo(label, notes.map(bodies), settle);
     //: A tick and a delete are one press with no dialog, so each says what happened and offers its Undo; the stack's own Undo is the same act.
     if (undoable) {
       toastAction(`${label}.`, "Undo", async () => {
@@ -496,7 +499,9 @@
       }
       if (!saved) return;
       const said = `Added ${nounCount(lines.length, "task")}`;
-      const action = await pushEntriesPutUndo(said, [{ id: project.entry_id, before: { content: before, base_hash: saved.content_hash }, after: { content: saved.content, base_hash: beforeHash } }], loadTasks);
+      const back = { content: before, base_hash: saved.content_hash };
+      const added = { id: project.entry_id, before: back, after: { content: saved.content, base_hash: beforeHash } };
+      const action = await pushEntriesPutUndo(said, [added], loadTasks);
       offerUndo.shown(action, `${said}.`);
     }, "add those");
   }
