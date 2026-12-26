@@ -23,6 +23,7 @@ import logging
 import math
 import re
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -252,6 +253,22 @@ def graded(image: Any, look: str) -> Any:
     out = Image.merge("HSV", (hue, sa, val)).convert("RGB").convert("RGBA")
     out.putalpha(alpha)
     return out
+
+
+def _flow_cells(bands: int, upper: int, lit: Callable[[int, int, int], bool]) -> tuple[list[tuple[int, int, int]], list[tuple[int, int, int]]]:
+    """What a flow warp draws, as (column, first row, row after the last): per column the rows above the waist as one piece,
+    trimmed to those `lit`, and below it every strip that is."""
+    whole, strips = [], []
+    for b in range(bands):
+        first, last = 0, upper if upper and lit(b, 0, upper) else 0
+        while first < last and not lit(b, first, first + 1):
+            first += 1
+        while first < last and not lit(b, last - 1, last):
+            last -= 1
+        if first < last:
+            whole.append((b, first, last))
+        strips += [(b, i, i + 1) for i in range(upper, POSE_STRIPS) if lit(b, i, i + 1)]
+    return whole, strips
 
 
 class SpriteSet:
@@ -541,24 +558,13 @@ class SpriteSet:
             """False when the quad samples only clear pixels: it draws nothing, so it is not transformed."""
             return bool(occupied(min(q[0::2]), min(q[1::2]), max(q[0::2]), max(q[1::2])))
 
-        mesh, still = [], []
-        for b in range(bands):
-            x0, x1 = int(edges[b]), int(edges[b + 1])
-            first, last = 0, upper if upper and lit(quad(b, 0, upper)) else 0  # the rows above the waist with something in them
-            while first < last and not lit(quad(b, first, first + 1)):
-                first += 1
-            while first < last and not lit(quad(b, last - 1, last)):
-                last -= 1
-            if first < last:
-                box = (x0, rows[first], x1, rows[last])
-                if any(field[0][b]) or any(field[0][b + 1]):
-                    mesh.append((box, quad(b, first, last)))
-                else:
-                    still.append(box)
-            for i in range(upper, POSE_STRIPS):
-                q = quad(b, i, i + 1)
-                if lit(q):
-                    mesh.append(((x0, rows[i], x1, rows[i + 1]), q))
+        def cell(b: int, i0: int, i1: int) -> tuple[int, int, int, int]:
+            return (int(edges[b]), rows[i0], int(edges[b + 1]), rows[i1])
+
+        moved = [any(field[0][b]) or any(field[0][b + 1]) for b in range(bands)]
+        whole, strips = _flow_cells(bands, upper, lambda *at: lit(quad(*at)))
+        still = [cell(*at) for at in whole if not moved[at[0]]]
+        mesh = [(cell(*at), quad(*at)) for at in [at for at in whole if moved[at[0]]] + strips]
         boxes = still + [box for box, _q in mesh]
         if not boxes:
             return Frame(w, h, bytes(w * h * 4), box=(0, 0, w, h))
