@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from tessellate.core.database import Bookmark, Contact, ContactInteraction, ContactRelation, Conversation, Goal, GoalItem, Reminder
 from tessellate.core import sync_state
-from tessellate.entry import manager, sync_extras, sync_kinds, sync_left, sync_people, sync_rows
+from tessellate.entry import manager, sync_extras, sync_kinds, sync_left, sync_rows
 from tessellate.entry.bin import including_binned
 from tessellate.entry.manager_private import set_private
 from tessellate.repo import bookmarks, contact_relations, contacts, conversations, goal_notes, goals, other_names
