@@ -522,7 +522,7 @@ def _static_gzip(path: str, mtime_ns: int, size: int, strip: bool = False) -> by
     return body
 
 
-def warm_static() -> None:
+def warm_static(rest: Callable[[], None] | None = None) -> None:
     """Strip and compress every script and stylesheet once, behind the lock screen (PR 333).
 
     A file was stripped and gzipped on its first fetch, so the first board after an update or on a
@@ -534,6 +534,8 @@ def warm_static() -> None:
         stat = os.stat(key)
         held = cache.get(key)
         if not (held and held[:2] == (stat.st_mtime_ns, stat.st_size)):
+            if rest is not None:
+                rest()
             cache[key] = (stat.st_mtime_ns, stat.st_size, _static_gzip(key, stat.st_mtime_ns, stat.st_size, True))
 
 
@@ -733,7 +735,8 @@ def _startup_maintenance() -> None:
         for index, (step, words) in enumerate(steps):
             run.say(f"{words}.")
             try:
-                getattr(module, step)()
+                with afterunlock.turn():
+                    getattr(module, step)()
             except Exception:  # noqa: BLE001  # one step must not stop the next
                 logging.getLogger("tessellate.startup").warning("startup maintenance step %s failed", step, exc_info=True)
                 run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
@@ -896,6 +899,15 @@ def _start_searxng_if_asked() -> None:
         )
 
 
+#: The path segments the first screen asks for (`frontend/js/page-ahead.js`'s replay and the dashboard's reads),
+#: so their routers are the ones built while the lock screen is up, before the rest of the table.
+FIRST_SCREEN = (
+    "/preferences /entries /categories /backups /models /tasks /reminders /adapt /insights /statistics "
+    "/goals /most-opened /graph /chat /spaces /update /privacy /power /ask-history /auth /kept-words "
+    "/contacts /read /tidy /conversations /desktop"
+)
+
+
 def _warm_routes(app) -> None:
     """Pay FastAPI's one-time route build at launch, not on the first request (INBOX 1591).
 
@@ -906,6 +918,11 @@ def _warm_routes(app) -> None:
     screen is still up. On the pool's thread Jobs, not the event loop; a
     failure only means the first real request pays as before. Skipped under
     pytest, where every test app would pay a second for nothing.
+
+    **It gives way to a request** (L-general-5706): importing the routers takes
+    seconds of the interpreter, and run beside the first burst it was what the
+    burst waited behind. It stops between modules while the app is `stirring`,
+    and what the page needs meanwhile the request imports for itself.
     """
     if os.environ.get("PYTEST_CURRENT_TEST"):
         return
@@ -939,13 +956,30 @@ def _warm_routes(app) -> None:
             # import them one by one; the `/health` after them builds their routes.
             lazy = getattr(app.state, "lazy_routes", None)
             if lazy is not None:
-                lazy.load_all()
+                lazy.load_all(rest=afterunlock.hold_for_calm, first=FIRST_SCREEN)
             asyncio.run(app(scope, receive, send))
-            warm_static()
+            warm_static(rest=afterunlock.hold_for_calm)
+            _warm_words()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
     jobs.thread("route warm", warm)
+
+
+def _warm_words() -> None:
+    """The one-time costs that read no note: the word lists, the spelling pairs, the recognisers' patterns and the
+    topic words. The first dashboard paid them inside its own requests (about a second on the owner's PC), since
+    the work that filled them waited for the unlock; only the notes themselves have to (L-general-8551)."""
+    from tessellate.ai import spelling, taxonomy, warm_reads
+    from tessellate.core import power
+
+    if not (deps.get_config().get_preference("warm_search_model_at_launch", True) and power.allowed("warmup")):
+        return
+    spelling.warm_in_background()
+    with afterunlock.turn():
+        warm_reads.warm_code()
+    with afterunlock.turn():
+        taxonomy.topic_hits("golf and a dentist")
 
 
 def _start_autonomous_loop() -> None:
@@ -1123,7 +1157,8 @@ def _warm_tidy_at_launch() -> None:
     if power.allowed("warmup"):
         from tessellate.api import routes_tidy
 
-        routes_tidy.warm_summary()
+        with afterunlock.turn():
+            routes_tidy.warm_summary()
 
 
 def _warm_reads_again() -> None:
@@ -1384,8 +1419,14 @@ class _LazyRouters(BaseRoute):
             exc_info=True,
         )
 
-    def load_all(self) -> None:
-        self.load(range(len(ROUTER_ROWS)))
+    def load_all(self, rest: Callable[[], None] | None = None, first: str = "") -> None:
+        """Every row. `rest` is called before each one still pending (the launch warm-up's back-off: a request's
+        own rows come in by `off_loop`, so nothing waits for this); the rows of the `first` segments go first."""
+        early = {i for segment in first.split() for i in self.by_segment.get(segment, ())}
+        for index in sorted(range(len(ROUTER_ROWS)), key=lambda i: i not in early):
+            if rest is not None and not self.settled[index]:
+                rest()
+            self.load([index])
 
     async def handle(self, scope, receive, send) -> None:  # never matched, see `matches`
         raise RuntimeError("the lazy router host never handles a request itself")

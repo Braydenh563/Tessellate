@@ -22,6 +22,7 @@ const store = {}; const sent = []; const loaded = []; let whole = [];
 const prefs = { json: (key, or) => structuredClone(store[key] ?? or), setJSON: (key, value) => { store[key] = structuredClone(value); } };
 const api = { epoch: 0 };
 var window = globalThis;
+const document = { addEventListener() {} };
 var fail = null;
 var apiJson = (path, options) => { sent.push(path); return fail === path ? Promise.reject(new Error("no")) : Promise.resolve({ path, n: sent.length }); };
 const LAZY_MODULES = { hero: ["/js/hero.js"] }; const lazyModuleLoads = new Map(); const lazyFileLoads = new Map();

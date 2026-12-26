@@ -27,7 +27,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai.embeddings_pairs import cosine_similarity, derived_pairs, similar_pairs
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.core import first_line, jobs, text_memo
+from tessellate.core import afterunlock, first_line, jobs, text_memo
 from tessellate.core.database import Attachment, Category, ChunkVector, EmbeddingRecord, Entry
 from tessellate.core.logbuffer import safe_value
 from tessellate.search import document_rows, matrix_hooks
@@ -129,7 +129,7 @@ WARMUP_DELAY_SECONDS = 2.0
 #: definition and the warm-up goes straight on.
 WARMUP_IDLE_SECONDS = 2.5
 WARMUP_MAX_WAIT_SECONDS = 60.0
-_pulse = {"at": 0.0}
+_pulse = afterunlock.pulse
 _idle_wait = threading.Event()
 
 
@@ -221,7 +221,8 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
         _warmup["cancel"] = False
         started = time.monotonic()
         try:
-            service.embed_text("warm up")
+            with afterunlock.turn():
+                service.embed_text("warm up")
         except Exception:
             # The flag drives the "search is keyword-only" notice; the reason
             # is what somebody reading the log needs, and it was dropped.
@@ -263,11 +264,12 @@ def start_warmup(service: "EmbeddingService", session_factory=None) -> None:  # 
                 # so naming the engine here would close a cycle.
                 search_engine = matrix_hooks.engine()
 
-                session = session_factory()
-                try:
-                    held = search_engine.warm_vectors(session)
-                finally:
-                    session.close()
+                with afterunlock.turn():
+                    session = session_factory()
+                    try:
+                        held = search_engine.warm_vectors(session)
+                    finally:
+                        session.close()
                 logging.getLogger("tessellate.embeddings").info(
                     "retrieval matrix warm with %d vector(s)", held
                 )

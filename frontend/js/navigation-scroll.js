@@ -300,7 +300,12 @@ function initScrollTopButton() {
   });
   //: A pointer press keeps focus (and so the caret) where it was; the click still fires.
   button.addEventListener("mousedown", (e) => e.preventDefault());
-  document.body.appendChild(button);
+  //: **In a home of its own, not in `body`**: Chat's dock borrows it, and taking a child out of `body` restyled every
+  //: `span` and icon in the app (243 elements in the Chat press, 25 ms at 4x).
+  const home = (initScrollTopButton.home = document.createElement("div"));
+  home.className = "scroll-home";
+  home.append(button);
+  document.body.append(home);
 
   let wasVisible = false;
   let followed = null;
@@ -327,7 +332,7 @@ function initScrollTopButton() {
     //: On a phone a document's arrow stands in the page's foot line, over no words (L-documents-3288).
     const foot = tab === "documents" && innerWidth < 600 && $("doc-statusbar");
     if (foot && foot.getClientRects().length) button.parentElement === foot || foot.append(button);
-    else if (button.parentElement?.id === "doc-statusbar") document.body.append(button);
+    else if (button.parentElement?.id === "doc-statusbar") home.append(button);
     //: INBOX 33: `--scroll-top-clearance` used to be unconditional
     //: `padding-bottom` on every scrolling list, so a short page (an empty
     //: Ask sub-tab, three notes on a fresh space) scrolled a hundred-odd
@@ -382,20 +387,13 @@ function initScrollTopButton() {
   return scheduleUpdate;
 }
 
-const chatTabNode = $("tab-chat");
-if (chatTabNode) {
+//: Chat's dock borrows the button while Chat is up. The page's class changes several times a press; the button moves once.
+if ($("tab-chat"))
   new MutationObserver(() => {
     const btn = document.querySelector(".scroll-top");
-    const dock = document.querySelector(".chat-dock");
-    if (!btn || !dock) return;
-
-    if (!chatTabNode.classList.contains("hidden")) {
-      dock.append(btn);
-    } else {
-      document.body.append(btn);
-    }
-  }).observe(chatTabNode, { attributes: true, attributeFilter: ["class"] });
-}
+    const place = $("tab-chat").classList.contains("hidden") ? initScrollTopButton.home : document.querySelector(".chat-dock");
+    if (btn && place && btn.parentElement !== place) place.append(btn);
+  }).observe($("tab-chat"), { attributeFilter: ["class"] });
 
 // Library used to relocate the button into #tab-library's own DOM subtree
 // the same way Chat does, relying on CSS `position: absolute` there. Moved
