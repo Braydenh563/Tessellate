@@ -69,10 +69,11 @@ class ContactNote(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=stamp)
 
 
-class ContactRelation(Base):
+class ContactRelation(Base, PermanentIds):
     """A link between two contacts, set by hand (L-general-6352): `other_id` is `contact_id`'s `kind`, read the other
     way round on the other's page (`repo/contact_relations.py`). Ids and a fixed word, so there is nothing to seal; a
-    private or binned contact is left out where it is read. A new table: `create_all` puts it on an old database."""
+    private or binned contact is left out where it is read. A new table: `create_all` puts it on an old database. A join's Undo names
+    rows by id, so an id is never handed out twice (`PermanentIds`)."""
 
     __tablename__ = "contact_relations"
 

@@ -150,7 +150,7 @@ def part(session: Session, keep: Contact, joined: Joined) -> Contact:
     session.add(other)
     session.flush()
     _move(session, joined.lines, keep.id, other.id)
-    contact_relations.put_back(session, joined.relations)
+    contact_relations.put_back(session, joined.relations, joined.id, keep.id)
     for entity_id in joined.made:
         entity = session.get(Entity, entity_id)
         if entity is not None and not contacts.note_ids_naming(session, entity_id):

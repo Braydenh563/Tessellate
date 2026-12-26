@@ -110,3 +110,38 @@ def test_an_old_database_gets_the_table(client, app_state):
         connection.execute(text("DROP TABLE contact_relations"))
     type(deps.get_db())(Path(engine.url.database))
     assert "contact_relations" in inspect(engine).get_table_names()
+
+
+def test_undoing_a_join_never_takes_a_link_made_since(client):
+    """The join drops the pair's own link, whose row was the newest: the next link must not take its number, and
+    the Undo must not write over it."""
+    ada, twin = _contact(client, "Ada"), _contact(client, "Ada")
+    dropped = _link(client, ada, twin, "sibling").json()["relation_id"]
+    joined = client.post(f"/contacts/{ada['id']}/join", json={"other_id": twin["id"]}).json()["joined"]
+    cy, di = _contact(client, "Cy"), _contact(client, "Di")
+    since = _link(client, cy, di, "friend").json()["relation_id"]
+    assert since != dropped
+    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
+    assert _relations(client, cy) == [("Di", "Friend")] and _relations(client, ada) == [("Ada", "Sibling")]
+
+
+def test_put_back_leaves_a_row_it_did_not_remove(client):
+    """A join's Undo comes from the client: a row number that is somebody else's link now is left alone."""
+    ada, twin = _contact(client, "Ada"), _contact(client, "Ada")
+    _link(client, ada, twin, "sibling")
+    joined = client.post(f"/contacts/{ada['id']}/join", json={"other_id": twin["id"]}).json()["joined"]
+    cy, di = _contact(client, "Cy"), _contact(client, "Di")
+    since = _link(client, cy, di, "friend").json()["relation_id"]
+    joined["relations"][0][0] = since
+    assert client.post(f"/contacts/{ada['id']}/part", json=joined).status_code == 200
+    assert _relations(client, cy) == [("Di", "Friend")]
+
+
+def test_an_old_database_stops_reusing_link_numbers(client, app_state):
+    engine = deps.get_db().engine
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE contact_relations"))
+        connection.execute(text("CREATE TABLE contact_relations (id INTEGER NOT NULL PRIMARY KEY, contact_id INTEGER NOT NULL, other_id INTEGER NOT NULL, kind VARCHAR(12) NOT NULL, created_at DATETIME NOT NULL)"))
+    type(deps.get_db())(Path(engine.url.database))
+    with engine.connect() as connection:
+        assert "AUTOINCREMENT" in connection.execute(text("SELECT sql FROM sqlite_master WHERE name = 'contact_relations'")).scalar()

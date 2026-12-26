@@ -109,10 +109,16 @@ def move(session: Session, old: int, new: int) -> list[list]:
     return was
 
 
-def put_back(session: Session, was: list[list]) -> None:
+def put_back(session: Session, was: list[list], old: int, new: int) -> None:
+    """A join's Undo: `old`'s links as `move` found them. A row is written only where `move` removed it (its id is
+    gone) or it is still as `move` left it; anything else under that id is somebody's newer link and stays."""
     for relation_id, contact_id, other_id, kind in was:
-        row = session.get(ContactRelation, relation_id) or ContactRelation(id=relation_id)
-        if kind in KINDS and contacts.find(session, contact_id) and contacts.find(session, other_id):
-            row.contact_id, row.other_id, row.kind = contact_id, other_id, kind
-            session.add(row)
-    session.flush()
+        if kind not in KINDS or contacts.find(session, contact_id) is None or contacts.find(session, other_id) is None:
+            continue
+        row = session.get(ContactRelation, relation_id)
+        if row is None:
+            if _between(session, contact_id, other_id) is None:
+                session.add(ContactRelation(id=relation_id, contact_id=contact_id, other_id=other_id, kind=kind))
+        elif (row.contact_id, row.other_id, row.kind) == (new if contact_id == old else contact_id, new if other_id == old else other_id, kind):
+            row.contact_id, row.other_id = contact_id, other_id
+        session.flush()
