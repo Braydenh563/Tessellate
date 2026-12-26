@@ -20,7 +20,7 @@ from itertools import chain
 from sqlalchemy.orm import Session
 
 from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, utilities, why
+from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
     intent,
@@ -89,22 +89,20 @@ def _prepare(
     detected = _detect_intent(question, force_notes_intent, attached, attached_docs, attached_files, attached_boards)
     detected = _notes_first(session, question, detected)
     detected, stats = _computed_answer(session, question, detected, as_of, attached)
-    found = _Found(detected=detected, stats=stats, said=said)
+    found = _Found(detected=detected, stats=stats, said=said, for_model=for_model, unsearched=skip_search)
     #: `skip_search`: the app's own reader has already answered this turn (a
     #: plan, a countdown, a quiz), so the search and the hydration of every
     #: hit (0.1 to 1 s on 300 notes) are not paid for an answer that ignores them.
     if not skip_search:
         _retrieve_ranked(session, question, found, attached, attached_notes_only, as_of, locale, composed, [*attached_docs, *attached_files, *attached_boards], widen)
     held = bool(attached or attached_docs or attached_files or attached_boards)
-    if for_model and not skip_search:
-        chat_general.floored(session, question, found, held, as_of, widen)
+    chat_general.floored(session, question, found, held, as_of, widen)
     notes = _context_notes(session, found, attached, attached_docs, attached_files, attached_boards, as_of)
     #: Only the notes: a document or a file row has another table's id.
     _frame_matches(session, question, notes[: len(found.entries)], found.match_info, found.mode)
     if not (held or skip_search) and found.stats is None and as_of is None:
         notes = _with_sources(session, question, notes, found) + _window_documents(session, found)
-    if for_model and not skip_search:
-        notes = chat_general.settle(question, found, notes, held, as_of, may_teach)
+    notes = chat_general.settle(question, found, notes, held, as_of, may_teach)
     config = deps.get_config()
 
     _log_question(session, found, question, surface)
@@ -132,7 +130,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         return _composed_chat(body, session)
     prepared = _prepare(
         session,
-        chat_general.stands_for(body.question, body.question, [turn.model_dump() for turn in body.history]) if chat_turn.model_may_run() else body.question,
+        chat_general.stands_for(body.question, body.question, chat_general.asked_before(body), chat_turn.model_may_run()),
         body.note_ids,
         attached_notes_only=body.attached_notes_only,
         document_ids=body.document_ids,
@@ -144,7 +142,7 @@ def _held_turn(body: ChatRequest, session: Session) -> ChatResponse:
         # Row 23: the same time travel the stream takes.
         as_of=body.as_of,
         locale=body.locale, widen=body.attempt, said=chat_items.said_by(body),
-        for_model=chat_turn.model_may_run(), may_teach=chat_turn.model_may_run() and not (body.notes_only or body.image_media_ids),
+        for_model=chat_turn.model_may_run(), may_teach=chat_general.may_teach(body),
     )
     #: This surface's own model, if one is set (model_manager.FEATURES).
     #: A view over the same manager, so everything downstream, the agent
@@ -257,6 +255,10 @@ def _composed_chat(body: ChatRequest, session: Session) -> ChatResponse:
     )
 
 
+def _model_writes(req: _StreamRequest) -> bool:
+    return req.ollama.is_running() and not _app_answers(req, True)
+
+
 def _stream_prepare(req: _StreamRequest) -> dict:
     """Retrieval happens INSIDE the stream, not before it: that is the whole
     latency win. Nothing before this touches the model.
@@ -275,9 +277,8 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         early = None
     chat_turn_kind.person_by_kind(req, follow)
     searched, scoped, kept = chat_service_scope.read(req, follow, own)
-    by_model = req.ollama.is_running() and not _app_answers(req, True)
-    if by_model and not (own or scoped):
-        searched = chat_general.stands_for(req.question, searched, req.history)  # "show me an example" is the turn before's
+    by_model = _model_writes(req)
+    searched = chat_general.stands_for(req.question, searched, req.history, by_model, taken=(own, scoped))  # "show me an example" is the turn before's
     prepared = _prepare(
         req.session,
         searched,
@@ -301,8 +302,7 @@ def _stream_prepare(req: _StreamRequest) -> dict:
         composed=_app_answers(req, req.ollama.is_running()), widen=req.body.attempt,
         said=chat_items.said_by(req.body),
         for_model=by_model,
-        #: With the web on, Agent mode looks a general question up instead; a picture sent with it is what it asks about.
-        may_teach=by_model and not (req.body.notes_only or req.body.image_media_ids or req.skill or (req.use_tools and utilities.web_on())),
+        may_teach=chat_general.may_teach(req.body, req.skill, req.use_tools),
     )
     prepared.update(follow_on=follow, kept_frame=kept, early_events=early, charted=charted is not None, quiz_turn=_quiz_turn(early, charted))  # charted: chart_ask's reason
     return chat_pool.name_records(prepared, req.session, early)  # an app answer's notes are its records (the owner, 2026-12-13)

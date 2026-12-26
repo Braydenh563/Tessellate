@@ -1,6 +1,6 @@
 """WORLD_CLASS_PLAN I7: the evidence half of the corrections loop has a caller.
 
-`learning.filing_evidence` was built and tested alone with nothing calling it,
+`filing_examples.filing_evidence` was built and tested alone with nothing calling it,
 the way `excluded_categories` once was (audit ARCH-08). The plan's algorithm
 says the filing prompt gets the nearest already-filed notes with their
 categories; the janitor's model path builds that prompt, so that is where the
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import janitor, learning, librarian
+from tessellate.ai import filing_examples, janitor, librarian
 from tessellate.entry import manager
 
 
@@ -37,17 +37,17 @@ def test_the_filing_prompt_names_the_notes_that_read_like_this_one(app_state, se
 
 def test_an_old_note_that_reads_like_it_is_a_neighbour(app_state, session, monkeypatch):
     """Only the newest 200 notes were read, so in a large notebook the one note about the subject was never shown."""
-    monkeypatch.setattr(learning, "NEWEST_READ", 5)
+    monkeypatch.setattr(filing_examples, "NEWEST_READ", 5)
     old = _filed(session, "Repotted the monstera, fresh bark in the mix", "Garden")
     for i in range(8):
         _filed(session, f"standup notes for sprint {i}", "Work")
-    evidence = learning.filing_evidence(session, "The monstera needs bark again")
+    evidence = filing_examples.filing_evidence(session, "The monstera needs bark again")
     assert [item["entry_id"] for item in evidence if item["kind"] == "neighbour"] == [old.id]
 
 
 def test_a_private_note_never_reaches_the_prompt(app_state, session):
     _filed(session, "payments worker retry secret plan", "Work", private=True)
-    evidence = learning.filing_evidence(session, "payments worker retry")
+    evidence = filing_examples.filing_evidence(session, "payments worker retry")
     assert [item for item in evidence if item["kind"] == "neighbour"] == []
     prompt = librarian.filing_prompt(session, "payments worker retry", ["Work"])
     assert "secret plan" not in prompt
@@ -55,7 +55,7 @@ def test_a_private_note_never_reaches_the_prompt(app_state, session):
 
 def test_the_note_being_filed_is_not_its_own_evidence(app_state, session):
     own = _filed(session, "payments worker retry timeout", "Work")
-    evidence = learning.filing_evidence(
+    evidence = filing_examples.filing_evidence(
         session, "payments worker retry timeout", exclude_entry_id=own.id
     )
     assert not [item for item in evidence if item["kind"] == "neighbour"]
@@ -131,10 +131,10 @@ def test_a_correction_about_something_else_stays_out_of_the_prompt(app_state, se
 
 
 def test_the_closest_correction_comes_first(app_state, session):
-    from tessellate.ai import learning
+    from tessellate.ai import filing_examples
 
     texts = ["exam timetable", "biology exam on enzymes", "exam hall", "gym"]
-    assert learning.closest(texts, "revise enzymes for the biology exam") == [1, 0, 2]
+    assert filing_examples.closest(texts, "revise enzymes for the biology exam") == [1, 0, 2]
 
 
 def test_the_switch_that_silences_corrections_silences_the_moves(app_state, session, monkeypatch):

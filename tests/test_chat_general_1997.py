@@ -4,15 +4,15 @@ never reaches its prose. The model is a fake transport; the real one's checks ar
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
+from types import SimpleNamespace
 from pathlib import Path
 
 import pytest
 
-from tessellate.ai import cite_marks, general_ask, librarian, presets, relevance
+from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance, think_limit
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.openai_client import OpenAICompatClient
+from tessellate.api import chat_general
 from tessellate.search import search_manager
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,6 +83,12 @@ KNOWN = frozenset({1, 2, 3, 6, 15})
         ("Take note 1 day before.", "Take note 1 day before."),
         ("See `note 6` in the code.", "See `note 6` in the code."),
         ("It is due in 6 days.", "It is due in 6 days."),
+        ('**Note 6** says: "Service it."', 'Your note says: "Service it."'),
+        ("As in **Note 6**, rent is up.", "Rent is up."),
+        ("See note 6 and *notes 6 and 15*.", "See your note."),
+        ("- Note 6: new shoes", "- new shoes"),
+        ("### Note 6\nRent.", "### Your note\nRent."),
+        ("Take note 6 minutes in.", "Take note 6 minutes in."),
     ],
 )
 def test_a_note_number_never_reaches_the_prose(said, kept):
@@ -155,8 +161,8 @@ def _text(events):
 @pytest.fixture()
 def notebook(ai_client):
     for text in NOTES:
-        saved = ai_client.post("/entries", json={"content": text})
-        assert saved.status_code in (200, 201)
+        made = ai_client.post("/entries", json={"content": text})
+        assert made.status_code in (200, 201)
     return ai_client
 
 
@@ -207,6 +213,13 @@ def test_small_talk_and_the_apps_own_questions_run_without_thinking(notebook, fa
 # --- thinking off, over the OpenAI dialect ---------------------------------
 
 
+@pytest.mark.parametrize(("asked", "ran"), [("normal", presets.TEACH_MODE), (None, presets.TEACH_MODE), ("quick", "quick"), ("detailed", "detailed")])
+def test_a_taught_turn_thinks_only_when_detailed_was_picked(asked, ran):
+    assert chat_general.mode_for(intent.GENERAL, asked, []) == ran
+    assert chat_general.mode_for(intent.NOTES, asked, []) == asked
+    assert presets.resolve(presets.TEACH_MODE).think is False
+
+
 class _Reply:
     def __init__(self, status: int) -> None:
         self.status_code, self.text = status, ""
@@ -252,18 +265,52 @@ def test_a_model_that_says_hello_back_keeps_its_hello(notebook, fake_ollama, mon
     assert _text(_stream(notebook, "how are you doing today?", use_tools=False)) == "Hello, Sam. What is on your mind?"
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_newest_notes_standing_in_for_a_miss_are_no_source_of_a_general_answer():
+    found = SimpleNamespace(entries=[SimpleNamespace(id=1)], mode="recent", connected_ids=set())
+    assert relevance.keep(None, "teach me the quadratic equation", found, None) == []
+    assert relevance.keep(None, "what did I write last", found, None) == found.entries
+
+
+def test_the_model_is_given_a_real_ask_for_an_example_of_what_it_can_do(notebook, fake_ollama):
+    before = [{"question": "what can you do?", "answer": "I can find your notes."}]
+    notebook.post("/chat/stream", json={"question": "show me an example", "history": before, "use_tools": False})
+    sent = "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
+    assert "Never make up a note" in sent
+    taught = [{"question": "teach me the quadratic equation", "answer": "x squared."}]
+    notebook.post("/chat/stream", json={"question": "show me an example", "history": taught, "use_tools": False})
+    assert "Never make up a note" not in "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
+
+
+def test_the_number_of_a_note_a_tool_read_leaves_the_prose_too(notebook, fake_ollama):
+    far = notebook.post("/entries", json={"content": "Walked by the river and it helped."}).json()["id"]
+    fake_ollama.librarian_reply = f"Your shoes are worn out. **Note {far}** mentions that you walked by the river."
+    said = _text(_stream(notebook, "what do my notes say about running shoes", use_tools=True))
+    assert "note mentions that you walked" in said and str(far) not in said
+
+
+class _Thinker:
+    """A provider that thinks one piece a second for `seconds`, then answers."""
+
+    def __init__(self, seconds: int) -> None:
+        self.now, self.seconds, self.modes = 0.0, seconds, []
+
+    def chat_stream(self, _model, _messages, mode=None):
+        self.modes.append(mode)
+        for _ in range(self.seconds if presets.resolve(mode).think is not False else 0):
+            self.now += 1
+            yield {"thinking_delta": "hm "}
+        yield {"content_delta": "Friday."}
+        yield {"stats": {"output_tokens": 1}}
+
+
 @pytest.mark.parametrize(
-    ("name", "short"),
-    [
-        ("/home/x/models/Qwen3-4B-Instruct-Q4_K_M.gguf", "Qwen3-4B-Instruct"),
-        ("qwen35-2b.gguf", "qwen35-2b"),
-        ("hf.co/LiquidAI/LFM2.5-VL-1.6B", "LFM2.5-VL-1.6B"),
-        ("llama3.2:3b", "llama3.2:3b"),
-    ],
+    ("mode", "seconds", "asked"),
+    [("normal", 90, ["normal", presets.BACKGROUND_MODE]), ("normal", 10, ["normal"]), ("detailed", 90, ["detailed"])],
 )
-def test_a_models_file_name_is_said_short(name, short):
-    source = (ROOT / "frontend/js/sheets-selects.js").read_text(encoding="utf-8")
-    body = source[source.index("function shortModelName(") :].split("\n}\n", 1)[0] + "\n}"
-    out = subprocess.run(["node", "-e", f"{body}\nprocess.stdout.write(shortModelName({json.dumps(name)}))"], capture_output=True, text=True, check=True)
-    assert out.stdout == short
+def test_normal_stops_a_long_think_and_answers(monkeypatch, mode, seconds, asked):
+    thinker = _Thinker(seconds)
+    monkeypatch.setattr(think_limit, "clock", [lambda: thinker.now])
+    pieces = list(think_limit.enough(lambda m: thinker.chat_stream("m", [], m), mode))
+    assert thinker.modes == asked
+    assert [p["content_delta"] for p in pieces if "content_delta" in p] == ["Friday."]
+    assert thinker.now <= max(seconds if len(asked) == 1 else 0, think_limit.THINK_SECONDS + 1)

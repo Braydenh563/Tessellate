@@ -273,7 +273,7 @@ def test_small_talk_and_the_apps_own_questions_do_not_think(notebook, said):  # 
 def test_an_answer_from_the_notes_never_says_a_note_number(notebook):  # noqa: F811
     import re
 
-    for question in ("what do my notes say about the dentist?", "what have I written about trips?"):
+    for question in ("what do my notes say about the dentist?", "what have I written about the Snowdon trip?"):
         text = _said(_turn(notebook, question, use_tools=False))
         print(f"  {question!r}: {text[:200]!r}", flush=True)
         assert not re.search(r"\bnotes? #?\d", text, re.I), text

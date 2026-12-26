@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import meaning
+from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 
 #: Under a taught answer, said by the app and never left to the model.
 NOT_FROM_NOTES = "This is general knowledge from the model, not from your notes."
@@ -31,8 +32,8 @@ _NOTEBOOK = re.compile(
 )
 #: A day or a stretch of days near now: what was done in it is the notebook's.
 _NEAR_NOW = re.compile(
-    r"\b(?:today|tonight|yesterday|tomorrow|lately|recently|(?:this|last|next|past) (?:week|weekend|month|year|night|few|monday|tuesday|wednesday|thursday|friday|saturday|sunday)"
-    r"|(?:on )?(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b",
+    r"\b(?:today|tonight|yesterday|tomorrow|lately|recently|(?:this|last|next|past) (?:week|weekend|month|year|night|few)"
+    r"|" + WEEKDAY_ALT_LOWER + r")\b",
     re.IGNORECASE,
 )
 #: How a question or a request for a thing to be made opens. Anything else ("the boiler is broken") keeps the notes' path.

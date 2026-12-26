@@ -161,8 +161,9 @@ ABOUT_APP_BRIEF = (
 GENERAL_BRIEF = (
     "The user asks something general, and none of their notes is about it. "
     "Answer it yourself, from what you know, as a good teacher would: start "
-    "with the answer, explain it plainly, and give one worked example when "
-    "it helps. If you are not sure of a fact, say so. Do not mention the "
+    "with the answer itself, explain it plainly and correctly, and give one "
+    "worked example when it helps. No jokes, no small talk, no question back "
+    "and no emoji. If you are not sure of a fact, say so. Do not mention the "
     "notes or the notebook."
 )
 
@@ -1497,13 +1498,13 @@ def filing_corrections(session, categories: list[str], content: str) -> list[dic
 
     Only the ones that read like it (L-world-class-1026); none when the corrections runner is off.
     """
-    from tessellate.ai import learning
+    from tessellate.ai import filing_examples
     from tessellate.ai.facts import runner_enabled
 
     wanted = {name.strip().lower() for name in categories if str(name or "").strip()}
     if not wanted or not runner_enabled("corrections"):
         return []
-    moves = learning.related_moves(session, content, CORRECTIONS_REMEMBERED * 20)
+    moves = filing_examples.related_moves(session, content, CORRECTIONS_REMEMBERED * 20)
     return [
         {"from": (move.from_value or "").strip(), "to": move.to_value.strip(), "excerpt": (move.excerpt or "").strip()}
         for move in moves
@@ -1565,7 +1566,7 @@ def evidence_note(session, content: str, exclude_entry_id: int | None = None) ->
     already filed that read like this one, with their categories. "" when there
     is none, or when the corrections runner is switched off, the same switch
     `excluded_categories` obeys. The moves are `corrections_note`'s."""
-    from tessellate.ai import learning
+    from tessellate.ai import filing_examples
     from tessellate.ai.facts import runner_enabled
 
     if not runner_enabled("corrections"):
@@ -1574,7 +1575,7 @@ def evidence_note(session, content: str, exclude_entry_id: int | None = None) ->
 
     known = verdicts.known(session)
     lines: list[str] = []
-    for item in learning.filing_evidence(
+    for item in filing_examples.filing_evidence(
         session, content, limit=FILING_EVIDENCE_ROWS, exclude_entry_id=exclude_entry_id
     ):
         if item["kind"] != "neighbour":
