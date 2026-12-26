@@ -34,6 +34,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Find: a command shows beside your notes only when it holds the words typed; a dated row says Was due or Due from the record; a page you keep, typed by its full name, is the first row.
 - Chat and Statistics: the days written in a stretch, counted, listed, missed, all of them or not, and as a share, however it is asked; "which days" follows on; "1 note a week", not "1 notes".
 - Chat and Statistics: "the oldest tasks", "newest checklist items", "what have I been putting off the longest" and follow-ons such as "and the newest one" are answered from the days they were written; "my oldest reminders" no longer says "bottom".
+- "How many meetings did I have this month" counts meetings by their own date, and "when is my next meeting tomorrow" is read (it counted notes written).
+- Statistics reads "overview of notes tagged running" and "what is in the running tag" as the notes of that tag.
+- A reminder on a private document is sealed with it: its words were stored readable and could be printed by Chat or Ask, and it could show on the lock screen.
+- A model that says overdue reminders are due today is no longer believed.
+- A day counted from a holiday is read ("2 days before Christmas", "a week after Easter"), and Halloween and Valentine's Day are dated.
+- Days written in a month are counted as days however they are asked ("how many days in September have notes"), where most wordings counted notes.
+- A length bound is read in more wordings ("after 20 words", "20 words or more", "within 10 words"): several of them counted every note.
+- "The oldest tasks", "which task has been open the longest" and "newest checklist items" are answered, in Chat, Ask and Statistics.
+- One note has one word count everywhere (its words, not its title line, list marks or ticked boxes): cards, the graph, the timeline, the editor, Statistics and answers used to disagree.
+- With no model, a summary asked of one tag or category ("summarise everything tagged running", "catch me up on Health") is every note in it, counted, not the first few; binned and archived notes stay out.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Ask and Chat: a highlighted line that holds an emoji shows the whole emoji, not two "?" marks; linking a mention after an emoji in a document works again.
 - **New: a later note that changes an earlier one is found and said on both.** Write "launch has to be 23 February now" and the note that said 2 March shows "Since then, Dec 26: “launch has to be 23 February now”", in Notes, an opened Timeline row and the graph's note card. A reminder still set for the old day moves with one press (or goes to the bin when the thing is off), the old day is no longer offered as a reminder, and Chat lists it when asked whether your notes contradict each other. Found by rule, with no model; "Not the same thing" is remembered.

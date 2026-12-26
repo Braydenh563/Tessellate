@@ -23,7 +23,7 @@ from tessellate.ai.composer_digest_sentences import (
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
 from tessellate.ai.composer_digest_gist import _on_subject
-from tessellate.ai.event_span import _CLOCK
+from tessellate.ai.composer_notime import _TIME_VALUE
 
 
 
@@ -634,7 +634,8 @@ def habit_or_clause(lead: Fact, question: str) -> tuple[Fact, re.Match | None]:
     return lead, _DAYS_AT.match(lead.body, days.start()) if habit else None
 
 
-_DAYS_AT = lazy_compile(rf"{_DAYS_PLURAL.pattern}(?:\s*(?:at|from|@)\s*{_CLOCK}(?:\s*(?:to|until|till|-|\u2013)\s*{_CLOCK})?)?", re.I)
+_HOUR = rf"(?:{_TIME_VALUE.pattern.removeprefix('(?i)')})"
+_DAYS_AT = lazy_compile(rf"{_DAYS_PLURAL.pattern}(?:\s*(?:at|from|@)\s*{_HOUR}(?:\s*(?:to|until|till|-|\u2013)\s*{_HOUR})?)?", re.I)
 
 
 def named_members(asked: str, views: list) -> list:

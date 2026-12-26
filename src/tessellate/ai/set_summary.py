@@ -19,6 +19,7 @@ _ASKS = re.compile(
 _TAG = re.compile(r"^(?:(?:everything|all|anything)(?: that is| that's)?(?: notes)? tagged #?|#)(?P<name>[\w-]+)$|^(?:the )?(?P<kept>[\w-]+) tag$", re.I)
 _PLACE = re.compile(r"^(?:(?:everything|all)(?: that is)? (?:in|under|filed under)(?: my| the)? (?P<in>.+?)|(?:the |my )?(?P<kind>.+?) category)$", re.I)
 _PICTURE = re.compile(r"!\[[^\]\n]{0,300}\]\(")
+_HELD = re.compile(r"^\W*(?:what(?:'s| is| do i have)?) (?:in|under) (?P<what>(?:the |my )?[\w -]+? (?:tag|category))[\s?.!]*$", re.I)
 #: The one condition of a question on a subject: "my baking notes", "notes tagged baking".
 SUBJECT = frozenset({"tags", "category", "space"})
 
@@ -64,3 +65,13 @@ def said(question: str, session: Session, now: datetime, notes: Callable[[], lis
     named = _named(plan.conds)
     head = f"You have {realise.count_word(len(found))} {'note' if len(found) == 1 else 'notes'} {named}:"
     return composer_study._summaries(composer_study.Ctx(question, found, now), found, str(plan.conds[0].value), head=head, cap=query_say.LISTED)  # noqa: SLF001
+
+
+def listing(question: str, session: Session, now: datetime) -> str:
+    """"Overview of notes tagged running" and "what is in the running tag" as the set they name, "notes tagged running",
+    where notes are listed and not summed up (Statistics). Any other question as it was."""
+    asked = _ASKS.match(question or "") or _HELD.match(question or "")
+    if asked is None:
+        return question
+    phrase = _phrase(asked["what"])
+    return phrase if _one_set(query_answer.read(phrase, session, now)[0]) else question

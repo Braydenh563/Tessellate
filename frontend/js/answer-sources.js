@@ -8,7 +8,7 @@
   const foundFor = new WeakMap(); // an answer's cited rows -> the notes found for its other sentences
   let drawn = 0;
 
-  // --- which line a sentence came from, from the words alone --------------------------------------------------
+  // --- which line a sentence came from, from the words alone ---
 
   const SOURCE_STOPWORDS = new Set(("the a an and or but of to in on at for from with by is are was were be been it its this that " +
     "these those you your yours i my me we our they their there here as so if then than not no yes do does did has have had " +
@@ -99,7 +99,7 @@
     return `Every sentence came from ${sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`}.`;
   }
 
-  // --- a sentence the server cited nothing for ----------------------------------------------------------------
+  // --- a sentence the server cited nothing for ---
 
   const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   const MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
@@ -149,7 +149,7 @@
     return new Set(winners.map((hit) => hit.said)).size === 1 ? winners[0] : null;
   }
 
-  // --- the sentences of the drawn answer ----------------------------------------------------------------------
+  // --- the sentences of the drawn answer ---
 
   const SENTENCE_BLOCKS = "p, li, td, th, blockquote, dd, h1, h2, h3, h4, h5, h6";
   //: The cards under an answer are not its sentences: their heads and boxes were counted, and one "had no source".

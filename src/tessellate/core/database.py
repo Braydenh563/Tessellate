@@ -61,7 +61,7 @@ from tessellate.core.database_base import (  # callers and tests read them here
     PermanentIds, EventFields,
     WorkspaceMixin,
     _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
-    logged_thread, note_private,
+    logged_thread, note_private, paper_private,
     seal_mark,
     plain_reason,
     stamp,
@@ -288,7 +288,8 @@ def _sealed_by_space(session: Session, obj: object, private_spaces: set | None) 
         return private or bool(getattr(obj, flag))
     #: A reminder can be set on a private note while locked (it rings either way): the unlock seals it.
     keyed = isinstance(obj, Attachment) or (isinstance(obj, Reminder) and LinkReason.key_source() is not None)
-    return private or (keyed and note_private(session, obj.entry_id))  # L-general-643
+    paper = obj.document_id if keyed and isinstance(obj, Reminder) else None  # L-chat-7406: its words follow a document too
+    return private or (keyed and (note_private(session, obj.entry_id) or paper_private(session, paper)))  # L-general-643
 
 
 def _sealed_owner_private(session: Session, obj: object, private_spaces: set | None = None, boards: dict | None = None) -> bool:

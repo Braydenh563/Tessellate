@@ -661,7 +661,10 @@ def _for_the_notes(ask: Ask, asked: str, said: Counted | None) -> bool:
 def for_chat(asked: str, session: Session, now: datetime, first_day: int = 0, by_name: bool = False) -> Counted | None:
     """The counted answer Chat gives, None where the question is not for a number: "what are my tags" is answered with
     the tags, "summarise my week" with the week's notes."""
-    if not stats_read.asks_a_number(asked):
+    from tessellate.ai import meetings_when
+
+    #: Meetings are counted by the day each one is, not by when its note was written (L-chat-9200).
+    if not stats_read.asks_a_number(asked) or meetings_when.answer(session, asked):
         return None
     ask, said = reply(asked, session, now, first_day)
     if not isinstance(ask, Ask) or not (ask.plain or ask.since or ask.op in _ASKS_A_NUMBER) or _chat_says(ask, asked, by_name) and not _called(ask, session, now):

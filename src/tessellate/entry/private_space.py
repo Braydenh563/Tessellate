@@ -174,6 +174,7 @@ def seal_document(session: Session, document: Document, at: str = "") -> bool:
         .values(detail=PRIVATE_DOCUMENT_LABEL)
     )
     _log_document_switch(session, document, True, at)
+    importlib.import_module("tessellate.entry.manager_private").reminders_follow(session, document.id, True, "document_id")
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
 
@@ -189,6 +190,7 @@ def unseal_document(session: Session, document: Document, at: str = "") -> bool:
     for row in _document_history(session, document.id):
         unseal_row(row)
     _log_document_switch(session, document, False, at)
+    importlib.import_module("tessellate.entry.manager_private").reminders_follow(session, document.id, False, "document_id")
     importlib.import_module("tessellate.search.index").touch(session, "documents", document.id)
     return True
 
@@ -427,6 +429,10 @@ def _not_privately_noted(session: Session, rows: list) -> list:
             return row.contact_id in private_contacts
         if isinstance(row, MediaUpload):
             return bool(row.in_private_note)  # a picture a private note still embeds (L-general-784)
+        if isinstance(row, Reminder) and row.document_id is not None:  # its document's words, kept as its own (L-chat-7406)
+            with impersonate_workspace(session, ""):
+                paper = session.get(Document, row.document_id)
+            return paper is not None and bool(paper.is_private) and not paper.sealed_by_space
         if not isinstance(row, (Attachment, Reminder)) or row.entry_id is None:
             return False
         with impersonate_workspace(session, ""):
