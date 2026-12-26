@@ -6990,7 +6990,9 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-margin-open:is(:hover, :focus-visible):not(:disabled) {
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--accent-text);
+}
+.doc-margin-open:is(:hover, :focus-visible):not(:disabled) :is(.doc-margin-card-title, .doc-margin-card-text) {
+  text-decoration: underline;
 }
 .doc-margin-open .chip {
   margin-inline-end: var(--space-1);

@@ -110,7 +110,7 @@
   -webkit-line-clamp: 3;
 }
 
-.open-what:hover {
+.open-what:is(:hover, :focus-visible) {
   background: none;
   text-decoration: underline;
   text-underline-offset: 0.2em;
