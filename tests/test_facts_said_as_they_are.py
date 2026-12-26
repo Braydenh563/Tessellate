@@ -12,9 +12,10 @@ from pathlib import Path
 
 import pytest
 
+from tessellate.core import passwords
 from tessellate.ai import help_chat
 from tessellate.ai.help_topics_more import TOPIC_META
-from tessellate.api import chat_request, routes_auth, routes_settings
+from tessellate.api import chat_request, routes_settings
 from tessellate.core import embedmodels_table, extras_table, hotkey, lantrust
 from tessellate.entry import folder_sync
 from tessellate.search import webstore
@@ -57,8 +58,8 @@ ROWS = [
     ("a recording saves", lambda: _js("meetings.js", r"MEETING_CHUNK_MS = (\d+)") // 1000, "every {} seconds", ["guide:voice"]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["guide:lan-networks"]),
     ("the network door closes unused", lambda: lantrust.UNUSED_DAYS, "unused for {} days", ["js/lan-watch.js"]),
-    ("a password's least length", lambda: routes_auth.NEW_PASSWORD_MIN_CHARS, "at least {} characters", ["index.html"]),
-    ("a password's least length", lambda: routes_auth.NEW_PASSWORD_MIN_CHARS, "At least {} characters", [SETTINGS]),
+    ("a password's least length", lambda: passwords.NEW_PASSWORD_MIN_CHARS, "at least {} characters", ["index.html"]),
+    ("a password's least length", lambda: passwords.NEW_PASSWORD_MIN_CHARS, "At least {} characters", [SETTINGS]),
     ("the sync passphrase", lambda: folder_sync.MIN_PASSPHRASE, "at least {} characters", ["guide:folder-sync"]),
     ("web pages are kept", lambda: webstore.KEEP_DAYS, "Keep pages I read for {} days", [SETTINGS]),
     ("the board and map undo", lambda: _js("whiteboard-undo.js", r"WB_UNDO_MAX = (\d+)"), "({} steps", ["guide:mind-map-controls"]),

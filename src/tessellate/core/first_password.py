@@ -31,20 +31,19 @@ def seed(db, password: str | None) -> str:  # noqa: ANN001  # a DatabaseManager
         return "none"
     from sqlalchemy import select
 
-    from tessellate.api import routes_auth
-    from tessellate.core import vault
+    from tessellate.core import passwords, vault
     from tessellate.core.database import User
 
     with db.session() as session:
         if session.scalar(select(User.id).limit(1)) is not None:
             return "already-set"
-        if routes_auth._new_password_problem(password):
+        if passwords.new_password_problem(password):
             logger.warning(
                 "%s was not used: it does not meet the password rules. "
                 "Set a password in the browser instead.", ENV
             )
             return "refused"
-        session.add(User(username="owner", password_hash=routes_auth._hash_password(password)))
+        session.add(User(username="owner", password_hash=passwords.hash_password(password)))
         vault.create(session, password)
         session.commit()
         vault.close()  # `create` leaves the key open; no session holds it yet
