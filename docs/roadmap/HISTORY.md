@@ -215,6 +215,7 @@ Built 1ea8d741 (backend), 91ec8247 (UI). Brief. Decisions (do not re-decide): (1
 Reminders key their rows by id (`windowRows.keyed`); 0 of 120 rows re-created per refresh (was 120); a row added after first paint fades in and a removed one fades out (opacity, --ui-fast, off under reduced motion). Other lists remain on the L462 row.
 
 ## Moved from the LEDGER
+- [x] **L-general-6504** `general` owner-call, S: Themes: decide whether Quiet, Paper and Mono should look closer to the other palettes. From owner-1223 audit. Evidence: 1920x1080, 28 theme and palette presses: hero 1800x155 to 157, icon 72x72; Quiet, Paper and Mono carry their own flat rules ([data-palette=...], 03-dashboard-widgets.css:3724, library-lazy.css:806) Built: Owner, 2026-12-26: "Keep them different (Recommended)"; Quiet, Paper and Mono keep their flat rules, only real faults are fixed
 - [x] **L-general-6507** `general` open, S: Microbes: still crowd the middle in some runs (spread test red here). From owner-1225 audit. Evidence: tests/test_microbes_spread_1225.py fails alone on this base: middle share 0.287 to 0.298 over the 0.28 limit for the longest run (bg-art-scenes.js) Built: a shoal was called back to one home and crossed the middle on every trip: no home for a shoal, daughters settle on an even spread; the middle sixth holds 13 to 23 in a hundred over six names, 30 at worst before
 - [x] **L-general-6506** `general` open, S: View background: leaving it does not put focus or caret back as before (test red here). From owner-1223 audit. Evidence: tests/test_background_view_1223.py::test_everything_comes_back_as_it_was fails alone on this base: still up, focus, caret, scroll and dialog after View background reads [False, False, True], wants [False, True, True] Built: not a fault in the app: the test read the background's opacity part way through its fade in, and its page was never scrolled (the page's policy refuses a style in markup); it now waits and scrolls
 - [x] **L-ui-modernisation-3260** `ui-modernisation` open, S: Searching All in the Library finds no contacts: the All list holds no contact kind, so a person's name there says nothing matches. From Library cold try 2026-12-23. Built: Built 2026-12-23: GET /library?q= lists contacts by the Contacts tab's own search; the card opens the contact. tests/test_search_that_failed_1223.py; seen in a browser.
@@ -9301,3 +9302,17 @@ Thirty-odd reports from one afternoon (hub 13), each reproduced in the running a
 - **Coming back to a page**: outlines for Dashboard, Goals, Files and each Library view (cards as cards, rows as rows).
 - **Graph, Timeline, Library**: no zoom out and back while settling; an opened table stays in the window; grips on their own card; tick,
   icon and title apart; hiding the status bar gives its 37 px to the page.
+## INBOX resolved, 2026-12-26
+
+1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
+    (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
+    fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
+    within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs
+    a category" is unreadable there; recommendation: keep that one chip's words and fold the others.
+1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
+   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
+   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
+   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
+   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
+   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
+

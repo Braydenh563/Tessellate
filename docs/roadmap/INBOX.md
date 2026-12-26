@@ -46,6 +46,9 @@ with its owner named in the entry.
     named in the Guide. (c) "Goals and lists" for both. Built by hub A.
     **The owner, 10:15Z, on the slop list (L-general-6364):** "Remove the safe ones". Section 1 of the report only, in tested batches
     by hub B; looks (section 2), `.pop-card`, `reassert` and the text export route are not covered.
+    **The owner, 10:16Z:** "ask me all questions that need my decisions". Answers (10:27Z): Quiet, Paper and Mono "Keep them
+    different"; predictions "Yes, quietly"; "Line on the Dashboard, Readable label on phones" for notes without a category; the
+    second video link "I'll describe it"; the emblem "Keep it" moving; the five layout oddities (L-timeline-3160) "Fix all five".
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
@@ -82,18 +85,6 @@ with its owner named in the entry.
     figure the dashboard shows belongs on the Statistics page too). N14, next hub: "the composer needs to be able to do more
     things and needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail".
     S "the files tab and probably other pages skeleton loaders are wrong and out of date" (2026-12-25).
-1925. **A newcomer's notes: two things seen on a phone, not built (w-roam-b-1222, 2026-12-22).**
-    (a) Home, where the app opens, says nothing when most notes have no category; recommendation: one
-    fact in the line under the greeting ("22 notes to sort") that opens `openTidySheet("shelves")`,
-    within the boot budget. (b) On a phone a note card's chips fold to "+1" and bare glyphs, so "Needs
-    a category" is unreadable there; recommendation: keep that one chip's words and fold the others.
-1924. **Predictions that come back to be marked** (an idea from building Promises, 2026-12-22). Notes hold guesses:
-   "I reckon this takes 5 weeks", "I bet Marcus stays". The reader behind Promises (`ai/promises_read.py`) could find
-   them the same way, and a later note, or the day itself, would ask once how it turned out. After a year the page
-   says something no notes app does: "you guess 3 weeks and it takes 5". Not built: whether being marked by your own
-   notebook is welcome is the owner's to say, and it needs a year of notes to be worth anything. Recommendation: yes,
-   as a quiet fifth state inside Promises and never a notification, after Promises has been lived with for a month.
-
 ## Placed (last 20, newest first)
 - 2026-11-05: 1685 (the shape bar, Filled keeps its colour, the app's own colour popover with hex and opacity) to WHITEBOARD_PLAN "Placed from INBOX, 2026-11-04"; 1686 (Atlas perches on every mind map node) to MINDMAP_PLAN "Placed from INBOX, 2026-11-04".
 
