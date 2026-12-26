@@ -5,17 +5,18 @@ Timeline, where nobody looks at next March until it is next March. The Reminders
 reminders and offers one press to be reminded. By rule, no model, and it never makes a reminder by itself.
 
 What it leaves out: a day whose note already has a reminder for it, one you said "Not this one" to, a ticked line, a
-promise since kept, and what `repo.timeline.dates_from` leaves out (private notes above all).
+promise since kept, a day a later note moved or called off, and what `repo.timeline.dates_from` leaves out (private notes above all).
 """
 
 from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises, reminder_parser, study
+from tessellate.ai import moved_on, promises, reminder_parser, study
 from tessellate.core import clock, config, ring_times
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.repo import address_book
@@ -160,10 +161,22 @@ def _instant(wall: datetime, now: datetime) -> str:
     return wall.replace(tzinfo=now.tzinfo).astimezone(timezone.utc).isoformat()
 
 
+def _standing(session: Session, rows: list, kept_back: set[str]) -> list:
+    """The days no later line has moved or called off, "from 2 March to 9 March" said of a move being the day it landed on."""
+    changed = moved_on.ledger(session)
+    out = []
+    for row, entry in rows:
+        if changed.moved_day(entry.id, row.at.date(), kept_back):
+            continue
+        landed = changed.landed.get((entry.id, row.phrase))
+        out.append((SimpleNamespace(phrase=row.phrase, at=landed, until=None, precision="day") if landed else row, entry))
+    return out
+
+
 def noted(session: Session, kept_back: set[str]) -> list[dict]:
     """Every such day, soonest first, one a note a day."""
     now = config.loaded_user_now()
-    rows = timeline_repo.dates_from(session, now.replace(tzinfo=None))
+    rows = _standing(session, timeline_repo.dates_from(session, now.replace(tzinfo=None)), kept_back)
     if not rows:
         return []
     reminded: dict[int | None, list[date]] = {}

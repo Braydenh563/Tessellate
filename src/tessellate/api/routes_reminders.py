@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
-from tessellate.api import bounds, library_offers, paging, typed_line
+from tessellate.api import bounds, library_offers, moved_out, paging, typed_line
 from tessellate.entry import reminder_events
 from tessellate.api.reminder_calendar import ics_response, ics_time, repeat_rule, repeat_zone
 from tessellate.entry.reminder_detail_schemas import DetailIn
@@ -120,7 +120,7 @@ def _notice(session: Session, reminder) -> dict | None:  # noqa: ANN001
     return {"text": PRIVATE_REMINDER, "target_title": None} if reminder.workspace_id in private else None
 
 
-def _to_out(session: Session, reminder) -> dict:
+def _to_out(session: Session, reminder, moved: dict[int, dict] | None = None) -> dict:
     entry_preview = None
     #: About a private note: the lock screen's list (INBOX 1553) leaves such a reminder out.
     private = False
@@ -163,6 +163,8 @@ def _to_out(session: Session, reminder) -> dict:
         "repeat_words": _repeat_words(reminder.recurring),
         "alert_words": rec.alert_words(reminder.alert_minutes) if reminder.alert_minutes else None,
         **reminder_events.fields(reminder),
+        #: A later note moved or called off the day it was set for; null for most.
+        "moved": (moved_out.for_reminders(session, [reminder]) if moved is None else moved).get(reminder.id),
     }
 
 
@@ -506,7 +508,8 @@ def list_reminders(
     )
     response.headers["X-Total-Count"] = str(total)
     paging.finish(response, offset, limit, total)
-    return [_to_out(session, r) for r in rows]
+    moved = moved_out.for_reminders(session, rows)
+    return [_to_out(session, r, moved) for r in rows]
 
 
 @router.post("", status_code=201)

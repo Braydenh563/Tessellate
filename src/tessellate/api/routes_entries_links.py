@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import librarian, model_errors
 from tessellate.ai.provider import ProviderError
+from tessellate.api import library_offers
 from tessellate.api.routes_entries import (
     LinkBody,
     LinkPatchBody,
@@ -79,6 +80,12 @@ def entry_connections(
         "total": total,
         "more": more,
     }
+
+
+@router.post("/moved/not-now")
+def not_the_same_thing(body: library_offers.NotNow) -> dict:
+    """These two notes are about two things (`api/moved_out.py`), or are not with `undo`."""
+    return library_offers.keep_back(body)
 
 
 #: The newest notes holding the name's word that are read for it.

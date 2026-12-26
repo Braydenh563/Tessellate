@@ -488,11 +488,13 @@ class EntryOut(BaseModel):
     wiki_rename: dict | None = None
     #: On an edit: how many reminders of its task lines were finished, reopened or reworded with it.
     reminders_moved: int = 0
+    #: What a later note changed in this one, or this one in an earlier (`api/moved_out.py`); left out when nothing.
+    moved: list[dict] = Field(default_factory=list)
 
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked", "reminders_moved"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked", "reminders_moved", "moved"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
