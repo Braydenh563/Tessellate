@@ -254,7 +254,7 @@ MID_LATE_TOPICS.extend(
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"
-                "- While private spaces are closed, only a person with an ordinary contact can be given other names or merged.\n"
+                "- While private spaces are closed, only people with an ordinary contact can be given other names, merged, listed or briefed.\n"
                 "- A name your notes use, like Gen or a first name alone, is offered there.\n"
                 "- In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),

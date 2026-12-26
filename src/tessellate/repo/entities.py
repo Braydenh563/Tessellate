@@ -96,8 +96,13 @@ def unmerged(session: Session) -> list[Entity]:
 
 
 def sayable(session: Session) -> list[Entity]:
-    """`unmerged`, less the people whose contact is private: a brief names nobody it would not list."""
-    hidden = contact_people.hidden(session)
+    """`unmerged`, less the people whose contact is private: a brief names nobody it would not list. While anything
+    private is shut, only people with an open contact, so that a name left out says nothing (L-general-9500)."""
+    from tessellate.repo import other_names
+
+    shown, hidden = contact_people.sides(session)
+    if other_names.shut(session):
+        return [entity for entity in unmerged(session) if entity.id in shown]
     return [entity for entity in unmerged(session) if entity.id not in hidden]
 
 

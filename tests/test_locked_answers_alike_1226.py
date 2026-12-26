@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import timedelta
 
 import pytest
 
@@ -169,3 +170,65 @@ def test_a_person_with_an_open_contact_is_changed_while_spaces_are_shut(client, 
     _lock(client)
     _ok(client.post(f"/entities/{open_one['entity_id']}/names", json={"name": "Ni"}))
     assert session.query(AuditLog).count() and session.query(Contact).count()
+
+
+# ---- the lists that name people (L-general-9500) ------------------------------------------------------------------
+
+
+def _remind(client, text):
+    due = (SUITE_NOW + timedelta(hours=2)).isoformat()
+    return _ok(client.post("/reminders", json={"text": text, "due_at": due}), 201)["id"]
+
+
+def _listed(client):
+    """Who the `@` list, the contact offers and the reminder briefs name, and what the list says it left out."""
+    at = _ok(client.get("/contacts/people"))
+    briefs = _ok(client.get("/reminders/briefs"))
+    return (
+        {p["name"] for p in at["people"]},
+        {o["name"] for o in _ok(client.get("/contacts/offers"))["offers"]},
+        {name for brief in briefs.values() for name in brief["names"]},
+        at["unchecked"],
+    )
+
+
+@pytest.mark.parametrize("how", ["space", "mark", "space, no key"])
+def test_the_lists_of_people_say_nothing_of_who_has_a_private_contact(client, session, how):
+    Book(client, session, how)
+    reminders = {name: _remind(client, f"Call {name}") for name in NAMES}
+    people, offered, briefed, unchecked = _listed(client)
+    assert not (set(NAMES) | {"Mo Reed", "Ada Fox"}) & (people | offered | briefed) and unchecked
+    for name in NAMES:
+        assert _ok(client.get(f"/reminders/{reminders[name]}/brief")) == {"names": [], "notes": []}
+
+
+@pytest.mark.parametrize("how", ["space", "mark", "space, no key"])
+def test_a_mention_written_while_shut_counts_alike(client, session, how):
+    book = Book(client, session, how)
+
+    def counted(name):
+        _note(client, f"Lunch with [[@{name}]] on Friday")
+        session.expire_all()
+        return session.query(EntityMention).filter(EntityMention.entity_id == book.people[name]).count()
+
+    assert counted("Tom Bright") == counted("Zed Quills") == 4, "and the mention is kept, three notes and this one"
+
+
+def test_shut_spaces_holding_no_private_contact_answer_the_same_way(client, session):
+    _signed_in(client)
+    _unlock(client)
+    _person(client, session, "Zed Quills")
+    _ok(client.post("/contacts", json={"name": "Nia Cole"}), 201)
+    _note(client, "Nia Cole rang")
+    _space(client)
+    _lock(client)
+    _remind(client, "Call Zed Quills")
+    _remind(client, "Call Nia Cole")
+    assert _listed(client) == ({"Nia Cole"}, set(), {"Nia Cole"}, True)
+
+
+def test_the_lists_of_people_are_whole_where_nothing_is_private(client, session):
+    _signed_in(client)
+    _person(client, session, "Zed Quills")
+    _remind(client, "Call Zed Quills")
+    assert _listed(client) == ({"Zed Quills"}, {"Zed Quills"}, {"Zed Quills"}, False)

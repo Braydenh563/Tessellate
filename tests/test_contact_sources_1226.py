@@ -317,7 +317,7 @@ def test_chat_answers_for_a_private_contact_as_for_nobody(client, session, suite
         assert tool_contacts.find(session, ref)["id"] == other["id"], "and is not counted between two"
 
 
-def test_offers_say_the_same_with_the_space_open_or_locked(client, session, suite_clock):
+def test_offers_and_the_at_list_say_nothing_of_a_locked_spaces_contact(client, session, suite_clock):
     _signed_in(client)
     _unlock(client)
     for name in ("Vexley Quennell", "Ada Marsh"):
@@ -331,9 +331,12 @@ def test_offers_say_the_same_with_the_space_open_or_locked(client, session, suit
     def told():
         return _ok(client.get("/contacts/offers")), [p["name"] for p in _ok(client.get("/contacts/people"))["people"]]
 
-    is_open = told()
+    offers, listed = told()
+    assert [o["name"] for o in offers["offers"]] == listed == ["Ada Marsh"]
     _lock(client)
-    assert vault.key() is None and told() == is_open and is_open[1] == ["Ada Marsh"]
+    #: Locked, neither names anybody without an open contact, so the one left out is not marked by being the only one
+    #: (L-general-9500; until then the two answers were held equal, which left Vexley missing beside Ada).
+    assert vault.key() is None and told() == ({"offers": []}, [])
 
 
 # ---- Undo of a rename, the bin, start-up ----------------------------------------------------------------------------------
