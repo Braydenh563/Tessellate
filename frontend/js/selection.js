@@ -126,8 +126,8 @@ function syncSelectionPopup() {
 
   //: A caret in a box selects nothing in the page either, and asking the page laid it out: 113 ms of a first Chat visit at 4x,
   //: whose composer takes the focus (L-general-6803).
-  const caret = document.activeElement?.matches?.("textarea, input") && document.activeElement.selectionStart === document.activeElement.selectionEnd;
-  const selection = caret ? null : window.getSelection();
+  const caret = document.activeElement?.selectionStart;
+  const selection = caret != null && caret === document.activeElement.selectionEnd ? null : window.getSelection();
   //: Collapsed first: `toString()` lays the page out to produce the text, so a
   //: caret (every focus change, every key on the body) paid a forced layout to
   //: learn there was nothing selected (INBOX 1657: 706 ms of one 22-key run at 4x).

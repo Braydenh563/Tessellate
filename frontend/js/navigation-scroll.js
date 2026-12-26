@@ -387,16 +387,13 @@ function initScrollTopButton() {
   return scheduleUpdate;
 }
 
-const chatTabNode = $("tab-chat");
-if (chatTabNode)
+//: Chat's dock borrows the button while Chat is up. The page's class changes several times a press; the button moves once.
+if ($("tab-chat"))
   new MutationObserver(() => {
-    const btn = document.querySelector(".scroll-top");
-    const dock = document.querySelector(".chat-dock");
-    if (!btn || !dock) return;
-
-    const place = chatTabNode.classList.contains("hidden") ? initScrollTopButton.home : dock;
-    if (btn.parentElement !== place) place.append(btn);
-  }).observe(chatTabNode, { attributeFilter: ["class"] });
+    const btn = $("scroll-top");
+    const place = $("tab-chat").classList.contains("hidden") ? initScrollTopButton.home : document.querySelector(".chat-dock");
+    if (btn && place && btn.parentElement !== place) place.append(btn);
+  }).observe($("tab-chat"), { attributeFilter: ["class"] });
 
 // Library used to relocate the button into #tab-library's own DOM subtree
 // the same way Chat does, relying on CSS `position: absolute` there. Moved

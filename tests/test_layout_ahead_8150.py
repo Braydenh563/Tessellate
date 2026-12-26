@@ -84,7 +84,7 @@ out(said);
 def test_a_caret_in_a_box_never_asks_the_page_what_is_selected():
     """`getSelection()` laid the page out as Chat's composer took the focus: 113 ms of a first visit at 4x (L-general-6803)."""
     popup = frontend_text("selection.js").split("function syncSelectionPopup() {", 1)[1].split("\n}\n", 1)[0]
-    assert "const selection = caret ? null : window.getSelection();" in popup and popup.count("window.getSelection()") == 1
+    assert "const selection = caret != null && caret === document.activeElement.selectionEnd ? null : window.getSelection();" in popup and popup.count("window.getSelection()") == 1
 
 
 def test_the_press_lets_go_of_it_only_once_the_page_is_shown():
@@ -105,4 +105,4 @@ def test_the_back_to_top_button_has_a_home_that_is_not_body():
     """Taken out of `body` on its way to Chat's dock, it restyled every span and icon in the app: 243 of the press's elements."""
     js = frontend_text("navigation-scroll.js")
     assert "document.body.append(btn)" not in js and "document.body.append(button)" not in js
-    assert "if (btn.parentElement !== place) place.append(btn);" in js
+    assert "if (btn && place && btn.parentElement !== place) place.append(btn);" in js
