@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from tessellate.ai import blind
+from tessellate.ai import blind, presets
 from tessellate.api.routes_bench import NOT_RUNNING
 from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps
@@ -21,6 +21,7 @@ router = APIRouter(prefix="/models/blind", tags=["models"], dependencies=[Depend
 class Column(BaseModel):
     model: str = Field(max_length=200)
     note: str = Field(default="", max_length=blind.NOTE_LIMIT)
+    mode: str = Field(default=presets.DEFAULT_MODE, max_length=20)
 
 
 PROMPT_LIMIT = 800
@@ -46,7 +47,8 @@ def _config():
 
 @router.get("/prompts")
 def prompts() -> dict:
-    return {"groups": blind.groups()}
+    modes = [{"id": m.id, "label": m.label} for m in presets.MODES.values()]
+    return {"groups": blind.groups(), "modes": modes, "mode": presets.DEFAULT_MODE}
 
 
 @router.get("/tally")
@@ -62,9 +64,11 @@ def start(
     b: str = Query(max_length=200),
     note_a: str = Query(default="", max_length=blind.NOTE_LIMIT),
     note_b: str = Query(default="", max_length=blind.NOTE_LIMIT),
+    mode_a: str = Query(default=presets.DEFAULT_MODE, max_length=20),
+    mode_b: str = Query(default=presets.DEFAULT_MODE, max_length=20),
 ) -> dict:
     """Both models answer; the reply is the whole result and only the round's token is kept, so this is a read."""
-    body = SimpleNamespace(prompt=prompt, a=Column(model=a, note=note_a), b=Column(model=b, note=note_b))
+    body = SimpleNamespace(prompt=prompt, a=Column(model=a, note=note_a, mode=mode_a), b=Column(model=b, note=note_b, mode=mode_b))
     provider = deps.get_ollama()
     if not provider.is_running():
         raise HTTPException(status_code=409, detail=NOT_RUNNING)
@@ -77,7 +81,7 @@ def start(
     answered = []
     for column in (body.a, body.b):
         try:
-            text = (provider.chat(column.model, blind.messages(body.prompt, column.note)).get("content") or "").strip()
+            text = (provider.chat(column.model, blind.messages(body.prompt, column.note), mode=column.mode).get("content") or "").strip()
         except Exception as exc:  # noqa: BLE001
             raise HTTPException(status_code=502, detail=f"{column.model} could not answer. Check that the model server is running.") from exc
         answered.append((column.model, text))

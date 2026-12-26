@@ -438,8 +438,12 @@ def parse_reminder_text(
     if ask:
         return {**parsed, "ask": ask}
     _repeat_and_alert(parsed, repeat, spans)
+    return _no_holidays(parsed, now, locale)
+
+
+def _no_holidays(parsed: dict, now: datetime, locale: str | None) -> dict:
+    """A working day is no bank holiday, where the country is known."""
     rule = parsed.get("recurring", "")
-    #: A working day is no bank holiday, where the country is known.
     if "BYSETPOS=" in rule and "X-SKIP=" not in rule and (token := holiday_token(locale)):
         return _off_the_left_out(parsed, leaving_out(rule, token), now)
     return parsed

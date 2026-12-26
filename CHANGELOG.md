@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Settings, Models: each side of the blind model comparison has its own answer length.
 - Ask history: a reopened answer says whether it came from your notes or from the app.
 - Chat: "what should I revise first?" answers with the note that says what to revise first.
 - Chat: a linked note filed in the category you ask about is kept with the matching notes.

@@ -121,13 +121,26 @@ def _days_words(codes: list[str], every: str) -> str:
     return f"{every} {whole or listed([DAY_NAMES[c] for c in codes])}"
 
 
+def _without_skipped(rule: str) -> str:
+    """A rule's words with its left-out days said after them; a working day already leaves them out."""
+    head, rest = rule.split(";X-SKIP=")
+    tokens, *end = rest.split(";", 1)
+    words = rule_words(";".join([head, *end]))
+    return words if "BYSETPOS" in head else f"{words}, {_skip_words(tokens)}"
+
+
+def _span_words(parts: dict, every: str, n: int) -> str:
+    """"every 3 weeks", "every month on the last day"."""
+    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
+    words = f"{every} {unit}{'s' if n > 2 else ''}"
+    day = int(parts.get("BYMONTHDAY", 0))
+    return f"{words} on the {'last day' if day == 31 else _ordinal(day)}" if day else words
+
+
 def rule_words(rule: str) -> str:
     """"every 3 weeks", "every last Friday of the month", "every Monday and Thursday": a stored repeat said back."""
     if ";X-SKIP=" in rule:
-        head, rest = rule.split(";X-SKIP=")
-        tokens, *end = rest.split(";", 1)
-        words = rule_words(";".join([head, *end]))
-        return words if "BYSETPOS" in head else f"{words}, {_skip_words(tokens)}"
+        return _without_skipped(rule)
     if ";UNTIL=" in rule:
         head, last = rule.split(";UNTIL=")
         day = date(int(last[:4]), int(last[4:6]), int(last[6:8]))
@@ -144,10 +157,7 @@ def rule_words(rule: str) -> str:
         return f"every {_NTH_WORDS.get(codes[0][:-2], codes[0][:-2])} {DAY_NAMES.get(codes[0][-2:], 'day')} of the month"
     if codes:
         return _days_words(codes, every)
-    unit = {"DAILY": "day", "WEEKLY": "week", "MONTHLY": "month", "YEARLY": "year"}.get(parts.get("FREQ", ""), "time")
-    words = f"{every} {unit}{'s' if n > 2 else ''}"
-    day = int(parts.get("BYMONTHDAY", 0))
-    return f"{words} on the {'last day' if day == 31 else _ordinal(day)}" if day else words
+    return _span_words(parts, every, n)
 
 
 def _skip_words(tokens: str) -> str:
@@ -278,14 +288,24 @@ def end_said(limit: str, holidays: str | None = None) -> tuple[str, object] | No
         tokens = _left_out(found["what"], holidays)
         return ("skip", tokens) if tokens else None
     if found := _FOR_SO_LONG.fullmatch(low):
-        said, unit = found["n"] or "one", found["u"]
-        if said in ("a few", "several") or unit == "term" or not (n := _amount(said)):
-            return None
-        return ("months", n * (12 if unit == "year" else 1)) if unit in ("month", "year") else ("days", n * _LONG[unit])
+        return _so_long(found)
     if re.fullmatch(r"(?:for\s)?(?:x\s?\d{1,3}|\d{1,3}x|\w+\s(?:times|sessions|occurrences|goes))", low):
         word = re.search(r"\d+", low)
         n = int(word[0]) if word else _amount(low.removeprefix("for ").split()[0])
         return ("times", n) if n else None
+    return _ends_on(low)
+
+
+def _so_long(found: re.Match) -> tuple[str, object] | None:
+    """"for a fortnight", "for 3 months": how long the repeat runs."""
+    said, unit = found["n"] or "one", found["u"]
+    if said in ("a few", "several") or unit == "term" or not (n := _amount(said)):
+        return None
+    return ("months", n * (12 if unit == "year" else 1)) if unit in ("month", "year") else ("days", n * _LONG[unit])
+
+
+def _ends_on(low: str) -> tuple[str, object] | None:
+    """"until march", "before christmas": where the repeat stops."""
     if not (found := _ENDS_ON.fullmatch(low)):
         return None
     word, said = found[1], found[2]

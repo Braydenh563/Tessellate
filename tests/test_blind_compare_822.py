@@ -67,3 +67,18 @@ def test_a_vote_can_be_taken_back_and_put_back(ai_client, fake_ollama):
     ai_client.post("/models/blind/votes", json=cast)
     back = ai_client.get("/models/blind/tally").json()["votes"]
     assert gone["removed"] == 1 and empty == 0 and back == 1
+
+
+def test_each_column_answers_at_its_own_length(ai_client, fake_ollama, monkeypatch):
+    """L-chat-3669: the app's own length choices, one per column."""
+    from tessellate.ai import presets
+
+    _two(fake_ollama)
+    modes, real = {}, fake_ollama.chat
+    monkeypatch.setattr(fake_ollama, "chat", lambda model, messages, mode=None: (modes.update({model: mode}), real(model, messages, mode=mode))[1])
+    made = ai_client.get("/models/blind/round", params={"prompt": "Hi", "a": "alpha", "b": "beta", "mode_a": "quick", "mode_b": "detailed"})
+    assert made.status_code == 200, made.text
+    assert modes == {"alpha": "quick", "beta": "detailed"}
+    offered = ai_client.get("/models/blind/prompts").json()
+    assert offered["modes"] == [{"id": m.id, "label": m.label} for m in presets.MODES.values()]
+    assert offered["mode"] == presets.DEFAULT_MODE

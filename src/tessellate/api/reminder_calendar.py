@@ -67,6 +67,18 @@ _ICS_PRIORITY = {"high": 1, "normal": 5, "low": 9}
 ICS_RRULE = {"daily": "DAILY", "weekly": "WEEKLY", "monthly": "MONTHLY"}
 
 
+def _say_month_end(parts: dict, first: date, day_of_month: int | None) -> None:
+    """A day some months lack, said as the last of the days up to it."""
+    day = int(parts.get("BYMONTHDAY", 0))
+    if "BYDAY" not in parts and parts["FREQ"] in ("MONTHLY", "YEARLY"):
+        day = day or day_of_month or first.day
+    upto = ",".join(map(str, range(28, day + 1)))
+    if parts["FREQ"] == "MONTHLY" and day > 28:
+        parts.update(BYMONTHDAY=upto, BYSETPOS="-1")
+    elif parts["FREQ"] == "YEARLY" and day == 29 and first.month == 2:
+        parts.update(BYMONTH="2", BYMONTHDAY=upto, BYSETPOS="-1")
+
+
 def calendar_repeat(rule: str, first: date, day_of_month: int | None = None) -> str:
     """A stored repeat ("monthly", or a rule) first due on `first` as a calendar takes it, "" for none. Its last day is
     a moment, the kind of value the event's start is. A day some months lack (the 29th to the 31st, 29 February) is
@@ -77,14 +89,7 @@ def calendar_repeat(rule: str, first: date, day_of_month: int | None = None) -> 
     if not rule.startswith("FREQ="):
         return ""
     parts = _rule_parts(rule)
-    day = int(parts.get("BYMONTHDAY", 0))
-    if "BYDAY" not in parts and parts["FREQ"] in ("MONTHLY", "YEARLY"):
-        day = day or day_of_month or first.day
-    upto = ",".join(map(str, range(28, day + 1)))
-    if parts["FREQ"] == "MONTHLY" and day > 28:
-        parts.update(BYMONTHDAY=upto, BYSETPOS="-1")
-    elif parts["FREQ"] == "YEARLY" and day == 29 and first.month == 2:
-        parts.update(BYMONTH="2", BYMONTHDAY=upto, BYSETPOS="-1")
+    _say_month_end(parts, first, day_of_month)
     out = [int(t[1:]) for t in parts.pop("X-SKIP", "").split(",") if t.startswith("M")]
     if out:
         parts["BYMONTH"] = ",".join(str(m) for m in range(1, 13) if m not in out)
