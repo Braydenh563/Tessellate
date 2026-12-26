@@ -19,9 +19,11 @@ def rule(selector: str) -> str:
 
 
 def test_the_library_cards_are_one_height_a_row() -> None:
-    assert "display: grid;" in rule(":is(#library-grid, #library-boards-grid):not(.library-list)")
+    assert "display: grid;" in rule("#library-boards-grid:not(.library-list)")
     assert "library-col" not in JS and "watchLibraryColumns" not in JS
-    assert "-webkit-line-clamp: 4;" in rule(".library-note .library-card-preview:where(:not(.library-list .library-card-preview))")
+    #: A list row's preview is a block of one line, so the clamp reaches cards alone (no exclusion, L-ui-modernisation-3061).
+    assert "-webkit-line-clamp: 4;" in rule(".library-note .library-card-preview")
+    assert "display: block;" in CSS.split(".library-list .library-card-preview,\n#library-docs-list", 1)[1].split("}", 1)[0]
 
 
 def test_a_chip_is_plain_words_until_chosen_and_a_run_of_one_time_is_said_once() -> None:
