@@ -80,7 +80,8 @@ def test_the_client_draws_thumbnails_beside_the_chip():
         assert needle in thumbs
     grounding = ask[ask.index("function renderAnswerGrounding(") :][:6000]
     assert "support = null, pictureAlts = null" in grounding
-    assert "groundingThumbs(pictures, n, pictureAlts)" in grounding
+    #: The list of sources draws them beside each line (L-chat-8500).
+    assert "groundingThumbs(pictures, n, pictureAlts)" in (JS / "answer-sources.js").read_text(encoding="utf-8")
     # Every caller hands the alts on: live Chat, live Ask, a reopened chat.
     assert "meta?.picture_alts || null" in with_pieces("chat-attach.js")
     assert "answerMeta?.picture_alts || null" in ask

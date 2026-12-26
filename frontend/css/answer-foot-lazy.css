@@ -91,9 +91,7 @@ button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]
    patterns (their holder's margin, padding and divider added on). Three
    classes, to beat that `details` rule; the holders draw nothing. */
 .answer-foot-bar ~ * :is(.answer-foot-part:not([hidden])),
-.answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])),
-.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])),
-.answer-foot-bar ~ :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])) {
+.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])) {
   margin-top: var(--space-4);
 }
 .answer-foot-bar ~ :where(.answer-grounding):is(.answer-grounding, #ask-notes):has(.answer-foot-part),

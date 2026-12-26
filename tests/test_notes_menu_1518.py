@@ -7,7 +7,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from tests._js_scope import unwrapped
-from tests._app_js import frontend_text
 
 TEXT = unwrapped((Path(__file__).resolve().parents[1] / "frontend" / "js" / "entry-menu.js").read_text(encoding="utf-8"))
 
@@ -53,6 +52,3 @@ def test_a_source_card_does_not_say_the_title_twice():
     ask = unwrapped((root / "citation-peek.js").read_text(encoding="utf-8"))
     assert "function citationTitleEnd(text, title)" in ask
     assert "citationPeekText(content, source.start, source.end, title.textContent)" in ask
-    # The evidence card fills from the row's text, then again from the whole note (INBOX 1525
-    # review, item 7: a passage past the row's 300 characters); both fills pass the title.
-    assert "citationPeekText(text, g.start, g.end, title)" in frontend_text("answer-kit.js")
