@@ -12,6 +12,7 @@ import json
 import posixpath
 from datetime import datetime, timezone
 
+from tessellate.core.html_markdown import safe_address
 from tessellate.entry.import_types import Imported, ReadResult, _attach, _text, _title_from_body, _with_title
 
 #: Keep's colours as the swatches here; its brown and grey have no near one.
@@ -51,7 +52,7 @@ def _links(note: dict, text: str) -> list[str]:
         url = _words(row.get("url"))
         if url.lower().startswith(("https://", "http://")) and url not in text and " " not in url:
             title = " ".join(_words(row.get("title")).replace("[", "(").replace("]", ")").split())
-            out.append(f"[{title or url}]({url.replace(')', '%29')})")
+            out.append(f"[{title or url}]({safe_address(url)})")
     return out
 
 

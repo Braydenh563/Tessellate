@@ -114,3 +114,9 @@ def test_two_notes_of_one_moment_are_both_kept(client):
 def test_a_note_that_is_only_a_title_comes_in(client):
     said = json.dumps({"title": "Wifi on the fridge", "isTrashed": False, "createdTimestampUsec": MADE})
     assert len(_send(client, {"Keep/a.json": said})["ids"]) == 1
+
+
+def test_a_pages_address_cannot_write_a_second_link(client):
+    note = _note(title="Read", annotations=[{"title": "Page", "url": "https://a.example/\n\n[c](javascript:alert(1)"}])
+    [made] = _send(client, {"Keep/a.json": note})["ids"]
+    assert "](javascript" not in _entry(client, made)["content"]
