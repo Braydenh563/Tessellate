@@ -47,3 +47,17 @@ def test_a_binned_bookmark_and_goal_leave_the_page(client):
     said = [client.delete(f"/bookmarks/{mark['id']}"), client.delete(f"/goals/{goal['id']}")]
     assert [s.status_code < 300 for s in said] == [True, True]
     assert _places(client, ada) == []
+
+
+def test_a_note_that_names_a_contact_shows_the_words_around_the_name(client):
+    """L-general-6554: the page shows the passage, not a title alone, and nothing when the title is all there is."""
+    ada = _made(client, "/contacts", {"name": "Ada Lovelace"})
+    _made(client, "/entries", {"content": "Engine meeting\n\n" + "We went over the tables. " * 20 + "[[@Ada Lovelace]] wants the **notes** by Friday. " + "Then lunch. " * 40})
+    _made(client, "/entries", {"content": "Met [[@Ada Lovelace]]"})
+    rows = client.get(f"/contacts/{ada['id']}").json()["named_in"]
+    long, short = sorted(rows, key=lambda r: -len(r["passage"]))
+    assert short["passage"] == ""
+    assert "Ada Lovelace wants the notes by Friday." in long["passage"]
+    assert long["passage"].startswith("…") and long["passage"].endswith("…")
+    assert "Engine meeting" not in long["passage"]
+    assert len(long["passage"]) <= 222 and "**" not in long["passage"] and "[[" not in long["passage"]

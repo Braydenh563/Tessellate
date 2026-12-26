@@ -197,6 +197,7 @@
     when.className = "muted entity-row-sub";
     when.textContent = contactWhen(n.at);
     row.appendChild(when);
+    if (n.passage) row.appendChild(Object.assign(document.createElement("p"), { className: "contact-passage muted", textContent: n.passage }));
     return row;
   }
 
@@ -394,10 +395,12 @@
         contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
         known("Named with", page.named_with.map(contactNamedWithRow)),
         known("In common", page.in_common.map(contactInCommonRow)),
-        //: Last: the one that can run to a hundred rows.
-        contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note."),
       ),
     );
+    //: Last and the full width: the one that can run to a hundred rows, each with the words that name them (L-general-6554).
+    const namedIn = contactSection("Named in", [...page.named_in.map(contactNamedRow), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note.");
+    namedIn.classList.add("contact-named-in");
+    body.append(namedIn);
     return body;
   }
 
