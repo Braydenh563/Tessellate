@@ -655,18 +655,10 @@ const PHONE_TABS = "(max-width: 599.98px)";
 
 //: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
 //: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
-{
-  const phoneBand = window.matchMedia(PHONE_TABS);
-  if (phoneBand.matches) ensureModule("phoneGestures");
-  phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
-}
+dockAt(PHONE_TABS, (on) => on && ensureModule("phoneGestures"));
 
 //: The Settings jump list (phone-settings-jump.js, lazy): the select is shown below 820 px (07-whiteboard-misc.css), so a wider window never fetches it.
-{
-  const jumpBand = window.matchMedia("(max-width: 819.98px)");
-  if (jumpBand.matches) ensureModule("phoneSettingsJump");
-  jumpBand.addEventListener("change", (event) => event.matches && ensureModule("phoneSettingsJump"));
-}
+dockAt("(max-width: 819.98px)", (on) => on && ensureModule("phoneSettingsJump"));
 
 function dockTabBar(toBottom) {
   const bar = $("tab-bar");
@@ -699,11 +691,12 @@ function dockTabBar(toBottom) {
   syncTabOverflowFade();
 }
 
-/** Docks a piece of the shell for this width, and again each time the width crosses `media`. */
+/** Calls `dock(on)` now, and again each time the window crosses `media`. */
 function dockAt(media, dock) {
   const query = window.matchMedia(media);
   dock(query.matches);
   query.addEventListener("change", (event) => dock(event.matches));
+  return query;
 }
 
 dockAt(PHONE_TABS, dockTabBar);
@@ -1025,17 +1018,13 @@ function ocrPhonePage(phone) {
   close.title = phone ? "Back (Escape)" : "Close (Esc)";
 }
 
-function initOcrPhonePage() {
-  // Only while it is open: a band crossed with the reader shut has nothing to
-  // move, and stamping a variant on a hidden dialog leaves state behind that
-  // the next open would have to undo.
-  window.matchMedia(PHONE_TABS).addEventListener("change", (event) => {
-    const overlay = $("ocr-workspace");
-    if (overlay && !overlay.classList.contains("hidden")) ocrPhonePage(event.matches);
-  });
-}
-
-initOcrPhonePage();
+// Only while it is open: a band crossed with the reader shut has nothing to
+// move, and stamping a variant on a hidden dialog leaves state behind that
+// the next open would have to undo.
+window.matchMedia(PHONE_TABS).addEventListener("change", (event) => {
+  const overlay = $("ocr-workspace");
+  if (overlay && !overlay.classList.contains("hidden")) ocrPhonePage(event.matches);
+});
 
 //: The dialogs a phone shows as bottom sheets (UI_MODERNISATION 13c, OPEN row
 //: 567): each fits two thirds of a 390 window (97 to 294 px measured), so a
@@ -1063,8 +1052,7 @@ function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
   }
 }
 
-phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
-window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
+dockAt(PHONE_TABS, phoneSheetDialogs);
 
 // **The row under the box is one row that fits** (INBOX 392). Measured at 390
 // with every tool in it: 767px of controls in a 312px strip that scrolled
@@ -1634,9 +1622,7 @@ function floatPrimaryActions(floating) {
 }
 
 function initPrimaryFab() {
-  const query = window.matchMedia(PHONE_FAB);
-  floatPrimaryActions(query.matches);
-  query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
+  const query = dockAt(PHONE_FAB, floatPrimaryActions);
   for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
 }
 

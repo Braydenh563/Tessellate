@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 28 | 4 | 1 | 21 | 32 |
+| chat | 0 | 30 | 4 | 1 | 21 | 34 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 9 | 0 | 0 | 2 | 9 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
-| ui-modernisation | 0 | 30 | 0 | 0 | 23 | 30 |
+| ui-modernisation | 0 | 31 | 0 | 0 | 23 | 31 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 58 | 6 | 0 | 21 | 64 |
-| all | 0 | 148 | 15 | 1 | 107 | 163 |
+| general | 0 | 59 | 6 | 0 | 21 | 65 |
+| all | 0 | 152 | 15 | 1 | 107 | 167 |
 
 ## Dispatch
 
@@ -88,6 +88,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7410** `chat` open, S: Read a day counted from a holiday. From composer worker, 2026-12-26. Evidence: '2 days before christmas what is due' is read as before Christmas; src/tessellate/ai/recognise_windows.py
 - [ ] **L-chat-7411** `chat` open, S: Count the days written in a month. From composer worker, 2026-12-26. Evidence: 'how many days did I write in september' answers 'You wrote 4 notes'; stats_ask.py
 - [ ] **L-chat-7412** `chat` open, S: Answer the oldest tasks and the oldest checklist items. From composer worker, 2026-12-26. Evidence: 'the oldest tasks' is not read by Statistics, and Chat finds nothing in the notes; query_read.py, the open tasks Part
+- [ ] **L-chat-9650** `chat` open, S: What's the latest on X, of a note written today that names its own day: "Today, you now fly out Saturday 9 January". The guard is in composer_digest_lines._dated_line; this answer comes from another builder. From roam-1226-blind-tester. Evidence: notebook of 11 notes, AI off, asked the day it was written
+- [ ] **L-chat-9651** `chat` open, S: "When does Harlow launch" says no date where the launch day stands in a note joined to Harlow only by its people. From roam-1226-blind-tester. Evidence: note headed Harlow, launch in a meeting note that does not name it
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Worker bigfiles 2026-12-26 (4x, 250-topic map and 300-item board): a tool pick was 177 to 196 ms on the map and 85 to 88 on the board, three causes, each a write that styled every item: `:has()` asked of `#wb-canvas-view`, `[data-current-tool]` asked about every item, and the tool's cursor inherited by all of them (45 of the last 55 ms); now no task over 50 on either (about 16 ms of work on the map). Pan: none over 50 on either. Zoom out: the topics it brings on are drawn a few a frame (`wbCullNow.bring`), worst step 57 to 83 ms (6 runs) to 53 to 64 (6), paired in one page; the 300-item board none over 50. What stands in the way of 50 there, by trace: at 0.14 zoom a wheel step that brings nothing on is already 37 ms (Layerize 19 to 20, HitTest 4 to 5), and 12 topics add 16 ms of style and 6 to 10 of paint. tests/test_tool_pick_1226.py. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.. Decided 2026-12-26 (hub A, left to us by the owner): a board above a measured size (try 150 items) opens in stages, the cards in the window first; smaller boards open as now
@@ -154,6 +156,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-8509** `ui-modernisation` open, M: The splash, the lock screen and every loading state in the new design, one family: launcher splash to first page without a jump; placeholders take the shape of what is coming in the view chosen (rows, cards, columns, width). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'should the splash get a new design as well?? what about the loading screens and the skeleton loaders (they need to be dynamic)'. Now: scripts/splash.ps1, #boot-splash, js/skeleton-memory.js (remembers the last shape), 44 showSkeletons calls
 - [ ] **L-ui-modernisation-8510** `ui-modernisation` open, M: Library and every wide list: short eye travel at 1366 to 2560, the view switch in plain sight, and better views than List and Cards where they earn it (a preview beside the list, a gallery by kind). From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'when notes like that stretch all the way across th epage it is a lot of eye movement'; 'with the library layout if there are better view options or methods feel free please'. Blend at 1366: title x 370, time x 1300; the List and Cards switch is only behind the more menu
 - [ ] **L-ui-modernisation-8511** `ui-modernisation` open, M: Nothing lost in the new design: a test that every control, menu row, tab and panel of today's look is reachable in the blend, run after every merge. From owner, 2026-12-26. Evidence: Owner, 2026-12-26: 'all the new features and things that all the other sessions and free roam agents do will need to be incorporated into the new designs. I want no features lost'
+- [ ] **L-ui-modernisation-9650** `ui-modernisation` open, S: Back to top covers a card's words at 1280, and the first theme toast covers a card on a phone. From roam-1226-blind-tester. Evidence: 44x44 at 924,687 at 1280x800; toast 370x109 at 390
 
 ## timeline
 
@@ -221,6 +224,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
 - [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
+- [ ] **L-general-9650** `general` open, S: Most used shows a bare count with nothing that says it is times opened. From roam-1226-blind-tester. Evidence: Most used rows read x4, x5
 
 ## Owner calls
 
