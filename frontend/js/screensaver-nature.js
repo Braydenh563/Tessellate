@@ -9,15 +9,14 @@
   const PANES = 6;
   const FAR = 0.3; // the street's share of the camera's way
   const SILL = 812;
-  const WOOD = [128, 100, 76];
   //: One light of the window, half a post at each side of it, and the seat under it.
-  function pane(ctx, roll, w) {
+  const pane = (WOOD) => (ctx, roll, w) => {
     for (const x of [0, w]) P.boards(ctx, x - 17, 0, 34, 822, { colour: WOOD, roll, wide: 17 });
     P.boards(ctx, 0, 0, w, 40, { colour: WOOD, roll, wide: 40, across: true });
     P.boards(ctx, 0, 330, w, 15, { colour: P.tone(WOOD, 0.94), roll, wide: 15, across: true });
     P.boards(ctx, 0, 806, w, 26, { colour: P.tone(WOOD, 1.12), roll, wide: 26, across: true });
     P.boards(ctx, 0, 832, w, 168, { colour: P.tone(WOOD, 0.74), roll, wide: 84 });
-  }
+  };
   // --- what is on the sill: every painter's foot is the foot of its picture ---
   function cushion(ctx, roll, w, h) {
     const c = roll.pick([[134, 72, 66], [82, 98, 116], [128, 108, 70]]);
@@ -99,6 +98,39 @@
       x += wide * roll.of(0.9, 1.05);
     }
   }
+  function towers(ctx, roll, w, h) {
+    for (const [tall, colour] of [[h * 0.95, [44, 50, 74]], [h * 0.6, [30, 34, 52]]]) for (let x = -4; x < w; x += roll.of(9, 20)) P.shape(ctx, css(P.tone(colour, roll.of(0.8, 1.2))), () => ctx.rect(x, h - tall * roll.of(0.35, 1), roll.of(8, 17), h));
+  }
+  //: Hills over the water, and the masts of what is tied up.
+  function quay(ctx, roll, w, h) {
+    const line = P.wave(roll, 0.006, 3);
+    P.shape(ctx, css([38, 44, 64]), () => { ctx.moveTo(0, h); for (let x = 0; x <= w; x += 6) ctx.lineTo(x, h - 20 - 9 * line(x)); ctx.lineTo(w, h); });
+    P.shape(ctx, css([26, 34, 52]), () => ctx.rect(0, h - 13, w, 13));
+    for (let i = 0; i < 15; i += 1) { const [x, tall] = [roll() * w, roll.of(12, 34)]; P.line(ctx, [[x, h - 8], [x, h - 8 - tall]], 1, css([66, 70, 88])); P.shape(ctx, css([54, 58, 76]), () => ctx.ellipse(x + 2, h - 8, 9, 3, 0, 0, Math.PI)); }
+  }
+  function trees(ctx, roll, w, h) {
+    for (const [low, colour] of [[16, [36, 48, 56]], [4, [24, 34, 40]]]) for (let x = -6; x < w; x += roll.of(8, 20)) { const r = roll.of(9, 21); P.disc(ctx, x, h - low - r * 0.8, r, css(P.tone(colour, roll.of(0.8, 1.15))), r * 1.2); }
+  }
+  //: What is behind the wet glass this time. Through it anything is only its lights: `lights(roll)` says where they are,
+  //: how big and in which of the `tints`; `more` is whether cars and trams go by, and how much of a light lies on the wet.
+  const WARM = [[1, 0.7, 0.36], [1, 0.8, 0.52], [1, 0.52, 0.3], [0.62, 0.86, 0.86], [0.96, 0.4, 0.34]];
+  const NEON = [[1, 0.34, 0.62], [0.3, 0.8, 1], [0.7, 0.44, 1], [1, 0.76, 0.42], [0.4, 0.95, 0.76]];
+  const VIEWS = {
+    street: { roofs: street, cars: true, wet: 0.2, haze: [0.5, 0.32, 0.2], lights: (roll) => L.list(60, (i) => ({ x: roll.of(-100, 2400), y: i < 18 ? roll.of(600, 730) : roll.of(330, 690), r: i < 18 ? roll.of(54, 96) : roll.of(20, 48), c: i < 18 ? WARM[i % 5] : WARM[roll() < 0.8 ? 1 : 3] })) },
+    //: High up: windows in columns, and signs in all their colours far below.
+    towers: { roofs: towers, cars: true, wet: 0.12, haze: [0.34, 0.24, 0.5], lights: (roll) => L.list(84, (i) => (i < 14 ? { x: roll.of(-100, 2400), y: roll.of(560, 740), r: roll.of(52, 104), c: NEON[i % 5] } : { x: Math.round(roll.of(-3, 44)) * 54 + (i % 3) * 13, y: 150 + Math.round(roll.of(0, 15)) * 36, r: roll.of(15, 25), c: roll() < 0.72 ? WARM[1] : [0.7, 0.86, 1] })) },
+    //: The quay's lamps in a row, long in the water; red and green on the masts.
+    harbour: { roofs: quay, wet: 0.36, haze: [0.2, 0.3, 0.38], lights: (roll) => L.list(48, (i) => (i < 15 ? { x: -80 + i * 172 + roll.near(26), y: 650 + roll.near(12), r: roll.of(52, 72), c: WARM[i % 2] } : { x: roll.of(-100, 2400), y: roll.of(430, 640), r: roll.of(14, 30), c: roll.pick([[1, 0.3, 0.26], [0.3, 0.95, 0.6], WARM[1], [0.86, 0.94, 1]]) })) },
+    //: A garden with its lights left on, strung from tree to tree, and a neighbour's window or two.
+    garden: { roofs: trees, wet: 0.08, haze: [0.3, 0.3, 0.16], lights: (roll) => {
+      const from = roll() * 300;
+      return L.list(74, (i) => {
+        if (i < 6) return { x: roll.of(-60, 2400), y: roll.of(560, 660), r: roll.of(52, 78), c: WARM[1] };
+        const [string, u] = [Math.floor((i - 6) / 17), ((i - 6) % 17) / 16];
+        return { x: string * 560 - 60 + from + u * 600, y: 440 + (string % 2) * 74 + 104 * (1 - (2 * u - 1) ** 2), r: 21 + roll() * 9, c: string % 3 ? WARM[1] : NEON[i % 5] };
+      });
+    } },
+  };
   //: Somebody going home under an umbrella, as wet glass shows them.
   function walker(ctx) {
     ctx.filter = "blur(3px)";
@@ -132,10 +164,11 @@
     const sill = laid(kit);
     const glass = art(kit, "rain", { hue: 208, density: 0.9, wide: PANE * 4 });
     const T = P.travel(kit);
-    //: The street through wet glass is only its lights: lamps, shop fronts, windows, and what goes by.
-    const TINTS = [[1, 0.7, 0.36], [1, 0.8, 0.52], [1, 0.52, 0.3], [0.62, 0.86, 0.86], [0.96, 0.4, 0.34]];
+    const name = roll.pick(Object.keys(VIEWS));
+    const view = VIEWS[name];
+    const wood = roll.pick([[128, 100, 76], [98, 72, 60], [142, 134, 122], [92, 104, 104]]);
     const S = {
-      lights: L.list(60, (i) => ({ x: roll.of(-100, 2400), y: i < 18 ? roll.of(600, 730) : roll.of(330, 690), r: i < 18 ? roll.of(54, 96) : roll.of(20, 48), c: i < 18 ? TINTS[i % 5] : TINTS[roll() < 0.8 ? 1 : 3], p: roll() * 900, on: roll.of(160, 700) })),
+view: name, lights: view.lights(roll).map((one) => ({ ...one, p: roll() * 900, on: roll.of(160, 700) })),
       cars: T.passer({ far: FAR, gap: [4, 18], speed: [120, 230], room: 250, start: () => ({ y: roll.of(738, 768) }) }), tram: T.passer({ far: FAR, gap: [50, 180], speed: [90, 130], room: 700 }),
       walkers: T.passer({ far: FAR, gap: [10, 70], speed: [26, 44], room: 60, start: () => ({ n: roll() < 0.3 ? 2 : 1, y: roll.of(640, 668) }) }), mark: { at: -999, x: 700 }, turn: roll() * 90,
     };
@@ -158,7 +191,7 @@
       paint: () => {
         glass.again();
         const shade = (c) => { const g = c.createLinearGradient(0, 0, 0, 92); g.addColorStop(0, css([214, 158, 92])); g.addColorStop(1, css([255, 226, 168])); P.shape(c, g, () => { c.moveTo(42, 4); c.lineTo(108, 4); c.lineTo(144, 92); c.lineTo(6, 92); }); };
-        return [["pane0", PANE, 1000, pane], ["pane1", PANE, 1000, pane], ["street", 300, 60, street, { share: 0.6 }], ["walker", 84, 134, walker], ["shade", 150, 100, shade], ...[...new Set(sill.things.map((one) => one.name))].map((name) => [name, ...THINGS[name]])];
+        return [["pane0", PANE, 1000, pane(wood)], ["pane1", PANE, 1000, pane(wood)], ["street", 300, 60, view.roofs, { share: 0.6 }], ["walker", 84, 134, walker], ["shade", 150, 100, shade], ...[...new Set(sill.things.map((one) => one.name))].map((name) => [name, ...THINGS[name]])];
       },
       frame(k, t, dt) {
         glass.step(dt);
@@ -174,17 +207,18 @@
       const { back: stage, cam, pictures: pic, sheet, world, size } = k;
       stage.sky(world.sky, 700, !(k.n = ((k.n || 0) + 1) % 6) || k.run.quiet);
       const far = cam.x * FAR;
-      stage.sprite(sheet, cells.glow, size[0] / 2, 700, size[0] * 1.5, 420, 0, [0.5, 0.32, 0.2], 0.5, 1);
+      stage.sprite(sheet, cells.glow, size[0] / 2, 700, size[0] * 1.5, 420, 0, view.haze, 0.5, 1);
       //: Roofs, drawn so small that the wet glass has already blurred them.
       stage.copy(pic.street, [-160 - far, 330, 2660, 480], { tone: [1, 1, 1, 0.9] });
       for (const one of S.lights) {
         const on = (one.r > 50 ? 1 : ease(-0.2, 0, Math.sin((t + one.p) / one.on * 6))) * (0.88 + 0.12 * Math.sin(t * 0.7 + one.p));
-        stage.sprite(sheet, cells.disc, one.x - far, one.y, one.r, one.r, 0, one.c, 0.2 * on, 1);
-        stage.sprite(sheet, cells.ring, one.x - far, one.y, one.r, one.r, 0, one.c, 0.16 * on, 1);
+        stage.sprite(sheet, cells.disc, one.x - far, one.y, one.r, one.r, 0, one.c, (one.r > 32 ? 0.24 : 0.42) * on, 1);
+        stage.sprite(sheet, cells.ring, one.x - far, one.y, one.r, one.r, 0, one.c, 0.18 * on, 1);
         //: And long in the wet street under it.
-        if (one.r > 50) stage.sprite(sheet, cells.glow, one.x - far + Math.sin(t * 1.1 + one.p) * 3, 790, one.r * 0.8, 210, 0, one.c, 0.2 * on, 1);
+        if (one.r > 50) stage.sprite(sheet, cells.glow, one.x - far + Math.sin(t * 1.1 + one.p) * 3, 790, one.r * 0.8, 210, 0, one.c, view.wet * on, 1);
       }
       S.walkers.draw((x, one, age) => { for (let i = 0; i < one.n; i += 1) stage.layer(pic.walker, P.box(one.way < 0, x - 36 - i * 58 * one.way, one.y + Math.abs(Math.sin(age * 3 + i)) * 3, 72, 114), { own: 0.4, alpha: 0.85, season: false }); });
+      if (!view.cars) return;
       S.cars.draw((x, one) => { for (const [dx, c, r] of [[0, one.way > 0 ? [1, 0.94, 0.8] : [1, 0.24, 0.18], 62], [58, one.way > 0 ? [1, 0.94, 0.8] : [1, 0.24, 0.18], 54]]) { stage.sprite(sheet, cells.disc, x + dx, one.y, r, r, 0, c, 0.34, 1); stage.sprite(sheet, cells.glow, x + dx, one.y + 60, r, 170, 0, c, 0.24, 1); } });
       S.tram.draw((x) => { for (let i = 0; i < 9; i += 1) { stage.sprite(sheet, cells.disc, x + i * 66 - 264, 668, 58, 58, 0, [1, 0.88, 0.62], 0.34, 1); stage.sprite(sheet, cells.glow, x + i * 66 - 264, 780, 60, 160, 0, [1, 0.8, 0.5], 0.14, 1); } });
     }

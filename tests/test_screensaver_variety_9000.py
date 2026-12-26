@@ -22,6 +22,40 @@ console.log(JSON.stringify({ count, same: JSON.stringify(line(5).homes) === JSON
   lamps: runs.filter((one) => one.name === 'coast').map((one) => one.homes.flat().filter((house) => house.lamp).length) }));
 """
 
+KINDS = """
+const fs = require('fs'), vm = require('vm');
+const box = { console, Math, Array, Object, Number, String, Float32Array, Int32Array, Uint32Array, Map, Set, prefs: { json: (_, usual) => usual }, document: { createElement: () => ({}) } };
+box.window = box; box.screensaverPlaces = {}; vm.createContext(box);
+const load = (name) => vm.runInContext(fs.readFileSync(process.argv[1] + '/' + name + '.js', 'utf8'), box);
+['screensaver-paint', 'screensaver-life', 'screensaver-travel', 'graph-3d-shape'].forEach(load);
+box.screensaverPaint.art = () => ({ again() {}, step() {}, draw() {} });
+['screensaver-nature', 'screensaver-galaxy', 'screensaver-deep'].forEach(load);
+const run = (id, seed) => box.screensaverPlaces[id]({ seed, t: 0, roll: box.screensaverPaint.dice(seed ^ 0x5bd1), size: [1366, 1000], cells: {}, run: {}, rec: {}, cam: { x: 0, y: 0 }, pictures: {}, world: { night: 0, dark: 0 } }).S;
+const seeds = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
+const out = { rain: {}, galaxy: {}, seas: {}, wild: 0 };
+for (const seed of seeds) {
+  const [rain, galaxy] = [run('rain', seed), run('galaxy', seed)];
+  out.rain[rain.view] = (out.rain[rain.view] || 0) + 1; out.galaxy[galaxy.kind] = (out.galaxy[galaxy.kind] || 0) + 1;
+  const deep = run('deep', seed); const name = deep.sea + ' ' + deep.begins.pic; out.seas[name] = 1;
+  for (const all of [galaxy.notes.from, galaxy.dust.from]) for (const v of all) if (!(Math.abs(v) < 1.35)) out.wild += 1;
+}
+out.same = JSON.stringify(run('rain', 9).lights) === JSON.stringify(run('rain', 9).lights) && String(run('galaxy', 9).notes.from) === String(run('galaxy', 9).notes.from);
+console.log(JSON.stringify(out));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_rain_the_galaxy_and_the_sea_are_another_each_time() -> None:
+    done = subprocess.run(["node", "-e", KINDS, str(JS)], capture_output=True, text=True, timeout=60, check=False)
+    assert done.returncode == 0, done.stderr[-800:]
+    seen = json.loads(done.stdout)
+    assert set(seen["rain"]) == {"street", "towers", "harbour", "garden"}, seen["rain"]
+    assert set(seen["galaxy"]) == {"orbits", "spiral", "barred", "ring", "cluster", "pair"}, seen["galaxy"]
+    assert {one.split()[0] for one in seen["seas"]} == {"lagoon", "blue", "green", "violet", "gold"}
+    assert len(seen["seas"]) > 25, sorted(seen["seas"])  # another water over another wreck, reef or ruin
+    assert not seen["wild"]  # no star off the picture, and none that is not a number
+    assert seen["same"]
+
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_the_train_runs_on_another_line_each_time() -> None:
