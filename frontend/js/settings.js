@@ -1744,6 +1744,8 @@ function stopBgArt() {
 
 // Which generative background to paint, persisted like the other appearance prefs (more variety of art).
 const BG_ART_STYLES = ["aurora", "constellation", "waves", "bubbles", "mesh", "microbes", "mycelium", "dusk", "ripples", "fireflies", "rain", "wander", "drift", "home", "lake", "night", "sky", "deep", "tiles", "meadow", "paper", "wash", "relief", "pond", "turning", "moon", "faces", "leaf", "windows", "year"];
+//: The scenes with no edge in them: glass over one has nothing to blur (css/glass-material-lazy.css).
+const BG_ART_SOFT = ["aurora", "drift", "dusk", "fireflies", "mesh", "waves"];
 // One source of truth for the chosen style: it once read a "bgArtStyle" key nothing writes (the picker saves "bg-style").
 function bgArtStyle() {
   const saved = appearancePref("bg-style");
@@ -1760,6 +1762,7 @@ function startBgArt() {
     stopBgArt();
     return;
   }
+  document.documentElement.dataset.bgSoft = BG_ART_SOFT.includes(bgArtStyle());
   // Wanting a calm background isn't the same as wanting a calm interface, so
   // the art has its own setting. "Moving" is an explicit request and wins over
   // the reduced-motion hint: the hint exists to protect people from motion

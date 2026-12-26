@@ -799,7 +799,7 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
+  background: var(--glass-face), color-mix(in srgb, var(--pane-fill) calc(30% + 62% * var(--glass-opacity)), transparent);
   box-shadow: var(--glass-rim);
   filter: none;
 }

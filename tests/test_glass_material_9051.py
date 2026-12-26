@@ -62,7 +62,10 @@ def test_each_kind_has_the_mark_it_is_named_for(mode):
     for grain in (m.start() for m in re.finditer("data:image/svg", material)):
         assert 'data-glass-kind="frosted"' in material[material.rindex("*/", 0, grain) if material.rfind("*/", 0, grain) > material.rfind("}", 0, grain) else material.rindex("}", 0, grain) : grain]
     #: Thick: light pooled along the top and a 2px shade under the lower edge.
-    assert "inset 0 -2px 0" in made["thick"]["--glass-rim"] and "inset 0 30px 34px -30px" in made["thick"]["--glass-rim"]
+    assert "inset 0 -2px 0" in made["thick"]["--glass-rim"] and "linear-gradient(light-dark(rgba(255, 255, 255, 0.48)" in made["thick"]["--glass-face"]
+    #: A blurred inner shadow is painted again over a panel's whole height on every scroll.
+    for kind in KINDS:
+        assert not re.search(r"inset( -?[\d.]+(px)?){2} [1-9]", made[kind]["--glass-rim"]), kind
     #: Clear: a lens rim, lit upper left and dark lower right.
     assert "inset 1.5px 1.5px" in made["clear"]["--glass-rim"]
     assert ("inset -2px -2px" if mode == "light" else "inset -1.5px -1.5px") in made["clear"]["--glass-rim"]
