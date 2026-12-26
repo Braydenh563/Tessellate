@@ -414,9 +414,11 @@ def _follow_else(text: str, previous: str, last: dict, turns: list[dict]) -> Any
     (L-chat-8503); after any other it is a question of its own."""
     asked = _ELSE.match(text)
     named = set(subject_terms(asked["t"])) if asked else set()
-    if not named or named != set(subject_terms(previous)):  # after "when is Priya's birthday" the rest is all of Priya
+    #: After "when is Priya's birthday" alone, the rest is all of Priya; with "who is Priya" before it, that was told.
+    at = next((i for i in range(len(turns) - 1, -1, -1) if named and set(subject_terms(str(turns[i].get("question") or ""))) == named), None)
+    if at is None:
         return _NOT_THIS
-    return _follow_more("more", previous, last, turns)
+    return _follow_more("more", str(turns[at].get("question") or ""), turns[at], turns[:at + 1])
 
 
 def _follow_more(text: str, previous: str, last: dict, turns: list[dict]) -> Any:

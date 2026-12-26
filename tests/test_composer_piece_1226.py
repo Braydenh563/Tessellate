@@ -210,3 +210,15 @@ def test_tell_me_more_is_never_a_note_to_make(client, session):
     session.commit()
     first = route(client, "tell me about Priya", history=[])["text"]
     assert "note about more" not in str(route(client, "tell me more", history=[{"question": "tell me about Priya", "answer": first}]))
+
+
+def test_a_note_that_opens_on_the_subject_and_a_colon_is_told_past_its_first_sentence():
+    said = _ask("what do I know about Japan", ["Japan trip: Tokyo 4 nights, Kyoto 3 nights. Flights booked for 10 March.", "Kyoto in Japan: tea ceremony in Gion", "Save for Japan"])["text"]
+    assert "Flights booked for 10 March" in said, said
+
+
+def test_a_count_of_things_is_no_fact_told():
+    from tessellate.ai import told_facts
+
+    assert told_facts.facts("my two runs side by side") == []
+    assert told_facts.facts("Priya runs the Harbour team now")

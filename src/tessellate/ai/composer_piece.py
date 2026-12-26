@@ -94,6 +94,8 @@ def _part(view, source, name: str, say: Callable[[object, object], str]) -> _Par
     said = say(view, source).strip().rstrip(".")
     if view.titled and not _titled(view, subject_words(name)) and (source.kind != "prose" or re.match(rf"{re.escape(name)}\s*:", said, re.I)):
         return _Part(view, source, f"your {view.title} note has {said}")  # "Sara: a jazz record" is nothing without its list
+    if view.titled and not _titled(view, subject_words(name)) and len(said.split()) <= 4 and not _DOES & set(said.lower().split()):
+        return _Part(view, source, f"{view.title}: {said}")  # "PM on Harbor" is nothing without who
     return _Part(view, source, said, "act" if re.match(r"you\b", said, re.I) else "fact")
 
 
@@ -101,9 +103,18 @@ def _titled(view, subject: set[str]) -> bool:  # noqa: ANN001
     return bool(view.titled) and subject <= set(composer._words(view.title))  # noqa: SLF001
 
 
+def _called(view, first) -> str:  # noqa: ANN001
+    """The few words a titled note opens on before its first sentence ("My manager."), which the reader keeps no sentence of."""
+    lead = re.sub(r"^#[^\n]*\n+", "", str(view.note.get("content") or "")[:first.start]).strip().rstrip(".")
+    return re.sub(r"^my\b", "your", lead, flags=re.I) if re.fullmatch(r"[A-Za-z][\w'’ -]*", lead) and len(lead.split()) <= 4 else ""
+
+
 def _named_for(view, prose: list, name: str, subject: set[str], say) -> list[_Part]:  # noqa: ANN001
     """What a note named for the subject opens on."""
     parts = [_part(view, s, name, say) for s in prose[:OPENS]]
+    if called := _called(view, prose[0]):
+        parts[0].text, parts[0].kind = f"{view.title}: {called}. {parts[0].text[:1].upper()}{parts[0].text[1:]}", "fact"
+        return parts
     rest = re.sub(r"\s+notes?$", "", view.title.strip(), flags=re.I)
     first, raw = parts[0], parts[0].source.text
     longer = len(composer._words(rest)) > len(subject)  # noqa: SLF001
@@ -138,6 +149,8 @@ def _filed_under(view, prose: list, name: str, subject: set[str]) -> list:  # no
 def _around(prose: list, at: int, subject: set[str]) -> list:
     """The sentence at `at` with the one it leans on and the one that leans on it: "Priya signs it off" is nothing without
     the sentence that says what."""
+    if not at and subject & set(composer._words((re.match(r"[^:.]{2,40}(?=:\s)", prose[0].text) or [""])[0])):  # noqa: SLF001
+        return prose[:OPENS]  # "Japan trip: Tokyo 4 nights. Flights booked for 10 March." is all of the trip
     before = prose[at - 1:at] if at and _LEANS.search(prose[at].text) else []
     after = [s for s in prose[at + 1:at + 2] if _PRONOUN.match(s.text) or _LEANS.search(s.text) or subject & set(s.words)]
     return [*before, prose[at], *after]
@@ -246,10 +259,18 @@ def _paragraph(group: list[_Part], name: str, repeats: dict[int, list[_Part]]) -
     return text, rows
 
 
+def _told_of(members: list, name: str, subject: set[str], say) -> list[list[_Part]]:  # noqa: ANN001
+    """What each note says of the subject. None when a document or a map is among them: those are told by name and by
+    what they are (tests/test_records_followups_1213.py)."""
+    if any(getattr(v, "kind", "note") != "note" for v in members):
+        return []
+    return [found for v in members if not _bare(v) and (found := _parts(v, name, subject, say))]
+
+
 def piece(members: list, name: str, say) -> tuple[list[str], list[str], list[dict]] | None:  # noqa: ANN001
     """`(paragraphs, the ones a press away, the grounding rows)`, or None when the notes say too little for one."""
     subject = subject_words(name)
-    notes = [found for v in members if not _bare(v) and (found := _parts(v, name, subject, say))]
+    notes = _told_of(members, name, subject, say)
     if len(notes) < 2:
         return None
     notes, repeats = _said_once(notes)

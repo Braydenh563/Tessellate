@@ -86,7 +86,7 @@ _ASKS = (
 DOING = "working on"
 _DOING = lazy_compile(r"^\s*what\s+am\s+i\s+(?:working\s+on|doing|up\s+to|busy\s+with)(?:\s+(?:at\s+the\s+moment|now|right\s+now|these\s+days|lately))?\s*\??$", re.I)
 #: A subject that is itself an asking frame is no subject ("my notes").
-_NOT_TOPIC = lazy_compile(r"^(?:my|all|the|recent|latest|new|old|last|these|those|other|some|any|what|which)$", re.I)
+_NOT_TOPIC = lazy_compile(r"^(?:my|all|the|recent|latest|new|old|last|(?:this|that)(?: (?:note|document|page|board|map|one))?|it|these|those|other|some|any|what|which)$", re.I)
 #: "Give me a summary of my week" asks for a time, not for the notes on "week".
 _A_TIME = lazy_compile(r"^(?:(?:this|last|the|past|next)\s+)*(?:today|yesterday|tomorrow|day|week|weekend|month|year)$", re.I)
 #: A subject that starts as a question is a frame read as a subject.
