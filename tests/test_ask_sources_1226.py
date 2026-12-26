@@ -24,8 +24,10 @@ def run(expression: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
+    #: The page's one reader of a task line, the boot script's own block.
+    lists = (ROOT / "frontend" / "js" / "markdown.js").read_text().split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
     script = (
-        "globalThis.window = { AnswerKit: {} }; globalThis.lazyScript = () => {}; globalThis.onViewportResize = () => {}; globalThis.document = { addEventListener() {} }; globalThis.plainText = (t) => t;\n"
+        lists + "\nglobalThis.window = { AnswerKit: {} }; globalThis.lazyScript = () => {}; globalThis.onViewportResize = () => {}; globalThis.document = { addEventListener() {} }; globalThis.plainText = (t) => t;\n"
         f"require({json.dumps(str(SOURCE))});\n"
         "const P = window.AnswerKit.answerSources.pure;\n"
         f"console.log(JSON.stringify({expression}));"
@@ -43,6 +45,12 @@ def test_the_line_is_the_one_holding_the_sentences_words():
     line = cited("You need 40 paper envelopes.")
     assert line["text"] == "Buy 40 paper envelopes."
     assert NOTE[line["start"] : line["end"]] == "Buy 40 paper envelopes."
+
+
+def test_a_line_is_quoted_without_its_marks():
+    note = "> - [x] Order the paper envelopes\n2. Order the jam jars"
+    assert cited("Order paper envelopes.", note)["text"] == "Order the paper envelopes"
+    assert cited("Order jam jars.", note)["text"] == "Order the jam jars"
 
 
 def test_the_servers_passage_is_looked_in_first():
@@ -73,14 +81,57 @@ def test_the_foot_says_one_thing_about_the_whole_answer():
     assert run("P.sourcesFootLine({ total: 3, missing: 0, sources: 2 })") == "Every sentence came from these 2 notes."
     assert run("P.sourcesFootLine({ total: 1, missing: 0, sources: 1 })") == "Every sentence came from this note."
     assert run("P.sourcesFootLine({ total: 5, missing: 2, sources: 2 })") == "2 of 5 sentences have no source in your notes."
-    assert run("P.sourcesFootLine({ total: 3, missing: 0, sources: 2, quoted: true })") == "Every quoted line came from these 2 notes."
     #: No note used: the app's own notice says so, once.
     assert run("P.sourcesFootLine({ total: 3, missing: 3, sources: 0 })") == ""
 
 
-def test_the_count_leaves_out_what_claims_nothing():
-    support = {"sentences": 4, "supported": 2, "unsupported": ["Shall I set a reminder?", "The greenhouse is heated."]}
-    assert run(f"P.sourcesCounts({json.dumps(support)})") == {"total": 3, "missing": 1}
+HINGE = "Seed library: The hinge arrived."
+
+
+def found(sentence: str, *notes):
+    pool = [{"key": f"note:{i}", "content": n[0], "created": n[1], "private": n[2] if len(n) > 2 else False} for i, n in enumerate(notes, 1)]
+    return run(f"P.supportedLine({json.dumps(pool)}, {json.dumps(sentence)})")
+
+
+def test_a_sentence_with_no_citation_finds_its_line_among_the_answers_notes():
+    #: The composer's own framing and its date are not claims the line has to say; the date is the note's day.
+    hit = found("Earlier, on December 26, you noted The hinge arrived.", (NOTE, "2026-12-10T09:00:00"), (HINGE, "2026-12-26T09:00:00"))
+    assert hit["key"] == "note:2" and hit["unit"]["text"] == HINGE
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Priya comes up in four notes.",
+        "The hinge broke.",
+        "The hinge has not arrived.",
+        "Earlier, on December 3, you noted The hinge arrived.",
+        "The 3 hinges arrived.",
+        "Arrived.",
+    ],
+)
+def test_a_sentence_no_note_strongly_supports_has_no_source(sentence):
+    assert found(sentence, (HINGE, "2026-12-26T09:00:00")) is None
+
+
+def test_a_locked_private_note_never_lends_its_line():
+    assert found("The hinge arrived.", (HINGE, "2026-12-26T09:00:00", True)) is None
+
+
+def test_two_notes_that_fit_alike_are_not_chosen_between():
+    assert found("The hinge arrived.", (HINGE, "2026-12-26T09:00:00"), ("The hinge arrived.", "2026-12-20T09:00:00")) is None
+    #: The date settles it.
+    assert found("On December 20 the hinge arrived.", (HINGE, "2026-12-26T09:00:00"), ("The hinge arrived.", "2026-12-20T09:00:00"))["key"] == "note:2"
+
+
+def test_a_note_saved_twice_is_one_line_not_a_choice():
+    twice = ((HINGE, "2026-12-26T09:00:00"), (HINGE, "2026-12-26T10:00:00"))
+    assert found("Earlier, on December 26, you noted The hinge arrived.", *twice)["key"] == "note:1"
+
+
+def test_an_app_link_is_a_source_and_the_count_is_taken_from_the_page():
+    code = SOURCE.read_text()
+    assert 'a[href^="#/"]' in code and "sourcesCounts" not in code and "quoted line came" not in code
 
 
 def quoted(row, was, now):

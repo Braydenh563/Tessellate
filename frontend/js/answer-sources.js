@@ -5,6 +5,7 @@
 (() => {
   const Kit = window.AnswerKit;
   const states = new Map(); // scope element -> what its answer drew
+  const foundFor = new WeakMap(); // an answer's cited rows -> the notes found for its other sentences
   let drawn = 0;
 
   // --- which line a sentence came from, from the words alone --------------------------------------------------
@@ -43,7 +44,10 @@
         if (here && raw.trim() === "---") front = false;
         continue;
       }
-      const lead = /^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|\|)*/.exec(raw)[0].length;
+      //: Quote, heading, table and list marks come off; a task's box is read by the page's one reader of it.
+      const marks = /^\s*(?:#{1,6}\s+|>\s*|\|\s*)*/.exec(raw)[0].length;
+      const task = mdList.task(raw.slice(marks));
+      const lead = task ? raw.trimEnd().length - task[2].length : marks + /^(?:(?:[-*+]|\d+[.)])\s+)?/.exec(raw.slice(marks))[0].length;
       const body = raw.slice(lead);
       for (const [from, to] of sourceSentences(body)) {
         const text = body.slice(from, to).trim();
@@ -78,24 +82,66 @@
   function claimsSomething(sentence) {
     const text = String(sentence || "").trim();
     if (/[?？]["'”’)\]*_]*$/.test(text) || /[:：][*_]*$/.test(text)) return false;
-    const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
+    const greeting = /^(?:hi|hello|hey|good (?:morning|afternoon|evening)|sure|of course|certainly|absolutely|here(?:'|’)?s|here (?:is|are)|thanks|thank you|you(?:'|’)?re welcome|happy to help|no problem)\b/i;
     return !(greeting.test(text) && text.split(/\s+/).length <= 9);
   }
 
   //: The line at the foot: how much of the answer came from the notes. "" where the answer used none (the app
   //: says that once, in its own notice) or nothing was counted.
-  function sourcesFootLine({ total, missing, sources, noun = "note", quoted = false }) {
+  function sourcesFootLine({ total, missing, sources, noun = "note" }) {
     if (!sources) return "";
-    const from = sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`;
     if (missing > 0) return `${missing} of ${total} sentences ${missing === 1 ? "has" : "have"} no source in your notes.`;
-    return `Every ${quoted ? "quoted line" : "sentence"} came from ${from}.`;
+    return `Every sentence came from ${sources === 1 ? `this ${noun}` : `these ${sources} ${noun}s`}.`;
   }
 
-  //: The counts that line is made of, from the server's (`grounding.support`), less what claims nothing.
-  function sourcesCounts(support) {
-    if (!support || !Number.isInteger(support.sentences) || !support.supported) return null;
-    const unclaimed = (support.unsupported || []).filter((sentence) => !claimsSomething(sentence)).length;
-    return { total: support.sentences - unclaimed, missing: Math.max(0, support.sentences - support.supported - unclaimed) };
+  // --- a sentence the server cited nothing for ----------------------------------------------------------------
+
+  const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?";
+  const DATES = new RegExp(`\\b(\\d{4})-(\\d\\d)-(\\d\\d)\\b|\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?|\\b(\\d{1,2})(?:st|nd|rd|th)? ${MONTH}(?![a-z])(?:,? (\\d{4}))?`, "g");
+  const datesIn = (text) => [...String(text).matchAll(DATES)].map((m) => {
+    if (m[1]) return { y: +m[1], m: +m[2], d: +m[3] };
+    const month = MONTHS.indexOf((m[4] || m[8]).slice(0, 3).toLowerCase()) + 1;
+    return { y: Number(m[6] || m[9]) || null, m: month, d: +(m[5] || m[7]) };
+  });
+  const sameDay = (a, b) => a.m === b.m && a.d === b.d && (!a.y || !b.y || a.y === b.y);
+  //: The words an answer says a note in, which the note's own line has no reason to hold.
+  const SOURCE_FRAME = new Set("earlier later also noted wrote saved said mentioned recorded added note notes entry you your".split(" "));
+  const denies = (text) => /\b(?:not|no|never|without)\b|n['’]t\b/i.test(text);
+
+  //: How much of the sentence one line says: nearly all its own words, every figure, and no "not" of difference.
+  function lineSupport(want, sentence, line) {
+    const have = sourceTerms(line);
+    const shared = [...want].filter((word) => have.has(word));
+    const figures = [...want].every((word) => !/\p{N}/u.test(word) || have.has(word));
+    const ratio = shared.length / want.size;
+    return shared.length >= 2 && ratio >= 0.8 && figures && denies(sentence) === denies(line) ? ratio : 0;
+  }
+
+  //: One note's best line for the sentence, where its dates agree with the note's day or are written in the line.
+  function noteSupport(note, want, sentence, dates) {
+    const made = note.created ? new Date(note.created) : null;
+    const day = made && { y: made.getFullYear(), m: made.getMonth() + 1, d: made.getDate() };
+    let best = null;
+    for (const unit of sourceUnits(note.content)) {
+      const written = datesIn(unit.text);
+      if (!dates.every((date) => (day && sameDay(date, day)) || written.some((other) => sameDay(date, other)))) continue;
+      const score = lineSupport(want, sentence, unit.text);
+      if (score && (!best || score > best.score)) best = { key: note.key, unit, score, said: `${day?.y} ${day?.m} ${day?.d} ${unit.text.toLowerCase()}` };
+    }
+    return best;
+  }
+
+  //: **Never guessed**: two notes that fit alike are not chosen between, and a locked private note lends nothing.
+  function supportedLine(pool, sentence) {
+    const dates = datesIn(sentence);
+    const want = new Set([...sourceTerms(String(sentence).replace(DATES, " "))].filter((word) => !SOURCE_FRAME.has(word)));
+    if (want.size < 2) return null;
+    const hits = pool.filter((note) => !note.private).map((note) => noteSupport(note, want, sentence, dates)).filter(Boolean);
+    const top = Math.max(0, ...hits.map((hit) => hit.score));
+    const winners = hits.filter((hit) => hit.score === top);
+    //: The same words written the same day (a note saved twice) are one line, not a choice.
+    return new Set(winners.map((hit) => hit.said)).size === 1 ? winners[0] : null;
   }
 
   // --- the sentences of the drawn answer ----------------------------------------------------------------------
@@ -118,7 +164,7 @@
         nodes.push({ node, at: text.length });
         text += node.data;
       }
-      return { nodes, text };
+      return { block, nodes, text };
     });
   }
 
@@ -129,30 +175,52 @@
   }
 
   //: The same sentence on both sides, compared as the marks are (letters and figures only).
+  //: A link to something of the app's own is that sentence's source.
+  const APP_LINK = 'a[href^="#/"]';
+
   const sameSentence = (a, b) => a === b || (b.length >= 12 && a.includes(b)) || (a.length >= 12 && b.includes(a));
 
-  //: What the server said of a sentence on the page: the rows that back it, or that none does.
-  function sentenceSaid(state, text) {
+  //: The rows behind a sentence on the page: the server's, else the one line among the answer's notes that says
+  //: it. Null is a sentence that claims nothing, or one not yet looked up (the notes are still on their way).
+  function sentenceSaid(state, text, block) {
     const key = Kit.citationKey(text);
     if (!key) return null;
     const rows = state.keyed.filter((row) => sameSentence(key, row.key)).map((row) => row.g);
     const unique = [...new Map(rows.map((g) => [Kit.citeKey(g.kind, g.note_id), g])).values()];
     if (unique.length) return { rows: unique, text };
-    return claimsSomething(text) && state.unbacked.some((other) => sameSentence(key, other)) ? { rows: [], text } : null;
+    //: A heading claims nothing of its own, and one word in a table cell is a label.
+    if (block.matches("h1, h2, h3, h4, h5, h6, th") || !claimsSomething(text) || sourceTerms(text).size < (block.matches("td") ? 2 : 1)) return null;
+    //: What a model wrote and the server judged unsupported is not argued with.
+    if (state.support?.by_model !== false && state.unbacked.some((other) => sameSentence(key, other))) return { rows: [], text };
+    return state.pool ? { rows: foundRows(state, text), text } : null;
   }
+
+  function foundRows(state, sentence) {
+    const hit = supportedLine(state.pool, sentence);
+    if (!hit) return [];
+    const note = state.snapshots.get(hit.key);
+    return [{ kind: note.kind, note_id: note.id, sentence, source: hit.unit.text, start: hit.unit.start, end: hit.unit.end }];
+  }
+
+  const appLink = (nodes, from, to) => nodes
+    .filter(({ node, at }) => at < to && at + node.data.length > from)
+    .map(({ node }) => node.parentElement.closest(APP_LINK))
+    .find(Boolean);
 
   function wrapSentences(state) {
     state.sentences = [];
-    state.unmarked = 0;
+    state.links = [];
     for (const target of state.answers()) {
       unwrapSentences(target);
-      for (const { nodes, text } of sentenceBlocks(target)) {
+      for (const { block, nodes, text } of sentenceBlocks(target)) {
         const found = [];
         for (const [from, to] of sourceSentences(text)) {
-          const words = text.slice(from, to);
-          const said = sentenceSaid(state, words);
-          if (!said?.rows.length && claimsSomething(words) && sourceTerms(words).size >= 3) state.unmarked += 1;
-          if (said) found.push({ from, to, said });
+          const link = appLink(nodes, from, to);
+          if (link) state.links.push(link.getAttribute("href"));
+          else {
+            const said = sentenceSaid(state, text.slice(from, to), block);
+            if (said) found.push({ from, to, said });
+          }
         }
         wrapRanges(state, nodes, found);
       }
@@ -211,12 +279,13 @@
     open.type = "button";
     const title = g.title || noteNamePlain(entry?.content, 60) || g.label || "Untitled";
     const day = sourceNode("span", "answer-source-day", sourceDay(entry?.created_at));
-    open.append(sourceNode("span", "answer-source-number", String(number)), sourceNode("span", "answer-source-title", title), day);
+    const name = sourceNode("span", "answer-source-title", title);
+    open.append(sourceNode("span", "answer-source-number", String(number)), name, day);
     const lines = sourceNode("span", "answer-source-lines");
     li.append(open);
     open.append(lines);
     open.addEventListener("click", () => openSource(state, g, li));
-    return { li, lines, day, title, number, g, said: [] };
+    return { li, lines, name, day, title, number, g, said: [] };
   }
 
   //: A cited note's pictures (INBOX 502), beside its line.
@@ -249,11 +318,24 @@
     return fullEntry(g.note_id).catch(() => null);
   }
 
+  //: A private note with the vault shut: the server answers with its placeholder, never its words.
+  const locked = (note) => Boolean(note?.is_private) && /^Private note: unlock|^This private note couldn/.test(note.content || "");
+
+  //: The name over the line is the note's as it is now: a saved chat's copy of it must not outlast a lock.
+  function nameRow(row, now) {
+    if (now === undefined || !now) return;
+    if (locked(now)) {
+      row.title = "Private note";
+      row.li.querySelector(".answer-grounding-thumbs")?.remove();
+    } else row.title = noteNamePlain(now.content, 60) || row.title;
+    row.name.textContent = row.title;
+  }
+
   //: What one row shows for one sentence: the line, or in its place why there is none. A private note with the
   //: vault shut lends no word, the saved copy included; a line the note no longer holds is never shown.
   function quoteFor(g, said, was, now) {
     if (now === null) return { why: "This note is in the bin or gone." };
-    if (now?.is_private && /^Private note: unlock|^This private note couldn/.test(now.content || "")) return { why: "Private note. Unlock to see the line." };
+    if (locked(now)) return { why: "Private note. Unlock to see the line." };
     const before = was ?? now?.content ?? "";
     const line = g.source ? { text: g.source } : citedLine(before, said, g.start, g.end);
     if (!line) return { why: "No single line of this note says it." };
@@ -269,6 +351,9 @@
     //: A clipped list row holds its first characters, not the note.
     const before = was?.content_truncated ? undefined : was?.content;
     row.content = now?.content ?? before;
+    //: Documents and items keep the name their row came with; a note is renamed from what it says today.
+    if (!row.g.title && !Kit.isItemRow(row.g)) nameRow(row, now);
+    else if (locked(now)) nameRow(row, now);
     if (now?.created_at && !row.day.textContent) row.day.textContent = sourceDay(now.created_at);
     const shown = new Map();
     state.sentences.forEach((sentence, sid) => {
@@ -312,7 +397,7 @@
     holder.replaceChildren(...parts.map((part) => (want.has(part.toLowerCase()) ? sourceNode("mark", "", part) : part)));
   }
 
-  function drawList(state, sentences, numberFor) {
+  function drawList(state) {
     const section = sourceNode("section", "answer-sources");
     section.setAttribute("aria-label", "Sources of this answer");
     const list = sourceNode("ol", "answer-source-list");
@@ -321,18 +406,30 @@
     state.none = sourceNode("p", "", "No note says this.");
     state.none.hidden = true;
     state.none.id = `answer-source-none-${++drawn}`;
-    const keys = [...new Set(sentences.map((g) => Kit.citeKey(g.kind, g.note_id)))].sort((a, b) => (numberFor.get(a) || 0) - (numberFor.get(b) || 0));
-    for (const key of keys) {
-      const g = sentences.find((row) => Kit.citeKey(row.kind, row.note_id) === key);
-      const row = sourceRow(state, key, g, numberFor.get(key) || 0);
-      state.rows.set(key, row);
-      list.append(row.li);
-    }
+    state.list = list;
     section.append(list, state.foot, state.none);
     for (const name of ["pointerover", "focusin"]) section.addEventListener(name, (event) => soften(state, event.target.closest(".answer-source")?.dataset.cite));
     for (const name of ["pointerout", "focusout"]) section.addEventListener(name, () => soften(state, null));
     section.addEventListener("keydown", (event) => event.key === "Escape" && letGo(state, event));
     state.section = section;
+  }
+
+  //: A row for each note a sentence came from, in the order of the answer's own numbers; one found by its words
+  //: and never marked takes the next number.
+  function addRows(state, rows) {
+    const number = (g) => state.numberFor.get(Kit.citeKey(g.kind, g.note_id)) || Infinity;
+    const fresh = [];
+    for (const g of [...rows].sort((a, b) => number(a) - number(b))) {
+      const key = Kit.citeKey(g.kind, g.note_id);
+      if (state.rows.has(key)) continue;
+      const next = number(g) < Infinity ? number(g) : Math.max(0, ...state.numberFor.values()) + 1;
+      state.numberFor.set(key, next);
+      const row = sourceRow(state, key, g, next);
+      state.rows.set(key, row);
+      state.list.append(row.li);
+      fresh.push(key);
+    }
+    return fresh;
   }
 
   //: The sentences that used the source under the pointer or the focus.
@@ -343,12 +440,56 @@
     }
   }
 
-  function sayFoot(state, support) {
-    const counts = sourcesCounts(support);
-    const nouns = [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
-    //: An answer no model wrote counts only what it quotes; its joining words are the app's own.
-    const quoted = support?.by_model === false && state.unmarked > 0;
-    state.foot.textContent = counts ? sourcesFootLine({ ...counts, sources: state.rows.size, noun: nouns, quoted }) : "";
+  //: Counted on the page: every sentence that claims something is pressable or a link, and has a source or has none.
+  function sayFoot(state) {
+    const drawnSentences = state.sentences.filter((sentence) => sentence.els.length);
+    const sources = state.rows.size + new Set(state.links).size;
+    const nouns = !state.links.length && [...state.rows.values()].every((row) => !Kit.isItemRow(row.g)) ? "note" : "source";
+    //: Until the notes are read, a count would be of a half-looked-up answer.
+    state.foot.textContent = state.pool ? sourcesFootLine({ total: drawnSentences.length + state.links.length, missing: drawnSentences.filter((s) => !s.rows.length).length, sources, noun: nouns }) : "";
+  }
+
+  //: The answer's notes as they are now, readable ones only: a saved copy never lends a word.
+  async function readPool(state) {
+    const notes = [...state.snapshots].filter(([, entry]) => !Kit.isItemRow(entry) && Number.isInteger(entry.id));
+    const read = await Promise.all(notes.map(async ([key, entry]) => {
+      const now = await currentSource({ kind: entry.kind, note_id: entry.id });
+      return { key, content: now?.content, created: now?.created_at, private: !now || locked(now) };
+    }));
+    return read.filter((note) => !note.private);
+  }
+
+  //: Sentences marked, rows for what they came from, the foot; again after a re-render threw the spans away.
+  function mark(state) {
+    state.lit = null;
+    if (state.section.isConnected) unlight(state);
+    wrapSentences(state);
+    const fresh = addRows(state, state.sentences.flatMap((sentence) => sentence.rows));
+    sayFoot(state);
+    return fresh;
+  }
+
+  //: The sources fold lists what the column does not, so it is built again when the column's notes change.
+  function refold(scope) {
+    for (const fold of scope.querySelectorAll(".chat-sources")) {
+      const whole = fold.again?.();
+      if (whole) fold.replaceWith(whole);
+    }
+  }
+
+  //: The notes are in: the sentences the server cited nothing for are looked up in them.
+  async function findSources(state) {
+    const pool = await readPool(state);
+    if (states.get(state.scope) !== state) return;
+    state.pool = pool;
+    const fresh = mark(state);
+    //: An answer no note or link is behind is the app's own notice's to speak of, once.
+    if (!state.rows.size && !state.links.length && !state.unbacked.some(claimsSomething)) return dropSources(state.scope);
+    for (const [key, row] of state.rows) fillRow(state, row, key);
+    layoutSources(state);
+    if (!fresh.length) return;
+    foundFor.set(state.given, new Set(fresh));
+    refold(state.scope);
   }
 
   // --- beside, under, and lit ---------------------------------------------------------------------------------
@@ -526,25 +667,27 @@
     if (!scope.answerSourcesHeard) listen(scope);
     scope.answerSourcesHeard = true;
     for (const gone of states.keys()) if (!gone.isConnected) states.delete(gone);
-    if (!sentences.length && !(support?.unsupported || []).some(claimsSomething)) return void scope.classList.remove("has-beside-sources");
     const fixed = answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : [];
     const state = {
-      scope, target, question, support, rows: new Map(), sentences: [], lit: null, unmarked: 0,
+      scope, target, question, support, rows: new Map(), sentences: [], links: [], lit: null, pool: null, numberFor: new Map(numberFor), given: sentences,
       //: A finished stream re-renders each step of a Chat answer, so its blocks are looked up again.
       answers: () => (scope.matches(".msg") ? [...scope.getElementsByClassName("bubble-answer")] : fixed),
       keyed: sentences.map((g) => ({ g, key: Kit.citationKey(g.sentence) })),
       unbacked: (support?.unsupported || []).map((text) => Kit.citationKey(text)),
       snapshots: new Map((rawResults || []).map((entry) => [Kit.citeKey(entry.kind, entry.id), entry])),
     };
+    const nothing = !sentences.length && !(support?.unsupported || []).some(claimsSomething) && !(rawResults || []).length;
+    if (nothing && !state.answers().some((answer) => answer.querySelector(APP_LINK))) return void scope.classList.remove("has-beside-sources");
     states.set(scope, state);
-    drawList(state, sentences, numberFor);
+    drawList(state);
+    addRows(state, sentences);
     //: The items grid beside the answer already draws a note's pictures (`showPictures` false).
     if (showPictures) for (const [key, row] of state.rows) addThumbs(state, key, row, pictureAlts);
     state.section.classList.toggle("hidden", evidenceChecksKnown === false);
-    wrapSentences(state);
-    sayFoot(state, support);
+    mark(state);
     layoutSources(state);
     for (const [key, row] of state.rows) fillRow(state, row, key);
+    findSources(state);
     //: Settings, What the notebook learned, Evidence checks (WORLD_CLASS I6): off, no sources column.
     drawAnswerSources.checks().then((on) => {
       if (on || states.get(scope) !== state) return;
@@ -552,10 +695,7 @@
       //: With no sources column the partial notice is the one place the count is said.
       if (!support?.digest) Kit.renderAnswerSupport(answerEl, support);
       //: And the sources fold, built while the notes were still to be listed here, takes them back.
-      for (const fold of scope.querySelectorAll(".chat-sources")) {
-        const whole = fold.again?.();
-        if (whole) fold.replaceWith(whole);
-      }
+      refold(scope);
     });
   }
 
@@ -579,8 +719,7 @@
   drawAnswerSources.rewrap = (targets) => {
     for (const [scope, state] of states) {
       if (!targets.some((target) => scope.contains(target))) continue;
-      wrapSentences(state);
-      sayFoot(state, state.support);
+      mark(state);
       for (const [key, row] of state.rows) fillRow(state, row, key);
       layoutSources(state);
     }
@@ -594,8 +733,8 @@
     for (const scope of [...states.keys()]) if (within.contains(scope)) dropSources(scope);
   };
   //: The notes the list shows, so the sources fold below does not show them twice.
-  drawAnswerSources.cited = (rows) => new Set(evidenceChecksKnown === false ? [] : (rows || []).map((g) => Kit.citeKey(g.kind, g.note_id)));
-  drawAnswerSources.pure = { citedLine, claimsSomething, sourceSentences, sourcesCounts, sourcesFootLine, quoteFor };
+  drawAnswerSources.cited = (rows) => new Set(evidenceChecksKnown === false ? [] : [...(rows || []).map((g) => Kit.citeKey(g.kind, g.note_id)), ...(foundFor.get(rows) || [])]);
+  drawAnswerSources.pure = { citedLine, claimsSomething, sourceSentences, supportedLine, sourcesFootLine, quoteFor };
 
   lazyScript("/css/answer-sources-lazy.css");
   Kit.answerSources = drawAnswerSources;
