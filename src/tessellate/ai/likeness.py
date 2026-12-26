@@ -89,7 +89,7 @@ def split(text: str) -> tuple[str, ...]:
 
 
 @functools.lru_cache(maxsize=1)
-def _names() -> frozenset[str]:
+def names() -> frozenset[str]:
     return frozenset(table("word_pairs.json")["names"].split())
 
 
@@ -104,7 +104,7 @@ def _stem(word: str) -> str:
 
 def is_fixed(word: str) -> bool:
     """A word only itself stands for: a figure, a name, a direction, "longest"."""
-    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in _names() and word not in common_words.WORDS
+    return word[0].isdigit() or word in _FIXED or len(word) > 5 and word.endswith("est") or word in names() and word not in common_words.WORDS
 
 
 def is_small(word: str) -> bool:
