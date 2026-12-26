@@ -703,6 +703,7 @@ blend.note.form = () => {
   if (open.querySelector(".note-edit-box")) return (entryItem.live = open), (renderEditForm.bodyKeys = blend.note.keys);
   blend.note.keys = renderEditForm.bodyKeys;
   open.replaceWith(asked);
+  asked.closest(".blend-page").classList.add("is-writing");
   (keep || asked.querySelector(".note-edit-box")).focus({ preventScroll: true });
 };
 //: **A past note stands level with the line it bears on.** By rule: the words of its title and of the reason it is linked,

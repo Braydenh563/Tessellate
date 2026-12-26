@@ -970,10 +970,10 @@
     height: calc(100dvh - var(--bar));
     overflow: hidden auto;
     display: grid;
-    grid-template-columns: minmax(0, 36rem) minmax(15rem, 18rem);
-    justify-content: space-between;
+    grid-template-columns: minmax(0, 38rem) minmax(15rem, 20rem);
+    justify-content: start;
     align-content: start;
-    gap: 2.5rem;
+    gap: clamp(2.5rem, 4vw, 5rem);
     padding: 0 2rem 4rem 2.5rem;
     box-sizing: border-box;
   }
@@ -1109,8 +1109,8 @@
 }
 
 /* While a note is being written its form is the page: the name and the Edit it stands for go. */
-:root[data-design="blend"] .blend-page:has(textarea) .blend-page-bar > .blend-edit,
-:root[data-design="blend"] .blend-page:has(textarea) .blend-page-list > li > .entry-title[role="heading"] {
+:root[data-design="blend"] .blend-page.is-writing .blend-page-bar > .blend-edit,
+:root[data-design="blend"] .blend-page.is-writing .blend-page-list > li > .entry-title[role="heading"] {
   display: none;
 }
 :root[data-design="blend"] .blend-page-list .entry-meta .chip:not(:first-child):is(.when, .tag-add) {
@@ -4038,8 +4038,11 @@
 @media (min-width: 600px) and (max-width: 1099.98px) {
   :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock,
   :root[data-design="blend"] #graph-card#graph-card .graph-overlay > .dock {
+    flex: none;
     flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
     height: auto !important;
+    padding: 0.4rem 0;
   }
   :root[data-design="blend"] #tab-timeline#tab-timeline > .card > .dock > * {
     flex: 0 0 auto;
@@ -4073,4 +4076,77 @@
 }
 :root[data-design="blend"] #chat-mode-seg > button {
   border-radius: var(--radius);
+}
+/* A sidebar that opens over the page opens from the rail, and its button stands at the head of the page beside it. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar) {
+    top: var(--bar);
+    bottom: 0;
+    left: var(--rail);
+    padding: 0.5rem 0.75rem;
+    background: var(--ground) !important;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0;
+  }
+  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar):not(.sidebar-sheet-open) {
+    border-color: transparent;
+  }
+  :root[data-design="blend"] #skills-sidebar {
+    top: calc(var(--bar) + var(--target-min) + 0.25rem);
+  }
+}
+/* The skills' log is a column where there is room for a third. */
+@media (min-width: 820px) and (max-width: 1099.98px) {
+  :root[data-design="blend"] .skills-split {
+    display: flex;
+    flex-direction: column;
+  }
+  :root[data-design="blend"] #skills-sidebar {
+    position: static;
+    order: -1;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+/* The one chosen among a set is filled, here as everywhere. */
+:root[data-design="blend"] .theme-card[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  border-color: var(--ink);
+}
+:root[data-design="blend"] .theme-card[aria-pressed="true"] > .theme-card-name {
+  color: var(--ink);
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  :root[data-design="blend"] :is(#sidebar, #chat-sidebar, #doc-sidebar, #skills-sidebar).sidebar-sheet-open {
+    box-shadow: 1px 0 0 var(--line), var(--glass-shadow) !important;
+  }
+}
+/* Open is a caret that points down; chosen is ink on a fill. Neither is the accent's to say. */
+:root[data-design="blend"] #sidebar .sidebar-fold-toggle[aria-expanded="true"] {
+  background: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] #sidebar :is(.active, [aria-current]):not(.sidebar-fold-toggle) {
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+  color: var(--ink);
+}
+@media (min-width: 1100px) {
+  /* The chat's own menu stops where the line's buttons begin. */
+  :root[data-design="blend"] #tab-chat #chat-main > .chat-toolbar.dock {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 var(--line-end) 0 2rem;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #reminder-month {
+    flex: none;
+    height: auto;
+  }
 }
