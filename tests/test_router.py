@@ -120,8 +120,12 @@ def test_a_pasted_manual_or_statistics_address_is_an_entry_in_either_case():
         assert _run(f'routeEntry("{hash_}")') == {"tab": tab, "section": None}
     assert _run('routeEntry("#/manual/x")') is None
     source = unwrapped(ROUTER.read_text(encoding="utf-8"))
+    #: At load and typed later alike: only the load waited for the bundle, so `#/statistics` typed in an open app threw.
+    opens = source[source.index("async function routerOpen(") : source.index("async function routerRestore(")]
+    assert re.search(r'if \(OVERLAY_TABS\.includes\(entry\.tab\)\) \{\s*await ensureModule\("quickNote"\);\s*await openHistoryEntry\(entry\);', opens)
+    assert opens.index("OVERLAY_TABS") < opens.index("routerReplacing = true"), "an overlay is a visit of its own"
     restore = source[source.index("async function routerRestore(") :]
-    assert 'ensureModule("quickNote").then(() => openHistoryEntry(entry))' in restore[: restore.index("\n}\n")]
+    assert re.search(r"if \(OVERLAY_TABS\.includes\(entry\.tab\)\) \{\s*void routerOpen\(entry\);", restore)
 
 
 def test_the_stack_is_mirrored_into_the_browsers_history():
@@ -199,7 +203,7 @@ def test_an_item_with_its_own_address_opens_as_itself():
         function("capture-ask-more.js", "flashReminder.one"), function("things-open.js", "inList"), function("things-open.js", "OPENERS"),
     ])
     stands = """
-    const did = []; let routerReplacing = false;
+    const did = [], OVERLAY_TABS = ["Manual", "Statistics"]; let routerReplacing = false;
     const document = { activeElement: null, body: { dataset: { tab: "notes" } },
       querySelector: (s) => ({ scrollIntoView: () => did.push(s), classList: { remove() {}, add() {} } }) };
     const ensureModule = async () => {}, setTimeout = (fn) => fn();

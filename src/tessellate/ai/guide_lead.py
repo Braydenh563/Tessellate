@@ -256,6 +256,8 @@ _MINE = (
     re.compile(r"^\W*(?:what(?:'s| is| have i got)|what do i have)(?: happening)? on (?:(?:next|this) )?"
                r"(?:today|tomorrow|tonight|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b\W*$", re.I),
     re.compile(r"^\W*do (?:i|we) have (?:any |a |an )?(?:reminders?|notes?|tasks?|appointments?|meetings?|deadlines?|exams?)\b", re.I),
+    #: One of the asker's own by its place in line ("which reminder is next"), though the help has "my next reminder" in its words.
+    re.compile(r"^\W*(?:which|what) (?:reminder|alarm|meeting|event|task|goal) (?:is|was|comes|came)(?: up)? (?:the )?(?:next|first|soonest|last|latest)\b", re.I),
 )
 
 

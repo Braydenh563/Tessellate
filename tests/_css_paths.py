@@ -74,6 +74,8 @@ CSS_FILES = [
     CSS_DIR / "recovery-lazy.css",
     #: Tidy's sheet (`LAZY_MODULES.tidy`, INBOX 691).
     CSS_DIR / "tidy-lazy.css",
+    #: Two notes side by side (`LAZY_MODULES.compareNotes`).
+    CSS_DIR / "compare-lazy.css",
     #: The documents graph view (`LAZY_MODULES.docGraph`).
     CSS_DIR / "doc-graph-lazy.css",
     #: The Graph tab's late styles (`LAZY_MODULES.graph`, 2026-10-10).
@@ -111,6 +113,10 @@ CSS_FILES = [
     #: The Reminders tab: its add form, rows and edit form (LAZY_MODULES.reminders).
     CSS_DIR / "reminders-lazy.css",
     CSS_DIR / "file-preview-lazy.css",
+    #: A note's steps, one at a time (follow-along.js).
+    CSS_DIR / "follow-lazy.css",
+    CSS_DIR / "note-again-lazy.css",
+    CSS_DIR / "doc-written-lazy.css",
     #: The faces that are only fetched when chosen (L-general-4817).
     CSS_DIR / "fonts-lazy.css",
     #: The cited items' cards under an answer (reply-items.js, the replyKit bundle).

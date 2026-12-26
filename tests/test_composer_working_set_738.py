@@ -124,4 +124,4 @@ def test_a_documents_table_then_which_is_the_longest(client):
     listed = ask("list all my documents", [])
     turns = [{"question": "list all my documents", "answer": listed}]
     assert "Plan" in ask("which is the longest", turns).split(" is the longest")[0]
-    assert ask("how many words in total", turns) == "3 rows add up to 18 words."
+    assert ask("how many words in total", turns) == "18 words in all, across 3 documents."  # the one table reader's words since 2026-12-26 (L-chat-3660)

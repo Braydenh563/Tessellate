@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import promises
 from tessellate.ai.promises_read import MINE, THEIRS, who_key
 from tessellate.api import routes_entities
+from tessellate.entry import contact_people, meeting_people
 from tessellate.entry import people_names as said
 from tessellate.repo import contact_relations, contacts, other_names
 from tessellate.repo import entities as entities_repo
@@ -42,7 +43,8 @@ _PUBLIC = re.compile(
 )
 
 
-def _promises(session: Session, names: list[str]) -> list[dict]:
+def open_promises(session: Session, names: list[str]) -> list[dict]:
+    """The promises open with whoever goes by any of `names`."""
     book = promises.ledger(session)
     keys = {who_key(name) for name in names if name}
     open_now = [
@@ -102,8 +104,9 @@ def _in_common(session: Session, page: dict) -> list[dict]:
     if not mine:
         return []
     who: dict[tuple[str, str], list[dict]] = {}
+    hidden = contact_people.left_out(session)
     for other, _entity in contacts.everyone(session):
-        if other.id == page["id"] or other.is_private:
+        if other.id == page["id"] or hidden(other):
             continue
         for key in mine.keys() & _shares(*contacts.kept_lists(other)).keys():
             who.setdefault(key, []).append({"id": other.id, "name": other.name})
@@ -112,12 +115,19 @@ def _in_common(session: Session, page: dict) -> list[dict]:
 
 
 def between(session: Session, page: dict) -> dict:
-    """`page` with `promises`, `named_with` and `in_common`."""
+    """`page` with `meetings`, `promises`, `named_with` and `in_common`."""
     if page["locked"]:
-        return {**page, "promises": [], "named_with": [], "in_common": [], "relations": [], "relation_kinds": []}
+        return {**page, "meetings": [], "promises": [], "named_with": [], "in_common": [], "relations": [], "relation_kinds": []}
     names = [page["name"], page.get("entity_name") or "", *page["also_called"]]
-    return {**page, "promises": _promises(session, names), "named_with": _named_with(session, page["entity_id"]), "in_common": _in_common(session, page),
-            "relations": contact_relations.listing(session, contacts.get(session, page["id"])), "relation_kinds": contact_relations.kinds()}
+    return {
+        **page,
+        "meetings": meeting_people.with_contact(session, page["id"]),
+        "promises": open_promises(session, names),
+        "named_with": _named_with(session, page["entity_id"]),
+        "in_common": _in_common(session, page),
+        "relations": contact_relations.listing(session, contacts.get(session, page["id"])),
+        "relation_kinds": contact_relations.kinds(),
+    }
 
 
 # ---- the contacts web ------------------------------------------------------------------------------------------
@@ -168,7 +178,8 @@ class _Group:
 
 def _people(session: Session) -> list[_Person]:
     """Every contact that may be drawn: private ones are left out whether or not the key is loaded."""
-    found = [(c, e) for c, e in contacts.everyone(session) if not c.is_private]
+    hidden = contact_people.left_out(session)
+    found = [(c, e) for c, e in contacts.everyone(session) if not hidden(c)]
     others = other_names.of_contacts(session, [c for c, _ in found])
     return [
         _Person(c, e, _shares(*contacts.kept_lists(c)), [c.name, *([e.name] if e is not None else []), *others.get(c.id, [])])

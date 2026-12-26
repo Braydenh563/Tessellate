@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
+
+
+def _unlinked(said):
+    """Each note is named with its link since the one table reader says this (L-chat-3660); the words are as they were."""
+    return re.sub(r"\[(\*\*[^\]]+)\]\([^)]*\)", r"\1", said)
 
 
 def _said(client, q: str) -> str:
@@ -35,7 +41,7 @@ def test_longer_between_two_notes_reads_the_two_notes_even_when_asked_with_note(
     _seed(session, *GYM)
     for q in ("which is longer, my gym routine or my meal prep note", "which is longer, gym routine or meal prep"):
         said = _said(client, q)
-        assert said.startswith("**Meal prep** is the longer note: 23 words against 12 in **Gym routine**"), said
+        assert _unlinked(said).startswith("**Meal prep** is the longer note: 23 words against 12 in **Gym routine**"), said
 
 
 def test_the_offered_busiest_month_ask_answers(client, session):

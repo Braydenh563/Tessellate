@@ -9,6 +9,7 @@ import re
 from dataclasses import replace
 from datetime import date, timedelta
 
+from tessellate.ai import composer_meeting_days as meeting_days
 from tessellate.ai import realise, study
 from tessellate.core.lazyre import lazy_compile
 
@@ -50,6 +51,11 @@ def _same_thing(reminder, note) -> bool:  # noqa: ANN001
     return bool(head) and reminder.day == note.day and head in {_head(note.text), _head(note.title)}
 
 
+def _by_time(e) -> tuple:  # noqa: ANN001
+    """A day's rows with a time of their own first, then what its notes say of it."""
+    return e.day, e.kind != "reminder" and e.noun != meeting_days.NOUN, e.minute, e.text.lower()
+
+
 def merge(reminders: list, notes: list) -> list:
     """A reminder made from a note's sentence is one line, not two; so is a
     reminder beside the note line of the same due thing, said once with the
@@ -57,7 +63,7 @@ def merge(reminders: list, notes: list) -> list:
     #: Copies: the reminders' events are read again by later calls, which must not see this note's link.
     kept = [replace(r) for r in reminders]
     seen = {(e.day, frozenset(_stem_set(e.text))) for e in reminders}
-    for e in notes:
+    for e in meeting_days.unfolded(kept, notes):
         stems = _stem_set(e.text)
         if any(d == e.day and stems and len(stems & s) / max(1, min(len(stems), len(s))) >= 0.7 for d, s in seen):
             continue
@@ -70,7 +76,7 @@ def merge(reminders: list, notes: list) -> list:
             continue
         seen.add(key)
         kept.append(e)
-    return sorted(kept, key=lambda e: (e.day, e.kind != "reminder", e.minute, e.text.lower()))
+    return sorted(kept, key=_by_time)
 
 
 def usually_lines(habits: list) -> list[str]:

@@ -109,6 +109,21 @@ def test_a_link_with_web_off_says_what_is_needed_not_a_notes_search(client, sess
     assert "don't see any mention" not in text and "closest note" not in text.lower()
 
 
+@pytest.mark.parametrize("question", ["Open https://example.org/tides and tell me what it says", "go to www.example.org", "https://example.org/tides"])
+@pytest.mark.parametrize("web", [True, False])
+def test_with_a_model_and_no_tool_for_it_a_link_is_never_looked_up_in_the_notes(ai_client, web, question):
+    """Asked to open a page, the app said no note had that name; past that, the model was asked about the notes."""
+    deps.get_config().set_preference("web_search_enabled", web)
+    text = _ask(ai_client, question, use_tools=False)["text"]
+    assert text.startswith("I can read example.org and tell you what it says")
+    assert ("Agent mode" in text) is web and ("Turn on web search" in text) is not web
+
+
+@pytest.mark.parametrize("question", ["save https://example.org/tides to my notes", "open https://example.org/tides and save it", "what did I write about https://example.org/tides"])
+def test_a_link_to_keep_or_to_find_in_the_notes_is_not_opened(question):
+    assert not composer_web.opens_link(question)
+
+
 def test_a_link_with_web_on_is_fetched_and_summarised(client, session, monkeypatch):
     deps.get_config().set_preference("web_search_enabled", True)
     seen = []

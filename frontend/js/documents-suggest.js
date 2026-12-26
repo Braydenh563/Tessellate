@@ -7,6 +7,7 @@
 // What the popup is made of (`docSuggestAnswers`, `docFindingAnswerRows`) is here too; the prose panel's rows and the
 // suggestion menu await the stand-ins in documents.js. `placeDocSuggest` and the word list's rules stay there.
 (() => {
+  lazyScript("/js/chat-stage.js"); // attachDocumentToChat
   //: State that moved here from documents.js (L-documents-118).
   let docLastTranslateLanguage = "";
   function openDocSuggest(finding, anchorRect, focus = true) {

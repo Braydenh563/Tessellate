@@ -69,6 +69,7 @@ WORDS_ONLY = {
     "note-edit-kept.js": "a kept draft's fields, not drawn",
     "graph-layout.js": "the canvas's numbers",
     "graph-tessellate.js": "the canvas's numbers",
+    "web-copy.js": "a saved page is outside the app: it draws the category's colour with its own dotOf",
 }
 
 #: A category's name on its way to the screen: a text, a label, a chip, a line of facts.

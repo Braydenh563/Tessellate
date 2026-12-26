@@ -119,7 +119,6 @@ def test_the_reply_says_when_the_message_lost_its_middle():
 def test_a_save_does_not_wait_out_a_slow_model(ai_client, fake_ollama, monkeypatch):
     """L-chat-515: POST /entries took 15.1 s with a 25 s model; the save now waits the short foreground wait only,
     stores the note as a stand-in, and the model's answer refiles it when it lands."""
-    import threading
 
     from tessellate.entry import capture
 

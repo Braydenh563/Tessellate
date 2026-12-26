@@ -20,11 +20,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import clock, first_line, vault
 from tessellate.core.database import Contact, Entity, Entry
-from tessellate.entry import by_address, people_names, private_space, wiki_names
+from tessellate.entry import by_address, contact_people, name_matching, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import entities as entities_repo
+from tessellate.repo import other_names
 from tessellate.repo import references as references_repo
 
 #: The longest name a mention writes, so the whole link stays under a `[[name]]`'s 120.
@@ -126,6 +127,18 @@ class Directory:
             return None
         return min(called, key=lambda p: (p.contact is None, p.contact or p.entity or 0), default=None)
 
+    def named(self, name: str) -> Person | None:
+        """Who a name written on its own means ("Priya", "@Priya Shah", a link), when only one person can be meant."""
+        words = name.strip()
+        if words.startswith("[[") and words.endswith("]]"):
+            return self.resolve(words[2:-2])
+        called, _ = self._called(words.lstrip("@"))
+        return called[0] if len(called) == 1 else None
+
+    def all_named(self, name: str) -> list[Person]:
+        """Everyone a name written on its own could mean: two for a first name two contacts share."""
+        return list(self._called(name.strip().lstrip("@"))[0])
+
     def written(self, person: Person) -> str:
         """The link that means exactly this person."""
         name = mention_key(person.name)
@@ -191,12 +204,23 @@ def _unique(names: Iterable[str]) -> tuple[str, ...]:
 
 def _without_contact(session: Session, everyone: list) -> list:
     """`(person, notes naming them)` for the people the notes name who have no contact, most named first."""
-    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back.
-    taken = contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in everyone if c.entity_id])
+    taken = _with_contact(session, everyone)
     named = {e.id: (e, n) for e, n in entities_repo.named_with_counts(session)}
-    named |= _written_only(session, named.keys() | taken.keys() | {c.entity_id for c, _ in everyone})
+    named |= _written_only(session, named.keys() | taken)
     people = [(e, n) for e, n in named.values() if e.kind == "person" and e.id not in taken]
     return sorted(people, key=lambda row: (-row[1], row[0].name.casefold()))
+
+
+def _with_contact(session: Session, everyone: list) -> set[int]:
+    """The people whose names their contact says, or keeps back."""
+    #: A private contact's person too: "named in 2 notes" would offer the very name it keeps back. Asked of every
+    #: space, locked or not: `everyone` is short of a locked one's, and an answer that changes with it tells of them.
+    #: While anything private is shut they are read like anyone with no contact, so a mention written then is counted
+    #: the same for both; no list says either (`offers`, `listing`).
+    shut = other_names.shut(session)
+    mine = _shown(session, everyone) if shut else everyone
+    taken = set(contacts_repo.for_entity_ids(session, [c.entity_id for c, _ in mine if c.entity_id]))
+    return taken if shut else taken | contact_people.hidden(session)
 
 
 def _written_only(session: Session, linked: set) -> dict:
@@ -210,6 +234,8 @@ def _written_only(session: Session, linked: set) -> dict:
 
 def offers(session: Session, kept_back: Collection[str]) -> list[dict]:
     """Who could be a contact: people `OFTEN` notes or more name, `{key, entity_id, name, notes}`, `MOST_OFFERED` of them."""
+    if other_names.shut(session):  # who has no contact cannot be said without saying who has a private one
+        return []
     everyone = contacts_repo.everyone(session)
     called = {_fold(c.name) for c, _ in _shown(session, everyone)}
     rows = [
@@ -240,12 +266,14 @@ def known(session: Session) -> Directory:
 
 def listing(session: Session, limit: int) -> dict:
     """What the `@` menu and the chips read: contacts first, then the people the notes name most. `sealed` names the private contacts while they are open to the asker, so a
-    chip opens one and the menu says why it is not offered; locked, `unchecked` says only that some were not looked at."""
+    chip opens one and the menu says why it is not offered. While anything private is shut only contacts are listed
+    and `unchecked` says so, the same whether or not a private contact is among the rest (L-general-9500)."""
     everyone = contacts_repo.everyone(session)
     shown = {c.id for c, _ in _shown(session, everyone)}
     hidden = [c for c, _ in everyone if c.id not in shown]
     is_open = vault.key() is not None
-    people = known(session).people[:limit]
+    shut = bool(other_names.shut(session))
+    people = [p for p in known(session).people if p.contact or not shut][:limit]
     #: How many notes, as their page and the list of names count them.
     counts = note_counts(session, entities_repo.by_ids(session, [p.entity for p in people if not p.contact]).values())
     return {
@@ -255,7 +283,7 @@ def listing(session: Session, limit: int) -> dict:
             for p in people
         ],
         "sealed": [{"contact": c.id, "name": c.name} for c in hidden] if is_open else [],
-        "unchecked": bool(hidden) and not is_open,
+        "unchecked": shut or (bool(hidden) and not is_open),
     }
 
 
@@ -264,6 +292,9 @@ def listing(session: Session, limit: int) -> dict:
 
 def _entities_in(directory: Directory, text: str | None) -> dict[int, Person]:
     return {p.entity: p for _, _, p in directory.spans(text or "") if p.entity}
+
+
+name_matching.KNOWN, name_matching.MEANT = known, _entities_in
 
 
 def sync(session: Session, entry: Entry, before: str = "") -> None:
@@ -414,7 +445,7 @@ def readers(session: Session) -> Callable[[Entity], tuple[Holds, Callable[[str |
     """How each name is looked for in a text, with the people read once. Nobody at all for a person who is kept back as
     private; one a page was made for and no note names yet is read as the rest are."""
     directory = known(session)
-    kept = {contact.entity_id for contact, _ in contacts_repo.everyone(session)}
+    kept = _with_contact(session, contacts_repo.everyone(session))
 
     def of(entity: Entity) -> tuple[Holds, Callable[[str | None], bool]]:
         if entity.kind != "person":
@@ -499,9 +530,6 @@ def adopt(session: Session, contact: Contact) -> None:
         if person.entity not in entities_repo.entity_ids_in_note(session, note.id):
             entities_repo.add_mention(session, person.entity, note.id)
     session.flush()
-
-
-contacts_repo.ADOPT = adopt
 
 
 # ---- a renamed contact -----------------------------------------------------------------------------------------

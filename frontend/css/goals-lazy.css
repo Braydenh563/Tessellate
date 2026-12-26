@@ -147,8 +147,8 @@
   opacity: 0.8;
 }
 
-/* The Inbox is across the list, so its add field takes the whole line and the first task does not move it. */
-.task-project.is-inbox {
+/* Every project card on one column, the Inbox and the rest alike (L-ui-modernisation-6962). */
+.task-project {
   grid-column: 1 / -1;
 }
 

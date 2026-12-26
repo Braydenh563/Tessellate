@@ -18,7 +18,7 @@ from tessellate.ai.study import note_title
 from tessellate.core import clock
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Entity
-from tessellate.entry import name_matching, names_let_go, people, people_names
+from tessellate.entry import name_matching, name_sources, names_let_go, people, people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import recordings as recordings_repo
@@ -114,7 +114,7 @@ def for_name(session: Session, name: str, kind: str | None) -> tuple[Entity | No
     if not note_ids and not any(part["total"] for part in gather(session, entity, set(), holds, says).values()):
         session.rollback()
         return None, set(), False
-    name_matching.mention(session, entity.id, sorted(note_ids))
+    name_matching.mention(session, entity.id, dict.fromkeys(note_ids, name_sources.NAME))
     if made:
         log_action(session, names_let_go.EDITED, "entity", entity.id)  # theirs: it outlives the notes that say it
     return entity, note_ids, made
