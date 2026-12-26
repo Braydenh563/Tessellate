@@ -93,7 +93,7 @@ class Ctx:
     #: `() -> [OpenItem]`: unticked document lines and goal steps, listed beside the notes' (`open_work`, L-chat-745).
     open_more: object = None
     #: `(listed) -> (promise lines, need lines)`: the open promises and the "I need to" of the notes that are none of the
-    #: jobs listed (`open_jobs.beside`), each as its line.
+    #: jobs listed (`open_needs.beside`), each as its line.
     open_said: object = None
 
     @property

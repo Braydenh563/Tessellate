@@ -67,10 +67,10 @@ def _open_more(session: Session):  # noqa: ANN202
 
 
 def _open_said(session: Session):  # noqa: ANN202
-    from tessellate.ai import composer_frame, open_jobs, promises, promises_ask  # noqa: PLC0415
+    from tessellate.ai import composer_frame, open_needs, promises, promises_ask  # noqa: PLC0415
 
     def said(listed: list[dict]) -> tuple[list[str], list[str]]:
-        owed, needed = open_jobs.beside(session, listed, lambda note: composer_frame.note_title(note.content or ""))
+        owed, needed = open_needs.beside(session, listed, lambda note: composer_frame.note_title(note.content or ""))
         book = promises.ledger(session)
         return [promises_ask.row(book, p) for p in owed], [f"- {n['text']} ([{n['where']}](#/notes/{n['id']}))" for n in needed]
 

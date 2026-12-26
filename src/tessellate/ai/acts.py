@@ -110,8 +110,7 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
     """`run` for a confirmed card, in the composer's own words (the ones the card was
     drawn with): "Done: I saved that to Shopping.", "I will remind you on Friday at 9:
     call the dentist.", "ticked off “Sunscreen”". `say` is `{mood, intent}`, None for plain."""
-    from tessellate.ai import composer_checklist, composer_compose
-    from tessellate.core.database import Entry
+    from tessellate.ai import composer_compose
 
     say = say or plain_say(label)
     mood = say["mood"]
@@ -121,10 +120,17 @@ def run_said(session: Session, label: str, steps: list[dict], skipped: list[dict
     elif done["ok"] and (say["intent"] in ("complete", "uncomplete") or say["intent"] == "told_done" and not any(s["name"] == "create_note" for s in steps)):
         done["summary"] = ticked_line({"label": label, "skipped": skipped or []}, lambda what: composer_compose.frame("act_done", mood, what=what))
         #: The tick that finishes a list is remarked on (CHAT_PLAN C9).
-        ids = dict.fromkeys(s["arguments"]["note_id"] for s in steps if s.get("name") == "mark_job") if say["intent"] != "uncomplete" else ()
-        finished = [composer_checklist.remark(note.content or "") for i in ids if (note := session.get(Entry, i)) is not None]
-        done["summary"] = " ".join([done["summary"], *(r for r in finished if r)])
+        done["summary"] = " ".join([done["summary"], *(_lists_finished(session, steps) if say["intent"] != "uncomplete" else ())])
     return done
+
+
+def _lists_finished(session: Session, steps: list[dict]) -> list[str]:
+    """What is said of each note whose last open box these steps ticked."""
+    from tessellate.ai import composer_checklist
+    from tessellate.core.database import Entry
+
+    ids = dict.fromkeys(s["arguments"]["note_id"] for s in steps if s.get("name") == "mark_job")
+    return [r for i in ids if (note := session.get(Entry, i)) is not None and (r := composer_checklist.remark(note.content or ""))]
 
 
 def picked(steps: list[dict], only: list[int] | None) -> list[dict]:

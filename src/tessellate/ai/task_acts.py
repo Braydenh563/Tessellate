@@ -520,11 +520,16 @@ def pick(session: Session, parsed: dict, title) -> tuple[dict | None, str]:  # n
     found, say = _on_note(items, about, item, note) if split else (None, "")
     if not (found or say):
         found, say = _match(items, about, parsed.get("kind"), "ticked task or reminder" if reopening else "")
-    if found is None and say.startswith("I found no") and reopening:
-        say = _not_ticked(session, parsed, title) or say
-    elif found is None and say.startswith("I found no") and parsed.get("kind") != "reminder":
-        say = _already_ticked(session, item, note, title) or _marked_done(session, parsed, title) or say
+    if found is None and say.startswith("I found no"):
+        say = _as_it_stands(session, parsed, item, note, title) or say
     return found, say
+
+
+def _as_it_stands(session: Session, parsed: dict, item: str, note: str, title) -> str:  # noqa: ANN001
+    """What is said of a name no open (or no ticked) task has when the other sort has it, or ""."""
+    if parsed.get("intent") == "uncomplete":
+        return _not_ticked(session, parsed, title)
+    return "" if parsed.get("kind") == "reminder" else _already_ticked(session, item, note, title) or _marked_done(session, parsed, title)
 
 
 def _on_note(items: list[dict], about: str, item: str, note: str) -> tuple[dict | None, str]:

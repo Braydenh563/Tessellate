@@ -7,9 +7,8 @@ Read by `task_acts` ("tick off the vet") and by `told_done` ("I called the vet")
 from __future__ import annotations
 
 import re
-from datetime import timedelta
 
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import promises, promises_deeds, promises_read
@@ -17,7 +16,7 @@ from tessellate.ai.done_jobs import job_words, same_job
 from tessellate.core import clock
 
 #: How many notes with tick boxes, or that name a plan, are looked through: as the acts on tasks read them.
-_NOTES = 500
+NOTES = 500
 #: "I need to call the vet", "Don't forget to call the vet", "To do: call the vet": what opens a plan, before its words.
 _PLAN_LEAD = re.compile(
     r"^(?:(?:still|so|and|also|ok|right|really|to-?do|reminder)[:,]? )*(?:(?:i|we)(?:['’](?:m|re|ve|d|ll))? )?(?:(?:am|are|will|have|had|still|really|also|just|definitely|gonna) )*"
@@ -67,11 +66,18 @@ def of_promises(session: Session, done: bool = False, *, side: str = promises.MI
     ]
 
 
+def readable() -> tuple:
+    """What a note must be for its words to name a job: in use, not private, and no board."""
+    from tessellate.core.database import Entry
+
+    return (Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
+
+
 def of_plans(session: Session, about: frozenset[str], title, done: bool = False, *, verb: str = "") -> list[dict]:  # noqa: ANN001
     """The plans whose sentence holds every word of `about`, in the notes; a sentence that only orders it ("Renew the
     passport before June") is one when `verb` is its own and an errand's. A notebook of thousands is asked for the notes
     that hold the longest of them, not read whole."""
-    from tessellate.core.database import Entry
+    from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape
     from tessellate.entry import task_lines
 
     if not about:
@@ -79,8 +85,8 @@ def of_plans(session: Session, about: frozenset[str], title, done: bool = False,
     likely = max(about, key=len).rstrip("y")  # "puppy" is the stem of "puppies"
     notes = session.scalars(
         select(Entry)
-        .where(Entry.content.ilike(f"%{likely}%"), Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None))
-        .order_by(Entry.id.desc()).limit(_NOTES)
+        .where(Entry.content.ilike(f"%{like_escape(likely)}%", escape=LIKE_ESCAPE), *readable())
+        .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
     marks = promises.rows.marks(session)
     found = []
@@ -103,7 +109,7 @@ def joined(items: list[dict]) -> list[dict]:
     """`items` with one row a job: the places a tick on one of them takes along are left out."""
     kept: list[dict] = []
     for item in sorted(items, key=lambda i: _FIRST.index(i["kind"])):
-        if not any(_one(k, item) for k in kept):
+        if not any(same_place(k, item) for k in kept):
             kept.append(item)
     return [i for i in items if any(i is k for k in kept)]
 
@@ -112,7 +118,7 @@ def _said(item: dict) -> list[tuple[int | None, str]]:
     return item.get("said") or [(item.get("entry_id") if item["kind"] == "reminder" else item["id"], item["text"])]
 
 
-def _one(a: dict, b: dict) -> bool:
+def same_place(a: dict, b: dict) -> bool:
     """Whether a tick on one of two places marks the other (`one_tick.mark`)."""
     if a["kind"] == b["kind"] or a.get("repeats") or b.get("repeats"):
         return a["kind"] == b["kind"] == "plan" and a["id"] == b["id"] and job_words(a["text"]) == job_words(b["text"])
@@ -122,41 +128,3 @@ def _one(a: dict, b: dict) -> bool:
     if alone or "promise" in (a["kind"], b["kind"]):
         return bool({job_words(a["text"]), job_words(a.get("full", ""))} & {job_words(b["text"]), job_words(b.get("full", ""))} - {frozenset()})
     return False
-
-
-#: What a note says has to be done, where "I want to learn the cello" is a wish: the plan openers that are a need.
-_NEEDS = re.compile(r"\b(?:need to|have to|has to|must|got to|gotta|ought to|should|forget to|remember to|to-?do)\b", re.IGNORECASE)
-_NEED_WORDS = ("need to", "have to", "must ", "got to", "gotta", "ought to", "should ", "forget to", "remember to", "to do", "todo", "to-do")
-#: A need this old with nothing done about it is an insight's to raise (`ai/insights.py`), not today's list.
-_FRESH = timedelta(days=90)
-
-
-def needed(session: Session, title) -> list[dict]:  # noqa: ANN001
-    """What the notes of the last months say the person needs to do, each neither marked done nor done by a later note."""
-    from tessellate.ai import told_done
-    from tessellate.core.database import Entry
-
-    readable = (Entry.is_deleted.is_(False), Entry.deleted_at.is_(None), Entry.is_private.is_(False), Entry.is_board.is_(False), Entry.archived_at.is_(None),
-                Entry.created_at >= clock.utc() - _FRESH)
-    notes = session.scalars(select(Entry).where(*readable, or_(*(Entry.content.ilike(f"%{w}%") for w in _NEED_WORDS))).order_by(Entry.id.desc()).limit(_NOTES)).all()
-    marks = promises.rows.marks(session)
-    found = []
-    for note in notes:
-        for sentence in promises_read.sentences(note.content or ""):
-            words = plan_words(sentence) if _NEEDS.search(sentence) else ""
-            if words and not (marks.get((note.id, promises.key_of(sentence))) or ("",))[0]:
-                found.append({"kind": "plan", "id": note.id, "text": words[:1].upper() + words[1:], "where": title(note), "said": [(note.id, sentence)]})
-    if found:
-        since = min(i["id"] for i in found)
-        later = [(i, told_done.deeds(text)) for i, text in session.execute(select(Entry.id, Entry.content).where(*readable, Entry.id > since).order_by(Entry.id.desc()).limit(_NOTES))]
-        found = [f for f in found if not any(i > f["id"] and any(told_done.settled(d, f) for d in deeds) for i, deeds in later)]
-    return found
-
-
-def beside(session: Session, listed: list[dict], title) -> tuple[list[promises.Promise], list[dict]]:  # noqa: ANN001
-    """The open promises, and the needs, that are none of the reminders and tick boxes already `listed`."""
-    book = promises.ledger(session)
-    fresh = {p.id: p for p in book.promises if p.state(book.today) == "open"}
-    own = joined([*(p for p in of_promises(session) if p["promise"] in fresh), *needed(session, title)])
-    rows = [r for r in own if not any(_one(r, other) for other in listed)]
-    return [fresh[r["promise"]] for r in rows if r["kind"] == "promise"], [r for r in rows if r["kind"] == "plan"]

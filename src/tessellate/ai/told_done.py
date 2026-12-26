@@ -60,7 +60,7 @@ class Deed:
 
 
 _ASKS = re.compile(
-    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|search|any|got any|anything|all|everything|"
+    r"^(?:what|which|who|whom|whose|where|when|why|how|are|is|was|were|do|does|has|have you|can|show|list|find|tell|remind|search|any|got any|anything|all|everything|"
     #: "Did the washing" is a thing done and "did Tom pay" is asked.
     r"did (?!the|my|our|some|all|a|an|both|that|this)\w+)\b", re.I)
 #: A past verb and a thing with no "I" and no article: as likely words to look for.
@@ -256,6 +256,7 @@ def _named(job: dict) -> str:
     return f"[“{short}”](#/notes/{job['id']})" + ("" if again or inside and job["kind"] != "promise" else f" ({job['where']})")
 
 
+#: The button under "Save it as a note?": pressed, it is the sentence a typed yes stands for.
 SAVE = "Save it as a note"
 BOTH = "Mark it done and save the note"
 
@@ -286,12 +287,17 @@ def picked(jobs: list[dict], only: str) -> list[dict]:
     """"The second", "just the vet one", "all but the first": the jobs those words pick of the ones that were listed."""
     low = re.sub(r"^(?:but )?(?P<x>(?:only|just) .+?),? (?:and )?not\b.*$", r"\g<x>", only.casefold())
     words = promises_read.words_of(low)
-    at = {n - 1 if n > 0 else len(jobs) - 1 for w, n in PLACES_IN_LIST.items() if re.search(rf"\b{re.escape(w)}\b", low)}
-    at |= {int(n) - 1 for n in re.findall(r"\b([1-9])\b", low)}
-    at = {i for i in at if 0 <= i < len(jobs)} or {i for i, j in enumerate(jobs) if words and words & promises_read.words_of(f"{j['text']} {j['where']}")}
+    at = _places(jobs, low) or {i for i, j in enumerate(jobs) if words and words & promises_read.words_of(f"{j['text']} {j['where']}")}
     if _BUT.search(low):
         return [j for i, j in enumerate(jobs) if i not in at] if at else []
     return jobs if not at and _ALL.search(low) else [j for i, j in enumerate(jobs) if i in at]
+
+
+def _places(jobs: list[dict], low: str) -> set[int]:
+    """The places in the list that "the first", "the last" and "2" name."""
+    at = {n - 1 if n > 0 else len(jobs) - 1 for w, n in PLACES_IN_LIST.items() if re.search(rf"\b{re.escape(w)}\b", low)}
+    at |= {int(n) - 1 for n in re.findall(r"\b([1-9])\b", low)}
+    return {i for i in at if 0 <= i < len(jobs)}
 
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:
