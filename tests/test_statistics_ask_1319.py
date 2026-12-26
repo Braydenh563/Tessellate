@@ -155,7 +155,7 @@ def test_newest_note_is_answered_with_its_date_and_title(seeded, question):
 def test_first_note_with_no_notes_says_so(client):
     with deps.get_db().session() as session:
         answer = _ask(session, "when did I write my first note")
-    assert answer.kind == "table" and "no notes yet" in answer.text.lower()
+    assert answer.kind == "first-note" and "no notes yet" in answer.text.lower()
 
 
 def test_overdue_and_done_reminders_are_counted_as_asked_not_as_the_open_total(seeded, monkeypatch):
