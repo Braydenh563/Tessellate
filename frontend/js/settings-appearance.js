@@ -275,8 +275,9 @@
     }
     const active = activeThemePreset();
     for (const card of row.children) card.setAttribute("aria-pressed", String(card.dataset.suggest === active));
-    const own = manualOverrides().some((key) => key !== "theme");
-    const name = THEME_PRESETS[active]?.label || "Default look";
+    const saved = settingsLook.savedInUse();
+    const own = !saved && manualOverrides().some((key) => key !== "theme");
+    const name = saved || THEME_PRESETS[active]?.label || "Default look";
     box.querySelector("[data-look-name]").textContent = own ? `${name}, with changes of yours` : name;
     afterFrames(lookSheet);
   }
@@ -774,8 +775,13 @@
 
   function manualOverrides() {
     //: A stored value that is the look's own default is no change of the reader's: 100% zoom, and, with no theme on, the default accent.
+    //: Nor is one that is just what the look says already, or a palette of your own that is kept and not worn.
     const own = { zoom: "100", accent: activeThemePreset() ? null : "indigo" };
-    return OVERRIDABLE_KEYS.filter((key) => prefs.get(key, null) !== null && String(prefs.get(key, null)) !== own[key]);
+    const worn = (key) => key !== "palette-own" || [appearancePref("palette"), appearancePref("palette-dark")].includes("own");
+    return OVERRIDABLE_KEYS.filter((key) => {
+      const value = prefs.get(key, null);
+      return value !== null && worn(key) && ![own[key], themeValue(key)].some((same) => same != null && String(same) === String(value));
+    });
   }
 
   // The two seeded styles say what they grew from and what grew, so the

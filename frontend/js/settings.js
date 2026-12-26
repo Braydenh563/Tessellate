@@ -300,7 +300,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
   afterFrames(() => $("settings-close").focus(), 1);
   //: What a pane shows that can change while the window is closed is read per pane, now for a built pane and
   //: at its build for the rest (settings-controls.js; L675: reading it here built About, Data and Appearance).
-  openSettingsModal.refresh();
+  openSettingsModal.refresh?.();
   //: The setting search's results, each long section's index and the model
   //: cards arrive with the first open (lazy-entries.js `LAZY_MODULES.settingsUi`);
   //: every call into them is behind a `typeof` guard.

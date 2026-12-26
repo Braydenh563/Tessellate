@@ -3289,6 +3289,7 @@ aside[data-resizable="1"] {
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--text-sm);
+  cursor: pointer;
 }
 /* Revealed on hover/focus, like the Library's own image-tile actions: a grid
    of saved looks should not be a grid of delete buttons. Sized down to sit

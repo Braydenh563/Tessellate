@@ -155,7 +155,7 @@
   padding-block-start: 0.6em;
 }
 #settings-modal #palette-grid .theme-preview.look-mini {
-  width: 4.65em;
+  width: 3.9em;
   aspect-ratio: 14 / 11;
 }
 /* The tick on the card in use: chosen is never colour alone. */
@@ -167,10 +167,18 @@
 [aria-pressed="true"] > .look-check {
   display: block;
 }
-#palette-grid .look-check {
-  margin-inline-start: auto;
+/* A palette's eye is the end of its row, where the tick stands on the one in use: beside the name, not in its row,
+   where it took the width "Rosewood" needs and broke the word. */
+#palette-grid .theme-card {
+  position: relative;
+  gap: var(--space-1);
 }
-/* A palette's eye is the end of its row, where the tick stands on the one in use. */
+#palette-grid .look-check {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: var(--space-3);
+  translate: 0 -50%;
+}
 #palette-grid .theme-eye {
   top: 50%;
   right: var(--space-1);
@@ -180,7 +188,8 @@
   display: none;
 }
 #palette-grid .theme-name {
-  padding-inline-end: var(--space-5);
+  padding-inline-end: var(--space-4);
+  overflow-wrap: normal;
 }
 .saved-look-foot > .theme-eye {
   position: static;

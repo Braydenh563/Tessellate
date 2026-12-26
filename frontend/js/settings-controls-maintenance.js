@@ -241,12 +241,27 @@
     if (card) markEye(card, false);
     const note = settingsControlState.themeNotice;
     settingsControlState.themeNotice = null;
+    //: Keyboard focus in the notice goes back to the eye it came from.
+    if (note?.contains(document.activeElement)) eyeOf(card)?.focus();
     if (note) dismissToast(note);
     if (card) settingsLook.wear(null);
   }
   settingsLook.endHold = releaseThemeHold;
+  const eyeOf = (card) => card?.closest(".theme-card-cell, .saved-look")?.querySelector(".theme-eye");
+  //: Escape takes off the look tried on and nothing else: it closed the whole window under it.
+  document.addEventListener("keydown", (event) => {
+    if (!settingsControlState.themeHold) return;
+    const at = event.target.closest?.(".theme-preview-notice .toast-action, .theme-preview-notice .ghost");
+    //: Tab between the two buttons: the open window takes every other Tab back into itself.
+    const beside = event.key === "Tab" && (event.shiftKey ? at?.previousElementSibling : at?.nextElementSibling);
+    if (event.key !== "Escape" && !beside) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (beside) beside.focus();
+    else releaseThemeHold();
+  }, true);
   function markEye(card, on) {
-    const eye = card.closest(".theme-card-cell, .saved-look")?.querySelector(".theme-eye");
+    const eye = eyeOf(card);
     eye?.setAttribute("aria-pressed", String(on));
     eye?.classList.toggle("is-on", on);
   }
@@ -301,6 +316,8 @@
       markEye(card, true);
       settingsLook.wear(card);
       themePreviewNotice(card, what);
+      //: From the keyboard, on to Apply: the notice is outside the window, where Tab never came.
+      if (!event.detail) settingsControlState.themeNotice.querySelector(".toast-action").focus();
     });
     return eye;
   }

@@ -380,7 +380,7 @@
     });
     if (prefsCache) prefsCache.custom_themes = next;
     input.value = "";
-    renderCustomThemes();
+    LOOK.drawn();
     toast(voiceLine("done", `Saved “${name}”`));
   }
 
@@ -455,6 +455,13 @@
     return theme ? { ...THEME_PRESETS[theme.preset]?.values, ...theme.values } : null;
   };
 
+  //: The saved look being worn, by name: everything it holds is what is set now.
+  settingsLook.savedInUse = () =>
+    savedThemes().find(({ preset, values = {} }) => {
+      const keys = Object.keys(values).filter((key) => !DEVICE_ONLY_KEYS.includes(key));
+      return keys.length && (preset || "") === activeThemePreset() && keys.every((key) => String(appearancePref(key)) === String(values[key]));
+    })?.name;
+
   function savedThemeCard(theme) {
     const values = { ...THEME_PRESETS[theme.preset]?.values, ...theme.values };
     const card = document.createElement("div");
@@ -472,7 +479,9 @@
     if (hex) mini.style.setProperty("--accent", hex);
     if (values.radius !== undefined) mini.style.setProperty("--radius", `${Number(values.radius)}px`);
     preview.appendChild(mini);
-    preview.addEventListener("click", () => applySavedTheme(theme));
+    preview.setAttribute("aria-pressed", String(settingsLook.savedInUse() === theme.name));
+    preview.addEventListener("click", () =>
+      settingsLook.lookFile.changeWithUndo("Saved look", `Your look “${theme.name}”.`, () => applySavedTheme(theme, false)));
     lookSheet();
 
     const foot = document.createElement("div");
@@ -481,6 +490,8 @@
     name.className = "saved-look-name";
     name.textContent = theme.name;
     name.title = theme.name;
+    //: The words are part of the card to a pointer; the picture is the button a keyboard finds.
+    name.addEventListener("click", () => preview.click());
     const remove = smallButton("ph:trash", `Delete “${theme.name}”`, () => {
       deleteSavedTheme(theme.name).catch((e) => toast(e.message, true));
     });
