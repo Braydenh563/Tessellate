@@ -44,7 +44,7 @@ CANVAS_TOPICS: list[dict] = [
             "scenes", "islands view", "city view", "spiral view", "ocean view", "notes as a city", "forgotten notes", "which notes have i left alone",
         ),
         "body": (
-            "The scenes show your notes in 3D: Galaxy, Brain, Islands, City, Spiral and Ocean, under Scenes in Layout on the Graph tab.\n"
+            "The scenes show your notes in 3D: Galaxy, Brain, Islands, City, Spiral and Ocean, under Scenes in Layout on the Graph tab, each a small picture of your own notes.\n"
             "## Galaxy\n- The best-connected notes are near the centre and the rest go round them on orbits.\n"
             "- Orbits, in Options, puts the newest notes in the middle instead.\n"
             "## Brain\n- Each category has its own part of the brain, as big as its share of your notes.\n"
