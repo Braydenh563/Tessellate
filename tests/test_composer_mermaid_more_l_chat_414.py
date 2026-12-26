@@ -292,7 +292,7 @@ def notebook(ai_client, fake_ollama):
 )
 def test_chat_draws_each_from_the_notebook(notebook, question, header):
     said = _answer(notebook, question)
-    assert said.startswith("Here ") and "no model" in said
+    assert said.startswith("Here ") and "without a model" in said
     assert _fence(said).splitlines()[0] == header
 
 
