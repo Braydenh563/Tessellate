@@ -10,6 +10,14 @@ async function measure(ids) {
   const from = new RealDate(2026, 9, 14, 21, 30).getTime();
   window.Date = class extends RealDate { constructor(...given) { super(...(given.length ? given : [from + ahead])); } static now() { return from + ahead; } };
   const usual = await screensaverDo('read');
+  //: The most ice under the words' own box, as a share of white.
+  const under = (view) => {
+    const [el, box] = [view.querySelector('canvas'), view.querySelector('.screensaver-saver')];
+    const [, x, y] = box.style.transform.match(/translate\((-?\d+)px, (-?\d+)px\)/).map(Number);
+    const by = el.width / el.offsetWidth;
+    const { data } = el.getContext('2d').getImageData(x * by, y * by, box.offsetWidth * by, box.offsetHeight * by);
+    return data.reduce((most, v, i) => (i % 4 === 3 ? Math.max(most, v / 255) : most), 0);
+  };
   for (const id of ids) {
     await screensaverDo('fetch', id);
     const starts = [];
@@ -32,6 +40,7 @@ async function measure(ids) {
         if (when > end) break;
         due.delete(name); ahead = when; fn();
         for (const box of view.querySelectorAll('.screensaver-saver')) at.add(box.style.transform);
+        if (id === 'frost' && name === 'clock') found.iced = Math.max(found.iced || 0, under(view));
       }
       const lit = [...view.querySelectorAll('canvas')].reduce((sum, el) => { const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height); let s = 0; for (let i = 0; i < data.length; i += 4) s += (data[i] + data[i + 1] + data[i + 2]) / 765 * data[i + 3] / 255; return sum + s * (el.offsetWidth * el.offsetHeight) / (el.width * el.height); }, 0);
       window.requestAnimationFrame = real;
@@ -56,7 +65,7 @@ async function measure(ids) {
 
 (async () => {
   const { browser, page } = await boot({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
-  const ids = await page.evaluate(async () => { await screensaverDo('fetch', 'clock'); return screensaverScenes.filter((one) => one.files.includes('quiet')).map((one) => one.id); });
+  const ids = await page.evaluate(async () => { await screensaverDo('fetch', 'clock'); return screensaverScenes.filter((one) => one.files.includes('quiet') || one.id === 'frost').map((one) => one.id); });
   const out = await page.evaluate(measure, ids);
   await browser.close();
   console.log(JSON.stringify(out));

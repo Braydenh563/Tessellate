@@ -62,6 +62,10 @@ CHANGES = [
     ("set the screensaver to the sunken city", {"scene": "atlantis"}),
     ("use the underwater city as the screensaver", {"scene": "atlantis"}),
     ("set the screensaver to the lost city of atlantis", {"scene": "atlantis"}),
+    ("set the screensaver to marbled paper", {"scene": "marble"}),
+    ("use suminagashi as the screensaver", {"scene": "marble"}),
+    ("make the screensaver window frost", {"scene": "frost"}),
+    ("set the screensaver to ice ferns", {"scene": "frost"}),
     ("set the screensaver to underwater", {"scene": "deep"}),
 ]
 NOTES = ["what did i write about the screensaver", "find my screensaver note", "start a note about the screensaver", "remind me to turn the screensaver off tomorrow",

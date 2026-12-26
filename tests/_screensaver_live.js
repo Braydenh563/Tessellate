@@ -195,7 +195,8 @@ async function settings(out) {
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='clock']");
   out.kept = await kept();
   out.seen = await seen();
-  await page.click("#screensaver-reset");
+  await page.click("#screensaver-reset"); // which asks what to keep since 2026-12-26: everything is ticked
+  await page.click(".confirm-overlay .confirm-actions button.danger");
   await page.waitForSelector("#screensaver-preview .screensaver[data-kind='home']");
   out.reset = [await kept(), await seen()];
   await page.getByRole("button", { name: "Undo" }).last().click();

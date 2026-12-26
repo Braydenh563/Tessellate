@@ -3,15 +3,22 @@
 // made for, and given to the scene's stage as one more picture. Fetched with the scenes that have one (`from`, screensaver-list.js).
 (() => {
   const P = screensaverPaint;
-  const { BG_ART_BUILDERS, bgArtFrameRate } = window.BgArtKit;
+  const { BG_ART_BUILDERS, bgArtFrameRate, state } = window.BgArtKit;
+  //: In the scene's own colours. The background running behind the app has a rule for the words over it (`bgHolds`), and
+  //: every ink of a scene came out under it: Koi pond's water, Pen strokes, and white paper that was grey (2026-12-26).
+  const free = (fn) => {
+    const held = state.bgHolds;
+    state.bgHolds = null;
+    try { return fn(); } finally { state.bgHolds = held; }
+  };
 
   //: A background's builder at work: a unit of its own is a unit of the scene, `fine` how many pixels one gets, `wide` how
-  //: far it goes when that is not the view (a thing with a place of its own in the scene).
-  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine, wide = 0 }) {
+  //: far it goes when that is not the view (a thing with a place of its own in the scene), `turn` which of them this is.
+  screensaverPaint.art = function (kit, name, { hue, dark = true, density = 0.8, fine, wide = 0, turn = 0 }) {
     const at = { shown: null };
-    const open = () => {
+    const open = () => free(() => {
       const p = { width: wide || kit.size[0], height: 1000, frameCount: 0 };
-      const style = BG_ART_BUILDERS[name](p, { dark, baseHue: hue, density, seedText: "", start: kit.seed % 1e6, still: kit.run.quiet, bare: true });
+      const style = BG_ART_BUILDERS[name](p, { dark, baseHue: hue, density, seedText: "", start: (kit.seed + turn * 7919) % 1e6, still: kit.run.quiet, bare: true });
       const share = Math.min(fine || style.pixelDensity, Math.max(0.2, kit.unit * 1.5));
       p.canvas = P.cloth(1, 1).canvas;
       [p.canvas.width, p.canvas.height] = [Math.round(p.width * share), Math.round(1000 * share)];
@@ -20,7 +27,7 @@
       Object.assign(at, { p, style, wide: kit.size[0], late: 0, fresh: true, share });
       style.init();
       style.settle?.();
-    };
+    });
     at.step = (dt) => {
       if (at.wide !== kit.size[0]) open();
       const { p, style } = at;
@@ -31,7 +38,7 @@
         at.fresh = false;
         p.frameCount += 1;
         if (style.background === "clear") p.drawingContext.clearRect(0, 0, p.width, p.height);
-        style.frame(p.frameCount);
+        free(() => style.frame(p.frameCount));
         at.shown = null;
       }
     };

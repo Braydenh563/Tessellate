@@ -32,7 +32,7 @@ box.window = box; box.screensaverPlaces = {}; vm.createContext(box);
 const load = (name) => vm.runInContext(fs.readFileSync(process.argv[1] + '/' + name + '.js', 'utf8'), box);
 ['screensaver-paint', 'screensaver-life', 'screensaver-travel', 'graph-3d-shape'].forEach(load);
 box.screensaverPaint.art = () => ({ again() {}, step() {}, draw() {} });
-['screensaver-nature', 'screensaver-galaxy', 'screensaver-deep'].forEach(load);
+['screensaver-nature', 'screensaver-galaxy', 'screensaver-sea', 'screensaver-deep'].forEach(load);
 const run = (id, seed) => box.screensaverPlaces[id]({ seed, t: 0, roll: box.screensaverPaint.dice(seed ^ 0x5bd1), size: [1366, 1000],
   cells: {}, run: {}, rec: {}, cam: { x: 0, y: 0 }, pictures: {}, world: { night: 0, dark: 0 } }).S;
 const seeds = Array.from({ length: 60 }, (_, i) => i * 7919 + 1);
@@ -72,3 +72,28 @@ def test_the_train_runs_on_another_line_each_time() -> None:
     assert seen["same"]  # one seed is one place: a resize or a lost context paints it again
     assert len(seen["names"]) == 1  # the same pictures by name on every line, so all cost alike
     assert set(seen["lamps"]) == {1}  # one lighthouse to a coast
+
+
+BORROWED = """
+const fs = require('fs'), vm = require('vm');
+const state = { bgHolds: { most: 0.2 } }, seen = [];
+const style = { fps: 20, pixelDensity: 1, background: 'keep', init: () => seen.push(state.bgHolds), frame: () => seen.push(state.bgHolds) };
+const box = { Math, Object, BgArtKit: { state, bgArtFrameRate: () => 20, BG_ART_BUILDERS: { any: (p, ctx) => { seen.push(state.bgHolds); starts.push(ctx.start); return style; } } },
+  screensaverPaint: { cloth: () => ({ canvas: { getContext: () => ({ setTransform() {} }) } }) } };
+const starts = [];
+box.window = box; vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[1] + '/screensaver-art.js', 'utf8'), box);
+const kit = { size: [1366, 1000], seed: 5, unit: 1, run: {}, pictures: {} };
+for (const turn of [0, 1]) { const one = box.screensaverPaint.art(kit, 'any', { hue: 1, turn }); one.again(); one.step(0.05); }
+console.log(JSON.stringify({ seen, starts, after: state.bgHolds }));
+"""
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+def test_a_borrowed_background_is_in_its_own_colours_and_another_page_each_time() -> None:
+    """The rule for words over the app's background dimmed every ink of a scene that borrowed one: white paper was grey."""
+    run = subprocess.run(["node", "-e", BORROWED, str(JS)], capture_output=True, text=True, timeout=60, check=True)
+    out = json.loads(run.stdout)
+    assert out["seen"] and set(out["seen"]) == {None}
+    assert out["after"] == {"most": 0.2}
+    assert len(set(out["starts"])) == 2

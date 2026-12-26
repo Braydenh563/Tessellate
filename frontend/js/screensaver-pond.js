@@ -1,6 +1,7 @@
 // screensaver-pond.js: two light scenes out of the animated backgrounds (owner, 2026-12-22). Koi pond is meant to feel like
 // leaning over a rail at noon: the water is the background's own wave equation, and everything that touches it leaves its
-// ring. Pen strokes is meant to feel like a good pen on good paper, with nothing that has to be written.
+// ring. Pen strokes is meant to feel like a good pen on good paper, with nothing that has to be written. Marbled paper
+// (owner, 2026-12-26: "some of all types") is meant to feel like bending over the tray while somebody else combs the ink.
 (() => {
   const P = screensaverPaint;
   const L = screensaverPaint.life;
@@ -220,8 +221,8 @@
   }
   screensaverPlaces.pen = (kit) => {
     const { roll } = kit;
-    const S = { from: 0, ink: Math.floor(roll() * INKS.length) };
-    const sheet = () => art(kit, "wander", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 9 : INKS[S.ink], dark: false, density: 1, fine: 0.9 });
+    const S = { from: 0, ink: Math.floor(roll() * INKS.length), turn: 0 };
+    const sheet = () => art(kit, "wander", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 9 : INKS[S.ink], dark: false, density: 1, fine: 0.9, turn: S.turn });
     let nib = sheet();
     return flat(kit, {
       S,
@@ -236,6 +237,7 @@
         if (age > SHEET_S) {
           S.ink = (S.ink + 1 + Math.floor(roll() * (INKS.length - 1))) % INKS.length;
           S.from = t;
+          S.turn += 1; // another page, not the same one in another ink
           nib = sheet();
           nib.again();
         }
@@ -249,6 +251,46 @@
         const sway = Math.sin(t * 0.43) * 9 + Math.sin(t * 0.17) * 16;
         stage.copy(pic.bough, [-60 + sway, -430 + Math.sin(t * 0.23) * 8, w * 1.044, 1500], { tone: [1, 1, 1, 0.13 + 0.05 * Math.sin(t * 0.027)], skew: sway * 1.4 });
         stage.copy(pic.bough, [w + 90 - sway, -2, -w * 0.87, 1385], { tone: [1, 1, 1, 0.08 + 0.04 * Math.sin(t * 0.019 + 2)], skew: -sway });
+      },
+    });
+  };
+
+  // --- marbled paper ------------------------------------------------------------------------------------------------
+  const TRAYS = [214, 28, 166, 338, 262, 44]; // indigo, ochre, verdigris, madder, violet, saffron
+  const TRAY_S = 280;
+  screensaverPlaces.marble = (kit) => {
+    const { roll } = kit;
+    const S = { from: 0, ink: Math.floor(roll() * TRAYS.length), turn: 0 };
+    const lay = () => art(kit, "marble", { hue: kit.rec.colours === "theme" ? hueOf(kit.tint([60, 80, 130])) + S.ink * 7 : TRAYS[S.ink], dark: false, density: 1, fine: 0.8, turn: S.turn });
+    let sheet = lay();
+    return flat(kit, {
+      S,
+      paint: () => {
+        sheet.again();
+        return [["page", 1800, 1000, page]];
+      },
+      frame(k, t, dt) {
+        const { back: stage, pictures: pic } = k;
+        const [wide, w] = [k.size[0], Math.max(k.size[0], 1200)];
+        const age = t - S.from;
+        if (age > TRAY_S) {
+          S.ink = (S.ink + 1 + Math.floor(roll() * (TRAYS.length - 1))) % TRAYS.length;
+          S.from = t;
+          S.turn += 1;
+          sheet = lay();
+          sheet.again();
+        }
+        sheet.step(dt);
+        stage.copy(pic.page, [0, 0, w, 1000]);
+        //: A sheet is finished, taken off the water, and the next one is floated on.
+        const here = ease(0, 5, t < TRAY_S ? 5 : age) * (1 - ease(TRAY_S - 7, TRAY_S - 1, age));
+        sheet.draw(stage, [0, 0, wide, 1000], { tone: [1, 1, 1, 0.94 * here] });
+        //: The window on the water: two bands of light that slide over it and swell as the tray is touched.
+        const lap = 1 + 0.07 * Math.sin(t * 0.9) + 0.04 * Math.sin(t * 1.7);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.3 + 0.1 * Math.sin(t * 0.05)), 260, 900 * lap, 1700, 0.5, [1, 0.98, 0.92], 0.13, 1);
+        stage.sprite(k.sheet, k.cells.glow, wide * (0.78 + 0.08 * Math.sin(t * 0.037 + 2)), 780, 620 / lap, 1500, 0.5, [0.94, 0.97, 1], 0.1, 1);
+        //: Paper light under the time, as over the pen's page.
+        stage.sprite(k.sheet, k.cells.glow, wide - 250, 200, 820, 460, 0, [0.985, 0.965, 0.915], 0.82);
       },
     });
   };

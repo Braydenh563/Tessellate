@@ -288,14 +288,16 @@ def test_a_start_that_shows_another_scene_is_said(live: dict) -> None:
 
 
 def test_a_scene_out_of_a_background_uses_the_backgrounds_own_drawing() -> None:
-    """The rain, the pond and the pen: one builder each, fetched before the scene that runs it. (Dusk hills and the meadow
+    """The rain, the pond, the pen and the marbled paper: one builder each, fetched before the scene that runs it. (Dusk hills and the meadow
     were two more until 2026-12-23: a picture the size of the view cannot go on, so they are roads of their own now.)"""
     js = ROOT / "frontend" / "js"
-    builders = (js / "bg-art-nature.js").read_text(encoding="utf-8")
     grown = [scene for scene in SCENES.values() if "from" in scene]
-    assert {scene["id"] for scene in grown} == {"rain", "pond", "pen"}
+    assert {scene["id"] for scene in grown} == {"rain", "pond", "pen", "marble"}
     used = "".join((js / f"screensaver-{name}.js").read_text(encoding="utf-8") for name in ("nature", "pond"))
-    for name in ("rain", "ripples", "wander"):
+    #: The file the list names, as a scene in a thread of its own is sent that one and no other.
+    drawn = {"rain": "rain", "pond": "ripples", "pen": "wander", "marble": "marble"}
+    for scene in grown:
+        name, builders = drawn[scene["id"]], (js / f"{scene['builder']}.js").read_text(encoding="utf-8")
         assert f'art(kit, "{name}"' in used
         assert f"BG_ART_BUILDERS.{name} =" in builders or f"{name}(p, ctx)" in builders, name
     assert all(scene["from"] == "bgArt" and scene["files"][0] == "art" for scene in grown)

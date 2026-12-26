@@ -27,9 +27,9 @@ ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
 #: Drawn in browsers side by side, the slow ones apart.
-GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow,orbit", "rain,paper", "atlantis")
+GROUPS = ("deep,sky,pond", "night,wash,relief", "home,pen,galaxy", "lake,tiles,train", "dusk,meadow,orbit", "rain,paper,marble", "atlantis")
 #: The battery savers of screensaver-quiet.js, twelve minutes of each (tests/_screensaver_savers_live.js).
-SAVERS = "turning,moon,faces,leaf,windows,year"
+SAVERS = "turning,moon,faces,leaf,windows,year,frost"
 DRAWN = tuple(name for group in GROUPS for name in group.split(","))
 #: What the light saver scenes and one's own pictures are is not drawn on the two stages.
 ENDLESS = ("deep", "night", "lake", "dusk", "meadow", "paper", "tiles", "atlantis")
@@ -166,6 +166,11 @@ def test_a_battery_saver_is_dark_seldom_drawn_and_never_in_one_place(seen, name)
     assert got["dark"] < 0.05, "mostly black"
     assert got["placed"] > 9 * got["boxes"], "all words on it stand somewhere else each minute"
     assert got["differs"], "another start, another picture"
+
+
+def test_no_ice_comes_under_the_time(seen):
+    """Window frost grows for ten minutes round the patch somebody breathed on, and the time stands in that patch."""
+    assert seen["frost"]["iced"] == 0
 
 
 def test_the_sky_and_the_words_of_the_savers_are_true(seen):

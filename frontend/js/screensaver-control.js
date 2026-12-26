@@ -134,12 +134,11 @@
     await window.screensaverPlaces?.[id]?.files?.(); // the pictures it reads, for one that has any
   }
   //: The same as addresses, for a scene drawn in a thread of its own (screensaver-worker.js): nobody is in it, and of the
-  //: bundle one stands on it needs the backgrounds that are drawn.
-  const ALONE = { bgArt: ["bg-art", "bg-art-nature"] };
+  //: bundle one stands on it needs the one file its background is in (`builder` in the list).
   function filesOf(id) {
-    const { files: own, from } = scenes().find((scene) => scene.id === id);
+    const { files: own, builder } = scenes().find((scene) => scene.id === id);
     const shared = LAZY_MODULES.screensaverDraw.filter((file) => !file.endsWith("-companion.js"));
-    const more = [...(ALONE[from] || []), ...own.map((name) => `screensaver-${name}`)].map((name) => `/js/${name}.js`);
+    const more = [...(builder ? ["bg-art", builder] : []), ...own.map((name) => `screensaver-${name}`)].map((name) => `/js/${name}.js`);
     return [...shared, ...more].map((file) => file + lazyAssetStamp(file));
   }
   //: While Settings is scrolled every scene holds its picture (screensaver.js): each adds what holds it.
