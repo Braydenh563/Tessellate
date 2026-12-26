@@ -71,4 +71,8 @@ def test_with_the_art_on_the_side_columns_and_widgets_give_their_blur_up():
     material = CSS["glass-material-lazy.css"]
     dashboard = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#tab-dashboard .card" in b]
     sides = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#chat-main" in b]
-    assert dashboard and sides and "#sidebar" in sides[0] and "#notes-rail" in sides[0]
+    assert dashboard and sides
+    #: The side columns give theirs up only where the kind barely blurs; Frosted and Light keep it, or the columns stand
+    #: sharp beside a blurred list (five layers on Notes, still inside six).
+    columns = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#notes-rail" in b]
+    assert columns and "#sidebar" in columns[0] and ':not([data-glass-kind="frosted"], [data-glass-kind="light"])' in columns[0]

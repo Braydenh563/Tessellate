@@ -31,7 +31,13 @@
 :root:not([data-glass="off"]):not([data-contrast="on"]) #tab-dashboard .card {
   backdrop-filter: none;
 }
-:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#sidebar, #notes-rail, #chat-sidebar, #chat-main) {
+:root:not([data-glass="off"]):not([data-contrast="on"]) #chat-main {
+  backdrop-filter: none;
+}
+/* The side columns keep their blur only in Frosted and Light, which let enough through that a column left sharp beside a
+   blurred list read as a different glass (and put sharp art under its words): five layers on Notes, six the most. */
+:root:not([data-glass="off"]):not([data-contrast="on"]):not([data-glass-kind="frosted"], [data-glass-kind="light"])
+  :is(#sidebar, #notes-rail, #chat-sidebar) {
   backdrop-filter: none;
 }
 
