@@ -1,4 +1,4 @@
-"""A question about the app itself, asked in chat: the Guide's own answer, in the chat (L-chat-3671).
+"""A question about the app itself, asked in chat: the Guide's own answer, in the chat (L-chat-8402).
 
 The Guide knew ("Choose Delete in the note's own menu"), while chat read the same words as a note search, a listing or a
 dictionary look-up. What counts as the app's is read from the Guide's topics, so a new topic is answered here at once.

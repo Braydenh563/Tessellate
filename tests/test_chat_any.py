@@ -1,4 +1,4 @@
-"""A request about anything through `/chat/stream` with no model (L-chat-3671): answered, credited, and never in
+"""A request about anything through `/chat/stream` with no model (L-chat-8402): answered, credited, and never in
 front of the notebook's own answer."""
 
 from __future__ import annotations

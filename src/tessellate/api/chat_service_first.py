@@ -480,7 +480,7 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
 
 
 def _general_events(req: _StreamRequest, follow, *, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
-    """A request about anything, answered by the app itself (`chat_service_any`, L-chat-3671). Someone who chose their notes
+    """A request about anything, answered by the app itself (`chat_service_any`, L-chat-8402). Someone who chose their notes
     over a running model asked for the notes alone."""
     if req.body.answer_from == "notes" and req.ollama.is_running():
         return None

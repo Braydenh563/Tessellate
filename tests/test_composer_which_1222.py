@@ -154,7 +154,7 @@ def test_a_warning_on_another_thing_is_no_verdict(go, chat):
     ("are my notes private", "on this computer"),
 ])
 def test_what_was_right_stays(go, question, holds, chat):
-    assert holds in go(question, chat)
+    assert holds in go(question, chat).lower()  # the label opens the credit line now, so with a capital
 
 
 @MODES

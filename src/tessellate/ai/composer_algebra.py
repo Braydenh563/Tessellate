@@ -1,4 +1,4 @@
-"""Exact school algebra: polynomials in one letter and linear equations in two, over fractions (L-chat-3671).
+"""Exact school algebra: polynomials in one letter and linear equations in two, over fractions (L-chat-8402).
 
 A question is untrusted text, so nothing is evaluated: Python's `ast` parses it and only numbers, + - * / ^, brackets
 and single letters are walked. Powers stop at `MAX_DEGREE` and the text at `MAX_CHARS`, so no input holds a request.

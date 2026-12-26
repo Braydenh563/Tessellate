@@ -1,4 +1,4 @@
-"""The written cards behind general answers: explanations, maths lessons, facts, advice, comparisons (L-chat-3671).
+"""The written cards behind general answers: explanations, maths lessons, facts, advice, comparisons (L-chat-8402).
 
 Each `data/general_*.json` holds cards: `ask`, the ways people ask for it, `keys`, the words that must all be there, and the
 answer. A request finds a card by its words with the small ones off, singular, and with the everyday doubles made one
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import functools
 import json
+import math
 import re
 from pathlib import Path
 
@@ -92,7 +93,7 @@ def _slipped(name: str, said: list[str]) -> dict | None:
 
 
 #: Words of asking that say nothing of the subject: they do not count as left over.
-_ASKING = frozenset("how why when where which who can could should would do get make good better best well way tip advice help need want explain tell teach know understand handle deal new more keep stop start on in at with from by if so when me like".split())
+ASKING = frozenset("how why when where which who can could should would do get make good better best well way tip advice help need want explain tell teach know understand handle deal new more keep stop start on in at with from by if so when me like".split())
 
 
 @functools.lru_cache(maxsize=16)
@@ -102,13 +103,13 @@ def _keyed(name: str) -> tuple[tuple[frozenset, dict], ...]:
 
 def _met(key: str, word: str) -> bool:
     """A key is the word or, from four letters, its stem: "procrastinat" is met by "procrastinating", "star" never by "start"."""
-    return word == key or len(key) > 3 and word.startswith(key) and not (len(key) < 6 and len(word) == len(key) + 1 and word[-1] not in "sdey")
+    return word == key or len(key) > 3 and word.startswith(key) and not (len(key) < 6 and len(word) == len(key) + 1 and word[-1] not in "sdey") and word != f"{key}er"
 
 
 def _left(keys: frozenset, words: frozenset) -> int | None:
     """How many words of the subject are over once every key is met; None when a key is not."""
     met = {w for w in words if any(_met(k, w) for k in keys)}
-    return len(words - met - _ASKING) if keys and all(any(_met(k, w) for w in met) for k in keys) else None
+    return len(words - met - ASKING) if keys and all(any(_met(k, w) for w in met) for k in keys) else None
 
 
 def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
@@ -139,7 +140,7 @@ def _stem(word: str) -> str:
 def _phrases(name: str) -> dict[str, tuple[tuple[frozenset, int], ...]]:
     """word -> the askings that hold it, each with its card's place."""
     table: dict[str, list] = {}
-    asking = {_stem(w) for w in _ASKING}
+    asking = {_stem(w) for w in ASKING}
     for at, card in enumerate(cards(name)):
         for ask in {plain(a) for a in card.get("ask", ())}:
             held = frozenset(map(_stem, ask.split())) - asking
@@ -151,11 +152,54 @@ def _phrases(name: str) -> dict[str, tuple[tuple[frozenset, int], ...]]:
 def _by_words(name: str, words: frozenset) -> dict | None:
     """The card with an asking whose every word is said, in whatever form, with at most one more word that is about the same
     size of subject ("get red wine out of my carpet"). Two cards that fit as well as each other are no answer."""
-    said = words - {_stem(w) for w in _ASKING}
+    said = words - {_stem(w) for w in ASKING}
     index = _phrases(name)
     fits = {(len(held), at) for word in said for held, at in index.get(word, ()) if held <= said and len(said - held) <= (len(held) > 1 and len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in said - held)}  # a figure left over is a sum to work out
     top = {at for size, at in fits if size == max(s for s, _ in fits)}
     return cards(name)[top.pop()] if len(top) == 1 else None
+
+
+#: Words that fill a long question out and say nothing of its subject ("cook rice without it going mushy").
+_FILL = frozenset(map(_stem, ASKING)) | frozenset(map(_stem, "much many long often without going go it can not come into after before work out have has them they up off just am ever while".split()))
+_FIGURE = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:kg|g|lbs?|oz|ml|l|cm|mm|m|km|mins?|minutes?|hours?|hrs?)?\b")
+
+
+def _telling(text: str) -> frozenset:
+    return frozenset(_stem(w) for w in plain(_FIGURE.sub(" ", text)).split()) - _FILL
+
+
+@functools.lru_cache(maxsize=4)
+def _weighed(names: tuple[str, ...]) -> tuple[list[tuple[dict, list[frozenset]]], dict[str, set[int]]]:
+    """Each card with the telling words of its askings, and where every word is held."""
+    held = [(card, [w for a in card.get("ask", ()) if (w := _telling(a))]) for name in names for card in cards(name)]
+    where: dict[str, set[int]] = {}
+    for at, (_, asks) in enumerate(held):
+        for word in frozenset().union(*asks):
+            where.setdefault(word, set()).add(at)
+    return held, where
+
+
+def nearest(question: str, *names: str) -> tuple[dict, bool] | None:
+    """The card whose askings hold most of what a question says, and whether they hold all of it. A word counts for more the
+    fewer cards use it, one that no card uses counts most, and two cards about as near are no answer. Measured by hiding each
+    of 6,386 askings in turn: four in five of the cards it then found were the hidden asking's own (2026-12-26)."""
+    said = _telling(question)
+    held, where = _weighed(names)
+
+    def weight(words: frozenset) -> float:
+        return sum(math.log((len(held) + 1) / (len(where.get(w, ())) + 0.5)) for w in words)
+
+    whole = weight(said)
+    fits = []
+    for at in frozenset().union(*(where.get(w, ()) for w in said)):
+        asks = held[at][1]
+        covered = weight(said & frozenset().union(*asks)) / whole
+        alike = max(2 * weight(said & ask) / (whole + weight(ask)) for ask in asks)
+        fits.append((covered + alike, covered, alike, at))
+    fits.sort(reverse=True)
+    if not fits or fits[0][1] < 0.66 or fits[0][2] < 0.66 or len(fits) > 1 and fits[0][0] - fits[1][0] < 0.08:
+        return None
+    return held[fits[0][3]][0], fits[0][1] > 0.99
 
 
 def _one_slip(a: str, b: str) -> bool:

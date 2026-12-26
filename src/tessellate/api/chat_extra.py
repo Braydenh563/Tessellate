@@ -608,11 +608,19 @@ def talk_events(session: Session, typed: str, history: list[dict], seed: str, qu
         itself = personal.about_me(question)
         return [{"type": "answer", "delta": itself}] if itself else None
     out: list[dict] = [{"type": "answer", "delta": said}]
+    if asks := felt_about(session, typed):
+        out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}})
+    return out
+
+
+def felt_about(session: Session, typed: str) -> list[str]:
+    """The press that finds the notes on what a feeling is about ("i'm stressed about the exam"), when one names it."""
+    from tessellate.ai import composer_chat
+
     subject = composer_chat.feeling_subject(typed)
     #: A note must name the subject itself: the search also reads related words, and "visa" is not the Passport note.
-    if subject and note_bearing(session, subject.split()[-1]) and mentioning(session, subject.split()[-1]):
-        out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [f"What do my notes say about {subject}?"]}})
-    return out
+    held = subject and note_bearing(session, subject.split()[-1]) and mentioning(session, subject.split()[-1])
+    return [f"What do my notes say about {subject}?"] if held else []
 
 
 def welcome_line(session: Session, now: datetime, *, question: str = "", voice: str = "natural", seed: str = "", said: list[str] | None = None, link: bool = False, bare: bool = False) -> str:

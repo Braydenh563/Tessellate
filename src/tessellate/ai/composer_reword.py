@@ -1,4 +1,4 @@
-"""Changes text the person gives, by rule: grammar, tone, tense, length, order and common phrases (L-chat-3671).
+"""Changes text the person gives, by rule: grammar, tone, tense, length, order and common phrases (L-chat-8402).
 
 The words come back changed and nothing is added to what they say. Each change a rule cannot make well says so in one
 line, with what it did do; tidy, plain, formal, shorter and bullets are the writing desk's own passes (`composer_write`).
@@ -7,9 +7,7 @@ line, with what it did do; tidy, plain, formal, shorter and bullets are the writ
 from __future__ import annotations
 
 import functools
-import json
 import re
-from pathlib import Path
 
 from tessellate.ai.composer_request import Request
 from tessellate.ai.realise import join_items
@@ -158,6 +156,9 @@ def _takes_verb(before: list[str], word: str, base: str) -> bool:
 # --- grammar -----------------------------------------------------------------------
 
 _ING_OR = r"(?=(?:not |all |both |still |just |already )?(?!(?:thing|things|wedding|building|meeting|training|evening|morning|clothing|feeling|painting|string|king|wing|ring|ceiling|parking|housing|spelling|writing|reading|timing|funding|rating|landing|dressing|setting)s?\b)(?:\w{2,}ing|gone|here|there|happy|late|ready|sorry|sure|right|wrong|very|so|too|a|an)\b)"
+_ANY = {"no": "any", "nobody": "anybody", "no one": "anyone", "nothing": "anything", "nowhere": "anywhere", "none": "any"}
+#: Words that end in "nt" and deny nothing.
+_NT = frozenset("want went meant sent spent front point went rent plant paint print aunt hunt event student account amount parent patient agent different important present current client moment".split())
 _THIRD = r"(?:he|she|it|everyone|everybody|someone|nobody)"
 _FIXES: tuple[tuple[re.Pattern, object, str], ...] = tuple((re.compile(p, re.I), r, why) for p, r, why in (
     (rf"{_S}(?:their|there) {_ING_OR}(?!(?:very|so|right|a|an) \w+ (?:is|was|are)\b)", "they're ", "“they're” is “they are”"),
@@ -172,6 +173,7 @@ _FIXES: tuple[tuple[re.Pattern, object, str], ...] = tuple((re.compile(p, re.I),
     (r"\b(more) (better|worse|bigger|faster|easier|older|smaller|cheaper)\b", r"\2", "the “more” is already in the word"),
     (r"\ba (?=(?:apple|egg|hour|idea|orange|umbrella|example|email|old|easy|important|interesting|honest|animal|exam|answer|error|elephant|icon|open|empty)\b)", "an ", "“an” comes before a vowel sound"),
     (r"\bshould of\b", "should have", "“should have”, not “should of”"),
+    (r"\b(\w+n't|\w+nt|cannot|never)( (?:\w+ ){0,3}?)(no one|nobody|nothing|nowhere|none|no)\b(?! (?:longer|more than|matter|doubt)\b)", lambda m: f"{m[1]}{m[2]}{_ANY[m[3].lower()]}" if m[1].lower() not in _NT else m[0], "two negatives cancel out, so one of them goes"),
     (r"\bdidn't (went|saw|ate|did|had|came|took|got|knew|made)\b", lambda m: f"didn't {_lemma(m[1])}", "“didn't” already carries the past"),
 ))
 _WITH_ME = re.compile(rf"{_S}(?:(me|him|her|them|us) and (me|him|her|them|us|my \w+|[A-Z]\w+)|((?:my \w+|[A-Z]\w+)) and (me|him|her|them|us)) (?=(\w+))", re.I)
@@ -272,13 +274,27 @@ _ORDER = re.compile(r"^(?:please |just |hey,? |you (?:need|have) to |you must |i
 
 def polite(text: str) -> str:
     out, rushed = [], False
-    for sentence in re.split(r"(?<=[.!?])\s+", text.strip()):
+    for sentence in re.split(r"(?<=[.!?])\s+", _softened(text.strip())):
         plain = _RUDE.sub("", sentence.strip().rstrip(".!"))
         calm = _RUSH.sub("", plain).strip(" ,")
         rushed = rushed or calm != plain
         out.append(_asked(calm, calm != plain))
     said = _cap(" ".join(o for o in out if o))
-    return said if re.search(r"\bthank", said, re.I) else f"{said} Thank you."
+    return said if re.search(r"\bthank|\?$", said, re.I) else f"{said} Thank you."
+
+
+#: A hard word on someone's work, and how it is said by a person who wants it put right.
+_HARSH = dict(pair.split(":") for pair in (
+    "sloppy:could do with a bit more care|terrible:isn't quite there yet|awful:isn't quite there yet|bad:needs some more work|rubbish:needs some more work|crap:needs some more work|garbage:needs some more work|horrible:isn't quite there yet|"
+    "wrong:needs another look|boring:could be livelier|ugly:could look better|late:is running late|stupid:might need a rethink|useless:isn't working for us yet|confusing:was a little hard to follow|lazy:could use more effort|"
+    "slow:is taking longer than we hoped|unacceptable:isn't what we agreed|pathetic:isn't what I hoped for|a mess:needs tidying up|a joke:isn't what I hoped for").split("|"))
+_JUDGED = re.compile(rf"\b(?P<who>(?:your|the|this|that) ?(?:\w+ ?){{0,3}}?) (?:is|was|looks|are|were) (?:so |very |really |absolutely |such |total(?:ly)? |just |complete(?:ly)? )*(?P<how>{'|'.join(_HARSH)})\b", re.I)
+
+
+def _softened(text: str) -> str:
+    """"your work is sloppy, redo it": what is wrong said kindly, then the order as a sentence of its own."""
+    made = _JUDGED.sub(lambda m: f"{m['who']} {_HARSH[m['how'].lower()]}", text)
+    return re.sub(r",\s*(?:so |and |now )?(?=(?:re)?(?:do|write|make|fix|send|try|start|think|check|finish|clean|change|sort)\b)", ". ", made, flags=re.I) if made != text else text
 
 
 def _asked(text: str, hurry: bool) -> str:
@@ -293,7 +309,7 @@ def _asked(text: str, hurry: bool) -> str:
     if re.match(r"(?:don't|do not|stop|never)\b", text, re.I):
         rest = re.sub(r"^(?:don't|do not|never) ", "not ", text, flags=re.I)
         return f"Could you please {rest[0].lower()}{rest[1:]}{when}?"
-    if found and _is_verb(found["do"].lower()) and _verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish"):
+    if found and _is_verb(found["do"].lower()) and _verb_first(found["do"].lower()) or found and found["do"].lower() in ("send", "call", "email", "answer", "reply", "help", "turn", "clean", "close", "open", "move", "check", "pay", "finish", "redo", "rewrite", "remake", "stop", "try", "do", "fix"):
         return f"Could you please {found['do'].lower()}{found['rest']}{when}?"
     return _stop(text)
 
@@ -392,11 +408,6 @@ _INTO = re.compile(r"\b(?:to|in|into) (?P<to>[a-z]+)\??$", re.I)
 _SAY = re.compile(r"^(?:translate|how (?:do|would) (?:you|i|u) say|how to say|say|what is|whats|what's|what's the \w+ (?:word )?for)\s+", re.I)
 
 
-@functools.lru_cache(maxsize=1)
-def _phrases() -> dict:
-    return json.loads((Path(__file__).parent / "data" / "general_phrases.json").read_text(encoding="utf-8"))
-
-
 _ASKS_WORDS = re.compile(r"\btranslat|\bhow (?:do|would|to) .*\bsay\b|^say\b")
 #: "how to say sorry to my friend", "say something funny": what to say, in no other language.
 _TO_SOMEONE = re.compile(r"\bsay\b.*\bto (?:my|your|an?|the|some\w+|her|him|them)\b|\bsay (?:something|anything)\b")
@@ -411,7 +422,9 @@ def _phrase(request: Request, before: str) -> str:
 
 def _translated(request: Request) -> str | None:
     """A common phrase in another language; for anything longer, where the offline translator is."""
-    held, low = _phrases(), request.low
+    from tessellate.ai.composer_reference import phrases
+
+    held, low = phrases(), request.low
     found = _INTO.search(low)
     language = found["to"].title().replace("Mandarin", "Chinese") if found else ""
     known = language in held["languages"]
@@ -421,10 +434,16 @@ def _translated(request: Request) -> str | None:
     key = said if said in held["phrases"] else held["also"].get(said, "")
     if key and (known or not language):
         shown, words = f"“{said[0].upper()}{said[1:]}”", held["phrases"][key]
+        if known and not words[held["languages"].index(language)]:
+            return f"I don't have {shown} in {language}. In the languages I do have it in:\n\n" + _in_each(held["languages"], words)
         if known:
             return f"{shown} in {language} is **{words[held['languages'].index(language)]}**."
-        return f"{shown}:\n\n" + "\n".join(f"- **{name}:** {word}" for name, word in zip(held["languages"], words))
+        return f"{shown}:\n\n" + _in_each(held["languages"], words)
     return _translator(held["languages"]) if said and re.search(r"\btranslat|\bsay\b", low) else None
+
+
+def _in_each(languages: list[str], words: list) -> str:
+    return "\n".join(f"- **{name}:** {word}" for name, word in zip(languages, words) if word)
 
 
 def _translator(languages: list[str]) -> str:
@@ -471,6 +490,7 @@ def simply(text: str) -> str:
 def _passes() -> tuple:
 
     return (
+        (r"\bcapitali[sz]|\bcapital letters? (?:where|properly|right)|\bsentence case\b", lambda r: _capitalised(r.given)),
         (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt)\b|\bsofter\b", lambda r: polite(r.given)),
         (r"\b(?:into|as|to) a question\b", _asked_as),
         (r"\bopposite\b|\bantonyms?\b", _turned),
@@ -486,7 +506,7 @@ def _passes() -> tuple:
         (r"\b(?:how many (?:words|letters|characters)|word count|count the (?:words|letters))\b", lambda r: _counted(r.given)),
         (r"\b(?:bullets?|bullet points?|a list|checklist)\b", lambda r: _bulleted(r.given)),
         (r"\b(?:summari[sz]e|summary|sum up|sum this up|tl;?dr|main points?|key points?|gist)\b", lambda r: _summed(r.given)),
-        (r"\b(?:short(?:er|en)|concise|condense|trim|cut|brief(?:er)?|tighten)\b", lambda r: _tight(r.given)),
+        (r"\b(?:short(?:er|en)|concise|(?:less|too) wordy|wordiness|fewer words|to the point|snappier|condense|trim|cut|brief(?:er)?|tighten)\b", lambda r: _tight(r.given)),
         (r"\b(?:upper ?case|capitals|all caps)\b", lambda r: r.given.upper()),
         (r"\blower ?case\b", lambda r: r.given.lower()),
         (r"\btitle case\b", lambda r: _titled(r.given)),
@@ -495,6 +515,24 @@ def _passes() -> tuple:
         (_CORRECT.pattern, _corrected),
         (r"\b(?:rewrite|reword|rephrase|paraphrase|improve|better|edit|polish|fix|flow)\b", _improved),
     )
+
+
+def _capitalised(text: str) -> str:
+    """A capital for each sentence, for I, for days and months, and for every place and person the reference names."""
+    from tessellate.ai import composer_reference as reference
+    from tessellate.ai.composer_draft_letters import proper
+
+    words = text.split()
+    at = 0
+    while at < len(words):
+        for size in (3, 2, 1):
+            said = re.sub(r"[^a-z' -]", "", " ".join(words[at:at + size]).lower())
+            if len(said) > 3 and len(said.split()) == size and (name := reference.name_of(said)):
+                words[at:at + size] = [n + re.sub(r"[\w'-]", "", w) for n, w in zip(name.split(), words[at:at + size])]
+                at += size - 1
+                break
+        at += 1
+    return " ".join(_stop(_cap(s)) for s in re.split(r"(?<=[.!?])\s+", proper(" ".join(words))))
 
 
 def _titled(text: str) -> str:
@@ -541,6 +579,9 @@ _PADDED = tuple((re.compile(p, re.I), r) for p, r in (
     (r"\b(?:are|is|am) not able to\b", "can't"), (r"\b(?:were|was) not able to\b", "couldn't"), (r"\bwill not be able to\b", "can't"), (r"\bwill be able to\b", "can"), (r"\bhave made the decision to\b", "have decided to"),
     (r"\bat (?:this|the present|the current) (?:point in time|moment in time|moment|time)\b,? ?", "now "), (r"\boffer you a refund\b", "refund you"), (r"\bin the event that\b", "if"), (r"\bin spite of the fact that\b", "although"),
     (r"\b(?:due to|because of|owing to|in light of) the fact that\b", "because"), (r"\bthe reason (?:why )?(.{3,40}?) is (?:because|that)\b", r"\1 because"), (r"\bif it (?:is|would be) (?:at all )?possible\b,? ?", ""), (r"\b(?:as soon as (?:you )?possibl[ey](?: can)?|at your earliest convenience)\b", "soon"),
+    (r"\bin order to be able to\b", "to"), (r"\bon a (daily|weekly|monthly|yearly) basis\b", lambda m: {"daily": "every day", "weekly": "every week", "monthly": "every month", "yearly": "every year"}[m[1].lower()]),
+    (r"\b(?:will |would )?(?:need|have) to make sure (?:that )?(you|we|they|i) \b", r"must "), (r"\bmake sure that\b", "make sure"), (r"\bwill need to\b", "need to"), (r"\ba (?:large|great|high) (?:number|amount) of\b", "many"), (r"\bthe majority of\b", "most"),
+    (r"\bin the near future\b", "soon"), (r"\bfor the purpose of\b", "for"), (r"\bwith regards? to\b|\bin relation to\b|\bwith respect to\b", "about"), (r"\bhas the ability to\b", "can"), (r"\bprior to\b", "before"), (r"\bsubsequent to\b", "after"),
     (r"\bthank you very much\b", "thank you"), (r"\b(?:absolutely|completely|totally|extremely|incredibly) (?=\w)", ""), (r"\bwhether or not\b", "whether"), (r"\b(?:both|each) and every\b", "every"), (r"\bcome to the conclusion\b", "conclude"), (r"\bgive consideration to\b", "consider"),
     (r"\bthere (?:is|are) (\w+ \w+) (?:that|who) (?=\w)", r"\1 "), (r"\bin my (?:personal )?opinion,? ", ""), (r"\bi think that\b", "I think"),
 ))
@@ -679,6 +720,8 @@ def answer(request: Request) -> str | None:
     if (made := _translated(request)) is not None:
         return made
     given = request.given or _given_after(request)
+    if request.opener == "which" and not re.search(r"\b(?:correct|right|grammar\w*)\b", request.low):
+        return None  # "which one is longer: the budget or the trip" weighs two things: nothing to make longer
     if len(given) < 3 or len(given) > 20000:
         return None
     request = replace(request, given=given)

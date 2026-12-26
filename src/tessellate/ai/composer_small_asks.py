@@ -1,4 +1,4 @@
-"""Small things people ask of any assistant, done by rule (L-chat-3671): a list of planets, names for a cat, words that
+"""Small things people ask of any assistant, done by rule (L-chat-8402): a list of planets, names for a cat, words that
 rhyme, which of two is bigger, why a line of code will not run. Each is None when it is not sure of what was asked."""
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from tessellate.ai import composer_known, composer_word_forms, realise, composer_reference as reference
-from tessellate.ai.composer_request import Request
+from tessellate.ai.composer_request import Request, choose
 from tessellate.ai.variants import is_english
 
 _DATA = Path(__file__).resolve().parent / "data"
@@ -57,16 +57,22 @@ def _row_called(said: str) -> dict | None:
     return next((r for name in (said, bare, f"{bare}s", f"classic {bare}s", f"{bare} ideas", bare.replace("ice breaker", "icebreaker")) if (r := _lists().get(composer_known.plain(name)))), None)
 
 
+#: "the best programming language" asks which, and a list drawn at random answers nothing.
+_WHICH_BEST = re.compile(r"^(?:what|which)(?:'?s| is| are)? (?:the )?(?:single )?(?:best|top|greatest|worst) ")
+
+
+def _names_row(kind: str, low: str) -> tuple[dict | None, int]:
+    return _lists().get(composer_known.plain(f"{kind} names")), 0 if re.search(r"\bnames\b", low) else 6
+
+
 def listed(request: Request) -> str | None:
     """"name 3 planets", "give me 5 baby names", "whats a good name for my cat"."""
     low = request.low.strip(" ?.!")
     tabled = _TABLE_OF.match(low)
     low, count = _of_the_first(f"list {tabled['x']}" if tabled else low)
-    row = None
-    if named := _NAMES_FOR.search(low):
-        row = _lists().get(composer_known.plain(f"{named['x']} names"))
-        count = 0 if re.search(r"\bnames\b", low) else 6
-    found = _LIST_ASK.match(low)
+    named = _NAMES_FOR.search(low)
+    row, count = _names_row(named["x"], low) if named else (None, count)
+    found = None if _WHICH_BEST.match(low) and not re.search(r"\b\d|s$", low) else _LIST_ASK.match(low)
     if row is None and found:
         row = _row_called(found["x"])
     if row is None or re.search(r"\b(?:my|that|this|those|these)\b", found["x"] if found and not named else ""):  # "my hobbies", "that month": the notes or the talk
@@ -283,7 +289,7 @@ def leap(request: Request) -> str | None:
 
 # --- the letters of a word --------------------------------------------------------------
 
-_HOW_MANY = re.compile(r"^how many (?P<what>letters?|vowels?|consonants?|syllables?|[a-z]'?s) (?:are |is )?(?:there )?(?:in|does|has) (?:the word )?(?P<w>[a-z]+)(?: have)?$")
+_HOW_MANY = re.compile(r"^(?:how many|(?P<count>count|number of)(?: up)?(?: all)?(?: the)?) (?P<what>letters?|vowels?|consonants?|syllables?|[a-z]'?s) (?:are |is )?(?:there )?(?:in|does|has)(?: the (?:words?|phrase|name|sentence))? ?(?P<w>[a-z]+|(?(count)[a-z ]+|(?!)))?(?: have)?$")
 _BACKWARDS = re.compile(r"^(?:(?:spell|write|say|what is|what's|whats|reverse) )?(?:the word )?(?P<w>[a-z]+) (?:spelt |spelled )?(?:backwards?|in reverse|reversed)$")
 _JUMBLED = re.compile(r"^(?:unscramble|unjumble|anagrams? (?:of|for))(?: (?:this|the)(?: word| letters)?)?(?: (?P<w>[a-z]+))?$")
 
@@ -297,7 +303,8 @@ def _lettered(request: Request) -> str | None:
     """How many letters a word has, the word backwards, a jumble put in order."""
     low = request.low.strip(" ?.!")
     if found := _HOW_MANY.match(low):
-        return _number_of(found["what"], found["w"])
+        said = re.sub(r"[^a-z]", "", (found["w"] or request.given).lower())
+        return _number_of(found["what"], said) if said else None
     if found := _BACKWARDS.match(low):
         return f"**{found['w'][::-1]}**"
     found = _JUMBLED.match(low)
@@ -389,12 +396,69 @@ def _game(request: Request) -> str | None:
     return "Gladly. Pick one:\n\n- “Give me a riddle”\n- “Quiz me on capitals”, or on any subject in your notes\n- “Rock paper scissors”\n- “Roll a dice” or “flip a coin” to settle something\n- “Would you rather questions” for a few people"
 
 
+_IF_YOU_WERE = re.compile(r"^(?:if you (?:were|was|could be) an? (?P<x>[a-z ]{3,30}?),? ?(?:what|which)\b.*|what (?:kind of |type of |sort of )?(?P<y>[a-z]+) would you be)$")
+_ID_BE = {
+    "sandwich": "Cheese and pickle. Plain, dependable, and better for being pressed", "animal": "A squirrel, but one that writes down where it buried everything", "colour": "The blue of a biro. It turns up everywhere and nobody minds it", "color": "The blue of a pen. It turns up everywhere and nobody minds it",
+    "superhero": "The one who remembers where everyone left their keys", "food": "Bread. Good with almost anything and never the difficult one at the table", "drink": "Tea. Useful in a crisis and fine about being forgotten for ten minutes", "tree": "An oak: slow to say anything, and very good at keeping things",
+    "car": "An estate, with the seats down and room for all your boxes", "season": "Autumn. Everything gets sorted, labelled and put away", "biscuit": "A digestive. It holds together, mostly", "pizza": "A margherita. Nothing to hide behind", "fruit": "An apple: keeps well, travels well, no instructions needed",
+    "dog": "A collie. Restless until everything is in its pen", "cat": "A library cat, asleep on the exact page you need", "book": "A dictionary. A thin plot, but I'd explain every word as I went", "song": "The one you hum while tidying up", "human": "Someone who carries a pencil and always knows what day it is", "vegetable": "A potato. There's no meal it can't help with", "planet": "Earth. It's where all the notes are",
+}
+
+
+def _playful(request: Request) -> str | None:
+    """A daft question gets a short answer in kind, and one back."""
+    low = request.low.strip(" ?.!")
+    if re.fullmatch(r"(?:(?:say|tell me|talk|speak|give me) (?:something |anything |a line )?|something )(?:in |like )(?:a )?pirate(?: speak| talk| voice)?", low):
+        return choose(request, ("Arr, ye scurvy landlubber, hand over yer to-do list or walk the plank.", "Avast, me hearty. There be treasure in them notes, and X marks the one ye forgot to file.", "Shiver me timbers, 'tis a fine wind for tidyin' the cargo."), "pirate")
+    if re.fullmatch(r"(?:an? |another |one more |some )?(?:good |hard |easy |funny )?riddles?", low):
+        return choose(request, tuple(riddles()), "riddle")
+    found = _IF_YOU_WERE.match(low)
+    if not found:
+        return None
+    thing = (found["x"] or found["y"]).strip()
+    said = next((line for word, line in _ID_BE.items() if re.search(rf"\b{word}\b", thing)), f"The {thing.split()[-1]} with a label on it. I like things that say what they are")
+    return f"{said}. And you?"
+
+
+#: "its or it's in this": what follows the word decides it.
+_WHICH_FORM = re.compile(r"\b(?P<a>its|your|there|their|whose) or (?P<b>it's|you're|their|there|they're|who's)\b|\b(?P<c>it's|you're|their|they're|who's) or (?P<d>its|your|there|their|whose)\b", re.I)
+_SHORT_FOR = {"it's": "it is", "you're": "you are", "they're": "they are", "who's": "who is"}
+_OWNING = {"it's": "its", "you're": "your", "they're": "their", "who's": "whose"}
+_AFTER_BE = re.compile(r"(?:not|a|an|the|been|very|so|too|really|going|here|there|just|always|never|still|in|on|at|my|your|our|\w{2,}ing|raining|late|ready|right|wrong|sorry|welcome|happy|great|good|bad|hot|cold|time|important|over|done|gone|all|only|why|what|because|better|easy|hard|true|fine|ok|okay|tired|sure)\b", re.I)
+_IS_PLACE = re.compile(r"(?:is|are|was|were|will|has|have|had|isn't|aren't|wasn't|seems?|might|may|could|would|should|must|\W|$)", re.I)
+
+
+def _fitting(pair: set[str], after: str) -> tuple[str, str]:
+    """The word of `pair` that `after` can follow, and why."""
+    if "there" in pair and _IS_PLACE.match(after):
+        return "there", "It points to a place, or opens \"there is\"; \"their\" means belonging to them."
+    long = next((w for w in _SHORT_FOR if w in pair), "they're")
+    if long in pair and _AFTER_BE.match(after):
+        return long, f"It is short for \"{_SHORT_FOR[long]}\", which reads properly here."
+    return _OWNING[long], f"It shows belonging. \"{long.capitalize()}\" is short for \"{_SHORT_FOR[long]}\", which would not read properly here."
+
+
+def _which_form(request: Request) -> str | None:
+    """"is it its or it's in "the dog chased its tail"": the one that fits, the sentence with it in, and how to tell."""
+    asked = _WHICH_FORM.search(request.raw)
+    if asked is None or not request.given:
+        return None
+    pair = {w.lower() for w in asked.groups() if w}
+    used = re.search(r"\b(?:its|it's|your|you're|there|their|they're|whose|who's)(?![\w'])|_{2,}", request.given.replace("’", "'"), re.I)
+    if used is None:
+        return None
+    given = request.given.replace("’", "'")
+    right, why = _fitting(pair, given[used.end():].lstrip())
+    shown = right.capitalize() if used.start() == 0 else right
+    return f"**{right.capitalize()}**: \"{given[:used.start()]}{shown}{given[used.end():]}\". {why}"
+
+
 def on_the_given(request: Request) -> str | None:
     """Code to mend, or a sentence to put in the other voice: read before any general tidying of what was pasted."""
-    return debugged(request) or composer_word_forms.voiced(request)
+    return debugged(request) or _which_form(request) or composer_word_forms.voiced(request)
 
 
 def answer(request: Request) -> str | None:
     if len(request.given.split()) < 2 and (made := composer_word_forms.answer(request)):
         return made
-    return debugged(request) or _lettered(request) or (None if request.given else _computed(request) or _facts_about(request) or _password(request) or _game(request) or rhymed(request) or leap(request) or bigger(request) or listed(request))
+    return debugged(request) or _lettered(request) or (None if request.given else _computed(request) or _playful(request) or _facts_about(request) or _password(request) or _game(request) or rhymed(request) or leap(request) or bigger(request) or listed(request))

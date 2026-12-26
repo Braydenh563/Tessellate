@@ -1,4 +1,4 @@
-"""Packing lists, plans, timetables, essay outlines and blank tables with no model (L-chat-3671).
+"""Packing lists, plans, timetables, essay outlines and blank tables with no model (L-chat-8402).
 
 Each is a starting frame built from the counts, dates and names in the ask; dates are worked out from today.
 """
@@ -177,7 +177,31 @@ def trip(ask: Ask, today: datetime.date) -> str:
     )
 
 
+#: (move, how to do it), hard and easier by turns so one follows another without a rest.
+_MOVES = (
+    ("Marching or jogging on the spot", "knees up, arms swinging"), ("Squats", "sit back, chest up, heels down"), ("Push-ups", "on your knees or against a wall if you need to"), ("Glute bridges", "lie down, lift your hips, squeeze at the top"),
+    ("Reverse lunges", "step back, one leg then the other"), ("Plank", "elbows under shoulders, hips level"), ("Star jumps", "or step side to side"), ("Dead bug", "on your back, opposite arm and leg out"), ("Mountain climbers", "slow is fine"), ("Side plank", "half the time each side"),
+)
+
+
+def _by_the_clock(ask: Ask) -> str:
+    """One session to do now, in the minutes there are."""
+    found = re.search(r"\b(\d{1,2})[- ]?(?:min|mins|minutes?)\b", ask.low)
+    minutes = max(4, min(60, int(found[1]))) if found else 0
+    if not minutes:
+        return ""
+    warm = 1 if minutes <= 12 else 3
+    work = minutes - 2 * warm
+    rounds = max(1, round(work / 8)) if work >= 8 else 1
+    count = min(len(_MOVES), max(3, work // rounds))
+    rows = [f"{i}. **{name}**: {how}" for i, (name, how) in enumerate(_MOVES[:count], 1)]
+    return (f"## {minutes} minutes, no kit\n\n**Warm up, {warm} min:** march on the spot, circle your arms, a few slow squats.\n\n**Then {'once' if rounds == 1 else f'{rounds} times'} through:** 40 seconds on, 20 seconds off.\n\n" + "\n".join(rows)
+            + f"\n\n**Cool down, {warm} min:** slow walk, then stretch your legs, hips and chest.\n\nYou should be able to say a sentence while you do it. Stop if anything hurts sharply.")
+
+
 def workout(ask: Ask, today: datetime.date) -> str:
+    if (made := _by_the_clock(ask)) and not ask.has(r"\b(?:week|days?|plan)\b"):
+        return made
     days = number(ask, "(?:day|session|time)s?", 3, 6)
     if ask.has(r"\brun|5k|10k|marathon"):
         sessions = [

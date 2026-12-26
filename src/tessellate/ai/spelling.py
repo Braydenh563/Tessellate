@@ -213,6 +213,12 @@ def _dictionary() -> dict[str, float]:
 #: Joined words people write in a reminder that no list holds: never split in two (L-general-3281).
 _JOINED = frozenset("standup signup catchup washup checkin dropoff writeup stocktake tidyup".split())
 
+#: Names of things people ask about, in no English list: "linkedin" was split and "usb" put right as another word.
+NAMED = frozenset(
+    "mac macs pc pcs linkedin whatsapp ios usb vba sql xlsx docx csv jpg png mp3 mp4 ssd hdd gpu cpu vpn isp dns url bluetooth airpods airdrop icloud onedrive dropbox ebay etsy paypal netflix spotify snapchat reddit wikipedia chatgpt "
+    "photoshop powerpoint onenote ikea uber airbnb nhs gcse gcses ibuprofen paracetamol acetaminophen hiit carbonara tiramisu hummus sriracha kimchi quinoa pokemon minecraft fortnite roblox".split()
+)
+
 
 @lru_cache(maxsize=1)
 def _recognised() -> frozenset:
@@ -220,7 +226,7 @@ def _recognised() -> frozenset:
     documentation's words besides."""
     from tessellate.ai.common_words_more import MORE
 
-    return frozenset(_dictionary()) | MORE | english() | _JOINED
+    return frozenset(_dictionary()) | MORE | english() | _JOINED | NAMED
 
 
 def _mask(word: str) -> int:

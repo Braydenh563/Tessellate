@@ -1,4 +1,4 @@
-"""Asks the general answerer met badly in the running app on 2026-12-26, one test for each cause (L-chat-3671)."""
+"""Asks the general answerer met badly in the running app on 2026-12-26, one test for each cause (L-chat-8402)."""
 
 from __future__ import annotations
 
@@ -178,3 +178,119 @@ def test_none_of_these_is_answered_with_something_else(question):
 def test_a_password_is_never_the_same_twice():
     one, two = (re.search(r"`(.+)`", said("give me a password"))[1] for _ in range(2))
     assert one != two and len(one) > 20
+
+
+@pytest.mark.parametrize(("question", "holds"), [
+    ("divide 60 in the ratio 2:3", "24 and 36"),
+    ("a jacket is 80 after 20% off what was the original price", "**100**"),
+    ('count the vowels in "beautiful"', "**5**"),
+    ("tell me a riddle", "?"),
+    ("whats a better word for very tired", "Exhausted"),
+    ("opposite of generous", "stingy"),
+    ("how do u say goodbye in welsh", "hwyl fawr"),
+    ("how do you say yes in welsh", "I don't have “Yes” in Welsh"),
+    ("thank you very much in japanese", "dōmo arigatō"),
+    ("make this less wordy: in order to be able to succeed, you will need to make sure that you practice on a daily basis", "To succeed, you must practice every day."),
+    ("fix this: i dont have no money", "I don't have any money."),
+    ("which should i learn first python or javascript", "Pick Python"),
+    ('is it its or it\'s in "the dog chased its tail"', "**Its**"),
+    ('is it your or you\'re in "your going to love this"', "You're going to love this"),
+    ('should i use their or there in "we left it over there"', "**There**"),
+    ("give me a title for my essay about social media and teenagers", "## Titles"),
+    ("write a linkedin post about my new job", "I've started a new job"),
+    ("write an excuse for being late to work", "I'm sorry I'm late"),
+    ("email my landlord saying the heating is broken", "the heating is broken at [address]"),
+    ("give me a 20 minute workout at home", "20 minutes"),
+    ("i got dumped", "sorry"),
+    ("is it safe to charge my phone overnight", "Yes, it is safe"),
+    ("who won the 1994 world cup", "**Brazil**"),
+    ("how do i learn python", "python.org"),
+    ("explain ohms law with an example", "V = I"),
+    ("whats the best programming language", "Python"),
+    ("advice for moving out for the first time", "Budget"),
+    ("say something in pirate", "."),
+])
+def test_wordings_a_fresh_reader_marked_wrong(question, holds):
+    assert holds in said(question), said(question)
+
+
+def test_four_lines_are_four():
+    assert len([x for x in said("write a 4 line poem about my dog").splitlines() if x.strip() and not x.startswith("#")]) == 4
+
+
+def test_a_lesson_for_a_child_starts_at_the_start():
+    assert said("explain mitosis like im 12").startswith("Mitosis is cell division")
+
+
+def test_no_missing_word_is_ever_shown():
+    """A phrase no one here could vouch for is left out of the list, never printed as "None"."""
+    from tessellate.ai import composer_reference
+
+    for phrase in composer_reference.phrases()["phrases"]:
+        assert "None" not in said(f"translate {phrase} to welsh"), phrase
+
+
+@pytest.mark.parametrize("question", [
+    "restore the car note", "tick email landlord and book flights", "what's outstanding", "what's related", "how many days until new year",
+    "do my notes contradict each other", "which one is longer: the budget or the Lisbon trip?", "call anna",
+])
+def test_the_notebooks_own_readers_keep_these(question):
+    assert said(question) == ""
+
+
+@pytest.mark.parametrize(("question", "wanted"), [("what's the best way to match postcodes with a regex", True), ("why are they linked", False), ("convert 100 f to c", False), ("how many grams in a pound", False), ("how many legs in a spider", True)])
+def test_only_a_general_question_is_said_to_be_missing(question, wanted):
+    words = composer_general.looked_for(question)
+    assert bool(words) is wanted and "with" not in words
+
+
+def _reply(client, question, history=()):
+    import json
+
+    events = [json.loads(line) for line in client.post("/chat/stream", json={"question": question, "history": list(history)}).text.splitlines() if line.startswith("{")]
+    return "".join(e["delta"] for e in events if e["type"] == "answer"), events
+
+
+def test_a_recipe_of_theirs_comes_before_the_card(client):
+    client.post("/entries", json={"content": "# Banana bread\n\nBake at 175 C with 250 g flour and three bananas."})
+    text, _ = _reply(client, "how do I make banana bread")
+    assert "250 g" in text and "General knowledge" not in text, text
+
+
+def test_a_mac_is_not_a_map_and_a_contraction_is_no_slip(client):
+    client.post("/entries", json={"content": "# Treasure map\n\nThe map is in the loft."})
+    assert "As typed" not in str(_reply(client, "how do i take a screenshot on a mac")[1])
+    assert "cannot" not in _reply(client, "i cant sleep")[0].split("\n")[0]
+
+
+def test_text_to_shorten_is_not_a_setting(client):
+    text, events = _reply(client, "make this less wordy: in order to be able to succeed, you will need to make sure that you practice on a daily basis")
+    assert text.startswith("To succeed") and not any(e["type"] == "held" for e in events), text
+
+
+def test_a_shared_word_is_not_an_answer(client):
+    client.post("/entries", json={"content": "# Dinner\n\nBought a chicken for the first time in ages."})
+    text, events = _reply(client, "is it safe to teach a chicken trigonometry")
+    assert "Bought" not in text and "Two ways on" in text, text
+
+
+@pytest.mark.parametrize(("question", "holds"), [
+    ("whats in a carbonara", "guanciale"), ("how do i center a div", "place-items"), ("can i take ibuprofen with paracetamol", "Yes"),
+    ("how do i cook rice without it going mushy", "why is the rice mushy"), ("what gift should i get my dad who likes fishing", "gift ideas for dad"),
+    ("whats the git command to undo the last commit but keep changes", "git reset"), ("how long to roast a chicken 1.8kg", "Roast a chicken"), ("should i learn guitar or piano", "piano"),
+])
+def test_a_question_worded_its_own_way_finds_the_card_that_answers_it(question, holds):
+    assert holds in said(question) and "General knowledge" in said(question), said(question)
+
+
+@pytest.mark.parametrize("question", [
+    "can i roast a chicken in an air fryer", "is it safe to teach a chicken trigonometry", "who invented the chicken nugget", "how do i paint a chicken coop",
+    "how to build a rice cooker", "how to train a cat to fly a drone", "what does git blame do", "what causes red sprites above storms",
+])
+def test_a_shared_word_never_finds_a_card(question):
+    assert said(question) == "", said(question)
+
+
+def test_a_card_that_does_not_hold_every_word_says_what_it_is_on():
+    assert said("how do i cook rice without it going mushy").startswith("The closest I have is on this:")
+    assert not said("whats in a carbonara").startswith("The closest")

@@ -1,4 +1,4 @@
-"""Maths by code (L-chat-3671): right answers with steps, every lesson's figures recomputed, and nothing read that is not maths."""
+"""Maths by code (L-chat-8402): right answers with steps, every lesson's figures recomputed, and nothing read that is not maths."""
 
 from __future__ import annotations
 

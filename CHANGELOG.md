@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat with no model: a question worded its own way finds the answer it needs ("whats in a carbonara", "how do I cook rice without it going mushy"); when the match is only close, the reply says what it is on. About 900 more everyday answers, World Cup winners and 60 phrases in 18 languages.
+- Chat with no model: text given with "make this less wordy: ..." is rewritten, not kept as a setting; "email my landlord saying the heating is broken" names the fault; a contraction or "mac" is no longer called a typing slip; your own recipe comes before the built-in one.
+- Guide: a topic on asking Chat about anything with no model running.
 - Chat with no model answers general requests: it teaches (the quadratic formula, photosynthesis), defines, compares, works out story sums, writes letters, plans, poems and lists, rewrites and tidies pasted text, gives advice, and answers how the app works from the Guide. Your notes come first when one is on the subject, and what is not from them says so.
 - Chat with no model: about 300 more everyday answers, found however they are worded ("why is my bread not rising", "how many calories in a banana"); facts about any subject, riddles, raps, thesis statements and introductions; passive to active and back; savings and shared-work sums; tables of a known list; a strong password; small games; practice questions on a subject your notes do not hold; and code or JSON given to be mended is mended as code.
 - Chat with no model: "my sink is blocked, what do I do" and "I have an interview tomorrow, what should I say" get the advice itself, an explanation is made plainer when it is asked for "like I'm 5", a tip is worked out and split, baby names and gift ideas are listed, "buyed" and "people is" are put right, and "help" says what it can do.

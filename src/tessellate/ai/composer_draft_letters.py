@@ -1,4 +1,4 @@
-"""Emails, letters and messages written from what was said (L-chat-3671), and the word helpers the other draft files share.
+"""Emails, letters and messages written from what was said (L-chat-8402), and the word helpers the other draft files share.
 
 A fact that was not given is a short [square-bracket] blank and never made up, because the result gets pasted and sent.
 """
@@ -77,6 +77,10 @@ def article(word: str) -> str:
     return "an" if low[:1] in "aeiou" else "a"
 
 
+#: How the piece should come across, said after what it should say.
+_MANNER = re.compile(r"[\s,]+(?:but )?(?:without (?:sounding|being|coming (?:across|off)|seeming) (?:too |like |as )*[\w' -]{3,40}|(?:in a |and )?(?:not (?:too|so) \w+)|(?:in a )(?:nice|kind|polite|friendly|calm|gentle|professional) way)(?=$|[.,!?])", re.I)
+
+
 @dataclass(frozen=True)
 class Ask:
     """The writing request, its parts read once. `text` keeps the case typed."""
@@ -84,6 +88,11 @@ class Ask:
     text: str
     low: str
     seed: str = ""
+
+    def __post_init__(self) -> None:
+        """How it should come across is not part of what it says: "without sounding annoyed" was written into the text."""
+        for name in ("text", "low"):
+            object.__setattr__(self, name, _MANNER.sub("", getattr(self, name)))
 
     def has(self, pattern: str) -> bool:
         return re.search(pattern, self.low) is not None
@@ -248,7 +257,8 @@ def render(ask: Ask, letter: Letter) -> str:
 
 def reason(ask: Ask) -> str:
     """The reason given ("because my car broke down"), as a clause in the writer's own voice."""
-    found = ask.find(r"\b(?:because|since|as|cos|coz|cause) ((?:i|my|the|we|our|there|it|a|an|of)\b.{2,200})")
+    found = ask.find(r"\b(?:because|since|as|cos|coz|cause) ((?:i|my|the|we|our|there|it|a|an|of)\b.{2,200})") or ask.find(
+        r",\s*((?:i|i've|i'm|im|my|we|our) (?:was|were|am|have|had|got|been|'ve|is|are|can't|cant|couldn't|broke|lost|missed)?\b.{2,120})$")
     return proper(found.removeprefix("of ")) if found else ""
 
 
@@ -629,7 +639,7 @@ def _fault(ask: Ask) -> str:
         state, _, thing = found.partition(" ")
         thing = re.sub(r"^(?:the|my|a) ", "", thing)
         return f"there is no {thing}" if state.lower() == "no" else f"the {thing} is {state.lower()}"
-    said = ask.find(r"\b(?:the|my) ([\w ]{2,30}? (?:is|has been|isn't|won't|doesn't|keeps)\b[\w' ]{0,60})")
+    said = ask.find(r"\b(?:the|my) ((?!landlord|agent|neighbour|council|manager)[\w ]{2,30}? (?:is|has been|isn't|won't|doesn't|keeps)\b[\w' ]{0,60})")
     if said:
         return f"the {said}"
     #: "about the leak": the fault itself; "about the boiler": the thing it is with.

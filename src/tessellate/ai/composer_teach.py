@@ -1,4 +1,4 @@
-"""Explains and defines with no model: a written lesson, a country's facts, a word's meaning, or the encyclopedia (L-chat-3671).
+"""Explains and defines with no model: a written lesson, a country's facts, a word's meaning, or the encyclopedia (L-chat-8402).
 
 Nothing here comes from the notes, and nothing is made up: each answer is a card written for the app, a dictionary sense
 or an encyclopedia's own sentences, and the last two carry their source. When the reference has the subject but not what
@@ -41,13 +41,44 @@ _PARTS = {"noun": "noun", "n": "noun", "v": "verb", "a": "adjective", "s": "adje
 
 
 def _word(request: Request) -> str | None:
-    low = request.low.strip("\"'“” ").replace('"', "")
+    low = re.sub(r"(?<=\w) (?:properly|correctly|right|for me)$", "", request.low.strip("\"'“” ").replace('"', ""))
+    if (made := _stronger(low)) is not None:
+        return made
     for pattern, reader in ((_SPELL, _spelt), (_SAME_WORDS, _same), (_OPPOSITE, _opposite), (_STANDS, _stands)):
         if found := pattern.search(low):
             return reader(next(g for g in found.groups() if g).strip())
     found = _MEANING.match(low)
     word = found["w"].strip() if found else request.object.lower().strip("\"'“” ?.!")
-    return studied(word) or meaning(word)
+    return studied(word) or meaning(word) or reference.foreign(word)
+
+
+#: "very tired" in one word, for the everyday ones.
+_VERY = dict(pair.split(":") for pair in (
+    "tired:exhausted, shattered, drained|hungry:starving, ravenous, famished|big:huge, enormous, vast|small:tiny, minute, minuscule|good:excellent, superb, outstanding|bad:awful, dreadful, terrible|happy:delighted, overjoyed, thrilled|"
+    "sad:heartbroken, miserable, devastated|angry:furious, livid, enraged|cold:freezing, icy, frigid|hot:boiling, scorching, sweltering|scared:terrified, petrified|funny:hilarious, hysterical|pretty:beautiful, gorgeous, stunning|"
+    "beautiful:stunning, exquisite, breathtaking|ugly:hideous, grotesque|clean:spotless, immaculate, pristine|dirty:filthy, grimy, squalid|old:ancient, elderly, antique|wet:soaked, drenched, sodden|dry:parched, arid|tasty:delicious, scrumptious|"
+    "clever:brilliant, ingenious|smart:brilliant, gifted|stupid:idiotic, absurd|busy:swamped, snowed under|important:crucial, vital, essential|interesting:fascinating, gripping, compelling|boring:tedious, mind-numbing, dull|"
+    "difficult:gruelling, arduous|hard:gruelling, arduous|easy:effortless, simple|fast:rapid, swift, lightning-quick|quick:rapid, swift|slow:sluggish, glacial|loud:deafening, thunderous|quiet:silent, hushed|bright:dazzling, brilliant|dark:pitch-black, gloomy|"
+    "nice:lovely, delightful, charming|kind:generous, big-hearted|rich:wealthy, loaded, affluent|poor:destitute, penniless|strong:powerful, mighty|weak:feeble, frail|thin:skinny, slender, gaunt|fat:obese, stout|tall:towering, lofty|"
+    "surprised:astonished, stunned, amazed|excited:thrilled, ecstatic|worried:anxious, distressed|nervous:petrified, on edge|sure:certain, positive|careful:meticulous, cautious|expensive:exorbitant, costly|cheap:a bargain, dirt cheap|"
+    "crowded:packed, bustling|rude:insolent, offensive|shy:timid, withdrawn|sick:gravely ill|painful:excruciating, agonising|serious:grave, solemn|creative:inventive, imaginative|lazy:idle, slothful|sharp:razor-sharp, keen").split("|"))
+
+
+def _stronger(low: str) -> str | None:
+    """"a better word for very tired": one strong word in place of two."""
+    found = re.search(r"\b(?:word|synonym|term)\w*\b.*? (?:for|instead of|than) [\"“']?(?:very|really|so|extremely) (?P<w>[a-z]+)[\"”']?$|^(?:very|really) (?P<v>[a-z]+) in (?:one|a) word$", low)
+    word = (found["w"] or found["v"]) if found else ""
+    return f"**{_VERY[word].split(', ')[0].capitalize()}**. Also good: {_listed(_VERY[word].split(', ')[1:])}." if ", " in _VERY.get(word, "") else f"**{_VERY[word].capitalize()}**." if word in _VERY else None
+
+
+#: Everyday pairs the dictionary gives no opposite for, each true both ways.
+_PAIRS = dict(p for pair in (
+    "ancient:modern|enemy:friend|expand:shrink|arrive:depart|brave:cowardly|generous:stingy|polite:rude|victory:defeat|courage:fear|create:destroy|accept:refuse|attack:defend|include:exclude|gather:scatter|praise:criticise|"
+    "noisy:quiet|rough:smooth|sharp:blunt|shallow:deep|stale:fresh|tight:loose|wealthy:poor|wise:foolish|cheerful:gloomy|humble:proud|lazy:hard-working|optimist:pessimist|optimistic:pessimistic|temporary:permanent|"
+    "transparent:opaque|vertical:horizontal|villain:hero|war:peace|winner:loser|chaos:order|genuine:fake|guilty:innocent|hopeful:hopeless|increase:decrease|major:minor|maximum:minimum|rural:urban|simple:complicated|"
+    "strict:lenient|sweet:bitter|tame:wild|tiny:huge|whisper:shout|sunrise:sunset|boring:exciting|calm:agitated|clumsy:graceful|confident:unsure|exhausted:energetic|freeze:melt|knowledge:ignorance|fancy:plain|hostile:friendly|introvert:extrovert|"
+    "exciting:dull|love:hate|laugh:cry|beautiful:ugly|happy:sad|big:small|hot:cold|give:take|push:pull|summer:winter|day:night|future:past|success:failure|gain:lose|entrance:exit|student:teacher|predator:prey|supply:demand|private:public").split("|")
+              for p in (pair.split(":"), pair.split(":")[::-1]))
 
 
 def meaning(word: str) -> str | None:
@@ -126,6 +157,8 @@ def _same(word: str) -> str | None:
 
 
 def _opposite(word: str) -> str | None:
+    if pair := _PAIRS.get(word):
+        return f"The opposite of **{word}** is **{pair}**."
     key, rows = reference.senses(word)
     found = next((row for row in rows if row[4]), None)
     if not found:
@@ -280,7 +313,10 @@ def _plainer(text: str) -> str:
     """The opening of a lesson in plainer words, with the harder ones opened up, for someone who asked for it simply."""
     from tessellate.ai import composer_reword
 
-    first = [p for p in text.split("\n\n") if p.strip() and not p.startswith(("#", "|", "```", "1.", "- ")) and not p.rstrip().endswith(":")][:2]
+    blocks = [p for p in text.split("\n\n") if p.strip() and not p.startswith(("#", "|", "```"))]
+    if blocks and (blocks[0].rstrip().endswith(":") or blocks[0].startswith(("1.", "- "))):
+        return "\n\n".join(blocks[:3])  # the steps are the explanation, and are short already
+    first = [p for p in blocks if not p.startswith(("1.", "- ")) and not p.rstrip().endswith(":")][:2]
     return composer_reword.simply("\n\n".join(first)) if first else text
 
 
@@ -348,7 +384,7 @@ def loose(request: Request) -> bool:
 
 
 def _of_a_word(request: Request) -> bool:
-    return request.act == "define" or any(p.search(request.low) for p in (_STANDS, _SAME_WORDS, _OPPOSITE))
+    return request.act == "define" or any(p.search(request.low) for p in (_STANDS, _SAME_WORDS, _OPPOSITE)) or _stronger(request.low) is not None
 
 
 def answer(asked: Request) -> str | None:

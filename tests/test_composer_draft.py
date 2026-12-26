@@ -1,4 +1,4 @@
-"""The writing drafts with no model (L-chat-3671): parts of the ask are used, grammar holds, notebook acts are left alone."""
+"""The writing drafts with no model (L-chat-8402): parts of the ask are used, grammar holds, notebook acts are left alone."""
 
 from __future__ import annotations
 

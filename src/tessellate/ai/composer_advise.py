@@ -1,4 +1,4 @@
-"""Advice, comparisons and choices with no model, and help first when someone may be in danger (L-chat-3671).
+"""Advice, comparisons and choices with no model, and help first when someone may be in danger (L-chat-8402).
 
 An urgent message is read by its own strict patterns before anything else: a card for it must never be missed because of
 wording, nor shown for "I'm dying to see it". The rest are written cards; what no card covers gets a method for thinking
@@ -49,14 +49,16 @@ def urgent(text: str) -> str | None:
 # --- two sides -----------------------------------------------------------------
 
 _PAIR = re.compile(r"^(?:the )?(?P<a>.{2,60}?)\s*(?:,|\bvs\.?\b|\bversus\b|\bor\b|\band\b|\bcompared (?:to|with)\b|\bfrom\b|\bwith\b|\bto\b)\s*(?P<b>.{2,60}?)$", re.I)
-_BETTER = re.compile(r"^(?:(?:whats|what's|what is|which is|which one is|whos|who's|is|are) )?(?:(?:the )?(?:better|best|healthier|faster|cheaper|worse|easier)[,:]? ?)?(?:it |to (?:have|get|buy|use|learn) )?(?:to )?")
-_VERSUS = re.compile(r"\b(?:vs\.?|versus|compared (?:to|with))\b|^(?:[\w'-]+ ){1,3}or (?:[\w'-]+ ?){1,3}\??$|\b(?:better|healthier|cheaper|worse|easier)\b.*\bor\b|\bdifferences? between\b|^compare\b|\bcomparing\b|\bshould i\b.*\bor\b", re.I)
+_BETTER = re.compile(r"^(?:which (?:one )?(?:should|would|do) (?:i|you|we) (?:rather )?(?:learn|get|buy|choose|pick|do|have|take|prefer|try|start with|recommend|go for)(?: first)?[,:]? |(?:do|would) you (?:rather |prefer )(?:have |be )?)?(?:(?:whats|what's|what is|which is|which one is|whos|who's|is|are) )?(?:(?:the )?(?:better|best|healthier|faster|cheaper|worse|easier)[,:]? ?)?(?:it |to (?:have|get|buy|use|learn) )?(?:to )?")
+_VERSUS = re.compile(r"\b(?:vs\.?|versus|compared (?:to|with))\b|^(?:[\w'-]+ ){1,3}or (?:[\w'-]+ ?){1,3}\??$|\b(?:better|healthier|cheaper|worse|easier)\b.*\bor\b|\bdifferences? between\b|^(?:which (?:one )?(?:should|would|do) |(?:do|would) you (?:rather|prefer) ).*\bor\b|^compare\b|\bcomparing\b|\bshould i\b.*\bor\b", re.I)
 
 
 def sides(request: Request) -> tuple[str, str] | None:
     low = request.low.strip(" ?.!")
     if not (request.act == "compare" or _VERSUS.search(low)):
         return None
+    if which := re.match(r"which (?:one )?(?:should|would|do) (?:i|you|we) (?:rather )?[a-z]+(?: first| next)?[,:]? (?!or\b)", low):
+        low = low[which.end():]  # "which should i learn first guitar or piano"
     body = re.sub(r"^.*?\b(?:differences? between|compare|comparison (?:of|between)|comparing|should i|do i|better)\b[,:]?\s*", "", low) or low
     body = _BETTER.sub("", body, count=1).strip(" ?.!,")
     found = _PAIR.match(body)
@@ -134,6 +136,39 @@ def _weighed(request: Request) -> str | None:
     return _how_to(request) or _decide(request, found["of"])
 
 
+def between(request: Request) -> str | None:
+    """Two things to choose from that no card sets side by side: how to choose, with both named."""
+    pair = sides(request) if re.search(r"\bor\b", request.low) else None
+    if not pair or _NOT_ADVICE.search(request.low) or re.search(r"\bmy\b", request.low) or max(len(s.split()) for s in pair) > 5:
+        return None
+    a, b = (re.sub(r"^(?:a|an|the) ", "", s) for s in pair)
+    lead = choose(request, (f"{_named(a)} or {b} comes down to what you want it for, so here is a quick way to settle it.", f"Both {a} and {b} have their people. Which is yours depends on three things."), "between")
+    return (f"{lead}\n\n1. **Which will you still be glad of in three months?** The one you'd use on an ordinary Tuesday beats the one that sounds better.\n2. **Which is cheaper to try and easier to undo?** Start there when you can't tell them apart.\n"
+            f"3. **What have you already got?** The kit, the time, or a friend who can help with {a} or {b}, counts for more than small differences.\n\nStill level? Toss a coin, heads for {a}, and notice which side you're hoping for. Tell me what you want it for and I'll set the two out as a table.")
+
+
+_OPINION = re.compile(r"^(?:so )?(?:do you (?:think|believe|reckon|agree)(?: that)?|what(?:'?s| is) your (?:opinion|view|take|thoughts?) (?:on|about|of)|what do you (?:think|reckon|make) (?:of|about)|whats your take on|(?:is|are) .{2,50} (?:overrated|underrated)|(?:how do you feel|your thoughts) (?:about|on)) ?(?P<of>.*)$", re.I)
+
+
+def opinion(request: Request) -> str | None:
+    """A view asked for: what it is not (someone with tastes), then the two sides anyone would weigh."""
+    found = _OPINION.match(request.low.strip(" ?.!"))
+    if not found or re.search(r"\b(?:my|this|that|it|me|i)\b", found["of"]) or _NOT_ADVICE.search(request.low):
+        return None
+    of = found["of"] or re.sub(r"^(?:is|are) (.+) (?:over|under)rated$", r"\1", request.low.strip(" ?.!"))
+    if card := composer_known.find("advice", request.low, of) or composer_known.find("explain", request.low, of):
+        return card["answer"]
+    if re.match(r"(?:so )?do you", request.low):
+        of = f"whether {of}"
+    tastes = re.search(r"\b(?:pizza|food|eat|taste|chocolate|coffee|tea|cheese|cake|curry|beer|wine|music|song|film|movie|book|colou?r|team|game)s?\b", of)
+    if tastes:
+        return choose(request, (f"I've no taste of my own, so on {of} I can only referee.", f"I'm built from rules and your notes, with no taste buds or ears, so I'm no judge of {of}."), "opinion") + (
+            "\n\n- **For:** plenty of people love it, and nobody has to be talked out of a thing they enjoy.\n- **Against:** plenty can't stand it, usually for the very same reason.\n\nNobody has ever been argued into liking something. Which side are you on, and what would you say to the other?")
+    return choose(request, (f"I don't hold views, but I can help you work out yours on {of}.", f"I have no view of my own on {of}, but here is how I'd weigh it."), "opinion") + (
+        "\n\n1. **Who gains and who pays**, if it is true or if it happens?\n2. **What would change your mind?** If nothing would, it's a value and not a fact, and that's worth knowing.\n3. **What does the best person on the other side say?** Put it so well that they'd agree with your wording.\n\n"
+        "Give me the points you've heard on each side and I'll set them out as a table.")
+
+
 def _mine(text: str) -> str:
     """The person's own words turned to them: "quit my job" is "quit your job"."""
     turned = {"my": "your", "me": "you", "i": "you", "myself": "yourself", "mine": "yours", "i'm": "you're", "am": "are"}
@@ -190,6 +225,8 @@ def answer(request: Request) -> str | None:
     if made := _weighed(request) if request.act in ("compare", "", "what") else None:
         return made
     if (pair := sides(request)) and (made := compared(*pair)):
+        return made
+    if made := opinion(request) or between(request):
         return made
     if request.act == "compare" and request.opener == "should i" and not _NOT_ADVICE.search(request.low):
         return _how_to(request) or _decide(request, request.object.strip(" ?.!"))

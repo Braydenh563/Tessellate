@@ -1,4 +1,4 @@
-"""The answer to a request about anything, with no model (L-chat-3671): what is asked is answered, what is the
+"""The answer to a request about anything, with no model (L-chat-8402): what is asked is answered, what is the
 notebook's is left to the notebook, and what the app cannot do is said plainly with a way on."""
 
 from __future__ import annotations

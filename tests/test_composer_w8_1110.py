@@ -71,10 +71,17 @@ def test_a_count_of_a_name_no_note_holds_carries_no_source_rows(client, r5):
     assert "".join(e["delta"] for e in events if e["type"] == "answer") == "None of your notes mention Marcus."
 
 
-@pytest.mark.parametrize("question", ["do I have an appointment", "what is the capital of France"])
+@pytest.mark.parametrize("question", ["do I have an appointment", "what is the capital of Wakanda"])
 def test_an_unfound_answer_carries_no_source_rows(client, r5, question):
     metas = [e for e in _stream(client, question) if e["type"] == "meta"]
     assert len(metas) == 2 and metas[-1]["raw_results"] == [], metas
+
+
+def test_an_answer_built_into_the_app_carries_no_source_rows(client, r5):
+    """France's capital was a miss until the app could answer it with no model; no note is behind it either way."""
+    events = _stream(client, "what is the capital of France")
+    assert "Paris" in "".join(e["delta"] for e in events if e["type"] == "answer")
+    assert all(e["raw_results"] == [] for e in events if e["type"] == "meta"), events
 
 
 def test_a_found_answer_keeps_its_sources(client, r5):

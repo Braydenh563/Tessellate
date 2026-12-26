@@ -1,5 +1,5 @@
 """Questions about a word itself, by rule: its plural, its past tense, a sentence that uses it, how it is said, and which of
-two that sound alike is meant (L-chat-3671). The dictionary has the meanings; these are the forms it does not list."""
+two that sound alike is meant (L-chat-8402). The dictionary has the meanings; these are the forms it does not list."""
 
 from __future__ import annotations
 

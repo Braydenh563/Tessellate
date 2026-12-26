@@ -1,4 +1,4 @@
-"""A finished piece of writing for a writing request, with no model: letters, plans, verse, stories, lists, code (L-chat-3671).
+"""A finished piece of writing for a writing request, with no model: letters, plans, verse, stories, lists, code (L-chat-8402).
 
 The form is the one named first in the ask ("an email about a party" is an email). Anything that would act on the
 person's notebook, and anything there is no real way to write, is None so that another reader can take it.
@@ -222,10 +222,25 @@ def dinners(ask: Ask) -> str:
 # -- dispatch -----------------------------------------------------------------
 
 
+#: (what is being sold, how its listing opens, what a buyer asks about it)
+_GOODS = (
+    (r"\bcandles?\b", "Light it at the end of the day and let the room catch up with you. This {thing} is poured in small batches, so no two are quite alike.", "Scent:the notes, in the order you smell them|Burn time:hours|Wax and wick:soy, beeswax or rapeseed, and cotton or wood|Size:weight and jar|First burn:let the wax melt to the edge, about two hours, so it burns evenly after"),
+    (r"\b(?:soap|cream|balm|lotion|scrub|shampoo)\b", "Simple, gentle and made in small batches. This {thing} does its one job well and leaves nothing behind but clean, soft skin.", "Scent:or unscented|Ingredients:the full list|Good for:skin type|Size:weight|Keeps for:months once opened"),
+    (r"\b(?:necklace|earrings?|bracelet|ring|jewell?ery|brooch)\b", "Small enough for every day, made carefully enough to be noticed. Each {thing} is finished by hand.", "Metal:and any plating|Stone or beads:what they are|Size:length or ring size|Fastening:type|Arrives in:gift box or pouch"),
+    (r"\b(?:shirt|jumper|hoodie|dress|scarf|hat|socks|bag|tote|jacket|sweater)\b", "The one you'll reach for without thinking. This {thing} is soft from the first wear and made to last past the season.", "Fabric:what it is made of|Fit:true to size, loose or neat|Sizes:which you have|Colours:which you have|Care:how to wash it"),
+    (r"\b(?:cake|cookies?|biscuits?|brownies?|bread|jam|honey|chutney|chocolates?|sauce)\b", "Made by hand in small batches, with ingredients you'd find in your own kitchen. Good on the day it arrives, if it lasts that long.", "Flavour:what it tastes of|Ingredients:the full list|Allergens:say them plainly|Weight:and how many it feeds|Keeps for:days, and where to store it"),
+    (r"\b(?:print|painting|poster|card|illustration|artwork)\b", "Something worth looking at twice. This {thing} is made to give a plain wall, or a plain day, a lift.", "Size:and whether a frame is included|Paper or canvas:weight and finish|Made with:ink, paint or print method|Edition:open or numbered|Sent:flat or rolled"),
+    (r"\b(?:mug|bowl|vase|plate|pot|ceramic\w*|pottery)\b", "Thrown by hand, so the glaze settles a little differently each time. This {thing} is made to be used, not kept for best.", "Size:height and how much it holds|Clay and glaze:colour and finish|Dishwasher and microwave:safe or not|Made in:where|Sent:how it is wrapped"),
+)
+
+
 def product(ask: Ask) -> str:
     """A shop listing: what is known from the ask, and marked gaps for what only the seller knows."""
     what = ask.find(r"\b(?:description|listing|ad|advert)(?: (?:for|of|about))? (?:a |an |my |our |the )?(.+)") or "[product]"
     thing = proper(what)
+    if kind := next((k for k in _GOODS if ask.has(k[0])), None):
+        _, opening, facts = kind
+        return "\n\n".join((f"## {upper_first(thing)}", opening.format(thing=thing), "\n".join(f"- **{f.partition(':')[0]}:** [{f.partition(':')[2]}]" for f in facts.split("|")), "*Tell me the scent, the size or the price, whatever applies, and I'll put it in.*".replace("the scent, the size or the price, whatever applies", "what goes in the brackets")))
     return "\n\n".join((
         f"## {upper_first(thing)}",
         f"A {thing} made to be used every day, from [material] that [what it does well: lasts, wipes clean, ages nicely].",
@@ -254,6 +269,47 @@ def dating(ask: Ask) -> str:
         f"**Playful**\\\nTwo truths and a lie: [truth], [truth], [lie]. Also: {likes}. Guess which and I'll buy the coffee.",
         "**Short**\\\n[Your job, in plain words]. [One thing you love]. Better at [a skill] than [a small failing].",
         "*One real detail beats three adjectives: a place, a dish, a song. Give me yours and I'll write them in.*"))
+
+
+#: Titles by shape: each reads as one whatever the subject is.
+def titles(ask: Ask) -> str:
+    """Titles for a piece of writing, built from its subject; two subjects are set against each other."""
+    what = ask.find(r"\b(?:about|on|for)\b.*?\b(?:about|on) (.+)") or ask.find(r"\b(?:about|on) (.+)")
+    if not what:
+        return "Tell me what it is about and I'll suggest some: “a title for my essay about social media and teenagers”."
+    one, _, two = proper(what).partition(" and ")
+    if two:
+        made = [f"Growing up with {one}: what it does to {two}", f"{upper_first(one)} and {two}: who is shaping whom?", f"Beyond the headlines: {one} and {two}", f"{upper_first(two)} in the age of {one}", f"The two sides of {one} for {two}", f"What {one} gives {two}, and what it takes"]
+        made = made if re.search(r"(?i)teen|child|young|student|kid|people", two) else made[1:3] + [f"How {one} and {two} shape each other", f"{upper_first(one)} or {two}? Why it isn't a choice", f"Where {one} meets {two}"]
+    else:
+        made = [f"Rethinking {one}", f"{upper_first(one)}: what we know and what we miss", f"The case for looking again at {one}", f"Why {one} matters now", f"The two sides of {one}", f"{upper_first(one)}, up close"]
+    return _numbered("Titles", made, _count(ask, "titles?", 5 if ask.has(r"\btitles\b") else 3)) + "\n\n*Tell me the argument it makes and I'll build one around that.*"
+
+
+def post(ask: Ask) -> str:
+    """A post for a network of work or friends, from the news in the ask."""
+    news = ask.find(r"\b(?:saying|announcing|to say|telling (?:people|everyone))(?: that)? (.+)")
+    told = proper(re.sub(r"^i'?ve\b|^i\b", "I", news)) if news else ""
+    about = ask.find(r"\babout (.+)")
+    told = told or (about if re.search(r"\bnew (?:job|role|position)\b", about) else "")
+    about = proper(about)
+    if job := re.search(r"(?i)\bnew (?:job|role|position)(?: (?P<how>as .+?))?(?: (?P<where>(?:at|with|in) .+))?$", told):
+        where = " ".join(p for p in (job["how"], job["where"]) if p)
+        return "\n\n".join((f"Some happy news: I've started a new job{' ' + where if where else ''}.", "I'm looking forward to [what you'll be doing], and to learning from the people there.",
+                            "Thank you to everyone who helped me get here, especially [name].", "If you're nearby or in the same line of work, say hello.", "*Shorter works too: the first line on its own is a good post.*"))
+    lead = f"{upper_first(told)}." if told else f"I've been thinking about {about}." if about else "[Your news, in one line.]"
+    return "\n\n".join((lead, "[Why it matters to you, in a sentence or two, with one real detail.]", "[What you learned, or what comes next.]", "[A question for the people reading, so they have something to answer.]", "*Tell me the detail and I'll write it in.*"))
+
+
+def excuse(ask: Ask) -> str:
+    """A way out that harms nobody; the plain one first, since it is the one nobody checks."""
+    if ask.has(r"\b(?:late|lateness)\b"):
+        return _numbered("Reasons for being late", ["I'm sorry I'm late. I misjudged how long the journey would take, and I've set off earlier for tomorrow.", "I'm running about [how long] behind because of [the train, traffic]. I'll be there by [time].",
+                                                    "I overslept, and I'm sorry. I've caught up on [what you missed] and it won't be a habit."], 3) + "\n\nUse the one that is true. Say it once, say when you'll be there, and offer to make up the time."
+    out = ask.has(r"\bleave|\bget out|\bgo home")
+    made = ("I've got an early start, so I'm heading off. I've had a lovely time.", "I'm worn out, so I'm going to call it a night. Thank you for having me.", "I promised I'd be back by [time], so I need to run.", "I've got a headache coming on, so I'm going to slip away before it gets worse.") if out else (
+        "I can't make it this time, but thank you for asking me.", "I've already got something on that day, sorry.", "I've had a long week and need a quiet one. Next time?", "Money's tight this month, so I'll sit this one out.")
+    return _numbered("Ways to " + ("leave" if out else "say no"), list(made), 4) + "\n\nShort is best: say it once, thank them, and " + ("go. A long story is the part people question." if out else "stop there. A long story is the part people question.")
 
 
 def _poem_or_card(ask: Ask) -> str:
@@ -298,6 +354,9 @@ _FORMS = (
     (r"\bstory\b|\bbedtime tale\b|\btale about\b", composer_draft_verse.story),
     (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:baby|girl|boy|girls?'|boys?'|girls|boys|cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
     (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )listing\b", product),
+    (r"\btitles?\b(?=.*\b(?:essay|article|story|book|blog|post|paper|report|assignment|project|video|presentation|talk|poem)\b)", titles),
+    (r"\b(?:linkedin|facebook|instagram|social media|social) (?:post|update)\b|\bpost (?:for|on) (?:linkedin|facebook|instagram|social media)\b", post),
+    (r"\bexcuses?\b", excuse),
     (r"\bcaptions?\b", captions),
     (r"\btweets?\b", tweets),
     (r"\breview (?:for|of|about)\b|\breview$", review),

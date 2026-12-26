@@ -139,7 +139,8 @@ def test_a_search_that_cannot_run_names_the_service_and_the_setting(client, sess
         raise websearch.WebSearchError("Could not reach SearXNG at http://127.0.0.1:8888 (connection refused)")
 
     monkeypatch.setattr(websearch, "search_web", down)
-    out = _ask(client, "what causes spring tides", use_tools=True)
+    #: Something no built-in card answers: spring tides are explained by the app itself now.
+    out = _ask(client, "what causes red sprites above storms", use_tools=True)
     text = out["text"]
     assert "search" in text.lower() and "8888" in text
     assert "settings" in text.lower()

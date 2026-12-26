@@ -1,4 +1,4 @@
-"""The small things people ask of any assistant with no model (L-chat-3671): sums told as a story, lists, rhymes, sizes,
+"""The small things people ask of any assistant with no model (L-chat-8402): sums told as a story, lists, rhymes, sizes,
 the forms of a word, a line of code that will not run, and questions about the app itself."""
 
 import datetime

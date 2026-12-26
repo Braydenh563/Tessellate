@@ -1,4 +1,4 @@
-"""Sums told as a story: "a shirt costs 40 and is 25% off, what do I pay" (L-chat-3671). Each reads one kind of sentence,
+"""Sums told as a story: "a shirt costs 40 and is 25% off, what do I pay" (L-chat-8402). Each reads one kind of sentence,
 shows the one line of working, and is None when the words do not fit it exactly."""
 
 from __future__ import annotations
@@ -252,11 +252,85 @@ def _worked_by(low: str) -> str | None:
     return f"**{_say(hands * time / now)} {unit}s**. The job is {_say(hands)} × {_say(time)} = {_say(hands * time)} {found['who']}-{unit}s, and {_say(hands * time)} ÷ {_say(now)} = {_say(hands * time / now)}, if they all work at the same pace."
 
 
+# --- shares, parts and what came before ------------------------------------------------------
+
+_RATIO = re.compile(r"\b(?:ratio|proportions?)(?: of)? (\d+(?:\s?(?::|to)\s?\d+)+)|\b(\d+(?::\d+)+) ratio", re.I)
+_BEFORE = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent) (?P<what>tip|service|tax|vat|gst|sales tax|off|discount|increase|rise|raise)\b", re.I)
+_PART_OF = (
+    re.compile(rf"\bwhat (?:%|percent|percentage|per cent) (?:of|is) {_N} (?P<how>is|of) {_N}"),
+    re.compile(rf"\b{_N} (?:is|as) (?:what|a|an) (?:%|percent|percentage|per cent) of {_N}"),
+    re.compile(rf"\b{_N} (?:out of|of|/) {_N} (?:as|is|in) (?:a |an |what )?(?:%|percent|percentage|per cent)"),
+)
+_PAID = re.compile(rf"{_N} (?:\w+ )?(?:an|per|/|a) ?(?:hour|hr)\b.*?{_N}(?:[ -]?(?:hours?|hrs?))(?: (?:a|per|each|every) (?P<per>day|week))?|{_N}(?:[ -]?(?:hours?|hrs?))(?: (?:a|per|each|every) (?P<per2>day|week))?.*?\b(?:at|for|on) {_N} (?:\w+ )?(?:an|per|a) (?:hour|hr)\b", re.I)
+
+
+def _in_ratio(low: str) -> str | None:
+    """"split 250 in the ratio 2:2:1": a part for each number."""
+    found = _RATIO.search(low)
+    whole = re.search(_N, _RATIO.sub("", re.sub(r"\b(?:between|among) \d+", "", low))) if found else None
+    if not whole:
+        return None
+    parts = [int(n) for n in re.findall(r"\d+", found[1] or found[2])]
+    total = _num(whole[1])
+    if not sum(parts):
+        return None
+    one = total / sum(parts)
+    shares = [_money(low, p * one) for p in parts]
+    return f"**{', '.join(shares[:-1])} and {shares[-1]}**. {' + '.join(map(str, parts))} = {sum(parts)} parts, and {_say(total)} ÷ {sum(parts)} = {_say(one)} for one part."
+
+
+def _before(low: str) -> str | None:
+    """What it was before the tax, the tip or the sale: the sum is a division, never the percentage taken off again."""
+    found = _BEFORE.search(low)
+    asked = re.search(r"\b(?:before|without|excluding|ex|original(?:ly)?|pre[- ]?(?:tax|tip|vat|sale)|full price|first cost|was it)\b", low)
+    price = re.findall(_N, low[:found.start()] + " " + low[found.end():]) if found and asked else []
+    if len(price) != 1:
+        return None
+    rate, paid = _num(found[1]), _num(price[0])
+    down = found["what"] in ("off", "discount")
+    share = 1 - rate / 100 if down else 1 + rate / 100
+    if share <= 0:
+        return None
+    return f"**{_money(low, round(paid / share, 2))}**. {_say(paid)} is {_say(share * 100)}% of it, so {_say(paid)} ÷ {_say(share)} = {_say(round(paid / share, 2))}."
+
+
+def _part_of(low: str) -> str | None:
+    """"what percent of 60 is 45", "45 out of 60 as a percentage"."""
+    for at, pattern in enumerate(_PART_OF):
+        if found := pattern.search(low):
+            first, second = _num(found[1]), _num(found.groups()[-1])
+            part, whole = (second, first) if at == 0 and found["how"] == "is" else (first, second)
+            return f"**{_say(round(part / whole * 100, 2))}%**. {_say(part)} ÷ {_say(whole)} = {_say(round(part / whole, 4))}, times 100." if whole else None
+    return None
+
+
+def _paid(low: str) -> str | None:
+    """Pay by the hour, over the week, the month and the year."""
+    found = _PAID.search(low)
+    if not found or re.search(r"%|\btax\b", low):
+        return None
+    rate, hours = (_num(found[1]), _num(found[2])) if found[1] else (_num(found[6]), _num(found[4]))
+    per = found["per"] or found["per2"]
+    if not per:
+        return f"**{_money(low, rate * hours)}**. {_say(hours)} × {_say(rate)}."
+    week = rate * hours * (5 if per == "day" else 1)
+    year = _money(low, week * 52)
+    lead = f"**{year} a year**" if re.search(r"\b(?:year|yearly|annual\w*|salary)\b", low) else f"**{_money(low, week)} a week**, {year} a year"
+    return (f"{lead}, before tax. That is {_say(hours)} × {_say(rate)} = {_money(low, rate * hours)} a {per}{', 5 days a week' if per == 'day' else ''}, times 52 weeks, or about {_money(low, round(week * 52 / 12, 2))} a month. "
+            "Unpaid weeks off would come out of it.")
+
+
+#: These read their own shape whole, so they need no asking word beside them ("yearly pay?").
+_CERTAIN = (_in_ratio, _before, _part_of, _paid)
 _KINDS = (_saved, _worked_by, _tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:
     low = _figures(request.low)
-    if request.given or not re.search(r"\d", low) or not (_ASKS.search(low) or _TIPPED.search(low)) or re.search(r"\b(?:remind|notes?|save(?! \W?\d)|log)\b", low):
+    if not re.search(r"\d", low) or request.given and not re.search(r"\bratio\b", low):
+        return None
+    if (made := next((made for kind in _CERTAIN if (made := kind(low))), None)) and not re.search(r"\b(?:remind|notes?)\b", low):
+        return made
+    if request.given or not (_ASKS.search(low) or _TIPPED.search(low)) or re.search(r"\b(?:remind|notes?|save(?! \W?\d)|log)\b", low):
         return None
     return next((made for kind in _KINDS if (made := kind(low))), None)

@@ -1,4 +1,4 @@
-"""Poems, haiku, limericks, acrostics, songs, card rhymes and short stories with no model (L-chat-3671).
+"""Poems, haiku, limericks, acrostics, songs, card rhymes and short stories with no model (L-chat-8402).
 
 The lines in `data/general_draft.json` are written whole, so rhyme and metre are real; a subject with no theme of its
 own goes into frames that never need it to agree with a verb. The seed makes two chats differ.
@@ -104,7 +104,7 @@ def subject_of(ask: Ask) -> str:
     found = ask.find(rf"\b{_FORM_WORDS}\b.*?\b(?:about|on|of|for|with)\s+(.+)") or ask.find(rf"\b(?:about|on)\s+(.+?)(?= as a {_FORM_WORDS}|$)")
     if not found:
         found = ask.find(rf"\b(?:an?|the|some)\s+(?!short|little|quick|funny|silly|nice)([a-z]+)\s+{_FORM_WORDS}\b")
-    found = re.sub(r"\s+(?:in (?:\d+|two|three|four|five) (?:lines|verses|stanzas)|that rhymes)$", "", found, flags=re.I)
+    found = re.sub(r"\s+(?:in (?:\d+|two|three|four|five) (?:lines|verses|stanzas)|that rhymes)$|,? (?:she|he|they|who) (?:really )?(?:loves?|likes?|enjoys?|is into)\b.*$|(?<=\w) for (?:mother'?s'?|father'?s'?|valentine'?s?) day$", "", found, flags=re.I)
     person = re.match(r"(?i)(?:my|our) (?:best )?(?:friend|mate|boss|colleague|brother|sister|flatmate) ([A-Z][a-z'-]{1,20})$", found)
     return person[1] if person else clip(found)[:60]
 
@@ -128,7 +128,7 @@ def _verses(lines: list[str]) -> str:
     return "  \n".join(lines)
 
 
-def _title(ask: Ask, subject: str, theme: str) -> str:
+def _heading(ask: Ask, subject: str, theme: str) -> str:
     if subject:
         return "## " + upper_first(re.sub(r"^(?:my|our|a|an|the) ", "", subject, flags=re.I))
     if theme:
@@ -139,18 +139,48 @@ def _title(ask: Ask, subject: str, theme: str) -> str:
 # -- the forms ----------------------------------------------------------------
 
 
+def _loved(ask: Ask) -> str:
+    return ask.find(r"\b(?:she|he|they|who) (?:really )?(?:loves?|likes?|enjoys?|is into) ([\w' ,-]{3,60})")
+
+
+def _with_their_love(ask: Ask, theme: str, quads: list) -> list:
+    """The theme's verses, with a last one for what the person loves: "for my mum, she loves gardening"."""
+    loved = _loved(ask).split(",")[0].split(" and ")[0].strip()
+    if not loved or not theme:
+        return quads
+    return [*quads, [f"And here's to {loved}, and all it means to you,", "the hours you lose, the way it lights your face,", "I hope the day has room to fit it in,", "with nothing else to do and time and space."]]
+
+
+def _lines_wanted(ask: Ask) -> int:
+    lines = re.search(r"\b(\d+|two|four|six|eight|ten|twelve)[- ]lines?\b", ask.low)
+    return {"two": 2, "four": 4, "six": 6, "eight": 8, "ten": 10, "twelve": 12}.get(lines[1]) or int(lines[1]) if lines else 0
+
+
+def _theme_for(ask: Ask, subject: str) -> str:
+    if subject:
+        return "friendship" if _is_name(subject) else ""
+    return pick(("morning", "garden", "autumn", "home", "sea"), ask.seed, ask.low)
+
+
+def _quads(theme: str, subject: str) -> list[list[str]]:
+    return tables()["themes"][theme]["quads"] if theme else [[line.replace("{s}", subject) for line in q] for q in tables()["general_quads"]]
+
+
 def poem(ask: Ask) -> str:
     subject = subject_of(ask)
-    theme = theme_of(ask, subject) or ("friendship" if _is_name(subject) else "")
-    theme = theme or ("" if subject else pick(("morning", "garden", "autumn", "home", "sea"), ask.seed, ask.low))
-    if theme:
-        quads = tables()["themes"][theme]["quads"]
-    else:
-        quads = [[line.replace("{s}", subject) for line in q] for q in tables()["general_quads"]]
-    count = 2 if ask.has(r"\b(?:short|little|quick|tiny|two verses|2 verses)\b") else 3
+    theme = theme_of(ask, subject) or _theme_for(ask, subject)
+    quads = _quads(theme, subject)
+    wanted = _lines_wanted(ask)
+    quads = _with_their_love(ask, theme, quads)
+    count = min(len(quads), max(1, -(-wanted // 4))) if wanted else 2 if ask.has(r"\b(?:short|little|quick|tiny|two verses|2 verses)\b") else 3
     keep = sorted(shuffled(range(len(quads)), ask.seed, ask.low)[:count])
-    heading = _title(ask, subject if not theme or _is_name(subject) else "", theme)
-    body = "\n\n".join(_verses(quads[i][:]) for i in keep)
+    heading = _heading(ask, subject if not theme or _is_name(subject) else "", theme)
+    if len(quads) > 3 and quads[0] is not quads[-1] and theme and _loved(ask):
+        keep = sorted({*keep[:-1], len(quads) - 1})  # the verse about what they love is the point of the ask
+    verses = [quads[i][:] for i in keep]
+    if wanted and wanted % 4 == 2:
+        verses[-1] = verses[-1][:2]
+    body = "\n\n".join(map(_verses, verses))
     return f"{heading}\n\n{upper_first(body)}"
 
 

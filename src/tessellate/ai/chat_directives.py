@@ -610,6 +610,10 @@ def _undo_default(turn: Turn, r: _Read) -> bool:
     return True
 
 
+#: "make this less wordy: in order to be able to ...": work on the text that came with it, not how to answer from now on.
+_TEXT_GIVEN = lazy_compile(r"^\s*(?:(?:please|can you|could you|pls) )*(?:make|rewrite|reword|rephrase|put|turn|say|shorten|write) (?:this|it|that)\b[^:\n]{0,40}:\s*\S+(?:\s+\S+){2}|^\s*(?:say|tell me|talk) (?:something |anything )?(?:in|like) (?:a )?pirate(?: speak| talk| voice)?\W*$", re.I)
+
+
 def begin(question: str, history, session=None, *, private: bool = False, acts: bool = False, own_shorter: bool = False, learns: bool = False) -> Turn:  # noqa: ANN001
     """One message read against its conversation: the held list after it, the
     keys in force, and the app's own reply when it was a directive, a cancel,
@@ -621,7 +625,7 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
     last_q, last_a = _last(history)
     r = _Read(plain(question), str(question or ""), last_q, last_a, saved, session, private, acts, own_shorter)
     turn = Turn(held=held_from(history), asked=str(question or ""))
-    for step in (_undo_default, _choice, _uncut, _again, _cancel_all, _cancel_named, _remember, _hold):
+    for step in () if _TEXT_GIVEN.match(str(question or "")) else (_undo_default, _choice, _uncut, _again, _cancel_all, _cancel_named, _remember, _hold):
         if step(turn, r):
             break
     if learns:

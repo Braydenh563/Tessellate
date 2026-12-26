@@ -53,7 +53,8 @@ class Reading(NamedTuple):
     @property
     def told(self) -> bool:
         """Whether a word that is looked up changed: "wifi passwrod", not "waht is" or "helo"."""
-        words = (w for _, read in self.fixed for w in _WORD.findall(read.lower()))
+        #: "cant" read as "cannot" is the word typed, spelled out: nothing to say about it.
+        words = (w for typed, read in self.fixed if not (read.endswith("not") and read.startswith(typed[:-1])) for w in _WORD.findall(read.lower()))
         return question_noise.social_kind(self.line) is None and any(query.is_topic_word(w) and w not in meaning.FILLER for w in words)
 
 
@@ -77,7 +78,7 @@ def _context(session: Session, text: str, before: str = "") -> typo_context.Cont
     titles, beside = own_vocabulary.written(session)
     said = dict.fromkeys(_WORD.findall(text.lower()))
     own = dict.fromkeys(titles, _TITLE)
-    odd = [w for w in said if w not in titles and not variants.is_english(w)]
+    odd = [w for w in said if w not in titles and not variants.is_english(w) and w not in spelling.NAMED]
     near = search_manager.nearest_words(session, odd) if odd else {}
     own.update((w, _BODY) for w in near.values() if w not in own)
     kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)

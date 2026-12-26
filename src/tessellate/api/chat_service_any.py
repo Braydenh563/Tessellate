@@ -1,4 +1,4 @@
-"""The general answerer's turn: a request about anything, answered by the app itself with no model (L-chat-3671).
+"""The general answerer's turn: a request about anything, answered by the app itself with no model (L-chat-8402).
 
 `ai/composer_general.py` writes the answer. Here the notes come first: a note on the very subject asked is the better
 answer, so the turn is left to the notebook's own readers; one that only mentions it is offered after the answer.
@@ -9,42 +9,56 @@ from __future__ import annotations
 import re
 
 from tessellate.ai import app_howto, composer_general, parity_reads, personal, task_acts
-from tessellate.api import typed_line
+from tessellate.api import chat_extra, typed_line
 from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo
 
 typed_line.AS_TYPED[0] = composer_general.complete_as_typed
 #: Kinds a note could answer better; a sum, a rewrite or a letter is the same whatever the notes hold.
-_NOTES_COULD = frozenset({"teach", "advice", "article", "sides"})
+_NOTES_COULD = frozenset({"teach", "advice", "article", "sides", "near"})
 #: Kinds that hold whatever is attached or open: help in an emergency, a feeling, work on text that came with the ask.
 _WHATEVER = frozenset({"urgent", "reword", "feeling"})
-#: Kinds that wait for the app's other readers: only an opening of the encyclopedia, or a reply to very little.
-_LATER = frozenset({"article", "sides", "vague", "cannot"})
+#: Kinds that wait for the app's other readers: only an opening of the encyclopedia, a card near the words, or a reply to very little.
+_LATER = frozenset({"article", "near", "sides", "vague", "cannot"})
 
 
 def _own_notes(session, general: composer_general.General) -> tuple[bool, list]:  # noqa: ANN001
     """(whether the notes answer this better, the notes that only mention it)."""
+    if general.kind not in _NOTES_COULD:
+        return False, []
     held: list = []
     named: list[bool] = []
     sides = composer_general.subject_words(general)
-    for words in sides:
-        if len(words) > 5:
-            continue
-        rows = chat_pool_repo.containing_text(session, max(words, key=len), 30)
-        rows = [row for row in rows if set(words) <= set(composer_general.note_words(row.content or ""))]  # whole words: "tie" is not in "tiers"
+    for words in (side for side in sides if len(side) < 6):
+        rows = _holding(session, words)
         named.append(bool(rows))
         held += rows
         #: A pair is theirs when one note weighs both: a note called "Coffee" does not settle tea or coffee.
         both = {w for side in sides for w in side} if general.kind == "sides" else set(words)
         if any(_settles(row.content or "", words, both, general) for row in rows):
             return True, held[:2]
-    return general.loose and any(named), held[:2]
+    return general.loose and any(named) or _each_a_note(sides, held), held[:2]
+
+
+def _each_a_note(sides: list[list[str]], held: list) -> bool:
+    """ "The tide pass or the moor pass", each the name of a note; a side of one word ("tea") is too little to go on."""
+    names = [set(composer_general.note_words(_closing_name(row.content or ""))) for row in held]
+    return len(sides) > 1 and all(len(side) > 1 and any(set(side) <= name for name in names) for side in sides)
+
+
+def _holding(session, words: list[str]) -> list:  # noqa: ANN001
+    """Notes with every one of the words, whole: "tie" is not in "tiers"."""
+    rows = chat_pool_repo.containing_text(session, max(words, key=len), 30)
+    return [row for row in rows if set(words) <= set(composer_general.note_words(row.content or ""))]
 
 
 def _settles(text: str, words: list[str], both: set[str], general: composer_general.General) -> bool:
     if not both <= set(composer_general.note_words(text)):
         return False
-    return set(words) <= set(composer_general.note_words(_closing_name(text))) or _tells(text, words, general)
+    name = composer_general.note_words(_closing_name(text))
+    if general.kind == "advice" and len(words) == 1:  # "Pancakes" is how they make them; "Rice and beans to buy on Friday" is not
+        return words[0] in name and len(name) < 3
+    return set(words) <= set(name) or _tells(text, words, general)
 
 
 def _tells(text: str, words: list[str], general: composer_general.General) -> bool:
@@ -119,24 +133,48 @@ def _to_make(general: composer_general.General, question: str) -> bool:
     return general.kind == "reword" and task_acts.read_checklist_note(question) is not None
 
 
+#: "what temperature", "how much flour" after an answer: a detail of what was just said, not a lesson on temperature.
+_BARE_SLOT = re.compile(r"^(?:and |so )?(?:what|which|how much|how many|how long|how hot) ?(?!is|are|does|do|was|were|about)\w*(?: \w+)?\W*$", re.I)
+_NOTHING = composer_general.General(composer_general.WEB, "unknown")  # the web, when it is on, looks it up instead
+
+
+def _only_mentioned(session, question: str, seed: str) -> list[dict] | None:  # noqa: ANN001
+    """A general question with no answer here, when no note holds most of what it names: said plainly, with a press that
+    searches the notes, in place of a note that only shares a word ("chicken")."""
+    words = composer_general.looked_for(question)
+    if len(words) < 2:
+        return None
+    held = [set(composer_general.note_words(row.content or "")) for word in set(words) for row in chat_pool_repo.containing_text(session, word, 40)]
+    chief = max(words, key=len)  # the word that says most: a note with only "first" and "time" is not on moving out for the first time
+    if any(chief in note and sum(w in note for w in set(words)) * 2 > len(set(words)) for note in held):
+        return None
+    asks = [f"What do my notes say about {chief}"] if held else []
+    return _said(composer_general.unknown(question, seed), asks)
+
+
 def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
     """The turn's events, or None when it is the notebook's. `at_once`: only what comes before the app's other readers."""
-    if (app := _about_the_app(req, at_once)) is not None:
+    if (app := _about_the_app(req, at_once)) is not None or req.history and _BARE_SLOT.match(req.body.question or ""):
         return app
     question, held = _with_its_day(req.session, req.body.question or req.question or "", now.date())
-    general = composer_general.answer(question, now.date(), seed)
-    if general is None or at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question):
+    if (general := composer_general.answer(question, now.date(), seed)) is None:
+        return None if at_once or _elsewhere(req, _NOTHING, follow, web) else _only_mentioned(req.session, question, seed)
+    if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question):
         return None
-    text = general.text + held
-    if general.kind in _NOTES_COULD:
-        about, mentioned = _own_notes(req.session, general)
-        if about or general.kind == "advice" and _own_choice(req.session, question):
-            return None
-        text += _mentions(mentioned)
-    said: list[dict] = [{"type": "answer", "delta": text, "read_by": STEP}]
-    if general.asks:
-        said.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": general.asks}})
-    return said
+    return _unless_theirs(req, general, question, held)
+
+
+def _unless_theirs(req, general: composer_general.General, question: str, held: str) -> list[dict] | None:  # noqa: ANN001
+    """The general answer, or None when a note of theirs answers it better."""
+    about, mentioned = _own_notes(req.session, general)
+    if about or general.kind == "advice" and _own_choice(req.session, question):
+        return None
+    asks = general.kind == "feeling" and chat_extra.felt_about(req.session, question) or general.asks
+    return _said(general.text + held + _mentions(mentioned), asks)
+
+
+def _said(text: str, asks) -> list[dict]:  # noqa: ANN001
+    return [{"type": "answer", "delta": text, "read_by": STEP}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
 
 
 def with_act(question: str, now) -> tuple[str, str]:  # noqa: ANN001
