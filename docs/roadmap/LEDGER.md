@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 4 | 0 | 0 | 3 | 4 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
-| ui-modernisation | 0 | 17 | 4 | 0 | 23 | 21 |
+| ui-modernisation | 0 | 15 | 4 | 0 | 23 | 19 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 13 | 8 | 0 | 20 | 21 |
 | general | 0 | 66 | 5 | 0 | 21 | 71 |
-| all | 0 | 159 | 20 | 1 | 108 | 179 |
+| all | 0 | 157 | 20 | 1 | 108 | 177 |
 
 ## Dispatch
 
@@ -134,8 +134,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6800** `ui-modernisation` partly, M: Settings sections take 170 to 300 ms to come on a first visit. From w-tabmotion-1226. Evidence: scratchpad/ui-sweeps/tabmotion.js GROUPS=settings, 1920: 168 to 303 ms from press to section at 1x on a first visit (nothing moves; the one before stays up), Appearance one task of 205 ms at 4x with 115 of script in the press (settings.js) Partly 2026-12-26 (w-speedthree-1226): the pointer on a row builds the section and asks for its lists (`sectionAhead`); eight sections that write only to themselves come in 98 to 203 ms from 220 to 513 (1x, 2,000 notes, busy machine). Left: Profile, General, Personas, Account and Search index (about 240 to 320) wait for `renderPrefs`, which writes to every open field, so a passing pointer must not run it; next: read `/preferences` ahead without the writes. Then (same day): the gear under the pointer builds the window and brings its files: longest task 193 to 73 ms, total 1,335 to 630 at 4x; with its first section made ready too, 40 to 33 and 424 to 227 at 1x.
 - [ ] **L-ui-modernisation-9200** `ui-modernisation` open, S: A note that is only an embed is titled by its raw mark, ![[x]], in lists: name it by what it embeds. From worker skymap, 2026-12-26. Evidence: seen in the finder and rail
 - [ ] **L-ui-modernisation-9201** `ui-modernisation` open, S: Constellation: on a past day the categories lose their counts, and nothing says why; counts.upTo has them once the times are in. From blind test of L-ui-modernisation-8505, 2026-12-26. Evidence: dash-art-view.js artThere, artLabels
-- [ ] **L-ui-modernisation-8504** `ui-modernisation` open, S: The constellation's note panel shows everything a note holds: sketches, pictures, files, recordings, embeds; never "Only a title so far" over one. From owner 2026-12-26. Evidence: INBOX 1999, 15:50Z
-- [ ] **L-ui-modernisation-8505** `ui-modernisation` open, M: The Notebook constellation is easy to use: the picked note stays centred in the free space, no tooltip over the picked note, moving and zooming obvious, one bar. From owner 2026-12-26. Evidence: INBOX 1999, 15:50Z
 - [ ] **L-ui-modernisation-8506** `ui-modernisation` open, L: One rail and one line instead of three bars, and hold Alt to see every key. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A shell, keys; w-design-blend
 - [ ] **L-ui-modernisation-8507** `ui-modernisation` open, L: Today on the Dashboard: one sentence, one box, one floor of tiles. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A today; w-design-blend
 
