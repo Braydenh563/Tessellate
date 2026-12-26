@@ -12,4 +12,4 @@ claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
 claude/w-ownerspots-1226 8550
 claude/w-onebox-1226 7910
-claude/w-layers-1226 7875
+claude/w-layers-1226 7860
