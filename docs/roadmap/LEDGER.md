@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 43 | 2 | 1 | 15 | 45 |
+| chat | 0 | 42 | 2 | 1 | 15 | 44 |
 | whiteboard | 0 | 3 | 0 | 0 | 2 | 3 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 102 | 1 | 0 | 18 | 103 |
-| all | 0 | 247 | 4 | 1 | 67 | 251 |
+| all | 0 | 246 | 4 | 1 | 67 | 250 |
 
 ## Dispatch
 
@@ -79,7 +79,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
 - [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
-- [ ] **L-chat-3674** `chat` open, S: A linked note filed in the topic's own category is not called a stray. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 404fe7e46 not here; composer_links.strays() takes no category: probe first
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first. Owner, 2026-12-26: "do whatever you think is best. Ill leave it to your judgement": no longer waits for them: hub A finds the cause of the 15 ms style pass, splits the board's open, and measures the 300-item board.
