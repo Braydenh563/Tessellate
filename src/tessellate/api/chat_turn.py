@@ -682,13 +682,18 @@ def _linked_records(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[s
         yield _event({**_meta_event(req, prepared, t), "raw_results": [lean_row(r.model_dump(mode="json")) for r in rows]})
 
 
+def _noted(prepared: dict, t: _Turn) -> frozenset | set:
+    """The numbers this turn's notes went out under; the app's own words cite none."""
+    return frozenset() if t.composing else chat_general.noted(prepared, t)
+
+
 def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iterator[str]:  # noqa: ANN001
     live_grounder = _live_grounder(req, prepared, t)
     #: The fence markers a small model echoes back are taken out of the answer
     #: before anything reads or saves it (`fence.AnswerScrubber`).
     scrubber = fence.AnswerScrubber()
     #: The brief's `[Sn]` sentence ids the model wrote back (L-chat-59).
-    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, frozenset() if t.composing else chat_general.noted(prepared, t))
+    marks = prepared["mark_scrubber"] = cite_marks.MarkScrubber(prepared.get("marks") or {}, _noted(prepared, t))
     #: A composed turn ends with Next chips (INBOX 1729 a).
     closing = composer_talk.Closing(req.session, req.body.question or "", user_now(deps.get_config()).date(), t.composing or t.composed or prepared["stats"] is not None, req.history, own=lambda: chat_recent.own_asks(req.session))
     try:
@@ -705,8 +710,8 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
             else:
                 yield from _flush_held(marks, scrubber, t)
             live_rows = _fold_event(t, kind, payload, live_grounder)
-            if kind == "tool" and not t.composing:
-                marks.noted = chat_general.noted(prepared, t)
+            if kind == "tool":
+                marks.noted = _noted(prepared, t)
             yield _event(payload)
             if live_rows:
                 yield _event({"type": "grounding_live", "sentences": list(live_grounder.rows)})

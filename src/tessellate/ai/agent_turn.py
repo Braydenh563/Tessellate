@@ -675,7 +675,7 @@ def _prepare_turn(
         composition_tokens=composition_tokens,
         granted=granted,
         ceiling=ceiling,
-        held=allowed_tools is None and not clipped and tier.narrow_toolbox and _in_the_prompt(question, notes),
+        held=_answers_first(question, notes, allowed_tools, clipped, tier),
     )
 
 
@@ -927,6 +927,11 @@ def _in_the_prompt(question: str, notes: list[dict]) -> bool:
     whole = [n for n in notes if n.get("sent") == len(str(n.get("content") or "")) and not n.get("briefed")]
     asked = general_ask.subject_stems(text)
     return bool(asked) and recognise.without_windows(text) == text and asked <= set().union(*(relevance.words_of(n) for n in whole))
+
+
+def _answers_first(question: str, notes: list[dict], allowed_tools: list[str] | None, clipped, tier) -> bool:  # noqa: ANN001
+    """A small model's own turn, sent whole, whose prompt holds what is asked."""
+    return allowed_tools is None and not clipped and tier.narrow_toolbox and _in_the_prompt(question, notes)
 
 
 #: The writes that change the category tree rather than a note.

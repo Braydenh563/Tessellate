@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -365,7 +366,7 @@ def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
         return False
     if _PAID_HOW.match(raw, end):
         return True
-    heading = raw.lstrip().split("\n", 1)[0] if raw.lstrip().startswith("#") else ""
+    heading = first_line.of(raw) if raw.lstrip().startswith("#") else ""
     return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading} {beside}")))
 
 

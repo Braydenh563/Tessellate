@@ -19,14 +19,23 @@ _PLANNED = re.compile(r"\b(?:budget\w*|costs?|pric\w+)\b", re.I)
 _DONE = re.compile(r"\b(?:spent|paid|bought)\b", re.I)
 
 
+def _wants_a_total(question: str, content: str) -> bool:
+    return bool(_ASKED.search(question)) and not _NOT_A_LIST.search(content) and not (_PLANNED.search(content) and _DONE.search(content))
+
+
+def _amounts(question: str, content: str) -> list[tuple[float, str]]:
+    """(amount, unit) of each sum in the note, the unit as the note says it: "pounds" or "£"."""
+    worded = recognise_units.worded_money(content, question)
+    if worded:
+        return [(value, content[start:end].split()[-1].lower()) for _sign, value, start, end in worded]
+    return [(value, unit) for dimension, value, unit, *_ in recognise.measures(content) if dimension == "money"]
+
+
 def hint(question: str, content: str) -> str:
     """" (its amounts add up to 200 pounds)", or "" when no total is asked for or the note is no plain list of amounts."""
-    if not _ASKED.search(question or "") or _NOT_A_LIST.search(content or "") or (_PLANNED.search(content) and _DONE.search(content)):
+    if not _wants_a_total(question or "", content or ""):
         return ""
-    worded = recognise_units.worded_money(content, question)
-    #: Said as the note says it, "pounds" or "£".
-    found = [(value, content[start:end].split()[-1].lower()) for _sign, value, start, end in worded] or [
-        (value, unit) for dimension, value, unit, *_ in recognise.measures(content) if dimension == "money"]
+    found = _amounts(question, content)
     if len(found) < 2 or len({unit for _value, unit in found}) != 1:
         return ""
     unit, total = found[0][1], sum(value for value, _unit in found)

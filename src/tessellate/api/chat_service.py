@@ -478,6 +478,16 @@ def _unsaid_greeting(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[
         yield _event({"type": "answer", "delta": t.answer_text})
 
 
+def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list) -> bool:
+    """Whether the turn ends with its Evidence line: never under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)."""
+    if not t.answer_text:
+        return False
+    #: A model handed the app's own line on one thing Atlas can do says so there (decision 75).
+    if not t.conversational or grounding or (t.will_answer and _asks_capability(req, prepared)):
+        return True
+    return prepared["intent"] not in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) and not chat_extra.only_chat(req.question)
+
+
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
     yield from _trim_answer(t, prepared)
@@ -495,9 +505,7 @@ def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]
     if tail := why.web_failed_tail(t.web_failed, t.answer_text):
         t.answer_text += tail
         yield _event({"type": "answer", "delta": tail})
-    #: A model handed the app's own line on one thing Atlas can do says so there (decision 75).
-    told = t.will_answer and _asks_capability(req, prepared)
-    if t.answer_text and not (t.conversational and not grounding and not told and (prepared["intent"] in (intent.SMALLTALK, intent.ABOUT_APP, intent.GENERAL) or chat_extra.only_chat(req.question))):  # no Evidence chip under "hii" or "yeah" (owner 2026-12-13, 12-24), nor with nothing to show (1997)
+    if _has_evidence(req, prepared, t, grounding):
         t.marks["done"] = time.perf_counter() - t.started
         yield _event({"type": "why", "lines": _why(req, prepared, grounding, t.composing, t.will_answer, t.tools_only, t.ollama_running, t.shape, t.marks, t.answer_text, t.web_failed)})
     yield _event({"type": "done"})
