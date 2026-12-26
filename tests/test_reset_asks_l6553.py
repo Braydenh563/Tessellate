@@ -61,7 +61,7 @@ def test_every_graph_default_is_in_one_section_of_the_question():
     src = (JS / "graph.js").read_text(encoding="utf-8")
     defaults = src[src.index("const GRAPH_DEFAULTS = {") : src.index("\n};\n", src.index("const GRAPH_DEFAULTS = {"))]
     keys = re.findall(r'^  "?([A-Za-z][\w-]*)"?:', defaults, re.M)
-    table = src[src.index("const GRAPH_RESET_SECTIONS = [") : src.index("\n];\n", src.index("const GRAPH_RESET_SECTIONS = ["))]
+    table = src[src.index("graphResetToDefaults.sections = [") : src.index("\n];\n", src.index("graphResetToDefaults.sections = ["))]
     asked = [key for row in re.findall(r'\["[^"]+", \[(.*?)\]\]', table, re.S) for key in re.findall(r'"([A-Za-z][\w-]*)"', row)]
     assert len(keys) > 40
     assert sorted(asked) == sorted(keys)

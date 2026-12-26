@@ -1218,7 +1218,7 @@ function graphApplySettings(settings) {
 }
 
 //: The panel's own sections and what each holds; a reset lists the ones that are changed.
-const GRAPH_RESET_SECTIONS = [
+graphResetToDefaults.sections = [
   ["View", ["layout", "graph-tess-look", "graph-orbits", "graph-shape", "graph-lines", "graph-colour", "graph-size", "graph-similarity-min"]],
   ["Focus", ["graph-focus-depth", "graph-focus-in", "graph-focus-out", "graph-focus-neighbours"]],
   ["Show", [
@@ -1240,11 +1240,11 @@ async function graphResetToDefaults() {
   const before = graphCaptureSettings();
   const pins = graphPinnedRows();
   const changed = (key) => JSON.stringify(before[key]) !== JSON.stringify(GRAPH_DEFAULTS[key]);
-  const items = GRAPH_RESET_SECTIONS.filter(([, keys]) => keys.some(changed)).map(([label]) => ({ key: label, label }));
+  const items = graphResetToDefaults.sections.filter(([, keys]) => keys.some(changed)).map(([label]) => ({ key: label, label }));
   if (pins.length) items.push({ key: "pins", label: `Pinned notes (${pins.length})`, detail: "Let go, so the layout places them" });
   const picked = await askReset("Reset the map", items, { same: "The map is already on its default settings." });
   if (!picked) return;
-  const keys = GRAPH_RESET_SECTIONS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own.filter(changed));
+  const keys = graphResetToDefaults.sections.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own.filter(changed));
   const pick = (from) => Object.fromEntries(keys.map((key) => [key, from[key]]));
   const unpin = picked.includes("pins");
   let released = [];

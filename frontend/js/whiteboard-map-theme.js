@@ -450,7 +450,7 @@ function wbMapLevels(index) {
 }
 
 //: The four fields a line has, and `branch_line`'s words as those fields.
-const WB_MAP_LINE_WORDS = Object.freeze({
+wbMapLineWords.names = Object.freeze({
   edge_line: ["tapered", "even", "dotted", "dashed", "double", "hand"],
   edge_style: ["curve", "elbow", "straight"],
   edge_width: ["thin", "normal", "thick"],
@@ -460,7 +460,7 @@ const WB_MAP_LINE_WORDS = Object.freeze({
 function wbMapLineWords(said) {
   const out = {};
   for (const word of String(said || "").split(" ")) {
-    for (const field in WB_MAP_LINE_WORDS) if (WB_MAP_LINE_WORDS[field].includes(word)) out[field] = word;
+    for (const field in wbMapLineWords.names) if (wbMapLineWords.names[field].includes(word)) out[field] = word;
   }
   return out;
 }

@@ -1935,9 +1935,9 @@ TAIL_TOPICS.extend(
                 "- They show as chips before Enter. Press one to leave it as words. With no day or time it asks.\n"
                 "- More options has a priority, a repeat (once, daily, weekly or monthly) and Quick set.\n"
                 "- Quick set: in 30 min, in 1 hour, in 3 hours, tonight 7pm, tomorrow at your usual time or 2pm, this weekend, next week.\n"
-                "- More options also adds details, place, people and importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
-                "- Events show as a span on the Timeline, and the people link to their pages. Chat adds one too.\n"
-                "- In a wide window, the month under the form marks days with a reminder. Press a day to see or add, or Plan the day to fit tasks into it.\n"
+                "- More options also has details, place, people, importance. Make it an event adds an end, and may be past. Editing one keeps its length when the start moves.\n"
+                "- Events are spans on the Timeline; people link to their pages. Chat adds one too.\n"
+                "- In a wide window, the month under the form marks days with a reminder. Press a day to add, or Plan the day to fit tasks in.\n"
                 "- With five or fewer open, the last five done are listed under them.\n"
                 "## Work the list\n- Search narrows the list by words, details, place or people.\n"
                 "- A due reminder snoozes one hour or to tomorrow. Its menu adds your snooze length and Duplicate.\n"
@@ -1949,7 +1949,7 @@ TAIL_TOPICS.extend(
                 "## Calendars\n- A reminder's menu has Add to calendar (.ics).\n"
                 "- Calendar app: Settings, Account & security, Other devices, Calendar link. Its device must trust the app's certificate. Private notes' reminders are left out.\n"
                 "- New link, Turn off, a new password or Lock everywhere ends the old address.\n"
-                "- Calendar shows only reminders; drag one to another day.\n"
+                "- Calendar shows reminders; drag one to another day.\n"
                 "- Press t then r to jump here from anywhere."
             ),
             "badge": {"label": "Reminders", "tab": "reminders"},

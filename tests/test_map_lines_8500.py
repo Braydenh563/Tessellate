@@ -58,7 +58,7 @@ const old = all(map({}, { 3: { edge_dashed: true } }));
 const rows = map({}, { 2: { edge_line: "hand" } });
 const draw = () => wbMapRibbonD.drawn(rows[0], rows[1], "tree-both", "M60 18 C180 18 180 108 300 108");
 const steady = draw() === draw();
-__out({ taper, down, nearest, own, old, steady, wobble: draw().length > 60, words: WB_MAP_LINE_WORDS });
+__out({ taper, down, nearest, own, old, steady, wobble: draw().length > 60, words: wbMapLineWords.names });
 """
 
 
