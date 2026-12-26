@@ -24,13 +24,14 @@ import json
 import logging
 from collections.abc import Iterable
 
-from sqlalchemy import and_, delete, event, false, func, or_, select, update
+from sqlalchemy import and_, delete, false, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MERGE_ACTION, merge_entities
 from tessellate.core import database
 from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention, Entry, like_escape
 from tessellate.core.database_models_more import AuditLog
+from tessellate.core.session_events import on_session
 from tessellate.entry import contact_people, name_sources, names_let_go, said_names
 from tessellate.entry import people_names as said
 from tessellate.entry.name_matching import let_go_of_matches, match_all
@@ -825,7 +826,7 @@ def match_soon(session: Session, entity: Entity) -> None:
     session.info.setdefault(_TO_MATCH, set()).add(entity.id)
 
 
-@event.listens_for(Session, "after_commit")
+@on_session("after_commit")
 def _match_after_commit(session: Session) -> None:
     """The background match starts only once the name is kept, whoever's commit keeps it."""
     ids = session.info.pop(_TO_MATCH, None)
@@ -839,6 +840,6 @@ def _match_after_commit(session: Session) -> None:
         logger.warning("the notes were not matched to a name", exc_info=True)
 
 
-@event.listens_for(Session, "after_rollback")
+@on_session("after_rollback")
 def _forget_match(session: Session) -> None:
     session.info.pop(_TO_MATCH, None)
