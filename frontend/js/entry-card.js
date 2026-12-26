@@ -1113,6 +1113,9 @@
     li.appendChild(meta);
     noteMetaFit.observe(meta);
 
+    //: What a later note changed here, or this one in an earlier (moved-lines.js), under the words it is about.
+    movedLines.card(meta, entry, options);
+
     searchLines(li, entry, options, meta);
     //: **A row is handed back for the next query** (L-general-509): what a query draws in it is drawn again.
     li.repaint = () => {
