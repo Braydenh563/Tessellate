@@ -363,9 +363,9 @@ def _record_run(
         if stopped_at is None
         else f"stopped at step {stopped_at + 1}"
     )
-    detail = f"{outcome} · {len(changes)} change(s)"
+    detail = f"{outcome} · {len(changes)} change{'' if len(changes) == 1 else 's'}"
     if steps:
-        detail = f"{outcome} · {steps} step(s) · {len(changes)} change(s)"
+        detail = f"{outcome} · {steps} step{'' if steps == 1 else 's'} · {len(changes)} change{'' if len(changes) == 1 else 's'}"
     try:
         log_action(
             session,
@@ -1002,7 +1002,7 @@ def _observe_turn(run: _RunState, source) -> Iterator[dict]:  # noqa: ANN001
 
 _CLAIMED_REASON = "The model said it did this but ran no tool, so nothing changed."
 _OFFLINE_REASON = "The AI model (Ollama, or your model server) could not be reached: check Settings, Models and try again."
-_RAN_OUT_REASON = "ran out of rounds before finishing, Resume continues from here, or split this step into two smaller ones"
+_RAN_OUT_REASON = "ran out of rounds before finishing. Resume continues from here, or you can split this step into two smaller ones"
 #: **Say what to do about it, not only what happened.** Reported: *"skills are
 #: too hard for small ais and things go wrong often."* One empty turn from a
 #: small model is the most common way a run stops, and it usually passes on the

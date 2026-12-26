@@ -1130,7 +1130,7 @@ def _check_can_answer(name: str) -> None:
     if _name_matches(name, [m for m in models if m["uses"] == ["embeddings"]]):
         raise HTTPException(
             status_code=400,
-            detail=f"'{name}' only makes search numbers, so it cannot answer. Choose it as the search model instead.",
+            detail=f"“{name}” only makes search numbers, so it cannot answer. Choose it as the search model instead.",
         )
 
 
@@ -1333,7 +1333,7 @@ def cancel_job(kind: str, name: str = "") -> dict:
     elif kind == "pull":
         stopped = jobs.cancel_pull(name)
     else:
-        raise HTTPException(status_code=400, detail=f"'{kind}' is not a job that can be cancelled.")
+        raise HTTPException(status_code=400, detail=f"“{kind}” is not a job that can be cancelled.")
     if not stopped:
         raise HTTPException(status_code=404, detail="That job is not running.")
     return {"cancelling": True, "kind": kind, "name": name}
@@ -1351,12 +1351,12 @@ def set_embedding_backend(
     old model until it is complete, rather than falling back to keywords
     for the length of a re-index. The settings change at the swap."""
     if body.backend == "ollama" and not body.model:
-        raise HTTPException(status_code=400, detail="Pick an Ollama embedding model.")
+        raise HTTPException(status_code=400, detail="Pick an Ollama search model.")
     from tessellate.core import embedmodels, embedswitch
 
     current = jobs.reindex_status()
     if (current is not None and current["status"] == "running") or embedswitch.status()["running"]:
-        raise HTTPException(status_code=409, detail="A re-index is already running.")
+        raise HTTPException(status_code=409, detail="Your notes are already being made ready for search. Wait for that to finish.")
     manager = deps.get_model_manager()
     if body.backend == "ollama":
         model = str(body.model)
@@ -1414,7 +1414,7 @@ def rebuild_search_index() -> dict:  # noqa: D401  # see the long docstring belo
     """
     current = jobs.reindex_status()
     if current is not None and current["status"] == "running":
-        raise HTTPException(status_code=409, detail="A re-index is already running.")
+        raise HTTPException(status_code=409, detail="Your notes are already being made ready for search. Wait for that to finish.")
     embeddings = deps.get_embeddings()
     # Same reset as the backend switch: a cached failure from an earlier run
     # would otherwise make a deliberate rebuild sit behind the retry cooldown
@@ -1448,7 +1448,7 @@ def delete_model(body: PullBody, session: Session = Depends(get_session)) -> dic
     if body.name in in_use or base in {m.split(":")[0] for m in in_use}:
         raise HTTPException(
             status_code=409,
-            detail=f"'{body.name}' is in use: switch to another model first, then remove it.",
+            detail=f"“{body.name}” is in use: switch to another model first, then remove it.",
         )
     try:
         ollama.delete(body.name)

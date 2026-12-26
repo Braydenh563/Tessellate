@@ -137,7 +137,7 @@ def rotate_vault_key(
     if old_key is None:
         raise HTTPException(
             status_code=409,
-            detail="Unlock the app before rotating the encryption key.",
+            detail="Unlock the app before changing the encryption key.",
         )
 
     # "all": every note in every workspace, deleted or not, a note this
@@ -184,7 +184,7 @@ def rotate_vault_key(
 
     _base.log_action(
         session, "edited", "vault",
-        detail=f"encryption key rotated ({len(rewritten)} note(s) re-encrypted)",
+        detail=f"encryption key rotated ({len(rewritten)} note{'' if len(rewritten) == 1 else 's'} re-encrypted)",
     )
     # L-general-850: the sealed files follow after the commit, from a marker
     # written first, so a rotation cut off anywhere is finished, never lost.

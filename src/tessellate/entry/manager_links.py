@@ -391,7 +391,7 @@ def backfill_link_reasons(session: Session) -> dict:
             link.reason_confidence = confidence
             updated += 1
     if updated:
-        log_action(session, "backfilled", "entry", detail=f"reasons for {updated} link(s)")
+        log_action(session, "backfilled", "entry", detail=f"reasons for {updated} link{'' if updated == 1 else 's'}")
         session.commit()
     return {"checked": len(reasonless), "updated": updated}
 

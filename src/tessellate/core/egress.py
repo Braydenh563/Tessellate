@@ -83,8 +83,8 @@ FEATURES = {
     "tessellate.search.searxng_docker": "SearXNG",
     "tessellate.api.routes_update": "Update check",
     "tessellate.core.extra_downloads": "Optional downloads",
-    "tessellate.core.embedmodels": "Embedding model download",
-    "tessellate.ai.embeddings": "Embedding model",
+    "tessellate.core.embedmodels": "Search model download",
+    "tessellate.ai.embeddings": "Search model",
     #: Not a reach out: a device on this network opening the app (INBOX 894).
     "tessellate.core.lanserve": "Other devices",
 }

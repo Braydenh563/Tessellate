@@ -44,7 +44,7 @@ class Event {}
 const box = { value: "very very a very very b", dispatchEvent() {} };
 let steps = 0;
 const docSurface = () => box, docUndoBreak = () => (steps += 1);
-const toast = () => {}, voiceLine = () => "", markDocDirty = () => {}, renderDocProse = () => {};
+const toast = () => {}, voiceLine = () => "", chordLabel = (keys) => keys, markDocDirty = () => {}, renderDocProse = () => {};
 """
     apply = _function(_js("documents-prose-check.js"), "docProseApply")
     finds = [{"start": s, "end": s + 9, "text": "very very", "replacement": "very"} for s in (0, 12)]

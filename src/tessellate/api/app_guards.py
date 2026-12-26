@@ -129,7 +129,7 @@ def _register_client_error_handlers(app: FastAPI) -> None:
         error_logger.info("text with a character that can not be stored: %s", exc)
         return JSONResponse(
             status_code=422,
-            content={"detail": "That text has a character in it that can not be stored. Take it out and try again.",
+            content={"detail": "That text has a character in it that cannot be stored. Take it out and try again.",
                      "code": "invalid", "hint": None, "fields": []},
         )
 
@@ -288,7 +288,7 @@ def _register_server_error_handlers(app: FastAPI) -> None:
             status_code=500,
             content={
                 "detail": (
-                    "Something went wrong inside Tessellate. Try again, and if it "
+                    "Tessellate hit an error of its own. Try again, and if it "
                     "keeps happening, check Settings, Logs."
                 ),
                 "code": "internal",
@@ -371,7 +371,7 @@ def out_of_space_body(wanted: int | None = None) -> dict:
         "hint": (
             f"{where}{room}{need or ' Free some space and try again.'}"
             " Nothing already in your notebook has been lost, and you can still"
-            " read and export it. Emptying the trash, or deleting old backups"
+            " read and export it. Emptying the bin, or deleting old backups"
             " and exports in Settings, is usually the quickest space to find."
         ).strip(),
         #: The numbers as numbers too, so the Settings panel and any future

@@ -49,7 +49,7 @@ router = APIRouter(prefix="/categories", tags=["categories"])
 def _no_nul(value: str) -> str:
     """A category name with a NUL can not be stored cleanly (L-general-1120)."""
     if "\x00" in value:
-        raise Said("That name has a null character in it, which can not be stored. Take it out and try again.")
+        raise Said("That name has a hidden character in it, which cannot be stored. Take it out and try again.")
     return value
 
 

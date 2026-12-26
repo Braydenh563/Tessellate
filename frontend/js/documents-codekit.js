@@ -653,8 +653,8 @@
     await docKitFetch(true);
     docSnippetsRender();
     offerUndo(
-      `Save ${noun} "${name}"`,
-      `Saved "${name}" to your ${noun}s.`,
+      `Save ${noun} “${name}”`,
+      `Saved “${name}” to your ${noun}s.`,
       () => docKitBin(made.id, true),
       () => docKitBin(made.id, false)
     );
@@ -671,8 +671,8 @@
   async function docSnippetDelete(entry) {
     await docKitBin(entry.id, true).catch((error) => toast(error.message, true));
     offerUndo(
-      `Delete ${docKitNoun()} "${entry.name}"`,
-      `Deleted "${entry.name}".`,
+      `Delete ${docKitNoun()} “${entry.name}”`,
+      `Deleted “${entry.name}”.`,
       () => docKitBin(entry.id, false),
       () => docKitBin(entry.id, true)
     );
@@ -690,7 +690,7 @@
       docSnippetsRender();
     };
     await put({ name, tags }).catch((error) => toast(error.message, true));
-    offerUndo(`Rename ${docKitNoun()} "${name}"`, `Renamed to "${name}".`, () => put({ name: entry.name, tags: entry.tags }), () => put({ name, tags }));
+    offerUndo(`Rename ${docKitNoun()} “${name}”`, `Renamed to “${name}”.`, () => put({ name: entry.name, tags: entry.tags }), () => put({ name, tags }));
   }
 
   //: The arrows walk the rows, from the search field down and back up.
@@ -844,7 +844,7 @@
     const target = docAssistTarget();
     const diagnostic = action === "fix" ? docAssistDiagnostic(target) : "";
     if (action === "fix" && docAssistModelOff()) return docAssistTool("quick_fix");
-    if (action === "fix" && !diagnostic) return docAssistSay("No problem is underlined here. Put the caret on one, or ask a question below.");
+    if (action === "fix" && !diagnostic) return docAssistSay("No problem is underlined here. Put the cursor on one, or ask a question below.");
     const question = action === "ask" ? $("doc-assist-question").value.trim() : "";
     if (action === "ask" && !question) return docAssistEmptyAsk();
     docAssistClearHint();
@@ -970,7 +970,7 @@
       userEvent: "input.assist",
     });
     docAssist.proposal = null;
-    docAssistSay("Applied. Ctrl+Z in the editor takes it out.");
+    docAssistSay(`Applied. ${chordLabel("Ctrl+Z")} in the editor takes it out.`);
     //: On a phone the sheet covers the editor: it goes, so the change shows.
     if (docKit.sheetClose) docKit.sheetClose();
     view.focus();
@@ -987,10 +987,10 @@
     if (!keep) docAssistAnswerArea();
     //: On a phone the sheet covers the editor, where each tool shows its result: it goes first.
     if (tool === "find_usages" && args.name) docAssistCaretTo(String(args.name));
-    if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the caret on a name first.");
+    if ((tool === "find_usages" || tool === "rename_symbol") && !docWordAt(docCmView.state, docCmView.state.selection.main.head)) return docAssistSay("Put the cursor on a name first.");
     if (docKit.sheetClose) docKit.sheetClose();
     const run = {
-      quick_fix: () => docOpenCodeFixes() || docAssistSay("No quick fix here: put the caret on an underline."),
+      quick_fix: () => docOpenCodeFixes() || docAssistSay("No quick fix here: put the cursor on an underline."),
       format_code: () => docFormatCode("auto"),
       run_tests: () => docRunCode({ mode: "test" }),
       run_file: () => docRunCode(),

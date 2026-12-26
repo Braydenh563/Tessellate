@@ -86,7 +86,7 @@
     const stage = {
       prepare: "Getting the model ready; the first time it is downloaded.",
       stage: `${switching.done} of ${nounCount(switching.total, "note")} read. Search uses the current model until then.`,
-      swap: "Swapping the new vectors in.",
+      swap: "Switching search to the new model.",
       paragraphs: "Reading long notes paragraph by paragraph.",
     }[switching.phase] || "Starting.";
     line.textContent = switching.started ? `${stage} ${taskElapsed(now - switching.started)}.` : stage;
@@ -223,7 +223,7 @@
     const result =
       choice.backend === "ollama"
         ? await apiJson("/models/pull", { method: "POST", body: JSON.stringify({ name: choice.model }) })
-            .then(() => ({ started: true, message: `Pulling ${choice.model}. Background tasks shows its progress.` }))
+            .then(() => ({ started: true, message: `Downloading ${choice.model}. Background tasks shows its progress.` }))
             .catch((e) => ({ started: false, failed: true, error: e, message: e.message }))
         : await apiJson(`/embedding-models/${encodeURIComponent(choice.id)}/download${again ? "?reinstall=true" : ""}`, { method: "POST" })
             .catch((e) => ({ started: false, failed: true, error: e, message: e.message }));
@@ -359,7 +359,7 @@
   async function embedChoiceUse(choice) {
     const cost = choice.bundled
       ? "It comes with the app, so nothing is downloaded."
-      : `${choice.size}, ${choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this machine"} once if it is not here yet, which needs the internet.`;
+      : `${choice.size}, ${choice.backend === "ollama" ? "pulled into Ollama" : "downloaded to this computer"} once if it is not here yet, which needs the internet.`;
     const ok = await confirmDialog(
       `Switch search to ${choice.label}?\n\n${cost} ` +
         "Every note is read again in the background; search keeps using the current model until that finishes.",
