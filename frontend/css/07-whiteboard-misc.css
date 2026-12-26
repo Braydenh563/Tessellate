@@ -14606,6 +14606,15 @@ input[type="file"]:active::file-selector-button {
   max-height: none;
 }
 
+/* A finger's chip reaches `--target-min` past its face: the wrapped chips keep that reach inside the
+   body (Top tags scrolled 6px on a phone) and their rows that far apart. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .dash-body > .entry-meta {
+    row-gap: calc(var(--target-min) - 1.5rem);
+    padding-block: calc((var(--target-min) - 1.5rem) / 2 - var(--ring-room));
+  }
+}
+
 /* Inset: the controls that fill a clipping box edge to edge. A sub-tab strip
    scrolls across (it is `overflow-x: auto`, so it clips down too), the
    zoom group and the chat's mode switch are rounded by clipping, a sidebar

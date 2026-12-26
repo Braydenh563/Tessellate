@@ -26,3 +26,4 @@ claude/w-lagpress-1226 8150
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400
+agent/smallfix-1226 8500
