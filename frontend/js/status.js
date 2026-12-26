@@ -1528,7 +1528,7 @@ function offerUndo(label, message, undo, redo, opts = {}) {
     async () => {
       settleUndoFromToast(action);
       await Promise.resolve()
-        .then(undo)
+        .then(() => action.undo())
         .catch((error) => toast(error.message, true));
     },
     opts

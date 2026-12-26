@@ -250,15 +250,26 @@ def sync(session: Session, entry: Entry, before: str = "") -> None:
             entities_repo.drop_mention(session, entity_id, entry.id)
 
 
-def _patterns(person: Person) -> set[str]:
-    """LIKE patterns no text naming the person escapes: `@` and each name's first word, and a name of two words."""
-    names = [name for name in map(mention_key, person.names) if name]
-    marked = {f"%@{references_repo.like_part(name.split(' ', 1)[0])}%" for name in names}
-    return marked | {f"%{references_repo.like_part(name)}%" for name in names if " " in name}
+@dataclass(frozen=True)
+class Holds:
+    """How a database looks for a name: its names, and whether they are a person's, written after an `@` too."""
+
+    names: tuple[str, ...]
+    marked: bool = True
+
+    def patterns(self) -> set[str]:
+        """LIKE patterns no text saying the name escapes: a person's `@` and first word, and a name of two words."""
+        names = [name for name in map(mention_key, self.names) if name]
+        marked = {f"%@{references_repo.like_part(name.split(' ', 1)[0])}%" for name in names if self.marked}
+        return marked | {f"%{references_repo.like_part(name)}%" for name in names if " " in name or not self.marked}
+
+    def words(self) -> list[str]:
+        """What a board's words are searched for, before its text is read."""
+        return ["@", *(name for name in self.names if " " in name)] if self.marked else list(self.names)
 
 
-def _holding(person: Person, read) -> list:  # noqa: ANN001  # read(like) -> rows with an id
-    return list({row.id: row for like in _patterns(person) for row in read(like)}.values())
+def _holding(holds: Holds, read) -> list:  # noqa: ANN001  # read(like) -> rows with an id
+    return list({row.id: row for like in holds.patterns() for row in read(like)}.values())
 
 
 def _means(directory: Directory, person: Person, text: str | None) -> bool:
@@ -276,7 +287,7 @@ def _naming(directory: Directory, person: Person) -> Callable[[str | None], bool
 
 def _notes(session: Session, directory: Directory, person: Person, reads: Callable | None = None) -> list[Entry]:
     reads = reads or _naming(directory, person)
-    rows = _holding(person, lambda like: references_repo.entries_holding(session, like))
+    rows = _holding(Holds(person.names), lambda like: references_repo.entries_holding(session, like))
     return [row for row in rows if not row.is_board and reads(row.content)]
 
 
@@ -284,55 +295,72 @@ def _find(directory: Directory, *, contact: int | None = None, entity: int | Non
     return next((p for p in directory.people if (p.contact == contact if contact else p.entity == entity)), None)
 
 
-def _boards(session: Session, directory: Directory, person: Person) -> list[dict]:
+def _boards(session: Session, holds: Holds, says: Callable[[str | None], bool]) -> list[dict]:
     found: dict[int, dict] = {}
-    names = _naming(directory, person)
-    for board, words in references_repo.boards_writing(session, ["@", *(name for name in person.names if " " in name)]):
-        if board.id not in found and any(names(text) for text in wiki_names._strings(words)):
-            found[board.id] = {"kind": "board", "id": board.id, "title": plain_label(board.content or "", 80) or "Untitled board"}
+    #: A thing's name can be the board's own.
+    named = [] if holds.marked else [b for b in _holding(holds, lambda like: references_repo.entries_holding(session, like)) if b.is_board and says(b.content)]
+    writing = references_repo.boards_writing(session, holds.words())
+    for board, words in [*((b, None) for b in sorted(named, key=lambda b: -b.id)), *writing]:
+        if board.id not in found and (words is None or any(says(text) for text in wiki_names._strings(words))):
+            found[board.id] = {
+                "kind": "board", "id": board.id, "title": plain_label(board.content or "", 80) or "Untitled board",
+                "added": board.created_at, "changed": board.updated_at,
+            }
     return list(found.values())[:PAGE_ELSEWHERE]
 
 
-def _goals_and_links(session: Session, person: Person, names: Callable[[str | None], bool]) -> list[dict]:
-    """The goals, lists and saved links that mention a person."""
-    goals = _holding(person, lambda like: references_repo.goals_writing(session, like))
+def _goals_and_links(session: Session, holds: Holds, says: Callable[[str | None], bool]) -> list[dict]:
+    """The goals, lists and saved links that say a name."""
+    goals = _holding(holds, lambda like: references_repo.goals_writing(session, like))
     rows = [
-        {"kind": "goal", "id": g.id, "title": strip_inline_markdown(wiki_plain(g.title))}
+        {"kind": "goal", "id": g.id, "title": strip_inline_markdown(wiki_plain(g.title)), "added": g.created_at, "changed": g.created_at}
         for g in sorted(goals, key=lambda g: -g.id)
-        if names(g.title) or any(names(step) for step in references_repo.step_texts(session, g.id))
+        if says(g.title) or any(says(step) for step in references_repo.step_texts(session, g.id))
     ][:PAGE_ELSEWHERE]
-    marks = _holding(person, lambda like: references_repo.bookmarks_writing(session, like))
+    marks = _holding(holds, lambda like: references_repo.bookmarks_writing(session, like))
     rows += [
-        {"kind": "bookmark", "id": b.id, "title": strip_inline_markdown(wiki_plain(b.title or b.url))}
-        for b in sorted(marks, key=lambda b: -b.id) if names(b.title) or names(b.note)
+        {"kind": "bookmark", "id": b.id, "title": strip_inline_markdown(wiki_plain(b.title or b.url)), "added": b.created_at, "changed": b.created_at}
+        for b in sorted(marks, key=lambda b: -b.id) if says(b.title) or says(b.note)
     ][:PAGE_ELSEWHERE]
     return rows
 
 
-def elsewhere(session: Session, person: Person | None, directory: Directory) -> list[dict]:
-    """The documents, boards, reminders, goals and saved links that mention a person, newest first of each: `{kind, id, title}`."""
-    if person is None:
+def elsewhere(session: Session, holds: Holds, says: Callable[[str | None], bool]) -> list[dict]:
+    """The documents, boards, reminders, goals and saved links that say a name, newest first of each: `{kind, id, title, added, changed}`."""
+    if not holds.names:
         return []
-    names = _naming(directory, person)
-    documents = _holding(person, lambda like: documents_repo.writing(session, like))
+    #: A person is named in what a document says; a thing in its title too ("Seed library grant").
+    documents = _holding(holds, lambda like: documents_repo.writing(session, like) + ([] if holds.marked else documents_repo.title_holding(session, like)))
     rows = [
-        {"kind": "document", "id": d.id, "title": d.title or "Untitled document"}
-        for d in sorted(documents, key=lambda d: -d.id) if names(d.content)
+        {"kind": "document", "id": d.id, "title": d.title or "Untitled document", "added": d.created_at, "changed": d.updated_at}
+        for d in sorted(documents, key=lambda d: -d.id) if says(d.content) or (not holds.marked and says(d.title))
     ][:PAGE_ELSEWHERE]
-    rows += _boards(session, directory, person)
-    reminders = _holding(person, lambda like: references_repo.reminders_holding(session, like))
+    rows += _boards(session, holds, says)
+    reminders = _holding(holds, lambda like: references_repo.reminders_holding(session, like))
     rows += [
-        {"kind": "reminder", "id": r.id, "title": strip_inline_markdown(wiki_plain(r.text)), "at": r.due_at.isoformat(), "done": bool(r.done)}
+        {
+            "kind": "reminder", "id": r.id, "title": strip_inline_markdown(wiki_plain(r.text)), "at": r.due_at.isoformat(), "done": bool(r.done),
+            "added": r.created_at, "changed": r.created_at,
+        }
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
-        if names(r.text) or names(r.description)
+        if says(r.text) or says(r.description)
     ][:PAGE_ELSEWHERE]
-    rows += _goals_and_links(session, person, names)
+    rows += _goals_and_links(session, holds, says)
     return rows
 
 
-def entity_elsewhere(session: Session, entity_id: int) -> list[dict]:
+def _reader(directory: Directory, person: Person | None) -> tuple[Holds, Callable[[str | None], bool]]:
+    return (Holds(person.names), _naming(directory, person)) if person else (Holds(()), lambda text: False)
+
+
+def reader_of(session: Session, entity_id: int) -> tuple[Holds, Callable[[str | None], bool]]:
+    """How this person is looked for in a text; nobody at all for one who is kept back as private."""
     directory = known(session)
-    return elsewhere(session, _find(directory, entity=entity_id), directory)
+    return _reader(directory, _find(directory, entity=entity_id))
+
+
+def _bare(row: dict) -> dict:
+    return {key: value for key, value in row.items() if key not in ("added", "changed")}
 
 
 def page(session: Session, contact: Contact) -> dict:
@@ -343,7 +371,7 @@ def page(session: Session, contact: Contact) -> dict:
     record = contacts_repo.page(session, contact, [n.id for n in notes])
     named = {n["id"] for n in record.get("named_in", [])}
     #: A link to the contact by its address names it as an `@` does (L-general-3332).
-    places = by_address.added(session, "contact", contact.id, elsewhere(session, person, directory))
+    places = by_address.added(session, "contact", contact.id, [_bare(row) for row in elsewhere(session, *_reader(directory, person))])
     return {**record, "mentioned_in": [row for row in places if row["kind"] != "note" or row["id"] not in named]}
 
 
