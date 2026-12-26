@@ -921,12 +921,17 @@ def _read_pace(text: str, unit: str | None) -> str | None:
     return f"{found.group(1)} {found.group(2)} in {found.group(3)}:{found.group(4)}, {int(pace // 60)}:{int(pace % 60):02d} a {found.group(2)}"
 
 
+#: A day that comes round: "on Thursdays", "every Wednesday", "each other Monday". A day for "what day is it", though no date.
+_WEEKLY = lazy_compile(rf"\b(?:(?:every|each)\s+(?:other\s+|second\s+)?(?:{'|'.join(WEEKDAYS_LOWER)})s?|(?:{'|'.join(WEEKDAYS_LOWER)})s)\b", re.I)
+
+
 def _read_date(text: str, unit: str | None) -> str | None:
-    """The first time phrase that names a day: a date, not a bare "May"."""
+    """The first time phrase that names a day: a date (not a bare "May"), else a day that comes round."""
     for _start, _end, phrase in when_words.find(text):
         if recognise.names_a_day(phrase):
             return phrase
-    return None
+    weekly = _WEEKLY.search(text)
+    return weekly[0] if weekly else None
 
 
 #: The table. A new kind is a row here.
