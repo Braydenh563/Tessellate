@@ -110,8 +110,9 @@ jobs:
           python-version: "3.13"
       - name: Checks
         run: |
-          pip install -r requirements.txt
+          pip install -r requirements.txt playwright
           pip install -e . --no-deps
+          python -m playwright install --with-deps chromium
           python packaging/device_check.py --out out searxng-install
       - name: Wayland, headless
         if: always()

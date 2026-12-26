@@ -723,50 +723,91 @@ def check_start_desktop() -> str:
 
 
 def check_searxng_install() -> str:
-    """Web search's Install button: POST start, the archive comes from github.com, SearXNG runs and answers."""
+    """The page's own Install button, with Docker not usable by the app, then a web question answered with a source.
+
+    The archive comes from github.com. A `docker` that fails stands first on PATH, so the app takes the from-source install.
+    """
+    from playwright.sync_api import sync_playwright
+
     data = Path(tempfile.mkdtemp())
-    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), PYTHONPATH=str(ROOT / "src"))
+    no_docker = Path(tempfile.mkdtemp())
+    (no_docker / "docker").write_text("#!/bin/sh\nexit 1\n")
+    (no_docker / "docker").chmod(0o755)
+    path = f"{no_docker}{os.pathsep}{os.environ['PATH']}"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), PYTHONPATH=str(ROOT / "src"), PATH=path)
     cmd = [sys.executable, "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", "8773"]
-    token = ""
-
-    def call(method: str, path: str, body: dict | None = None):  # noqa: ANN202
-        headers = {"Content-Type": "application/json", **({"X-Auth-Token": token} if token else {})}
-        request = urllib.request.Request(
-            f"http://127.0.0.1:8773{path}", data=None if body is None else json.dumps(body).encode(), headers=headers, method=method
-        )
-        with urllib.request.urlopen(request, timeout=120) as reply:
-            return json.load(reply)
-
-    def status() -> dict:
-        try:
-            return call("GET", "/websearch/searxng/status")
-        except OSError:
-            return {}
-
+    base = "http://127.0.0.1:8773"
     with (OUT / "searxng-server.log").open("w") as log:
         proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
         try:
             wait_for(lambda: health(8773), 90, "the server answering /health")
-            token = call("POST", "/auth/setup", {"password": "testpassword123"})["token"]
-            call("PUT", "/preferences", {"web_search_enabled": True})
-            say(f"start: {call('POST', '/websearch/searxng/start', {})}")
-
-            def ready() -> bool:
-                now = status()
-                need(not now.get("install_error"), f"install failed: {now.get('install_error')}")
-                return bool(now.get("responding"))
-
-            wait_for(ready, 900, f"SearXNG answering; last status {status()}")
-            hits = call("GET", "/websearch?q=Tessellate+tiling&provider=searxng")
-            (OUT / "searxng-answer.json").write_text(json.dumps(hits, indent=2), encoding="utf-8")
-            return f"installed and answering; a web question returned {len(hits.get('results', []))} results (engines' rate limits decide this number)"
+            with sync_playwright() as play:
+                browser = play.chromium.launch()
+                page = browser.new_page(viewport={"width": 1440, "height": 900})
+                try:
+                    return press_install(page, base)
+                finally:
+                    page.screenshot(path=str(OUT / "searxng-page.png"))
+                    browser.close()
         finally:
-            (OUT / "searxng-status.json").write_text(json.dumps(status(), indent=2), encoding="utf-8")
-            try:
-                call("POST", "/websearch/searxng/stop", {})
-            except OSError:
-                pass
             kill_tree(proc)
+
+
+def press_install(page, base: str) -> str:  # noqa: ANN001
+    body = json.dumps({"password": "testpassword123"}).encode()
+    setup = urllib.request.Request(base + "/auth/setup", data=body, headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(setup, timeout=60) as reply:
+        token = json.load(reply)["token"]
+    put = urllib.request.Request(
+        base + "/preferences",
+        data=json.dumps({"web_search_enabled": True}).encode(),
+        method="PUT",
+        headers={"Content-Type": "application/json", "X-Auth-Token": token},
+    )
+    urllib.request.urlopen(put, timeout=60).close()
+    page.goto(base, wait_until="domcontentloaded")
+    page.fill("#lock-password", "testpassword123")
+    page.click("#lock-submit")
+    page.wait_for_timeout(3000)
+    page.evaluate("openSettingsModal('websearch')")
+    button = page.locator("#searxng-start")
+    button.wait_for(state="visible", timeout=60_000)
+    words = button.inner_text().strip()
+    need("Install" in words, f"the button says {words!r}, not Install: is SearXNG already there?")
+    say(f"host state: {page.inner_text('#searxng-host-state')!r}, backend: {page.inner_text('#searxng-backend')!r}")
+    button.click()
+
+    def installed() -> bool:
+        now = page.evaluate("apiJson('/websearch/searxng/status', {silent: true}).catch(() => ({}))")
+        need(not now.get("install_error"), f"install failed: {now.get('install_error')}")
+        if now.get("responding"):
+            need(now["backend"] != "docker" and not now["docker"], f"Docker did it: {now['backend']}")
+            (OUT / "searxng-status.json").write_text(json.dumps(now, indent=2), encoding="utf-8")
+            return True
+        return False
+
+    wait_for(installed, 900, "SearXNG answering after Install")
+    page.keyboard.press("Escape")
+    page.evaluate("switchTab('chat')")
+    page.click("#web-search-toggle")
+    page.locator("#web-query").wait_for(state="visible", timeout=30_000)
+    # A public engine can refuse one query from a runner's address; another question, not a weaker pass.
+    for query in ("Python programming language", "Wikipedia tessellation", "Ubuntu release notes"):
+        page.fill("#web-query", query)
+        with page.expect_response(lambda r: "/websearch?q=" in r.url, timeout=120_000) as asked:
+            page.press("#web-query", "Enter")
+        answer = asked.value.json()
+        (OUT / "searxng-answer.json").write_text(json.dumps(answer, indent=2), encoding="utf-8")
+        need(answer.get("provider") == "searxng", f"answered by {answer.get('provider')!r}, not the installed SearXNG")
+        if not answer.get("results"):
+            say(f"no results for {query!r}")
+            continue
+        title = page.locator("#web-results .web-result-title").first
+        title.wait_for(state="visible", timeout=30_000)
+        source = title.get_attribute("data-url") or ""
+        need(source.startswith("http"), f"the first result has no source address: {source!r}")
+        return f"Install pressed in the page, no Docker; {query!r} answered by SearXNG, first source {source}"
+    raise AssertionError("SearXNG installed and answered no question with a result")
 
 
 def main() -> int:
