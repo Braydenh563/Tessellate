@@ -40,10 +40,12 @@ from tessellate.search import searxng_manager
 from tessellate.api import versioning
 from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
-from tessellate.api.this_computer import is_another_device
+from tessellate.api.this_computer import is_another_device, is_docker_host
 from tessellate.core import (
+    model_gate,
     afterunlock,
     clock_sight,
+    desk_remark,
     concurrency,
     daily_backup,
     deadline,
@@ -642,6 +644,16 @@ passes.register_housekeeping("purge-bin", _purge_step)
 passes.register_housekeeping("compact-history", _compact_step)
 
 
+def _desk_remarks(session, now) -> list:  # noqa: ANN001
+    """The desk companion's remarks are the dashboard's (`remarks_warm`), brought in when it first asks."""
+    from tessellate.api import remarks_warm
+
+    return remarks_warm.found_for(session, now)
+
+
+desk_remark.register_remarks(_desk_remarks)
+
+
 #: A function, not an alias, so the start-up table's name resolves to a def here
 #: and `passes` can be stood in for in a test (as with the two steps above).
 def _clear_dangling_similar() -> None:
@@ -964,7 +976,7 @@ def _start_services() -> Path:
     # (core/startup_status.py): the only reader, and a no-op for every
     # other way this app runs (the web build, tests, `python -m tessellate`
     # without `--desktop`), since nothing else ever calls get_phase().
-    startup_status.set_phase("Setting up your notebook…")
+    startup_status.set_phase(startup_status.OPENING)
     init_app_state()
     _finish_restore()
     jobs.thread("search catch-up", _catch_up_search)
@@ -977,6 +989,9 @@ def _start_services() -> Path:
     #: housekeeping and the queued jobs start after the unlock answer has
     #: gone (core/afterunlock.py), never beside it.
     afterunlock.arm(_has_password())
+    #: With no password there is no sign-in to start the quiet window.
+    if not _has_password():
+        model_gate.app_started()
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
     afterunlock.defer("resume-jobs", jobs.resume)
@@ -1001,11 +1016,11 @@ def _start_services() -> Path:
     # The terminal's answer to "check for updates automatically?" (start.sh
     # asks before there is a Python to write it down; routes_update).
     routes_update.apply_launcher_choice(deps.get_config())
-    startup_status.set_phase("Starting local services…")
+    startup_status.set_phase(startup_status.SERVICES)
     _start_searxng_if_asked()
     _start_autonomous_loop()
     briefing.configure(deps.get_config())  # the scheduled briefing's check, only when it is on (L-general-749)
-    startup_status.set_phase("Warming up search…")
+    startup_status.set_phase(startup_status.SEARCH)
     # The session factory is handed in so embeddings never has to import the
     # dependency container that imports it.
     # INBOX 509: off loads it on first use instead (a lighter start; the
@@ -1037,7 +1052,7 @@ def _start_services() -> Path:
     # here: `create_app` runs for every test app too, and a model call at
     # construction was an extra round on every fake model in the suite. The
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
-    startup_status.set_phase("Starting the server…")
+    startup_status.set_phase(startup_status.SERVING)
     return ledger_path
 
 
@@ -1370,6 +1385,15 @@ def _include_routers(app: FastAPI, locked: list, *, eager: bool) -> None:
     routes_diag.BUILD["hash"] = lambda: asset_hash(FRONTEND_DIR / "js" / "app.js")
 
 
+def _own_token_only(given: str | None) -> None:
+    """403 unless `given` is the token in this copy's `instance.lock`, compared in constant time."""
+    from tessellate.core import instance_lock
+
+    expected = instance_lock.current_token()
+    if not expected or not given or not hmac.compare_digest(expected.encode(), given.encode()):
+        raise HTTPException(status_code=403, detail="Not this instance's token.")
+
+
 def _add_instance_routes(app: FastAPI) -> None:
     """Which notebook this server is, and the token-guarded focus and shutdown a second launch uses."""
 
@@ -1400,12 +1424,18 @@ def _add_instance_routes(app: FastAPI) -> None:
         """
         from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if not expected or not x_instance_token or not hmac.compare_digest(
-            expected.encode(), x_instance_token.encode()
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(x_instance_token)
         return {"focused": instance_lock.focus()}
+
+    @app.post("/instance/tickets", include_in_schema=False)
+    def instance_tickets(x_instance_token: str | None = Header(default=None)) -> dict[str, list[str]]:
+        """A second launch about to open a page of this copy: the tickets that show the page is on this computer
+        (`core/launch_proof.py`). Guarded like `/instance/focus`. Two, for the carry-over page's two addresses. No header is asked about: the
+        filter this is for may mark the second launch's request too, and whoever reads the token reads the notebook."""
+        from tessellate.core import launch_proof
+
+        _own_token_only(x_instance_token)
+        return {"tickets": [launch_proof.ticket(), launch_proof.ticket()]}
 
     @app.post("/instance/shutdown", include_in_schema=False)
     def instance_shutdown(
@@ -1419,16 +1449,8 @@ def _add_instance_routes(app: FastAPI) -> None:
         but it can never read the token."""
         from tessellate.api import routes_tasks
         from tessellate.api.this_computer import is_another_device
-        from tessellate.core import instance_lock
 
-        expected = instance_lock.current_token()
-        if (
-            is_another_device(request)
-            or not expected
-            or not x_instance_token
-            or not hmac.compare_digest(expected.encode(), x_instance_token.encode())
-        ):
-            raise HTTPException(status_code=403, detail="Not this instance's token.")
+        _own_token_only(None if is_another_device(request) else x_instance_token)
         routes_tasks.stop_process_soon()
         return {"stopping": True}
 
@@ -1481,6 +1503,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
         from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
+        if instance_lock.closing():
+            # A launch that read this copy as running would open a window onto a server about to go.
+            raise HTTPException(status_code=503, detail="Closing.")
+
         #: The desktop shell and its notifier belong to this computer. A phone
         #: that read `desktop: true` saved its exports onto this disk and
         #: offered "Open folder", which opened Explorer here (the owner,
@@ -1504,6 +1530,8 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
             "notification_settings": here and sys.platform in ("win32", "darwin"),
             #: Whether controls that act on this computer apply to this page.
             "this_computer": here,
+            #: The Docker host's own browser: here for every control but those that run a program or open a window.
+            "container_host": is_docker_host(request),
             #: Which running copy this is (a hash of its private token, never
             #: the token): Settings, Running copies tells a copy that really
             #: holds its port from a leftover record of one that is gone.

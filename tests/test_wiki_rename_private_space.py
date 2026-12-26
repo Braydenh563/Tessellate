@@ -10,7 +10,6 @@ from tests.test_wiki_rename_safety import (  # noqa: F401  # `signed_in` is its 
     _ask,
     _content,
     _document,
-    _edit,
     _note,
     _ok,
     _retitle,
