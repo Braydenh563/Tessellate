@@ -75,7 +75,7 @@ FRONT_TOPICS: list[dict] = [
             "companion paper plane", "companion conducts", "companion sketches", "companion chases its tail", "companion leans on the edge",
         ),
         "body": (
-            "On its own, Atlas does the same small things as the desktop companion.\n"
+            "On its own, Atlas does what the desktop companion does, and your companion does most of it.\n"
             "## Things it does\n- Push-ups, dumbbells, tea, a biscuit, fishing, a journal, the stars, a blanket nap and watering a plant.\n"
             "- A puzzle, dinner, bubbles from a wand, knitting starlight, a nod, a dance, a proud pose and tiptoeing.\n"
             "- A daydream, pacing, a made-up game, a gear, dusting off, a sneeze, a hiccup, a hug and a foot tap.\n"
