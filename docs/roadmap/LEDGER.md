@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 96 | 1 | 6 | 17 | 97 |
-| all | 0 | 231 | 4 | 8 | 66 | 235 |
+| general | 0 | 97 | 1 | 6 | 17 | 98 |
+| all | 0 | 232 | 4 | 8 | 66 | 236 |
 
 ## Dispatch
 
@@ -143,7 +143,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-3308** `general` open, M: Small decision models such as Laya: a measured trial before any support (w-decide-1222). From owner 2026-12-22.
 - [ ] **L-general-3391** `general` open, L: Missing, misplaced or unexpected things from a new person's point of view, found by two models, then built. From owner 2026-12-22, brief audit2-gaps in .claude/briefs-1222.json.
 - [ ] **L-general-3392** `general` open, L: Second full set of audits by two models: every control pressed and its result checked, then fixed, repeated until a round finds nothing real. From owner 2026-12-22, brief audit2-full in .claude/briefs-1222.json.
-- [ ] **L-general-3708** `general` open, M: One lazy surface loads as real modules, as the way out of one shared scope. From w-process-1222, the process review. Evidence: 686 JS files, 44 of them classic scripts in one scope; native modules need no build step. First step: one leaf surface behind the lazy loader
 - [ ] **L-general-3709** `general` open, M: A Windows runner starts the packaged app, waits for the splash to end and drags the window. From w-process-1222, the process review. Evidence: the splash was reported seven times over about 65 days and fixed eight times, never run on Windows before the owner did; package-check.yml already builds there on windows-latest
 - [ ] **L-general-3731** `general` open, M: The shape of a task line `- [ ]` is written about 60 ways in Python and the page. From w-codehealth-1222. Evidence: they differ (indent, `*`, `[X]`, `[/]`), so one reader changes what some lists count; a red test per difference first
 
@@ -197,6 +196,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8400** `general` open, S: The companion window's put-back-on-top call is never made. From slop audit 2026-12-26 (L-general-6364). Evidence: reassert in core/overlay/host.py:225 and x11.py:428 posts topmost and has no caller in src or tests. Find out whether the companion's window can lose its place on top (Windows, X11) and nothing puts it back: call it there with a test, or remove it.
 - [ ] **L-general-8401** `general` open, S: A document's plain-text export has no way in from the app. From slop audit 2026-12-26 (L-general-6364). Evidence: GET /documents/{id}/export.txt (api/routes_documents.py:1095) is named by its own tests only (tests/test_doc_export_formats_l316.py): no menu item, page script or help line. Give plain text a place in the document's export menu, or ask the owner before removing the route: someone's own tool may call it.
 - [ ] **L-general-7875** `general` open, M: Copy chat saves a file the exports test does not know: the test is red. From w-layers-1226 2026-12-26. Evidence: tests/test_export_pictures_5521.py:214: ['chat-copy.js'] not in SAVES (585a2e39)
+- [ ] **L-general-7880** `general` open, M: ES modules next: stamp static import specifiers at serve time (app.py, like served_index_html) before a module may import another statically, and order a module with classic files in one bundle; then move the next leaf (semantic-notice.js). From L-general-3708 agent. Evidence: frontend/js/lazy-entries.js lazyScript.modules: 1 of 45+ lazy bundles; static import banned by tests/test_es_modules_3708.py
+- [ ] **L-general-7881** `general` open, S: app.js has about 3 bytes left under APP_JS_CAP: the next change to it must first move something out. From L-general-3708 agent. Evidence: tests/test_static_compression.py APP_JS_CAP = 12_950; app.js served about 12,947 bytes gzipped
 - [ ] **L-general-7876** `general` open, M: core still reaches up into api: the reminder notifier calls the reminders' route (entry/reminders.update is there now), first password and the night pass call routes, a job names a route's function. From w-layers 3734. Evidence: core/reminder_notifier.py:319,328; core/first_password.py:34; core/passes.py:109; core/jobstore.py:95
 - [ ] **L-general-7877** `general` open, S: entry modules log under the api.entries logger name; give each its own __name__ and check nothing filters on the old one. From w-layers 3734. Evidence: entry/capture.py:44 and six more entry modules: logging.getLogger("tessellate.api.entries")
 - [ ] **L-general-7878** `general` open, M: four tests red on the w-layers-1226 base before the layers work: an invalid board item change, the queued chat send, the private turn and the sidebar rail selector. From w-layers 3734. Evidence: red on b0a632b1: tests/test_char_board_edit_item.py:86 KeyError 'error'; test_composer_queue_b3.py:131; test_private_chat_ui.py:68; test_sidebar_rail_selector.py:82
