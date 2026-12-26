@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 2 | 0 | 0 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
-| ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
+| ui-modernisation | 0 | 42 | 0 | 0 | 10 | 42 |
 | timeline | 0 | 3 | 0 | 0 | 1 | 3 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 100 | 1 | 0 | 18 | 101 |
-| all | 0 | 246 | 4 | 1 | 67 | 250 |
+| general | 0 | 101 | 1 | 0 | 18 | 102 |
+| all | 0 | 249 | 4 | 1 | 67 | 253 |
 
 ## Dispatch
 
@@ -130,6 +130,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6559** `ui-modernisation` open, S: Settings labels are hard to read at the lowest glass. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: glass opacity and blur both at the lowest: page text shows through the Settings labels; words must stay readable at every setting
 - [ ] **L-ui-modernisation-6560** `ui-modernisation` open, S: The reply meter's fill reaches 3 to 1 against its track in both themes. From lost branch check 2026-12-26 (hub 15). Evidence: row L-ui-modernisation-1705 was lost with 7f1fa2f5c; measured then 2.89 light, 1.99 dark; reply-kit-lazy.css still puts --accent on --border: measure again
 - [ ] **L-ui-modernisation-6561** `ui-modernisation` open, S: First-run Dashboard: the greeting and the search share one row of the grid. From lost branch check 2026-12-26 (hub 15). Evidence: row L-ui-modernisation-647 (d54b3d025) was lost: reproduce at 1440 and 1024 first
+- [ ] **L-ui-modernisation-8500** `ui-modernisation` open, L: Backgrounds and screensavers: faster, better drawn, and more of them. From owner, 2026-12-26. Evidence: Owner: "Can you make any optimisations improvements and additions to the backgrounds, screensavers, themes, palates etc?? ... Do more pls." Look at every bg-art-* scene and every saver at 390, 1366 and 2560, both themes: the weak ones redrawn, cost a frame measured before and after, new ones of a kind that is missing. With L-general-6553, L-general-7351 and L-ui-modernisation-6502. No scene removed; text over a background still reads at 4.5 to 1; still under reduced motion.
+- [ ] **L-ui-modernisation-8501** `ui-modernisation` open, L: Themes, palettes and choosing colours. From owner, 2026-12-26. Evidence: Owner: "improvements and additions to the backgrounds, screensavers, themes, palates etc?? What about choosing colours??" One way to choose a colour wherever the app asks (accent, category, board, map, sketch, highlight, companion): the app's own swatches, recent colours, a picker with hex, an eyedropper where the browser has one, a warning and a near readable shade when words would not read, keyboard and touch. More palettes and themes, each checked for contrast in light and dark; a theme from one colour or a picture; sharing one as text. Quiet, Paper and Mono stay as they are and different; no gold or navy look added. With L-ui-modernisation-6503.
 
 ## timeline
 
@@ -214,6 +216,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
+- [ ] **L-general-8500** `general` open, L: Companions: Atlas better and richer, and far more a custom avatar can be. From owner, 2026-12-26. Evidence: Owner: "I want to see what improvements you can make to the generated companions and avatars. Can you improve on and expand atlas at all?? Can you expand and add to the possible generations of the custom avatars??" Look first: atlas*.js, avatars*.js, companion-settings.js, core/persona_* and the drafting from words. Improve the drawing, the moods and the acts of Atlas; add parts, bodies, faces, hair, clothes, held things and kinds of figure to the builder, Shuffle that makes figures that go together, and drafting that uses the new parts. Stays: calm by default, the emblem, no gold ring, star or navy, every figure already saved draws as it did. Idle cost not above today's (L-general-3500), lazy files, both themes, 24 to 200 px, reduced motion.
 
 ## Owner calls
 
