@@ -16,7 +16,8 @@ from __future__ import annotations
 import itertools
 import math
 import re
-from collections import Counter, defaultdict
+import threading
+from collections import Counter, OrderedDict, defaultdict
 from collections.abc import Iterator
 
 from sqlalchemy import select
@@ -80,7 +81,7 @@ def another_reading(a: str, b: str) -> bool:
     return normalise(_FIGURE.sub(" ", _plain(a))) == normalise(_FIGURE.sub(" ", _plain(b)))
 
 
-def _score(left: tuple[str, frozenset[str]], right: tuple[str, frozenset[str]]) -> float:
+def _score(left: tuple[str | int, frozenset], right: tuple[str | int, frozenset]) -> float:
     if left[0] == right[0]:
         return 1.0
     a, b = left[1], right[1]
@@ -410,6 +411,32 @@ def find_duplicates(
 
 #: How many of the newest notes a save compares itself against (no model).
 SAVE_SCAN = 500
+#: A note longer than this is prepared again at each save, so the kept words stay a few MB.
+KEPT_TEXT_CHARS = 8_000
+
+#: The last notes compared: each save read the same 500 again and prepared them again, 43% of a
+#: save at 2,000 notes (L-general-6366). Only this process's own hashes are kept, of the text
+#: and of its words, so a note made private later has left nothing here that can be read.
+_kept: OrderedDict[int, tuple[int, frozenset[int]]] = OrderedDict()
+_kept_lock = threading.Lock()
+
+
+def _prepare_saved(text: str) -> tuple[int, frozenset[int]]:
+    """`_prepare` in hashes, which `_score` compares just as it does words."""
+    key = hash(text)
+    with _kept_lock:
+        found = _kept.get(key)
+        if found is not None:
+            _kept.move_to_end(key)
+            return found
+    norm, words = _prepare(text)
+    made = hash(norm), frozenset(map(hash, words))
+    if len(text or "") <= KEPT_TEXT_CHARS:
+        with _kept_lock:
+            _kept[key] = made
+            while len(_kept) > 2 * SAVE_SCAN:
+                _kept.popitem(last=False)
+    return made
 
 
 def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD) -> tuple[Entry, float] | None:
@@ -418,16 +445,17 @@ def closest(session: Session, entry: Entry, threshold: float = DEFAULT_THRESHOLD
     A private note neither matches nor is matched, as in `find_duplicates`."""
     if entry.is_private:
         return None
-    mine = _prepare(entry.content)
-    best: tuple[Entry, float] | None = None
-    others = session.scalars(
-        select(Entry)
+    mine = _prepare_saved(entry.content)
+    best: tuple[int, float] | None = None
+    others = session.execute(
+        select(Entry.id, Entry.content)
         .where(Entry.id != entry.id, Entry.is_deleted == False, Entry.is_private == False)  # noqa: E712
         .order_by(Entry.id.desc())
         .limit(SAVE_SCAN)
     )
-    for other in others:
-        score = _score(mine, _prepare(other.content))
+    for other_id, content in others:
+        score = _score(mine, _prepare_saved(content))
         if score >= threshold and (best is None or score > best[1]):
-            best = (other, score)
-    return best
+            best = (other_id, score)
+    other = session.get(Entry, best[0]) if best else None
+    return (other, best[1]) if other is not None else None

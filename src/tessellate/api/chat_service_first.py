@@ -519,7 +519,8 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
             "I will not delete everything in one go. Name one note instead, for example “delete the boiler note”: "
             "it waits for your Confirm, and Undo brings it back."
         )}])
-    if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running)) is not None:
+    model = {"name": req.model_manager.chat_model(), "chosen": req.body.composer_only, "connected": req.body.composer_only and deps.get_ollama().is_running()}
+    if (asked := setting_asks.events(req.question, deps.get_config(), ollama_running, **model)) is not None:
         return iter(asked)  # a settings or capability question is the app's own (L-chat-797 to 799), never a note search
     if (place := said_where.events(req.session, req.question or "")) is not None:
         return iter(place)

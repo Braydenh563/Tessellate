@@ -412,8 +412,7 @@ async function refreshModelStatus() {
   //: the ⋯ sheet said "Models aren't available yet" and a picker in a
   //: surface had nothing to show. The poll already carries them.
   if (modelStatus && Array.isArray(modelStatus.feature_models)) {
-    featureModelRows = modelStatus.feature_models;
-    featureModelNames = answeringNames(modelStatus);
+    featureModels.take();
   }
   syncFeatureModelSelects();
   renderAiPill();
