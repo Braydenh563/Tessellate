@@ -150,7 +150,7 @@ def test_connect_says_a_whole_sentence_for_built_in():
     """Built-in has no address: Connect said "Connected to : 1 model available." and the undo line "now builtin"."""
     source = "\n".join(_js_run.function("settings-controls.js", name) for name in ("backendAnswer", "backendChanged"))
     stands = """const nounCount = (n, w) => `${n} ${w}s`;
-    const $ = () => ({querySelector: (q) => ({textContent: /builtin/.test(q) ? "Built-in" : "Ollama"})});"""
+    const $ = () => ({querySelector: (q) => ({textContent: /builtin/.test(q) ? "Built-in (the app runs a small model)" : "Ollama"})});"""
     assert _js_run.run(source, stands, """return [
         backendAnswer({provider: "builtin", base_url: "", reachable: true, installed_models: [1]}),
         backendAnswer({provider: "builtin", base_url: "", reachable: false, unreachable_hint: "Install it."}),

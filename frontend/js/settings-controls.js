@@ -1434,7 +1434,7 @@
 
   //: The undo line, in the picker's own words rather than the setting's stored value.
   function backendChanged(provider, baseUrl) {
-    const name = $("llm-provider-select").querySelector(`option[value="${provider}"]`).textContent;
+    const name = $("llm-provider-select").querySelector(`option[value="${provider}"]`).textContent.split(" (")[0];
     const where = provider === "builtin" ? "" : ` at ${baseUrl || "its default address"}`;
     return `The model server is now ${name}${where}.`;
   }
