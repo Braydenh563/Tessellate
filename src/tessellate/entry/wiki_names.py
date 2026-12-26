@@ -134,14 +134,15 @@ def _broken(old: str, new: str, written: str) -> bool:
 
 def _stand_in(session: Session, new: str, item) -> str | None:  # noqa: ANN001
     """What a short link becomes: the whole new name, never its first few words. Where no link can
-    hold that (a #tag, over 120 characters), the first of these that one can: the first sentence
-    (two words or more), what is before the first such mark, the words that fit. None if it means another."""
+    hold that (a #tag, over 120 characters): what is before the first such mark, else its first sentence
+    (two words or more), else the words that fit. A sentence is not tried first, "Call Dr. Singh" would
+    become [[Call Dr]]. None if it means another."""
     names = [new]
     if not writable_name(new):
-        sentence = re.split(r"[.!?](?=\s|$)|[\[\]|#]", new, maxsplit=1)[0].strip()
         before = re.split(r"[\[\]|#]", new, maxsplit=1)[0].strip().rstrip(".,:;!?")
+        sentence = re.split(r"[.!?](?=\s|$)", before, maxsplit=1)[0].strip()
         fits = before[:121].rsplit(" ", 1)[0].rstrip(".,:;!?")
-        names = [sentence] * (len(sentence.split()) > 1) + [before, fits]
+        names = [before] if writable_name(before) else [sentence] * (len(sentence.split()) > 1) + [fits]
     for name in filter(writable_name, names):
         others = [other for other in _answering(session, name) if other[1] != item.id]
         if all(_later_prefix(other, item) for other in others):

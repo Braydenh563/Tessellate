@@ -33,12 +33,12 @@ def test_a_short_link_is_offered_and_rewritten_with_the_new_name(client):
     offer = _edit(client, target["id"], NEW)["wiki_rename"]
     assert (offer["notes"], offer["documents"]) == (1, 1)
     assert offer["old_link"] == "Zebra protocol kickoff notes"
-    assert offer["new_link"] == "Quokka protocol kickoff notes"  # the first sentence: a link holds no #
+    assert offer["new_link"] == "Quokka protocol kickoff notes. Decide vendor"  # before the tag: a link holds no #
     assert "blocked" not in offer  # the whole line holds a #, which no link writes; the short name does
 
     assert _ok(_ask(client, "entries", target["id"], offer["old"]))["rewritten"] == 2
-    assert _content(client, "entries", note["id"]) == "Follow up on [[Quokka protocol kickoff notes]] before Monday"
-    assert _content(client, "documents", doc["id"]) == "See [[Quokka protocol kickoff notes|the protocol]]."
+    assert _content(client, "entries", note["id"]) == "Follow up on [[Quokka protocol kickoff notes. Decide vendor]] before Monday"
+    assert _content(client, "documents", doc["id"]) == "See [[Quokka protocol kickoff notes. Decide vendor|the protocol]]."
 
 
 def test_a_short_link_that_still_reaches_the_note_is_left(client):
@@ -156,3 +156,21 @@ def test_a_binned_note_carrying_the_short_link_is_left_alone(client):
     gone = _note(client, "See [[Zebra protocol]]")
     client.delete(f"/entries/{gone['id']}")
     assert _edit(client, target["id"], "Quokka work")["wiki_rename"] is None
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Call Dr. Singh about results",
+        "Meet at St. John's hall",
+        "Ask J. K. Rowling today",
+        "Release 2. Final notes",
+    ],
+)
+def test_a_tagged_first_line_takes_the_words_before_the_tag_never_a_stub(client, name):
+    target = _note(client, "Zebra protocol kickoff")
+    note = _note(client, "See [[Zebra protocol]]")
+    offer = _edit(client, target["id"], f"{name} #work")["wiki_rename"]
+    assert offer["new_link"] == name
+    _ok(_ask(client, "entries", target["id"], offer["old"]))
+    assert _content(client, "entries", note["id"]) == f"See [[{name}]]"
