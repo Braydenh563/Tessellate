@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 96 | 1 | 0 | 18 | 97 |
-| all | 0 | 236 | 4 | 1 | 67 | 240 |
+| general | 0 | 97 | 1 | 0 | 18 | 98 |
+| all | 0 | 237 | 4 | 1 | 67 | 241 |
 
 ## Dispatch
 
@@ -203,6 +203,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
 - [ ] **L-general-6557** `general` open, S: A reminder for 29 February more than a year ahead gets no date. From roam-sonnet 2026-12-26. Evidence: read_by_rule: 'dentist on 29 february' at 2026-06-15 gives no date; at 2027-03-01 gives 2028-02-29
 - [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
+- [ ] **L-general-7350** `general` open, S: Back with a question up over the manual or Statistics closes the page, not the question. From roam agent 2026-12-26. Evidence: frontend/js/router-overlays.js routerBackHook returns early when the history entry is Manual or Statistics, so a question dialog open over them stays while Back closes the page (read in code, not reproduced)
 
 ## Owner calls
 
