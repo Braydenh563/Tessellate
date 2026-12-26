@@ -348,7 +348,8 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
     end = event.event_end
-    reminder.kind = "event" if end else "reminder"
+    #: A meeting's own, read back from this app's file, keeps its mark (`entry/meeting_reminder.py`).
+    reminder.kind = "event" if end else "meeting" if reminder.kind == "meeting" else "reminder"
     reminder.end_at = end.replace(tzinfo=timezone.utc) if end else None
     #: Only what the file says; this app's own export writes the note's opening into DESCRIPTION, so an
     #: update leaves the stored description alone (it would double on every round trip).

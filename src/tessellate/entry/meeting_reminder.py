@@ -1,7 +1,8 @@
 """The reminder a meeting has of itself: its title, due when it starts, said a little before.
 
 An ordinary reminder on the meeting's note, so snoozing, the bell and a calendar export are what they always were. It is
-known by its words and its time, the meeting's own, and moves with them when either is changed in the note."""
+marked as the meeting's own in `kind` (said to readers as a reminder, `reminder_events.said_kind`), so a snooze does not
+part them, and it moves with the meeting when its title or time is changed in the note."""
 
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from sqlalchemy.orm import Session
 from tessellate.core import clock, config, deps
 from tessellate.entry import meeting_people, task_lines
 from tessellate.entry import meetings as shape
+from tessellate.entry.reminder_events import MEETING
 from tessellate.repo import reminders as reminder_repo
 
 #: How long before it starts it is said.
@@ -29,11 +31,21 @@ def _named(content: str) -> tuple[str, datetime] | None:
     return title, clock.naive_utc(starts.replace(tzinfo=zone))
 
 
-def _of(rows: list, named: tuple[str, datetime] | None):  # noqa: ANN202
+def _twin(reminder, named: tuple[str, datetime] | None) -> bool:  # noqa: ANN001
+    """An unmarked reminder that says the meeting's title at its start (one brought in from a file)."""
     if named is None:
-        return None
+        return False
     title, starts = named
-    return next((r for r in rows if clock.naive_utc(r.due_at) == starts and task_lines.key(r.text or "") == task_lines.key(title)), None)
+    return clock.naive_utc(reminder.due_at) == starts and task_lines.key(reminder.text or "") == task_lines.key(title)
+
+
+def _of(rows: list, named: tuple[str, datetime] | None):  # noqa: ANN202
+    """The meeting's own among a note's reminders: the marked one still open, or one ticked for the time it has now."""
+    marked = [r for r in rows if r.kind == MEETING]
+    if still := [r for r in marked if not r.done]:
+        return max(still, key=lambda r: r.id)
+    ticked = [r for r in marked if named and clock.naive_utc(r.due_at) >= named[1]]
+    return next(iter(ticked), None) or next((r for r in rows if _twin(r, named)), None)
 
 
 def of(session: Session, entry):  # noqa: ANN001, ANN201
@@ -43,7 +55,7 @@ def of(session: Session, entry):  # noqa: ANN001, ANN201
 
 def is_of(reminder, content: str) -> bool:  # noqa: ANN001
     """Whether a reminder on a meeting's note is the meeting's own."""
-    return _of([reminder], _named(content)) is not None
+    return (reminder.kind == MEETING and shape.is_meeting(content)) or _twin(reminder, _named(content))
 
 
 def make(session: Session, entry):  # noqa: ANN001, ANN201
@@ -55,7 +67,7 @@ def make(session: Session, entry):  # noqa: ANN001, ANN201
         return there
     title, starts = named
     return reminder_repo.create(
-        session, text=title, due_at=clock.aware_utc(starts), entry_id=entry.id, priority="normal", alert_minutes=BEFORE_MINUTES
+        session, text=title, due_at=clock.aware_utc(starts), entry_id=entry.id, priority="normal", alert_minutes=BEFORE_MINUTES, kind=MEETING
     )
 
 
@@ -65,8 +77,10 @@ def follow(rows: list, before: str, after: str) -> set[int]:
     reminder = _of(rows, was)
     if reminder is None or now is None or was == now or reminder.done:
         return set()
-    reminder.text = now[0]
-    if now[1] != was[1]:
+    #: Words given to it by hand stay; a new time is the meeting's, snoozed or not.
+    if was is None or task_lines.key(reminder.text or "") == task_lines.key(was[0]):
+        reminder.text = now[0]
+    if was is None or now[1] != was[1]:
         reminder_repo.move(reminder, now[1])
     return {reminder.id}
 
