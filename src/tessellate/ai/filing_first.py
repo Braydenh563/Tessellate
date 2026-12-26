@@ -114,8 +114,7 @@ def kind_of(content: str) -> str | None:
         return "event"
     if _URL.search(text) and len(_URL.sub(" ", text).split()) <= LINK_WORDS:
         return "link"
-    found = filing_errands.reading(text)
-    return found[0] if found else None
+    return filing_errands.kind_of(text)
 
 
 def _is_study_meeting(text: str) -> bool:

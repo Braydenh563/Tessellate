@@ -189,12 +189,6 @@ _RULES: list[tuple[str, object]] = [
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(2).lower()], int(m.group(1)), t)),
     (_WEEKDAY_BEFORE + r"\b(" + _MONTH_PATTERN + r")\b\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?!:)(?:,?\s+(\d{4})\b)?",
      lambda m, t: _written_date(m.group(3), _MONTHS[m.group(1).lower()], int(m.group(2)), t)),
-    #: A month with its year ("next service due December 2027"), after the days so "3 December 2027" stays a day.
-    (r"\b(" + _MONTH_PATTERN + r")\b\.?,?\s+(20\d\d)\b(?![./:-]\d)",
-     lambda m, t: (date(int(m.group(2)), _MONTHS[m.group(1).lower()], 1), MONTH)),
-    #: A year alone only after a word that says it is one ahead ("warranty until 2029").
-    (r"\b(?:until|till|expires?(?: in)?|due in|renews? in|ends? in) (20\d\d)\b(?![./:-]\d| (?:hours?|hrs|words?)\b)",
-     lambda m, t: (date(int(m.group(1)), 1, 1), YEAR)),
     (r"the day after tomorrow", lambda m, t: (t + timedelta(days=2), DAY)),
     (r"the day before yesterday", lambda m, t: (t - timedelta(days=2), DAY)),
     (r"tomorrow(?: morning| afternoon| evening| night)?",
@@ -418,8 +412,7 @@ def find(text: str, now: datetime | date) -> list[Mention]:
                 continue
             at, precision, *last = answer
             with heard_in(_line_of(text, *span)):
-                #: "9 June." ends its sentence, not its date.
-                span, mention = _with_clock(text, span, Mention(match.group(0).rstrip("."), at, precision, until=last[0] if last else None))
+                span, mention = _with_clock(text, span, Mention(match.group(0), at, precision, until=last[0] if last else None))
             claimed[slice(*span)] = b"\1" * (span[1] - span[0])
             found.append((span[0], mention))
     found.sort(key=lambda pair: pair[0])
