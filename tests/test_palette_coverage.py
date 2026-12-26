@@ -156,18 +156,15 @@ def test_an_acts_example_does_not_answer_for_the_notebook():
         assert _found(word, acts) == [], word
     assert "ph:lightning Set a reminder" in _found("remind", acts)
     assert 'replace(/ for example: .*/, "")' in _function("paletteScore")
-    matches = _function("paletteMatches")
-    assert "shownCommands.every((row) => row.loose)" in matches, (
-        "notes named so lead rows that only mention the word"
-    )
+    order = (JS / "find-order.js").read_text(encoding="utf-8")
+    assert "(!hits.length || row.score >= 2 || row.ask)" in order, "notes named so lead rows that only mention the word"
 
 
 def test_enter_waits_for_the_sentence_to_be_read():
     """ "remind me to water the plants tomorrow at 9am" entered in one go made no reminder: Enter ran the row that stood
     first until the reading came, which opened Chat with the one word "remind"."""
-    key = _function("paletteKeydown")
-    assert "paletteEnter(match);" in key
-    read = _function("paletteEnter")
+    box = (JS / "find-box.js").read_text(encoding="utf-8")
+    read = box[box.index("function press(which)") : box.index("function enter(which)")]
     assert "quickAddSlots(input)" in read and "setTimeout(done, 900)" in read, (
         "a slow reading never holds the key"
     )
@@ -211,4 +208,4 @@ def test_a_row_run_for_these_words_comes_first_next_time():
     assert 'prefs.json("palette-picks"' in _function("palettePicks")
     assert 'prefs.setJSON("palette-picks"' in _function("palettePick")
     assert "localStorage" not in PALETTE
-    assert "row.title = match.why" in _function("paletteDrawRows")
+    assert "button.title = row.why" in (JS / "find-box.js").read_text(encoding="utf-8")

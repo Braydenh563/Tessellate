@@ -58,20 +58,17 @@ def test_panel_push_writes_the_root_only_when_a_value_moves():
 
 
 def test_palette_keys_match_in_their_own_task_and_draw_in_the_next_frame():
-    # Matching and drawing 24 rows inside the key came to 49 to 123 ms per key at 4x CPU; split into a
-    # ranking task and a frame, no key task passes 50 ms (median of 5 runs, six keys each).
-    src = read("frontend/js/app-palette.js")
-    wiring = src[src.index("let paletteRank = 0") :][:1200]
-    assert "paletteRank = setTimeout(" in wiring and "paletteMatches(query)" in wiring
-    # The frame is the shared loop's (prefs.js afterFrames; the wake-source ratchet holds this file at none of its own).
-    assert "afterFrames(() => paletteFrame === frame && paletteRenderNow(ranked), 1)" in wiring
-    assert "function renderPalette(query, matches = paletteMatches(query))" in src
-    # An arrow before the frame draws what is typed first; Enter reads it through paletteShown.
-    assert "if (paletteFrame || paletteRank) paletteRenderNow();" in src
+    # Matching and drawing 24 rows inside the key came to 49 to 123 ms per key at 4x CPU: a key only sets the timer,
+    # and the matching and the draw are the timer's task.
+    src = read("frontend/js/search.js")
+    typed = src[src.index('input.addEventListener("input"') : src.index('input.addEventListener("keydown"')]
+    assert "finderState.timer = setTimeout(finderSearch," in typed
+    for work in ("finderRender(", "paletteFind(", "paletteMatches(", "findOrder("):
+        assert work not in typed, work
 
 
 def test_the_usage_answer_redraws_the_palette_only_when_it_moves_a_row():
     # An unchanged order redrew all 24 rows after the open (66 ms at 4x CPU).
     src = read("frontend/js/app-palette.js")
     late = src[src.index('apiJson("/usage/summary"') :][:900]
-    assert "next.some((row, i) => row.label !== shown[i].label)) renderPalette(\"\", next)" in late
+    assert "order() !== shown) paletteRefresh();" in late

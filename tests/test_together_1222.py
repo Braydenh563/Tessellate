@@ -366,14 +366,6 @@ def test_a_row_opens_the_thing_it_names(name, wanted):
     assert wanted in (JS / name).read_text(encoding="utf-8")
 
 
-def test_the_palette_knows_every_kind_the_finder_does():
-    finder = frontend_text("search.js").split("const FINDER_KINDS = [")[1].split("\n];")[0]
-    kinds = table_kinds(finder) - {"action"}
-    assert "goal" in kinds
-    palette = (JS / "palette-objects.js").read_text(encoding="utf-8").split("const PALETTE_OPEN = {")[1].split("\n  };")[0]
-    assert kinds <= set(re.findall(r"^    (\w+): \{", palette, re.M))
-
-
 def test_nothing_matched_offers_the_words_as_a_note():
     assert "finderState.kinds.makeOffer(box, query)" in (JS / "search.js").read_text(encoding="utf-8")
     kinds = (JS / "search-kinds.js").read_text(encoding="utf-8")

@@ -57,9 +57,11 @@ def test_the_finder_arrow_reads_the_row_before_it_writes_the_class():
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
-    move = _body((root / "frontend" / "js" / "search.js").read_text(encoding="utf-8"), "function finderMove(")
-    assert move.index("row.offsetTop") < move.index('classList.add("is-active")'), "the box read must come first"
-    assert move.index("box.clientHeight") < move.index('classList.remove("is-active")')
+    box = (root / "frontend" / "js" / "find-box.js").read_text(encoding="utf-8")
+    move = box[box.index("function move(step)") : box.index("function run(row)")]
+    assert move.index("scrollTo(row)") < move.index("light(next)") < move.index("settle?.()"), "the box read must come first"
+    reads = box[box.index("function scrollTo(row)") : box.index("return () =>")]
+    assert "row.offsetTop" in reads and "box.clientHeight" in reads and "classList" not in reads
 
 
 def test_the_board_chord_guard_reads_the_markup_not_the_layout():

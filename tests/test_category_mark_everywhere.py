@@ -34,7 +34,7 @@ PLACES = {
     "rich-picker.js": "a picker row's second line",
     "app-features.js": "the command palette's rows",
     "search-suggest.js": "search suggestions",
-    "search.js": "search results' headings",
+    "find-box.js": "search results' headings",
     "timeline.js": "the Timeline's rows",
     "timeline-scrubber.js": "the Timeline's scrubber",
     "graph-canvas-legend.js": "the graph's legend",

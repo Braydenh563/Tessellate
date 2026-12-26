@@ -614,7 +614,7 @@ EXEMPT: dict[str, str] = {
     "chat-tasks.js:renderTasks": "job: starts or stops work or a model; deletes no user data",
     "improve-panel.js:improveRequest": "read: reads or asks the model; shows a result, writes nothing",
     "status-settings.js:startReindex": "job: starts or stops work or a model; deletes no user data",
-    "app-palette.js:openPalette": "telemetry: telemetry or a background warm-up; no user data",
+    "app-palette.js:paletteOpened": "telemetry: telemetry or a background warm-up; no user data",
     "app.js:lockNow": "auth: sign-in, recovery or lock; no user data",
     "lightbox.js:submit": "auth: a locked PDF's password, kept in memory for the run (askPdfPassword); no user data",
     "app.js:startApp": "telemetry: telemetry or a background warm-up; no user data",

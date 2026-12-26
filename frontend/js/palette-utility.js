@@ -50,7 +50,7 @@
       //: the rows come on the redraw it ends with.
       const catalogue = templateCatalogue();
       if (catalogue instanceof Promise) {
-        catalogue.then(() => finderState.refresh?.()).catch(() => {});
+        catalogue.then(() => typeof finderState !== "undefined" && finderState.refresh?.()).catch(() => {});
         return rows;
       }
       const { builtin, custom } = catalogue;
@@ -92,7 +92,7 @@
         paletteWorked.set(asked, apiJson(`/utilities/work?q=${encodeURIComponent(asked)}`)
           .then((reply) => {
             paletteWorked.set(asked, reply && reply.answer ? reply : null);
-            if ($("finder-input").value.trim().toLowerCase() === asked) finderState.refresh?.();
+            if ($("finder-input").value.trim().toLowerCase() === asked && typeof finderState !== "undefined") finderState.refresh?.();
           })
           .catch(() => paletteWorked.set(asked, null)));
       }, PALETTE_WORK_WAIT);

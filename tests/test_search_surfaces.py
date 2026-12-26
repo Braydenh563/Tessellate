@@ -135,16 +135,11 @@ def test_the_library_semantic_toggle_asks_the_engine():
 
 
 def test_the_palette_does_not_search_content():
-    """INBOX 666: the palette is commands and places; content search is Find
-    anything's. Audit 1018 (item 10) moved one thing: the top three notes
-    whose title matches are offered under the commands, from one `/search`
-    ask. L-general-177 moved the intent from notes only to every kind the
-    route finds (boards, diagrams, files, images, recordings and so on), still
-    that one ask; no engine state is held and the commands' own matcher lists
-    no content."""
+    """INBOX 666: the commands' matcher lists no content. The palette is the Find box now (L-general-8506), which asks
+    `/search` once for both, so the commands' file asks nothing of its own."""
     text = _js_scope.unwrapped(_read("app-palette.js"))
     code = re.sub(r"//.*", "", text)
-    assert code.count("/search") == 1 and "&limit=${PALETTE_NOTE_ASK}" in code and "kind=note" not in code
+    assert "/search" not in code
     assert "paletteAskEngine" not in text and "paletteEngine" not in text
     matches = _function(text, "paletteMatches")
     for group in ("Notes", "Documents", "Reminders", "Conversations", "Files", "Boards & maps"):
@@ -153,20 +148,12 @@ def test_the_palette_does_not_search_content():
 
 
 def test_the_palette_ends_with_a_row_that_opens_find_anything():
-    """Typed text always ends the palette's list with one row, "Search
-    everything for", which closes the palette and opens Find anything with the
-    text in its field (`openFinder` searches at once). With no command matching
-    it is the only row, so it is the lit one."""
+    """One box now, so only an editor's ">" words that name no command of its own carry to the notes, by a row that is
+    not counted as a feature."""
     text = _js_scope.unwrapped(_read("app-palette.js"))
     matches = _function(text, "paletteMatches")
-    assert r"Search everything for \u201c" in matches
-    assert "openFinder(" in matches
-    assert "handoff" in matches
-    ret = matches[matches.rindex("return ["):]
-    assert ret.index("...shownCommands") < ret.index("handoff")
-    # Not counted as a feature in the usage ledger.
+    assert "openFinder(typed, { kind: \"note\" })" in matches and "handoff: true" in matches
     assert "handoff" in _function(text, "paletteRun")
-    # openFinder takes the text and runs the search.
     finder = _function(_read("search.js"), "openFinder")
     assert "prefill" in finder and "finderSearch()" in finder
 

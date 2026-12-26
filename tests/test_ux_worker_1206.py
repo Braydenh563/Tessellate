@@ -13,8 +13,8 @@ def js(name):
 
 def test_373_escape_before_the_palette_loads_closes_it():
     """Escape before the palette loads closes it: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
-    assert "window.closePalette ||=" in js("settings-wiring.js")
-    assert "early?.cancelled" in js("app-palette.js")
+    assert "window.closeFinder ||=" in js("settings-wiring.js")
+    assert "early?.cancelled" in js("search.js")
 
 
 def test_374_escape_dismisses_the_ai_status_popup_while_focused():
@@ -38,8 +38,8 @@ def test_378_tour_card_has_a_name_before_its_title_is_filled():
 
 def test_379_show_more_is_outside_the_listbox():
     """Show more is outside the listbox: read as source text because the behaviour needs a real browser or model, so the wiring is what a test can see."""
-    text = js("search.js")
-    assert "results.after(more)" in text and "results.appendChild(more)" not in text
+    text = js("find-box.js")
+    assert "results.after(button)" in text and "results.appendChild(button)" not in text
 
 
 def test_377_wide_table_scroller_is_a_named_focusable_region():

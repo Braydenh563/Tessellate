@@ -91,4 +91,4 @@ def test_a_toast_raised_over_settings_is_topmost(live: dict) -> None:
 def test_sheets_cover_the_peek_and_the_peek_covers_the_page(live: dict) -> None:
     assert live["peekAlone"] == ["peek", "peek"] and live["peekWidth"] > 48, live
     assert live["overSettings"] == ["settings-modal"] * 2, live
-    assert live["overPalette"] == ["palette-overlay"] * 2, live
+    assert live["overPalette"] == ["finder-overlay"] * 2, live

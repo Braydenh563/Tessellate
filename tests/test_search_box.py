@@ -216,7 +216,7 @@ def test_every_kind_the_index_holds_has_a_chip_and_an_opener():
     for kind in index.KINDS:
         assert kind in kinds, kind
         assert kind in openers(), kind
-    assert '"tag finder-kind"' in source
+    assert '"tag finder-kind"' in _text("find-box.js")
 
 
 def test_the_keys_are_arrows_enter_and_escape():

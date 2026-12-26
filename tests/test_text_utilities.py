@@ -156,20 +156,19 @@ def test_the_document_status_bar_shows_lines_not_only_counts_them():
 
 
 def test_the_palette_has_a_help_button_that_takes_its_own_escape():
-    """OPEN ledger 289: the timer, stopwatch and Count words are palette rows
-    with no surface of their own, so the palette's foot carries a `?`
-    (`data-help-for`). The first Escape closes that help only; the palette
-    closes on the next (menus.js marks the press as spent)."""
+    """OPEN ledger 289: the timer, stopwatch and Count words are rows with no surface of their own, so the box carries
+    a `?` (`data-help-for`). The first Escape closes that help only; the box closes on the next (menus.js marks the
+    press as spent)."""
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1] / "frontend"
     html = (root / "index.html").read_text(encoding="utf-8")
-    card = html[html.index('id="palette-card"') : html.index('id="history-overlay"')]
-    assert 'data-help-for="palette-help"' in card and 'aria-controls="palette-help"' in card
-    assert 'id="palette-help"' in card
-    assert "<b>Timer</b>" in card
+    card = html[html.index('class="finder-head dialog-head"') : html.index('id="finder-results"')]
+    assert 'data-help-for="finder-help"' in card and 'aria-controls="finder-help"' in card
+    assert 'id="finder-help"' in card
+    assert "timer 10 minutes" in card
     from tests._guide import guide
 
     assert "a stopwatch and Count words" in guide("command-palette")
     wiring = (root / "js" / "settings-wiring.js").read_text(encoding="utf-8")
-    assert "if (!e.helpPopoverSpent) closePalette();" in wiring
+    assert "if (!e.helpPopoverSpent) closeFinder();" in wiring

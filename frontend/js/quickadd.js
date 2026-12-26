@@ -699,7 +699,7 @@
     //: first word typed is not the one that waits.
     qaPrewarm();
     //: The Find box's field is built on its first opening (L-world-class-530).
-    onSurface("finder", () => quickAddAttach($("finder-input"), "palette", { onSlots: () => finderState.refresh?.() }));
+    onSurface("finder", () => quickAddAttach($("finder-input"), "palette", { onSlots: () => typeof finderState !== "undefined" && finderState.refresh?.() }));
   })();
 
   // --- The note editor's offers (CHAT_PLAN section 2, the note editor row) ---

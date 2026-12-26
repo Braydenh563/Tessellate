@@ -36,8 +36,6 @@ USER_CONTENT_IDS = [
     "timeline-table-body",
     "reminder-groups",
     "timeline-calendar",
-    "palette-list",
-    "palette-preview",
 ]
 
 

@@ -114,7 +114,7 @@ MID_TOPICS: list[dict] = [
             "search chats",
         ),
         "body": (
-            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning.\n"
+            "Find anything ({keys:findAnything}, or the dashboard's search box) searches your notes and everything else, by your words and by meaning. It also runs commands.\n"
             "## What it looks through\n- Notes, documents, boards, mind maps, files, links, reminders, chats and recordings (by title and by what was said).\n"
             "- Each result wears its kind, and the chips narrow to one.\n"
             "- A document is matched by meaning a section at a time, and opens at that section.\n"

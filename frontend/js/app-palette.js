@@ -55,7 +55,7 @@
   //: way into another surface, not a feature, and is not counted.
   function paletteRun(match) {
     const typed = $("finder-input").value.trim().toLowerCase();
-    closeFinder(true);
+    window.closeFinder?.(true);
     if (!match.handoff) {
       const name = paletteFeature(match);
       if (name) {
@@ -104,10 +104,13 @@
     if (!paletteGen.settingsAsked) setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => paletteSettingRows("")) : paletteSettingRows("")), 300);
     apiJson("/usage/summary", { method: "POST", body: JSON.stringify({ known: [] }), silent: true })
       .then((res) => {
+        const order = () => paletteMatches("").map((row) => row.label).join("\n");
+        const shown = order();
         paletteUsage.clear();
         paletteGen.memo.q = "";
         for (const f of res.features || []) paletteUsage.set(f.name, f.count);
-        paletteRefresh();
+        //: Redrawn only when the counts moved a row of the rest list: an unchanged order cost a redraw per open (L-ui-modernisation-384).
+        if (!$("finder-input").value && order() !== shown) paletteRefresh();
       })
       .catch(() => {});
   }

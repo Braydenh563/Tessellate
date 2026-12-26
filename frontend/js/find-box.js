@@ -64,7 +64,7 @@
 
   //: A command, a place or one of the box's own rows: its glyph and name, its key, one line of what it does.
   function commandRow(row, abouts) {
-    const parts = paletteRowParts(row.special ? { ...row, ...special(row) } : row, abouts);
+    const parts = window.paletteRowParts(row.special ? { ...row, ...special(row) } : row, abouts);
     const button = make("button", `finder-row${row.special ? " finder-offer" : ""}`);
     button.type = "button";
     const head = make("span", "finder-row-head");
@@ -241,7 +241,7 @@
     const at = held ? Math.max(0, rows.findIndex((row) => keyOf(row) === held)) : 0;
     draw(Math.max(DRAWN, at + DRAWN / 2));
     const lit = light(at);
-    if (held && lit) scrollTo(lit);
+    if (held && lit) scrollTo(lit)();
     else results.scrollTop = 0;
     if (summary) {
       const line = said(query, rows, hits);
@@ -258,14 +258,17 @@
   }
 
   //: The list's own `scrollTop`, never `scrollIntoView`, which walks every scrolling ancestor (DESIGN.md).
+  //: Read now, written by the call it returns: a box read after the class is written lays the list out again (lag 1662).
   function scrollTo(row) {
     const box = row.parentElement;
     const top = row.offsetTop;
     const bottom = top + row.offsetHeight;
+    let to = box.scrollTop;
     //: The first row keeps its heading in view.
-    if (!Number(row.dataset.index)) box.scrollTop = 0;
-    else if (top < box.scrollTop) box.scrollTop = top;
-    else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
+    if (!Number(row.dataset.index)) to = 0;
+    else if (top < to) to = top;
+    else if (bottom > to + box.clientHeight) to = bottom - box.clientHeight;
+    return () => { box.scrollTop = to; };
   }
 
   //: Up and down move a highlight rather than focus, so the input keeps the caret and you can keep typing.
@@ -275,8 +278,10 @@
     const next = (finderState.active + step + count) % count;
     draw(next + DRAWN / 2);
     finderState.moved = true;
-    const row = light(next);
-    if (row) scrollTo(row);
+    const row = document.getElementById(`finder-option-${next}`);
+    const settle = row && scrollTo(row);
+    light(next);
+    settle?.();
   }
 
   //: Every row's one way to run, by click and by Enter.

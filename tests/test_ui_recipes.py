@@ -2193,7 +2193,7 @@ def test_the_tour_closes_what_is_open_and_will_not_point_under_it() -> None:
     in front was not."""
     js = TOUR_JS.read_text(encoding="utf-8")
     clear = _function_body(js, "tourClearTheWay")
-    for closer in ("closeSettingsModal", "closePalette", "closeFeatures", "closeShortcuts", ".sheet-close"):
+    for closer in ("closeSettingsModal", "closeFinder", "closeFeatures", "closeShortcuts", ".sheet-close"):
         assert closer in clear, f"tourClearTheWay must close what {closer} closes"
     assert "tourClearTheWay(step)" in _function_body(js, "tourNavigate"), "every step clears the way first (keeping Settings only for a Settings step)"
     assert "tourClearTheWay()" in _function_body(js, "openTour"), "and so does opening the tour"
@@ -3629,7 +3629,6 @@ RICH_PICKER_PARTS = ("row", "tile", "keys", "group", "label", "about", "text", "
 #: The pickers that draw through the recipe: (file, function).
 RICH_PICKERS = [
     ("editor.js", "editorRenderMenu"),
-    ("app-palette.js", "paletteDrawRows"),
     ("library.js", "openLibraryCreatePicker"),
     ("chord-guide.js", "chordGuideGroup"),
     ("selection.js", "pickerListbox"),
@@ -3716,7 +3715,7 @@ def test_a_script_built_dialog_opens_with_the_dialog_head() -> None:
 #: 25; DESIGN.md, "A grid of things you place"). The icon and emoji picker is
 #: the third grid of glyphs (MINDMAP_PLAN decision 43; DESIGN.md, "An icon or
 #: an emoji, picked or dragged"): its tiles are dragged as well as picked.
-HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "search.js": 1, "whiteboard-library.js": 1}
+HAND_BUILT_OPTION_ROWS = {"documents-complete.js": 1, "icon-picker.js": 1, "sheets-selects.js": 1, "find-box.js": 1, "whiteboard-library.js": 1}
 
 
 def test_only_the_rich_picker_stamps_its_anatomy() -> None:
@@ -6834,7 +6833,6 @@ PANEL_FIXED_HTML = {
     "lan-popover": "an anchored readout, no head",
     "obj-tray": "an anchored list held by a status bar control (INBOX 1467), with its own head row",
     "chat-model-panel": "an anchored picker, no head",
-    "palette-overlay": "a legacy wrapper whose card is the command palette",
     "sketch-overlay": "the full-window drawing surface",
     "onboarding-overlay": "the first-run tour, full window",
 }
@@ -7956,8 +7954,8 @@ def test_a_status_bar_popover_has_the_one_close_head() -> None:
     press = flag[flag.index('addEventListener("pointerdown"'):]
     assert 'kinds.delete("native")' in press[:400]
     html = frontend_text("index.html")
-    assert 'id="palette-close"' in html
-    assert '"#palette-close, #palette-close *"' in frontend_text("js/app-palette.js")
+    assert 'id="finder-close"' in html
+    assert 'getElementById("finder-close")?.addEventListener("click", closeFinder)' in frontend_text("js/search.js")
 
 
 def test_no_settings_field_height_reaches_a_search_fields_input() -> None:
