@@ -38,7 +38,27 @@ def _score(entry: dict, low: str) -> int:
     return hits if hits == len(entry["keys"]) else 0
 
 
+_WHERE = re.compile(
+    r"\b(?:all |the )?(?P<table>[a-z_]+) (?:who are |that are |that is |with |where |whose |having )?(?:an? )?(?P<column>[a-z_]+ )?(?:is |are )?(?P<how>over|under|older than|younger than|above|below|more than|less than|at least|at most|greater than) (?:the age of )?(?P<n>\d+(?:\.\d+)?)")
+_SIGN = {"over": ">", "older than": ">", "above": ">", "more than": ">", "greater than": ">", "under": "<", "younger than": "<", "below": "<", "less than": "<", "at least": ">=", "at most": "<="}
+
+
+def _filtered(ask: Ask) -> str | None:
+    """"get all users over 18": the table, column and figure that were said, not an example's."""
+    found = _WHERE.search(ask.low)
+    if not found or found["table"] in ("all", "is", "are", "get", "with"):
+        return None
+    people = re.search(r"user|customer|people|employee|student|member|person|patient", found["table"])
+    column = (found["column"] or "").strip() or ("age" if people or "er than" in found["how"] else "price")
+    return f"```sql\nSELECT *\nFROM {found['table']}\nWHERE {column} {_SIGN[found['how']]} {found['n']};\n```\n\nI took the column to be `{column}`: change it if your table calls it something else, and name the columns you want in place of `*`."
+
+
 def code(ask: Ask) -> str | None:
+    """The piece asked for: a query for the table and figure that were said, else the table's own example."""
+    return (_filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
+
+
+def _stock(ask: Ask) -> str | None:
     if not ask.has(_CUE) or ask.has(_OTHER):
         return None
     wanted = language(ask)

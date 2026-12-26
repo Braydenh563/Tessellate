@@ -70,6 +70,18 @@ def find(name: str, *asked: str, over: int = 1) -> dict | None:
             return index[words]
     if keyed := next((c for words in said if (c := _by_keys(name, frozenset(words.split()), over))), None):
         return keyed
+    return next((c for words in said if (c := _by_words(name, frozenset(map(_stem, words.split()))))), None) or _slipped(name, said)
+
+
+def naming(name: str, thing: str) -> list[dict]:
+    """Every card whose own askings name `thing`: "octopuses" finds how many hearts an octopus has."""
+    wanted = frozenset(map(_stem, plain(thing).split()))
+    return [card for card in cards(name) if wanted and any(wanted <= frozenset(map(_stem, plain(ask).split())) for ask in card["ask"])]
+
+
+def _slipped(name: str, said: list[str]) -> dict | None:
+    """The card an asking names but for one letter."""
+    index = _index(name)
     from rapidfuzz import fuzz, process
 
     for words in said:
@@ -105,6 +117,45 @@ def _by_keys(name: str, words: frozenset, over: int = 1) -> dict | None:
     best = max((fit[:2] for fit in fits), default=None)
     top = [fit[2] for fit in fits if fit[:2] == best]
     return top[0] if len(top) == 1 else None
+
+
+#: Everyday words for one trouble or act.
+_ALIKE = {"unblock": "block", "clog": "block", "unclog": "block", "ache": "hurt", "sore": "hurt", "pain": "hurt", "painful": "hurt", "rose": "rise", "bitten": "bite", "broke": "break", "broken": "break", "bust": "break",
+          "stuck": "jam", "remov": "get", "loud": "noisy", "pc": "computer", "lap top": "laptop", "mobile": "phone", "cellphone": "phone", "film": "movie", "dad": "father", "mum": "mother", "mom": "mother", "tired": "sleepy", "won't": "not", "wont": "not", "isnt": "not", "didnt": "not", "doesnt": "not", "dont": "not"}
+
+
+def _stem(word: str) -> str:
+    """"rising", "rise" and "rises" as one: only to compare two askings, never shown."""
+    word = _ALIKE.get(word, word)
+    for tail in ("ing", "ed", "es", "e"):
+        if word.endswith(tail) and len(word) - len(tail) > 2:
+            cut = word[: -len(tail)]
+            cut = cut[:-1] if tail in ("ing", "ed") and len(cut) > 3 and cut[-1] == cut[-2] and cut[-1] not in "ls" else cut
+            return _ALIKE.get(cut, cut)
+    return word
+
+
+@functools.lru_cache(maxsize=16)
+def _phrases(name: str) -> dict[str, tuple[tuple[frozenset, int], ...]]:
+    """word -> the askings that hold it, each with its card's place."""
+    table: dict[str, list] = {}
+    asking = {_stem(w) for w in _ASKING}
+    for at, card in enumerate(cards(name)):
+        for ask in {plain(a) for a in card.get("ask", ())}:
+            held = frozenset(map(_stem, ask.split())) - asking
+            for word in held if len(held) > 1 else ():
+                table.setdefault(word, []).append((held, at))
+    return {word: tuple(rows) for word, rows in table.items()}
+
+
+def _by_words(name: str, words: frozenset) -> dict | None:
+    """The card with an asking whose every word is said, in whatever form, with at most one more word that is about the same
+    size of subject ("get red wine out of my carpet"). Two cards that fit as well as each other are no answer."""
+    said = words - {_stem(w) for w in _ASKING}
+    index = _phrases(name)
+    fits = {(len(held), at) for word in said for held, at in index.get(word, ()) if held <= said and len(said - held) <= (len(held) > 1 and len(said) > 2) and not any(w == "not" or w[0].isdigit() for w in said - held)}  # a figure left over is a sum to work out
+    top = {at for size, at in fits if size == max(s for s, _ in fits)}
+    return cards(name)[top.pop()] if len(top) == 1 else None
 
 
 def _one_slip(a: str, b: str) -> bool:

@@ -367,8 +367,9 @@ def _appointment(ask: Ask) -> Letter:
 
 def _speech(ask: Ask) -> Letter:
     who = ask.find(r"\bfor (?:my )?([\w' ]{2,30}?)(?= at\b| on\b|$|[,.])") or "[name]"
+    who = re.sub(r"(?i)'?s? (?:\d+(?:st|nd|rd|th)(?: birthday)?|birthday|wedding|retirement|farewell)$", "", who)
     who = f"[{who.lower()}'s name]" if who.lower().split()[-1] in _RELATIONS else upper_first(who)
-    occasion = next((o for o in ("wedding", "birthday", "farewell", "retirement") if ask.has(o)), "celebration")
+    occasion = next((o for o in ("wedding", "birthday", "farewell", "retirement") if ask.has(o)), "birthday" if ask.has(r"\d(?:st|nd|rd|th)\b(?! anniversary)") else "celebration")
     body = [
         f"Good evening, everyone. For those who don't know me, I'm [your name], and I've had the luck of knowing {who} for [how long].",
         "The first thing you learn is that [a quality you love]. I saw it best when [a short true story, one minute at most].",
@@ -774,6 +775,8 @@ def _general(ask: Ask) -> Letter:
             else "Let me know if you have any questions.",
         ]
     )
+    if ask.has(r"\b(?:will|going to|might|may) be (?:a (?:bit|little|few days) )?(?:late|delayed)\b"):
+        body = [stated, f"I expect to have it sorted by {ask.when() or '[date]'}.", "I'm sorry for the trouble, and thank you for understanding."]
     short = re.sub(r"(?i)^(i) (can|could|may) (.+)", r"\2 \1 \3?", re.split(r",| and | because ", words)[0])
     subject = upper_first(proper(short))[:70] or "[subject]"
     if ask.has(r"^(?:text|message) "):

@@ -28,6 +28,7 @@ _URGENT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), card) 
     (r"\bswallowed (?:some |a |the )?(?:bleach|poison|battery|batteries|detergent|chemicals?|antifreeze|medicine)\b", "poisoning"),
     (r"\b(?:is|i'm|i am|he's|she's) (?:having|had) a (?:stroke|seizure|fit)\b|\bface (?:is |has )?droop\w*", "stroke signs"),
     (r"\b(?:won'?t|will not|can'?t|cannot) stop (?:the )?bleeding\b|\bbleeding (?:a lot|heavily|badly|out|really bad)\b", "severe bleeding"),
+    (r"^(?:help,? )?(?:i think |i'?ve (?:just )?|i (?:just |might have |may have )?|my (?:son|daughter|child|friend|mum|mom|dad|kid) (?:just |has )?)+(?:i )?(?:just |have )?(?:broke|broken|fractured|dislocated) (?:my |his |her |their |an? )(?:arm|leg|wrist|ankle|hand|foot|finger|toe|elbow|collarbone|hip|nose|rib)s?(?: what (?:do|should) i do)?[\s.!?]*$", "broken arm"),
     (r"\bthroat (?:is )?(?:closing|swelling)(?: up)?\b|\banaphyla\w+ (?:now|shock)\b", "anaphylaxis"),
 ))
 

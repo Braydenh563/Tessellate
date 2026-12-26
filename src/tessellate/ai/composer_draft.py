@@ -235,8 +235,44 @@ def product(ask: Ask) -> str:
     ))
 
 
+def review(ask: Ask) -> str:
+    """A review in the shape that helps a reader; what it was like is theirs to say."""
+    what = proper(re.sub(r"\s+(?:that|which|i)\b.*$", "", ask.find(r"\breview (?:for|of|about) (?:a |an |my |our |the )?(.+)"))) or "[the place or thing]"
+    bad = ask.has(r"\b(?:bad|terrible|awful|poor|disappoint\w+|horrible|rude|worst|not good|negative)\b")
+    eats = ask.has(r"\b(?:restaurant|cafe|pub|bar|takeaway|diner|food)\b")
+    if bad:
+        return (f"**Disappointing, and I'd hoped for better**\n\nWe tried this {what} on [day]. [What went wrong, in one plain sentence: the wait, the {'food' if eats else 'quality'}, how it was handled.] "
+                "I raised it with [who] and [what they said or did].\n\nTo be fair, [one thing that was fine]. I'd come back if [what would need to change].\n\n*Keep to what happened and when: a review with facts in it is believed, and it is fair to them.*")
+    return (f"**Really good, and I'll be back**\n\nI can't recommend this {what} enough. [{'The dish you had' if eats else 'The thing you liked most'}] was the standout: [what made it good, in a few words]. "
+            f"[{'How the staff and the wait were' if eats else 'How it did what you needed'}.]\n\nGood for [who it suits]. If you go, [one tip: what to order, when to visit].\n\n*Tell me what you had and what stood out and I'll put it in.*")
+
+
+def dating(ask: Ask) -> str:
+    likes = ask.find(r"\b(?:who |i )(?:like|love|enjoy)s? ([\w ,'-]{3,80}?)(?=$|\.)") or "[two things you really do on a weekend]"
+    return "\n\n".join((
+        f"**Warm**\\\nWeekends are for {likes}. Looking for someone who [what matters to you] and won't mind [a small honest quirk].",
+        f"**Playful**\\\nTwo truths and a lie: [truth], [truth], [lie]. Also: {likes}. Guess which and I'll buy the coffee.",
+        "**Short**\\\n[Your job, in plain words]. [One thing you love]. Better at [a skill] than [a small failing].",
+        "*One real detail beats three adjectives: a place, a dish, a song. Give me yours and I'll write them in.*"))
+
+
 def _poem_or_card(ask: Ask) -> str:
     return composer_draft_verse.card(ask) or composer_draft_verse.poem(ask)
+
+
+def riddle(ask: Ask) -> str | None:
+    """A riddle whose answer is the subject: a known one when there is one, else its own dictionary meaning, put as "I am"."""
+    from tessellate.ai import composer_reference as reference, composer_small_asks
+
+    word = re.sub(r"^(?:an?|the|my) ", "", _about(ask).lower()) or ask.find(r"whose answer is (?:an? )?(\w+)")
+    known = next((r for r in composer_small_asks.riddles() if re.search(rf"\b{re.escape(word)}\b[^?]*$", r, re.I)), "") if word else ""
+    if known:
+        return re.sub(r"\? ([^?]+)$", r"?\n\n*Answer: \1*", known)
+    rows = [r for r in reference.senses(word)[1] if r[0] == "noun"] if word else []
+    if not rows:
+        return None
+    start = re.sub(rf"\b{re.escape(word)}\b", "(I can't say)", f"I am {rows[0][1].split(';')[0]}.", flags=re.I)
+    return f"I have {len(word.replace(' ', ''))} letters and begin with {word[0].upper()}.\n{start}\nWhat am I?\n\n*Answer: {word}.*"
 
 
 _LETTER = (
@@ -257,12 +293,15 @@ _FORMS = (
     (r"\bacrostic\b", composer_draft_verse.acrostic),
     (r"(?:\b(?:birthday|christmas|get well|thank[- ]you|wedding|baby) )?(?:\bcard )?\b(?:rhyme|verse)\b", _poem_or_card),
     (r"\bpoe(?:m|try)\b", composer_draft_verse.poem),
-    (r"\bsong\b|\blyrics\b", composer_draft_verse.song),
+    (r"\briddles? (?:about|on|for|whose answer is)\b", riddle),
+    (r"\bsong\b|\blyrics\b|\brap\b", composer_draft_verse.song),
     (r"\bstory\b|\bbedtime tale\b|\btale about\b", composer_draft_verse.story),
     (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:baby|girl|boy|girls?'|boys?'|girls|boys|cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
     (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )listing\b", product),
     (r"\bcaptions?\b", captions),
     (r"\btweets?\b", tweets),
+    (r"\breview (?:for|of|about)\b|\breview$", review),
+    (r"\b(?:dating|tinder|hinge|bumble)\b.*\b(?:profile|bio)\b", dating),
     (r"\bbio\b|\bbiography for me\b", bio),
     (r"\bslogans?\b|\btaglines?\b", slogans),
     (r"\bice[- ]?breakers?\b", icebreakers),

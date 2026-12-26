@@ -1,6 +1,8 @@
 {
  "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
  "cards": [
+{"said": "^(?:you'?re|youre|ur|u r|you are) (?:(?:just |really |so |the |a |an |absolutely |such a )+)?(?:best|awesome|amazing|great|brilliant|legend|star|lifesaver|genius|helpful|smart|wonderful|incredible)[\\s!.]*$", "answers": ["Thank you, that's kind. What's next?", "That's good to hear. I'm here for the next one.", "Thanks. You asked it well, which is half of it."]},
+{"said": "^(?:that|this|it|you) (?:didn'?t|did not|wasn'?t|was not|isn'?t|is not|weren'?t|are not|aren'?t) (?:really |very |at all )?(?:help(?:ful|ing|ed)?|useful)(?: at all| me)?[\\s!.]*$", "answers": ["Sorry about that. Which part missed: was it the wrong subject, too little, or not what you meant? Say it in other words and I'll have another go.", "Sorry, that one missed. Tell me what you were hoping for, in a few words, and I'll try again."]},
   {
    "said": "\\b(?:nervous|scared|anxious|worried|terrified|stressed) (?:about|for|of) (?:my |the |a |an |this )?(?:\\w+ )?(?:presentation|speech|talk|interview|exam|test|date|performance|audition|meeting)\\b",
    "answers": [

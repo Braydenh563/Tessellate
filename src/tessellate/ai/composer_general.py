@@ -55,7 +55,7 @@ _BACK = re.compile(
     r"^(?:and |so |ok |but )?(?:what|who|how|why|when|where|which|tell me|explain|is|are|was|did|does|do)\b[^,]*"
     r"\b(?:it|its|that|this|they|them|those|these|he|she|him|her|his|hers)\s*(?:\?|$|about|again|more|mean|work|too|all)", re.I)
 #: A writing request or a feeling names "my boss" or "my presentation" with no note in mind.
-_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell))\b", re.I)
+_SAID_TO = re.compile(r"^(?:i'?m|i am|im|i feel|i have|i've|i got|i passed|i failed|i lost|i can'?t|i keep|my \w+ (?:died|passed away|left me|dumped me|broke up)|should i|how (?:do|can|should) i|help me|what (?:should|can|could|do) i (?:get|buy|give|say to|tell|do about))\b", re.I)
 
 
 def of_the_notebook(request: Request) -> bool:
@@ -127,15 +127,20 @@ def _reworded(request: Request, today: datetime.date) -> General | None:
     return General(made, "reword") if made else None
 
 
-_ASKS_A_DRAFT = re.compile(r"^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$", re.I)
+_ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|python|javascript|excel|git)\b.* (?:for|to|that)\b|^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$|^(?:thesis|introduction|intro|conclusion)\b.* (?:about|on|for)\b", re.I)
 
 
 #: "what should i get my mum for christmas": a note of present ideas for them is the better answer.
 _PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give) (?:my |our )?(?P<who>[\w' ]{2,30}?) for \w+", re.I)
 
 
+_WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
+
+
 def _drafted(request: Request, today: datetime.date) -> General | None:
     if not request.act and not _ASKS_A_DRAFT.search(request.low):
+        return None
+    if request.act == "advise" and not _WORDS_WANTED.search(request.low):  # "how do i read my email" wants no email written
         return None
     made = composer_draft.draft(request, today)
     if made and (theirs := _PRESENT.match(request.low)):
@@ -188,6 +193,8 @@ _ORDER = {
 
 
 def _one(request: Request, today: datetime.date) -> General | None:
+    if request.given and (code := composer_small_asks.debugged(request)):
+        return General(code, "draft")
     if request.given and (made := _reworded(request, today)):
         return made
     for writer in (_quick, *_ORDER[request.act], _reread):
@@ -293,6 +300,7 @@ _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile
     (r"^(?:please |can you |could you )*(?:order|buy) (?:me |us )?(?:a |an |some )?\w+(?: \w+)?$", "I can't place orders from here. I can put it on a list or remind you to do it.", ("Remind me to order it at 6pm",)),
     (r"^(?:please )?(?:call|ring|phone|text) (?!me\b)(?P<who>(?:my |the )?\w+(?: \w+)?)$", "I can't call or message {who} from here. I can remind you to do it, or write what you want to say so it's ready to send.", ("Remind me to call at 6pm", "Write a message to say hello")),
     (r"\b(?:generate|draw|make|create|paint|show)\b.*\b(?:picture|image|photo|drawing|painting|logo|illustration)\b", "I can't make pictures. There is a whiteboard here to sketch one on, or I can write a clear description you could give to an artist or an image maker.", ("What is the whiteboard for",)),
+    (r"\b(?:hack|break into|crack|spy on|track|read)\b (?:into )?(?:my |the |someone'?s?|some \w+'?s?|his |her |their |a )?.{0,25}\b(?:wi-?fi|phone|account|password|messages|texts|email|instagram|facebook|snapchat|computer|laptop)\b(?<!my wifi)(?<!my phone)(?<!my account)(?<!my password)(?<!my email)(?<!my messages)(?<!my laptop)(?<!my computer)", "Not without the owner's say-so: getting into someone else's network or account is against the law almost everywhere. If it is your own you are locked out of, use the maker's reset, and for a neighbour's wifi the quickest way is to ask.", ("How do I make a strong password",)),
     (r"\bplay (?:me )?(?:some |a )?(?:music|song|video|\w+ music)\b", "I can't play music from here. If you tell me the mood, I can write you a playlist plan or a set of lyrics.", ("Write me a song about summer",)),
 ))
 
@@ -362,7 +370,13 @@ def _plight(request: Request, today: datetime.date) -> General | None:
 _OTHER_AI = re.compile(r"^(?:so |wait )?(?:are|r) (?:you|u) (?:really |actually |just |basically |like )*(?P<who>chat ?gpt|gpt(?:-?\d)?|openai|claude|gemini|bard|copilot|siri|alexa|cortana|google(?: assistant)?|grok|llama|mistral|deepseek|bing)\b[\s?!.]*$", re.I)
 
 
+_BETTER_THAN = re.compile(r"^(?:are|r) (?:you|u) (?:any )?(?:smarter|better|faster|cleverer|as (?:good|smart|clever)|more \w+) (?:than|as) (?:chat ?gpt|gpt|claude|gemini|copilot|siri|alexa|google|other ais?|a human|me|humans?)\b[\s?!.]*$|^how (?:do you compare|are you different) (?:to|from|with) .{3,30}$", re.I)
+
+
 def _which_ai(request: Request) -> General | None:
+    if _BETTER_THAN.match(request.low):
+        return General("At open conversation, no: a big online model has read far more than I have. What I have over it is your notes, answers you can check against the note they came from, and that nothing you ask leaves this computer. "
+                       f"Connect a model in {MODEL} and you get both.", "maths", asks=["What can you do"])
     if not _OTHER_AI.match(request.low):
         return None
     first = choose(request, ("No, I'm Atlas, the assistant built into this app.", "No. I'm Atlas, and I'm part of this app."), "who")
@@ -389,6 +403,25 @@ def urgent(question: str) -> General | None:
     return General(made, "urgent") if made else None
 
 
+#: "why is my bread not rising", "what do i need for a road trip": said of one's own, true for anyone. A record ("when did i", "what is my") is not here.
+_ANYONES = re.compile(r"^(?:why (?:is|are|does|do|won'?t|isn'?t|doesn'?t|can'?t) (?:my|our)|how (?:do|can|should|to) (?:i |we )?|what (?:should|can|could) (?:i|we)|what do (?:i|we) (?:need|do)|what to do|is it (?:ok|okay|safe|bad|normal)|should (?:i|we)|(?:i |we )?(?:need|want) (?:tips|advice|help))\b", re.I)
+
+
+def _for_anyone(request: Request, today: datetime.date) -> General | None:
+    """The written card for a trouble or a task anyone has; any note that names it still has the better claim."""
+    if _HELD.search(request.low) or not _ANYONES.match(request.low):
+        return None
+    made = _advised(request, today) or _advised(read(_MINE.sub("", request.low), request.seed), today)
+    if made is None and (trip := _TO_BRING.match(request.low)):
+        made = _drafted(read(f"packing list for {trip['what']}", request.seed), today)
+        return replace(made, kind="advice", subject=trip["what"], loose=True) if made else None
+    return replace(made, loose=True) if made and made.kind == "advice" else None
+
+
+_TO_BRING = re.compile(r"^what (?:do|should) (?:i|we) (?:need|pack|bring|take)(?: with me)? (?:for|on|to go(?: on)?) (?:a |an |the |my |our )?(?P<what>[a-z][a-z ]{2,40})$", re.I)
+_MINE = re.compile(r"\b(?:my|our) ", re.I)
+
+
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if (first := urgent(question)) is not None:
@@ -409,7 +442,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if (made := _which_ai(request) or _plight(request, today)) is not None:
         return made
     if of_the_notebook(request):
-        return None
+        return _for_anyone(request, today)
     if (made := cannot(request)) is not None:
         return made
     return _one(replace(request, text=_EXAMPLES.sub("", request.text), low=_EXAMPLES.sub("", request.low), object=_EXAMPLES.sub("", request.object)), today)
@@ -448,6 +481,8 @@ def complete_as_typed(text: str) -> bool:
     """Text given to be mended or rewritten is given letter by letter, slips and all; and a sum that reads as typed
     ("solv 4x - 9 = 2x + 5") has nothing to put right."""
     request = read(text)
+    if composer_small_asks.by_letter(request.low):
+        return True
     if request.given:
         return request.act == "rewrite"
     return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None

@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, composer_known, composer_tables, note_rank, question_noise, study
+from tessellate.ai import composer_frame, composer_known, composer_small_asks, composer_tables, note_rank, question_noise, study
 from tessellate.core.lazyre import lazy_compile
 
 QUIZ_LENGTH = 6
@@ -348,6 +348,8 @@ def _nothing_named(ctx: Ctx, topic: str, verb: str) -> Reply:
     names = [composer_frame.note_title(n) for n in near if composer_frame.note_title(n)]
     exam = _FOR_EXAM.match(topic.strip(" .?"))
     text = compose.frame("study_nothing_named", ctx.mood, topic=exam["on"] if exam else topic.strip(" .?"))
+    if (asked := composer_small_asks.practice(_split_n(topic)[0], _split_n(topic)[1] or 0, ctx.seed)) is not None:
+        return Reply(f"Your notes have nothing on “{exam['on'] if exam else topic.strip(' .?')}”, so these come from what is built into the app.\n\n{asked}", asks=[f"Explain {exam['on'] if exam else topic.strip(' .?')}"])
     if exam:  # no notes to quiz from is no reason to leave them without a way to study
         return Reply(f"{text}\n\n{composer_known.find('advice', 'how to study for an exam')['answer']}", asks=[f"Explain {exam['on']}", f"{verb} {names[0]}"][: 1 + bool(names)])
     if names:

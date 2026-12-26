@@ -221,11 +221,42 @@ def _tipped(low: str) -> str | None:
     return said if count < 2 else f"**{_money(low, round((bill + tip) / count, 2))} each.** {said} Split {_say(count)} ways, that is {_say(bill + tip)} ÷ {_say(count)}."
 
 
-_KINDS = (_tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
+_SAVES = re.compile(rf"\b(?:sav(?:e|es|ing)|put(?:ting)? (?:away|aside)|set(?:ting)? aside|invest(?:ing)?|earn(?:s|ing)?|make|spend(?:ing)?|pay(?:ing)?)\s+{_N}(?: (?:dollars|pounds|euros|bucks))? (?:a|per|every|each) (?P<per>day|week|fortnight|month|year)\b.*?\b(?:for|in|over|after) (?:a |an )?(?P<n>\d+(?:\.\d+)?)? ?(?P<span>day|week|month|year)s?\b", re.I)
+_IN_A_YEAR = {"day": 365, "week": 52, "fortnight": 26, "month": 12, "year": 1}
+
+
+def _saved(low: str) -> str | None:
+    """"if i save 200 a month for 3 years": so many times over, before any interest."""
+    found = _SAVES.search(low)
+    if not found or re.search(r"%|percent|interest|goal|\bby\b", low):
+        return None
+    span = _num(found["n"] or "1")
+    times = 7 * span if (found["per"], found["span"]) == ("day", "week") else span * _IN_A_YEAR[found["per"]] / _IN_A_YEAR[found["span"]]
+    if times < 1 or abs(times - round(times)) > 1e-9:
+        return None
+    total = _num(found[1]) * times
+    before = " Interest would add to that." if re.search(r"\bsav|\binvest|aside|away", found[0]) else ""
+    return f"**{_money(low, total)}**. {_say(times)} {found['per']}s × {found[1]} = {_say(total)}.{before}"
+
+
+_WORKERS = re.compile(rf"\b{_N} (?P<who>\w+?)s? (?:can )?(?:takes?|needs?|finish\w*|build\w*|paint\w*|dig|do|complete\w*)\b.*?\b{_N} (?P<unit>minute|hour|day|week|month)s?\b.*?\bhow (?:long|many (?P=unit)s?)\b.*?\b{_N} (?P=who)s?\b", re.I)
+
+
+def _worked_by(low: str) -> str | None:
+    """More hands on one job: the work stays the same, so the time falls as the hands grow."""
+    found = _WORKERS.search(low)
+    figures = [_num(n.strip(".,")) for n in re.findall(r"\d[\d,.]*", low)]
+    if not found or len(figures) != 3 or not all(figures):
+        return None
+    (hands, time, now), unit = figures, found["unit"]
+    return f"**{_say(hands * time / now)} {unit}s**. The job is {_say(hands)} × {_say(time)} = {_say(hands * time)} {found['who']}-{unit}s, and {_say(hands * time)} ÷ {_say(now)} = {_say(hands * time / now)}, if they all work at the same pace."
+
+
+_KINDS = (_saved, _worked_by, _tipped, _rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
 
 
 def answer(request: Request) -> str | None:
     low = _figures(request.low)
-    if request.given or not re.search(r"\d", low) or not (_ASKS.search(low) or _TIPPED.search(low)) or re.search(r"\b(?:remind|notes?|save|log)\b", low):
+    if request.given or not re.search(r"\d", low) or not (_ASKS.search(low) or _TIPPED.search(low)) or re.search(r"\b(?:remind|notes?|save(?! \W?\d)|log)\b", low):
         return None
     return next((made for kind in _KINDS if (made := kind(low))), None)

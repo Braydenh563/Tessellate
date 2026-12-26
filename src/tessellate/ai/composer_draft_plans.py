@@ -619,8 +619,27 @@ def essay(ask: Ask, today: datetime.date) -> str | None:
     return "\n\n".join(out)
 
 
+def opening(ask: Ask, today: datetime.date) -> str | None:
+    """An introduction or a thesis: known facts first, then the claim, which is the writer's to make."""
+    topic = re.sub(r"^(?:my|a|an|the) ", "", ask.find(r"\b(?:introduction|intro|opening|conclusion|thesis)(?: (?:paragraph|statement|sentence|line))?s? (?:about|on|for|to|of)(?: (?:my|an?|the) essay (?:about|on))? (.+)")).strip(" ?.!")
+    if not topic:
+        return None
+    if ask.has(r"\bthesis\b"):
+        return (f"A thesis takes a side and says why. Three shapes for {topic}:\n\n- **Cause:** {upper_first(topic)} [has changed / has harmed / has helped] [whom] because [first reason] and [second reason].\n"
+                f"- **Weighing up:** Although [the strongest point against], {topic} [your view], since [reason].\n- **Call:** [Who] should [do what] about {topic}, because [reason].\n\nTest it: if nobody could disagree, sharpen it. Paste yours here and I'll tidy the wording.")
+    known = _known_of(topic)
+    from tessellate.ai.composer_teach import sentences
+
+    if ask.has(r"\bconclusion\b") or known is None:
+        lead = f"In short, [your answer about {topic}]. " if ask.has(r"\bconclusion\b") else f"[A fact, a question or a short scene about {topic}.] "
+        rest = "[The two reasons that carried it.] What matters now is [what should happen next]." if ask.has(r"\bconclusion\b") else f"Yet [what most people miss, or what is argued about]. This essay looks at {topic} and argues that [your view], because [first reason] and [second reason]."
+        return f"{lead}{rest}\n\nThe gaps hold what only you can say."
+    return f"{' '.join(sentences(known.text)[:2])} This essay argues that [your view], because [first reason] and [second reason].\n\nPut the facts in your own words before you hand it in, and name the source.\n\n{known.credit}"
+
+
 #: (what names it, its builder). The first match by position in the ask wins, chosen in the dispatcher.
 PLANS = (
+    (r"\b(?:introduction|intro|opening|conclusion)(?: paragraph)? (?:about|on|for|to)\b|\b(?:introduction|introductory|opening|conclusion) paragraph\b|\bthesis(?: statement)?\b", opening),
     (r"pack(?:ing)?(?: list)?\b|what (?:should i|to) pack", packing),
     (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in [a-z]", trip),
     (r"workout|exercise (?:plan|routine)|gym|running plan|training plan|fitness", workout),

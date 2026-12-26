@@ -339,6 +339,7 @@ def _spelt_out(text: str) -> str:
     """Typed shorthand as words, before the spelling pass guesses at it ("soz" is "sorry", not "so"). "mate" goes: a formal line has no use for it."""
     text = re.sub(r"^((?:hey|hi|hello|yo)) (?:mate|bro|dude|man|guys|buddy|hun|babe)\b", r"\1", text.strip(), flags=re.I)
     text = _TYPED_RE.sub(lambda m: _TYPED[m[1].lower()], text)
+    text = re.sub(r",? (?:its|it's|it is) (?:really |very |quite )?(urgent|important|overdue)[.!]?$", r". It is \1", text, flags=re.I)
     sorry = re.search(r"[,.]? sorry[.!]?$", text, re.I)
     if sorry and len(text.split()) > 3:  # "can't make it tomorrow sorry"
         text = f"{text[:sorry.start()]}. I am sorry for the short notice" if re.search(r"\b(?:tomorrow|today|tonight)\b", text, re.I) else f"{text[:sorry.start()]}. I am sorry"
@@ -434,7 +435,7 @@ def _translator(languages: list[str]) -> str:
 
 # --- the way in ----------------------------------------------------------------------------
 
-_CORRECT = re.compile(r"\b(?:is (?:this|it)(?: sentence)? (?:correct|right|ok|grammatical\w*)|(?:fix|check|correct)\b.*\b(?:grammar|spelling|sentence|this|mistakes?|typos?)|proof ?read|grammar|spelling mistakes?)\b", re.I)
+_CORRECT = re.compile(r"\b(?:wrong with (?:this|my|the)|is (?:this|it)(?: sentence)? (?:correct|right|ok|grammatical\w*)|(?:fix|check|correct)\b.*\b(?:grammar|spelling|sentence|this|mistakes?|typos?)|proof ?read|grammar|spelling mistakes?)\b", re.I)
 
 
 def _why(changes: list[str]) -> str:
@@ -472,6 +473,11 @@ def _passes() -> tuple:
     return (
         (r"\bpolite|\bnicer?\b|\bkinder\b|\bless (?:rude|harsh|blunt)\b|\bsofter\b", lambda r: polite(r.given)),
         (r"\b(?:into|as|to) a question\b", _asked_as),
+        (r"\bopposite\b|\bantonyms?\b", _turned),
+        (r"\bpassive\b", _passive),
+        (r"\bactive voice\b", _active),
+        (r"\b(?:longer|expand|lengthen|more detail(?:ed)?|elaborate|flesh)\b", _longer),
+        (r"\bfunn(?:y|ier)\b|\bhumou?rous\b|\bwitt(?:y|ier)\b", _funnier),
         (r"\b(?:exciting|lively|livelier|punchier|punchy|catchy|catchier|persuasive|funnier|funny|engaging|interesting|vivid|creative)\b", _livelier),
         (r"\bconfident|\bassertive|\bstronger\b|\bless (?:hesitant|unsure)\b", lambda r: confident(r.given)),
         (r"\b(?:friendl(?:y|ier)|warmer)\b", lambda r: casual(_eased(r.given))),
@@ -595,6 +601,69 @@ def _asked_as(request: Request) -> str:
     return " ".join(p for p in parts if p) or f"{_stop(request.given.strip()).rstrip('.')}, is that right?"
 
 
+def _turned(request: Request) -> str:
+    """Each word the dictionary lists an opposite for, turned round: "the room was hot" is "the room was cold"."""
+    from tessellate.ai import composer_reference as reference
+
+    def turn(found: re.Match) -> str:
+        word = found[0].lower()
+        key, rows = reference.senses(word) if len(word) > 2 and word not in _SMALL else ("", [])
+        away = next((row[4] for row in rows if row[4] and row[0] in ("adjective", "adverb", "verb")), "") if key == word else ""
+        return (away.capitalize() if found[0][0].isupper() else away) if away and " " not in away else found[0]
+
+    made = re.sub(r"[A-Za-z]+", turn, request.given)
+    return _stop(_cap(made)) if made != request.given else f"The dictionary lists no opposite for a word in that, so the plainest way is to deny it: “It is not true that {_mid(request.given.strip().rstrip('.'))}.”"
+
+
+_SMALL = frozenset("the and was were are for but not has had have been with from this that they she him her his its our your you out into onto over under all any some there here then than when what who how".split())
+
+
+#: "The dog chased the cat": who, what they did, to whom.
+_DID = re.compile(r"^(?P<a>(?:(?:the|a|an|my|our|his|her|their|your|some) )?(?:\w+ )?\w+) (?P<v>\w+) (?P<b>(?:the|a|an|my|our|his|her|their|your|some|\d+|me|him|them|us|it)\b(?: [\w'-]+){0,3}?)(?P<end>(?: (?:in|on|at|yesterday|today|last|after|before|with|for)\b.*)?)$", re.I)
+_BY = {"i": "me", "he": "him", "she": "her", "we": "us", "they": "them", "you": "you", "it": "it"}
+_DONE_TO = re.compile(r"^(?P<b>[\w' -]+?) (?:was|were|is|are) (?P<v>\w+) by (?P<a>[\w' -]+?)$", re.I)
+
+
+def _passive(request: Request) -> str:
+    """The same event told from the other side. Only a plain sentence turns by rule; the rest gets how it is done."""
+    from tessellate.ai import composer_word_forms
+
+    said = request.given.strip().rstrip(".!")
+    found = _DID.match(said)
+    forms = composer_word_forms.participle(found["v"].lower()) if found else None
+    if not found or not forms:
+        return "I can turn a short sentence like “The dog chased the cat” by rule, and that one is not shaped like it. To do it yourself: start with what the action is done to, add “was” or “is”, then the past participle, then “by” and who did it."
+    done, past = forms
+    to = {v: k for k, v in _BY.items() if k != "you"}.get(found["b"].lower(), found["b"])
+    many = to.lower() in ("we", "they") or re.match(r"(?:some|\d+)\b", to) or (to.split()[-1].endswith("s") and not to.split()[-1].endswith("ss") and " " in to)
+    be = ("were" if many else "was") if past else "am" if to == "i" else "are" if many else "is"
+    return _cap(f"{to} {be} {done} by {_BY.get(found['a'].lower(), _mid(found['a']))}{found['end']}.")
+
+
+def _active(request: Request) -> str:
+    found = _DONE_TO.match(request.given.strip().rstrip(".!"))
+    if not found:
+        return "I can turn a short sentence like “The cat was chased by the dog” by rule, and that one is not shaped like it. To do it yourself: find who is doing it, put them first, and drop “was” and “by”."
+    from tessellate.ai import composer_word_forms
+
+    past = next((row[0] for row in composer_word_forms.pasts_of(found["v"].lower())), found["v"])
+    return _cap(f"{_mid(found['a'])} {past} {_mid(found['b'])}.")
+
+
+def _longer(request: Request) -> str:
+    """Room to grow, not padding: what is said stays, and each gap asks for something only the writer knows."""
+    made = _stop(_cap(mend(request.given)[0].strip()))
+    return (f"{made} [Say why, in one sentence.] For example, [one time this was true, with where and when]. "
+            f"[What it was like: something seen, heard or felt.] That is why [what you want the reader to take from it].\n\nThe gaps are yours to fill, so nothing here is made up. With a model connected in Settings, [Models](#/settings/models) I can write it out in full.")
+
+
+def _funnier(request: Request) -> str:
+    made = _stop(_cap(mend(request.given)[0].strip()))
+    bare = made.rstrip(".!")
+    return (f"A few ways to land it:\n\n- {made} In my defence, so was everyone who left after me.\n- {bare}, which is a bold choice for someone with my record.\n- Breaking news: {_mid(bare)}. Sources close to the scene are not surprised.\n\n"
+            "Funniest is usually the true detail, so swap in what really happened.")
+
+
 def _livelier(request: Request) -> str:
     """What a rule can do for a dull line, and an honest word on the rest: new facts would be made up."""
     made = _tight(request.given)
@@ -604,9 +673,30 @@ def _livelier(request: Request) -> str:
             "With a model connected in Settings, [Models](#/settings/models) I can write you several versions.")
 
 
+#: One clause said from its other end: "A led to B" is "B came from A".
+_FROM_THE_END = (
+    (re.compile(r"^(?P<a>[^,.;]+?) (?:led to|resulted in|gave rise to|brought about) (?P<b>[^;.]+)[.]?$", re.I), "{b} came from {a}."),
+    (re.compile(r"^(?P<a>[^,.;]+?) (?:causes|leads to|results in) (?P<b>[^;.]+)[.]?$", re.I), "{b} can come from {a}."),
+    (re.compile(r"^(?P<a>[^;.]+?),? because (?!of\b)(?P<b>[^;.]+)[.]?$", re.I), "{b}, so {a}."),
+    (re.compile(r"^(?:although|though|even though) (?P<a>[^;.,]+), (?P<b>[^;.]+)[.]?$", re.I), "{a}, but {b}."),
+    (re.compile(r"^if (?P<a>[^;.,]+), (?P<b>[^;.?]+)[.]?$", re.I), "{b} if {a}."),
+)
+
+
+def _recast(text: str) -> str:
+    from tessellate.ai import composer_write
+
+    for pattern, form in _FROM_THE_END:
+        if found := pattern.match(mend(text)[0].strip()):
+            return _cap(composer_write.plainly(form.format(a=_mid(found["a"].strip()), b=_mid(found["b"].strip()))))
+    return ""
+
+
 def _improved(request: Request) -> str:
     from tessellate.ai import composer_write
 
+    if re.search(r"\bparaphrase|\breword|\brephrase|\bin other words\b", request.low) and (turned := _recast(request.given)):
+        return turned
     made = composer_write.shorter(composer_write.plainly(mend(request.given)[0])) or mend(request.given)[0]
     return _stop(_cap(made))
 
@@ -631,6 +721,6 @@ def answer(request: Request) -> str | None:
         if re.search(pattern, asked, re.I):
             made = change(request).strip()
             if made and re.sub(r"\W", "", made) == re.sub(r"\W", "", request.given) and change is not _corrected:
-                return f"{made}\n\nThat already does what you asked, so there was nothing for a rule to change."
+                return f"{made}\n\nThat is already plain and short, so I left it as it is. A model, connected in Settings, [Models](#/settings/models), can recast it in new words."
             return made or None
     return None

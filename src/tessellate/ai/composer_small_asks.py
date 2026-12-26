@@ -6,13 +6,19 @@ from __future__ import annotations
 import ast
 import calendar
 import hashlib
+import itertools
 import json
+import operator
+import random
 import re
+import secrets
+from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 
-from tessellate.ai import composer_known, composer_word_forms, composer_reference as reference
+from tessellate.ai import composer_known, composer_word_forms, realise, composer_reference as reference
 from tessellate.ai.composer_request import Request
+from tessellate.ai.variants import is_english
 
 _DATA = Path(__file__).resolve().parent / "data"
 _NUMBERS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"a": 1, "an": 1, "some": 5, "a few": 3, "a couple of": 2, "twenty": 20}
@@ -36,27 +42,55 @@ _LIST_ASK = re.compile(
     r"^(?:please |can you |could you )*(?:(?:name|list|give me|tell me|show me|suggest|recommend|think of|come up with|what are|what's|whats|what is|i need|i want|any|got any)\s+)+"
     r"(?:(?P<n>\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|a few|a couple of|some|an?)\s+)?"
     r"(?P<x>(?:all |the |good |some |random |more |cool |nice |fun |different |funny |best |of |\d+ )*[a-z][\w' -]*?)(?: please| pls)?$", re.I)
-_PADS = re.compile(r"^(?:(?:all|the|good|some|random|more|cool|nice|fun|different|best|of|main|examples? of|a list of|list of|names? of)\s+)+|\s+(?:ideas?|to me|for me|there are|that exist)$", re.I)
+_PADS = re.compile(r"^(?:(?:all|the|good|some|random|more|cool|nice|fun|different|best|of|main|examples? of|a list of|list of|names? of)\s+)+|\s+(?:ideas?|to me|for me|there are|that exist|(?:to|i can|i could|i should) (?:watch|read|play|try|do|listen to)(?: \w+){0,2}|tonight|this weekend)$", re.I)
 _NAMES_FOR = re.compile(r"\bnames? (?:for|of) (?:my |a |an |the |our )?(?:new |boy |girl |male |female )?(?P<x>[a-z ]+?)$", re.I)
+
+
+def _of_the_first(low: str) -> tuple[str, int]:
+    """"the first 5 elements": the list of twenty, and how many of it were asked for."""
+    first = re.search(r"\bfirst (\d+|[a-z]+) elements\b", low)
+    if not first:
+        return low, 0
+    return low.replace(first[0], "first 20 elements"), int(first[1]) if first[1].isdigit() else _NUMBERS.get(first[1], 0)
+
+
+def _row_called(said: str) -> dict | None:
+    bare = _PADS.sub("", _PADS.sub("", said))
+    return next((r for name in (said, bare, f"{bare}s", f"classic {bare}s", f"{bare} ideas", bare.replace("ice breaker", "icebreaker")) if (r := _lists().get(composer_known.plain(name)))), None)
 
 
 def listed(request: Request) -> str | None:
     """"name 3 planets", "give me 5 baby names", "whats a good name for my cat"."""
     low = request.low.strip(" ?.!")
-    count, row = 0, None
+    tabled = _TABLE_OF.match(low)
+    low, count = _of_the_first(f"list {tabled['x']}" if tabled else low)
+    row = None
     if named := _NAMES_FOR.search(low):
         row = _lists().get(composer_known.plain(f"{named['x']} names"))
         count = 0 if re.search(r"\bnames\b", low) else 6
     found = _LIST_ASK.match(low)
     if row is None and found:
-        said = found["x"]
-        bare = _PADS.sub("", _PADS.sub("", said))
-        row = next((r for name in (said, bare, f"{bare}s", f"classic {bare}s", f"{bare} ideas", bare.replace("ice breaker", "icebreaker")) if (r := _lists().get(composer_known.plain(name)))), None)
+        row = _row_called(found["x"])
     if row is None or re.search(r"\b(?:my|that|this|those|these)\b", found["x"] if found and not named else ""):  # "my hobbies", "that month": the notes or the talk
         return None
     if found and found["n"]:
         count = int(found["n"]) if found["n"].isdigit() else _NUMBERS[found["n"].lower()]
-    return _shown(row, count, f"{request.low}{request.seed}")
+    return (_as_table if tabled else _shown)(row, count, f"{request.low}{request.seed}")
+
+
+_TABLE_OF = re.compile(r"^(?:please |can you |could you )*(?:make|create|write|give me|show me|draw|build) (?:me )?an? table (?:of|with|showing|listing) (?P<x>.+)$")
+
+
+def _as_table(row: dict, count: int, seed: str) -> str:
+    items = list(row["items"])
+    if not row.get("whole"):
+        items.sort(key=lambda item: hashlib.sha256(f"{seed}{item}".encode()).hexdigest())
+    head = re.sub(r"^one of the first \d+ (\w+)s$", r"\1", row["one"]).capitalize()
+    return f"| # | {head} |\n| --- | --- |\n" + "\n".join(f"| {i} | {item} |" for i, item in enumerate(items[:count or len(items)], 1))
+
+
+def riddles() -> list[str]:
+    return _lists()["riddle"]["items"]
 
 
 _NAMED = re.compile(r"\b(?:us|uk|g7|english|australian|chinese|greek|olympian|shakespeare|beatles)\b")
@@ -249,7 +283,192 @@ def leap(request: Request) -> str | None:
     return f"**No**, {year} is not a leap year: {why}. The next one after it is {after}."
 
 
+# --- the letters of a word --------------------------------------------------------------
+
+_HOW_MANY = re.compile(r"^how many (?P<what>letters?|vowels?|consonants?|syllables?|[a-z]'?s) (?:are |is )?(?:there )?(?:in|does|has) (?:the word )?(?P<w>[a-z]+)(?: have)?$")
+_BACKWARDS = re.compile(r"^(?:(?:spell|write|say|what is|what's|whats|reverse) )?(?:the word )?(?P<w>[a-z]+) (?:spelt |spelled )?(?:backwards?|in reverse|reversed)$")
+_JUMBLED = re.compile(r"^(?:unscramble|unjumble|anagrams? (?:of|for))(?: (?:this|the)(?: word| letters)?)?(?: (?P<w>[a-z]+))?$")
+
+
+def by_letter(low: str) -> bool:
+    """Whether the ask is about a word's own letters, so none may be put right first."""
+    return any(p.match(low.strip(" ?.!")) for p in (_HOW_MANY, _BACKWARDS, _JUMBLED))
+
+
+def _lettered(request: Request) -> str | None:
+    """How many letters a word has, the word backwards, a jumble put in order."""
+    low = request.low.strip(" ?.!")
+    if found := _HOW_MANY.match(low):
+        return _number_of(found["what"], found["w"])
+    if found := _BACKWARDS.match(low):
+        return f"**{found['w'][::-1]}**"
+    found = _JUMBLED.match(low)
+    word = re.sub(r"[^a-z]", "", (found["w"] or request.given).lower()) if found else ""
+    if not 2 < len(word) < 9:
+        return None
+    made = sorted(w for w in {"".join(p) for p in itertools.permutations(word)} - {word} if (is_english(w) if len(w) > 3 else reference.is_word(w)))
+    if not made:
+        return f"No word in the built-in dictionary uses exactly the letters {', '.join(word)}."
+    return f"**{made[0]}**." if len(made) == 1 else f"{len(made)} words fit: {realise.join_items([f'**{w}**' for w in made[:8]])}."
+
+
+def _number_of(what: str, word: str) -> str | None:
+    if what.startswith("syllable"):
+        return None
+    if what.startswith("letter"):
+        return f"**{len(word)}** letters: {'-'.join(word)}."
+    sort = {"v": "aeiou", "c": "bcdfghjklmnpqrstvwxyz"}[what[0]] if what.startswith(("vowel", "consonant")) else what[0]
+    held = [c for c in word if c in sort]
+    name = what.rstrip("s") if len(sort) > 1 else f"“{sort}”"
+    return f"**{len(held)}**. {word}: {'-'.join(c.upper() if c in sort else c for c in word)}." if held else f"None: there is no {name} in {word}."
+
+
+_IN_PYTHON = re.compile(r"^(?:what is|what's|whats|why is) (?P<a>\d{1,9}(?:\.\d{1,9})?) ?(?P<op>\*\*|//|[-+*/%]) ?(?P<b>\d{1,4}(?:\.\d{1,9})?) in (?:python|javascript|js|code|programming)$")
+
+
+def _computed(request: Request) -> str | None:
+    """A sum as Python gives it, with why a decimal comes out long."""
+    found = _IN_PYTHON.match(request.low.strip(" ?.!"))
+    if not found or found["op"] == "**" and float(found["b"]) > 100:
+        return None
+    a, b = (float(found[k]) if "." in found[k] else int(found[k]) for k in "ab")
+    if not b and found["op"] in ("/", "//", "%"):
+        return "It stops with `ZeroDivisionError`: nothing divides by zero."
+    value = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "//": operator.floordiv, "%": operator.mod, "**": operator.pow}[found["op"]](a, b)
+    why = " Floats are stored in binary, where 0.1 has no exact form, so tiny errors show. Use `round(x, 2)`, `math.isclose(a, b)` or `decimal.Decimal` when it matters." if len(repr(value)) > 15 and isinstance(value, float) else ""
+    return f"`{value!r}`.{why}"
+
+
+# --- practice on a subject the notes do not hold ----------------------------------------------
+
+
+def practice(topic: str, count: int = 0, seed: str = "") -> str | None:
+    """Questions with their answers underneath, from what is built in: capitals, sums, or a written explanation with words left out."""
+    low = composer_known.plain(re.sub(r"\b(?:some|a few|my|the|basic|simple|easy)\b", "", topic.lower())).strip()
+    rng = random.Random(f"{seed}|{low}")
+    count = max(1, min(count or 5, 12))
+    asked = _capitals(low, rng, count) or _sums(low, rng, count) or _gaps(low, count)
+    if not asked:
+        return None
+    rows = "\n".join(f"{i}. {q}" for i, (q, _a) in enumerate(asked, 1))
+    held = "\n".join(f"{i}. {a}" for i, (_q, a) in enumerate(asked, 1))
+    return f"{rows}\n\n**Answers, for when you have tried:**\n\n{held}"
+
+
+def _capitals(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
+    if not re.search(r"\bcapitals?\b|\bcountries\b|^geography$", low):
+        return []
+    held = {name: row for name, row in reference.countries().items() if len(row.get("capital", [])) == 1 and row.get("population", 0) > 4_000_000}
+    near = {name: row for name, row in held.items() if any(c.lower() in low for c in row["continent"])} or held
+    return [(f"What is the capital of {name}?", near[name]["capital"][0]) for name in rng.sample(sorted(near), min(count, len(near)))]
+
+
+def _sums(low: str, rng: random.Random, count: int) -> list[tuple[str, str]]:
+    maker = next((m for pattern, m in _MAKERS if re.search(pattern, low)), None)
+    return [maker(rng) for _ in range(count)] if maker else []
+
+
+def _fraction_sum(rng: random.Random) -> tuple[str, str]:
+    a, b = (Fraction(rng.choice((1, 2, 3, 5)), rng.choice((4, 7, 8, 9))) for _ in range(2))
+    sign = rng.choice("+×÷") if a <= b else rng.choice("+-×÷")
+    return f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b, "÷": a / b}[sign])
+
+
+def _percent_sum(rng: random.Random) -> tuple[str, str]:
+    rate, of = rng.choice((5, 10, 15, 20, 25, 30, 40, 60, 75)), rng.randint(2, 40) * 20
+    return f"What is {rate}% of {of}?", f"{rate * of / 100:g}"
+
+
+def _equation(rng: random.Random) -> tuple[str, str]:
+    x, a, b = rng.randint(2, 12), rng.randint(2, 9), rng.randint(1, 20)
+    return f"Solve {a}x + {b} = {a * x + b}", f"x = {x}"
+
+
+def _whole_sum(sign: str):  # noqa: ANN202
+    def make(rng: random.Random) -> tuple[str, str]:
+        a, b = (rng.randint(2, 12), rng.randint(2, 12)) if sign in "×÷" else (rng.randint(20, 99), rng.randint(11, 60))
+        a, b = max(a, b), min(a, b)
+        return (f"{a * b} ÷ {b}", str(a)) if sign == "÷" else (f"{a} {sign} {b}", str({"+": a + b, "-": a - b, "×": a * b}[sign]))
+    return make
+
+
+_MAKERS = (
+    (r"\bfractions?\b", _fraction_sum), (r"\bpercent", _percent_sum), (r"\bequations?\b|\balgebra\b", _equation),
+    (r"\bmultipl|\btimes? tables?\b", _whole_sum("×")), (r"\bdivi(?:sion|ding)\b", _whole_sum("÷")), (r"\bsubtract", _whole_sum("-")), (r"\badd(?:ition|ing)\b|\bmental maths?\b|^(?:arithmetic|sums|maths?)$", _whole_sum("+")),
+)
+
+
+def _gaps(low: str, count: int) -> list[tuple[str, str]]:
+    """The sentences of a written explanation, each with its most telling word left out."""
+    card = composer_known.find("explain", low) or composer_known.find("explain", f"what is {low}")
+    text = re.sub(r"```.*?```|[*_`#]", "", card["answer"], flags=re.S) if card else ""
+    asked: list[tuple[str, str]] = []
+    for line in re.split(r"(?<=[.!?])\s+|\n+", text):
+        words = [w for w in re.findall(r"[a-z]{5,}", line) if w[:5] not in low and w not in _PLAIN]
+        if 6 < len(line.split()) < 32 and line[-1] in ".!?" and words:
+            gone = max(words, key=len)
+            asked.append((re.sub(rf"\b{gone}\b", "_____", line, count=1).replace("_____", "\\_\\_\\_\\_"), gone))
+    return asked[:count]
+
+
+_PLAIN = frozenset("about after again because before being could every there these thing things those through usually which while would other their where known called together different something without between".split())
+
+
+# --- facts about a thing, a password, a game --------------------------------------------------
+
+_FACTS_OF = re.compile(r"^(?:(?:can you |could you )?(?:tell me|give me|share|list|say|what are|what is|whats|what's|i want|do you know|got|any)\s+)*(?P<n>\d{1,2}|an?|one|two|three|four|five|six|ten|some|a few|any)?\s*(?:(?:fun|cool|interesting|random|weird|amazing|quick|surprising)\s+)*facts? (?:about|on|of) (?:the |an? )?(?P<x>(?!my\b|me\b|our\b|this\b|that\b|it\b)[a-z][\w' -]{1,40})$")
+
+
+def _facts_about(request: Request) -> str | None:
+    """"a fun fact about octopuses": what the written cards hold on them, then the encyclopedia's own sentences, each said once."""
+    found = _FACTS_OF.match(request.low.strip(" ?.!"))
+    if not found:
+        return None
+    from tessellate.ai import composer_reference, composer_teach
+
+    count = int(found["n"]) if (found["n"] or "").isdigit() else _NUMBERS.get(found["n"] or "", 5)
+    article = composer_reference.article(found["x"])
+    told = [s for s in composer_teach.sentences(article.text) if len(s.split()) > 5][1:] or composer_teach.sentences(article.text) if article else []
+    rows = _asked_and_answered(composer_known.naming("facts", found["x"]), article)
+    picked = [*rows[:max(1, count - len(told))], *told][:count]
+    if not picked:
+        return None
+    credit = f"\n\n{article.credit}" if article and any(p in told for p in picked) else ""
+    return (picked[0] if len(picked) == 1 else "\n".join(f"- {p}" for p in picked)) + credit
+
+
+def _asked_and_answered(held: list[dict], article) -> list[str]:  # noqa: ANN001
+    """Each written fact with the question it answers, so it stands by itself; a bare yes or no does not."""
+    thing = article.title if article and re.search(rf"[a-z,] (?:the )?{re.escape(article.title)}\b", article.text) else ""  # "Mars" in mid-sentence is a name, "cat" is not
+    asked = [re.sub(rf"\b{re.escape(thing)}\b", thing, card["ask"][0], flags=re.I) if thing else card["ask"][0] for card in held]
+    return [f"{ask[:1].upper()}{ask[1:]}? {' '.join(card['answer'].split(chr(10))[0].split())}" for ask, card in zip(asked, held) if not re.match(r"\*\*(?:yes|no|better)\b", card["answer"], re.I)]
+
+
+_PASSWORD = re.compile(r"^(?:please |can you |could you )*(?:give me|make(?: me)?|generate|create|suggest|come up with|i need) (?:an? |some |me )*(?:(?:new|strong|random|secure|good|safe) )*(?:passwords?|passphrases?)(?: for .{2,40})?$")
+
+
+def _password(request: Request) -> str | None:
+    """Four words and a number, drawn by the system's own source of chance and never the chat's seed."""
+    if not _PASSWORD.match(request.low.strip(" ?.!")):
+        return None
+    words = sorted({w for group in _lists().values() for item in group["items"] if len(item) < 9 and (w := item.lower()).isascii() and w.isalpha() and len(w) > 3} | {w for w in _COMMON if 3 < len(w) < 9})
+    phrase = "-".join(secrets.choice(words).capitalize() for _ in range(5))
+    return f"`{phrase}-{secrets.randbelow(90) + 10}`\n\nLong and easy to type beats short and strange. This chat keeps what is said in it, so let a password manager make the one you use for anything that matters, and never use one twice."
+
+
+_PLAYS = re.compile(r"^(?:(?:can we|let'?s|shall we|want to|wanna|do you want to|i want to|i'?m bored,? )\s*)*play (?:a |some )?games?(?: with me)?$|^(?:let'?s |can we )?(?:play )?(?P<rps>rock,? paper,? scissors)$")
+
+
+def _game(request: Request) -> str | None:
+    found = _PLAYS.match(request.low.strip(" ?.!"))
+    if not found:
+        return None
+    if found["rps"]:
+        return f"I drew mine before you say yours, so no peeking: **{secrets.choice(('rock', 'paper', 'scissors'))}**.\n\nRock beats scissors, scissors beat paper, paper beats rock. Say it again for another round."
+    return "Gladly. Pick one:\n\n- “Give me a riddle”\n- “Quiz me on capitals”, or on any subject in your notes\n- “Rock paper scissors”\n- “Roll a dice” or “flip a coin” to settle something\n- “Would you rather questions” for a few people"
+
+
 def answer(request: Request) -> str | None:
     if len(request.given.split()) < 2 and (made := composer_word_forms.answer(request)):
         return made
-    return debugged(request) or (None if request.given else rhymed(request) or leap(request) or bigger(request) or listed(request))
+    return debugged(request) or _lettered(request) or (None if request.given else _computed(request) or _facts_about(request) or _password(request) or _game(request) or rhymed(request) or leap(request) or bigger(request) or listed(request))

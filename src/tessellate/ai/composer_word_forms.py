@@ -41,6 +41,22 @@ def _plural(word: str) -> str | None:
     return f"The plural of **{word}** is **{made}**{', the same as the singular' if made == word else ''}{tail}"
 
 
+def pasts_of(word: str) -> list[list[str]]:
+    """The past form of each irregular verb whose participle or past is `word`: "written" gives ["wrote", "write"]."""
+    return [[row[1].split()[0], row[0]] for row in (*factgraph._IRREGULAR, *_MORE_PAST) if word in (*row[1].split(), *row[2].split())]  # noqa: SLF001
+
+
+def participle(verb: str) -> tuple[str, bool] | None:
+    """(the past participle, whether `verb` was past already) of a verb as it stands in a sentence; None for no verb."""
+    for row in (*factgraph._IRREGULAR, *_MORE_PAST):  # noqa: SLF001
+        if verb in row[1].split() or verb in (row[0], f"{row[0]}s"):
+            return row[2].split()[0], verb in row[1].split()
+    if verb.endswith("ed"):
+        return verb, True
+    base = next((b for b in (verb, verb.removesuffix("s"), verb.removesuffix("es"), f"{verb.removesuffix('ies')}y") if any(r[0] == "verb" for r in reference.senses(b)[1])), "")
+    return (_regular(base), False) if base else None
+
+
 def _past(word: str) -> str | None:
     found = next((row for row in (*factgraph._IRREGULAR, *_MORE_PAST) if row[0] == word), None)  # noqa: SLF001
     if found:

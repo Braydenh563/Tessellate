@@ -210,7 +210,10 @@ def song(ask: Ask) -> str:
     quads = tables()["themes"][theme]["quads"]
     one, two = sorted(shuffled(range(len(quads)), ask.seed, ask.low)[:2])
     hook = subject or theme
-    chorus = [f"So here's to {hook},", "sing it loud and sing it true,", "every road I wander", "brings me round again to you."]
+    if ask.has(r"\brap\b"):
+        chorus = [f"Say it once for {hook}, say it twice for the crew,", "we kept the lights on late and we saw it through,", f"hands up for {hook}, now you know what to do,", "I bring the beat back round and I bring it to you."]
+    else:
+        chorus = [f"So here's to {hook},", "sing it loud and sing it true,", "every road I wander", "brings me round again to you."]
     parts = [("Verse 1", quads[one]), ("Chorus", chorus), ("Verse 2", quads[two]), ("Chorus", chorus)]
     return f"## {upper_first(hook)}\n\n" + "\n\n".join(f"**{name}**  \n{_verses(lines)}" for name, lines in parts)
 
