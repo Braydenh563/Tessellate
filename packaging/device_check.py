@@ -10,6 +10,8 @@ code is 1 when any failed. Run by .github/workflows/device-checks.yml.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import http.cookiejar
 import json
 import os
 import random
@@ -21,6 +23,7 @@ import tempfile
 import threading
 import time
 import traceback
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -777,31 +780,38 @@ def perch_on(runner, mine: int, pad: int) -> None:  # noqa: ANN001
 
 
 def check_overlay_looks() -> str:
-    """Both figures open a whole window on the screen (the wider frame canvases)."""
+    """Both figures open a whole window on the screen, at the smallest, the usual and the largest companion size."""
     import ctypes
 
-    from tessellate.core.overlay import host, sprites, win32
+    from tessellate.core.overlay import host, sizing, sprites, win32
     from tessellate.core.overlay.runner import OverlayRunner
 
     w = win32.load()
     u = user32()
     u.FindWindowW.restype = ctypes.c_void_p
+    screen = (u.GetSystemMetrics(0), u.GetSystemMetrics(1))
     sizes = {}
     for look in sprites.LOOKS:
-        runner = OverlayRunner(w=w, look=look, on_died=lambda: None)
-        try:
-            need(runner.start(30), f"{look}: did not start")
-            runner.show()
-            time.sleep(4)
-            r = rect_of(u.FindWindowW(host.CLASS_NAME, None))
-            sizes[look] = (r[2] - r[0], r[3] - r[1])
-            screen = (u.GetSystemMetrics(0), u.GetSystemMetrics(1))
-            need(min(sizes[look]) > 80 and r[0] >= 0 and r[1] >= 0 and r[2] <= screen[0] and r[3] <= screen[1], f"{look}: window {r}")
-            shot(f"look-{look}", r)
-        finally:
-            runner.stop()
-        time.sleep(1)
-    return f"whole on a {screen[0]}x{screen[1]} screen at 100%: {sizes}"
+        for scale in (sizing.MIN_SCALE, sizing.MEDIUM, sizing.MAX_SCALE):
+            runner = OverlayRunner(w=w, look=look, scale=scale, on_died=lambda: None)
+            try:
+                need(runner.start(30), f"{look} {scale}: did not start")
+                runner.show()
+                time.sleep(3)
+                mine = u.FindWindowW(host.CLASS_NAME, None)
+                r = rect_of(mine)
+                sizes[f"{look} x{scale}"] = (r[2] - r[0], r[3] - r[1])
+                need(min(r[2] - r[0], r[3] - r[1]) > 60 and r[0] >= 0 and r[1] >= 0 and r[2] <= screen[0] and r[3] <= screen[1], f"{look} {scale}: window {r}")
+                drawn = drawn_on_screen(mine, runner.hide, runner.show)
+                need(drawn[0] > r[0] and drawn[1] > r[1] and drawn[2] < r[2], f"{look} {scale}: drawn {drawn} is cut by its window {r}")
+                shot(f"look-{look}-{scale}-{SCALE_DPI}", r)
+            finally:
+                runner.stop()
+            time.sleep(1)
+    for look in sprites.LOOKS:
+        small, large = sizes[f"{look} x{sizing.MIN_SCALE}"], sizes[f"{look} x{sizing.MAX_SCALE}"]
+        need(large[1] > small[1] * 1.8, f"{look}: the size setting changes nothing, {small} to {large}")
+    return f"whole and uncut on a {screen[0]}x{screen[1]} screen at {SCALE_DPI * 100 // 96}%: {sizes}"
 
 
 SCALE_DPI = 96  # what set_scale last left the virtual display at
@@ -1137,8 +1147,6 @@ def check_companion_card() -> str:
 
 def signed_in(port: int):  # noqa: ANN201
     """A caller for the app on `port`, signed in with the checks' password: path in, JSON out."""
-    import http.cookiejar
-
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     base = f"http://127.0.0.1:{port}"
 
@@ -1152,6 +1160,321 @@ def signed_in(port: int):  # noqa: ANN201
     if token:
         opener.addheaders = [("X-Auth-Token", token)]
     return ask
+
+
+#: The app in its own window, whose page a check can drive: the web view answers on a debugging port, as pywebview offers.
+DRIVEN_APP = """import sys, time, webview
+webview.settings["REMOTE_DEBUGGING_PORT"] = int(sys.argv[1])
+if sys.argv[2] == "late":
+    from tessellate.core.overlay import host
+    setup = host.OverlayHost._setup
+    host.OverlayHost._setup = lambda self: (time.sleep(12), setup(self))[1]
+sys.argv = ["tessellate", "--desktop", "--hidden-relaunch"]
+from tessellate.__main__ import main
+main()
+"""
+
+
+@contextlib.contextmanager
+def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
+    """The desktop app from source, signed in: (its window, its page in the real web view, a caller for its server)."""
+    from playwright.sync_api import sync_playwright
+
+    venv = ROOT / ".venv" / "Scripts" / "python.exe"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), TESSELLATE_PORT=str(port), PYTHONPATH=str(ROOT / "src"))
+    cdp = port + 500
+    with (OUT / f"driven-{port}-{how}.log").open("a") as log:
+        subprocess.Popen([str(venv if venv.exists() else sys.executable), "-c", DRIVEN_APP, str(cdp), how], cwd=ROOT, env=env, stdout=log, stderr=log)
+        try:
+            window = wait_for(main_window, 120, "a main window titled Tessellate")[0]
+            wait_for(lambda: health(port), 60, "the server answering /health")
+            ask = signed_in(port)
+            with sync_playwright() as play:
+                browser = wait_for(lambda: attached(play, cdp), 60, "the web view's debugging port")
+                page = wait_for(lambda: next((p for c in browser.contexts for p in c.pages if f":{port}" in p.url), None), 60, "the app's page")
+                sign_in(page)
+                yield window, page, ask
+        finally:
+            end_app(port)
+
+
+def sign_in(page) -> None:  # noqa: ANN001
+    page.wait_for_selector("#lock-password", state="visible", timeout=60_000)
+    page.evaluate("() => { for (const key of ['onboardingDone', 'tourDone']) localStorage.setItem(key, '1'); localStorage.setItem('nm-buddy-hint', 'done'); }")
+    page.fill("#lock-password", PASSWORD)
+    page.click("#lock-submit")
+    page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
+    time.sleep(4)
+
+
+def attached(play, cdp: int):  # noqa: ANN001, ANN201
+    try:
+        return play.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp}")
+    except Exception:  # noqa: BLE001 - not listening yet
+        return None
+
+
+def open_card(page) -> None:  # noqa: ANN001
+    page.evaluate("() => switchTab('notes')")
+    page.click("#tab-notes .capture-bar-input")
+    page.wait_for_selector("[data-cc=file]", state="attached", timeout=20_000)
+
+
+def check_webview_paste() -> str:
+    """Text, a picture and a file from the Windows clipboard into a note, in the app's own window; then a kill during a save (L-world-class-960)."""
+    data, port = data_folder(update_choice_made=True), 8781
+    pasted, late = "pasted from Windows", "typed just before the power went"
+    folder = Path(tempfile.mkdtemp())
+    (folder / "minutes.txt").write_text("the attached file's words", encoding="utf-8")
+    clip = "Add-Type -AssemblyName System.Windows.Forms, System.Drawing; "
+    with driven(data, port) as (_, page, ask):
+        open_card(page)
+        for put, seen in (
+            (f"Set-Clipboard -Value '{pasted}'", f"() => document.querySelector('[data-cc=body]').value.includes('{pasted}')"),
+            (clip + "[System.Windows.Forms.Clipboard]::SetImage((New-Object System.Drawing.Bitmap 40, 30))", "() => document.querySelector('[data-cc=thumbs] img')"),
+            (f"Set-Clipboard -Path '{folder / 'minutes.txt'}'", "() => document.querySelector('[data-cc=chips]').textContent.includes('minutes')"),
+        ):
+            subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", put], check=True, timeout=60)
+            page.focus("[data-cc=body]")
+            page.keyboard.press("Control+V")
+            page.wait_for_function(seen, timeout=15_000)
+        shot("webview-paste")
+        page.click("[data-cc=save]")
+        note = wait_for(lambda: next((e for e in ask("/entries") if pasted in e["content"]), None), 30, "the pasted note")
+        need("/media/" in note["content"], f"the picture is not in the note: {note['content'][:200]}")
+        wait_for(lambda: "minutes" in json.dumps(ask(f"/entries/{note['id']}")), 30, "the file on the note")
+        open_card(page)
+        page.fill("[data-cc=body]", late)
+        time.sleep(1.5)
+        page.evaluate("() => { document.querySelector('[data-cc=save]').click(); }")
+        for pid in app_pids():
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
+    with driven(data, port) as (_, page, ask):
+        kept = [e["content"] for e in ask("/entries")]
+        need(any(pasted in words for words in kept), f"the first note is gone after the kill: {kept}")
+        saved = sum(late in words for words in kept)
+        open_card(page)
+        draft = page.input_value("[data-cc=body]")
+        need(saved == 1 or late in draft, f"the words of the killed save are lost: {saved} notes, the card holds {draft!r}")
+        need(saved < 2, "the killed save was made twice")
+    return f"text, picture and file pasted and saved; after a kill during the next save: {'in the note' if saved else 'back in the card'}"
+
+
+def finger(moves: list[list[tuple[int, int]]], pause: float = 0.02) -> None:
+    """Real touch, injected as a digitizer sends it: each list is one finger's path, all of one length, then every finger lifts."""
+    import ctypes
+    from ctypes import wintypes
+
+    class PointerInfo(ctypes.Structure):
+        _fields_ = [
+            ("type", ctypes.c_uint32), ("id", ctypes.c_uint32), ("frame", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("device", wintypes.HANDLE),
+            ("target", wintypes.HWND), ("at", wintypes.POINT), ("himetric", wintypes.POINT), ("raw", wintypes.POINT), ("raw_himetric", wintypes.POINT),
+            ("time", wintypes.DWORD), ("history", ctypes.c_uint32), ("input", ctypes.c_int32), ("keys", wintypes.DWORD), ("counter", ctypes.c_uint64),
+            ("button", ctypes.c_uint32),
+        ]  # fmt: skip
+
+    class Touch(ctypes.Structure):
+        _fields_ = [
+            ("pointer", PointerInfo), ("flags", ctypes.c_uint32), ("mask", ctypes.c_uint32), ("contact", wintypes.RECT), ("contact_raw", wintypes.RECT),
+            ("orientation", ctypes.c_uint32), ("pressure", ctypes.c_uint32),
+        ]  # fmt: skip
+
+    u = user32()
+    if not getattr(finger, "ready", False):
+        need(u.InitializeTouchInjection(10, 3), f"no touch injection here (error {ctypes.get_last_error()})")
+        finger.ready = True  # type: ignore[attr-defined]
+    down, update, up = 0x10002 | 0x4, 0x20002 | 0x4, 0x40000
+    steps = len(moves[0])
+    for i in range(steps + 1):
+        batch = (Touch * len(moves))()
+        for n, path in enumerate(moves):
+            x, y = path[min(i, steps - 1)]
+            one = batch[n]
+            one.pointer.type, one.pointer.id, one.pointer.at = 2, n, wintypes.POINT(x, y)
+            one.pointer.flags = down if i == 0 else up if i == steps else update
+            one.flags, one.mask, one.pressure = 0, 0x5, 512
+            one.contact = wintypes.RECT(x - 4, y - 4, x + 4, y + 4)
+        need(u.InjectTouchInput(len(moves), batch), f"touch step {i} refused (error {ctypes.get_last_error()})")
+        time.sleep(pause)
+
+
+def check_webview_touch() -> str:
+    """A finger in the app's own window: a tap opens a tab, a swipe scrolls, two fingers zoom the graph (L-world-class-1018)."""
+    from ctypes import wintypes
+
+    data, port = data_folder(update_choice_made=True), 8782
+    with driven(data, port) as (window, page, ask):
+        for i in range(40):
+            ask("/entries", {"content": f"note {i} about gardens and bridges\n\n" + "a line of it\n" * 4})
+        user32().SetWindowPos(wintypes.HWND(window[0]), wintypes.HWND(-1), 0, 0, 0, 0, 0x0003)
+        page.reload()
+        page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
+        time.sleep(5)
+        page.evaluate("() => { window.touches = 0; addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') window.touches += 1; }, true); }")
+        # Where the page's (0, 0) is on the screen, from a real press the page reports.
+        corner = page.evaluate("() => [screenX + (outerWidth - innerWidth) / 2, screenY + outerHeight - innerHeight, devicePixelRatio]")
+
+        def at(x: float, y: float) -> tuple[int, int]:
+            return round((corner[0] + x) * corner[2]), round((corner[1] + y) * corner[2])
+
+        def middle(selector: str) -> tuple[int, int]:
+            box = page.locator(selector).bounding_box()
+            need(box, f"{selector} is not drawn")
+            return at(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+
+        finger([[middle("#tab-btn-library")] * 3])
+        page.wait_for_function("() => !document.getElementById('tab-library').classList.contains('hidden')", timeout=10_000)
+        need(page.evaluate("() => window.touches") == 1, "the page did not see a finger")
+        finger([[middle("#tab-btn-notes")] * 3])
+        page.wait_for_function("() => !document.getElementById('tab-notes').classList.contains('hidden')", timeout=10_000)
+        time.sleep(2)
+        size = page.evaluate("() => [innerWidth, innerHeight]")
+        scrolled = "() => Math.max(scrollY, ...[...document.querySelectorAll('main, main *')].map((e) => e.scrollTop))"
+        before = page.evaluate(scrolled)
+        finger([[at(size[0] * 0.55, size[1] * 0.8 - 12 * i) for i in range(30)]])
+        time.sleep(1.5)
+        after = page.evaluate(scrolled)
+        shot("webview-touch-scroll")
+        need(after > before + 150, f"a swipe of 350 px scrolled {after - before} px")
+        page.evaluate("() => switchTab('graph')")
+        page.wait_for_function("() => typeof graphSvg !== 'undefined' && graphSvg && graphSvg.node()", timeout=30_000)
+        time.sleep(6)
+        zoom = "() => d3.zoomTransform(graphSvg.node()).k"
+        near = page.evaluate(zoom)
+        x, y = at(size[0] * 0.5, size[1] * 0.55)
+        finger([[(x - 40 - 6 * i, y) for i in range(20)], [(x + 40 + 6 * i, y) for i in range(20)]])
+        time.sleep(1)
+        far = page.evaluate(zoom)
+        shot("webview-touch-pinch")
+        need(far > near * 1.3, f"two fingers apart left the graph's zoom at {near:.2f} to {far:.2f}")
+    return f"a tap opened Library, a 350 px swipe scrolled {after - before:.0f} px, two fingers took the graph from {near:.2f} to {far:.2f}"
+
+
+def check_second_device() -> str:
+    """Another client at the network address: the certificate checks, the password is asked for, the same notes (L-world-class-1016)."""
+    import ssl
+
+    data, port = data_folder(update_choice_made=True), 8783
+    with driven(data, port) as (_, page, ask):
+        ask("/entries", {"content": "a note the other device reads"})
+        state = ask("/auth/lan-access", {"enabled": True, "current_password": PASSWORD})
+        need(state["allow_lan"], f"the switch did not take: {json.dumps(state)[:600]}")
+    with driven(data, port) as (_, page, ask):
+        state = ask("/auth/lan-access")
+        if ask("/auth/lan-watch?since=-1").get("held"):
+            state = ask("/auth/lan-networks/allow", {"current_password": PASSWORD})
+        (OUT / "second-device.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
+        url = next((u for u in state["addresses"] if u.startswith("https://") and "[" not in u), "")
+        need(url, f"no network address to give another device: {json.dumps(state)[:600]}")
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/auth/lan-certificate.pem", timeout=30) as r:
+            trusted = ssl.create_default_context(cadata=r.read().decode())
+        base = url.rstrip("/")
+        # A client of its own, with its own cookies: the app knows a device by the one it hands out.
+        client = urllib.request.build_opener(urllib.request.HTTPSHandler(context=trusted), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+        def other(path: str, body: dict | None = None, token: str = "") -> tuple[int, dict]:
+            head = {"Content-Type": "application/json", **({"X-Auth-Token": token} if token else {})}
+            asked = urllib.request.Request(base + path, data=json.dumps(body).encode() if body is not None else None, headers=head)
+            try:
+                with client.open(asked, timeout=90) as r:
+                    return r.status, json.load(r)
+            except urllib.error.HTTPError as exc:
+                return exc.code, {"detail": exc.read().decode(errors="replace")[:300]}
+
+        shut, _ = other("/entries")
+        need(shut in (401, 403, 423), f"the notes are open to another device without a password: {shut}")
+        wrong, _ = other("/auth/unlock", {"password": "not the password"})
+        need(wrong == 401, f"a wrong password answered {wrong}")
+        code, got = other("/auth/unlock", {"password": PASSWORD})
+        asked_here = ask("/auth/lan-access")["pending"]
+        if not got.get("token"):
+            need(asked_here, f"refused with {code} {got}, and nobody here is asked")
+            ask(f"/auth/lan-devices/{asked_here[0]['id']}/allow", {})
+            code, got = other("/auth/unlock", {"password": PASSWORD})
+        need(got.get("token"), f"the right password answered {code}: {got}")
+        code, notes = other("/entries", token=got["token"])
+        need("a note the other device reads" in json.dumps(notes), f"the other device sees {code}: {json.dumps(notes)[:300]}")
+    how = "after this computer allowed it" if asked_here else "at once"
+    return f"{base.split('//')[1].split(':')[0]}: certificate checked, {shut} without a password, {wrong} with a wrong one, the same notes {how}"
+
+
+def check_first_draws() -> str:
+    """What the page's own thread is held for in the real web view: the graph's first draw, a mood change (L-chat-912, 913)."""
+    data, port = data_folder(update_choice_made=True), 8784
+    with driven(data, port) as (_, page, ask):
+        for i in range(60):
+            ask("/entries", {"content": f"note {i}: gardens, bridges and #tag{i % 7}"})
+        page.reload()
+        page.wait_for_selector("#tab-btn-notes", state="visible", timeout=60_000)
+        time.sleep(6)
+        page.evaluate(
+            "() => { window.held = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.held.push(Math.round(e.duration)); })"
+            ".observe({ type: 'longtask' }); }"
+        )
+        spans = {}
+        for name, act in (
+            ("graph", "() => switchTab('graph')"),
+            ("graph at rest", "() => {}"),
+            ("dashboard", "() => switchTab('dashboard')"),
+            ("mood", "() => { if (typeof setAtlasMood === 'function') setAtlasMood('happy', 0, { quiet: true }); }"),
+        ):
+            page.evaluate("() => { window.held.length = 0; }")
+            page.evaluate(act)
+            time.sleep(6)
+            spans[name] = page.evaluate("() => window.held")
+            shot(f"first-{name.replace(' ', '-')}")
+        need(sum(spans["graph at rest"]) == 0, f"the graph at rest still holds the page: {spans}")
+        need(max(spans["graph"], default=0) <= 400, f"the graph's first draw holds the page: {spans}")
+        need(max(spans["mood"], default=0) <= 280, f"a mood change holds the page: {spans}")
+    return f"long tasks in ms: {spans}"
+
+
+def figure_up() -> bool:
+    mine = overlay_hwnd()
+    return bool(mine and user32().IsWindowVisible(mine))
+
+
+def check_companion_one() -> str:
+    """Your own companion on the desk: its frames are drawn once, quickly, and it is one figure, never the card as well (900, 775)."""
+    port = 8785
+    data = data_folder(update_choice_made=True, desktop_companion=True, close_to_tray=False)
+    u = user32()
+    with driven(data, port) as (window, page, ask):
+        page.evaluate("() => openSettingsModal()")
+        page.wait_for_selector("#avatar-buddy", state="attached", timeout=20_000)
+        page.evaluate("() => ensureModule('settingsControls')")
+        page.evaluate("() => { const b = document.getElementById('avatar-buddy'); b.value = 'custom'; b.dispatchEvent(new Event('change', { bubbles: true })); }")
+        page.keyboard.press("Escape")
+        drew = wait_for(
+            lambda: re.search(r"drew (\d+) frames for \S+ in ([\d.]+) s", json.dumps(ask("/logs?limit=1000"))), 150, "the log saying the frames were drawn"
+        )
+        time.sleep(3)
+        u.ShowWindow(window[0], 6)
+        wait_for(figure_up, 60, "the figure on the desk")
+        for _ in range(6):
+            time.sleep(2)
+            need(figure_up(), "the figure went away")
+            need(not windows_of(title="Tessellate companion"), "the card is up beside the figure")
+        box = rect_of(overlay_hwnd())
+        shot("companion-one", (box[0] - 60, box[1] - 60, box[2] + 60, box[3] + 60))
+        need(float(drew[2]) <= 15, f"the frames took {drew[2]} s")
+    return f"{drew[1]} frames of your own look drawn in {drew[2]} s; one figure for 12 s, no card"
+
+
+def check_companion_late() -> str:
+    """A start slower than the 10 s wait: the figure is taken when it comes, and no card is left behind (L-general-778)."""
+    port = 8786
+    data = data_folder(update_choice_made=True, desktop_companion=True, close_to_tray=False)
+    with driven(data, port, "late") as (window, _, ask):
+        user32().ShowWindow(window[0], 6)
+        wait_for(figure_up, 90, "the late figure")
+        time.sleep(5)
+        need(not windows_of(title="Tessellate companion"), "the card stayed up after the figure came")
+        said = json.dumps(ask("/logs?limit=1000"))
+        need("still waiting for it" in said, "the start was not late, so this proves nothing")
+        need("setup failed" not in said, "the late window failed to set up")
+        shot("companion-late")
+    return "a start 12 s late: the figure came, one window, no card left"
 
 
 def check_setup_packages() -> str:
