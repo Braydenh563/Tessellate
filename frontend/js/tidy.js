@@ -306,15 +306,36 @@
     state.title.textContent = review.count ? `${review.label} (${review.count})` : review.label;
   }
 
-  //: The overview: one row for each of the nine reviews, the ones with rows
-  //: first (the server's order among them), the ones with nothing to tidy last
-  //: and muted. `sort` is stable, so the order among equals is the server's.
-  function tidyOverviewDraw() {
+  //: The overview: one row for each review with something to tidy (the server's order), and the clear ones behind
+  //: one line, so "Nothing to tidy" is said once. A clear review stays reachable: the line opens its rows.
+  function tidyOverviewDraw(focusKey = "") {
     const state = TIDY.state;
     if (!state) return;
-    const held = document.activeElement?.closest?.(".tidy-overview-row")?.dataset.review;
-    const sorted = [...state.order].sort((a, b) => !state.reviews[a].count - !state.reviews[b].count);
-    state.overview.replaceChildren(...sorted.map((key) => tidyOverviewRow(state.reviews[key])));
+    const held = focusKey || document.activeElement?.closest?.(".tidy-overview-row")?.dataset.review;
+    const busy = state.order.filter((key) => state.reviews[key].count);
+    const clear = state.order.filter((key) => !state.reviews[key].count);
+    if (held && clear.includes(held)) state.showClear = true;
+    state.overview.replaceChildren(...busy.map((key) => tidyOverviewRow(state.reviews[key])));
+    if (clear.length) {
+      const li = document.createElement("li");
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "ghost small disclosure-row tidy-clear-head";
+      head.setAttribute("aria-expanded", String(!!state.showClear));
+      const caret = document.createElement("i");
+      caret.className = "ph ph-caret-down contents-caret";
+      caret.setAttribute("aria-hidden", "true");
+      const all = busy.length ? "" : ", all clear";
+      head.append(caret, ` Nothing to tidy in ${clear.length} ${clear.length === 1 ? "review" : "reviews"}${all}`);
+      head.addEventListener("click", () => {
+        state.showClear = !state.showClear;
+        tidyOverviewDraw();
+        state.overview.querySelector(".tidy-clear-head")?.focus();
+      });
+      li.appendChild(head);
+      state.overview.appendChild(li);
+      if (state.showClear) state.overview.append(...clear.map((key) => tidyOverviewRow(state.reviews[key])));
+    }
     if (held) state.overview.querySelector(`[data-review="${held}"]`)?.focus();
   }
 
@@ -340,6 +361,7 @@
     lines.append(name, meta);
     const count = document.createElement("span");
     count.className = "tidy-overview-count";
+    count.hidden = !review.count;
     if (review.count) {
       const number = document.createElement("span");
       number.textContent = String(review.count);
@@ -347,8 +369,6 @@
       words.className = "visually-hidden";
       words.textContent = " to tidy";
       count.append(number, words);
-    } else {
-      count.textContent = "Nothing to tidy";
     }
     const caret = document.createElement("i");
     caret.className = "ph ph-caret-right tidy-overview-caret";
@@ -368,8 +388,7 @@
     state.overview.hidden = false;
     if (state.patterns.textContent) state.patterns.hidden = false;
     state.pane.hidden = true;
-    tidyOverviewDraw();
-    state.overview.querySelector(`[data-review="${focusKey}"]`)?.focus();
+    tidyOverviewDraw(focusKey);
   }
 
   async function tidyShow(key, level = "") {

@@ -120,13 +120,12 @@ button.ghost.quiet.tidy-back-link {
 }
 
 .tidy-overview-row.is-empty .tidy-overview-icon,
-.tidy-overview-row.is-empty .note-picker-text,
-.tidy-overview-row.is-empty .tidy-overview-count {
+.tidy-overview-row.is-empty .note-picker-text {
   color: var(--muted);
 }
 
-.tidy-overview-row.is-empty .tidy-overview-count {
-  font-weight: 400;
+.tidy-overview-count[hidden] {
+  display: none;
 }
 
 .tidy-tools {

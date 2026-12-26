@@ -1537,7 +1537,8 @@ def test_a_suggested_link_is_two_names_a_facts_line_and_one_action_cell() -> Non
     assert "kebabMenu([suggestReasons, backfill]" in pane
     assert pane.count("smallButton(") == 1, "the Links bar has one button; the rest are its menu's rows"
     row = inbox.split("function inboxLinkRow(", 1)[1].split("\nfunction ", 1)[0]
-    assert "chip(" not in row and "link-suggestion-actions" in row
+    #: The cell is one builder (inboxActions, L-ui-modernisation-6974).
+    assert "chip(" not in row and "inboxActions(" in row and 'classList.add("link-suggestion-actions")' in inbox
     rules = dict(_rules(css))
     assert "text-overflow: ellipsis" in rules[".link-suggestion-name,\n.link-suggestion-facts > .link-suggestion-why"]
     assert "display: grid" in css.split(".link-suggestion {", 1)[1].split("}", 1)[0]
@@ -3374,7 +3375,6 @@ PILL_CONTROLS = {
     ".minimised-pill": "a minimised panel's pill (INBOX 1475, the owner's reference: a rounded pill with the glyph, the name and an x)",
     ".minimised-pill-x": "the round x inside that pill",
     ".entry-meta>.chip.suggested-tag>.suggested-tag-dismiss": "the round x inside a suggested tag, as in a minimised pill",
-    ".link-suggestion-bar": "a strength meter's track, not a control (the name matched the suggest rule, L407)",
     ".doc-suggest-list-inline>.doc-suggest-item": "inline spelling candidates are quiet pills, the owner's decision (INBOX 549)",
     "#notif-btn.has-unread::after": "an unread dot",
     ".notif-unread-chip": "a count badge",

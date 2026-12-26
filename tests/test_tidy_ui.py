@@ -159,8 +159,10 @@ def test_the_review_picker_is_an_overview_of_all_nine_not_a_dropdown():
     font = (ROOT / "frontend" / "vendor" / "phosphor" / "style.css").read_text(encoding="utf-8")
     for _, glyph in icons:
         assert f".ph-{glyph}:" in font, glyph
-    assert '"Nothing to tidy"' in tidy
-    assert "!state.reviews[a].count - !state.reviews[b].count" in tidy, "the empty reviews sort last"
+    #: The clear reviews are said once, on one line that opens them (L-ui-modernisation-6974, 5).
+    draw = tidy[tidy.index("function tidyOverviewDraw") : tidy.index("function tidyOverviewRow")]
+    assert "Nothing to tidy in ${clear.length}" in draw and 'setAttribute("aria-expanded"' in draw
+    assert tidy.count("Nothing to tidy in") == 1 and 'count.textContent = "Nothing to tidy"' not in tidy
     assert 'smallButton("ph:arrow-left All reviews"' in tidy and 'back.id = "tidy-back"' in tidy
     assert 'button.addEventListener("click", () => tidyShow(review.key))' in tidy
     #: The dock's badge is still the total of every review.
@@ -224,3 +226,12 @@ def test_the_card_is_tall_enough_for_all_eleven_rows_on_a_laptop():
     assert rule, "no .sheet-card.tidy-card rule"
     match = re.search(r"max-height:\s*(\d+)dvh", rule.group(1))
     assert match and int(match.group(1)) >= 80, "the tidy card must not stop at the sheet's 66dvh"
+
+
+def test_a_suggested_row_is_a_reason_an_accept_and_a_menu():
+    """Source text: the three row builders are the whole of it (L-ui-modernisation-6974, 6); measured in the app."""
+    inbox = _read("suggestions-inbox.js")
+    assert "inboxScoreBar" not in inbox and "link-suggestion-bar" not in inbox
+    acts = inbox[inbox.index("function inboxActions(") :][:600]
+    assert "answer: true" in acts and "adaptPace.rows(kind)" in acts
+    assert inbox.count("inboxActions(") == 3, "one builder, used by links and by the names and types row"
