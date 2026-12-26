@@ -37,7 +37,7 @@ from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN
 from tessellate.ai.recognise_around import only_window_leftover
 from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
-from tessellate.core.bare_hours import half_here, heard_in, hour24
+from tessellate.core.bare_hours import half_here, heard_in, hour24, still_to_come
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
@@ -707,11 +707,26 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
     if day is not None and clock is not None and _small_hours(part, hour) and not (day == now.date() and now.hour < 5):
         at += timedelta(days=1)
+    if clock is not None and clock[2] is None:
+        at = still_to_come(text, at, now)
     if at <= now and day is None:
         at += timedelta(days=1)
     elif at <= now and day == now.date() and _WEEKDAY.search(text):
         at += timedelta(days=7)  # "Monday 9am", said on a Monday afternoon
     return at
+
+
+def spans_to_come(spans: list, now: datetime) -> list:
+    """The spans of a line about time to come, a day and clock of today that has gone moved as `resolve` moves it, so
+    what a field shows is what it saves: this evening for a bare hour, else that weekday next week."""
+    def moved(s: Span) -> Span:
+        if s.kind != "datetime" or s.value.tzinfo is None and now.tzinfo is not None:
+            return s
+        at = still_to_come(s.text, s.value, now)
+        if at <= now and at.date() == now.date() and _WEEKDAY.search(s.text.lower()):
+            at += timedelta(days=7)
+        return s if at == s.value else replace(s, value=at, read_as=_read_as("datetime", at, ""))
+    return [moved(s) for s in spans]
 
 
 def _resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:

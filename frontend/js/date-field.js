@@ -134,8 +134,9 @@
     return row;
   }
 
-  //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found.
-  function dateFieldTyped(placeholder, take, past = false) {
+  //: The typed field on top: Enter has `ai/when` read the words and `take` set what it found. `shown` gives the day the
+  //: field holds, which a clock typed alone keeps.
+  function dateFieldTyped(placeholder, take, past = false, shown = null) {
     const typed = document.createElement("input");
     typed.type = "text";
     typed.placeholder = placeholder;
@@ -149,7 +150,7 @@
       try {
         take(await apiJson("/reminders/when", {
           method: "POST",
-          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past }),
+          body: JSON.stringify({ text: typed.value.trim(), tz_offset_minutes: -new Date().getTimezoneOffset(), past, day: shown?.() || null }),
         }));
       } catch (error) {
         status.textContent = error.message || "I couldn't read a date or time from that.";
@@ -185,6 +186,7 @@
       both ? "Type a day and time, like friday 3pm" : isTime ? "Type a time, like 3pm" : gone() ? "Type a day, like last friday" : "Type a day, like next friday",
       (at) => commit(both ? stamp(at.date, at.time) : isTime ? at.time : at.date),
       gone(),
+      () => both && input.value.slice(0, 10),
     );
     const render = (month, focusKey) => {
       const parts = dateFieldMonth(month, {

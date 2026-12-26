@@ -6,7 +6,7 @@ nothing runs in the cloud.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 
@@ -437,6 +437,8 @@ class WhenBody(BaseModel):
     tz_offset_minutes: int | None = Field(default=None, ge=-840, le=840)
     #: The field takes no day after today (the Statistics page's dates): "1 june" is the last one, not the next.
     past: bool = False
+    #: The day the field holds: a clock typed alone ("7am") is that day's.
+    day: date | None = None
 
 
 @router.post("/when")
@@ -447,7 +449,7 @@ def read_when(body: WhenBody) -> dict:
     decision 5): `ai/when` reads it with no model, on the person's clock, and
     nothing is made. 422 when the words are not a time.
     """
-    from tessellate.ai import reminder_parser, when
+    from tessellate.ai import recognise_reminders, reminder_parser, when
 
     zone = timezone(timedelta(minutes=body.tz_offset_minutes or 0))
     #: The slips first: "tomorow 3pm" as typed is 3pm today.
@@ -463,6 +465,9 @@ def read_when(body: WhenBody) -> dict:
         raise HTTPException(status_code=422, detail="I couldn't read a date or time from that.")
     if at.tzinfo is not None:
         at = at.astimezone(zone)
+    if body.day and at.date() != body.day and recognise_reminders.clock_only(said, now):
+        on_it = datetime.combine(body.day, at.timetz())
+        at = on_it if on_it > now else at
     return {"date": at.strftime("%Y-%m-%d"), "time": at.strftime("%H:%M")}
 
 

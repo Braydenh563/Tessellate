@@ -295,12 +295,18 @@
 
   //: An hour said without its half is guessed by what the words are about ("party at 7" is the evening): the other
   //: half is one press, and goes into the words, so what is saved is what is read. Not beside a time set by hand.
+  //: Pressed, it offers the way back while the words are the ones it wrote.
   function qaHalf(state) {
-    const half = state.reading?.slots?.half;
+    const back = state.halved?.wrote === state.text ? state.halved : null;
+    const half = back ?? state.reading?.slots?.half;
     if (!half || state.off.size || state.edits?.time) return;
     const el = chip(`ph:swap Make it ${half.words}`, "tag qa-chip qa-half", () => {
-      const { field, text } = state;
-      field.value = `${text.slice(0, half.at)} ${half.add}${text.slice(half.at)}`;
+      const { field } = state;
+      const text = back?.text ?? state.text;
+      const wrote = `${text.slice(0, half.at)} ${half.add}${text.slice(half.at)}`;
+      const add = half.add === "am" ? "pm" : "am";
+      state.halved = { wrote, text, at: half.at, add, words: `${half.words.slice(0, -2)}${add}` };
+      field.value = wrote;
       field.dispatchEvent(new Event("input", { bubbles: true }));
       field.focus();
       qaStart(state);

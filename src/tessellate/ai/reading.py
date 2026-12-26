@@ -301,11 +301,15 @@ def _limit_told(raw: str, spans: list, rule: str) -> list:
     not as a day of their own beside it."""
     repeat = next((s for s in spans if s.kind == "recurrence" and s.rank == 0), None)
     plain = re.sub(r";(?:X-SKIP|UNTIL)=[^;]*", "", rule)
-    if repeat is None or plain == rule or not (said := limit_said(raw, (repeat.start, repeat.end), repeat.value)):
+    if repeat is None or plain == rule:
         return spans
-    at = raw.index(said)
     told = replace(repeat, read_as=repeat.read_as + rule_words(rule).removeprefix(rule_words(plain)))
-    return [told if s is repeat else s for s in spans if s is repeat or not at <= s.start < at + len(said)]
+    left, rest = raw, [s for s in spans if s is not repeat]
+    while said := limit_said(left, (repeat.start, repeat.end), repeat.value):  # an end and a day left out are two
+        at = left.index(said)
+        left = left[:at] + " " * len(said) + left[at + len(said):]
+        rest = [s for s in rest if not at <= s.start < at + len(said)]
+    return sorted([told, *rest], key=lambda s: (s.start, s.rank))
 
 
 def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
@@ -316,6 +320,9 @@ def _half(raw: str, spans: list, due: datetime | None) -> dict | None:
 
 def _read_dated(raw: str, surface: str, spans: list, now: datetime, locale: str, known, tense: str, context: dict) -> Reading:
     """A line on a surface that dates what it holds (quick add, the timeline): one reminder-shaped reading."""
+    if tense != "past":
+        with bare_hours.heard_in(raw):
+            spans = rec.spans_to_come(spans, now)
     if surface == "event":
         #: The calendar's sheet has a day and a time of its own, so only a doubt is asked (`event_span`).
         slots, spans = event_span.read(raw, now.replace(tzinfo=None), locale=locale, known=known)

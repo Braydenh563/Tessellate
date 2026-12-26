@@ -17,6 +17,7 @@ from tessellate.ai.recognise import (
     _still_tonight,
     recognise,
     resolve,
+    spans_to_come,
     strip_lead,
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
@@ -238,7 +239,8 @@ def _from_start(spans: list, now: datetime) -> datetime:
 
 def _spans_of(text: str, now: datetime, *, locale: str | None = None, known: dict | None = None, tense: str = "future") -> list:
     """The first readings of a reminder's own words, a bare number after a day its hour."""
-    return [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    spans = [s for s in recognise(text, now=now, locale=locale, tense=tense, known=known, bare_hours=True) if s.rank == 0]
+    return spans if tense == "past" else spans_to_come(spans, now)
 
 
 def _passed_today(at: datetime | None, now: datetime, spans: list) -> datetime | None:
