@@ -247,15 +247,16 @@ class _Walk:
         first = wall_in(after, self.zone) - timedelta(days=1)
         last = first + timedelta(days=366 * years)
         others = sorted({moment for moment in [utc(self.start, self.zone), *extra] if moment >= after and moment not in out})
+        taken = 0
         for wall in self.between(first, last):
             moment = utc(wall, self.zone)
-            while others and others[0] <= moment:
-                early = others.pop(0)
-                if early != moment:
-                    yield early
+            while taken < len(others) and others[taken] <= moment:
+                if others[taken] != moment:
+                    yield others[taken]
+                taken += 1
             if moment >= after and moment not in out:
                 yield moment
-        yield from others
+        yield from others[taken:]
 
     def last_day_before_end(self, out: set[datetime], mine, at_time: time) -> date | None:  # noqa: ANN001
         """The person's last day of the series, or None for one with no end: the day its UNTIL names when a time of

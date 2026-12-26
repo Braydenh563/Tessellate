@@ -346,3 +346,12 @@ def test_a_day_that_never_comes_is_not_looked_for_up_to_the_year_9999(rule, coun
     reading = _read(*body)
     assert cpu_now() - began < 8
     assert next(e for e in reading.events if e.text == "Good").recurring != "none"
+
+
+def test_many_masters_of_one_uid_do_not_each_read_every_exception():
+    masters = [["UID:one@x", f"SUMMARY:m{i}", f"DTSTART:20260803T09{i % 60:02d}00", "RRULE:FREQ=DAILY"] for i in range(3000)]
+    moved = [["UID:one@x", "SUMMARY:moved", "RECURRENCE-ID:20270105T090000", f"DTSTART:20270106T09{i % 60:02d}00"] for i in range(6000)]
+    began = cpu_now()
+    reading = _read(*masters, *moved)
+    assert cpu_now() - began < 15
+    assert len(reading.events) == 9000

@@ -98,13 +98,14 @@ class IcsReading:
 
 def _unfold(text: str) -> list[tuple[int, str]]:
     """Logical lines with their first physical line number (RFC 5545 3.1)."""
-    out: list[tuple[int, str]] = []
+    out: list[tuple[int, list[str]]] = []
     for number, raw in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), start=1):
         if raw[:1] in (" ", "\t") and out:
-            out[-1] = (out[-1][0], out[-1][1] + raw[1:])
+            out[-1][1].append(raw[1:])
         elif raw.strip():
-            out.append((number, raw))
-    return out
+            out.append((number, [raw]))
+    #: Joined once: a value folded over many lines, added to line by line, was copied over and over.
+    return [(number, "".join(parts)) for number, parts in out]
 
 
 #: A name or a parameter, then the ":" that starts the value: a quoted parameter may hold ":" and ";" (RFC 5545 3.2).
@@ -331,7 +332,7 @@ def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) 
         problem = event.problem or _missing(event)
         if not problem:
             try:
-                problem = _placed(event, stood_for.get(event.uid, []), local, now, work)
+                problem = _placed(event, _taken(stood_for, event), local, now, work)
             except ics_series.Unreadable as exc:
                 problem = f"line {event.line}: {exc}"
             except (ValueError, OverflowError, TypeError, KeyError):
@@ -342,6 +343,14 @@ def _close(found: list[IcsReminder], reading: IcsReading, local, now: datetime) 
             reading.skipped.append({"line": event.line, "text": event.text, "reason": problem})
         else:
             reading.events.append(event)
+
+
+def _taken(stood_for: dict[str, list], event: IcsReminder) -> list:
+    """The other events that stand for times of this series, handed to the first series of their UID: a UID names one
+    series, and reading them again for each copy of it was a file's size squared."""
+    if event.instead_of or not (event.rule or event.added):
+        return []
+    return stood_for.pop(event.uid, [])
 
 
 def _missing(event: IcsReminder) -> str:
