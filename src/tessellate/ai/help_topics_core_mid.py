@@ -75,7 +75,7 @@ MID_TOPICS: list[dict] = [
             "## Lock and sessions\n- The lock button in the top bar locks it now, and it locks itself after the idle time you choose there.\n"
             "- Sessions lists each open one with an End button.\n"
             "- After a few wrong passwords the lock screen counts down the wait.\n"
-            "- While it is locked, an open dialog or popover is put away and comes back after you unlock.\n"
+            "- An open dialog or popover is put away while locked and comes back after.\n"
             "- Every open tab locks together. Unsaved words are sealed with your password on lock, and put back after you unlock.\n"
             "- If the lock screen says they are only in this window, unlock there before you close it.\n"
             "- Where you left off, in the toast and the {keys:palette} palette, lists those boxes and jumps there.\n"

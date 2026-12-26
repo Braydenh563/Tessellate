@@ -251,6 +251,97 @@ opens = true; await Promise.all([typedWords("restore"), typedWords("restore")]);
     assert got["page"]["entry-content"] == "kestrel" and len(got["toasts"]) == 1
 
 
+HELD_ANSWER = """
+page["question"] = box("question", "kestrel?");
+await typedWords("leave");
+let answer; const ask = apiJson;
+apiJson = (path, options) => new Promise((done) => (answer = () => done(ask(path, options))));
+const back = typedWords("restore");
+while (!answer) await new Promise((r) => setTimeout(r));
+"""
+
+
+@pytest.mark.parametrize("again", ["leave", "keep", "afresh"])
+def test_a_lock_while_the_words_are_on_their_way_back_keeps_the_seal(again):
+    """They went into the boxes behind the lock screen and their seal was deleted: the page was then loaded afresh."""
+    got = _tab(f"""
+let reloads = 0; globalThis.location = {{ reload: () => (reloads += 1) }}; page["lock-password"] = box("lock-password");
+{HELD_ANSWER}
+const locking = typedWords("{again}");
+apiJson = ask; answer(); await locking; await back;
+out.locked = readable(); out.sealed = sealedNow();
+""")
+    assert "kestrel" not in got["locked"] and got["sealed"] == [["vault", {"question": "kestrel?"}]]
+
+
+def test_a_lock_while_a_private_edit_is_handed_to_the_server_keeps_the_seal():
+    got = _tab("""
+document.dispatchEvent = () => api.heldAway && (api.heldAway["note:5"] = JSON.stringify({ at: 9, content: "kestrel edit" }));
+page["question"] = box("question", "kestrel?");
+await typedWords("leave");
+document.dispatchEvent = () => {};
+let answer; const send = api; api = (path, options) => new Promise((done) => (answer = () => done(send(path, options))));
+const back = typedWords("restore");
+while (!answer) await new Promise((r) => setTimeout(r));
+const locking = typedWords("leave"); api = send; answer(); await locking; await back;
+out.locked = readable(); out.sealed = sealedNow();
+await typedWords("restore");
+""")
+    assert "kestrel" not in got["locked"]
+    assert "kestrel?" in json.dumps(got["sealed"]) and "kestrel edit" in json.dumps(got["sealed"])
+    assert got["page"]["question"] == "kestrel?" and got["tab"] == []
+
+
+def test_after_that_lock_the_next_unlock_brings_them_back_without_a_new_page():
+    got = _tab(f"""
+{HELD_ANSWER}
+await typedWords("leave");
+apiJson = ask; const second = typedWords("restore"); answer(); await back; await second;
+""")
+    assert got["page"]["question"] == "kestrel?" and got["tab"] == []
+
+
+def test_an_unlock_while_the_words_are_being_sealed_waits_for_the_seal():
+    got = _tab("""
+page["question"] = box("question", "kestrel?");
+const seal = window.heldFilesKeep.sealer; let sealed;
+window.heldFilesKeep.sealer = (use) => async (text) => (await new Promise((r) => (sealed = r)), seal(use)(text));
+const leaving = typedWords("leave"), back = typedWords("restore");
+setTimeout(() => sealed(), 5); await leaving; await back;
+""")
+    assert got["page"]["question"] == "kestrel?" and got["tab"] == []
+
+
+@pytest.mark.parametrize("gone", ["key", "server"])
+def test_words_whose_key_or_server_did_not_answer_are_asked_for_again(gone):
+    got = _tab(f"""
+const waits = [], later = globalThis.setTimeout; globalThis.setTimeout = (run, ms) => (waits.push([ms, run]), 0);
+const ask = apiJson; let busy = true;
+if ("{gone}" === "key") {{
+  page["entry-content"].value = "kestrel"; await typedWords("leave"); opens = keyed = false;
+}} else {{
+  server = {{ "entry-content": "kestrel" }};
+  apiJson = async (path, options) => {{ if (busy) throw Object.assign(new Error("busy"), {{ status: 503 }}); return ask(path, options); }};
+}}
+await typedWords("restore"); out.first = page["entry-content"].value; out.waits = waits.map(([ms]) => ms);
+opens = keyed = true; busy = false; waits[0][1](); await new Promise((r) => later(r, 5));
+""")
+    assert got["first"] == "" and got["waits"] == [2000]
+    assert got["page"]["entry-content"] == "kestrel" and got["tab"] == []
+
+
+def test_a_key_that_never_comes_is_said_and_asked_for_no_more():
+    got = _tab("""
+const waits = []; globalThis.setTimeout = (run, ms) => (waits.push([ms, run]), 0);
+page["entry-content"].value = "kestrel"; await typedWords("leave"); opens = keyed = false;
+await typedWords("restore");
+for (let n = 0; n < waits.length && n < 20; n += 1) { waits[n][1](); await typedWords("restore").catch(() => {}); }
+out.count = waits.length; out.sealed = sealedNow().length;
+""")
+    assert got["count"] <= 6 and got["sealed"] == 1
+    assert [text for text in got["toasts"] if "still sealed" in text]
+
+
 def test_another_tabs_words_for_a_box_in_use_are_kept_for_later():
     """The Lock button's copy on the server is one for all tabs: words it could not put back were deleted."""
     got = _tab("""

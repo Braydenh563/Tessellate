@@ -69,6 +69,14 @@ class ProviderError(RuntimeError):
     """The backend is unreachable, or it returned something unusable."""
 
 
+class SaidError(ProviderError):
+    """A failure the app has its own sentence for (the built-in model: low memory, a crash). `line` is shown as is."""
+
+    def __init__(self, line: str) -> None:
+        super().__init__(line)
+        self.line = line
+
+
 class ToolsUnsupportedError(ProviderError):
     """The active model can't do tool calls, the caller should fall
     back to plain Q&A, never fail the whole chat. `declared` is True when

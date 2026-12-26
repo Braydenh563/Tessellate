@@ -15,7 +15,7 @@ import logging
 from fastapi import HTTPException
 
 from tessellate.ai import unreachable
-from tessellate.ai.provider import ProviderError
+from tessellate.ai.provider import ProviderError, SaidError
 from tessellate.core.logbuffer import safe_value
 
 logger = logging.getLogger("tessellate.model")
@@ -34,6 +34,8 @@ def is_down(error: BaseException) -> bool:
 def plain(error: BaseException, what: str = "model call") -> str:
     """One line a person can read for `error`; the raw text goes to the log as a single warning."""
     logger.warning("%s failed: %s", what, safe_value(error))
+    if isinstance(error, SaidError):
+        return error.line
     return NO_MODEL_LINE if is_down(error) else FAILED_LINE
 
 

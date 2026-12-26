@@ -399,6 +399,24 @@ def _bypass_proxies(on: bool) -> None:
         _saved_no_proxy.clear()
 
 
+#: This computer's own names, never asked for through a proxy.
+_LOOPBACK = ("localhost", "127.0.0.1", "::1")
+
+
+def loopback_direct() -> None:
+    """Keep requests to this computer's own model servers off a proxy named in the environment.
+
+    `http_proxy` with no `no_proxy` sends `http://127.0.0.1:11434` (the notes in the prompt with it) to the proxy.
+    Nothing is set when no proxy is named: `no_proxy` alone would hide the system's own proxy settings on Windows
+    and macOS, which are read only when the environment names none."""
+    if not any(os.environ.get(name) for name in ("http_proxy", "HTTP_PROXY", "all_proxy", "ALL_PROXY")):
+        return
+    for name in ("no_proxy", "NO_PROXY"):
+        said = [part.strip() for part in os.environ.get(name, "").split(",") if part.strip()]
+        if "*" not in said:
+            os.environ[name] = ",".join([*said, *(host for host in _LOOPBACK if host not in said)])
+
+
 def offline_lock() -> bool:
     return _lock_state["on"]
 
@@ -461,6 +479,7 @@ def install() -> None:
     """Start watching. Idempotent; an audit hook cannot be removed again,
     which is the property that makes it a record rather than a courtesy."""
     global _installed, _own_names
+    loopback_direct()
     with _lock:
         if _installed:
             return

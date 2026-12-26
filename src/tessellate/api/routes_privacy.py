@@ -68,7 +68,7 @@ _SCOPE_WORDS = {
 def _model_server(config: ConfigManager) -> dict:
     provider = str(config.get_preference("llm_provider", "ollama") or "ollama").lower()
     configured = str(config.get_preference("llm_base_url", "") or "").strip()
-    default = DEFAULT_BASE_URLS["openai"] if provider == "openai" else config.ollama_url
+    default = config.ollama_url if provider == "ollama" else DEFAULT_BASE_URLS.get(provider, config.ollama_url)
     url = configured or default
     try:
         parts = urlsplit(url)

@@ -726,7 +726,7 @@ FRONT_TOPICS: list[dict] = [
             "- Each switches on a feature that is otherwise off, downloaded from PyPI to this computer.\n"
             "- Bundles (Documents, Vision, AI, Voice, Desktop, Code, Languages) group what one kind of work needs.\n"
             "- A bundle's Install fetches what is missing; its ⋯ reinstalls or removes them all.\n"
-            "- The built-in model runner is not built yet: llama-server already works, added in Settings, Models.\n"
+            "- The Built-in model bundle runs a small model inside the app, with no model server to set up.\n"
             "- Dictation, embedding models and LanguageTool are under Models in Packages.\n"
             "## Install\n- Tick packages to install, reinstall or remove several, one after another; a failure stops no others.\n"
             "- Known sizes show a bar with a percentage; others show a moving bar.\n"
