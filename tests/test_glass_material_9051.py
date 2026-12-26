@@ -134,3 +134,12 @@ def test_settings_keeps_a_ground_under_its_words_in_light() -> None:
     """At the clearest dial its labels read 3.4:1 over the page's own words; 30% white under the 8% floor holds them."""
     css = (Path(__file__).resolve().parent.parent / "frontend/css/settings-controls-lazy.css").read_text(encoding="utf-8")
     assert "light-dark(color-mix(in srgb, var(--modal-bg-opaque) 30%, transparent), transparent)" in css
+
+
+def test_a_paler_frosted_pane_keeps_its_grain():
+    """Source text: the cascade is the browser's. A `background` shorthand on the list's pane took the grain off in the
+    dark, so one page showed two glasses; it says the face again."""
+    bars = Path("frontend/css/glass-bars-lazy.css").read_text(encoding="utf-8")
+    start = bars.index('&[data-mode="dark"][data-glass-frost="on"] #tab-notes #browse::before')
+    rule = bars[start : bars.index("}", start)]
+    assert rule.index("background:") < rule.index("background-image: var(--glass-face)")

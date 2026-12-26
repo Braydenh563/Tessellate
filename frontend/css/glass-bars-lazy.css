@@ -124,6 +124,7 @@
   &[data-mode="dark"][data-glass-frost="on"] #graph-card::before,
   &[data-mode="dark"][data-glass-frost="on"] #tab-timeline > .card::before {
     background: color-mix(in srgb, white 6%, var(--card));
+    background-image: var(--glass-face); /* the shorthand took the grain off */
   }
 
   /* A dock stuck under its tab strip: one pane from the strip down to the dock's foot, on the layer that filled the gap

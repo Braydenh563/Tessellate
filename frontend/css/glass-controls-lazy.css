@@ -8,9 +8,8 @@
 :root:not([data-glass="off"])[data-glass-controls="on"]:not([data-contrast="on"]) {
   /* A control floats over a bar. One that repeats down a list lies on its card: the light on its edges, no shadow of its
      own (175 of them floated on Notes, one over another). */
-  --glass-float: var(--shadow-sm);
-  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) {
-    --glass-float: 0 0 transparent;
+  & :where(li, article, tr, .entry, [role="listitem"], [role="row"]) :where(button, .select-opener, .chip-interactive) {
+    --shadow-sm: 0 0 transparent;
   }
 
   /* The neutral controls: a ghost button with words or a glyph, a drop-down, a search box. */
@@ -20,7 +19,7 @@
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
-      var(--glass-float);
+      var(--shadow-sm);
   }
   /* The icon buttons' chip is spelled out: the app's flat rest for them (`background: none`, 01-forms-settings.css)
      carries a long chain of `:not()`s that a `:where()` list loses to. */
@@ -30,7 +29,7 @@
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 color-mix(in srgb, var(--ink) 9%, transparent),
-      var(--glass-float);
+      var(--shadow-sm);
   }
   /* The fill only at rest: under the pointer or the keyboard the app's one icon hover fills it (DESIGN.md). */
   & button.ghost.icon-only:not(.dialog-head button):not(.active):not(.is-on):not([aria-pressed="true"]):not([aria-expanded="true"]):not([aria-haspopup="menu"]):not(:disabled):not(:hover):not(:focus-visible) {
@@ -61,7 +60,7 @@
     box-shadow:
       inset 0 1px 0 var(--glass-highlight),
       inset 0 -1px 0 color-mix(in srgb, var(--accent) 30%, transparent),
-      var(--glass-float);
+      var(--shadow-sm);
   }
 
   & :where(button, .select-opener, .chip-interactive):disabled {

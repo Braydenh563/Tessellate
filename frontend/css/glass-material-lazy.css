@@ -41,14 +41,22 @@
   backdrop-filter: none;
 }
 
-/* Some scenes are washes so smooth (`BG_ART_SOFT`, settings.js) that a blur changes nothing you can see (at most 17 levels of 255, 4 or fewer
-   over 99% of the page; Tiles and Home change 47), so the page's panes save it: half of every frame on Notes. */
+/* Some scenes are washes so smooth (`BG_ART_SOFT`, settings.js) that a blur changes nothing you can see (a mean of 1
+   level of 255 and 20 at the most, light and dark; Tiles and Home change 47), so the page's panes save it: half of
+   every frame on Notes. Light glass is told by the richer colour behind it (8 levels), so it keeps that step. */
 :root[data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"])
   :is(#sidebar, #notes-rail, #chat-sidebar) {
   backdrop-filter: none;
 }
 :root[data-bg-soft="true"]:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
   backdrop-filter: none;
+}
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"])
+  :is(#sidebar, #notes-rail, #chat-sidebar) {
+  backdrop-filter: saturate(190%);
+}
+:root[data-bg-soft="true"][data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) #tab-notes #browse::before {
+  backdrop-filter: saturate(190%);
 }
 
 /* ---- One material, four kinds -------------------------------------------------------------------------------------
@@ -124,6 +132,8 @@
 }
 :root[data-glass-kind="light"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]),
 :root[data-mode="dark"] .glass-demo[data-glass-kind="light"] {
+  /* A pale sheet: without it Light and Clear were one dark pane on Notes. */
+  --pane-fill: color-mix(in srgb, rgba(196, 208, 255, 0.24) 30%, color-mix(in srgb, var(--card) 70%, transparent));
   --glass-filter: blur(var(--glass-blur)) saturate(185%);
   --glass-border: rgba(255, 255, 255, 0.34);
   --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
