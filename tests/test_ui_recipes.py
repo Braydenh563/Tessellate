@@ -6843,6 +6843,7 @@ PANEL_FIXED_JS = {
     "library-contents-more.js": "the Activity card's read-only detail dialog: small, centred, closed at once (it was masked while library.js held a head elsewhere)",
     "library-link-groups.js": "the bookmark folder manager: a small centred list dialog, re-rendered in place (same note)",
     "settings-appearance.js": "Reset appearance's section picker: a confirm with tick boxes, small, centred, answered at once",
+    "settings-rows.js": "a settings pane's reset picker: the same confirm with tick boxes",
     "chat-edit.js": "an inline edit overlay",
     "citation-peek.js": "an anchored panel",
     "chat-copy.js": "Copy or save chat: a confirm with tick boxes, small, centred, answered at once",

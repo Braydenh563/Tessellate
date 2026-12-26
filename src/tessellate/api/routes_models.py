@@ -7,7 +7,6 @@ absent turns into flags in /models/status, never an error.
 from __future__ import annotations
 
 import functools
-
 import logging
 import threading
 import time
@@ -17,25 +16,24 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.ai import cloud_models, model_cards, model_digests, ollama_client, sampling
 from tessellate.ai import embeddings as embeddings_module
-from tessellate.ai import cloud_models, model_cards, model_digests, sampling
 from tessellate.ai import model_manager as jobs
 from tessellate.ai.model_manager import (
-    FOLLOW_CHAT_MODEL,
     COMPOSER_ONLY,
+    FOLLOW_CHAT_MODEL,
     FOLLOW_SENTINELS,
     FOLLOW_UTILITY_MODEL,
     SUGGESTED_MODELS,
 )
-from tessellate.ai import ollama_client
 from tessellate.ai.ollama_client import OllamaError
-from tessellate.core import bundled, deps, hardware, ocr, security
+from tessellate.api.this_computer import this_computer_only
+from tessellate.core import bundled, deadline, deps, hardware, model_gate, ocr, security
 from tessellate.core import jobs as bgpool
 from tessellate.core.deps import get_session
 from tessellate.core.logbuffer import safe_value
 from tessellate.entry.manager import log_action
 from tessellate.search import search_manager
-from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -435,6 +433,32 @@ def _warm_after_pull(name: str) -> None:
 jobs.AFTER_PULL.append(_warm_after_pull)
 
 
+def _warm_quietly(model_manager, ollama) -> None:  # noqa: ANN001
+    from tessellate.ai import janitor
+
+    with deadline.background() as stop:
+        janitor.warm_filing_model(model_manager, ollama)
+    if model_gate.gave_way(stop):
+        _start_work.timer = bgpool.timer(model_gate.RETRY_SECONDS, _start_work, True)
+
+
+def _start_work(reachable: bool) -> None:
+    """The page start's model work, run once the quiet window is over."""
+    from tessellate.entry import filing_retry
+
+    _start_work.timer = None
+    if reachable:
+        bgpool.enqueue("warm-filing", _warm_quietly, deps.get_model_manager(), deps.get_ollama(), dedupe_key="warm-filing")
+    #: Only when a note is waiting: queued unconditionally, a launch with no
+    #: notes still showed "Filing a note" in Activity and in the bell (scan
+    #: 2026-10-11, one more row per page load).
+    if filing_retry.stand_ins_waiting():
+        bgpool.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
+
+
+_start_work.timer = None
+
+
 @router.post("/warm-filing")
 def warm_filing() -> dict:
     """Load the filing model and re-ask for notes left as stand-ins when the
@@ -442,10 +466,6 @@ def warm_filing() -> dict:
     construction, where it ran for every test app. Both are pool jobs: the
     warm-up on the cpu lane so a note saved meanwhile is not queued behind
     it, the retry on the model lane with the filing it belongs to."""
-    from tessellate.ai import janitor
-    from tessellate.entry import filing_retry
-    from tessellate.core import jobs
-
     #: The graphics card is read by starting a program (up to 3s, cached five
     #: minutes): read it now, so Settings' first model list does not wait on it
     #: (INBOX 1415).
@@ -458,19 +478,14 @@ def warm_filing() -> dict:
         reachable = bool(ollama.is_running())
     except Exception:  # noqa: BLE001 - a probe that fails is "not reachable"
         reachable = False
-    if reachable:
-        jobs.enqueue(
-            "warm-filing",
-            janitor.warm_filing_model,
-            deps.get_model_manager(),
-            ollama,
-            dedupe_key="warm-filing",
-        )
-    #: Only when a note is waiting: queued unconditionally, a launch with no
-    #: notes still showed "Filing a note" in Activity and in the bell (scan
-    #: 2026-10-11, one more row per page load).
-    if filing_retry.stand_ins_waiting():
-        jobs.enqueue("file-entry", filing_retry.retry_stand_ins, dedupe_key="retry-stand-ins")
+    model_gate.app_started()
+    wait = model_gate.quiet_in()
+    if wait:
+        #: One timer, not re-armed by a reload.
+        if _start_work.timer is None:
+            _start_work.timer = bgpool.timer(wait, _start_work, reachable)
+    else:
+        _start_work(reachable)
     #: Says what it did: `{"status": "ok"}` alone read as a warm model with
     #: none reachable (deep audit 1212 harness row 14).
     return {"status": "ok", "warming": reachable}

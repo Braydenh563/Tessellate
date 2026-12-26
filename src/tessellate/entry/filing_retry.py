@@ -18,7 +18,7 @@ import threading
 from datetime import timedelta
 
 from tessellate.ai import janitor, lexical_filing
-from tessellate.core import clock, database_base, deps, jobs
+from tessellate.core import clock, database_base, deadline, deps, jobs, model_gate
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
 from tessellate.entry.filing_late import LateFiling
@@ -40,6 +40,16 @@ _lock = threading.Lock()
 def queue() -> None:
     """One retry job at a time, however many notes ask for it."""
     jobs.enqueue("file-entry", retry_stand_ins, dedupe_key=DEDUPE_KEY)
+
+
+def _queue_later() -> None:
+    """The model is taken or cut this ask: queue again, never wait on the lane."""
+    pending = _queue_later.timer
+    if pending is None or not pending.is_alive():
+        _queue_later.timer = jobs.timer(model_gate.RETRY_SECONDS, queue)
+
+
+_queue_later.timer = None
 
 
 def stand_ins_waiting() -> int:
@@ -95,8 +105,13 @@ def _retry_one(workspace_id: str, entry_id: int) -> int:
                 return 0
             with _lock:
                 _attempts[key] = _attempts.get(key, 0) + 1
-            if _ask(session, entry, workspace_id):
-                _attempts.pop(key, None)
+            #: Background: one at a time, and a cut ask does not use up a try.
+            with deadline.background() as stop:
+                if _ask(session, entry, workspace_id):
+                    _attempts.pop(key, None)
+                elif model_gate.gave_way(stop):
+                    _attempts[key] -= 1
+                    _queue_later()
             return 1
 
 
@@ -108,6 +123,10 @@ def retry_stand_ins() -> int:
     asked = 0
     for workspace_id, entry_id in _waiting():
         if janitor._stalled(deps.get_ollama()) and not _expired(workspace_id, entry_id):
+            continue
+        #: The model lane is one wide: waiting here held every new note's filing.
+        if model_gate.taken() and not _expired(workspace_id, entry_id):
+            _queue_later()
             continue
         try:
             asked += _retry_one(workspace_id, entry_id)

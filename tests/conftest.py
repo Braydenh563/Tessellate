@@ -263,6 +263,15 @@ def _own_run_folder(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_quiet_window(monkeypatch):
+    """A test signs in and asks for a model at once; the two minutes the app keeps
+    after sign-in (core/model_gate.py) are tested in test_quiet_start_l6457.py."""
+    from tessellate.core import model_gate
+
+    monkeypatch.setattr(model_gate, "QUIET_SECONDS", 0.0)
+
+
+@pytest.fixture(autouse=True)
 def _parse_in_place(monkeypatch):
     """The app reads uploads in a child process (core/parse_guard.py); the
     suite's fake parsers live in `sys.modules`, which a child cannot see, so

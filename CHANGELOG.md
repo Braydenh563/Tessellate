@@ -15,6 +15,10 @@ below). Versioning is `0.x` while the app stabilises.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
 - The Library's first open loads about 30 KB less script, and starting up about 1 KB less.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
+- Settings: "Reset N changes" on a settings page now lists them first, so you can untick the ones to keep.
+- Settings: Undo after resetting several settings at once puts all of them back, not one.
+- Atlas: "Motion at rest: Always alive" moves more lightly after 30 seconds without input (main thread at rest on the Graph, 4x slow-down, about 680 ms a second before and 470 after) and is whole again on your first move, key or touch.
+- Lag: after the first sign-in since the app started, the greeting, the day line and the filing model's warm-up wait two minutes before they ask your model, run one at a time and stop the moment you ask something (three model calls in the first 40 seconds before, none after).
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
 - Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
