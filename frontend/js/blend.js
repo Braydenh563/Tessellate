@@ -413,8 +413,8 @@ blend.box = () => {
     const text = field.value.trim();
     if (kind !== "remind" || !text) return void (says.textContent = "");
     asked = setTimeout(async () => {
-      const body = JSON.stringify({ text, tz_offset_minutes: -new Date().getTimezoneOffset() });
-      const read = await apiJson("/reminders/when", { method: "POST", body, silent: true, readOnly: true }).catch(() => null);
+      await ensureModule("dateField");
+      const read = await dateFieldWire.read(text, false, { silent: true, readOnly: true }).catch(() => null);
       if (field.value.trim() === text && kind === "remind") says.textContent = read ? said(new Date(`${read.date}T${read.time}`)) : "Say a day or a time";
     }, 250);
   };
@@ -799,7 +799,13 @@ blend.company = async (item, entry) => {
     return who;
   })];
 };
-blend.day = (entry) => blend.el("span", "blend-made", parseServerTime(entry.created_at).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }));
+blend.day = (entry) => {
+  //: "Friday, December 4", and "December 4" where the page is narrow.
+  const at = parseServerTime(entry.created_at);
+  const day = blend.el("span", "blend-made");
+  day.append(blend.el("span", "blend-roomy", `${at.toLocaleDateString(undefined, { weekday: "long" })}, `), at.toLocaleDateString(undefined, { day: "numeric", month: "long" }));
+  return day;
+};
 blend.where = (entry) => {
   const where = blend.el("button", "blend-where", entry.category || "Unfiled");
   where.type = "button";
@@ -1022,7 +1028,9 @@ blend.room = async (name) => {
   const room = blend.el("article", "blend-page blend-room has-subject");
   room.style.setProperty("--subject", categoryDotColour(name));
   const bar = blend.el("div", "blend-page-bar");
-  const about = blend.button("chat-circle", wide ? `Ask about ${name}` : "Ask", () => (switchTab("chat"), sendChatMessage(`What do I know about ${name}?`)), "blend-edit");
+  const about = blend.button("chat-circle", "Ask", () => (switchTab("chat"), sendChatMessage(`What do I know about ${name}?`)), "blend-edit");
+  about.append(blend.el("span", "blend-roomy", `about ${name}`));
+  about.setAttribute("aria-label", `Ask about ${name}`);
   bar.append(blend.el("span", "blend-made", own.length ? `${nounCount(own.length, "note")} since ${own[0].at.toLocaleDateString(undefined, { day: "numeric", month: "long" })}` : "Nothing here yet"), about);
   const said = blend.el("p", "blend-room-says");
   const next = due.find((r) => mine.has(r.note));

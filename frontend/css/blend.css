@@ -308,7 +308,7 @@
     left: calc(50% + 0.3rem);
     min-width: 1.25rem;
     padding: 0 0.3rem;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-sm);
     background: var(--ink);
     color: var(--ground);
     font-size: var(--text-sm);
@@ -521,7 +521,7 @@
   flex-direction: row;
   align-items: center;
   gap: 1rem;
-  min-height: 3.5rem;
+  min-height: var(--bar);
   margin: 0;
   padding: 0;
   background: none;
@@ -775,11 +775,10 @@
 }
 @media (min-width: 820px) {
   :root[data-design="blend"] {
-    --floor: 41vw;
   }
   :root[data-design="blend"] #tab-dashboard {
     --page-gutter: 2.25rem;
-    padding-right: calc(var(--floor) + 2.25rem);
+    padding-right: calc(41vw + 2.25rem);
   }
   :root[data-design="blend"] body:not([data-tab="dashboard"]) > .blend-floor {
     display: none;
@@ -787,7 +786,7 @@
   :root[data-design="blend"] body > .blend-floor {
     position: fixed;
     inset: var(--bar) 0 0 auto;
-    width: var(--floor);
+    width: 41vw;
   }
 }
 @media (max-width: 819.98px) {
@@ -1005,7 +1004,7 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 3.5rem;
+  min-height: var(--bar);
   color: var(--muted);
 }
 :root[data-design="blend"] .blend-page-bar .blend-made {
@@ -1912,7 +1911,7 @@
 }
 @media (min-width: 600px) {
   :root[data-design="blend"] #tab-timeline > .card > .dock {
-    min-height: 3.5rem;
+    min-height: var(--bar);
     padding: 0.75rem 1rem 0.75rem 0;
   }
   :root[data-design="blend"] :is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar) {
@@ -4366,15 +4365,20 @@
 /* What adds one more stands under what is there. */
 :root[data-design="blend"] .contact-page-body .contact-section-head > button {
   order: 1;
+  grid-column: -2 / -1;
   align-self: flex-start;
-  margin-inline-start: -0.5rem;
-  padding-inline: 0.5rem;
-  background: none;
-  border: 0;
-  color: var(--muted);
+  justify-self: start;
+  width: auto;
+  max-width: none;
+  margin-top: 0.4rem;
+  white-space: nowrap;
 }
-:root[data-design="blend"] .contact-page-body .contact-section-head > button:hover {
-  color: var(--ink);
+:root[data-design="blend"] .contact-page-body.contact-page-body button.ghost:not(.icon-only):not(:hover) {
+  border-color: transparent;
+}
+:root[data-design="blend"] #dash-insight,
+:root[data-design="blend"] .dash-insight-actions {
+  margin-left: 0;
 }
 :root[data-design="blend"] .contact-page-side:first-of-type .contact-section > .inbox-row.inbox-row {
   flex-flow: column-reverse;
@@ -5515,7 +5519,7 @@
   :root[data-design="blend"] body.blend-writing #tab-notes #entry-list#entry-list > li.is-editing {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: calc(var(--layer-sheet) + 2);
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -5769,7 +5773,7 @@
   min-height: var(--target-min);
 }
 :root[data-design="blend"] .timeline-cal-cell button {
-  min-height: 1.75rem;
+  min-height: var(--control-h-dense);
 }
 :root[data-design="blend"] :is(#settings-search, #chat-sidebar-search) {
   min-height: var(--target-min);
@@ -5860,7 +5864,7 @@
   align-self: flex-end;
   justify-self: end;
   width: 2.75rem;
-  min-height: 2.75rem;
+  min-height: var(--control-h-row);
   margin: -2.75rem 0 0 auto;
   padding: 0;
   background: var(--ground);
@@ -5928,4 +5932,41 @@
     height: var(--target-min);
     min-height: 0;
   }
+}
+@media (max-width: 599.98px) {
+  /* The code's foot says each thing whole: the ticks and marks give way before a word is cut. */
+  :root[data-design="blend"] .doc-statusbar > .doc-statusbar-button {
+    flex-shrink: 0;
+    padding-inline: 0.25rem;
+  }
+  :root[data-design="blend"] .doc-statusbar > .doc-statusbar-button > i {
+    display: none;
+  }
+}
+/* One look for each kind of control: a list to choose from and a second-rank button are the quiet fill, a box you write in keeps its line. */
+:root[data-design="blend"] #capture .select-opener:not(:focus-visible),
+:root[data-design="blend"] .blend-edit.blend-edit:not(:hover) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  border-color: transparent;
+}
+:root[data-design="blend"] .digest-day-open {
+  color: var(--ink);
+  text-decoration-color: var(--line-end);
+  text-underline-offset: 0.2em;
+}
+/* The page's own bar says less where the page is narrow, never the same words on two lines. */
+:root[data-design="blend"] .blend-page-bar {
+  container: blend-bar / inline-size;
+}
+:root[data-design="blend"] .blend-page-bar > :is(.blend-made, .blend-edit) {
+  white-space: nowrap;
+}
+@container blend-bar (max-width: 26rem) {
+  :root[data-design="blend"] .blend-roomy {
+    display: none;
+  }
+}
+:root[data-design="blend"] .blend-room .blend-room-strip a {
+  flex: 0 1 calc(1.75rem + 2px);
+  min-width: 0;
 }
