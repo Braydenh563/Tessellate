@@ -149,7 +149,6 @@
     else delete node.dataset.look;
     node.toggleAttribute("data-sized", Boolean(d.data?.sized || d.data?.image));
   }
-  const WB_MAP_TASK_SAID = Object.freeze({ done: "Done", open: "Not done" });
 
   function wbPaintMapNodeStyle(node, d) {
     //: The map's theme underneath the node's own choices (§13e): this is the
@@ -200,9 +199,10 @@
     if (box) {
       box.hidden = !task;
       if (task) {
-        box.setAttribute("aria-checked", task === "done" ? "true" : "false");
+        box.setAttribute("aria-checked", String(task === "done"));
         box.title = task === "done" ? "Done: press to mark it not done" : "Press to mark it done";
-        box.setAttribute("aria-label", `${WB_MAP_TASK_SAID[task]}: ${wbMapLabel(d)}`);
+        box.setAttribute("aria-label", task === "done" ? "Done" : "Not done");
+        box.ariaLabel += `: ${wbMapLabel(d)}`;
         const glyph = box.querySelector("i");
         if (glyph) glyph.className = task === "done" ? "ph ph-check-square" : "ph ph-square";
       }
@@ -286,7 +286,8 @@
       noteMark.hidden = !note;
       if (note) {
         noteMark.title = `Note: ${noteNamePlain(note, 80)}`;
-        noteMark.setAttribute("aria-label", `Open the note behind this topic: ${wbMapLabel(d)}`);
+        noteMark.setAttribute("aria-label", "Open the note behind this topic");
+        noteMark.ariaLabel += `: ${wbMapLabel(d)}`;
       }
     }
     wbMapPaintLinkMark(node, data, d);
@@ -300,7 +301,8 @@
       if (href) {
         const app = href.startsWith("#/");
         link.title = `Open ${app ? appAddressLabel(href) : href}`;
-        link.setAttribute("aria-label", `${app ? "Open what this topic links to" : "Open the page this topic links to"}: ${wbMapLabel(d)}`);
+        link.setAttribute("aria-label", app ? "Open what this topic links to" : "Open the page this topic links to");
+        link.ariaLabel += `: ${wbMapLabel(d)}`;
       }
     }
   }

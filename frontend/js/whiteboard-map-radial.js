@@ -77,7 +77,7 @@ function wbMapCrossLinkLook(parsed) {
   const { index, colors, layout } = wbMapCrossLinkMemo;
   const source = wbMapCrossLinkLook.shown(ends.source, index);
   const target = wbMapCrossLinkLook.shown(ends.target, index);
-  if (!source || !target || source === target) return WB_MAP_CROSS_LINK_INSIDE;
+  if (!source || !target || source === target) return wbMapCrossLinkLook.inside;
   //: **Found once per link per pass** (W30 D26). One render asked for the same link's look three times
   //: (the path, the hand-drawn check, the label), 300 links at 4x CPU were about 640 ms of it. Keyed on
   //: everything the drawing reads from its two ends, so a node moved between two asks in one task is
@@ -106,7 +106,7 @@ wbMapCrossLinkLook.shown = function (node, index) {
   return at && !memo.hidden.has(at.id) ? at : null;
 };
 //: Both ends inside one fold, or out of the view: a link with no line.
-const WB_MAP_CROSS_LINK_INSIDE = Object.freeze({ line: "", d: "", ribbon: false, colour: "", width: 0 });
+wbMapCrossLinkLook.inside = Object.freeze({ line: "", d: "", ribbon: false, colour: "", width: 0 });
 
 //: Whether a link is drawn by the map (both ends topics on a map), without drawing it.
 wbMapCrossLinkLook.ends = function (parsed) {

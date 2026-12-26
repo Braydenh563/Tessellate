@@ -420,7 +420,8 @@ function wbPaintMapNode(el, d, index, colors, fills) {
   if (chevron) {
     chevron.hidden = children.length === 0;
     chevron.title = collapsed ? "Expand this branch (C)" : "Collapse this branch (C)";
-    chevron.setAttribute("aria-label", `${chevron.title}: ${wbMapLabel(d)}`);
+    chevron.setAttribute("aria-label", chevron.title);
+    chevron.ariaLabel += `: ${wbMapLabel(d)}`;
     chevron.setAttribute("aria-expanded", collapsed ? "false" : "true");
     const icon = chevron.querySelector("i");
     if (icon) icon.className = collapsed ? "ph ph-caret-right" : "ph ph-caret-down";
@@ -434,7 +435,8 @@ function wbPaintMapNode(el, d, index, colors, fills) {
     badge.hidden = buried <= 0;
     badge.textContent = String(buried);
     badge.title = `Open the ${nounCount(buried, "topic")} folded in here (C)`;
-    badge.setAttribute("aria-label", `Open the ${nounCount(buried, "topic")} folded in ${wbMapLabel(d)}`);
+    const label = `Open the ${nounCount(buried, "topic")} folded in ${wbMapLabel(d)}`;
+    badge.setAttribute("aria-label", label);
     badge.setAttribute("aria-expanded", "false");
   }
   el.classed("wb-map-collapsed", collapsed);

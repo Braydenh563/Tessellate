@@ -20,19 +20,11 @@
     return wbMapSetThemeNow(...args);
   });
 
-  //: **A topic as wide as its words gets its box back with a look that draws boxes** (L-mindmap-6600): Classic's
-  //: padding inside the calm look's width broke "People" over two lines. One request for the lot.
-  const wbMapHuggedTopics = () => (wbState.objects || []).filter((o) => wbMapNodeSize.hugs(o) && o.width < WB_MAP_NODE_W);
-  async function wbMapBoxTopics(topics) {
-    for (const topic of topics) topic.width = WB_MAP_NODE_W;
-    await wbSaveMany(topics.map((item) => ({ kind: "object", item })));
-  }
-
   async function wbMapSetThemeNow(patch) {
     const boardId = window.currentBoardId;
     if (!boardId || !wbIsMap()) return false;
     patch = wbMapLevelLooks.patch(wbMapTheme(), patch);
-    const hugged = wbMapHuggedTopics();
+    const hugged = wbMapSetThemeNow.hugged();
     const calm = wbMapLevelLooks.calm();
     try {
       await apiJson(`/whiteboard/boards/${boardId}`, {
@@ -45,7 +37,7 @@
         else theme[key] = value;
       }
       window.wbMapState = { ...window.wbMapState, theme };
-      if (hugged.length && !wbMapNodeSize.hugs(hugged[0])) await wbMapBoxTopics(hugged);
+      if (hugged.length && !wbMapNodeSize.hugs(hugged[0])) await wbMapSetThemeNow.box(hugged);
       //: A palette is a name here and its colours are the server's, so a new
       //: one is read back with the tree rather than looked up in a second copy.
       if ("palette" in patch) await wbRefreshMapState();
@@ -62,6 +54,14 @@
       return false;
     }
   }
+
+  //: **A topic as wide as its words gets its box back with a look that draws boxes** (L-mindmap-6600): Classic's
+  //: padding inside the calm look's width broke "People" over two lines. One request for the lot.
+  wbMapSetThemeNow.hugged = () => (wbState.objects || []).filter((o) => wbMapNodeSize.hugs(o) && o.width < WB_MAP_NODE_W);
+  wbMapSetThemeNow.box = async (topics) => {
+    for (const topic of topics) topic.width = WB_MAP_NODE_W;
+    await wbSaveMany(topics.map((item) => ({ kind: "object", item })));
+  };
 
   //: **"Back to the branch" at the map's scope, not a second idea** (§13e).
   //: The ring's reset drops one topic's own look so it follows what it

@@ -183,7 +183,7 @@ def test_a_link_into_a_folded_branch_ends_at_the_topic_that_holds_it():
         "console.log(JSON.stringify(nodes.map((n) => wbMapCrossLinkLook.shown(n, index)?.id ?? null)))"
     )
     assert got == [1, 2, 2, 2, None]
-    assert "source === target) return WB_MAP_CROSS_LINK_INSIDE" in js
+    assert "source === target) return wbMapCrossLinkLook.inside" in js
 
 
 def _file(name):
@@ -195,7 +195,8 @@ def test_a_look_that_draws_boxes_gives_a_hugged_topic_its_box_back_and_lays_out_
     js = _file("whiteboard-map-record.js")
     body = js[js.index("async function wbMapSetThemeNow") :]
     body = body[: body.index("\n  }\n")]
-    assert body.index("const hugged = wbMapHuggedTopics()") < body.index("window.wbMapState =") < body.index("wbMapBoxTopics(hugged)")
+    steps = [body.index(s) for s in ("const hugged = wbMapSetThemeNow.hugged()", "window.wbMapState =", ".box(hugged)")]
+    assert steps == sorted(steps)
     assert 'calm !== wbMapLevelLooks.calm()) && wbMapLayout() !== "free") await wbMapTidy(' in body
 
 
