@@ -121,3 +121,25 @@ def test_the_next_birthday_is_the_nearest_with_no_model(client, question):
     for text in ("Sam's birthday 3 March", "Jo's birthday 2 January"):
         client.post("/entries", json={"content": text})
     assert stream(client, question)["text"].startswith("Jo")
+
+
+SUBSCRIPTIONS = "Subscriptions\nNetflix £10.99 a month\nSpotify £11.99 a month\nThe Economist £240 a year, cancelled in March"
+
+
+def test_a_note_called_subscriptions_is_added_without_what_was_cancelled():
+    """It said "nothing says that was paid yet" and priced the cancelled one; a model then listed all three."""
+    said = _said("how much do I pay for subscriptions a month?", SUBSCRIPTIONS)
+    assert "£22.98 a month in all" in said
+    assert "240" not in said and "No note is called" not in said and "paid yet" not in said
+
+
+@pytest.mark.parametrize(("line", "kept"), [
+    ("Gym £30 a month, stopped it in May", False),
+    ("Netflix £10.99 a month (cancelled)", False),
+    ("Netflix £10.99 a month, cancelled the gym", True),
+    ("Netflix £10.99 a month, a bargain", True),
+])
+def test_only_the_amount_that_was_given_up_is_left_out(line, kept):
+    from tessellate.ai import composer_money
+
+    assert bool(composer_money._rates_paid(line)) is kept

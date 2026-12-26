@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 37 | 0 | 1 | 21 | 37 |
+| chat | 0 | 36 | 0 | 1 | 21 | 36 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 9 | 5 | 0 | 18 | 14 |
 | general | 0 | 66 | 3 | 0 | 21 | 69 |
-| all | 0 | 158 | 10 | 1 | 106 | 168 |
+| all | 0 | 157 | 10 | 1 | 106 | 167 |
 
 ## Dispatch
 
@@ -74,7 +74,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8450** `chat` open, S: Built-in model: check the Packages install (prebuilt wheel) and a chat on Windows, macOS and the packaged build (Linux x86_64 is done). From w-builtin-model 2026-12-26. Evidence: 2026-12-26 on Linux the bundle installed from Packages (the pinned wheel from its own index, the model from a local copy of the pinned commit, both hashes checked), answered in chat at 1366 and 390 px, and came back after its helper was killed; no Windows, macOS or frozen build was tried
 - [ ] **L-chat-8440** `chat` open, M: The built-in model and any model too small for tools answers without them; a question the notes cannot answer goes to the model. From hub B 2026-12-26. Evidence: Qwen2.5 0.5B, CPU only, notebook with no notes, one run each: with tools "What is the capital of France?" took 31.7 s and 21.1 s and said no notes match "France", then counted notes in a "capital" category; asked directly without tools, Paris in 6.6 s; "Say hello in three words" 7.3 s, "how are you today?". With the chat's tools switched off the composer answered instead ("You have no notes yet"). Check on a notebook with notes and an empty one
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.
-- [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering. State 2026-12-26 (w-harness-1226): readers, forced first call, card ending and tool results built, numbers in CHAT_PLAN Phase 7 (10 and 14 of 18 before, 17 and 16 after, a 1.5B, two runs a side). Left: five runs a side or a paired count per job, a plain general question and an own-notes question added to tests/test_agent_tasks_evals.py, and a click on Statistics' Copy. The browser sweep (scratchpad/ui-sweeps/chatgeneral1226.js) passes on the merged build, 4 of 4.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-9200** `chat` open, S: Chat: a day named with a meeting question, and meetings counted by their own date. From w-roam-opus3-1226, 2026-12-26. Evidence: in the running app with no model, 'when is my next meeting tomorrow' and 'how many meetings did I have this month' (counts notes by the day written, not meetings by their date)
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them

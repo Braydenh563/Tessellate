@@ -519,9 +519,17 @@ def _listed_after(text: str, at: int, first: _Rate) -> list[_Rate]:
     return more
 
 
+#: What stands right after an amount and ends it. "Cancelled the gym" after a comma names something else.
+_GIVEN_UP_AFTER = lazy_compile(r"[\s,;:(–-]*(?:but |now |and |since |which i |i )*(?:cancell?ed|stopped|ended|given up|gave (?:it )?up)(?: (?:it|this|that|in|on|last|from|since|this)\b|\W*$|[).;,])", re.I)
+
+
 def _is_over(text: str, rate: _Rate) -> bool:
-    """Whether the amount is of something given up: "cancelled Netflix, it was 10.99 a month"."""
+    """Whether the amount is of something given up: "cancelled Netflix, it was 10.99 a month", "The Economist £240 a year,
+    cancelled in March"."""
     own = _clause_at(text, rate)
+    said_after = _GIVEN_UP_AFTER.match(text, text.find(rate.said, rate.start) + len(rate.said)) if rate.said in text[rate.start:] else None
+    if said_after:
+        return True
     return bool(_CANCELLED.search(own) or (re.match(r"\s*(?:it|that|which|was)\b", own, re.I) and _CANCELLED.search(text[: rate.start])))
 
 
@@ -595,7 +603,7 @@ def _spent_nothing(out, every: list, rates: list, on: str, when: str, others: bo
     if every:
         return _only_priced(out, every) and (not rates or _say_rates(out, rates, "Your notes also give a regular amount:"))
     if rates:
-        lead = "No note is called a subscription, but your notes give a regular amount:" if "subscription" in on and not any("subscri" in r[1].sentence.text.lower() for r in rates) else "Your notes give a regular amount:"
+        lead = "No note is called a subscription, but your notes give a regular amount:" if "subscription" in on and not any("subscri" in f"{r[1].view.title} {r[1].sentence.text}".lower() for r in rates) else "Your notes give a regular amount:"
         return _say_rates(out, rates, lead)
     out.lines.append(f"I found no amounts spent{on}{when} in your notes." if not others else f"Your notes hold amounts, but I could not tell which were spent{on}{when}.")
     return True
@@ -635,8 +643,11 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     on = f" on {said}" if said else ""
     when = f" {win.said}" if win else ""
     if not items:
+        rates = [] if win else _regular(views, subject)
+        if rates:
+            every = [i for i in every if not _a_rate(i)]  # "Netflix £10.99 a month" is no price of something not yet paid
         #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
-        return _spent_nothing(out, every, [] if win else _regular(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
+        return _spent_nothing(out, every, rates, on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)

@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "When does Jo's passport expire" is asked of the notes, not of the help.
+- "How much do I pay for subscriptions a month" over a note called Subscriptions adds what is still paid and leaves out what was cancelled.
 - "Open note 9999. If it is not there, tell me what the plumber note says" goes on to the second half: the app searches for it when the first note is missing.
 - "How much is my trip budget in total" over "Trip budget: 120 pounds for petrol and 80 pounds for food" says 200 pounds; the last amount alone was given.
 - A yes or no over two dates is only given when each note has one date for the thing; a price list no longer takes a year, an age, rent or income for a subscription; a planned run is not a run done; a letter that also asks for a reminder keeps its tools.

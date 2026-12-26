@@ -529,9 +529,11 @@ the context and tool writing posts at anthropic.com/engineering, and llama.cpp's
 | The first call | A required call is held to the schema by the server | An instruction's first round must be a call | "Make one new note" and "throw away" were not read as instructions. Kept: the first word came at 1.0 s, 3.9 s without it |
 | Acts read with no model | Not studied | A plain act never reaches the model | An act with a second half was read as a name. Pays |
 
-Measured on 20 fixed jobs with a real 1.5B, five runs a side (before the harness work, then fecb6ef3): mean 14.8 passed, then 17.4;
-tokens a run 41.5k, then 30.4k. The trip budget's total fell from 5 of 5 to none there, and "open note 9999, or the plumber note" failed
-all ten; both mended after those runs (`composer_sum.listed`, `agent._second_half`), and passed in the first run since.
+Measured on 20 fixed jobs with a real 1.5B, five runs a side: 15, 13, 14, 16, 16 passed before the harness work (mean 14.8), 17, 18, 19,
+20, 18 on cda37044 (18.4); tokens a run 41.5k, then 29.7k; one wasted call a run, the missing note's own. From 0 of 5 to 5: pin the
+invoice note, throw away both notes, a missing note and what to do instead; one note made from two went 0 to 3. Still short: the seed swap
+under a category that is not there (2 and 2), "Pen y Pas" (5 to 3: it says it will search and does not), both trips tagged (3 to 4).
+Times are not compared: the first side shared the machine. A temperature of 0.2 passed no more and wasted two rounds: not kept.
 A 0.5B is offered no tools (L-chat-8440): a question on a note took 15.8 s with them, 3.8 s without.
 
 ## 6. Consistency rules
