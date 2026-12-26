@@ -187,7 +187,9 @@
       event.preventDefault();
       event.stopPropagation();
       const child = wbMapIndex().byId.get(childId);
-      if (!child?.data?.[field]) return;
+      //: Already Auto: the double-click is the line's own, its label. On a 56px line (the calm level gap) the
+      //: two grips cover most of it, and the label could not be asked for.
+      if (!child?.data?.[field]) return wbMapLabelEdge(childId);
       await wbMapSetNodeStyle(child, { [field]: null });
       renderWhiteboardNow();
     });
