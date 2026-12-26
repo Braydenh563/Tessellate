@@ -511,13 +511,13 @@
   }
 
   //: What this answer drew on, once it is known (L-general-3110): Chat's own words and chip (`replyBylineFacts`).
-  async function setAnsweredFrom(meta, source) {
+  setAnsweredBy.from = async (meta, source) => {
     await ensureModule("replyKit");
     const { replyBylineFacts, replyFrom } = window.ReplyKit;
     $("ai-answer").classList.toggle("answer-composed", !!meta?.composed && source.used !== "app");
     if (meta?.answered_by) $("answered-by").after(replyFrom(source));
     else setAnsweredBy(...replyBylineFacts({ composed: meta?.composed, engine: true, source }));
-  }
+  };
 
   //: Whether every row has its number (or is a linked row, which says Linked).
   function everyRowScored(rows, info, connected) {
@@ -557,5 +557,5 @@
       held.clear();
     };
   }
-  Object.assign(window, { answerObject, drawAnswerPanels, everyRowScored, finishReply, matchReasonBadge, placeAnswerFigures, renderAnswerGrounding, renderAskAnswerFoot, setAnsweredBy, setAnsweredFrom });
+  Object.assign(window, { answerObject, drawAnswerPanels, everyRowScored, finishReply, matchReasonBadge, placeAnswerFigures, renderAnswerGrounding, renderAskAnswerFoot, setAnsweredBy });
 })();

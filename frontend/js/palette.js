@@ -1401,8 +1401,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         }
         answerRaw += !answerSeg && answerRaw ? `\n\n${delta}` : delta;
         answerSeg += delta;
-        //: Idempotent, and cheap: `classList.add` on a class already there is
-        //: a no-op, so this costs nothing per delta and saves a flag.
+        //: A no-op on a class already there, so it costs nothing per delta and saves a flag.
         answerBox.classList.add("is-streaming");
         for (const fold of thinkingBoxes) fold.open = false;
         renderMarkdown(answerBox, answerSeg);
@@ -1426,7 +1425,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };
       cmdPaletteTurns.push({ question: text, answer: answerRaw, ...kept });
       if (panels.length) drawAnswerPanels(lastBox(), panels);
-      finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta), source: asked.source });
+      finishReply(answerBoxes, { ...kept.by, head: agentLabel, engine: Boolean(meta) });
       //: The first turn is what turns "Save as chat" from a dead row into a
       //: live one, so the menu is rebuilt here rather than only on reset.
       renderCmdPaletteMenu();

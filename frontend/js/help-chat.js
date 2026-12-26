@@ -446,7 +446,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     //: `helpChatStreamTurn` falls back to the one-shot call and the old
     //: reveal when a stream cannot be opened, so a proxy that buffers, or a
     //: build where the route is missing, still answers.
-    const result = await helpChatStreamTurn({
+    const result = (await helpChatStreamTurn({
       pending,
       line: pendingLine,
       signal,
@@ -464,13 +464,13 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
         context: helpChatOnScreenHelp(),
         actions: (await screenContext()).actions,
       },
-    });
-    const content = result?.content || "Sorry, I couldn't answer that.";
+    })) || {};
+    const content = result.content || "Sorry, I couldn't answer that.";
     //: What was on screen when the turn ended: the streamed text itself, or,
     //: on the fallback path, whatever the timed reveal had reached.
     //: A composed answer (no model) is not typed out word by word: it lands
     //: whole and takes the one reveal every surface shares (`finishReply`).
-    const shown = result?.shown ?? (result?.composed ? content : await helpChatReveal(pending, content, signal));
+    const shown = result.shown ?? (result.composed ? content : await helpChatReveal(pending, content, signal));
     const place = helpChatPlace($("help-chat-messages"));
     pending.remove();
     //: Stopped mid-reveal: what was shown stays, marked, and the history
@@ -478,23 +478,23 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     answerRow = renderHelpChatMessage(
       "assistant",
       signal.aborted ? `${shown.trimEnd()} (stopped)` : content,
-      signal.aborted ? [] : result?.badges || [],
-      signal.aborted ? [] : result?.sources || [],
-      signal.aborted ? null : result?.system || null
+      signal.aborted ? [] : result.badges || [],
+      signal.aborted ? [] : result.sources || [],
+      signal.aborted ? null : result.system || null
     );
     if (answerRow && !signal.aborted) {
-      finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result?.composed, source: result?.source, model: result?.answered_by, engine: !!result?.source, head: answerRow.querySelector(".msg-role"), help: true });
+      finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result.composed, source: result.source, model: result.answered_by, engine: !!result.source, head: answerRow.querySelector(".msg-role"), help: true });
     }
-    if (answerRow && result?.greeting && !signal.aborted) renderHelpChatGreeting(answerRow);
+    if (answerRow && result.greeting && !signal.aborted) renderHelpChatGreeting(answerRow);
     //: The what-next line sits under the answer, not in it (audit 1028 E52), as in Chat.
-    if (answerRow && result?.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
-    if (answerRow && result?.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);
+    if (answerRow && result.tip && !signal.aborted) answerRow.querySelector(".help-chat-prose")?.after(Object.assign(document.createElement("p"), { className: "muted answer-tip", textContent: result.tip }));
+    if (answerRow && result.asks?.length && !signal.aborted) renderHelpChatAsks(answerRow, result.asks, result.asks_to);
     place(answerRow);
     helpChatHistory.push({ role: "user", content: question });
     //: The conversation's held directives ride on the answer, sent back with the next question (`api/chat_held.py`).
     //: Its start is what a follow-on leans on; the server refuses a longer turn (`MAX_HISTORY_TURN_CHARS`), and an
     //: answer from the notes can be one.
-    helpChatHistory.push({ role: "assistant", content: content.slice(0, 4000), ...(result?.held ? { held: result.held } : {}), ...(result?.source ? { used: result.source.used } : {}), ...(result?.frame ? { frame: result.frame } : {}) });
+    helpChatHistory.push({ role: "assistant", content: content.slice(0, 4000), held: result.held || undefined, used: result.source?.used, frame: result.frame || undefined });
   } catch (error) {
     pending.remove();
     if (signal.aborted || error?.name === "AbortError") {
@@ -523,10 +523,10 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
   }
 }
 
-const openHelpTopics = () => lazyScript("/js/manual.js").then((ok) => ok && openManual());
+renderHelpChatMenu.topics = () => lazyScript("/js/manual.js").then((ok) => ok && openManual());
 
 onSurface("atlasChat", () => {
-  $("help-chat-topics")?.addEventListener("click", openHelpTopics);
+  $("help-chat-topics")?.addEventListener("click", renderHelpChatMenu.topics);
   $("help-chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const input = $("help-chat-input");
@@ -605,7 +605,7 @@ function renderHelpChatMenu() {
           label: "ph:book-open-text Open the manual",
           title: "Every help topic on one page",
           description: "Every help topic on one page: search it, read it through or print it",
-          run: openHelpTopics,
+          run: renderHelpChatMenu.topics,
         },
       ],
       "More actions for this chat"

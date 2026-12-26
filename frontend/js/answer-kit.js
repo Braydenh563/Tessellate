@@ -206,6 +206,8 @@
     //: only for a hang inside that one socket call; anything that stalls it before or between chunks
     //: has nothing to catch it. `STREAM_IDLE_TIMEOUT_MS` is longer than the backend's own 120s per
     //: chunk, so a real recovery message from it always wins; this is for when nothing ever arrives.
+    //: How it was made (B30), the "waiting" beat (L-chat-357), the next step (audit 1028 E52), what it drew on (L-general-3110).
+    const told = { why: onWhy, waiting: onWaiting, tip: onTip, source: onSource };
     await api.ndjson(response, (event) => {
         if (event.type === "meta") onMeta(event);
         //: The first byte the server flushes, before retrieval (routes_chat.py,
@@ -223,14 +225,9 @@
         else if ((event.type === "confirm" || event.type === "act") && onConfirm) onConfirm(event);
         else if (event.type === "navigate") Kit.actNavigate(event.surface, event);
         else if (event.type === "web_sources" && onWebSources) onWebSources(event);
-        //: How the answer was made, as a job's lines (B30), just before `done`; and the "waiting" beat (L-chat-357).
-        else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
+        else if (event.type in told) told[event.type]?.(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
         else if (event.type === "offer" && onOffer) onOffer(event);
-        //: What the answer drew on, "From your notes" or "From the app" (L-general-3110), just before `done`.
-        else if (event.type === "source" && onSource) onSource({ used: event.used, label: event.label });
-        //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
-        else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);
         else if (event.type === "run_skill" && onRunSkill) onRunSkill(event);
         else if (event.type === "run_plan" && onRunPlan) onRunPlan(event);
@@ -1730,6 +1727,8 @@ streamChatEvents.skillBody = (body, { skill, skillInputs, skillFromStep, skillOn
   lazyScript("/js/answer-foot.js");
   //: An offer's asks with the next questions, one strip of four in Chat and Ask. The asks lead: "Show the whole answer" came fifth and was dropped.
   Kit.nextPicks = (asks, picks) => [...new Set([...(asks || []), ...(picks || [])])].slice(0, 4);
+  //: What a saved reply said it drew on, for the turns sent back with a next question (L-general-3110).
+  Kit.sourceUsed = (message) => message.by?.source?.used;
   Kit.askPicks = (offer) => [offer, ...(offer?.also || [])].find((o) => o?.kind === "ask" && o.asks?.length)?.asks || null;
   Object.assign(Kit, { MATCH_REASON_LABEL, followupStrip, askableQuotes, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel });
   Object.assign(window, { addAssistantBubble, agentRunStep, agentRunTitle, agentRunTool, applyPendingChatTitle, applyPlanMode, assistantLabel, chatHistoryToSend, chatMessageActions, chatScrollToEnd, chatSourcesFrom, chatSourcesPanel, chatTurnObjects, followupChain, isStreamingConversation, messageMetaLine, noticeUnwatchedAnswer, paintPersonaAvatar, progressLine, reattachStreamingTurn, refreshFollowupVisibility, renderFollowups, restoreChatPosition, rewriteAnswerWith, savedPersona, startPlannedRun, streamChat, streamChatEvents, userMarkEl, verificationRow, webPageContextBlock });

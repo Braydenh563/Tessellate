@@ -3,7 +3,7 @@
 Chat and the Guide look alike, and each used to refuse the other's question
 ("what is on Friday", "which model are you using"). The owner said yes to one
 box that says which it used. So every box that takes a question asks this
-module first, and a reply says afterwards what it drew on (`api/onebox.py`).
+module first, and a reply says afterwards what it drew on (`api/onebox.py`, `api/onebox_guide.py`).
 
 **Read from the words, then from whether the notes hold them.** "How do I
 bake the sourdough" and "how do I back up my notes" have one shape; what
@@ -125,28 +125,41 @@ def _of_the_app(text: str) -> bool:
     )
 
 
-def _by_words(session: Session, text: str, lean: str) -> Choice:
-    """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
-    if lean == NOTES and not ASKS.match(text) and not (setting_asks.names_one(text) or _APP_BY_NAME.search(text)):
+def _a_line_for_chat(text: str) -> bool:
+    """Not question-shaped and naming nothing of the app's: Chat's own readers take it ("notebook stats")."""
+    return not (ASKS.match(text) or setting_asks.names_one(text) or _APP_BY_NAME.search(text))
+
+
+def _by_its_shape(text: str, lean: str) -> Choice | None:
+    """The choice the question's own shape settles, before any note or help topic is looked at."""
+    if lean == NOTES and _a_line_for_chat(text):
         return Choice(NOTES)
     if _of_the_app(text):
         return Choice(APP)
-    if not _HOW_I.match(text) and (_STATE.search(text) or (lean == NOTES and _POINTS.search(text) and not _IT_THE_APP.match(text))):
+    if _HOW_I.match(text):
+        #: "How do I chat with my notes" asks how, whatever it is about.
+        return Choice(NOTES) if guide_lead.asks_notes(text) else None
+    if _STATE.search(text) or (lean == NOTES and _points_back(text)):
         return Choice(NOTES)
     if (where := _WHERE_THE.match(text)) and not _names_a_part(where["what"]):
         return Choice(NOTES, sure=False)
-    #: "How do I chat with my notes" asks how, whatever it is about.
-    if guide_lead.asks_notes(text) or (personal.about_own_notes(text) and not _HOW_I.match(text)):
-        return Choice(NOTES)
+    return Choice(NOTES) if guide_lead.asks_notes(text) or personal.about_own_notes(text) else None
+
+
+def _points_back(text: str) -> bool:
+    return bool(_POINTS.search(text)) and not _IT_THE_APP.match(text)
+
+
+def _by_words(session: Session, text: str, lean: str) -> Choice:
+    """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
+    if (settled := _by_its_shape(text, lean)) is not None:
+        return settled
     words = help_chat.content_words(text)
     held, together = _held(session, words)
-    asks_how = bool(guide_outside.HOW_TO_APP.match(text)) and not (_OF_MINE.search(text) and not re.match(r"^\W*(?:how|where) (?:do|does|can) (?:i|my)\b", text, re.I))
     topics = help_chat.topics_for(text)
-    fits = bool(topics) and (help_chat.names_app(text) or not words or app_howto.holds(" ".join(words), topics[0]))
-    if fits and asks_how:
-        return Choice(lean, sure=False) if together and words and not help_chat.names_app(text) else Choice(APP, sure=not together or not words)
-    if fits and not held and (lean == APP or not _OF_MINE.search(text)):
-        return Choice(APP, sure=personal.general(text))
+    fits = bool(topics) and _help_has(text, words, topics[0])
+    if fits and (helped := _by_the_help(text, lean, held, together)) is not None:
+        return helped
     if held or personal.about_own_record(text):
         return Choice(NOTES, sure=together or not fits)
     if guide_outside.about_the_world(text):
@@ -154,30 +167,69 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
     return Choice(APP if lean == APP else NOTES, sure=lean == APP or not topics)
 
 
+def _help_has(text: str, words: list[str], topic: dict) -> bool:
+    return help_chat.names_app(text) or not words or app_howto.holds(" ".join(words), topic)
+
+
+def _by_the_help(text: str, lean: str, held: int, together: bool) -> Choice | None:
+    """The choice for a question the help has words on, which a note may hold too."""
+    if _asks_how(text):
+        return Choice(lean, sure=False) if together and not help_chat.names_app(text) else Choice(APP, sure=not together)
+    if not held and (lean == APP or not _OF_MINE.search(text)):
+        return Choice(APP, sure=personal.general(text))
+    return None
+
+
+def _asks_how(text: str) -> bool:
+    """A how-to, not a question of the asker's own things in the same words ("where did I put my keys")."""
+    mine = _OF_MINE.search(text) and not re.match(r"^\W*(?:how|where) (?:do|does|can) (?:i|my)\b", text, re.I)
+    return bool(guide_outside.HOW_TO_APP.match(text)) and not mine
+
+
 def _leans(text: str) -> bool:
     return bool(_LEANS.search(text)) or len(help_chat.content_words(text)) < 2
 
 
+def _said_outright(question: str) -> Choice | None:
+    """The source the question names at its end: "..., in my notes", "..., in the app"."""
+    said = _SAID.search(question)
+    bare = question[: said.start()].strip() if said else ""
+    if len(bare.split()) < 2:
+        return None
+    #: With no comma the words are the question's own: "any conflicts in my notes" is read whole.
+    whole = said["notes"] and not bare.endswith(",") and "," not in said[0]
+    return Choice(NOTES if said["notes"] else APP, question=question.strip() if whole else bare)
+
+
+def _keeps_to_the_app(session: Session, text: str) -> bool:
+    """Whether words that lean on an answer about the app are still about it, though they read as the notes'."""
+    if _STATE.search(text) or guide_lead.asks_notes(text):
+        return False
+    return bool(_POINTS.search(text)) or not _held(session, help_chat.content_words(text))[0]
+
+
 def choose(session: Session, question: str, used: str | None = None, before: str = "", lean: str = NOTES) -> Choice:
     """Where `question` is answered from. `used` is what the last reply said it used, `before` the question it answered."""
-    if said := _SAID.search(question or ""):
-        bare = (question or "")[: said.start()].strip()
-        if len(bare.split()) > 1:
-            #: With no comma the words are the question's own: "any conflicts in my notes" is read whole.
-            whole = said["notes"] and not bare.endswith(",") and "," not in said[0]
-            return Choice(NOTES if said["notes"] else APP, question=question.strip() if whole else bare)
-    text = read_as(question)
+    question = question or ""
+    if (named := _said_outright(question)) is not None:
+        return named
+    text, asked = read_as(question), " ".join(question.split())
+    talk = used if used in (NOTES, APP) else None
     if _WHAT_ABOUT.match(text) and not _of_the_app(text):
-        talk = used if used in (NOTES, APP) else lean
-        return Choice(talk, sure=talk == NOTES, question=" ".join(question.split()), before=before if talk == APP else "")
-    choice = replace(_by_words(session, text, lean), question=" ".join((question or "").split()))
-    if used not in (NOTES, APP) or choice.used == used:
-        return replace(choice, before=before) if used == APP and choice.used == APP and _leans(text) else choice
-    #: The words say one thing and the talk another: the talk wins only where the words lean on it.
-    of_the_app = used == APP and not _STATE.search(text) and not guide_lead.asks_notes(text)
-    if _leans(text) and (not choice.sure or (of_the_app and (_POINTS.search(text) or not _held(session, help_chat.content_words(text))[0]))):
-        return Choice(used, sure=False, question=choice.question, before=before if used == APP else "")
-    return choice
+        choice = Choice(talk or lean, sure=(talk or lean) == NOTES)
+    else:
+        choice = _by_words(session, text, lean)
+        if talk and _leans(text):
+            choice = _in_the_talk(session, text, choice, talk)
+    leans = choice.used == APP and (talk == APP or _WHAT_ABOUT.match(text)) and _leans(text)
+    return replace(choice, question=asked, before=before if leans else "")
+
+
+def _in_the_talk(session: Session, text: str, choice: Choice, talk: str) -> Choice:
+    """The choice for words that lean on the last answer: where they say one thing and the talk another, the talk wins."""
+    if choice.used == talk or (choice.sure and not (talk == APP and _keeps_to_the_app(session, text))):
+        return choice
+    return Choice(talk, sure=False)
 
 
 def about_the_app(choice: Choice, tab: str | None = None) -> str:

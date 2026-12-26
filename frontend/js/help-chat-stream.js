@@ -74,7 +74,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
   const follow = () => helpChatFollow(list, pending);
 
   let text = "";
-  let done = null;
+  let said = {};
   const take = (event) => {
     if (event.type === "thinking") {
       think.hidden = false;
@@ -89,26 +89,22 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
       text += event.text || "";
       renderMarkdown(prose, text);
     } else if (event.type === "done") {
-      done = event;
+      said = event;
     }
     follow();
   };
   await api.ndjson(response, take, { label: "Guide stream" });
   line?.remove();
   return {
-    content: done?.content || text,
-    badges: done?.badges || [],
-    sources: done?.sources || [],
-    system: done?.system || null,
-    composed: !!done?.composed,
-    answered_by: done?.answered_by || "",
-    greeting: !!done?.greeting,
-    asks: done?.asks || [],
-    asks_to: done?.asks_to || "chat",
-    tip: done?.tip || "",
-    held: Array.isArray(done?.held) ? done.held : null,
-    source: done?.source || null,
-    frame: done?.frame || null,
+    content: said.content || text,
+    badges: said.badges || [],
+    sources: said.sources || [],
+    system: said.system || null,
+    composed: !!said.composed, answered_by: said.answered_by || "", source: said.source || null,
+    greeting: !!said.greeting,
+    asks: said.asks || [], asks_to: said.asks_to || "chat",
+    tip: said.tip || "",
+    held: Array.isArray(said.held) ? said.held : null, frame: said.frame || null,
     shown: text,
   };
 }

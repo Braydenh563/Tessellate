@@ -658,11 +658,19 @@ def _interactive_lines(req):  # noqa: ANN001, ANN202
 def _lines_for(req):  # noqa: ANN001, ANN202
     """A skill with no model is the composer's (O7, `_skill_lines`); every
     other turn is `_stream_lines`."""
-    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, onebox.lines(req, _stream_lines))
+    return _skill_lines(req) if req.skill and not req.ollama.is_running() else composer_choice.lines(req.body.composer_only, onebox.lines(req, _stream_lines, _keep_app_turn))
+
+
+def _keep_app_turn(req: _StreamRequest, text: str, *, composed: bool) -> None:
+    """The Ask box keeps a turn the app's help answered as it keeps any other, with no note under it."""
+    if not req.body.notes_only or req.body.peek or not text.strip() or private_turn.active() or chat_service_parts.inside():
+        return
+    prepared = {"raw_results": [], "search_mode": "command", "when_phrase": "", "match_info": {}, "connected_ids": []}
+    _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, [], composed=composed)
 
 
 def turn_lines(body: ChatRequest, session: Session) -> Iterator[str]:
-    """One turn for a box that is not Chat's (the Guide's, `api/onebox.py`): the same parts and the same answer, listed
+    """One turn for a box that is not Chat's (the Guide's, `api/onebox_guide.py`): the same parts and the same answer, listed
     in Activity by the box that asked."""
     req = _stream_request(body, session)
     with model_gate.interactive():

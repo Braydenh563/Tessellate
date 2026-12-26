@@ -246,8 +246,11 @@ def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
     return text
 
 
-def _instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
-    """The nearest note, else the reminder, contact or file of that name, when no note answers."""
+def _instead_of_a_miss(req: _StreamRequest, prepared: dict, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
+    """The app's help for a question that reads as the app's, else the nearest note, else the reminder, contact or
+    file of that name, when no note answers."""
+    if missed and (helped := onebox.instead_of_a_miss(req)) is not None:
+        return [*chat_web.nothing_found_meta(prepared), *helped]
     nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)
     return nearest if nearest is not None or follow else chat_by_name.events(req, None if missed else result, composer._words, composer_unplaced.unplaced)
 
@@ -266,15 +269,10 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     under the same rule. A running model still answers every Chat turn."""
     result, follow, current, older = _composed_result(req, prepared)
     if (howto := _app_howto_events(req, result, follow)) is not None:
-        req.drew.add("app")
         return howto
-    if result.get("shape") == "help":
-        req.drew.add("app")
     result = chat_nearest.off_subject(req, result, follow, composer._words)
     said_none, missed = _said_none_or_missed(result)
-    if missed and (helped := onebox.instead_of_a_miss(req)) is not None:
-        return [*chat_web.nothing_found_meta(prepared), *helped]
-    if (instead := _instead_of_a_miss(req, result, follow, missed)) is not None:
+    if (instead := _instead_of_a_miss(req, prepared, result, follow, missed)) is not None:
         return instead
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
@@ -375,11 +373,15 @@ def _app_howto_events(req: _StreamRequest, result: dict, follow) -> list | None:
     """A request for one of the app's tools or processes ("run the skill", "walk me through
     backing up") is the Guide's steps and a button that opens or runs it, not the notes that
     share its words (`app_howto`, the owner 2026-12-07). A help answer is already the app's."""
+    if result.get("shape") == "help":
+        req.drew.add("app")
+        return None
     follow = follow and not app_howto.standalone(req.question or "")
-    howto = None if follow or result.get("shape") == "help" else app_howto.answer(req.question or "")
+    howto = None if follow else app_howto.answer(req.question or "")
     #: A note that says every word asked answers it, not the Guide (L-chat-480).
     if howto is None or app_howto.notes_say(req.question or "", [*_cited_titles(req.session, result), *(str(r.get("sentence") or "") for r in result.get("grounding") or ())]):
         return None
+    req.drew.add("app")
     #: Exact and empty: the Guide's words are the app's, never matched to a note after the fact.
     cites = {"type": "grounding", "sentences": [], "next": [], "support": grounding.composed_support(None, []), "exact": True}
     return [{"type": "answer", "delta": howto["text"]}, cites, *([{"type": "offer", "offer": howto["offer"]}] if howto["offer"] else [])]

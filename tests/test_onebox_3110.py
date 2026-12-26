@@ -1,4 +1,7 @@
-"""One box answers a question about the notes or about the app, and says which it used (L-general-3110).
+"""Source text: the page's one check here (`test_every_surface_draws_the_source_and_sends_it_back`) reads the scripts,
+since what each surface sends back needs a browser and four boxes; the rest asserts behaviour.
+
+One box answers a question about the notes or about the app, and says which it used (L-general-3110).
 
 Chat and the Guide each refused the other's question ("what is on Friday", "which model are you using"). The set and
 the reading of an answer are in `tests/_onebox.py`; these hold the counts it reached, and the rules round it."""
@@ -10,7 +13,7 @@ import json
 import pytest
 
 from tessellate.ai import help_chat, question_source
-from tessellate.api import onebox
+from tessellate.api import onebox, onebox_guide
 from tessellate.entry import manager
 from tests import _onebox as box
 from tests._app_js import app_js_text
@@ -171,7 +174,7 @@ def test_a_private_note_is_never_matched_or_sent(modelled, session):
 def test_the_guide_keeps_an_answer_from_the_notes_out_of_its_own_history():
     rows = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "from a note", "used": "notes"},
             {"role": "user", "content": "b"}, {"role": "assistant", "content": "help", "used": "app"}]
-    assert [r["content"] for r in onebox.app_turns(rows)] == ["b", "help"]
+    assert [r["content"] for r in onebox_guide.app_turns(rows)] == ["b", "help"]
 
 
 def test_a_long_answer_from_the_notes_does_not_refuse_the_next_question():
@@ -188,5 +191,17 @@ def test_the_ask_box_keeps_an_answer_about_the_app(modelled):
 def test_every_surface_draws_the_source_and_sends_it_back():
     js = app_js_text()
     assert js.count("onSource:") == 3  # Chat, Ask and the popup agent
-    assert "used: result.source.used" in js  # the Guide
-    assert "used: message.by?.source?.used" in js  # a reopened chat
+    assert "used: result.source?.used" in js  # the Guide
+    assert "sourceUsed = (message) => message.by?.source?.used" in js  # a reopened chat
+
+
+def test_a_reopened_chat_still_says_what_a_reply_drew_on(client):
+    """The page sent it with the turn and the save dropped it, so a reload lost the words and what a follow-on keeps to."""
+    def saved(source) -> dict:
+        body = {"question": "how do I back up", "answer": "Settings, Backup.", "by": {"composed": True, "model": "", "source": source}}
+        made = client.post("/conversations", json=body).json()
+        return client.get(f"/conversations/{made['id']}").json()["messages"][1]["by"]
+
+    assert saved({"used": "app", "label": "Anything"})["source"] == {"used": "app", "label": onebox.LABELS["app"]}
+    for wrong in ({"used": "elsewhere"}, "app", {"used": ["app"]}, None):
+        assert "source" not in saved(wrong), wrong

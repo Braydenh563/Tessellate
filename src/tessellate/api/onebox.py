@@ -4,7 +4,8 @@
 
 - Chat's turn (`lines`, around `chat_service._stream_lines`) hands a question about the app to the app's own help,
   with no note read or put in a prompt, and every turn ends with one `source` event: what its answer drew on.
-- The Guide's turn (`guide`) hands a question about the notebook, or one that asks for both, to Chat's own turn.
+- The Guide's turn (`onebox_guide.guide`) hands a question about the notebook, or one that asks for both, to Chat's
+  own turn. It stands above Chat's turn and this module below it, so neither imports its way back.
 
 **What was used is read from the answer, not from the choice**: a sentence that cites a note is from the notes, and
 the paths that say the app's own words say so as they answer (`_StreamRequest.drew`, or `from` on their event). The choice settles only a turn
@@ -14,16 +15,15 @@ that left no trace (a count, a miss). A greeting, an act or a skill draws on nei
 from __future__ import annotations
 
 import json
-import re
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 
-from tessellate.ai import acts, app_howto, capability, guide_lead, help_chat, intent, question_source, setting_asks
+from tessellate.ai import acts, app_howto, help_chat, intent, question_source, setting_asks
 from tessellate.ai.question_source import APP, BOTH, NEITHER, NOTES
 from tessellate.api import chat_held
 from tessellate.api.chat_meta import meta_event
-from tessellate.api.chat_request import ChatRequest, ChatTurn, _in_full, _StreamRequest
-from tessellate.core import deps, private_turn
+from tessellate.api.chat_request import _StreamRequest
+from tessellate.core import deps
 from tessellate.core.config import user_now
 
 #: The one wording, for the page and for a reader of the wire.
@@ -62,18 +62,19 @@ def _reads(req: _StreamRequest) -> bool:
         return False
     if body.media_file_ids or body.board_ids or body.thing_refs or body.path_steps or body.scope or body.as_of is not None:
         return False
-    return bool((req.question or "").strip()) and not _is_act(req.question, req.history)
+    return bool((req.question or "").strip()) and not is_act(req.question, req.history)
 
 
-def _is_act(question: str, history: list[dict] | None = None) -> bool:
+def is_act(question: str, history: list[dict] | None = None) -> bool:
     return acts.parse(question, user_now(deps.get_config()), history or []) is not None
 
 
-def lines(req: _StreamRequest, run: Callable[[_StreamRequest], Iterator[str]]) -> Iterator[str]:
-    """One turn of Chat, answered from the source its question asks for, its label before `done`."""
+def lines(req: _StreamRequest, run: Callable[[_StreamRequest], Iterator[str]], save: Callable[..., None]) -> Iterator[str]:
+    """One turn of Chat, answered from the source its question asks for, its label before `done`. `run` is Chat's own
+    turn and `save` keeps an Ask box's (`chat_service`)."""
     if _reads(req):
         req = _placed(req)
-    said = _app_lines(req) if req.choice is not None and _the_guides(req) else run(req)
+    said = _app_lines(req, save) if req.choice is not None and _the_guides(req) else run(req)
     yield from _labelled(req, said)
 
 
@@ -109,7 +110,7 @@ def _app_topics(req: _StreamRequest) -> list[dict]:
     return help_chat.topics_for(_asked_of_the_app(req))
 
 
-def _app_lines(req: _StreamRequest) -> Iterator[str]:
+def _app_lines(req: _StreamRequest, save: Callable[..., None]) -> Iterator[str]:
     """A whole turn from the app's own help: no note is searched, read or put in a prompt."""
     req.drew.add(APP)
     by_model = req.ollama.is_running() and not req.body.composer_only and req.body.answer_from != "notes"
@@ -121,7 +122,7 @@ def _app_lines(req: _StreamRequest) -> Iterator[str]:
         if said["type"] in _DELTA:
             text = said.get("text") or text + str(said.get("delta") or "")
         yield _line(said)
-    _save(req, text, composed=not by_model)
+    save(req, text, composed=not by_model)
     yield _line({"type": "done"})
 
 
@@ -156,17 +157,6 @@ def _guide_events(req: _StreamRequest) -> Iterator[dict]:
                 yield {"type": "answer_final", "text": said["content"]} if streamed else {"type": "answer", "delta": said["content"]}
             if offer := app_howto.offer(said.get("badges") or []):
                 yield {"type": "offer", "offer": offer}
-
-
-def _save(req: _StreamRequest, text: str, *, composed: bool) -> None:
-    """The Ask box keeps the turn as it keeps any other, with no note under it."""
-    from tessellate.api import chat_service_parts
-    from tessellate.api.chat_said import _save_ask_turn
-
-    if not req.body.notes_only or req.body.peek or not text.strip() or private_turn.active() or chat_service_parts.inside():
-        return
-    prepared = {"raw_results": [], "search_mode": "command", "when_phrase": "", "match_info": {}, "connected_ids": []}
-    _save_ask_turn(req.session, _in_full(req), text.strip(), prepared, [], composed=composed)
 
 
 def _line(said: dict) -> str:
@@ -245,120 +235,3 @@ def _with_ask(one: dict, ask: str) -> dict:
     if one["type"] == "offer":
         return {**one, "offer": chat_held.asks_offer(one.get("offer"), [ask])}
     return {**one, "next": [ask, *[n for n in one.get("next") or [] if n != ask]][:4]}
-
-
-# --- the Guide -----------------------------------------------------------------
-
-
-def guide(body, question: str, session, helped: Callable[[str], Iterator[dict]]) -> Iterator[dict]:  # noqa: ANN001
-    """One turn of the Guide's box: the app's own help (`helped`), or Chat's turn for anything else."""
-    if help_chat.social_reply(question) or (_is_act(question) and not guide_lead.asks_notes(question)):
-        yield from helped(question)
-        return
-    from tessellate.api import chat_service_parts
-
-    last = next((t for t in reversed(body.history) if t.role == "assistant"), None)
-    before = next((t.content for t in reversed(body.history) if t.role == "user"), "")
-    choice = question_source.choose(session, question, last.used if last else None, before, lean=APP)
-    if _stays(choice, question) and not chat_service_parts.several(question):
-        yield from _helped(choice, helped)
-        return
-    yield from _chat_as_guide(body, choice.question if choice.question else question, session)
-
-
-def _stays(choice, question: str) -> bool:  # noqa: ANN001
-    """The help answers a question about the app, except one about the model, web search or privacy here: Chat's own
-    readers know those from the settings."""
-    return choice.used == APP and not setting_asks.names_one(question_source.read_as(question)) and not _privacy(question)
-
-
-def _privacy(question: str) -> bool:
-    row = next(one for one in capability.CAPABILITIES if one.key == "privacy")
-    return bool(capability.privacy_line(question)) or (capability.asks(question) and bool(row.words.search(question)))
-
-
-def app_turns(rows: list[dict]) -> list[dict]:
-    """The Guide's history without what came from the notes: no word of a note reaches a prompt about the app."""
-    out: list[dict] = []
-    for row in rows:
-        if row.get("role") == "assistant" and row.get("used") in (NOTES, BOTH):
-            while out and out[-1].get("role") == "user":
-                out.pop()
-            continue
-        out.append(row)
-    return out
-
-
-def _helped(choice, helped: Callable[[str], Iterator[dict]]) -> Iterator[dict]:  # noqa: ANN001
-    for said in helped(question_source.about_the_app(choice)):
-        if said.get("type") == "done":
-            by = None if said.get("composed") else deps.get_model_manager().for_feature("guide").utility_model()
-            said = {**said, "source": _bare(choice.used), "answered_by": by}
-            if other := choice.other:
-                said.update(asks=[other], asks_to="guide")
-        yield said
-
-
-def _bare(used: str) -> dict:
-    return {"used": used, "label": LABELS[used]}
-
-
-#: A listing said for a view to open, which only a tab's own chat can do ("show my reminders").
-_SHOW = re.compile(r"^\W*(?:show|see|open|give)(?: me)?\s+", re.I)
-
-
-def _as_chat(body, question: str) -> ChatRequest:  # noqa: ANN001
-    """The Guide's turn as Chat's request: its role and content rows paired, no tools."""
-    turns: list[ChatTurn] = []
-    asked = ""
-    for row in body.history:
-        if row.role == "user":
-            asked = row.content
-        elif row.role == "assistant" and asked:
-            turns.append(ChatTurn(question=asked, answer=row.content, used=row.used, frame=row.frame, held=row.held))
-            asked = ""
-    return ChatRequest(question=_SHOW.sub("list ", question, count=1) if _is_act(question) else question, history=turns, use_tools=False)
-
-
-def _chat_as_guide(body, question: str, session) -> Iterator[dict]:  # noqa: ANN001
-    """Chat's own turn for `question`, as the Guide's events."""
-    from tessellate.api import chat_service
-
-    text, done = "", {"badges": [], "sources": [], "system": None}
-    asks: list[str] = []
-    for line in chat_service.turn_lines(_as_chat(body, question), session):
-        said = json.loads(line)
-        kind = said.get("type")
-        if kind == "thinking":
-            yield {"type": "thinking", "text": said.get("delta") or ""}
-        elif kind == "answer" and said.get("delta"):
-            text += said["delta"]
-            yield {"type": "delta", "text": said["delta"]}
-        elif kind == "answer_final":
-            text = said.get("text") or ""
-        elif kind == "meta":
-            done["composed"] = bool(said.get("composed")) or not said.get("answered_by")
-            done["answered_by"] = None if done["composed"] else said["answered_by"]
-        elif kind == "grounding":
-            asks += said.get("next") or []
-        elif kind == "offer":
-            asks += _offered(said.get("offer"), done["badges"])
-        elif kind == "frame":
-            done["frame"] = said.get("frame")
-        elif kind == "source":
-            done["source"] = {"used": said["used"], "label": said["label"]}
-        elif kind in ("act", "confirm"):
-            asks, done["asks_to"] = [question], "chat"
-    if asks:
-        done = {"asks_to": "guide", **done, "asks": list(dict.fromkeys(asks))[:4]}
-    yield {"type": "done", **done, "content": text.strip()}
-
-
-def _offered(offer: dict | None, badges: list[dict]) -> list[str]:
-    """The questions in an offer; its places become the Guide's own chips."""
-    out: list[str] = []
-    for one in [offer or {}, *((offer or {}).get("also") or [])]:
-        out += one.get("asks") or []
-        if badge := app_howto.badge(one):
-            badges.append(badge)
-    return out

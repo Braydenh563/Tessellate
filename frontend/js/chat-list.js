@@ -391,7 +391,7 @@ function replaySavedAssistantMessage(message, lastQuestionText) {
     onEdit: () => editChatAnswer(handles),
   });
   if (lastQuestionText !== null) {
-    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held, used: message.by?.source?.used });
+    chatConv.turns.push({ question: lastQuestionText, answer: message.content, objects: message.objects, frame: message.frame, held: message.held, used: AnswerKit.sourceUsed(message) });
   }
 }
 //: A turn that ended before its first word says so (L-chat-535), with only its thinking saved too: the fold alone read as an answer still to come.
