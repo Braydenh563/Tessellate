@@ -185,6 +185,7 @@ SAVES = {
     "table-block.js": "table",
     "navigation.js": "code: under its heading's name",
     "chat-attach.js": "chat",
+    "chat-copy.js": "a chat as text, under its own title (tests/test_chat_copy_3658.py)",
     "documents-word.js": "word",
     "whiteboard-export.js": "board-*",
     "whiteboard-interchange.js": "text of a board, named by wbExportFileName",
