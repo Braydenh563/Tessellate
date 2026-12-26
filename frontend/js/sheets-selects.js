@@ -239,8 +239,8 @@ function enhanceSelect(select) {
         const label = document.createElement("div");
         label.className = "select-group-label";
         label.textContent = node.label || "";
-        menu.appendChild(label);
-        for (const option of visible) menu.appendChild(buildOptionRow(option));
+        menu.append(label, ...visible.map(buildOptionRow));
+        enhanceSelect.groups?.[node.dataset.menuGroup]?.(label, select, menu); // a lazy file's own look for it
       } else if (node.tagName === "OPTION") {
         if (node.hidden) continue;
         menu.appendChild(buildOptionRow(node));
