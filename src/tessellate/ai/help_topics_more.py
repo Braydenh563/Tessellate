@@ -1267,7 +1267,7 @@ TOPIC_META: dict[str, dict] = {
     "notes-list": {"title": "Sorting and browsing notes", "path": "Notes tab, Your notes"},
     "card-content": {"title": "What a note's card draws", "path": "Notes tab, a note's card"},
     "addresses": {"title": "Every view has an address", "path": "The browser's address bar"},
-    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts"}, "before-you-meet": {"title": "Before you meet someone", "path": "Library tab, Contacts, a contact, Before you meet"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
+    "bookmarks": {"title": "Bookmarks", "path": "Library tab, Bookmarks"}, "contacts": {"title": "Contacts", "path": "Library tab, Contacts; on a phone also More, Contacts"}, "before-you-meet": {"title": "Before you meet someone", "path": "Library tab, Contacts, a contact, Before you meet"}, "contacts-web": {"title": "How contacts connect", "path": "Library tab, Contacts, See the web; Graph tab, Contacts"},
     "contact-names": {"title": "Mentions and nicknames", "path": "Any text box, @; Library tab, Contacts, Also called"},
     "contents": {"title": "Contents, the notebook's outline", "path": "Library tab, Contents"},
     "answers-from-notes": {"title": "Answers from your notes, no AI", "path": "Notes tab, Ask, the AI switch", "steps": (

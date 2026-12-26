@@ -55,11 +55,12 @@
     close.setAttribute("aria-label", "Close");
     const head = Object.assign(document.createElement("p"), { textContent: said });
     head.setAttribute("role", "status");
-    const open = data.actions.filter((a) => !a.done && !a.reminder_id && a.due).length;
+    const timed = data.actions.filter((a) => !a.done && !a.reminder_id && a.due);
+    const open = timed.length;
     const remind = document.createElement("label");
     remind.className = "setting-check meeting-wrap-remind";
     const tick = Object.assign(document.createElement("input"), { type: "checkbox", id: "meeting-wrap-remind", checked: true });
-    remind.append(tick, `Remind me about the ${open === 1 ? "one that says" : `${open} that say`} when`);
+    remind.append(tick, open === 1 ? `Remind me: ${timed[0].what || timed[0].text}, ${timed[0].due}` : `Remind me about the ${open} with a day or time`);
     const when = Object.assign(document.createElement("input"), { type: "datetime-local", className: "prop-value" });
     const next = kit.meetingFormRow("Next meeting", when, "meeting-wrap-next");
     next.classList.add("meeting-wrap-next");

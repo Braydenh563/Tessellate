@@ -711,7 +711,7 @@ function dashGlanceFacts({ reminders = [], goals = [], stats = null, entries = [
       : upcoming.when >= now
         ? `${name(upcoming.entry)} at ${time(upcoming.when)}`
         : `${name(upcoming.entry)} was at ${time(upcoming.when)}`,
-    go: n ? { entry: upcoming.entry.id } : "meetings",
+    go: n ? { meeting: upcoming.entry.id } : "meetings",
   };
 
   //: Null when the stats read failed: "Nothing to file" would be a claim.
@@ -794,7 +794,7 @@ async function renderDashGlance() {
   };
   host.replaceChildren(
     ...facts.map((fact) => {
-      const run = typeof fact.go === "object" ? () => flashEntry(fact.go.entry) : press[fact.go];
+      const run = fact.go.meeting ? () => openMeetingSheet(fact.go.meeting) : typeof fact.go === "object" ? () => flashEntry(fact.go.entry) : press[fact.go];
       const tile = quickLinkButton({ icon: fact.icon, label: fact.label, hint: fact.hint, run });
       tile.classList.remove("quick-action");
       tile.dataset.glance = fact.id;

@@ -36,7 +36,7 @@
 
   //: Each month's name in English and in this browser's own language, since `words` writes it in that one.
   const MONTHS = Array.from({ length: 12 }, (_, m) => ["en", undefined].map((tongue) => new Date(2000, m, 1).toLocaleDateString(tongue, { month: "long" }).toLowerCase()));
-  const HINT = "4 March 1990, or 4 March";
+  const HINT = "4 March 1990";
   const UNREAD = "Say the birthday as a day and a month, like 4 March, with the year if you know it.";
 
   /** A birthday as somebody says it, "4 March 1990" or "Mar 4", as it is kept: `YYYY-MM-DD`, or `--MM-DD` with no year.

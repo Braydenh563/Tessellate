@@ -863,6 +863,18 @@
 .contact-form-detail > .contact-form-label {
   flex: 0 1 8rem;
 }
+/* On a phone the four in one line left no room for a number: its label goes under it, in the order they are read. */
+@media (max-width: 599.98px) {
+  .contact-form-detail {
+    flex-wrap: wrap;
+  }
+  .contact-form-detail > .prop-value {
+    flex: 1 1 10rem;
+  }
+  .contact-form-detail > .contact-form-label {
+    flex: 1 1 60%;
+  }
+}
 /* The private switch sat flush under the Fields section's add button (owner report 2026-12-21): a section gap above it. */
 .contact-form .setting-check {
   margin-top: var(--space-3);

@@ -407,7 +407,7 @@ _NUMBERED = re.compile(r"^(\d{1,3})([.)])[ \t]+\S")
 def _numbered_on(kept: list[str], additions: list[str]) -> list[str]:
     """Plain bullets as the next numbers of the numbered list they are added to; anything else as it is."""
     last = next((found for line in reversed(kept) if (found := _NUMBERED.match(line))), None)
-    if not last or not all(re.match(r"- (?!\[[ xX]\])", line) for line in additions):
+    if not last or not all(line.startswith("- ") and not task_line.TASK.match(line) for line in additions):
         return additions
     return [f"{int(last[1]) + at}{last[2]} {line[2:]}" for at, line in enumerate(additions, 1)]
 

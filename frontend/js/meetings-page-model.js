@@ -81,6 +81,10 @@
     else take(s, data);
     return s;
   }
+  //: Saves that failed: sent when the server answers again, page open or not, and a reload before that is asked about.
+  const unsaved = () => [...sessions.values()].filter((s) => s.unsent && s.dirty.size);
+  document.addEventListener("server-back", () => unsaved().forEach((s) => kit.page.flush(s)));
+  window.addEventListener("beforeunload", (event) => unsaved().length && event.preventDefault());
   Object.assign(kit.page, { session, take, load, modelOf });
 })();
 
@@ -143,6 +147,7 @@
     try {
       const data = await apiJson(`/entries/${s.id}/meeting`, { method: "PUT", body: JSON.stringify(body), keepalive });
       settle(s, data);
+      s.unsent = false;
       typedUndo(s);
     } catch (error) {
       for (const part of parts) s.dirty.add(part);
@@ -159,6 +164,7 @@
     clearTimeout(s.timer);
     s.saving = s.saving.then(() => send(s, options)).catch((error) => {
       const said = error.message || voiceLine("failed", "save the meeting");
+      s.unsent = true;
       if (s.draw) s.draw.failed(said);
       else toastAction(said, "Try again", () => flush(s));
       return false;
