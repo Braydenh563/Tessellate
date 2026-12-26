@@ -1831,26 +1831,24 @@ function singleKeysOn() {
       const held = window.getSelection();
       const range = held?.rangeCount ? held.getRangeAt(0).cloneRange() : null;
       early = window.findEarly = { returnFocus: document.activeElement, selection: String(held || ""), range };
-      early.onKey = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
+      input.onkeydown = (e) => e.key === "Enter" && (e.preventDefault(), (early.enter = true));
       input.value = words;
-      input.addEventListener("keydown", early.onKey);
       overlay.classList.remove("hidden");
       input.focus();
     }
     const shut = () => {
-      input.removeEventListener("keydown", early?.onKey);
+      input.onkeydown = null;
       overlay.classList.add("hidden");
       early?.returnFocus?.focus?.();
     };
     //: Escape before the file arrives: close at once; `cancelled` stops the late open (search.js).
     window.closeFinder ||= () => {
-      const waiting = window.findEarly;
-      if (waiting) waiting.cancelled = true;
+      if (window.findEarly) window.findEarly.cancelled = true;
       shut();
     };
     //: Still set after the load: the file never came, so close it here.
     return load(words, opts).finally(() => {
-      input.removeEventListener("keydown", early?.onKey);
+      input.onkeydown = null;
       if (!window.findEarly) return;
       window.findEarly = null;
       shut();
