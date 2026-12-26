@@ -262,7 +262,8 @@
   function docSyncExportRows(type) {
     for (const id of ["doc-export-zip", "doc-map-headings"]) $(id)?.classList.toggle("hidden", docIsCodeFile());
     $("doc-export-slides")?.classList.toggle("hidden", docIsCodeFile() || ["txt", "csv"].includes(type.ext));
-    for (const id of ["doc-export-zip", "doc-export-txt"]) $(id)?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-zip")?.classList.toggle("hidden", type.ext !== "md");
+    $("doc-export-txt")?.classList.toggle("hidden", type.ext !== "md");
   }
   function syncDocFileType({ prose = true } = {}) {
     const type = docFileType();
@@ -639,12 +640,6 @@
       b.append(i);
       add($("doc-new-template"), "after", b);
     }
-    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
-    if (!$("doc-export-txt")) {
-      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
-      setLabel(row, "ph:text-t Download as .txt");
-      add($("doc-export-md"), "after", row);
-    }
     if (!$("doc-export-svg")) {
       const row = document.createElement("button");
       row.id = "doc-export-svg";
@@ -653,6 +648,12 @@
       row.title = "Download the diagram as an SVG picture";
       setLabel(row, "ph:file-svg Download as .svg");
       add($("doc-export-picture"), "before", row);
+    }
+    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
+    if (!$("doc-export-txt")) {
+      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
+      setLabel(row, "ph:text-t Download as .txt");
+      add($("doc-export-md"), "after", row);
     }
   })();
 
