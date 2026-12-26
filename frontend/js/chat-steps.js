@@ -1,5 +1,5 @@
-// chat-steps.js: a bare /made, /edited or /list in the chat box opens a stepped panel (which type, which period) that fills
-// the command line as it goes, with Back and Cancel (L-chat-1110, the owner 2026-10-12). Preloaded with the quickNote bundle.
+// chat-steps.js: a bare /made, /edited or /list in the chat box opens a stepped panel (which type, which period, which word) that
+// fills the command line as it goes, with Back and Cancel (L-chat-1110, the owner 2026-10-12). Preloaded with the quickNote bundle.
 // No model, nothing fetched: the steps mirror the guides `ai/slash_extra.py` and `ai/slash_more.py` answer a bare command with.
 (() => {
   const PERIODS = ["today", "yesterday", "this week", "last week", "this month", "last month"];
@@ -8,8 +8,9 @@
     made: [{ ask: "When?", options: PERIODS }],
     edited: [{ ask: "When?", options: PERIODS }],
     list: [
-      { ask: "Which kinds?", multi: true, options: ["notes", "documents", "boards", "mind maps", "reminders", "files"] },
+      { ask: "Which kinds?", multi: true, options: ["notes", "documents", "boards", "mind maps", "reminders", "files", "meetings"] },
       { ask: "Edited when?", lead: "edited", options: PERIODS, optional: true },
+      { ask: "Holding which word?", lead: "with", free: true, optional: true },
     ],
   };
   const chatSteps = { input: null, el: null, cmd: "", at: 0, picked: [], line: [], dismissed: "" };
@@ -34,7 +35,6 @@
     const { input } = chatSteps;
     input.value = chatStepsLine();
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    setTimeout(() => window.editorCloseMenu?.("steps"), 0);
   }
 
   function chatStepsClose(keepText) {
@@ -80,7 +80,19 @@
     row.className = "chat-steps-row";
     row.setAttribute("role", "group");
     row.setAttribute("aria-label", step.ask);
-    if (step.multi) {
+    if (step.free) {
+      const field = document.createElement("input");
+      field.type = "text";
+      field.className = "chat-steps-word";
+      field.setAttribute("aria-label", step.ask);
+      //: A phrase goes in quotes so /list reads it as one.
+      const take = () => {
+        const word = field.value.trim().replace(/"/g, "");
+        chatStepsTake(step, word ? [/\s/.test(word) ? `"${word}"` : word] : []);
+      };
+      field.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); take(); } });
+      row.append(field, chatStepsButton("Done", take));
+    } else if (step.multi) {
       const chosen = new Set(chatSteps.picked);
       for (const option of step.options) {
         row.append(chatStepsButton(option, (event) => {
@@ -105,8 +117,6 @@
     row.append(chatStepsButton("Cancel", () => chatStepsClose(false)));
     el.append(lead, row);
     el.classList.remove("hidden");
-    //: The slash menu lists the same command a frame earlier; the panel is the answer to it, so the menu steps aside.
-    setTimeout(() => window.editorCloseMenu?.("steps"), 0);
   }
 
   function chatStepsSee() {
@@ -143,7 +153,10 @@
     chatStepsSee();
   }
 
-  //: No exports: it opens itself on the chat box's focus (preloaded with the quickNote bundle, app.js).
+  //: The one export: the "/" menu asks it and stays shut over a line the panel answers, or it covers the panel's buttons.
+  window.chatStepsOwns = (text) => Boolean(chatStepsBare(text) || (chatSteps.cmd && text === chatStepsLine()));
+
+  //: It opens itself on the chat box's focus (preloaded with the quickNote bundle, app.js).
   document.addEventListener("focusin", (event) => {
     if (event.target.id === "chat-input") openChatSteps(event.target);
   });
