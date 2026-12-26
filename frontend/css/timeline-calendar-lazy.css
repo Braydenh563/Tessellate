@@ -53,6 +53,7 @@
 }
 /* The head's end: the Show chip, then the span strip (or either alone). */
 .timeline-cal-head > .timeline-cal-span,
+.timeline-cal-head > .timeline-cal-swap,
 .timeline-cal-head > .timeline-cal-only {
   margin-left: auto;
 }
@@ -511,4 +512,131 @@
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+
+/* **A year** (timeline-cal-year.js): twelve small months, each day a square in the colour of what most of it was about,
+   deeper the more it holds. The number stays readable on the deepest step in both themes (contrast.js). */
+.timeline-cal-yeartop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.timeline-cal-yearsum {
+  margin: 0;
+}
+.timeline-cal-yearkey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.timeline-cal-yearmonths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+.timeline-cal-yearmonth {
+  position: relative;
+  min-width: 0;
+}
+.timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname {
+  margin: 0 0 var(--space-1);
+  padding-inline: var(--space-1);
+  border-color: transparent;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.timeline-cal-yeargrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.timeline-cal-yeardow,
+.timeline-cal-yearday {
+  display: grid;
+  place-items: center;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.timeline-cal-yearday {
+  --swatch: var(--accent);
+  border-radius: var(--radius-sm);
+}
+.timeline-cal-yearday[data-level] {
+  color: var(--ink);
+}
+.timeline-cal-yearday[data-level="1"] { background: color-mix(in oklab, var(--swatch) 22%, transparent); }
+.timeline-cal-yearday[data-level="2"] { background: color-mix(in oklab, var(--swatch) 36%, transparent); }
+.timeline-cal-yearday[data-level="3"] { background: color-mix(in oklab, var(--swatch) 50%, transparent); }
+.timeline-cal-yearday[data-level="4"] { background: color-mix(in oklab, var(--swatch) 64%, transparent); font-weight: 600; }
+/* A colour the reader chose can be near black or near white: its lightness is held where the day's number still reads. */
+@supports (color: oklch(from red l c h)) {
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.22); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.36); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.5); }
+  :root:not([data-mode="dark"]) .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) max(l, 0.55) c h / 0.64); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="1"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.22); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="2"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.36); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="3"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.5); }
+  :root[data-mode="dark"] .timeline-cal-yearday[data-level="4"] { background: oklch(from var(--swatch) min(l, 0.62) c h / 0.64); }
+}
+.timeline-cal-yearday.is-today {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+.timeline-cal-yearday.timeline-cal-stop {
+  min-height: var(--control-h-hit);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .timeline-cal-yearday.timeline-cal-stop:is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+}
+/* A phone's day is too small to press, so its month is the button. */
+/* No press shrink: a transform makes the name the square's box, which lifts it from under the finger mid tap. */
+.timeline-cal-year.by-month .timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname,
+.timeline-cal-year.by-month .timeline-cal-yearmonth > .ghost.small.timeline-cal-yearname:active {
+  position: static;
+  overflow: visible;
+  transform: none;
+  scale: none;
+}
+.timeline-cal-year.by-month .timeline-cal-yearmonth:has(.timeline-cal-yearname:active) {
+  background: var(--ghost-btn-bg);
+  border-radius: var(--radius-sm);
+}
+.timeline-cal-year.by-month .timeline-cal-yearname::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.timeline-cal-year.by-month .timeline-cal-yearkey {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+}
+.timeline-cal-year.by-month .timeline-cal-yearkey > * {
+  flex: none;
+}
+@media (min-width: 600px) {
+  .timeline-cal-yearmonths { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .timeline-cal-yearmonths { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1) var(--space-4); }
+}
+/* A phone: the head stays one row, at 360 too, beside "September 2026". */
+@media (max-width: 599.98px) {
+  .timeline-cal-head {
+    gap: var(--space-1);
+  }
+  .timeline-cal-title > .ghost.small.timeline-cal-titlebtn {
+    padding-inline: var(--space-2);
+  }
 }

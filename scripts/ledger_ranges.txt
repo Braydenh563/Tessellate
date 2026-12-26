@@ -30,9 +30,7 @@ claude/w-words-1226 8600
 agent/roam-sonnet2-1226 7350
 claude/w-sealed-1226 7650
 claude/w-linuxdesk-1226 7805
-claude/w-ownerspots-1226 8550
 claude/w-onebox-1226 7910
-claude/w-layers-1226 7875
 claude/hub-1219-ledger 8500
 claude/w-ci-1226 7500
 claude/w-layers-1226 7860
@@ -44,8 +42,8 @@ claude/w-speed-1226 8750
 claude/w-roam-1226 8800
 claude/w-pagesone-1226 8850
 claude/w-pagestwo-1226 8900
-claude/hub-1219-ledger 8500
 claude/w-companions-1226 8950
 claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
+claude/w-delight-1226 9150

@@ -62,7 +62,6 @@ const BUILTIN_TEMPLATES = [
 // that does the right thing for whichever surface it landed in.
 // ---------------------------------------------------------------------------
 
-// EDITOR-RANK-BEGIN
 //: Rank rows for a query, best first, stable within a tier: a label equal
 //: to it ("table" finds Table before Table of contents), a label that
 //: starts with it, a word in the label that does, a keyword that does, the
@@ -94,7 +93,6 @@ function editorFuzzyRank(rows, query) {
   scored.sort((a, b) => a.score - b.score || a.index - b.index);
   return scored.map((s) => s.row);
 }
-// EDITOR-RANK-END
 
 // Tell the surrounding app that a textarea's value changed under it.
 //

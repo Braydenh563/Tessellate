@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import threading
 from datetime import date, datetime, timedelta, timezone
+from typing import TYPE_CHECKING
 
 from sqlalchemy.orm import Session
 
@@ -17,6 +18,9 @@ from tessellate.ai.kept_numbers import Series
 from tessellate.core import deps, jobs, read_scope, text_memo
 from tessellate.core.config import on_users_clock
 from tessellate.repo import visible_notes
+
+if TYPE_CHECKING:
+    from tessellate.core.afterunlock import Turns
 
 #: The series put away ("Not this number"), a plain preference that goes with a backup. Each is kept as a mark of its
 #: key: the name itself would stay readable there after its notes were made private.
@@ -37,6 +41,16 @@ _READING = threading.RLock()
 def everything(session: Session) -> list[Series]:
     """Every series, the ones put away too."""
     return _series_of(session, _rows(session))
+
+
+def read_ahead(session: Session, turns: Turns) -> None:
+    """`everything`, read a few notes at a time so a page asked for meanwhile is not kept waiting."""
+    rows = _rows(session)
+    for start in range(0, len(rows), 10):
+        with _READING:
+            kept_numbers.read(_dated(rows[start : start + 10]))
+        turns.rest()
+    _series_of(session, rows)
 
 
 def _rows(session: Session) -> list:

@@ -210,20 +210,19 @@ async function mapstamps() {
     const geo = (id) => page.evaluate((i) => {
       const b = document.querySelector(`.wb-object[data-id="${i}"] .wb-map-stamp[data-stamp="up"]`);
       if (!b) return null;
-      const k = b.parentElement.querySelector(".kebab-opener");
-      const r = b.getBoundingClientRect(), kr = k.getBoundingClientRect();
+      const r = b.getBoundingClientRect();
       return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, h: r.height, text: b.textContent.trim(), boardH: b.offsetHeight,
-        kx: kr.x + kr.width / 2, ky: kr.y + kr.height / 2, kw: kr.width, kh: kr.height, kbw: k.offsetWidth, kbh: k.offsetHeight, pressed: b.getAttribute("aria-pressed"), cardW: b.closest(".wb-map-node").getBoundingClientRect().width };
+        pressed: b.getAttribute("aria-pressed"), cardW: b.closest(".wb-map-node").getBoundingClientRect().width };
     }, id);
     const state = (id) => page.evaluate((i) => { const o = wbState.objects.find((x) => x.id === i); return { stamps: o.data.stamps || null, stamped: o.data.stamped || null, x: o.x, y: o.y, text: document.querySelector(`.wb-object[data-id="${i}"] .wb-map-stamp[data-stamp="up"]`)?.textContent.trim() ?? null }; }, id);
     const chip = await geo(picnic);
     check("the chip shows the count", chip.text === "2", chip);
     const min = phone ? 44 : 20;
     check(`the chip is at least ${min} board px tall`, chip.boardH >= min - 0.5, chip);
-    check(`the chip's menu opener is at least ${min} board px square`, chip.kbw >= min - 0.5 && chip.kbh >= min - 0.5, { kbw: chip.kbw, kbh: chip.kbh });
-    const press = async (g, key) => { if (phone) await page.touchscreen.tap(g[key + "x"] ?? g.x, g[key + "y"] ?? g.y); else await page.mouse.click(g[key + "x"] ?? g.x, g[key + "y"] ?? g.y); await page.waitForTimeout(900); };
+    check("no second button stands beside the chip", await page.evaluate((id) => !document.querySelector(`.wb-object[data-id="${id}"] .wb-map-tags .kebab-opener`), picnic));
+    const press = async (g) => { if (phone) await page.touchscreen.tap(g.x, g.y); else await page.mouse.click(g.x, g.y); await page.waitForTimeout(900); };
     const before = await state(picnic);
-    await press(chip, "");
+    await press(chip);
     const mine = await state(picnic);
     check("a press adds yours (2 to 3, yours named)", mine.stamps?.up === 3 && mine.stamped?.[0] === "up" && mine.text === "3", mine);
     check("and does not drag the topic", Math.abs(mine.x - before.x) < 1 && Math.abs(mine.y - before.y) < 1, { before, mine });
@@ -232,23 +231,39 @@ async function mapstamps() {
     const read = await page.evaluate((id) => { const b = document.querySelector(`.wb-object[data-id="${id}"] .wb-map-stamp`); const cs = getComputedStyle(b); return { bg: cs.backgroundColor, color: cs.color, pinned: !!document.querySelector(`.wb-object[data-id="${id}"].pinned`) }; }, picnic);
     check("its count reads (4.5:1)", contrast(read.color, read.bg) >= 4.5, { ratio: contrast(read.color, read.bg) });
     check("the tidy makes room: nothing overlaps", (await overlapIn(page)) === 0);
-    await press(pressed, "");
+    await press(pressed);
     const back = await state(picnic);
     check("a second press takes yours back (3 to 2)", back.stamps?.up === 2 && back.stamped === null && back.text === "2", back);
     //: The chip's menu: Remove one, then Clear all.
-    const openMenu = async () => { const g = await geo(picnic); await press(g, "k"); await page.waitForTimeout(300); };
+    const openMenu = async (how = "right") => {
+      const g = await geo(picnic);
+      if (how === "keys") {
+        await page.evaluate((i) => document.querySelector(`.wb-object[data-id="${i}"] .wb-map-stamp`).focus(), picnic);
+        await page.keyboard.press("Shift+F10");
+      } else if (phone) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: g.x, y: g.y }] });
+        await page.waitForTimeout(750);
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else await page.mouse.click(g.x, g.y, { button: "right" });
+      await page.waitForTimeout(500);
+    };
     const pick = async (label) => { const ok = await page.evaluate((l) => { const b = [...document.querySelectorAll(".action-menu:not(.hidden) .menu-item, .sheet-overlay .menu-item")].find((x) => x.textContent.trim() === l); if (!b) return false; b.click(); return true; }, label); await page.waitForTimeout(900); return ok; };
     await openMenu();
     const items = await page.evaluate(() => [...document.querySelectorAll(".action-menu:not(.hidden) .menu-item, .sheet-overlay .menu-item")].map((x) => x.textContent.trim()));
     check("the chip's menu offers Remove one and Clear all", items.includes("Remove one") && items.includes("Clear all"), items);
     check("Remove one", (await pick("Remove one")) && (await state(picnic)).stamps?.up === 1);
+    await openMenu("keys");
+    check("Shift+F10 on the chip opens its menu", await page.evaluate(() => [...document.querySelectorAll(".action-menu:not(.hidden) .menu-item, .sheet-overlay .menu-item")].some((x) => x.textContent.trim() === "Remove one")));
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(400);
     await openMenu();
     check("Clear all", (await pick("Clear all")) && (await state(picnic)).stamps === null);
     const undone = await page.evaluate(async (id) => { await wbUndo(); return wbState.objects.find((o) => o.id === id).data.stamps?.up; }, picnic);
     check("one Undo brings Clear all back", undone === 1, undone);
     const reopened = await page.evaluate(async (id) => { await openWhiteboardBoard(window.currentBoardId); return wbState.objects.find((o) => o.id === id)?.data?.stamps; }, picnic);
     check("the count survives a reopen", reopened?.up === 1, reopened);
-    console.log("    chip", Math.round(chip.w), "x", Math.round(chip.h), "opener", Math.round(chip.kw), "x", Math.round(chip.kh), "card", Math.round(chip.cardW), "contrast", contrast(read.color, read.bg));
+    console.log("    chip", Math.round(chip.w), "x", Math.round(chip.h), "card", Math.round(chip.cardW), "contrast", contrast(read.color, read.bg));
     check("no page errors", errors.length === 0, errors.slice(0, 3));
     summary();
     await browser.close();

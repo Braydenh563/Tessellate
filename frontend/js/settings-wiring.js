@@ -840,7 +840,7 @@ document.addEventListener("keydown", (e) => {
       // Not a recognised second key, fall through and let this keypress do
       // whatever it would have done anyway.
     } else if (
-      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && !e.metaKey && !e.altKey
+      singleKeys && (e.key === "m" || e.key === "t") && !e.ctrlKey && chordKeyFree(e)
       //: An open board's M is its highlighter and its T the text tool
       //: (`wbOwnsChord`, whiteboard.js).
       && !boardOwns
@@ -1830,6 +1830,10 @@ onSurface("notes", () => {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   });
 });
+
+//: Not held with another key, and not answered already by what has the focus: T on a calendar day is "today", and it
+//: opened the chord's guide over the calendar as well.
+const chordKeyFree = (e) => !e.metaKey && !e.altKey && !e.defaultPrevented;
 
 //: Off when the reader turned single-key shortcuts off (stored in this
 //: browser, like the other keyboard preferences); on by default.

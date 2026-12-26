@@ -6,6 +6,15 @@
   // in whiteboard-map.js, which the Library bundle loads before this file. See
   // its header.
 
+  //: A finger has no hover, so the chosen topic's parent is marked and its fold control shows too (L-mindmap-6400).
+  function wbMarkChosenParent(lone) {
+    const parent = lone?.classList.contains("wb-map-node") && wbMapIndex().byId.get(wbSelectedItem.id)?.parent_id;
+    const above = parent ? wbItemElement("object", parent) : null;
+    if (wbMarkChosenParent.above !== above) wbMarkChosenParent.above?.classList.remove("wb-map-chosen-parent");
+    above?.classList.add("wb-map-chosen-parent");
+    wbMarkChosenParent.above = above;
+  }
+
   function wbApplySelectionHighlight() {
     //: One selection change: its entries and boxes are read once, not per caller (L-general-493).
     if (!wbSelectionEntries.pass) return wbSelectionEntries.once(wbApplySelectionHighlight);
@@ -36,6 +45,7 @@
       if (!wanted.has(el)) marked.delete(el);
     }
     window.wbPaintCommentMarks?.selected?.();
+    wbMarkChosenParent(lone);
     // A sketch's resize handles have nowhere else to live between renders (a card/object has
     // 8 handle children of its own), recomputed here for a fresh selection or a finished move.
     // One item only: a multi-selection draws its own group box (`wbMultiSelectionEntries`).
@@ -448,37 +458,46 @@
   //: line, so a strip over it takes the gesture away while it is the topic
   //: being styled.
   //:
-  //: Tried in order, and the first that leaves the handle uncovered wins: the
-  //: place already chosen, the same height slid clear to the handle's left,
-  //: then to its right, then under the topic. If none fits (a very narrow
-  //: canvas), the first place stands: covering is then the lesser cost, since
-  //: the strip is what was asked for. One rect read, and not during a drag
-  //: (`held`), where nothing about the line changes against the bar.
+  //: How far the floating bar stands off its selection, above and below. The map strip keeps one small gap
+  //: (--space-3, 8px): a topic has no rotation handle to clear. 72 while the clone arrows show above a shape.
+  function wbBarGaps(isStrip) {
+    if (isStrip) return [8, 8];
+    return [document.getElementById("wb-clone-grips") ? 72 : 44, 10];
+  }
+
+  //: Tried in order, the first that covers no topic and no line handle wins: the place chosen (centred over the
+  //: topic), under it, then either of those slid sideways past what stands there. If none fits, the first stands.
   function wbMapStripClearOfHandle(node, { left, y, w, h, hostRect, gapBelow, bottom, minY, maxY }) {
-    const handle = node && wbInstances.query(`.wb-map-edges .wb-map-edge-handle[data-child="${node.id}"]`);
-    if (!handle) return [left, y];
-    const hb = handle.getBoundingClientRect();
-    if (!hb.width) return [left, y];
-    const margin = 6;
-    const hx0 = hb.left - hostRect.left - margin;
-    const hx1 = hb.right - hostRect.left + margin;
-    const hy0 = hb.top - hostRect.top - margin;
-    const hy1 = hb.bottom - hostRect.top + margin;
-    const covers = (x, top) => x < hx1 && x + w > hx0 && top < hy1 && top + h > hy0;
-    if (!covers(left, y)) return [left, y];
+    if (WB_PHONE.matches) {
+      //: On a phone the strip takes the tool bar's line (the sheet hides the bar meanwhile), so it covers no topic.
+      const rail = document.getElementById("wb-tool-group")?.getBoundingClientRect();
+      return [8, (rail?.height ? rail.bottom - hostRect.top : hostRect.height - 8) - h];
+    }
+    const blocks = [];
+    const add = (el, margin) => {
+      const b = el?.getBoundingClientRect();
+      if (b?.width) blocks.push({ x0: b.left - hostRect.left - margin, x1: b.right - hostRect.left + margin, y0: b.top - hostRect.top - margin, y1: b.bottom - hostRect.top + margin });
+    };
+    add(node && wbInstances.query(`.wb-map-edge-handle[data-child="${node.id}"]`), 6);
+    const own = node && wbInstances.query(`.wb-object[data-id="${node.id}"]`);
+    add(own, 0);
+    const kept = blocks.length;
+    for (const el of wbInstances.container().querySelectorAll(".wb-object.wb-map-node:not(.wb-culled)")) if (el !== own) add(el, 0);
     const maxX = hostRect.width - w - 8;
     const under = Math.min(Math.max(bottom + gapBelow, minY), maxY);
-    const candidates = [
-      [hx0 - w, y],
-      [hx1, y],
-      [left, under],
-      //: Below the handle itself: a line that comes in under the topic's own row
-      //: (a short label at 820 wide, where the sides have no room for 412px).
-      [left, hy1],
-    ];
-    for (const [x, top] of candidates) {
-      if (x < 8 || x > maxX || top > maxY) continue;
-      if (!covers(x, top)) return [x, top];
+    //: Clear of every topic if a place is; else at least of this topic and its grip.
+    for (const set of [blocks, blocks.slice(0, kept)]) {
+      const blocker = (x, top) => set.some((b) => x < b.x1 && x + w > b.x0 && top < b.y1 && top + h > b.y0);
+      if (!blocker(left, y)) return [left, y];
+      const candidates = [[left, under]];
+      for (const top of [y, under]) {
+        for (const b of set.filter((k) => top < k.y1 && top + h > k.y0)) candidates.push([b.x0 - w, top], [b.x1, top]);
+      }
+      //: Nearest the topic's centre first.
+      candidates.sort((a, b) => Math.abs(a[0] - left) + Math.abs(a[1] - y) - Math.abs(b[0] - left) - Math.abs(b[1] - y));
+      for (const [x, top] of candidates) {
+        if (x >= 8 && x <= maxX && top >= minY - 1 && top <= maxY && !blocker(x, top)) return [x, top];
+      }
     }
     return [left, y];
   }
@@ -810,7 +829,7 @@
     //: 72 while the clone arrows show: the top one stands past the rotation
     //: handle (56px up, 8px tall), and the bar over it hid it (the owner,
     //: 2026-10-10: "you cant even see the top one").
-    const gapAbove = document.getElementById("wb-clone-grips") ? 72 : 44, gapBelow = 10;
+    const [gapAbove, gapBelow] = wbBarGaps(active === strip);
     //: Clear of the board's two side panels (the sidebar's rail on the left,
     //: the Format panel on the right), which stand over the canvas: a shape
     //: near the left edge put the bar's first controls under the rail.

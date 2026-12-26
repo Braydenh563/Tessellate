@@ -710,8 +710,8 @@
     if (all && Boolean(part) !== Boolean(gcTab.fitPart)) {
       gcTab.fitPart = Boolean(part);
       //: Said only while the Graph is on screen: a fit that finishes after a tab switch
-      //: put this toast over Notes (L-ui-modernisation-445).
-      if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.");
+      //: put this toast over Notes (L-ui-modernisation-445). "info", so leaving the Graph takes it down (`infoOff`).
+      if (part && !document.getElementById("tab-graph")?.classList.contains("hidden")) toast("Showing part of the map. Press Fit to screen to see every note.", "info");
     }
     const scale = fit.k;
     const tx = fit.x;

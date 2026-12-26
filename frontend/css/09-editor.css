@@ -904,6 +904,16 @@ sheet-host[hidden] {
     );
   }
 }
+/* A finger's row is wider: at 1366 (a touch laptop) it was 16px short and dropped its last button to a second row. */
+@media (min-width: 820px) and (pointer: coarse) {
+  .whiteboard-floating-panel.bottom-center:not([data-dock="side"]) {
+    right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
+    max-width: calc(
+      100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
+        2 * (var(--wb-w-zoom) + 1.5rem)
+    );
+  }
+}
 
 /* --- Phase 11 item 12: a dock's head is one row on a phone --------------------
    A phone's navigation bar is one row: the way back or the drawer at the

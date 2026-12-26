@@ -57,7 +57,7 @@ PLACES = {
 
 #: A category named with no mark, and why that is right.
 WORDS_ONLY = {
-    "graph-3d-tour.js": "the map's list for a screen reader, a sentence read aloud",
+    "graph-3d-tour.js": "a sentence read aloud, and the same words in a hidden list for a screen reader",
     "graph-trace.js": "a tooltip's sentence",
     "answer-cite.js": "a title standing in for a note with none: a heading, not a category",
     "gesture-kit.js": "a sentence read aloud",
