@@ -404,7 +404,7 @@
       el._wbMoved = true;
       // The visible path is the ribbon where the edge has one; the hit twin is
       // always the centreline, which is what a person is actually pointing at.
-      el.setAttribute("d", wbMapEdgeIsRibbon(child) ? wbMapRibbonD(parent, child, layout) : d);
+      el.setAttribute("d", wbMapRibbonD.drawn(parent, child, layout, d));
       if (el._wbHitTwin) el._wbHitTwin.setAttribute("d", d);
       if (el._wbEnds) wbMapPlaceEdgeEnds(el, wbMapEdgeEndPoints(parent, child, layout));
       if (el._wbHandle) {
@@ -486,7 +486,8 @@
   //: `plusesOnly`: the mid-line `+` buttons of the `only` topics placed and
   //: nothing else, for the pin after a first drag (`wbMapPinOnDrag`), whose
   //: lines the drop already drew.
-  function wbRenderMapEdges({ only = null, plusesOnly = false } = {}) {
+  //: `most`: build at most this many new lines and answer true while some are left out (a big map's open).
+  function wbRenderMapEdges({ only = null, plusesOnly = false, most = Infinity } = {}) {
     if (plusesOnly) {
       const index = wbMapIndex();
       if (wbIsMap()) wbRenderMapEdgePluses(wbMapVisibleEdges(index, wbMapConcealed(index)), wbMapLayout(), only);
@@ -506,7 +507,7 @@
       group.setAttribute("class", "wb-map-edges");
       group.setAttribute("aria-hidden", "true");
       zoomGroup.insertBefore(group, zoomGroup.firstChild);
-      //: A line's grips are built the first time it is pointed at or focused
+      //: A line's grips are built the first time it is pointed at
       //: (`wbMapEdgeElement.grips`): one listener each on the group, not three
       //: per line. `pointerover` is dispatched before the hover style is
       //: worked out, so the grips are there when `:hover` first matches them.
@@ -522,7 +523,10 @@
       };
       group.addEventListener("pointerover", grips);
       group.addEventListener("pointermove", grips);
-      group.addEventListener("focusin", grips);
+      //: **No focus listener here** (L-mindmap-8502): Chromium lets the keyboard
+      //: focus any SVG element that listens for focus, so the group of lines was
+      //: a Tab stop of its own, and its focus ring a box round the lines that
+      //: cut across the outermost topics. Nothing in it can take the focus.
     }
     const index = wbMapIndex();
     const colors = wbMapNodeColors(index);
@@ -560,12 +564,14 @@
     //: instead cost that sweep its insert check, which is the order saying out
     //: loud that it is load-bearing. Nothing moves while the tree is unchanged:
     //: this compares first and writes only when a line is out of place.
+    let left = most;
     edges.forEach(({ parent, child, key }, slot) => {
       let held = cache.get(key);
       //: `isConnected`, because something else can take the element out from
       //: under this cache: `group.remove()` above on a board that stopped
       //: being a map, and an export that clones and replaces the layer.
       const drawn = Boolean(held && held.wrap.isConnected);
+      if (!drawn && left-- <= 0) return;
       //: **`only`: the topics whose lines are drawn again** (OPEN 813). The render
       //: after the server's answer to an add changes one topic's id and nothing's
       //: place; it drew every line again (22ms of 49 on 200 topics).
@@ -596,6 +602,7 @@
       const wrap = held.wrap;
       if (group.childNodes[slot] !== wrap) group.insertBefore(wrap, group.childNodes[slot] || null);
     });
+    if (left < 0) return true;
     for (const el of wbMapStaleEdges.keys()) if (!el.isConnected) wbMapStaleEdges.delete(el);
     wbRenderMapEdgePluses(edges, layout, only);
     wbSyncMapEdgeHandles();
@@ -610,14 +617,14 @@
   //: or that test fails. Cheaper than the geometry by a factor of thirty, which
   //: is the whole of why it exists.
   function wbMapEdgeKey(parent, child, layout, colors) {
-    //: The calm look's ribbon is heavier on a main branch (`WB_MAP_RIBBON_CALM`).
-    const calm = wbMapLevelLooks.calm() ? wbMapLevelOf(child) === 1 : "";
+    //: The calm look's ribbon goes by the topic's step out (`WB_MAP_RIBBON_CALM`).
+    const calm = `${wbMapLevelLooks.calm()}${wbMapRibbonD.step(child)}`;
     const p = wbMapNodeSize(parent);
     const c = wbMapNodeSize(child);
     const themed = wbMapThemedData(child);
     const own = child.data || WB_MAP_NO_THEME;
     return `${layout}|${child._bl}|${child._blTop}|${parent.id}|${parent.parent_id == null}|${parent.x},${parent.y},${p.w},${p.h}|` +
-      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
+      `${child.x},${child.y},${c.w},${c.h}|${themed.edge_style}|${themed.edge_line}|${themed.edge_dashed}|${themed.edge_width}|${themed.edge_arrow}|` +
       `${own.edge_from}|${own.edge_to}|${own.edge_slide}|${own.edge_bend}|${own.edge_label}|${own.edge_label_dx}|${own.edge_label_dy}|` +
       `${own.edge_label_size}|${own.edge_label_bold}|${own.edge_label_color}|${own.edge_label_chip}|${colors.get(child.id)}|${calm}`;
   }
@@ -640,7 +647,9 @@
     if (ribbon) classes.push("wb-map-edge-ribbon");
     else {
       const themedEdge = wbMapThemedData(child);
-      if (themedEdge.edge_dashed) classes.push("wb-map-edge-dashed");
+      const style = wbMapRibbonD.line(child);
+      if (style !== "even") classes.push(`wb-map-edge-${style}`);
+      else if (themedEdge.edge_line && wbMapRibbonD.step(child) === "main") classes.push("wb-map-edge-main");
       const width = wbMapDrawn(themedEdge, "edge_width");
       if (width) classes.push(`wb-map-edge-${width}`);
       if (!wbMapEdgeHasArrow(child)) classes.push("wb-map-edge-headless");
@@ -651,7 +660,7 @@
     //: line it is supposed to catch.
     const line = wbMapEdgePathD(parent, child, layout);
     const className = classes.join(" ");
-    const d = ribbon ? wbMapRibbonD(parent, child, layout) : line;
+    const d = wbMapRibbonD.drawn(parent, child, layout, line);
     const grip = wbMapEdgeHandlePoint(parent, child, layout);
     const ends = wbMapEdgeEndPoints(parent, child, layout);
     const colour = colors.get(child.id) || "";

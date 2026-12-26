@@ -202,6 +202,8 @@
   async function wbPasteClipboard({ at = null, inPlace = false, noComments = false } = {}) {
     const clip = wbClipboard;
     if (!clip) return;
+    const under = !at && !inPlace && wbIsMap() && wbSelectedMapNode();
+    if (under && clip.items.every((item) => WB_MAP_KINDS.has(item.payload.kind))) return wbMapCopyBranch.paste(clip.items, under.id);
     const here = window.currentBoardId ?? 0;
     const seen = clip.pasted?.board === here ? clip.pasted.n : (clip.board === here ? 0 : -1);
     const n = inPlace ? 0 : seen + 1;

@@ -31,6 +31,16 @@ below). Versioning is `0.x` while the app stabilises.
 - Looks: the pop-out Appearance panel opens with the theme in use in view.
 - Looks: twelve new flat palettes and themes, Fjord, Moss Garden, Pine Forest, Dusk, Cocoa, Onyx (true black at night), Blossom, Heather, Clay, Newsprint, Seaglass and Aurora; Midnight's gold is now a pale moonlight. Their colours load only when worn, and start-up does not grow.
 - Looks: on the twelve flat looks and your own, the mark keeps the accent's own strength, so the greens no longer glow.
+- Mind map: branches taper from thick to thin again, trunk to twig, in every look, in exports and in the Library's pictures.
+- Mind map: Branch line now has six line styles (tapered, even, dotted, dashed, double, hand-drawn) beside curved, elbow and straight, picked from small drawings for one line, its branch or the whole map; pointing at one tries it on the map.
+- Mind map: no box is drawn across the outer topics any more (it was the browser's focus ring round the lines), and a boundary leaves more room round its topics.
+- Mind map: arrowheads are one steady size, and dotted lines and arrowheads are in the exported picture.
+- Mind map: Enter on a toolbar button presses it instead of adding a topic; a copied topic is pasted once, under the selected topic, with its look and line.
+- Mind map: a selected topic's + and link buttons are never covered by its line's grips, so a tap on the + always adds a topic.
+- Mind map: Enter on a map in the Library opens it and no longer also adds a topic to it.
+- Mind map: the centre topic's words change with the theme at once; after a switch to dark they stayed white on pale blue.
+- Mind map: a menu of a topic's bar is shorter on a phone, and the Branch line menu keeps its size when a line is changed.
+- A map made from a note leaves the note's hashtags out of its title.
 - Timeline: the calendar's placeholder is one block the size of the window (it stood seven windows tall), and a load that failed shows its words alone.
 - Loading: Tasks, Questions and Promises now show placeholders, as do the Timeline's table and calendar; on a first visit, reminders, the log, chat suggestions, tools, backups and privacy switches wait in the shape of their rows.
 - **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
@@ -105,6 +115,17 @@ below). Versioning is `0.x` while the app stabilises.
 - **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
+## [Unreleased]
+
+- Mind map: double-clicking a short line asks for its label again; the grips at its ends no longer swallow it.
+- Mind map: a map small enough to fit opens in the middle of the screen instead of under the toolbar (L-mindmap-6402).
+- Mind map: a new map grows both ways from the centre, so a big one stays readable (to the right on a phone); maps you already have keep their layout (L-mindmap-6654).
+- Mind map: a map opens on a phone at 75% instead of 55%, so its words read about 10px tall instead of 8; a map too big to read whole stays on its centre after a change of layout instead of shrinking to 10% (L-mindmap-6652, 6653).
+- Mind map: on a radial or free map a cross-link that would cross a topic bows gently round it; before, it could run right round a whole branch at right angles.
+- Mind map: a fishbone map's small picture in the Library keeps its lines off the words: each topic is drawn as wide as the page drew it, marks and date included, and lines from the head follow the spine.
+- Speed: a board or mind map of more than 150 items opens in short steps, and a board shows what is in the window before it builds the rest, so a slow computer no longer stops for so long on the open (longest stall at a quarter of the processor speed: 300 text boxes 155 to 84 ms, a 250-topic map 227 to 117). Fitted to the window, such a board can appear up to 0.2 s later; smaller boards open as before (L-whiteboard-180).
+- Mind map: suggested branches have Add and Drop buttons, so a touch screen or a mouse can add them; Add says how many are taken (L-mindmap-7250).
+- Mind map: a topic's menu says less, 9 rows instead of 15: Cut, Copy, Duplicate and Copy link are icons at its head, stamps sit under Add, and Look is one row. The Look commands are also on the topic's bar, Format and Find anything (now with Reset branch styling). On a phone it opens as a sheet headed with the topic's words (L-mindmap-6403).
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).
