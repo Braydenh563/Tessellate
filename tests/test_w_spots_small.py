@@ -56,3 +56,8 @@ def test_a_wrapped_question_keeps_clear_of_the_words_under_a_finger():
     """Source text: needs a coarse pointer and a wrapped line; the 40px question overlapped the link by 6px."""
     css = Path("frontend/css/dash-hero-lazy.css").read_text(encoding="utf-8")
     assert '[data-bit="patterns"] {\n    row-gap: var(--space-6);' in css
+
+
+def test_ask_again_s_menu_rides_with_the_last_question():
+    """Source text: needs a laid out row; the menu wrapped alone at 12 of 12 phone widths."""
+    assert 'tail.className = "ask-again-tail";' in JS

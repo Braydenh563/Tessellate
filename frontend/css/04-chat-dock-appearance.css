@@ -3590,7 +3590,7 @@ i.category-mark:not([data-emoji=""])::before {
       chips: the history ones the filled accent-soft generic chip, the
       suggestions this hairline (INBOX 394 a). One style for both; a past
       question is told apart by its clock icon (`loadRecentQuestions`). */
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive {
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive {
   /* A question you press is an action, so it has the button's corner rather
      than a label's (DESIGN.md, "Pills are rare"). */
   border-radius: var(--radius-md);
@@ -6196,4 +6196,16 @@ button.manage-cat-count:is(:focus-visible, :has(:focus-visible)) {
 /* The SearXNG state chip sat at 4.28:1 on the chip fill; ink-leaning text clears 4.5. */
 #searxng-host-state.chip {
   color: var(--ink);
+}
+
+/* The last "Ask again" question and the row's ⋯, one unit that wraps together. */
+.ask-again-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+  min-width: 0;
+}
+.ask-again-tail > .chip {
+  min-width: 0;
 }
