@@ -43,6 +43,10 @@ from PyInstaller.utils.hooks import collect_data_files  # noqa: E402
 
 TZDATA_FILES = collect_data_files("tzdata")
 
+# The public holidays' names, one .mo per language: without them every calendar
+# raised FileNotFoundError in a packaged build and no holiday was ever drawn.
+HOLIDAY_FILES = collect_data_files("holidays")
+
 # **Every module of the app, by file, not by whatever the analysis can see.**
 # PyInstaller follows `import x` statements; it does not follow
 # `importlib.import_module("x")`, and this app reaches several of its own
@@ -203,6 +207,7 @@ a = Analysis(
         (str(REPO_ROOT / "src" / "tessellate" / "api" / "run_sandbox_assets"), "tessellate/api/run_sandbox_assets"),
         *ENGINE.datas,
         *TZDATA_FILES,
+        *HOLIDAY_FILES,
     ],
     hiddenimports=[
         # uvicorn picks its event loop / protocol implementations at

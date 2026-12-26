@@ -78,6 +78,8 @@ def chat(page, question: str, found: str, seconds: int = 90) -> str:  # noqa: AN
 def remind(page, ask, words: str) -> dict:  # noqa: ANN001
     """A reminder in plain words on the Reminders tab."""
     tab(page, "reminders")
+    if not page.is_visible("#reminder-magic"):  # a narrow window keeps the form behind its New reminder button
+        page.click("#reminders-new")
     page.fill("#reminder-magic", words)
     page.click("#reminder-magic-add")
     stem = words.split(" in ")[0]
@@ -145,11 +147,11 @@ def settings_file(page, ask) -> str:  # noqa: ANN001
     settings(page, "data", "settings-file-export")
     said = "() => document.querySelector('#settings-file-status').textContent"
     if ask("/health")["desktop"]:  # the window writes it to the exports folder; a browser downloads it
-        before = {f["name"] for f in ask("/files/exports")["files"]}
+        before = {f["filename"] for f in ask("/files/exports")["files"]}
         page.click("#settings-file-export")
         until(lambda: "Exported" in page.evaluate(said), 30, "Export settings saying what it wrote")
         now = ask("/files/exports")
-        new = [f["name"] for f in now["files"] if f["name"] not in before]
+        new = [f["filename"] for f in now["files"] if f["filename"] not in before]
         need(len(new) == 1, f"the exports folder has {new} new after Export settings")
         file = Path(now["path"]) / new[0]
     else:

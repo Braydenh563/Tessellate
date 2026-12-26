@@ -353,6 +353,12 @@ def check_api(base: str, data_dir: Path | None, password: str, expect_note: bool
     if changelog.status != 200 or len(changelog.json().get("markdown", "")) < 1000:
         fail(f"GET /changelog: HTTP {changelog.status}, the release notes are missing")
 
+    # The library's own language files, which PyInstaller does not see it open.
+    for path in ("/timeline/holidays?start=2026-01-01&end=2026-12-31&locale=en-US", "/timeline/holidays/regions?locale=en-AU"):
+        days = request(base, path, token=token)
+        if days.status != 200 or not (days.json().get("holidays") or days.json().get("regions")):
+            fail(f"GET {path}: HTTP {days.status} {days.body[:200]!r}")
+
     extras = request(base, "/extras", token=token)
     if extras.status != 200:
         fail(f"GET /extras: HTTP {extras.status}")

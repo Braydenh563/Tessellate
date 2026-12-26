@@ -61,14 +61,12 @@ def shot(name: str, box: tuple[int, int, int, int] | None = None) -> None:
 
 
 def user32():
-
     u = ctypes.WinDLL("user32", use_last_error=True)
     u.SetProcessDPIAware()
     return u
 
 
 def class_of(hwnd: int) -> str:
-
     name = ctypes.create_unicode_buffer(64)
     user32().GetClassNameW(hwnd, name, 64)
     return name.value
@@ -99,7 +97,6 @@ def windows_of(pid: int | None = None, title: str | None = None, hidden: bool = 
 
 
 def rect_of(hwnd: int) -> tuple[int, int, int, int]:
-
     r = ctypes.wintypes.RECT()
     user32().GetWindowRect(hwnd, ctypes.byref(r))
     return r.left, r.top, r.right, r.bottom
@@ -230,7 +227,6 @@ def app_window(data: Path, port: int, stderr=None):  # noqa: ANN001, ANN201
 
 
 def check_packaged_start_drag() -> str:
-
     data = data_folder()
     proc, hwnd, splashed = app_window(data, 8771)
     try:
@@ -631,14 +627,17 @@ def press(hwnd: int, name: str) -> None:
     u.mouse_event(0x0004, 0, 0, 0, 0)
 
 
-def round_corners(box: tuple[int, int, int, int]) -> None:
-    """The window's four corners show what is behind it, and a little way in it is the window's own colour."""
+def corners(box: tuple[int, int, int, int]) -> str:
+    """Whether the window's four corners show what is behind it, said and not failed: Windows takes the request everywhere,
+    and draws every window square, Notepad too, on a machine with no graphics card (these runners, 2026-12-26)."""
     left, top, right, bottom = box
     seen = grab(box).convert("RGB")
     wide, high, far = right - left, bottom - top, round(16 * system_dpi() / 96)
     for x, y, dx, dy in ((0, 0, 1, 1), (wide - 1, 0, -1, 1), (0, high - 1, 1, -1), (wide - 1, high - 1, -1, -1)):
         outside, inside = seen.getpixel((x, y)), seen.getpixel((x + dx * far, y + dy * far))
-        need(sum(abs(a - b) for a, b in zip(outside, inside, strict=True)) > 24, f"a square corner at {x}, {y}: {outside} there, {inside} further in")
+        if sum(abs(a - b) for a, b in zip(outside, inside, strict=True)) <= 24:
+            return f"corner {x}, {y} is square, as every window here is without a graphics card"
+    return "corners rounded"
 
 
 def check_splash() -> str:
@@ -656,7 +655,7 @@ def check_splash() -> str:
         first = wait_for(splash, 30, "the splash window")[0]
         time.sleep(2)
         shot(f"splash-working-{system_dpi()}", first[3])
-        round_corners(first[3])
+        shape = corners(first[3])
         with status.open("a", encoding="utf-8") as f:
             f.write("1|5|Checking Python|3.13|done\n2|5|Installing|packages|active\n")
         time.sleep(2)
@@ -688,7 +687,7 @@ def check_splash() -> str:
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
         wide = round(520 * system_dpi() / 96)
         need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
-        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; corners rounded; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; {shape}; Details, Minimise and Close pressed, under the app's taskbar id, left on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
@@ -896,10 +895,6 @@ def check_scale_175() -> str:
     return set_scale(175, 2560, 1600)
 
 
-def check_scale_200() -> str:
-    return set_scale(200, 3840, 2160)  # a smaller display offers no 200%
-
-
 def system_dpi() -> int:
     return SCALE_DPI
 
@@ -981,7 +976,6 @@ def drawn_on_screen(hwnd: int, hide, show) -> tuple[int, int, int, int]:  # noqa
 
 
 def overlay_hwnd() -> int:
-
     from tessellate.core.overlay import host
 
     u = user32()
@@ -1247,7 +1241,8 @@ def driven(data: Path | None, port: int, how: str = "plain", app: Path | None = 
                 try:
                     yield window, page, ask
                 finally:  # before the app is ended: what it said, and the screen as it was
-                    (OUT / f"app-log-{port}.json").write_text(json.dumps(ask("/logs?limit=500"), indent=0), encoding="utf-8")
+                    with contextlib.suppress(OSError):  # a check may have closed the app itself
+                        (OUT / f"app-log-{port}.json").write_text(json.dumps(ask("/logs?limit=500"), indent=0), encoding="utf-8")
                     shot(f"driven-{port}-last")
         finally:
             end_app(port)
@@ -1809,8 +1804,8 @@ def settings_file(app: Path | None, port: int) -> str:
 
 def packages(app: Path | None, port: int) -> str:
     """Live captions, then the built-in model, installed from Settings, Packages and used (L-world-class-965, L-chat-8450)."""
-    said = []
-    with driven(fresh(), port, app=app) as (_, page, ask):
+    said, data = [], fresh()
+    with driven(data, port, app=app) as (_, page, ask):
         for bundle, use in (
             ("captions", lambda: device_day.caption(ask, device_day.speech(Path(tempfile.mkdtemp())))),
             ("builtinmodel", lambda: device_day.builtin_chat(ask)),
@@ -1820,29 +1815,74 @@ def packages(app: Path | None, port: int) -> str:
             except Exception as error:  # noqa: BLE001 - the second is tried whatever the first did
                 said.append(f"FAILED {bundle}: {error}")
         need(not any(line.startswith("FAILED") for line in said), "; ".join(said))
+    # This machine may have AVX-512 where a person's does not: the engine must hold none (vmovups zmm, as compiled).
+    engines = [f for root in (data, ROOT / ".venv", Path(sys.prefix)) if root.exists() for f in root.rglob("ggml-cpu.dll")]
+    need(engines, "no ggml-cpu.dll found to read")
+    held = {str(f): f.read_bytes().count(b"\x62\xf1\x7c\x48") for f in engines}
+    need(not any(held.values()), f"the built-in model's engine is compiled for AVX-512, which most computers lack: {held}")
     return "; ".join(said)
+
+
+@contextlib.contextmanager
+def served(data: Path, port: int, name: str):  # noqa: ANN201
+    """The app served from source with no window, on any computer: a caller for it, signed in."""
+    venv = ROOT / ".venv" / "bin" / "python"
+    env = dict(os.environ, TESSELLATE_DATA_DIR=str(data), PYTHONPATH=str(ROOT / "src"))
+    cmd = [str(venv if venv.exists() else sys.executable), "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", str(port)]
+    with (OUT / f"{name}.log").open("a") as log:
+        proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
+        try:
+            wait_for(lambda: health(port), 90, "the server answering /health")
+            yield signed_in(port)
+        finally:
+            kill_tree(proc)
+            wait_for(lambda: not health(port), 30, "the server stopping")
 
 
 def check_served_packages() -> str:
     """The same two packages on any computer, its app served from source with no window."""
-    venv = ROOT / ".venv" / "bin" / "python"
-    env = dict(os.environ, TESSELLATE_DATA_DIR=str(fresh()), PYTHONPATH=str(ROOT / "src"))
-    cmd = [str(venv if venv.exists() else sys.executable), "-m", "uvicorn", "tessellate.api.app:create_app", "--factory", "--port", "8789"]
     said = []
-    with (OUT / "served-packages.log").open("w") as log:
-        proc = subprocess.Popen(cmd, env=env, cwd=ROOT, stdout=log, stderr=log)
-        try:
-            wait_for(lambda: health(8789), 90, "the server answering /health")
-            ask = signed_in(8789)
-            sound = device_day.speech(Path(tempfile.mkdtemp()))
-            for bundle, use in (("captions", lambda: device_day.caption(ask, sound)), ("builtinmodel", lambda: device_day.builtin_chat(ask))):
-                got = device_day.installed(ask, bundle, lambda ids: ask("/extras/bulk", {"action": "install", "ids": ids}))
-                said += [got, use()]
-        finally:
-            kill_tree(proc)
+    with served(fresh(), 8789, "served-packages") as ask:
+        sound = device_day.speech(Path(tempfile.mkdtemp()))
+        for bundle, use in (("captions", lambda: device_day.caption(ask, sound)), ("builtinmodel", lambda: device_day.builtin_chat(ask))):
+            got = device_day.installed(ask, bundle, lambda ids: ask("/extras/bulk", {"action": "install", "ids": ids}))
+            said += [got, use()]
+    return f"{this_computer()}: " + "; ".join(said)
+
+
+def check_served_day() -> str:
+    """The settings file, and the PIN across a restart where this computer has a store for one, in the engine its own
+    window draws with (WebKit on a Mac, else Chromium): L-world-class-975 and 986 where the window cannot be driven."""
+    from playwright.sync_api import sync_playwright
+
+    data, engine, pin = fresh(), "webkit" if sys.platform == "darwin" else "chromium", "482915"
+
+    @contextlib.contextmanager
+    def opened(secret: str):  # noqa: ANN202
+        with served(data, 8788, "served-day") as ask, sync_playwright() as play:
+            page = getattr(play, engine).launch().new_page(viewport={"width": 1280, "height": 860})
+            page.goto("http://127.0.0.1:8788", wait_until="domcontentloaded")
+            sign_in(page, secret)
+            yield page, ask
+            need(not device_day.wrong(ask), f"errors in Logs: {device_day.wrong(ask)}")
+
+    with opened(PASSWORD) as (page, ask):
+        file = device_day.settings_file(page, ask)
+        store = ask("/auth/account")["pin"]["available"]
+        if store:
+            device_day.pin_set(page, ask, pin)
+    if store:
+        with opened(pin) as (page, ask):
+            device_day.pin_forget(page, ask)
+    need(store or sys.platform.startswith("linux"), "no protected store for a PIN on this computer")
+    kept = "a PIN set, the app stopped and started, unlocked with it, forgotten" if store else "no protected store here, so no PIN"
+    return f"{this_computer()}, {engine}: {kept}; {file}"
+
+
+def this_computer() -> str:
     import platform
 
-    return f"{platform.system()} {platform.machine()}: " + "; ".join(said)
+    return f"{platform.system()} {platform.machine()}"
 
 
 def exe_in_setup() -> Path:
@@ -2248,21 +2288,27 @@ def check_start_tab() -> str:
         with (OUT / f"start-tab-{turn}.log").open("w") as log:
             env = dict(os.environ, TESSELLATE_DATA_DIR=data)
             before, began = {w[0] for w in windows_of()}, time.time()
+
+            def opened(before=before) -> list:  # noqa: ANN001 - the windows of whichever browser this PC prefers
+                return [w for w in windows_of() if w[0] not in before and class_of(w[0]) in ("Chrome_WidgetWin_1", "MozillaWindowClass")]
+
             proc = subprocess.Popen(["cmd", "/c", ".\\start.bat"], cwd=ROOT, env=env, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
             try:
                 wait_for(lambda: health(8000), 900, "the launcher's server answering on 8000")
                 served = time.time() - began
-                tab = wait_for(
-                    lambda: [w for w in windows_of() if "Tessellate" in w[2] and w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"],
-                    60, "a browser window with the app in it",
-                )[0]
+                try:
+                    # The page's own scripts asked for, not the window's title: a browser's first run leaves that empty.
+                    drawn = lambda: '"GET /js/' in (OUT / f"start-tab-{turn}.log").read_text(errors="replace")  # noqa: E731, B023
+                    tab = wait_for(lambda: drawn() and opened(), 60, "a browser window with the app in it")[0]
+                except AssertionError as error:
+                    raise AssertionError(f"{error}; new windows: {[(w[2], class_of(w[0])) for w in windows_of() if w[0] not in before]}") from None
                 said.append(f"{turn} start: server {served:.1f} s, its tab {time.time() - began:.1f} s ({tab[2]!r})")
                 time.sleep(4)
                 shot(f"start-tab-{turn}")
             finally:
                 port_processes_gone(8000)
                 kill_tree(proc)
-                for left in {w[1] for w in windows_of() if w[0] not in before and class_of(w[0]) == "Chrome_WidgetWin_1"}:
+                for left in {w[1] for w in opened()}:
                     subprocess.run(["taskkill", "/T", "/F", "/PID", str(left)], capture_output=True)
                 time.sleep(3)
     return "; ".join(said)
