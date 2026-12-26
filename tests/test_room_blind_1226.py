@@ -128,3 +128,11 @@ def test_a_promise_the_person_ticked_is_done_lately_and_can_be_opened_again(clie
     client.post(f"/promises/{promise['id']}", json={"state": "done"})
     rows = client.get(f"/entities/{made['id']}").json()["done_lately"]
     assert [(row["kind"], row["id"]) for row in rows] == [("promise", promise["id"])]
+
+
+def test_ask_is_two_columns_only_where_its_own_pane_holds_them():
+    """A note open beside left 251px a half, and the answer's buttons lay over the first source."""
+    from tests._css_paths import CSS_DIR
+
+    assert "repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr))" in (CSS_DIR / "01-forms-settings.css").read_text()
+    assert '(scope.matches(".msg") ? scope.parentElement : $("chat-results"))?.clientWidth >= SOURCES_ROOM' in frontend_text("answer-sources.js")

@@ -1131,7 +1131,9 @@ progress:indeterminate::-moz-progress-bar {
 /* --- chat panel: answer and raw records side by side --------------------- */
 .chat-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two columns only where the pane itself holds them: a note open beside takes half the window's room away,
+     and at 251px a half the answer's buttons lay over its first source. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20.5rem), 1fr));
   gap: var(--space-6);
   margin-top: var(--space-6);
 }
