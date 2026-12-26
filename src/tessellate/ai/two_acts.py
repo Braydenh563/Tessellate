@@ -1,6 +1,7 @@
 """One sentence that asks for two acts ("pin the dentist note and remind me to call them
 tomorrow", "delete the dentist note and the boiler note"): the first is read, the second is
-named back as not done yet, so neither is dropped without a word (L-chat-532)."""
+named back as not done yet, so neither is dropped without a word (L-chat-532). And the reverse, one act said with a
+look-up, a count or a reason round it ("find the boiler note and pin it")."""
 
 from __future__ import annotations
 
@@ -9,6 +10,48 @@ import re
 _VERB = r"(?:pin|unpin|star|unstar|favou?rite|unfavou?rite|delete|remove|archive|unarchive|rename|tag|open|move|remind me|add|make|create|write|find|search|show)"
 _ACT_AND_ACT = re.compile(rf"^(?P<a>{_VERB}\b.+?)[,;]?\s+and\s+(?:then\s+)?(?P<b>{_VERB}\b.+)$", re.I)
 _SAME_VERB = re.compile(r"^(?P<verb>pin|unpin|delete|remove|archive|unarchive|open)\s+(?P<a>(?:the|my)\s+.+?\bnotes?)\s+and\s+(?P<b>(?:the|my)\s+.+)$", re.I)
+
+
+#: "Find the note about the invoice and pin it": the look-up only says which note the act is for.
+_FIND = r"(?:find|look for|search for|look up|locate|get|open)"
+_ON_IT = (
+    (r"(?P<b>pin|unpin|star|favou?rite|delete|remove|bin|archive|unarchive|restore) (?:it|that|that one|that note)", "{b} {a}"),
+    (r"throw (?:it|that) away", "delete {a}"),
+    (r"(?P<b>tag|rename|move|file|label|retitle) (?:it|that|that one|that note) (?P<c>(?:with|as|to|under|in|into)? ?\S.*)", "{b} {a} {c}"),
+)
+_FIND_THEN = tuple(
+    (re.compile(rf"^{_FIND} (?P<a>(?:the|my|that) (?:note|entry|one) (?:about|on|for|called|named) \S.*?|(?:the|my|that) \S+(?: \S+){{0,5}}? (?:note|entry)),? (?:and|then)(?: then)? {rest}$", re.I), said)
+    for rest, said in _ON_IT
+)
+#: "Both", "the two": how many, not what they are about. Only before the plural: "the two towers note" is a name.
+_HOW_MANY = re.compile(r"^(?P<verb>\w+(?: (?:away|rid of))?) (?:both (?:of )?(?P<x>(?:the|my|those|these) )?|(?P<y>(?:the|my) )(?:two|three|four|five) )(?P<rest>.*\bnotes\b.*)$", re.I)
+#: "Throw away the shopping notes, I have been to the shops": why, said after the act on a note it names.
+_WHY = re.compile(r"^(?P<act>(?:delete|remove|bin|throw away|get rid of|pin|unpin|archive|star) [^,.;]*\b(?:notes?|entry|entries))(?:[,.;]| because| as| since) (?:i|i'm|i've|i’m|i’ve|it|it's|it’s|he|she|they|we|that|this|because|as|since)\b(?! about)[^?]*$", re.I)
+#: What a look-up's name never holds: a second request after "and", "then", a comma or a full stop. "Mr. Jones" and "show
+#: and tell" have none: the words after must ask something of the app.
+_AND_MORE = re.compile(
+    r"(?:,? and(?: then)?|,? then|[,.;?!]) (?:(?:tell|show|give|remind) me|explain\b|summari[sz]e\b|answer\b|what (?:is|are|does|do|did|time|day)\b|when (?:is|are|do|does|did)\b|where (?:is|are)\b|who (?:is|are)\b"
+    r"|how (?:much|many|long|do|does)\b|if (?:it|there|you|not)\b|see if\b|check (?:if|whether|when|what)\b)",
+    re.I,
+)
+
+
+def as_one(text: str) -> str:
+    """The one act a sentence says with more words round it, as that act alone, or the sentence as it is."""
+    said = " ".join((text or "").split()).rstrip(" .!")
+    for pattern, plain in _FIND_THEN:
+        if found := pattern.match(said):
+            return plain.format(**found.groupdict())
+    if why := _WHY.match(said):
+        said = why["act"]
+    if many := _HOW_MANY.match(said):
+        return f"{many['verb']} {many['x'] or many['y'] or 'my '}{many['rest']}"
+    return said if why else text
+
+
+def asks_more(text: str) -> bool:
+    """Whether a look-up goes on to ask something: "open the rent note and tell me how much it is"."""
+    return bool(_AND_MORE.search(" ".join((text or "").split())))
 
 
 def split(text: str) -> tuple[str, str] | None:

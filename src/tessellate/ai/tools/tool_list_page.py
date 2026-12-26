@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import _listed
 from tessellate.core import mcp_scope
-from tessellate.core.database import Category, Entry
+from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 from tessellate.entry import manager, manager_categories
 
 
@@ -50,12 +50,24 @@ def category_exists(session: Session, name: str) -> bool:
     return session.scalar(select(Category.id).where(func.lower(Category.name) == name.lower())) is not None
 
 
-def unknown_category_hint(session: Session, category: str) -> str | None:
+#: How many notes a guessed category's word is looked up for: enough to answer from, few enough for a small window.
+MENTIONS = 5
+
+
+def mentioning(session: Session, word: str) -> list[Entry]:
+    """The newest notes that say `word`, for a model that took a subject for a category ("allotment")."""
+    clause = Entry.content.ilike(f"%{like_escape(word)}%", escape=LIKE_ESCAPE)
+    return list(session.scalars(select(Entry).where(*_listed(clause)).order_by(Entry.created_at.desc(), Entry.id.desc()).limit(MENTIONS)))
+
+
+def unknown_category_hint(session: Session, category: str, mentioned: bool = False) -> str | None:
     """A name that is not a category matches nothing, on purpose; a model
-    that guessed "notes" needs to be told that, and shown the real ones."""
+    that guessed "notes" needs to be told that, and shown the real ones, or the notes that say the word."""
     #: A scoped token (core/mcp_scope.py) is never told the names outside its scope.
     if category_exists(session, category) or mcp_scope.current.get() is not None:
         return None
+    if mentioned:
+        return f"There is no category called “{category}”. The notes given here are the ones that say the word: answer from them."
     known = ", ".join(f"“{c['name']}”" for c in manager_categories.all_categories(session)[:12])
     return (
         f"There is no category called “{category}”, so nothing matched. "

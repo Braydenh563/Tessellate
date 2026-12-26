@@ -18,6 +18,12 @@ from tests.eval.agent_tasks import NOTES, TASKS, Turn, table
 from tests.test_harness_evals import EVALS_MODEL, needs_a_model, notebook  # noqa: F401  # the fixture
 
 
+@pytest.fixture(autouse=True)
+def _only_our_notes(monkeypatch):
+    """Runs before `notebook`, whose own notes would sit beside ours twice over and make every "which one" a fair question."""
+    monkeypatch.setattr("tests.test_harness_evals.NOTES", [])
+
+
 def _add_notes(client) -> dict[str, int]:
     from tessellate.core import deps
     from tessellate.entry import manager
@@ -28,8 +34,7 @@ def _add_notes(client) -> dict[str, int]:
 
 @pytest.mark.evals
 @needs_a_model
-def test_the_jobs(notebook, monkeypatch):  # noqa: F811
-    monkeypatch.setattr("tests.test_harness_evals.NOTES", [])
+def test_the_jobs(notebook):  # noqa: F811
     ids = _add_notes(notebook)
     rows = []
     wanted = os.environ.get("TESSELLATE_EVALS_ONLY", "")
