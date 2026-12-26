@@ -122,8 +122,8 @@ def _reminder_differs(copy, row, live) -> bool:  # noqa: ANN001
 
 def _contact_differs(copy, row, live) -> bool:  # noqa: ANN001
     plain = [name for name in _CONTACT if name != "details"]
-    same = not (any(getattr(row, name) != getattr(live, name) for name in plain) or details_of(row) != details_of(live))
-    return not same or bool(_log_lost(copy, row, live.id) or _links_lost(copy, row, live.id))
+    said = any(getattr(row, name) != getattr(live, name) for name in plain) or details_of(row) != details_of(live)
+    return said or bool(_log_lost(copy, row, live.id) or _links_lost(copy, row, live.id))
 
 
 def _log_lost(copy, row, here: int) -> list[ContactInteraction]:  # noqa: ANN001
