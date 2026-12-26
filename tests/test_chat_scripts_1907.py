@@ -148,3 +148,55 @@ def test_vague_conversation(chat, turns):
         if span is None:
             continue
         assert span.lower() in chat.seen(got), f"{ask!r} -> {got['text'][:200]!r}"
+
+
+#: A follow-on that leans on the last act: what is said, then the one step the last turn proposes and a value in it.
+LEANS = [
+    (["pin the groceries note", "and the wifi one too"], "pin_note", "wifi"),
+    (["pin the groceries note", "yes please", "and the wifi one too"], "pin_note", "wifi"),
+    (["pin the groceries note", "yes please", "same for the wifi note", "yes please", "and the rent one as well"], "pin_note", "rent"),
+    (["tag my rent note housing", "yes please", "and the landlord note too"], "tag_note", "landlord"),
+    (["delete the groceries note", "no don't", "delete it"], "delete_note", "groceries"),
+    (["delete the groceries note", "no don't", "archive it instead"], "archive_note", "groceries"),
+    (["create a category Bills", "yes please", "move the rent note there"], "edit_note", "bills"),
+    (["make a mind map called Uni", "yes please", "add a node Exams to it"], "add_map_node", "exams"),
+    (["note: my chemistry exam is on 29 December", "yes please", "remind me the day before"], "set_reminder", "2026-12-28"),
+]
+
+
+@pytest.mark.parametrize("said,step,holds", LEANS, ids=[" / ".join(s) for s, _, _ in LEANS])
+def test_leans_on_the_last_act(chat, session, said, step, holds):
+    from tessellate.core.database import Entry
+
+    for line in said:
+        last = chat.say(line)
+    assert [s["name"] for s in last["steps"]] == [step], last["text"]
+    arguments = last["steps"][0]["arguments"]
+    note = " ".join(session.get(Entry, i).content for i in [arguments.get("note_id"), *arguments.get("note_ids", [])] if i)
+    assert holds in f"{json.dumps(arguments)} {note}".lower()
+
+
+def test_what_is_on_it_reads_the_note_just_changed(chat):
+    chat.say("add a line to the groceries note: bread")
+    chat.say("yes please")
+    got = chat.say("what's on it now")
+    assert "bread" in chat.seen(got) and "eggs" in chat.seen(got)
+    assert "wifi" not in chat.seen(got)
+
+
+def test_nothing_is_guessed_when_no_act_came_before(chat):
+    """The same words after a question keep the reading they had."""
+    chat.say("when is my dentist appointment?")
+    assert not chat.say("and the wifi one too")["steps"]
+    assert not chat.say("move the rent note there")["steps"]
+
+
+def test_a_private_note_is_not_read_out_as_it(chat, session):
+    from tessellate.core.database import Entry
+
+    chat.say("add a line to the groceries note: bread")
+    done = chat.say("yes please")
+    assert done
+    session.get(Entry, chat.history[-1]["frame"]["note_ids"][0]).is_private = True
+    session.commit()
+    assert "spinach" not in chat.seen(chat.say("what's on it now"))
