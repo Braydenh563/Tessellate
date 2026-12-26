@@ -108,6 +108,7 @@ FULLY_USED = {
     "literata": "only the files Font and Note text draw were vendored",
     "opendyslexic": "only the files Font and Note text draw were vendored",
     "patrickhand": "only the two latin files the hand face draws were vendored",
+    "naturalearth": "two pictures built for the one scene: only the bands it reads are in them (vendor/natural-earth/build.py)",
     "emoji": "a table built for the picker: only the columns it reads were kept (scripts/build_emoji_data.py)",
 }
 
