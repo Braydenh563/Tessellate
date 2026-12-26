@@ -143,6 +143,8 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    if composer_suggest.open_ended(question):
+        return None  # "find a note": which one is asked, and the reply names it
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
     try:
@@ -222,6 +224,10 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
 
 tool_records.use_reader(record_events)  # the model's `read_records` reads what this reads (L-chat-634)
 
+#: An order to set a reminder is never a question about when the person writes ("buy milk after work").
+_REMIND_ORDER = re.compile(r"^(?:(?:please|can you|could you|hey|ok|okay)\b[ ,]*)*(?:remind me\b|set (?:me )?(?:a |an )?(?:reminder|alarm)\b)", re.I)
+
+
 def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
     """The answer to a question about the notebook's shape that rules can
     settle: the Patterns line ("what keeps coming up"), the dated changes of
@@ -231,6 +237,8 @@ def notebook_events(session: Session, question: str, *, now: datetime) -> list[d
     from tessellate.ai import composer_plan, insight_asks, insights
 
     text = " ".join((question or "").split())
+    if _REMIND_ORDER.match(text):
+        return None
     try:
         if _FORGETTING.search(text):
             pool = _notes(session)

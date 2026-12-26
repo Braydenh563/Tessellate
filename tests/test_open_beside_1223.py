@@ -20,7 +20,7 @@ def _read(name: str) -> str:
 
 
 @pytest.mark.parametrize(
-    "name", ["answer-kit.js", "answer-ground.js", "answer-cite.js", "answer-tools.js", "citation-peek.js", "reply-kit.js", "reply-layout.js", "reply-items.js"]
+    "name", ["answer-kit.js", "answer-sources.js", "answer-cite.js", "answer-tools.js", "citation-peek.js", "reply-kit.js", "reply-layout.js", "reply-items.js"]
 )
 def test_a_source_in_an_answer_is_read_beside_it(name):
     text = _read(name)

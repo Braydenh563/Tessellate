@@ -612,6 +612,9 @@ function wbPublishInvZoom(el, inv, inst = wbInstances.page) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, wbInvZoomSheet];
   }
   wbInvZoomSheet.replaceSync(wbInvZoomRules());
+  //: Which grips the selected topic's buttons lie over changes with the zoom.
+  const held = window.wbIsMap?.() ? wbSelectedMapNode() : null;
+  if (held) wbSyncMapEdgeHandles.under(held.id);
 }
 
 //: The page board's rule, then one per embed, scoped to its box: `:is()` takes

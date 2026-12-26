@@ -216,7 +216,7 @@ MID_TOPICS: list[dict] = [
             "If Atlas does not answer, the message says why, with Try again and Settings, Models. Models there says whether a model is connected.\n"
             "## First steps\n- Start Ollama (or LM Studio, or a llama.cpp server), pick a model and press Connect.\n"
             "- With no model, Ask and Chat still answer from your notes.\n"
-            "- Drafting, skills marked needs a model, and Agent mode without the Needle package wait for one.\n"
+            "- Drafting, skills marked needs a model, and Agent mode without “{name:pkgTools}” wait for one.\n"
             "- Settings, Logs shows last errors; this is what to send when you report a problem.\n"
             "- A finished task's Logs, in Background tasks, opens them filtered to it.\n"
             "- After an update, if something looks broken, open Settings, Import & export, {name:refreshFiles}.\n"
@@ -642,6 +642,7 @@ MID_TOPICS: list[dict] = [
         "body": (
             "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
             "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
+            "- A new map grows both ways from the centre, or to the right on a phone. Map layout changes it.\n"
             "- A note's ⋯ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
             "## Build it\n- Tab adds a child and Enter a sibling. Alt+Shift and an arrow, which copies and joins on a board, only says that here.\n"

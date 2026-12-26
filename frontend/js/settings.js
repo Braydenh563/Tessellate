@@ -266,6 +266,7 @@ async function openSettingsModal(section = "general", scrollToId = null) {
     const holder = $(scrollToId)?.closest(".settings-section");
     if (holder?.id.startsWith("settings-")) section = holder.id.slice("settings-".length);
   }
+  if (!SETTINGS_SECTIONS.includes(section)) section = "general"; // a name no pane has opened an empty window
   //: **Popped out, Appearance answers its own links** (L-ui-modernisation-19): a help
   //: badge or the companion's menu landed on the window's "open in its own panel" note,
   //: not on the control. The panel holds the control, so the panel is where it lands.
@@ -564,6 +565,8 @@ function toggleTheme() {
     applyResolvedMode();
   });
   scheduleThemeArt();
+  //: An open Appearance page says the mode too: left alone it showed the one before the press (L-ui-modernisation-6553).
+  if (document.getElementById("theme-seg")?.checkVisibility() && typeof renderAppearance === "function") renderAppearance();
 }
 
 // --- Wave J: accent themes + generative background --------------------------------
@@ -998,6 +1001,11 @@ function activeThemePreset() {
   //: the same fallback so the first paint agrees.
   const name = prefs.get("themePreset", null) ?? DEFAULT_THEME_PRESET;
   return THEME_PRESETS[name] ? name : "";
+}
+
+//: The themes to choose from: one is new when its palette is.
+function offeredThemes() {
+  return Object.keys(THEME_PRESETS).filter((name) => LOOK.offered("palette", THEME_PRESETS[name].values.palette || "default", themeValue("palette")));
 }
 
 // What the selected theme says about one setting, or undefined.

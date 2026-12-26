@@ -326,6 +326,7 @@
     for (const card of document.querySelectorAll("#theme-presets > .theme-card, #palette-grid > .theme-card")) {
       const cell = document.createElement("span");
       cell.className = "theme-card-cell";
+      cell.classList.toggle("hidden", card.classList.contains("hidden"));
       card.before(cell);
       cell.append(card, lookEye(card));
     }
@@ -367,7 +368,7 @@
   })();
   wire("theme-surprise").addEventListener("click", () => {
     const active = activeThemePreset();
-    const names = Object.keys(THEME_PRESETS).filter((n) => n !== active);
+    const names = offeredThemes().filter((n) => n !== active);
     const pick = names[Math.floor(Math.random() * names.length)];
     settingsLook.lookFile.changeWithUndo("Random theme", `${THEME_PRESETS[pick].label} theme. Press Random theme again for another.`, () => {
       applyThemePreset(pick, true);

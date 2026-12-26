@@ -499,23 +499,51 @@ const DASH_WIDGET_GROUP_LABELS = {
 //: The way back to the default, on the line of the group it resets: "reset" is the answer to the fear that stops
 //: people trying any of a list of toggles. The count beside it is the group's own.
 function dashWidgetsReset() {
-  return smallButton(
-    "ph:arrow-counter-clockwise Reset layout",
-    "Put every widget back to the order and visibility it started with",
-    async () => {
-      const sure = await confirmDialog(
-        "Reset the dashboard layout?\n\nEvery widget goes back to its original place, and the ones you removed come back. Nothing else changes.",
-      );
-      if (!sure) return;
-      //: An empty layout is what `dashLayout()` reads as "no preference", so
-      //: this is a reset rather than a second copy of the default order kept
-      //: in a place that could drift from the real one.
-      await saveDashLayout({ order: [], hidden: [], wide: [], sizes: {} });
-      renderDashboard();
-      renderDashWidgetsList($("dash-widgets-search")?.value || "");
-    },
-  );
+  return smallButton("ph:arrow-counter-clockwise Reset layout", "Put the widgets back as they started", dashWidgetsReset.ask);
 }
+
+//: An empty layout is what `dashLayout()` reads as "no preference", so everything ticked writes that rather than a
+//: second copy of the default order kept in a place that could drift from the real one.
+dashWidgetsReset.ask = async () => {
+  const now = dashLayout();
+  const first = dashLayout({});
+  const shown = now.order.filter((name) => !now.hidden.includes(name));
+  const same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  const named = (names) => names.map((name) => DASH_WIDGETS[name].title.replace(PH_LABEL, "").trim()).join(", ");
+  const items = [];
+  const hidden = now.hidden.filter((name) => DASH_WIDGETS[name]);
+  if (!same(hidden, first.hidden)) {
+    items.push({ key: "shown", label: "Which widgets are shown", detail: `Back to ${named(DASH_DEFAULT_SHOWN)}` });
+  }
+  if (now.locked.length || shown.join() !== first.order.filter((name) => shown.includes(name)).join()) {
+    items.push({ key: "order", label: "Where widgets sit" });
+  }
+  if (now.narrow.length || !same(now.wide, first.wide)) items.push({ key: "width", label: "Widget widths" });
+  const picked = await askReset("Reset the dashboard", items, { same: "The dashboard is already on its default layout." });
+  if (!picked) return;
+  const saved = prefsCache?.dashboard_layout || { order: [], hidden: [], wide: [], sizes: {} };
+  let next = { order: [], hidden: [], wide: [], sizes: {} };
+  if (picked.length < items.length) {
+    const order = picked.includes("order");
+    const width = picked.includes("width");
+    next = {
+      order: order ? first.order : now.order,
+      hidden: picked.includes("shown") ? first.hidden : now.hidden,
+      wide: width ? [] : now.wide,
+      sizes: {},
+      narrow: width ? [] : now.narrow,
+      locked: order ? [] : now.locked,
+      columns: order ? {} : now.columns,
+    };
+  }
+  const put = async (layout) => {
+    await saveDashLayout(layout);
+    renderDashboard();
+    renderDashWidgetsList($("dash-widgets-search")?.value || "");
+  };
+  await put(next);
+  toast("The dashboard is reset.", false, { action: ["Undo", () => put(saved)] });
+};
 
 //: A press rebuilds the list and took its button away, so the focus fell to the page. It goes back to the same control of the
 //: same widget; one added or removed has changed shelf, so the focus stays in place, on the row that follows.

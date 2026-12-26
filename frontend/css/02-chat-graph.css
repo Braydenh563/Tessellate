@@ -157,7 +157,7 @@
    wrong property looks so obviously correct that it is worth naming once. */
 /* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
 textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body p, .msg-body li, .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body blockquote, .msg-body td, .msg-body th,
-.conv-name, .chat-title, .said, .notes-rail-subject { unicode-bidi: plaintext; }
+.conv-name, .chat-title, .said, .notes-rail-subject, .dash-greeting { unicode-bidi: plaintext; }
 
 .msg-body {
   white-space: pre-wrap;
@@ -3402,8 +3402,7 @@ html {
   white-space: nowrap;
 }
 /* Why a source was chosen (WORLD_CLASS_PLAN I6, row 6): a verdict line and
-   three signal bars, the same block in the citation peek and on each
-   evidence card. DESIGN.md, "Signal bars". A grid, so the three names, the
+   three signal bars, in the citation peek. DESIGN.md, "Signal bars". A grid, so the three names, the
    three tracks and the three numbers each line up in a column. */
 .evidence-block {
   display: flex;
@@ -3451,107 +3450,9 @@ html {
   border-radius: inherit;
   background: var(--accent-text);
 }
-/* The evidence view (I6's side by side): a sentence on the left, the
-   passages it came from on the right; one column on a phone. */
-.answer-evidence {
-  margin-top: var(--space-2);
-}
-.answer-evidence-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.answer-evidence-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: var(--space-3);
-  align-items: start;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
-.answer-evidence-row:first-child {
-  padding-top: 0;
-  border-top: none;
-}
-.answer-evidence-sentence {
-  margin: 0;
-  color: var(--ink);
-  font-size: var(--text-md);
-  line-height: 1.5;
-}
-.answer-evidence-unsupported .answer-evidence-sentence {
-  color: var(--muted);
-}
-.answer-evidence-sources {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.answer-evidence-none {
-  margin: 0;
-  font-size: var(--text-sm);
-}
-.answer-evidence .answer-evidence-card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: var(--space-2);
-  width: 100%;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
-  padding: var(--space-3);
-  border: 0; /* a tone in the answer's box, never a card in a card */
-  border-radius: var(--radius-md);
-  background: var(--card);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 400;
-  text-align: left;
-  white-space: normal;
-  cursor: pointer;
-}
-.answer-evidence .answer-evidence-card:hover,
-.answer-evidence .answer-evidence-card:focus-visible {
-  background: var(--ghost-btn-bg-hover);
-}
-
-/* I7: a card and its verdict pair; the pair sits under the card on the
-   card's own inset, as it does in a cited line's peek. */
-.answer-evidence-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.answer-evidence-item .citation-peek-verdicts {
-  margin: 0;
-  padding: 0 var(--space-3);
-  font-size: var(--text-sm);
-}
-
-.answer-evidence-item .citation-peek-verdicts .insight-text {
-  flex-basis: auto;
-}
-.answer-evidence-quote {
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
-}
-@media (max-width: 599.98px) {
-  .answer-evidence-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
-  }
-}
 /* The "Elsewhere in your notebook" row, shown only when a question found no
    notes at all (`renderRelatedElsewhere`, app.js). Same shape as the
-   "Grounded in" row it sits in place of, so the answer area has one way of
+   sources row it sits in place of, so the answer area has one way of
    offering things to open rather than two. */
 .answer-related {
   display: flex;
@@ -4142,6 +4043,7 @@ details[open] > .fold-summary::after {
 .chat-title::after {
   content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   font-family: Phosphor, sans-serif;
+  unicode-bidi: isolate; /* an Arabic name ending in a number was split round the pencil */
   font-style: normal;
   font-weight: normal;
   color: var(--muted);
@@ -4445,11 +4347,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 }
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
-  padding: var(--space-3) var(--space-4);
-  /* **The map's dock is the head of the map's card**, as every page's is (DESIGN.md, Page anatomy 4): edge to edge,
-     one hairline under it, no box of its own, its title on the same left edge as other pages'. */
+  padding: var(--space-3) var(--card-pad-x);
+  /* The map's dock is the head of its card (DESIGN.md, Page anatomy 4). */
   margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
-  padding-inline: var(--card-pad-x);
   border-color: transparent transparent var(--border);
   border-radius: 0;
   background: var(--card);

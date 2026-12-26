@@ -5862,6 +5862,19 @@ textarea.has-gutter {
   position: fixed;
   z-index: calc(var(--layer-sheet) - 1);
 }
+/* In a phone's sheet it is the sheet's content, not a floating box. */
+.action-menu-card .wb-ctx-menu {
+  position: static;
+}
+/* A topic menu's Cut, Copy, Duplicate and Copy link: one row of icons (DESIGN_RECIPES, "Icon row in a menu"). */
+.menu-icon-row {
+  display: flex;
+  gap: var(--space-1);
+}
+.action-menu .menu-icon-row > .menu-item {
+  flex: 1;
+  justify-content: center;
+}
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-html-layer,
 #library-view-whiteboard:is(.wb-presenting, .wb-viewing) #wb-svg-layer {
   pointer-events: none;
@@ -7757,6 +7770,7 @@ Every other embed in this editor draws an *object* through the renderer
 
 /* L-mindmap-46: a named fill (the frame palette) tints the boundary at 0.18; its label sits on a chip; a topic's sticky is paper. */
 .wb-map-boundary[data-fill] {
+  --wb-boundary: var(--wb-tint); /* L-mindmap-46: a named fill shares the frame tint of that name */
   fill-opacity: 0.18;
 }
 
@@ -12843,6 +12857,20 @@ input[type="color"].wb-mixed {
   font-size: var(--text-sm);
 }
 
+.wb-ghost-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+
+.wb-ghost-acts > button {
+  min-height: var(--target-min);
+}
+
 .wb-ghost-from:empty {
   display: none;
 }
@@ -13602,6 +13630,12 @@ input[type="color"].wb-mixed {
   transform-box: fill-box;
   transform-origin: center;
   transform: scale(var(--wb-inv-zoom));
+}
+
+/* Under the selected topic's + and link: those are pressed far more, and the
+   grip comes back with room (closer in, or from the line itself). */
+.wb-map-edge-grips > .is-under:not(.is-dragging) {
+  visibility: hidden;
 }
 
 .wb-map-edge-group:hover .wb-map-edge-end,
@@ -16814,7 +16848,7 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18181,4 +18215,63 @@ button.library-image-text:is(:hover, :focus-visible) {
   #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
     visibility: hidden;
   }
+}
+
+/* A document's sources, set as every style sets them: the first line out, the rest in, so a name is found by running
+   an eye down the edge (documents-cite.js). A citation reads as part of its sentence until it is pointed at. */
+#doc-preview > .doc-cite-list,
+.doc-cite-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-cite-list > li {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-6);
+  text-indent: calc(var(--space-6) * -1);
+  overflow-wrap: anywhere;
+}
+.doc-cite a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+.doc-cite a:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  text-decoration-style: solid;
+}
+
+/* The source form (documents-cite-form.js): its fields two by two, the long ones across, and how it will read under them. */
+.cite-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.cite-field {
+  min-width: 0;
+}
+.cite-field.is-wide {
+  grid-column: 1 / -1;
+}
+.cite-field input {
+  width: 100%;
+  margin: 0;
+}
+.cite-preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.cite-preview-head {
+  justify-content: space-between;
+  align-items: center;
+}
+.cite-preview-head .capture-field-label {
+  margin: 0;
+}
+.cite-preview p {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
 }

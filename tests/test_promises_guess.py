@@ -428,3 +428,9 @@ def test_a_guess_cannot_be_marked_before_its_day(client, write):
     key = promises_read.read_note("I bet the fence takes 2 weeks.", SUITE_NOW)[0].quote.rstrip(".")
     sent = client.post(f"/promises/guesses/{note}-{promises.key_of(key)}", json={"state": "right"})
     assert sent.status_code == 409
+
+
+def test_a_promise_with_nobody_named_and_a_bare_them_is_read():
+    """"Them" was read back to a name the sentence never gives, and the note's whole reading stopped there."""
+    found = promises_read.read_note("Planted the tomatoes. I said I would water them.", WRITTEN)
+    assert [line.what for line in found] == ["planted"], found

@@ -76,6 +76,45 @@ const { boot } = require(process.env.SWEEPS + '/lib.js');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   out.menu.drawnOnceClosed = !(await same());
+
+  //: A note new at the top is built with the draw, not a frame later: an empty row that grew moved every row under it.
+  out.newTop = await page.evaluate(async () => {
+    const made = await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'A new one\n\n- [ ] a' }) });
+    await loadEntries();
+    return document.querySelector(`#entry-list > li[data-id="${made.id}"]`).childElementCount > 0;
+  });
+  //: A paragraph a little longer than the preview, fitting its clamp: the card is drawn once, not shrunk by a later read.
+  out.drawnOnce = await page.evaluate(async () => {
+    const made = await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Para. ' + 'a fairly ordinary sentence of words. '.repeat(9) }) });
+    await loadEntries();
+    const card = () => document.querySelector(`#entry-list > li[data-id="${made.id}"]`);
+    const seen = () => [card().offsetHeight, Boolean(card().querySelector('.entry-more')?.offsetParent)];
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+    const first = seen();
+    await new Promise((r) => setTimeout(r, 1500));
+    return { first, later: seen() };
+  });
+  //: Tidy's offer, arriving while the list is being read, waits until the list is off screen.
+  await page.waitForFunction(() => typeof openTidySheet.offer === 'function');
+  const top = () => page.evaluate(() => document.querySelector('#entry-list > li[data-id]').getBoundingClientRect().top);
+  const offered = () => page.locator('#shelves-offer').count();
+  const before = await top();
+  await page.evaluate(() => openTidySheet.offer(12));
+  out.offer = { movedBy: (await top()) - before, underHand: await offered() };
+  await page.evaluate(() => switchTab('dashboard'));
+  await page.waitForTimeout(500);
+  out.offer.onReturn = await offered();
+  //: A phone's chip line is born folded: drawn open, its long suggestions took a row each and folded away a frame later.
+  await page.setViewportSize({ width: 390, height: 900 });
+  out.phone = await page.evaluate(async () => {
+    const made = await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: 'Phone ' + 'a fairly ordinary sentence of words. '.repeat(9) }) });
+    await new Promise((r) => setTimeout(r, 1500));
+    switchTab('notes'); showNotesSection('browse'); await loadEntries();
+    const meta = () => document.querySelector(`#entry-list > li[data-id="${made.id}"] .entry-meta`);
+    const first = meta().offsetHeight;
+    await new Promise((r) => setTimeout(r, 1500));
+    return { first, later: meta().offsetHeight, offers: meta().querySelectorAll('[data-offer]').length };
+  });
   console.log(JSON.stringify(out));
   await browser.close();
 })().catch((e) => { console.error(e.stack || e); process.exit(1); });

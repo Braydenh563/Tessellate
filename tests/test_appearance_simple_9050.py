@@ -41,7 +41,11 @@ def test_the_first_view_is_the_look_in_use_the_mode_and_six_looks():
 def test_six_suggestions_are_looks_the_app_has():
     names = re.search(r"const SUGGESTED_LOOKS = \[([^\]]+)\]", APPEARANCE).group(1)
     six = re.findall(r'"(\w+)"', names)
-    assert len(six) == len(set(six)) == 6
+    #: The list runs past six since some wait for "Show new looks"; six are shown with it off and with it on.
+    from tests.test_look_mix_1108 import FRESH
+
+    assert len(six) == len(set(six)) and len([n for n in six if n not in FRESH]) >= 6
+    assert "SUGGESTED_LOOKS.filter((name) => offered.includes(name)).slice(0, 6)" in APPEARANCE
     presets = with_pieces("settings.js").split("const THEME_PRESETS", 1)[1]
     for name in six:
         assert re.search(rf"^\s*{name}: \{{", presets, re.M), name

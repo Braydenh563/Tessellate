@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from tessellate.ai import factgraph, insights, promises, realise, warm_reads
-from tessellate.core import afterunlock, deps, jobs, text_memo
+from tessellate.core import afterunlock, deps, jobs, lazyre, text_memo
 
 
 def _seed(client, count: int) -> None:
@@ -42,6 +42,18 @@ def test_patterns_builds_no_fact_after_the_warm_up(client, monkeypatch):
     monkeypatch.setattr(factgraph, "_note_facts", lambda note: built.append(note["id"]) or real(note))
     assert client.get("/insights/patterns").status_code == 200
     assert built == []
+
+
+def test_the_first_question_loads_no_module_and_compiles_no_waiting_pattern_after_the_words(client):
+    """L-chat-8503: the first question after a start loaded 31 modules and compiled 557 patterns, and at 2,000 notes it
+    took 4.3 s; behind the lock screen nobody waits for them."""
+    _seed(client, 3)
+    warm_reads.words()
+    assert lazyre._waiting == []
+    before = {name for name in sys.modules if name.startswith("tessellate.ai.")}
+    said = client.post("/chat/stream", json={"question": "what do I know about golf?", "notes_only": False, "use_tools": True, "history": []})
+    assert said.status_code == 200 and "golf" in said.text.lower()
+    assert {name for name in sys.modules if name.startswith("tessellate.ai.")} == before
 
 
 def test_warm_builds_the_plural_engine_once(client):

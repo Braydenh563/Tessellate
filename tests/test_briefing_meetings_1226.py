@@ -1,4 +1,4 @@
-"""The morning briefing holds the day's meetings: each with its time, who is coming and what the last one left open."""
+"""The morning briefing holds the day's meetings: each with its time, who is coming and what the last one did not settle."""
 
 from __future__ import annotations
 

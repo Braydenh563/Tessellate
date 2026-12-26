@@ -25,7 +25,7 @@ KIND = re.compile(r"^(?!ph-)[a-z][\w-]*-(?:panel|popover|pop|dialog|sheet|card|b
 BEFORE_THE_STACK = set(
     """
     agent-run-body appearance-panel ask-history-panel atl-rim-body atl-sheen-body att-card bench-row-body
-    bg-style-card binned-body callout-body changelog-body chat-model-panel chat-steps chord-guide-panel compress-panel
+    bg-style-card binned-body callout-body changelog-body chat-model-panel chord-guide-panel compress-panel
     citation-peek-body cm-run-body cm-run-panel command-palette-card dash-first-steps db-body
     doc-comment-body doc-dictionary-body doc-embed-block-body doc-prose-panel faded-card farewell-card finder-card
     first-steps from-notes-body graph-controls-body graph-pane-body graph-popup-body inbox-body lan-panel library-board-card
