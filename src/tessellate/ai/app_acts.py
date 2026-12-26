@@ -471,7 +471,7 @@ def _export_notes(session: Session, args: dict) -> dict:
 
 
 def _set_server(session: Session, key: str, value) -> dict:  # noqa: ANN001
-    from tessellate.api import settings_apply
+    from tessellate.entry import settings_apply
     from tessellate.core import deps
 
     config = deps.get_config()

@@ -7,6 +7,8 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 
 from __future__ import annotations
 
+from tessellate.entry.board_tree import _next_position
+
 import json
 import re
 
@@ -20,10 +22,11 @@ from tessellate.entry.manager_text import extract_title
 from tessellate.core.deps import get_session
 from tessellate.core.board_model import Coord, MAP_REFERENCE_KINDS, MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, WhiteboardObjectData, WhiteboardObjectOut, _object_to_out
 from tessellate.core.events import object_state as _object_state
-from tessellate.entry.board_tree import MAP_COL, MAP_ROW, MAP_STYLE_FIELDS, MAX_IMPORT_CHARS, MAX_MAP_DEPTH, MapTreeOut, _build_tree, _cross_links, _map_kind_ok, _map_objects, _object_data, _require_reference
+from tessellate.entry.board_tree import MAP_STYLE_FIELDS, MAX_IMPORT_CHARS, MAX_MAP_DEPTH, MapTreeOut, _build_tree, _cross_links, _map_kind_ok, _map_objects, _object_data, _require_reference
 from tessellate.entry.board_state import _board_entry, _board_numbered, _board_settings, _board_theme, _require_board
 from tessellate.api.wb_preview import _board_palette
-from tessellate.api.wb_import import _parse_markdown_outline, _place_map_nodes
+from tessellate.api.wb_import import _parse_markdown_outline
+from tessellate.entry.board_tree import _place_map_nodes
 
 router = APIRouter()
 
@@ -74,22 +77,6 @@ class MapNodeCreate(BaseModel):
     #: sweep 2026-11-30).
     width: float | None = Field(default=None, ge=20, le=4000)
     height: float | None = Field(default=None, ge=20, le=4000)
-
-
-def _next_position(
-    db: Session, board_id: int, parent: WhiteboardObject | None
-) -> tuple[float, float]:
-    """Where a new node goes when the caller did not say.
-
-    One column right of its parent, one row below the last sibling, the same
-    row/column convention `wbArrangeMindMap` and `generate_diagram` already
-    use, so a map built by hand, by import and by the agent does not read as
-    three different tools' opinions. Roots stack down the left edge.
-    """
-    siblings = whiteboard_repo.sibling_count(db, board_id, parent.id if parent is not None else None)
-    if parent is None:
-        return 0.0, float(siblings) * MAP_ROW
-    return float(parent.x) + MAP_COL, float(parent.y) + float(siblings) * MAP_ROW
 
 
 @router.post(

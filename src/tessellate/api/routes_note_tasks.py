@@ -14,6 +14,7 @@ when the reminder is completed.
 from __future__ import annotations
 
 
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -334,25 +335,3 @@ def delete(entry_id: int, body: _Line, session: Session = Depends(get_session)) 
     """The task's line and its sub-tasks leave the note; the Undo puts the note back."""
     entry, texts = _rewrite(session, entry_id, lambda text: task_lines.remove(text, body.line, body.text))
     return {**_one(session, entry), **texts}
-
-
-def task_of_reminder(session: Session, reminder) -> None:  # noqa: ANN001
-    """A one-off reminder completed or reopened ticks or unticks the task it
-    names on its note, when the note has exactly that one task the other way.
-    Quiet when there is none: most reminders are not tasks."""
-    if not reminder.entry_id or reminder.recurring not in (None, "none"):
-        return
-    done = bool(reminder.done)
-    try:
-        with one_save_at_a_time("entry", reminder.entry_id):
-            entry = NOTES.writable(session, reminder.entry_id)
-            if entry.is_private:
-                return
-            text = manager_text.readable_content(entry)
-            wanted = (reminder.text or "").strip().casefold()
-            same = [t for t in task_lines.flat(task_lines.parse(text)) if t["done"] != done and t["text"].casefold() == wanted]
-            if len(same) != 1:
-                return
-            editing.update(session, entry, EntryUpdate(content=task_lines.tick(text, same[0]["line"], wanted, done)))
-    except (HTTPException, LookupError, private_space.NeedsKey):
-        return

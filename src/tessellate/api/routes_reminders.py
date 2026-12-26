@@ -644,7 +644,7 @@ def add_lines(body: LinesBody, session: Session = Depends(get_session)) -> dict:
 
 def _tick_its_task(session: Session, reminder) -> None:
     """A reminder that names a task on its note ticks or unticks it (L-general-992)."""
-    from tessellate.api.routes_note_tasks import task_of_reminder
+    from tessellate.entry.task_ticks import task_of_reminder
 
     task_of_reminder(session, reminder)
 

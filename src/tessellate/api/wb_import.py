@@ -7,6 +7,7 @@ down the layer list in `routes_whiteboard.py`'s docstring, never back to `routes
 
 from __future__ import annotations
 
+
 from tessellate.core.safe_xml import parse_xml_document
 
 import json
@@ -18,8 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.core import zipread
 from tessellate.core.database import WhiteboardObject, WhiteboardSketch
 from tessellate.repo import whiteboard as wb_repo
-from tessellate.entry.board_tree import MAP_COL, MAP_ROW, MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
-from tessellate.core.board_model import MAP_TOPIC_KIND, MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
+from tessellate.entry.board_tree import MAX_IMPORT_CHARS, MAX_IMPORT_DEPTH, MAX_IMPORT_NODES
+from tessellate.core.board_model import MAX_OBJECT_TEXT_CHARS, MAX_TOPIC_NOTE_CHARS, WhiteboardObjectData
 from tessellate.api.wb_export import XMIND_LAYOUTS, _FREEMIND_EDGE_STYLE, _FREEMIND_PRIVATE, _OPML_PRIVATE
 
 #: The export's tables read backwards: FreeMind's edge STYLE to this map's line
@@ -554,76 +555,6 @@ def _parse_markdown_outline(content: str) -> tuple[str, list[dict]]:
 #: The backslash `_markdown_note_lines` put in front of a note line that
 #: would have read as a bullet or a heading, taken off again.
 _MARKDOWN_NOTE_UNESCAPE = re.compile(r"^\\([\\\-*+#])")
-
-
-def _place_map_nodes(
-    db: Session,
-    board_id: int,
-    parsed: list[dict],
-    reference_for=None,
-    under: WhiteboardObject | None = None,
-) -> list[WhiteboardObject]:
-    """Write a parsed outline onto a board as map nodes, returning them.
-
-    Returns the objects rather than a count because both callers have to
-    record one `whiteboard_object`/`created` event each: a map whose nodes
-    have no events of their own replays to an empty board (Brief 7, open
-    item 4, `archive/agent-remaining/brief7-event-log.md`).
-
-    One walk for both doors onto a map made from text: an import, and the
-    AI proposal the user accepted. They differ in exactly one thing, whether
-    a line stands for a note the user already has, and that is what
-    `reference_for` answers: given a node's text it returns `(kind, ref_id)`
-    or None. An import passes nothing, because guessing that a line reading
-    "Chapter three" means a particular note in *this* notebook is the kind of
-    helpfulness whose mistakes are invisible until much later; the proposal
-    passes a lookup over the notes the user themselves chose, which is not a
-    guess.
-
-    A single running row counter is shared by the whole walk, so the map lands
-    as a readable ladder rather than with every branch stacked on top of the
-    last one at y=0.
-    """
-    created: list[WhiteboardObject] = []
-    row = [0]
-
-    def place(nodes: list[dict], parent: WhiteboardObject | None, depth: int) -> None:
-        for node in nodes:
-            #: A node built from a note already says which (the map made
-            #: from the graph's notes, `routes_map_from_notes`), and that is
-            #: not a guess from its text.
-            if node.get("note"):
-                reference = ("note", node["note"])
-            else:
-                reference = reference_for(node["text"]) if reference_for else None
-            kind, ref_id = reference if reference else (MAP_TOPIC_KIND, None)
-            data: dict = {"content": node["text"]}
-            if ref_id is not None:
-                data["ref_id"] = ref_id
-            # Whatever the file said the node looks like, already validated
-            # by `_clean_import_style`. A Markdown outline and an AI proposal
-            # carry no style at all, which is why this is a `get`.
-            data.update(node.get("style") or {})
-            #: Under an existing topic (a pasted outline), the ladder starts
-            #: beside it; the client's tidy lays it out properly after.
-            ox = float(under.x) + MAP_COL if under is not None else 0.0
-            oy = float(under.y) if under is not None else 0.0
-            obj = WhiteboardObject(
-                board_id=board_id,
-                kind=kind,
-                data=json.dumps(data),
-                x=ox + float(depth) * MAP_COL,
-                y=oy + float(row[0]) * MAP_ROW,
-                z=1,
-                parent_id=parent.id if parent is not None else None,
-            )
-            row[0] += 1
-            wb_repo.add_row(db, obj)  # flushed: its children need its id
-            created.append(obj)
-            place(node["children"], obj, depth + 1)
-
-    place(parsed, under, 0)
-    return created
 
 
 def _restore_import_links(

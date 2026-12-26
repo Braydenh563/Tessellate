@@ -931,7 +931,7 @@ def _map_from_note(session: Session, args: dict) -> dict:
     (WHITEBOARD_PLAN row 9). The same build as the note menu's Make a mind
     map (`routes_map_from_notes.map_from_note_entry`), so it is the same map
     with or without a model."""
-    from tessellate.api.routes_map_from_notes import map_from_note_entry
+    from tessellate.entry.map_from_note import map_from_note_entry
 
     if args.get("note_id") is None:
         raise ToolError("note_id is required: which note should the map be made from?")
@@ -1017,7 +1017,7 @@ def _add_map_node(session: Session, args: dict) -> dict:
     coordinate at all, the server places the node beside its parent, so
     the only thing it has to get right is which node is the parent.
     """
-    from tessellate.api.routes_whiteboard import _next_position
+    from tessellate.entry.board_tree import _next_position
     from tessellate.core.database import WhiteboardObject
 
     board_id, kind = _map_node_board_and_kind(session, args)

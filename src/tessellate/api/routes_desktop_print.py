@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from tessellate.api.routes_files_exports import export_target
+from tessellate.core.exports_folder import export_target
 from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core import diskspace, print_hook
 
