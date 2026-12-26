@@ -85,7 +85,7 @@ import re
 from datetime import date, datetime
 
 from tessellate.core.calendar_words import day_said
-from tessellate.ai import act_registry, attached_ask, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
+from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
 from tessellate.ai import note_recency, recognise as rec
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
@@ -164,9 +164,8 @@ def _closed(asked: str, result: dict, notes: list[dict], rec) -> dict:  # noqa: 
     """The last word on an answer. "who with" or "when is she coming" of a note in hand that shares
     no word with it is answered by the note's own words; anything else out of domain (step 11) gets
     the plain no-answer, the closest note and what the app can do."""
-    outside = bool(composer_ood.kind(asked, result, notes))
-    if notes and attached_ask.missed(asked, result, notes, outside, subject_terms(asked)):
-        return attached_ask.words(result, notes, month_first=rec._reads_month_first(None))
+    if composer_ood.of_the_note_in_hand(asked, result, notes):
+        return composer_ood.its_words(result, notes, month_first=rec._reads_month_first(None))
     return composer_judge.lead(asked, composer_ood.framed(asked, result, notes), notes)
 
 
