@@ -20,6 +20,12 @@
   container: file-pane / inline-size;
 }
 
+/* A bookmark says little: the window's height left two thirds of it blank (L-general-7551). Longer scrolls as before. */
+.file-pane:not(.hidden):has(.bookmark-page) {
+  height: auto;
+  max-height: max(24rem, calc(100dvh - 17rem));
+}
+
 .file-pane-head {
   display: grid;
   gap: var(--space-1);
