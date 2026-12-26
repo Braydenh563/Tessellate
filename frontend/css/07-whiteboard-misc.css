@@ -1451,9 +1451,17 @@ html.is-farewell {
    and `inherit` cannot drift from `wbCursorForTool` the way a copied list
    would. A shape's group once wrote an inline cursor at creation, which this
    rule cannot reach; that write is gone. */
-#whiteboard-container:not([data-current-tool="select"]):not([data-current-tool="pan"])
+#whiteboard-container.wb-tool-makes.wb-tool-makes
   :is(.wb-object, .wb-object-grip, .node-card, .wb-map-text, .wb-text-content, .sketch-group) {
   cursor: inherit;
+}
+/* The cursor is inherited, so each pick wrote it into every item: 45ms of a
+   55ms pick on a 250-topic map at 4x CPU (L-whiteboard-180). Neither layer is
+   ever under the pointer itself (one has no size, one takes no hits), so a
+   cursor of its own is not seen and stops the write there. */
+#whiteboard-container:not(.wb-tool-makes) > .wb-html-layer,
+.wb-map-edges {
+  cursor: default;
 }
 /* The "add a preference by hand" row above the list. Measured live during a
    spacing audit: no margin-top meant this sat flush against #memory-budget
@@ -5673,10 +5681,10 @@ rect.board-minimap-card,
 /* With a link tool active every card, text box, sticky and shape is a
    possible end, and says so on hover, reported: "only notes light up".
    The anchor dots themselves come from wbShowAnchorHints during the drag. */
-#whiteboard-container[data-current-tool^="link-"] .node-card:hover,
-#whiteboard-container[data-current-tool^="link-"] .wb-object:hover,
-#whiteboard-container[data-current-tool^="link-"] .node-card:is(:focus-visible, :has(:focus-visible)),
-#whiteboard-container[data-current-tool^="link-"] .wb-object:is(:focus-visible, :has(:focus-visible)) {
+#whiteboard-container.wb-tool-links .node-card:hover,
+#whiteboard-container.wb-tool-links .wb-object:hover,
+#whiteboard-container.wb-tool-links .node-card:is(:focus-visible, :has(:focus-visible)),
+#whiteboard-container.wb-tool-links .wb-object:is(:focus-visible, :has(:focus-visible)) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   cursor: crosshair;

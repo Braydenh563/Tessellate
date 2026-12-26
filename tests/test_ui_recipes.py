@@ -878,10 +878,9 @@ def test_an_item_does_not_promise_a_drag_under_a_tool_that_does_not_drag() -> No
     while the click would have deleted, erased, drawn, filled or linked.
     """
     css = "\n".join((ROOT / "frontend" / "css" / name).read_text(encoding="utf-8") for name in ("07-whiteboard-misc.css", "library-lazy.css"))
-    guard = (
-        '#whiteboard-container:not([data-current-tool="select"])'
-        ':not([data-current-tool="pan"])'
-    )
+    #: The class is every tool but Select and Hand (`updateWbCursor`, held by test_tool_pick_1226.py): the two
+    #: attribute negations it replaced styled every item at each pick.
+    guard = "#whiteboard-container.wb-tool-makes.wb-tool-makes"
     assert guard in css
     rule = css[css.index(guard) : css.index("}", css.index(guard))]
     assert "cursor: inherit" in rule
