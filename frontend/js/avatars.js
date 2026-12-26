@@ -229,8 +229,10 @@
   //: `avatar-buddy-custom`, and with your other settings, so another browser has it too.
   let nameMarkBuddyCustomCache = null;
   //: Forget the read copy, after another file wrote `avatar-buddy-custom`.
+  //: The next sync draws the companion again: the seed it was drawn from goes too.
   function nameMarkBuddyCustomReset() {
     nameMarkBuddyCustomCache = null;
+    delete document.getElementById("nm-buddy")?.dataset.seed;
   }
   function nameMarkBuddyCustom() {
     if (nameMarkBuddyCustomCache) return nameMarkBuddyCustomCache;

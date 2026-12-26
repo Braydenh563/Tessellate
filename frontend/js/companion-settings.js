@@ -16,11 +16,7 @@
     } catch (e) {
       // Kept for this visit only.
     }
-    const buddy = document.getElementById("nm-buddy");
-    if (buddy) {
-      delete buddy.dataset.seed;
-      syncNameMarkBuddy();
-    }
+    if (document.getElementById("nm-buddy")) syncNameMarkBuddy();
   }
 
   //: Every generated face on the page drawn again (a change of Face looks):

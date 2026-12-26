@@ -668,7 +668,6 @@
     if (typeof renderAppearance === "function") renderAppearance();
     const buddy = document.getElementById("nm-buddy");
     if (buddy) {
-      delete buddy.dataset.seed;
       nameMarkBuddySetSize(nameMarkBuddyScaleSaved(), false);
       nameMarkBuddyToggles(buddy);
     }
