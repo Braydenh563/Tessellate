@@ -168,7 +168,7 @@
     const { root, host } = captureCard;
     if (!root || root.hidden || !host || host.contains(event.target) || !event.target.getBoundingClientRect) return;
     //: A dialog opened from the card lies over it and gives the focus back: what is chosen there is written here.
-    if (event.target.closest(".modal-overlay")) return;
+    if (event.target.closest(".modal-overlay, .colour-picker")) return;
     const a = root.getBoundingClientRect();
     const b = event.target.getBoundingClientRect();
     if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) closeCaptureCard(false);

@@ -1117,6 +1117,10 @@ function readableTone(hex, grounds, min = ACCENT_MIN_RATIO) {
   return best;
 }
 
+//: **A person's own hex, drawn in either mode**: the nearest shade that reads on each mode's card (3:1 as a mark, 4.5
+//: for words), chosen by `color-scheme`, so a change of mode repaints nothing. Stored values are never touched.
+readableTone.both = (hex, min = 3) => `light-dark(${readableTone(hex, ["#ffffff"], min)}, ${readableTone(hex, ["#1d212e"], min)})`;
+
 function accentTone(hex, dark) {
   return readableTone(hex, [accentInk(dark)]);
 }

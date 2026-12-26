@@ -399,9 +399,11 @@
     // The phone's swipe underlays read their words from the row (`initRowSwipe`,
     // 10-responsive.css): what a swipe right and a swipe left will do to it.
     if (entry.pinned) li.classList.add("is-favourite-row");
-    if (CATEGORY_PALETTE[entry.colour]) {
+    //: A swatch key, or a colour of the person's own as the shade of it that shows in this mode.
+    const swatch = CATEGORY_PALETTE[entry.colour] || (hexRgb.six(entry.colour) && readableTone.both(entry.colour));
+    if (swatch) {
       li.dataset.colour = entry.colour;
-      li.style.setProperty("--swatch", CATEGORY_PALETTE[entry.colour]);
+      li.style.setProperty("--swatch", swatch);
     }
     if (!entry.is_board && !entry.is_draft && options.actions) {
       li.dataset.swipeRight = entry.pinned ? "Unfavourite" : "Favourite";

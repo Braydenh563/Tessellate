@@ -20,6 +20,24 @@ const press = async (page, sel) => {
   await page.evaluate((s) => { const el = document.querySelector(s); for (let p = el; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true; el.scrollIntoView({ block: "center" }); el.focus(); }, sel);
   await page.keyboard.press("Enter");
 };
+//: Open More colours, choose, press Escape: the row stays, its checked swatch is as before and nothing is written.
+//: Then open it again for the real pick. Keys only.
+const escaped = async (page, sel) => {
+  const row = () => page.evaluate((s) => [...(document.querySelector(s)?.closest("[role=radiogroup]") || document.createElement("div")).querySelectorAll("[aria-checked=true]")].map((r) => r.getAttribute("aria-label")).join(), sel);
+  await page.waitForSelector(sel, { state: "attached", timeout: 6000 });
+  const before = await row(), writes = [];
+  const see = (r) => r.method() !== "GET" && /^\/(preferences|bookmarks|categories|entries|whiteboard)(\/[\w-]+)*$/.test(new URL(r.url()).pathname) && !/suggest/.test(r.url()) && writes.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  await press(page, sel);
+  await page.waitForSelector(".colour-picker:not(.hidden) .colour-hex input", { timeout: 6000 });
+  page.on("request", see);
+  await page.fill(".colour-picker:not(.hidden) .colour-hex input", "#c0ffee");
+  await page.press(".colour-picker:not(.hidden) .colour-hex input", "Tab"); await W(page, 300);
+  await page.keyboard.press("Escape"); await W(page, 900);
+  page.off("request", see);
+  const open = await page.isVisible(".colour-picker:not(.hidden)"), after = (await page.$(sel)) ? await row() : "the row is gone";
+  if (open || after !== before || writes.length) throw new Error(`Escape: open ${open}, row ${before} to ${after}, wrote ${writes.join(" ")}`);
+  await press(page, sel);
+};
 const appearance = async (page) => { await page.evaluate(async () => { await openSettingsModal("appearance"); }); await W(page, 1400); };
 const stored = (key) => (page) => page.evaluate((k) => localStorage.getItem(k), key);
 
@@ -95,6 +113,44 @@ const ASKERS = {
       await board(page);
       for (const n of ["edge", "center", "spacing"]) { await page.evaluate((i) => document.getElementById(i).click(), `wb-guide-color-${n}`); await pick(page, hex); }
     }, read: async (page) => { await board(page); return page.evaluate(() => [...new Set(["edge", "center", "spacing"].map((n) => document.getElementById(`wb-guide-color-${n}`).value))].join(" ")); } },
+  tile: { run: async (page, hex) => {
+      await page.evaluate(async () => { await switchTab("dashboard"); await ensureModule("quickAccess"); await quickAccessEdit(); });
+      await W(page, 900);
+      await page.getByRole("button", { name: /: arrange$/ }).first().click(); await W(page, 500);
+      await page.getByRole("menuitem", { name: "Highlight", exact: true }).click(); await W(page, 900);
+      await escaped(page, ".quick-tint-card .swatch-more"); await pick(page, hex); await W(page, 900);
+    }, read: async (page) => {
+      await page.evaluate(() => switchTab("dashboard")); await W(page, 900);
+      const [kept, tile] = await page.evaluate(async () => [Object.values((await apiJson("/preferences")).dashboard_quick_tints)[0],
+        document.querySelector("#dash-quicklinks .quick-link-tinted")?.dataset.tint]);
+      return kept === tile ? kept : `${kept} drawn ${tile}`;
+    } },
+  "note-colour": { run: async (page, hex) => {
+      await page.evaluate(async () => { await switchTab("notes"); await ensureModule("captureCard"); openCaptureCard(document.getElementById("capture-bar-input")); });
+      await W(page, 900);
+      await page.fill("#capture-card-body", `Swept colour ${Date.now()}`);
+      await escaped(page, ".capture-card .swatch-more"); await pick(page, hex);
+      await page.focus("#capture-card-body"); await page.keyboard.press("Control+Enter"); await W(page, 1500);
+    }, read: async (page) => {
+      await page.evaluate(() => switchTab("notes")); await W(page, 1500);
+      return page.evaluate(async () => {
+        const note = (await apiJson("/entries")).filter((e) => e.content.startsWith("Swept colour")).sort((a, b) => b.id - a.id)[0];
+        const card = document.querySelector(`#entry-list li[data-id="${note.id}"]`);
+        return card?.dataset.colour === note.colour && getComputedStyle(card).boxShadow.includes("rgb") ? note.colour : `${note.colour} drawn ${card?.dataset.colour}`;
+      });
+    } },
+  bookmark: { run: async (page, hex) => {
+      await page.evaluate(async () => {
+        await apiJson("/bookmarks", { method: "POST", body: JSON.stringify({ url: "https://example.com/swept", title: "Swept link" }) }).catch(() => {});
+        await switchTab("library");
+      });
+      await W(page, 600);
+      await page.evaluate(() => document.querySelector('#library-subtabs [data-target="library-view-links"]').click()); await W(page, 1500);
+      await page.locator("#bookmark-list").getByRole("button", { name: /Actions|More/ }).first().click(); await W(page, 500);
+      await page.getByRole("menuitem", { name: /Icon and colour/ }).click(); await W(page, 900);
+      await escaped(page, ".look-card .swatch-more"); await pick(page, hex);
+      await page.getByRole("button", { name: "Done", exact: true }).last().click(); await W(page, 600);
+    }, read: (page) => page.evaluate(async () => (await apiJson("/bookmarks")).find((b) => b.title === "Swept link")?.color) },
   //: Neither keeps anything outside its own editor, so each is read where it lands, without a reload.
   highlight: { now: true, run: async (page, hex) => {
       await page.evaluate(() => switchTab("notes")); await W(page, 600);

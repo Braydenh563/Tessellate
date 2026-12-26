@@ -12,6 +12,7 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.entry.schemas import HEX_COLOUR
 from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, stamp, utcnow
 from tessellate.entry import manager_purge
 from tessellate.entry.manager import log_action
@@ -32,8 +33,8 @@ _SCHEME_RE = re.compile(r"^([a-z][a-z0-9+.-]*):", re.IGNORECASE)
 #: The fields `update` may change, each already cleaned by `clean_fields`.
 EDITABLE = ("url", "title", "note", "pinned", "is_read", "group_name", "tags", "icon", "color")
 
-#: The highlight colours a link or folder may take (L5): palette keys the stylesheet draws from its tokens
-#: (`.look-<key>`), never a free colour, so a dark theme and a light one both stay readable.
+#: The highlight colours a link or folder may take by name (L5), drawn by library-links.js `LOOKS`. A link may also
+#: keep a `#rrggbb` of the person's own, drawn as the shade of it that shows in light and in dark.
 COLORS = ("red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "gray")
 #: An icon is a Phosphor name ("ph:star") or a few emoji; markup never gets in.
 _ICON_RE = re.compile(r"^ph:[a-z0-9-]{1,60}$")
@@ -55,7 +56,7 @@ def clean_icon(raw: str) -> str:
 
 def clean_color(raw: str) -> str:
     color = (raw or "").strip().lower()
-    if color and color not in COLORS:
+    if color and color not in COLORS and not HEX_COLOUR.fullmatch(color):
         raise Invalid(f"Pick a colour from: {', '.join(COLORS)}.")
     return color
 

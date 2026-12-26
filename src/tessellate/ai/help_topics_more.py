@@ -1582,7 +1582,7 @@ MORE_TOPICS.append({
         "- Drag or use the arrows on the square (Shift for bigger steps). Escape puts the old colour back.\n"
         "- On a phone, Done keeps the colour and Cancel puts it back. Back or a tap outside closes only the picker.\n"
         "## In lists of swatches\n"
-        "- More colours, last in the row, keeps any colour for a category, a note type, a cover or a diagram."
+        "- More colours, last in the row, keeps any colour for a category, a note, a note type, a Quick access tile, a bookmark, a cover or a diagram."
     ),
     "badge": {"label": "Appearance", "section": "appearance"},
 })

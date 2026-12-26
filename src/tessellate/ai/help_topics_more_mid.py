@@ -512,7 +512,7 @@ MID_TOPICS.extend(
                 "- Sort by newest, oldest, title or By site (folds per site), and view a List or Cards.\n"
                 "- A link's page is beside the list in a wide window, else tapping its title opens it: Open, Read here with find, Edit and what names it.\n- Under a short list are addresses in your notes to Add, or Not now.\n"
                 "- With web on (Settings, Web search), saving fetches icon, excerpt and text, as does Refresh. Off, nothing is requested.\n- A web link on its own line is a card. Get preview, beside it, asks that site once for its title and picture.\n- Both are kept here. A link in a private note asks you first, and the card's right-click menu has Remove preview.\n"
-                "## Folders and icons\n- Icon and colour, in a link's or a folder's menu, picks an emoji and highlight colour.\n"
+                "## Folders and icons\n- Icon and colour, in a link's or a folder's menu, picks an emoji and highlight colour, any colour included.\n"
                 "- Drag a link onto a folder chip, another link (filed together) or All (taken out). New folder makes one.\n"
                 "- Drag a folder onto another to nest it, one level; double-click or F2 renames it. Right-click or hold one for the rest: Manage, Delete.\n"
                 "## Manage many\n- Duplicates appears when one address is saved twice (www, slash or tracking marks ignored). Keep one of each removes extras.\n"
