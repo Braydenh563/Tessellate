@@ -39,7 +39,8 @@
     //: Newest first, no duplicates (case aside), two letters at least.
     push(scope, query) {
       const text = String(query || "").trim().replace(/\s+/g, " ");
-      if (text.length > 1) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
+      //: ">zoom" asks for commands, not for notes: it is not a search to offer again.
+      if (text.length > 1 && !text.startsWith(">")) prefs.setJSON(searchRecent.key(scope), [text, ...searchRecent.load(scope).filter((q) => q.toLowerCase() !== text.toLowerCase())].slice(0, SEARCH_RECENT_MAX));
     },
     remove(scope, query) {
       prefs.setJSON(searchRecent.key(scope), searchRecent.load(scope).filter((q) => q.toLowerCase() !== String(query).toLowerCase()));

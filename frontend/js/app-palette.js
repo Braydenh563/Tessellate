@@ -54,7 +54,8 @@
   //: counted once either way. The handoff row ("Search everything for") is a
   //: way into another surface, not a feature, and is not counted.
   function paletteRun(match) {
-    const typed = $("finder-input").value.trim().toLowerCase();
+    //: Without the ">": the matcher looks a pick up by the words alone.
+    const typed = $("finder-input").value.replace(/^\s*>/, "").trim().toLowerCase();
     window.closeFinder?.(true);
     if (!match.handoff) {
       const name = paletteFeature(match);

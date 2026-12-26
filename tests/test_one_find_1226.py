@@ -10,6 +10,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import app_js_text
+
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,3 +118,9 @@ def test_one_box_only():
         source = (JS / name).read_text(encoding="utf-8")
         assert "palette-input" not in source and "palette-overlay" not in source, name
     assert not (JS / "palette-objects.js").exists(), "the palette's own second search of the notebook is gone"
+
+
+def test_a_commands_only_line_is_learned_without_its_mark_and_is_not_a_past_search():
+    js = app_js_text()
+    assert '$("finder-input").value.replace(/^\\s*>/, "").trim().toLowerCase()' in js
+    assert '!text.startsWith(">")) prefs.setJSON(searchRecent.key(scope)' in js
