@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **An ad blocker no longer leaves you at a lock screen that waits for ever.** When AdGuard, a VPN or a web shield makes this computer look like another device, the lock screen says so and what to turn off. The Forgot your password window on another device lists the steps and has a button back to sign in.
 - Sign-in: Tessellate opened on its own computer at its network address no longer waits for that same computer to allow it, and a PIN typed there is told where it works.
 - A question with a very long run of tabs, spaces or full stops in it no longer holds the answer up (7.6 s for 40,000 of them, now 1 ms).
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.

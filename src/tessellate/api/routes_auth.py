@@ -49,11 +49,16 @@ from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, marked_by_a_filter, this_computer_only
 from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
 WRONG_PASSWORD_LINE = "That password is wrong. Try again, or use Forgot your password."
+#: At localhost, yet marked as passed on for an address that is not this computer's (`marked_by_a_filter`).
+MARKED_LINE = (
+    "An ad blocker, VPN or web shield makes this page look like another device. Turn off its option to hide your IP "
+    "address, or exclude localhost in it, then reload."
+)
 PIN_ELSEWHERE_LINE = "Use your password at this address. Your PIN works in the Tessellate window, or at localhost, on this computer."
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -256,18 +261,20 @@ def _from_this_computer(request: Request) -> bool:
     - the connection's own address is loopback (`request.client.host`, which
       is what uvicorn resolved; a LAN device is never let in without the
       password, whatever it sends);
-    - no forwarding header at all, because a tunnel or reverse proxy on this
-      machine connects from 127.0.0.1 on somebody else's behalf;
+    - no forwarding header, because a tunnel or reverse proxy on this
+      machine connects from 127.0.0.1 on somebody else's behalf (one that
+      names only this computer is let be: `marked_by_a_filter`);
     - the Host the browser named is a loopback name. A DNS-rebinding page
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in
       core/security.py passes it; the Host it sends is still its own name.
     """
     client = request.client.host if request.client else ""
-    if not netbind.is_loopback(client or ""):
-        return False
-    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
-        return False
+    if not marked_by_a_filter(request):
+        if not netbind.is_loopback(client or ""):
+            return False
+        if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+            return False
     hostname = request.url.hostname or ""
     return hostname in security.LOOPBACK_HOSTS or (bool(hostname) and hostname == netbind.local_name())
 
@@ -840,6 +847,8 @@ def status(
         "setup_required": _get_user(session) is None,
         "auto_session": _auto_session_allowed(request, session, config),
         "reset_here": _from_this_computer(request),
+        #: Why the owner's own page at localhost counts as another device, in words; "" otherwise.
+        "marked": MARKED_LINE if _marked_at_localhost(request) else "",
         # Whether this caller may type a PIN: set, and this computer. Any
         # other device is told False whether or not there is one.
         "pin_here": _from_this_computer(request) and pinstore.is_set(config.data_dir),
@@ -966,6 +975,12 @@ def _from_the_network(request: Request) -> bool:
     return not netbind.is_loopback(host)
 
 
+def _marked_at_localhost(request: Request) -> bool:
+    """Opened at a loopback name, yet not taken for this computer: a program on it added a forwarding header."""
+    at_home = request.url.hostname in security.LOOPBACK_HOSTS or request.url.hostname == netbind.local_name()
+    return at_home and not _from_this_computer(request)
+
+
 def _from_own_address(request: Request) -> bool:
     """This computer, by its address on the network (a bookmark of it): asked to choose Allow in a window it was not let
     into (owner, 2026-12-26). Read anew each time: an address this computer had yesterday may be a phone's today."""
@@ -983,7 +998,7 @@ def _device_must_wait(request: Request, config: ConfigManager) -> bool:
     """This computer never waits, by loopback or by its own address, nor a
     container's published port (Brief 40: no window there to answer), nor
     anyone once "Ask before a new device signs in" is off."""
-    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request):
+    if not _from_the_network(request) or netbind.explicit_bind() or _from_own_address(request) or marked_by_a_filter(request):
         return False
     if not lantrust.load(config.data_dir)["ask_new_devices"]:
         return False
@@ -1008,6 +1023,8 @@ def _hold_new_device(request: Request, device: str, config: ConfigManager) -> JS
     if decision == "denied":
         lantrust.settle(raw)
         detail = "The computer this notebook is on said no to this device."
+    elif _marked_at_localhost(request):
+        detail = MARKED_LINE
     else:
         detail = (
             "This device is new, so the computer this notebook is on has to allow it first. "

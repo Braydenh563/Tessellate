@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 97 | 4 | 0 | 18 | 101 |
-| all | 0 | 258 | 8 | 1 | 88 | 266 |
+| general | 0 | 98 | 4 | 0 | 18 | 102 |
+| all | 0 | 259 | 8 | 1 | 88 | 267 |
 
 ## Dispatch
 
@@ -255,6 +255,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8501** `general` open, M: A date in another year shows its year everywhere, from one formatter. From hub 15, seen in a screenshot 2026-12-26. Evidence: A reminder on 1 December 2030 reads "Sun, Dec 1, 10:00 AM, in 48 months": no year, and months where years are meant (relativeWhen, shell-reminders.js:1359, has no year unit). About a dozen places format a day by themselves (entry-card.js:95, dash-hero.js:23, dash-today.js:19, meetings.js:39, 302 and 333, meetings-wrap.js:78, quickadd.js:141 and 598, quickadd-edit.js:64); kept-numbers.js:22 already adds the year when it is another one. Build: one day-and-time formatter with that rule, used by all of them, a year unit, and a lint against a new one. With it the calendar import's message: "Imported 3, updated 0. line 13: ..." says what came in and what did not in whole sentences, without the zero.
 - [ ] **L-general-6850** `general` open, M: Lag: theme mode and text size presses still 330 to 530 ms at 4x. From w-lagsettings, 2026-12-26. Evidence: FOLDS=0, 1920x1080, 250 notes, glass and background on, 4x: dark 465, light 526, text size 329 to 367 ms press to painted frame (1x: 78 to 110). A theme press settles the whole page twice: settings.js currentAccentHex, read by renderAccentTabs in the handler (1,667 elements), then bg-art-scenes.js quietText writes --muted on body 200 ms later (1,698)
 - [ ] **L-general-8502** `general` open, M: The first start after an update takes about 40 seconds. From owner, 2026-12-26. Evidence: The first start after pulling an update took about 40 s on the owner's Windows PC: measure each step of start.bat and the launcher after an update (dependency check, codemap, compile, migrations, index), do what can be done beside or after the window, and say what is happening.
+- [ ] **L-general-8503** `general` open, M: The app's own window proves it is this computer by a secret of its launch, so an ad blocker's forwarding header cannot lock it out. From owner 2026-12-26, AdGuard log. Evidence: every request from the app's own window carried X-Forwarded-For and X-Real-IP with a made-up public address (AdGuard, Hide your IP address): PIN refused, password waited for Allow for ever; the lock now names the cause, but the window still cannot sign in until the blocker is paused
 
 ## Owner calls
 

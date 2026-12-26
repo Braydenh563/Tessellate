@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import deps, pinstore, vault
+from tessellate.core import deps, lantrust, pinstore, vault
 
 PASSWORD = "the owner's password"
 NEW_PASSWORD = "a brand new passphrase"
@@ -183,6 +183,33 @@ def test_a_forwarded_loopback_request_is_not_this_computer(client, fake):
     local, _ = _with_pin(client)
     answer = local.post("/auth/unlock", json={"password": PIN}, headers={"X-Forwarded-For": "8.8.8.8"})
     assert answer.status_code == 401
+
+
+def test_a_filter_naming_only_this_computer_is_still_this_computer(client, fake, monkeypatch):
+    """The owner, 2026-12-26: at localhost the PIN was refused and the password waited for Allow for ever. A program on
+    the computer that names its own address in the header makes uvicorn report that address, with port 0."""
+    local, _ = _with_pin(client)
+    monkeypatch.setattr(routes_auth.netbind, "lan_addresses", lambda include_v6=None: ["192.168.0.50"])
+    own = {"X-Forwarded-For": "192.168.0.50"}
+    marked = TestClient(local.app, base_url="http://localhost:8000", client=("192.168.0.50", 0))
+    assert marked.get("/auth/status", headers=own).json()["pin_here"] is True
+    assert marked.post("/auth/unlock", json={"password": PIN}, headers=own).status_code == 200
+    assert marked.post("/auth/unlock", json={"password": PASSWORD}, headers=own).status_code == 200
+    #: Anybody else named beside it, another header, or a real connection from there: a device like any other.
+    for headers in ({"X-Forwarded-For": "192.168.0.50, 8.8.8.8"}, {"X-Forwarded-For": "192.168.0.51"}, {**own, "Forwarded": "for=1.1.1.1"}):
+        status = marked.get("/auth/status", headers=headers).json()
+        assert status["pin_here"] is False and "hide your IP" in status["marked"], headers
+    #: AdGuard's own made-up address (the owner's log): the answer names the cause rather than a computer to go to.
+    monkeypatch.setattr(routes_auth, "DEVICE_WAIT_SECONDS", 0.05)
+    lantrust.set_flag(deps.get_config().data_dir, "ask_new_devices", True)
+    fake_address = {"X-Forwarded-For": "203.0.113.9", "X-Real-IP": "203.0.113.9"}
+    stranger = TestClient(local.app, base_url="http://localhost:8000", client=("203.0.113.9", 0))
+    assert "hide your IP" in stranger.post("/auth/unlock", json={"password": PASSWORD}, headers=fake_address).json()["detail"]
+    assert local.get("/auth/status").json()["marked"] == ""
+    phone = TestClient(local.app, base_url="http://localhost:8000", client=("192.168.0.51", 50123))
+    assert phone.get("/auth/status", headers=own).json()["pin_here"] is False
+    monkeypatch.setenv("FORWARDED_ALLOW_IPS", "127.0.0.1")
+    assert marked.get("/auth/status", headers=own).json()["pin_here"] is False
 
 
 def test_five_wrong_pins_delete_it_and_the_password_is_needed(client, fake):
