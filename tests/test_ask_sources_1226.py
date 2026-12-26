@@ -24,8 +24,10 @@ def run(expression: str):
     node = shutil.which("node")
     if not node:
         pytest.skip("node is not installed")
+    #: The page's one reader of a task line, the boot script's own block.
+    lists = (ROOT / "frontend" / "js" / "markdown.js").read_text().split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
     script = (
-        "globalThis.window = { AnswerKit: {} }; globalThis.lazyScript = () => {}; globalThis.onViewportResize = () => {}; globalThis.document = { addEventListener() {} }; globalThis.plainText = (t) => t;\n"
+        lists + "\nglobalThis.window = { AnswerKit: {} }; globalThis.lazyScript = () => {}; globalThis.onViewportResize = () => {}; globalThis.document = { addEventListener() {} }; globalThis.plainText = (t) => t;\n"
         f"require({json.dumps(str(SOURCE))});\n"
         "const P = window.AnswerKit.answerSources.pure;\n"
         f"console.log(JSON.stringify({expression}));"
@@ -43,6 +45,12 @@ def test_the_line_is_the_one_holding_the_sentences_words():
     line = cited("You need 40 paper envelopes.")
     assert line["text"] == "Buy 40 paper envelopes."
     assert NOTE[line["start"] : line["end"]] == "Buy 40 paper envelopes."
+
+
+def test_a_line_is_quoted_without_its_marks():
+    note = "> - [x] Order the paper envelopes\n2. Order the jam jars"
+    assert cited("Order paper envelopes.", note)["text"] == "Order the paper envelopes"
+    assert cited("Order jam jars.", note)["text"] == "Order the jam jars"
 
 
 def test_the_servers_passage_is_looked_in_first():

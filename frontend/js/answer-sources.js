@@ -44,7 +44,10 @@
         if (here && raw.trim() === "---") front = false;
         continue;
       }
-      const lead = /^\s*(?:#{1,6}\s+|>\s*|[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+|\|)*/.exec(raw)[0].length;
+      //: Quote, heading, table and list marks come off; a task's box is read by the page's one reader of it.
+      const marks = /^\s*(?:#{1,6}\s+|>\s*|\|\s*)*/.exec(raw)[0].length;
+      const task = mdList.task(raw.slice(marks));
+      const lead = task ? raw.trimEnd().length - task[2].length : marks + /^(?:(?:[-*+]|\d+[.)])\s+)?/.exec(raw.slice(marks))[0].length;
       const body = raw.slice(lead);
       for (const [from, to] of sourceSentences(body)) {
         const text = body.slice(from, to).trim();
