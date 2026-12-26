@@ -36,12 +36,22 @@ def _names_any(view, names: list[str]) -> bool:  # noqa: ANN001
 
 def _covering(view) -> list[tuple]:  # noqa: ANN001
     """The note's sentences that say what an assessment covers, each said with the note's name."""
-    title = composer_lists._title(view)  # noqa: SLF001
-    out = []
+    title = composer_lists._title(view) if view.titled else ""  # noqa: SLF001
+    out, before = [], ""
     for s in view.sentences:
-        if s.kind == "prose" and _COVERS.search(s.text):
-            text = s.text.strip().rstrip(".")
-            out.append((_IT.sub(f"the {title.lower()} ", text) if _IT.match(text) else f"{title}: {text}", view, s))
+        if s.kind != "prose":
+            continue
+        text = s.text.strip().rstrip(".")
+        if _COVERS.search(s.text):
+            if title:
+                said = _IT.sub(f"the {title.lower()} ", text) if _IT.match(text) else f"{title}: {text}"
+            elif _IT.match(text):
+                #: No title to name "it" by: the sentence before says what it is.
+                said = f"{before}, and it {_IT.sub('', text)}" if before else _IT.sub("the exam ", text)
+            else:
+                said = text
+            out.append((said, view, s))
+        before = text
     return out
 
 
