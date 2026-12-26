@@ -66,6 +66,7 @@ def test_off_by_default_and_never_offered_a_pre_release(client, app_state, monke
     body, asked = _ask(client, app_state, monkeypatch, False, [], latest=_tag("v99.0.0"))
     assert asked[0].endswith("/releases/latest")
     assert body["update_available"] is True and body["prerelease"] is False
+    assert body["apply_tag"] is None
 
 
 def test_on_takes_the_highest_version_including_pre_releases(client, app_state, monkeypatch):
@@ -78,6 +79,8 @@ def test_on_takes_the_highest_version_including_pre_releases(client, app_state, 
     assert asked[0].endswith("/releases")
     assert body["latest"] == "98.0.0-beta.1"  # the draft is skipped
     assert body["update_available"] is True and body["prerelease"] is True
+    #: What the Update button asks for: "the latest release" is never a beta (L-general-7050).
+    assert body["apply_tag"] == "v98.0.0-beta.1"
 
 
 def test_a_beta_older_than_the_running_version_is_not_an_update(client, app_state, monkeypatch):

@@ -14,7 +14,9 @@ came from and its length, three checks:
   offered, so an older genuine installer cannot be passed off as a new one.
   Several keys are allowed so one can be rotated without stranding the installs
   that carry the old one.
-* **Newer than this one.** An update never goes back, whatever is signed.
+* **Newer than this one**, unless the person picked an older release by its own
+  number (`allow_older`, the list in Settings, About). That is no opening for the
+  attack: the signed version must be the number picked, there too.
 
 **The old form.** 0.7.0 and 0.8.0 were released with only `<installer>.sig`,
 Ed25519 over the bare SHA-256, which says nothing about the version. It is
@@ -59,7 +61,7 @@ MANIFEST_CONTEXT = b"tessellate update manifest, format 2\n"
 SIGNATURE_HEX = 128  # an Ed25519 signature is 64 bytes
 #: Where the version resource is looked for: 880 KB into the 0.7.0 and 0.8.0 installers.
 RESOURCE_BYTES = 8 << 20
-_VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?")
+VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?")
 UNCHECKABLE = "The update could not be checked, so it was not installed. Download it from the releases page instead."
 MISMATCH = "The downloaded installer does not match the one that was published, so it was not installed."
 UNSIGNED = "The update's signature could not be verified, so it was not installed."
@@ -120,7 +122,7 @@ def read_manifest(raw: bytes, keys: tuple[str, ...]) -> dict[str, str] | None:
     try:
         fields = json.loads(payload)
         version, name, digest = fields["version"], fields["file"], bytes.fromhex(fields["sha256"])
-        if not _VERSION_RE.fullmatch(version) or len(digest) != 32 or manifest_payload(version, name, digest) != payload:
+        if not VERSION_RE.fullmatch(version) or len(digest) != 32 or manifest_payload(version, name, digest) != payload:
             return None
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
@@ -137,7 +139,7 @@ def stated_version(path: Path) -> str | None:
         return None
     at = head.index(marker) + len(marker)
     value = head[at : at + 128].decode("utf-16-le", "replace").lstrip("\0").split("\0")[0].strip()
-    return value if _VERSION_RE.fullmatch(value) else None
+    return value if VERSION_RE.fullmatch(value) else None
 
 
 def _listed(digest: object) -> bytes | None:
@@ -195,21 +197,24 @@ def refusal(
     signature: bytes | None,
     manifest: bytes | None = None,
     installed: str = __version__,
+    allow_older: bool = False,
     keys: tuple[str, ...] | None = None,
 ) -> str | None:
     """Why this installer must not run, or None when it may. `offered` is the
     version the listing calls it. `manifest` is None only when the release lists
-    none: one that could not be fetched is `b""`, which is refused."""
+    none: one that could not be fetched is `b""`, which is refused. `allow_older`
+    lifts only the newer-than-installed rule, never the match with `offered`."""
     pinned = PUBLIC_KEYS if keys is None else keys
     actual = file_digest(path)
     listed = _listed(digest)
+    going_back = None if allow_older else not_newer(offered, installed)
     if listed is not None and not hmac.compare_digest(listed, actual):
         return MISMATCH
     if not pinned:
-        return UNCHECKABLE if listed is None else not_newer(offered, installed)
+        return UNCHECKABLE if listed is None else going_back
     if manifest is None:
         reason = _old_form_refusal(path, actual, signature, offered, pinned)
-        return reason or not_newer(offered, installed)
+        return reason or going_back
     signed = read_manifest(manifest, pinned)
     if signed is None:
         return UNSIGNED
@@ -217,4 +222,4 @@ def refusal(
         return WRONG_VERSION.format(signed=signed["version"], offered=offered)
     if signed["file"] != path.name or not hmac.compare_digest(bytes.fromhex(signed["sha256"]), actual):
         return WRONG_FILE
-    return not_newer(offered, installed)
+    return going_back

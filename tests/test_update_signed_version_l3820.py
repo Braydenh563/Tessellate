@@ -46,11 +46,11 @@ def _signed(private, payload: bytes) -> bytes:
     return private.sign(update_verify.MANIFEST_CONTEXT + payload).hex().encode() + b"\n" + payload
 
 
-def _refusal(tmp_path, public, *, file_version, offered, name=None, signature=None, manifest=None, installed="0.8.0"):
+def _refusal(tmp_path, public, *, file_version, offered, name=None, signature=None, manifest=None, installed="0.8.0", allow_older=False):
     path = tmp_path / (name or _name(offered))
     path.write_bytes(_installer_bytes(file_version))
     return update_verify.refusal(
-        path, offered=offered, digest=None, signature=signature, manifest=manifest, installed=installed, keys=(public,)
+        path, offered=offered, digest=None, signature=signature, manifest=manifest, installed=installed, allow_older=allow_older, keys=(public,)
     )
 
 
@@ -205,8 +205,8 @@ def windows(app_state, monkeypatch, tmp_path):
     routes_update.reset_for_tests()
 
 
-def _press(client) -> dict:
-    started = client.post("/update/apply")
+def _press(client, **params) -> dict:
+    started = client.post("/update/apply", params=params)
     assert started.status_code == 200
     patience = Patience(5)
     while routes_update.current()["running"] and patience.left():
@@ -240,16 +240,74 @@ def test_a_listed_manifest_that_does_not_arrive_is_not_replaced_by_the_old_form(
     assert _name(NEW) + ".sig" not in fetched
 
 
-def test_a_version_that_is_not_newer_is_neither_listed_nor_downloaded(client, windows):
+@pytest.mark.parametrize("form", ["sig", "manifest"])
+def test_an_older_release_picked_by_its_number_installs(client, windows, form):
+    private, public = _pair()
+    data = _installer_bytes(OLD)
+    given = {"sig": _sign(private, data)} if form == "sig" else {"manifest": _manifest(private, OLD, data)}
+    launched, _ = windows(public, OLD, data, **given)
+    listed = client.get("/update/releases").json()
+    assert [(r["tag"], r["older"]) for r in listed["releases"]] == [("v0.7.0", True)]
+    assert _press(client, tag="v0.7.0", older=True)["outcome"] == "launched" and len(launched) == 1
+
+
+@pytest.mark.parametrize("params", [{}, {"tag": "v0.9.0"}, {"tag": "v0.9.0", "older": True}])
+def test_an_old_file_under_a_newer_number_is_refused_on_every_path(client, windows, params):
+    private, public = _pair()
+    data = _installer_bytes(OLD)
+    for given in ({"sig": _sign(private, data)}, {"manifest": _manifest(private, OLD, data)}):
+        launched, _ = windows(public, NEW, data, **given)
+        state = _press(client, **params)
+        assert launched == [] and "signed as version 0.7.0, not 0.9.0" in state["step"]
+
+
+def test_an_older_number_picked_must_be_the_one_signed(client, windows):
+    private, public = _pair()
+    data = _installer_bytes("0.6.0")
+    launched, _ = windows(public, OLD, data, sig=_sign(private, data))
+    state = _press(client, tag="v0.7.0", older=True)
+    assert launched == [] and "signed as version 0.6.0, not 0.7.0" in state["step"]
+
+
+def test_a_beta_is_installed_by_its_tag(client, windows):
+    # L-general-7050: the bar offered it and the route refused its tag.
+    private, public = _pair()
+    data = _installer_bytes("0.9.0-beta.1")
+    launched, _ = windows(public, "0.9.0-beta.1", data, manifest=_manifest(private, "0.9.0-beta.1", data))
+    assert _press(client, tag="v0.9.0-beta.1")["outcome"] == "launched" and len(launched) == 1
+
+
+def test_nothing_older_installs_without_the_persons_own_choice(client, windows):
     private, public = _pair()
     data = _installer_bytes(OLD)
     _, fetched = windows(public, OLD, data, sig=_sign(private, data))
-    listed = client.get("/update/releases").json()
-    assert listed["releases"] == []
-    for params in ({}, {"tag": "v0.7.0"}):
+    #: `older` with no number picked is no choice either: the newest release is not the person's pick.
+    for params in ({}, {"older": True}, {"tag": "v0.7.0"}):
         answer = client.post("/update/apply", params=params)
         assert answer.status_code == 409 and "0.7.0 is not newer than the 0.8.0 you have" in answer.json()["detail"]
     assert fetched == []
+
+
+def test_only_the_list_in_settings_says_older():
+    """The page's own `applyUpdateNow`, run in node: what each caller asks the server for."""
+    source = (ROOT / "frontend" / "js" / "update-dialogs.js").read_text(encoding="utf-8")
+    at = source.index("async function applyUpdateNow(")
+    lifted = source[at : source.index("\n}\n", at) + 3]
+    script = lifted + """
+      const asked = [];
+      const apiJson = async (url) => { asked.push(url); throw new Error("stop"); };
+      (async () => {
+        await applyUpdateNow(null, null);
+        await applyUpdateNow(null, "v0.9.0-beta.1");
+        await applyUpdateNow(null, "v0.7.0", true);
+        console.log(JSON.stringify(asked));
+      })();"""
+    ran = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    assert json.loads(ran.stdout) == ["/update/apply", "/update/apply?tag=v0.9.0-beta.1", "/update/apply?tag=v0.7.0&older=true"]
+    #: The bar and Settings' Update button give the tag and nothing after it.
+    callers = source + (ROOT / "frontend" / "js" / "settings-controls.js").read_text(encoding="utf-8")
+    assert callers.count("}, result.apply_tag)") == callers.count("}, checkForUpdate.last?.apply_tag)") == 1 and callers.count("}, tag, notNewer)") == 1
+    assert callers.count("await applyUpdateNow(") == 3
 
 
 # --- the release step -------------------------------------------------------

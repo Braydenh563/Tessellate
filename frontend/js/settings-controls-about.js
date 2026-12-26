@@ -300,7 +300,7 @@
     $("update-apply-now").classList.toggle("hidden", !(checkForUpdate.last?.update_available && checkForUpdate.last.can_auto_apply));
     $("update-version-select").classList.add("hidden");
     $("update-install-version").classList.add("hidden");
-    $("update-version-status").textContent = "Install a newer release by its number.";
+    $("update-version-status").textContent = "Install a release by its number, newer or older.";
     refreshAboutDesktop(await desktopShell());
   }
 

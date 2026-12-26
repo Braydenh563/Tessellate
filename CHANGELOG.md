@@ -7,7 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- Updates: a release now signs its version and file name with the installer, and the Windows app installs only a version newer than its own that was signed as the one offered, so an old installer cannot be passed off as a new one. Settings, About lists newer releases only; an older one is a download from the releases page.
+- Updates: a release now signs its version and file name with the installer, and the Windows app installs only what was signed as the version offered and is newer than its own, so an old installer cannot be passed off as a new one. Choose a specific version in Settings, About still goes back: older releases are marked, and the question before says so.
+- Updates: with beta versions on, the Update button installs the beta it offers; it used to ask for the newest finished release.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.

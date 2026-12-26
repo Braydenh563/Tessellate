@@ -127,7 +127,8 @@ The step writes two files beside the installer:
 
 - `.manifest` signs the version, the file name and the SHA-256 together. The app
   installs an update only when the signed version is the one offered and is newer
-  than its own.
+  than its own. An older release installs only when the person picks its number in
+  Settings, About, and is signed as that number.
 - `.sig` signs the SHA-256 alone. 0.7.0 and 0.8.0 ask only for this one, so it
   stays for as long as they should be able to update from inside the app.
 

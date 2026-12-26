@@ -493,7 +493,7 @@
           ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
           : state.step;
       }
-    });
+    }, checkForUpdate.last?.apply_tag);
     if (!ok) {
       // Failed (offline, GitHub unreachable, no asset), never leave the
       // button stuck disabled over a real network error someone can just
@@ -544,15 +544,19 @@
       return;
     }
     select.innerHTML = "";
+    select.dataset.current = result.current;
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.name;
+      option.dataset.older = release.older ? "1" : "";
+      const mark = release.older ? " (older)" : release.version === result.current ? " (current)" : "";
+      //: The tag first: it is what installs, and a release's name can say anything.
+      option.textContent = `${release.tag}${release.name === release.tag ? "" : `, ${release.name}`}${mark}`;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
     installBtn.classList.toggle("hidden", result.releases.length === 0);
-    status.textContent = result.releases.length ? "" : "No newer version to install.";
+    status.textContent = result.releases.length ? "" : "No installable releases found.";
   });
 
   wire("update-install-version").addEventListener("click", async () => {
@@ -561,10 +565,16 @@
     const status = $("update-version-status");
     const tag = select.value;
     if (!tag) return;
+    const older = Boolean(select.selectedOptions[0].dataset.older);
+    //: Not newer, the running version again included: only this press may ask for it.
+    const notNewer = older || tag === `v${select.dataset.current}`;
     if (
       !(await confirmDialog(
-        `Download and install ${tag} now? Tessellate will close once the installer starts.`,
-        { confirmLabel: "Install" }
+        older
+          ? `Install the older ${tag}?\n\nYou have ${select.dataset.current}, and what was added since will be gone from the app. ` +
+              "Tessellate will close once the installer starts."
+          : `Download and install ${tag} now? Tessellate will close once the installer starts.`,
+        { confirmLabel: older ? "Install older version" : "Install" }
       ))
     ) {
       return;
@@ -575,7 +585,7 @@
       status.textContent = state.total_bytes
         ? `${state.step} (${Math.round((state.done_bytes / state.total_bytes) * 100)}%)`
         : state.step;
-    }, tag);
+    }, tag, notNewer);
     if (!ok) {
       button.disabled = false;
       select.disabled = false;
