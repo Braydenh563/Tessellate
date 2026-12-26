@@ -14,6 +14,7 @@ import subprocess
 
 import pytest
 
+from tests._skeleton_dom import run as skeletons
 from tests._app_js import frontend_text
 
 needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
@@ -118,26 +119,20 @@ def _body(name: str, start: str) -> str:
 
 
 @needs_node
-def test_skeletons_are_sized_in_the_frames_read_phase_not_in_the_press():
-    out = _run(
+def test_skeletons_are_placed_in_the_frames_read_phase_not_in_the_press():
+    #: Placeholders were sized after being drawn; they are now drawn at their size, and only how far down they stand
+    #: is read, still in the next frame (2026-12-26).
+    out = skeletons(
         """
-        let reads = 0; const jobs = [];
-        const resizeNextFrame = (job) => jobs.push(job); const prefs = { json: () => ({ list: [2, 40, 100] }) };
-        const document = { createElement: () => ({ style: {}, setAttribute() {}, isConnected: true,
-          getBoundingClientRect() { reads += 1; return { top: 0, bottom: 80 }; } }) };
-        const skeletonRemember = { at: (el) => el.id }; const pageArrives = { over: () => null }; const activeSpaceId = () => "all"; const setTimeout = () => {};
-        const kids = []; const list = { id: "list", children: kids, setAttribute() {}, appendChild: (el) => kids.push(el) };
-        """
-        + _body("notes-list-view.js", "function showSkeletons(")
-        + """
+        const list = onPage([]);
+        store = { "skeleton-seen": { [skeletonRemember.at(list)]: [1, [[0, 0, 600, 50]], 130] } };
         showSkeletons(list); const inPress = reads;
-        for (const job of jobs) job.write(job.read());
-        const sized = kids.map((el) => el.style.height);
-        for (const el of kids) el.isConnected = false; // the answer beat the frame
-        for (const job of jobs) job.write(job.read());
-        console.log(JSON.stringify({ inPress, sized, after: kids.map((el) => el.style.height) }));"""
+        const [job] = jobs; job.write(job.read());
+        const moved = drawn(list).map((s) => s.translate);
+        list.children[0].isConnected = false; // the answer beat the frame
+        console.log(JSON.stringify({ inPress, moved, late: job.read() }));"""
     )
-    assert out == {"inPress": 0, "sized": ["50px", "50px"], "after": ["50px", "50px"]}
+    assert out == {"inPress": 0, "moved": ["0 30px"], "late": 0}
 
 
 def test_a_later_visit_to_account_keeps_its_facts_until_the_answer():

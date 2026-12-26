@@ -18,6 +18,7 @@ claude/w-designrows-1226 8250
 claude/w-graph3d-1226 6550
 claude/w-bigfiles-1226 6550
 claude/w-designframe-1226 8200
+claude/w-skeletons-1226 7300
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400

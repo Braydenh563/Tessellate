@@ -527,7 +527,7 @@
 }
 
 /* The cards are dealt into columns once they are here: until then their placeholders stand in as many. */
-.library-grid[aria-busy="true"]:not(.library-list, .library-columns) {
+.library-grid[aria-busy="true"]:not(.library-list, .library-columns, .library-file-rows) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 }
@@ -5777,15 +5777,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
 .wb-link-endpoint-handle:hover,
 .wb-link-endpoint-handle:is(:focus-visible, :has(:focus-visible)) {
   fill: var(--accent);
-}
-
-/* While placeholders are up the grid keeps the tile layout whichever kind is
-   chosen: a press on Files before the first answer flipped the six
-   placeholders from a grid to a column (a shift of 0.44). */
-.library-image-grid.library-file-rows[aria-busy="true"] {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-  gap: var(--space-6);
 }
 
 .whiteboard-container.wb-space-pan > .wb-pan-shield {
@@ -18668,6 +18659,11 @@ button.library-image-text:is(:hover, :focus-visible) {
 .file-pane-coming {
   display: none;
 }
+/* As tall as the window leaves it, so the hairline runs the page and not the words: the pane and its placeholder. */
+.file-pane:not(.hidden),
+.library-file-rows ~ .file-pane-coming {
+  height: max(24rem, calc(100dvh - 17rem));
+}
 /* The Files list beside its preview pane (file-preview.js), in a wide window with a pointer: a row was 1,900px from its name
    to its actions. The pane's column is kept from the first paint, so nothing moves when it arrives. */
 @media (min-width: 1100px) and (hover: hover) {
@@ -18683,7 +18679,6 @@ button.library-image-text:is(:hover, :focus-visible) {
   /* Nothing filed, nothing to preview: its empty state has the page, where the outline had pushed it 333px down. */
   .library-file-rows ~ .file-pane-coming:not(:has(~ .empty-state:not(.hidden))) {
     display: block;
-    height: 60vh;
     margin: 0;
   }
 }
