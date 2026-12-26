@@ -9,6 +9,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Windows launcher: "Restart now" for a browser launch of start.bat left nothing running (the new copy saw the old one still answering and handed off to it); it now waits for the old copy and opens no second tab.
 - Windows launcher: with several Pythons installed, start.bat now picks 3.13, 3.12 or 3.11 before a newer untested one, and the `[!]` warning marks print instead of `[ESC`.
+- macOS and Linux launcher: a first run picks `python3.13`, `3.12` or `3.11` before a newer untested `python3`, as `start.bat` does.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.

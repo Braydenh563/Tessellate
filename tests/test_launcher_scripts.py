@@ -15,6 +15,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -1502,3 +1503,38 @@ def test_a_restart_waits_for_the_old_copy_before_the_port_check():
     bat = (ROOT / "start.bat").read_text(encoding="utf-8")
     assert bat.index("if defined MM_RESTART_PID call :wait_for_old_copy") < bat.index("\ncall :port_check\n")
     assert 'set "MM_NO_BROWSER=1"' in bat[bat.index('if /i "%~1"=="--restart-after"') :][:600]
+
+
+def _picked_python(tmp_path: Path, versions: dict[str, str]) -> str:
+    """What start.sh's `mm_find_python` picks when PATH holds exactly these fake interpreters."""
+    for name, version in versions.items():
+        fake = tmp_path / name
+        fake.write_text(f"#!/bin/sh\nexit {0 if version else 1}\n")
+        fake.chmod(0o755)
+    text = _read(ROOT / "start.sh")
+    body = text[text.index("mm_find_python() {") :]
+    body = body[: body.index("\n}") + 2]
+    run = subprocess.run(
+        [shutil.which("bash"), "-c", f'{body}\nPATH="{tmp_path}"; mm_find_python'], capture_output=True, text=True, check=False
+    )
+    return run.stdout.strip()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="start.sh")
+class TestStartShPicksATestedPython:
+    """As start.bat does: 3.13, 3.12, 3.11 before a newer untested `python3` (L-general-7770)."""
+
+    def test_a_tested_version_beats_a_newer_python3(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python3.12": "3.12", "python3.11": "3.11"}) == "python3.12"
+
+    def test_python3_when_no_tested_name_is_there(self, tmp_path):
+        assert _picked_python(tmp_path, {"python3": "3.14", "python": "3.14"}) == "python3"
+
+    def test_a_name_that_does_not_run_is_passed_over(self, tmp_path):
+        # A pyenv shim for a version that is not selected exists and exits 1.
+        assert _picked_python(tmp_path, {"python3.13": "", "python3": "3.12"}) == "python3"
+
+    def test_every_use_of_a_system_python_asks_it(self):
+        text = _read(ROOT / "start.sh")
+        assert text.count("$(mm_find_python)") == 2
+        assert "PYTHON=python3" not in text and "py=python3" not in text
