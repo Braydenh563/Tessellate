@@ -87,7 +87,7 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "\"Ask your notes\" (Notes tab) and the Chat tab both answer from saved notes.\n"
-            "## Ask a question\n- The raw notes sit beside the answer, each saying why it is there.\n"
+            "## Ask a question\n- The notes it used sit beside the answer, each saying why it is there.\n"
             "- Enter asks and Escape clears the question.\n"
             "- The clock button answers from your notes as they were on a day you pick.\n"
             "- An empty chat greets you with what is due today or your newest note.\n"
@@ -96,7 +96,7 @@ HELP_TOPICS: list[dict] = [
             "- Ask and Chat also see your tab and last actions, locally.\n"
             "## What it can work out\n- Sums, conversions (at the dated rates named), the time and days until a date work, model or not.\n"
             "- \"what did I do last week\" recaps every change, by day.\n"
-            "- Follow-ups (and last week?, why?, shorter, no, the gym one) read against the question before.\n"
+            "- Short follow-ups (“and last week?”, “why?”, “shorter”, “no, the gym one”) are read with the question before.\n"
             "- A cited board, map or document opens in its own place.\n"
             "- An answer can end with an offer as a link, or a chart (see Offers and charts in an answer).\n"
             "- A note's ... menu, under Atlas, has Explain this note: read aloud, with links and why.\n"
@@ -114,16 +114,16 @@ HELP_TOPICS: list[dict] = [
         "id": "skills",
         "keywords": ("skill",),
         "body": (
-            "Skills are saved requests (e.g. \"Summarise my week\"), in the Skills list under the chat box: find one and press it to run it.\n"
+            "Skills are saved requests (such as \"Summarise my week\"), in the Skills list under the chat box: find one and press it to run it.\n"
             "## Run one\n- Built-in skills ship with the app; add your own in Settings, Skills (New skill).\n"
             "- A skill uses the AI's tools, so it does the work, not just describes it.\n"
-            "- Start a Chat message with dry run: and Agent says what it would change.\n"
+            "- Start a Chat message with dry run: and Atlas says what it would change, without changing it.\n"
             "- A finished run ends with Run again: the last run's inputs reopen, and OK starts it.\n"
             "- Untick a wrong tag or link, then Confirm.\n"
             "- A skill can also be a Markdown file saved in the skills folder that Settings, Skills names; it is listed without a restart.\n"
             "- A skill another program saved is marked From and its name in the Library.\n"
-            "- Each change it makes asks first until you edit it.\n"
-            "## With no model\n- With no model running, twelve built-in skills run from your notes, and are labelled so.\n"
+            "- Each change such a skill makes asks first until you edit the skill.\n"
+            "## With no model\n- With no model running, these built-in skills run from your notes, and are labelled so.\n"
             "- Summarise my week, Daily review, Catch up on a topic, Find loose ends, Auto-tag my notes.\n"
             "- Also Link related notes, Tidy suggestions, Notebook health check and Find notes worth combining.\n"
             "- Pin the chats I return to, Archive stale notes and Fix my links show a card: untick what to leave, then Confirm.\n"
@@ -152,7 +152,7 @@ HELP_TOPICS: list[dict] = [
             "hub",
         ),
         "body": (
-            "The Graph tab shows your notes as a map, with links and threads drawn between them. Optional AI similarity lines can be added.\n"
+            "The Graph tab shows your notes as a map, with links and threads drawn between them. Show, Similar notes in Options adds lines between notes with a similar meaning.\n"
             "## Look around\n- Contacts, beside Options, maps people instead of notes.\n- Search highlights matches, dragging rearranges, and the legend toggles categories on and off.\n"
             "- A screen reader finds the matches in a hidden list.\n"
             "- The corner strip zooms out, in and fits, and arrow keys move along it. Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits.\n"
@@ -160,10 +160,10 @@ HELP_TOPICS: list[dict] = [
             "## Search the map\n- The Graph's search box reads filters as well as words: \"connected to Harbor\", \"untouched since June\", \"tagged work\".\n"
             "- Also \"pinned\", \"with pictures\" and \"edited last week\". Other words still have to match, though a slip still finds one.\n"
             "- The box says how many notes match. Enter jumps to the next match, Shift and Enter back, Esc clears the search.\n"
-            "## A note's panel\n- Click a note for its panel: Open, Focus, Pin and Link are at its foot and the ⋯ holds the rest.\n"
+            "## A note's panel\n- Press a note for its panel: Open, Focus, Pin and Link are at its foot and the ⋯ holds the rest.\n"
             "- Focus narrows the map to the notes near that one; the chip beside the count names it. Show all, or Esc on the map, returns.\n"
             "- The focused dot keeps a ring and its name, and the chip by the count says which note.\n"
-            "- Trace, in the ⋯ menu, shows how two notes connect: click both, or search for each and press Enter.\n"
+            "- Trace, in the ⋯ menu, shows how two notes connect: press both, or search for each and press Enter.\n"
             "- The panel follows its note as you pan and zoom. Drag its title and it stays there until you close it.\n"
             "## Mind maps and topics\n- Mind maps (drawn by you, not the automatic graph) are made and managed from the Library.\n"
             "- A mind map's topics are notes, kept out of Notes and Recently added; a search finds them.\n"
@@ -182,12 +182,12 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
             "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
-            "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- A chip's pencil edits it; a dashed chip adds one. More options has each field.\n"
+            "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- Chips under it show how it was read. A chip's pencil edits it, and a dashed chip adds a missing one. More options has every field.\n"
             "- Quick set adds your usual times.\n- An unclear or past time, or a repeat that ends, is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
-            "## Several, or no date\n- Date and time read \"next friday\".\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
-            "- Pasted lines are listed first, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
+            "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
+            "- Pasted lines are listed, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
-            "- Tell the chat \"I need to call the dentist on Friday\" and press the chip that sets it.\n"
+            "- Tell the chat \"I need to call the dentist on Friday\" and press its chip.\n"
             "- Select words in a note, then Set a reminder in the selection menu.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
             "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
@@ -197,7 +197,7 @@ HELP_TOPICS: list[dict] = [
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
             "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
-            "- A due reminder still chimes. The x hides the blocked line on this device; Settings, General keeps it."
+            "- A due reminder still chimes. The x hides the “notifications are off” line on this device."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
     },
@@ -296,7 +296,7 @@ HELP_TOPICS: list[dict] = [
             "- A code file prints as monospaced code with line numbers.\n"
             "- A note has no PDF export of its own. Press Select, then More, Write a document, and download that as PDF.\n"
             "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
-            "- A code file shows lines, characters and language instead. Past 200 lines, the caret's place adds how far through you are.\n"
+            "- A code file shows lines, characters and language instead. Past 200 lines, the cursor's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
             "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
@@ -340,7 +340,7 @@ HELP_TOPICS: list[dict] = [
             "- The bar over the rail sets its ends while the tool is held.\n"
             "## Stacking, days and erasing\n- Strokes and cards stack in one order; a new one goes on top, frames under all.\n"
             "- A sticky that names a day shows it as a chip at its foot; press it to set a reminder for a day still to come.\n"
-            "- Touch and pen erase."
+            "- The eraser works with touch and a pen too."
         ),
         "badge": {"label": "Library", "tab": "library"},
     },
@@ -349,10 +349,10 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("image", "photo", "caption", "ocr", "vision", "scan", "pdf", "file upload"),
         "body": (
             "Pictures, scans and PDFs, and what the app reads from them.\n"
-            "## What is read\n- Every image is read up to three ways: AI caption, vision transcription and RapidOCR text, which comes with the Windows app.\n"
+            "## What is read\n- Every image is read up to three ways: an AI caption, a reading by a vision model and RapidOCR text, which comes with the Windows app.\n"
             "- All of them are editable and searchable. The viewer says how sure the reader was.\n"
             "- While one runs, the picture's tile and the open viewer show a Reading or Captioning chip.\n"
-            "- A scanned PDF is read page by page by an OCR model, chosen or automatic, or by RapidOCR.\n"
+            "- A scanned PDF is read page by page by a text-reading model, chosen or automatic, or by RapidOCR.\n"
             "- One named only by a stamp goes by its note, its description or its date until you Rename it.\n- A file attached to a note says nothing.\n"
             "## In Files\n- Text opens a file's words and Read this reads it.\n"
             "- A wide window shows the pointed file beside the list, with first page, words and where used.\n"
@@ -375,7 +375,7 @@ HELP_TOPICS: list[dict] = [
             "- Options sets the grouping, Group by (category, tag or thread), Show group and the Time range.\n"
             "- Time range has On this day. On this day shows today's date in earlier months and years.\n"
             "## Zoom and jump\n- In the feed, Ctrl and the wheel, a pinch, or plus and minus on a row make the date groups finer or coarser.\n"
-            "- The thin strip at the feed's right edge shows how much you wrote. Click or drag it to jump.\n"
+            "- The thin strip at the feed's right edge shows how much you wrote. Press or drag it to jump.\n"
             "- Options, Dates beside the strip hides its month or year labels.\n"
             "- Shift and drag reads a span, with the notes beside it. Options, Review some days asks for two days instead.\n"
             "- The chip under the daily strip offers On this day, and the year menu beside the month narrows the list to one year.\n"
@@ -404,8 +404,8 @@ HELP_TOPICS: list[dict] = [
             "- Two cards on the same notes offer Merge.\n"
             "- Forget everything empties all it remembers and learned, with Undo, and never touches your notes.\n"
             "## Tiers\n- Each memory's three-dot menu sets a tier.\n"
-            "- Always in the prompt is carried on every turn, inside a small budget.\n"
-            "- Recalled when it applies is carried when a question shares a word with it.\n"
+            "- Always in the prompt goes with every message, up to a small limit.\n"
+            "- Recalled when it applies goes with a question that shares a word with it.\n"
             "- Keep, never send keeps it for you only.\n"
             "- A move has Undo, and nothing moves or goes by itself."
         ),
@@ -495,14 +495,11 @@ HELP_TOPICS: list[dict] = [
             "- Hide until needed (Settings, Appearance) does the same at any height.\n"
             "## What it shows\n- It shows what the local model is doing. A grey sparkle with a slash means no model is connected.\n"
             "- The notebook works with no model.\n"
-            "- At rest it shows note count and open reminders. A job, timer or something needing you replaces them.\n"
-            "- Something needing you means reminders due, offline or battery saver.\n"
-            "## Buttons\n- Back and forward; the arrow beside them, or right-click, lists where you have been.\n"
-            "- Each row has a title and tab. X or Delete removes one, and Clear this list keeps where you are.\n"
-            "- Then undo, redo and Commands ({keys:palette}).\n"
-            "- Three icons open the popup agent, Atlas the guide and Find anything. Hover one for its name and keys.\n"
-            "- On this computer a wifi icon says if other devices can reach the app: green open, amber closed on this network, plain off.\n"
-            "- Press it, or {keys:lanPanel}, for the switch, the address and trusted networks.\n"
+            "- At rest it shows open reminders. A job, timer or something needing you (reminders due, offline, battery saver) replaces them.\n"
+            "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
+            "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
+            "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
+            "- In Navigation history, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
             "- Hover or press a badge, or Tab to it and press Enter, to read what it means.\n"
             "- Settings, Appearance, Status bar chooses which of the rest to show."
@@ -567,22 +564,22 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "You do not need to use a model: without one, Atlas answers from your notes. Connect a model in Settings, Models, which picks the chat model and an optional smaller one for background jobs.\n"
-            "## Connect one\n- Any OpenAI-compatible server works, not just Ollama, LM Studio, llama-server, Jan, vLLM.\n"
+            "## Connect one\n- Any OpenAI-compatible server works, such as Ollama, LM Studio, llama-server, Jan or vLLM.\n"
             "- Ollama is at ollama.com; capturing notes and keyword search work fine without it.\n"
             "- A blank address means the usual one: Ollama :11434, LM Studio :1234/v1.\n"
             "- A hosted model, such as ChatGPT through the OpenAI API with its API key, is allowed too.\n"
             "- Turn off Keep Atlas on this machine first, since your notes then leave this computer.\n"
-            "- Until one is connected, the page says so: its built-in composer, no AI.\n"
+            "- Until one is connected, the page says that its built-in composer answers, with no AI.\n"
             "- There is no single switch for Atlas: stop your model server and answers come from your notes.\n"
             "- To keep a model connected but leave plain Ask off it, set Who answers plain Ask to Quoted from your notes.\n"
             "## Choose and tune\n- Sampling parameters (temperature, top-p, top-k, min-p, repeat penalty) start at the model's own advice.\n"
             "- Change one only for a reason; Reset puts it back.\n"
             "- Pick the model by task, off by default, sends short simple questions to the utility model.\n"
-            "- The chat model keeps long ones; it needs two or more chat models and a utility model.\n"
+            "- Longer ones stay with the chat model. This needs two or more chat models and a utility model.\n"
             "- A model you pick for a feature, or with Regenerate with, always wins.\n"
             "## The No model connected banner\n- It sits above Ask, Chat and the writing desk, and Atlas still answers from your notes.\n"
             "- Under Model backend, Hide the \"No model connected\" notices hides it for good, saved on this device.\n"
-            "- Or use the caret beside Connect a model: Hide these popups, then Show them again in the toast."
+            "- Or use the arrow beside Connect a model: Hide these popups, then Show them again in the toast."
         ),
         "badge": {"label": "Models", "section": "models"},
     },
@@ -675,7 +672,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "Web search is opt-in.\n"
             "## Turn it on\n- Turn it on in Settings, Web search, or with the Web button in Chat (it asks first).\n"
-            "- With web on, a click opens the panel, or turns web off if it is open.\n"
+            "- With web on, a press opens the panel, or turns web off if it is open.\n"
             "- Only your search words go out, never your notes, nor a question about your own records.\n"
             "- A search with a note's words, or a page you did not name, asks first and shows it.\n"
             "## Where it works\n- In Agent mode the assistant looks things up when asked.\n"
@@ -689,7 +686,7 @@ HELP_TOPICS: list[dict] = [
             "- If SearXNG is down, the reply and Web panel offer \"Start SearXNG\" or \"Install SearXNG\".\n"
             "- The reply also offers \"Set it up in Settings\", \"Open the web panel\", \"Use another provider\" and \"Search my notes instead\".\n"
             "- With SearXNG chosen and no address saved, the reply says it is not set up and links it.\n"
-            "- Banter or a doubtful word is never sent unasked: Did you mean your notes or the web?\n"
+            "- Banter or a doubtful word is never sent unasked. It asks whether you meant your notes or the web.\n"
             "- For Docker: docker run -d --name searxng -p 8888:8080 -v searxng:/etc/searxng searxng/searxng.\n"
             "- Then press Auto-detect."
         ),
@@ -714,14 +711,14 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Yes, it works offline: Tessellate runs on this computer and needs no account or internet. With no model connected it still answers from your notes.\n"
-            "## What stays private\n- Private notes and their attached files are encrypted at rest with a key derived from your unlock password.\n- Settings, Privacy, Check my private notes says whether each one is sealed, and seals what is not.\n"
-            "- The app binds to localhost, has no telemetry, and nothing leaves your machine unless you ask.\n"
+            "## What stays private\n- Private notes and their attached files are kept encrypted on disk, with a key made from your password.\n- Settings, Privacy, Check my private notes says whether each one is sealed, and seals what is not.\n"
+            "- The app sends no usage data, and nothing leaves your computer unless you ask. It listens only on this computer.\n"
             "- That means web search, a download or a hosted model.\n"
             "- Nobody else can open the notebook over your network until you turn on Other devices.\n"
             "- That is in Settings, Account & security; notes that are not private sit readable in the data folder.\n"
             "## See and block connections\n- Settings, Privacy, Where your data went lists every connection made, Since launch or All time.\n"
             "- Each place is one row saying what it was for; its addresses are under Addresses.\n"
-            "- The app's own interpreter reports every connection and name lookup, so nothing leaves unlisted.\n"
+            "- The app records every connection and address lookup itself, so nothing leaves unlisted.\n"
             "## The chip and the lock\n- \"Nothing left this computer.\" means none.\n"
             "- The Local chip in the top bar (Local, Local network or Online) opens that record.\n"
             "- On a phone it is a row in the top bar's More menu.\n"
@@ -753,7 +750,7 @@ HELP_TOPICS: list[dict] = [
             "- In the Library press Filter, then Include the bin. {keys:palette} has Open the bin too.\n"
             "- A note's toast has Go to bin.\n"
             "- Empty the bin, in the bin's strip, clears everything in it for good, after asking.\n"
-            "- A deleted space, board library, past question and learned notes (even Forget everything) last two weeks.\n"
+            "- A deleted space, board library, past question or learned note (even after Forget everything) is kept for two weeks.\n"
             "## Undo and redo\n- {keys:undo} undoes, {keys:redo} or Ctrl+Y redoes, and the status bar's buttons do the same.\n"
             "- An open board, mind map or document has its own history. Elsewhere it is the app's.\n"
             "- The app's lasts for the session: after a reload or a restart it starts empty.\n"
@@ -786,7 +783,7 @@ HELP_TOPICS: list[dict] = [
         "body": (
             "The microphone on the note composer dictates a note using local Whisper. Nothing is sent anywhere.\n"
             "## Record\n- \"Record a meeting or lecture\" (the command palette, {keys:recordMeeting}) or \"Voice note\" keeps the audio, saved every 2 seconds.\n"
-            "- A meeting's Record into it does the same. It works with no add-on.\n"
+            "- A meeting's Record into it does the same. It works with no package.\n"
             "- Closing the recorder keeps it recording, in a bar with Pause and Stop.\n"
             "- The Microphone fold (and Settings, General, Microphone) sets input, noise suppression, echo cancellation and gain.\n"
             "- Enhance on save evens the loudness, and the original goes to the bin, one recording per take.\n"
@@ -828,7 +825,7 @@ HELP_TOPICS: list[dict] = [
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
             "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
-            "- Record into it transcribes on this machine, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
+            "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
             "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
             "## Where it lives\n- Every meeting is under Notes, Meetings, and sits on the Timeline at its own date.\n- Its card shows the first agenda item, the decisions and the open action items; Show the whole note opens the text."
@@ -900,11 +897,11 @@ HELP_TOPICS: list[dict] = [
             "- Nothing said to it is saved. The conversation is gone on reload, and \"New chat\" clears it now.\n"
             "- With no model running it still answers from the help, put together for your question.\n"
             "- The Help topic tab above the answer shows the topic word for word.\n"
-            "## Open it\n- Reach it from the status bar on every tab, or from the head of every Settings pane.\n"
+            "## Open it\n- Reach it from the status bar's ⋯ on every tab, or from the head of every Settings pane.\n"
             "- Also from the command palette (Ask the Guide), the Help pane in Settings and, on a phone, More.\n"
             "## Buttons and models\n- An answer's open button lands on the control it is about, ringed.\n"
             "- A question an answer suggests is a button under it: one press asks it, here and in Chat and Ask.\n"
-            "- It answers on the utility model (Settings, Models), whether smart model routing is on or off.\n"
+            "- It answers on the utility model (Settings, Models), whether or not background jobs use it too.\n"
             "- Settings, Models can also give the guide a model of its own."
         ),
         "badge": {"label": "Help", "section": "help"},
@@ -943,7 +940,7 @@ HELP_TOPICS: list[dict] = [
             "- Draft and Refine need a model and say so when pressed.\n"
             "- After a Draft the status line names any time, number or [placeholder] your thoughts and notes do not hold, to check before sending.\n"
             "## Extract from elsewhere\n- Extract notes does the same for a document, a text selection, a note under review or selected board cards.\n"
-            "- It is on the document's menu and those menus."
+            "- It is in each of their menus."
         ),
         "badge": {"label": "Notes", "tab": "notes"},
     },
@@ -1059,9 +1056,9 @@ HELP_TOPICS: list[dict] = [
             "- List items, headings and table cells are never judged as long sentences.\n"
             "- A very long document is checked near the view only (the count says \"nearby\").\n"
             "- These checks read the text, not its meaning; Check with AI reads for meaning.\n"
-            "## Fix a finding\n- In Live view a flagged word is underlined. Click it for corrections, \"Add to dictionary\" or \"Ignore this for now\".\n"
+            "## Fix a finding\n- In Live view a flagged word is underlined. Press it for corrections, \"Add to dictionary\" or \"Ignore this one\".\n"
             "- The Suggestions panel lists every finding, beside the text when it fits. Press one to go there. Repeats share one row: its tick changes all, Next visits each.\n"
-            "- A row's check accepts its one clear fix, and the crossed eye ignores it.\n"
+            "- A row's tick accepts its one clear fix, and the crossed eye ignores it.\n"
             "- Fix applies every clear fix at once.\n"
             "- A sentence with no mechanical fix gets \"Ask the AI for wordings\": two or three choices, changing nothing until chosen.\n"
             "## Panel menu and dictionary\n- A thin underline offers to link another note or document you name, as [[Note title]] (Links to your notes).\n"

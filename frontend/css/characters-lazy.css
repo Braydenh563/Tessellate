@@ -254,7 +254,10 @@
 
 /* The poof when it must jump (avatars.js, `nameMarkBuddyPoof`): a soft
    ring and eight four-point stars flung out from the figure's middle, on
-   transforms and opacity only, 240ms. */
+   transforms and opacity only, 240ms. They stand in the band's holder,
+   which has no box, so their place is the band's. */
+.nmb-fx { display: contents; }
+
 .nmb-burst {
   /* Set per burst and per star from avatars.js; these are the defaults. */
   --nmb-burst-delay: 0ms;

@@ -39,6 +39,7 @@ import logging
 import re
 import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -145,7 +146,7 @@ REVIEWS: dict[str, Review] = {
         ),
         Review(
             "short-notes", "Empty or very short notes",
-            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the recycle bin, where it can be restored.",
+            "Notes of a word or two, with no links, files or pin. Move to bin sends each ticked note to the bin, where it can be restored.",
             False, False, finds="Notes of a word or two with nothing attached.",
         ),
         Review(
@@ -218,7 +219,31 @@ def _title(entry: Entry | None) -> str:
     return link_wording.title(entry.content or "", limit=48) or "Untitled note"
 
 
+#: Where `_one_reading` keeps the notes, on the session.
+_READING = "tidy_live_entries"
+
+
+@contextmanager
+def _one_reading(session):  # noqa: ANN001, ANN202
+    """Read the live notes once for every review inside: five of them asked for all 2,000 apiece
+    (L-general-6366). Read-only callers only; dropped on the way out, so nothing outlives the request."""
+    session.info[_READING] = []
+    try:
+        yield
+    finally:
+        session.info.pop(_READING, None)
+
+
 def _live_entries(session):  # noqa: ANN001, ANN202
+    held = session.info.get(_READING)
+    if held is None:
+        return _query_live_entries(session)
+    if not held:
+        held.append(_query_live_entries(session))
+    return held[0]
+
+
+def _query_live_entries(session):  # noqa: ANN001, ANN202
     return session.scalars(
         select(Entry).where(
             Entry.is_deleted == False,  # noqa: E712
@@ -1243,17 +1268,23 @@ def set_auto(config, key: str, on: bool) -> dict[str, bool]:  # noqa: ANN001
     return auto_settings(config)
 
 
+def _count(session, config, key: str) -> int:  # noqa: ANN001
+    try:
+        counter = _COUNTERS.get(key) if not dismissed_ids(config, key) else None
+        return counter(session) if counter else len(rows(session, key))
+    except Exception:  # noqa: BLE001  # one rule failing never hides the others
+        logger.warning("tidy review %s failed", key, exc_info=True)
+        return 0
+
+
 def summary(session, config) -> dict:  # noqa: ANN001
     """Every review with how many rows it finds now, and the total."""
     autos = auto_settings(config)
+    with _one_reading(session):
+        counts = {key: _count(session, config, key) for key in REVIEWS}
     out = []
     for key, review in REVIEWS.items():
-        try:
-            counter = _COUNTERS.get(key) if not dismissed_ids(config, key) else None
-            count = counter(session) if counter else len(rows(session, key))
-        except Exception:  # noqa: BLE001  # one rule failing never hides the others
-            logger.warning("tidy review %s failed", key, exc_info=True)
-            count = 0
+        count = counts[key]
         out.append({
             "key": key, "label": review.label, "about": review.about, "finds": review.finds, "count": count,
             "auto": autos[key], "can_auto": review.can_auto, "levels": list(review.levels), "level": review.level,

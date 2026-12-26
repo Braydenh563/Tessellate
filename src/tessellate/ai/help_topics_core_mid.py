@@ -33,12 +33,12 @@ MID_TOPICS: list[dict] = [
             "The Writing room (Notes tab) drafts, rewrites and translates.\n"
             "## Make a draft\n- Pick draft a note, continue or rewrite, bullets to prose, prose to bullets, a diagram or translate.\n"
             "- Choose a voice and length too.\n"
-            "- Add notes as sources to ground it. A note dropped or pasted from the Tray into Your thoughts counts.\n"
+            "- Add notes as sources so the draft stays true to them. A note dropped or pasted from the Tray into Your thoughts counts.\n"
             "- Press Draft. The pill in the bar names the model, so press it to pick another.\n"
             "- The model is also set on that row, or in Settings, Models.\n"
             "## Keep or undo a draft\n- The draft stays in the box to edit; save it as a note when it reads right.\n"
             "- Your words are never overwritten. Undo steps back, and every draft stays under the box.\n"
-            "- The draft is kept for you, sealed once the notebook has a password; the line under it says when it could not be.\n- Saving words from a private note files a private note.\n## Without a model\n- With no model Atlas works by rule, marked From your words.\n"
+            "- The draft is kept for you, sealed once the notebook has a password; the line under it says when it could not be.\n- Saving words from a private note files a private note.\n## Without a model\n- With no model Atlas works by set rules, and marks the result From your words.\n"
             "- It offers tidy and spellcheck, your notes by date, plain or formal words, bullets and a diagram.\n"
             "- Refine takes shorter, add a summary, as bullets, as a list, as prose, formal or tidy up.\n"
             "- It can also make it plain words or a diagram.\n"
@@ -91,7 +91,7 @@ MID_TOPICS: list[dict] = [
             "- Unlock with Windows Hello, under the PIN, takes face, finger or Windows PIN on this computer only.\n"
             "- A password change, re-encrypting or a restore turns it off; your password always works.\n"
             "- Windows keeps its key, so nothing in your notebook or backups gets easier to open.\n"
-            "- It needs a browser with Hello's PRF extension at a localhost address, else the switch hides."
+            "- It needs a browser that supports this, opened at a localhost address. Otherwise the switch is hidden."
         ),
         "badge": {"label": "Account & security", "section": "account"},
     },
@@ -118,7 +118,7 @@ MID_TOPICS: list[dict] = [
             "- A document is matched by meaning a section at a time, and opens at that section.\n"
             "- Each result has a line saying why it was found, and a note you open from one has your words marked.\n"
             "- Point at a result for its handle, then drag it onto the chat, a board, a document or the tray.\n"
-            "## Narrow and save\n- Operators such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"
+            "## Narrow and save\n- Typed filters such as tag:work, cat:work, -word, status:open (a property) or tags:<2 (how many tags) narrow a search.\n"
             "- is:deleted looks in the bin, which is otherwise left out.\n"
             "- The star saves a search as a row in the Notes sidebar.\n"
             "- To narrow only the notes list, use Filter notes on the Your notes tab; the Filter button beside it picks category, tag, date, kind, has a file and favourite.\n"
@@ -171,7 +171,7 @@ MID_TOPICS: list[dict] = [
             "- Tensions reads likely pairs with your local model only after Start the review, showing both sides with dates.\n"
             "- Merge in Names keeps the fuller name, moves every mention and keeps the other as an alias.\n"
             "- Link types reads words like \"for example\" or \"evidence\" in a link's sentence. Accepting sets that type.\n"
-            "## Kinds of link\n- A link's ⋮ has Kind and properties: Supports, Part of or your own, read back as Supported by or Has part.\n"
+            "## Kinds of link\n- A link's ⋯ has Kind and properties: Supports, Part of or your own, read back as Supported by or Has part.\n"
             "- Supersedes marks the newer note, and the older shows Superseded by.\n"
             "- Kinds of link in the command palette adds, renames and deletes your own.\n"
             "- The assistant can link two notes with these kinds."
@@ -210,7 +210,7 @@ MID_TOPICS: list[dict] = [
             "If Atlas does not answer, the message says why, with Try again and Settings, Models. Models there says whether a model is connected.\n"
             "## First steps\n- Start Ollama (or LM Studio, or a llama.cpp server), pick a model and press Connect.\n"
             "- With no model, Ask and Chat still answer from your notes.\n"
-            "- Drafting, needs a model skills and Agent mode without the Needle extra wait for one.\n"
+            "- Drafting, skills marked needs a model, and Agent mode without the Needle package wait for one.\n"
             "- Settings, Logs shows last errors; this is what to send when you report a problem.\n"
             "- A finished task's Logs, in Background tasks, opens them filtered to it.\n"
             "- After an update, if something looks broken, open Settings, Import & export, Clear app cache.\n"
@@ -240,7 +240,7 @@ MID_TOPICS: list[dict] = [
             "freezes",
         ),
         "body": (
-            "If the app feels slow, turn on Performance mode in Settings, Appearance: it switches off the glass, the background art and most animation. It switches off the glass, the background art and most animation.\n"
+            "If the app feels slow, turn on Performance mode in Settings, Appearance: it switches off the glass, the background art and most animation.\n"
             "## The app itself\n- Settings, Appearance also has the glass and Animated background switches on their own.\n"
             "## A slow AI\n- If the AI is slow, the model is the cause, not the app, as it runs on this computer.\n"
             "- A smaller model answers faster. Settings, Models, Test my models times yours.\n"
@@ -298,7 +298,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "A persona changes how Atlas talks, not what it knows: answers stay grounded in your notes whichever one is active.\n"
-            "## Choose or write one\n- Pick one from the persona and length pill in the chat's composer bar.\n"
+            "## Choose or write one\n- Pick one from the persona and length pill in the bar of the chat box.\n"
             "- Edit built-ins or write your own in Settings, Personas (New persona).\n"
             "- {ai_name} in your text becomes Atlas's name.\n"
             "- In a narrow window the pill shows only the persona's mark.\n"
@@ -431,12 +431,14 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, About says which version you have and has the Check for updates button.\n"
-            "## What About shows\n- The grid has build, start time, address and port, and where the data folder is.\n"
+            "## What About shows\n- It shows the build, start time, address and port, and where the data folder is.\n"
             "- Copy details puts them on the clipboard for a bug report.\n"
             "## Installing\n- A found update shows a bar with Update and close; the Windows app installs only when pressed.\n"
             "- Closing the bar hides it for that version, and Show the update bar turns it off.\n"
             "- The first start asks once whether to check for updates, and nothing is checked until you answer.\n"
             "- The Check for updates button checks once, whatever the switch says.\n"
+            "- The app checks the update's signature and version first, and an update is never an older version.\n"
+            "- To go back, press Choose a specific version and pick one marked older; one that cannot open your notebook says so and is not installed.\n"
             "## Which versions\n- Follow the newest changes instead of finished releases is off by default.\n"
             "- Finished releases are numbered, built and tested, a few a month, each saying what changed.\n"
             "- The newest changes are the code day by day: new things sooner, and their mistakes too.\n"
@@ -474,14 +476,14 @@ MID_TOPICS: list[dict] = [
             "## In the list\n- The number on it is what you have not seen.\n"
             "- The app's own jobs stay in Settings, Background tasks unless one fails.\n"
             "- A pop-up with a button (Undo, Open it, Show it) is kept here with the same button.\n"
-            "- An opener still works after a restart. An Undo only while it can still work, then says Undo expired.\n"
+            "- A button that opens something still works after a restart. Undo works only while it can, then says Undo expired.\n"
             "- The circle marks a row read or unread, the cross removes it and the bin at the bottom clears all.\n"
             "- A reminder's row also has Done, which completes it here (a repeating one moves to its next time).\n"
             "## Quieten it\n- Reminders also pop up on their own while a tab or the desktop app is open.\n"
             "- To quiet them, turn on Mute notifications except reminders in Settings, General.\n"
             "- It is under Notifications and briefing, and a due reminder still gets through.\n"
             "- Quiet hours, beside it, hold reminders until a time you pick. Alarms still ring.\n"
-            "- It quiets toasts and the panel for background jobs, agent runs and general activity."
+            "- It quiets pop-ups and the panel for background jobs, agent runs and general activity."
         ),
         "badge": {"label": "Dashboard", "tab": "dashboard"},
     },
@@ -514,7 +516,7 @@ MID_TOPICS: list[dict] = [
             "## What you get\n- You get syntax colours (PHP loads on first open), errors in the Problems panel, hover notes, swatches, guides and closing brackets.\n"
             "- Completions and snippets open as you type (the Code completions topic).\n"
             "- HTML, CSS, SCSS, Sass, Stylus and Less have Emmet: type an exclamation mark or ul>li*3, then Enter or Tab.\n"
-            "- The command palette (Ctrl+K) has Emmet wrap and balance inward or outward.\n"
+            "- The command palette ({keys:palette}) has Emmet wrap and balance inward or outward.\n"
             "## Editing keys\n- Shift+Alt+F formats or trims, Ctrl+/ comments a line, Shift+Alt+A a block, Alt+Z wraps lines.\n"
             "- Ctrl+G goes to a line, F8 and Shift+F8 step through problems, Alt+Enter offers quick fixes.\n"
             "- F12 goes to a definition, Shift+F12 lists uses, F2 renames them (that name only, not another spelled alike). Ctrl+Shift+F finds in every document.\n"
@@ -523,10 +525,10 @@ MID_TOPICS: list[dict] = [
             "- Ctrl+D picks the next match, Alt+click adds a cursor, Ctrl+Space completes.\n"
             "- Ctrl+Shift+[ and ] fold and unfold, Ctrl+Alt+. toggles one, Ctrl+Alt+[ and Ctrl+Alt+] do all.\n"
             "## Run, panel and compare\n- Ctrl+Shift+Enter runs the file in a sandbox.\n"
-            "- The arrow beside Run holds the other ways: selected lines (or the caret's statement), tests, Debug, input lines, the time limit.\n"
+            "- The arrow beside Run holds the other ways: selected lines (or the statement at the cursor), tests, Debug, input lines, the time limit.\n"
             "- Panel tabs: Output, Problems, Tests, Console (Python or JavaScript) and Debug (F5; see Debugging code).\n"
             "- The status line counts the problems; press the count for the list.\n"
-            "- Ctrl+J shows it, Ctrl+Shift+M Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
+            "- Ctrl+J shows the panel, Ctrl+Shift+M Problems, Ctrl+Shift+Y the Console, Ctrl+Shift+D Debug.\n"
             "- Ctrl+Shift+P or F1 runs a command by name, else offers Search notes. Ctrl+\\ splits; Ctrl+K Ctrl+S lists keys.\n"
             "- Minimap maps the file. Compare with a saved version or another document (palette) shows changes inline."
         ),
@@ -551,7 +553,7 @@ MID_TOPICS: list[dict] = [
         "body": (
             "Documents you open stay as tabs above the editor once two are open.\n"
             "## Use tabs\n- Any kind gets a tab: writing, plain text, CSV, diagrams and code. Up to eight, kept in this browser only.\n"
-            "- Click a tab, or use the left and right arrows on one, to switch; the file you leave is saved first and reopens where you were.\n"
+            "- Press a tab, or use the left and right arrows on one, to switch; the file you leave is saved first and reopens where you were.\n"
             "- A new empty page gets its tab at once.\n"
             "## Close a tab\n- The x on a tab closes it, shown on the open tab and when you point at one.\n"
             "- Delete on a focused tab and a middle-click close it too.\n"
@@ -601,7 +603,7 @@ MID_TOPICS: list[dict] = [
         #: cap; written from `docCodeEditing`'s sources (documents-code.js).
         "body": (
             "Completions open as you type in a code document: Enter or Tab takes one, and the grey ghost text is taken with Tab.\n"
-            "## Take a completion\n- Snippets expand short words such as for, if, try, class, main or sout, and Tab walks their stops.\n"
+            "## Take a completion\n- Snippets expand short words such as for, if, try, class, main or sout, and Tab moves between their blanks.\n"
             "## Languages\n- In Python, a standard library module the file imports offers its names after the dot (math., os.path.), each with its signature, and pointing at one shows it.\n"
             "- In JavaScript, a dot after console, Math, JSON or an object the file declares offers its members.\n"
             "- In a p5.js sketch (a file with setup or draw), p5's own names are offered with their arguments."
@@ -634,9 +636,9 @@ MID_TOPICS: list[dict] = [
         "body": (
             "Make a mind map in the Library, under Boards & maps: press New's arrow, then Mind map.\n"
             "## Start a map\n- It opens as Untitled map N with its central topic ready to type. What you type names it.\n"
-            "- A note's ⋮ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
+            "- A note's ⋯ menu, under Atlas, Make a mind map, builds one from that note: its title in the centre, its headings and lists as branches.\n"
             "- In Chat, an answer's Mind map this and the chat menu's Make a mind map of this chat do the same for the answer or the whole conversation.\n"
-            "## Build it\n- Tab adds a child and Enter a sibling. The board's copy and join, Alt+Shift and an arrow, only says so here.\n"
+            "## Build it\n- Tab adds a child and Enter a sibling. Alt+Shift and an arrow, which copies and joins on a board, only says that here.\n"
             "- Drag a topic onto another to move its branch, or onto Drop here to delete at the foot.\n"
             "- Let go between two of its siblings, at the line that shows, and it takes that place.\n"
             "- Right-click a topic for its menu (hold it, on touch, for the ring). Cross-link joins any two topics.\n"

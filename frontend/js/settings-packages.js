@@ -42,12 +42,29 @@
     surfaceFailed(failed, "the packages", renderExtras);
   }
 
+  //: What Run does with each kind of code file, in the server's own lines (`core/runtable.py`), so a package's row
+  //: and this list never disagree. Read once: it changes only with the app.
+  async function packagesRunTypes() {
+    const list = $("run-types-list");
+    if (!list || list.firstChild) return;
+    const body = await apiJson("/documents/file-types", { silent: true }).catch(() => null);
+    if (!body?.run_summary) {
+      //: A heading over nothing reads as "nothing can be run".
+      const failed = document.createElement("li");
+      list.replaceChildren(failed);
+      surfaceFailed(failed, "what Run can do", () => { list.replaceChildren(); packagesRunTypes(); });
+      return;
+    }
+    list.replaceChildren(...body.run_summary.map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+  }
+
   async function renderExtras() {
     const list = $("extras-list");
     if (!list) return;
     //: Skeleton rows until the catalogue answers (INBOX 596): only into an empty list, never over the rows of
     //: a running install. As many as the catalogue had, so what lands pushes nothing down (K21).
     showSkeletons(list, packagesUi.body?.extras.length || 12, "li");
+    packagesRunTypes();
     const body = await apiJson("/extras", { silent: true }).catch(() => null);
     clearSkeletons(list);
     if (!body) return packagesFailed();
@@ -374,7 +391,7 @@
                     : packagesBulk("uninstall", removable, bundle.id),
               },
             ],
-            `More for the ${bundle.label} bundle`, { vertical: true })
+            `More for the ${bundle.label} bundle`)
         );
         head.appendChild(actions);
         li.appendChild(head);
@@ -589,7 +606,7 @@
   //: Reinstall says why rather than running.
   function packagesRowMenu(extra, body) {
     const items = extra.bundled ? packagesBundledItems(extra, body) : packagesInstalledItems(extra, body);
-    return kebabMenu(items, `More for ${extra.label}`, { vertical: true });
+    return kebabMenu(items, `More for ${extra.label}`);
   }
 
   function packagesInstalledItems(extra, body) {
@@ -617,7 +634,7 @@
     return items;
   }
 
-  //: The ⋮ of a row that came with the app (LEDGER 2900): on or off, a newer
+  //: The ⋯ of a row that came with the app (LEDGER 2900): on or off, a newer
   //: version when asked, another one instead, and a copy of the person's own.
   function packagesBundledItems(extra, body) {
     const item = (label, reason, run, more = {}) => ({
@@ -669,7 +686,7 @@
       return;
     }
     const ok = await confirmDialog(
-      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need indexing again.`,
+      `${found.message}\n\nIt is checked before it is used, and the one that came with the app stays. Your notes don't need reading again.`,
       { confirmLabel: "Download" }
     );
     if (ok) await packagesPost(`/extras/${extra.id}/newer`);
@@ -682,10 +699,10 @@
     const ok = await confirmDialog(
       extra.kind === "download"
         ? `Install “${extra.label}”?\n\n${extra.size}, downloaded once from ` +
-            `${extra.source} and checked against its pinned checksum. ` +
+            `${extra.source} and checked to be the genuine file. ` +
             "After that it works offline, with no restart."
         : `Install “${extra.label}”?\n\n${extra.size}. It is downloaded from ` +
-            "PyPI to this machine, and Tessellate needs a restart afterwards " +
+            "PyPI to this computer, and Tessellate needs a restart afterwards " +
             "before the feature works.",
       { confirmLabel: "Install", danger: false }
     );
@@ -696,7 +713,7 @@
   async function packagesReinstallOne(extra) {
     const ok = await confirmDialog(
       `Reinstall ${extra.label}?\n\nUse this if the feature is switched ` +
-        "on but not working, it downloads the package again from " +
+        "on but not working. It downloads the package again from " +
         "scratch rather than trusting what is already there."
     );
     if (!ok) return;
@@ -706,7 +723,7 @@
   async function packagesRemoveOne(extra) {
     const ok = await confirmDialog(
       `Remove ${extra.label}?\n\nThe feature it turns on stops working. ` +
-        "Only the package itself is removed, anything it pulled in is " +
+        "Only the package itself is removed. Anything it pulled in is " +
         "left alone, since something else may be using it."
     );
     if (!ok) return;
@@ -737,7 +754,7 @@
       ? " A package from PyPI needs a restart of Tessellate before its feature works."
       : "";
     const message = {
-      install: `Install ${count}?\n\n${names}\n\nEach is downloaded to this machine, one after another; one that fails does not stop the rest.${restart}`,
+      install: `Install ${count}?\n\n${names}\n\nEach is downloaded to this computer, one after another; one that fails does not stop the rest.${restart}`,
       reinstall: `Reinstall ${count}?\n\n${names}\n\nEach is downloaded again from scratch rather than trusting what is already there, one after another.${restart}`,
       uninstall: `Remove ${count}?\n\n${names}\n\nThe features they turn on stop working. Only the packages themselves are removed; anything they pulled in is left alone, since something else may be using it.`,
     }[action];

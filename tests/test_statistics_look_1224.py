@@ -41,7 +41,7 @@ def test_the_days_grid_is_on_every_period(written, period):
 
 
 def test_the_shares_add_up_to_the_notes_counted(written):
-    shares = next(chart for chart in _section(written, "week")["charts"] if chart.get("share"))
+    shares = next(chart for chart in _section(written, "week", "subjects")["charts"] if chart.get("share"))
     assert sum(row["value"] for row in shares["rows"]) == shares["whole"] == 3
     assert {row["label"] for row in shares["rows"]} == {"Home", "Work"}
 

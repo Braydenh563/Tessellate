@@ -582,7 +582,7 @@ async function renderTimeline() {
   timelineRenders.quiet = false;
   const url = `${timelineQuery()}&limit=${quiet ? Math.min(TIMELINE_PAGE, Math.max(TIMELINE_FIRST, timelineRows.length)) : TIMELINE_FIRST}`;
   const feed = $("timeline-feed");
-  if (!quiet && !feed.closest(".hidden")) showSkeletons(feed, 5);
+  if (!quiet && !feed.closest(".hidden") && timelineViewMode() === "feed") showSkeletons(feed, 5); //: the view is applied with the data: a table is not drawn as feed rows
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
   //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
@@ -812,9 +812,9 @@ function timelineCountLine(shown, loaded, tail) {
   const said = known && /^\d/.test(tail) ? "" : ` · ${tail}`;
   return `${count} item${shown === 1 && !more && !known ? "" : "s"}${range}${said}`;
 }
-//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover.
+//: The one place that writes the count: the figure is the dock's title (`.dock-chip > strong`), the kinds its hover; nothing counted, the page's name.
 timelineCountLine.write = (line, [, count, rest = ""] = line.match(/^(.*?)( · .*)?$/)) =>
-  $("timeline-count").replaceChildren(...(count ? [Object.assign(document.createElement("strong"), { textContent: count })] : []), rest);
+  $("timeline-count").replaceChildren(...[["strong", count || "Timeline"], ["span", rest]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
 timelineCountLine.show = (loaded, tail, rows) => {
   timelineCountLine.write(rows.length ? timelineCountLine(rows.length, loaded, tail) : "");
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
@@ -1007,7 +1007,7 @@ function paintTimeline() {
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
-  $("timeline-jump-today")?.classList.toggle("hidden", nothingLoaded);
+  $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);
   $("timeline-no-match").classList.toggle("hidden", calendar || nothingLoaded || rows.length > 0);
   $("timeline-scroll").classList.toggle("hidden", !calendar && rows.length === 0);

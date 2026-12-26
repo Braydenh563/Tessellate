@@ -291,7 +291,7 @@ function chatEmptySettle(empty) {
 const CHAT_MODE_LINES = {
   chat: ["Ask me anything, and I'll show you the notes behind the answer.", "Ask anything; the answers come from your saved notes."],
   agent: ["Tell me what to do; I ask before I change a note.", "Agent mode acts on your notes and asks before a change."],
-  appTools: ["Agent, app tools only, until a model is connected.", "Agent, app tools only, until a model is connected."],
+  appTools: ["Agent only has the app’s own tools until a model is connected.", "Agent only has the app’s own tools until a model is connected."],
 };
 
 //: The mode the segment shows (`renderChatModeSeg` keeps `data-line-mode`).
@@ -363,7 +363,9 @@ function renderChatEmptyState() {
     if (!said.fact) return;
     if (!said.opens) return fact.append(" ", said.fact);
     const { kind, id } = said.opens;
-    fact.append(smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id)));
+    const open = smallButton(`${thingIcon(kind)} ${said.fact}`, `Open this ${thingKind(kind).one}`, () => openThing(kind, id));
+    open.classList.add("place-link");
+    fact.append(open);
   });
   //: One line about the other assistant (INBOX 224). The empty chat is where
   //: somebody asks the app a question it cannot answer from notes, "how do I

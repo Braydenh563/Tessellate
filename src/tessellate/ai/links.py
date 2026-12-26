@@ -111,7 +111,7 @@ def restore_link_reasons(session, log_id: int) -> int:
         link.reason, link.reason_confidence = item.get("reason"), item.get("confidence")
         restored.append({"id": link.id})
     if restored:
-        manager.log_action(session, "restored", "entry", detail=f"put back {len(restored)} link reason(s)",
+        manager.log_action(session, "restored", "entry", detail=f"put back {len(restored)} link reason{'' if len(restored) == 1 else 's'}",
                            payload={"links": restored})  # what `sync_facts.said_of_links` reads
         session.commit()
     return len(restored)
@@ -210,7 +210,7 @@ def audit_vague_links(
 
     if updated_count:
         row = manager.log_action(
-            session, "audited", "entry", detail=f"audited {updated_count} link reason(s)", payload={"links": rewritten}
+            session, "audited", "entry", detail=f"audited {updated_count} link reason{'' if updated_count == 1 else 's'}", payload={"links": rewritten}
         )
         session.commit()
         if batch is not None and row is not None:

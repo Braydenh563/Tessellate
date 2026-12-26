@@ -841,7 +841,7 @@ def _read_mindmap(session: Session, args: dict) -> dict:
     lines: list[str] = []
     _outline_lines(roots, 0, lines, budget)
     title = manager_text.extract_title(board.content) or _clip(board.content, 40)
-    outline = "\n".join([title, *lines]) if lines else f"{title}\n(empty: no nodes yet)"
+    outline = "\n".join([title, *lines]) if lines else f"{title}\n(empty: no topics yet)"
 
     result = {
         "board_id": board_id,
@@ -1099,5 +1099,5 @@ def _link_map_nodes(session: Session, args: dict) -> dict:
         "from_id": source.id,
         "to_id": target.id,
         "label_text": label,
-        "label": "ph:link Linked two nodes on the map",
+        "label": "ph:link Linked two topics on the map",
     }

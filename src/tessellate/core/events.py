@@ -942,7 +942,7 @@ def _restore_entry(session: Session, entry: Entry, target: dict[str, Any], live:
             "restored",
             "entry",
             entry.id,
-            detail=f"undid {len(live)} change(s) by {', '.join(actors)}"[:200],
+            detail=f"undid {len(live)} change{'' if len(live) == 1 else 's'} by {', '.join(actors)}"[:200],
             payload={**changed(was, state()), "undid": [row.id for row in live]},
         )
     if row is None:

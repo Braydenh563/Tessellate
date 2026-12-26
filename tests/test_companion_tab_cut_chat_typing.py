@@ -37,10 +37,10 @@ needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 def test_every_far_move_element_is_hidden_beside_an_away_companion() -> None:
     classes = set(re.findall(r'companionTravelFx\(buddy, "(nmb-[a-z]+)"', TRAVEL))
     assert {"nmb-bubble", "nmb-cloud", "nmb-gust", "nmb-portal", "nmb-smoke", "nmb-wisp", "nmb-spark", "nmb-spiral", "nmb-eddy"} <= classes
-    rule = re.search(r"#nm-buddy\.nmb-away ~ :is\(([^)]*)\) \{\s*display: none;", SHEET)
-    assert rule, "the sheet hides a move's elements beside an away companion"
-    hidden = {c.strip().lstrip(".") for c in rule.group(1).split(",")}
-    assert classes <= hidden, classes - hidden
+    #: They stand in one holder beside it (L-general-3601), so the holder is what goes, whatever is in it.
+    assert re.search(r"#nm-buddy\.nmb-away ~ \.nmb-fx \{\s*display: none;", SHEET), "the sheet hides a move's elements beside an away companion"
+    made = TRAVEL[TRAVEL.index("function companionTravelFx(") :][:900]
+    assert "const host = nmb.fxHost(buddy);" in made and "host.appendChild(fx);" in made
 
 
 def test_a_tab_switch_that_sends_it_away_cuts_the_move_first() -> None:

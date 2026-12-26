@@ -538,6 +538,9 @@ function cmdPaletteBusy(busy) {
   //: line left over from the run before.
   if (busy) setLabel($("command-palette-status"), "ph:spin Working…");
   if (!busy) cmdPaletteInput.focus();
+  //: The status bar's own button is out while this window answers, open or closed.
+  ActivityKit.answering = busy;
+  ActivityKit.statusItem();
 }
 
 //: **The palette says what it did, the way the Chat tab does.** Reported:
@@ -896,7 +899,7 @@ function agentUnstage(item) {
   if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);
   agentStaged.splice(agentStaged.indexOf(item), 1);
   agentRenderChips();
-  announce(`Removed ${item.file.name}. ${agentStaged.length} file(s) attached.`);
+  announce(`Removed ${item.file.name}. ${nounCount(agentStaged.length, "file")} attached.`);
 }
 
 function agentStageFiles(files) {

@@ -170,7 +170,13 @@
   function docRunMenuRows() {
     const { ext } = docFileType();
     const cells = /^\s*(?:#|\/\/|--)\s*%%/m.test(docCmView ? docStr(docCmView.state.doc) : "");
-    const page = Boolean(docRunSyncAvailability.shown[ext]) || ext === "html";
+    const way = docRunWay(ext);
+    const page = Boolean(way.preview) || ext === "html";
+    //: Tests and Debug are always listed: where a type has none, the row is muted and says why.
+    const offered = (id, label, cannot) => {
+      const muted = cannot && { disabled: true, description: cannot, keys: "", run: () => toast(cannot, "info") };
+      return { ...docRunMenuRow(id, label, "run"), ...muted };
+    };
     const input = { label: "ph:keyboard Input lines", title: `The lines ${docRunReads()} reads`, group: "with" };
     input.run = () => {
       if (!docRun) docPanelToggle("output");
@@ -180,10 +186,10 @@
       //: Shift+Enter with nothing selected is a new line, so that row shows no keys.
       !page && (docCmView?.state.selection.main.empty ? { ...docRunMenuRow("run-selection", "Run this statement", "run"), keys: "" } : docRunMenuRow("run-selection", "Run selected lines", "run")),
       cells && docRunMenuRow("run-cell", "Run this cell", "run"),
-      DOC_RUN_TESTS.has(ext) && docRunMenuRow("run-tests", "Run tests", "run"),
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("debug", "Debug", "run"),
+      offered("run-tests", "Run tests", way.no_tests),
+      offered("debug", "Debug", way.no_debug),
       docRunReads() && input,
-      DOC_DEBUG_KINDS.has(ext) && docRunMenuRow("run-data", "Notebook data", "with"),
+      way.debug && docRunMenuRow("run-data", "Notebook data", "with"),
       !page && docRunMenuRow("run-timeout", `Time limit, ${DOC_RUN_TIMEOUT_MS / 1000} seconds`, "with"),
       docRunMenuRow("panel", `${docRun ? "Hide" : "Show"} the panel`, "panel"),
     ].filter(Boolean);
@@ -287,7 +293,7 @@
       //: A phone's "Edit as" row for a view this file cannot take is not drawn: it did nothing (L-documents-211).
       for (const row of document.querySelectorAll(`[data-click-proxy="#doc-view-menu [data-doc-view=${button.dataset.docView}]"]`)) row.classList.toggle("hidden", button.disabled);
       //: The sentence is the description; the title stays a short name (the comma runs the attribute first).
-      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no rendered form, this is for markdown.`;
+      const why = type.ext === "mmd" ? "A diagram has Picture, List, Split and Source." : `A .${type.ext} file has no formatted view. This is for markdown.`;
       button.title = button.disabled
         ? (button.setAttribute("aria-description", why), "Not for this file")
         : (button.setAttribute("aria-description", button.dataset.docDesc), button.dataset.docTitle || button.title);
@@ -318,7 +324,7 @@
     //: Grid is the csv and tsv document's (documents-csvgrid.js); a grid still showing another file closes.
     for (const grid of document.querySelectorAll("#doc-csv-grid, [data-click-proxy=doc-csv-grid]")) grid.classList.toggle("hidden", type.ext !== "csv");
     if (docViewState.csvGrid?.isOpen() && (type.ext !== "csv" || docViewState.csvGrid.forDoc() !== (currentDoc?.id ?? null))) docViewState.csvGrid.close();
-    $("doc-run-split")?.classList.toggle("hidden", !docRunnable(type));
+    $("doc-run-split")?.classList.toggle("hidden", !type.run);
     docRunMenuMount();
     docProblemsChip.type(type);
     docRunSyncAvailability(type);

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 from tests import _js_scope
-from tests._app_js import with_pieces
+from tessellate.core import runtable
 
 ROOT = Path(__file__).resolve().parents[1]
 KIT = _js_scope.unwrapped((ROOT / "frontend" / "js" / "documents-codekit.js").read_text(encoding="utf-8"))
@@ -64,7 +64,7 @@ def test_a_drag_that_ends_leaves_nothing_behind() -> None:
 def test_the_help_says_a_row_can_be_dragged() -> None:
     # A card is a sentence and four short rows since 2026-12-22 (docs/DESIGN.md, Words); the Guide says the rest.
     topics = help_more_text()
-    assert "drag a row into the text" in topics
+    assert "or drag it into the text" in topics
 
 
 def _speed(values: list[list[float]]) -> list[int]:
@@ -100,9 +100,7 @@ def test_the_no_editor_toast_is_worded_per_document_kind() -> None:
 
 def test_every_snippet_language_has_a_run_path():
     """L351: a snippet set is only offered for languages Run (or its one-line reason) covers."""
-    code = with_pieces("documents-code.js")
-    kinds = re.search(r"const DOC_RUN_KINDS = \{([^}]*)\}", code).group(1)
-    runnable = set(re.findall(r"(\w+):", kinds))
+    runnable = {ext for ext, way in runtable.TABLE.items() if way.page}
     sets = set(re.findall(r"^\s{2,6}(\w+): \[$", KIT, re.M))
     assert sets >= {"py", "js", "html", "css", "sql"}
     assert sets <= runnable, sets - runnable

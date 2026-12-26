@@ -176,7 +176,7 @@ def create(session: Session, title: str, kind: str = "goal", target_date: str = 
     """A goal or list with its items. `items` is `[{text, done}]`. An Undo of a delete passes `delete`'s answer back (the period and
     history, the items' own ids, and `restore`: `{id, done_at, created_at, links}`), so it returns as it was, in its old place."""
     if (session.scalar(select(func.count(Goal.id))) or 0) >= MAX_GOALS:
-        raise Invalid("There are too many goals and lists; delete some first.")
+        raise Invalid("There are too many goals and lists. Delete some first.")
     back = restore or {}
     #: Still in the bin, it is there whole: taken out, never made a second time. Sent with other words than it went in with
     #: (the Undo of one a backup had put back), it gets those: its steps and links are made again under it.

@@ -9,8 +9,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tests._app_js import frontend_text
-
 CSS = Path(__file__).resolve().parents[1] / "frontend" / "css"
 
 
@@ -31,7 +29,3 @@ def test_recently_added_is_not_capped_through_a_row() -> None:
 
 def test_the_clock_look_sheet_stands_above_the_phone_tab_bar() -> None:
     assert "bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));" in _css("dash-hero-lazy.css")
-
-
-def test_today_is_not_offered_over_an_empty_timeline() -> None:
-    assert '$("timeline-jump-today")?.classList.toggle("hidden", nothingLoaded);' in frontend_text("timeline.js")

@@ -87,7 +87,7 @@ async function expandNoteIntoDocument(entry) {
       offerCreateUndo(doc);
       switchTab("documents");
       await loadDocuments(doc.id);
-      toast(`Started a draft from ${nounCount(entry.length, "note")}, the notes themselves are untouched.`);
+      toast(`Started a draft from ${nounCount(entry.length, "note")}. The notes themselves are untouched.`);
     } catch (error) {
       toast(error.message, true);
     }
@@ -111,7 +111,7 @@ async function expandNoteIntoDocument(entry) {
     offerCreateUndo(doc);
     switchTab("documents");
     await loadDocuments(doc.id);
-    toast(voiceLine("done", "Started a document from this note, the note itself is untouched"));
+    toast(voiceLine("done", "Started a document from this note. The note itself is untouched"));
   } catch (error) {
     toast(error.message, true);
   }

@@ -47,7 +47,7 @@ function setTraceEnd(which, noteId) {
   setTracePanelOpen(true);
   const node = (graphNodesRef || []).find((n) => String(n.id) === String(noteId));
   if (!node) {
-    showTraceMessage("That note isn't on the map right now, clear filters and try again.");
+    showTraceMessage("That note isn't on the map right now. Clear the filters and try again.");
     return;
   }
   if (which === "from") traceFromNode = node;
@@ -124,7 +124,7 @@ async function runTrace() {
   const from = traceFromNode.id;
   const to = traceToNode.id;
   if (from === to) {
-    showTraceMessage("Those are the same note, pick two different ones.");
+    showTraceMessage("Those are the same note. Pick two different ones.");
     return;
   }
   showTraceMessage("Tracing…");
@@ -132,7 +132,7 @@ async function runTrace() {
     `/graph/path?source=${encodeURIComponent(from)}&target=${encodeURIComponent(to)}${graphPathLayerQuery()}`
   ).catch(() => null);
   if (!result) {
-    showTraceMessage("Couldn't trace that: the server didn't answer.");
+    showTraceMessage("Couldn't trace that: Tessellate didn't answer. Try again.");
     return;
   }
   if (!result.found) {
@@ -665,7 +665,7 @@ async function linkByDrop(from, to) {
     renderGraph
   );
   toastAction(
-    `Linked "${from.preview}" to "${to.preview}".`,
+    `Linked “${from.preview}” to “${to.preview}”.`,
     "Undo",
     async () => {
       settleUndoFromToast(action);

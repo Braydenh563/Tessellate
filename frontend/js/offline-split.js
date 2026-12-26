@@ -28,15 +28,15 @@
     link.replaceWith(split);
     split.append(link, slot);
     const menu = kebabMenu([{
-      label: "ph:eye-slash Hide these popups",
+      label: "ph:eye-slash Hide these notices",
       title: "Stop showing these notices", description: "Stop showing the No model connected notices. Settings, Models turns them back on.",
       run: () => hideAiOfflineNotices(),
-    }], "More: hide these popups");
+    }], "More: hide these notices");
     const caret = menu.querySelector(":scope > button");
     caret.classList.remove("icon-only");
     caret.classList.add("ghost", "split-button-caret");
     setLabel(caret, "ph:caret-down");
-    caret.title = "Hide these popups";
+    caret.title = "Hide these notices";
     slot.append(menu);
   }
 

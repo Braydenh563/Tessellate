@@ -160,9 +160,11 @@ def test_the_constellation_has_a_light_well_and_fades_between_themes():
     js = SOURCE
     # HSL lightness 250 clamps to white, the card's own colour: no well.
     assert "250 - (y / height) * 10" not in js
-    # One gradient from lightness 97 down to 92, painted once into the ground (dash-art-sky.js).
+    # The well went with the ground (L-ui-modernisation-6400: navy in the dark): the sky stands on the card's own surface,
+    # and the clouds are its light. Nothing fills the picture behind them.
     sky = (JS / "dash-art-sky.js").read_text(encoding="utf-8")
-    assert "${dark ? 9 : 97}%" in sky and "${dark ? 18 : 92}%" in sky
+    ground = sky[sky.index("function artGround("):].split("\n  }\n", 1)[0]
+    assert "createLinearGradient" not in ground and "washHue" not in sky + js
     body = js[js.index("function refreshArtForTheme("):].split("\nfunction ", 2)[0]
     assert 'className = "art-veil"' in body
     # No veil, so an instant change, with reduced motion or animations off.
