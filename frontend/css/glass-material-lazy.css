@@ -61,9 +61,10 @@
 }
 
 /* Accent words on a lit pane, or on an accent wash over one, read 3.9 to 4.1:1 in the dark: they lean to the ink, still in the accent. */
-:root:not([data-glass="off"]):not([data-contrast="on"]) :where(#chat-new):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name),
-:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.place-link):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name),
-:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.timeline-day.is-today .timeline-day-name):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name) {
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(#chat-new):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name, .dash-wordmark),
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.place-link):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name, .dash-wordmark),
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.timeline-day.is-today .timeline-day-name):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name, .dash-wordmark),
+:root:not([data-glass="off"]):not([data-contrast="on"]) :where(.dash-wordmark):is(#chat-new, .place-link, .timeline-day.is-today .timeline-day-name, .dash-wordmark) {
   color: color-mix(in srgb, var(--accent-text) 50%, var(--ink));
 }
 
