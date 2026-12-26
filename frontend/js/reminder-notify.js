@@ -332,6 +332,15 @@
     const brief = await reminderBrief(reminder.id, 10 * BRIEF_WAIT_MS); // asked for, so it waits for a busy server
     return brief ? reminderBriefSheet(reminder, brief) : toast("Nothing to show: those notes may have been deleted.");
   };
+  //: Read up before it is due, not only from the toast when it is: "2 notes about Tom Bright" opens the same sheet.
+  //: Built here, not in the list's own file, which every launch loads.
+  announceReminders.chip = (facts, reminder) => {
+    const { names, notes } = reminder.brief;
+    const who = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" and ");
+    const known = chip(`ph:notebook ${nounCount(notes, "note")} about ${who}`, "link", () => announceReminders.brief(reminder));
+    known.title = `Read what your notes say about ${names.join(", ")}`;
+    facts.appendChild(known);
+  };
   offerStartWith.change = changeStartWith;
   Object.assign(window, { announceReminders, offerStartWith });
 })();

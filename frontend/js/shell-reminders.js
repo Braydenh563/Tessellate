@@ -1014,7 +1014,8 @@ async function loadReminders() {
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
-  const reminders = [...(reminderFilter === "done" ? [] : loadReminders.briefed(openRows, briefs)), ...(wantDone ? donePage.rows : [])];
+  //: Copies, as the open list is kept between loads; the brief is part of each row's signature.
+  const reminders = [...(reminderFilter === "done" ? [] : openRows.map((r) => ({ ...r, brief: briefs?.[r.id] }))), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
@@ -1038,9 +1039,6 @@ async function loadReminders() {
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
 }
-//: Each open row with what the notes hold on whoever it names, so that is part of its signature; copies, as the
-//: open list is kept between loads.
-loadReminders.briefed = (rows, briefs) => rows.map((r) => (briefs?.[r.id] ? { ...r, brief: briefs[r.id] } : r));
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
 //: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
@@ -1162,7 +1160,6 @@ loadReminders.tick = (reminder, checkbox) => lazyScript("/js/reminder-edit.js").
 
 //: The reminders whose time was assumed (quickadd.js `qaAssume`), by the time they were given: a time changed since is the person's own.
 loadReminders.assumed = (reminder) => JSON.parse(prefs.get("assumedTimes") || "{}")[reminder.id] === reminder.due_at;
-loadReminders.assumed.mark = (made, slots) => slots?.assumed && made?.id && prefs.set("assumedTimes", JSON.stringify({ ...JSON.parse(prefs.get("assumedTimes") || "{}"), [made.id]: made.due_at }));
 
 function reminderItem(reminder, label) {
   const li = document.createElement("li");
@@ -1329,15 +1326,7 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
   }
-  //: Read up before it is due, not only from the toast when it is: "2 notes about Tom Bright" opens the same sheet.
-  if (!reminder.done && reminder.brief) {
-    const { names, notes } = reminder.brief;
-    const who = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" and ");
-    const read = () => lazyScript("/js/reminder-notify.js").then((ok) => (ok ? announceReminders.brief(reminder) : lazyLoadFailed("The notes")));
-    const known = chip(`ph:notebook ${nounCount(notes, "note")} about ${who}`, "link", read);
-    known.title = `Read what your notes say about ${names.join(", ")}`;
-    facts.appendChild(known);
-  }
+  if (!reminder.done && reminder.brief) lazyScript("/js/reminder-notify.js").then((ok) => ok && announceReminders.chip(facts, reminder));
   if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
   return facts;
 };
