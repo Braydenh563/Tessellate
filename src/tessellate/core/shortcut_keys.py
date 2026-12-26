@@ -114,7 +114,7 @@ def brackets(action: str) -> str:
 
 
 #: A chord the text typed, for a key no one can change (`prefs.chordsIn` in the page).
-_TYPED = re.compile(r"\b(?:(?:Ctrl|Alt|Shift)\+)+(?:Arrow\w+|Enter|[^\s+),;])|\bCtrl\b")
+_TYPED = re.compile(r"\b(?:(?:Ctrl|Alt|Shift)\+)+(?:\w+|[^\s\w)])|\bCtrl\b")
 
 
 def _as_mac(text: str) -> str:

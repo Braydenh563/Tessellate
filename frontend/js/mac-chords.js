@@ -5,25 +5,29 @@
 //: core/shortcut_keys.py does the same to the help text.
 (() => {
   prefs.chordsIn = (text) =>
-    text.replace(/Ctrl\/Cmd|Cmd\/Ctrl/g, "Ctrl").replace(/\b(?:(?:Ctrl|Alt|Shift)\+)+(?:Arrow\w+|Enter|[^\s+),;])|\bCtrl\b/g, chordLabel);
+    text.replace(/Ctrl\/Cmd|Cmd\/Ctrl/g, "Ctrl").replace(/\b(?:(?:Ctrl|Alt|Shift)\+)+(?:\w+|[^\s\w)])|\bCtrl\b/g, chordLabel);
   if (!globalThis.document) return;
-  const theirs = "[contenteditable], .cm-editor, textarea, .note-body, .chat-bubble, .wb-item";
+  const theirs = "[contenteditable], .cm-editor, textarea, .entry-content, .msg-body, .rendered, .wb-card-content, .wb-object";
   const words = "kbd, .toast, [role=menu], [role=status], .hint, .field-hint, .shortcut-list";
-  const names = ["title", "aria-label", "placeholder"];
+  const names = ["title", "aria-label", "aria-description", "placeholder"];
   const typed = /Ctrl|Alt\+|Shift\+/;
   const attribute = (el, name) => {
     const was = el.getAttribute(name);
-    if (was && typed.test(was) && !el.closest(theirs)) el.setAttribute(name, prefs.chordsIn(was));
+    if (!was || !typed.test(was) || el.closest(theirs)) return;
+    //: Only a real change is written: an identical write wakes the observer again, for ever.
+    const now = prefs.chordsIn(was);
+    if (now !== was) el.setAttribute(name, now);
   };
   const text = (node) => {
     const el = node.parentElement;
     if (!el || !typed.test(node.data) || el.closest(theirs) || !el.closest(words)) return;
-    node.data = prefs.chordsIn(node.data);
+    const now = prefs.chordsIn(node.data);
+    if (now !== node.data) node.data = now;
   };
   const tree = (node) => {
     if (node.nodeType === Node.TEXT_NODE) return text(node);
     if (node.nodeType !== Node.ELEMENT_NODE) return;
-    for (const el of [node, ...node.querySelectorAll("[title], [aria-label], [placeholder]")]) names.forEach((name) => attribute(el, name));
+    for (const el of [node, ...node.querySelectorAll("[title], [aria-label], [aria-description], [placeholder]")]) names.forEach((name) => attribute(el, name));
     const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
     while (walk.nextNode()) text(walk.currentNode);
   };

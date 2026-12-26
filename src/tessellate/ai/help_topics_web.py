@@ -113,7 +113,7 @@ LLAMA_ENGINE: dict = {
     "body": (
         "{keys:palette}, Local engine llama-server: paste the release's address and SHA-256, then Download.\n"
         "- llama.cpp's server is fetched once from that address, and kept only if it checks out.\n"
-        "- Nothing downloads without that file, and the Offline lock refuses it.\n"
+        "- Nothing downloads without an address and SHA-256, and the Offline lock refuses it.\n"
         "- Start runs it on this computer only, on a .gguf model file you name; Stop and Remove undo those steps, and the program stops when the app closes."
     ),
 }

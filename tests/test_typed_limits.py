@@ -91,3 +91,20 @@ def test_atlas_without_a_model_says_neither_please_nor_plain_rule():
         if said.search(line) and not line.lstrip().startswith(("#", '"""'))
     ]
     assert not found, "\n".join(found[:20])
+
+
+#: Formats rather than limits: what a key or a hash is made of.
+FORMATS = ("The SHA-256 is 64 characters", "A recovery key is 32 letters", "not a Hugging Face token")
+
+
+def test_no_refusal_types_its_limit():
+    """Source text: the message a person is shown when the server refuses."""
+    found = []
+    for path in sorted((ROOT / "src/tessellate").rglob("*.py")):
+        for call in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not (isinstance(call, ast.Call) and getattr(call.func, "id", getattr(call.func, "attr", "")) in ("HTTPException", "ToolError", "EngineError", "ValueError")):
+                continue
+            for node in ast.walk(call):
+                if isinstance(node, ast.Constant) and isinstance(node.value, str) and TYPED.search(node.value) and not any(f in node.value for f in FORMATS):
+                    found.append(f"{path.name}:{node.lineno}: {node.value[:80]}")
+    assert not found, "\n".join(found)

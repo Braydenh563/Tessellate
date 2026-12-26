@@ -261,12 +261,14 @@
 
         const ops = { download: ["POST", "/download", "remove"], start: ["POST", "/start", "stop"], stop: ["POST", "/stop", "start"], remove: ["DELETE", "", "download"] };
         let lastModel = "";
+        let pin = {};
 
         async function engine(op, quiet = false) {
           const [method, tail, inverse] = ops[op];
           const body = op === "start" ? { model_path: op === "start" && !quiet ? path.value.trim() : lastModel } : null;
           try {
-            if (op === "download" && !quiet) await apiJson("/models/llama-server/release", { method: "PUT", body: JSON.stringify({ url: url.value, sha256: sha.value }) });
+            //: The pinned release as it stands is not written back: that would replace a hand-kept entry with guesses.
+            if (op === "download" && !quiet && (url.value !== pin.url || sha.value !== pin.sha)) await apiJson("/models/llama-server/release", { method: "PUT", body: JSON.stringify({ url: url.value, sha256: sha.value }) });
             await apiJson(`/models/llama-server${tail}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
             if (op === "start") lastModel = body.model_path;
             if (!quiet) pushUndo(`${op} llama-server`, () => engine(inverse, true), () => engine(op, true));
@@ -286,6 +288,7 @@
                 : s.pinned ? `Ready to download (${s.platform}).`
                   : `To download it, paste the address and SHA-256 of the ${s.platform} file from llama.cpp's releases.`;
           url.hidden = sha.hidden = s.downloaded || s.offline_lock;
+          if (s.pinned) pin = { url: s.url, sha: s.sha256 };
           if (s.pinned && !url.value && !sha.value) [url.value, sha.value] = [s.url, s.sha256];
           const buttons = [];
           if (!s.downloaded && !s.offline_lock) buttons.push(smallButton("Download", "Fetch the program at that address, and check it arrived unchanged", () => engine("download"), false));

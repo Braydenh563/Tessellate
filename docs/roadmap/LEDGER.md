@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 40 | 0 | 0 | 10 | 40 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 100 | 1 | 0 | 18 | 101 |
-| all | 0 | 248 | 4 | 1 | 67 | 252 |
+| general | 0 | 101 | 1 | 0 | 18 | 102 |
+| all | 0 | 249 | 4 | 1 | 67 | 253 |
 
 ## Dispatch
 
@@ -214,6 +214,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-7351** `general` open, S: Northern lights screensaver: leaning curtains, and no frame until both lost drawing contexts are back. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-screensavertwo-1222 0d96c7c02 not here though L-general-4650 is closed; screensaver.js:273 waits for one context only
 - [ ] **L-general-7352** `general` open, S: "Remind me" on a note writes its words, not its Markdown ("# Sourdough logLoaf 6"). From lost branch check 2026-12-26 (hub 15). Evidence: audit b1; entry-card.js:160 slices the raw text, graph-popup-more.js:546 the same
 - [ ] **L-general-7353** `general` open, M: The 1222 audits' findings are each matched to a row, a fix or a reason by reading, not by word overlap. From lost branch check 2026-12-26 (hub 15). Evidence: 548 findings on nine claude/audit-*-1222 branches; about 60 read by hand, two were lost ("Remind me" and "the Console cannot see the open file before a run", an idea)
+- [ ] **L-general-8650** `general` open, S: Two Guide counts still typed by hand, and two Mac chord rewriters to fold into one. From w-words2-1226. Evidence: help_topics_more.py 'up to 50', help_topics_more_mid.py 'up to 32'; settings-wiring.js localizeStaticChords beside mac-chords.js
 
 ## Owner calls
 

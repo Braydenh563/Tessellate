@@ -25,6 +25,9 @@ CASES = {
     "Ctrl/Cmd+Enter saves": "⌘Return saves",
     "Zoom: Ctrl+0.": "Zoom: ⌘0.",
     "Control the list": "Control the list",
+    "Ctrl+Shift+; adds the time": "⇧⌘; adds the time",
+    "Ctrl+; dates, Ctrl+, sets": "⌘; dates, ⌘, sets",
+    "AutoCtrl notes": "AutoCtrl notes",
 }
 
 
@@ -55,3 +58,9 @@ def test_a_persons_own_writing_is_never_rewritten():
     watch = (JS / "mac-chords.js").read_text(encoding="utf-8")
     for keeps in ("[contenteditable]", ".cm-editor", "textarea"):
         assert keeps in watch
+
+
+def test_an_unchanged_string_is_never_written_back():
+    """A write that changes nothing wakes the observer again: the tab froze on a notice saying "AutoCtrl"."""
+    watch = (JS / "mac-chords.js").read_text(encoding="utf-8")
+    assert "if (now !== was) el.setAttribute" in watch and "if (now !== node.data) node.data = now" in watch
