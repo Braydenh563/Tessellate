@@ -668,6 +668,15 @@
     return (String(mime || "").split(";")[0].split("/")[1] || "audio").replace(/^x-/, "");
   }
 
+  //: **The type is named before the start** (L-world-class-991): Firefox leaves
+  //: `mimeType` empty until then and writes Ogg, so the object was made as webm
+  //: and every slice was refused: the whole recording was lost.
+  const MEETING_TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
+  function meetingNewRecorder(stream) {
+    const mimeType = MEETING_TYPES.find((type) => MediaRecorder.isTypeSupported?.(type));
+    return new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+  }
+
   async function meetingTakeBegin(recorder) {
     Object.assign(meetingTake, { id: null, queue: [], sending: null, failed: null, tries: 0, peaks: [], markers: [], ms: 0, bytes: 0, lostMs: 0 });
     const made = await apiJson("/recordings", {
@@ -1079,7 +1088,7 @@
       meetingSay("Microphone access was blocked, allow it in your browser.", true);
       return;
     }
-    const recorder = new MediaRecorder(meetingStream);
+    const recorder = meetingNewRecorder(meetingStream);
     try {
       await meetingTakeBegin(recorder);
     } catch (error) {
