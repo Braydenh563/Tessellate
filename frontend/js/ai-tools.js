@@ -823,7 +823,7 @@ LOOK.fetch = async (id) => {
   let css = "";
   if (id === "own") {
     await ensureModule("ownPalette");
-    css = ownPaletteCss(appearancePref("palette-own"));
+    css = LOOK.own.css(appearancePref("palette-own"));
   } else {
     LOOK.fetch.sheet ||= fetch(LAZY_MODULES.paletteSheet[0]).then((r) => (r.ok ? r.text() : ""));
     css = await LOOK.fetch.sheet;

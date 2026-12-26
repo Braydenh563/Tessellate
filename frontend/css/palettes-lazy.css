@@ -13,7 +13,8 @@
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #f8fafb;
-  --glass-shadow: 0 1px 2px rgba(23, 34, 43, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(23, 34, 43, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --glass-shadow: 0 1px 2px rgba(23, 34, 43, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(23, 34, 43, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #17222b;
   --muted: #4b5a66;
   --accent: #35627c;
@@ -48,7 +49,8 @@
   --input-bg: #fefff9;
   --glass-border: var(--border);
   --modal-bg: #f9faf5;
-  --glass-shadow: 0 1px 2px rgba(32, 36, 26, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(32, 36, 26, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --glass-shadow: 0 1px 2px rgba(32, 36, 26, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(32, 36, 26, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #20241a;
   --muted: #525845;
   --accent: #55691c;
@@ -83,7 +85,8 @@
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #f9fbf9;
-  --glass-shadow: 0 1px 2px rgba(22, 36, 28, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(22, 36, 28, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --glass-shadow: 0 1px 2px rgba(22, 36, 28, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(22, 36, 28, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #16241c;
   --muted: #485a4f;
   --accent: #a9412b;
@@ -118,7 +121,8 @@
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #fafafd;
-  --glass-shadow: 0 1px 2px rgba(30, 33, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(30, 33, 48, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --glass-shadow: 0 1px 2px rgba(30, 33, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(30, 33, 48, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #1e2130;
   --muted: #50556b;
   --accent: #a0416a;
@@ -153,7 +157,8 @@
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #fbf9f7;
-  --glass-shadow: 0 1px 2px rgba(42, 34, 29, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))), 0 2px 8px rgba(42, 34, 29, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
+  --glass-shadow: 0 1px 2px rgba(42, 34, 29, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 2px 8px rgba(42, 34, 29, calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t)));
   --ink: #2a221d;
   --muted: #62564e;
   --accent: #14695a;

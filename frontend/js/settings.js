@@ -1516,7 +1516,7 @@ const PALETTES = [
     name: "Classic",
     note: "The original look: indigo glass over a soft gradient.",
     light: { page: "linear-gradient(135deg,#e9edfb,#f6f2ec 45%,#e6f1f2)", card: "rgba(255,255,255,0.75)", accent: "#4664f0", border: "rgba(31,36,48,0.12)" },
-    dark: { page: "linear-gradient(135deg,#0e1017,#171a26 45%,#0f1720)", card: "rgba(29,33,46,0.85)", accent: "#8b9df8", border: "rgba(255,255,255,0.14)" },
+    dark: { page: "linear-gradient(135deg,#0e1017,#171a26 45%,#0f1720)", card: "rgba(40,45,60,0.85)", accent: "#8b9df8", border: "rgba(255,255,255,0.14)" },
   },
   {
     id: "paper",
@@ -1544,7 +1544,7 @@ const PALETTES = [
     name: "Sage",
     note: "Quiet greens. The calmest of the set.",
     light: { page: "linear-gradient(135deg,#eaf1e9,#f2f5ee 45%,#e4eeea)", card: "rgba(253,255,252,0.85)", accent: "#2f7d54", border: "rgba(30,43,35,0.14)" },
-    dark: { page: "linear-gradient(135deg,#0d1512,#121d17 45%,#0e1a16)", card: "rgba(25,38,31,0.85)", accent: "#5fd39a", border: "rgba(210,240,224,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0d1512,#121d17 45%,#0e1a16)", card: "rgba(25,38,31,0.85)", accent: "#6edaa6", border: "rgba(210,240,224,0.15)" },
   },
   {
     id: "ocean",
@@ -1557,8 +1557,8 @@ const PALETTES = [
     id: "lagoon",
     name: "Lagoon",
     note: "Indigo ground with a teal accent, both colours, not blended.",
-    light: { page: "linear-gradient(135deg,#eef1fa,#eaf4f6 45%,#e6edf8)", card: "rgba(253,254,255,0.85)", accent: "#0b6b7d", border: "rgba(26,34,62,0.15)" },
-    dark: { page: "linear-gradient(135deg,#10142a,#141b38 45%,#0e1626)", card: "rgba(28,35,62,0.85)", accent: "#5fd8d0", border: "rgba(200,218,255,0.16)" },
+    light: { page: "linear-gradient(135deg,#e6f4f4,#e9f6f7 45%,#dfeff3)", card: "rgba(253,254,255,0.85)", accent: "#0a7f8c", border: "rgba(16,46,56,0.15)" },
+    dark: { page: "linear-gradient(135deg,#0d1226,#131c3a 45%,#0b1a22)", card: "rgba(26,34,60,0.85)", accent: "#55dcd2", border: "rgba(186,216,236,0.16)" },
   },
   {
     id: "ember",

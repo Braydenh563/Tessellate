@@ -1,5 +1,6 @@
-// own-palette.js: your own palette from one colour, and the colours of a picture. Pure: no DOM, so node runs it
-// (tests/test_own_palette_8501.py). Lazy: fetched to build or preview a palette, never at boot.
+// own-palette.js: your own palette from one colour, the colours of a picture, and their row in Settings. The maker
+// and the picture reader are pure, so node runs them
+// (tests/test_own_palette_8501.py). Lazy: fetched with Settings or to wear your own palette, never at boot.
 //
 // The ground takes its hue from the relationship named, at a chroma low enough to read on; the accent is the
 // colour itself moved to a readable lightness for each mode; ink, muted and accent are moved by lightness until
@@ -75,8 +76,10 @@
     //: A grey seed tints nothing; a vivid one tints a little.
     const tint = C < 0.02 ? 0 : Math.min(0.016, C * 0.14);
     const grounds = dark
-      ? { page: lch(0.19, tint, ground), card: lch(0.235, tint * 1.1, ground), inner: lch(0.275, tint * 1.1, ground), input: lch(0.205, tint, ground), modal: lch(0.25, tint * 1.1, ground) }
-      : { page: lch(0.93, tint, ground), card: lch(0.985, tint * 0.35, ground), inner: lch(0.955, tint * 0.7, ground), input: lch(0.997, tint * 0.15, ground), modal: lch(0.985, tint * 0.35, ground) };
+      ? { page: lch(0.19, tint, ground), card: lch(0.235, tint * 1.1, ground),
+        inner: lch(0.275, tint * 1.1, ground), input: lch(0.205, tint, ground), modal: lch(0.25, tint * 1.1, ground) }
+      : { page: lch(0.93, tint, ground), card: lch(0.985, tint * 0.35, ground),
+        inner: lch(0.955, tint * 0.7, ground), input: lch(0.997, tint * 0.15, ground), modal: lch(0.985, tint * 0.35, ground) };
     const soft = dark ? 0.16 : 0.11;
     const chipAlpha = dark ? 0.07 : 0.055;
     const accentAt = (l) => lch(l, Math.min(C, dark ? 0.13 : 0.16), h);
@@ -102,7 +105,8 @@
     const muted = solve(dark ? 0.74 : 0.5, dark ? 1 : 0, (l) => lch(l, tint * 1.8, ground), reads(4.7));
     const shade = dark
       ? "0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)))"
-      : `0 1px 2px ${alpha(ink, "calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))")}, 0 2px 8px ${alpha(ink, "calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t))")}`;
+      : `0 1px 2px ${alpha(ink, "calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))")}, `
+        + `0 2px 8px ${alpha(ink, "calc(0.04 * var(--shadow-low) + 0.46 * var(--shadow-t))")}`;
     return {
       "--page": grounds.page, "--blob-a": "transparent", "--blob-b": "transparent",
       "--card": grounds.card, "--inner": grounds.inner, "--input-bg": grounds.input, "--modal-bg": grounds.modal,
@@ -129,7 +133,8 @@
   }
 
   //: A colour in words, for a swatch a screen reader can name.
-  const HUES = [[15, "rose"], [45, "red"], [75, "orange"], [110, "yellow"], [135, "olive"], [165, "green"], [200, "teal"], [235, "cyan"], [270, "blue"], [305, "violet"], [345, "plum"], [361, "rose"]];
+  const HUES = [[15, "rose"], [45, "red"], [75, "orange"], [110, "yellow"], [135, "olive"], [165, "green"], [200, "teal"], [235, "cyan"],
+     [270, "blue"], [305, "violet"], [345, "plum"], [361, "rose"]];
   function colourName(hex) {
     const [L, C, h] = lchOf(hex);
     const tone = L < 0.38 ? "dark " : L > 0.78 ? "pale " : "";
@@ -182,5 +187,140 @@
     return { grey, colours: chosen.map((x) => ({ hex: toHex(fromOklab(...x.c)), share: x.share, name: colourName(toHex(fromOklab(...x.c))) })) };
   }
 
-  Object.assign(window, { ownPalette, ownPaletteCss, pictureColours });
+  //: The row under Settings, Appearance, Colour. Everything below touches the page; node never calls it.
+  const spec = () => `${$("harmony-base").value.toLowerCase()}/${$("harmony-kind").value}`;
+  const swatchesOf = (side) => ({ "--sw-card": side["--card"], "--sw-accent": side["--accent"], "--sw-border": side["--border"] });
+
+  function paint(preview, side) {
+    preview.style.background = side["--page"];
+    for (const [name, value] of Object.entries(swatchesOf(side))) preview.style.setProperty(name, value);
+  }
+
+  function card(tag, name) {
+    const box = document.createElement(tag);
+    box.className = "theme-card";
+    const preview = document.createElement("span");
+    preview.className = "theme-preview";
+    const label = document.createElement("span");
+    label.className = "theme-name";
+    label.textContent = name;
+    box.append(preview, label);
+    return box;
+  }
+
+  //: Both modes, while choosing, before Apply.
+  function preview() {
+    const box = $("own-preview");
+    if (!box.childElementCount) box.append(card("div", "Light"), card("div", "Dark"));
+    const made = ownPalette(...spec().split("/"));
+    [made.light, made.dark].forEach((side, i) => paint(box.children[i].firstChild, side));
+    box.classList.remove("hidden");
+  }
+
+  function wear() {
+    const chosen = spec();
+    settingsLook.lookFile.changeWithUndo("Made your own palette", "Your own palette is on.", () => {
+      //: As choosing a palette does: an accent or page set earlier would sit on top of it.
+      for (const key of ["page-bg", "page-bg-dark"]) prefs.remove(key);
+      applyPageBackground(null);
+      prefs.set("palette-own", chosen);
+      LOOK.choose("own");
+    });
+    $("harmony-note").textContent = `Kept as Yours, from ${colourName($("harmony-base").value)}.`;
+  }
+
+  //: The "Yours" card of the palette grid, after the shipped ones.
+  function gridCard(grid) {
+    const kept = appearancePref("palette-own");
+    let own = grid.querySelector("[data-own]");
+    if (!SPEC.test(kept)) return own?.remove();
+    if (!own) {
+      own = card("button", "Yours");
+      own.type = "button";
+      own.dataset.own = "";
+      own.title = "Your own palette";
+      own.addEventListener("click", () => {
+        LOOK.choose("own");
+        toast("Palette: Yours.");
+      });
+      grid.appendChild(own);
+    }
+    own.setAttribute("aria-pressed", String(activePalette() === "own"));
+    paint(own.firstChild, ownPalette(...kept.split("/"))[resolvedTheme() === "dark" ? "dark" : "light"]);
+  }
+
+  async function readPicture(file) {
+    const note = $("harmony-note");
+    const list = $("own-swatches");
+    list.replaceChildren();
+    let found;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 128 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ink = canvas.getContext("2d", { willReadFrequently: true });
+      ink.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      found = pictureColours(ink.getImageData(0, 0, canvas.width, canvas.height).data);
+    } catch {
+      note.textContent = "That file isn't a picture I can read. Try a PNG or a JPEG.";
+      return;
+    }
+    if (!found.colours.length) {
+      note.textContent = "That picture is see-through all over, so there is no colour to take.";
+      return;
+    }
+    const choose = (hex, button) => {
+      $("harmony-base").value = hex;
+      for (const other of list.children) other.setAttribute("aria-pressed", String(other === button));
+      preview();
+    };
+    for (const { hex, name, share } of found.colours) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ghost small";
+      const dot = document.createElement("span");
+      dot.className = "saved-look-dot";
+      dot.style.background = hex;
+      button.append(dot, ` ${name}`);
+      button.title = `${hex}, ${Math.max(1, Math.round(share * 100))}% of the picture`;
+      button.addEventListener("click", () => choose(hex, button));
+      list.appendChild(button);
+    }
+    choose(found.colours[0].hex, list.firstChild);
+    note.textContent = found.grey
+      ? "That picture is mostly grey, so here is its grey."
+      : "Colours from your picture, read on this computer. Choose one, then Apply.";
+  }
+
+  const imageIn = (items) => [...(items || [])].find((f) => f && f.type.startsWith("image/"));
+
+  function wire() {
+    const row = $("own-row");
+    if (row.dataset.wired) return;
+    row.dataset.wired = "1";
+    $("harmony-base").addEventListener("input", preview);
+    $("harmony-kind").addEventListener("change", preview);
+    $("harmony-apply").addEventListener("click", wear);
+    $("own-picture").addEventListener("click", () => $("own-picture-file").click());
+    $("own-picture-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) readPicture(file);
+    });
+    //: A picture dropped or pasted here is for its colours, not for the Library.
+    const take = (event, file) => {
+      if (!file) return;
+      event.preventDefault();
+      event.stopPropagation();
+      readPicture(file);
+    };
+    row.addEventListener("dragover", (e) => e.preventDefault());
+    row.addEventListener("drop", (e) => take(e, imageIn(e.dataTransfer?.files)));
+    row.addEventListener("paste", (e) => take(e, imageIn(e.clipboardData?.files)));
+  }
+
+  LOOK.own = { palette: ownPalette, css: ownPaletteCss, picture: pictureColours, wire, card: gridCard };
 })();

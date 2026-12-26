@@ -141,7 +141,7 @@ const LOOK = {
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = pref("palette", "default");
   if (palette && palette !== "default") _r.dataset.palette = palette;
-  LOOK.wear(palette, localStorage.getItem("lookCss"));
+  LOOK.wear(palette, pref("lookCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
   //: The opening's hue (settings.js `applyEffectiveAccent`): a picked accent has no rule of its own to paint from yet.

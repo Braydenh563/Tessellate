@@ -1,38 +1,8 @@
-// settings-looks.js: saved looks: the harmony scheme, look files (export, import, surprise) and your own saved themes.
+// settings-looks.js: saved looks: look files (export, import, surprise) and your own saved themes.
 // Split out of settings.js (L-world-class-914): wrapped, loaded in the `settingsControls` bundle (lazy-entries.js) before settings-controls-appearance.js, so it is here before the Settings window can be drawn.
 // Shared `let`s stay in settings.js; this file reads and writes them as globals.
 
 (() => {
-  // How far to rotate the background's hue away from the accent's. The names are
-  // the standard colour-wheel relationships; the numbers are what those names
-  // mean in degrees.
-  const HARMONY_ROTATIONS = {
-    monochromatic: 0,
-    analogous: -30,
-    complementary: 180,
-    triadic: 120,
-  };
-
-  function harmonyScheme(baseHex, kind, dark) {
-    const hsl = hexToHsl(baseHex);
-    if (!hsl) return null;
-    const [h, s] = hsl;
-    const rotation = HARMONY_ROTATIONS[kind] ?? 0;
-    // A page background carrying the accent's full saturation is exhausting to
-    // read against, so it keeps only a trace of it, enough to feel related, far
-    // too little to compete with the text.
-    const bgSaturation = Math.max(3, s * 0.14);
-    const bgLightness = dark ? 12 : 96;
-    return {
-      accent: baseHex,
-      page: hslToHex(h + rotation, bgSaturation, bgLightness),
-    };
-  }
-
-  // `resolvedTheme` rather than the raw preference: under "System" there is no
-  // stored light/dark to read, and generating a light background for someone
-  // looking at a dark page is the one way this feature can be obviously wrong.
-
   // --- your own saved themes ---------------------------------------------------
   //
   // A saved theme is a snapshot of the same localStorage keys every appearance
@@ -99,7 +69,8 @@
       const onOff = oneOf(["on", "off"]);
       return {
         theme: oneOf(["light", "dark", "system"]),
-        palette: oneOf(PALETTES.map((p) => p.id)),
+        palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
+        "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/.test(v) ? v : null),
         accent: oneOf(ACCENTS.map((a) => a.name)),
         "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
         "page-bg": (v) => {
@@ -132,10 +103,7 @@
     }
 
     //: Up to four names, then a count: a toast is a line, not a list.
-    function skippedLine(names) {
-      const shown = names.slice(0, 4).join(", ");
-      return names.length > 4 ? `${shown} and ${names.length - 4} more` : shown;
-    }
+    const skippedLine = (names) => names.slice(0, 4).join(", ") + (names.length > 4 ? ` and ${names.length - 4} more` : "");
 
     function checkLookFile(data) {
       const out = { values: {}, preset: "", skipped: [] };
@@ -252,9 +220,13 @@
 
     function importLook(data) {
       const check = checkLookFile(data);
-      if (check.error) return toast(check.error, "info");
+      if (check.error) toast(check.error, "info");
+      else applyCheckedLook(check, "Imported a look", "Applied the look from that file.");
+    }
+
+    function applyCheckedLook(check, label, message) {
       const theme = { name: "imported look", values: check.values, preset: check.preset };
-      changeLookWithUndo("Imported a look", "Applied the look from that file.", () => {
+      changeLookWithUndo(label, message, () => {
         // A custom accent outranks a named one: a file naming an accent alone means that accent.
         if (check.values.accent && !check.values["accent-custom"]) prefs.remove("accent-custom");
         // "System" is the absence of a choice (`applyThemeChoice`), never a stored one.
@@ -270,9 +242,94 @@
       return {
         check: checkLookFile, payload: lookFilePayload, skippedLine,
         snapshot: lookSnapshot, restore: restoreLook, repaint: repaintLook,
-        changeWithUndo: changeLookWithUndo, exportNow: exportLook, importNow: importLook,
+        changeWithUndo: changeLookWithUndo, exportNow: exportLook, importNow: importLook, applyChecked: applyCheckedLook,
         pick: surprisePick, surpriseNow,
       };
+  })();
+  settingsLook.lookText = (() => {
+    const { check: checkLookFile, payload, skippedLine, applyChecked } = settingsLook.lookFile;
+    //: **A look as one line**, to paste into a message: the same keys a file holds, in LOOK_KEYS order, values
+    //: URI-encoded. Reading it back goes through `checkLookFile`, so it is proved exactly as a file is.
+    const LOOK_TEXT = "Tessellate look:";
+
+    function lookText(values, preset) {
+      const pairs = LOOK_KEYS.filter((key) => Object.hasOwn(values, key)).map((key) => `${key}=${encodeURIComponent(values[key])}`);
+      if (preset) pairs.unshift(`preset=${encodeURIComponent(preset)}`);
+      return `${LOOK_TEXT} ${pairs.join(" ")}`;
+    }
+
+    function parseLookText(text) {
+      const source = String(text || "").slice(0, 4000);
+      const at = source.toLowerCase().indexOf(LOOK_TEXT.toLowerCase());
+      const data = { kind: payload({}, "").kind, version: 1, values: Object.create(null), preset: "" };
+      const broken = [];
+      if (at >= 0) {
+        const [rest] = /.*/.exec(source.slice(at + LOOK_TEXT.length));
+        for (const word of rest.trim().split(/\s+/)) {
+          const pair = /^([A-Za-z_][\w-]*)=(.*)$/.exec(word);
+          //: The first word that is not a pair is the sentence after the look.
+          if (!pair) break;
+          try {
+            const value = decodeURIComponent(pair[2]);
+            if (pair[1] === "preset") data.preset = value;
+            else data.values[pair[1]] = value;
+          } catch {
+            broken.push(`${pair[1].slice(0, 30)} (unreadable)`);
+          }
+        }
+      }
+      if (at < 0 || (!Object.keys(data.values).length && !data.preset)) {
+        return { values: {}, preset: "", skipped: broken, error: "That text holds no Tessellate look." };
+      }
+      const check = checkLookFile(data);
+      check.skipped.push(...broken);
+      return check;
+    }
+
+    async function copyLook() {
+      const { values, preset } = currentLookValues();
+      if (await copyToClipboard(lookText(values, preset))) toast("Copied your look as one line of text.");
+    }
+
+    //: What a pasted line holds, said before it is applied.
+    function lookTextSummary(check) {
+      if (check.error) return check.error;
+      const held = Object.entries(check.values).map(([key, value]) => `${key} ${value}`);
+      if (check.preset) held.unshift(`theme ${THEME_PRESETS[check.preset].label}`);
+      const skipped = check.skipped.length ? ` Skipped: ${skippedLine(check.skipped)}.` : "";
+      return `Holds ${held.join(", ")}.${skipped}`;
+    }
+
+    function previewLookText() {
+      const text = $("look-text").value;
+      const check = parseLookText(text);
+      $("look-text-note").textContent = text.trim() ? lookTextSummary(check) : "Paste a line that starts with Tessellate look:";
+      $("look-text-apply").disabled = !!check.error;
+    }
+
+    async function pasteLook() {
+      $("look-text-row").classList.remove("hidden");
+      try {
+        //: Refused (no permission, an older browser) leaves the field to paste into by hand.
+        const text = await navigator.clipboard.readText();
+        if (/tessellate look:/i.test(text)) $("look-text").value = text;
+      } catch {
+        /* the field is there */
+      }
+      previewLookText();
+      $("look-text").focus();
+    }
+
+    function applyLookText() {
+      const check = parseLookText($("look-text").value);
+      if (check.error) return toast(check.error, "info");
+      applyChecked(check, "Pasted a look", "Applied that look.");
+      $("look-text-row").classList.add("hidden");
+      $("look-text").value = "";
+    }
+
+
+    return { text: lookText, parse: parseLookText, copy: copyLook, paste: pasteLook, preview: previewLookText, apply: applyLookText };
   })();
   // LOOK FILE END
 
@@ -425,5 +482,5 @@
     return card;
   }
 
-  Object.assign(window, { harmonyScheme, renderCustomThemes, saveCurrentLook });
+  Object.assign(window, { renderCustomThemes, saveCurrentLook });
 })();

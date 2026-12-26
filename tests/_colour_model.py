@@ -84,24 +84,24 @@ def _gamma(c: float) -> float:
 
 def oklab(rgb) -> tuple:
     r, g, b = (_linear(c) for c in rgb)
-    l, m, s = (
+    long, medium, short = (
         math.copysign(abs(v) ** (1 / 3), v)
         for v in (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
                   0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
                   0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
     )
-    return (0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-            1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-            0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s)
+    return (0.2104542553 * long + 0.793617785 * medium - 0.0040720468 * short,
+            1.9779984951 * long - 2.428592205 * medium + 0.4505937099 * short,
+            0.0259040371 * long + 0.7827717662 * medium - 0.808675766 * short)
 
 
 def from_oklab(L, a, b) -> tuple:
-    l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
-    return (_gamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-            _gamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-            _gamma(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s))
+    long = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3
+    medium = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3
+    short = (L - 0.0894841775 * a - 1.291485548 * b) ** 3
+    return (_gamma(4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short),
+            _gamma(-1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short),
+            _gamma(-0.0041960863 * long - 0.7034186147 * medium + 1.7076147010 * short))
 
 
 def colour(value: str, table: dict[str, str], glass: float = 1.0) -> tuple:
@@ -171,7 +171,9 @@ def on_accent(mode: str) -> tuple:
 
 def measure(table: dict[str, str], mode: str, glass: float = 1.0) -> dict[str, float]:
     """Every pair a palette is held to, as the worst ratio over the page's stops."""
-    get = lambda name: colour(table[name], table, glass)
+    def get(name):
+        return colour(table[name], table, glass)
+
     accent = get("--accent")
     pairs: dict[str, list] = {}
 
