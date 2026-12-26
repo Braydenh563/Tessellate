@@ -1,7 +1,7 @@
 // settings-models.js: the Models screen's suggested downloads, as model cards
 // (INBOX 444).
 //
-// Loaded with the first open of Settings (`LAZY_MODULES.settingsUi`, app.js),
+// Loaded with the first open of Settings (`LAZY_MODULES.settingsUi`, lazy-entries.js),
 // so none of it is in the boot gzip budget; it replaced `renderSuggested` in
 // ai-tools.js, which was 31 rows of `name ~size purpose` with 29 identical
 // Download buttons and not a word about memory. status.js calls

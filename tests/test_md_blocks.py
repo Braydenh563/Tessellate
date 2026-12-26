@@ -32,6 +32,7 @@ from tests._app_js import frontend_text
 ROOT = Path(__file__).resolve().parents[1]
 APP_JS = ROOT / "frontend" / "js" / "app.js"
 EDITOR_JS = ROOT / "frontend" / "js" / "editor-boot.js"
+RANK_JS = ROOT / "frontend" / "js" / "editor.js"
 
 
 def region(path: Path, name: str) -> str:

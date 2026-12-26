@@ -40,7 +40,7 @@ def test_more_colours_chooses_once_when_the_picker_closes():
 
 
 def test_a_phones_sheet_has_cancel_and_done_and_back_closes_it_alone():
-    """Behaviour: ui-sweeps/colourphone.js (and Tab staying inside: colourmore.js)."""
+    """Behaviour: ui-sweeps/colourmore.js with PHONE=1 (and Tab staying inside: colourmore.js)."""
     picker = (JS / "colour-picker.js").read_text(encoding="utf-8")
     assert '"Cancel"' in picker and '"Done"' in picker and "history.pushState" in picker and "onTab(e)" in picker
     hook = (JS / "router-overlays.js").read_text(encoding="utf-8")
@@ -50,7 +50,7 @@ def test_a_phones_sheet_has_cancel_and_done_and_back_closes_it_alone():
 
 
 def test_a_look_without_its_rules_keeps_the_one_showing():
-    """Behaviour: ui-sweeps/colourlook.js (own palette arriving from the notebook painted a default frame)."""
+    """Behaviour: ui-sweeps/colouroffline.js (own palette arriving from the notebook painted a default frame)."""
     apply = (JS / "ai-tools.js").read_text(encoding="utf-8")
     apply = apply[apply.index("function applyPalette") :]
     apply = apply[: apply.index("\n}\n")]

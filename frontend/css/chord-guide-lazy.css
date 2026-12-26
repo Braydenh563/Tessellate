@@ -1,5 +1,5 @@
 /* chord-guide-lazy.css: the `m` guide's panel, loaded with chord-guide.js
-   (app.js `LAZY_MODULES.chordGuide`) rather than at boot, for the gzip budget
+   (lazy-entries.js `LAZY_MODULES.chordGuide`) rather than at boot, for the gzip budget
    (tests/test_boot_budget.py). The popover shell it sits on (fill, edge,
    corner, shadow) stays in 07-whiteboard-misc.css's shared list. */
 /* --- the quick-nav chord's guide -----------------------------------------

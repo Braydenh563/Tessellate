@@ -83,7 +83,7 @@
 /* The amber was chosen against white; on a tinted pane it read 3.6 to 4.3:1 (painted sweep), so under light glass it
    takes a quarter of the ink. */
 :root:not([data-glass="off"]):not([data-contrast="on"]):not([data-mode="dark"]) body {
-  --warn: color-mix(in srgb, var(--warn-theme, #8a5003) 70%, var(--ink));
+  --warn: color-mix(in srgb, #8a5003 70%, var(--ink));
 }
 :root[data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
   /* Dark panes are lit by their own tint at every dial, so the quiet text keeps most of the ink's weight. */

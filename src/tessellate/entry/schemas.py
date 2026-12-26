@@ -363,6 +363,8 @@ class EntryOut(BaseModel):
     wiki_linked: bool | None = None
     #: The `#` headings of the whole text outside code fences (the note card's Headings row, S74), for the same rows.
     heading_count: int | None = None
+    #: Its numbered lines, counted the same way (the card's steps chip), for the same rows.
+    step_count: int | None = None
     #: The hash of `content` (api/edit_conflicts.py): an editor sends it back
     #: as `base_hash` so a save over a newer text is refused, not lost.
     content_hash: str = ""

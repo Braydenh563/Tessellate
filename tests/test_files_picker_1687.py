@@ -66,7 +66,7 @@ def test_the_library_picker_and_the_chat_panel_share_that_list() -> None:
 
 @needs_node
 def test_a_tray_drop_is_the_ticked_row_and_ids_never_cross_tables() -> None:
-    staged = _function("chat-picker.js", "attachLibraryFile")
+    staged = _function("chat-stage.js", "attachLibraryFile")
     body = f"""
     var attachedFiles = [], MAX_CHAT_FILES = 4, renderFileAttachments = () => {{}}, announce = () => {{}}, nounCount = (n, noun) => `${{n}} ${{noun}}`;
     {staged}

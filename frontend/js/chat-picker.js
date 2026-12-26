@@ -3,6 +3,7 @@
 // board's note picker draws from the same table, so every bundle that draws those rows (pick-row.js) names this file too.
 
 (() => {
+  lazyScript("/js/chat-stage.js"); // attachBoardToChat, attachDocumentToChat
   //: Fetched once per opening (`openNotePicker` empties it) and per source, not
   //: all up front: a notebook can hold thousands of files, and a session that
   //: only wanted a note never looks at the other lists. It used to be emptied
@@ -339,58 +340,7 @@
     $("note-picker-search").focus();
   }
 
-  //: The three below (an obj drop, drag-edge.js, and the Documents page call them too) stage a Library file, a map or thing, and a document on the message being written; their lists and
-  //: how each is drawn stay in chat-attach.js, which the composer draws from.
-  function attachLibraryFile(id, name) {
-    if (attachedFiles.some((f) => f.id === id)) return true;
-    if (attachedFiles.length >= MAX_CHAT_FILES) return false;
-    attachedFiles.push({ id, name: name || "File" });
-    renderFileAttachments();
-    announce(`Attached “${name || "file"}”. ${nounCount(attachedFiles.length, "file")} attached.`);
-    return true;
-  }
-
-  function attachBoardToChat(id, name, kind = "map") {
-    if (!id) return false;
-    if (attachedBoards.some((b) => b.id === id)) {
-      renderBoardAttachments();
-      return true;
-    }
-    if (attachedBoards.length >= 4) return false;
-    attachedBoards.push({ id, kind, name: name || (kind === "map" ? "Mind map" : thingKind(kind).one) });
-    renderBoardAttachments();
-    announce(`Attached “${name || thingKind(kind).one}”.`);
-    return true;
-  }
-
-  //: **Stage one document on the message being written.**
-  //:
-  //: The composer has staged documents as removable chips since files could be
-  //: dropped into chat, but the only way in was that import path, so every
-  //: *other* surface that wanted to ask the AI about a document had to paste its
-  //: text into the box instead. Reported about the Documents tab's own button:
-  //: "the 'check with ai' button in the documents should attach a link to the
-  //: document or an excerpt from the document to read but in a little attached
-  //: badge that can be removed so the document text isnt just pasted below."
-  //:
-  //: Returns false rather than throwing when it cannot: no id (an unsaved
-  //: document), or the four-attachment ceiling already reached. The caller
-  //: decides what to do about it, `docAiReview` falls back to pasting, because
-  //: silently asking a question about nothing is the worse failure.
-  function attachDocumentToChat(id, name, kind) {
-    if (!id) return false;
-    if (attachedDocuments.some((d) => d.id === id)) {
-      renderDocumentAttachments();
-      return true; // already staged: the badge the caller wanted is on screen
-    }
-    if (attachedDocuments.length >= MAX_CHAT_DOCUMENTS) return false;
-    attachedDocuments.push({ id, name: name || "Document", kind });
-    renderDocumentAttachments();
-    announce(`Attached “${name || "document"}”. ${nounCount(attachedDocuments.length, "document")} attached.`);
-    return true;
-  }
-
   //: The picker's parts hang on its opener, so the page's shared names stay few.
   Object.assign(openNotePicker, { cache: notePickerCache, shape: notePickerShape, roving: notePickerRoving });
-  Object.assign(window, { attachLibraryFile, attachBoardToChat, attachDocumentToChat, notePickerKeydown, setNotePickerSource, openNotePicker });
+  Object.assign(window, { notePickerKeydown, setNotePickerSource, openNotePicker });
 })();

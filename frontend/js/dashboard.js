@@ -494,6 +494,12 @@ const DASH_LINE_MS = 180000;
 const dashLine = { bucket: 0 };
 const dashLineDraw = () => Math.floor(Date.now() / DASH_LINE_MS);
 
+//: Notes with no category, said once, with the way to sort them (owner, L-ui-modernisation-6551).
+function dashSortFact(bits, stats) {
+  const loose = stats?.categories?.find((c) => c.name === "Uncategorised")?.count;
+  if (loose) bits.push(["sort", `${nounCount(loose, "note")} to sort`]);
+}
+
 async function renderDashSubmessage() {
   const el = $("dash-submessage");
   if (!el) return;
@@ -557,6 +563,7 @@ async function renderDashSubmessage() {
     nameMarkBuddyStreak(streak, stats.total_entries);
   };
   streakBit();
+  dashSortFact(bits, stats);
   //: A different pattern each day, not always the first (the owner, 2026-10-26:
   //: "I keep seeing this one pattern and nothing else").
   const found = patterns?.patterns || [];
@@ -574,6 +581,7 @@ async function renderDashSubmessage() {
       if (whole) bit.title = whole;
       //: B84: its words open its notes, the words after them ask if it is right (dash-day.js).
       if (kind === "patterns") dashPatternBit(bit, pattern);
+      if (kind === "sort") dashSortBit(bit);
       if (kind === "first") refreshAiGreeting.firstNote(bit);
       return bit;
     })

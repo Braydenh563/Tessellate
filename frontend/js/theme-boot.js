@@ -106,6 +106,17 @@ const LOOK = {
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
   },
+  //: The mark in a lazy look (phone-shell.js `emblemArt`): every tone is the accent's own chroma at a mid lightness
+  //: near its own, since a turned hue at indigo's saturation read as neon on the greens.
+  emblem(accentHex) {
+    if (!LOOK.lazy.test(document.documentElement.dataset.palette || "default")) return null;
+    const tone = (l, c, turnBy) => `oklch(from ${accentHex} ${l} ${c} calc(h + ${turnBy}))`;
+    return {
+      stops: [tone("clamp(0.54, l + 0.06, 0.68)", "c", -12), tone("clamp(0.48, l, 0.62)", "c", 0), tone("clamp(0.38, l - 0.08, 0.52)", "c", 18)],
+      pearl: tone(0.9, "calc(c * 0.5)", 0),
+      shadow: tone(0.22, "calc(c * 0.5)", 0),
+    };
+  },
   //: A look from `applyPalette`: one whose rules are not kept yet leaves the look showing until they are here
   //: (never a frame of `data-palette` with nothing behind it). Then the rules of a palette that is not boot CSS, the
   //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.

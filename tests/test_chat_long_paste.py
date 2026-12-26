@@ -15,6 +15,10 @@ from tests._app_js import with_pieces
 pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
 
 
+#: The limit has one home: `chatTooLong.most`.
+MOST = re.compile(r"^chatTooLong\.most = 2e4;$", re.M)
+
+
 def _fn(source: str, name: str) -> str:
     match = re.search(rf"^function {name}\(.*?^\}}", source, re.S | re.M)
     assert match, f"{name} is gone"

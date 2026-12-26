@@ -65,6 +65,7 @@ function canvas() {
   return el;
 }
 const tokens = {};
+const worn = new Set();
 const box = {
   console, setTimeout: () => 0, clearTimeout: noop, setInterval: () => 0, clearInterval: noop,
   requestAnimationFrame: () => 0, cancelAnimationFrame: noop, performance: { now: () => 0 }, navigator: {}, URL,
@@ -73,10 +74,10 @@ const box = {
   afterFrames: noop, reducedMotionWanted: () => true, perfModeOn: () => false, Image: class {},
   CustomEvent: class {}, $: () => null, //: Settings is closed here
 };
-box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: {}, dispatchEvent: noop };
+box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: { style: { setProperty: noop } }, dispatchEvent: noop };
 for (const one of ["getElementById", "querySelector", "elementFromPoint"]) box.document[one] = () => null;
 box.document.querySelectorAll = () => [];
-box.document.body = { appendChild: noop, style: { setProperty: noop, getPropertyValue: () => "", removeProperty: noop } };
+box.document.body = { appendChild: noop, style: { setProperty: (name, value) => worn.add(`${name}: ${value}`), getPropertyValue: () => "", removeProperty: noop } };
 box.window = Object.assign(box, { addEventListener: noop, removeEventListener: noop, innerWidth: 640, innerHeight: 400, devicePixelRatio: 1 });
 vm.createContext(box);
 vm.runInContext(shared + luma + main + rest.join("\n"), box);
@@ -112,7 +113,7 @@ for (const [theme, set] of Object.entries(themes)) {
     }
   }
 }
-console.log(JSON.stringify(out));
+console.log(JSON.stringify({ out, worn: [...worn] }));
 """
 
 
@@ -133,7 +134,57 @@ def test_every_colour_a_canvas_style_uses_leaves_quiet_text_readable(tmp_path):
     files = [JS / "bg-art.js", SETTINGS, *[JS / f"bg-art-{one}.js" for one in ("microbes", "webs", "nature", "scenes")]]
     run = subprocess.run([node, str(script), *map(str, files)], capture_output=True, text=True, timeout=90, check=False)
     assert run.returncode == 0, run.stderr
-    out = json.loads(run.stdout)
+    told = json.loads(run.stdout)
+    out = told["out"]
     assert len(out) == 4 * len(CANVAS)
     assert {key: got["bad"] for key, got in out.items() if got["bad"]} == {}
     assert all(got["colours"] for got in out.values())
+    #: The shade the page wears follows the theme by itself. It was a colour made from the theme of the moment, and dark
+    #: mode's pale one stayed on light cards when the next picture did not finish (the owner, 2026-12-27).
+    assert told["worn"] == ["--muted: color-mix(in srgb, var(--muted-theme), var(--ink) 60%)"]
+
+
+_LIGHTS = r"""
+const fs = require("fs");
+const vm = require("vm");
+const tokens = { "--page": "#f6f7fb", "--muted": "#5b6170", "--ink": "#1b1e27", "--bg-art-opacity": "0.85" };
+let last = "";
+const read = {
+  clearRect() {}, fillRect() {}, set fillStyle(v) { last = v; },
+  getImageData() {
+    if (last.startsWith("#")) return { data: [...[1, 3, 5].map((i) => parseInt(last.slice(i, i + 2), 16)), 255] };
+    const [r, g, b, a = 1] = last === "transparent" ? [0, 0, 0, 0] : last.match(/[\d.]+/g).map(Number);
+    return { data: [r, g, b, a * 255] };
+  },
+};
+const box = {
+  getComputedStyle: () => ({ getPropertyValue: (n) => tokens[n] || "" }),
+  currentAccentHex: { worn: () => Object.values(tokens).join() },
+  document: { createElement: () => ({ getContext: () => read }), documentElement: {}, body: { style: { setProperty() {}, getPropertyValue: () => "" } } },
+  $: () => null, screensaverScenes: [],
+};
+box.window = Object.assign(box, { BgArtKit: {}, addEventListener() {}, removeEventListener() {} });
+vm.createContext(box);
+vm.runInContext(fs.readFileSync(process.argv[2], "utf8"), box);
+//: The darkest grey that stands behind the quiet text, on the bare page and on the page under a light.
+const edge = () => { const passes = box.BgArtKit.holds(); let grey = 255; while (grey && passes([grey - 1, grey - 1, grey - 1])) grey -= 1; return grey; };
+const bare = edge();
+tokens["--blob-a"] = "rgba(197, 84, 5, 0.30)";
+tokens["--blob-b"] = "transparent";
+console.log(JSON.stringify({ bare, lit: edge() }));
+"""
+
+
+def test_the_pages_own_lights_count_as_ground_behind_a_picture(tmp_path):
+    """L-ui-modernisation-7100: the rule read `--page` alone, and the accent's soft light over it is darker."""
+    node = shutil.which("node")
+    if not node:  # pragma: no cover - node is in the sandbox and in CI
+        pytest.skip("node is not available")
+    script = tmp_path / "lights.js"
+    script.write_text(_LIGHTS, encoding="utf-8")
+    run = subprocess.run(
+        [node, str(script), str(JS / "bg-art-scenes.js")], capture_output=True, text=True, timeout=60, check=False
+    )
+    assert run.returncode == 0, run.stderr
+    found = json.loads(run.stdout)
+    assert found["lit"] >= found["bare"] + 4, found

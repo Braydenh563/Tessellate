@@ -45,6 +45,15 @@ def without_old_soupsieve(lock: str) -> str:
     return _OLD_SOUPSIEVE.sub("", lock)
 
 
+def with_wheel_hashes(lock: str, extra) -> str:  # noqa: ANN001
+    """Add the hashes of the wheels an entry takes from its own index: uv resolves against PyPI only."""
+    if not extra.wheel_hashes:
+        return lock
+    head = re.compile(rf"^{re.escape(extra.packages[0])}[^\n]*\\\n", re.M)
+    added = "".join(f"    --hash=sha256:{digest} \\\n" for digest in extra.wheel_hashes if digest not in lock)
+    return head.sub(lambda found: found[0] + added, lock, count=1)
+
+
 def holding(upgrades: list[str], folder: Path = OUT) -> set[str]:
     """The extras whose lock pins one of `upgrades` (each "name==version")."""
     names = "|".join(re.escape(item.split("==")[0]) for item in upgrades)
@@ -76,7 +85,7 @@ def main(argv: list[str] | None = None) -> None:
                      "-o", str(out)],
                     check=True,
                 )
-                out.write_text(without_old_soupsieve(out.read_text(encoding="utf-8")), encoding="utf-8")
+                out.write_text(with_wheel_hashes(without_old_soupsieve(out.read_text(encoding="utf-8")), extra), encoding="utf-8")
     finally:
         constraints.unlink(missing_ok=True)
 

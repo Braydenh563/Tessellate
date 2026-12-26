@@ -236,12 +236,6 @@ function renderFileAttachments() {
 //: send the map's *outline* instead.
 let attachedBoards = [];
 
-//: At most four boards, matching `MAX_CHAT_DOCUMENTS`/`MAX_CHAT_FILES` and the server's own
-//: `max_length=4`. An outline is capped at 3,000 characters server-side, so
-//: four maps is ~12k, the same ceiling one attached file already has.
-//: A goal, a reminder, a bookmark, a recording or a contact (`kind`) is held here too, its id "goal:3" as the server
-//: takes it (`thing_refs`, split from the maps in `streamChatEvents.heldBody`).
-
 function renderBoardAttachments() {
   const box = $("chat-board-attachments");
   if (!box) return;
@@ -675,7 +669,7 @@ function newChatConversation() {
   // the common path (a chat that already had messages).
   clearChatEmptyState();
   $("chat-messages").replaceChildren();
-  $("chat-title").textContent = "New chat";
+  $("chat-title").textContent = "Chat"; // the page's name until the chat has its own (the list's row says New chat)
   renderChatUsage(0);
   //: A fresh pane has no turn to measure, so the meter goes away rather than
   //: keeping the last conversation's number over an empty one.

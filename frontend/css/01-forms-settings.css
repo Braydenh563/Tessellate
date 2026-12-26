@@ -398,6 +398,9 @@ input[aria-invalid="true"] {
 }
 /* Not inherited: a hover restyled every button hold (L367). */
 @property --button-ground { syntax: "*"; inherits: false; }
+/* **What an element is before it has a class sits in the base layer**, so a component (`@layer components`) and any
+   plain rule win over it. Its states (hover, press, disabled) are outside: they hold over a class's resting look. */
+@layer base {
 button {
   touch-action: manipulation; /* quick taps on a phone never zoom the page */
   /* The height is the control height, whatever the font: a padding drew 38 and 40px beside 32s. */
@@ -434,6 +437,7 @@ button {
   align-items: center;
   justify-content: center;
   box-shadow: var(--shadow-accent-glow);
+}
 }
 /* One step deeper, not brighter (INBOX 405): see `--accent-surface-hover`
    (05-sidebars-themes.css) for why a hover is never a `filter`. */
@@ -499,6 +503,26 @@ button:disabled {
      element, my cursor changes to a loading ring spinner"): disabled is not
      busy. A control that is working says so itself. */
   cursor: default;
+}
+/* **A plain icon button: a glyph, no fill, no edge, muted until the pointer
+   comes** (the owner, 2026-09-27: the grey icon squares were half of the
+   "silver" report). No heavier than `button` and right after it, so a kind
+   (`.ghost`, `.status-item`, `.wb-tool`, `.seg button`, the next one) says
+   what it is in its own rule and is added to no list here. Two icon buttons
+   stay filled: the surface's one action (`.icon-primary`: Send, INBOX 286)
+   and a chosen one (`.active`). */
+@layer base {
+button:where(:is(.icon-only, .icon-button):not(.icon-primary, .active)) {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+}
+}
+@layer base {
+button:where(:hover, :focus-visible, :has(:focus-visible)):where(:is(.icon-only, .icon-button):not(.icon-primary, .active, :disabled)) {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
 }
 /* Reported: "control elements and buttons feel more like just shapes with
    text in them, rather than proper official buttons", traced to `.ghost`,
@@ -782,6 +806,13 @@ button.small {
   min-height: max(var(--target-min), var(--button-min-h));
   padding: 0 var(--space-5);
   font-size: var(--text-md);
+}
+/* Small, an icon button is sized by its glyph: the side padding above made the Settings arrows 43px beside a 30px Close. */
+button.small.icon-only,
+button.small.icon-button,
+summary.small.icon-only,
+summary.small.icon-button {
+  padding-inline: 0.3em;
 }
 /* A menu opener standing on its own (`summary.ghost.small` with a label,
    outside a dock) is a small button with a caret, and sizes as one.
@@ -1966,6 +1997,9 @@ input.md-task-inline:disabled,
   gap: var(--space-2);
   align-items: center;
 }
+/* **A chip, once, in the components layer** (L-ui-modernisation-3060): what a
+   kind of chip says in its own rule wins, wherever that rule stands. */
+@layer components {
 .chip {
   /* inline-flex rather than inline-block: status-bar chips (offline, power-saver)
      carry a .ph-lead icon and a text label; inline-block leaves vertical alignment
@@ -1978,6 +2012,12 @@ input.md-task-inline:disabled,
   font-size: var(--text-sm);
   background: var(--accent-soft);
   font-weight: 600;
+  gap: var(--space-1);
+  /* 12px text, where AA is least forgiving: the muted ink was 3.54:1. A chip is a label, not secondary prose. */
+  color: var(--ink);
+  /* A chip is one height wherever it stands; a family with its own floor says so. */
+  min-height: 1.125rem;
+}
 }
 /* A badge with nothing in it is not drawn (INBOX 812: on the first Ask after
    boot, "Atlas" and "Matching records" showed empty tinted boxes, 19x18, until
@@ -2225,7 +2265,7 @@ button.chip::after,
 }
 /* On a filled button the ring takes the button's text colour: accent-text on
    the accent fill would disappear. A ghost button keeps the accent (its
-   leading icon is accent already), and a danger ghost keeps its red. */
+   icon is grey, but a ring is work going on), and a danger ghost keeps its red. */
 button:not(.ghost) > .spinner {
   color: currentColor;
 }
@@ -2677,7 +2717,6 @@ button:not(.ghost) > .spinner {
 }
 .bookmark-group-chips {
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
 }
 
 /* --- Library -> Contents: an outline (INBOX 496) ----------------------------
@@ -2801,8 +2840,8 @@ button:not(.ghost) > .spinner {
   font-weight: 400;
 }
 
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive:hover,
-:is(#chat-suggest, #suggested-questions, #recent-questions) > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:hover,
+:is(#chat-suggest, #suggested-questions, #recent-questions, .ask-again-tail) > .chip-interactive:is(:focus-visible, :has(:focus-visible)) {
   background: var(--chip-bg);
 }
 #entry-list li:hover .chip.link,
@@ -2984,6 +3023,7 @@ li.link-source {
 .ask-history-toolbar {
   /* Clear and Close were 32 tall on a phone (L-chat-545): the target token is the floor. */
   --control-h: max(var(--control-h-lg), var(--target-min));
+  flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   margin-bottom: var(--space-3);
@@ -2995,8 +3035,9 @@ li.link-source {
   padding-block: 0;
   margin: 0;
 }
+/* The search keeps a usable width and the buttons take a second line (L-ui-modernisation-8200: 26px wide on a phone). */
 .ask-history-toolbar > .ask-history-search {
-  flex: 1;
+  flex: 1 1 12rem;
   min-width: 0;
 }
 .ask-history-list {
@@ -3186,9 +3227,12 @@ body.notebook-locked #toast-box {
     pointer-events: auto;
   }
 }
-/* Hover or Alt reads it again (L-general-1767); clicks still pass through. */
+/* Hover or Alt reads it again (L-general-1767). Clicks pass through its words, but a button that is drawn works. */
 #toast-box.is-yielding.is-peek > .toast.toast {
   opacity: 1;
+}
+#toast-box.is-yielding.is-peek > .toast button {
+  pointer-events: auto;
 }
 .toast {
   /* Opaque, never the glass card (INBOX 1306): the map read through it. */
@@ -3242,6 +3286,18 @@ body.notebook-locked #toast-box {
 :is(#toast-box, .toast-host):not(:hover, :focus-within) .toast-more-folded,
 :is(#toast-box, .toast-host):is(:hover, :focus-within) .toast-more-rest {
   display: none;
+}
+/* A finger's tap is hover and focus too, before its click: the count's words changed, the card grew 48px under the
+   finger and the press was lost. On touch the stack opens for the "+N more" button and the keyboard only. */
+@media (hover: none) {
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast.is-behind,
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-folded {
+    display: none;
+  }
+
+  :is(#toast-box, .toast-host):not(:has(:focus-visible, .toast-more-open:focus)) .toast-more-rest {
+    display: inline;
+  }
 }
 
 /* **Toasts at the bottom on a phone** (the owner's decision, 2026-09-24): at
@@ -4165,7 +4221,7 @@ html.modal-open body {
   translate: 0 calc(var(--ph-cap-dy) * 1em / 1.15 - var(--ph-ink-dy));
 }
 
-.dash-hint-drag::before { content: "\eae2"; }
+.dash-hint-drag::before { content: "\eae2"; content: "\eae2" / ""; }
 
 /* A finger holds a widget for its menu; it has nothing to drag with. */
 @media (hover: none) {
@@ -5371,8 +5427,11 @@ select {
    so the rule's weight does not change. A menu row is not a strip control
    either: pinned here, the Logs menu's buttons stood at 32px beside its
    switch rows at 34.9 (world-class menus.js at 1440); excluded, they take the
-   menu row recipe (08-consistency.css) like every other menu's. */
-#settings-modal .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
+   menu row recipe (08-consistency.css) like every other menu's.
+   Two `:not()`, not one: the pin has to outweigh a dialog's touch floor
+   (07-whiteboard-misc.css), or a row's 24px key chip stands at 44. */
+#settings-modal .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], [class*="help"], [class*="hint"],
+  .tour-row, .doc-dock-menu-item, .icon-only, .icon-button):not(.linklike),
 #settings-modal .settings-section select,
 #settings-modal .settings-section .select-opener,
 #settings-modal .settings-section summary,
@@ -5395,7 +5454,7 @@ select {
    rows wrap, so a wider button moves to the next line instead of pushing
    anything off screen, and a two-line label in a control strip was never the
    intended look. */
-#settings-modal .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row):not([class*="swatch"]):not([class*="preview"]):not(.linklike),
+#settings-modal .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], .tour-row):not(.linklike),
 #settings-modal .settings-section summary {
   white-space: nowrap;
 }
@@ -5674,7 +5733,7 @@ select {
    into its flow instead. The highlight bleeds `--space-3` into the group's
    padding on both sides, so the '?' stays on the column's right edge and
    the fill ends where it started. */
-#settings-modal .settings-group > summary:not(.icon-only):not(.icon-button) {
+#settings-modal .settings-group > summary {
   gap: var(--space-2);
   width: auto;
   margin-inline: calc(-1 * var(--space-3));
@@ -6194,13 +6253,7 @@ select {
    never trimmed, so a chip's words and the untrimmed date beside it share a
    centre, and the icon moves by the live font's own gap. INBOX 503 trimmed
    them to the x-height band here; in Segoe UI that put the words 2px below
-   the date beside them and the icon 1.6px below the capitals. A chip keeps
-   the height floor that rule set (`:where`, so every family's own floor
-   wins). */
-:where(.chip) {
-  min-height: 1.125rem;
-}
-
+   the date beside them and the icon 1.6px below the capitals. */
 .entry-meta.note-meta > .chip.category + .chip.review,
 .entry-meta.note-meta > .chip.tag + .chip.tag,
 .entry-meta.note-meta > .chip.tag + .chip.untagged,
@@ -6606,7 +6659,7 @@ select {
   margin-bottom: var(--space-4);
 }
 
-#settings-modal .settings-section > details.settings-fold > summary {
+#settings-modal .settings-section > details.settings-fold:not(.settings-group) > summary {
   padding-inline-end: var(--space-6);
 }
 
@@ -6792,7 +6845,7 @@ select {
   cursor: pointer;
 }
 
-.autocorrect-mark:where(:not(:is(.doc-sidebar-section, .library-view-section, .doc-list))) {
+.autocorrect-mark {
   padding-top: 0;
   padding-bottom: 0;
 }

@@ -1,7 +1,7 @@
 // The contrast model (tests/_colour_model.py) against the running app: every palette in both modes, the panes
 // composited on a canvas from getComputedStyle. Prints the ratios as JSON.
 //   BASE=http://127.0.0.1:8792 node scratchpad/ui-sweeps/palettecontrast.js > app.json
-//   python scratchpad/ui-sweeps/palettecontrast_compare.py app.json
+//   python -m tests._colour_model app.json
 const { boot } = require('./lib.js');
 
 (async () => {

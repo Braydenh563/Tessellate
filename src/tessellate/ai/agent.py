@@ -90,7 +90,7 @@ from tessellate.ai.ollama_client import (
     OllamaError,
     ToolsUnsupportedError,
 )
-from tessellate.ai.provider import tools_unsupported_message
+from tessellate.ai.provider import SaidError, tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
 from tessellate.core import private_turn
 
@@ -571,6 +571,7 @@ def _model_died_events(
         "type": "answer",
         "delta": f"{prefix}{librarian.model_error_message(agent_model, exc)}",
         "offline": True,
+        "why": exc.line if isinstance(exc, SaidError) else "",
     }
     yield from card.end_round(TURN_ROW_RUNNING, "failed", "the model stopped answering")
 

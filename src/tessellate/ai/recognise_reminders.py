@@ -19,7 +19,7 @@ from tessellate.ai.recognise import (
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
+from tessellate.ai.recognise_days import dotted_clocks, in_part, monthly_day_again, no_such_day, unread_clock, which_after_next, window_opens
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
 from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
@@ -42,8 +42,8 @@ _TIME_KINDS = frozenset({"date", "datetime", "time", "range", "recurrence", "ale
 #: A rule the store keeps as itself (TIMELINE_PLAN 11 row 8): every other
 #: week, weekdays, the last Friday of the month. The hour is the due time's.
 STORED_RULE = lazy_compile(
-    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=\d{1,2})?"
-    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=\d{1,2})?(?:;UNTIL=\d{8})?"
+    r"FREQ=(?:DAILY|WEEKLY|MONTHLY|YEARLY)(?:;INTERVAL=[1-9]\d?)?"
+    r"(?:;BYDAY=(?:-1|[1-4])?(?:MO|TU|WE|TH|FR|SA|SU)(?:,(?:MO|TU|WE|TH|FR|SA|SU)){0,6})?(?:;BYMONTHDAY=(?:[1-9]|[12]\d|3[01]))?(?:;UNTIL=\d{8})?"
 )
 
 
@@ -177,6 +177,14 @@ def _repeat_instant(spans: list, repeat: Span, now: datetime) -> datetime | None
     return first_of(rule, max(after, now))
 
 
+def _passed_today(at: datetime | None, now: datetime, spans: list) -> datetime | None:
+    """`at`, moved to next month when it is a day of the month said late on that day (L-general-6558)."""
+    if at is None or at > now or at.date() != now.date():
+        return at
+    again = next(filter(None, (monthly_day_again(x.text, now.date()) for x in spans if x.kind in ("date", "datetime"))), None)
+    return datetime.combine(again, at.timetz()) if again else at
+
+
 def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, spans: list, repeat: Span | None) -> datetime | None:
     """When the sentence says the reminder is due, or None."""
     if _only_topics(text, spans):
@@ -190,6 +198,8 @@ def _reminder_instant(text: str, now: datetime, locale: str | None, tense: str, 
     if instant is not None and (at is None or at.date() == instant.date()):
         at = instant
     at = _still_tonight(at, now, _part_alone(text)) or _known_day(spans, now)
+    if repeat is None:
+        at = _passed_today(at, now, spans)
     if repeat is not None and (at is None or "BYHOUR" in repeat.value):
         at = first_of(repeat.value, now) or at
     return at
@@ -200,6 +210,8 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so the "on" before it goes too, or "Call mum on please" is left.
     #: A clock takes its own "at" or "by" too, or "golf at 1am at the park" is kept as "golf at at the park".
     cuts = [(_lead_prep(text, s.start) if _HOLIDAY.match(s.text.lower()) else _start_lead(text, _clock_start(text, s)), s.end) for s in spans if _is_time_words(s, text, spans)]
+    #: "what I did before at 5pm": the clock's own "at" went, so the "before" ahead of it is the reminder's.
+    cuts = [(start if _CLOCK_LEAD.match(text[start:end]) else _deadline_start(text, start), end) for start, end in cuts]
     priority = "normal"
     said = _PRIORITY.search(text)
     if said:
@@ -209,8 +221,10 @@ def _reminder_words(text: str, spans: list) -> tuple[str, str]:
     #: A holiday span is the bare name, so "on" before it would be left stranded ("Call mum on please").
     for start, end in sorted(cuts, reverse=True):
         rest = _without_lead(rest[:start], rest[end:]) + " " + rest[end:]
-    rest = strip_lead(re.sub(r"\s+", " ", rest).strip(" ,.;:-"))
-    rest = _trim_dangling(rest)
+    rest = _EMPTY_BRACKETS.sub(" ", rest)
+    #: "Tomorrow: dentist 2pm!" leaves "dentist !".
+    rest = re.sub(r" (?=[!?](?:\s|$))", "", re.sub(r"\s+", " ", rest)).strip(" ,.;:-")
+    rest = _trim_dangling(strip_lead(rest))
     if not any(s.kind == "recurrence" for s in spans):
         rest = _keep_due_day(rest, [s.text for s in sorted(spans, key=lambda s: s.start) if _is_time_words(s, text, spans)])
     return (rest or text.strip() or "Reminder"), priority
@@ -228,6 +242,29 @@ def _without_lead(before: str, after: str) -> str:
     if not _NEXT_PLACE.match(after) or _KEEPS_ON.search(before):
         return before
     return _LEFT_LEAD.sub("", before)
+
+
+#: "before friday", "until 5pm", "no later than monday": the word that made it a deadline goes with the time. "the till" is a thing.
+_DEADLINE = lazy_compile(r"\b(?:before|until|(?<!\bthe )(?<!\ba )(?<!\bmy )(?<!\bour )till|no later than|not later than)\s+(?:the\s+)?\Z", re.I)
+#: "the day before", "the week before": there the word belongs to the thing, not the deadline.
+_COUNTED = lazy_compile(r"\b(?:day|night|week|month|year|hour)s?\s+\Z", re.I)
+#: "(friday)" cut leaves its brackets.
+_EMPTY_BRACKETS = lazy_compile(r"\([ ,.;:-]*\)|\[[ ,.;:-]*\]")
+#: A verb whose "on" is its own: "turn the oven on tomorrow", "log on tomorrow". The date's own goes: "sign the form on 3/1", and
+#: "put the bins out on 5 january", where the verb has its particle already.
+_PARTICLE_VERB = lazy_compile(
+    r"\b(?:turn|switch|leave|keep|put|plug)(?:s|ged|ed|ging|ing)?\b(?!.*\b(?:out|up|in|away|off|down|back)\b)|\b(?:log|sign)(?:s|ged|ed|ging|ing)? on\Z", re.I
+)
+
+
+#: A cut that took its clock's own "at" or "by" with it.
+_CLOCK_LEAD = lazy_compile(r"(?:at|by|around)\s", re.I)
+
+
+def _deadline_start(text: str, start: int) -> int:
+    """Where a cut starts once a "before" or "until" right before it goes too."""
+    found = _DEADLINE.search(text[:start])
+    return found.start() if found and not _COUNTED.search(text[: found.start()]) else start
 
 
 def _clock_start(text: str, span) -> int:  # noqa: ANN001
@@ -594,14 +631,22 @@ def what_to_ask(text: str, now: datetime) -> str:
 
 
 #: "wake me at 6", "wake me up tomorrow at 7:30": a reminder to wake up, before noon unless it says pm.
-_WAKE = lazy_compile(r"^(?:please )?wake me(?: up)?,? (?=(?:at|on|by|every|in|tomorrow|today|this|next)\b)(?P<when>.+)$", re.I)
-_BARE_HOUR = lazy_compile(r"\bat (1[0-2]|[1-9])(?=$|[ ,.])(?! ?(?:[ap]\.?m|o'?clock|:))", re.I)
+_WAKE = lazy_compile(r"^(?:please )?wake(?: me(?: up)?| up),? (?=(?:at|on|by|every|in|tomorrow|today|this|next|\d)\b|\d)(?P<when>.+)$", re.I)
+#: "at 6" or "6:30" said with no am or pm, which in the context of waking means the morning. Twelve is noon, as anywhere else.
+_BARE_HOUR = lazy_compile(r"\b(?:at (?:1[01]|[1-9])|(?:at )?(?:1[01]|0?[1-9]):[0-5]\d)(?=$|[ ,.!])(?! ?(?:[ap]\.?m|o'?clock))", re.I)
+
+
+#: The sentence says it is not the morning: "wake me at 7:30 tonight".
+_NOT_MORNING = lazy_compile(r"\b(?:tonight|afternoon|evening|night|noon|midnight|[ap]\.?m)\b", re.I)
 
 
 def wake_me(text: str) -> str:
     """"wake me at 6" as the reminder it is; anything else as it stands."""
     said = _WAKE.match(" ".join(text.split()))
-    return f"remind me to wake up {_BARE_HOUR.sub(lambda m: m[0] + 'am', said['when'])}" if said else text
+    if not said:
+        return text
+    when = said["when"]
+    return f"remind me to wake up {when if _NOT_MORNING.search(when) else _BARE_HOUR.sub(lambda m: m[0] + 'am', when)}"
 
 
 #: Between two reminders said in one sentence: "and", "and then", "and to", "and remind me to", "and again".
@@ -666,7 +711,8 @@ def _trim_dangling(rest: str) -> str:
     in front ("To lock up") once the "at" is gone, which `strip_lead` could
     not see through it."""
     words = rest.split(" ")
-    while words and words[-1].lower() in {"on", "at", "by", "for", "every", "each"}:
+    stranded = {"on", "at", "by", "for", "every", "each"} - ({"on"} if _PARTICLE_VERB.search(rest) else set())
+    while words and words[-1].lower() in stranded:
         words.pop()
     lead = 0
     while lead < len(words) and words[lead].lower() in {"on", "at", "by"}:
