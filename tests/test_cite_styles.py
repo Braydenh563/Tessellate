@@ -78,6 +78,23 @@ def test_an_exported_document_carries_a_list_where_its_heading_stands() -> None:
     assert "an old list" not in out and "[@" not in out
 
 
+@node
+def test_word_and_the_other_files_carry_the_same_text() -> None:
+    texts = [
+        head + case["text"] + tail
+        for case in CASES
+        for head in ("", *(f"---\ncitations: {style}\n---\n" for style in citations.STYLES), "---\ntitle: T\ncitations: apa\n---\n\n")
+        for tail in ("", "\n\n## Works cited\n\n1. old\n\n## After\n\nEnd.\n")
+    ]
+    assert _js("given.texts.map(C.written)", texts=texts) == [citations.for_export(text) for text in texts]
+
+
+def test_the_file_does_not_print_the_name_of_the_style() -> None:
+    source = '[@who]: World Health Organization (2021). "Sleep".'
+    assert citations.for_export(f"---\ntitle: T\ncitations: apa\n---\n\nx [@who]\n\n{source}\n").startswith("---\ntitle: T\n---\n\nx (")
+    assert citations.for_export(f"---\ncitations: apa\n---\n\nx [@who]\n\n{source}\n").startswith("x (World")
+
+
 def test_without_a_heading_the_list_goes_last_under_the_styles_own() -> None:
     out = citations.for_export(f"---\ncitations: mla\n---\nSleep [@who].\n\n{PAGE}\n")
     assert out.rstrip().endswith('## Works cited\n\nWorld Health Organization. "Sleep." *WHO*, 4 Mar. 2021, [who.int/a](https://www.who.int/a).')

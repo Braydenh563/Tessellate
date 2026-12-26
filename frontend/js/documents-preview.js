@@ -314,7 +314,7 @@
     //: notes" over "Meeting notes", so the name only goes on when it is not.
     const opens = body.trimStart().split("\n", 1)[0];
     const lead = !!title && !(/^#\s/.test(opens) && opens.slice(1).trim().toLowerCase() === title.toLowerCase());
-    docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body);
+    docRenderBody(preview, lead ? `# ${title}\n\n${body}` : body, { style: CiteEngine.styleOf(text).id, kept: !comments });
     docPreviewRestamp(preview, gone, lead ? 2 : 0);
     docColumnsField.headings(preview, fm);
     //: Named, so a phone can leave it to the head row that already shows it
@@ -329,7 +329,7 @@
       if (head) preview.prepend(head);
     }
     //: After the title, which is the document's name rather than part of its text, and before the first thing its author wrote.
-    if (fm) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
+    if (fm && (fm.entries.length !== 1 || fm.entries[0].key !== docCite.KEY)) preview.insertBefore(docPropsReadNode(fm), preview.children[title ? 1 : 0] || null);
     if (!body.trim() && currentDoc && docView === "rendered" && preview.id) docEmbedFill.readEmpty(preview);
     layerDocWikiLinks(preview);
     imageLayoutRoot(preview);
@@ -368,11 +368,12 @@
   //: blocks the model finds, and each column is rendered by that same renderer
   //: into its own element. The result is one pass over the document either way,
   //: and a document with no columns in it takes exactly the path it always did.
-  function docRenderBody(container, raw) {
+  function docRenderBody(container, raw, { style = "", kept = false } = {}) {
     //: Footnotes over the whole document, before it is cut into pieces (audit
     //: FEAT-03): a note defined at the foot is cited from every piece above it,
     //: and each piece's own `renderMarkdown` would see only its half.
-    const footnotes = mdFootnotePrepare(docPairInput.citeFootnotes(String(raw ?? "")).split("\n"));
+    const cited = docCite.forPage(String(raw ?? ""), style, { kept });
+    const footnotes = mdFootnotePrepare(cited.text.split("\n"));
     const text = footnotes.lines.join("\n");
     const pieces = () => {
       const blocks = docColumnsBlocks(text);
@@ -380,6 +381,7 @@
         container.replaceChildren();
         docRenderFlow(container, text);
         mdFootnotesFinish(container, footnotes.notes);
+        cited.finish(container);
         //: Once more over the whole page: the flow is rendered in pieces (around
         //: block embeds and columns), and a `[TOC]` has to list every heading,
         //: not only the ones in its own piece.
@@ -411,6 +413,7 @@
       }
       if (at < text.length) docRenderFlow(container, text.slice(at), lineOf(at));
       mdFootnotesFinish(container, footnotes.notes);
+      cited.finish(container);
       mdFillTocs(container);
     };
     //: Equation labels over the whole document too: `\eqref{k}` above its `\label{k}` names the number below it (OPEN F1).
@@ -490,6 +493,7 @@
     const box = document.createElement("div");
     box.className = "doc-props doc-props-read";
     for (const entry of fm.entries) {
+      if (entry.key === docCite.KEY) continue; //: How the citations are set is seen in the citations.
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");

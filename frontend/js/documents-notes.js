@@ -96,7 +96,19 @@
     //: `## References` at the end: each cited source's text, numbered in first-citation order, then any
     //: defined source nobody cites. A cited key with no definition reads "key (no source yet)". An earlier
     //: block is replaced, so running it again after an edit refreshes it.
+    //: In a document that names a citation style the list writes itself, so this only gives it its heading, over the
+    //: source lines when they end the text.
     references(text) {
+      const style = CiteEngine.styleOf(text);
+      if (style.id !== "numbers") {
+        const body = String(text);
+        if (!CiteEngine.plan(body) || CiteEngine.listAt(body.split("\n"))) return body;
+        const lines = body.trimEnd().split("\n");
+        let top = lines.length;
+        while (top > 0 && (!lines[top - 1].trim() || /^\[@[^\]\s]+\]:/.test(lines[top - 1]))) top -= 1;
+        const sources = lines.slice(top).join("\n").trim();
+        return `${[lines.slice(0, top).join("\n"), `## ${style.heading}`, sources].filter(Boolean).join("\n\n")}\n`;
+      }
       const lines = String(text).split("\n");
       const masked = notesMask(text).split("\n");
       const head = masked.findIndex((line) => /^##\s+References\s*$/i.test(line));
@@ -112,7 +124,7 @@
         if (m) defs.set(m[1], lines[i].slice(m[0].length).trim());
       });
       const cited = [];
-      for (const m of masked.join("\n").matchAll(/\[@([^\]\s]{1,40})\](:?)/g)) {
+      for (const m of masked.join("\n").matchAll(/\[-?@([^\]\s]{1,40}?)(?:, +[^\]\n]{1,60})?\](:?)/g)) {
         const isDef = m[2] === ":" && (m.index === 0 || masked.join("\n")[m.index - 1] === "\n");
         if (!isDef && !cited.includes(m[1])) cited.push(m[1]);
       }
@@ -190,6 +202,7 @@
       box.value = next;
       return done();
     }
+    if (kind === "cite-style") return docCite.choose();
     if (kind === "cite-key") {
       return docNotesPickKey(docNotes.keys(value)).then((key) => {
         if (key) docNotesWrite(box, docNotes.citation(box.value, start, end, key), done);
@@ -204,7 +217,8 @@
     return [
       row("footnote-renumber", "ph:list-numbers", "Renumber footnotes", "Numbers 1, 2, 3 in reading order, marks and texts together", "", ["footnote", "renumber", "number", "order", "fix"], "renumber"),
       row("cite-key", "ph:quotes", "Citation by key", "Pick or type a key; its source is written at the foot", "[@key]", ["cite", "citation", "key", "source", "bibliography"], "citekey"),
-      row("references", "ph:books", "References", "A numbered list of the cited sources at the end, refreshed", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
+      row("cite-style", "ph:student", "Citation style", `How sources are cited and listed: ${CiteEngine.STYLES.map((style) => style.name).join(", ")}`, "", ["citation", "style", "referencing", ...CiteEngine.STYLES.map((style) => style.id)], "citestyle"),
+      row("references", "ph:books", "References", "The list of cited sources at the end, in the document's citation style", "## References", ["references", "bibliography", "sources", "citations", "works cited"], "references"),
       row("signature", "ph:signature", "Signature block", "A line to sign on, a name and today's date; add a picture with Image", "Signed:", ["signature", "sign", "signed", "name", "date", "letter"], "signature"),
     ];
   }

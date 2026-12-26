@@ -110,6 +110,7 @@
     //: L-documents-251, run by documents-notes.js (`docNotesRun`).
     renumber: { custom: "notes", note: "renumber" },
     references: { custom: "notes", note: "references" },
+    citestyle: { custom: "notes", note: "cite-style" },
     citekey: { custom: "notes", note: "cite-key" },
     signature: { custom: "notes", note: "signature" },
     //: L-documents-254, run by documents-columns.js (`docColumnsField.run`).

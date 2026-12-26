@@ -451,6 +451,16 @@
   font-size: 0.85em;
 }
 
+/* Sources: the first line out and the rest in, a source never cut across two pages. */
+.print-flow .doc-cite-list > li {
+  break-inside: avoid;
+}
+
+.print-flow :is(.doc-cite, .doc-cite-list) a {
+  color: black;
+  text-decoration: none;
+}
+
 .print-flow .md-rule {
   break-after: avoid;
 }
@@ -495,6 +505,7 @@
 .print-cols > .code-block,
 .print-cols > .doc-cols,
 .print-cols > .md-toc,
+.print-cols > .doc-cite-list,
 .print-cols > .md-footnotes {
   column-span: all;
 }

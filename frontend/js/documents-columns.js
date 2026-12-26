@@ -460,38 +460,44 @@
     write(edit);
   }
 
-  //: `columns: 2` or 3 sets the whole document in columns in Read and print (L-documents-254); one, or no
-  //: line, is off. Always offered, written only when chosen, so it is a row like the others, not a form.
-  function docColumnsPropsRow(host, fm, props) {
-    const entry = props.entry(fm, "columns");
+  //: One property that is a choice of a few: always offered, written only when it is not `unset`, its default.
+  function docPropsSelectRow(host, fm, props, { name, said = name, title, label, options, value, unset, also = () => [] }) {
+    const entry = props.entry(fm, name);
     const row = document.createElement("div");
     row.className = entry ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
     const key = document.createElement("span");
     key.className = "doc-prop-key";
-    key.textContent = "columns";
-    key.title = "Read view and print only";
-    const value = document.createElement("div");
-    value.className = "doc-prop-value";
+    key.textContent = said;
+    key.title = title;
+    const box = document.createElement("div");
+    box.className = "doc-prop-value";
     const select = document.createElement("select");
     select.className = "doc-prop-select";
-    select.setAttribute("aria-label", "Columns for the whole document");
-    for (const [n, label] of [[1, "One column"], [2, "Two columns"], [3, "Three columns"]]) {
-      select.append(new Option(label, String(n)));
-    }
-    select.value = String(entry ? docColumnsCount(entry.value.text) : 1);
+    select.setAttribute("aria-label", label);
+    for (const [id, text] of options) select.append(new Option(text, id));
+    select.value = value(entry?.value?.text);
     select.addEventListener("change", () => {
       const now = props.now();
       if (!now) return;
-      props.dispatch(select.value === "1" ? props.remove(now, "columns") : props.set(now, "columns", select.value));
+      const edits = [...(select.value === unset ? props.remove(now, name) : props.set(now, name, select.value)), ...also(select.value)];
+      if (edits.length) props.dispatch(edits);
       props.redraw();
     });
-    value.append(select);
+    box.append(select);
     const spacer = props.icon("trash", "");
     spacer.classList.add("doc-prop-spacer");
     spacer.removeAttribute("aria-label");
     spacer.removeAttribute("title");
-    row.append(key, value, spacer);
+    row.append(key, box, spacer);
     host.appendChild(row);
+  }
+
+  //: `columns: 2` or 3 sets the whole document in columns in Read and print (L-documents-254); one, or no line, is off.
+  function docColumnsPropsRow(host, fm, props) {
+    docPropsSelectRow(host, fm, props, {
+      name: "columns", title: "Read view and print only", label: "Columns for the whole document", unset: "1",
+      options: [["1", "One column"], ["2", "Two columns"], ["3", "Three columns"]], value: (text) => String(text ? docColumnsCount(text) : 1),
+    });
   }
 
   //: Whole-document columns for Read and print: `columns: 2` or 3 in the properties is a class on the
@@ -556,28 +562,10 @@
     row.append(key, value, clear);
     host.appendChild(row);
     //: Keep with next is its own row: it is about where a page may break, not how a heading looks.
-    const keep = docKeepOf(fm.entries);
-    const keepRow = document.createElement("div");
-    keepRow.className = fm.entries.some((e) => e.key === "keep-with-next") ? "doc-prop-row" : "doc-prop-row doc-prop-unset";
-    const keepKey = document.createElement("span");
-    keepKey.className = "doc-prop-key";
-    keepKey.textContent = "keep with next";
-    keepKey.title = "Where a page or column may break";
-    const keepValue = document.createElement("div");
-    keepValue.className = "doc-prop-value";
-    const keepSelect = document.createElement("select");
-    keepSelect.className = "doc-prop-select";
-    keepSelect.setAttribute("aria-label", "Keep with next");
-    for (const [id, text] of [["headings", "Headings stay with the next block"], ["lead-ins", "Headings and lines ending in a colon"], ["off", "Off"]]) keepSelect.append(new Option(text, id));
-    keepSelect.value = keep;
-    keepSelect.addEventListener("change", () => write("keep-with-next", keepSelect.value === "headings" ? "" : keepSelect.value));
-    keepValue.append(keepSelect);
-    const spacer = props.icon("trash", "");
-    spacer.classList.add("doc-prop-spacer");
-    spacer.removeAttribute("aria-label");
-    spacer.removeAttribute("title");
-    keepRow.append(keepKey, keepValue, spacer);
-    host.appendChild(keepRow);
+    docPropsSelectRow(host, fm, props, {
+      name: "keep-with-next", said: "keep with next", title: "Where a page or column may break", label: "Keep with next", unset: "headings",
+      options: [["headings", "Headings stay with the next block"], ["lead-ins", "Headings and lines ending in a colon"], ["off", "Off"]], value: () => docKeepOf(fm.entries),
+    });
   }
 
   //: The preview's side of the same setting, run after the body is drawn: written on each heading itself, because the
@@ -675,5 +663,5 @@
 
   //: The file's whole surface: what documents.js and documents-cm.js call.
   Object.assign(window, { docColumnsBlocks, docColumnsField, docColumnsArrowKeymap });
-  Object.assign(docColumnsField, { run: docColumnsRun, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin });
+  Object.assign(docColumnsField, { run: docColumnsRun, selectRow: docPropsSelectRow, apply: docColumnsApply, propsRow: docColumnsPropsRow, headingsRow: docHeadingsPropsRow, headings: docHeadingsApply, pageBreak: docPageBreakPlugin });
 })();

@@ -784,7 +784,7 @@
     docPropsLookRow(host, fm);
     for (const entry of fm.entries) {
       //: The look row owns these two keys: a second, plain text field for each would be two ways to say one thing.
-      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
+      if (entry.key === "icon" || entry.key === "cover" || entry.key === "columns" || entry.key === docCite.KEY || entry.key.startsWith("heading-") || entry.key === "keep-with-next") continue;
       const row = document.createElement("div");
       row.className = "doc-prop-row";
       const key = document.createElement("span");
@@ -809,8 +809,10 @@
       row.append(key, value, remove);
       host.appendChild(row);
     }
-    docColumnsField.propsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
-    docColumnsField.headingsRow(host, fm, { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) });
+    const props = { now: docPropsNow, dispatch: docPropsDispatch, icon: docPropsIconButton, entry: docFrontmatterEntry, set: docFrontmatterSetEdits, remove: docFrontmatterRemoveEdits, redraw: () => renderDocProperties(true) };
+    docColumnsField.propsRow(host, fm, props);
+    docColumnsField.headingsRow(host, fm, props);
+    docCite.propsRow(host, fm, props);
     docPropsTypeRows(host, fm);
     docPropsAddRow(host);
   }
@@ -836,7 +838,14 @@
     const field = host && host.querySelector(".doc-prop-add");
     if (field) field.focus();
   }
-
+  //: One property written from elsewhere (the Citation style row), "" taking it out; `also` are edits of the same text.
+  docInsertProperties.write = (key, value, also = []) => {
+    const text = docText();
+    const fm = docFrontmatterParse(text);
+    const own = fm ? (value ? docFrontmatterSetEdits(fm, key, value) : docFrontmatterRemoveEdits(fm, key)) : value ? docFrontmatterCreateEdits(text, key, value) : [];
+    if (own.length + also.length) docPropsDispatch([...own, ...also]);
+    renderDocProperties(true);
+  };
 
   //: The file's whole surface: what documents.js and the other files call.
   Object.assign(window, { docFrontmatterParse, docFrontmatterStrip, renderDocProperties, docInsertProperties });

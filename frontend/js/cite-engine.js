@@ -262,19 +262,34 @@
     const masked = mask(text);
     const defs = new Map();
     const starts = new Set();
+    const lines = [];
     let from = 0;
     masked.split("\n").forEach((line, index) => {
       const key = DEFINITION.exec(line)?.[1];
       const to = from + line.length;
-      if (key) starts.add(from);
-      if (key && !defs.has(key)) defs.set(key, { key, line: index, from, to, text: text.slice(from, to).replace(DEFINITION, "$2") });
+      if (key) {
+        const def = { key, line: index, from, to, text: text.slice(from, to).replace(DEFINITION, "$2") };
+        starts.add(from);
+        lines.push(def);
+        if (!defs.has(key)) defs.set(key, def);
+      }
       from = to + 1;
     });
     const marks = [];
     for (const found of masked.matchAll(/\[(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?\](?!\()/g)) {
       if (!starts.has(found.index) && defs.has(found[2])) marks.push({ from: found.index, to: found.index + found[0].length, key: found[2], quiet: found[1] === "-", locator: found[3] || "" });
     }
-    return { defs, marks };
+    return { defs, marks, lines };
+  }
+
+  //: The number each note is given, footnotes and sources together, by where each is first used (`mdFootnotePrepare`).
+  function numbers(text, planned) {
+    const defined = new Set([...text.matchAll(/^\[\^([^\]\s]{1,40})\]:/gm)].map((found) => found[1]));
+    const notes = [...mask(text).matchAll(/\[\^([^\]\s]{1,40})\](:?)/g)]
+      .filter((found) => defined.has(found[1]) && !(found[2] && (!found.index || text[found.index - 1] === "\n")))
+      .map((found) => ({ from: found.index, key: found[1] }));
+    const used = [...notes, ...planned.marks.flatMap((group) => group.marks)].sort((a, b) => a.from - b.from);
+    return new Map([...new Set(used.map((one) => one.key))].map((key, index) => [key, String(index + 1)]));
   }
 
   const join = (parts) => parts.filter(Boolean).join(" ");
@@ -312,7 +327,7 @@
   function plan(text, wanted) {
     const body = String(text || "");
     if (!body.includes("[@")) return null;
-    const { defs, marks } = scan(body);
+    const { defs, marks, lines } = scan(body);
     if (!defs.size) return null;
     const id = (wanted ? style(wanted) : styleOf(body)).id;
     const cited = [...new Set(marks.map((mark) => mark.key))];
@@ -339,11 +354,70 @@
       group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
     }
     return {
-      style: id, heading: style(id).heading, marks: groups, defs, uncited: [...defs.keys()].filter((key) => cited.length && !cited.includes(key)),
+      style: id, heading: style(id).heading, marks: groups, defs, lines, uncited: [...defs.keys()].filter((key) => cited.length && !cited.includes(key)),
       entries: inList.map((one) => ({ key: one.key, text: entry(one.facts, id, one.letter), kept: one.facts.kept || "" })),
     };
   }
+
+  //: A text with each `[from, to, words]` put in place of what stands there.
+  function spliced(text, edits) {
+    let out = "";
+    let at = 0;
+    for (const [from, to, words] of edits.sort((a, b) => a[0] - b[0])) {
+      out += text.slice(at, from) + words;
+      at = to;
+    }
+    return out + text.slice(at);
+  }
+
+  //: Numbered notes: each mark a footnote with its page beside it, each source line written out. `also` adds to a source.
+  function asNotes(text, planned, also = () => "") {
+    return spliced(text, [
+      ...planned.marks.flatMap((group) => group.marks.map((mark, index) => [
+        mark.from, mark.to, `${group.marks[index - 1]?.locator ? ", " : ""}[^${mark.key}]${mark.locator ? ` (${place(mark.locator, "apa")})` : ""}`,
+      ])),
+      ...planned.lines.map((line) => {
+        const facts = parse(line.text);
+        return [line.from, line.to, `[^${line.key}]: ${facts ? entry(facts, "numbers") + also(facts) : line.text}`];
+      }),
+    ]);
+  }
+
+  //: The last heading a reference list goes under, and the first line after the list that stands there now.
+  function listAt(lines) {
+    const masked = mask(lines.join("\n")).split("\n");
+    const head = masked.findLastIndex((line) => HEADING.test(line));
+    if (head < 0) return null;
+    let end = head + 1;
+    while (end < lines.length && (!lines[end].trim() || /^\d+\.\s/.test(lines[end]))) end += 1;
+    return { head, end };
+  }
+
+  //: The properties without the style's name, which has done its work once the citations are written; none left, no block.
+  function unnamed(text) {
+    const block = /^---[ \t]*\n([\s\S]*?)^---[ \t]*(?:\n|$)/m.exec(text);
+    if (!block || block.index) return text;
+    const kept = block[1].replace(/^citations[ \t]*:.*\n/im, "");
+    if (kept === block[1]) return text;
+    const rest = text.slice(block[0].length);
+    return kept.trim() ? `---\n${kept}---\n${rest}` : rest.replace(/^\n+/, "");
+  }
+
+  //: The document with its citations written out, for a file no other program needs a key for (`for_export` in the twin).
+  function written(text) {
+    const body = unnamed(String(text || ""));
+    const planned = plan(body, styleOf(text).id);
+    if (!planned) return String(text || "");
+    if (planned.style === "numbers") return asNotes(body, planned);
+    const edits = [...planned.marks.map((mark) => [mark.from, mark.to, mark.words]), ...planned.lines.map((line) => [line.from, line.to, "\0"])];
+    const lines = spliced(body, edits).split("\n").filter((line) => !line.includes("\0"));
+    const listed = planned.entries.map((one) => one.text).join("\n\n");
+    const found = listAt(lines);
+    if (!found) return `${lines.join("\n").trimEnd()}\n\n## ${planned.heading}\n\n${listed}\n`;
+    const rest = lines.slice(found.end).join("\n").trimEnd();
+    return `${lines.slice(0, found.head + 1).join("\n")}\n\n${listed}\n${rest ? `\n${rest}\n` : ""}`;
+  }
   // CITE-ENGINE-END
 
-  window.CiteEngine = { STYLES, HEADING, entry, loose, mask, parse, person, plan, style, styleOf, write };
+  window.CiteEngine = { STYLES, HEADING, entry, listAt, loose, mask, asNotes, numbers, parse, person, place, plan, spliced, style, styleOf, write, written };
 })();

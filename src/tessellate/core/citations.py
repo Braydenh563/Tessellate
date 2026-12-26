@@ -224,12 +224,12 @@ def _some(*parts: str) -> list[str]:
     return [part for part in parts if part]
 
 
-def _apa(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
-    names = _apa_names(people)
-    said = _day(facts.date, _MONTHS)
-    year = facts.year + letter if facts.year else "n.d." + (f"-{letter}" if letter else "")
-    when = f"({year}{f', {said}' if said else ''})."
-    title = _stop(facts.title if facts.part else _italic(facts.title))
+def _dated(facts: Facts, letter: str, none: str) -> str:
+    """The year with its letter, or the style's words for no date."""
+    return facts.year + letter if facts.year else none + (f"-{letter}" if letter else "")
+
+
+def _apa_where(facts: Facts, names: str) -> str:
     n = _numbered(facts.detail)
     tail = facts.detail
     if n:
@@ -238,23 +238,34 @@ def _apa(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
     site = "" if facts.where == names else facts.where
     if facts.part and n and not n[0]:
         #: Pages with no volume are a chapter's.
-        where = f"In {_italic(site)} ({tail})"
-    else:
-        where = ", ".join(_some(_italic(site) if facts.part else site, tail))
+        return f"In {_italic(site)} ({tail})"
+    return ", ".join(_some(_italic(site) if facts.part else site, tail))
+
+
+def _apa(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
+    names = _apa_names(people)
+    said = _day(facts.date, _MONTHS)
+    when = f"({_dated(facts, letter, 'n.d.')}{f', {said}' if said else ''})."
+    title = _stop(facts.title if facts.part else _italic(facts.title))
+    where = _apa_where(facts, names)
     opening = [_stop(names), when, title] if names else [title, when]
     return [*opening, where and _stop(where), facts.url and f"<{facts.url}>"]
+
+
+def _harvard_where(facts: Facts) -> str:
+    n = _numbered(facts.detail)
+    tail = facts.detail
+    if n:
+        tail = ", ".join(_some(n[0] and n[0] + (f"({n[1]})" if n[1] else ""), _pp(n[2])))
+    chapter = "in " if n and not n[0] else ""
+    return ", ".join(_some(chapter + _italic(facts.where) if facts.part else facts.where, tail))
 
 
 def _harvard(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
     names = _harvard_names(people)
     when = f"({(facts.year or 'no date') + letter})"
     title = f"'{facts.title}'" if facts.part else _italic(facts.title)
-    n = _numbered(facts.detail)
-    tail = facts.detail
-    if n:
-        tail = ", ".join(_some(n[0] and n[0] + (f"({n[1]})" if n[1] else ""), _pp(n[2])))
-    chapter = "in " if n and not n[0] else ""
-    where = ", ".join(_some(chapter + _italic(facts.where) if facts.part else facts.where, tail))
+    where = _harvard_where(facts)
     read = f" (Accessed: {_day(facts.read, _MONTHS, True)} {facts.read[:4]})" if facts.read else ""
     opening = f"{names} {when} {title}" if names else f"{title} {when}"
     joined = facts.part and where
@@ -283,16 +294,20 @@ def _mla(facts: Facts, people: list[tuple[str, str]], _letter: str) -> list[str]
     return [names and _stop(names), title, rest and _stop(rest), read]
 
 
-def _chicago(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
-    names = _chicago_names(people)
-    when = (facts.year + letter if facts.year else "n.d" + (f"-{letter}" if letter else "")) + "."
+def _chicago_where(facts: Facts) -> str:
     n = _numbered(facts.detail)
     tail = f", {facts.detail}" if facts.detail else ""
     if n:
         tail = (f" {n[0]}" if n[0] else "") + (f" ({n[1]})" if n[1] else "")
         tail += (f"{': ' if n[0] else ', '}{n[2]}") if n[2] else ""
     chapter = "In " if n and not n[0] else ""
-    where = (chapter + _italic(facts.where) if facts.part else facts.where) + tail
+    return (chapter + _italic(facts.where) if facts.part else facts.where) + tail
+
+
+def _chicago(facts: Facts, people: list[tuple[str, str]], letter: str) -> list[str]:
+    names = _chicago_names(people)
+    when = _dated(facts, letter, "n.d") + "."
+    where = _chicago_where(facts)
     title = f'"{_stop(facts.title)}"' if facts.part or facts.is_page else _stop(_italic(facts.title))
     said = "" if facts.part else _day(facts.date, _MONTHS)
     read = f"Accessed {_day(facts.read, _MONTHS)}, {facts.read[:4]}." if facts.read and not facts.date else ""
@@ -334,8 +349,7 @@ def _mention(one: _Source, quiet: bool, locator: str, style: str) -> str:
     name = "" if quiet else _called(one, style)
     if style == "mla":
         return " ".join(_some(name, at))
-    none = "no date" if style == "harvard" else "n.d."
-    when = one.facts.year + one.letter if one.facts.year else none + (f"-{one.letter}" if one.letter else "")
+    when = _dated(one.facts, one.letter, "no date" if style == "harvard" else "n.d.")
     said = " ".join(_some(name, when)) if style == "chicago" else ", ".join(_some(name, when))
     return ", ".join(_some(said, at))
 
@@ -375,13 +389,8 @@ def _letters(listed: list[_Source], style: str) -> None:
                 one.letter = chr(97 + index % 26)
 
 
-def plan(text: str, style: str | None = None) -> Plan | None:
-    """The whole answer for a text, or None when it defines no source."""
-    body = text or ""
-    if "[@" not in body:
-        return None
-    style = style or style_of(body)
-    masked = _mask(body)
+def _defined(body: str, masked: str) -> tuple[dict[str, _Source], list[tuple[int, int]]]:
+    """Every source the text defines, by key (the first line for a key wins), and where the lines stand."""
     sources: dict[str, _Source] = {}
     lines: list[tuple[int, int]] = []
     at = 0
@@ -393,14 +402,11 @@ def plan(text: str, style: str | None = None) -> Plan | None:
             facts = parse(real.group(2)) or _loose(real.group(2))
             sources.setdefault(found.group(1), _Source(found.group(1), facts, [_person(name) for name in facts.authors]))
         at += len(line) + 1
-    if not sources:
-        return None
-    starts = {start for start, _ in lines}
-    found = [m for m in _MARK.finditer(masked) if m.start() not in starts and m.group(2) in sources]
-    listed = [sources[key] for key in dict.fromkeys(m.group(2) for m in found)] or list(sources.values())
-    if style != "numbers":
-        listed.sort(key=lambda one: one.sort)
-    _letters(listed, style)
+    return sources, lines
+
+
+def _grouped(found: list[re.Match[str]], sources: dict[str, _Source], style: str) -> list[tuple[int, int, str, list[str]]]:
+    """The citations in the text, those that touch as one: `(Lee, 2020; Walker, 2017)`."""
     marks: list[tuple[int, int, list[str], list[str]]] = []
     for m in found:
         words = _mention(sources[m.group(2)], bool(m.group(1)), m.group(3) or "", style)
@@ -409,10 +415,29 @@ def plan(text: str, style: str | None = None) -> Plan | None:
             marks[-1] = (start, m.end(), said + _some(words), [*keys, m.group(2)])
         else:
             marks.append((m.start(), m.end(), _some(words), [m.group(2)]))
+    return [(start, end, f"({'; '.join(said)})" if said else "", keys) for start, end, said, keys in marks]
+
+
+def plan(text: str, style: str | None = None) -> Plan | None:
+    """The whole answer for a text, or None when it defines no source."""
+    body = text or ""
+    if "[@" not in body:
+        return None
+    style = style or style_of(body)
+    masked = _mask(body)
+    sources, lines = _defined(body, masked)
+    if not sources:
+        return None
+    starts = {start for start, _ in lines}
+    found = [m for m in _MARK.finditer(masked) if m.start() not in starts and m.group(2) in sources]
+    listed = [sources[key] for key in dict.fromkeys(m.group(2) for m in found)] or list(sources.values())
+    if style != "numbers":
+        listed.sort(key=lambda one: one.sort)
+    _letters(listed, style)
     return Plan(
         style=style,
         heading=STYLES[style],
-        marks=[(start, end, f"({'; '.join(said)})" if said else "", keys) for start, end, said, keys in marks],
+        marks=_grouped(found, sources, style),
         entries=[(one.key, one.facts.typed or " ".join(_some(*_ENTRY[style](one.facts, one.people, one.letter)))) for one in listed],
         lines=lines,
     )
@@ -426,6 +451,7 @@ def _as_notes(body: str, planned: Plan) -> str:
     defined = {_DEFINITION.match(body[start:end]).group(1) for start, end in planned.lines}
     out: list[str] = []
     at = 0
+    paged = -1  # where the last mark that names a page ends: a mark right after it is set apart from it
     for m in _MARK.finditer(masked):
         if m.group(2) not in defined:
             continue
@@ -439,7 +465,8 @@ def _as_notes(body: str, planned: Plan) -> str:
                 out.append(f": {entries.get(m.group(2)) or ' '.join(_some(*_apa(facts, [_person(n) for n in facts.authors], '')))}")
                 at = m.start() + len(line.group(0))
             continue
-        out.append(f"[^{m.group(2)}]" + (f" ({_place(m.group(3), 'apa')})" if m.group(3) else ""))
+        out.append((", " if m.start() == paged else "") + f"[^{m.group(2)}]" + (f" ({_place(m.group(3), 'apa')})" if m.group(3) else ""))
+        paged = m.end() if m.group(3) else -1
         at = m.end()
     return "".join([*out, body[at:]])
 
@@ -456,12 +483,24 @@ def list_at(lines: list[str]) -> tuple[int, int] | None:
     return head, end
 
 
+def _unnamed(text: str) -> str:
+    """The properties without the style's name, which has done its work once the citations are written; none left, no block."""
+    block = re.match(r"---[ \t]*\n(.*?)^---[ \t]*(?:\n|\Z)", text, re.S | re.M)
+    if not block:
+        return text
+    kept = re.sub(r"^citations[ \t]*:.*\n", "", block.group(1), count=1, flags=re.I | re.M)
+    if kept == block.group(1):
+        return text
+    rest = text[block.end() :]
+    return f"---\n{kept}---\n{rest}" if kept.strip() else rest.lstrip("\n")
+
+
 def for_export(text: str) -> str:
     """The document with its citations written out, as Read view shows them: a file no other program needs a key for."""
-    body = text or ""
-    planned = plan(body)
+    body = _unnamed(text or "")
+    planned = plan(body, style_of(text))
     if planned is None:
-        return body
+        return text or ""
     if planned.style == "numbers":
         return _as_notes(body, planned)
     out: list[str] = []

@@ -297,9 +297,8 @@ docPairInput.tagSource = (CM) => {
 
 // DOC-CITE-BEGIN (tests/test_doc_citations.py runs this region in node)
 //: **Citations** (DOCUMENTS_PLAN row 2): `[@key]` in the prose and `[@key]: the source` at the foot, the footnote
-//: model with another sigil. Read view turns them into footnotes (`citeFootnotes`), so the numbers follow the order
-//: of first use and the list at the end renumbers itself when a paragraph moves. Properties of `docPairInput`, not
-//: globals (the scope ratchet).
+//: model with another sigil. cite-engine.js says what each reads as; this writes them. Properties of `docPairInput`,
+//: not globals (the scope ratchet).
 docPairInput.citeKey = (source, taken) => {
   const text = String(source || "").trim().replace(/^\[([^[\]]+)\]\(\S*\)$/, "$1");
   const url = /^https?:\/\/(?:www\.)?([^/\s?#]+)/i.exec(text);
@@ -320,22 +319,6 @@ docPairInput.citeText = (source) => {
 
 //: The keys defined in a text (`[@key]: ...` at the start of a line), in order.
 docPairInput.citeKeys = (text) => [...String(text || "").matchAll(/^\[@([^\]\s]{1,40})\]:/gm)].map((m) => m[1]);
-
-//: The text with each defined citation written as a footnote, which the renderer already numbers and lists.
-//: A key with no definition stays as typed, and fenced code is left alone.
-docPairInput.citeFootnotes = (text) => {
-  const keys = docPairInput.citeKeys(text);
-  if (!keys.length) return text;
-  let fenced = false;
-  return String(text)
-    .split("\n")
-    .map((line) => {
-      if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
-      if (fenced) return line;
-      return line.replace(/\[@([^\]\s]{1,40})\]/g, (whole, key) => (keys.includes(key) ? `[^${key}]` : whole));
-    })
-    .join("\n");
-};
 
 //: What the box holds once a source is cited at the caret: the reference there, the definition at the foot (a
 //: source cited before keeps its key). Returns the new value and where the caret goes.

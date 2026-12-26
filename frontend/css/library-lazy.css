@@ -16811,7 +16811,7 @@ button.wb-present-handle.card.glass:is(:hover, :focus-visible) {
   break-inside: avoid;
   break-after: avoid;
 }
-#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .md-page-break) {
+#doc-preview:is(.doc-body-cols-2, .doc-body-cols-3) > :is(.doc-preview-title, .doc-props-read, .md-table-block, table, pre, .code-block, .doc-cols, .md-toc, .md-footnotes, .doc-cite-list, .md-page-break) {
   column-span: all;
 }
 
@@ -18157,4 +18157,30 @@ button.library-image-text:is(:hover, :focus-visible) {
   #library-view-whiteboard:has(#wb-map-strip:not(.hidden)) #wb-tool-group {
     visibility: hidden;
   }
+}
+
+/* A document's sources, set as every style sets them: the first line out, the rest in, so a name is found by running
+   an eye down the edge (documents-cite.js). A citation reads as part of its sentence until it is pointed at. */
+#doc-preview > .doc-cite-list,
+.doc-cite-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.doc-cite-list > li {
+  margin-block-end: var(--space-3);
+  padding-inline-start: var(--space-6);
+  text-indent: calc(var(--space-6) * -1);
+  overflow-wrap: anywhere;
+}
+.doc-cite a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.2em;
+}
+.doc-cite a:is(:hover, :focus-visible) {
+  color: var(--accent-text);
+  text-decoration-style: solid;
 }
