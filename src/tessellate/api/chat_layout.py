@@ -33,8 +33,9 @@ if TYPE_CHECKING:
 
 _NOTE_LINK = re.compile(r"#/notes/(\d+)")
 _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
-#: The columns a note card says itself (title, date, category, words, tags): rows of these are cards.
-_CARD_COLUMNS = {"date", "title", "category", "words", "tags"}
+#: The columns a note card says itself: rows of these are cards. Not its words: a list with that column was asked for or
+#: ranked by the figure ("my longest notes"), and a figure is read down a table.
+_CARD_COLUMNS = {"date", "title", "category", "tags"}
 _WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
 #: What a counted row's figure is, by the answer's kind; any other kind's is a count.
