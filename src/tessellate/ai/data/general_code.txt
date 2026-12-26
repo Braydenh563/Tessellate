@@ -1,0 +1,1740 @@
+Code and tool tasks, read by ai/composer_code_table.py. "@@ language name", then "? cue" and "! not" lines, the piece,
+"===", what it does, and optionally "%%%" and a check the tests run. "<<slot|usual>>" is filled from the ask.
+
+@@ python py-unique-order
+? duplicat|unique|distinct|dedup|repeated
+? \blists?\b|\barray|\bnames?\b|\bitems?\b|\bvalues?\b|\bentries\b
+! \bdict(?:ionary)? keys\b
+names = ["Ana", "Ben", "Ana", "Cy", "Ben"]
+unique = list(dict.fromkeys(names))
+print(unique)  # ['Ana', 'Ben', 'Cy']
+===
+`dict.fromkeys` keeps the first of each value, in the order they came. `set(names)` also removes repeats but loses the order.
+%%%
+assert unique == ["Ana", "Ben", "Cy"]
+@@ python py-count-each
+? count|how many times|frequency|most common|tally
+? \blists?\b|\bwords?\b|\bitems?\b|\bvalues?\b|\bletters?\b|\bappears?\b
+from collections import Counter
+
+words = ["tea", "milk", "tea", "eggs", "tea"]
+counts = Counter(words)
+for word, times in counts.most_common():
+    print(word, times)
+===
+`Counter` counts each value once through the list; `most_common(3)` gives just the top three.
+%%%
+assert counts["tea"] == 3 and counts.most_common(1) == [("tea", 3)]
+@@ python py-flatten
+? flatten|list of lists|nested list
+nested = [[1, 2], [3], [4, 5]]
+flat = [item for inner in nested for item in inner]
+===
+This takes one level of nesting off. For long input `list(itertools.chain.from_iterable(nested))` does the same.
+%%%
+assert flat == [1, 2, 3, 4, 5]
+@@ python py-sort-dict-value
+? sort|order|rank
+? dict
+? values?|highest|score|count
+scores = {"ana": 3, "ben": 9, "cy": 5}
+by_value = dict(sorted(scores.items(), key=lambda pair: pair[1], reverse=True))
+===
+`sorted` orders the pairs by their value (`pair[1]`); drop `reverse=True` for smallest first.
+%%%
+assert list(by_value) == ["ben", "cy", "ana"]
+@@ python py-sort-list-of-dicts
+? sort|order
+? list of dict|list of objects|by (?:their |the )?(?:age|name|date|price|key|field)
+people = [{"name": "Ana", "age": 41}, {"name": "Ben", "age": 27}]
+by_age = sorted(people, key=lambda person: person["age"])
+===
+Change `"age"` to the field you want; add `reverse=True` for largest first.
+%%%
+assert [p["name"] for p in by_age] == ["Ben", "Ana"]
+@@ python py-sort-list
+? \bsort
+? \blist\b|\bnumbers\b|alphabetic
+numbers = [5, 2, 9, 1]
+ordered = sorted(numbers)
+largest_first = sorted(numbers, reverse=True)
+words = sorted(["pear", "Apple"], key=str.lower)
+===
+`sorted` returns a new list; `numbers.sort()` changes the list itself. `key=str.lower` ignores capitals.
+%%%
+assert ordered == [1, 2, 5, 9] and largest_first[0] == 9 and words == ["Apple", "pear"]
+@@ python py-copy-list
+? cop(?:y|ie)|changes? when|both change|also changes
+? list|array|dict
+a = [1, 2, 3]
+b = a.copy()  # not b = a
+b.append(4)
+===
+`b = a` gives the same list a second name, so a change through either shows in both. `a.copy()` (or `list(a)`, `a[:]`) makes a new one. If it holds lists or dicts of its own, use `copy.deepcopy(a)`.
+%%%
+assert a == [1, 2, 3] and b == [1, 2, 3, 4]
+@@ python py-mutable-default
+? default
+? list|argument|param|function
+def add(item, items=None):
+    if items is None:
+        items = []
+    items.append(item)
+    return items
+===
+A default such as `items=[]` is made once, when the function is defined, so every call shares it. Use `None` and make the list inside.
+%%%
+assert add(1) == [1] and add(2) == [2]
+@@ python py-file-exists
+? exists?|is there
+? file|folder|directory|path
+from pathlib import Path
+
+path = Path("<<file|data.csv>>")
+if path.exists():
+    print("found")
+===
+`path.is_file()` and `path.is_dir()` tell the two apart. If you are about to open it anyway, catching `FileNotFoundError` is safer than checking first.
+%%%
+assert path.exists() is False
+@@ python py-read-json
+? read|load|open|parse
+? json
+! fetch|api|request
+import json
+from pathlib import Path
+
+data = json.loads(Path("<<file|data.json>>").read_text(encoding="utf-8"))
+===
+`data` is now a dict or list. `json.load(open_file)` does the same from an open file.
+%%%
+import pathlib
+pathlib.Path("data.json").write_text('{"a": 1}')
+exec(CODE)
+assert data == {"a": 1}
+@@ python py-write-json
+? write|save|dump
+? json
+import json
+from pathlib import Path
+
+data = {"name": "Ana", "count": 3}
+Path("<<file|data.json>>").write_text(json.dumps(data, indent=2), encoding="utf-8")
+===
+`indent=2` lays it out on several lines; leave it out for one compact line.
+%%%
+exec(CODE)
+assert json.loads(Path("data.json").read_text()) == data
+@@ python py-csv-filter
+? csv
+? where|only|filter|rows? (?:where|with|that)|over \d|above|greater|more than
+import csv
+
+with open("<<file|data.csv>>", newline="", encoding="utf-8") as handle:
+    rows = csv.reader(handle)
+    header = next(rows)
+    matching = [row for row in rows if float(row[<<colindex|1>>]) > <<over|50>>]
+
+for row in matching:
+    print(row)
+===
+Columns count from 0, so `row[<<colindex|1>>]` is column number <<colnumber|2>>. `next(rows)` steps over the header line; remove it if there is none. A cell that is not a number will raise `ValueError`.
+%%%
+import pathlib
+pathlib.Path("data.csv").write_text("a,b\nx,10\ny,60\n")
+exec(CODE)
+assert matching == [["y", "60"]]
+@@ python py-read-csv
+? read|load|open|parse
+? csv
+! write|save|where|only
+import csv
+
+with open("<<file|data.csv>>", newline="", encoding="utf-8") as handle:
+    for row in csv.DictReader(handle):
+        print(row)
+===
+`DictReader` uses the first line as the names, so `row["name"]` reads that column. With pandas it is `pandas.read_csv("<<file|data.csv>>")`.
+%%%
+import pathlib
+pathlib.Path("data.csv").write_text("a,b\n1,2\n")
+exec(CODE)
+assert row == {"a": "1", "b": "2"}
+@@ python py-write-csv
+? write|save|export|create
+? csv
+import csv
+
+rows = [["name", "age"], ["Ana", 41]]
+with open("<<file|people.csv>>", "w", newline="", encoding="utf-8") as handle:
+    csv.writer(handle).writerows(rows)
+===
+`newline=""` stops blank lines appearing between rows on Windows.
+%%%
+assert open("people.csv").read().split() == ["name,age", "Ana,41"]
+@@ python py-read-lines
+? read|open|loop
+? line by line|each line|lines? (?:of|in|from) (?:a |the )?(?:text )?file|text file
+! csv|json
+with open("<<file|notes.txt>>", encoding="utf-8") as handle:
+    for line in handle:
+        print(line.rstrip("\n"))
+===
+The file is read a line at a time, so a large one is fine.
+%%%
+import pathlib
+pathlib.Path("notes.txt").write_text("a\nb\n")
+exec(CODE)
+@@ python py-append-file
+? append|add (?:a )?(?:line|text)|write to the end
+? file
+with open("<<file|log.txt>>", "a", encoding="utf-8") as handle:
+    handle.write("another line\n")
+===
+Mode `"a"` adds to the end; `"w"` would wipe the file first.
+%%%
+exec(CODE)
+assert open("log.txt").read() == "another line\n"
+@@ python py-list-files
+? list|loop|go through|find|get|all
+? files? in (?:a |the |this )?(?:folder|directory)|all (?:the )?\.?[a-z]{2,4} files|files? in <
+from pathlib import Path
+
+for path in sorted(Path("<<path|.>>").glob("*.<<ext|txt>>")):
+    print(path.name)
+===
+`glob` looks in that folder only; `rglob` looks in every folder under it too.
+%%%
+import pathlib
+pathlib.Path("a.txt").write_text("")
+exec(CODE)
+@@ python py-rename-files
+? rename
+? files
+from pathlib import Path
+
+for path in Path("<<path|.>>").glob("*.jpeg"):
+    path.rename(path.with_suffix(".jpg"))
+===
+Change the two endings to yours. Print `path` and the new name first if you want a dry run.
+%%%
+import pathlib
+pathlib.Path("a.jpeg").write_text("")
+exec(CODE)
+assert pathlib.Path("a.jpg").exists()
+@@ python py-date-today
+? today|current date|current time|date now|format (?:a )?date|dd[/-]mm
+? date|time
+from datetime import date, datetime
+
+today = date.today()
+print(today.strftime("%d/%m/%Y"))
+print(datetime.now().strftime("%H:%M"))
+===
+`%d` day, `%m` month, `%Y` year, `%B` the month's name. `datetime.strptime(text, "%d/%m/%Y")` goes the other way.
+%%%
+assert today.year > 2000
+@@ python py-days-between
+? days? (?:between|until|since)|difference between (?:two )?dates|subtract (?:two )?dates
+from datetime import date
+
+start = date(2026, 1, 1)
+end = date(2026, 3, 1)
+days = (end - start).days
+===
+Subtracting two dates gives a `timedelta`; `.days` is the whole number of days.
+%%%
+assert days == 59
+@@ python py-f-string
+? format|round|2 decimal|two decimal|decimal places|f.?string
+? number|float|string|decimal|price
+price = 3.14159
+print(f"{price:.2f}")   # 3.14
+rounded = round(price, 2)
+===
+`:.2f` formats it for showing; `round` changes the number. For money, `decimal.Decimal` avoids the small float errors.
+%%%
+assert rounded == 3.14
+@@ python py-thousands
+? comma|thousands separator
+? number
+print(f"{1234567:,}")  # 1,234,567
+===
+`f"{value:,.2f}"` adds two decimal places as well.
+%%%
+assert f"{1234567:,}" == "1,234,567"
+@@ python py-reverse
+? reverse|backwards
+? string|word|text|list
+text = "hello"
+print(text[::-1])          # olleh
+items = [1, 2, 3]
+items.reverse()            # [3, 2, 1]
+===
+`[::-1]` works on strings and lists and makes a new one; `.reverse()` turns a list round in place.
+%%%
+assert items == [3, 2, 1] and text[::-1] == "olleh"
+@@ python py-split-join
+? split|join
+? string|text|list|words|comma
+text = "red, green, blue"
+colours = [part.strip() for part in text.split(",")]
+back = ", ".join(colours)
+===
+`split` cuts a string into a list, `join` puts a list back into one string. `split()` with nothing in it cuts on any run of spaces.
+%%%
+assert colours == ["red", "green", "blue"] and back == text
+@@ python py-string-contains
+? contains|check if|is in|substring|starts? with|ends? with
+? string|word|text|substring
+text = "quarterly report.pdf"
+print("report" in text)
+print(text.startswith("quart"), text.endswith(".pdf"))
+print("REPORT".lower() in text.lower())
+===
+`in` looks anywhere in the string; lower both sides to ignore capitals.
+%%%
+assert "report" in text
+@@ python py-int-input
+? input
+? number|int|integer|float|string
+while True:
+    try:
+        age = int(input("Age: "))
+        break
+    except ValueError:
+        print("Type a whole number.")
+===
+`input` always gives text, so convert it; the loop asks again when the text is not a number. Use `float` for decimals.
+%%%
+import builtins
+answers = iter(["x", "7"])
+builtins.input = lambda prompt="": next(answers)
+exec(CODE)
+assert age == 7
+@@ python py-list-comprehension
+? list comprehension
+squares = [n * n for n in range(10) if n % 2 == 0]
+===
+Read it as: what to keep, what to loop over, and an optional condition.
+%%%
+assert squares == [0, 4, 16, 36, 64]
+@@ python py-enumerate
+? index|position
+? loop|for|iterat
+items = ["a", "b"]
+for index, item in enumerate(items, start=1):
+    print(index, item)
+===
+`enumerate` hands you the count with each item; leave out `start=1` to count from 0.
+%%%
+assert index == 2
+@@ python py-zip-dict
+? two lists|combine (?:two )?lists|keys and values
+? dict|pairs|zip|together
+keys = ["a", "b"]
+values = [1, 2]
+table = dict(zip(keys, values))
+===
+`zip` pairs them up and stops at the shorter list.
+%%%
+assert table == {"a": 1, "b": 2}
+@@ python py-merge-dicts
+? merge|combine|join
+? dicts|dictionaries
+a = {"x": 1}
+b = {"y": 2, "x": 3}
+merged = a | b
+===
+The right-hand one wins where both have a key. Before Python 3.9 write `{**a, **b}`.
+%%%
+assert merged == {"x": 3, "y": 2}
+@@ python py-dict-default
+? key ?error|key (?:does ?n'?t|not) exist|missing key|default value
+? dict|key
+ages = {"ana": 41}
+print(ages.get("ben", 0))  # 0, no KeyError
+===
+`get` returns your fallback for a missing key. `key in ages` tests for it, and `collections.defaultdict` makes missing keys as you go.
+%%%
+assert ages.get("ben", 0) == 0
+@@ python py-loop-dict
+? loop|iterate|go through|for each
+? dict
+ages = {"ana": 41, "ben": 27}
+for name, age in ages.items():
+    print(name, age)
+===
+`.items()` gives key and value together; `.keys()` and `.values()` give one of them.
+%%%
+assert name == "ben"
+@@ python py-random
+? random
+? number|item|choice|pick|list|shuffle
+import random
+
+print(random.randint(1, 6))
+print(random.choice(["tea", "coffee"]))
+cards = list(range(10))
+random.shuffle(cards)
+===
+For passwords or tokens use `secrets`, not `random`.
+%%%
+assert sorted(cards) == list(range(10))
+@@ python py-sum-average
+? sum|total|average|mean|add up
+? list|numbers
+numbers = [4, 8, 15]
+total = sum(numbers)
+average = total / len(numbers) if numbers else 0
+===
+The check on `numbers` avoids dividing by zero for an empty list.
+%%%
+assert total == 27 and average == 9
+@@ python py-max-item
+? largest|biggest|highest|smallest|lowest|max|min
+? list|numbers|dict
+numbers = [4, 8, 15]
+print(max(numbers), min(numbers))
+scores = {"ana": 3, "ben": 9}
+best = max(scores, key=scores.get)
+===
+`key=` says what to compare by, so this gives the name with the highest score.
+%%%
+assert best == "ben"
+@@ python py-fizzbuzz
+? fizz ?buzz
+for n in range(1, 101):
+    print("FizzBuzz" if n % 15 == 0 else "Fizz" if n % 3 == 0 else "Buzz" if n % 5 == 0 else n)
+===
+15 is tested first because it is a multiple of both.
+%%%
+exec(CODE)
+@@ python py-prime
+? prime
+def is_prime(n):
+    if n < 2:
+        return False
+    return all(n % d for d in range(2, int(n**0.5) + 1))
+===
+It only needs to try divisors up to the square root.
+%%%
+assert [n for n in range(20) if is_prime(n)] == [2, 3, 5, 7, 11, 13, 17, 19]
+@@ python py-try-except
+? try|except|catch|handle
+? error|exception
+try:
+    value = int("abc")
+except ValueError as error:
+    print(f"Not a number: {error}")
+===
+Name the errors you expect. A bare `except:` hides real bugs and stops Ctrl+C working.
+%%%
+exec(CODE)
+@@ python py-class
+? (?:create|make|define|write) a class|how do classes|dataclass
+from dataclasses import dataclass
+
+@dataclass
+class Book:
+    title: str
+    pages: int = 0
+
+    def is_long(self):
+        return self.pages > 400
+
+book = Book("Emma", 450)
+===
+`@dataclass` writes `__init__`, `__eq__` and a readable printout for you.
+%%%
+assert book.is_long()
+@@ python py-http-get
+? api|url|http|download|request
+? get|fetch|call|download|request
+import json
+from urllib.request import urlopen
+
+with urlopen("https://example.com/data.json", timeout=10) as response:
+    data = json.load(response)
+===
+This needs only the standard library. With the `requests` package it is `requests.get(url, timeout=10).json()`.
+@@ python py-sleep
+? wait|sleep|delay|pause
+import time
+
+time.sleep(<<seconds|2>>)
+===
+The program stops for that many seconds; decimals work.
+@@ python py-venv
+? virtual ?env|\bvenv\b
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+python -m pip install requests
+===
+Each project gets its own packages. `deactivate` leaves it.
+@@ python py-pip
+? \bpip\b|module ?not ?found|no module named
+? install|not found|no module|error
+python -m pip install package-name
+===
+`python -m pip` installs into the same Python you run your script with, which is the usual cause of "No module named". Some packages install under another name, such as `pip install pillow` for `import PIL`.
+@@ python py-run-command
+? run
+? (?:shell|terminal|system) command|subprocess
+import subprocess
+
+result = subprocess.run(["ls", "-l"], capture_output=True, text=True, check=True)
+print(result.stdout)
+===
+Pass the command as a list and leave `shell=False`, so a file name can't be read as a command.
+%%%
+assert result.returncode == 0
+@@ python py-args
+? command line (?:argument|option)|argparse|sys\.argv
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("name")
+parser.add_argument("--times", type=int, default=1)
+args = parser.parse_args()
+===
+Run it as `python script.py Ana --times 3`; `--help` is written for you.
+@@ python py-regex-find
+? find|extract|pull out|get
+? numbers?|digits|emails?
+? string|text|sentence
+import re
+
+text = "order 12 and 345 from ana@example.com"
+numbers = [int(n) for n in re.findall(r"\d+", text)]
+emails = re.findall(r"[\w.+-]+@[\w-]+\.[\w.-]+", text)
+===
+`findall` returns every match in order.
+%%%
+assert numbers == [12, 345] and emails == ["ana@example.com"]
+@@ python py-main
+? __main__|__name__
+def main():
+    print("run directly")
+
+if __name__ == "__main__":
+    main()
+===
+The line under `if` runs when the file is run, and not when another file imports it.
+%%%
+exec(CODE)
+@@ python py-indent
+? indentation ?error|unexpected indent|indented block
+===
+Python uses the spaces at the start of a line as its brackets. Check that:
+
+1. The line after a `:` is indented further, by four spaces.
+2. Lines in the same block start in exactly the same column.
+3. Tabs and spaces are not mixed. Set your editor to insert spaces.
+4. An empty block has `pass` in it.
+@@ javascript js-unique
+? duplicat|unique|distinct|dedup
+? array|list|values|items
+const items = ["a", "b", "a"];
+const unique = [...new Set(items)];
+===
+A `Set` keeps one of each value, in the order they came.
+%%%
+if (unique.join() !== "a,b") throw 1;
+@@ javascript js-debounce
+? debounce|stop(?:s|ped)? typing|wait(?:s)? (?:un)?til(?:l)? .*typ|not on every (?:key|keystroke)
+function debounce(fn, wait = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
+
+const search = debounce((text) => console.log("search for", text), 300);
+// input.addEventListener("input", (event) => search(event.target.value));
+===
+Each call cancels the one waiting, so `fn` runs only after `wait` milliseconds with no new call.
+%%%
+let n = 0; const d = debounce(() => n++, 10); d(); d(); d(); setTimeout(() => { if (n !== 1) throw 1; }, 60);
+@@ javascript js-throttle
+? throttle
+function throttle(fn, wait = 200) {
+  let last = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - last >= wait) {
+      last = now;
+      fn(...args);
+    }
+  };
+}
+===
+This lets one call through every `wait` milliseconds, which suits scroll and resize events.
+%%%
+let n = 0; const t = throttle(() => n++, 1000); t(); t(); if (n !== 1) throw 1;
+@@ javascript js-wait
+? wait|delay|sleep|pause|after \d
+? second|ms|before|timeout|sleep|wait
+! typing|debounce
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+setTimeout(() => console.log("later"), <<seconds:ms|2000>>);
+
+async function run() {
+  await sleep(<<seconds:ms|2000>>);
+  console.log("after the wait");
+}
+===
+`setTimeout` runs a function once the time (in milliseconds) has passed; `await sleep(...)` pauses inside an `async` function.
+%%%
+if (typeof run !== "function") throw 1;
+@@ javascript js-interval
+? every \d* ?(?:second|minute)|repeatedly|set ?interval|over and over
+const timer = setInterval(() => console.log("tick"), <<seconds:ms|1000>>);
+// later: clearInterval(timer);
+===
+`setInterval` repeats until you call `clearInterval` with its id.
+%%%
+clearInterval(timer);
+@@ javascript js-sum
+? sum|total|add (?:up|all)|average
+? array|numbers|list
+const numbers = [4, 8, 15];
+const total = numbers.reduce((sum, n) => sum + n, 0);
+const average = numbers.length ? total / numbers.length : 0;
+===
+The `0` is the starting total, and keeps an empty array from raising an error.
+%%%
+if (total !== 27 || average !== 9) throw 1;
+@@ javascript js-fetch
+? fetch|api|request|get (?:some )?(?:data|json)|call
+? json|api|url|data
+! post|send|submit
+async function load(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+load("https://example.com/data.json").then(console.log).catch(console.error);
+===
+`fetch` only rejects when the network fails, so check `response.ok` for 404 and 500.
+%%%
+if (typeof load !== "function") throw 1; process.exit(0);
+@@ javascript js-post
+? post|send|submit
+? fetch|api|json|request|server
+async function send(url, data) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+===
+`JSON.stringify` turns the object into text, and the header tells the server what it is.
+%%%
+if (typeof send !== "function") throw 1;
+@@ javascript js-click
+? click
+? button|event|listener|element
+const button = document.querySelector("#save");
+button.addEventListener("click", () => {
+  console.log("clicked");
+});
+===
+Run it after the button is on the page: put the script at the end of `body`, or add `defer` to it.
+%%%
+globalThis.document = { querySelector: () => ({ addEventListener() {} }) }; eval(CODE);
+@@ javascript js-local-storage
+? local ?storage|save .*(?:browser|refresh|reload)
+localStorage.setItem("settings", JSON.stringify({ theme: "dark" }));
+const settings = JSON.parse(localStorage.getItem("settings") ?? "{}");
+===
+Storage holds only text, so turn objects into JSON and back.
+@@ javascript js-sort-objects
+? sort|order
+? array|objects|list
+const people = [{ name: "Ben", age: 27 }, { name: "Ana", age: 41 }];
+const byAge = [...people].sort((a, b) => a.age - b.age);
+const byName = [...people].sort((a, b) => a.name.localeCompare(b.name));
+===
+Without a compare function `sort` treats everything as text, so 10 comes before 9. The copy `[...people]` leaves the original alone.
+%%%
+if (byAge[0].name !== "Ben" || byName[0].name !== "Ana") throw 1;
+@@ javascript js-filter
+? filter|only (?:keep|get|the)|where
+? array|objects|list
+const people = [{ name: "Ana", age: 41 }, { name: "Ben", age: 15 }];
+const adults = people.filter((person) => person.age >= 18);
+===
+`filter` returns a new array of the items the function says yes to; `find` returns only the first.
+%%%
+if (adults.length !== 1) throw 1;
+@@ javascript js-map
+? map|transform|change every|each (?:item|element)
+? array|list
+const prices = [10, 20];
+const doubled = prices.map((price) => price * 2);
+===
+`map` returns a new array of the same length; use `forEach` when you only want to do something with each.
+%%%
+if (doubled.join() !== "20,40") throw 1;
+@@ javascript js-loop-object
+? loop|iterate|go through|for each
+? object
+const ages = { ana: 41, ben: 27 };
+for (const [name, age] of Object.entries(ages)) {
+  console.log(name, age);
+}
+===
+`Object.keys` and `Object.values` give one half each.
+%%%
+if (Object.keys(ages).length !== 2) throw 1;
+@@ javascript js-copy
+? cop(?:y|ie)|clone|changes? (?:the )?(?:original|both)
+? array|object
+const original = { tags: ["a"] };
+const copy = structuredClone(original);
+copy.tags.push("b");
+===
+`=` gives the same object a second name. `[...array]` and `{ ...object }` copy one level; `structuredClone` copies all the way down.
+%%%
+if (original.tags.length !== 1) throw 1;
+@@ javascript js-equality
+? ==|===|double equals|triple equals
+===
+`===` compares without converting types, so `0 === "0"` is false. `==` converts first, so `0 == "0"` and `"" == 0` are true. Use `===`; the one handy exception is `value == null`, which matches both `null` and `undefined`.
+@@ javascript js-undefined
+? cannot read propert|of undefined|is undefined|typeerror.*undefined
+===
+"Cannot read properties of undefined" means the thing before the dot is not there. Log it on the line above to see which part is missing. Common causes: the data has not arrived yet (missing `await`), a wrong key or index, or an element the page does not have. To guard it: `user?.address?.city ?? "unknown"`.
+@@ javascript js-async
+? async|await|promise
+? how|what|return|explain|why
+! python
+async function main() {
+  try {
+    const response = await fetch("https://example.com/data.json");
+    const data = await response.json();
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+===
+A promise is a value that arrives later. `await` pauses the `async` function until it does, and `try` catches a failure. Without `await` you get the promise itself, not the value.
+%%%
+if (typeof main !== "function") throw 1;
+@@ javascript js-date
+? date|today
+? format|today|current|get
+const today = new Date();
+const text = today.toLocaleDateString("en-GB"); // 26/12/2026
+===
+`toLocaleDateString` takes options too, such as `{ day: "numeric", month: "long" }`.
+%%%
+if (!/\d\d\/\d\d\/\d{4}/.test(text)) throw 1;
+@@ javascript js-random
+? random
+? number|item|element
+const dice = Math.floor(Math.random() * 6) + 1;
+const items = ["tea", "coffee"];
+const pick = items[Math.floor(Math.random() * items.length)];
+===
+`Math.random` gives 0 up to but not including 1. For passwords use `crypto.getRandomValues`.
+%%%
+if (dice < 1 || dice > 6 || !items.includes(pick)) throw 1;
+@@ javascript js-to-number
+? string
+? (?:to|into) (?:a )?(?:number|int)|parse ?int|convert
+const n = Number("42");
+const whole = Number.parseInt("42px", 10); // 42
+const bad = Number.isNaN(Number("abc"));   // true
+===
+`Number` wants the whole string to be a number; `parseInt` reads digits from the start and stops.
+%%%
+if (n !== 42 || whole !== 42 || !bad) throw 1;
+@@ javascript js-toggle-class
+? toggle|show (?:and|or) hide|add (?:and remove )?a class|dark mode
+const button = document.querySelector("#toggle");
+const panel = document.querySelector("#panel");
+button.addEventListener("click", () => {
+  panel.classList.toggle("hidden");
+});
+===
+Give `.hidden { display: none; }` in your CSS; `classList` also has `add`, `remove` and `contains`.
+@@ javascript js-form
+? form
+? submit|prevent|reload|refresh|value
+const form = document.querySelector("form");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = Object.fromEntries(new FormData(form));
+  console.log(data);
+});
+===
+`preventDefault` stops the page reloading. Each input needs a `name` to appear in `data`.
+@@ javascript js-group-by
+? group
+? array|objects|by
+const rows = [{ type: "a", n: 1 }, { type: "b", n: 2 }, { type: "a", n: 3 }];
+const groups = {};
+for (const row of rows) {
+  (groups[row.type] ??= []).push(row);
+}
+===
+Each key of `groups` holds the rows of that type.
+%%%
+if (groups.a.length !== 2) throw 1;
+@@ sql sql-duplicates
+? duplicat|more than once|appear(?:s|ing)? twice|repeated
+SELECT <<column|email>>, COUNT(*) AS times
+FROM <<table|users>>
+GROUP BY <<column|email>>
+HAVING COUNT(*) > 1
+ORDER BY times DESC;
+===
+This lists each repeated <<column|email>> and how often it occurs. It changes nothing.
+%%%
+CREATE TABLE users(email TEXT); INSERT INTO users VALUES('a'),('a'),('b');
+-- expect [('a', 2)]
+@@ sql sql-delete-duplicates
+? delete|remove|get rid
+? duplicat
+DELETE FROM <<table|users>>
+WHERE id NOT IN (
+    SELECT MIN(id)
+    FROM <<table|users>>
+    GROUP BY <<column|email>>
+);
+===
+This keeps the row with the lowest `id` for each <<column|email>> and deletes the rest. Back the table up, or run it inside a transaction, first. MySQL needs the inner query wrapped in one more `SELECT`.
+%%%
+CREATE TABLE users(id INTEGER PRIMARY KEY, email TEXT); INSERT INTO users(email) VALUES('a'),('a'),('b');
+-- then SELECT id, email FROM users
+-- expect [(1, 'a'), (3, 'b')]
+@@ sql sql-no-match
+? (?:have|has)(?: ?n['o]?t| not| never)|never|no (?:orders?|matching|related)|without (?:any|an?)|not? (?:in|exist)|missing
+? customers?|users?|orders?|table|rows?|products?|students?|\bin the other\b
+! group by
+SELECT a.*
+FROM <<t1|customers>> AS a
+LEFT JOIN <<t2|orders>> AS b ON b.<<fk|customer_id>> = a.<<key|id>>
+WHERE b.<<fk|customer_id>> IS NULL;
+===
+The left join keeps every row of <<t1|customers>>; those with nothing to match in <<t2|orders>> come through with `NULL`, and the `WHERE` keeps only them.
+%%%
+CREATE TABLE customers(id INTEGER, name TEXT); CREATE TABLE orders(id INTEGER, customer_id INTEGER);
+INSERT INTO customers VALUES(1,'a'),(2,'b'); INSERT INTO orders VALUES(1,1);
+-- expect [(2, 'b')]
+@@ sql sql-nth-highest
+? second|2nd
+? highest|largest|most|max|biggest|salary|price
+SELECT DISTINCT <<column|salary>>
+FROM <<table|employees>>
+ORDER BY <<column|salary>> DESC
+LIMIT 1 OFFSET 1;
+===
+`DISTINCT` means a tie for first is not counted as second. `OFFSET 2` gives the third.
+%%%
+CREATE TABLE employees(salary INTEGER); INSERT INTO employees VALUES(5),(9),(9),(7);
+-- expect [(7,)]
+@@ sql sql-top-n
+? top \d+|top ten|highest|most expensive|largest|latest \d+
+SELECT *
+FROM <<table|products>>
+ORDER BY <<column|price>> DESC
+LIMIT <<n|10>>;
+===
+Largest first, cut off after <<n|10>>. SQL Server writes `SELECT TOP <<n|10>>` instead of `LIMIT`.
+%%%
+CREATE TABLE products(price INTEGER); INSERT INTO products VALUES(1),(3),(2);
+-- expect [(3,), (2,), (1,)]
+@@ sql sql-count-group
+? count|how many|number of
+? per|each|by|group
+SELECT <<column|category>>, COUNT(*) AS total
+FROM <<table|products>>
+GROUP BY <<column|category>>
+ORDER BY total DESC;
+===
+One row for each <<column|category>> with how many rows have it.
+%%%
+CREATE TABLE products(category TEXT); INSERT INTO products VALUES('a'),('a'),('b');
+-- expect [('a', 2), ('b', 1)]
+@@ sql sql-sum-group
+? total|sum|average
+? per|each|by|group
+SELECT customer_id, SUM(amount) AS total
+FROM <<table|orders>>
+GROUP BY customer_id
+ORDER BY total DESC;
+===
+Change `SUM` to `AVG`, `MIN` or `MAX` as needed, and the two column names to yours. Filter the totals with `HAVING`, not `WHERE`.
+%%%
+CREATE TABLE orders(customer_id INTEGER, amount INTEGER); INSERT INTO orders VALUES(1,2),(1,3),(2,4);
+-- expect [(1, 5), (2, 4)]
+@@ sql sql-join
+? join
+? two tables|inner|left|how|tables
+SELECT c.name, o.id AS order_id
+FROM customers AS c
+INNER JOIN orders AS o ON o.customer_id = c.id;
+===
+`INNER JOIN` keeps only rows that match on both sides. `LEFT JOIN` keeps every customer, with `NULL` where there is no order.
+%%%
+CREATE TABLE customers(id INTEGER, name TEXT); CREATE TABLE orders(id INTEGER, customer_id INTEGER);
+INSERT INTO customers VALUES(1,'a'),(2,'b'); INSERT INTO orders VALUES(7,1);
+-- expect [('a', 7)]
+@@ sql sql-where-vs-having
+? where
+? having
+===
+`WHERE` filters rows before they are grouped; `HAVING` filters the groups afterwards, so it is the one that can use `COUNT` or `SUM`.
+@@ sql sql-update
+? update|change|set
+? price|value|column|row|record|email|name
+! duplicat
+UPDATE <<table|products>>
+SET <<column|price>> = 9.99
+WHERE id = 1;
+===
+The `WHERE` picks the row: without it every row is changed. Run a `SELECT` with the same `WHERE` first to see what it matches.
+%%%
+CREATE TABLE products(id INTEGER, price REAL); INSERT INTO products VALUES(1,1.0),(2,2.0);
+-- then SELECT price FROM products
+-- expect [(9.99,), (2.0,)]
+@@ sql sql-delete
+? delete|remove
+? rows?|records?|entries
+! duplicat
+DELETE FROM <<table|users>>
+WHERE id = 1;
+===
+Without `WHERE` every row goes. Run `SELECT * FROM <<table|users>> WHERE ...` first to see what would be deleted.
+%%%
+CREATE TABLE users(id INTEGER); INSERT INTO users VALUES(1),(2);
+-- then SELECT id FROM users
+-- expect [(2,)]
+@@ sql sql-insert
+? insert|add (?:a )?(?:new )?(?:row|record|entry)
+INSERT INTO <<table|users>> (name, email)
+VALUES ('Ana', 'ana@example.com');
+===
+Name the columns so the values can't land in the wrong ones. More rows follow, separated by commas.
+%%%
+CREATE TABLE users(name TEXT, email TEXT);
+-- then SELECT name FROM users
+-- expect [('Ana',)]
+@@ sql sql-create-table
+? create
+? table
+CREATE TABLE <<table|users>> (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+===
+These types suit SQLite. PostgreSQL would use `SERIAL` or `GENERATED ... AS IDENTITY` for the id and `TIMESTAMPTZ` for the time.
+%%%
+-- then SELECT COUNT(*) FROM users
+-- expect [(0,)]
+@@ sql sql-add-column
+? add
+? column
+ALTER TABLE <<table|users>> ADD COLUMN phone TEXT;
+===
+Existing rows get `NULL` in the new column unless you give it a `DEFAULT`.
+%%%
+CREATE TABLE users(id INTEGER);
+-- then SELECT phone FROM users
+-- expect []
+@@ sql sql-like
+? contains|starts? with|ends? with|like|search|partial
+? name|text|string|column|email|word
+SELECT *
+FROM <<table|users>>
+WHERE name LIKE '%<<word|smith>>%';
+===
+`%` stands for any run of characters. `'<<word|smith>>%'` means starts with. PostgreSQL ignores capitals with `ILIKE`.
+%%%
+CREATE TABLE users(name TEXT); INSERT INTO users VALUES('jo smith'),('amy');
+-- expect [('jo smith',)]
+@@ sql sql-last-days
+? last \d+ days|past \d+ days|last (?:week|month)|past (?:week|month)
+SELECT *
+FROM <<table|orders>>
+WHERE created_at >= date('now', '-<<days|30>> days');
+===
+I took the date column to be `created_at`. This is SQLite; PostgreSQL writes `CURRENT_DATE - INTERVAL '<<days|30>> days'`.
+%%%
+CREATE TABLE orders(created_at TEXT); INSERT INTO orders VALUES(date('now')),('2000-01-01');
+-- then SELECT COUNT(*) FROM orders WHERE created_at >= date('now', '-30 days')
+-- expect [(1,)]
+@@ sql sql-null
+? null
+SELECT *
+FROM <<table|users>>
+WHERE <<column|email>> IS NULL;
+===
+`NULL` is "unknown", so `= NULL` is never true: use `IS NULL` or `IS NOT NULL`. `COALESCE(x, 'none')` puts a value in its place.
+%%%
+CREATE TABLE users(email TEXT); INSERT INTO users VALUES(NULL),('a');
+-- expect [(None,)]
+@@ sql sql-case
+? case when|if.*else|conditional
+SELECT name,
+       CASE WHEN age >= 18 THEN 'adult' ELSE 'child' END AS age_group
+FROM <<table|people>>;
+===
+`CASE` checks each `WHEN` in turn and uses the first that is true.
+%%%
+CREATE TABLE people(name TEXT, age INTEGER); INSERT INTO people VALUES('a',20);
+-- expect [('a', 'adult')]
+@@ sql sql-injection
+? injection|parameteri|prepared statement
+cursor.execute("SELECT * FROM users WHERE email = ?", (email,))
+===
+Pass values as parameters and never build the query by gluing strings. The driver sends the value apart from the SQL, so it can't be read as a command. The placeholder is `?` in SQLite and `%s` in many PostgreSQL drivers.
+@@ sql sql-index
+? index
+? create|add|slow|speed
+CREATE INDEX idx_users_email ON <<table|users>> (<<column|email>>);
+===
+An index makes searching and joining on that column faster, at the cost of slightly slower writes. `EXPLAIN QUERY PLAN` (SQLite) shows whether a query uses it.
+%%%
+CREATE TABLE users(email TEXT);
+-- then SELECT COUNT(*) FROM users
+-- expect [(0,)]
+@@ bash sh-disk-usage
+? space|size|biggest|largest|how big|disk
+? folder|director|disk|using|taking
+du -sh -- <<path|.>>/*/ 2>/dev/null | sort -rh | head -20
+===
+`du -sh` totals each folder and `sort -rh` puts the biggest first. `df -h` shows how full the disks are.
+%%%
+mkdir -p a b && echo x > a/f
+# then
+true
+@@ bash sh-kill-port
+? port
+? kill|using|in use|already|stop|free|what
+lsof -i :<<port|3000>>          # see what is listening
+kill "$(lsof -t -i :<<port|3000>>)"
+===
+The first line shows the program and its number (PID); the second asks it to stop. Use `kill -9` only if it ignores that. You may need `sudo` for another user's process.
+@@ bash sh-grep-folder
+? search|grep|find
+? (?:for )?(?:the )?(?:word|text|string)|inside|in (?:all |every |the )?files?|every file|all files
+! find files (?:older|bigger|named)
+grep -rniI -- "<<word|invoice>>" <<path|.>>
+===
+`-r` goes through every folder, `-n` shows the line number, `-i` ignores capitals and `-I` skips binary files. Add `-l` to list only the file names.
+%%%
+echo "an Invoice" > f.txt
+# then
+grep -rniI -- "invoice" . | grep -q f.txt
+@@ bash sh-rename-ext
+? rename|change
+? \.?jpe?g\b|extension|\.[a-z0-9]{2,4} (?:files )?to \.?[a-z0-9]{2,4}
+for f in *.jpeg; do
+  [ -e "$f" ] || continue
+  mv -n -- "$f" "${f%.jpeg}.jpg"
+done
+===
+`${f%.jpeg}` is the name with the old ending cut off; `mv -n` never overwrites. Put `echo` before `mv` for a dry run, and change the two endings to yours.
+%%%
+touch a.jpeg "b c.jpeg"
+# then
+[ -f a.jpg ] && [ -f "b c.jpg" ]
+@@ bash sh-old-logs
+? delete|remove|clean
+? older than|old
+? files?|logs?
+find <<path|/var/log/myapp>> -type f -name "*.<<ext|log>>" -mtime +<<days|7>> -print
+find <<path|/var/log/myapp>> -type f -name "*.<<ext|log>>" -mtime +<<days|7>> -delete
+===
+Run the first line and read the list; the second removes them for good. `-mtime +<<days|7>>` means last changed more than <<days|7>> days ago.
+@@ bash sh-find-name
+? find|locate|where is
+? files?
+? name|called
+find . -type f -iname "*<<name|report>>*"
+===
+`-iname` ignores capitals. Start from `/` instead of `.` to search the whole machine.
+%%%
+touch Report.txt
+# then
+find . -type f -iname "*report*" | grep -q Report
+@@ bash sh-count-lines
+? count|how many
+? lines
+wc -l <<file|data.csv>>
+===
+`wc -l` counts newlines, so a last line with none is not counted.
+%%%
+printf 'a\nb\n' > data.csv
+# then
+[ "$(wc -l < data.csv)" -eq 2 ]
+@@ bash sh-permissions
+? permission denied|chmod|executable|make (?:a |my )?script run
+chmod +x <<name|script.sh>>
+./<<name|script.sh>>
+===
+`chmod +x` lets the file be run. For a file you can't read or write, check the owner with `ls -l`; `chown` changes it (with `sudo`). Avoid `chmod 777`.
+@@ bash sh-zip
+? zip|compress|tar(?:\.gz)?\b|archive
+? folder|director|files?
+! unzip|extract|unpack
+tar -czf <<name|backup>>.tar.gz <<path|my-folder>>
+zip -r <<name|backup>>.zip <<path|my-folder>>
+===
+Either line makes one compressed file of the folder; use the zip one for Windows users.
+%%%
+mkdir my-folder && echo x > my-folder/f
+# then
+[ -s backup.tar.gz ]
+@@ bash sh-unzip
+? unzip|extract|unpack|untar|open a \.tar
+unzip archive.zip -d out/
+tar -xzf archive.tar.gz -C out/
+===
+The first is for `.zip`, the second for `.tar.gz`. `mkdir out` first for the tar one, and `tar -tzf` lists what is inside.
+@@ bash sh-processes
+? process|what is running|cpu|memory
+? see|list|find|using|show|running
+ps aux --sort=-%cpu | head -10
+===
+The ten busiest programs; use `--sort=-%mem` for memory. `top` or `htop` updates live.
+@@ bash sh-head-tail
+? last|first|end of|follow|watch
+? lines|log
+tail -n 50 <<file|app.log>>
+tail -f <<file|app.log>>
+head -n 10 <<file|app.log>>
+===
+`tail -f` keeps printing as the file grows; Ctrl+C stops it.
+@@ bash sh-env
+? environment variable|export|\$path\b|add .* to (?:my )?path
+export PATH="$HOME/bin:$PATH"
+export API_URL="https://example.com"
+===
+This lasts for the current terminal. Put the line in `~/.bashrc` (or `~/.zshrc`) to keep it.
+%%%
+true
+# then
+true
+@@ bash sh-symlink
+? symlink|symbolic link|soft link|shortcut to a
+ln -s /path/to/real-file link-name
+===
+The real path comes first, the link's name second. `ls -l` shows where a link points.
+@@ bash sh-copy
+? copy
+? folder|director|files?
+! git
+cp -a <<path|source-folder>> backup-folder
+rsync -a --progress <<path|source-folder>>/ backup-folder/
+===
+`cp -a` keeps dates and permissions. `rsync` copies only what changed, and the `/` after the source means "its contents".
+@@ bash sh-ssh
+? ssh
+? connect|log ?in|key|server|how
+ssh-keygen -t ed25519
+ssh-copy-id user@server
+ssh user@server
+===
+The first line makes a key pair, the second puts the public half on the server, and after that you log in without the account password. Never share the private key.
+@@ bash sh-cron
+? cron|schedule|every (?:day|night|hour|week)
+? script|command|job|task|cron
+crontab -e
+# every day at 02:30
+30 2 * * * /home/me/backup.sh >> /home/me/backup.log 2>&1
+===
+The five fields are minute, hour, day of month, month and weekday. Use full paths: cron runs with very little set up.
+@@ regex re-email
+? email
+! python|javascript|\bjs\b|excel
+[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}
+===
+A name, `@`, a domain, a dot and at least two letters. No regex can tell that an address exists; send a message to check that.
+%%%
++ ana.b+x@example.co.uk
+- ana@example
+- @x.com
+@@ regex re-postcode
+? postcode|post code
+[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}
+===
+`[A-Z]{1,2}` is one or two letters, `\d` a digit, `[A-Z\d]?` an optional letter or digit, ` ?` an optional space, then a digit and two letters. Turn on ignore-case if people type small letters. It checks the shape only, not that the postcode exists.
+%%%
++ SW1A 1AA
++ M1 1AE
++ LS1 2AB
+- 12345
+- ABC 123
+@@ regex re-uk-phone
+? phone|mobile
+(?:\+44\s?|0)(?:\d\s?){9,10}
+===
+`+44` or a leading `0`, then nine or ten more digits with optional spaces. For mobiles only use `(?:\+44\s?|0)7\d{3}\s?\d{6}`.
+%%%
++ 07911 123456
++ +44 20 7946 0958
++ 01632960983
+- 12345
+@@ regex re-url
+? url|web address|link
+https?://[^\s"'<>]+
+===
+`http` or `https`, then everything up to a space or quote. A full stop at the end of a sentence will be caught too.
+%%%
++ https://example.com/a?b=1
+- example.com
+@@ regex re-date
+? date
+! python
+\b(0?[1-9]|[12]\d|3[01])[/-](0?[1-9]|1[0-2])[/-](\d{4})\b
+===
+Day, month and a four-figure year with `/` or `-` between. It allows 31/02; check real dates with a date library.
+%%%
++ 26/12/2026
++ 1-3-2024
+- 45/12/2026
+@@ regex re-ip
+? ip ?(?:v4)?(?: address)?\b
+\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b
+===
+Four numbers from 0 to 255 with dots between.
+%%%
++ 192.168.0.1
+- 999.1.1
+@@ regex re-digits
+? numbers?|digits
+! phone|postcode|date|ip
+-?\d+(?:\.\d+)?
+===
+An optional minus, digits, and an optional decimal part. Use `^\d+$` for "the whole string is digits".
+%%%
++ 42
++ -3.5
+- abc
+@@ regex re-password
+? password
+^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{12,}$
+===
+Each `(?=...)` looks ahead for a small letter, a capital and a digit; `.{12,}` asks for twelve or more characters. Length matters more than the mix.
+%%%
++ Abcdefghij12
+- abcdefghijkl
+@@ regex re-hex
+? hex|colou?r code
+^#(?:[0-9a-fA-F]{3}){1,2}$
+===
+`#` followed by three or six hexadecimal digits.
+%%%
++ #fff
++ #1A2b3C
+- #ffff
+@@ regex re-whitespace
+? (?:extra|multiple|double) spaces|whitespace|blank lines
+\s{2,}
+===
+Two or more spaces, tabs or line breaks in a row; replace with one space. `^\s+|\s+$` finds those at either end.
+%%%
++ a  b
+- a b
+@@ regex re-between
+? between|inside
+? brackets|parenthes|quotes
+\(([^()]*)\)
+===
+The text inside round brackets is in group 1. For double quotes use `"([^"]*)"`.
+%%%
++ (hi)
+- hi
+@@ git git-wrong-branch
+? (?:committed|commits?) .*(?:to |on )(?:main|master|the wrong branch)|wrong branch
+! pushed (?:it |them )?already
+git branch <<branch|my-feature>>
+git reset --keep HEAD~1
+git switch <<branch|my-feature>>
+===
+Run these while on the main branch. The new branch is made where you are, so it holds the commit; `reset --keep` then takes main back one commit without touching uncommitted work. Use `HEAD~2` to move two. If it was already pushed, use `git revert` on main instead.
+%%%
+git init -q -b main && git commit -q --allow-empty -m one && git commit -q --allow-empty -m two
+# then
+[ "$(git branch --show-current)" = my-feature ] && [ "$(git rev-list --count main)" = 1 ] && [ "$(git rev-list --count HEAD)" = 2 ]
+@@ git git-undo-file
+? undo|discard|revert|throw away|restore|reset
+? (?:one|a|single|that|the|this)(?: single)? file|changes (?:to|in) (?:just )?(?:one|a) file
+git restore -- <<file|path/to/file>>
+===
+This puts the file back to the last commit (or to what is staged), and the changes are lost for good. `git restore --staged <<file|path/to/file>>` only unstages it.
+%%%
+git init -q && echo a > f && git add f && git commit -qm one && echo b > f && mkdir -p path/to && echo x > path/to/file && git add path && git commit -qm two && echo y > path/to/file
+# then
+[ "$(cat path/to/file)" = x ]
+@@ git git-undo-all
+? (?:discard|throw away|undo) (?:all|every)(?: of)?(?: my)?(?: local)? changes
+git restore .
+git clean -nd
+===
+The first puts every tracked file back, losing the changes. The second lists new untracked files; `git clean -fd` deletes them. `git stash` keeps the work aside instead.
+%%%
+git init -q && echo a > f && git add f && git commit -qm one && echo b > f
+# then
+[ "$(cat f)" = a ]
+@@ git git-undo-commit
+? undo|remove|take back|uncommit
+? (?:last )?commit
+! file|push|public|shared
+git reset --soft HEAD~1
+===
+The commit goes and its changes stay staged, ready to commit again. `git reset --hard HEAD~1` would throw the changes away too. If the commit was pushed, use `git revert HEAD`.
+%%%
+git init -q && git commit -q --allow-empty -m one && git commit -q --allow-empty -m two
+# then
+[ "$(git rev-list --count HEAD)" = 1 ]
+@@ git git-revert-pushed
+? undo|revert|remove
+? pushed|public|shared
+? commit
+git revert HEAD
+git push
+===
+`revert` makes a new commit that undoes the last one, so nobody's history is rewritten.
+%%%
+git init -q && echo a > f && git add f && git commit -qm one && echo b > f && git commit -qam two
+# then
+true
+@@ git git-amend
+? amend|(?:change|edit|fix|reword) (?:the |my )?(?:last )?commit message|forgot (?:to add )?a file
+git add forgotten-file
+git commit --amend -m "A better message"
+===
+This replaces the last commit. If it was already pushed you would need `git push --force-with-lease`, which is best avoided on a shared branch.
+@@ git git-rm-cached
+? (?:remove|get rid of|delete|untrack|stop tracking|accidentally (?:committed|added))
+? file|folder|node_modules|\.env|secret
+git rm --cached <<file|path/to/file>>
+echo "<<file|path/to/file>>" >> .gitignore
+git commit -m "Stop tracking <<file|path/to/file>>"
+===
+`--cached` removes it from git and leaves it on your computer. It is still in older commits: if it held a password or key, change that secret.
+%%%
+git init -q && mkdir -p path/to && echo x > path/to/file && git add path && git commit -qm one
+# then
+[ -f path/to/file ] && [ -z "$(git ls-files path)" ]
+@@ git git-last-commit
+? what changed|see (?:the )?changes|show
+? last commit|previous commit|latest commit
+git show HEAD
+===
+This shows the last commit's message and what it changed. `git show --stat` lists only the files.
+%%%
+git init -q && git commit -q --allow-empty -m one
+# then
+true
+@@ git git-diff
+? see|show|view
+? (?:what (?:i've |i have )?changed|changes|diff)
+! last commit
+git status
+git diff
+git diff --staged
+===
+`status` lists the files, `diff` shows edits not yet staged, and `--staged` those ready to commit.
+%%%
+git init -q
+# then
+true
+@@ git git-new-branch
+? (?:create|make|new|start) .*branch|branch .*(?:create|make)
+git switch -c <<branch|my-feature>>
+===
+This makes the branch and moves you to it. `git switch main` goes back; `git branch` lists them.
+%%%
+git init -q && git commit -q --allow-empty -m one
+# then
+[ "$(git branch --show-current)" = my-feature ]
+@@ git git-delete-branch
+? delete|remove
+? branch
+git branch -d <<branch|old-branch>>
+git push origin --delete <<branch|old-branch>>
+===
+`-d` refuses if the work is not merged; `-D` deletes anyway. The second line removes it from the server.
+@@ git git-merge
+? merge
+? branch
+! conflict
+git switch main
+git pull
+git merge <<branch|my-feature>>
+===
+Go to the branch you want the work in, bring it up to date, then merge the other into it.
+@@ any git-conflict
+? merge conflict|conflict markers?|<<<<<<<|conflicts? (?:after|when|in) (?:a )?(?:git |merg|pull|rebas)|git .*conflict
+===
+Git could not combine two edits to the same lines. Open each file `git status` lists as conflicted and look for:
+
+```
+<<<<<<< HEAD
+your version
+=======
+their version
+>>>>>>> other-branch
+```
+
+Edit it to what it should say and delete the three marker lines. Then `git add` the file and run `git commit` (or `git rebase --continue`). `git merge --abort` puts everything back as it was.
+@@ any git-detached
+? detached head
+git switch -c keep-this-work
+git switch main
+===
+"Detached HEAD" means you have checked out a commit, tag or remote branch rather than a local branch, so new commits belong to no branch. To keep work you did there, run the first line. If you only looked around, `git switch main` takes you back.
+@@ git git-stash
+? stash|set aside|save (?:my )?changes|switch branch(?:es)? without commit
+git stash push -m "half done"
+git stash list
+git stash pop
+===
+`stash` puts your uncommitted changes away and `pop` brings the latest back. Add `-u` to include new files.
+%%%
+git init -q && echo a > f && git add f && git commit -qm one && echo b > f
+# then
+[ "$(cat f)" = b ]
+@@ git git-log
+? (?:see|view|show) .*(?:history|log)|git log|commit history
+git log --oneline --graph -n 20
+===
+One line a commit with the branches drawn. Add `-- <file>` for one file's history, or `-p` to see the changes.
+%%%
+git init -q && git commit -q --allow-empty -m one
+# then
+true
+@@ git git-push-rejected
+? rejected|failed to push|non-fast-forward|push .*(?:error|refused)
+git pull --rebase
+git push
+===
+The server has commits you don't. `pull --rebase` brings them in and puts yours on top; settle any conflict, then push. Don't force push over other people's work.
+@@ git git-clone
+? clone|download (?:a )?repo
+git clone https://github.com/owner/repo.git
+cd repo
+===
+This copies the whole project and its history into a new folder.
+@@ git git-init
+? (?:start|set ?up|create|initiali[sz]e) .*(?:repo|git)|first (?:commit|push)
+git init -b main
+git add .
+git commit -m "First commit"
+git remote add origin https://github.com/owner/repo.git
+git push -u origin main
+===
+Make the empty repository on the server first, and add a `.gitignore` before `git add .` so secrets and build files stay out.
+@@ git git-config
+? (?:set|change|config\w*) .*(?:user ?name|email)|who am i
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+===
+These are written into every commit you make. Drop `--global` to set them for one project.
+@@ git git-rebase-vs-merge
+? rebase
+===
+`git rebase main` replays your branch's commits on top of main, giving a straight history. `git merge main` joins the two with a merge commit and rewrites nothing. Rebase your own unpushed work; merge anything others share. `git rebase --abort` backs out.
+@@ git git-recover
+? recover|lost|get back|accidentally (?:deleted|reset)
+? commit|branch|work|changes
+git reflog
+git branch rescue <commit>
+===
+The reflog lists every place HEAD has been, usually for about 90 days. Find the commit's short id and make a branch there. Changes that were never committed or staged can't be got back this way.
+@@ css css-centre
+? (?:cent(?:re|er)|middle)
+? div|box|element|page|screen|vertically|horizontally
+.parent {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+===
+Put `parent` on the element around the thing: it centres across and down. For across only, a block with a set width takes `margin: 0 auto`.
+@@ css css-ellipsis
+? (?:three )?dots|ellipsis|truncat|cut (?:it )?off
+.title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+===
+All three lines are needed, and the box needs a limited width. Inside flexbox add `min-width: 0` to the item.
+@@ css css-image-fit
+? (?:image|picture|photo)s?
+? stretch|fit|fill|squash|distort|responsive|too big|overflow|crop
+img {
+  max-width: 100%;
+  height: auto;
+}
+.cover {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+===
+The first keeps pictures inside their box in proportion; `object-fit: cover` fills a fixed shape by cropping.
+@@ css css-responsive
+? mobile|phone screen|small screens?|responsive|media query
+@media (max-width: 600px) {
+  .columns {
+    flex-direction: column;
+  }
+}
+===
+The rules inside apply only when the window is 600px or narrower. Keep `<meta name="viewport" content="width=device-width, initial-scale=1">` in the page head.
+@@ css css-grid
+? grid|columns|side by side|next to each other|cards? in a row
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+===
+As many equal columns as fit, each at least 220px, wrapping on narrow screens. For two things side by side, `display: flex; gap: 1rem` is enough.
+@@ css css-footer
+? footer
+? bottom|stick
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+footer {
+  margin-top: auto;
+}
+===
+The footer sits at the bottom even when the page is short, and is pushed down by longer content.
+@@ css css-sticky
+? stick|sticky|fixed|stay(?:s)? (?:at the )?top
+? header|nav|menu|top|bar
+header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 10;
+}
+===
+It scrolls with the page until it reaches the top, then stays. An ancestor with `overflow: hidden` stops it working.
+@@ css html-boilerplate
+? (?:basic|empty|blank|starter|simple) (?:html )?(?:page|template|boilerplate)|boilerplate
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page title</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Hello</h1>
+  <script src="script.js" defer></script>
+</body>
+</html>
+===
+Save it as `index.html` beside your CSS and script and open it in a browser.
+@@ css css-not-applying
+? (?:css|style)s? .*(?:not (?:working|applying|loading|showing)|ignored|won't)
+<link rel="stylesheet" href="style.css">
+===
+Check, in order:
+
+1. The `link` line is in `head`, and the path matches the file's name and folder exactly.
+2. A hard refresh (Ctrl+F5), in case the old file is cached.
+3. A class is written `.name` in CSS and `class="name"` in HTML.
+4. A missing `;` or `}` above the rule.
+5. In the browser's inspector, a crossed-out rule means a more specific one is winning.
+@@ css css-flex
+? flex ?box|flex
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+===
+`justify-content` spaces along the row, `align-items` lines up across it, and `flex: 1` on a child lets it take the spare room.
+@@ excel xl-na
+? #n/a|vlookup .*(?:not (?:working|finding)|error)|not found
+? vlookup|lookup|#n/a
+=VLOOKUP(TRIM(A2), Sheet2!$A$2:$B$100, 2, FALSE)
+===
+`#N/A` means no exact match was found. The usual reasons, when you can see the value:
+
+1. Spaces before or after it: `TRIM` removes them.
+2. A number stored as text on one side only: check with `=ISTEXT(A2)`.
+3. The value is not in the first column of the range.
+4. The range moved when you copied the formula: keep the `$` signs.
+
+`=IFNA(your formula, "not found")` shows your own words when it is missing.
+@@ excel xl-wrong-row
+? vlookup|lookup
+? wrong|incorrect|not (?:the )?right
+=VLOOKUP(A2, $E$2:$F$100, 2, FALSE)
+===
+Without `FALSE` as the last argument VLOOKUP takes the nearest match in a sorted list, which gives the wrong row. Keep the `$` signs so the table does not slide when you copy it down.
+@@ excel xl-lookup
+? vlookup|xlookup|look ?up|find .* in another (?:sheet|tab)|match (?:from|to|in) another
+=XLOOKUP(A2, Sheet2!A:A, Sheet2!B:B, "not found")
+=VLOOKUP(A2, Sheet2!$A:$B, 2, FALSE)
+===
+Both find A2 in column A of Sheet2 and return what is beside it in column B. XLOOKUP needs Excel 2021, Microsoft 365 or Google Sheets.
+@@ excel xl-ref
+? #ref
+===
+`#REF!` means the formula points at something that is no longer there, usually a row, column or sheet that was deleted, or a formula copied so far that it would point off the sheet. Press Undo if you just did it. Otherwise click the cell and replace each `#REF!` in the formula with the right cells.
+@@ excel xl-div0
+? #div/0|divide by zero
+=IF(B2=0, "", A2/B2)
+===
+`#DIV/0!` means the number you are dividing by is zero or empty. This shows a blank instead.
+@@ excel xl-value
+? #value
+=SUM(A2:C2)
+===
+`#VALUE!` means a sum met text where it wanted a number, often a space or a number typed as text. `SUM` skips text, while `=A2+B2` does not. Find the culprit with `=ISTEXT(A2)`.
+@@ excel xl-name-error
+? #name
+===
+`#NAME?` means a word in the formula is not recognised: a misspelt function, text without quotes (`"yes"`, not `yes`), a missing `:` in a range, or a function your version does not have.
+@@ excel xl-spill
+? #spill
+===
+`#SPILL!` means a formula wants to fill several cells and something is in the way. Clear the cells below or beside it. It also happens inside a table or on merged cells.
+@@ excel xl-hashes
+? ##+|hash (?:signs|symbols)|pound signs
+===
+A cell full of `####` is only too narrow for its number or date. Double click the right edge of the column header to widen it. A negative date or time shows the same way.
+@@ excel xl-dropdown
+? drop ?down|data validation|pick from a list
+Data > Data validation > Allow: List > Source: Yes,No,Maybe
+===
+Select the cells first. The source can also be a range, such as `=$E$2:$E$10`, so the list updates when you edit it. In Google Sheets it is Data > Data validation > Dropdown.
+@@ excel xl-count-each
+? count|how many times
+? each|every|per
+? name|value|item|appears?|entry
+=COUNTIF($<<letter:upper|A>>:$<<letter:upper|A>>, <<letter:upper|A>>2)
+===
+Put it in the first row beside the list and copy it down. For a tidy summary use `=UNIQUE(<<letter:upper|A>>2:<<letter:upper|A>>100)` in one column and point `COUNTIF` at it, or make a pivot table.
+@@ excel xl-remove-duplicates
+? duplicat|unique
+=UNIQUE(A2:A100)
+===
+`UNIQUE` lists each value once in new cells and leaves the originals. To delete repeats in place, select the data and use Data > Remove duplicates. To highlight them, use Home > Conditional formatting > Highlight cells > Duplicate values.
+@@ excel xl-trim
+? (?:extra|leading|trailing|remove) .*spaces?|trim
+=TRIM(A2)
+===
+This removes spaces at the ends and doubled ones inside. Text pasted from web pages may hold a non breaking space: `=TRIM(SUBSTITUTE(A2, CHAR(160), " "))`.
+@@ excel xl-split-name
+? split|separate
+? name|first|last|text|cell|column|comma
+=LEFT(A2, FIND(" ", A2) - 1)
+=MID(A2, FIND(" ", A2) + 1, LEN(A2))
+===
+The first gives the word before the space, the second everything after it. Data > Text to columns does it without formulas.
+@@ excel xl-freeze
+? freeze|keep .*(?:header|top row|first column).*(?:visible|scroll)|header .*scroll
+View > Freeze panes > Freeze top row
+===
+The row stays put while you scroll. To freeze rows and columns together, click the cell below and right of them, then View > Freeze panes. In Google Sheets it is View > Freeze.
+@@ excel xl-absolute
+? dollar signs?|\$a\$1|absolute|reference (?:moves|changes|shifts)|formula .*(?:copy|drag)
+=B2*$E$1
+===
+`$` pins a reference. `$E$1` never moves when you copy the formula, `E$1` keeps the row and `$E1` keeps the column. Press F4 while editing to cycle through them.
+@@ excel xl-pivot
+? pivot table
+Select the data > Insert > PivotTable
+===
+Drag the thing you want to group by into Rows and the number into Values. Change the Values setting to choose sum, count or average, and use Refresh after the data changes. Every column needs a heading.
+@@ excel xl-if
+? \bif\b
+? formula|cell|statement|function
+=IF(A2>=50, "Pass", "Fail")
+===
+The condition, what to show when it is true, then when it is not. `IFS` handles several conditions, and `AND` or `OR` combine them.
+@@ excel xl-highlight
+? highlight|colou?r
+? cells?|rows?
+Home > Conditional formatting > New rule > Use a formula: =$B2>100
+===
+Select the rows from row 2 down first. The `$` keeps column B while the row number moves, so the whole row is coloured.
+@@ excel xl-percentage
+? percent|%
+? total|of|out of
+=B2/$B$10
+===
+This gives B2 as a share of the total in B10. Format the cell as a percentage rather than multiplying by 100.
+@@ excel xl-date-today
+? today|days? (?:until|since|between)|age from
+=TODAY()
+=B2-TODAY()
+=DATEDIF(A2, TODAY(), "y")
+===
+The first is today's date, the second the days left until the date in B2, and the third whole years since the date in A2. Format the result as a number.
+@@ any err-float
+? 0\.1 ?\+ ?0\.2|0\.3000000|floating point|decimals? (?:are )?(?:wrong|not equal|inaccurate)
+Math.abs(0.1 + 0.2 - 0.3) < Number.EPSILON
+===
+Nothing is broken. Numbers are held in binary floating point (IEEE 754), where 0.1 and 0.2 have no exact form, so their sum is 0.30000000000000004. Compare with a small tolerance, as above (`math.isclose` in Python), round for display, and keep money in whole pennies.
+@@ any err-none
+? nonetype|'none'? ?type|object is not (?:subscriptable|iterable|callable).*none|none.*object has no attribute
+result = items.sort()     # None: sort() changes the list and returns nothing
+result = sorted(items)    # a new sorted list
+===
+The value you are using is `None`, not what you expected. Look at where it was set: a function with no `return`, a method that changes things in place (`sort`, `append`, `reverse`, `update`), or a search that found nothing (`re.match`, `dict.get`). Print it on the line before, or test `if value is not None:`.
+@@ any err-cors
+? \bcors\b|access-control-allow-origin|cross.origin
+Access-Control-Allow-Origin: https://your-site.example
+===
+The browser is refusing to show your page a reply from another origin (domain, port or scheme) unless that server allows it. The fix is on the server: send the header above. If it is not your server, call it from your own back end instead. Turning checks off in the browser only fixes it on your machine.
+@@ any err-module-js
+? cannot use import statement outside a module
+<script type="module" src="app.js"></script>
+===
+The file uses `import` but is being run as a plain script. In a page add `type="module"`; in Node put `"type": "module"` in `package.json` or name the file `.mjs`.
+@@ any err-recursion
+? recursion ?error|maximum (?:recursion|call stack)|stack overflow error
+def countdown(n):
+    if n <= 0:          # the case that stops it
+        return
+    countdown(n - 1)
+===
+A function keeps calling itself without stopping. Check there is a case that returns without calling again, and that each call moves towards it.
+@@ any err-off-by-one
+? index ?(?:out of range|error)|list index out of range|out of bounds
+items = ["a", "b", "c"]
+print(items[len(items) - 1])   # or items[-1]
+===
+You asked for a position that is not there. Positions count from 0, so a list of 3 has 0, 1 and 2. Check for an empty list and for a loop that runs one too far.
+@@ any err-syntax
+? syntax ?error|unexpected (?:token|eof|indent)|invalid syntax
+===
+The code can't be read, and the mistake is on the line named or just above it. Look for a bracket or quote that never closes, a missing `:` or `,`, or `=` where `==` was meant. In JavaScript, "Unexpected token <" usually means a web page came back where JSON or a script was expected.
+@@ any err-404
+? \b404\b
+? error|getting|why|mean|request|fetch|page
+===
+404 means the server is there but has nothing at that address. Check the spelling and capitals of the path, whether the route or file exists, and, after moving pages, whether a redirect is needed. Open the exact address in the browser's network tab.

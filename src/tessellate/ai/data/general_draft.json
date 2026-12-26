@@ -2256,8 +2256,8 @@
      "user"
     ]
    ],
-   "use": "This is SQLite; in PostgreSQL write CURRENT_DATE - INTERVAL '30 days'.",
-   "code": "SELECT c.id, c.name\nFROM customers AS c\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM orders AS o\n    WHERE o.customer_id = c.id\n      AND o.created_at >= DATE('now', '-30 days')\n);"
+   "use": "This finds customers with no orders at all. To count only recent ones, add a date test inside the NOT EXISTS.",
+   "code": "SELECT c.id, c.name\nFROM customers AS c\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM orders AS o\n    WHERE o.customer_id = c.id\n);"
   },
   {
    "lang": "sql",

@@ -87,7 +87,7 @@ def _with_condition(low: str, does: tuple[str, str, str]) -> str | None:
 
 def _summed(low: str) -> str | None:
     does = next((s for s in _SUMS if re.search(s[0], low)), None)
-    if not does:
+    if not does or re.search(r"\bhow (?:many times|often) (?:each|every)\b|\beach \w+ appears\b", low):  # one count a value, not one of the column
         return None
     if made := _with_worth(low, does) or _with_condition(low, does):
         return made

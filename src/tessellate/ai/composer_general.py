@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from tessellate.ai import (
     composer_advise,
+    composer_code_table,
     composer_draft,
     composer_figures_said,
     composer_known,
@@ -562,7 +563,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(question)
-    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _found(question, today, seed)
+    made = _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
 
 
@@ -582,6 +583,15 @@ def _spelled_out(request: Request) -> General | None:
     if _EXAMPLES.search(request.low.rstrip(" ?.!")) and (card := composer_known.written("explain", _EXAMPLES.sub("", request.object.rstrip(" ?.!")).lower())):
         return General(_credited(card["answer"]), "teach", request.object)
     return None
+
+
+def _from_code_table(question: str, seed: str) -> General | None:
+    """Code, a tool or an error message asked about with no "write me" (`composer_code_table`). A pasted error holds a
+    colon, so the whole message is read, not the words before it."""
+    if read(question, seed).act == "rewrite" or urgent(question):
+        return None
+    made = composer_code_table.code(question.lower().replace("\u2019", "'"))
+    return General(made, "draft") if made else None
 
 
 def _found(question: str, today: datetime.date, seed: str) -> General | None:
