@@ -46,7 +46,8 @@ class _Said:
     def chat_tools_stream(self, model, messages, offered, mode=None, **_):
         self.offered.append({t["function"]["name"] for t in offered or []})
         self.sent.append(str(messages[-1].get("content")))
-        yield {"final": {"content": self.replies.pop(0), "tool_calls": []}}
+        reply = self.replies.pop(0)
+        yield {"final": reply if isinstance(reply, dict) else {"content": reply, "tool_calls": []}}
 
 
 def _turn(ask, *replies, notes=(RUNNING, FERN), model="small-2b"):
@@ -65,6 +66,11 @@ def test_an_answer_that_found_nothing_gets_the_tools(app_state):
     said, _events = _turn(ASK, "Your notes do not mention running.", "Tempo run on Tuesday.")
     assert len(said.offered) == 2 and said.offered[0] == set() and "search_notes" in said.offered[1]
     assert said.sent[1] == LOOK_NUDGE
+
+
+def test_the_notebook_is_not_a_word_a_note_must_hold():
+    assert _in_the_prompt("what does my notebook say about running", _went_out(RUNNING, FERN))
+    assert _in_the_prompt("what have I written about running", _went_out(RUNNING, FERN))
 
 
 def test_a_large_model_keeps_its_tools(app_state):
@@ -198,3 +204,18 @@ def test_a_turn_with_no_notes_is_not_told_to_mention_them(style):
     """The lesson gained "A hidden connection to the notes": one hint asked for a link between notes, the next forbade it."""
     system = librarian.build_conversational_messages("teach me the quadratic equation", "general", style=style)[0]["content"]
     assert "link between notes" not in system and "every relevant note" not in system
+
+
+READ_IT = {"content": "", "tool_calls": [{"name": "get_note", "arguments": {"note_id": RUNNING["id"]}}]}
+
+
+def test_a_note_sent_whole_is_not_read_again(app_state, monkeypatch):
+    """A real 2B model read the passport note it already had, then the car's, and stopped after four rounds and 149 s."""
+    ran = []
+    monkeypatch.setattr(agent.tools, "execute_tool", lambda _s, name, args, **_: ran.append(name) or {"id": args["note_id"], "content": "x"})
+    ask = "when is my running coach due to visit"
+    said, events = _turn(ask, READ_IT, "Tempo run on Tuesday.")
+    assert said.offered[0] and said.offered[1] == set() and not ran, "it has the note, so the next round is the answer"
+    assert "Tempo run" in "".join(e.get("delta", "") for e in events if e.get("type") == "answer")
+    said, _events = _turn(ask, {"content": "", "tool_calls": [{"name": "get_note", "arguments": {"note_id": 999}}]}, "Nothing.")
+    assert ran == ["get_note"], "a note it was not sent is read"

@@ -241,13 +241,25 @@ def claims_a_note(text: str, unbacked: list[str]) -> bool:
     return any(_OF_A_NOTE.search(s) and any(claim in s for claim in unbacked) for s in SENTENCE_GAP.split(text))
 
 
+def _read(req, prepared: dict) -> list[str]:  # noqa: ANN001
+    """What the model was sent beside the question: the notes, and what was said before."""
+    notes = [*prepared["notes"], *(prepared.get("model_notes") or [])]
+    return [str(m.get("content") or "") for m in [*notes, *(req.history or [])]]
+
+
 def is_made_up(req, prepared: dict, answer: str) -> bool:  # noqa: ANN001
     """Whether the answer gives a fact about the person that no note sent, and nothing said before, holds."""
     if req.images_raw or req.image_context:
         return False
-    read = [str(n.get("content") or "") for n in [*prepared["notes"], *(prepared.get("model_notes") or [])]]
-    said = [str(m.get("content") or "") for m in req.history or []]
-    return own_facts.made_up(req.question or "", answer, read + said, user_now(deps.get_config()).date())
+    return own_facts.made_up(req.question or "", answer, _read(req, prepared), user_now(deps.get_config()).date())
+
+
+def without_made_up_links(req, prepared: dict, t) -> str:  # noqa: ANN001
+    """The answer to a question about the person without a web address of the model's own. A turn that ran a tool, or
+    read a picture, may have met one that is not in the notes; a general answer may know one."""
+    if "tool" in t.sent_kinds or req.images_raw or req.image_context or general_ask.is_general(req.question or ""):
+        return t.answer_text
+    return own_facts.without_made_up_links(t.answer_text, [*_read(req, prepared), req.question or ""])
 
 
 def _went_past(text: str, question: str, notes: list[dict]) -> str:

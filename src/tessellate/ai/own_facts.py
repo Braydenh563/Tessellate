@@ -40,6 +40,43 @@ _WRITTEN = lazy_compile(r"\(written [^)\n]*\)")
 _ECHOED = frozenset({"query", "label", "what_to_do", "message", "hint", "note", "error"})
 
 
+#: A web address behind the words of a link, and one alone: with its scheme, or a site by its name ("plumber.co.uk").
+_WEB_LINK = lazy_compile(r"\[([^\]\n]{1,200})\]\(https?://([^\s)]{1,500})\)", re.IGNORECASE)
+_WEB_PAGE = lazy_compile(
+    r"https?://([^\s<>)\]*]{1,500})|(?<![\w@./-])((?:[a-z0-9-]{1,63}\.){1,4}(?:com|org|net|info|co\.uk|org\.uk|io|app)\b(?:/[^\s<>)\]*]{0,300})?)",
+    re.IGNORECASE,
+)
+
+
+def without_made_up_links(answer: str, read: list[str]) -> str:
+    """The answer without the web addresses nothing read holds: the words of a link stay, and a sentence goes with an
+    address of its own unless it gives a figure too, or is all there is. A real 2B model ended "how much have I paid Sam"
+    with a page of the plumber's that does not exist, and told them to visit it."""
+    known = " ".join(read).lower()
+
+    def made_up(address: str) -> bool:
+        return address.rstrip("/.,;:!?").lower() not in known
+
+    def page(m) -> str:  # noqa: ANN001
+        return "" if made_up(m[1] or m[2]) else m[0]
+
+    def line(text: str) -> str:
+        kept = []
+        for sentence in SENTENCE_GAP.split(text):
+            left = _WEB_PAGE.sub(page, sentence)
+            if left == sentence:
+                kept.append(sentence)
+            elif any(ch.isdigit() for ch in left):
+                kept.append(re.sub(r"<>|\*{4}|(?<= ) +", "", left).rstrip())
+        return " ".join(kept)
+
+    linked = _WEB_LINK.sub(lambda m: m[1] if made_up(m[2]) else m[0], answer)
+    if linked == answer and not any(made_up(m[1] or m[2]) for m in _WEB_PAGE.finditer(answer)):
+        return answer
+    said = re.sub(r"\n{3,}", "\n\n", "\n".join(line(text) if _WEB_PAGE.search(text) else text for text in linked.split("\n"))).strip()
+    return said or answer
+
+
 def _stems(text: str) -> set[str]:
     return {meaning.stem(w) for w in meaning.words_of(text)}
 

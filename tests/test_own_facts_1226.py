@@ -77,3 +77,26 @@ def test_the_same_day_of_another_year_is_not_today():
     assert own_facts._states_today("Renew it on 26 December 2026.", date(2026, 12, 26))
     assert own_facts._states_today("Renew it on 26 December.", date(2026, 12, 26))
     assert not own_facts._states_today("in a year: Sunday 26 December 2027", date(2026, 12, 26))
+
+
+PAGE = "https://plumber-payments.example/record/85"
+
+
+@pytest.mark.parametrize("answer, left", [
+    (f"You paid £85.\n\n<{PAGE}>", "You paid £85."),
+    ("You paid £85. If you need more help, visit my link at **plumber.co.uk**.", "You paid £85."),
+    ("You paid £85, see https://plumber.example/x for it.", "You paid £85, see for it."),
+    ("The Node.js talk is in notes.md, at sam@plumber.com.", "The Node.js talk is in notes.md, at sam@plumber.com."),
+    (f"You paid £85, on [the record]({PAGE}).", "You paid £85, on the record."),
+    ("You paid £85.\n\nIt is on https://sam.example/bill.", "You paid £85.\n\nIt is on https://sam.example/bill."),
+])
+def test_a_web_address_nothing_read_holds_is_taken_out(answer, left):
+    assert own_facts.without_made_up_links(answer, ["Sam charged 85 pounds: https://sam.example/bill"]) == left
+
+
+@pytest.mark.parametrize("surface", ["chat", "agent"])
+def test_no_answer_from_the_notes_ends_on_a_page_that_is_not_there(notebook, fake_ollama, surface):  # noqa: F811
+    fake_ollama.librarian_reply = f"The boiler was serviced in March by Heatwise.\n\n<{PAGE}>"
+    events = _events(notebook, "who serviced my boiler", **SURFACES[surface])
+    finals = [e["text"] for e in events if e.get("type") == "answer_final"]
+    assert finals and "plumber-payments" not in finals[-1] and "Heatwise" in finals[-1]

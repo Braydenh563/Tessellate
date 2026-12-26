@@ -736,7 +736,7 @@ def _relay_events(req: _StreamRequest, prepared: dict, t: _Turn, events) -> Iter
         yield _event({"type": "answer", "delta": "\n\nThat did not work. Nothing was changed."})
 
 
-def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
+def _trim_answer(req: _StreamRequest, t: _Turn, prepared: dict) -> Iterator[str]:
     """**The greeting and the sign-off come off before anything else reads it**
     (the owner, 2026-09-21). Here, not in the browser: grounding marks
     sentences by their offsets in this string, the saved turn stores it, and an
@@ -744,8 +744,11 @@ def _trim_answer(t: _Turn, prepared: dict) -> Iterator[str]:
     the answer disagreeing about where sentence two starts. Not a composed
     answer: its opening line is a fixed phrase, and its quotes are the
     person's words, which no trim may touch."""
-    trimmed = t.answer_text if t.composing or prepared["intent"] == intent.SMALLTALK else fix_weekdays(trim_assistant_padding(t.answer_text))
-    if not t.composing and not t.written_by_app:
+    of_the_model = not t.composing and not t.written_by_app
+    trimmed = chat_general.without_made_up_links(req, prepared, t) if of_the_model else t.answer_text
+    if not t.composing and prepared["intent"] != intent.SMALLTALK:
+        trimmed = fix_weekdays(trim_assistant_padding(trimmed))
+    if of_the_model:
         prepared["numbered_cites"] = why.numbered_cites(trimmed, prepared.get("notes") or [])
         trimmed = cite_marks.without_numbers(trimmed, chat_general.noted(prepared, t))
     if trimmed != t.answer_text:

@@ -500,7 +500,7 @@ def _has_evidence(req: _StreamRequest, prepared: dict, t: _Turn, grounding: list
 
 def _settle_turn(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:
     yield from chain(_unsaid_greeting(req, prepared, t), chat_layout.settle(req, prepared, t))  # the layout is read from the words the greeting left
-    yield from _trim_answer(t, prepared)
+    yield from _trim_answer(req, t, prepared)
     yield from _check_model_prose(req, prepared, t)
     grounding, grounding_event = _ground_final(req, prepared, t)
     if grounding_event is not None:

@@ -132,7 +132,7 @@ _ASKING = frozenset(
     "has have had having what which who whom whose why when where how that this these those there here it its they them their he she his her you your "
     "i me my mine we us our im ive id ill whats teach explain define describe compare contrast write compose draft suggest recommend give tell show help "
     "walk talk through name list outline please some any about between into than then not no yes more most much many work works working example examples "
-    "summarise summarize instance mean means meaning thing things way ways like want need know learn understand get got make made use used using good best difference note notes "
+    "summarise summarize instance mean means meaning thing things way ways like want need know learn understand get got make made use used using good best difference note notes notebook written wrote anything everything something "
     "find say said says saying long often just also really very bit simple simply basics basic idea ideas "
     "simply simple simpler again detail details further go on continue keep going shorter longer elaborate expand clarify rephrase reword another one it both two three else exactly needed".split()
 )
