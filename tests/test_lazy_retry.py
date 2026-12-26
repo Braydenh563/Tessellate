@@ -28,6 +28,7 @@ const code = grab('const lazyFileLoads', 'const LAZY_UNUSED_END');
 let online = false, appended = [];
 const document = { head: { appendChild(el) { appended.push(el); setTimeout(() => (online ? el.onload() : el.onerror()), 0); el._in = true; } },
   createElement: () => ({ remove() { this._in = false; } }) };
+const window = { addEventListener() {}, removeEventListener() {} };
 const lazyAssetStamp = () => '';
 const LAZY_MODULES = { m: ['/js/a.js', '/js/b.js'] };
 const lazyModuleLoads = new Map();

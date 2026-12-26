@@ -154,6 +154,13 @@ def test_the_windows_build_carries_the_time_zone_database():
     assert 'collect_data_files("tzdata")' in text and "*TZDATA_FILES" in text
 
 
+@pytest.mark.parametrize("spec", [SPEC_PATH, LINUX_SPEC_PATH], ids=["windows", "linux"])
+def test_the_holidays_names_are_bundled(spec):
+    """Every calendar opens its language file, so without them the installed app answered 500 for the holidays."""
+    text = spec.read_text(encoding="utf-8")
+    assert 'collect_data_files("holidays")' in text and "*HOLIDAY_FILES" in text
+
+
 # --- the build installs what the app imports ---------------------------------
 
 #: In requirements.txt and deliberately not in a packaged build: search by

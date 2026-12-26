@@ -471,11 +471,10 @@ function libraryActions(item) {
       // own ⋯ menu specifically; bulk-select delete already worked
       // (`library-bulk-delete` already has a `file` branch), but nothing
       // offered it from the one place someone looks first.
-      makeMenuItem("ph:trash Delete", "Move this file to the bin", async () => {
-        if (!(await confirmDialog(`Delete “${item.title}”?\n\n${GO_TO_BIN.promise()}`))) return;
+      makeMenuItem("ph:trash Move to bin", "Move this file to the bin", async () => {
         const gone = await apiJson(door.del, { method: "DELETE" }).catch((e) => toast(e.message, true));
         if (gone) {
-          pushTokenUndo(`Deleted “${item.title}”`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
+          pushTokenUndo(`Moved “${item.title}” to the bin`, [{ del: [door.del, "DELETE"], restore: door.restore, token: gone.undo_token }], reload,
             `Moved “${item.title}” to the bin.`, { also: GO_TO_BIN });
         }
         reload();

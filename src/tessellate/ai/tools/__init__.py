@@ -34,7 +34,8 @@ from .whiteboard import MAX_DIAGRAM_NODES  # noqa: F401
 from tessellate.entry import manager  # noqa: F401
 from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS, MAX_GRAPH_NOTES, _count_notes, _graph_neighbours, _list_notes, _related_notes, _scope_filters, _search_notes, _suggested_neighbours  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools import tool_skills  # noqa: F401
-from tessellate.ai.tools.tool_write import LINK_TYPE_DESCRIPTION_CHARS, PRIVATE_REMINDER, private_note_ids  # noqa: F401  (moved; re-exported)
+from tessellate.ai.reminder_private import PRIVATE_REMINDER, private_note_ids  # noqa: F401  (moved; re-exported)
+from tessellate.ai.tools.tool_write import LINK_TYPE_DESCRIPTION_CHARS  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_web import READ_URL_MAX_CHARS, prefetch_web  # noqa: F401  (moved; re-exported)
 from tessellate.ai.tools.tool_turn import MAX_ASK_OPTION, MAX_ASK_OPTIONS, MAX_COMPRESS_TURNS, OneOptionAsk, summarise_turns, validate_ask, validate_compress_chat, validate_make_plan, with_a_way_out  # noqa: F401  (moved; re-exported), with_a_way_out
 from tessellate.ai.tools.tool_learn import MAX_ACTIVE_PREFERENCES, MAX_PREFERENCE_CHARS  # noqa: F401  (moved; re-exported)

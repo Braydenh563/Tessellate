@@ -143,6 +143,8 @@ def _drawn_rows(session: Session, said: query_say.Said, result: dict, for_model:
 def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False, model_up: bool = False, note_open: bool = False, ask: bool = False) -> list[dict] | None:
     """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    if composer_suggest.open_ended(question):
+        return None  # "find a note": which one is asked, and the reply names it
     #: With no model, a summary of one tag or category is every note in it (L-chat-7404), though the act layer reads
     #: "sum up" too; a model reads them itself.
     if not (for_model or model_up) and (summed := set_summary.said(question, session, now, lambda: _notes(session))):
