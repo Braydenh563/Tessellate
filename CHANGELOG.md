@@ -23,6 +23,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Reminders: a repeat's own chip says its last day and the days it leaves out. A repeat with no real day in it is refused, and one that starts later ("from 1 June") starts then with days left out too.
 - Calendar export: a repeat is written on your own clock with its time zone, so other calendars keep its weekday and its hour when the clocks change. The menu says what Google Calendar's and Outlook's pages cannot carry.
 - Alarms: changing an alarm keeps the days its reminder leaves out.
+- Reminders: what the chips under the box say is what is saved: an hour still to come today is today, and a repeat's end or left-out day no longer shows as a second date.
+- Reminders: typing "7am" in a reminder's date field keeps the day the field has. "Make it 7 pm" can be pressed back again.
 - Chat: "what should I revise first?" skips ticked lines and other work, and still names the next exam.
 - Calendar export: a monthly repeat on the 29th to 31st, or a yearly 29 February, no longer skips short months in other calendar apps; left-out days go with it.
 - Private notes: a quiz or deck is sealed with the note it was made from, even one saved later or by an older version; its turns in Chat lose their questions and answers; one you made private yourself stays private.
