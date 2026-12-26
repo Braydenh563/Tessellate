@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 36 | 2 | 1 | 15 | 38 |
+| chat | 0 | 35 | 2 | 1 | 15 | 37 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 90 | 1 | 6 | 17 | 91 |
-| all | 0 | 225 | 4 | 8 | 66 | 229 |
+| all | 0 | 224 | 4 | 8 | 66 | 228 |
 
 ## Dispatch
 
@@ -71,7 +71,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
 - [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3664** `chat` open, S: Chat: the new chat page's starter cards wrap unevenly. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 155: three cards of unequal width wrap 2 and 1, then a lone "What can you change?" chip; frontend/js/chat.js:373
-- [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
 - [ ] **L-chat-3666** `chat` open, S: Dates: 'was' reads the next year, and a range can run backwards across years. From hub 15, 2026-12-26. Evidence: "what day was 25 december" asked on 26 December answers next year ("was" means the past); "days between 1 jan and 1 mar" asked in August reads 1 Jan 2027 to 1 Mar 2026, 306 days, not 59; tests/test_utilities_inline_40.py pins 10 December and does not see the second. The two ends of a range belong to one year, first before second
 
 ## whiteboard
