@@ -414,6 +414,8 @@ def _extra_events(ctx: Ctx) -> list[dict] | None:
 
 def worked_events(session: Session, question: str, now: datetime) -> list[dict] | None:
     """A price against a limit the notes state, worked out by the app, model or none (L-chat-953)."""
+    if noted := noted_events(session, question, now):
+        return noted
     reply = composer_extra.worked(Ctx(question=question, notes=_notes(session), now=now)) if composer_extra.asks_worked(question) else None
     return None if reply is None else _reply_events(reply)
 
@@ -421,8 +423,13 @@ def worked_events(session: Session, question: str, now: datetime) -> list[dict] 
 def noted_events(session: Session, question: str, now: datetime) -> list[dict] | None:
     """A figure worked from a note's own, model or none (L-chat-8402): read before the tables and the sums over every note."""
     ctx = Ctx(question=question, notes=_notes(session), now=now) if composer_extra.asks_worked(question) else None
-    reply = composer_extra.from_notes(ctx) if ctx else None
-    return None if reply is None else _reply_events(reply)
+    if not ctx or (reply := composer_extra.from_notes(ctx)) is None:
+        return None
+    #: The note it was worked from frames the next turn ("what time?" after a moved appointment).
+    from tessellate.ai import composer_dialogue
+
+    frame = composer_dialogue.turn_frame(question, {"text": reply.text}, ctx.notes, now.date())
+    return [*_reply_events(reply), *([{"type": "frame", "frame": frame}] if frame else [])]
 
 
 def _reply_events(reply: Reply) -> list[dict]:

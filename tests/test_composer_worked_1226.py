@@ -264,3 +264,20 @@ def _events(client, question):
 
     with client.stream("POST", "/chat/stream", json={"question": question, "history": []}) as reply:
         return [json.loads(line) for line in reply.iter_lines() if line.strip()]
+
+
+@pytest.mark.parametrize("question", [
+    "we go in spring, can you remind me roughly what the Hamlet tickets cost for two of us",
+    "could you remind me how much the theatre costs for 2",
+])
+def test_a_recall_is_no_reminder(question):
+    from tessellate.ai import commands
+
+    assert commands.read_typed(question, NOW) is None
+    has(question, "£48")
+
+
+def test_a_reminder_to_check_stays_one():
+    from tessellate.ai import commands
+
+    assert commands.read_typed("can you remind me to check what tickets cost on friday", NOW)["intent"] == "reminder"
