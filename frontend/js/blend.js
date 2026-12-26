@@ -16,7 +16,7 @@ const blend = {
         .sort((a, b) => a.at - b.at);
       const byId = new Map(notes.map((n) => [n.id, n]));
       const due = reminders.filter((r) => !r.done && r.due_at)
-        .map((r) => ({ id: r.id, name: r.text, note: r.entry_id, subject: byId.get(r.entry_id)?.subject || null, at: parseServerTime(r.due_at) }))
+        .map((r) => ({ id: r.id, reminder: r, name: r.text, note: r.entry_id, subject: byId.get(r.entry_id)?.subject || null, at: parseServerTime(r.due_at) }))
         .sort((a, b) => a.at - b.at);
       return { notes, due, byId };
     });
@@ -85,6 +85,7 @@ blend.sentence = ({ notes, due }, now = new Date()) => {
 };
 
 blend.subject = async (name) => {
+  blend.room.of = null;
   switchTab("notes");
   showNotesSection("browse");
   activeCategory = name;
@@ -798,7 +799,7 @@ blend.excerpt = (note, most = 96, near = null) => {
   const score = (l) => new Set(blend.words(l).filter((w) => near.has(w))).size;
   const best = said?.length > 1 ? said.reduce((a, b, i) => (score(b) > score(said[a]) ? i : a), 0) : 0;
   const words = (best ? said.slice(best) : lines).join(" ");
-  return words.length > most ? `${words.slice(0, most).replace(/\s+\S*$/, "")}…` : words;
+  return words.length > most ? `${words.slice(0, most).replace(/[\s,.;:]+\S*$/, "")}…` : words;
 };
 //: One past note as it stands beside your words: its name, what it says, why it is here.
 blend.gloss = (note, reason, near) => {
@@ -887,6 +888,127 @@ blend.beside = (entry, data, back) => {
   if (!out.length) out.push(blend.el("p", "blend-none", "Nothing is linked to this note yet."));
   return out;
 };
+//: **A subject has a room**: everything about it, gathered where its notes are listed. Its tiles in the order they were
+//: written, a sentence, what is still open in it, and the documents, boards, pictures and people that belong to it. A thing
+//: nobody filed belongs where most of the words in its name are used; nothing is moved, and nothing here asks a model.
+blend.room = async (name) => {
+  const wide = blend.two.matches;
+  const page = wide ? blend.note.page() : $("browse");
+  if (!page) return;
+  blend.note.id = null;
+  for (const li of $("entry-list").querySelectorAll("li.is-open-note")) li.classList.remove("is-open-note");
+  const ask = (url) => apiJson(url, { silent: true }).catch(() => null);
+  const [{ notes, due }, tasks, library, people] = await Promise.all([blend.read(), ask("/note-tasks"), ask("/library"), ask("/contacts?limit=500")]);
+  if (blend.room.of !== name || blend.note.id || wide !== blend.two.matches) return;
+  const own = notes.filter((n) => n.subject === name);
+  const mine = new Set(own.map((n) => n.id));
+  const room = blend.el("article", "blend-page blend-room has-subject");
+  room.style.setProperty("--subject", categoryDotColour(name));
+  const bar = blend.el("div", "blend-page-bar");
+  const about = blend.button("chat-circle", wide ? `Ask about ${name}` : "Ask", () => (switchTab("chat"), sendChatMessage(`What do I know about ${name}?`)), "blend-edit");
+  bar.append(blend.el("span", "blend-made", own.length ? `${nounCount(own.length, "note")} since ${own[0].at.toLocaleDateString(undefined, { day: "numeric", month: "long" })}` : "Nothing here yet"), about);
+  const said = blend.el("p", "blend-room-says");
+  const next = due.find((r) => mine.has(r.note));
+  if (own.length) said.append("Last written: ", blend.link(own.at(-1)), ` ${blend.when(own.at(-1).at)}. `, ...(next ? ["Next is ", blend.link(next), `, ${blend.when(next.at)}.`] : []));
+  room.append(bar, blend.el("h2", "", name), blend.room.tiles(own), said);
+  const open = blend.room.open((tasks?.projects || []).filter((p) => mine.has(p.entry_id)), due.filter((r) => mine.has(r.note)));
+  if (open.length) room.append(blend.room.part("Still open", open, open[0].children.length));
+  const kept = blend.room.kept(name, notes, library?.items || library || []);
+  const pictures = kept.filter((item) => item.kind === "image" && item.thumb_url);
+  if (pictures.length) room.append(blend.room.part("Pictures", [blend.el("div", "blend-room-pictures", ...pictures.slice(0, 6).map((item) => {
+    const b = blend.button("", "", () => openLibraryItem(item));
+    b.title = item.title;
+    b.replaceChildren(Object.assign(new Image(), { src: item.thumb_url, alt: item.title, loading: "lazy" }));
+    return b;
+  }))], pictures.length));
+  const beside = blend.el("aside", "blend-beside");
+  beside.setAttribute("aria-label", `Also in ${name}`);
+  const row = (icon, word, kind, act) => {
+    const b = blend.button(icon, word, act, "blend-room-row");
+    b.append(blend.el("small", "", kind));
+    return b;
+  };
+  const words = { document: ["file-text", "Document"], board: ["chalkboard", "Board"], map: ["tree-structure", "Map"], link: ["bookmark-simple", "Bookmark"], chat: ["chat-circle", "Chat"], recording: ["microphone", "Recording"], file: ["paperclip", "File"] };
+  const things = kept.filter((item) => words[item.kind]).map((item) => row(words[item.kind][0], item.title, words[item.kind][1], () => openLibraryItem(item)));
+  const also = (title, rows) => rows.length && (wide ? beside.append(blend.el("h3", "", title), ...rows) : room.append(blend.room.part(title, rows, rows.length)));
+  also("Also here", things);
+  const text = own.map((n) => n.text).join("\n");
+  const named = (people?.contacts || []).filter((c) => text.includes(c.name));
+  also("People", named.map((c) => row("user", c.name, "", () => ensureModule("contacts").then(() => openContact(c.id)))));
+  const joined = (n) => n.to.length + own.filter((o) => o.to.includes(n.id)).length;
+  const first = own.filter((n) => joined(n) > 1).sort((a, b) => joined(b) - joined(a)).slice(0, 3);
+  also("Where to start", first.map((n) => blend.gloss(n, `Joined to ${joined(n)} notes`)));
+  //: A phone has one column: the subject stands at the head of its own list, its parts folded to a line each.
+  if (!wide) return page.querySelector(":scope > .blend-room")?.remove(), page.prepend(room);
+  page.replaceChildren(room, beside);
+  page.scrollTop = 0;
+};
+//: True when the list has just been turned to another subject, and the page with it.
+blend.room.turned = () => {
+  $("entry-list").classList.toggle("is-one-subject", Boolean(activeCategory));
+  const same = activeCategory === (blend.room.of ?? null);
+  if (same && (!activeCategory || blend.note.id)) return false;
+  const at = blend.two.matches ? $("blend-note") : $("browse");
+  if (same && at.querySelector(".blend-room")) return true;
+  blend.room.of = activeCategory;
+  if (activeCategory) return (blend.note.id = null), blend.room(activeCategory), true;
+  for (const old of document.querySelectorAll(".blend-room")) old.remove();
+  return false;
+};
+blend.room.part = (title, kids, count) => blend.two.matches
+  ? blend.el("section", "blend-room-part", blend.el("h3", "", title), ...kids)
+  : blend.el("details", "blend-room-part", blend.el("summary", "summary-line", title, blend.el("small", "", String(count)), blend.el("i", "ph ph-caret-right")), ...kids);
+//: Its notes as the tiles they are on the Dashboard's floor, oldest first, two rows of them; each is a link to its note.
+blend.room.tiles = (own) => {
+  const box = blend.el("div", "blend-room-tiles");
+  own.slice(-45).forEach((n, i, all) => {
+    if (i % 15 === 0) box.append(blend.el("div", ""));
+    const a = blend.el("a", "", blend.el("span", "visually-hidden", n.name));
+    a.href = `#/notes/${n.id}`;
+    a.title = `${n.name}, ${blend.when(n.at)}`;
+    a.style.setProperty("--lit", (0.45 + (0.3 * (i + 1)) / all.length).toFixed(3));
+    a.addEventListener("click", (e) => (e.preventDefault(), blend.note(n.id)));
+    box.lastChild.append(a);
+  });
+  return box;
+};
+//: What is not done: the boxes still to tick in its notes, by the app's own tick (and its Undo), and its reminders.
+blend.room.open = (projects, due) => {
+  const row = (words, tick, where) => {
+    const box = blend.el("input", "");
+    box.type = "checkbox";
+    box.addEventListener("change", () => tick(box));
+    return blend.el("li", "", blend.el("label", "", box, blend.el("span", "", words)), where);
+  };
+  const rows = projects.flatMap((project) => project.tasks.filter((t) => !t.done).map((task) => {
+    const where = blend.link({ id: project.entry_id, name: project.title });
+    return row(task.text, (box) => ensureModule("tasksView").then(() => loadReminders.tickTask(project, task, box.checked)), where);
+  }));
+  const dated = due.map((r) => {
+    const when = blend.button("", blend.when(r.at).replace(/^on /, ""), () => flashReminder(r.reminder.id), "blend-link");
+    when.title = "Open this reminder";
+    return row(r.name, (box) => loadReminders.tick(r.reminder, box), when);
+  });
+  return dated.length || rows.length ? [blend.el("ul", "", ...dated, ...rows)] : [];
+};
+//: A thing with no subject of its own goes where the words of its name are used most, if anywhere.
+blend.room.kept = (name, notes, items) => {
+  const held = new Map();
+  for (const n of notes) for (const w of new Set(blend.words(`${n.name} ${n.text.slice(0, 600)}`))) {
+    const by = held.get(w) || held.set(w, new Map()).get(w);
+    by.set(n.subject, (by.get(n.subject) || 0) + 1);
+  }
+  return items.filter((item) => item.kind !== "note" && item.kind !== "tag" && item.kind !== "activity").filter((item) => {
+    if (item.detail === name) return true;
+    const votes = new Map();
+    for (const w of new Set(blend.words(item.title))) {
+      const by = [...(held.get(w) || [])].sort((a, b) => b[1] - a[1]);
+      const all = by.reduce((n, [, c]) => n + c, 0);
+      if (by.length && by[0][1] / all > 0.6) votes.set(by[0][0], (votes.get(by[0][0]) || 0) + by[0][1]);
+    }
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] === name;
+  });
+};
 blend.note.page = () => {
   let page = $("blend-note");
   const layout = document.querySelector("#tab-notes > .layout");
@@ -932,6 +1054,7 @@ blend.note.page = () => {
   new MutationObserver(() => {
     //: A note reached from elsewhere (a search, a link, the graph) is the page too: `flashEntry` says which.
     if (typeof lastOpenedEntryId === "number" && lastOpenedEntryId !== jumped) return blend.note((jumped = lastOpenedEntryId));
+    if (blend.room.turned()) return;
     const li = blend.note.id && noteRowFor(blend.note.id);
     if (li) li.classList.add("is-open-note");
     if (!blend.note.id) return blend.notes();
@@ -947,7 +1070,7 @@ blend.note.page = () => {
 };
 blend.notes = () => {
   blend.whisper();
-  if (!blend.two.matches || !blend.note.page() || blend.note.id) return;
+  if (!blend.two.matches || !blend.note.page() || blend.note.id || blend.room.of) return;
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
 };
@@ -981,12 +1104,15 @@ blend.nameRow = (li) => {
   if (!entry || entry.title) return;
   if (!name) {
     const made = blend.el("p", "entry-title", blend.name(entry));
-    made.dataset.first = content.textContent.trimStart().split("\n")[0].slice(0, 24) || " ";
+    made.dataset.first = noteNamePlain(entry.content, 24).replace(/…$/, "") || " ";
     content.before(made);
   }
   if (!blend.offFirstLine(content)) content.classList.add("is-said");
 };
-blend.rows = new MutationObserver(() => $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow));
+blend.rows = new MutationObserver(() => {
+  $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
+  if (!blend.two.matches) blend.room.turned();
+});
 // --- Chat --------------------------------------------------------------------------------------------------------------
 //: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
 //: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
