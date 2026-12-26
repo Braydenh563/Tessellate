@@ -42,3 +42,8 @@ def test_the_reminders_list_asks_and_says_so():
     """Source text: the list is drawn from the app's globals; a browser sweep shows it."""
     source = frontend_text("shell-reminders.js")
     assert "loadReminders.spelled(typed, open)" in source and "meaningSay?.(box, q !== typed" in source
+
+
+def test_print_prints_what_the_search_shows():
+    """Source text: print-lists.js reads the box itself, so it must correct it the same way."""
+    assert "loadReminders.spelled(" in frontend_text("print-lists.js")
