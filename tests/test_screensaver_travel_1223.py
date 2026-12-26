@@ -23,6 +23,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
+
 ROOT = Path(__file__).resolve().parents[1]
 _LIST = (ROOT / "frontend" / "js" / "screensaver-list.js").read_text(encoding="utf-8")
 SCENES = {scene["id"]: scene for scene in json.loads(_LIST[_LIST.index("= [") + 2 : _LIST.rindex("]") + 1])}
@@ -63,7 +65,7 @@ def seen(tmp_path_factory: pytest.TempPathFactory) -> dict:
         node_env["NODE_PATH"] = os.pathsep.join(filter(None, [node_env.get("NODE_PATH", ""), "/opt/node22/lib/node_modules"]))
 
         def run(group: str) -> subprocess.CompletedProcess:
-            return subprocess.run(["node", str(ROOT / "tests" / f"_screensaver_{'savers' if group == SAVERS else 'travel'}_live.js")], capture_output=True, text=True, env={**node_env, "SCENES": group}, timeout=240)
+            return browser_run(["node", str(ROOT / "tests" / f"_screensaver_{'savers' if group == SAVERS else 'travel'}_live.js")], capture_output=True, text=True, env={**node_env, "SCENES": group}, timeout=240)
 
         found: dict = {}
         with ThreadPoolExecutor(3) as pool:

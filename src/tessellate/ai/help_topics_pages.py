@@ -727,7 +727,8 @@ PAGE_TOPICS: list[dict] = [
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Their page cannot take every repeat. The menu says so, and the .ics file has it all.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it left out.\n"
-            "- Repeats keep their skipped and moved days. One that came in only once is named."
+            "- Repeats keep their skipped and moved days. One that came in only once is named.\n"
+            "- One set in another time zone keeps that zone's time and says so (\"New York time\"). A new repeat is on your clock."
         ),
     },
     {

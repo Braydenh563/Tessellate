@@ -105,7 +105,7 @@ _INNER = frozenset(
     "source_entry_id target_entry_id filing_similar_id client_key stored_name filename is_private sealed_by_space deleted_at is_deleted is_draft is_board board_settings map_topic "
     "archived_at suggested_tags discarded_tags tag_suggest_off filing_state filing_proposal filing_offer user_filed pinned_context entities_extracted_at source_title source_path "
     "graph_pin_x graph_pin_y threads caption_model caption_edited vision_ocr_text vision_ocr_model gps_lat gps_lon content messages tags peaks markers segments derived state recovered "
-    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day in_private_note board_only original_name text "
+    "favicon page_text picture excerpt icon color details fields history period_start properties people importance repeat_day repeat_zone in_private_note board_only original_name text "
     "reason_confidence origin two_way props hidden_from_all ai_confidence done kind".split()
 )
 _TYPES = {bool: "flag", datetime: "date", int: "number", float: "number"}

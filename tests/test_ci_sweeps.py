@@ -75,7 +75,7 @@ def test_a_long_sweep_runs_as_shards_each_well_under_the_timeout() -> None:
     per_shard = int(re.search(r"CELLS_PER_SHARD = (\d+)", matrix).group(1))
     html = (ROOT / "frontend/index.html").read_text(encoding="utf-8")
     fonts = re.findall(r'<option value="([a-z0-9-]+)"', html.split('id="font-seg"')[1].split("</select>")[0])
-    cells = len(fonts) * 2 * 3  # fonts x light, dark x 1440, 1024, 390
+    cells = len(fonts) * 3  # fonts x 1440, 1024, 390; one walk reads both themes (tests/test_font_matrix.py)
     shards = [r[1:] for r in runs if r[0] == "fontmatrix"]
     assert shards == [[f"SHARD={n}"] for n in range(1, -(-cells // per_shard) + 1)]
     flows = (SWEEPS / "deepflows.js").read_text(encoding="utf-8")

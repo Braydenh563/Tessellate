@@ -399,6 +399,9 @@
       const back = before || (locked() ? byId("lock-password") : null);
       if (back && document.activeElement !== back) back.focus({ preventScroll: true });
       layer.remove();
+      //: The press that ended it is swallowed, so a figure that had dozed off in it was never woken: its wakers, run now that
+      //: it is out of the page, let it go. Kept, each start left a figure's thousand nodes behind (L-general-7502).
+      globalThis.atlasTailCalm?.rest.stir?.();
       tell(false);
     };
     if (looking) gone(); // the background is the app itself, which is wanted back in this frame

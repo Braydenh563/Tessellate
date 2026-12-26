@@ -12,12 +12,12 @@ from __future__ import annotations
 
 import json
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
 
 from tests._app_js import frontend_text
+from tests._browsers import browser_run
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"
@@ -34,7 +34,7 @@ def _node(expr: str):
     if not node:
         pytest.skip("node is not installed")
     script = STUBS + frontend_text("whiteboard-label-rich.js") + f"\nconsole.log(JSON.stringify({expr}));"
-    out = subprocess.run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
+    out = browser_run([node, "-e", script], capture_output=True, text=True, timeout=30, check=True)
     return json.loads(out.stdout)
 
 
@@ -117,7 +117,7 @@ def _browser(tmp_path, cases: dict[str, str]):
     payload.write_text(json.dumps({"js": str(JS) + "/", "code": STUBS + frontend_text("whiteboard-label-rich.js"), "cases": cases}), encoding="utf-8")
     path = tmp_path / "rich.js"
     path.write_text(_PAGE, encoding="utf-8")
-    run = subprocess.run(
+    run = browser_run(
         ["node", str(path), str(payload)], capture_output=True, text=True,
         env={"NODE_PATH": "/opt/node22/lib/node_modules", "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin", "HOME": str(tmp_path)},
     )
@@ -198,7 +198,7 @@ def test_a_rich_label_exports_as_drawn_words_not_markdown(tmp_path):
     payload.write_text(json.dumps({"js": str(JS) + "/", "code": STUBS + frontend_text("whiteboard-label-rich.js"), "text": md}), encoding="utf-8")
     path = tmp_path / "export.js"
     path.write_text(_EXPORT_PAGE, encoding="utf-8")
-    run = subprocess.run(
+    run = browser_run(
         ["node", str(path), str(payload)], capture_output=True, text=True,
         env={"NODE_PATH": "/opt/node22/lib/node_modules", "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers", "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin", "HOME": str(tmp_path)},
     )

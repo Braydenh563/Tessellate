@@ -19,6 +19,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Settings says two things once: what web search sends (the pane's line, not again under its switch), and that the search model is missing or off (the status line and the switch's hint, not a third note).
 - Live captions use the Speech detection model, when it is there, to tell a voice from noise: with a fan at 600 RMS the loudness rule found 0 of 10 pauses in read speech and the model 10 of 10; quiet speech loudness dropped (78%) is now kept. Without it nothing changes. The detector's unused segment helpers are gone.
 - In the template lists and the diagram pickers, arrow keys no longer step onto a tile the search has hidden.
+- Settings on a phone, in wider fonts: a long button no longer squeezes its row's name until the words run into it.
+- The UI sweeps check every Settings section again (they could skip all of them without saying), in both themes, with half as many font runs.
+- Notes on a wide window: the column beside the list draws the open note's text and its connections together, so the connections no longer jump down a moment later.
+- Calendar import: a repeat from a time zone whose clocks change on other days than yours repeats at that zone's time (it came in once); the reminder says which zone, and the .ics file and the timeline keep it.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.
@@ -288,6 +292,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Live tables: the last column is wide enough for its row menu, so a narrow screen no longer breaks its header mid-word.
 - Find in a document or note moves no text in a wide window (only a match on the first lines makes room), and its field sits level with its buttons.
 - Line numbers: right-click or hold the page's left edge, or use the ⋯ menu's Page and toolbar, or type line numbers in the command list.
+- A screensaver no longer keeps its figure in memory after you press a key to end it (about 960 page elements a start, until the next press), and one whose graphics were reset draws again without an error.
+- For contributors: browser tests take turns at the machine's cores and each browser module runs once under `-n`, and CI's screen checks run two at a time, about a third sooner.
+- From the next release on, going back to it after a later one keeps working: a search index in a form it does not know is made again from your notes. Releases already out (0.8.0 and before) are still refused.
+- Building the app no longer nests one start-and-stop wrapper per route module (about 10 ms of garbage collection per build).
+- A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).
 - A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
 - The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
 - The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.

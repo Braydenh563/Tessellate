@@ -14,7 +14,7 @@ from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
-from tessellate.core import clock, config, deps
+from tessellate.core import clock, config, deps, ics_zones
 from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
@@ -282,10 +282,10 @@ def hold(held: dict, words: str, due: datetime, rule: str, day: int | None, ref,
 def held_by_words(session: Session, zone) -> dict[tuple, list[tuple]]:  # noqa: ANN001
     """Every live reminder as `already_here` looks one up, read once for a whole calendar file: asked per event it
     was a scan each, minutes for a big file."""
-    rows = session.execute(select(Reminder.id, Reminder.text, Reminder.due_at, Reminder.recurring, Reminder.repeat_day).where(Reminder.deleted_at.is_(None)))
+    columns = (Reminder.id, Reminder.text, Reminder.due_at, Reminder.recurring, Reminder.repeat_day, Reminder.repeat_zone)
     held: dict[tuple, list[tuple]] = {}
-    for row_id, words, due, rule, day in rows:
-        hold(held, words, clock.naive_utc(due), rule, day, row_id, zone)
+    for row_id, words, due, rule, day, kept in session.execute(select(*columns).where(Reminder.deleted_at.is_(None))):
+        hold(held, words, clock.naive_utc(due), rule, day, row_id, ics_zones.series_zone(kept, zone))
     return held
 
 
@@ -299,6 +299,7 @@ def already_here(held: dict[tuple, list[tuple]], event, zone):  # noqa: ANN001, 
         return ref
     if event.recurring == "none":
         return None
+    zone = ics_zones.series_zone(event.repeat_zone, zone)
     shared = recognise_rules.phase(event.recurring, event_times.wall(event.due_at, zone))
     for due, rule, day, ref in held.get((event.text, event.recurring, shared), ()):
         first, later = sorted((due, event.due_at))
@@ -311,13 +312,14 @@ def take_skips(session: Session, ref, event, zone) -> Reminder | None:  # noqa: 
     """The days a newer file of the same series leaves out, added to the reminder it already is; one standing on such
     a day moves to the next. The reminder, or None when the file says nothing new."""
     reminder = ref if isinstance(ref, Reminder) else session.get(Reminder, ref)
-    if reminder is None or event.recurring == "none" or reminder.recurring != event.recurring:
+    if reminder is None or event.recurring == "none" or (reminder.recurring, reminder.repeat_zone) != (event.recurring, event.repeat_zone):
         return None
     had = event_times.skipped(reminder.skip_dates)
     merged = {**had, **event_times.skipped(event.skips)}
     if merged == had:
         return None
     reminder.skip_dates = event_times.kept_skips(merged)
+    zone = ics_zones.series_zone(reminder.repeat_zone, zone)
     due = event_times.wall(reminder.due_at, zone)
     if due.date() in merged:
         due = event_times.following(reminder.recurring, due, reminder.repeat_day or due.day, merged)
@@ -327,7 +329,7 @@ def take_skips(session: Session, ref, event, zone) -> Reminder | None:  # noqa: 
 
 
 def next_due(rule: str, due: datetime, after: datetime, zone, repeat_day: int | None = None, skips=()) -> datetime | None:  # noqa: ANN001
-    """The first time of a series starting at `due` that is past `after` (both naive UTC), walked in the person's days
+    """The first time of a series starting at `due` that is past `after` (both naive UTC), walked in the series' days
     (`zone`); None when the rule has ended by then."""
     at = due.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
     limit = after.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
@@ -352,6 +354,7 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.due_at = event.due_at.replace(tzinfo=timezone.utc)
     reminder.priority = event.priority
     reminder.recurring = event.recurring
+    reminder.repeat_zone = event.repeat_zone
     #: A series on the 31st standing on a shorter month's last day still means the 31st.
     reminder.repeat_day = event.repeat_day
     reminder.skip_dates = event.skips
@@ -406,7 +409,7 @@ def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
     """A new start for a reminder; an event keeps its length (L-general-4724), so every way of moving one is right."""
     to = clock.naive_utc(to)
     if reminder.end_at is not None:
-        zone = zone or config.loaded_user_now().tzinfo or timezone.utc
+        zone = ics_zones.series_zone(reminder.repeat_zone, zone or config.loaded_user_now().tzinfo or timezone.utc)
         reminder.end_at = clock.aware_utc(event_times.moved_end(clock.naive_utc(reminder.due_at), clock.naive_utc(reminder.end_at), to, zone))
     #: With its zone, as every read of the row gives it: the answer to a move is read by the page as it is.
     reminder.due_at = clock.aware_utc(to)
@@ -415,9 +418,10 @@ def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
 def complete(session: Session, reminder: Reminder, tz_offset_minutes: int) -> None:
     """Done, or for a repeating reminder its next time: the rule is rolled on
     from the due time (`recognise.next_occurrence`) until it is ahead of now,
-    in the person's days (`tz_offset_minutes`, minutes east of UTC)."""
+    in the person's days (`tz_offset_minutes`, minutes east of UTC), or in
+    its own zone's (`repeat_zone`)."""
     if reminder.recurring and reminder.recurring != "none":
-        zone = their_zone(tz_offset_minutes)
+        zone = ics_zones.series_zone(reminder.repeat_zone, their_zone(tz_offset_minutes))
         due = reminder.due_at.replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         now = utcnow().replace(tzinfo=timezone.utc).astimezone(zone).replace(tzinfo=None)
         # A 31st clamped to the 28th remembers it was a 31st (Brief 101b).

@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from tests._browsers import browser_run
+
 ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "frontend" / "css" / "print-lazy.css").read_text(encoding="utf-8")
 SHEETS = 12
@@ -62,7 +64,7 @@ const {{ chromium }} = require('playwright');
 }})().catch((e) => {{ console.error(String(e)); process.exit(1); }});
 """
     node = shutil.which("node") or "/opt/node22/bin/node"
-    run = subprocess.run(
+    run = browser_run(
         [node, "-e", script], capture_output=True, text=True, timeout=90,
         env={"NODE_PATH": "/opt/node22/lib/node_modules", "PLAYWRIGHT_BROWSERS_PATH": "/opt/pw-browsers",
              "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/node22/bin", "HOME": str(tmp_path)},
