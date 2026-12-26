@@ -709,7 +709,8 @@ def _nudge_claim(
     return True
 
 
-def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> list[dict]:
+def claim_notice(answer: str, unsupported: list[str], did_write: bool = False) -> list[dict]:
+    """The heads-up under an answer that says a change was made when none was."""
     if unsupported:
         # Named, not vague: the answer may have claimed five things, and the
         # user needs to know which did not happen, since the rest may be true.
@@ -726,7 +727,7 @@ def _claim_notice(state: _TurnState, answer: str, unsupported: list[str]) -> lis
                 "unsupported": True,  # a plan step this is all there is of did not happen (L-chat-876)
             }
         ]
-    if not state.did_write and claims_a_write(answer):
+    if not did_write and claims_a_write(answer):
         # The looser net, for a claim with no recognisable action in it ("new
         # note titled..."). Only when nothing was written, since it can't say
         # which action it means.
@@ -772,7 +773,7 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     unsupported = unsupported_claims(f"{loop.said_before}{answer}", state.ran_writes | state.implied)
     if (yield from _nudge_claim(state, loop, card, answer, unsupported)):
         return False
-    yield from _claim_notice(state, answer, unsupported)
+    yield from claim_notice(answer, unsupported, state.did_write)
     yield from _check_sources(
         f"{loop.said_before}{answer}", state.messages, loop.called_any and show_plan
     )

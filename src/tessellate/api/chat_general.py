@@ -6,6 +6,7 @@ question a turn like "show me an example" leans on (`stands_for`). The composer'
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 from sqlalchemy import select
@@ -125,11 +126,24 @@ def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
     return prepared["noted"]
 
 
+#: What the notebook holds. "I've added two worked examples" and "I saved the day" change nothing in it.
+_HELD = re.compile(r"\b(?:notes?|notebook|reminders?|to-?dos?|tasks?|tags?|categor(?:y|ies)|boards?|mind ?maps?|documents?)\b", re.IGNORECASE)
+
+
+def _claims(said: str) -> list[dict]:
+    """The heads-up when a sentence of a taught answer says something of the notebook's was made or changed."""
+    from tessellate.ai import agent
+
+    text = " ".join(s for s in re.split(r"(?<=[.!?])\s+|\n+", said) if _HELD.search(s))
+    return agent.claim_notice(text, agent.unsupported_claims(text, set()))
+
+
 def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001
-    """The model's events, then the app's one line saying a general answer is not from the notes."""
-    said = False
+    """The model's events, then the app's one line saying a general answer is not from the notes. No tool runs on such
+    a turn, so an answer that says it made or changed something is told on, as the agent's is."""
+    said = ""
     for event in events:
-        said = said or bool(event.get("type") == "answer" and str(event.get("delta") or "").strip())
+        said += str(event.get("delta") or "") if event.get("type") == "answer" else ""
         yield event
-    if kind == intent.GENERAL and said:
-        yield {"type": "answer", "delta": f"\n\n{general_ask.NOT_FROM_NOTES}"}
+    if kind == intent.GENERAL and said.strip():
+        yield from _claims(said) or [{"type": "answer", "delta": f"\n\n{general_ask.NOT_FROM_NOTES}"}]

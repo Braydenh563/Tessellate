@@ -79,9 +79,13 @@ def _tidy(question: str) -> str:
     return " ".join((question or "").replace("\u2019", "'").split())
 
 
+#: "How do I look after the fern": the asking in two words or more, so the fern alone is the subject.
+_CARE = re.compile(r"\b(?:look(?:ing)? after|tak(?:e|ing) care of|car(?:e|ing) for|deal(?:ing)? with|go(?:ing)? about)\b", re.IGNORECASE)
+
+
 def subject_stems(question: str) -> set[str]:
     """The stems of the words the question is about, without the words that only ask."""
-    return {meaning.stem(w) for w in meaning.words_of(_tidy(question)) if w not in _ASKING and (len(w) > 1 or w.isdigit())}
+    return {meaning.stem(w) for w in meaning.words_of(_CARE.sub(" ", _tidy(question))) if w not in _ASKING and (len(w) > 1 or w.isdigit())}
 
 
 #: What joins two things asked about at once: "compare gym and running" asks about each.
