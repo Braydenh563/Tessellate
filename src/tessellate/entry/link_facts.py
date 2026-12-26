@@ -12,7 +12,6 @@ Imports nothing that imports `manager`, for the reason `link_wording` gives.
 
 from __future__ import annotations
 
-import json
 import logging
 import threading
 
@@ -20,6 +19,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Category, Entity, EntityMention, Entry, writes
+from tessellate.core.jsontext import json_list
 from tessellate.entry import link_wording
 
 _lock = threading.Lock()
@@ -35,11 +35,7 @@ def _live():  # noqa: ANN202
 
 
 def _tags(raw: str | None) -> tuple[str, ...]:
-    try:
-        value = json.loads(raw or "[]")
-    except (TypeError, ValueError):
-        return ()
-    return tuple(str(t) for t in value if t) if isinstance(value, list) else ()
+    return tuple(str(t) for t in json_list(raw) if t)
 
 
 def notes(session: Session, ids: list[int] | None = None) -> dict[int, link_wording.PairNote]:

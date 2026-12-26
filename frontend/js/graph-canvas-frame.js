@@ -136,10 +136,33 @@
       && !gcTickSnaps(s) && performance.now() - (s.cameraAt || 0) > GC_KEEP_STILL_MS;
   }
 
-  const gcNoCanvas = (s) => !s.ctx || !s.canvas;
+  //: Nothing here for the flat map's painter: no canvas, or a view that draws itself.
+  const gcNotFlat = (s) => !s.ctx || !s.canvas || gcSolid(s);
+
+  //: **The Galaxy and the Brain draw their own frame** (graph-3d.js); what they held is let go at the first frame that is not theirs.
+  function gcSolid(s) {
+    if (gcTabHidden(s)) return false;
+    const solid = s.nodes.length ? s.tree?.solid : null;
+    //: The page left stays up until the next one is drawn (`page-staying`): its last picture stands.
+    if (solid && document.body.dataset.tab === "graph") solid.draw();
+    else if (!solid) s.solid?.leave();
+    return Boolean(solid);
+  }
+
+  //: A fit of one of them, on `some` of its notes or all: true when it was.
+  function gcFitSolid(s, instant, some) {
+    const solid = s?.tree?.solid;
+    solid?.frame(instant, some);
+    return Boolean(solid);
+  }
+
+  const GC_LAYER_MODES = new Set(["rest", "dim", "still"]);
+
+  //: Nothing this frame paints would be seen: a map not revealed yet, or one still behind its plain picture (`gcLightHold`).
+  const gcUnseen = (s) => Boolean(s.seatOnly) || (!s.paintMode && s.canvas.style.opacity === "0" && !gcStill());
 
   function gcDraw(s = gcTab) {
-    if (gcNoCanvas(s)) return;
+    if (gcNotFlat(s)) return;
     if (gcTabHidden(s)) return;
     //: Where the camera is for this frame, whichever way it is painted (`gcCameraStill`).
     const cam = s.transform || d3.zoomIdentity;
@@ -148,6 +171,7 @@
     //: What the map's canvas showed under the hover layer, kept only by a composed frame (`gcHoverLayerPaint`).
     if (!s.paintMode) [s.baseKeep, s.baseKey] = [s.baseKey, null];
     if (gcLightFrame(s)) return GC.gcHoverLayerHide(s), gcDrawLight(s);
+    if (GC.gcLightHold(s)) return;
     if (!s.paintMode && GC.gcDrawLabels.frame(s)) return GC.gcHoverLayerHide(s);
     if (!s.paintMode && gcDrawComposed(s)) return;
     if (!s.paintMode) GC.gcHoverLayerHide(s);
@@ -155,13 +179,13 @@
     //: `paintMode` (`gcDrawComposed`): null paints the frame whole; "rest" and
     //: "dim" paint a scene layer offscreen; "over" paints the hover on top.
     const over = s.paintMode === "over";
-    const layer = s.paintMode === "rest" || s.paintMode === "dim" || s.paintMode === "still";
+    const layer = GC_LAYER_MODES.has(s.paintMode);
     //: **A drag repaints only what moves** (L-graph-66): the rest is one copy of a layer painted without it.
     const drag = !s.paintMode && s.dragNode ? GC.gcDragStill(s) : null;
     //: **A frame on a hidden canvas paints nothing** (L-graph-81): the first one is drawn only so the fit
     //: balances on the names it seats, then the camera moves and the reveal draws again. Its edges, sprites
     //: and raster were 200 to 240 ms at 4x CPU on 2,000 notes. Not under reduced motion, which cuts it in.
-    const unseen = !s.paintMode && s.canvas.style.opacity === "0" && !gcStill();
+    const unseen = gcUnseen(s);
     if (!over) s.hairDrawn = false;
     if (!s.paintMode) s.scene = s.sceneWarm = null;
     const started = performance.now();
@@ -190,7 +214,7 @@
       ctx.clip();
     }
     if (drag) GC.gcDragBlit(s, drag);
-    else if (!over) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
+    else if (!over && !s.seatOnly) ctx.clearRect(-pad.x, -pad.y, s.dims.w + 2 * pad.x, s.dims.h + 2 * pad.y);
     ctx.save();
     ctx.translate(t.x, t.y);
     ctx.scale(k, k);
@@ -234,6 +258,7 @@
     const f = {
       s, ctx, t, k, over, layer, fadeStep, litAlpha, view, inView, hl, labelsOn, curvedLinks, openId, focusId, scoreFor,
       easing, gliding, started, fading: false, labelZoom: 0, labelBase: null, othersFading: false, placedLabels: [],
+      quiet: layer || Boolean(s.seatOnly),
       drag, unseen, moving: drag ? drag.moving : s.paintMode === "still" ? s.dragMoving : null,
     };
     gcDrawUnder(f);
@@ -771,5 +796,5 @@
     return { order, degrees: order.map(degree) };
   }
 
-  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcLodInk, gcTreePath });
+  Object.assign(GC, { gcNameWeight, gcDegreeOrder, gcDrawnOrder, gcFitWhenSeated, gcTreemapWidth, gcTreemapSeat, gcDraw, gcFitSolid, gcLodInk, gcTreePath });
 })();

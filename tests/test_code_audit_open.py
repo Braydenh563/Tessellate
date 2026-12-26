@@ -38,7 +38,9 @@ def test_debug_and_tests_are_reached_at_every_width():
     """They were rows of the More menu; they are rows of Run's own menu now, which a phone has too."""
     kind = _read("documents-file-kind.js")
     rows = kind[kind.index("function docRunMenuRows") : kind.index("function docRunMenuMount")]
-    assert 'docRunMenuRow("debug", "Debug"' in rows and 'docRunMenuRow("run-tests", "Run tests"' in rows
+    #: Moved with core/runtable.py (L-general-4516): both go through `offered`, always listed, muted with the reason where a type has none.
+    assert 'offered("debug", "Debug", way.no_debug)' in rows and 'offered("run-tests", "Run tests", way.no_tests)' in rows
+    assert 'return { ...docRunMenuRow(id, label, "run"), ...muted };' in rows
 
 
 def test_a_code_file_hides_the_prose_menu_rows():

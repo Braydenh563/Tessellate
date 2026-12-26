@@ -812,7 +812,7 @@
     const r = atlasTailCalm.rest;
     //: The loops a rest holds: running and endless (or, under a board gesture, a look easing), never a spell's own `atl-ds-*` keyframes (L-general-438).
     const loops = (host, board) => host.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && !/^atl-ds-/.test(a.animationName || "") && (a.effect?.getComputedTiming().iterations === Infinity || (board && !!a.transitionProperty)));
-    const acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
+    const acts = r.acts;
     const resting = atlasTailCalm.resting(box, state);
     r.on = resting;
     atlasTailCalm.dozeLook?.(box, resting);
@@ -843,6 +843,13 @@
       atlasTailCalm.flat?.lapse();
     }
     return resting;
+  };
+  atlasTailCalm.rest.acts = (host) => (String(host.className).match(/\bnmb-act-[\w-]+/g) || []).join(" ");
+  //: Whether `sync` would ask for or start animations now: each such question settles the page's style first.
+  atlasTailCalm.rest.asks = (box, state) => {
+    const r = atlasTailCalm.rest;
+    if (atlasTailCalm.resting(box, state) !== !!r.held) return true;
+    return !!r.held && r.acts(box.closest("#nm-buddy, #desk-pet")) !== r.heldActs;
   };
   //: **The emblem holds its breath while a pointer passes the figure** (L-ui-modernisation-367): each frame of a pass restyled its
   //: two loops too (companionlag.js at 4x: pass 40 to 24 ms). Held as the Timeline's scroll holds it (`.is-held`) until the pointer

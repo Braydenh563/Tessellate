@@ -123,7 +123,7 @@ async function firstUse() {
       files: ['help-chat.js'],
       async gesture(page) {
         if (phone) await page.evaluate(() => openHelpChat());
-        else await page.click('#status-guide');
+        else await page.evaluate(() => document.getElementById('status-guide').click());
       },
       result: () => { const i = document.getElementById('help-chat-input'); return { ok: Boolean(i && i.getBoundingClientRect().height > 0) }; },
     },

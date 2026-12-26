@@ -44,7 +44,6 @@ from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
     model_gate,
     afterunlock,
-    backup,
     clock_sight,
     concurrency,
     daily_backup,
@@ -53,7 +52,6 @@ from tessellate.core import (
     diagring,
     egress,
     events,
-    filecheck,
     jobruns,
     jobs,
     logbuffer,
@@ -796,9 +794,7 @@ def _check_notebook_file() -> None:
     (WORLD_CLASS 25e). The page shows the notice from `/backups/integrity`;
     a damaged file is never copied over a good backup, because the daily
     backup checks its own copy (`backup.verify_copy`) and refuses it."""
-    db_path = Path(deps.get_config().db_path)
-    if not backup.check_at_boot(db_path)["index_ok"]:
-        filecheck.mend_file(db_path)
+    deps.check_notebook_file()
 
 
 def _sweep_sealed_leftovers() -> None:

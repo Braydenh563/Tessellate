@@ -27,14 +27,16 @@ def test_a_job_label_is_sized_from_nothing_and_grows_into_the_room():
     assert "width: 0;" in task
     assert "max-width: max-content;" in task
     assert "min-width: calc(var(--status-h) + var(--space-3));" in task
-    # The zone takes the free room rather than splitting it with the spacer.
+    # The zone takes the free room so the bar needs no spacer.
     state = SHELL[SHELL.index('.status-zone[data-status-zone="state"] {') :][:4000]
     assert "flex-grow: 1000;" in state[: state.index("}")]
 
 
-def test_the_notebook_count_gives_way_from_820_to_959():
-    block = RESPONSIVE[RESPONSIVE.index("@media (min-width: 820px) and (max-width: 959.98px) {") :][:200]
-    assert "#status-notes {\n    display: none;" in block
+def test_no_width_hides_what_the_more_button_holds():
+    """The design rule moved (L-ui-modernisation-6975): the count and Commands gave way at some widths only (820 to 959,
+    and 600 to 819); they are rows of the bar's ⋯ at every width now, so no width rule names them."""
+    for css in (SHELL, RESPONSIVE):
+        assert "#status-notes" not in css and "#status-command" not in css
 
 
 def test_a_tool_row_fills_its_grid_cell_and_keeps_its_lines_packed():
@@ -48,21 +50,20 @@ def test_a_tool_row_fills_its_grid_cell_and_keeps_its_lines_packed():
 
 def test_below_1024_the_bar_keeps_slack_for_a_running_job():
     # 2026-10-03, errors.js at 820: the filing model warming up (a spinner,
-    # "1 running") put Redo at 854 in an 820 window. Below 1024 the key hint
-    # goes, and Ask, Guide, Find, reminders and the running count keep their
-    # icon and number; the words stay readable to a screen reader (clipped,
-    # never `display: none`). Measured after, with a 209px job: 0px over at
-    # 1023, 820 and 721.
+    # "1 running") put Redo at 854 in an 820 window. Below 1024 reminders and
+    # the running count keep their icon and number; the words stay readable to
+    # a screen reader (clipped, never `display: none`). The key hint went with
+    # the Commands button's own chip: it is a row of the ⋯ now, keys beside it
+    # (L-ui-modernisation-6975).
     block = SHELL[SHELL.index("@media (max-width: 1023.98px) {") :]
     block = block[: block.index("\n}\n")]
-    assert "#status-command .status-key {\n    display: none;" in block
     # INBOX 618: Agent, Guide and Find are icons at every width now
     # (tests/test_bars_618.py), so only the two counts' words go here.
     for selector in (
-        "#status-reminders > b + span",
-        "#status-activity > b + span",
+        "#status-reminders > span:nth-child(n + 2)",
+        "#status-activity > span:nth-child(n + 2)",
     ):
         assert selector in block, selector
-    hidden = block[block.index("#status-activity > b + span {") :]
+    hidden = block[block.index("#status-activity > span:nth-child(n + 2) {") :]
     hidden = hidden[: hidden.index("}")]
     assert "clip-path: inset(50%);" in hidden and "display: none" not in hidden

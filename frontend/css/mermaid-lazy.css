@@ -51,7 +51,7 @@
 
 .md-mermaid-hit-node:hover,
 .md-mermaid-hit-node:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ghost-btn-border-hover);
   outline-offset: 1px;
 }
 

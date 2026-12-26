@@ -333,7 +333,7 @@ class EventFields:
     end_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
-#: Moved from database.py for its size cap (L624); `database` imports it back.
+#: `database` imports it back.
 class PackedText(TypeDecorator):
     """Text stored zlib-compressed when that is smaller (L-world-class-696):
     a revision is a whole older copy of a note, so a notebook's history was

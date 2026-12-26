@@ -57,11 +57,13 @@ LIBRARY_KEYS = {
     "Lexend": "lexend",
     "Literata": "literata",
     "OpenDyslexic": "opendyslexic",
+    "Patrick Hand": "patrickhand",
     "Mammoth": "mammoth",
     "Mermaid": "mermaid",
     "MathLive": "mathlive",
     "docx": "docx",
     "perfect-freehand": "perfectfreehand",
+    "noble-ciphers": "nobleciphers",
     "draw.io stencils": "stencils",
     #: Python packages the composer imports (L-chat-64), counted by the calls made.
     "holidays": "holidays",
@@ -972,6 +974,16 @@ def perfectfreehand_report(scripts: dict[str, str]) -> Report:
     return Report("perfectfreehand", "perfect-freehand", list(PERFECT_FREEHAND_API), called, {}, ["read in whiteboard-ink-more.js, the smoothed pen"])
 
 
+#: What noble-ciphers/entry.js puts on `window.tabSeal`; held-files.js seals and opens the typed words with it.
+NOBLE_CIPHERS_API = ["seal", "open"]
+
+
+def nobleciphers_report(scripts: dict[str, str]) -> Report:
+    text = scripts.get("held-files.js", "")
+    called = [name for name in NOBLE_CIPHERS_API if re.search(rf"\btabSeal\.{name}\b", text)]
+    return Report("nobleciphers", "noble-ciphers", list(NOBLE_CIPHERS_API), called, {}, ["read in held-files.js, a tab locked over plain http"])
+
+
 #: Mermaid's public API (mermaid.esm default export), read in mermaid-frame.js.
 MERMAID_API = [
     "initialize", "render", "parse", "run", "init", "detectType", "registerExternalDiagrams",
@@ -1196,6 +1208,7 @@ def collect() -> dict[str, Report]:
         face_report("lexend", "Lexend"),
         face_report("literata", "Literata"),
         face_report("opendyslexic", "OpenDyslexic"),
+        face_report("patrickhand", "Patrick Hand"),
         d3_report(scripts),
         p5_report(scripts),
         flashtext_report(sources),
@@ -1206,6 +1219,7 @@ def collect() -> dict[str, Report]:
         mathlive_report(),
         docx_report(scripts),
         perfectfreehand_report(scripts),
+        nobleciphers_report(scripts),
         translate_report(scripts),
         *pypkg_reports(),
     ]

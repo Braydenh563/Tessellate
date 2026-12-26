@@ -54,11 +54,13 @@
      words over a dimmed page: more ground than a bar, and more again in the light, where the dimming showed through as
      grey under grey words. */
   @media (min-width: 600px) {
-    :where(.card.modal-card, .card.space-dialog):not(.appearance-panel) {
+    :where(.card.modal-card):not(.appearance-panel),
+    :where(.card.space-dialog):not(.appearance-panel) {
       background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.82) * 100%), transparent);
       backdrop-filter: var(--bar-blur);
     }
-    &[data-mode="dark"] :where(.card.modal-card, .card.space-dialog):not(.appearance-panel) {
+    &[data-mode="dark"] :where(.card.modal-card):not(.appearance-panel),
+    &[data-mode="dark"] :where(.card.space-dialog):not(.appearance-panel) {
       background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.55) * 100%), transparent);
     }
   }

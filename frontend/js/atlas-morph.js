@@ -310,6 +310,28 @@
       if (buddy && (resting || dozing)) atlasBlink.saccade.pace(dozing && !rig.box.closest(".nm-viewer-figure"));
       return resting || dozing;
     };
+    //: **A rest begins or ends just after a drawn frame** (L-general-6360): asked in the task that changed the page (a dialog
+    //: closed, a window restored), `rest.sync` paid for the whole page's restyle, 78 to 261 ms at 4x CPU. True when `run`
+    //: waits for that frame; a wake asked for meanwhile is run in the step's place, as it does the step too.
+    const waits = (run) => {
+      if (m.clean || atlasBlink.typing?.() || !atlasTailCalm.rest.asks(rig.box, low.state)) return false;
+      const asked = m.waiting;
+      if (asked !== m.wake) m.waiting = run;
+      if (!asked) {
+        atlasRigWake.afterPaint(() => {
+          const go = m.waiting;
+          m.waiting = null;
+          m.clean = true;
+          try {
+            go();
+          } finally {
+            m.clean = false;
+          }
+        }, 1);
+      }
+      return true;
+    };
+    const inView = (box, root) => atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
     const step = () => {
       clearTimeout(m.timer);
       const box = rig.box;
@@ -323,9 +345,10 @@
         return;
       }
       const root = document.documentElement;
-      const shown = atlasMotionOK(box) && !box.classList.contains("atl-off") && !document.hidden && !root.hasAttribute("data-atlas-hidden") && !box.closest("#nm-buddy.nm-buddy-dragging") && !atlasTailFrame.covered(box);
+      const shown = inView(box, root);
       const lite = root.hasAttribute("data-atlas-lite");
       const live = shown && !lite;
+      if (shown && waits(step)) return;
       //: **The lite set still says whether it rests** (L-ui-modernisation-389: under "still" the blink, saccade, mood drift and
       //: tempo timers ran on at rest, all gated on `rest.on`, which only this step sets and which lite skipped, so it stayed false).
       if (shown && lite) atlasTailCalm.rest.sync(box, low.state);
@@ -388,6 +411,7 @@
         m.wakeLater = setTimeout(m.wake, arriving + 16);
         return;
       }
+      if (waits(m.wake)) return;
       atlasTailCalm.rest.sync(rig.box, low.state);
       //: The pacer (avatars.js) sleeps a second at a time while it rests; input starts its next beat now.
       atlasTailCalm.rest.pacer?.();
