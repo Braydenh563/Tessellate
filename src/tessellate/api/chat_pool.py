@@ -426,7 +426,8 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     retrieval, so the answer can say no note holds it."""
     mode = "money"
     if composer_money.asks(question) or composer_sum.asks_most(question):
-        holds = lambda text: composer_money.records_amounts(text) or composer_sum.holds_amount(question, text)  # noqa: E731
+        measured = composer_money.sums_a_measure(question)
+        holds = lambda text: composer_money.records_amounts(text, measured) or composer_sum.holds_amount(question, text)  # noqa: E731
     elif composer_slots.asks_state(question):
         holds, mode = (lambda text: bool(line_kind.TASK_LINE.search(text))), "checklist"  # noqa: E731
     elif composer_intent.asks_most_named(question):
@@ -442,7 +443,9 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
         if found.for_model and (named := relevance.holding_names(question, [*found.entries, *recorded])):
             found.entries = list({e.id: e for e in named}.values())
             return
-        found.entries, found.scan_left_out = recorded, recorded.left_out
+        #: What the search found stays for a model, which reads "Netflix is 10.99" for the subscriptions no note is called by.
+        near = relevance.keep(session, question, found, deps.get_embeddings()) if found.for_model and mode == "money" else []
+        found.entries, found.scan_left_out = [*near, *(e for e in recorded if e.id not in {n.id for n in near})], recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
 
 

@@ -75,9 +75,26 @@ _TOPIC = lazy_compile(r"\b(?:everything|all (?:my |the )?(?:notes?|things?|stuff
 
 
 def _topic_target(plan: re.Match | None) -> bool:
-    """True when the verb form of `_PLAN` was given a topic and no time to plan it in."""
+    """True when the verb form of `_PLAN` was given a topic and no time to plan it in, or one thing of the person's own
+    ("plan my running for next week"), which its notes answer and a list of the week's reminders does not."""
     target = (plan.group("t") if plan else None) or ""
-    return bool(target and _TOPIC.search(target) and not recognise.names_a_time(target))
+    return bool(target) and (_names_own_thing(target) or bool(_TOPIC.search(target)) and not recognise.names_a_time(target))
+
+
+#: What "my ..." names that is the days themselves or what they hold, so the days are the answer.
+_PLANNED_STEMS = frozenset(study.stem(w) for w in (
+    "task tasks todo todos job jobs chore chores thing things stuff item items list reminder reminders work working life time date dates diary "
+    "planner note notes study studying revision exam exams test tests assignment assignments homework load workload hour hours evening morning "
+    "afternoon night year term please monday tuesday wednesday thursday friday saturday sunday january february march april june july august "
+    "september october november december jan feb mar apr jun jul aug sep sept oct nov dec mon tue tues wed thu thur thurs fri sat sun".split()))
+_OWN_THING = lazy_compile(r"^my (?P<x>[a-z][a-z' -]*?)(?: (?:for|over|on|in|this|next|during|around|across|by|before|until|tomorrow|today|tonight)\b.*)?\W*$", re.I)
+
+
+def _names_own_thing(target: str) -> bool:
+    """"my running for next week" names a thing; "my week", "my Thursday" and "my tasks this week" name the days."""
+    own = _OWN_THING.match(target)
+    stems = _stems(own["x"]) if own else set()
+    return bool(stems) and not stems & (_FILLER_STEMS | _KIND_STEMS | _PLANNED_STEMS)
 
 
 _UNTIL = lazy_compile(

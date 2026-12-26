@@ -450,7 +450,9 @@ def _only_priced(out, items: list[Item]) -> bool:  # noqa: ANN001
 
 #: "Rent is $1,200 a month", "groceries about $80 a week": a standing amount,
 #: said as the rate it is, never as money paid (audit 1031 C30).
-_PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year)\b", re.I)
+_PER = lazy_compile(r"\s*(?:/|(?:a|per|each|every)\s+)(?P<per>day|week|fortnight|month|quarter|year|time|session|visit|lesson|class)\b", re.I)
+#: "Netflix is 10.99 a month, Spotify 11.99, gym 32": the rest of a list is by the same period as its first.
+_NEXT_RATE = lazy_compile(r"\s*(?:,|\band\b)\s*(?:and\s+)?(?P<name>[a-z][a-z'+ -]{1,30}?)\s+(?P<sign>[$£€¥]?)(?P<n>\d{1,6}(?:\.\d{2})?)(?=\s*(?:[,;.)\n]|\band\b|$))(?!\.\d)", re.I)
 _APPROX = lazy_compile(r"\b(?:about|around|roughly|approximately|approx|~)\b", re.I)
 _RATE_FILLER = lazy_compile(r"\b(?:is|are|was|were|cost|costs|runs|about|around|roughly|approximately|approx|at|of|comes to|come to)\b|~", re.I)
 #: A period typed with the ask ("what do I spend on rent a month") is no part of the subject.
@@ -466,9 +468,25 @@ class _Rate(NamedTuple):
 
 
 def _rates_in(text: str) -> list[_Rate]:
-    """The standing amounts of a sentence, "$300 a week" and "1,150 pounds a month" alike."""
-    sums = [m for m in recognise.measures(text) if m[0] == "money"]
-    return [_Rate(text[m.at:per.end()], m[2], m[1], per["per"].lower(), m.at) for m in sums if (per := _PER.match(text, m.end))]
+    """The standing amounts of a sentence, "$300 a week", "1,150 pounds a month" and "10.99 a month" alike, and the rest of
+    a list that gives its period once."""
+    sums = [(m.at, m.end, m[1], m[2]) for m in recognise.measures(text) if m[0] == "money"]
+    bare = [(at, end, value, "") for value, at, end in recognise.bare_prices(text) if not any(a <= at < e or a <= end <= e for a, e, *_ in sums)]
+    found: list[_Rate] = []
+    for at, end, value, sign in sorted(sums + bare):
+        if per := _PER.match(text, end):
+            found.append(_Rate(text[at:per.end()], sign, value, per["per"].lower(), at))
+            found += _listed_after(text, per.end(), found[-1])
+    return found
+
+
+def _listed_after(text: str, at: int, first: _Rate) -> list[_Rate]:
+    """What a list goes on to price by `first`'s period: each named, with `first`'s sign or, after a figure with none, none."""
+    more: list[_Rate] = []
+    while (m := _NEXT_RATE.match(text, at)) and (m["sign"] or not first.sign) and not _PERIOD_ASKED.search(m["name"]):
+        more.append(_Rate(m[0].strip(" ,"), m["sign"] or first.sign, float(m["n"]), first.per, m.start("sign")))
+        at = m.end()
+    return more
 
 
 def _a_rate(item: Item) -> bool:
@@ -487,14 +505,25 @@ def _rates(views: list, subject: list[str]) -> list[tuple[str, Item]]:
     found: list[tuple[str, Item]] = []
     for view in views:
         for sentence in view.sentences:
-            hit = next((r for r in _rates_in(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, r) + r.said)), None)
-            if not hit or not _about(view, sentence, subject):
+            hits = [r for r in _rates_in(sentence.text) if not _NOT_SPENT.search(_clause_at(sentence.text, r) + r.said)]
+            if not hits or not _about(view, sentence, subject):
                 continue
-            before = _clause_at(sentence.text, hit)
-            label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view)  # noqa: SLF001
-            said = f"{label.lower()} {'about ' if _APPROX.search(before) else ''}{_money(hit.sign, hit.value)} a {hit.per}"
-            found.append((said, Item(label, hit.sign, hit.value, view, sentence)))
+            #: A list with a capital past its first word is of names: "Netflix 10.99 a month, Spotify 11.99".
+            named = any(_clause_at(sentence.text, r).strip()[:1].isupper() for r in hits[1:])
+            #: "What do I pay for the gym" is the gym's figure, not the first of the list it stands in.
+            for hit in [r for r in hits if set(subject) & set(composer._words(_clause_at(sentence.text, r)))] or hits:
+                before = _clause_at(sentence.text, hit)
+                label = " ".join(_RATE_FILLER.sub(" ", before).split()).strip(" :-,") or _note_name(view).partition(":")[0]  # noqa: SLF001
+                said = f"{label if named else label.lower()} {'about ' if _APPROX.search(before) else ''}{_money(hit.sign, hit.value)} a {hit.per}"
+                found.append((said, Item(label, hit.sign, hit.value, view, sentence)))
     return found
+
+
+def _subscribed(views: list, subject: list[str]) -> list[tuple[str, Item]]:
+    """What is paid by the month or the year, for "subscriptions" no note calls by that word."""
+    if [w for w in subject if not w.startswith("subscri")] or not subject:
+        return []
+    return [r for r in _rates(views, []) if r[0].endswith((" a month", " a year"))]
 
 
 def _rates_total(rates: list[tuple[str, Item]]) -> str:
@@ -519,7 +548,8 @@ def _spent_nothing(out, every: list, rates: list, on: str, when: str, others: bo
     if every:
         return _only_priced(out, every) and (not rates or _say_rates(out, rates, "Your notes also give a regular amount:"))
     if rates:
-        return _say_rates(out, rates, "Your notes give a regular amount:")
+        lead = "No note is called a subscription, but your notes give a regular amount:" if "subscription" in on and not any("subscri" in r[1].sentence.text.lower() for r in rates) else "Your notes give a regular amount:"
+        return _say_rates(out, rates, lead)
     out.lines.append(f"I found no amounts spent{on}{when} in your notes." if not others else f"Your notes hold amounts, but I could not tell which were spent{on}{when}.")
     return True
 
@@ -549,7 +579,7 @@ def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     when = f" {win.said}" if win else ""
     if not items:
         #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
-        return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
+        return _spent_nothing(out, every, [] if win else _rates(views, subject) or _subscribed(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
     if len({i.symbol for i in items}) == 1 and _one_of_several(items, views, win, subject):
         return False
     _spent_by_sign(out, items, views, (win, subject), on, when)
@@ -610,6 +640,10 @@ def _most(out, size: str, noun: str, views: list) -> bool:  # noqa: ANN001
     return True
 
 
+#: "What subscriptions do I pay for": the regular amounts, whatever the note calls them.
+_SUBSCRIBED_TO = lazy_compile(r"^(?:what|which)(?: are)?(?: all)?(?: my| the)? (?:monthly |yearly |regular )?subscriptions?(?: (?:do|have|am|are) (?:i|we)\b.*)?$|^(?:list|show)(?: me)?(?: all)? my (?:monthly |yearly |regular )?subscriptions$|^what (?:am|are) (?:i|we) subscribed to$", re.I)
+
+
 def _total_asked(q: str):  # noqa: ANN202
     if _ABOUT_WORDS.search(q) or _MOST.match(q):
         return None
@@ -623,6 +657,8 @@ def _total_rest(q: str):  # noqa: ANN202
     expense)."""
     if m := _SPENT.match(q) or _TOTAL.match(q):
         return m.group(1)
+    if _SUBSCRIBED_TO.match(q):
+        return "subscriptions"
     if (m := _ADD_UP.match(q)):
         #: Two named things ("the dentist and the car service") are summed by composer_sum, not scoped here.
         if " and " in (m.group("thing") or ""):
@@ -1293,10 +1329,11 @@ def sums_a_measure(question: str) -> bool:
     return composer_money_goal.asked(q) is not None or _measure_asked(q) is not None or _left_asked(q) is not None or _target_asked(q) is not None or _difference_asked(q) is not None or _versus_asked(q) is not None
 
 
-def records_amounts(text: str) -> bool:
-    """A note that names spending, a refund or a budget and holds an amount, or holds a measure."""
+def records_amounts(text: str, measured: bool = True) -> bool:
+    """A note that names spending, a refund or a budget and holds an amount, or (`measured`) holds a measure: "500 g strong
+    flour" is no part of what was spent."""
     #: A standing amount ("£412 a year") is an amount a note records, whatever its words (R9-10).
-    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_rates_in(text)) or composer_money_goal.holds_savings(text) or any(m[0] != "money" for m in recognise.measures(text))
+    return bool(_read(text) and (_SPENDING.search(text) or _REFUND.search(text) or _TARGET_WORD.search(text))) or bool(_rates_in(text)) or composer_money_goal.holds_savings(text) or measured and any(m[0] != "money" for m in recognise.measures(text))
 
 
 def recorded_notes(list_page, holds=None) -> Scanned:  # noqa: ANN001

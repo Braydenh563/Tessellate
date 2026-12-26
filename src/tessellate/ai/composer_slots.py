@@ -20,7 +20,7 @@ from typing import NamedTuple
 from tessellate.core import task_line
 from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
-from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_ask, composer_how_often, composer_how_well, composer_table_rows, recognise_reminders
 from tessellate.ai import composer_body, composer_side_by_side
 from tessellate.ai import composer_named_days, composer_slot_words
 from tessellate.ai.composer_span import pair_subject as _pair_subject
@@ -571,11 +571,30 @@ def _say_taste(out, view, said: list, today: date) -> None:  # noqa: ANN001
         composer_lists._cite(out, view, s, s.text)  # noqa: SLF001
 
 
+_GONE_FOR = lazy_compile(r"^(?:go|gone|been) (?:for|on) (?:a |an |my )?((?:run|walk|swim|ride|cycle|hike|jog)\b.*)$", re.I)
+
+
+def _did_bare(out, verb: str, views: list, today: date) -> bool:  # noqa: ANN001
+    """"Did I go for a run": the line that says so, else the note called by it that is not a plan."""
+    said = _first_did(views, _verb_forms(verb), [])
+    titled = next(((v, s) for v in sorted(views, key=lambda v: v.rank) if _titled_for(v, _stems(verb)) for s in v.sentences), None)
+    if (best := said if said and said[1].kind != "task" and _UNDONE.search(said[1].text) is None else titled) is None:
+        return False
+    _say_did(out, *best, verb, today)
+    return True
+
+
 def _did(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     words = rest.split()
+    #: "Did I go for a run" asks what "did I run" does.
+    if gone := _GONE_FOR.match(rest):
+        words = gone[1].split()
     if len(words) < 2:
-        return False
+        return bool(gone) and _did_bare(out, words[0], views, today)
     verb = _verb_forms(words[0])
+    if (how := composer_how_well.find(words, verb, views)) is not None:
+        _say_line(out, how[1], how[2], f"{'Yes' if how[0] else 'No'}, {_note_of(how[1], today)} says")
+        return True
     obj = _stems(_asked_thing(words))
     if not obj:
         return False
@@ -891,9 +910,14 @@ def _quantity_pattern(unit: str) -> re.Pattern[str]:
     return re.compile(rf"(?<![\w.,])\d+(?:[.,]\d+)?\s?(?i:{aliases})\b")
 
 
+_OVEN_AT = lazy_compile(r"\b(?:bak\w+|roast\w*|cook\w*|oven|preheat\w*|grill\w*)\b[^.;\n]{0,24}?\b(?:at|to|on)\s+([1-4]\d0)\b(?!\s?(?:g|ml|kg|grams?|minutes?|mins?)\b)", re.I)
+
+
 def _read_temperature(text: str, unit: str | None) -> str | None:
-    found = _temperature_pattern().search(text)
-    return found.group(0).strip() if found else None
+    if found := _temperature_pattern().search(text):
+        return found.group(0).strip()
+    #: "Bake at 220 for 25 minutes": an oven's figure with no degree sign.
+    return bare[1] if (bare := _OVEN_AT.search(text)) else None
 
 
 def _read_quantity(text: str, unit: str | None) -> str | None:

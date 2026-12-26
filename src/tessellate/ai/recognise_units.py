@@ -344,6 +344,8 @@ _AT_STAKE = lazy_compile(
     r"\s+(?:on|at|in|from) (?:the |a |my |some )?(?:horses?|dogs|bets?|betting|races|casino|poker|cards|slots|lottery|bingo|shares?|stocks?|sale|deal|market|crypto\w*|investments?)\b", re.I)
 #: "It was 12 pounds, paid in cash": how it was paid, said straight after.
 _PAID_HOW = lazy_compile(r"\s*[,(-]?\s*(?:paid )?(?:in cash|by card|on (?:my |the )?card|with cash|by cheque)\b", re.I)
+#: "45 pounds a time": what is charged for each, which no weight is said by.
+_CHARGED_EACH = lazy_compile(r"\s+(?:a|per|each|every) (?:time|session|visit|lesson|class)\b", re.I)
 #: Where one statement ends and the next begins, for what is said of an amount.
 _CLAUSE_END = lazy_compile(r"[;!?\n]|[.,](?!\d)|\b(?:and|but|since|because|so|while|when|we|i)\b", re.I)
 #: "A 10 pound turkey" is its weight, "30 pounds cat sitting" and "20 pound joint fee" are paid; "of" after either is a weight.
@@ -366,7 +368,7 @@ def _is_paid(raw: str, start: int, end: int, beside: str) -> bool:
         return True
     if _WEIGHS.search(before):
         return False
-    if _PAID_HOW.match(raw, end):
+    if _PAID_HOW.match(raw, end) or _CHARGED_EACH.match(raw, end) and not _WEIGHS.search(after):
         return True
     heading = _HEADING.match(raw)
     return bool(_PAYS.search(sentence) or (not _WEIGHS.search(after) and _PAYS.search(f"{after} {heading[0] if heading else ''} {beside}")))
