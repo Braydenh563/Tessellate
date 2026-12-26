@@ -557,7 +557,8 @@
   //: says the slice's time is up and returns null; the next call with the same `slice` resumes at its
   //: `i`, its `placed` and counters kept, so a seating cut into any number of slices is the same seating.
   function gcPlaceLabels(items, discs, lineCount = null, blocked = [], bounds = null, candCap = Infinity, slice = null) {
-    const { own, coversDisc, nearerOther } = GC.gcDotGrid(items, discs);
+    //: Kept on the slice: built anew at each resume it was 8 to 11 ms of every 16 ms slice on 3,000 notes.
+    const { own, coversDisc, nearerOther } = slice ? (slice.grid ||= GC.gcDotGrid(items, discs)) : GC.gcDotGrid(items, discs);
     //: A place past the edge of the canvas is no place (INBOX 693: names "cut
     //: by the viewport"); `bounds` is the canvas in world units.
     const outside = (box) =>
