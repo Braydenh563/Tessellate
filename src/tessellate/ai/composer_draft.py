@@ -122,7 +122,7 @@ def _babies(ask: Ask) -> str:
 
 #: Names by the look of the animal: "a tabby kitten" gets stripes and spices before any name for any pet.
 _BY_COAT = {
-    "black and white": "Domino Oreo Humbug Badger Pingu Domino Figaro Tux Panda Liquorice", "tabby": "Bramble Tiger Marbles Pretzel Nutmeg Hazel", "ginger": "Marmalade Paprika Rusty Saffron Clementine Biscuit", "black": "Sooty Onyx Liquorice Raven Inky Domino", "white": "Snowdrop Pearl Casper Chalk Dove Frost",
+    "black and white": "Domino Oreo Humbug Badger Pingu Figaro Tux Panda Liquorice", "tabby": "Bramble Tiger Marbles Pretzel Nutmeg Hazel", "ginger": "Marmalade Paprika Rusty Saffron Clementine Biscuit", "black": "Sooty Onyx Liquorice Raven Inky Domino", "white": "Snowdrop Pearl Casper Chalk Dove Frost",
     "grey": "Ash Pebble Misty Slate Smudge Flint", "gray": "Ash Pebble Misty Slate Smudge Flint", "tortoiseshell": "Amber Maple Mosaic Autumn Ember Toffee", "calico": "Patches Mosaic Poppy Confetti Maple Quilt", "brown": "Mocha Acorn Truffle Conker Bracken Cocoa", "spotted": "Dot Domino Pepper Speckle Freckles Dice"}
 _BY_ANIMAL = {"cat": "Pixel Figaro Tansy Moth Juno Wren Pickle Sprocket Olive Fig Tuppence Noodle", "dog": "Bramble Scout Otis Juniper Moss Hattie Rolo Fern Banjo Piper Waffles Clover"}
 
