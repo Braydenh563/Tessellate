@@ -174,9 +174,9 @@
   }
 
   function utilityTimerDone(clock) {
-    //: Kept for the Clock to say so, with Restart, until it is dismissed (the newest few).
-    utilityOps.done.unshift({ id: clock.id, name: clock.name, len: clock.len ?? clock.end - clock.start, from: clock.from });
-    utilityOps.done.splice(4);
+    //: Kept for the Clock to say so, with Restart, until it is dismissed (the newest twelve), with when it ran out.
+    utilityOps.done.unshift({ id: clock.id, name: clock.name, len: clock.len ?? clock.end - clock.start, from: clock.from, ended: clock.end });
+    utilityOps.done.splice(12);
     utilityDrop(clock);
     toast(`Time is up: the ${clock.name} timer has finished.`);
     notify("Tessellate", `Time is up: the ${clock.name} timer has finished.`);
