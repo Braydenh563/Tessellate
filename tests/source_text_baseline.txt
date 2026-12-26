@@ -1085,7 +1085,6 @@ test_update.py
 test_update_bar_1440.py
 test_update_beta.py
 test_update_dialogs_x12.py
-test_update_verify_1031.py
 test_upgrade_keeps_data_folder.py
 test_usage_ledger.py
 test_utility_timers_1029.py

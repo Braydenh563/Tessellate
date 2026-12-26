@@ -547,14 +547,12 @@
     for (const release of result.releases) {
       const option = document.createElement("option");
       option.value = release.tag;
-      option.textContent = release.tag === `v${result.current}` || release.version === result.current
-        ? `${release.name} (current)`
-        : release.name;
+      option.textContent = release.name;
       select.appendChild(option);
     }
     select.classList.toggle("hidden", result.releases.length === 0);
     installBtn.classList.toggle("hidden", result.releases.length === 0);
-    status.textContent = result.releases.length ? "" : "No installable releases found.";
+    status.textContent = result.releases.length ? "" : "No newer version to install.";
   });
 
   wire("update-install-version").addEventListener("click", async () => {

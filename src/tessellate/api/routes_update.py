@@ -47,6 +47,7 @@ from pydantic import BaseModel
 from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
 from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.core.update_verify import release_key
 
 router = APIRouter(prefix="/update", tags=["system"])
 logger = logging.getLogger("tessellate.update")
@@ -77,7 +78,7 @@ ASSET_SUFFIX = ".exe"
 #: whatever URL the release names": one asset row pointing somewhere else,
 #: through a compromised account or a redirect service, is an arbitrary
 #: executable downloaded and run silently, and nothing else in this path would
-#: notice (the download is checked for truncation, not for a signature).
+#: notice before `update_verify` reads the file.
 #:
 #: Both names are needed: the API hands back `github.com/...` release links,
 #: which redirect to `objects.githubusercontent.com` for the bytes (measured
@@ -131,21 +132,8 @@ _TAG_RE = re.compile(r"^v\d+\.\d+\.\d+$")
 EXIT_DELAY_SECONDS = 2
 
 
-def _version_tuple(text: str) -> tuple[int, ...]:
-    parts = []
-    for piece in text.split("."):
-        digits = "".join(ch for ch in piece if ch.isdigit())
-        parts.append(int(digits) if digits else 0)
-    return tuple(parts) or (0,)
-
-
-def _release_key(text: str) -> tuple:
-    """A sortable key for a release tag: the numbers, then final above any
-    pre-release of the same numbers, then the pre-release's own parts
-    (`beta.2` below `rc.1`, `beta.10` above `beta.9`)."""
-    base, _, pre = str(text).strip().lstrip("vV").partition("-")
-    parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split(".") if p)
-    return (_version_tuple(base), 0 if pre else 1, parts)
+def _release_version(release: dict) -> str:
+    return str(release.get("tag_name") or "").lstrip("vV")
 
 
 def _windows_asset(release: dict) -> dict | None:
@@ -153,15 +141,18 @@ def _windows_asset(release: dict) -> dict | None:
     for candidate in assets:
         name = str(candidate.get("name") or "")
         if name.startswith(ASSET_PREFIX) and name.endswith(ASSET_SUFFIX):
-            #: The digest GitHub lists for the asset and the detached signature
-            #: asset beside it, both from this same answer (`update_verify`).
-            signature = next((a for a in assets if a.get("name") == name + ".sig"), None)
+            #: The digest GitHub lists for the asset, and the signed manifest and
+            #: old signature beside it, all from this same answer (`update_verify`).
+            links = {a.get("name"): a.get("browser_download_url") for a in assets}
             return {
                 "name": name,
+                "version": _release_version(release),
                 "download_url": candidate.get("browser_download_url"),
                 "size": candidate.get("size"),
                 "digest": candidate.get("digest"),
-                "signature_url": signature.get("browser_download_url") if signature else None,
+                "signature_url": links.get(name + ".sig"),
+                "manifest_listed": name + ".manifest" in links,
+                "manifest_url": links.get(name + ".manifest"),
             }
     return None
 
@@ -251,8 +242,8 @@ def _open(url: str):
 
 @egress.labelled("Fetching an update's signature")
 def _fetch_signature(url: str | None) -> bytes | None:
-    """The detached signature (a few dozen bytes), or None when the release has
-    none or it cannot be fetched: either way a pinned key refuses the update."""
+    """A signature or signed manifest (under 1 KB), or None when the release has
+    none or it cannot be fetched."""
     if not url:
         return None
     try:
@@ -320,8 +311,15 @@ def _verified(installer_path: Path, asset: dict) -> bool:
     `_state` as a sentence, the file is deleted, and nothing is started."""
     _state.step = "Checking the update…"
     try:
-        signature = _fetch_signature(asset.get("signature_url")) if update_verify.PUBLIC_KEYS else None
-        reason = update_verify.refusal(installer_path, digest=asset.get("digest"), signature=signature)
+        signature = manifest = None
+        if update_verify.PUBLIC_KEYS and asset.get("manifest_listed"):
+            #: Listed but not fetched is `b""`, a refusal: never the old form instead.
+            manifest = _fetch_signature(asset.get("manifest_url")) or b""
+        elif update_verify.PUBLIC_KEYS:
+            signature = _fetch_signature(asset.get("signature_url"))
+        reason = update_verify.refusal(
+            installer_path, offered=asset.get("version") or "", digest=asset.get("digest"), signature=signature, manifest=manifest
+        )
     except Exception:
         logger.exception("update verification failed")
         reason = update_verify.UNCHECKABLE
@@ -589,7 +587,7 @@ def _read_release(response, beta: bool):  # noqa: ANN001
             listed = [r for r in release if isinstance(r, dict) and not r.get("draft") and r.get("tag_name")]
             if not listed:
                 return None, _no_releases()
-            release = max(listed, key=lambda r: _release_key(r["tag_name"]))
+            release = max(listed, key=lambda r: release_key(r["tag_name"]))
         if not isinstance(release, dict):
             raise ValueError("GitHub did not answer with a release")
     except Exception:
@@ -638,9 +636,9 @@ def check_for_update(manual: bool = False, request: Request = None) -> dict:  # 
     release, failure = _read_release(response, beta)
     if failure:
         return failure
-    latest = str(release.get("tag_name") or "").lstrip("vV")
+    latest = _release_version(release)
 
-    update_available = bool(latest) and _release_key(latest) > _release_key(__version__)
+    update_available = bool(latest) and release_key(latest) > release_key(__version__)
     asset = _windows_asset(release) if (update_available and _can_auto_apply()) else None
 
     return {
@@ -688,11 +686,13 @@ def list_releases() -> dict:
         asset = _windows_asset(release)
         if not asset or not asset.get("download_url"):
             continue  # a source-only tag (no installer attached) can't be applied here
+        if update_verify.not_newer(asset["version"], __version__):
+            continue  # the updater never goes back (`update_verify`), so it is not offered
         tag = str(release.get("tag_name") or "")
         out.append(
             {
                 "tag": tag,
-                "version": tag.lstrip("vV"),
+                "version": asset["version"],
                 "name": release.get("name") or tag,
                 "published_at": release.get("published_at"),
                 "prerelease": bool(release.get("prerelease")),
@@ -843,6 +843,10 @@ def apply_update(tag: str | None = None) -> dict:
                 status_code=502,
                 detail="That release has no Windows installer attached.",
             )
+        #: Said before 70 MB are fetched; `refusal` checks it again on the file.
+        reason = update_verify.not_newer(asset["version"], __version__)
+        if reason:
+            raise HTTPException(status_code=409, detail=reason)
         _state.attempt += 1
         attempt = _state.attempt
         watched = _state

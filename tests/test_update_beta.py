@@ -12,6 +12,7 @@ import pytest
 
 from tessellate import __version__
 from tessellate.api import routes_update
+from tessellate.core import update_verify
 
 
 @pytest.fixture(autouse=True)
@@ -35,7 +36,7 @@ class _Reply:
 
 
 def test_a_final_release_outranks_its_own_pre_releases():
-    key = routes_update._release_key
+    key = update_verify.release_key
     assert key("0.5.0") > key("0.5.0-rc.1") > key("0.5.0-beta.2") > key("0.5.0-beta.1") > key("0.5.0-alpha")
     assert key("0.5.1-beta.1") > key("0.5.0")
     assert key("v0.10.0") > key("0.9.9")

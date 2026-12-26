@@ -367,6 +367,9 @@ Nothing about updating touches the network until you say so.
   **Check for updates** button checks once even with the switch off. On a
   packaged Windows install, the bar's **Update** button runs the official
   installer for you; nothing is downloaded or installed until you press it.
+  Before it runs, the app checks that the release signed that file as that
+  version, and that it is newer than the one you have. To go back to an older
+  version, download it from the releases page and run it yourself.
   Elsewhere it opens the release page.
 - **A launcher copy** asks once, the first time it starts, whether to check for
   updates. Answer yes and the update bar tells you when a release exists. It
