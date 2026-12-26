@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 5 | 0 | 0 | 7 | 5 |
-| chat | 0 | 48 | 0 | 1 | 15 | 48 |
+| chat | 0 | 51 | 0 | 1 | 15 | 51 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 9 | 2 | 0 | 7 | 11 |
 | ui-modernisation | 0 | 65 | 0 | 0 | 23 | 65 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 104 | 4 | 2 | 18 | 108 |
-| all | 0 | 271 | 7 | 3 | 89 | 278 |
+| general | 0 | 105 | 4 | 2 | 18 | 109 |
+| all | 0 | 275 | 7 | 3 | 89 | 282 |
 
 ## Dispatch
 
@@ -91,6 +91,9 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-8401** `chat` open, L: The agent harness: researched against current practice for small local models, measured on fixed tasks, and rebuilt where it loses. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "the ai also needs to be a lot better as a harness. research agentic harnesses too". Start: ai/agent.py, agent_turn.py, agent_policy.py, agent_guards.py, tool_fallback.py, toolrank.py, context.py. Reading: arXiv 2611.21407 and 2610.02001 (harnesses for small local models), the harness and context engineering posts at anthropic.com/engineering.
 - [ ] **L-chat-8402** `chat` open, L: The composer answers any request well, properly and accurately with no model running. From owner 2026-12-26 ~11:46Z (to hub B). Evidence: Word for word: "the composer needs to be soooo much better and better as an ai that isnt an ai. it should be able to respond well and properly and right to everythign and anythign and comply to absolutely any request approprieately and accurately".
 - [ ] **L-chat-8500** `chat` open, L: Ask: an answer that can be checked, with its sources beside it. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A ask
+- [ ] **L-chat-8501** `chat` open, M: A yes in any words (yeah sure, ok, go on) to something Atlas offered does it, here Save it as a note, and says what was done with Undo. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture, Agent mode, no model
+- [ ] **L-chat-8502** `chat` open, M: Told a fact that changes an older note, Chat names that note and offers to update it or save a new one linked to it; two facts are offered as two notes. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture
+- [ ] **L-chat-8503** `chat` open, M: An answer about a subject reads as one short piece grouped by theme, with no stock lines, no empty one-word note, no sources under a reply that searched nothing and no next question that fits nothing. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture
 
 ## whiteboard
 - [ ] **L-whiteboard-180** `whiteboard` open, M: [low] Pan and zoom on a 250-topic map: one 68 ms task on a zoom's first step and 51 ms pan tasks remain at 4x CPU; a 300-item board's open is unmeasured since. From L-whiteboard-144 remainder, 2026-12-20. Evidence: mapperf.js traces at 4x, 250 topics, after 144: the first wheel step is one 68 ms task (a 15 ms style pass over 33 elements when the inverse zoom is published, plus hit test 6, paint 8, layerize 7); a pan's pointerdown dispatch is 27 ms and its frames carry a 15 to 17 ms style pass over 6 to 8 elements (worst task 51 ms). The 300-item board's 465 ms opening task and its pan were not measured again. Fix (the class): find what makes a style pass over a handful of elements cost 15 ms at 4x (selector or custom-property invalidation in the board's sheets), and split the board's open. Worker visual2 2026-12-21 (mapperf and wb300open at 4x, Perf 250 and 300 text items): the body MutationObserver's overlay, select and model-gate scans ran over every card an open adds, 94 ms of the open (CDP profile); they now skip `.wb-html-layer` and `.wb-svg-layer` records, and the open's longest task went from 534 to 803 ms (4 runs) to 458 to 587 ms (3 runs), tests/test_body_watch_skips_board_180.py. The zoom's first-step style pass is the cull uncovering about 20 items: a probe flipping `wb-culled` off 7 topics and 13 lines costs 22.7 ms at 4x (median of 12), of which 7.6 ms is the class flip alone (selector matching over the app's sheets, about 0.4 ms an element) and 15 ms the subtree styling `content-visibility: hidden` skipped. `visibility: hidden` for culled topics measured zoom median 101/89 to 86/84 ms at 250 but a tool switch at 500 topics (496 culled) 340 to 515-589 ms, so it was not taken. With the companion off the zoom trace has no other style pass over 9 ms. Worker bigfiles 2026-12-26 (4x, 250-topic map and 300-item board): a tool pick was 177 to 196 ms on the map and 85 to 88 on the board, three causes, each a write that styled every item: `:has()` asked of `#wb-canvas-view`, `[data-current-tool]` asked about every item, and the tool's cursor inherited by all of them (45 of the last 55 ms); now no task over 50 on either (about 16 ms of work on the map). Pan: none over 50 on either. Zoom out: the topics it brings on are drawn a few a frame (`wbCullNow.bring`), worst step 57 to 83 ms (6 runs) to 53 to 64 (6), paired in one page; the 300-item board none over 50. What stands in the way of 50 there, by trace: at 0.14 zoom a wheel step that brings nothing on is already 37 ms (Layerize 19 to 20, HitTest 4 to 5), and 12 topics add 16 ms of style and 6 to 10 of paint. tests/test_tool_pick_1226.py. Left, an owner call: the open is still one task that builds all 300 cards (`renderWbObjects`, 164 ms) then lays them out in its frame (150 ms); splitting it means drawing a board progressively over several frames, which changes what an open shows first.. Decided 2026-12-26 (hub A, left to us by the owner): a board above a measured size (try 150 items) opens in stages, the cards in the window first; smaller boards open as now
@@ -284,6 +287,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8507** `general` open, M: Still open: every loose end in one list. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A loops
 - [ ] **L-general-8508** `general` open, M: A person, not a form, and one page on them before you meet. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set A contact; set B C14
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22
+- [ ] **L-general-8510** `general` open, S: The companion never rests over a message, its picture or a button, and its head is never cut by the window's edge. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture; companions worker
 
 ## Owner calls
 
