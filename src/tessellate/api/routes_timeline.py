@@ -318,7 +318,8 @@ def _place_documents(documents_found: list, placed: list[dict], scale: str, spac
             "space": spaces.get(document.workspace_id, document.workspace_id),
             "words": cjk.word_count(document.content),
             "links": 0,
-            "preview": _clip(_first_line(document.content or "")),
+            #: A private document keeps its opening line, title or not: skipping it would show one line more.
+            "preview": _clip(_first_line(document.content or "", "" if document.is_private else document.title)),
             "title": document.title or "Untitled",
             "file_type": document.file_type,
         }
@@ -744,15 +745,15 @@ def _cut_page(
     return placed, has_more, next_cursor
 
 
-def _first_line(text: str) -> str:
+def _first_line(text: str, title: str | None = "") -> str:
     """The opening line of a document, as its one-line preview: its title is
-    already the row's title, so repeating the heading under it would be the
-    source-card duplication in another place."""
-    for line in (text or "").splitlines():
-        stripped = line.strip().lstrip("#").strip()
-        if stripped:
-            return stripped
-    return ""
+    already the row's title, so an opening line that only says it again is
+    passed over (L-ui-modernisation-6969)."""
+    lines = (stripped for line in (text or "").splitlines() if (stripped := line.strip().lstrip("#").strip()))
+    first = next(lines, "")
+    if title and first.strip(" *_`").casefold() == title.strip(" *_`").casefold():
+        return next(lines, "")
+    return first
 
 
 def _with_placement(query: Select) -> tuple[Select, object, object]:
