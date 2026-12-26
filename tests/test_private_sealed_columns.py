@@ -165,7 +165,7 @@ PLAIN = {
     _SHARED: """board_libraries.name
         note_types.name relation_types.name relation_types.inverse spaces.name users.username
         user_preferences.content web_pages.url web_pages.title web_pages.domain web_pages.text""",
-    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer",
+    _OWN: "entries.content entry_revisions.content entry_links.reason entries.source_path ask_turns.sealed_answer conversations.sealed_title",
     _REMOVED: """entry_properties.key entry_properties.value entry_dates.phrase derived_facts.text
         derived_facts.original_text derived_facts.payload tensions.reason entities.name""",
     #: `quotes` or an agent run seals them (test_private_run_history_3094); any other run's words are the app's own.
