@@ -39,7 +39,7 @@ READERS = [
     ("ai.task_acts", "_TICKED", "done-named"),
     ("ai.composer_plan", "_DONE", "done"),
     ("entry.task_lines", "_BOX", "any"),
-    ("api.routes_entities", "_TASK", "any"),
+    ("ai.room_items", "TASK", "any"),
     ("api.chat_cited", "_CHECKLIST", "any"),
     ("api.entry_out", "_TASK_DONE", "done"),
     ("api.entry_out", "_TASK_OPEN", "open"),

@@ -151,7 +151,8 @@
   // --- the sentences of the drawn answer ----------------------------------------------------------------------
 
   const SENTENCE_BLOCKS = "p, li, td, th, blockquote, dd, h1, h2, h3, h4, h5, h6";
-  const SENTENCE_SKIPS = "pre, .answer-citation, .typing-dots, .typing-label, .answer-figure, .code-bar, .answer-inline-source";
+  //: The cards under an answer are not its sentences: their heads and boxes were counted, and one "had no source".
+  const SENTENCE_SKIPS = "pre, .answer-citation, .typing-dots, .typing-label, .answer-figure, .code-bar, .answer-inline-source, .reply-panel";
   //: What keeps its own action inside a sentence: its text is read with the sentence but never wrapped.
   const SENTENCE_KEEPS = "a, button, label, input, summary";
 

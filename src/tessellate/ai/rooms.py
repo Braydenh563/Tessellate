@@ -45,6 +45,12 @@ def saying(session: Session, holds: people.Holds, says: Reads) -> set[int]:
     return {i for i, text in references_repo.notes_saying(session, holds.patterns()) if says(text)}
 
 
+def note_ids(session: Session, entity: Entity, holds: people.Holds, says: Reads, visible: set[int]) -> list[int]:
+    """The notes of a room: linked to the name or saying it. A name with no page yet has only the ones saying it."""
+    linked = set(entities_repo.note_ids_naming(session, entity.id)) if entity.id else set()
+    return sorted((linked | saying(session, holds, says)) & visible)
+
+
 def _recordings(session: Session, holds: people.Holds, says: Reads, note_ids: set[int]) -> list[dict]:
     rows = recordings_repo.about(session, holds.names, note_ids)
     #: What was said is kept as JSON, and the names of its keys ("text", "speaker") are nobody's words.

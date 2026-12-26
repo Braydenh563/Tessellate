@@ -52,7 +52,7 @@ def test_a_person_page_lists_only_the_tasks_that_name_them(client, session):
     sam = _entity(session, "Sam Lee", note, kind="person", aliases=["Sam"])
     page = client.get(f"/entities/{sam}").json()
     assert [i["text"] for i in page["open_items"]] == [
-        "Ask Sam Lee about wiring", "Send the rota @Sam", "Call Sam about the kiln",
+        "Call Sam about the kiln", "Ask Sam Lee about wiring", "Send the rota @Sam",  # a day first, as the page shows them
     ]
 
 

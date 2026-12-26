@@ -437,14 +437,20 @@ def _quote_items(kind: str, items: list[dict], link: str) -> str:
 
 # Any answer's citations -------------------------------------------------------
 
+def _listed_whole(item: dict, low: str) -> bool:
+    still = [c["text"].lower() in low for c in item["checks"] if not c["done"]]
+    return len(still) > 1 and all(still)
+
+
 def _quoted(item: dict, answer: str) -> bool:
-    """The answer quotes the item: two of a table's cells, a checklist's line, a file's name, a picture's words."""
+    """The answer quotes the item: two of a table's cells, a checklist's line, a file's name, a picture's words. A
+    checklist it lists to the last open line is not carded: the card said the same list again."""
     low = answer.lower()
     if item["kind"] == "table":
         cells = {c.lower() for row in item["rows"] for c in row if len(c) >= 3}
         return sum(1 for c in cells if c in low) >= 2
     if item["kind"] == "checklist":
-        return any(len(c["text"]) >= 6 and c["text"].lower() in low for c in item["checks"])
+        return any(len(c["text"]) >= 6 and c["text"].lower() in low for c in item["checks"]) and not _listed_whole(item, low)
     title = (item.get("title") or "").lower()
     return len(title) >= 4 and title in low
 
