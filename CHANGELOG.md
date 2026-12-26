@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Library Skills cards are a name, a line and Changes notes where it does; press a card for its steps and tools. A missing model is said once, the background workers follow the list, and Skill logs rests folded until there is a run.
 - Library images show their name at rest; when it was added and where it is used come on hover or focus, and in the ⋯.
 - An empty Library page starts near the top, keeps its one filled button in the bar at the top, and dims search, sort and filter until there is something to find.
 - Library, All and Contents are calmer: cards are one height a row, the filter chips are plain words until chosen, a run of the same time is said once, Contents uses two text sizes on one left edge a column, and its rail has air and whole focus rings.

@@ -768,7 +768,7 @@ MID_TOPICS.extend(
                 "Library, Skills lists every skill.\n"
                 "## Find a skill\n- Filter All skills, Yours or Built-in, each with its count.\n"
                 "- The sort button (arrows) orders by Yours first, Name A to Z or Recently run.\n"
-                "- Each card says whether the skill Reads only or Changes notes, and how its last run went.\n"
+                "- A card says if it Changes notes and how its last run went; press it for its steps and tools.\n"
                 "## Edit and run\n- Run shows on the card you point at and is in its ⋯; so is Edit on your own.\n"
                 "- Duplicate copies any skill, built-in too, as your own. Delete has Undo.\n"
                 "- Settings, Skills is where a skill is written and edited.\n"

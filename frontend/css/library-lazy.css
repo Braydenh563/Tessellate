@@ -3424,14 +3424,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: block;
 }
 
-.skill-card .skill-card-facts > button.skill-fact-toggle:is(:hover, :focus-visible, [aria-expanded="true"]):where(:not(.dock .menu-wrap > button.ghost:focus-visible, .dock .menu-wrap > button.ghost:hover, .library-image-actions > .menu-wrap > button.ghost:focus-visible, .library-image-actions > .menu-wrap > button.ghost:hover, :is(.capture-tools-row, .capture-filing-row) button.ghost:not(.menu-item):disabled, :is(.capture-tools-row, .capture-filing-row) button.ghost:not(.menu-item):is(:hover, :focus-visible, [aria-expanded="true"]))) {
-  background: var(--ghost-btn-bg);
-}
-
-.skill-card .skill-card-facts > button.skill-fact-toggle:is(:hover, :focus-visible, [aria-expanded="true"]):where(:not(:is(.capture-tools-row, .capture-filing-row) button.ghost:not(.menu-item):is(:hover, :focus-visible, [aria-expanded="true"]))) {
-  color: var(--ink);
-}
-
 /* from 00-tokens-shell.css (L-ui-modernisation-51) */
 /* The caption becomes the rename field in place, so the field has to occupy
    exactly the caption's box: a full-width input that changed the tile's
@@ -3732,12 +3724,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
 
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 /* from 07-whiteboard-misc.css (L-ui-modernisation-51) */
-/* The caret says which way it will go, by turning, never by colour alone. */
-.skill-card .skill-fact-toggle > .ph-trail {
-  margin-inline-start: 0;
-  transition: rotate var(--ui-base) var(--ease-out);
-}
-
 /* --- moved from the boot sheets for L-ui-modernisation-51 (cascade-blocked rules: where a later rule of equal specificity wrote the same property,  keeps that rule winning; boot order kept) --- */
 
 /* **18rem was still enough to double the row.** Reported on 2026-09-13:
@@ -5348,9 +5334,6 @@ math .math-cancel:where(:not(.code-block pre, :is( .action-menu, .select-menu, .
   display: block;
 }
 
-@media (hover: none) {
-}
-
 /* A map's facts and its look (`wbInfoDialog`): the same head, no foot. */
 .wb-info-card {
   width: min(30rem, calc(100vw - var(--space-8) * 2));
@@ -5537,9 +5520,6 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   margin: var(--space-1) 0 var(--space-3) calc(var(--space-3) + var(--space-4));
   padding-left: var(--space-4);
   border-left: 1px solid var(--divider);
-}
-
-@media (hover: none) {
 }
 
 .doc-prose-empty p {
@@ -6231,6 +6211,40 @@ mark.text-highlight-yellow { background: var(--warn-soft); }
   border-radius: var(--radius-md);
   transition: transform var(--ui-slow) var(--ease-out), border-color var(--ui-fast) var(--ease-out);
 }
+/* The name opens the card and covers it (`.card-open`); what else can be pressed or read sits above the cover. */
+.skill-card {
+  position: relative;
+  isolation: isolate;
+}
+.skill-card-open {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+/* A pressed button shrinks (`scale`), which would pull the cover in from under the pointer before the click lands. */
+button.skill-card-open.card-open:active:not(:disabled),
+button.skill-card-open.card-open {
+  min-block-size: 0;
+  scale: none;
+  background: none;
+}
+.skill-card :is(.skill-card-quick, .skill-card-more, .skill-fact-panel) {
+  position: relative;
+  z-index: 2;
+}
+.skill-card:has(.skill-card-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 .skill-card-title {
   margin: 0;
   font-weight: 600;
@@ -6527,27 +6541,6 @@ textarea.has-gutter {
 
 .skill-card .skill-card-facts > :is(.chip, button).skill-fact > .ph-lead {
   margin-inline-end: 0;
-}
-
-.skill-card .skill-card-facts > button.skill-fact-toggle {
-  cursor: pointer;
-}
-
-.skill-card .skill-fact-toggle[aria-expanded="true"] > .ph-trail {
-  rotate: 180deg;
-}
-
-@media (pointer: coarse) {
-.skill-card .skill-card-facts > button.skill-fact-toggle {
-    position: relative;
-  }
-
-.skill-card .skill-card-facts > button.skill-fact-toggle::after {
-    content: "";
-    position: absolute;
-    inset: calc((var(--skill-fact-h) - var(--target-min)) / 2) 0;
-  }
-
 }
 
 .skill-fact-list-tools > li {
@@ -6875,9 +6868,6 @@ input.doc-title-input::placeholder {
 }
 
 /* From 05-sidebars-themes.css */
-@media (max-width: 819.98px) {
-}
-
 @media (pointer: coarse) {
 .cm-md-callout-kindbtn,
 .cm-md-callout-fold {
@@ -8985,11 +8975,6 @@ Every other embed in this editor draws an *object* through the renderer
 
 #skills-empty {
   margin-top: var(--space-6);
-}
-
-/* Where Run would be when it cannot be pressed: the reason, quieter than an action, and the way to the fix. */
-.skill-card-quick > button.skill-card-gate.ghost {
-  color: var(--muted);
 }
 
 .log-detail {
@@ -18425,17 +18410,6 @@ button.library-image-text:is(:hover, :focus-visible) {
     min-block-size: var(--target-min);
   }
 
-  /* The chip stays small; what a finger can press reaches past it. */
-  .skill-card-facts > .skill-fact-toggle {
-    position: relative;
-  }
-  .skill-card-facts > .skill-fact-toggle::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    block-size: var(--target-min);
-    translate: 0 -50%;
-  }
 }
 
 /* On a phone the site's mark heads the facts, as a kind's mark does on All, and the name has the width. */
