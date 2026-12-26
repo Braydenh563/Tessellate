@@ -1,8 +1,8 @@
-// contact-page.js: what a contact's page holds (contacts.js opens it): how to reach them, their facts, and what is between
-// you, from the notes: promises, events and reminders, the notes naming them, who they are named with, and the log. One
-// builder for the pane beside the list and the sheet, so the two never say different things. A part with nothing in it is
-// left out unless you can add to it from here. In the contacts bundle, before contacts.js, which wires `call`, `log` and
-// `leave`.
+// contact-page.js: what a contact's page holds (contacts.js opens it), beside the list and as a sheet alike (L-general-8508:
+// a person, not a form). First what matters now, in a sentence (contact-brief.js); then what is open between you, what is
+// coming, and one story, newest first, of what was logged and what the notes say; and at the side how to reach them and
+// what you know, each a line you press to change (contact-lines.js). A part with nothing in it is left out, and "Add a
+// detail" holds every kind there is. In the contacts bundle, before contacts.js, which wires `on`.
 
 (() => {
   const CONTACT_DETAIL_KINDS = {
@@ -11,7 +11,9 @@
     address: { word: "Address", icon: "ph-map-pin", href: null },
     link: { word: "Link", icon: "ph-link", href: (raw) => (/^https?:\/\//i.test(raw) ? raw : `https://${raw}`) },
   };
-  const on = {};
+  const { on, el } = ContactLines;
+  const { shortDay, clock, moment, part, link } = ContactBrief;
+  const STORY_FIRST = 12;
   const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
   function contactIcon(name) {
@@ -66,42 +68,6 @@
     return section;
   }
 
-  function contactDetailRow(d) {
-    const kind = d.kind === "birthday" ? { icon: "ph-cake", word: "Every year" } : CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
-    const row = document.createElement("div");
-    row.className = `inbox-row contact-detail${d.kind === "birthday" ? " contact-born" : ""}`;
-    const value = kind.href ? document.createElement("a") : document.createElement("span");
-    value.className = "contact-detail-value";
-    if (kind.href) {
-      value.href = kind.href(d.value);
-      if (d.kind === "link") {
-        value.target = "_blank";
-        value.rel = "noopener noreferrer";
-      }
-    }
-    value.append(contactIcon(kind.icon), d.value);
-    const label = document.createElement("span");
-    label.className = "muted entity-row-sub";
-    label.textContent = d.label || kind.word;
-    row.append(value, label);
-    return row;
-  }
-
-  function contactFieldRow(f) {
-    const row = document.createElement("div");
-    row.className = "inbox-row contact-field";
-    const label = document.createElement("span");
-    label.className = "muted contact-field-label";
-    label.textContent = f.label;
-    const value = document.createElement("span");
-    value.className = "contact-field-value";
-    value.textContent = f.value;
-    const next = nextBirthday(f);
-    if (next) value.append(Object.assign(document.createElement("span"), { className: "muted contact-field-next", textContent: next }));
-    row.append(label, value);
-    return row;
-  }
-
   // NAMED-PARTS-BEGIN
   //: A passage cut at the contact's names, each a whole word, and `place`: the few words from the first one, which
   //: the note is opened at (its own text has no "…" and may be marked up further on).
@@ -144,116 +110,207 @@
     return wrap;
   }
 
-  function contactLogRow(page, item) {
-    const row = document.createElement("div");
-    row.className = "inbox-row contact-log-row";
-    const head = document.createElement("p");
-    head.className = "entity-date";
-    const when = document.createElement("strong");
-    when.textContent = contactWhen(item.at);
-    head.appendChild(when);
-    const text = document.createElement("p");
-    text.className = "contact-log-text";
-    text.textContent = item.text;
+  // ---- one story --------------------------------------------------------------------------------------------
+
+  const GLYPHS = { log: "ph-chat-text", note: "ph-note", event: "ph-calendar-blank", reminder: "ph-alarm" };
+
+  /** One thing that happened, or will: its day, what it is, and a line of it. `more` stands at its end. */
+  function storyRow({ at, kind, what, says = null, more = null }) {
+    const when = el("span", "contact-story-day", at ? shortDay(at) : "");
+    if (at) when.title = at.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const words = el("div", "contact-story-what", what);
+    if (says) words.append(says);
+    const row = el("div", `contact-story-row is-${kind}`, when, words);
+    if (more) row.append(more);
+    return row;
+  }
+
+  const named = (kind, words) => el("span", "contact-story-name", contactIcon(GLYPHS[kind] || thingIcon.glyph(kind)), words);
+
+  /** A press that leaves the page for the thing itself. */
+  function goes(kind, words, title, run) {
+    return link(named(kind, words), title, () => (on.leave(), run()));
+  }
+
+  function logged(page, item) {
+    const text = el("p", "contact-log-text", item.text);
     drawMentions(text);
     const base = `/contacts/${page.id}/interactions/${item.id}`;
-    const notes = document.createElement("div");
-    notes.className = "row contact-log-notes";
-    for (const n of item.notes) {
-      notes.appendChild(contactNoteLink(n, async () => {
-        if (await on.call(`${base}/notes/${n.id}`, "DELETE", null, "Note unlinked.")) openContact(page.id);
-      }));
-    }
-    const actions = rowActions([
+    const again = () => on.redraw(page.id);
+    const notes = item.notes.length
+      ? el("div", "row contact-log-notes", ...item.notes.map((n) => contactNoteLink(n, async () => (await on.call(`${base}/notes/${n.id}`, "DELETE", null, "Note unlinked.")) && again())))
+      : null;
+    const more = rowActions([
+      { label: "ph:pencil-simple Edit", title: "Change the day, the words or the notes", run: () => on.log(page, item) },
       {
         label: "ph:link Link a note",
         title: "Join a note to this line",
         run: async () => {
           const entry = await pickEntryDialog("Link a note to this line");
-          if (entry && (await on.call(`${base}/notes/${entry.id}`, "POST", null, "Note linked."))) openContact(page.id);
+          if (entry && (await on.call(`${base}/notes/${entry.id}`, "POST", null, "Note linked."))) again();
         },
       },
-      { label: "ph:pencil-simple Edit", title: "Change the day, the words or the notes", run: () => on.log(page, item) },
-      {
-        label: "ph:trash Remove",
-        title: "Take this line out of the log",
-        danger: true,
-        run: async () => {
-          if (!(await confirmDialog("Remove this line from the log?", { confirmLabel: "Remove" }))) return;
-          if (await on.call(base, "DELETE", null, "Removed from the log.")) openContact(page.id);
-        },
-      },
+      { label: "ph:trash Remove", title: "Take this line out of the log", danger: true, run: () => unlog(page, item) },
     ], `Actions for the line of ${contactWhen(item.at)}`);
-    head.appendChild(actions);
-    row.append(head, text);
-    if (item.notes.length) row.appendChild(notes);
-    return row;
+    return storyRow({ at: new Date(item.at), kind: "log", what: text, says: notes, more });
   }
 
-  function contactEventRow(e) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
-    //: Pressable, as the notes naming them are: the event or reminder in Reminders.
-    const what = document.createElement("button");
-    what.type = "button";
-    what.className = "linklike inbox-row-title";
-    what.title = e.kind === "event" ? "Open this event" : "Open this reminder";
-    what.append(contactIcon(e.kind === "event" ? "ph-calendar-blank" : "ph-alarm"), e.text);
-    what.addEventListener("click", () => {
-      on.leave();
-      flashReminder(e.id);
-    });
-    const when = document.createElement("span");
-    when.className = "muted entity-row-sub";
-    when.textContent = [contactWhen(e.due_at), e.location].filter(Boolean).join(", ");
-    row.append(what, when);
-    return row;
+  /** A line of the log made (`item` new) or taken out, with the opposite as its Undo. */
+  function logSteps(page, item) {
+    let id = item.id;
+    const base = `/contacts/${page.id}/interactions`;
+    return {
+      async add() {
+        const made = await apiJson(base, { method: "POST", body: JSON.stringify({ at: item.at, text: item.text, note_ids: (item.notes || []).map((n) => n.id) }) });
+        id = made.log.map((line) => line.id).sort((a, b) => b - a)[0];
+        await on.redraw(page.id);
+      },
+      async drop() {
+        await apiJson(`${base}/${id}`, { method: "DELETE" });
+        await on.redraw(page.id);
+      },
+    };
   }
 
-  function contactNamedRow(n, names) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
-    const { parts, place } = namedParts(n.passage || "", names);
-    row.appendChild(contactNoteLink(n, null, place));
-    const when = document.createElement("span");
-    when.className = "muted entity-row-sub";
-    when.textContent = contactWhen(n.at);
-    row.appendChild(when);
-    if (n.passage) {
-      const words = Object.assign(document.createElement("p"), { className: "contact-passage muted" });
-      words.append(...parts.map((p) => (p.hit ? Object.assign(document.createElement("mark"), { textContent: p.text }) : p.text)));
-      row.appendChild(words);
+  async function unlog(page, item) {
+    const { add, drop } = logSteps(page, item);
+    try {
+      await drop();
+    } catch (error) {
+      return toast(error.message, true);
     }
-    return row;
+    offerUndo("Took a line out of the log", "Taken out of the log.", add, drop);
   }
 
-  /** A promise still open with them: its words open the note it was made in. */
-  function contactPromiseRow(promise) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
-    const what = document.createElement("button");
-    what.type = "button";
-    what.className = "linklike inbox-row-title";
-    what.title = `Open “${noteNamePlain(promise.note_title) || "the note"}”`;
-    what.append(contactIcon("ph-handshake"), promise.what);
-    what.addEventListener("click", () => {
-      on.leave();
-      flashEntry(promise.entry_id);
+  //: "What happened?" is answered where it is asked: Enter keeps it under today; another day or a note opens the form.
+  function whatHappened(page) {
+    const input = Object.assign(el("input", "prop-value"), { type: "text", id: "contact-happened", placeholder: "What happened?", maxLength: 2000 });
+    input.setAttribute("aria-label", `What happened with ${page.name}?`);
+    const keep = smallButton("Log it", "Keep it under today (Enter)", () => {});
+    keep.type = "submit";
+    const more = smallButton("ph:calendar-blank Another day", "Choose the day, or link a note", () => on.log(page, null, input.value.trim()));
+    Object.assign(more, { id: "contact-log-add", type: "button" });
+    const form = el("form", "contact-quick", input, keep, more);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return input.focus();
+      const { add, drop } = logSteps(page, { at: new Date().toISOString(), text });
+      keep.disabled = true;
+      input.value = "";
+      try {
+        await add();
+        $("contact-happened")?.focus({ preventScroll: true });
+        offerUndo(`Logged for ${toastName(page.name, "a contact")}`, "Logged.", drop, add);
+      } catch (error) {
+        input.value = text;
+        toast(error.message, true);
+      }
+      keep.disabled = false;
     });
-    const when = document.createElement("span");
-    when.className = "muted entity-row-sub";
-    const due = promise.due && `${promise.overdue ? "was due" : "due"} ${contactWhen(promise.due)}`;
-    when.textContent = [promise.side === "mine" ? "You said you would" : "They said they would", due].filter(Boolean).join(", ");
-    row.append(what, when);
-    return row;
+    return form;
   }
+
+  function noted(n, names) {
+    const { parts, place } = namedParts(n.passage || "", names);
+    const says = n.passage ? el("p", "contact-passage muted", ...parts.map((p) => (p.hit ? el("mark", "", p.text) : p.text))) : null;
+    const what = goes("note", noteNamePlain(n.title) || "Untitled note", "Open this note", () => (place ? openNoteAtPassage(n.id, place) : flashEntry(n.id)));
+    return storyRow({ at: n.held ? moment({ kind: "meeting", at: n.held }) : parseServerTime(n.at), kind: "note", what, says });
+  }
+
+  function dated(event) {
+    const at = parseServerTime(event.due_at);
+    const what = goes(event.kind, event.text, event.kind === "event" ? "Open this event" : "Open this reminder", () => flashReminder(event.id));
+    return storyRow({ at, kind: event.kind, what, says: el("p", "muted", [clock(at), event.location].filter(Boolean).join(", ")) });
+  }
+
+  function elsewhere(row) {
+    const word = thingKind(row.kind).one;
+    const at = row.at ? moment({ kind: "meeting", at: row.at }) : null;
+    return storyRow({ at, kind: row.kind, what: goes(row.kind, row.title, `Open this ${word}`, () => openThing(row.kind, row.id)), says: el("p", "muted", `${word[0].toUpperCase()}${word.slice(1)}${row.done ? ", done" : ""}`) });
+  }
+
+  /** What is coming, soonest first, and what has been, newest first. */
+  function timeline(page) {
+    const names = [page.name, ...(page.also_called || [])];
+    const listed = new Set(page.events.map((event) => event.id));
+    const rows = [
+      ...page.events.filter((event) => event.due_at).map((event) => [parseServerTime(event.due_at), () => dated(event)]),
+      ...page.named_in.map((n) => [n.held ? moment({ kind: "meeting", at: n.held }) : parseServerTime(n.at), () => noted(n, names)]),
+      ...page.log.map((item) => [new Date(item.at), () => logged(page, item)]),
+      ...page.mentioned_in.filter((row) => row.at && !(row.kind === "reminder" && listed.has(row.id))).map((row) => [moment({ kind: "meeting", at: row.at }), () => elsewhere(row)]),
+    ].sort((a, b) => b[0] - a[0]);
+    const now = new Date();
+    const undated = [...page.events.filter((event) => !event.due_at).map((event) => ({ kind: event.kind, id: event.id, title: event.text })), ...page.mentioned_in.filter((row) => !row.at)];
+    return { coming: rows.filter(([at]) => at > now).reverse(), been: rows.filter(([at]) => !(at > now)), undated };
+  }
+
+  /** The first dozen, and one press for the next: a page of a hundred notes opens as fast as one of ten. */
+  function some(rows) {
+    const box = el("div", "contact-story");
+    let shown = 0;
+    const more = smallButton("", "Further back", () => next(true));
+    const next = (byHand = false) => {
+      const batch = rows.slice(shown, shown + (byHand ? 50 : STORY_FIRST)).map(([, draw]) => draw());
+      shown += batch.length;
+      more.remove();
+      box.append(...batch);
+      if (shown < rows.length) {
+        setLabel(more, `Show ${Math.min(50, rows.length - shown)} more`);
+        box.append(more);
+      }
+      if (byHand) batch[0]?.querySelector("button")?.focus({ preventScroll: true });
+    };
+    next();
+    return box;
+  }
+
+  function contactStory(page) {
+    const { coming, been, undated } = timeline(page);
+    const first = ContactBrief.first(page);
+    const nothing = el("p", "muted", `Nothing yet. Write what happened above, or type @${first} in a note.`);
+    return [
+      ...(coming.length ? [part("Coming up", some(coming))] : []),
+      part("What happened", whatHappened(page), been.length ? some(been) : nothing),
+      ...(undated.length ? [part("Also in", el("div", "contact-story", ...undated.map(elsewhere)))] : []),
+    ];
+  }
+
+  // ---- the person -------------------------------------------------------------------------------------------
+
+  /** Add a note, write to them or call, and the page to read before you meet; `null` for a locked one. */
+  function contactPageActs(page) {
+    if (page.locked) return null;
+    const meet = smallButton("Before you meet", `What to know before you meet ${page.name}`, () => openBeforeYouMeet(page.id), !page.brief.next);
+    meet.id = "contact-before";
+    const note = smallButton("ph:note Add a note", `Start a note that names ${page.name}`, () => {
+      on.leave();
+      openQuickNote();
+      setTimeout(() => {
+        const box = $("quick-note-text");
+        //: A draft already in the box is left as it is.
+        if (!box || box.value.trim()) return;
+        box.value = `@${page.name} `;
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+        box.focus();
+      }, 60);
+    }, Boolean(page.brief.next));
+    (page.brief.next ? meet : note).classList.add("accent");
+    const way = ["email", "phone"].map((kind) => page.details.find((d) => d.kind === kind)).find(Boolean);
+    const write = way && smallButton(way.kind === "email" ? "ph:paper-plane-tilt Write" : "ph:phone Call", `${way.kind === "email" ? "Write to" : "Call"} ${way.value}`, () => {
+      window.location.href = CONTACT_DETAIL_KINDS[way.kind].href(way.value);
+    });
+    return el("div", "file-pane-acts", ...(page.brief.next ? [meet, note] : [note, meet]), ...(write ? [write] : []));
+  }
+
+  /** What the name alone does not say: that it is sealed, and the name the notes have for them. */
+  const contactFacts = (page) => [page.is_private && "Private", page.entity_name && page.entity_name !== page.name && `Named ${page.entity_name} in notes`].filter(Boolean).join(", ");
 
   function contactNamedWithRow(other) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
+    const row = el("div", "contact-line-pair");
     const name = document.createElement("button");
     name.type = "button";
-    name.className = "linklike inbox-row-title";
+    name.className = "linklike";
     name.title = `Every note that names ${other.name}`;
     name.append(contactIcon("ph-user"), other.name);
     name.addEventListener("click", () => {
@@ -261,7 +318,7 @@
       openEntityPage(other.id);
     });
     const count = document.createElement("span");
-    count.className = "muted entity-row-sub";
+    count.className = "muted";
     count.textContent = `in ${nounCount(other.notes, "note")} together`;
     row.append(name, count);
     return row;
@@ -269,13 +326,12 @@
 
   //: "Company Harbour Ltd: Ada, Sam": the contacts who share a detail with this one, each a press away.
   function contactInCommonRow(shared) {
-    const row = document.createElement("div");
-    row.className = "inbox-row";
+    const row = el("div", "contact-line-pair");
     const what = document.createElement("span");
-    what.className = "muted entity-row-sub";
+    what.className = "muted";
     what.textContent = `${shared.label} ${shared.value}`;
     const people = document.createElement("span");
-    people.className = "inbox-row-title contact-shared";
+    people.className = "contact-shared";
     shared.contacts.forEach((other, i) => {
       const name = document.createElement("button");
       name.type = "button";
@@ -290,54 +346,10 @@
     return row;
   }
 
-  /** Write to them (their email, else their phone) and Add a note about them; `null` for a locked one. */
-  function contactPageActs(page) {
-    if (page.locked) return null;
-    const acts = document.createElement("div");
-    acts.className = "file-pane-acts";
-    const way = ["email", "phone"].map((kind) => page.details.find((d) => d.kind === kind)).find(Boolean);
-    if (way) {
-      const write = way.kind === "email";
-      acts.append(smallButton(write ? "ph:paper-plane-tilt Write to them" : "ph:phone Call them", `${write ? "Write to" : "Call"} ${way.value}`, () => {
-        window.location.href = CONTACT_DETAIL_KINDS[way.kind].href(way.value);
-      }, false));
-    }
-    acts.append(smallButton("ph:note Add a note about them", `Start a note that names ${page.name}`, () => {
-      on.leave();
-      openQuickNote();
-      setTimeout(() => {
-        const box = $("quick-note-text");
-        //: A draft already in the box is left as it is.
-        if (!box || box.value.trim()) return;
-        box.value = `@${page.name} `;
-        box.dispatchEvent(new Event("input", { bubbles: true }));
-        box.focus();
-      }, 60);
-    }));
-    //: A private contact is never drawn on the map.
-    if (!page.is_private) {
-      acts.append(smallButton("ph:graph See the web", "How they are linked to others", () => {
-        on.leave();
-        ensureModule("graph").then(() => graphPeople.show(page.id));
-      }));
-    }
-    return acts;
-  }
-
-  /** "Contact · 3 interactions, last 4 Dec 2026 · last mentioned 9 Dec 2026" */
-  function contactFacts(page) {
-    const facts = [page.is_private ? "Private" : "Contact"];
-    if (page.interactions) facts.push(`${nounCount(page.interactions, "interaction")}, last ${contactWhen(page.last_at)}`);
-    const named = page.named_in.map((note) => note.at).filter(Boolean).sort().pop();
-    if (named) facts.push(`last mentioned ${contactWhen(named)}`);
-    if (page.entity_name && page.entity_name !== page.name) facts.push(`named ${page.entity_name} in notes`);
-    return facts.join(" · ");
-  }
-
   //: A link set by hand (L-general-6352): who, what they are to this one, and the cross that takes it off.
   function contactRelationRow(page, relation) {
     const row = document.createElement("div");
-    row.className = "inbox-row contact-relation-row";
+    row.className = "contact-line contact-relation-row";
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike";
@@ -365,70 +377,87 @@
     return wrap;
   }
 
+  // ---- what you know of them --------------------------------------------------------------------------------
+
+  /** How to reach them: a number or an address is pressed for what it is, and changed by its pencil. */
+  function reachLine(page, d) {
+    const kind = CONTACT_DETAIL_KINDS[d.kind] || CONTACT_DETAIL_KINDS.link;
+    const value = el(kind.href ? "a" : "span", "contact-detail-value", contactIcon(kind.icon), el("span", "", d.value, ...(d.label ? [" ", el("span", "muted", d.label)] : [])));
+    if (kind.href) value.href = kind.href(d.value);
+    if (d.kind === "link") Object.assign(value, { target: "_blank", rel: "noopener noreferrer" });
+    return ContactLines.line({ key: `details-${page.details.indexOf(d)}`, shown: value, name: kind.word.toLowerCase(), link: Boolean(kind.href), edit: () => ContactLines.editing(page, "details", d, kind.word) });
+  }
+
+  function fieldLine(page, f) {
+    const next = nextBirthday(f);
+    const shown = el("span", "", el("span", "muted contact-field-label", f.label), " ", f.value, ...(next ? [el("span", "muted contact-field-next", next)] : []));
+    return ContactLines.line({ key: `fields-${page.fields.indexOf(f)}`, shown, name: f.label || "this", edit: () => ContactLines.editing(page, "fields", f, f.label || "It") });
+  }
+
+  function bornLine(page) {
+    const next = nextBirthday({ label: "Birthday", value: page.birthday });
+    const shown = el("span", "", contactIcon("ph-cake"), birthdays.words(page.birthday), ...(next ? [" ", el("span", "muted", next)] : []));
+    return ContactLines.line({ key: "birthday", shown, name: "birthday", edit: () => ContactLines.born(page) });
+  }
+
+  /** The side of the page: only what is known, and one button for what is not. */
+  function contactKnown(page) {
+    const side = el("div", "contact-page-side");
+    const place = el("div", "contact-adding");
+    const box = (title, rows) => (rows.length ? [part(title, ...rows)] : []);
+    const also = alsoCalled(page, `/contacts/${page.id}`);
+    const names = part("Also called", also);
+    names.classList.toggle("hidden", !page.also_called.length && !page.offered_names.length);
+    const links = part("Linked contacts", ...page.relations.map((r) => contactRelationRow(page, r)));
+    links.classList.toggle("hidden", !page.relations.length);
+    const here = (title, form) => {
+      place.replaceChildren(el("p", "contact-part-title", title), form);
+      place.scrollIntoView({ block: "nearest" });
+    };
+    const kinds = Object.entries(CONTACT_DETAIL_KINDS).map(([kind, { word, icon }]) => ({
+      label: `ph:${icon.slice(3)} ${word}`,
+      run: () => here(word, ContactLines.adding(page, "details", { kind, label: "", value: "" }, word)),
+    }));
+    const menu = kebabMenu([
+      ...kinds,
+      !page.birthday && { label: "ph:cake Birthday", run: async () => (await lazyScript("/js/birthdays.js")) && here("Birthday", ContactLines.form({ ...ContactLines.born(page), cancel: () => place.replaceChildren() })) },
+      { label: "ph:at Another name", run: () => (names.classList.remove("hidden"), also.querySelector("form").show()) },
+      { label: "ph:users Linked contact", run: () => (here("Linked contact", contactRelationAdd(page)), $("contact-relation-kind").focus()) },
+      !page.description && { label: "ph:text-align-left Who they are", run: () => here("Who they are", ContactLines.form({ ...ContactLines.about(page), cancel: () => place.replaceChildren() })) },
+      { label: "ph:plus Something else", run: () => here("Something else", ContactLines.adding(page, "fields", { label: "", value: "" }, "It")) },
+    ].filter(Boolean), "Add a detail");
+    const add = menu.querySelector("button");
+    add.classList.remove("icon-only", "kebab-opener");
+    add.id = "contact-detail-add";
+    setLabel(add, "ph:plus Add a detail");
+    side.append(
+      ...box("Reach", page.details.map((d) => reachLine(page, d))),
+      ...(page.birthday && window.birthdays ? box("Birthday", [bornLine(page)]) : []),
+      ...box("Details", page.fields.map((f) => fieldLine(page, f))),
+      names,
+      links,
+      ...box("Often beside", page.named_with.map(contactNamedWithRow)),
+      ...box("In common", page.in_common.map(contactInCommonRow)),
+      place,
+      menu,
+    );
+    return side;
+  }
+
+  /** Who they are, in their own line: pressed to change. */
+  const contactAbout = (page) => (page.description ? ContactLines.line({ key: "about", shown: page.description, name: "who they are", edit: () => ContactLines.about(page) }) : null);
+
   function contactPageBody(page) {
-    const body = document.createElement("div");
-    body.className = "contact-page-body";
     if (page.locked) {
-      const p = document.createElement("p");
-      p.className = "muted inbox-empty";
-      p.textContent = "A private contact. Unlock to read it.";
       const unlock = smallButton("ph:lock-simple-open Unlock", "Unlock private notes and contacts", async () => {
         if (await ensureVaultOpen()) openContact(page.id);
       }, false);
-      body.append(p, unlock);
-      return body;
+      return el("div", "contact-page-body", el("p", "muted inbox-empty", "A private contact. Unlock to read it."), unlock);
     }
-    const side = (...sections) => {
-      const div = document.createElement("div");
-      div.className = "contact-page-side";
-      div.append(...sections.filter(Boolean));
-      return div;
-    };
-    const about = [];
-    if (page.description) {
-      const p = document.createElement("p");
-      p.className = "contact-description";
-      p.textContent = page.description;
-      about.push(p);
-    }
-    const adding = (id, label, title, run) => {
-      const button = smallButton(label, title, run);
-      button.id = id;
-      return button;
-    };
-    const reach = adding("contact-detail-add", "ph:plus Add a phone or email", "A phone, an email, an address or a link", () => openContactEditor(page, "detail"));
-    const field = adding("contact-field-add", "ph:plus Add a field", "A name and value of your own", () => openContactEditor(page, "field"));
-    const born = page.birthday && window.birthdays ? [contactDetailRow({ kind: "birthday", value: birthdays.words(page.birthday), label: nextBirthday({ label: "Birthday", value: page.birthday }) })] : [];
-    const log = adding("contact-log-add", "ph:plus Log", "Log what happened, with the day and its notes", () => on.log(page, null));
-    const mention = (row) => referencedBy.row(row, () => on.leave());
-    const [reminders, places] = [true, false].map((asked) => page.mentioned_in.filter((row) => (row.kind === "reminder") === asked));
-    const listed = new Set(page.events.map((event) => event.id));
-    const events = [...page.events.map(contactEventRow), ...reminders.filter((row) => !listed.has(row.id)).map(mention)];
-    const known = (title, rows) => (rows.length ? contactSection(title, rows, "") : null);
-    body.append(
-      side(
-        contactSection("Contact details", page.details.map(contactDetailRow), "No phone, email, address or link yet.", reach),
-        known("Birthday", born),
-        known("About", about),
-        //: The names they also go by, matched wherever their name is (other-names.js).
-        contactSection("Also called", [alsoCalled(page, `/contacts/${page.id}`)], ""),
-        contactSection("Fields", page.fields.map(contactFieldRow), "No fields yet: a company, or where you met.", field),
-      ),
-      side(
-        contactSection("Linked contacts", page.relations.map((r) => contactRelationRow(page, r)), "Nobody yet: a partner, a parent, a colleague.", contactRelationAdd(page)),
-        known("Promises", page.promises.map(contactPromiseRow)),
-        known("Events", events),
-        contactSection("Interactions", page.log.map((item) => contactLogRow(page, item)), "Nothing logged yet.", log),
-        known("Named with", page.named_with.map(contactNamedWithRow)),
-        known("In common", page.in_common.map(contactInCommonRow)),
-      ),
-    );
-    //: Last and the full width: the one that can run to a hundred rows, each with the words that name them (L-general-6554).
-    const namedIn = contactSection("Named in", [...page.named_in.map((n) => contactNamedRow(n, [page.name, ...(page.also_called || [])])), ...places.map(mention)], "Nothing names them yet. Type @ and their name in a note.");
-    namedIn.classList.add("contact-named-in");
-    body.append(namedIn);
-    return body;
+    const says = ContactBrief.says(page);
+    const top = el("div", "contact-page-top", ...(says ? [says] : []), contactPageActs(page), ...ContactBrief.owed(page));
+    return el("div", "contact-page-body is-open", top, contactKnown(page), el("div", "contact-page-story", ...contactStory(page)));
   }
 
-  window.ContactPage = { on, CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactPageActs, contactFacts, contactPageBody };
+  window.ContactPage = { on, CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactFacts, contactAbout, contactPageBody };
 })();

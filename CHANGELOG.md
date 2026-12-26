@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- **A contact is a page about a person now, not a form.** It opens with a sentence of what matters (when you meet next, the last time), then what is open between you, then one story, newest first, of what you logged and what your notes say. Press any line to change it; Add a detail holds every kind; write what happened and press Enter.
+- **Before you meet**: one page on a person with what you owe them, what they owe you, the last time and what is worth raising. Tick the points and Start meeting makes them its agenda, or print it. It opens from a contact, from an event on the Timeline and from a reminder that names them.
 - Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.

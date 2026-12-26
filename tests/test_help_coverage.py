@@ -68,7 +68,7 @@ FEATURES: list[tuple[str, tuple[str, ...], str]] = [
     ("board-mermaid", ("Mermaid",), "import a mermaid flowchart onto the whiteboard"),
     # Library
     ("bookmarks", ("Unread", "Pinned", "By site"), "where are my bookmarks"),
-    ("contacts", ("Contact details", "Interactions", "Make private"), "where do I keep a phone number for someone"),
+    ("contacts", ("Before you meet", "Add a detail", "Make private"), "where do I keep a phone number for someone"),
     ("bookmark-link", ("Bookmark link",), "insert a bookmark into a note"),
     ("contents-tree", ("Contents", "headings", "Expand all"), "an outline of my whole notebook"),
     ("ai-skills-library", ("Yours", "Built-in", "Duplicate"), "copy a built-in skill"),

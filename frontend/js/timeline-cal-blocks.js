@@ -318,6 +318,7 @@
       act("ph:alarm Open in Reminders", "Show it in the Reminders list", () => flashReminder(row.id)),
     );
     panel.append(popoverHead(reminder.text, [], panel), ...facts, ...(row.people.length ? [timelineEvent.people(row.people)] : []), acts);
+    timelineEvent.meet(row, acts);
     opener.after(panel);
     panel._afterOpen = () => acts.firstElementChild.focus({ preventScroll: true });
     //: Wired as the block's own popover, so this press and every later one opens and shuts it.

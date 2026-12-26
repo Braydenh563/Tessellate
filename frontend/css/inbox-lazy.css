@@ -491,70 +491,230 @@
 .contact-section-head > .entity-section-title {
   margin: 0;
 }
-/* Facts under a heading, a hairline between them, not a box round each. */
-.contact-section > .inbox-row {
-  margin: 0;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-radius: 0;
-  font-size: var(--text-md);
+/* A contact's page (contact-page.js, L-general-8508): the person, one sentence, then rows of words with a line between, no
+   boxes. What they wrote is in the serif while no other font is chosen; nothing here is under --text-md. */
+:root[data-font="system"] :is([data-sheet="contact"] .sheet-title, .contact-pane-head > h3, .contact-pane-head .contact-line-words, .contact-says, .contact-story-name, .contact-log-text, .contact-owed > .contact-story-what > .linklike, .contact-point, .contact-brief .contact-story-what, .contact-words) {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
 }
-.contact-section > .inbox-row:not(:last-child) {
+.contact-page-body,
+.contact-brief > .inbox-body {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+.contact-brief > .sheet-sub {
+  font-size: var(--text-lg);
+}
+.contact-page-body p,
+.contact-brief p {
+  margin: 0;
+}
+.contact-says {
+  font-size: var(--text-h3);
+  text-wrap: pretty;
+}
+.contact-page-body > .contact-page-top > .contact-says > button.linklike {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  text-align: start;
+}
+/* A page, not a choice over one: on a phone it takes the height the notes page does. */
+@media (max-width: 599.98px) {
+  [data-sheet="contact"] > .contact-card {
+    max-height: 92dvh;
+  }
+}
+.contact-part {
+  margin-top: var(--space-5);
+}
+.contact-part > .contact-part-title,
+.contact-adding > .contact-part-title {
+  margin: 0 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+.contact-story-row,
+.contact-owed {
+  display: grid;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) 0;
   border-bottom: 1px solid var(--divider);
 }
-.contact-section > .contact-detail {
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-3);
+.contact-story-row {
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
 }
-.contact-section > .contact-detail > .entity-row-sub {
-  flex: 0 0 9rem;
+.contact-owed {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.contact-story-row:last-child,
+.contact-owed:last-child {
+  border-bottom: 0;
+}
+.contact-story-day {
+  color: var(--muted);
+}
+.contact-story-what {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-/* The day leads and "In 72 days" follows: a kind's word leads the rows above, and this is not one. */
-.contact-section > .contact-born {
-  flex-direction: row;
-  justify-content: flex-start;
+.contact-story-what .linklike,
+.contact-line-pair .linklike,
+.contact-relation-row .linklike {
+  font-size: inherit;
+  text-align: start;
 }
-.contact-section > .contact-born > .entity-row-sub {
-  flex: 0 1 auto;
+/* A thing's name is its words, not a blue line: the underline comes with the pointer or the keyboard. */
+.contact-story-what > .linklike,
+.contact-line-pair .linklike,
+.contact-relation-row > .linklike,
+.contact-owed > .contact-point ~ .linklike {
+  padding: 0;
+  color: var(--text);
+  text-decoration-color: transparent;
+
+  &:is(:hover, :focus-visible) {
+    text-decoration-color: currentColor;
+  }
 }
-.contact-description,
+.contact-story-name {
+  font-weight: 600;
+
+  & > .ph {
+    color: var(--muted);
+  }
+}
 .contact-log-text {
+  white-space: pre-wrap;
+}
+.contact-story-row > .row-actions,
+.contact-story-row > .menu-wrap {
+  align-self: start;
+}
+.contact-owed > .contact-point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
   margin: 0;
+  cursor: pointer;
+
+  & > input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: var(--text-h3);
+    height: auto;
+    aspect-ratio: 1;
+    /* The label is the target; the box floors at a finger's size by itself. */
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+  }
+}
+.contact-owed > .contact-point ~ .linklike {
+  grid-row: 2;
+  justify-self: start;
+  margin: 0 0 0 calc(var(--text-h3) + var(--space-2));
+  color: var(--muted);
+  font-size: inherit;
+  text-align: start;
+}
+.contact-list {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+/* One field and its button: what happened, something to raise. */
+.contact-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
+
+  & > * {
+    margin: 0;
+  }
+  & > .prop-value {
+    flex: 1 1 14rem;
+    margin: 0;
+    min-width: 0;
+    font-size: var(--text-lg);
+  }
+}
+/* A line you press to change (contact-lines.js): words until then, with the pencil only where the words are a link. */
+.contact-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.contact-line > .contact-line-words {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  text-align: start;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  @media (hover: hover) {
+    &:is(:hover, :focus-within) {
+      background: var(--row-hover-bg);
+    }
+  }
+}
+.contact-line-form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: var(--space-1) 0 var(--space-2);
+
+  & > * {
+    margin: 0;
+  }
+  & > .prop-value {
+    flex: 1 1 8rem;
+    margin: 0;
+    min-width: 0;
+    font-size: var(--text-lg);
+  }
+  & > textarea {
+    flex-basis: 100%;
+  }
 }
 .contact-detail-value {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   min-width: 0;
   min-height: var(--target-min);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-.contact-field {
-  flex-direction: row;
-  align-items: baseline;
-  gap: var(--space-3);
-}
-.contact-field-label {
-  flex: 0 0 9rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.contact-field-value {
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.contact-log-row .entity-date {
+.contact-line-pair {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  padding-block: var(--space-1);
 }
 .contact-log-notes {
   flex-wrap: wrap;
@@ -606,21 +766,15 @@
 }
 
 /* A link between two contacts (L-general-6352): who, what they are, the cross. */
-.contact-section > .contact-relation-row { flex-direction: row; align-items: center; gap: var(--space-2); }
-.contact-section > .contact-relation-row > button.linklike { margin-inline-end: auto; }
 .contact-relation-add { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
-/* "Named in" under both columns, each note with the words around the name (L-general-6554). */
-.contact-page-body > .contact-named-in { grid-column: 1 / -1; }
-.contact-section > .inbox-row:has(> .contact-passage) { flex-wrap: wrap; }
+/* Each note with the words around the name (L-general-6554). */
 .contact-passage mark { padding: 0 0.12em; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--ink); font-weight: 600; }
-.contact-section > .inbox-row > .contact-passage {
-  flex: 0 0 100%;
+.contact-passage {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
   overflow-wrap: anywhere;
-  margin: var(--space-1) 0 0;
 }

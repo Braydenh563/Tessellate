@@ -7907,8 +7907,9 @@ summary > .ph-lead,
      Cancel and the meeting recorder's and the widget picker's buttons stood
      at 36px, under a 44px floor that every `button.small` already took;
      `touch.js` walks the tabs' docks, never a dialog, so none of these had
-     been measured. A menu's rows take theirs in 07-whiteboard-misc.css. */
-  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only):not(.icon-button) {
+     been measured. A menu's rows take theirs in 07-whiteboard-misc.css.
+     A link inside a sentence (`.in-words`) stands on its line of text: 44px each set the lines 44px apart. */
+  :is(.modal-card, .space-dialog, #sketch-overlay, #dash-widgets-dialog, .graph-popup) button:not(.icon-only, .icon-button, .in-words) {
     min-height: var(--target-min);
   }
   /* Their square icon buttons too (the widget picker's move and remove stood

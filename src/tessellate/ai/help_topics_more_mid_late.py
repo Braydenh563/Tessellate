@@ -194,24 +194,27 @@ MID_LATE_TOPICS.extend(
             "keywords": (
                 "contact", "contacts", "contact book", "address book", "phone number", "email address",
                 "interaction log", "log a call", "people i know", "person record", "birthday", "vcf", "import contacts",
-                "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
+                "before you meet", "prepare for a meeting with someone", "what do i owe someone", "join contacts", "merge contacts", "join two contacts", "merge two contacts", "duplicate contact", "same person twice",
             ),
             "body": (
                 "Library, Contacts keeps the people you know as records on this computer.\n"
                 "## Make one\n- Use New contact, or Make a contact in a person's page menu.\n"
                 "- Mark a name, email or phone number anywhere and choose Contact, or press a name in Promises: make a contact, or add it to one you have.\n"
-                "- A contact has a name, About line, Birthday, Contact details and Fields you name, like a company.\n"
-                "- Add a phone or email and Add a field are on the contact's sheet, with Undo.\n"
+                "- Add a detail, on their page, adds a phone, email, address, link, birthday, another name, or anything you name, like a company.\n"
+                "- Press a line to change it: Enter keeps it, Escape leaves it, and the bin removes it, with Undo.\n"
+                "## Before you meet\n- Before you meet, on their page, says what you owe them, what they owe you, the last time and what is worth raising.\n"
+                "- Add your own points, untick what can wait, then Start meeting makes the ticked ones its agenda. Print one page puts it on paper.\n"
+                "- An event with a contact in it has the button too, on the Timeline, and so does Brief on a reminder that names them.\n"
                 "- A name already here is flagged as you type: Open shows that contact, Keep both keeps two.\n"
                 "- Join with another contact, in a contact's menu, makes two of one person into one, with Undo.\n"
                 "## Birthdays\n- Birthday is a date; tick Year not known if you lack the year. A 29 February one shows on the 28th in a short year.\n"
                 "- It shows each year on the Timeline's calendar, the Dashboard and Reminders, never a private contact's.\n"
                 "## Import and export\n- Import contacts (.vcf), in the Contacts menu, shows who is new and who is here before anything is kept.\n"
                 "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
-                "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
-                "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
+                "- Press a phone number or email to call or write; the pencil beside it changes it.\n"
+                "## What happened\n- Write what happened and press Enter: it is kept under today. Another day has the day, and Link a note joins notes.\n"
                 "- Linked contacts: pick a kind, then Link a contact.\n"
-                "- Events, Promises and Named in list what names them, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "- The same list has the notes, events, goals and saved links that name them, newest first. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
                 "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
                 "- Search reads a contact's words, never a private one.\n"
                 "- Delete keeps the notes, and has Undo.\n"

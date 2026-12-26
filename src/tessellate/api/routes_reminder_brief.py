@@ -5,11 +5,11 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises
+from tessellate.ai import promises, reminder_detail
 from tessellate.ai.promises_read import names_somebody, who_key
 from tessellate.api.routes_reminders import _existing, _notice
 from tessellate.core.deps import get_session
-from tessellate.entry import people_names
+from tessellate.entry import people, people_names
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import promises as promise_rows
@@ -60,6 +60,16 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
         "names": list(dict.fromkeys(ledger.names(p.owing) for p in between)),
         "promises": [ledger.as_json(p) for p in between],
     }
+
+
+@router.get("/{reminder_id}/brief/contacts")
+def reminder_contacts(reminder_id: int, session: Session = Depends(get_session)) -> dict:
+    """The contacts it is with, for their page before you meet (`contact_brief`): named among its people, with an `@`,
+    or in its words. A private contact is never one, nor anybody in a private space's reminder."""
+    reminder = _existing(session, reminder_id)
+    if _notice(session, reminder) is not None:
+        return {"contacts": []}
+    return {"contacts": people.contacts_in(session, reminder.text, reminder_detail.people_out(reminder.people))}
 
 
 def _named_in(text: str, entities: list) -> list:

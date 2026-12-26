@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line, vault
 from tessellate.core.database import Contact, Entry
-from tessellate.entry import by_address, private_space, wiki_names
+from tessellate.entry import by_address, people_names, private_space, wiki_names
 from tessellate.entry.manager_text import plain_label, strip_inline_markdown, wiki_plain
 from tessellate.repo import contacts as contacts_repo
 from tessellate.repo import documents as documents_repo
@@ -207,6 +207,15 @@ def known(session: Session) -> Directory:
         for e, n in _without_contact(session, everyone)
     ]
     return Directory(people)
+
+
+def contacts_in(session: Session, text: str, names: Iterable[str] = ()) -> list[dict]:
+    """`{id, name}` of each contact `names` means or `text` names, by an `@` or by the whole name written out."""
+    directory = known(session)
+    found = [directory.resolve(f"@{mention_key(name)}") for name in names] + [person for _, _, person in directory.spans(text)]
+    said = [(p, people_names.Names(p.names, person=True).first(text)) for p in directory.people if p.contact and _fold(p.name) in _fold(text)]
+    everyone = [p for p in [*found, *(p for p, at in said if at)] if p and p.contact]
+    return [{"id": p.contact, "name": p.name} for p in dict.fromkeys(everyone)]
 
 
 def listing(session: Session, limit: int) -> dict:

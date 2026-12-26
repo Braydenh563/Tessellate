@@ -221,5 +221,5 @@ def test_the_list_says_company_tags_and_sorts_by_connections_and_mentions(client
 
 def test_the_graph_offers_the_web_and_two_places_open_it():
     """Source text: the scripts run in no browser under pytest (the browser half is the sweep's)."""
-    assert "See the web" in frontend_text("contact-page.js") and "contacts-web" in frontend_text("app-features.js")
+    assert "See the web" in frontend_text("contacts.js") and "contacts-web" in frontend_text("app-features.js")
     assert "/graph/contacts" in frontend_text("graph-contacts.js")

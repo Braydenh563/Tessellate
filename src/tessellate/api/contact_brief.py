@@ -9,6 +9,7 @@ no brief. A point of your own is kept as a line of an ordinary note, "To raise w
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -110,7 +111,7 @@ def _ahead(at: str, now: datetime) -> bool:
 def _next(events: list, met: list[_Met], now: datetime) -> dict | None:
     rows = [(datetime.fromisoformat(m.at), {"kind": "meeting", "id": m.entry.id, "at": m.at, "text": contacts.title_of(m.entry), "location": ""}) for m in met if _ahead(m.at, now)]
     rows += [
-        (_local(r.due_at, now), {"kind": "event", "id": r.id, "at": r.due_at.isoformat() + "Z", "text": r.text, "location": r.location or ""})
+        (_local(r.due_at, now), {"kind": "event", "id": r.id, "at": r.due_at.isoformat(), "text": r.text, "location": r.location or ""})
         for r in events
         if r.kind == "event" and not r.done and _local(r.due_at, now) >= now.replace(tzinfo=None)
     ]
@@ -144,10 +145,22 @@ def _last(page: dict, events: list, met: list[_Met], now: datetime) -> tuple[dic
             break
     for r in events:
         if r.kind == "event" and _local(r.end_at or r.due_at, now) < here:
-            rows.append(((_local(r.due_at, now).date(), 0), {"kind": "event", "id": r.id, "at": r.due_at.isoformat() + "Z", "title": r.text, "said": "", "decided": [], "left": []}))
+            rows.append(((_local(r.due_at, now).date(), 0), {"kind": "event", "id": r.id, "at": r.due_at.isoformat(), "title": r.text, "said": "", "decided": [], "left": []}))
             break
     last = max(rows, key=lambda row: row[0])[1] if rows else None
     return last, meeting if last is not meeting else None
+
+
+def _actions(met: _Met, who: _Who) -> Iterator[tuple[bool, dict]]:
+    """`(is it theirs, its row)` for each open action of a meeting that is between the two of you."""
+    for item in meetings.action_items(met.content):
+        #: Of a room of people, a task with no name on it is not something owed to this one.
+        between = who.is_one(item["owner"]) if item["owner"] else met.alone
+        if item["done"] or not between:
+            continue
+        text = who.without_owner(item["text"]) if item["owner"] else item["text"]
+        row = {"kind": "action", "entry_id": met.entry.id, "line": item["line"], "raw": item["text"], "title": contacts.title_of(met.entry), "at": met.at}
+        yield bool(item["owner"]), {**row, "text": _cut(text)}
 
 
 def _owed(page: dict, events: list, met: list[_Met], who: _Who) -> tuple[list[dict], list[dict]]:
@@ -159,19 +172,11 @@ def _owed(page: dict, events: list, met: list[_Met], who: _Who) -> tuple[list[di
             row = {**promise, "kind": "promise", "text": promise["what"]}
             (owe if promise["side"] == "mine" else owed).append(row)
     owe += [
-        {"kind": "reminder", "id": r.id, "text": r.text, "due": r.due_at.isoformat() + "Z"}
+        {"kind": "reminder", "id": r.id, "text": r.text, "due": r.due_at.isoformat()}
         for r in reversed(events) if r.kind != "event" and not r.done
     ]
-    for m in met:
-        for item in meetings.action_items(m.content):
-            if item["done"] or (item["owner"] and not who.is_one(item["owner"])):
-                continue
-            #: Of a room of people, a task with no name on it is not something owed to this one.
-            if not item["owner"] and not m.alone:
-                continue
-            row = {"kind": "action", "entry_id": m.entry.id, "line": item["line"], "raw": item["text"], "title": contacts.title_of(m.entry), "at": m.at}
-            text = who.without_owner(item["text"]) if item["owner"] else item["text"]
-            (owed if item["owner"] else owe).append({**row, "text": _cut(text)})
+    for theirs, row in (found for m in met for found in _actions(m, who)):
+        (owed if theirs else owe).append(row)
     return _once(owe)[:MOST_OWED], _once(owed)[:MOST_OWED]
 
 

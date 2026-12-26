@@ -186,3 +186,37 @@ def test_a_private_contact_is_never_named_in_a_note(client, unlocked_vault):
     refused = client.post(f"/contacts/{who}/raise", json={"text": "The spring dates"})
     assert refused.status_code == 422, refused.text
     assert client.get("/entries").json() == []
+
+
+def test_every_moment_of_the_brief_is_one_a_browser_reads(client, session):
+    """A stored reminder comes back with its offset: a "Z" put after one made a date no browser reads."""
+    who = _contact(client)
+    for text, due, kind in (("Lunch", "2026-12-30T12:00", "event"), ("Tea", "2026-12-01T12:00", "event"), ("Send it", "2026-12-23T12:00", "reminder")):
+        _post(client, "/reminders", {"text": text, "due_at": due, "kind": kind, "people": [NAME]})
+    session.expire_all()
+    brief = _brief(client, who)
+    moments = [brief["next"]["at"], brief["last"]["at"], brief["owe"][0]["due"]]
+    for at in moments:
+        assert not at.endswith("+00:00Z") and datetime.fromisoformat(at)
+
+
+def _with(client, reminder):
+    return client.get(f"/reminders/{reminder}/brief/contacts").json()["contacts"]
+
+
+@pytest.mark.parametrize(
+    ("text", "people"),
+    [("Lunch", [NAME]), ("Lunch with @Beatriz Lemos", []), ("Meet Beatriz Lemos at the harbour", []), ("Lunch with @Beatriz Lemos", [NAME])],
+)
+def test_an_event_knows_whose_page_to_read_before_it(client, text, people):
+    who = _contact(client)
+    _contact(client, "Ada Whitlow")
+    made = _post(client, "/reminders", {"text": text, "due_at": "2026-12-30T12:00", "kind": "event", "people": people})
+    assert _with(client, made["id"]) == [{"id": who, "name": NAME}]
+
+
+def test_an_event_never_names_a_private_contact(client, unlocked_vault):
+    who = _contact(client)
+    made = _post(client, "/reminders", {"text": "Lunch with Beatriz Lemos", "due_at": "2026-12-30T12:00", "kind": "event", "people": [NAME]})
+    assert client.post(f"/contacts/{who}/privacy", json={"private": True}).status_code == 200
+    assert _with(client, made["id"]) == []

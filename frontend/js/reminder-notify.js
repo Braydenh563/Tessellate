@@ -125,9 +125,9 @@
   async function reminderBrief(id) {
     const late = new Promise((done) => setTimeout(() => done(null), BRIEF_WAIT_MS));
     const inTime = (path) => Promise.race([apiJson(path, { silent: true }).catch(() => null), late]);
-    const [about, open] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`)]);
-    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [] };
-    return brief.notes.length || brief.promises.length ? brief : null;
+    const [about, open, who] = await Promise.all([inTime(`/reminders/${id}/brief`), inTime(`/reminders/${id}/brief/promises`), inTime(`/reminders/${id}/brief/contacts`)]);
+    const brief = { names: about?.names?.length ? about.names : open?.names || [], notes: about?.notes || [], promises: open?.promises || [], contacts: who?.contacts || [] };
+    return brief.notes.length || brief.promises.length || brief.contacts.length ? brief : null;
   }
 
   //: The span review's recipe (timeline.js): a sheet whose `sub` names who,
@@ -137,6 +137,8 @@
   //: Above the notes, what is open between the person and whoever is named
   //: (Notes, Promises): a row opens the note at the sentence that said it.
   async function reminderBriefSheet(reminder, brief) {
+    //: One contact and no more to say than their own page says: that page (L-general-8508).
+    if (brief.contacts.length === 1 && !brief.names.some((name) => name !== brief.contacts[0].name)) return openBeforeYouMeet(brief.contacts[0].id);
     if (!(await ensureModule("connections"))) return lazyLoadFailed("The brief");
     return openSheet({
       label: reminder.text,
@@ -160,6 +162,7 @@
           }
           card.appendChild(list);
         };
+        listOf("Before you meet", brief.contacts, (who) => ({ icon: "ph:address-book", title: `Before you meet ${who.name}`, open: `the page on ${who.name}`, sub: "What is open between you, and what to raise", go: () => openBeforeYouMeet(who.id) }));
         listOf("Promises", brief.promises, (promise) => {
           const said = promise.said[promise.said.length - 1];
           const mine = promise.side === "mine";
