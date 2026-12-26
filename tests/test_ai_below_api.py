@@ -13,7 +13,6 @@ AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
 
 STILL_UP: dict[str, set[str]] = {
     "app_acts.py": {"sample_seed", "settings_apply", "wb_boards"},
-    "board_acts.py": {"wb_board"},
     "commands.py": {"routes_meetings"},
     "open_acts.py": {"wb_boards"},
     "task_acts.py": {"routes_reminders"},

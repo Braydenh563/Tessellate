@@ -193,7 +193,7 @@ process.stdout.write(JSON.stringify([7, 8].map((id) => wbCardTitleForExport({{ e
 
 
 def test_a_binned_private_card_keeps_no_copied_name(client, session):
-    from tessellate.api import wb_tree
+    from tessellate.entry import board_tree as wb_tree
     from tessellate.core.database import Entry
 
     entry = Entry(content="x", is_private=True, is_deleted=True)

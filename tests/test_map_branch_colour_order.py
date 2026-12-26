@@ -47,7 +47,7 @@ def test_a_node_with_its_own_colour_still_wins_under_rainbow():
 
 
 def test_rainbow_is_a_map_level_boolean_theme_field():
-    from tessellate.api.wb_board import _clean_theme
+    from tessellate.entry.board_state import _clean_theme
     from tessellate.core.board_model import MAP_LEVEL_THEME_FIELDS
 
     assert _clean_theme({"rainbow": True}) == {"rainbow": True}

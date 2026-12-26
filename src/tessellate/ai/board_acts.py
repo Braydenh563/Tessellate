@@ -345,7 +345,7 @@ def run_step(session: Session, name: str, args: dict) -> dict:
     if refused:
         return {"error": refused}
     if not link:
-        from tessellate.api.wb_board import _forget_links_to
+        from tessellate.entry.board_state import _forget_links_to
 
         _forget_links_to(session, row.board_id, "object", row.id)
     session.delete(row)

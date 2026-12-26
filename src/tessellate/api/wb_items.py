@@ -22,7 +22,7 @@ from tessellate.core.deps import get_session
 from tessellate.api import wb_binds
 from tessellate.core.board_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
 from tessellate.core.events import DELETED as _DELETED, node_state as _node_state, object_state as _object_state, sketch_state as _sketch_state
-from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _require_board, _require_entry
+from tessellate.entry.board_state import _forget_links_to, _on_current_layer, _require_board, _require_entry
 
 router = APIRouter()
 

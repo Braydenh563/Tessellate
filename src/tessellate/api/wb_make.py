@@ -16,10 +16,10 @@ from sqlalchemy.orm import Session
 from tessellate.core import deps, events
 from tessellate.core.deps import get_session
 from tessellate.repo import whiteboard as wb_repo
-from tessellate.api.wb_board import BoardOut, _store_board_numbered, _store_board_settings
+from tessellate.entry.board_state import BoardOut, _store_board_numbered, _store_board_settings
 from tessellate.core.board_model import DEFAULT_MAP_LAYOUT
 from tessellate.core.events import object_state as _object_state
-from tessellate.api.wb_tree import MAX_IMPORT_CHARS
+from tessellate.entry.board_tree import MAX_IMPORT_CHARS
 from tessellate.api.wb_import import MapImport, _flatten_parsed, _mermaid_mindmap_outline, _parse_freemind, _parse_markdown_outline, _parse_opml, _parse_xmind, _place_map_nodes, _restore_import_links
 from tessellate.api.wb_map import _outline_from_paste
 from tessellate.api.wb_preview import _preview_fields
@@ -314,7 +314,7 @@ def draft_board_document(board_id: int, db: Session = Depends(get_session)) -> d
     heading per frame, a paragraph per sticky, text box or note card in it, then
     whatever is outside every frame. The client makes the document, so one undo
     removes it."""
-    from tessellate.api.wb_board import _board_entry
+    from tessellate.entry.board_state import _board_entry
     from tessellate.entry import manager_text
 
     entry = _board_entry(db, board_id)
