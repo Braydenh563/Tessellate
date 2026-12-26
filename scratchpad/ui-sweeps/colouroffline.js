@@ -42,6 +42,26 @@ const lib = require("./lib.js");
   const now = await kept();
   await page.reload({ waitUntil: "domcontentloaded" }); await wait(6000);
   ok("a gradient page and a tab's accent stay across a reload", now === (await kept()) && now.startsWith("linear-gradient") && now.includes("notes"), now);
+  //: A look whose rules are not here yet keeps the one showing until they are: never `data-palette` with no rules.
+  for (const id of ["own", "fjord"]) {
+    const got = await page.evaluate(async (id) => {
+      applyPalette("sage", false);
+      prefs.remove("lookCss");
+      LOOK.text = null;
+      if (id === "own") prefs.set("palette-own", "#2f6b4f/monochromatic");
+      const root = document.documentElement;
+      const seen = [];
+      const watch = new MutationObserver(() => seen.push([root.dataset.palette, prefs.get("lookCss", "").includes(`="${root.dataset.palette}"]`)]));
+      watch.observe(root, { attributes: true, attributeFilter: ["data-palette"] });
+      applyPalette(id, false);
+      const first = root.dataset.palette;
+      for (let i = 0; i < 100 && root.dataset.palette !== id; i++) await new Promise((r) => setTimeout(r, 50));
+      watch.disconnect();
+      return { first, last: root.dataset.palette, bare: seen.filter(([p, ruled]) => p === id && !ruled).length };
+    }, id);
+    const came = got.first === "sage" && got.last === id && !got.bare;
+    ok(`${id} arrives without a frame that has no rules`, came, came ? "" : JSON.stringify(got));
+  }
   ok("no page errors", !errs.length, errs.join(" ; "));
   await plain(); await wait(2500);
   await browser.close();

@@ -1,7 +1,7 @@
 // drag-edge.js: a drag-selection near the edge of a list scrolls it, moved out
 // of selection.js on 2026-10-05 for the boot-script gzip budget
 // (tests/test_boot_budget.py). Only a held mouse drag reaches it, so the boot
-// carries nothing but its `LAZY_MODULES.dragEdge` row (app.js), fetched a few
+// carries nothing but its `LAZY_MODULES.dragEdge` row (lazy-entries.js), fetched a few
 // seconds after boot with the other late bundles; this file's top level wires
 // the three listeners itself (phone-shell.js used to call
 // `initDragSelectEdgeScroll`).
@@ -29,7 +29,7 @@
 //: reorder, copy and paste an object, the drag ghost, the tray). They are the
 //: same kind of late pointer code, and a row of their own in `LAZY_MODULES`
 //: would not fit the boot script's gzip cap; this file is already preloaded.
-["/css/objmove-lazy.css", "/js/picture-name.js", "/js/chat-picker.js", "/js/obj-ref.js"].forEach(lazyScript);
+["/css/objmove-lazy.css", "/js/obj-ref.js"].forEach(lazyScript);
 
 //: `press` is the element a held button went down on; its zone is looked up
 //: on the first frame of a drag, not in the press (INBOX 1530 c: the zone's

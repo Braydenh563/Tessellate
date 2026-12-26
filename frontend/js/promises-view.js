@@ -3,7 +3,7 @@
 // (`ai/promises.py`), so a row here is a sentence there: nothing is stored but
 // the person's own word on one (done, set aside, open again).
 //
-// Lazy (app.js `LAZY_MODULES.promisesView`), like Goals and Tasks: nothing here
+// Lazy (lazy-entries.js `LAZY_MODULES.promisesView`), like Goals and Tasks: nothing here
 // runs until the Promises sub-tab is shown, which fires `promises:show`.
 
 (() => {
@@ -332,7 +332,9 @@
     const wanted = more ? PAGE : Math.min(Math.max(view.shown, PAGE), MOST);
     let reply;
     try {
-      reply = await page(had, wanted);
+      const asked = page(had, wanted);
+      showSkeletons($("promises-sides"), 2, "div", asked);
+      reply = await asked;
       //: The last thing between you and one person went: everybody's list, not an empty one.
       if (view.person && !reply.people.some((one) => one.key === view.person)) {
         view.person = "";

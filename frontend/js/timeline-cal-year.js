@@ -8,7 +8,7 @@
   //: Names in the key before "more": the ones that hold most of a year, in about one row.
   const KEY_MAX = 8;
   const MONTH = new Intl.DateTimeFormat(undefined, { month: "long" });
-  const DAY = new Intl.DateTimeFormat(undefined, { weekday: "long", day: "numeric", month: "long" });
+  const DAY = clockOptions.days({ weekday: "long", day: "numeric", month: "long" });
   const items = (n) => `${n} ${n === 1 ? "item" : "items"}`;
 
   let allNames = false;

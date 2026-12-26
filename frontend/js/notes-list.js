@@ -173,17 +173,6 @@ function fillCategoryOptions(select, selected) {
   select.appendChild(custom);
 }
 
-// "" → null (AI decides); "__new__" → ask for a name; else the value.
-// Returns undefined when the user cancels the prompt.
-async function resolveCategoryChoice(select) {
-  if (select.value === "") return null;
-  if (select.value !== "__new__") return select.value;
-  // promptDialog resolves to trimmed text, or "" for cancel: one shape for
-  // both, so there is no null to check the way window.prompt needed.
-  const name = await promptDialog("Name for the new category", "", { confirmLabel: "Create" });
-  return name || undefined;
-}
-
 // Text filter (Wave J): match note content or any tag, case-insensitive.
 // --- the notes filter ------------------------------------------------------------
 // Same lesson as the server's keyword search: a single substring match means
@@ -1584,13 +1573,16 @@ function appendPlainText(element, text) {
       box.className = "md-task-inline";
       box.disabled = true;
       box.checked = match[1] !== " ";
-      box.ariaLabel = box.checked ? "Done" : "Not done";
+      box.ariaLabel = appendPlainText.taskName(box.checked, text.slice(match.index + 3));
       element.append(box);
     }
     cursor = match.index + match[0].length;
   }
   element.append(text.slice(cursor));
 }
+
+//: A task box is named by its task, so two in one note are told apart (L-world-class-963).
+appendPlainText.taskName = (done, words) => `${done ? "Done" : "To do"}: ${words.split(/\n|\[[ xX]\]/)[0].replace(/[*_`~[\]]/g, "").trim()}`;
 
 function highlightIconsInto(element, text, terms) {
   if (!text.includes(":ph-")) {

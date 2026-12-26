@@ -1,5 +1,5 @@
 // quickadd-lines.js: what the reminders box does with several lines, and with words that name no time.
-// Lazy (app.js `LAZY_MODULES.quickAdd`), beside quickadd.js, whose `magicAddReminder` calls these.
+// Lazy (lazy-entries.js `LAZY_MODULES.quickAdd`), beside quickadd.js, whose `magicAddReminder` calls these.
 
 //: A line each is a reminder each (L-general-4709): listed first, made together, one Undo. False when fewer than two
 //: lines name a time of their own: the text is one reminder broken over lines.

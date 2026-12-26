@@ -246,6 +246,7 @@
         const body = document.createElement("div");
         body.className = "tool-preview-body";
         renderMarkdown(body, doc.content || "");
+        wikiLinks.layer?.(body);
         holder.append(title, body);
       } else {
         const entry = await apiJson(`/entries/${item.id}`);
@@ -253,6 +254,7 @@
         const body = document.createElement("div");
         body.className = "tool-preview-body";
         renderMarkdown(body, entry.content || "");
+        wikiLinks.layer?.(body);
         holder.appendChild(body);
       }
     } catch (error) {

@@ -1,8 +1,7 @@
 //: The reminder edit form, split out of shell-reminders.js (the boot-script
 //: gzip budget): only the one row being edited needs it. `reminderItem`
 //: loads this file with `lazyScript` and swaps the form in; the Save and
-//: Cancel handlers use the always-loaded `editingReminderId` and `loadReminders`,
-//: and `reminderPutUndoably` (reminder-follow.js).
+//: Cancel handlers use the always-loaded `editingReminderId` and `loadReminders`.
 
 // A <select> from [value, label] pairs, with one option preselected.
 (() => {
@@ -207,7 +206,6 @@
         }
         editingReminderId = null;
         try {
-          await lazyScript("/js/reminder-follow.js"); // `reminderPutUndoably`
           const action = await reminderPutUndoably(reminder.id, "Edited a reminder", before, after);
           forms.delete(reminder.id);
           if (wrap.leave) wrap.leave(); else backToEdit(reminder.id);
@@ -544,7 +542,6 @@
     const before = { due_at: reminder.due_at, done: reminder.done };
     //: A repeating one rolls on to its next time instead (`roll`).
     if (checkbox.checked && reminder.recurring && reminder.recurring !== "none") return loadReminders.roll(reminder, before);
-    await lazyScript("/js/reminder-follow.js");
     if (await reminderPutUndoably(reminder.id, checkbox.checked ? "Completed a reminder" : "Reopened a reminder", before, { done: checkbox.checked }, checkbox.checked ? voiceLine("done", "Reminder done") : "").catch((e) => ((checkbox.checked = reminder.done), toast(e.message, true), false)) === false) return;
     //: A reminder ticked off: Atlas looks proud (INBOX 742).
     if (checkbox.checked) {
@@ -644,6 +641,20 @@
       $("reminders-more-menu").removeAttribute("open");
       $("reminders-import-ics-file").click();
     });
+    //: Whole sentences, and nothing said about what did not happen (L-general-8501).
+    const icsImportSaid = ({ added, updated, once, skipped }) => {
+      const said = [];
+      if (added.length) said.push(`${nounCount(added.length, "reminder")} came in.`);
+      if (updated.length) said.push(`${nounCount(updated.length, "reminder")} ${updated.length === 1 ? "was" : "were"} brought up to date.`);
+      const more = (list, did) => (list.length > 1 ? ` ${list.length - 1} more ${list.length === 2 ? "was" : "were"} ${did}.` : "");
+      if (once.length) said.push(`"${once[0].text.slice(0, 60)}" came in once: its repeat cannot be kept.${more(once, "brought in the same way")}`);
+      if (skipped.length) {
+        const { line, text, reason } = skipped[0];
+        const what = text ? `"${text.slice(0, 60)}"` : `Line ${line}`;
+        said.push(`${what} was left out: ${reason.replace(/^line \d+: /, "")}.${more(skipped, "left out")}`);
+      }
+      return said.join(" ") || "That file has no reminders in it.";
+    };
     $("reminders-import-ics-file").addEventListener("change", async (event) => {
       const file = event.target.files?.[0];
       event.target.value = "";
@@ -659,8 +670,7 @@
         return;
       }
       loadReminders();
-      const skipped = result.skipped.length ? ` Skipped ${result.skipped.length}: ${result.skipped[0].reason}${result.skipped.length > 1 ? " and more" : ""}.` : "";
-      const message = `Imported ${result.added.length}, updated ${result.updated.length}.${skipped}`;
+      const message = icsImportSaid(result);
       const each = (path, method) => async () => {
         for (const id of result.added) await apiJson(path(id), { method });
         loadReminders();
@@ -669,5 +679,19 @@
       offerUndo("Imported reminders", message, each((id) => `/reminders/${id}`, "DELETE"), each((id) => `/reminders/${id}/restore`, "POST"));
     });
   });
+  //: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
+  //: and edit join delete, snooze and clear on the app's one stack. A PUT's
+  //: inverse is the PUT of the fields it changed, as they were.
+  async function reminderPutUndoably(id, label, before, after, message = "") {
+    const put = (body) => async () => {
+      await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
+      await loadReminders();
+    };
+    await put(after)();
+    //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
+    if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
+    return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
+  }
+  window.reminderPutUndoably = reminderPutUndoably;
   setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

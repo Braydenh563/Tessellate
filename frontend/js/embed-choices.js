@@ -1,5 +1,5 @@
 // embed-choices.js: Settings, Search and index's embedding models (INBOX 700).
-// Lazy (`embedChoices` in app.js's LAZY_MODULES), fetched the first time the
+// Lazy (`embedChoices` in lazy-entries.js's LAZY_MODULES), fetched the first time the
 // Search and index section is drawn, so the boot scripts carry none of it.
 //
 // The owner: "can you also add more embedding model options as alternatives

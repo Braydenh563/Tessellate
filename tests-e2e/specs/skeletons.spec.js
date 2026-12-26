@@ -106,3 +106,91 @@ test("every list's placeholders stand where its rows come", async ({ page }) => 
   expect(compared).toBeGreaterThan(20);
   expect(faults).toEqual([]);
 });
+
+//: **A list never drawn yet** (L-general-6500, 6501): with nothing remembered, the first placeholder is the first row's box.
+//: Not the Library's All grid, whose card heights are its notes' own.
+const FIRST = [
+  ["goals-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"goals\"]').click(), 700)"],
+  ["library-docs-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-docs').click(), 700)"],
+  ["bookmark-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-links').click(), 700)"],
+  ["contacts-list", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-contacts').click(), 700)"],
+  ["library-boards-grid", "switchTab('library'); setTimeout(() => document.querySelector('#library-subtab-boards').click(), 700)"],
+  ["persona-list", "openSettingsModal('personas')"],
+  ["reminder-groups", "switchTab('reminders')", 0, true],
+  ["tasks-list", "switchTab('notes'); setTimeout(() => document.querySelector('#tab-notes [data-section=\"tasks\"]').click(), 700)", 0, true],
+  ["log-list", "openSettingsModal('logs')", 0, true],
+  ["chat-suggest", "switchTab('chat')", 0, true],
+  ["tool-list", "openSettingsModal('tools')", 0, true],
+  ["privacy-switches", "openSettingsModal('privacy')", 0, true],
+  ["backup-list", "openSettingsModal('data')", 0, true],
+  ["timeline-feed", "switchTab('timeline')", 1440, true], //: a phone opens the Timeline on another view
+];
+
+for (const width of [1440, 390]) test.describe(`at ${width}`, () => {
+  test.use({ viewport: { width, height: 900 }, hasTouch: width < 600, isMobile: width < 600 });
+  test("a first visit's placeholder is its row's box", async ({ page }) => {
+    test.setTimeout(300_000);
+    await openApp(page);
+    for (let i = 1; i <= 3; i += 1) {
+      await api(page, "/reminders", { method: "POST", body: JSON.stringify({ text: `Due ${i}`, due_at: `2031-02-0${i}T09:00:00` }) });
+      await api(page, "/entries", { method: "POST", body: JSON.stringify({ content: `Jobs ${i}\n- [ ] one thing` }) });
+      await api(page, "/goals", { method: "POST", body: JSON.stringify({ title: `Goal ${i}`, items: [{ text: "First step" }] }) });
+      await api(page, "/documents", { method: "POST", body: JSON.stringify({ title: `Document ${i}`, content: "Some words here." }) });
+      await api(page, "/bookmarks", { method: "POST", body: JSON.stringify({ url: `https://example.org/${width}/${i}`, title: `First ${i}` }) });
+      await api(page, "/contacts", { method: "POST", body: JSON.stringify({ name: `Person ${i}` }) });
+      await api(page, "/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: `Board ${width} ${i}` }) });
+    }
+    await page.addInitScript(() => ["skeleton-seen", "pageBoxes", "activeTab", "notesSection"].forEach((key) => localStorage.removeItem(key)));
+    const home = page.url().split("#")[0];
+    let holding = false;
+    const waiting = [];
+    await page.route("**/*", (route) => (holding && !ASSET.test(route.request().url()) && route.request().resourceType() !== "document" ? waiting.push(route) : route.fallback()));
+    const faults = [];
+    for (const [id, press, only, within] of FIRST) {
+      if (only && only !== width) continue;
+      holding = false;
+      await page.goto("about:blank");
+      await openApp(page, home);
+      await page.waitForTimeout(800);
+      holding = true;
+      await page.evaluate((code) => { setTimeout(() => (0, eval)(code), 0); }, press);
+      //: `within`: measured from the list's own corner, for one under other lists that come when they come.
+      const first = () => page.evaluate(([list, own]) => {
+        const el = [...(document.getElementById(list)?.children || [])].find((c) => c.getBoundingClientRect().height);
+        const r = el?.getBoundingClientRect();
+        const from = own && r ? el.parentElement.getBoundingClientRect() : { x: 0, y: 0 };
+        return r && [el.classList.contains("skeleton"), r.x - from.x, r.y - from.y, r.width, r.height].map((n) => Math.round(n));
+      }, [id, within]);
+      await expect.poll(async () => (await first())?.[0], { message: `${id}: placeholders` }).toBe(1);
+      await page.waitForTimeout(2000); //: the tab's own arrival moves what is measured
+      const held = await first();
+      holding = false;
+      for (const route of waiting.splice(0)) route.fallback().catch(() => {});
+      await expect.poll(async () => (await first())?.[0], { message: `${id}: rows` }).toBe(0);
+      await page.waitForTimeout(1200);
+      const drawn = await first();
+      if (held.slice(1).some((n, i) => Math.abs(n - drawn[i + 1]) > 4)) faults.push(`${id} ${held.slice(1)} drawn ${drawn.slice(1)}`);
+    }
+    expect(faults).toEqual([]);
+  });
+});
+
+//: Views whose rows placeholders cannot stand in (a table's `<tr>`s, a month's grid): a block waits where they come.
+test("the Timeline's table and calendar wait with placeholders of their own", async ({ page }) => {
+  await openApp(page);
+  const home = page.url().split("#")[0];
+  let holding = false;
+  const waiting = [];
+  await page.route("**/*", (route) => (holding && /\/timeline/.test(route.request().url()) && !ASSET.test(route.request().url()) ? waiting.push(route) : route.fallback()));
+  for (const [view, holder, least] of [["table", "timeline-table-loading", 36 * 8], ["calendar", "timeline-calendar-loading", 300]]) {
+    holding = false;
+    await page.goto("about:blank");
+    await openApp(page, home);
+    holding = true;
+    await page.evaluate((mode) => { prefs.set("timeline-view", mode); setTimeout(() => switchTab("timeline"), 0); }, view);
+    await expect.poll(() => page.evaluate((id) => [...document.querySelectorAll(`#${id} > .skeleton`)].reduce((sum, el) => sum + el.offsetHeight, 0), holder), { message: view }).toBeGreaterThanOrEqual(least);
+    holding = false;
+    for (const route of waiting.splice(0)) route.fallback().catch(() => {});
+    await expect(page.locator(`#${holder}`)).toHaveCount(0);
+  }
+});

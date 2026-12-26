@@ -59,7 +59,7 @@ from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
 from tessellate.entry.highlights import has_highlight
 from tessellate.entry.task_lines import has_task
-from tessellate.entry.manager_text import strip_bidi
+from tessellate.entry.manager_text import readable_embeds, strip_bidi, unpictured
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
 from tessellate.search import matrix_hooks, name_terms
@@ -72,6 +72,7 @@ from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
 from tessellate.repo import memberships
+from tessellate.search.plain_line import plain_line
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:
@@ -1074,11 +1075,33 @@ def _explain(scores: dict[str, float], row: dict, terms: list[str], hop: int | N
     return words
 
 
+#: How far either side of a match is read to quote it: several times a quote, so its markers are whole.
+_QUOTE_REACH = 600
+
+
+def _plain_quote(text: str, terms: list[str], width: int) -> str:
+    """The quote with its markdown read ("Ingredients · 500g flour", not "## Ingredients - 500g flour"), as the
+    Library's previews are; empty when the word is only in the markup (an address), which is quoted as written."""
+    lowered = text.lower()
+    at = next((found for found in map(lowered.find, terms) if found >= 0), -1)
+    near = max(0, at - _QUOTE_REACH)
+    start = max(text.rfind("\n", 0, near) + 1, near - _QUOTE_REACH)
+    end = text.find("\n", max(at, 0) + _QUOTE_REACH)
+    plain = plain_line(readable_embeds(unpictured(text[start : end if end >= 0 else None][: 4 * _QUOTE_REACH])))
+    if at < 0:
+        return clip_words(plain, width)
+    lowered = plain.lower()
+    at = next((found for found in map(lowered.find, terms) if found >= 0), -1)
+    return window_words(plain, max(0, at - width // 3), width) if at >= 0 else ""
+
+
 def _snippet(body: str, terms: list[str], width: int = 160) -> str:
     """A line of the body around the first matching word, or its opening."""
     # The properties block is matched by the index (a search for `type:` finds
     # it) but is never what a result quotes: it is data about the note.
     stripped = strip_properties(body or "")
+    if quote := _plain_quote(stripped, terms, width):
+        return quote
     flat = " ".join(stripped.split())
     if not flat:
         return ""
@@ -1363,16 +1386,17 @@ def _without(rows: list, asked) -> list:  # noqa: ANN001
 
 def _own_snippet(row, terms: list[str]) -> str:  # noqa: ANN001
     """The row's quoted line; never the title again (L-general-179): a board whose words matched
-    only through a card, or a file read by its caption, quoted its own heading and nothing of why."""
-    snippet = _snippet(row["body"], terms)
+    only through a card, or a file read by its caption, quoted its own heading and nothing of why,
+    and a note opening with its title read "Flights / Flights Out to Lisbon...". The leading title
+    line is dropped before the window is cut, so a title-only match quotes the text under it."""
+    body = strip_properties(row["body"] or "")  # not the properties block: data, never what a result quotes
     title = " ".join((row.get("title") or "").lstrip("# ").split()).lower()
-    if snippet and " ".join(snippet.lstrip("# ").split()).lower() != title:
-        return snippet
-    for line in strip_properties(row["body"] or "").splitlines():  # not the properties block: data, never what a result quotes
-        flat = " ".join(line.lstrip("# ").split())
-        if flat and flat.lower() != title:
-            return _snippet(flat, terms)
-    return snippet
+    lines = body.lstrip().split("\n")
+    if title and " ".join(lines[0].lstrip("# ").split()).lower() == title:
+        rest = "\n".join(lines[1:]).strip()
+        if rest:
+            body = rest
+    return _snippet(body, terms)
 
 
 def _section_line(row: dict, terms: list) -> tuple[int, str] | None:

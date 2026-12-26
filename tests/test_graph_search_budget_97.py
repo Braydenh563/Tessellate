@@ -11,9 +11,10 @@ CANVAS = with_pieces("graph-canvas.js")
 
 
 def test_label_items_are_cut_to_a_budget_before_the_per_note_pass():
+    """Source text: the per-note pass walks `seatable`, in one go or in slices (L-graph-8550)."""
     assert "GC_LABEL_ITEMS_MAX" in CANVAS
     assert "seatable = labelled.slice(0, GC_LABEL_ITEMS_MAX)" in FRAME
-    assert "for (const node of seatable)" in FRAME
+    assert "while (made < seatable.length)" in FRAME
     assert "labelsWanted = labelled.length" in FRAME
 
 

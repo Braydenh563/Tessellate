@@ -1,6 +1,8 @@
-"""`GET /utilities/work` and `/utilities/units`: the calculator's two calls
-(INBOX 1300 C06: "an interactive calculator popup that is accessible and also
-link it to the /calc command as well as other unit conversions").
+"""`/utilities`: the calculator's calls (`work`, `units`, `rates`) and Follow along's reading of a note's `steps`.
+
+The calculator (INBOX 1300 C06: "an interactive calculator popup that is
+accessible and also link it to the /calc command as well as other unit
+conversions").
 
 The calculator works out through the chat's own `calculate` tool, which reads
 through `ai/utilities.answer` and `ai/arithmetic`, so a sum typed in the popup
@@ -11,6 +13,7 @@ recogniser's table, grouped by what they measure, and the dated currency table.
 from __future__ import annotations
 
 from datetime import date
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -46,6 +49,32 @@ def units() -> dict:
     #: Places whose clocks the Convert widget and the Units tab read ("09:00 London to Tokyo"); the zone database is the machine's own, so it works offline.
     grouped["timezone"] = list(utilities.CONVERT_PLACES)
     return {**grouped, "rates_date": rates_date.isoformat(), "rates": rates}
+
+
+# --- the steps of a note (Follow along) ----------------------------------------
+
+#: The most steps or listed things, and the longest of each, one page of steps is read for; `follow-along.js` cuts to
+#: the same. `text` is the whole note, read only for "Serves 4".
+STEPS_MAX = 200
+STEP_CHARS = 4000
+STEPS_TEXT_CHARS = 100_000
+_Line = Annotated[str, Field(max_length=STEP_CHARS)]
+
+
+class StepsBody(BaseModel):
+    text: str = Field("", max_length=STEPS_TEXT_CHARS)
+    steps: list[_Line] = Field(max_length=STEPS_MAX)
+    needs: list[_Line] = Field(default_factory=list, max_length=STEPS_MAX)
+    #: How many are being served now; none, as written.
+    n: int | None = Field(None, ge=1, le=99)
+
+
+@router.post("/utilities/steps")
+def steps_reading(body: StepsBody) -> dict:
+    # A POST for the body's size only: nothing is kept or logged, as the words may be a private note's.
+    from tessellate.ai import recognise_steps
+
+    return recognise_steps.reading(body.text, body.steps, body.needs, body.n)
 
 
 # --- the currency table (L519; the bank's rates, L-general-3387) ----------------

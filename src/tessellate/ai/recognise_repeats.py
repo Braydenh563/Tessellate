@@ -336,11 +336,21 @@ def _named_repeats(low: str, bare: bool):  # noqa: ANN202
         yield found, rule, rule_words(";".join(rule))
 
 
+#: The part of the day said after the repeat's days: "every tuesday night", "mondays in the evening".
+_PART_SAID = lazy_compile(r"\s+(?:in the\s+|at\s+)?(morning|afternoon|evening|night)\b")
+
+
 def repeat_cands(low: str, clock_after: ClockAfter, bare: bool = False) -> list[tuple]:
     """Every recurrence `low` says, as `recognise`'s candidates, each with the clock said right after it."""
     out = []
     for found, rule, words in _named_repeats(low, bare):
         end, evening = found.end(), any(r in ("BYHOUR=18", "BYHOUR=20") for r in rule)
+        timed = any(r.startswith("BYHOUR") for r in rule)
+        part = None if timed else _PART_SAID.match(low, end)
+        if part:
+            end, evening = part.end(), part[1] in ("evening", "night")
+            rule = [*rule, f"BYHOUR={_PARTS[part[1]]}", "BYMINUTE=0"]
+            words += f" {part[1]}"
         clock = clock_after(low, end, evening)
         if clock is not None:
             at, used = clock

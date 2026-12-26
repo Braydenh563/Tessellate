@@ -16,5 +16,5 @@ def test_the_view_never_fetches_documents_js_alone():
 
 
 def test_surface_precedes_documents_js_in_the_bundle():
-    bundle = (JS / "app.js").read_text(encoding="utf-8")
+    bundle = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert bundle.index('"/js/documents-surface.js"') < bundle.index('"/js/documents.js",')

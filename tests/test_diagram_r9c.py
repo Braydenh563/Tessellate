@@ -121,7 +121,6 @@ def test_the_chip_is_a_diagram_card_that_opens_its_page():
     assert 'for (const kind of ["note", "document", "map", "diagram"' in chat and "open: (i) => openThing(kind, i.id)" in chat
     assert 'attachDocumentToChat(ref.id, ref.title, "diagram")' in (JS / "obj-ref.js").read_text(encoding="utf-8")
     attach = (JS / "chat-attach.js").read_text(encoding="utf-8")
-    assert "kind: document_.kind || \"document\"" in attach
-    assert "function attachDocumentToChat(id, name, kind)" in (JS / "chat-picker.js").read_text(encoding="utf-8")
+    assert "kind: document_.kind || \"document\"" in attach and "function attachDocumentToChat(id, name, kind)" in (JS / "chat-stage.js").read_text(encoding="utf-8")
     # L-chat-285 widened the peek's document branch to the kinds stored as documents.
     assert '["document", "diagram", "quiz", "deck"].includes(item.kind)' in (JS / "attachment-peek.js").read_text(encoding="utf-8")

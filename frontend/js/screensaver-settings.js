@@ -236,14 +236,15 @@
   });
   group.addEventListener("toggle", draw);
   //: The pictures are drawn while any of the group is in sight, and never wait on the preview.
-  new IntersectionObserver(([seen]) => {
-    onScreen = seen.isIntersecting;
+  //: The last report of a batch is the current one (L-ui-modernisation-6701).
+  new IntersectionObserver((told) => {
+    onScreen = told.at(-1).isIntersecting;
     group.classList.toggle("is-resting", !onScreen);
     if (onScreen) pictures();
   }).observe(group);
   //: Settings closed, or the preview scrolled away: it rests.
-  new IntersectionObserver(([seen]) => {
-    inView = seen.isIntersecting;
+  new IntersectionObserver((told) => {
+    inView = told.at(-1).isIntersecting;
     box.classList.toggle("is-resting", !inView);
     drawn?.wake(inView && !document.hidden);
   }).observe(box);

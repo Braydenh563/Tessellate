@@ -3,20 +3,6 @@
 // bell, and one undone with Ctrl+Z was still "Done" on both. Each kept its own copy; now each follows the reminder.
 // The reminders slice is set after every act, undo and poll, so a set of it is the moment to ask the server again.
 
-//: **Every reminder act undoes** (TIMELINE_PLAN 11 row 1): create, complete
-//: and edit join delete, snooze and clear on the app's one stack. A PUT's
-//: inverse is the PUT of the fields it changed, as they were.
-async function reminderPutUndoably(id, label, before, after, message = "") {
-  const put = (body) => async () => {
-    await apiJson(`/reminders/${id}`, { method: "PUT", body: JSON.stringify(body) });
-    await loadReminders();
-  };
-  await put(after)();
-  //: `restore`: the time it goes back to may be past (an overdue one edited); `message` adds a toast with Undo (L-general-659).
-  if (message) { const [undo, redo] = [put({ ...before, restore: true }), put({ ...after, restore: true })]; return offerUndo(label, message, undo, redo); }
-  return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
-}
-
 (() => {
   const followed = new Set(); // { id, el, tell, stood }
   let asked = 0;
@@ -58,8 +44,8 @@ async function reminderPutUndoably(id, label, before, after, message = "") {
     try {
       const [now] = await apiJson(`/reminders/now?ids=${id}`);
       if (!now || now.gone || now.done) return void (await loadReminders());
-      if (!now.recurring || now.recurring === "none") return void (await reminderPutUndoably(id, "Completed a reminder", { done: false }, { done: true }, "Reminder done."));
       await lazyScript("/js/reminder-edit.js");
+      if (!now.recurring || now.recurring === "none") return void (await reminderPutUndoably(id, "Completed a reminder", { done: false }, { done: true }, "Reminder done."));
       await loadReminders.roll(now, { due_at: now.due_at, done: false });
     } catch {
       toast(voiceLine("failed", "complete that reminder", "press Done to try again"), "info");

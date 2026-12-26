@@ -91,6 +91,7 @@ HANDS_ON = {
     "entry/capture.py::process_committed_media": "media_process skips a sealed file",
     "api/routes_files_exports.py::_describe_media_document": "_extracted_text opens the file with unsealed",
     "api/routes_files.py::_media_upload_path": "its callers open the path with unsealed",
+    "api/routes_files.py::_already_attached": "_same_bytes opens both files with sealed_files.opened",
     "api/routes_files_exports.py::save_media_to_library": "media_process skips a sealed file",
     "api/routes_import.py::folder_zip": "export_folder writes sealed files through sealed_files (the notebook and a space export)",
     "api/routes_recordings.py::label_speakers_by_voice": "_label_in_background reads through sealed_files.for_background",
@@ -112,6 +113,7 @@ HANDS_ON = {
 
 #: Names, sizes on disk, deletes, moves or folders; no bytes are read.
 PATHS_ONLY = {
+    "api/document_bundle.py::_discard": "unlinks a picture it stored a moment ago",
     "ai/docreader.py::_uploads_path": "resolves the contained path; `_read_and_store` reads it through sealed_files",
     "ai/captions.py::begin": "names the spool; `_hear` appends to it sealed in a private space (L-world-class-670)",
     "api/routes_import.py::_import": "hands `uploads_dir` to export_folder.write, which seals a private space's files",

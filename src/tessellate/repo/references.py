@@ -128,12 +128,12 @@ def privately_linked(session: Session, entry_id: int) -> bool:
     return session.scalar(query.limit(1)) is not None
 
 
-def board_objects(session: Session) -> list[str]:
-    """Every freeform board object's JSON, on any board that is neither binned nor private."""
+def board_objects(session: Session, private: bool = False) -> list[str]:
+    """Every freeform board object's JSON, on any board that is not binned and is as private as `private` says."""
     query = (
         select(WhiteboardObject.data)
         .outerjoin(Entry, Entry.id == WhiteboardObject.board_id)
-        .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(False)))
+        .where(or_(Entry.id.is_(None), Entry.is_deleted.is_(False) & Entry.is_private.is_(private)))
     )
     return list(session.scalars(query))
 

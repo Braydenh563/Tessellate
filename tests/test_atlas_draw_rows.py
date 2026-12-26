@@ -263,7 +263,7 @@ def test_the_bust_carries_the_mood_cue_so_close_moods_read_apart_l135():
     """At 104 px smirk and worried differed by 0.0 and sad and shy by 0.09 (mean RGB difference of the two avatars;
     median pair 29.8), at 28 px curious and thinking by 0.59: the bust drew no cue (only the head and tiny levels did)."""
     atlas = with_pieces("atlas.js")
-    assert re.search(r'if \(tiny \|\| level === "head" \|\| level === "bust"\) atlasCue\(sway, tiny\);', atlas)
+    assert re.search(r'if \(tiny \|\| level === "head" \|\| level === "portrait"\) atlasCue\(sway, tiny\);', atlas)
 
 
 def test_masculine_trail_has_a_back_wisp_pair_behind_the_body_l742():

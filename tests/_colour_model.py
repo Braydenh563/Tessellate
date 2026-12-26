@@ -6,8 +6,11 @@ scratchpad/ui-sweeps/palettecontrast.js."""
 
 from __future__ import annotations
 
+import json
 import math
 import re
+import sys
+from pathlib import Path
 
 from tests._repo_files import ROOT
 
@@ -208,3 +211,21 @@ def measure(table: dict[str, str], mode: str, glass: float = 1.0) -> dict[str, f
 
 def floor(pair: str) -> float:
     return 3.0 if " mark on " in pair or pair.startswith("control-edge") else 4.5
+
+
+def compare(path: str) -> None:
+    """The largest gap between this model and palettecontrast.js's reading of the running app."""
+    app = json.loads(Path(path).read_text())
+    gaps = []
+    for key, pairs in app.items():
+        palette, mode = key.split()
+        model = measure(tokens(palette, mode), mode)
+        gaps += [(abs(model[name] - value) / value, key, name, round(model[name], 2), round(value, 2)) for name, value in pairs.items()]
+    gaps.sort(reverse=True)
+    print(f"{len(gaps)} pairs over {len(app)} looks; largest gaps (share, look, pair, model, app):")
+    for gap in gaps[:6]:
+        print(f"  {gap[0]:.1%}", *gap[1:])
+
+
+if __name__ == "__main__":
+    compare(sys.argv[1])

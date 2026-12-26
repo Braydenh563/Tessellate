@@ -105,14 +105,16 @@
     //: reminder made from a note or a document says so under its words.
     const about = one && one.target_title ? `\nAbout ${toastName(one.target_title)}` : "";
     await showReminderNotification(one ? "Reminder" : "Tessellate", text + about, one && !one.early ? one.id : null);
+    //: A toast has no title of its own, so its words say what it is; several already do.
+    const said = one ? `Reminder: ${text}` : text;
     //: The meeting-prep brief (L-general-11): a reminder that names a person
     //: or topic offers the last notes about them, an early alert too (the
     //: time to read up). A private space's reminder (its `notice`) asks nothing.
     const brief = one && !one.notice ? await reminderBrief(String(one.id).replace(/^e/, "")) : null;
-    if (brief) toastAction(text, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
+    if (brief) toastAction(said, "Brief", () => reminderBriefSheet(one, brief), { ms: 15000 });
     //: Several at once is a page just opened: the Reminders list already leads with them, so it is not said again
     //: over the list (TIMELINE_PLAN decision 32). Anywhere else the notice is the way there.
-    else if (one) toastAction(text, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
+    else if (one) toastAction(said, "Show", () => flashReminder(String(one.id).replace(/^e/, ""), reminderFilter !== "done"), { ms: 12000 });
     else if (document.getElementById("tab-reminders").classList.contains("hidden")) dueNote = toastAction(text, "Show", () => switchTab("reminders"), { ms: 12000 });
   }
 
@@ -176,6 +178,7 @@
   // --- the lines about the permission ----------------------------------------
 
   const notice = { last: null, watching: false };
+  let saidHere = false;
 
   //: This browser's own steps, naming what to press.
   const STEPS = {
@@ -268,9 +271,17 @@
       else if (event.target.closest(".notif-system")) openSystemSettings();
       else if (event.target.closest("#notif-x")) {
         prefs.set("notifOff", 1);
+        saidHere = false;
         syncNotice();
       }
     });
+  }
+
+  //: Once: seen on screen, it is not said again after a reload. Settings, General keeps its line.
+  function markSaid(line) {
+    if (!line.checkVisibility()) return;
+    saidHere = true;
+    prefs.set("notifOff", 1);
   }
 
   async function syncNotice() {
@@ -290,8 +301,9 @@
       const off = state === "denied" || state === "default";
       const show = posted
         ? !mine && Boolean(health.notification_settings)
-        : off && !(mine && (prefs.get("notifOff") || (state === "default" && !reminderCounts.open)));
+        : off && !(mine && (prefs.get("notifOff") && !saidHere || (state === "default" && !reminderCounts.open)));
       line.classList.toggle("hidden", !show);
+      if (mine && show) markSaid(line);
       line.querySelector(".notif-say").textContent = posted
         ? "This computer posts reminder notifications itself."
         : state === "denied" ? "Notifications are blocked." : "Notifications are off.";

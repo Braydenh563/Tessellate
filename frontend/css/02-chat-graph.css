@@ -155,6 +155,10 @@
    container, and `text-align: right` sat here doing nothing while the label
    rendered on the left. Kept as a pointer rather than deleted silently: the
    wrong property looks so obviously correct that it is worth naming once. */
+/* The person's words lay each line out by its own first letter (L-chat-883, L-general-479). */
+textarea, input:not([type]), input[type="text"], input[type="search"], .msg-body, .msg-body p, .msg-body li, .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body blockquote, .msg-body td, .msg-body th,
+.conv-name, .chat-title, .said, .notes-rail-subject { unicode-bidi: plaintext; }
+
 .msg-body {
   white-space: pre-wrap;
 }
@@ -663,7 +667,7 @@ details.tool-chip > summary {
 /* Its own affordance, since the native marker is removed above, without one
    there is nothing to say the chip can be opened at all. */
 details.tool-chip > summary::after {
-  content: "\e13a"; /* ph-caret-right */
+  content: "\e13a"; content: "\e13a" / ""; /* ph-caret-right */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -905,7 +909,7 @@ details.tool-chip[open] > .tool-chip-body {
   content: " …";
 }
 .plan-step-done::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -917,7 +921,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--error);
 }
 .plan-step-failed::after {
-  content: "\e4f6"; /* ph-x */
+  content: "\e4f6"; content: "\e4f6" / ""; /* ph-x */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -931,7 +935,7 @@ details.tool-chip[open] > .tool-chip-body {
   color: var(--warn);
 }
 .plan-step-stalled::after {
-  content: "\e39e"; /* ph-pause */
+  content: "\e39e"; content: "\e39e" / ""; /* ph-pause */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -944,7 +948,7 @@ details.tool-chip[open] > .tool-chip-body {
   opacity: 0.65;
 }
 .plan-step-earlier::after {
-  content: "\e182"; /* ph-check */
+  content: "\e182"; content: "\e182" / ""; /* ph-check */
   margin-left: 0.35em;
   font-family: Phosphor, sans-serif;
   font-style: normal;
@@ -1209,7 +1213,6 @@ body.graph-fullscreen-on .sidebar-panel {
      strip two pixels off the 32px dock above it; a finger still gets 44. */
   width: max(var(--control-h-lg), var(--target-min));
   height: max(var(--control-h-lg), var(--target-min));
-  display: grid;
   place-content: center;
   font-size: var(--text-body);
   line-height: 1;
@@ -1217,17 +1220,10 @@ body.graph-fullscreen-on .sidebar-panel {
      shadow for all of them (03-dashboard-widgets.css). Each button used to
      draw its own glass edge, shadow and 12px blur, three blurred layers
      stacked inside a fourth. */
-  border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--ink);
   cursor: pointer;
   box-shadow: none;
   transition: background var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
-}
-.graph-zoom-btn:is(:hover, :focus-visible),
-.graph-zoom-btn:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--ghost-btn-bg-hover);
 }
 #graph-empty {
   position: absolute;
@@ -1268,50 +1264,6 @@ body.graph-fullscreen-on .sidebar-panel {
 .graph-link-panel .confirm-actions {
   justify-content: center;
 }
-.graph-trace-route-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--inner);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-}
-@media (hover: hover) {
-  .graph-trace-route-chip:hover,
-  .graph-trace-route-chip:is(:focus-visible, :has(:focus-visible)) {
-    border-color: var(--edge-hover);
-    color: var(--ink);
-  }
-}
-/* The selected route. A border and the full ink colour rather than a fill:
-   the swatch is already carrying the route's colour, and filling the chip in
-   the same colour would leave the swatch invisible against it. */
-.graph-trace-route-chip.is-active {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-}
-/* The dot that ties a chip to its line on the map. `currentColor` would make
-   every swatch the chip's own text colour, so each one names its route's
-   stroke explicitly: the same three tokens, in the same order. */
-.graph-trace-route-swatch {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: var(--radius-pill);
-  background: var(--accent);
-}
-.graph-trace-route-chip[data-route="1"] .graph-trace-route-swatch {
-  background: var(--ok);
-}
-.graph-trace-route-chip[data-route="2"] .graph-trace-route-swatch {
-  background: var(--warn);
-}
-
 /* L-graph-32: the focus chip is the note's name and the one way out. The name gives way first, so Show all
    never leaves the dock's row. */
 .graph-focus-chip {
@@ -2252,8 +2204,7 @@ button.ghost.setting-keys:is(:hover, :focus-visible) {
   border-color: var(--control-edge);
 }
 :root[data-contrast="on"] button.ghost,
-:root[data-contrast="on"] button.icon-only:not(.active),
-:root[data-contrast="on"] button.icon-button:not(.active) {
+:root[data-contrast="on"] button:where(.icon-only, .icon-button):is(.ghost, .status-item, .icon-primary):not(.active) {
   border-color: var(--ghost-btn-border);
 }
 :root[data-contrast="on"] button.ghost:hover,
@@ -3492,7 +3443,7 @@ html {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 /* The evidence view (I6's side by side): a sentence on the left, the
    passages it came from on the right; one column on a phone. */
@@ -3769,7 +3720,9 @@ html {
   min-height: var(--target-min);
   gap: var(--space-2);
   padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
   color: var(--muted);
   font-size: var(--text-sm);
   cursor: pointer;
@@ -3785,7 +3738,7 @@ html {
 .fold-summary:hover,
 .chat-sources-summary:is(:focus-visible, :has(:focus-visible)),
 .fold-summary:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--chip-bg);
+  background: var(--ghost-btn-bg);
   color: var(--ink);
 }
 details[open] > .fold-summary {
@@ -3816,17 +3769,17 @@ details[open] > .fold-summary {
    (`.settings-section summary` covers the folds in a pane that no family
    names; the logs dock's kebab and the dock menus are glyph buttons and stay
    out). */
-.help-accordion details > summary:not(.icon-only):not(.icon-button)::before,
+.help-accordion details > summary::before,
 .help-accordion > summary::before,
 .about-whats-new::before,
-.settings-section summary:not(.icon-only):not(.icon-button):not(.doc-dock-menu-btn)::before,
-.settings-group > summary:not(.icon-only):not(.icon-button)::before,
-.settings-fold > summary:not(.icon-only):not(.icon-button)::before,
-.advanced-css > summary:not(.icon-only):not(.icon-button)::before,
-.task-log > summary:not(.icon-only):not(.icon-button)::before,
+.settings-section summary:not(.doc-dock-menu-btn)::before,
+.settings-group > summary::before,
+.settings-fold > summary::before,
+.advanced-css > summary::before,
+.task-log > summary::before,
 .chat-sources > .chat-sources-summary::before,
 .fold-summary::after {
-  content: "\e136"; /* ph-caret-down, as `.contents-caret` */
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.contents-caret` */
   display: inline-block;
   flex: none;
   width: auto;
@@ -3846,14 +3799,14 @@ details[open] > .fold-summary {
    outranks it. The first version dropped the closed rule's `:not()` chain,
    and three `:not()` classes outranked `[open]`: every one of 109 folds kept
    its caret turned when open (INBOX 477, caretopen.js 0/109). */
-.help-accordion details[open] > summary:not(.icon-only):not(.icon-button)::before,
+.help-accordion details[open] > summary::before,
 details[open].help-accordion > summary::before,
 details[open] > .about-whats-new::before,
-.settings-section details[open] > summary:not(.icon-only):not(.icon-button):not(.doc-dock-menu-btn)::before,
-.settings-group[open] > summary:not(.icon-only):not(.icon-button)::before,
-.settings-fold[open] > summary:not(.icon-only):not(.icon-button)::before,
-.advanced-css[open] > summary:not(.icon-only):not(.icon-button)::before,
-.task-log[open] > summary:not(.icon-only):not(.icon-button)::before,
+.settings-section details[open] > summary:not(.doc-dock-menu-btn)::before,
+.settings-group[open] > summary::before,
+.settings-fold[open] > summary::before,
+.advanced-css[open] > summary::before,
+.task-log[open] > summary::before,
 .chat-sources[open] > .chat-sources-summary::before,
 details[open] > .fold-summary::after {
   transform: none;
@@ -4181,7 +4134,7 @@ details[open] > .fold-summary::after {
    same and moves nothing. `line-height: 1` because the glyph's own line box
    is what pushed it off centre. */
 .chat-title::after {
-  content: "\e3b4"; /* ph-pencil-simple */
+  content: "\e3b4"; content: "\e3b4" / ""; /* ph-pencil-simple */
   font-family: Phosphor, sans-serif;
   font-style: normal;
   font-weight: normal;
@@ -4440,7 +4393,7 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
      the truth arrives before anything can be seen to be in the wrong place.
      The same treatment, for the same reason, as `--header-h` in app.js. */
   --graph-dock-h: calc(var(--control-h-lg) + var(--space-3) * 2 + 2px);
-  --graph-chrome-top: calc(var(--space-3) * 2 + var(--graph-dock-h));
+  --graph-chrome-top: calc(var(--space-3) + var(--graph-dock-h));
 }
 .graph-overlay {
   position: absolute;
@@ -4487,47 +4440,14 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
 .graph-overlay .dock[data-dock-name="graph"] {
   /* The one dock inset every tab's bar takes (L-ui-modernisation-381: 6.4px 8px made this bar 43px against 46). */
   padding: var(--space-3) var(--space-4);
-}
-/* GRAPH_PLAN KG8: the graph's Filter fold, two rows of toggle chips. */
-.graph-filter-head {
-  margin: var(--space-2) 0 var(--space-1);
-  /* A row's label, at a row label's size and ink (INBOX 621): it was the
-     one 11px label in a panel of 13.6px ones. */
-  font-size: var(--text-md);
-  color: var(--ink);
-}
-/* Wrapped, whatever the panel's rows do: a long value never runs past the
-   panel's edge. */
-#graph-filter-section .graph-filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  max-width: 100%;
-  font-size: var(--text-sm);
-}
-/* A finger's chip is `--target-min` tall (the `.chip-interactive::after`
-   overhang), so wrapped rows keep that much apart. */
-@media (pointer: coarse) {
-  #graph-filter-section .graph-filter-chips {
-    row-gap: calc(var(--target-min) - 1.5rem);
-  }
-}
-#graph-filter-section .graph-filter-chip {
-  gap: var(--space-2);
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-/* Off keeps its place, struck through, so pressing it again is where the
-   pointer already is; the count goes with it. */
-#graph-filter-section .graph-filter-chip.is-off {
-  background: transparent;
-  text-decoration: line-through;
-}
-/* A lit property: the chosen row's edge (DESIGN.md, the edge of anything you
-   aim at), never the tint alone. */
-#graph-filter-section .graph-filter-chip.is-lit {
-  box-shadow: inset 0 0 0 1px var(--accent-text);
+  /* **The map's dock is the head of the map's card**, as every page's is (DESIGN.md, Page anatomy 4): edge to edge,
+     one hairline under it, no box of its own, its title on the same left edge as other pages'. */
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  padding-inline: var(--card-pad-x);
+  border-color: transparent transparent var(--border);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: none;
 }
 /* The display options, on the same footing (INBOX 21 and 41). They opened as
    a full-width strip under the dock, which is what a settings panel looks
@@ -4643,6 +4563,9 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
     left: var(--space-2);
     right: var(--space-2);
   }
+  .graph-overlay .dock[data-dock-name="graph"] {
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  }
 }
 /* INBOX 31: `escapeMenuIfClipped` reparents a `details.dock-menu`'s list to
    <body> the same way it already does for `.action-menu` (see that rule's
@@ -4672,118 +4595,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
   right: auto;
   z-index: calc(var(--layer-sheet) + 2);
 }
-/* GRAPH_PLAN Phase 3: groups in the display options and the legend. */
-/* The form that makes a group, which is why it is not a `.graph-option-row`
-   (03-dashboard-widgets.css: that recipe is one setting, its name on the left
-   and its control on the right). It still stands on the same height scale, so
-   a form row reads as a different *kind* of row rather than as a row that got
-   away: `max(--control-h, --target-min)` is the same floor the settings rows
-   take, which on a phone is the 44px finger target. */
-.graph-group-add-row {
-  display: flex;
-  gap: var(--space-2);
-  min-height: max(var(--control-h), var(--target-min));
-  align-items: stretch;
-}
-.graph-group-add-row > .search-field {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-.graph-groups {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-.graph-group-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-h-lg);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-}
-.graph-group-row:hover,
-.graph-group-row:is(:focus-visible, :has(:focus-visible)) {
-  background: var(--surface-2);
-}
-.graph-group-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.legend-group {
-  font-weight: 500;
-}
-/* **On the key's line, at the map's foot** (2026-12-22): in the column under the bar it was laid over notes, so the map
-   was fitted again as it came and the second Shift-click missed its note. The key's box is already kept clear, so
-   nothing moves: the key gives way to the bar while notes are selected. A thumb reaches it, and it is the next Tab stop. */
-.dock.graph-selection-dock {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  z-index: var(--layer-stuck);
-  gap: var(--space-1);
-  width: max-content;
-  max-width: calc(100% - var(--space-3) * 3 - 4 * max(var(--control-h-lg), var(--target-min)) - var(--space-1) * 5 - 2px);
-  margin: 0;
-}
-.graph-selecting .graph-legend-row {
-  visibility: hidden;
-}
-/* **One row at every width** (wrap/zoom sweep, 2026-11-11): its six worded
-   actions are 792px, so in a column under that (768 wide) Mind map and the
-   close dropped to a second row and the bar was 114px tall. Below 1100 the
-   words go, the dock's own recipe (`.dock-word`, the Notes dock): each stays
-   the button's name in the tree, the title stays its tooltip, and the button
-   is a square like the close beside it (about 340px for the bar). */
-@media (max-width: 1099.98px) {
-  .graph-selection-dock .dock-word,
-  .dock[data-dock-name="graph"] .dock-find .dock-word {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .graph-selection-dock .ph-lead:has(~ .dock-word),
-  .dock[data-dock-name="graph"] .dock-find .ph-lead:has(~ .dock-word) {
-    translate: none;
-    margin: 0;
-  }
-  .graph-selection-dock > button:has(> .ph-lead + .dock-word),
-  .dock[data-dock-name="graph"] .dock-find > button:has(> .ph-lead + .dock-word) {
-    width: var(--control-h);
-    padding-inline: 0;
-    justify-content: center;
-  }
-}
-/* On a phone the bar is one row: what is done to a selection now and then is in its menu, with its
-   words (`wireSelectionMore`). */
-@media (max-width: 599.98px) {
-  #graph-selection-pin,
-  #graph-selection-unpin,
-  #graph-selection-link-one,
-  #graph-selection-unlink {
-    display: none;
-  }
-}
-/* The map's own dock, the same way: Clear highlight and Exit focus (144px
-   with their words) made the find zone's floor 288px at 768, so the actions
-   dropped to a second row whenever a highlight was on (52px of chrome over
-   the map). Square, and with the zone asking for the search's own floor (the
-   basis a find zone that is only a search already has, 10-responsive.css),
-   it fits beside the identity and the actions. Not on a phone, where the
-   find zone takes a row of its own by design. */
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .dock[data-dock-name="graph"] > .dock-find {
-    flex-basis: 8rem;
-  }
-}
-
 /* --- glass reaches the floating chrome that sat outside it ------------------
    Owner, with four screenshots: "some elements dont use the glass styles if
    they are active". Measured with glass on in Classic dark: the graph's
@@ -4798,7 +4609,6 @@ button.ghost.danger:is(:focus-visible, :has(:focus-visible)) {
    card, not a well: the same frosted shell, lighter. Both are keyed on glass
    being on, so `[data-glass="off"]` and Performance mode (which sets it)
    keep the opaque grounds with no rule of their own. */
-:root:not([data-glass="off"]) .graph-overlay .dock[data-dock-name="graph"],
 :root:not([data-glass="off"]) .graph-overlay .graph-options,
 :root:not([data-glass="off"]) .graph-overlay .graph-trace,
 :root:not([data-glass="off"]) .graph-overlay .graph-topic {

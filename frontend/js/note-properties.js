@@ -1,7 +1,7 @@
 // note-properties.js: a note's properties and the note types (GRAPH_PLAN
 // KG4, INBOX 528).
 //
-// Lazy, in the suggestions inbox's bundle (app.js, `LAZY_MODULES.inbox`):
+// Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openNotePropertiesSheet(entry)` from a note's ⋯ (Properties),
 // `openNoteTypesSheet()` from the command palette. The properties are the
 // `---` block at the top of the note's own text; this sheet is a table over
