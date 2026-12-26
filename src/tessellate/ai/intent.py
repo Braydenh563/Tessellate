@@ -230,8 +230,12 @@ def classify(message: str) -> str:
 
 def _is_act(message: str) -> bool:
 
-    from tessellate.ai import act_registry
+    from tessellate.ai import act_registry, two_acts
 
+    #: "... and pin it" after a first act: the sentence is read by its first act, the second is named back.
+    two = two_acts.split(message)
+    if two and two_acts.points_back(two[1]):
+        message = two[0]
     # `commands` registers the typed reader when it loads, and the chat route
     # loads it (through the agent) before any question is classified. Naming it
     # here would make intent, agent and commands one import cycle.
