@@ -262,6 +262,12 @@ for _name, _messages in EXPECTED_RULE4.items():
 #: fault. Anything that passes `true` and is not a failed request's own
 #: `.message` has to appear here.
 FAULTS = {
+    'theme-boot.js': {
+        '"That palette could not load."': 'the palettes file failed to load: missing from the install or a broken fetch',
+    },
+    'settings-controls-appearance.js': {
+        '"Your own palette could not load."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+    },
     'meetings-recordings-more.js': {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },

@@ -532,7 +532,7 @@
   wire("own-row").addEventListener("click", async (e) => {
     const button = e.target.closest("#harmony-apply, #own-picture");
     if (!button || $("own-row").dataset.wired) return;
-    if (!(await ensureModule("ownPalette"))) return toast("Your own palette could not load. Try again.", true);
+    if (!(await ensureModule("ownPalette"))) return toast("Your own palette could not load.", true, { action: ["Try again", () => button.click()] });
     LOOK.own.wire();
     button.click();
   });
