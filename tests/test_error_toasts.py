@@ -276,9 +276,6 @@ FAULTS = {
     'mermaid-figure-menu.js': {
         '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
-    'chat-attach.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
-    },
     'whiteboard-map-more.js': {
         '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },

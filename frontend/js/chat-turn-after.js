@@ -458,6 +458,10 @@
     },
     // The turn as the open conversation keeps it, and as the next question's history sends it.
     record: ({ turnSources, ...t }) => ({ question: t.question, answer: t.answerRaw || (t.askedQuestion ? `Asked: ${t.askedQuestion}` : ""), objects: chatTurnObjects(turnSources), ...(t.turnFrame ? { frame: t.turnFrame } : {}), ...(t.held ? { held: t.held } : {}) }),
+    //: A private chat is never stored: what Copy and Save need stays on the turn (chat-copy.js).
+    keepInMemory(t, turnRecord, payload) {
+      Object.assign(turnRecord, { kept: { ...payload, at: new Date().toISOString() }, cards: t.userBubble?.sent?.attachmentCards });
+    },
     //: Not on the server, so no saved turn is this one's: counted as one, a delete or an edit would land on another.
     saveFailed(t, turnRecord) {
       if (!t.opts.replaceLast && !t.checkpointed) {
@@ -498,6 +502,7 @@
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
         if (convRef.private) {
+          Kit.chatSendTurn.stage.keepInMemory(t, turnRecord, payload);
         } else if (convRef.id === null) {
           const created = await apiJson("/conversations", {
             method: "POST",

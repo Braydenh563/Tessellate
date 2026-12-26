@@ -3,6 +3,7 @@
 claude/w-syncprocess-1223 5750
 hub13-w-past 6450
 claude/w-contacts-1226 6800
+claude/hub-b-1226 8400
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400

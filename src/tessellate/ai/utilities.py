@@ -102,7 +102,7 @@ _SHARES = {"half": (1, 2), "a third": (1, 3), "a quarter": (1, 4), "two thirds":
 #: "how many days between 1 March and 2 April" (INBOX 1550): two days the
 #: device can count between, so never the web or the notes.
 _BETWEEN = lazy_compile(r"^(?:how many\s+)?(days|weeks)\s+(?:are there\s+)?(?:between|from)\s+(\S.*?)\s+(?:and|to|until|till)\s+(\S.*)$", re.I)
-_WEEKDAY_OF = lazy_compile(r"^what day(?: of the week)? (?:is|was|will be|falls on) (\S.*)$", re.I)
+_WEEKDAY_OF = lazy_compile(r"^what day(?: of the week)? (?P<verb>is|was|will be|falls on) (?P<what>\S.*)$", re.I)
 _DIE = lazy_compile(r"^(?:roll|throw)\s+(?:a\s+|one\s+|the\s+)?(?:die|dice|d6)$|^roll\s+(?:an?\s+)?(\d{1,2})?d(\d{1,3})$", re.I)
 _COIN = lazy_compile(r"^(?:flip|toss)\s+a\s+coin$|^heads or tails$", re.I)
 _PICK = lazy_compile(r"^(?:(?:pick|choose|give me)\s+a\s+(?:random\s+)?|(?:a\s+)?random\s+)number\s+(?:between|from)\s+(-?\d{1,6})\s+(?:and|to)\s+(-?\d{1,6})$", re.I)
@@ -264,13 +264,15 @@ def _offset_day(offset: tuple, today: date) -> list[tuple] | None:
 
 def _weekday_of(match: re.Match, today: date) -> list[tuple] | None:
     """"What day of the week is 3 March" as its weekday."""
-    found = when_words.span(match.group(1), today, "future")
+    #: "What day was 25 December", asked on the 26th, is yesterday's, not next year's (L-chat-3666).
+    gone = match.group("verb").lower() == "was"
+    found = when_words.span(match.group("what"), today, "past" if gone else "future")
     if found is None or found[2] != "day":
         return None
     verb = "was" if found[0] < today else "is"
-    which = "" if re.search(r"\d{4}", match.group(1)) else ", the next one from today"
+    which = f", the {'last one up to' if gone else 'next one from'} today" if _comes_round(match.group("what"), today) else ""
     return [("computed", f"{localised_days(f'{found[0].day} {MONTHS[found[0].month - 1]} {found[0].year}')} {verb} a {WEEKDAYS[found[0].weekday()]}."),
-            ("computed", f"\nRead as {match.group(1)}{which}.")]
+            ("computed", f"\nRead as {match.group('what')}{which}.")]
 
 
 def _span_words(start: date, end: date) -> str:
@@ -310,13 +312,27 @@ def _dates(text: str, now: datetime) -> list[tuple] | None:
     return _age_of(phrase, today) if phrase else None
 
 
+def _comes_round(phrase: str, today: date) -> bool:
+    """True for a day that has a next one, "1 March" or "Friday": not one with its year said, nor "today" or "in 3 weeks"."""
+    now, tomorrow, later = (when_words.span(phrase, today + timedelta(days=n), None) for n in (0, 1, 2000))
+    return bool(now and tomorrow and later) and later[0] != now[0] and (tomorrow[0] - now[0]).days != 1
+
+
 def _between(text: str, today: date) -> tuple[str, tuple[date, date]] | None:
     """The unit and the two days of "days between A and B", or None."""
     found = _BETWEEN.match(text)
     if not found:
         return None
     a, b = (when_words.span(found.group(i), today, None) for i in (2, 3))
-    return (found.group(1).lower(), (a[0], b[0])) if a and b and a[2] == b[2] == "day" else None
+    if not a or not b or a[2] != "day" or b[2] != "day":
+        return None
+    #: Each end read alone took its own nearest: in August "1 jan and 1 mar" was next January to last March, 306 days
+    #: (L-chat-3666). The second is the first one after the first; a first that comes round is the last before a fixed second.
+    if _comes_round(found.group(3), today):
+        b = when_words.span(found.group(3), a[0], "future") or b
+    elif _comes_round(found.group(2), today):
+        a = when_words.span(found.group(2), b[0], "past") or a
+    return found.group(1).lower(), (a[0], b[0])
 
 
 def _between_answer(unit: str, days_: tuple[date, date]) -> list[tuple]:
@@ -569,7 +585,7 @@ def _date_kind(text: str) -> str | None:
         return "dates" if when_words.span(asked[1], now_day(), asked[0]) else "until_note"
     if _between(text, now_day()):
         return "dates"
-    if recognise_questions.offset_question(text) or (_WEEKDAY_OF.match(text) and when_words.span(_WEEKDAY_OF.match(text).group(1), now_day(), "future")):
+    if recognise_questions.offset_question(text) or (_WEEKDAY_OF.match(text) and when_words.span(_WEEKDAY_OF.match(text).group("what"), now_day(), "future")):
         return "dates"
     aged = recognise_questions.age_question(text)
     if aged and when_words.span(aged, now_day(), "past"):

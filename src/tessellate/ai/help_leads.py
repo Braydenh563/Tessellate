@@ -15,6 +15,7 @@ from __future__ import annotations
 from tessellate.ai.help_topics_pages_meta import PAGE_LEADS
 
 TOPIC_LEADS: dict[str, str] = {
+    "copy-save-chat": "Take a whole chat with you, as Markdown or plain text.",
     "search-wording-rerank": "Two switches that sharpen a search.",
     "skill-backup": "A backup is taken before a skill that writes.",
     "change-password": "Type the current password, then the new one twice.",
