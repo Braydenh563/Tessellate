@@ -2297,7 +2297,9 @@ def check_start_tab() -> str:
                 wait_for(lambda: health(8000), 900, "the launcher's server answering on 8000")
                 served = time.time() - began
                 try:
-                    tab = wait_for(lambda: [w for w in opened() if "Tessellate" in w[2]], 60, "a browser window with the app in it")[0]
+                    # The page's own scripts asked for, not the window's title: a browser's first run leaves that empty.
+                    drawn = lambda: '"GET /js/' in (OUT / f"start-tab-{turn}.log").read_text(errors="replace")  # noqa: E731, B023
+                    tab = wait_for(lambda: drawn() and opened(), 60, "a browser window with the app in it")[0]
                 except AssertionError as error:
                     raise AssertionError(f"{error}; new windows: {[(w[2], class_of(w[0])) for w in windows_of() if w[0] not in before]}") from None
                 said.append(f"{turn} start: server {served:.1f} s, its tab {time.time() - began:.1f} s ({tab[2]!r})")
