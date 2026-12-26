@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Buttons look like buttons: in a card, on a page and in Settings a button's words are plain ink on a soft grey ground that is there before you point at it, in every look; blue words are left for links and for what is chosen.
 - A thing is said once on a page: an empty Library tab's title is its plain name, a blank Goals, Tasks or Questions page no longer repeats the buttons in its head, and the Writing room says once that no model is connected.
 - One part is drawn one way: every row's menu is ⋯, the name of a thing has one size in every list, a menu of choices in a bar is grey wherever it stands, and the no-model line looks the same in Chat, Ask and the Writing room.
 - Rows and cards are quiet until you point at them: a reminder is its tick, its words and its ⋯, a skill card its name, its line and its facts, and Edit, Run and the snoozes come with the pointer or the keyboard and are all in the ⋯. A card no longer says Built-in, Never run or an age every row shares.

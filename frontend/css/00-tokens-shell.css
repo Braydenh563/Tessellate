@@ -379,6 +379,9 @@ select optgroup {
      mode: the tonal tier of the button ramp (DESIGN.md) carries a button on
      its fill alone, and the fill went up a step (0.11→0.12 light,
      0.14→0.16 dark) to pay for the edge it no longer draws. */
+  /* A worded button's ground at rest in a card or a page's body: seen on every ground, under the hover's tint
+     (DESIGN.md, One main action per view). A share of the look's ink, so every look and both modes have theirs. */
+  --btn-fill: color-mix(in srgb, var(--ink) 8%, transparent);
   --ghost-btn-bg: color-mix(in srgb, var(--ink) 12%, transparent);
   --ghost-btn-bg-hover: color-mix(in srgb, var(--ink) 18%, transparent);
   /* A hovered row (a settings switch row, a radio option): "you are

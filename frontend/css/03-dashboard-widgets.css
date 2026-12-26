@@ -2373,10 +2373,9 @@ button.chat-trail-link {
 #dash-grid .ai-offline-note > .ghost:not(.icon-only) {
   grid-area: 2 / 2 / 3 / 3;
   justify-self: start;
-  margin-inline-start: calc(-1 * (var(--space-5) + 1px));
+  margin-inline-start: 0;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--accent-text);
 }
 
 #dash-grid .ai-offline-note > .icon-only {
@@ -2405,12 +2404,9 @@ button.chat-trail-link {
   .ai-offline-note > .ghost:not(.icon-only) {
     grid-area: 2 / 2 / 3 / 3;
     justify-self: start;
-    /* The label lines up with the words above it: pull the button left by its
-       own padding, so the tint on press still has room around the text. */
-    margin-inline-start: calc(-1 * (var(--space-5) + 1px));
+    margin-inline-start: 0;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--accent-text);
   }
 
   /* Folded to its button once an answer is on screen (L-general-3102). */

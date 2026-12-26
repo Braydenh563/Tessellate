@@ -188,6 +188,10 @@ html.obj-dragging #status-tray:not(.obj-target) {
 [data-sheet="obj-tray"] .obj-tray > button {
   align-self: flex-end;
 }
+/* The row is the target, so its ground is the pointer's. */
+button.ghost.quiet.obj-tray-use:not(:hover, :focus-visible) {
+  background: none;
+}
 /* The row fills the scrolling list, which cut its ring to one edge. */
 .obj-tray-use:focus-visible {
   outline-offset: -2px;

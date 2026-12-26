@@ -86,12 +86,12 @@
 .reminders-head > h2 {
   margin: 0;
 }
-/* The way to the Clock: two lines whose words end on the form's edge, the hover ground hanging outside them. */
+/* The way to the Clock: two lines on the button's own ground, which ends on the form's edge. */
 #reminder-clock {
   display: grid;
   gap: 0;
   height: auto;
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0;
+  margin: calc(-1 * var(--space-1)) 0 0;
   padding: var(--space-1) var(--space-2);
   color: var(--ink);
   font-weight: 400;
@@ -275,9 +275,9 @@
   color: var(--ink);
   text-align: start;
 }
-.reminder-day-add.ghost.small {
-  margin-inline-start: calc(-1 * var(--space-2));
-  padding-inline: var(--space-2);
+/* A row of a list, not a button beside one: its fill is the pointer's. */
+.reminder-day-row.ghost.small:where(:not(:hover, :focus-visible)) {
+  background: none;
 }
 .reminder-day-row > .reminder-day-time {
   color: var(--muted);

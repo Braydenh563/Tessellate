@@ -718,6 +718,10 @@ mark.text-highlight-grey { background: rgba(148, 163, 184, 0.25); }
   min-height: var(--target-min);
   padding: 0 var(--space-1);
 }
+/* The key cap has its own face, so the button draws no second one round it. */
+.shortcut-list button.shortcut-key:not(:hover, :focus-visible) {
+  background: none;
+}
 /* The keys are one item, not one item per key. Every `<kbd>` in a row used
    to be its own flex child, so a chord row's keys and the separators between
    them each took the row's 0.5rem gap and pushed the description into

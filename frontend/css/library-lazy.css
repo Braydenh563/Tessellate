@@ -10910,7 +10910,6 @@ button.ghost.doc-template-choice.wb-template-choice {
   padding: var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: none;
   box-shadow: none;
 }
 

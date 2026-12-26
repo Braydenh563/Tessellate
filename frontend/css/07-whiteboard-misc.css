@@ -11477,6 +11477,10 @@ h3.wb-sidebar-title {
   border-color: transparent;
   box-shadow: none;
 }
+/* An icon needs no ground beside its card; a word does (DESIGN.md, One main action per view). */
+.entry-actions > button.ghost:not(.icon-only, .icon-button) {
+  background: var(--btn-fill);
+}
 
 li:hover > .entry-meta .entry-actions > button.ghost,
 li:focus-within > .entry-meta .entry-actions > button.ghost,

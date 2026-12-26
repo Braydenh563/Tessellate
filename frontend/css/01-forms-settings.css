@@ -589,10 +589,10 @@ button.ghost:is(:focus-visible, :has(:focus-visible)) {
   background: var(--ghost-btn-bg);
   border-color: var(--ghost-btn-border-hover);
 }
-/* A labelled quiet button's leading icon takes the accent: the third cue,
-   with the tint and the weight, that tells a button from a field. */
+/* A labelled quiet button's leading icon waits in the muted ink: the accent says "this one" (DESIGN.md, Colour), and
+   the fill is what says "press me". */
 button.ghost:not(.icon-only, .icon-button) > .ph-lead {
-  color: var(--accent-text);
+  color: var(--muted);
 }
 /* Unless the button is on: then its fill is the accent (or an accent tint)
    and an accent icon on it all but vanished (INBOX 464, the whiteboard's
@@ -639,21 +639,22 @@ button.ghost:active:not(:disabled) {
    iffy about the design use of these buttons styles in some places", on a
    dashboard card's "Find links to add", the code editor's toolbar and its
    assistant's tool grid). The tonal face and edge are for a button that
-   stands on its own, in a dialog or a Settings group; in a card, a panel or
-   a toolbar inside one, a secondary action is the quiet tier the dock
-   already uses: no face, no edge, the leading icon's accent as the cue and
-   the tint under the pointer or the keyboard. One rule for the family, so
+   stands on its own, in a dialog; in a card or a panel a secondary action is
+   the quiet tier: no edge, ink words on a soft grey fill that shows at rest,
+   a step darker under the pointer or the keyboard. A bar frames its own
+   (`.dock`), so there the fill goes. One rule for the family, so
    every card changes at once; `:where()` keeps it at the tonal rule's own
    weight, so a chosen or pressed state written anywhere still wins, and
    `[data-contrast="on"]` still draws the edge. The tier is also given by
    name (`.quiet`: a second action beside a section's one filled button, INBOX
-   804; a row's repeated action). **Its words are the accent** (INBOX 1580, "hard
-   to tell that it's a button"), the hover and focus ground already there. */
+   804; a row's repeated action). **The fill is what says it is a button** (INBOX
+   1580, "hard to tell that it's a button"): words alone never do, so a place
+   that takes the fill away gives the words the accent. */
 :where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *)),
 button.ghost.quiet {
   border-color: transparent;
-  background: none;
-  color: var(--accent-text);
+  background: var(--btn-fill);
+  color: var(--ink);
   font-weight: 500;
 }
 :where(.card) button.ghost:where(:not(:is(dialog, .modal-card, .modal) *)):hover,
@@ -667,12 +668,25 @@ button.ghost.quiet:is(:focus-visible, :has(:focus-visible)) {
    the error colour only when it is aimed at (DESIGN.md, Row actions). */
 button.ghost.quiet.danger {
   color: var(--muted);
-  background: none;
 }
 button.ghost.quiet.danger:hover,
 button.ghost.quiet.danger:is(:focus-visible, :has(:focus-visible)) {
   color: var(--error);
   background: var(--error-soft);
+}
+/* **A way to another place is a link** (All in Library under the chats, "One reminder is due today"): the accent's
+   words on no ground, as every link is (DESIGN.md, Colour). */
+button.ghost.place-link {
+  border-color: transparent;
+  background: none;
+  color: var(--accent-text);
+}
+button.ghost.place-link > .ph-lead {
+  color: inherit;
+}
+button.ghost.place-link:hover,
+button.ghost.place-link:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
 }
 /* **A disclosure is a row, not a boxed button** (INBOX 803: "> 36 claims"
    drawn as a bordered button). The full width, the words from the leading
@@ -4277,14 +4291,6 @@ html.modal-open body {
    stretched it across the card with its words centred. */
 .dash-body>button {
   align-self: flex-start;
-}
-/* A quiet button's icon starts on the words' edge, not a padding in from it:
-   the face it shows under the pointer takes the card's own margin. */
-.dash-body > button.ghost,
-.dash-body > :is(.empty-state, .stats-more, .dash-loose-actions) > button.ghost,
-.dash-widget[data-widget="digest"] .dash-body > div > button.ghost {
-  padding-inline: var(--space-3);
-  margin-inline-start: calc(-1 * var(--space-3));
 }
 /* Keep one very tall widget (e.g. the weekly digest) from ballooning the row
    and leaving big gaps under its neighbours, cap the body and scroll inside.
