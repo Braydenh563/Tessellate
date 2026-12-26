@@ -30,13 +30,14 @@
     return date.toLocaleDateString(undefined, { day: "numeric", month: "short", ...year });
   }
 
-  async function preview(note, door) {
+  async function preview(note, door, byKey) {
     const entry = await fullEntry(note.id).catch((error) => void toast(error.message, true));
     if (!entry || !door.isConnected) return;
     const start = entry.content.indexOf(note.snippet.replace(/…$/, ""));
     const said = { noteId: note.id, number: "", entry, title: note.title, terms: note.words, what: "note", cited: false, open: () => flashEntry(note.id) };
     openCitationPeek(door, start < 0 ? said : { ...said, start, end: start + note.snippet.length }, { pinned: true });
     citationPeekState.panel?.setAttribute("aria-label", `Preview of ${note.title}`);
+    if (byKey) citationPeekState.panel?.querySelector(".citation-peek-preview")?.focus({ preventScroll: true }); // as from a citation's mark
   }
 
   function link(note, item) {
@@ -57,9 +58,14 @@
     //: The sentence the two share, or what they share when that sentence is the title already.
     const said = note.title.startsWith(note.snippet.replace(/…$/, "")) ? note.reason : note.snippet;
     const cue = [day(note.written), said].filter(Boolean).join(" · ");
-    const door = connectionRowEl("note", note.title, note.reason, cue, () => preview(note, door));
+    const door = connectionRowEl("note", note.title, note.reason, cue, (event) => preview(note, door, event.detail === 0));
     item.append(door);
-    if (note.link) item.append(smallButton("ph:link Link", `Link “${note.title}” at the end of this note`, () => link(note, item)));
+    const join = smallButton("ph:link Link", `Link “${note.title}” at the end of this note`, () => link(note, item));
+    if (!note.link) {
+      join.disabled = true;
+      join.title = "Another note opens with the same words, so a link by name would go to that one";
+    }
+    item.append(join);
     return item;
   }
 
@@ -80,10 +86,7 @@
     asked = text;
     const mine = ++seq;
     if (text.length < FEWEST_CHARS) return draw([]);
-    const [notes] = await Promise.all([
-      apiJson("/entries/close", { method: "POST", silent: true, body: JSON.stringify({ content: text.slice(0, 200000) }) }).catch(() => []),
-      ensureModule("connections"),
-    ]);
+    const notes = await noteOffersAttach.ask("/entries/close", { content: text.slice(0, 200000) }, { silent: true }).catch(() => []);
     if (mine === seq) draw(notes);
   }
 

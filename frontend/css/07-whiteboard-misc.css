@@ -16104,7 +16104,7 @@ header#top-bar[data-scrolled="1"],
     align-items: center;
   }
   /* Every row but the last spans both columns, whatever wraps the text box (the line gutter) or sits above it (its x). */
-  .note-composer:has(> .note-toolbar.is-collapsed) > * {
+  .note-composer > :not(.note-toolbar):not(.note-composer-foot) {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {

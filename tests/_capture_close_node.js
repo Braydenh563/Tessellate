@@ -34,8 +34,7 @@ vm.runInNewContext(fs.readFileSync(process.argv[2], "utf8"), {
   setTimeout: (fn) => timers.push(fn) - 1,
   clearTimeout: (at) => (timers[at] = null),
   setLabel: () => {},
-  ensureModule: () => Promise.resolve(),
-  apiJson: (path, sent) => new Promise((answer) => reads.push({ path, ...JSON.parse(sent.body), answer })),
+  noteOffersAttach: { ask: (path, words) => new Promise((answer) => reads.push({ path, ...words, answer })) },
   connectionRowEl: (_icon, name, title, sub, press) => Object.assign(control(press), { name, title, sub }),
   smallButton: (_label, title, press) => Object.assign(control(press), { title }),
   noteSurfaceIfAny: () => null,
@@ -64,7 +63,7 @@ const note = (id, extra = {}) => ({
   reads[0].answer([note(1), note(2, { snippet: "Title 2", link: null })]);
   await settle();
   out.shown = shown();
-  out.links = rows.children.map((r) => r.children.length - 1);
+  out.links = rows.children.map((r) => [!!r.children[1].disabled, r.children[1].title]);
   rows.children[0].children[1].press();
   out.linked = box.value;
   out.left = shown();

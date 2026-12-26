@@ -44,7 +44,10 @@ def test_a_row_says_the_shared_sentence_or_why_when_the_title_is_that_sentence(r
 def test_link_writes_the_name_at_the_end_and_its_row_goes(run):
     assert run["linked"] == "The ferryman leaves the coin on the thwart [[Title 1]]"
     assert run["left"] == ["why 2"]
-    assert run["links"] == [1, 0], "a note with no name to link by has no Link"
+    #: A row with no Link and no word why read as a fault (a first use, 2026-12-26): it is there, off, with its reason.
+    (first_off, first_title), (second_off, second_title) = run["links"]
+    assert not first_off and "Title 1" in first_title
+    assert second_off and "same words" in second_title
 
 
 def test_a_saved_form_shows_nothing_from_the_note_before(run):
@@ -63,4 +66,23 @@ def test_the_note_box_spans_the_form_whatever_wraps_it():
     """2026-12-26: a rule that named three children by id lost the text box once a line gutter wrapped it, and the box
     shared its row with the tools (574 px of 1,052 at 1366)."""
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert re.search(r"\.note-composer:has\(> \.note-toolbar\.is-collapsed\) > \* \{\s*grid-column: 1 / -1;", css)
+    assert re.search(r"\.note-composer > :not\(\.note-toolbar\):not\(\.note-composer-foot\) \{\s*grid-column: 1 / -1;", css)
+
+
+def test_linking_a_similar_note_can_be_undone_and_a_failure_leaves_the_button():
+    done = subprocess.run(
+        ["node", str(ROOT / "tests" / "_similar_link_node.js"), str(JS / "connections.js")], capture_output=True, text=True, check=True, timeout=30
+    )
+    out = json.loads(done.stdout)
+    assert out["sent"] == [["/entries/1/links", {"target_id": 2}]]
+    assert out["undo"] == [[1, 2, 9]]
+    assert out["said"] == [["Linked", False], ["Not linked", True]]
+    assert out["pressableAfterFailure"]
+
+
+def test_the_list_loads_what_its_preview_needs():
+    """2026-12-26: the list read the preview's state from a file only other screens loaded, so on a page where none had, it never showed."""
+    lazy = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert re.search(r'wikiPeek: \[[^\]]*"/js/citation-peek\.js"', lazy)
+    assert 'LAZY_MODULES.captureClose = [...LAZY_MODULES.connections, ...LAZY_MODULES.wikiPeek, "/js/capture-close.js"]' in lazy
+    assert 'ensureModule("captureClose")' in (JS / "settings-wiring.js").read_text(encoding="utf-8")

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.core import vault
 from tessellate.entry import link_wording
+from tessellate.search import kindred
 
 NOTES = {
     "third": "# Sourdough, third attempt\n75% hydration, 500 g strong white, 100 g starter. Better ear, still tight crumb.",
@@ -72,7 +74,8 @@ def test_a_note_being_edited_is_not_offered_to_itself(client, book):
 
 def test_writing_with_nothing_to_go_by_offers_nothing(client, book):
     for content in ("", "   ", "Hello", "the and of", '"" OR * NEAR(', "Lunch with somebody tomorrow"):
-        assert client.post("/entries/close", json={"content": content}).json() == []
+        found = client.post("/entries/close", json={"content": content}).json()
+        assert found == []
 
 
 def test_a_note_in_the_bin_or_the_vault_is_never_offered(client, book):
@@ -80,9 +83,39 @@ def test_a_note_in_the_bin_or_the_vault_is_never_offered(client, book):
     assert related(client, book["second"]) == []
 
 
+def test_a_private_note_is_never_offered_even_with_the_vault_open(client, session, book):
+    vault.close()
+    vault.create(session, "test-passphrase")
+    session.commit()
+    try:
+        moved = client.post(f"/entries/{book['third']}/privacy", json={"private": True})
+        assert moved.status_code == 200
+        assert related(client, book["second"]) == []
+        found = client.post("/entries/close", json={"content": "Sourdough again, 75% hydration this time"}).json()
+        assert [r["id"] for r in found] == [book["second"]]
+    finally:
+        vault.close()
+
+
+def test_notes_in_the_bin_do_not_crowd_out_the_one_that_is_kept(client, book, monkeypatch):
+    monkeypatch.setattr(kindred, "SHARE", 1.0)  # a word is rare enough here however many of these few notes hold it
+    for i in range(30):
+        made = client.post("/entries", json={"content": f"Sourdough hydration, bake {i}"}).json()["id"]
+        client.delete(f"/entries/{made}")
+    found = [r["id"] for r in client.post("/entries/close", json={"content": "Sourdough again, more hydration this time"}).json()]
+    assert book["third"] in found or book["second"] in found
+
+
 def test_a_draft_is_not_offered_to_a_new_note(client, book):
     client.post("/entries", json={"content": "Quixotic zeppelins over Reykjavik", "is_draft": True})
-    assert client.post("/entries/close", json={"content": "More on Quixotic zeppelins today"}).json() == []
+    found = client.post("/entries/close", json={"content": "More on Quixotic zeppelins today"}).json()
+    assert found == []
+
+
+def test_an_everyday_word_done_again_is_still_everyday():
+    """2026-12-26, a first use: "rewrite" and "story" joined interview prep to a short story."""
+    assert kindred._everyday("rewrite")
+    assert not kindred._everyday("sourdough")
 
 
 def test_a_word_is_shown_as_it_was_written():

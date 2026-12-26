@@ -89,8 +89,8 @@ class _Side:
 
 
 def _everyday(word: str) -> bool:
-    """A plain English word in any of its endings: "moved", "cheaper", "stopping"."""
-    if word in WORDS:
+    """A plain English word in any of its endings: "moved", "cheaper", "stopping", or done again: "rewrite"."""
+    if word in WORDS or (word.startswith("re") and word[2:] in WORDS):
         return True
     for end in ("ing", "ed", "er", "est", "ly", "es", "s", "d"):
         base = word.removesuffix(end)
@@ -132,7 +132,8 @@ def _holding(session: Session, word: str, drafts: bool) -> list[int]:
     rows = session.execute(
         text(
             "SELECT ref_id FROM search_index i JOIN search_docs d ON d.rowid = i.rowid "
-            f"WHERE i.search_index MATCH :word AND d.kind = 'note' AND (d.flags LIKE '%draft%') = :drafts {space}"
+            f"WHERE i.search_index MATCH :word AND d.kind = 'note' AND (d.flags LIKE '%draft%') = :drafts "
+            f"AND instr(' ' || d.flags || ' ', ' deleted ') = 0 {space}"
         ),
         params,
     )
@@ -151,6 +152,23 @@ def _joins(words: list[str], a: _Side, b: _Side) -> bool:
         elif w in a.heading & b.heading or (w in a.names | a.heading and w in b.capitals) or (w in b.names | b.heading and w in a.capitals):
             return True
     return len(words) > 2 or (len(words) == 2 and not all(_everyday(w) for w in words))
+
+
+def _ranked(session: Session, content: str, mine: _Side, weights: dict[str, float], shared: dict[int, list[str]]) -> list[tuple[float, int, str, datetime]]:
+    """(score, id, text, written) of the notes that share a subject with `content`, in no order. Only the likeliest are read."""
+    first = sorted(shared, key=lambda i: (-sum(weights[w] for w in shared[i]), -i))[:READ]
+    if not first:
+        return []
+    facets = visible_notes.facets(session, first)
+    ranked = []
+    for found, (body, written) in visible_notes.written(session, first).items():
+        other = _Side.of(body, json_list(facets[found][0]))
+        words = shared[found]
+        if body.strip() == content.strip() or not _joins(words, mine, other):
+            continue
+        about = (mine.heading & other.heading) | (mine.tags & other.tags)
+        ranked.append((sum(weights[w] * (HEADED if w in about else 1) for w in words), found, body, written))
+    return ranked
 
 
 def close_to(
@@ -178,23 +196,16 @@ def close_to(
     except Exception:  # noqa: BLE001  # an offer under the writing never fails the writing
         logger.debug("close_to: the index could not be read", exc_info=True)
         return []
-    left_out = {note_id, *besides}
-    first = sorted((i for i in shared if i not in left_out), key=lambda i: (-sum(weights[w] for w in shared[i]), -i))[:READ]
-    texts = visible_notes.written(session, first) if first else {}
-    facets = visible_notes.facets(session, first) if first else {}
-    ranked = []
-    for found, (body, written) in texts.items():
-        if body.strip() == content.strip():
-            continue
-        other = _Side.of(body, json_list(facets[found][0]))
-        words = shared[found]
-        if not _joins(words, mine, other):
-            continue
-        about = (mine.heading & other.heading) | (mine.tags & other.tags)
-        ranked.append((sum(weights[w] * (HEADED if w in about else 1) for w in words), found, body, written))
+    for out in {note_id, *besides} & shared.keys():
+        del shared[out]
+    ranked = _ranked(session, content, mine, weights, shared)
     ranked.sort(key=lambda row: (-row[0], -row[1]))
+    return _best(ranked, display_title(content).casefold(), shared, limit)
+
+
+def _best(ranked: list[tuple[float, int, str, datetime]], mine_title: str, shared: dict[int, list[str]], limit: int) -> list[Kin]:
+    """The closest `limit` of the ranked notes, one of several that say the same."""
     out: list[Kin] = []
-    mine_title = display_title(content).casefold()
     kept: list[set[str]] = []
     for score, found, body, written in ranked:
         title = display_title(body)
