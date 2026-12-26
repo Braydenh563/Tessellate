@@ -61,7 +61,7 @@ _KIN = (
 #: "Mom" is read as family or as a name, never both: with two ways to read each, thirty in a row were a billion (L-general-3834).
 _PLAIN = r"(?!(?:Mum|Mom|Dad)\b(?![-'’ ][A-Z]))"
 _ONE = rf"(?:{_NAME}['’]s (?:{_KIN})\b|(?:[Tt]he|[Mm]y|[Oo]ur) (?:{_ROLES})|[Mm]um|[Mm]om|[Dd]ad|{_PLAIN}{_NAME})"
-#: One person, or several said together: "Gene, Rowan and Sam", "mum & dad". `names_in` takes them apart.
+#: One person, or several said together: "Nell, Rowan and Sam", "mum & dad". `names_in` takes them apart.
 _WHO = rf"{_ONE}(?:(?:,\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+){_ONE}){{0,30}}"
 _ANYBODY = re.compile(_WHO)
 _BETWEEN = re.compile(r",\s*(?:and\s+|&\s*)?|\s+(?:and|&)\s+")
@@ -352,7 +352,7 @@ def _stem(word: str) -> str:
 
 
 def names_in(who: str) -> list[str]:
-    """The people said together in `who`: "Gene, Rowan and Sam"."""
+    """The people said together in `who`: "Nell, Rowan and Sam"."""
     return [one for one in _BETWEEN.split(who) if one]
 
 
@@ -531,7 +531,7 @@ class _Reader:
         who = self._whom(sentence, m, how, verb, rest)
         if _nothing_owed(side, verb, rest, who):
             return None
-        #: The commas of "Gene, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
+        #: The commas of "Nell, Rowan and Sam" are no end of a clause: the list is said with "and" from here.
         if "," in who:
             said, who = who, " and ".join(names_in(who))
             rest = rest.replace(said, who)
@@ -741,7 +741,7 @@ def _to_nobody(verb: str, rest: str, who: str) -> str:
     #: "send her two case studies" is to her; "look over her CV" is about hers.
     if named and named.group("who") in ("her", "them", "him") and verb and verb.split()[0] not in _TO_SOMEONE:
         named = None
-    #: "send Gene, Friday's notes" reads `who` as Gene alone, so only Gene comes off the front.
+    #: "send Nell, Friday's notes" reads `who` as Nell alone, so only Nell comes off the front.
     end = 0
     if named:
         said = named.group("who")

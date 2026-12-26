@@ -1712,7 +1712,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Tabs, Settings panes and Library subtabs open with less work: a hidden page's sizes are no longer thrown away and written again on every visit, which restyled the whole page two or three times a press.
 - Notes: a card that needs a category offers up to two "File in" buttons and a new one (Gifts, Shopping), each one press.
 - Filing with no model: a present or a thing to buy files into Gifts or Shopping where you keep one, and offers that category where you do not.
-- Promises: one to several people ("Gene and Jayden", "mum & dad", "Jayden's teacher") is one row naming all of them, counted for each; "bought Gene's present" leaves Jayden's.
+- Promises: one to several people ("Nell and Rowan", "mum & dad", "Rowan's teacher") is one row naming all of them, counted for each; "bought Nell's present" leaves Rowan's.
 - Promises: "christmas present", "Easter eggs" and "Friday shirt" keep the word, and the day read from it says "Likely by".
 - People and contacts: Also called holds the other names somebody goes by (Gen for Genevieve), added and removed by hand with Undo; notes already written are matched too, and a private contact's stay sealed.
 - Search, Ask, Tasks, dates, link offers, the graph and the timeline know a person by any of their names.

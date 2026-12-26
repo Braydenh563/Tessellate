@@ -126,7 +126,7 @@ def _source(note: dict, content: str) -> str:
 
 
 def _finished(note: dict, sentence: str) -> bool:
-    """Whether a sentence is a job since ticked off (`note["finished"]`): "you still need to buy Gene a present" was
+    """Whether a sentence is a job since ticked off (`note["finished"]`): "you still need to buy Nell a present" was
     said the day after it was ticked (owner, 2026-12-26)."""
     return any(quote in sentence or sentence in quote for quote in note.get("finished") or ())
 

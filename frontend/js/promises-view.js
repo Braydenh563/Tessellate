@@ -170,7 +170,7 @@
       : listCheck(closed, `Done: ${item.what}, ${item.person.name}`, (box) => say(item, box.checked ? "done" : "open"));
     const body = part("div", "promise-body");
     const head = part("p", "promise-head");
-    //: Each person has a press of their own: "Gene and Rowan" shows either one's side.
+    //: Each person has a press of their own: "Nell and Rowan" shows either one's side.
     item.people.forEach((person, i) => {
       if (i) head.append(part("span", "muted", i === item.people.length - 1 ? " and " : ", "));
       head.append(who(person));
