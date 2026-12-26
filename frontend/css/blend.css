@@ -372,8 +372,8 @@
   max-width: 50rem;
   margin: 1.25rem 0 0.5rem;
   align-self: flex-start;
-  font: 400 1.75rem / 1.42 var(--own-words);
-  letter-spacing: -0.005em;
+  font: 400 1.625rem / 1.45 var(--ui-font);
+  letter-spacing: -0.012em;
   text-wrap: pretty;
 }
 :root[data-design="blend"] .blend-said {
@@ -691,16 +691,8 @@
   background: none;
   border: 0;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--subject-ink);
   font-weight: 700;
-}
-:root[data-design="blend"] .blend-where::before {
-  content: "";
-  width: 0.3rem;
-  height: 1.1rem;
-  margin-right: 0.55rem;
-  border-radius: 2px;
-  background: var(--subject);
 }
 :root[data-design="blend"] .blend-page > .blend-page-list {
   display: block;
@@ -766,13 +758,12 @@
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) {
   display: block;
   margin: 0 0 1.1rem;
-  padding: 0 0 0 0.85rem;
-  border-left: 3px solid var(--subject, var(--muted));
+  padding: 0;
   color: var(--ink);
   text-decoration: none;
 }
-:root[data-design="blend"] .blend-due {
-  border-left-style: dotted;
+:root[data-design="blend"] .blend-gloss b {
+  color: var(--subject-ink);
 }
 :root[data-design="blend"] :is(.blend-gloss, .blend-due) :is(b, q, span) {
   display: block;
@@ -836,7 +827,7 @@
   gap: 0;
   min-height: 0;
   margin: 0;
-  padding: 0.55rem 0.9rem 0.6rem 1.1rem;
+  padding: 0.55rem 0.9rem 0.6rem;
   background: none;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -865,7 +856,7 @@
   white-space: nowrap;
 }
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-content {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-area: 2 / 1;
   display: block;
   height: 1.4rem;
   max-height: 1.4rem;
@@ -890,13 +881,15 @@
   display: none;
 }
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta {
-  grid-area: 1 / 2;
+  grid-area: 1 / 2 / 3 / 3;
   position: static;
-  display: block;
+  display: flex;
+  flex-flow: column-reverse;
+  justify-content: flex-end;
   contain: none;
   animation: none;
   transform: none;
-  width: 5.5rem;
+  width: 5.75rem;
   margin: 0;
   padding: 0;
   border: 0;
@@ -905,10 +898,8 @@
   display: none;
 }
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) .entry-date {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.9rem;
   display: block;
+  text-align: right;
   line-height: 1.4rem;
   margin: 0;
   min-height: 0;
@@ -917,28 +908,35 @@
   color: var(--muted);
   font-size: var(--text-sm);
 }
-/* The category's own mark becomes the row's edge. */
+/* Whose note it is: the subject's own name in its own colour, under the date. A stripe down the row's side would say it
+   to nobody who does not know the colours by heart. */
 :root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) .chip.category {
-  position: absolute;
-  left: 0;
-  top: 0.6rem;
-  bottom: 0.6rem;
-  margin: 0;
-  width: 4px;
-  min-width: 0;
-  height: auto;
+  display: block;
+  width: 100%;
   min-height: 0;
+  height: 1.4rem;
+  margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 0 2px 2px 0;
-  background: var(--category-dot, var(--muted));
-  font-size: 0;
   overflow: hidden;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--subject-ink);
+  font-size: var(--text-sm);
+  line-height: 1.4rem;
+  text-align: right;
+  text-overflow: ellipsis;
 }
-:root[data-design="blend"] #tab-notes #entry-list .chip.category > * {
+:root[data-design="blend"] #tab-notes #entry-list .chip.category > i {
   display: none;
 }
-
+/* A subject's colour as ink: the same hue, dark or light enough to read. */
+:root[data-design="blend"] :is(.chip.category, .blend-gloss, .blend-due, .blend-where) {
+  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) min(l, 0.48) c h);
+}
+:root[data-design="blend"][data-mode="dark"] :is(.chip.category, .blend-gloss, .blend-due, .blend-where) {
+  --subject-ink: oklch(from var(--category-dot, var(--subject, var(--muted))) max(l, 0.76) c h);
+}
 
 :root[data-design="blend"] .blend-lanes {
   margin: 0;
@@ -1028,7 +1026,7 @@
   }
   :root[data-design="blend"] .blend-open {
     margin-top: 0.25rem;
-    font-size: 1.5rem;
+    font-size: 1.375rem;
   }
   :root[data-design="blend"] #dash-quicklinks .launch-row {
     flex-wrap: nowrap;
@@ -1106,4 +1104,588 @@
 }
 :root[data-design="blend"] .note-page-list > li > .entry-meta .chip.category {
   background: none;
+}
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta {
+  gap: 0;
+}
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta > * {
+  flex: 0 0 1.4rem;
+}
+:root[data-design="blend"] .blend-more {
+  min-height: 2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .blend-page-list .suggested-tag {
+  border: 0;
+}
+
+/* === chat ============================================================================================================ */
+@media (min-width: 800px) {
+  :root[data-design="blend"] #tab-chat > .layout {
+    grid-template-columns: 17rem minmax(0, 1fr) !important;
+    gap: 0;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+  }
+  :root[data-design="blend"] #tab-chat {
+    padding: 0;
+  }
+  :root[data-design="blend"] #chat-sidebar {
+    width: auto;
+    height: 100dvh;
+    padding: 0.75rem 0.5rem;
+    border-right: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #chat-main {
+    height: 100dvh;
+    padding: 0;
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar {
+    padding: 0.75rem 2rem;
+    border: 0;
+  }
+  :root[data-design="blend"] .chat-transcript,
+  :root[data-design="blend"] .chat-dock {
+    width: 100%;
+    max-width: 58rem;
+    margin-inline: 0;
+    padding-inline: 2rem;
+  }
+  :root[data-design="blend"] #chat-messages > .msg.assistant:has(> .blend-sources) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    column-gap: 2.5rem;
+  }
+  :root[data-design="blend"] .msg.assistant > * {
+    grid-column: 1;
+  }
+  :root[data-design="blend"] .msg.assistant > .blend-sources {
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    align-self: start;
+    padding-top: 0.25rem;
+  }
+  /* Said beside the answer, so not said again under it. */
+  :root[data-design="blend"] .msg.assistant:has(> .blend-sources) .answer-foot-chip[data-foot="sources"] {
+    display: none;
+  }
+}
+@media (max-width: 799px) {
+  :root[data-design="blend"] .blend-sources {
+    display: none;
+  }
+}
+/* One name for a chat: the question. The bar keeps the renaming and the menu, quietly. */
+:root[data-design="blend"] #chat-main .chat-title {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] :is(#chat-turns, .conv-count, .msg-user-mark) {
+  display: none;
+}
+:root[data-design="blend"] #chat-new {
+  justify-content: flex-start;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+:root[data-design="blend"] #conversation-list > li {
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+:root[data-design="blend"] #conversation-list > li:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+:root[data-design="blend"] #conversation-list > li:is(.active, .is-active, [aria-current="true"]) {
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+:root[data-design="blend"] #conversation-list .conv-name {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* What you asked is your words, set as the head of what follows; the answer is the app's, in the app's face. */
+:root[data-design="blend"] .msg.user {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 1.5rem 0 0.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  align-self: stretch;
+}
+:root[data-design="blend"] .msg.user:first-child {
+  margin-top: 0.25rem;
+}
+:root[data-design="blend"] .msg.user .msg-body {
+  max-width: 34rem;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 1.375rem / 1.35 var(--own-words);
+}
+:root[data-design="blend"] .msg.user .msg-actions {
+  position: absolute;
+  inset: 0 0 auto auto;
+  margin: 0;
+  opacity: 0;
+}
+:root[data-design="blend"] .msg.user:is(:hover, :focus-within) .msg-actions {
+  opacity: 1;
+}
+@media (hover: none) {
+  :root[data-design="blend"] .msg.user .msg-actions {
+    position: static;
+    opacity: 1;
+  }
+}
+:root[data-design="blend"] .msg.assistant {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .msg.assistant :is(.bubble-answer, .agent-step) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .msg.assistant .bubble-answer {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+:root[data-design="blend"] .msg-role-name {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+:root[data-design="blend"] .answer-model {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .msg-actions .msg-action {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .answer-citation-link {
+  min-width: 1.25rem;
+  padding: 0 0.2rem;
+  background: none;
+  border: 0;
+  border-radius: 3px;
+  color: var(--accent-text, var(--accent));
+  font: 700 0.875rem / 1.25rem var(--ui-font);
+}
+:root[data-design="blend"] .answer-citation-link.is-cited {
+  background: var(--ink);
+  color: var(--on-ink) !important;
+}
+:root[data-design="blend"] .blend-source {
+  width: 100%;
+  min-height: 2rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  white-space: normal;
+  font-weight: 400;
+}
+:root[data-design="blend"] .blend-source b > span {
+  display: inline;
+  color: inherit;
+  font-size: inherit;
+}
+:root[data-design="blend"] .blend-source q {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+:root[data-design="blend"] .blend-source small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+:root[data-design="blend"] .blend-source.is-cited b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* What the answer brings along from a note: your words, so your face, and no box in a box. */
+:root[data-design="blend"] :is(.reply-panel, .reply-item) {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .reply-panel {
+  margin-top: 0.75rem;
+}
+:root[data-design="blend"] .reply-panel-head {
+  display: none;
+}
+:root[data-design="blend"] .reply-item :is(.reply-item-checks, .reply-item-text, blockquote, p) {
+  font: 400 1rem / 1.6 var(--own-words);
+}
+:root[data-design="blend"] .reply-item-checks > li {
+  font-size: 1rem;
+}
+:root[data-design="blend"] :is(.answer-foot-bar, .msg-meta) {
+  border: 0;
+  background: none;
+}
+/* The composer: one field with an edge, its choices as words under it, and no notice standing in it. */
+:root[data-design="blend"] .chat-dock {
+  display: flex;
+  flex-direction: column;
+  padding-block: 0.5rem 1rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .chat-dock.ring-held {
+  outline: 0;
+}
+:root[data-design="blend"] .chat-composer {
+  align-items: center;
+  padding: 0.25rem 0.35rem;
+  background: var(--field, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 50%, transparent);
+  border-radius: var(--radius);
+}
+:root[data-design="blend"] .chat-composer:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+:root[data-design="blend"] #chat-input {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  font-size: 1.0625rem;
+}
+:root[data-design="blend"] #chat-offline {
+  order: 3;
+  min-height: 0;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] #chat-offline > i,
+:root[data-design="blend"] #chat-offline::before {
+  display: none;
+}
+:root[data-design="blend"] #chat-offline .ai-offline-text {
+  flex: 0 1 auto;
+}
+:root[data-design="blend"] #chat-offline :is(.split-button, button) {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #chat-offline .ai-offline-connect {
+  padding: 0 0.25rem;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] .chat-dock-bar {
+  padding: 0.35rem 0 0;
+  border: 0;
+}
+:root[data-design="blend"] .chat-dock-controls {
+  flex-wrap: nowrap;
+}
+:root[data-design="blend"] .chat-dock-controls > .chat-tool-group {
+  flex-wrap: nowrap;
+}
+:root[data-design="blend"] .chat-dock-bar button:not(#chat-send) {
+  min-height: 2rem;
+  padding-inline: 0.55rem;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] .chat-dock-bar button.ai-unavailable {
+  color: var(--muted);
+}
+:root[data-design="blend"] .chat-dock-bar button:not(#chat-send, .icon-only) > i {
+  display: none;
+}
+:root[data-design="blend"] #chat-mode-seg {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] #chat-mode-seg > button.active {
+  background: var(--ink);
+  color: var(--on-ink) !important;
+  font-weight: 700;
+}
+
+/* === timeline ======================================================================================================== */
+@media (min-width: 800px) {
+  :root[data-design="blend"] #tab-timeline {
+    padding: 0;
+  }
+  :root[data-design="blend"] #tab-timeline > .card {
+    height: 100dvh;
+    margin: 0;
+    padding: 0 0 0 2rem;
+  }
+  :root[data-design="blend"] #tab-timeline > .card > .dock {
+    padding: 0.75rem 1rem 0.5rem 0;
+    border: 0;
+  }
+}
+:root[data-design="blend"] #timeline-daystrip {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+}
+:root[data-design="blend"] #timeline-daystrip-days {
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .timeline-day {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .timeline-day.is-today,
+:root[data-design="blend"] .timeline-day.is-today .timeline-day-name {
+  color: var(--ink);
+}
+:root[data-design="blend"] .timeline-day.is-today .timeline-day-num {
+  background: var(--ink);
+  color: var(--on-ink) !important;
+  border-radius: var(--radius);
+}
+:root[data-design="blend"] #timeline-feed {
+  --lanes-wide: calc(var(--lanes, 0) * 14px + 6px);
+}
+:root[data-design="blend"] .timeline-rows {
+  gap: 0;
+}
+:root[data-design="blend"] .timeline-rows::before {
+  display: none;
+}
+:root[data-design="blend"] .timeline-bucket {
+  margin: 0;
+  padding: 0;
+}
+:root[data-design="blend"] #timeline-feed .timeline-bucket-head {
+  height: 2.75rem;
+  margin: 0;
+  padding: 0 0.5rem 0 calc(var(--lanes-wide) + 1.25rem);
+  background: var(--ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row,
+:root[data-design="blend"] #timeline-feed .timeline-row[data-branch="1"] {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.5rem calc(var(--lanes-wide) + 1.25rem);
+  border: 0;
+  border-radius: 0;
+}
+/* The lanes: one picture, drawn behind every row and head so it runs unbroken; dashes above now. */
+:root[data-design="blend"] #timeline-feed .timeline-bucket-head::before,
+:root[data-design="blend"] #timeline-feed .timeline-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--lanes-wide);
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background-image: var(--lanes-image);
+  background-position: var(--lanes-place);
+  background-repeat: no-repeat;
+  background-size: 4px 100%;
+  pointer-events: none;
+}
+:root[data-design="blend"] #timeline-feed .is-ahead::before {
+  background-size: 3px 100%;
+  mask: repeating-linear-gradient(#000 0 3px, transparent 3px 7px);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row.has-stop::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--lane) * 14px + 6px);
+  width: 8px;
+  height: 8px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ground);
+  transform: translate(-50%, -50%);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row.is-ahead.has-stop::after {
+  border-color: var(--subject);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row.is-now {
+  border-top: 2px solid var(--ink);
+}
+/* A note is what a row is; only the other kinds say so. */
+:root[data-design="blend"] #timeline-feed .timeline-row-mark {
+  background: none;
+  color: var(--muted);
+}
+:root[data-design="blend"] #timeline-feed .timeline-row[data-kind="note"] .timeline-row-mark {
+  visibility: hidden;
+}
+:root[data-design="blend"] #timeline-feed .timeline-row-when.is-today {
+  color: var(--ink);
+}
+:root[data-design="blend"] #timeline-feed .chip {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+}
+:root[data-design="blend"] #timeline-feed .chip.category {
+  color: var(--subject-ink);
+}
+:root[data-design="blend"] #timeline-feed .chip.category > i {
+  display: none;
+}
+@media (min-width: 800px) {
+  :root[data-design="blend"] #tab-timeline > .card > .dock {
+    min-height: 3.5rem;
+    padding: 0.75rem 1rem 0.75rem 0;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row {
+    grid-template-columns: auto 5.5rem minmax(0, 1fr) 17rem;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-meta {
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+  :root[data-design="blend"] #timeline-feed .timeline-row-meta > .chip.category {
+    flex: 0 0 5.5rem;
+  }
+  :root[data-design="blend"] :is(#chat-main, #chat-sidebar, #tab-chat > .layout, #chat-main > .chat-toolbar) {
+    border-top: 0;
+    border-radius: 0;
+  }
+  :root[data-design="blend"] #chat-main > .chat-toolbar {
+    padding-inline: calc(2rem + 7px);
+  }
+  :root[data-design="blend"] #chat-sidebar {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #chat-sidebar > :not(#conversation-list, .sidebar-resize, .sidebar-collapse-toggle) {
+    margin-inline: 0.75rem;
+    width: auto;
+  }
+}
+:root[data-design="blend"] .timeline-scrubber-svg * {
+  fill: color-mix(in srgb, var(--ink) 28%, transparent);
+  stroke: none;
+}
+:root[data-design="blend"] .timeline-scrubber-window {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  border-color: var(--ink);
+}
+/* One kind of switch: the chosen word is solid, wherever a few choices stand in a row. */
+:root[data-design="blend"] .seg {
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+:root[data-design="blend"] .seg > button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  color: var(--ink);
+}
+:root[data-design="blend"] .seg > button.active {
+  background: var(--ink);
+  color: var(--on-ink) !important;
+  font-weight: 700;
+}
+:root[data-design="blend"] .seg > button.active > * {
+  color: inherit;
+}
+:root[data-design="blend"] #conversation-list > li {
+  border-radius: 0;
+  padding-inline: 0.9rem;
+}
+:root[data-design="blend"] #conversation-list .conv-name {
+  font-weight: 400;
+}
+:root[data-design="blend"] #conversation-list > li:is(.active, .is-active, [aria-current="true"]) .conv-name {
+  font-weight: 700;
+}
+:root[data-design="blend"] .conv-browse-all {
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+:root[data-design="blend"] .conv-browse-all > i:first-child {
+  display: none;
+}
+:root[data-design="blend"] #chat-messages .msg.user {
+  margin-bottom: 0;
+}
+:root[data-design="blend"] #chat-messages .msg.assistant {
+  margin-top: 0.75rem;
+}
+:root[data-design="blend"] #chat-messages .msg.assistant .answer-model {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+:root[data-design="blend"] .reply-item-foot > .reply-item-kind {
+  display: none;
+}
+:root[data-design="blend"] :is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup) {
+  min-height: 2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent);
+  text-underline-offset: 0.2em;
+}
+:root[data-design="blend"] :is(.reply-item-foot > .reply-item-open, .answer-foot-chip) > i {
+  display: none;
 }

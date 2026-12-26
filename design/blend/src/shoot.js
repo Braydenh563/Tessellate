@@ -12,7 +12,7 @@ const STEPS = {
   dash: tab('dashboard'), notes: tab('notes'), chat: tab('chat'), time: tab('timeline'), lib: tab('library'),
   graph: async (p) => { await tab('graph')(p); await wait(p, 2500); }, rem: tab('reminders'), set: tab('settings'),
   note: async (p) => { await tab('notes')(p); await p.evaluate(() => { const r = [...document.querySelectorAll('#tab-notes .entry, #tab-notes [data-entry-id], #tab-notes [data-id]')].find((e) => /Harbor launch plan/.test(e.textContent)); r?.querySelector(".entry-title")?.click(); }); await wait(p, 1200); },
-  answer: async (p) => { await tab('chat')(p); await p.evaluate(() => document.querySelector('#chat-list li, #chat-list [data-chat-id]')?.click()); await wait(p, 1500); },
+  answer: async (p) => { await tab('chat')(p); await p.evaluate(() => [...document.querySelectorAll('#conversation-list .conv-title')].find((e) => /Harbor launch/.test(e.textContent))?.click()); await wait(p, 1500); },
 };
 (async () => {
   const { page, browser } = await boot({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 768 }, scale: Number(process.env.SCALE || (process.env.SAVE ? 2 : 1)), ...(phone ? { hasTouch: true, isMobile: true } : {}), before: design });

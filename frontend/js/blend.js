@@ -472,6 +472,114 @@ blend.notes = () => {
   const first = $("entry-list").querySelector("li[data-id]");
   if (first) blend.note(Number(first.dataset.id));
 };
+// --- Chat --------------------------------------------------------------------------------------------------------------
+//: **An answer beside what it rests on.** The app's own source cards, drawn as the notes they are: number, name, the words
+//: used. A press is the card's own press; pointing at a citation points at its source, and the other way about.
+blend.answer = (msg) => {
+  const cards = [...msg.querySelectorAll(".chat-source-card")];
+  const key = cards.map((c) => c.dataset.cite || c.textContent).join("|");
+  if (msg.dataset.blendSources === key) return;
+  msg.dataset.blendSources = key;
+  msg.querySelector(":scope > .blend-sources")?.remove();
+  if (!cards.length) return;
+  const aside = blend.el("aside", "blend-sources");
+  aside.setAttribute("aria-label", "From your notes");
+  //: A source wears the number its citation wears in the answer; one the answer never cites wears none.
+  const numbers = new Map([...msg.querySelectorAll(".answer-citation")].map((c) => [String(c.dataset.noteId), c.textContent.trim()]));
+  const row = (card) => {
+    const words = card.querySelector(".chat-source-snippet")?.textContent.trim();
+    const kind = card.querySelector(".chat-source-meta");
+    const number = numbers.get((card.dataset.obj || card.dataset.cite || "").split(":").pop()) || "";
+    const b = blend.el("button", "blend-gloss blend-source", blend.el("b", "", number && `${number} `, blend.el("span", "", card.querySelector(".chat-source-title")?.textContent.trim() || "Note")));
+    b.type = "button";
+    b.dataset.number = number;
+    const subject = card.querySelector("[data-category-dot]")?.dataset.categoryDot;
+    if (subject) b.style.setProperty("--subject", categoryDotColour(subject));
+    if (words) b.append(blend.el("q", "", words));
+    if (kind?.textContent.trim()) b.append(blend.el("small", "", kind.textContent.trim()));
+    b.addEventListener("click", () => card.click());
+    return b;
+  };
+  aside.append(...cards.slice(0, 5).map(row));
+  if (cards.length > 5) {
+    const more = blend.el("button", "blend-more", `${cards.length - 5} more`);
+    more.type = "button";
+    more.addEventListener("click", () => more.replaceWith(...cards.slice(5).map(row)));
+    aside.append(more);
+  }
+  msg.append(aside);
+};
+blend.cited = (e) => {
+  const on = e.type === "pointerover" || e.type === "focusin";
+  const cite = e.target.closest?.(".answer-citation-link");
+  const source = e.target.closest?.(".blend-source");
+  const msg = (cite || source)?.closest(".msg");
+  if (!msg) return;
+  const number = cite ? cite.textContent.trim() : source.dataset.number;
+  for (const b of msg.querySelectorAll(".blend-source")) b.classList.toggle("is-cited", on && b.dataset.number === number);
+  for (const c of msg.querySelectorAll(".answer-citation-link")) c.classList.toggle("is-cited", on && c.textContent.trim() === number);
+};
+blend.chat = () => {
+  const list = $("chat-messages");
+  if (!list || blend.chat.on) return;
+  blend.chat.on = true;
+  let soon = 0;
+  const all = () => {
+    soon = 0;
+    for (const msg of list.querySelectorAll(".msg.assistant")) blend.answer(msg);
+  };
+  new MutationObserver(() => (soon ||= setTimeout(all, 150))).observe(list, { childList: true, subtree: true });
+  for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) list.addEventListener(type, blend.cited);
+  all();
+};
+
+// --- Timeline ----------------------------------------------------------------------------------------------------------
+//: **The feed on its subjects' lines**: every row's stop is on the lane of its subject, dotted above now and solid below,
+//: the picture Dashboard has, at the size of a page. The feed draws and windows its own rows; this only marks them.
+blend.timeline = async () => {
+  const feed = $("timeline-feed");
+  if (!feed) return;
+  const data = await blend.read();
+  const tally = new Map();
+  for (const n of data.notes) if (n.subject !== "Unfiled") tally.set(n.subject, (tally.get(n.subject) || 0) + 1);
+  const subjects = [...tally].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name]) => name);
+  feed.style.setProperty("--lanes", subjects.length);
+  subjects.forEach((name, i) => feed.style.setProperty(`--lane-${i}`, categoryDotColour(name)));
+  const colour = (i) => `var(--lane-${i})`;
+  const image = subjects.map((_, i) => `linear-gradient(${blend.dark() ? `oklch(from ${colour(i)} max(l, 0.74) c h)` : colour(i)} 0 0)`);
+  feed.style.setProperty("--lanes-image", image.join(","));
+  feed.style.setProperty("--lanes-place", subjects.map((_, i) => `${i * 14 + 4}px 0`).join(","));
+  const mark = () => {
+    const now = new Date();
+    let last = null;
+    for (const li of feed.querySelectorAll(".timeline-row")) {
+      const row = timelineById.get(li.dataset.key);
+      //: A reminder has no subject of its own: it stands on its note's.
+      const due = row?.kind === "reminder" && data.due.find((r) => String(r.id) === String(row.id) || r.name === row.title);
+      const lane = subjects.indexOf(due ? due.subject : row?.category);
+      li.style.setProperty("--lane", lane);
+      if (lane >= 0) li.style.setProperty("--subject", colour(lane));
+      li.classList.toggle("has-stop", lane >= 0);
+      const ahead = Boolean(row?.when && row.when > now);
+      li.classList.toggle("is-ahead", ahead);
+      li.classList.toggle("is-now", !ahead && last === true);
+      last = ahead;
+    }
+    for (const head of feed.querySelectorAll(".timeline-bucket-head")) {
+      const first = head.parentElement.querySelector(".timeline-row");
+      head.classList.toggle("is-ahead", Boolean(first ? first.classList.contains("is-ahead") : head.parentElement.dataset.bucket > todayKeyOf(now)));
+    }
+  };
+  const todayKeyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  blend.timeline.mark = mark;
+  mark();
+  if (blend.timeline.on) return;
+  blend.timeline.on = true;
+  let soon = 0;
+  new MutationObserver(() => (soon ||= requestAnimationFrame(() => ((soon = 0), blend.timeline.mark())))).observe(feed, { childList: true, subtree: true });
+};
+blend.dark = () => document.documentElement.dataset.mode === "dark";
+
 //: The phone's note page gets the same company: what is already known, under the note, in place of its link chips.
 new MutationObserver(async (changes) => {
   const sheet = changes.flatMap((c) => [...c.addedNodes]).find((n) => n.dataset?.sheet === "note");
@@ -493,5 +601,7 @@ blend.arrive = () => {
   const name = document.body.dataset.tab;
   if (name === "dashboard") blend.dashboard();
   if (name === "notes") blend.notes();
+  if (name === "chat") blend.chat();
+  if (name === "timeline") blend.timeline();
 };
 new MutationObserver(blend.arrive).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
