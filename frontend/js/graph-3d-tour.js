@@ -37,6 +37,7 @@
     if (!words) {
       words = make("section", { className: "visually-hidden" });
       words.setAttribute("aria-label", "The map as a list");
+      words.dataset.holdsNotebook = "";
       document.getElementById("graph-box").after(words);
     }
     const best = solid.best.map((i) => s.nodes[i]).filter(seen);
@@ -74,6 +75,7 @@
     bar.setAttribute("aria-label", "Tour of the map");
     bar.count = make("span", { className: "dock-chip" });
     bar.name = make("button", { type: "button", className: "ghost small graph-tour-name", title: "Read this note" }, make("span"));
+    bar.name.firstChild.dataset.holdsNotebook = "";
     bar.name.addEventListener("click", (event) => {
       const node = s.byId.get(tour?.stops[tour.at]);
       hold(true);
@@ -159,4 +161,10 @@
     },
   };
   row().addEventListener("click", start);
+  //: The lock empties the list and the note's name (`data-holds-notebook`): the tour ends there, or its next stop said the
+  //: next note under the lock, and the list comes back with the notebook.
+  document.addEventListener("lockscreen", () => {
+    if (!document.getElementById("lock-overlay").classList.contains("hidden")) stop();
+    else if (solid) list();
+  });
 })();

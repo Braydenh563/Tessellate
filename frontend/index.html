@@ -1660,7 +1660,7 @@
         title="No internet connection" aria-description="No internet connection: web search and any cloud model are unavailable. Your notes and local AI are unaffected."><i class="ph ph-wifi-slash ph-lead" aria-hidden="true"></i>Offline</span>
     </span>
     <span class="status-zone" data-status-zone="tools">
-      <button id="status-command" class="status-item" type="button" data-tuck="ask" data-tuck-keys="palette" data-status-slot="command"></button>
+      <button id="status-command" class="status-item" type="button" data-tuck="talk" data-tuck-keys="palette" data-status-slot="command"></button>
       <!-- Asked for directly: "make sure the user knows the popup agent exists
            and can access it. through the tools and features popup, the command
            pallate, settings, and maybe even the bottom status bar if toggled."
@@ -1669,14 +1669,14 @@
            because the whole point of the ask is discoverability, a control
            nobody switches on advertises nothing, and it joins STATUS_SLOTS so
            it can be hidden from Settings like every other slot here. -->
-      <button id="status-agent" class="status-item" type="button" data-tuck="ask" data-tuck-keys="askAgent" data-status-slot="agent"></button>
+      <button id="status-agent" class="status-item" type="button" data-tuck="talk" data-tuck-keys="askAgent" data-status-slot="agent"></button>
       <!-- The Guide, beside the agent, same shape (INBOX 207). The two are a
            pair: one does things to your notes, the other explains the app, and
            a person reaching for either is asking the same question, "who do I
            ask". Splitting them across the header and the status bar was the
            reason the Guide kept being reported as hard to find. Its own slot
            key so it can be hidden on its own from Settings. -->
-      <button id="status-guide" class="status-item" type="button" data-tuck="ask" data-tuck-keys="askAtlas" data-status-slot="guide"></button>
+      <button id="status-guide" class="status-item" type="button" data-tuck="talk" data-tuck-keys="askAtlas" data-status-slot="guide"></button>
       <!-- Find anything, beside the pair above and for the same reason (INBOX
            270). A search nobody can see is a search nobody uses, and this one
            was worse than invisible: the engine behind it had no doorway at all.

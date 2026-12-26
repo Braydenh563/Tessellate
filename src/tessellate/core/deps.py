@@ -161,11 +161,12 @@ _mending = threading.Lock()
 def check_notebook_file() -> dict:
     """The notebook file's check at the start, with a damaged search index put right first: by the page as it
     opens or by the housekeeping, whichever asks first (L-ui-modernisation-3001)."""
-    from tessellate.core import backup
+    from tessellate.core import backup, filecheck
 
     db_path = Path(get_config().db_path)
     with _mending:
-        if backup.mend_at_boot(db_path):
+        #: Also after a repair that took the tables out and then stopped (a full disk): no search until a restart, else.
+        if backup.mend_at_boot(db_path) or (not backup.check_at_boot(db_path)["index_ok"] and filecheck.tables_missing(db_path)):
             get_db().make_search_tables()
     return backup.check_at_boot(db_path)
 

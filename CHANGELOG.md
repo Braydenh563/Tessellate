@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
+- Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
+- Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.
+- Graph: Export PNG while a big map is settling has its names. Locking the notebook ends a 3D tour and empties the map's list for screen readers.
 - Settings, Packages: when the list of what Run can do cannot be read, "Running code" says so and offers to try again, instead of a heading over nothing.
 - Names: a note that opens with a picture is no longer named by its markup ("!Fern|360|left") on the Unfinished widget and the Statistics lists, and Settings, Packages lists Running code where its tab says it is.
 - Design: the status bar says less until something changes. Commands, the agent, the Guide, your note count, the tray, other devices and Navigation history are behind one `⋯`, each with its keys, and come back out while they have news: the agent working or waiting for your answer, cards in the tray, a device using the app. Other devices now says when one is. A press on the tray while the app is still loading is no longer lost.

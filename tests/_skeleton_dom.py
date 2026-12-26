@@ -73,7 +73,7 @@ const drawn = (list) => list.children.filter((c) => c.className === "skeleton").
 
 def _source() -> str:
     load = frontend_text("js/notes-list-load.js")
-    memory = load[load.index("function skeletonRemember(container) {") : load.index("\n}\n", load.index("\nfunction clearSkeletons")) + 3]
+    memory = frontend_text("js/skeleton-memory.js") + load[load.index("const skeletonPlace = {};") : load.index("\n}\n", load.index("\nfunction clearSkeletons")) + 3]
     view = frontend_text("js/notes-list-view.js")
     show = view[view.index("showSkeletons.most = ") : view.index("\n}\n", view.index("function showSkeletons(")) + 3]
     return show + memory

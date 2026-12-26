@@ -139,6 +139,9 @@ def _take_out(connection: sqlite3.Connection) -> None:
     connection.execute("PRAGMA writable_schema = ON")
     connection.execute(f"DELETE FROM sqlite_master WHERE name IN ({marks}) OR tbl_name IN ({marks})", (*_MADE, *_MADE))  # noqa: S608  # only placeholders
     connection.execute("DELETE FROM sqlite_master WHERE type = 'trigger' AND (name LIKE 'entries!_fts!_%' ESCAPE '!' OR name LIKE 'search!_docs!_%' ESCAPE '!')")
+    #: The app's open connections read the tables' names again, which a delete by hand does not tell them.
+    version = connection.execute("PRAGMA schema_version").fetchone()[0]
+    connection.execute(f"PRAGMA schema_version = {version + 1}")
     connection.commit()
     connection.execute("PRAGMA writable_schema = RESET")
     connection.execute("VACUUM")
@@ -147,8 +150,15 @@ def _take_out(connection: sqlite3.Connection) -> None:
 def mend_index(connection: sqlite3.Connection) -> bool:
     """Put a search index that failed its check right. True when the check then
     passes. Never touches a note. An index too torn to fill again is taken out,
-    and opening the notebook (`DatabaseManager`) makes it from the notes."""
-    if not all(map(_of_an_index, check(connection)[1])) or not _refill(connection):
+    and opening the notebook (`DatabaseManager`) makes it from the notes.
+
+    With damage to the notes as well, nothing is written: `VACUUM` copies only
+    the rows it can still read, and a restore or `.recover` may read more."""
+    damage, index = check(connection)
+    if damage:
+        logger.warning("the search index is left as it is: the notes are damaged too")
+        return False
+    if not all(map(_of_an_index, index)) or not _refill(connection):
         _take_out(connection)
     whole = check(connection) == ([], [])
     logger.info("the search index was %s", "put right" if whole else "made again but still fails its check")
@@ -156,6 +166,21 @@ def mend_index(connection: sqlite3.Connection) -> bool:
 
 
 def mend_file(db_path: Path) -> bool:
-    """`mend_index` for the notebook file whose check at the start named the index."""
+    """`mend_index` for the notebook file whose check at the start named the index. A full disk or a busy file
+    stops it with the notes as they were, and the next ask tries again."""
     with contextlib.closing(sqlite3.connect(db_path, timeout=5)) as connection:
-        return mend_index(connection)
+        try:
+            return mend_index(connection)
+        except sqlite3.DatabaseError as stopped:
+            logger.warning("the search index could not be put right: %s", type(stopped).__name__)
+            return False
+
+
+def tables_missing(db_path: Path) -> bool:
+    """Whether a repair that stopped halfway has left the notebook with no search tables."""
+    with contextlib.closing(sqlite3.connect(db_path, timeout=5)) as connection:
+        try:
+            names = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        except sqlite3.DatabaseError:
+            return False
+    return "entries" in names and not names.issuperset(FTS_TABLES)

@@ -34,7 +34,7 @@ def test_a_page_title_is_the_largest_and_a_panels_is_a_step_under():
     title = _rule(MISC, ".dock-identity h2,\n.dock-chip > strong")
     assert "font-size: var(--text-h3);" in title and "font-weight: 600;" in title
     assert "font-size: var(--text-lg);" in _rule(MISC, ".sidebar-head h2")
-    assert "font-size: var(--text-lg);" in _rule(_sheet("library-lazy.css"), ".skill-card-title")
+    assert "font-size: var(--text-lg);" in _rule(_sheet("library-lazy.css"), ".skill-card .skill-card-title")
 
 
 def test_the_tab_strip_has_no_box():

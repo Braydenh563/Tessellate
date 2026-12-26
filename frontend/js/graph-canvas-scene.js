@@ -662,8 +662,11 @@
 
   let gcLightLens = new Float32Array(0);
 
+  //: Painting into a file (`gcExportPng`): whole, with its names, whatever the screen is waiting for.
+  const gcElsewhere = (s) => Boolean(s.ctx && s.canvas) && s.ctx.canvas !== s.canvas;
+
   function gcLightFrame(s, held = false) {
-    if (!(held || s.layoutRunning) || s.size !== "full" || s.tree || s.dragNode || s.hoveredId != null || s.paintMode) return false;
+    if (!(held || s.layoutRunning) || s.size !== "full" || s.tree || s.dragNode || s.hoveredId != null || s.paintMode || gcElsewhere(s)) return false;
     //: The fit's balance needs the names a whole frame places, and the map is
     //: hidden until it has it (`gcRevealAfterBalance`). Once shown, a later
     //: balance (a second pass, a refit as the cloud grows) waits for the frame
@@ -684,7 +687,7 @@
   const GC_LIGHT_SEATINGS = 4;
 
   function gcLightHold(s) {
-    if (!s.lightHold || s.paintMode || s.seatOnly) return false;
+    if (!s.lightHold || s.paintMode || s.seatOnly || gcElsewhere(s)) return false;
     if (!gcLightFrame(s, true)) return gcLightRelease(s);
     if (!s.sceneStale) return (s.sceneWarm?.mode === "rest" && gcWarmCurrent(s, s.sceneWarm)) || gcLightRelease(s);
     if (!s.seatJob && --s.lightHold <= 0) return gcLightRelease(s);

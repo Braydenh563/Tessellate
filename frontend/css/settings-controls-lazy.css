@@ -1643,7 +1643,7 @@
   contain-intrinsic-size: auto 600px;
   overflow-clip-margin: var(--space-5);
 }
-#settings-appearance .settings-group > summary + p,
+#settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,
 #settings-appearance .settings-group > summary + .help-body.hidden + .glass-sample,
 #settings-appearance .settings-group > summary + .help-body.hidden + .screensaver-room,

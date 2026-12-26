@@ -757,7 +757,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   if (!container || container.children.length > 0) return;
   if (container.parentElement?.querySelector(":scope > .empty-state:not(.hidden)")) return; //: it says there is nothing: rows over it pushed it down and back
   pageArrives.over(container)?.lists.add(container);
-  const seen = container.id && prefs.json("skeleton-seen", {})[skeletonRemember.at(container)];
+  const seen = container.id && prefs.json("skeleton-seen", {})[skeletonPlace.at(container)];
   const end = () => container.ariaBusy && clearSkeletons(container);
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
@@ -783,7 +783,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   //: Lower by what is not above the list yet (read in the next frame, not in the press).
   if (boxes && seen[2]) {
     resizeNextFrame({
-      read: () => (first.isConnected ? seen[2] - skeletonRemember.lead(container) : 0),
+      read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
       write(by) {
         if (by > 0) for (const el of container.querySelectorAll(":scope > .skeleton")) el.style.translate = `0 ${by}px`;
       },

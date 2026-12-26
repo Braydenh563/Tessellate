@@ -103,3 +103,36 @@ console.log(JSON.stringify({ reads, waits: timers.filter(([, ms]) => ms === 1000
     )
     #: Nothing read in the task that draws the rows (INBOX 1111), and no frame loop (test_frontend_wake_sources).
     assert out == {"reads": 0, "waits": 1}
+
+
+def test_rows_drawn_over_the_placeholders_still_give_the_room_back():
+    """The documents and the contacts draw first and clear after: no placeholder was left to ask, and the list kept its
+    placeholders' width and height for good."""
+    out = run(
+        """
+const list = onPage([]);
+showSkeletons(list, 3);
+arrive(list, [node([100, 200, 600, 150])]);
+list.children = [];
+showSkeletons(list, 3);
+const held = list.style.minHeight;
+list.children = [node([100, 200, 600, 60])];
+clearSkeletons(list);
+console.log(JSON.stringify({ held, after: [list.style.position, list.style.minWidth, list.style.minHeight] }));
+"""
+    )
+    assert out["held"].endswith("px") and out["after"] == ["", "", ""], out
+
+
+def test_the_memory_keeps_the_lists_drawn_last():
+    out = run(
+        """
+const list = onPage([]);
+for (let i = 0; i < 100; i++) store["skeleton-seen"] = { ...store["skeleton-seen"], [`old-${i}`]: [1, [], 0] };
+showSkeletons(list, 3);
+arrive(list, [node([100, 200, 600, 150])]);
+const kept = Object.keys(store["skeleton-seen"]);
+console.log(JSON.stringify({ n: kept.length, first: kept[0], mine: kept.at(-1) === skeletonPlace.at(list), most: SKELETONS_KEPT }));
+"""
+    )
+    assert out["n"] == out["most"] and out["mine"] and out["first"] == "old-21", out

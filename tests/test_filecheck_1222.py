@@ -176,6 +176,55 @@ def test_a_note_damaged_beside_the_index_is_still_damage(client, app_state):
     assert app_state.db_path.read_bytes() == raw, "a damaged notebook is left for the restore, not rewritten"
 
 
+@needs_index_check
+def test_one_bad_leaf_of_notes_beside_a_torn_index_writes_nothing(client, app_state):
+    """The index's own tear is mendable here, so the repair went on to VACUUM and dropped notes a recovery could read."""
+    for n in range(200):
+        client.post("/entries", json={"content": f"line {n} " + "word " * 60})
+    deps.get_db().optimize()
+    deps.get_db().engine.dispose()
+    _tear(app_state.db_path, "words", "search_index")
+    with contextlib.closing(sqlite3.connect(app_state.db_path)) as db:
+        size = _page_of(db, "entries")[1]
+    raw = bytearray(app_state.db_path.read_bytes())
+    #: A leaf (type 13) that holds note 100's words: its cell count is wrong, the words are all still there.
+    at = next(p for p in range(size, len(raw), size) if raw[p] == 13 and b"line 100 word" in raw[p : p + size])
+    raw[at + 3 : at + 5] = (2).to_bytes(2, "big")
+    app_state.db_path.write_bytes(raw)
+    backup.forget_boot_check(app_state.db_path)
+    before = backup.check_at_boot(app_state.db_path)
+    assert (before["ok"], before["index_ok"]) == (False, False)
+    assert backup.mend_at_boot(app_state.db_path) is False
+    assert app_state.db_path.read_bytes() == bytes(raw)
+
+
+@needs_index_check
+def test_a_repair_a_full_disk_stops_leaves_search_working(client, app_state, monkeypatch):
+    """The tables leave the schema before VACUUM runs, so a VACUUM that failed left no search until a restart."""
+    for n in range(40):
+        client.post("/entries", json={"content": f"marmalade {n} " + "word " * 60})
+    deps.get_db().optimize()
+    deps.get_db().engine.dispose()
+    before = _notes(app_state.db_path)
+    _tear(app_state.db_path, "page", "search_index")
+    backup.forget_boot_check(app_state.db_path)
+
+    class Full(sqlite3.Connection):
+        def execute(self, sql, *rest):
+            if sql == "VACUUM":
+                raise sqlite3.OperationalError("database or disk is full")
+            return super().execute(sql, *rest)
+
+    real = sqlite3.connect
+    with monkeypatch.context() as patch:
+        patch.setattr(filecheck.sqlite3, "connect", lambda *a, **k: real(*a, **{**k, "factory": Full}) if k == {"timeout": 5} else real(*a, **k))
+        assert client.get("/backups/integrity").status_code == 200
+
+    assert _notes(app_state.db_path) == before
+    assert client.post("/entries", json={"content": "saved after the full disk"}).status_code == 201
+    assert len(client.get("/search", params={"q": "disk"}).json()["hits"]) == 1
+
+
 def test_damage_to_the_notes_is_still_damage(tmp_path):
     path = tmp_path / "n.db"
     with sqlite3.connect(path) as db:

@@ -675,7 +675,7 @@ bodyNodesAdded.observer.observe(document.body, { childList: true, subtree: true,
   const menu = wrap.lastElementChild;
 
   //: The markup says which and in what group (`data-tuck`), and the shortcut a row shows (`data-tuck-keys`).
-  const tucked = () => ["ask", "open"].flatMap((group) => [...bar.querySelectorAll(`[data-tuck="${group}"]`)]).filter((button) => !button.closest(".status-slot-off, .hidden") && !button.checkVisibility());
+  const tucked = () => ["talk", "open"].flatMap((group) => [...bar.querySelectorAll(`[data-tuck="${group}"]`)]).filter((button) => !button.closest(".status-slot-off, .hidden") && !button.checkVisibility());
   const row = (button) => {
     const { tuck: group, tuckKeys: keys } = button.dataset;
     //: The count is the row's name ("30 notes"); its accessible name goes on to say what it counts, which the title does here.

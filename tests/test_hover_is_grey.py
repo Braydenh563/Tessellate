@@ -23,7 +23,7 @@ CHOSEN = re.compile(r"\.active\b|\.active-conv\b|\.is-active\b|\.is-in-strip\b|:
 
 #: Reviewed: what the pointer would do here is what the accent says.
 ALLOWED = {
-    '[data-current-tool^="link-"]': "the connector tool is held: the lit item is the one the line will join",
+    ".wb-tool-links": "the connector tool is held: the lit item is the one the line will join",
     ".wb-link-endpoint-handle": "the end of a selected line, a drawn selection",
     ".link-button:is(": "a link, in the accent at rest: its words go darker, they do not turn blue",
     "button.recording-play": "a filled button, in the accent at rest",

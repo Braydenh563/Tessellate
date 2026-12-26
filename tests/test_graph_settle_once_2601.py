@@ -60,6 +60,7 @@ HOLD = "\n".join(
         "  setTimeout(next);",
         "}",
         _const("GC_LIGHT_SEATINGS"),
+        _const("gcElsewhere"),
         *(_fn(n) for n in ("gcSeatOnly", "gcLightRelease", "gcLightLift", "gcLightHold", "gcWarmScene", "gcWarmStep")),
         "const gcTokens = {};",
         "function gcDraw(s) {",
@@ -114,3 +115,24 @@ console.log(JSON.stringify({ n, limit: GC_LIGHT_SEATINGS, last: log.at(-1) }));
 """
     )
     assert out["n"] < out["limit"] and out["last"] == "whole", out
+
+
+@needs_node
+def test_a_picture_saved_while_it_waits_is_whole():
+    """Export PNG paints into a canvas of its own: during the wait it was given the plain picture, with no names."""
+    out = _node(
+        "const seats = 99, moves = [];\n" + HOLD + """
+Object.assign(s, { canvas: {}, size: "full" });
+s.ctx = { canvas: s.canvas };
+const onScreen = frame(), plain = log.length;
+s.ctx = { canvas: {} };
+const saved = frame();
+console.log(JSON.stringify({ onScreen, saved, drew: log.slice(plain), waits: s.lightHold > 0 }));
+"""
+    )
+    assert out == {"onScreen": True, "saved": False, "drew": ["whole"], "waits": True}
+
+
+def test_a_picture_saved_while_the_map_moves_is_whole_too():
+    light = _fn("gcLightFrame")
+    assert "gcElsewhere(s)" in light[: light.index("return false;")]

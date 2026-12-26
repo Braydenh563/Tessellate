@@ -145,6 +145,7 @@
   async function chatMoveToFolder(conversation) {
     //: A failed read says so: an empty list would offer "No folders yet" over folders that exist.
     let all;
+    if (!(await lazyScript("/js/picker-dialog.js"))) return lazyLoadFailed("Folders");
     try {
       all = await apiJson("/chat-folders");
     } catch (error) {

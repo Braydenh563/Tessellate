@@ -269,6 +269,7 @@
 
   //: Manage folders: every folder with Rename and Delete, and a way to make one.
   async function manage() {
+    if (!(await lazyScript("/js/picker-dialog.js"))) return lazyLoadFailed("Folders");
     const shell = pickerDialog({ title: "Manage folders", about: "Rename or delete a folder, or make a new one.", placeholder: "Find a folder", searchLabel: "Find a folder" });
     let folders = (await foldersLoad()) || [];
     const paint = () => {

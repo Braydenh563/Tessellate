@@ -71,7 +71,7 @@ const box = {
   getComputedStyle: () => ({ getPropertyValue: (n) => tokens[n] || "" }),
   currentAccentHex: { worn: () => tokens["--page"] }, screensaverScenes: [], onViewportResize: noop,
   afterFrames: noop, reducedMotionWanted: () => true, perfModeOn: () => false, Image: class {},
-  CustomEvent: class {},
+  CustomEvent: class {}, $: () => null, //: Settings is closed here
 };
 box.document = { addEventListener: noop, createElement: canvas, createElementNS: canvas, documentElement: {}, dispatchEvent: noop };
 for (const one of ["getElementById", "querySelector", "elementFromPoint"]) box.document[one] = () => null;

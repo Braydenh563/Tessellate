@@ -252,3 +252,12 @@ def test_the_screensaver_stands_on_the_same_shapes_and_shows_no_word():
     own = _source("screensaver-galaxy.js")
     assert 'prefs.json("screensaver-sky"' in own
     assert not re.search(r"fillText|textContent|innerHTML|allEntries|\bapi\(", own)
+
+
+def test_a_lock_empties_what_the_map_says_and_ends_the_tour():
+    """The list for a screen reader and the tour's note name are the notebook's words; the tour's clock went on under the
+    lock and said the next note's name."""
+    tour = _source("graph-3d-tour.js")
+    assert "words.dataset.holdsNotebook" in tour and "bar.name.firstChild.dataset.holdsNotebook" in tour
+    lock = tour[tour.index('addEventListener("lockscreen"') :]
+    assert '"hidden")) stop();' in lock and "else if (solid) list();" in lock

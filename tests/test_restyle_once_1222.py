@@ -125,7 +125,7 @@ def test_skeletons_are_placed_in_the_frames_read_phase_not_in_the_press():
     out = skeletons(
         """
         const list = onPage([]);
-        store = { "skeleton-seen": { [skeletonRemember.at(list)]: [1, [[0, 0, 600, 50]], 130] } };
+        store = { "skeleton-seen": { [skeletonPlace.at(list)]: [1, [[0, 0, 600, 50]], 130] } };
         showSkeletons(list); const inPress = reads;
         const [job] = jobs; job.write(job.read());
         const moved = drawn(list).map((s) => s.translate);

@@ -1,87 +1,22 @@
 // notes-list-load.js: notes list paging and entry loading, out of notes-list.js (L-world-class-914 size cap).
 // Classic script, loaded right after notes-list.js, so top-level order is unchanged.
 
-function skeletonRemember(container) {
-  //: Filled while its page is put away (the chats, at the opening): measured when it is first on screen.
-  if (!container.getClientRects().length) {
-    const later = {
-      read: () => container.offsetHeight,
-      write(height) {
-        if (!height) return;
-        observeSize.stop(container, later);
-        setTimeout(skeletonRemember, 200, container);
-      },
-    };
-    return void observeSize(container, later);
-  }
-  //: Cards dealt into columns are walked column by column: a whole column is no card.
-  const dealt = [...container.querySelectorAll(":scope > .library-col")];
-  //: Rows run down the page, so the walk stops at the first one below the fold: every row read the whole list's layout (INBOX 1426 L6).
-  const shown = [];
-  for (const run of dealt.length ? dealt : [container]) {
-    for (const el of run.children) {
-      if (el.matches(".skeleton, .empty-state")) continue;
-      if (el.getBoundingClientRect().top >= innerHeight) break;
-      skeletonRemember.boxes(el, shown);
-    }
-  }
-  const seen = prefs.json("skeleton-seen", {});
-  if (!shown.length) {
-    //: Nothing here, and it says so: the next visit in this space gets no placeholders for rows that are not coming.
-    if (!container.parentElement?.querySelector(".empty-state:not(.hidden, .is-failed)")) return;
-    (seen[skeletonRemember.at(container)] ||= [])[3] = activeSpaceId();
-    return prefs.setJSON("skeleton-seen", seen);
-  }
-  //: From where the list begins unscrolled (the Timeline opens scrolled to today), and how far down its page that is:
-  //: what arrives above a list with its rows (a row of chips) puts the rows lower.
-  const box = container.getBoundingClientRect();
-  const top = box.top + skeletonRemember.scrolled(container) + container.clientTop;
-  const left = box.left + container.clientLeft;
-  const inList = (r) => [r.left - left, Math.max(0, r.top - top), r.width, r.bottom - Math.max(top, r.top)].map(Math.round);
-  const at = shown.slice(0, 30).map(inList).filter(([, , , height]) => height > 0);
-  seen[skeletonRemember.at(container)] = [at.length, at, skeletonRemember.lead(container)];
-  prefs.setJSON("skeleton-seen", seen);
-  //: A picture still coming is not yet its tile's height: measured again when it is in.
-  if ([...container.querySelectorAll("img")].some((img) => !img.complete && img.getBoundingClientRect().top < innerHeight)) {
-    container.addEventListener("load", () => setTimeout(skeletonRemember, 200, container), { capture: true, once: true });
-  }
-}
-
-skeletonRemember.scrolled = (el) => {
+//: Where a list stands, for what its next placeholders are drawn from (`showSkeletons`); measured after each draw by
+//: skeleton-memory.js, which only an idle moment needs.
+const skeletonPlace = {};
+skeletonPlace.scrolled = (el) => {
   let by = 0;
   for (let p = el.parentElement; p; p = p.parentElement) by += p.scrollTop;
   return by;
 };
-skeletonRemember.lead = (container) => {
+skeletonPlace.lead = (container) => {
   const page = container.closest("[id^='library-view-'], .settings-section, .tab-page, .modal-card");
-  const from = (el) => el.getBoundingClientRect().top + skeletonRemember.scrolled(el);
+  const from = (el) => el.getBoundingClientRect().top + skeletonPlace.scrolled(el);
   return page ? Math.round(from(container) - from(page)) : 0;
 };
 
-//: What one child of a list shows: itself, or, where it paints nothing and is a wrapper (a day, a group, a grid in
-//: columns), the cards in it.
-skeletonRemember.boxes = (el, into) => {
-  const rect = el.getBoundingClientRect();
-  if (!rect.height || rect.bottom <= 0 || rect.top >= innerHeight) return;
-  const painted = (node) => {
-    const look = getComputedStyle(node);
-    return look.backgroundColor !== "rgba(0, 0, 0, 0)" || look.boxShadow !== "none" || parseFloat(look.borderTopWidth) > 0;
-  };
-  const tall = rect.height > 300; //: a wrapper this tall holds cards of any width
-  const cards = painted(el) ? [] : [...el.querySelectorAll(":scope > *, :scope > * > *")].filter((c) =>
-    (c.offsetWidth >= rect.width * 0.9 || (tall && c.offsetWidth > 48)) && c.offsetHeight > 24 && painted(c));
-  if (cards.length < (tall ? 1 : 2)) return void into.push(rect); //: one card in a short box is a part of it (a picture over its name)
-  //: Its heading stands too, and a card inside a card is the one card.
-  const first = cards[0].getBoundingClientRect().top;
-  if (first - rect.top >= 8) into.push({ left: rect.left, top: rect.top, width: rect.width, bottom: first });
-  for (const card of cards) {
-    const box = card.getBoundingClientRect();
-    if (!cards.includes(card.parentElement) && box.top < innerHeight) into.push(box);
-  }
-};
-
 //: A list has a shape for each way it is drawn: each width and density, cards or rows, and each Library sub-tab.
-skeletonRemember.at = (container) =>
+skeletonPlace.at = (container) =>
   [container.id, innerWidth, prefs.get("density"), prefs.get("libraryView"), prefs.get("library-links-view"), prefs.get("library-media-view"),
     prefs.get("timeline-view"), container.closest("#tab-library") && document.querySelector("#library-subtabs [aria-selected='true']")?.id].join("|");
 
@@ -92,7 +27,8 @@ function clearSkeletons(container) {
   const held = container.querySelectorAll(":scope > .skeleton");
   for (const el of held) el.remove();
   //: Placeholders that were placed had the list hold their room.
-  if (held[0]?.style.position) container.style.position = container.style.minWidth = container.style.minHeight = "";
+  //: Asked of the list, not of its placeholders: a caller that draws over them clears after (the documents, the contacts).
+  if (asked && container.style.minHeight) container.style.position = container.style.minWidth = container.style.minHeight = "";
   //: The caller draws its rows right after this; they are measured a second on, settled (a card off the first
   //: frame still has its stand-in height) and off a clean page (K1; no observer or frame loop, L-general-652).
   if (asked && container.id) {
