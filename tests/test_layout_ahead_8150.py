@@ -68,6 +68,25 @@ out(said);
     assert seen == ["hidden", "hidden", "hidden", "hidden page-ahead", ""]
 
 
+def test_beside_a_page_still_arriving_it_waits_and_goes_on_only_under_the_pointer():
+    seen = _run("""
+let owed = []; pageArrives.after = (run) => owed.push(run);
+const shown = document.querySelector; let on = true;
+document.querySelector = (sel) => (sel.endsWith(":hover") ? on : shown(sel));
+pageArrives.live.add(1); over("chat"); await tick(20); const said = [state("chat")];
+pageArrives.live.clear(); on = false; owed.pop()(); said.push(state("chat"));
+pageArrives.live.add(1); over("chat"); await tick(20); pageArrives.live.clear(); on = true; owed.pop()(); said.push(state("chat"));
+out(said);
+""")
+    assert seen == ["hidden", "hidden", "hidden page-ahead"]
+
+
+def test_a_caret_in_a_box_never_asks_the_page_what_is_selected():
+    """`getSelection()` laid the page out as Chat's composer took the focus: 113 ms of a first visit at 4x (L-general-6803)."""
+    popup = frontend_text("selection.js").split("function syncSelectionPopup() {", 1)[1].split("\n}\n", 1)[0]
+    assert "const selection = caret ? null : window.getSelection();" in popup and popup.count("window.getSelection()") == 1
+
+
 def test_the_press_lets_go_of_it_only_once_the_page_is_shown():
     """Before `hidden` goes, the page would be out of the layout for a moment and all of it be worked out again."""
     switch = frontend_text("navigation-tabs.js").split("function switchTab(", 1)[1]

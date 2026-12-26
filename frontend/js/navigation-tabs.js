@@ -73,8 +73,6 @@ pageArrives.beside = (from, el) => { for (const a of pageArrives.live) if (a.hel
 pageArrives.seen = (a) => (a?.from && !document.hidden ? new Promise((go) => afterFrames(() => setTimeout(go), 1)) : null);
 //: Whether `el` is in a page being left that is still on screen: it is not to change.
 pageArrives.holds = (el) => [...pageArrives.live].some((a) => a.held && a.from?.contains(el));
-//: What was drawn for another space arrives again as a first visit does (space-swap.js).
-pageArrives.anew = () => { for (const page of document.querySelectorAll("[data-arrived]")) delete page.dataset.arrived; };
 function pageArrives(to, from = null, { hold = PAGE_HOLD_MS, shown = null } = {}) {
   const around = pageArrives.over(to);
   if (around) return around.keep(), around; //: a section of a page that is itself arriving comes with it
@@ -296,12 +294,15 @@ async function switchTab(name) {
       //: composer rings exactly as it did.
       chatDockSuppressRing();
       $("chat-input").focus({ preventScroll: true });
-      // Nothing in a hidden tab can be measured, so the composer's fit is done
-      // here rather than at startup, the window may well have changed size
-      // since the last time this tab was visible.
-      refitComposer();
-      renderChatEmptyState(); // welcome placeholder when the thread is empty
-      drawn(loadChatSuggestions());
+      //: A task of its own: with the focus it was one of 77 to 146 ms at 4x.
+      setTimeout(() => {
+        // Nothing in a hidden tab can be measured, so the composer's fit is done
+        // here rather than at startup, the window may well have changed size
+        // since the last time this tab was visible.
+        refitComposer();
+        renderChatEmptyState(); // welcome placeholder when the thread is empty
+        drawn(loadChatSuggestions());
+      });
     })));
   }
   //: A return to the tab refreshes what is drawn in place (INBOX 602).

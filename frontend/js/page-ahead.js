@@ -69,7 +69,9 @@
   //: and it goes back to nothing if no press comes, or at a key (Tab would walk into it).
   pageArrives.ahead = (name) => {
     const to = document.getElementById(`tab-${name}`), from = document.querySelector(".tab-page:not(.hidden)");
-    if (!to || !from || to === from || pageArrives.live.size || pageArrives.ahead.of) return;
+    if (!to || !from || to === from || pageArrives.ahead.of) return;
+    //: One still arriving (the first page, just after a start) goes first; then only if the pointer is still there.
+    if (pageArrives.live.size) return pageArrives.after(() => document.querySelector(`#tab-bar [data-tab="${name}"]:hover`) && pageArrives.ahead(name));
     pageArrives.box(to, from.getBoundingClientRect());
     to.setAttribute("aria-hidden", "true");
     to.classList.add("page-ahead");
