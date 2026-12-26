@@ -145,20 +145,26 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
     read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
     if _an_act(question, now) or _OF_THE_WORDS.search(question) or _is_drawn(question):
         return None
-    earlier = _asked_before(history)
     try:
         if not for_model and (share := _share_events(session, question, now)) is not None:
             return share
-        said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
-        if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
-            return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
-        if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question) or model_up and chat_table_gate.handed_to_the_model(said):
-            return None
-        result = query_answer.result(said, book)
+        return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up)
     except Exception:  # noqa: BLE001  # the older readers answer
         log.exception("chat: the notebook's tables could not be read")
         return None
-    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model)]
+
+
+def _read_off_the_tables(session: Session, question: str, earlier: list[str], now: datetime, *, for_model: bool, model_up: bool) -> list[dict] | None:
+    if chat_table_gate.picks_from_the_composer(question, earlier, session, now):
+        return None
+    said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
+    if isinstance(said, query_answer.Unread) and chat_table_gate.says_what_is_missing(question, said):
+        return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
+    if not isinstance(said, query_say.Said) or chat_table_gate.left_to_the_composer(said, question) or chat_table_gate.the_notes_say_more(said, book) or model_up and chat_table_gate.handed_to_the_model(said):
+        return None
+    result = query_answer.result(said, book)
+    asks = [{**_cites_event([]), "next": said.next}] if said.next and not for_model else []
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *_drawn_rows(session, said, result, for_model), *asks]
 
 
 #: The questions the counts by day answer better than a table does.

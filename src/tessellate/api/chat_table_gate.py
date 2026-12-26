@@ -16,6 +16,8 @@ _DUE = re.compile(r"\bdue\b|\boverdue\b", re.I)
 _OF_THOSE = re.compile(r"\b(?:of|which|only|just) (?:those|these|them)\b", re.I)
 _COMPARED = re.compile(r"\W*(?:please |can you )?compare\b", re.I)
 _FINISHED = re.compile(r"\bwhat (?:have i|did i|i)\b.*\b(?:finish(?:ed)?|completed?|ticked|done)\b", re.I)
+_WHEN_LAST = re.compile(r"\bwhen did i last\b", re.I)
+_LINK_OR_LIST = re.compile(r"\bwith (?:an? )?(?:links?|checklists?)\b", re.I)
 _IN_A_PLACE = re.compile(r"\b(?:in|under|from) \w+\W*$", re.I)
 _A_FIGURE = re.compile(r"\W*(?:what(?:'s| is|s)? (?:the |my )?)?(?:average|mean|median|total|sum of|how many .+ (?:are|do|does|have|has|will) )", re.I)
 
@@ -55,13 +57,16 @@ def _whats_due(said: query_say.Said, question: str) -> bool:
 def _named_by_what_was_done(said: query_say.Said, question: str) -> bool:
     """ "What have I finished", "compare November and October", which name no reminder and no note: the composer reads
     the lists ticked in the notes, and the figures the two notes hold."""
-    asked = _FINISHED.search(question) if said.plan.kind == "reminder" else _COMPARED.match(question)
+    ticked = said.plan.kind == "reminder" and ("done", "true") in {(c.key, c.op) for c in said.plan.conds}
+    asked = ticked or _FINISHED.search(question) if said.plan.kind == "reminder" else _COMPARED.match(question)
     return bool(asked) and not _kind_is_named(query_answer.query_kinds.KINDS[said.plan.kind], question)
 
 
 def _last_written(said: query_say.Said, question: str) -> bool:
-    """ "What did I write most recently": what it says, and not only which it is."""
+    """ "What did I write most recently", "when did I last write about Harbor": what it says, and not only which it is."""
     plan = said.plan
+    if _WHEN_LAST.search(question) and plan.kind == "note" and plan.conds:
+        return True
     return plan.kind == "note" and (plan.sort, plan.limit) == ("created_at", 1) and not plan.conds and bool(_RECAP.search(question)) and not _NOTES_SAID.search(question)
 
 
@@ -121,13 +126,30 @@ def _a_recap_or_a_mention(said: query_say.Said, question: str) -> bool:
     return all(c.op == "says" for c in plan.conds)
 
 
+def _goals_and_their_steps(said: query_say.Said, question: str) -> bool:
+    """ "My goals", "what is left on the marathon": the composer says each one's steps and its day together."""
+    plan = said.plan
+    if plan.kind != "goal":
+        return False
+    if plan.agg == "tell":
+        return bool(set(plan.tells) & {"steps", "steps_done", "left"})
+    return not (plan.agg or plan.sort or plan.group or plan.part or plan.limit) and all(c.key == "done" and c.op == "false" for c in plan.conds)
+
+
+def _notes_with_a_link_or_a_list(said: query_say.Said, question: str) -> bool:
+    """A web address or a tick list written in a note or a document: the composer reads both."""
+    plan = said.plan
+    return plan.kind == "note" and not plan.agg and [c.op for c in plan.conds] == ["has"] and plan.conds[0].key in ("links", "boxes") and bool(_LINK_OR_LIST.search(question))
+
+
 def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
     """The composer draws the pictures themselves, each beside its note."""
     plan = said.plan
     return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
 
 
-_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _newest_on_a_subject)
+_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _named_by_what_was_done, _last_written, _goals_and_their_steps,
+                _notes_with_a_link_or_a_list, _newest_on_a_subject)
 
 
 def handed_to_the_model(said: query_say.Said) -> bool:
@@ -136,10 +158,29 @@ def handed_to_the_model(said: query_say.Said) -> bool:
     return said.plan.kind == "reminder" and (said.plan.agg == "tell" or said.plan.asks_any)
 
 
+_ONE_OF_THE_LIST = re.compile(r"\W*(?:and |ok |so |what about |how about |tell me (?:more )?about )*(?:the )?(?:first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)(?: one)?\W*$", re.I)
+
+
+def picks_from_the_composer(question: str, earlier: list[str], session, now) -> bool:  # noqa: ANN001
+    """ "The last one", after a list the composer wrote in an order of its own."""
+    if not earlier or not _ONE_OF_THE_LIST.match(question):
+        return False
+    before = query_answer.answer(earlier[-1], session, now, earlier[:-1])
+    return isinstance(before, query_say.Said) and left_to_the_composer(before, earlier[-1])
+
+
+def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book) -> bool:
+    """ "When is my exam", which a reminder holds and a note tells the hall of: the composer says both."""
+    if said.plan.kind != "reminder" or said.plan.agg != "tell" or said.plan.tells != ("due_at",):
+        return False
+    words = re.findall(r"\w+", said.found.rows[0]["_title"].lower())
+    return any(set(words) <= set(re.findall(r"\w+", note["content"].lower())) for note in book.rows("note"))
+
+
 def left_to_the_composer(said: query_say.Said, question: str) -> bool:
     """The questions the composer answers better than a table does."""
     if said.plan.agg == "tell":
-        return _told_of_one(said)
+        return _told_of_one(said) or _goals_and_their_steps(said, question)
     if any(rule(said, question) for rule in _BETTER_TOLD):
         return True
     on_a_subject = _notes_on_a_subject(said, question)

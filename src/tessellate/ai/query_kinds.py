@@ -11,6 +11,7 @@ name (`PARTS`, `LEFT_OUT`), never by oversight. Reads only, by `select` over the
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
@@ -264,6 +265,12 @@ def _name(content: str) -> str:
     return said[5:-5] if said.startswith("your ") and said.endswith(" note") else said
 
 
+def _titles_of(content: str) -> tuple[str, str]:
+    """(its title or nothing, what a list calls it): a first line that stands as a title is one."""
+    name = _name(content)
+    return _heading(content) or ("" if name.startswith("“") or name == "Untitled" else name), name
+
+
 def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:
     """The names of the notes each note is linked with, either way round."""
     joined: dict[int, list[str]] = defaultdict(list)
@@ -296,6 +303,10 @@ def _unnamed(stored: str) -> dict:
     return {"_title": "a picture" if kind == "image" else "a file", "mime": kind}
 
 
+def _boxes(content: str) -> list[str]:
+    return [line.strip()[5:].strip() for line in content.splitlines() if re.match(r"\s*[-*] \[[ xX]\]", line)]
+
+
 def _unticked(content: str) -> list[str]:
     return [line.strip()[5:].strip() for line in content.splitlines() if line.strip().startswith(("- [ ]", "* [ ]"))]
 
@@ -306,10 +317,9 @@ def _notes(book: Book) -> list[dict]:
     by_id = {row["id"]: row for row in rows}
     for row in rows:
         content = row["content"]
-        row["_title"] = _name(content)
-        row["title"] = _heading(content) or ("" if row["_title"].startswith("“") or row["_title"] == "Untitled" else row["_title"])
+        row["title"], row["_title"] = _titles_of(content)
         row["words"] = note_words(content)
-        row["left"] = _unticked(content)
+        row["boxes"], row["left"] = _boxes(content), _unticked(content)
         row["_open"] = f"#/notes/{row['id']}"
     joined = _joined(book, by_id)
     held = _held(book, rows)
@@ -494,7 +504,7 @@ _TYPED = ("image", "images", "photo", "photos", "picture", "pictures", "pic", "p
 _KINDS = [
     Kind("note", Entry, "note", "notes", ("notes", "note", "entries", "entry", "pages", "page"), _notes, holds="words", size="words",
          worked=(_TITLE, _TAGS, _CATEGORY, _SPACE, _WORDS, _LINKS, _FILES, _of("images", "images", *_TYPED), _of("pdfs", "PDFs", "pdf", "pdfs"),
-                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "checkboxes", "checklist", "left to do")), shows=("words", "category", "created_at")),
+                 _of("left", "tasks left", "tasks", "task", "open tasks", "boxes", "unticked boxes", "to dos", "todos", "checkboxes", "left to do"), _of("boxes", "checklist", "checklists", "tick list")), shows=("words", "category", "created_at")),
     Kind("reminder", Reminder, "reminder", "reminders", ("reminders", "reminder", "to dos", "todos"), _reminders, when="due_at", shows=("due_at", "recurring", "priority", "location"),
          worked=(_NOTE, _SPACE), parts=(Part("event", "events", ("events", "event", "appointments", "appointment", "meetings"), "kind", "event"),)),
     Kind("document", Document, "document", "documents", ("documents", "document", "docs", "doc"), _documents, size="words", holds="words", shows=("words", "category", "created_at"),

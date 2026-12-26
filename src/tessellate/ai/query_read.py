@@ -244,6 +244,15 @@ def _unit_said(unit: str | None, one: Field, single: bool) -> str:
 _NTH = {"second": 1, "2nd": 1, "third": 2, "3rd": 2, "fourth": 3, "4th": 3, "fifth": 4, "5th": 4, "next": 1}
 
 
+def _run_of_days(first: date, last: date, year: int) -> str:
+    """ "from 9 November to 15 November", the year said where it is not this one."""
+    shown = [f"{day.day} {day:%B}" + ("" if first.year == last.year == year else f" {day.year}") for day in (first, last)]
+    return f"on {shown[0]}" if first == last else f"from {shown[0]} to {shown[1]}"
+
+
+_A_FEW = 5
+
+
 class _Reading:
     """One question read as being about one kind."""
 
@@ -313,7 +322,7 @@ class _Reading:
             self._valued_as("tags", found["what"], bool(found["not"].strip()), "tagged")
             if other := re.search(r"\| +(?:or|and) (?!with|in\b|from|about|that|not\b|the\b|on\b|at\b|made|written)([\w'-]+)\W*$", self.words.text):
                 self.unknown = ("tags", other[1])
-        elif missed := re.search(r"\b(?:tagged(?: with| as)?|with the (?:tag|label)|#)\s*#?(?!with\b|as\b|in\b|yet\b|only\b|and\b|or\b|but\b|once\b|twice\b|with\w*\b|from\b|this\b|last\b)(?P<what>[\w'-]+)", self.words.text):
+        elif missed := re.search(r"\b(?:tagged(?: with| as)?|(?:with|has|have|having|under) the (?:tag|label)|#)\s*#?(?!with\b|as\b|in\b|yet\b|only\b|and\b|or\b|but\b|once\b|twice\b|with\w*\b|from\b|this\b|last\b)(?P<what>[\w'-]+)", self.words.text):
             if not re.search(r"\bnot (?:been )?$", self.words.text[: missed.start()]):
                 self.unknown = ("tags", missed["what"])
 
@@ -514,9 +523,7 @@ class _Reading:
             first = date(month // 12, month % 12 + 1, 1) if unit == "month" else date(first.year + way, 1, 1)
             after = date(first.year + (first.month == 12), first.month % 12 + 1, 1) if unit == "month" else date(first.year + 1, 1, 1)
             last = after - timedelta(days=1)
-        told = held.said.split(" ")[0]
-        run = f"on {first.day} {first:%B %Y}" if first == last else f"from {first.day} {first:%B %Y} to {last.day} {last:%B %Y}"
-        self.add(held.key, "within", (first, last), f"{told} {run}")
+        self.add(held.key, "within", (first, last), f"{held.said.split(' ')[0]} {_run_of_days(first, last, self.book.now.year)}")
 
     def _flags(self) -> None:
         self._finished_late()
@@ -735,9 +742,13 @@ class _Reading:
             if found:
                 n = _amount(found["n"] or found["n2"] or "")
                 key = self._ranked_by(what) or self.kind.when
-                self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else 1, skip=_NTH.get(found["nth"] or "", 0), measure="" if what == "when" else key)
+                self.plan = replace(self.plan, sort=key, down=down, limit=int(n) if n else self._how_many_first(what), skip=_NTH.get(found["nth"] or "", 0), measure="" if what == "when" else key)
                 return True
         return False
+
+    def _how_many_first(self, what: str) -> int:
+        """ "Which tags do I use most" is of a few of them, "which tag" of one."""
+        return _A_FEW if what == "count" and re.search(rf"\b(?:which|what) (?:of my )?{re.escape(self.kind.many)}\b", self.asked) else 1
 
     def _ranked_by(self, what: str) -> str:
         """The field "longest", "newest" or "most" puts the rows in order by."""
@@ -935,7 +946,9 @@ def _enough(one: _Reading, text: str, said: bool) -> bool:
     #: "What do I need to read" names no bookmark: "unread" does.
     if any(c.key == "is_read" for c in plan.conds) and not re.search(r"\bunread\b|\bread (?:already|yet)\b|\bnot (?:yet )?(?:been )?(?:read|opened)\b", text):
         return False
-    return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or bool(plan.measure and plan.agg)
+    #: "How long is it" after a trip was told is of the trip, and not of every note there is.
+    measured = bool(plan.measure and plan.agg) and not re.match(r"(?:and |so |but )*how (?:long|big)\b", text)
+    return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or measured
 
 
 def _nobody_asked(plan: Plan, text: str) -> bool:

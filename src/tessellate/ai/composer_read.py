@@ -349,7 +349,7 @@ def _unit(view: NoteView, content: str, start: int, end: int, kind: str, done: b
     #: of values are written that way (audit 1028 E5).
     #: A script with no spaces is one "word" to `split`: its length is its characters.
     thin = len(text.split()) < 3 and not (composer_frame.NON_LATIN.search(text) and len(text) >= 6)
-    if not words or (kind == "prose" and thin and not view.terse and not (_short_fact(text) or view.titled and _A_NAME.fullmatch(text))):
+    if not words or (kind == "prose" and thin and not view.terse and not _short_fact(text, view.titled)):
         return None
     #: "After making an initial connection." has no main clause: it is half of
     #: a sentence a list finishes, and quoted alone it reads as a whole one
@@ -375,10 +375,10 @@ _SHORT_VERDICT = lazy_compile(
 _A_NAME = re.compile(r"[A-Z][a-z]+(?: [A-Z][a-z]+| [A-Z]\.){1,2}\.?")
 
 
-def _short_fact(text: str) -> bool:
+def _short_fact(text: str, titled: bool = False) -> bool:
     """A one- or two-word line that still says something: a word and a
-    figure, a label and its value, or a verdict."""
-    if _SHORT_VERDICT.match(text.strip()):
+    figure, a label and its value, a verdict, or a name under a title."""
+    if _SHORT_VERDICT.match(text.strip()) or titled and _A_NAME.fullmatch(text):
         return True
     parts = text.rstrip(".").split()
     if len(parts) < 2:

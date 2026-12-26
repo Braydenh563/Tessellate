@@ -111,6 +111,12 @@ _FACTS = {
 _WITHOUT = {**dict.fromkeys(("phone", "email", "address", "link"), "There is no {what} for {name}."), "done_at": "No, {name} is not finished.", "access_count": "You have not opened {name} yet.", "priority": "{name} is normal priority."}
 
 
+def _of_one(said: str) -> str:
+    """The words that follow a noun, after one of it."""
+    said = re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", said)
+    return said.replace("after they were due", "after it was due").replace("nothing in them", "nothing in it")
+
+
 class _Teller:
     def __init__(self, found: Found, book: Book, linked: bool) -> None:
         self.found, self.plan, self.book, self.linked = found, found.plan, book, linked
@@ -145,9 +151,12 @@ class _Teller:
         """"open reminders due next week": the rows as they were asked for."""
         plan = plan or self.plan
         first = [c.said for c in plan.conds if c.first and c is not but]
-        after = [c.said for c in plan.conds if not c.first and c.said and c is not but]
-        out = " ".join([*first, self.noun(n, plan), realise.join_items(after) if len(after) > 2 else " and ".join(after)]).strip()
-        return re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", out).replace("after they were due", "after it was due").replace("nothing in them", "nothing in it") if n == 1 else out
+        rest = [c.said for c in plan.conds if not c.first and c.said and c is not but]
+        #: "3 notes in Uni with no links": where they are goes with the noun.
+        where = next((s for s in rest if s.startswith("in ")), "")
+        after = [s for s in rest if s != where]
+        out = " ".join(filter(None, [*first, self.noun(n, plan), where, realise.join_items(after) if len(after) > 2 else " and ".join(after)]))
+        return _of_one(out) if n == 1 else out
 
     def written(self) -> str:
         """The stretch of days, where that is all a question asks of notes: "You wrote 4 notes this week"."""
@@ -190,7 +199,9 @@ class _Teller:
         if plan.kind != "reminder" and plan.conds and n and not self.written():
             return f"{lead} {self.a_few(n)}"
         maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
-        return f"{lead} {_number(maps)} of them {'is a mind map' if maps == 1 else 'are mind maps'}." if 0 < maps < n else lead
+        if 0 < maps < n:
+            return f"{lead[:-1]}: {_number(n - maps)} whiteboard{'' if n - maps == 1 else 's'} and {_number(maps)} mind map{'' if maps == 1 else 's'}."
+        return lead
 
     def a_few(self, n: int) -> str:
         those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if self.plan.kind == "note" else "Among them are")
@@ -225,11 +236,20 @@ class _Teller:
         if self.plan.agg == "average":
             each = f"{_number(value)} {one.called[0]}" if not (one.type in ("bytes", "ms") or one.key == "access_count") else measured(one, value)
             return f"Your {self.scope()} average {each}, across {_number(n)} {self.noun(n)}." if n != 1 else f"Your one {where} has {each}."
+        return self.in_all(one, value, n, where)
+
+    def in_all(self, one: Field, value: float, n: int, where: str) -> str:
         if one.key == "links":
             return f"There {'is' if value == 1 else 'are'} {_number(value)} {'link' if value == 1 else 'links'} between your {where}." if not self.plan.conds else f"{_number(value)} links on your {_number(n)} {where}."
         if one.key == "access_count":
             return f"{_number(value)} times in all, across {_number(n)} {where}."
+        if one.key == "left":
+            return self.tasks_left(value)
         return f"{measured(one, value)} in all, across {_number(n)} {where}."
+
+    def tasks_left(self, value: float) -> str:
+        holding = sum(bool(r.get("left")) for r in self.found.rows)
+        return f"You have {_number(value)} open {'task' if value == 1 else 'tasks'}, in {_number(holding)} {self.scope(holding)}."
 
     def ago(self, at: object) -> str:
         """" (17 months ago)": how long since, where it is long enough to be asked."""
@@ -377,8 +397,7 @@ class _Teller:
         return measured(one, float(value)) if one.type in ("bytes", "ms") else _number(float(value)) if one.number else str(value)
 
     def fact(self, row: dict, one: Field) -> str:
-        name, value, what = self.name(row), row.get(one.key), one.called[0]
-        said = self.value(row, one) or ("0" if one.number and value == 0 else "")
+        name, value, said, what = self.name(row), row.get(one.key), self.value(row, one), one.called[0]
         if one.type == "flag":
             return f"{'Yes' if value else 'No'}, {name} is {'' if value else 'not '}{what}."
         if self.plan.kind == "goal" and one.key in ("steps_done", "left") and row["steps"]:
@@ -427,7 +446,7 @@ class _Teller:
         plan = self.plan
         if finished := self.only_finished():
             return finished
-        if plan.kind == "reminder" and not plan.asks_any and "due_at" in {c.key for c in plan.conds} and {(c.key, c.op) for c in plan.conds} <= {("done", "false"), ("due_at", "ahead")}:
+        if self.nothing_waits():
             return "You have no reminders waiting."
         lacks = [c for c in plan.conds if c.op == "lacks"]
         if lacks and (all_have := self.all_have(lacks)):
@@ -436,8 +455,16 @@ class _Teller:
         rest = replace(plan, conds=tuple(c for c in plan.conds if c not in nots))
         if len(nots) == 1 and (n := len(kept(rest, self.book))) > 1:
             return f"None. All your {self.scope(n, rest)} are {nots[0].said.removeprefix('not ')}."
-        none = self.have(0, "no")
-        return f"No, {none[:1].lower()}{none[1:]}." if plan.asks_any else f"{none}."
+        return self.none_at_all()
+
+    def none_at_all(self) -> str:
+        none = self.have(0, "no") + ("" if self.plan.conds or self.plan.part else " yet")
+        return f"No, {none[:1].lower()}{none[1:]}." if self.plan.asks_any else f"{none}."
+
+    def nothing_waits(self) -> bool:
+        """"What is my next reminder" with none ahead."""
+        plan = self.plan
+        return plan.kind == "reminder" and not plan.asks_any and {(c.key, c.op) for c in plan.conds} in ({("done", "false"), ("due_at", "ahead")}, {("due_at", "ahead")})
 
     def only_finished(self) -> str:
         """None that are open, and the finished ones there are."""
@@ -494,7 +521,8 @@ def _the_bigger(plan: Plan, tellers: list[_Teller]) -> str:
     end = _ENDS.get(fields[0].key, ("biggest", "smallest"))[0 if plan.down else 1]
     word = {"longest": "longer", "shortest": "shorter", "smallest": "smaller"}.get(end, "bigger")
     lead = 0 if (sizes[0] > sizes[1]) == plan.down else 1
-    return f"{names[lead]} is {word}: {said[lead]}, against {said[1 - lead]} {'for' if fields[0].type == 'bytes' else 'in'} {names[1 - lead]}."
+    what = tellers[0].kind.one if plan.sides[0].kind == plan.sides[1].kind else "one"
+    return f"{names[lead]} is the {word} {what}: {said[lead]} against {_number(sizes[1 - lead])} in {names[1 - lead]}." if fields[0].type == "number" else f"{names[lead]} is the {word} {what}: {said[lead]} against {said[1 - lead]} for {names[1 - lead]}."
 
 
 # --- the question in full words, which the reader reads back
@@ -554,15 +582,17 @@ def _asked_sorted(plan: Plan, teller: _Teller) -> str:
 
 def _next(plan: Plan, found: Found, book: Book) -> list[str]:
     """Up to three questions that go on from this one, each one this reader answers."""
-    if plan.sides or plan.agg == "tell":
+    if plan.sides or plan.agg == "tell" or plan.group and found.total:
         return []
-    if not found.total:
-        return _wider(plan, book)
-    if plan.group:
-        return []
+    return _further(plan, found, book) if found.total else _wider(plan, book)
+
+
+def _further(plan: Plan, found: Found, book: Book) -> list[str]:
     out = ["List them"] if plan.agg in ("count", "sum", "average", "median") else []
     if "category" in book.fields(plan.kind) and not any(c.key == "category" for c in plan.conds) and found.total > 2:
         out.append("By category")
+    if plan.kind in ("tag", "category") and not plan.conds:
+        out.append(f"Show notes per {KINDS[plan.kind].one}")
     size = KINDS[plan.kind].size
     if size and size != "notes" and not plan.sort and found.total > 1:
         out.append(f"Which is the {'longest' if _ENDS.get(size, ('',))[0] == 'longest' else 'biggest'}?")

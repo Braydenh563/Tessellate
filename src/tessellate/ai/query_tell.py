@@ -72,14 +72,22 @@ def _by_shape(words: _Words, fields: dict[str, Field]) -> list[str]:
     return []
 
 
+#: "Address book" is the contacts, and no thing's address.
+_KIND_NAMES = frozenset(name for kind in KINDS.values() for name in kind.called)
+
+
 def _fields(words: _Words, kind: str, book: Book) -> list[str] | None:
     """The fields the question asks of a thing of this kind, taken out of its words; None when it asks for none."""
     fields = book.fields(kind)
     #: "Read my goals", "open the standup note": a thing to do with it, and not how often it was done.
-    if re.match(r"(?:please |can you |just )*(?:read|open|view)\b", words.text):
+    if re.match(r"(?:please |can you |just )*(?:read|open|view)\b", words.text) or words.text.strip() in _KIND_NAMES:
         return None
     if words.take(_DETAILS):
         return []
+    return _asked_of(words, kind, fields)
+
+
+def _asked_of(words: _Words, kind: str, fields: dict[str, Field]) -> list[str] | None:
     if fields.keys() & {"due_at", "target_date"} and words.take(r"(?:is |are )?(?:overdue|late|past due)"):
         return ["late"]
     out = _by_shape(words, fields)

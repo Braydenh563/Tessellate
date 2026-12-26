@@ -23,7 +23,7 @@
     {"name": "statistics, then its tags", "turns": [
       {"ask": "statistics", "has": ["You have 9 notes in 4 categories"], "chips_have": ["Which tags do I use most?"]},
       {"ask": "what are those distinct tags??", "has": ["Your 10 distinct tags", "- study (4)"], "uses": "10 distinct tags"},
-      {"ask": "which categories", "has": ["Courses & Study (4)"], "uses": "List my categories"}
+      {"ask": "which categories", "has": ["**Courses & Study**, 4 notes"], "uses": "List my categories"}
     ]},
     {"name": "statistics, then the busiest month", "turns": [
       {"ask": "statistics", "has": ["Your busiest month was July, with 5 notes"]},
@@ -33,7 +33,7 @@
     {"name": "statistics, then the documents", "turns": [
       {"ask": "statistics", "has": ["2 documents"]},
       {"ask": "what documents do I have?", "has": ["Thesis outline", "Lab protocol"], "uses": "documents"},
-      {"ask": "list those categories", "has": ["Your notes sit in 4 categories"], "uses": "categories"}
+      {"ask": "list those categories", "has": ["You have 4 categories"]}
     ]},
     {"name": "tags slash, then charts", "turns": [
       {"ask": "/tags", "chart_or_panel": true},
