@@ -1003,16 +1003,16 @@
     const box = docSurface();
     const CM = window.CM6;
     if (!box || box.kind !== "codemirror" || !CM) return;
-    if (!saved) return;
     const view = box.view;
     const max = view.state.doc.length;
-    const head = Math.max(0, Math.min(Number(saved.head) || 0, max));
-    const top = Math.max(0, Math.min(Number(saved.top) || 0, max));
-    if (!head && !top) return;
-    view.dispatch({
-      selection: { anchor: head },
-      effects: CM.view.EditorView.scrollIntoView(top, { y: "start", yMargin: 0 }),
-    });
+    const head = Math.max(0, Math.min(Number(saved?.head) || 0, max));
+    const top = Math.max(0, Math.min(Number(saved?.top) || 0, max));
+    //: One scroller holds every document, so one with no place, or whose place is its first line, starts at the very
+    //: top: it kept the last document's scroll, was drawn with its title cut, and remembered that as its own place.
+    const place = top > view.state.doc.line(1).to
+      ? { effects: CM.view.EditorView.scrollIntoView(top, { y: "start", yMargin: 0 }) } : {};
+    if (!place.effects) view.scrollDOM.scrollTop = 0;
+    if (head || place.effects) view.dispatch({ selection: { anchor: head }, ...place });
   }
 
   //: The file's surface: what other files call (L-documents-117).

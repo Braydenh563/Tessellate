@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: a document opened after a scrolled one started part-way down, with its title cut in half.
 - Lists: typing `- [ ] ` or `2. ` on a line where Enter already put it no longer writes it twice.
 - Fixed: a note card's one-line gist could run two far apart lines together ("Serves 4 Wet your hands first.").
 - Fixed: on a phone the Timeline's "On this day" line ran off the edge of its card; it ends in an ellipsis now.
