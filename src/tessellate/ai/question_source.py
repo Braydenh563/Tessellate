@@ -173,6 +173,9 @@ def _points_back(text: str) -> bool:
     return bool(_POINTS.search(text) or _RELATED.match(text)) and not _IT_THE_APP.match(text)
 
 
+_A_LEADER = re.compile(r"\b(?:which|what) (?:tag|category|space)\b.*\b(?:biggest|largest|smallest|fullest|most|fewest|least)\b", re.I)
+
+
 def _by_words(session: Session, text: str, lean: str) -> Choice:
     """The choice from the question alone; `lean` is the box's own source, taken where the words fit either."""
     if (settled := _by_its_shape(text, lean)) is not None:
@@ -185,6 +188,8 @@ def _by_words(session: Session, text: str, lean: str) -> Choice:
         return Choice(NEITHER)
     topics = help_chat.topics_for(text)
     fits = bool(topics) and _help_has(text, words, topics[0])
+    if _A_LEADER.search(text):  # "which tag is biggest" is a figure of the notebook, not how tags work
+        return Choice(NOTES)
     if fits and (helped := _by_the_help(text, lean, held, together)) is not None:
         return helped
     if held or personal.about_own_record(text):

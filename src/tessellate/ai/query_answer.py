@@ -20,7 +20,12 @@ from tessellate.ai.query_say import Said
 FIGURES = frozenset({"count", "days", "sum", "average", "median"})
 
 
-_NOT_ROWS = re.compile(r"^(?:please |can you |could you )*(?:make|create|write|draft|compose|generate) (?:me |up )?(?:an?|another|some|new)\b(?! (?:list|table|count) of\b)|^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$")
+_NOT_ROWS = re.compile(r"^(?:please |can you |could you )*(?:make|create|write|draft|compose|generate) (?:me |up )?(?:an?|another|some|new)\b(?! (?:list|table|count) of\b)|^what (?:i )?(?:have|do|did) (?:i )?(?:not|never) (?:been )?us(?:ed?|ing)\b|^how (?:do|can|could|would|should) (?:i|you)\b|^how to\b|^how long(?: is (?:it|that))? (?:altogether|in (?:total|all))$|\bhow many (?:new|old|recent|latest|total) notes\b|\bpages (?:did|have) i read\b|^how much (?:is|was|are|were|does|do|did|will) (?!.*\b(?:space|storage|room|audio|time)\b)|\bhow many times (?:have|did|do) i (?:ever )?(?:mention|write|wr[io]te|say|talk)\w*\b|\b(?:in a row|consecutive(?:ly)?|streaks?)\b|^(?:open|show|read|close)(?: me)? (?:it|this|that|them)$"
+                       #: How the app behaves is the help's, not a count of the rows: "how do reminders work", "can a note be shared".
+                       r"|\bhow (?:do|does) .+ work\b|^what (?:does|do) (?:\w+ ){1,3}do\b|^how \w+(?: \w+)? can\b|^(?:can|could) (?:a|an)\b.* be\b")
+
+#: "And for how long" names no thing: it goes on from the note just told of.
+_BARE_HOW_LONG = re.compile(r"(?:(?:and|so|but) )*(?:for )?how long")
 
 
 #: The thing on the screen, which the caller knows and this reader does not.
@@ -36,7 +41,7 @@ def understood(question: str, book: query_kinds.Book, before: Plan | None = None
     text = query_read.plain(question)
     #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
     #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
-    if _NOT_ROWS.search(text) or before is None and _THE_OPEN_ONE.search(text):
+    if _NOT_ROWS.search(text) or before is None and (_THE_OPEN_ONE.search(text) or _BARE_HOW_LONG.fullmatch(text.strip(" ?."))):
         return None
     if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
         return None

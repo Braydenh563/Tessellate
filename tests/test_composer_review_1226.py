@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from tessellate.ai import query_answer
-from tessellate.core.database import Goal, GoalItem, Reminder, utcnow
+from tessellate.core.database import Entry, Goal, GoalItem, Reminder, utcnow
 
 NOW = datetime(2026, 12, 26, 12, 0)
 
@@ -41,3 +41,20 @@ def test_a_repeating_reminder_due_tomorrow_is_told_on_tomorrow(session):
     session.commit()
     said = query_answer.answer("what reminders do I have tomorrow", session, NOW)
     assert "16 December" not in said.plain and "tomorrow" in said.plain
+
+
+@pytest.mark.parametrize("asked", [
+    "how do reminders work", "what does pinned do", "what does the bin do", "how long can a note be",
+    "how many spaces can i have", "can a note be shared", "how long?", "and for how long",
+])
+def test_how_the_app_behaves_and_a_bare_how_long_are_no_questions_for_the_tables(book, asked):
+    assert query_answer.answer(asked, book, NOW) is None
+
+
+@pytest.mark.parametrize("asked", ["which tag is biggest", "which category is biggest"])
+def test_a_figure_of_the_notebook_is_not_the_apps_help(session, asked):
+    from tessellate.ai import question_source
+
+    session.add(Entry(content="# Loaf\n\nflour", tags='["baking"]', created_at=NOW))
+    session.commit()
+    assert question_source.choose(session, asked).used == question_source.NOTES
