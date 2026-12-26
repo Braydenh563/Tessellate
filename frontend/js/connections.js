@@ -349,6 +349,7 @@ async function drawNotesRail(entry, key) {
     answer = { links: withBacklinks(links, back, entry.id), again };
     if (links) notesRailCache.set(key, answer);
   }
+  if (notesRailWide.matches) await window.notesRailMark?.text(); // the note's own text, in the same frame
   if (seq !== notesRailSeq) return;
   body.removeAttribute("aria-busy");
   body.dataset.key = answer.links ? key : "";
