@@ -1259,6 +1259,8 @@ function toast(message, isError = false, { exempt = false, about, retry, action 
   }
   if (!exempt && !isError && notificationsMuted()) return;
   //: C35: a "Settings, Packages" notice gets an Open button.
+  //: A refusal saying "Restore it first" carries the way there (a board or document binned in another window).
+  if (!action && / is in the bin\. Restore it first\./.test(message)) return toastAction(message, GO_TO_BIN.label, GO_TO_BIN.run);
   if (!action && /[,→] Packages/.test(message)) return toastAction(message, "Open packages", () => packagesNoticeOpen(message));
   const key = `${isError ? "1" : "0"}:${message}`;
   if (key === lastToastKey) return;

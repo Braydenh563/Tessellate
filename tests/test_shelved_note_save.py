@@ -15,3 +15,11 @@ def test_the_binned_refusal_is_offered_a_way_back():
     assert found, "the edit form no longer names the refusal it can undo"
     assert re.search(found.group(1), BINNED.format(noun="note"))
     assert '"Restore and save"' in js
+
+
+def test_every_binned_refusal_toast_leads_to_the_bin():
+    js = app_js_text()
+    found = re.search(r"/( is in the bin[^/]+)/\.test\(message\)\) return toastAction\(message, GO_TO_BIN", js)
+    assert found
+    for noun in ("note", "board", "document", "file"):
+        assert re.search(found.group(1), BINNED.format(noun=noun))
