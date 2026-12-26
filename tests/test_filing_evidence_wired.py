@@ -35,6 +35,16 @@ def test_the_filing_prompt_names_the_notes_that_read_like_this_one(app_state, se
     assert prompt.index("is in Work") < prompt.index("Note: <<<data note>>>\nanother fix")
 
 
+def test_an_old_note_that_reads_like_it_is_a_neighbour(app_state, session, monkeypatch):
+    """Only the newest 200 notes were read, so in a large notebook the one note about the subject was never shown."""
+    monkeypatch.setattr(learning, "NEWEST_READ", 5)
+    old = _filed(session, "Repotted the monstera, fresh bark in the mix", "Garden")
+    for i in range(8):
+        _filed(session, f"standup notes for sprint {i}", "Work")
+    evidence = learning.filing_evidence(session, "The monstera needs bark again")
+    assert [item["entry_id"] for item in evidence if item["kind"] == "neighbour"] == [old.id]
+
+
 def test_a_private_note_never_reaches_the_prompt(app_state, session):
     _filed(session, "payments worker retry secret plan", "Work", private=True)
     evidence = learning.filing_evidence(session, "payments worker retry")

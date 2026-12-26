@@ -696,6 +696,10 @@ def related_moves(session: Session, text: str, limit: int) -> list[Correction]:
     return [moves[i] for i in closest([move.excerpt or "" for move in moves], text)[:limit]]
 
 
+#: How many of the newest notes are read whole as possible neighbours of a note being filed.
+NEWEST_READ = 200
+
+
 def filing_evidence(
     session: Session, text: str, limit: int = 5, exclude_entry_id: int | None = None
 ) -> list[dict]:
@@ -720,18 +724,18 @@ def filing_evidence(
     ]
     from tessellate.core.database import Entry
 
-    rows = session.scalars(
-        select(Entry)
-        .where(
-            Entry.is_deleted.is_(False),
-            Entry.is_board.is_(False),
-            Entry.is_private.is_(False),
-            Entry.id != (exclude_entry_id or 0),
-        )
-        .order_by(Entry.id.desc())
-        .limit(200)
-    ).all()
-    from tessellate.ai.lexical_filing import without_pictures
+    from tessellate.ai.lexical_filing import nearest_filed, without_pictures
+
+    quotable = select(Entry).where(
+        Entry.is_deleted.is_(False),
+        Entry.is_board.is_(False),
+        Entry.is_private.is_(False),
+        Entry.id != (exclude_entry_id or 0),
+    )
+    rows = session.scalars(quotable.order_by(Entry.id.desc()).limit(NEWEST_READ)).all()
+    #: Past those, the ones that read most like it: the note that says where this goes may be years old.
+    older = set(nearest_filed(session, text, exclude_entry_id)) - {entry.id for entry in rows}
+    rows += session.scalars(quotable.where(Entry.id.in_(older)).order_by(Entry.id.desc())).all()
 
     texts = [" ".join(without_pictures(manager_text.readable_content(entry)).split()) for entry in rows]
     for i in closest(texts, text)[:limit]:

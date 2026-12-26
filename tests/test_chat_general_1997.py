@@ -155,7 +155,8 @@ def _text(events):
 @pytest.fixture()
 def notebook(ai_client):
     for text in NOTES:
-        assert ai_client.post("/entries", json={"content": text}).status_code in (200, 201)
+        saved = ai_client.post("/entries", json={"content": text})
+        assert saved.status_code in (200, 201)
     return ai_client
 
 
