@@ -1482,7 +1482,7 @@
     row.className = "wb-export-row";
     const label = document.createElement("span");
     label.className = "wb-export-label";
-    label.textContent = name;
+    appName.put(label, name);
     const side = document.createElement("div");
     side.className = "wb-export-control";
     side.append(...controls);
@@ -1620,12 +1620,12 @@
     const borderRow = wbExportRow("Border", borderInput, borderUnit);
     //: The dots per inch change no pixel, only the size a printer gives the picture, so the row says that size.
     const dpiSeg = wbExportSegment(
-      "Print resolution, dots per inch",
+      appName.fill("{name:printResolution}, dots per inch"),
       wbFmtState.exporters.dpis.map((n) => ({ value: String(n), label: String(n), title: `${n} dots per inch, for the printed size` })),
       (value) => setPng({ dpi: Number(value) })
     );
     const printed = wbExportSaid("wb-export-said");
-    const dpiRow = wbExportRow("Print dpi", dpiSeg, printed);
+    const dpiRow = wbExportRow("{name:printResolution}", dpiSeg, printed);
     const clearRow = wbExportRow("Background", wbExportSwitch({
       id: "wb-export-transparent", word: "Transparent", name: "Transparent background", on: pngPrefs.transparent, set: (transparent) => setPng({ transparent }),
     }));

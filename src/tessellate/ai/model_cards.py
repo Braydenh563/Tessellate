@@ -100,7 +100,7 @@ def good_for(kind: str, entry: dict) -> list[str]:
         tags.append("agent")
     if re.search(r"writing|summaris", purpose):
         tags.append("writing")
-    if re.search(r"long-document|context window", purpose):
+    if re.search(r"long[- ]document|context window", purpose):
         tags.append("long documents")
     return tags
 

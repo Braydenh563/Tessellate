@@ -6,7 +6,8 @@ with each request as `X-Shortcuts` ("mac " on a Mac, then the changed keys as UR
 `ShortcutScope` (api/shortcut_scope.py) hands it over for that request alone.
 
 Help text names an action, never its keys: `{keys:palette}`. `fill` writes the keys in, and
-`Topic` does it whenever a topic is read, so nothing that quotes the help has to know.
+`Topic` does it whenever a topic is read, so nothing that quotes the help has to know. The names
+of things are written in the same way (`{name:searchModels}`, core/names.py).
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from urllib.parse import unquote
 
+from tessellate.core import names
 from tessellate.core.paths import bundle_root
 
 #: (on a Mac, the keys the person changed): the default is a page that changed nothing.
@@ -58,7 +60,7 @@ def defaults() -> dict[str, str]:
 def current() -> tuple:
     """What this request was sent with, as a key for anything kept between requests."""
     mac, changed = _SCOPE.get()
-    return mac, *sorted(changed.items())
+    return mac, names.technical(), *sorted(changed.items())
 
 
 def parse(header: str) -> tuple[bool, dict[str, str]]:
@@ -115,6 +117,7 @@ def brackets(action: str) -> str:
 def fill(text: str) -> str:
     """`{keys:palette}` written as the keys: "the palette ({keys:palette})" loses its brackets when
     there are none, and a bare one says the thing instead (`_UNSET`, or its own: `{keys:palette|Commands}`)."""
+    text = names.fill(text)
     if "{keys:" not in text:
         return text
 
@@ -142,7 +145,9 @@ class Topic(dict):
         value = super().__getitem__(key)
         if key == "steps":
             return tuple(fill(step) for step in value)
-        return fill(value) if key in ("body", "page", "path") else value
+        if key == "badge" and value and "{" in value["label"]:
+            return {**value, "label": fill(value["label"])}
+        return fill(value) if key in ("title", "body", "page", "path") else value
 
     def get(self, key, default=None):  # noqa: ANN001, ANN201
         return self[key] if key in self else default

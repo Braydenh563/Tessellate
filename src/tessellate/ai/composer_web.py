@@ -21,6 +21,7 @@ import re
 from urllib.parse import urlparse
 
 from tessellate.ai import page_analysis
+from tessellate.core import names
 
 _URL = re.compile(r"(?:https?://|www\.)[^\s<>\"“”]+", re.I)
 _TRAIL = ".,;:!?)]}>'\"”’"
@@ -86,7 +87,8 @@ DOCKER_ONE_LINER = "docker run -d --name searxng -p 8888:8080 -v searxng:/etc/se
 START_LABEL = "Start SearXNG"
 SETUP_LABEL = "Set it up in Settings"
 PANEL_LABEL = "Open the web panel"
-PROVIDER_LABEL = "Use another provider"
+#: The token goes to the page and into the saved chat as it is, so the button follows the switch.
+PROVIDER_LABEL = "{name:otherSearch}"
 #: The chip under a search that could not run (L217): it sends this text, and the chat reads it as the earlier question asked of the notes alone (`chat_extra.notes_instead`).
 NOTES_INSTEAD = "Search my notes instead"
 
@@ -131,7 +133,7 @@ def start_reply(*, can_start: bool) -> dict:
     head = (
         "SearXNG is not running. The first button starts it from here."
         if can_start
-        else "SearXNG does not start from this app. Set it up in Settings, or use another search service."
+        else names.plain("SearXNG does not start from this app. Set it up in Settings, or {name:otherSearch|low}.")
     )
     return {"text": f"{head}\n\n{_button_lines(offer)}", "offer": offer}
 

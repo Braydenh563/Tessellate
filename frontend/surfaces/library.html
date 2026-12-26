@@ -51,12 +51,12 @@
                   aria-label="Search the library">
               </div>
               <details class="doc-dock-menu dock-menu" id="library-filter-menu">
-                <summary class="ghost small doc-dock-menu-btn" title="Filter options" aria-description="Filter options: match by meaning, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
+                <summary class="ghost small doc-dock-menu-btn" title="Filter options" data-say-about="Filter options: {name:matchMeaning|low}, or include the bin"><i class="ph ph-funnel-simple ph-lead" aria-hidden="true"></i> <span class="dock-word">Filter</span> <span class="dock-filter-count hidden"></span> <i class="ph ph-caret-down dock-menu-caret" aria-hidden="true"></i></summary>
                 <div class="doc-dock-menu-list dock-menu-list">
                   <label class="dock-menu-check checkbox-label"
                     title="Match notes by meaning" aria-description="Also match notes by meaning, not just the words you typed. Documents, chats and images still match on their words.">
                     <input type="checkbox" id="library-semantic-toggle">
-                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> Semantic: match by meaning
+                    <i class="ph ph-sparkle ph-lead" aria-hidden="true"></i> <span data-say="{name:matchMeaning}"></span>
                   </label>
                   <label class="dock-menu-check checkbox-label" title="Also show things you have thrown away.">
                     <input type="checkbox" id="library-show-binned" class="accent-check">
@@ -930,8 +930,8 @@
                 <!-- The whole board into the library as a template (decision 25). -->
                 <button type="button" class="wb-menu-item" data-wb-cmd="save-template"><i class="ph ph-squares-four ph-lead" aria-hidden="true"></i><span>Save this board as a template…</span></button>
                 <button type="button" class="wb-menu-item" data-wb-cmd="export-plantuml" data-wb-surface="board"><i class="ph ph-file-code ph-lead" aria-hidden="true"></i><span>Export as PlantUML</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Export board configuration</span></button>
-                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span>Import board configuration</span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="export-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Export {name:boardSettings|low}"></span></button>
+                <button type="button" class="wb-menu-item" data-wb-cmd="import-board-config" data-wb-surface="board"><i class="ph ph-sliders-horizontal ph-lead" aria-hidden="true"></i><span data-say="Import {name:boardSettings|low}"></span></button>
               </div>
               <button type="button" class="wb-menu-item" data-wb-cmd="history"><i class="ph ph-clock-counter-clockwise ph-lead" aria-hidden="true"></i><span>History…</span></button>
               <button type="button" class="wb-menu-item" data-wb-cmd="snapshots"><i class="ph ph-camera ph-lead" aria-hidden="true"></i><span>Snapshots…</span></button>

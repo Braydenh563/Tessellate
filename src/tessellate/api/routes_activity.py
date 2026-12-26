@@ -111,8 +111,8 @@ def activity_history(session: Session = Depends(get_session)) -> dict:
 
 def _history_row(run: dict, outcome: str) -> dict:
     return {
-        "run_id": run.get("run_id") or run["id"], "kind": run["kind"], "label": jobruns.KINDS.get(run["kind"]) or run["label"],
-        "title": run["title"], "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
+        "run_id": run.get("run_id") or run["id"], "kind": run["kind"], "label": jobruns.kind_label(run["kind"]) or run["label"],
+        "title": jobruns.shown_title(run["kind"], run["title"]), "origin": jobruns.ORIGINS.get(run.get("origin", ""), ""), "why": run.get("why", ""),
         "yours": run.get("origin") == "you", "outcome": outcome, "result": run.get("detail", ""),
         "started": run.get("started"), "finished": run.get("ended"), "duration_ms": run.get("duration_ms"),
         "count": run.get("count", 1), "about": run.get("about") or [],

@@ -109,6 +109,8 @@ const SURFACES = Object.assign(new Map(), {
         entry.frag = holder.content;
       }
       entry.fetched = null;
+      //: What each thing is called, before the surface is ever seen (names.js).
+      window.appName?.dress(entry.frag);
       SURFACES.register(entry.frag, name);
     }
     return entry.frag;

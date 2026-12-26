@@ -8,10 +8,11 @@ from __future__ import annotations
 import pytest
 
 from tessellate.ai import composer_web
+from tessellate.ai.composer_web import PROVIDER_LABEL
 from tests._app_js import app_js_text
 from tests.test_composer_route_688 import _ask
 
-LABELS = ("Start SearXNG", "Set it up in Settings", "Open the web panel", "Use another provider")
+LABELS = ("Start SearXNG", "Set it up in Settings", "Open the web panel", PROVIDER_LABEL)
 
 
 def _buttons(offer: dict) -> list[dict]:

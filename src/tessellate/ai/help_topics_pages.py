@@ -102,7 +102,7 @@ PAGE_TOPICS: list[dict] = [
             "- Delete puts a recording in the bin. Its more menu has Download audio and Transcribe, which is on its page too.\n"
             "- Transcribing runs in the background, with progress, Stop and a notification.\n"
             "## The transcript\n- Lines show their times. Press one to play from there, and download them as SRT or VTT subtitles.\n"
-            "- With the Speakers bundle (Settings, Packages), voices are labelled Speaker 1, Speaker 2, on this computer.\n"
+            "- With the {name:speakersPackage|low} (Settings, Packages), voices are labelled Speaker 1, Speaker 2, on this computer.\n"
             "- Label speakers by voice does it for an old transcript. Rename a speaker names a label for good.\n"
             "- Without the bundle, with the local AI on, turns are labelled from what was said (Name the speakers redoes it).\n"
             "## Saving and safety\n- Audio is saved every 10 seconds, so closing the tab loses only the last few, and says \"Recording recovered\".\n"
@@ -317,14 +317,14 @@ PAGE_TOPICS: list[dict] = [
         "keywords": ("utility model", "vision model", "per feature", "inherited", "Same as chat model",),
         "badge": {"label": "Models", "section": "models"},
         "body": (
-            "Each job can run on the chat model, a small utility model or one of its own.\n"
-            "## Utility model\n- Quick background jobs run on it, so a big slow chat model is not tied up filing notes.\n"
+            "Each job can run on the chat model, a small {name:backgroundModel|low} or one of its own.\n"
+            "## {name:backgroundModel}\n- Quick background jobs run on it, so a big slow chat model is not tied up filing notes.\n"
             "- Point it at a small fast model, such as llama3.2, or leave Same as chat model.\n"
             "## Pictures and scans\n- Vision model on Auto-detect uses the first installed model that can see images.\n"
             "- Pick one by hand if you have several or Auto-detect misses the one you want.\n"
             "- OCR model on Automatic prefers GLM-OCR, DeepSeek-OCR or PaddleOCR-VL, then the vision model.\n"
             "- Scanned PDFs need the “Read scanned PDFs” package (Settings, Packages).\n"
-            "## Per feature\n- A feature left on \"inherited\" follows the chat model, or the utility model if it runs in background.\n"
+            "## Per feature\n- A feature left on \"inherited\" follows the chat model, or the {name:backgroundModel|low} if it runs in background.\n"
             "- Give one its own model, such as a bigger one for drafting or a small one for the Guide.\n"
             "- The box in Chat, Ask and the Writing room has the same choice: change either and both follow.\n"
             "- Reset on a row returns it to inherited; the button below resets all and says how many."

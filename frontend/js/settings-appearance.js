@@ -190,6 +190,7 @@
       if (hexRgb.six(showing)) $("harmony-base").value = showing;
     }), 1);
     $("contrast-toggle").checked = prefs.get("contrast", null) === "on";
+    $("technical-names-toggle").checked = appName.technical();
     _segActive("motion-seg", "motionChoice", MOTION.choice(appearancePref("motion")));
     for (const b of document.querySelectorAll("#motion-seg button")) b.setAttribute("aria-pressed", String(b.classList.contains("active")));
     $("ui-motion-toggle").checked = appearancePref("ui-motion") !== "off";

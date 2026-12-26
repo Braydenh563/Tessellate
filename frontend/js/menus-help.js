@@ -209,6 +209,7 @@
     const kept = panel.querySelector("template");
     if (kept) kept.replaceWith(kept.content);
     paintKeys(panel);
+    appName.helpLine(panel);
     const { guide } = panel.dataset;
     if (!guide || panel.querySelector(".help-more")) return;
     const more = document.createElement("button");
@@ -217,7 +218,7 @@
     more.textContent = "More in the manual";
     more.addEventListener("click", async () => {
       closeHelpPopovers();
-      if (await lazyScript("/js/manual.js")) openManual(...guide.split("#"));
+      if (await lazyScript("/js/manual.js")) openManual(...appName.fill(guide).split("#"));
     });
     panel.append(more);
   }

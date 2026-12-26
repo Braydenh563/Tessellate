@@ -147,7 +147,7 @@
     looking.append(pick, show);
     const picture = el("div", "dock-actions");
     picture.append(
-      smallButton("ph:dice-five Regenerate", "A fresh arrangement of the same notes", () => {
+      smallButton("ph:dice-five {name:rearrange}", "A fresh arrangement of the same notes", () => {
         state.changed = true;
         state.kit.again();
         state.sky.regenerate();

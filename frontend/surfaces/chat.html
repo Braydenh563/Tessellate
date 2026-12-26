@@ -128,8 +128,8 @@
   month picker is. -->
                 <button type="button" id="chat-context" class="chat-usage chat-context-pill" hidden
                   aria-haspopup="dialog" aria-expanded="false" aria-controls="chat-context-pop"
-                  title="How much the model can read at once" aria-description="How full the model's context window is. Press to see what fills it"></button>
-                <div id="chat-context-pop" class="chat-context-pop hidden" role="dialog" aria-label="What fills the context window">
+                  title="How much the model can read at once" aria-description="Press to see what fills it"></button>
+                <div id="chat-context-pop" class="chat-context-pop hidden" role="dialog" data-say-label="What fills {name:readRoom|low}">
                   <p id="chat-context-pop-total" class="chat-context-pop-total"></p>
                   <div class="chat-context-pop-bar" aria-hidden="true"><span id="chat-context-pop-fill"></span></div>
                   <dl id="chat-context-pop-rows" class="chat-context-pop-rows"></dl>

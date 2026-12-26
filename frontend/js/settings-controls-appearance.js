@@ -31,6 +31,10 @@
     renderAppearance(); // enable/disable the style + intensity rows
   });
   wire("contrast-toggle").addEventListener("change", (e) => applyContrast(e.target.checked));
+  wire("technical-names-toggle").addEventListener("change", (e) => {
+    prefs.set(appName.KEY, e.target.checked ? "on" : "off");
+    appName.refresh();
+  });
 
   // Wave O: expanded appearance controls.
   onSurface("settings-appearance", () => {

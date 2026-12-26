@@ -27,6 +27,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from tessellate.api.wb_board import BOARD_BG_COLOR_RE, BoardBackground
+from tessellate.core import names
 
 CONFIG_FORMAT = "tessellate-board-config"
 CONFIG_VERSION = 1
@@ -87,7 +88,7 @@ class BoardConfig(BaseModel):
     @classmethod
     def _ours(cls, value: str) -> str:
         if value != CONFIG_FORMAT:
-            raise ValueError("That is not a Tessellate board configuration file.")
+            raise ValueError("That is not a Tessellate {name:boardSettings|low} file.")
         return value
 
     @field_validator("version")
@@ -118,8 +119,10 @@ class BoardConfig(BaseModel):
         return list(dict.fromkeys(value))
 
 
+NOT_ONE = "That is not a {name:boardSettings|low} file."
+UNREADABLE = "That is not a {name:boardSettings|low} file. Choose one saved by Export {name:boardSettings|low}."
 #: For a part with the wrong kind of value: the validation library's own words are not ours to show.
-WRONG_KIND = "That file is not a board configuration: one of its parts holds the wrong kind of value."
+WRONG_KIND = "That is not a {name:boardSettings|low} file: one of its parts holds the wrong kind of value."
 
 
 def _refusal(exc: ValidationError) -> str:
@@ -127,8 +130,8 @@ def _refusal(exc: ValidationError) -> str:
     first = exc.errors()[0]
     reason = first.get("ctx", {}).get("error")
     if first.get("type") != "value_error" or not isinstance(reason, ValueError):
-        return WRONG_KIND
-    return str(reason)
+        return names.fill(WRONG_KIND)
+    return names.fill(str(reason))
 
 
 def check_config(text: str) -> dict:
@@ -138,9 +141,9 @@ def check_config(text: str) -> dict:
     try:
         raw = json.loads(text)
     except ValueError as exc:
-        raise HTTPException(status_code=422, detail="That file is not a board configuration. Choose one saved by Export board configuration.") from exc
+        raise HTTPException(status_code=422, detail=names.fill(UNREADABLE)) from exc
     if not isinstance(raw, dict):
-        raise HTTPException(status_code=422, detail="That file is not a board configuration.")
+        raise HTTPException(status_code=422, detail=names.fill(NOT_ONE))
     try:
         config = BoardConfig(**raw)
     except ValidationError as exc:

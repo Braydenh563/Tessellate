@@ -209,6 +209,7 @@ function featureCatalog() {
       { name: "A companion on screen", desc: "A small character that keeps its own place and reacts to what you do.", reveal: "set-companion", chord: "toggleCompanion" },
       { name: "Your look", desc: "Shuffle the face drawn from your name, or choose its parts yourself.", reveal: "settings:preferences" },
       { name: "Accessibility", desc: "High-contrast mode and the Motion choice.", reveal: "set-contrast" },
+      { name: "Technical names", desc: "Each thing by its technical name, with the plain one in its tooltip.", reveal: "set-names" },
       { name: "Custom CSS", desc: "For tinkerers: your own style overrides.", reveal: "set-custom-css" },
       { name: "Zoom the whole app", desc: "Ctrl with plus or minus scales every surface, and Ctrl+0 puts it back.", act: () => nudgeZoom(1) },
       { name: "Tray", desc: "Hold a few cards (notes, documents, boards, pictures) while you change page, then paste or drag them out.", act: () => $("status-tray")?.click() },

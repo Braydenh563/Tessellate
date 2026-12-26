@@ -826,7 +826,7 @@ function setLabel(el, label) {
     return built;
   };
   if (!match) {
-    el.textContent = text;
+    appName.put(el, text);
     return withTail(el);
   }
   //: `ph:spin` is the working ring (`spinnerEl`), not an icon.
@@ -845,8 +845,8 @@ function setLabel(el, label) {
   if (rest) {
     const textSpan = document.createElement("span");
     textSpan.className = "ph-text";
-    textSpan.textContent = rest;
     el.append(textSpan);
+    appName.put(textSpan, rest);
   }
   return withTail(el);
 }

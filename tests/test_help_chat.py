@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from tessellate.ai import help_chat, help_page
+from tessellate.core import names
 from tests._app_js import app_js_text
 from tests._app_js import with_pieces
 
@@ -319,7 +320,7 @@ def test_the_guide_can_answer_what_it_is():
     body = next(t for t in help_chat.HELP_TOPICS if t["id"] == "guide")["body"]
     #: The three facts that make it useful rather than just present: the model
     #: it uses, what it cannot see, and that nothing is kept.
-    assert "utility model" in body
+    assert names.fill("{name:backgroundModel|low}") in body
     assert "cannot read your notes" in body
     assert "nothing said to it is saved" in body.lower()
 

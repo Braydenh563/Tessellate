@@ -49,7 +49,7 @@ function fillModelSelect(select, names, extraFirst, savedValue) {
   select.dataset.sig = signature;
   const previous = select.value; // preserve a live selection across a rebuild
   select.replaceChildren();
-  for (const extra of extras) select.append(new Option(extra.label, extra.value));
+  for (const extra of extras) select.append(appName.put(new Option("", extra.value), extra.label));
   for (const name of names) select.append(new Option(name, name));
   // Prefer the value already showing; else the saved preference.
   const values = [...select.options].map((o) => o.value);
@@ -231,7 +231,7 @@ const answeringNames = (status) => (status?.installed_models || []).filter((m) =
 const featureModels = {
   follow: { chat: "", utility: "", composer: "" },
   //: L-chat-3651: a feature answered in the app's own words until another choice is made.
-  composerLabel: "Composer, no model",
+  composerLabel: "{name:withoutModel}",
   //: Every status fills the rows here, for Settings and the pickers alike. Two things are added to what the server
   //: said. The Ask box keeps its composer choice in its own switch (`ask-answer-from`), so its row shows that; and with
   //: no server answering, the models it last had stay in the lists, so a choice can still be made.
@@ -256,7 +256,7 @@ const featureModels = {
   option: () => ({ value: featureModels.follow.composer, label: featureModels.composerLabel }),
   titleOf(row) {
     const model = row.overridden ? row.model : row.inherits;
-    if (row.override_kind === "composer") return `${row.label}: ${this.composerLabel}`;
+    if (row.override_kind === "composer") return appName.fill(`${row.label}: ${this.composerLabel}`);
     if (modelStatus?.ollama_running === false) return `No model is connected. ${row.label} would use ${model}.`;
     return `${row.label}: ${model}${row.overridden ? "" : ", as in Settings"}`;
   },
@@ -276,8 +276,8 @@ function featureModelRow(key) {
 //: uses __follow_chat_model__" would mean nothing to anyone reading it.
 function featureModelChoiceLabel(name) {
   if (name === featureModels.follow.chat) return "the chat model";
-  if (name === featureModels.follow.utility) return "the utility model";
-  if (name === featureModels.follow.composer) return "the composer, with no model";
+  if (name === featureModels.follow.utility) return appName.fill("the {name:backgroundModel|low}");
+  if (name === featureModels.follow.composer) return "the composer, which needs no model";
   return name;
 }
 
@@ -497,6 +497,7 @@ const MIRRORED_UI_EXTRAS = [
   //: Appearance that follows the person to a second browser (WORLD_CLASS 25f).
   //: Not `perf`: performance mode is a property of the machine.
   "contrast",
+  "technical-names",
   "progress-motion",
   "show-thinking-words",
   "border-style",

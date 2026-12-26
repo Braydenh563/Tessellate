@@ -309,7 +309,7 @@
     //: One way in and one menu, so the line and its controls share a row on a phone too (L-general-4816).
     const pictureRows = [
       {
-        label: "ph:dice-five Regenerate",
+        label: "ph:dice-five {name:rearrange}",
         title: "A fresh arrangement of the same notes",
         run() {
           artNonce += 1;

@@ -94,7 +94,7 @@ def test_with_less_motion_a_category_and_a_regenerate_change_the_picture_and_res
         """
 still = true; await renderArtWidget(body); out.idle = frames.length;
 art().focus("Work"); out.focused = art().focused(); run(400); out.rests = frames.length;
-const was = at(); all.find((x) => /Regenerate/.test(x.label)).run(); run(400); out.changed = at() !== was; out.restsAgain = frames.length;
+const was = at(); all.find((x) => /name:rearrange/.test(x.label)).run(); run(400); out.changed = at() !== was; out.restsAgain = frames.length;
 """
     )
     assert out == {"idle": 0, "focused": "Work", "rests": 0, "changed": True, "restsAgain": 0}

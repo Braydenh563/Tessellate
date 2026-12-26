@@ -15,6 +15,7 @@ import pytest
 
 from tessellate.core.database import Reminder
 from tessellate.ai import composer_study
+from tessellate.ai.composer_web import PROVIDER_LABEL
 from tessellate.entry import manager
 from tests.test_composer_route_688 import _ask
 from tests._clock import pin_clock
@@ -297,7 +298,7 @@ def test_start_it_after_the_search_service_is_down(ask):
     #: The intent moved with INBOX 1490 (the owner: buttons, not a pasted docker
     #: command): "start it" answers with the same buttons a failed search shows,
     #: and the words no longer say the app cannot start it.
-    assert "docker" not in said.lower() and "Set it up in Settings" in said and "Use another provider" in said
+    assert "docker" not in said.lower() and "Set it up in Settings" in said and PROVIDER_LABEL in said
 
 
 def test_start_it_without_a_search_context_is_left_alone(ask):
