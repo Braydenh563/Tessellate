@@ -55,7 +55,6 @@ router = APIRouter(tags=["settings"])
 
 @router.get("/export/backup")
 def export_backup(background_tasks: BackgroundTasks):
-    import os
     config = deps.get_config()
     fd, tmp_path = tempfile.mkstemp(suffix=".zip", prefix="memorymap_backup_")
     os.close(fd)

@@ -10,7 +10,7 @@ JS = Path(__file__).resolve().parent.parent / "frontend" / "js"
 
 
 def test_the_view_file_loads_before_documents_js():
-    bundle = (JS / "app.js").read_text(encoding="utf-8")
+    bundle = (JS / "lazy-entries.js").read_text(encoding="utf-8")
     assert bundle.index('"/js/documents-view.js"') < bundle.index('"/js/documents.js"')
 
 

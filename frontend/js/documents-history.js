@@ -410,7 +410,8 @@
     return words > 0 ? `+${nounCount(words, unit)}` : nounCount(words, unit);
   }
 
-  async function openDocHistory() {
+  //: `at`: a sitting's time as the server says it; its row is opened at what changed (a date pressed in documents-written.js).
+  async function openDocHistory({ at = "" } = {}) {
     if (!currentDoc) return toast("Open a document first.", "info");
     const dialog = $("doc-history-dialog");
     const list = $("doc-history-list");
@@ -439,6 +440,17 @@
     docHistoryContent.clear();
     docHistoryOpenDiff = null;
     renderDocHistoryList();
+    //: Only words have a Read view to say them in, and only a document that has changed has more than one day.
+    const dated = Boolean(window.docWrittenDates?.on());
+    setLabel(docHistoryDates, `ph:calendar-blank ${dated ? "Hide the dates" : "Dates in the text"}`);
+    docHistoryDates.title = dated ? "Hide the dates" : "Dates in the text";
+    docHistoryDates.classList.toggle("hidden", docFileType().ext !== "md" || !entries.length);
+    const row = at && docHistoryFilter === "all" && list.children[entries.findIndex((entry) => entry.created_at === at)];
+    const changes = row && row.querySelector(".doc-history-changes");
+    if (!changes) return;
+    changes.focus({ preventScroll: true });
+    await toggleDocHistoryDiff(entries.find((entry) => entry.created_at === at), row, changes, row.querySelector(".doc-history-diff"));
+    row.scrollIntoView({ block: "start" });
   }
 
   //: The list is held rather than drawn straight from the response, because the
@@ -449,6 +461,7 @@
   //: the server, so the signed word count on a row and the diff under it can
   //: never be describing two different pairs of versions.
   let docHistoryEntries = [];
+  let docHistoryDates = null;
   let docHistoryFilter = "all";
   let docHistoryOpenDiff = null;
   const docHistoryContent = new Map();
@@ -537,7 +550,7 @@
 
     const changes = document.createElement("button");
     changes.type = "button";
-    changes.className = "ghost quiet small";
+    changes.className = "ghost quiet small doc-history-changes";
     changes.textContent = "Changes";
     changes.title = "Show what changed";
     changes.setAttribute("aria-description", "What changed between this version and the one after it");
@@ -615,6 +628,15 @@
     if (entry.name) {
       items.push(makeMenuItem("ph:bookmark-simple Remove the name", "Keep the version, without its name", () => docSetVersionName(entry, "")));
     }
+    //: What else was written and done that day; Back returns to the document.
+    items.push(
+      makeMenuItem("ph:calendar-blank That day on the calendar", "What else was written around then", async () => {
+        $("doc-history-dialog").close();
+        switchTab("timeline");
+        await ensureModule("timeline");
+        timelineCalendarCall("timelineCalendarOn", timelineBucketKey(parseServerTime(entry.created_at), "day"));
+      })
+    );
     //: The code view, as docIdeCodeView reads it; its commands call documents-ide.js directly too.
     if (docCmView && currentDoc && !docFileType().previewable) {
       items.push(
@@ -743,6 +765,14 @@
     }
   }
   $("doc-history-story-btn")?.addEventListener("click", docHistoryStory);
+  //: Built here, not in the boot document (its size cap): the dates this list holds, said beside the words they are about.
+  docHistoryDates = smallButton("ph:calendar-blank Dates in the text", "Dates in the text", async () => {
+    $("doc-history-dialog").close();
+    if (await lazyScript("/js/documents-written.js")) docWrittenDates();
+  });
+  docHistoryDates.classList.add("dialog-head-btn");
+  docHistoryDates.setAttribute("aria-description", "Show beside each part when it was written and last changed");
+  $("doc-history-story-btn")?.before(docHistoryDates);
 
   //: **Closing the dialog lets go of what it held**: the list, every version's cached text
   //: and the open diff. A space switch (space-swap.js) used to empty them by name; a modal

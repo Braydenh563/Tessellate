@@ -33,15 +33,14 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import inspect
 
-from tessellate.core import clock, paths
+from tessellate.core import clock, limits, paths
 
 FOLDER = "undo-bin"
 #: How long a deleted thing can still be brought back. Long enough for a
 #: session kept open over a weekend, short enough that the bin never becomes a
 #: second copy of the notebook.
-KEEP_DAYS = 14
+KEEP_DAYS = limits.UNDO_KEEP_DAYS
 _TOKEN = re.compile(r"^[0-9a-f]{32}$")
 #: The kinds listed in the Library's bin, which keeps them (`core/file_bin.py`).
 FILE_KINDS = ("media", "attachment")
@@ -220,6 +219,8 @@ def row_dict(row: Any) -> dict[str, Any]:
     decrypted, so they are encrypted again here, and a restore writes them back as the ciphertext they are."""
     from tessellate.core import crypto, vault
 
+    from sqlalchemy import inspect  # here, not at the top: `core/limits.py` reads KEEP_DAYS on an answer with no database
+
     values = {c.key: _plain(getattr(row, c.key)) for c in inspect(type(row)).mapper.column_attrs}
     for name in _sealed_names(row):
         if isinstance(values.get(name), str) and values[name]:
@@ -242,6 +243,8 @@ def _sealed_names(row: Any) -> tuple[str, ...]:
 
 def row_from(model: type, data: dict[str, Any], *, keep_id: bool = True) -> Any:
     """A new `model` row from `row_dict` output; `keep_id=False` lets the table pick an id."""
+    from sqlalchemy import inspect
+
     columns = {c.key for c in inspect(model).mapper.column_attrs}
     values = {k: _back(v) for k, v in data.items() if k in columns}
     if not keep_id:

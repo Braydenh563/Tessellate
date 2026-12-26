@@ -14,7 +14,7 @@ from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
+from tessellate.ai.commands_text import (ASKING, _ABOUT_WORDS, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
 
 
 _reminder_head = reminder_parser.reminder_head
@@ -355,7 +355,7 @@ def _tag_hashed(body: str) -> dict | None:
 def _tag_these(body: str) -> dict | None:
     """"tag these travel": the attached notes."""
     for these in sorted(_THESE, key=len, reverse=True):
-        if body.lower().startswith(these + " "):
+        if body.lower().startswith(these + " ") and not body.lower()[len(these) + 1:].startswith(_ABOUT_WORDS):
             tags = _tags(body[len(these):])
             if tags:
                 return {"intent": "tag", "these": True, "single": _THESE[these], "tags": tags}

@@ -103,6 +103,9 @@ def _the_guides(req: _StreamRequest) -> bool:
     #: "Notebook stats" is a listing said by its name, which Chat's own readers draw with a model up or not.
     if not req.choice.sure and not question_source.ASKS.match(req.question):
         return False
+    #: "Does a reminder repeat every week" is how one works, which Chat's readers would answer with a list of them.
+    if intent.asks_the_kind(req.question):
+        return True
     #: After any other turn the follow-on readers take "it" in "how do I make flashcards for it" for the last note.
     return bool(req.choice.before or req.history) or not (req.body.composer_only or req.body.answer_from == "notes" or not req.ollama.is_running())
 
@@ -215,6 +218,12 @@ class _Seen:
         if self.offered or choice is None or choice.sure:
             return ""
         return replace(choice, used=self.used()).other
+
+
+def kept_mode(req: _StreamRequest, prepared: dict) -> str:
+    """The search mode an Ask box turn is saved with: "app" when the app's help answered and no note did (L-chat-7910)."""
+    app = APP in req.drew or (req.choice is not None and req.choice.used == APP)
+    return "app" if app and not prepared["raw_results"] else prepared["search_mode"]
 
 
 def _labelled(req: _StreamRequest, said: Iterator[str]) -> Iterator[str]:

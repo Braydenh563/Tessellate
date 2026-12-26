@@ -3,10 +3,14 @@
 //
 // Lazy, in the suggestions inbox's bundle (lazy-entries.js, `LAZY_MODULES.inbox`):
 // `openEntityPage(id)` from a graph's entity node and the inbox's Names rows,
-// `openEntitiesSheet()` from the command palette. The page is a sheet: where
-// the name is said (each note's sentence, the name marked), what it is named
-// with, the dates its notes resolve; Also called holds its other names
-// (other-names.js); its ⋯ holds Kind, Rename and Merge into. Every change is the server's (`/entities`), never browser state.
+// `openEntitiesSheet()` from the command palette, `openRoom(name)` for a name
+// typed by hand. The page is a sheet that gathers everything about one name
+// (L-general-8505): what is new since it was last opened, what is still open
+// (ticked here), promises, questions, the notes that say it, and beside them
+// its people, documents, boards and recordings. A part with nothing in it is
+// not drawn. Also called holds its other names (other-names.js); its ⋯ holds
+// Kind, Rename and Merge into. Every change is the server's (`/entities`),
+// never browser state.
 
 (() => {
   const ENTITY_KIND_WORDS = { person: "Person", place: "Place", project: "Project", organisation: "Organisation", thing: "Thing" };
@@ -20,8 +24,11 @@
     return icon;
   }
 
+  //: The year is said only when it is not this one.
   function entityWhen(iso) {
-    return iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
+    if (!iso) return "";
+    const day = new Date(String(iso).length === 10 ? `${iso}T00:00:00` : iso);
+    return day.toLocaleDateString(undefined, { day: "numeric", month: "short", ...(day.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
   }
 
   //: B4's stamp, in the night shift's words (dash-night.js, the Tensions
@@ -69,24 +76,23 @@
     });
   }
 
+  //: The page that is open: `{ id, page, body }`, so a tick or a new note redraws it where it stands.
+  let entityRoom = null;
+
   async function openEntityPage(id) {
-    const page = await apiJson(`/entities/${id}`).catch((e) => {
+    const page = await apiJson(`/entities/${id}?look=true`).catch((e) => {
       toast(e.message, true);
       return null;
     });
     if (!page) return;
     await ensureModule("things"); // `referencedBy.row`
     entityPageClose?.();
-    const facts = [ENTITY_KIND_WORDS[page.kind] || "No kind yet", `named in ${nounCount(page.notes, "note")}`];
-    const [first, last] = [entityWhen(page.first_seen), entityWhen(page.last_seen)];
-    if (first) facts.push(first === last ? first : `${first} to ${last}`);
-    if (page.found_by) facts.push(entityFoundBy(page.found_by.model, page.found_by.at));
     entityPageClose = openSheet({
       label: page.name,
-      sub: facts.join(" · "),
+      sub: entityFacts(page),
       name: "entity",
       onClose: () => {
-        entityPageClose = null;
+        entityPageClose = entityRoom = null;
       },
       build: (card) => {
         card.classList.add("inbox-card", "entity-card");
@@ -108,50 +114,210 @@
         actions.append(menu, ...(closeButton ? [closeButton] : []));
         head.appendChild(actions);
         const body = document.createElement("div");
-        body.className = "inbox-body";
-        //: Its other names, set here by hand (other-names.js).
-        body.append(entitySection("Also called", [alsoCalled(page, `/entities/${page.id}`)], ""));
-        //: B4: what makes it a person's or a project's page: what is still
-        //: open, when it came up, and the notes joined to its notes.
-        const open = page.open_items || [];
-        body.append(entitySection("Open items", open.map(entityOpenRow), page.kind === "person" ? "No open task names them." : "Its notes hold no open tasks or reminders."));
-        //: B4: what its notes say about it, each claim cited to its note, and
-        //: what those claims were before an edit changed them.
-        body.append(entitySection("Claims", (page.claims || []).map(entityClaimRow), "No sentence in its notes names it."));
-        body.append(entitySection("What changed", (page.changes || []).map(entityChangeRow), "No edit has changed what its notes say about it."));
-        body.append(entitySection("Timeline",(page.timeline || []).map(entityMonthRow), "Its notes have no dates."));
-        body.append(entitySection("Mentioned in", [...page.mentions.map(entityMentionRow), ...page.mentioned_in.map((row) => referencedBy.row(row, () => entityPageClose?.()))], "No visible note names it."));
-        const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
-        body.append(entitySection("Linked notes", linked, "No other note is linked to its notes."));
-        const related = document.createElement("div");
-        related.className = "row entity-related";
-        for (const other of page.related) {
-          const b = smallButton(`${other.name} · ${other.notes}`, `Open ${other.name}: named together in ${nounCount(other.notes, "note")}`, () => openEntityPage(other.id));
-          b.prepend(entityIcon(other.kind));
-          related.appendChild(b);
-        }
-        body.append(entitySection("Named with", page.related.length ? [related] : [], "Nothing else is named in its notes."));
-        body.append(entitySection("Dates", page.dates.map(entityDateRow), "Its notes name no dates."));
-        card.appendChild(body);
+        body.className = "inbox-body room";
+        body.tabIndex = -1;
+        entityRoom = { id: page.id, page, body };
+        entityDrawRoom();
+        card.append(entityAddLine(page), body);
       },
     });
+    //: The page has the focus, not the field in it: a phone's keyboard would cover what was opened to be read.
+    entityRoom.body.focus({ preventScroll: true });
   }
 
-  function entitySection(title, rows, empty) {
+  function entityFacts(page) {
+    const facts = [ENTITY_KIND_WORDS[page.kind], `named in ${nounCount(page.notes, "note")}`];
+    const [first, last] = [entityWhen(page.first_seen), entityWhen(page.last_seen)];
+    if (first) facts.push(first === last ? first : `${first} to ${last}`);
+    if (page.found_by?.model) facts.push(entityFoundBy(page.found_by.model, page.found_by.at));
+    const line = facts.filter(Boolean).join(" · ");
+    return line[0].toUpperCase() + line.slice(1);
+  }
+
+  /** The page read again and redrawn in place, at the row it was scrolled to. */
+  async function entityRoomAgain() {
+    const room = entityRoom;
+    if (!room) return;
+    const page = await apiJson(`/entities/${room.id}`, { silent: true }).catch(() => null);
+    if (!page || entityRoom !== room) return;
+    room.page = page;
+    const at = room.body.scrollTop;
+    entityDrawRoom();
+    room.body.scrollTop = at;
+    const sub = room.body.closest(".sheet-card")?.querySelector(".sheet-sub");
+    if (sub) sub.textContent = entityFacts(page);
+  }
+
+  function entityDrawRoom() {
+    const { page, body } = entityRoom;
+    const parts = page.parts;
+    const leave = () => entityPageClose?.();
+    const rowsOf = (part) => part.items.map((row) => {
+      const drawn = referencedBy.row(row, leave);
+      drawn.querySelector("i")?.remove(); // the heading says what it is
+      const day = drawn.querySelector(".entity-row-sub");
+      day.textContent = row.at ? entityWhen(row.at) : "";
+      if (!row.at) day.remove();
+      return drawn;
+    });
+    const people = entityPeople(page);
+    const others = page.related.filter((other) => other.kind !== "person");
+    const linked = (page.links || []).map((n) => entityNoteButton(n.id, n.title, n.links > 1 ? `Linked to ${n.links} of its notes` : "Linked to one of its notes"));
+
+    const main = document.createElement("div");
+    main.className = "room-main";
+    main.append(
+      ...entityNew(page),
+      ...entitySection("Open items", entityOpenRows(page)),
+      ...entitySection("Promises", parts.promises.items.map(entityPromiseRow), parts.promises.total),
+      ...entitySection("Questions", parts.questions.items.map((q) => entityNoteButton(q.entry_id, q.display, `Asked in ${noteNamePlain(q.note_title) || "Untitled note"}`, q.text)), parts.questions.total),
+      ...entitySection("Mentioned in", page.mentions.map(entityMentionRow), page.notes),
+      //: B4: what its notes say about it, each claim cited to its note, and
+      //: what those claims were before an edit changed them.
+      ...entitySection("Claims", (page.claims || []).map(entityClaimRow), undefined, true),
+      ...entitySection("What changed", (page.changes || []).map(entityChangeRow), undefined, true),
+      ...entitySection("Timeline", (page.timeline || []).map(entityMonthRow), undefined, true),
+    );
+    const side = document.createElement("div");
+    side.className = "room-side";
+    side.append(
+      ...entitySection("People", people.length ? [entityNames(people)] : []),
+      ...entitySection("Documents", rowsOf(parts.documents), parts.documents.total),
+      ...entitySection("Boards", rowsOf(parts.boards), parts.boards.total),
+      ...entitySection("Recordings", rowsOf(parts.recordings), parts.recordings.total),
+      ...entitySection("Goals and lists", rowsOf(parts.goals), parts.goals.total),
+      ...entitySection("Bookmarks", rowsOf(parts.bookmarks), parts.bookmarks.total),
+      ...entitySection("Named with", others.length ? [entityNames(others)] : []),
+      ...entitySection("Linked notes", linked),
+      ...entitySection("Dates", page.dates.map(entityDateRow)),
+      //: Its other names, set here by hand (other-names.js).
+      ...entitySection("Also called", [alsoCalled(page, `/entities/${page.id}`)]),
+    );
+    body.replaceChildren(main, side);
+  }
+
+  //: Rows a part shows before "Show all", so eight parts fit one screen.
+  const ROOM_ROWS = 5;
+
+  /** A part of the page under its heading, with how many there are; nothing at all when it has no rows. `folded` for one
+   *  that says over again, in more words, what the parts above it do: its heading and the way to open it. */
+  function entitySection(title, rows, total = rows.length, folded = false, first = ROOM_ROWS) {
+    if (!rows.length) return [];
     const section = document.createElement("section");
     section.className = "entity-section";
     const h = document.createElement("h3");
     h.className = "entity-section-title";
     h.textContent = title;
-    section.appendChild(h);
-    if (rows.length) section.append(...rows);
-    else {
-      const p = document.createElement("p");
-      p.className = "muted inbox-empty";
-      p.textContent = empty;
-      section.appendChild(p);
+    if (total > 1) {
+      const count = document.createElement("span");
+      count.className = "muted room-count";
+      count.textContent = String(total);
+      h.append(" ", count);
     }
-    return section;
+    section.append(h, ...rows);
+    const shown = folded ? 0 : first;
+    //: One more row than fits is drawn, not hidden behind a button that says so.
+    if (folded || rows.length > shown + 1) {
+      const hidden = rows.slice(shown);
+      for (const row of hidden) row.hidden = true;
+      const words = folded ? "Show" : total > rows.length ? `Show the newest ${rows.length}` : `Show all ${rows.length}`;
+      const more = smallButton(`ph:caret-down ${words}`, `${words} under ${title}`, () => {
+        for (const row of hidden) row.hidden = false;
+        section.classList.remove("room-folded");
+        more.remove();
+        (hidden[0].querySelector("button, input") || hidden[0]).focus();
+      });
+      more.classList.add("room-more");
+      if (folded) more.setAttribute("aria-label", `Show ${title.toLowerCase()}`);
+      section.classList.toggle("room-folded", folded);
+      section.append(more);
+    }
+    return [section];
+  }
+
+  //: The people named in its notes, then whoever its promises are with: those are read with no model at all.
+  function entityPeople(page) {
+    const people = page.related.filter((other) => other.kind === "person");
+    const have = new Set([page.name, ...page.aliases, ...page.related.flatMap((other) => [other.name, ...(other.aliases || [])])].map((name) => name.toLowerCase()));
+    for (const { name } of page.parts.promises.items.flatMap((promise) => promise.people)) {
+      if (have.has(name.toLowerCase())) continue;
+      have.add(name.toLowerCase());
+      people.push({ name, kind: "person" });
+    }
+    return people;
+  }
+
+  function entityNames(names) {
+    const related = document.createElement("div");
+    related.className = "row entity-related";
+    for (const other of names) {
+      const b = other.id
+        ? smallButton(`${other.name} · ${other.notes}`, `Open ${other.name}: named together in ${nounCount(other.notes, "note")}`, () => openEntityPage(other.id))
+        : smallButton(other.name, `Everything about ${other.name}`, () => openRoom(other.name));
+      if (other.kind !== "person") b.prepend(entityIcon(other.kind));
+      related.appendChild(b);
+    }
+    return related;
+  }
+
+  //: What was added or changed since the page was last opened. On a first look there is no "last", so nothing is said.
+  function entityNew(page) {
+    if (!page.since || !page.new.length) return [];
+    const leave = () => entityPageClose?.();
+    const rows = page.new.map((item) => {
+      const row = referencedBy.row(item, leave);
+      const when = row.querySelector(".entity-row-sub");
+      when.textContent = `${item.what === "added" ? "New" : "Changed"} ${thingKind(item.kind).one}, ${entityWhen(item.at)}`;
+      return row;
+    });
+    const [section] = entitySection(`New since ${entityWhen(page.since)}`, rows, undefined, false, 3);
+    section.classList.add("room-new");
+    return [section];
+  }
+
+  /** The line under the name: a note about it, written here and saved with Enter, and the way to ask about it. */
+  function entityAddLine(page) {
+    const form = document.createElement("form");
+    form.className = "row room-add";
+    const box = document.createElement("input");
+    box.type = "text";
+    box.placeholder = `Add a note about ${page.name}`;
+    box.setAttribute("aria-label", `Add a note about ${page.name}`);
+    const save = smallButton("ph:plus Add", "Save it as a note (Enter)", null, false);
+    save.type = "submit";
+    save.disabled = true;
+    box.addEventListener("input", () => (save.disabled = !box.value.trim()));
+    const ask = smallButton("ph:chat-circle Ask about this", `Ask what your notebook says about ${page.name}`, async () => {
+      entityPageClose?.();
+      askAtlasAboutThing("", page.name, null, `What do I know about ${page.name}?`);
+    });
+    ask.type = "button";
+    form.append(box, save, ask);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const said = box.value.trim();
+      if (!said || save.disabled) return;
+      save.disabled = true;
+      //: A note that does not say the name would not be on this page: the name goes in front, in the note's own words.
+      const names = [page.name, ...page.aliases].map((name) => name.toLowerCase());
+      const content = names.some((name) => said.toLowerCase().includes(name)) ? said : `${page.name}: ${said}`;
+      try {
+        await ensureModule("quickNote");
+        const done = await createNoteSafely({ content });
+        box.value = "";
+        if (done.queued) toast("Saved on this device. It goes into your notebook as soon as the app answers.", "info");
+        else {
+          pushEntryCreateUndo(done.saved, `Added a note about ${page.name}`);
+          refreshEntries([done.saved.id]).catch(() => {});
+          await entityRoomAgain();
+        }
+      } catch (error) {
+        toast(error.message, true);
+      }
+      save.disabled = !box.value.trim();
+      box.focus();
+    });
+    return form;
   }
 
   function entityMentionRow(m) {
@@ -160,13 +326,19 @@
     const open = document.createElement("button");
     open.type = "button";
     open.className = "linklike inbox-row-title";
-    open.textContent = noteNamePlain(m.title) || "Untitled note";
     open.title = "Open this note";
     open.addEventListener("click", () => {
       entityPageClose?.();
       flashEntry(m.id);
     });
-    row.append(open, docBacklinkContext(m));
+    const context = docBacklinkContext(m);
+    row.append(open);
+    //: A note with no title is called by its first words: the sentence is said once, with the name marked in it.
+    if ((m.context || "").startsWith(m.title)) open.append(...context.childNodes);
+    else {
+      open.textContent = noteNamePlain(m.title) || "Untitled note";
+      row.append(context);
+    }
     return row;
   }
 
@@ -194,12 +366,81 @@
     return row;
   }
 
-  //: An open task says its words and the note it is in; a reminder its day.
+  //: The tasks in its notes, the reminders on them, and every other reminder that says its name: soonest first, then the
+  //: ones with no day. A finished one is not something open.
+  function entityOpenRows(page) {
+    const items = page.open_items || [];
+    const have = new Set(items.map((item) => item.reminder_id ?? (item.kind === "reminder" ? item.id : null)));
+    const named = page.parts.reminders.items.filter((r) => !r.done && !have.has(r.id)).map((r) => ({ kind: "reminder", id: r.id, text: r.title, due_at: r.at }));
+    const day = (item) => (item.due_at ? parseServerTime(item.due_at).getTime() : Infinity);
+    return [...items, ...named].sort((a, b) => day(a) - day(b)).map(entityOpenRow);
+  }
+
+  //: Ticked here as it is on Tasks and Reminders, by the same two calls, so its Undo is the same too.
+  //: Those calls redraw their own lists and know nothing of this page, so the act they put on the stack redraws it too.
+  async function entityTick(item, box) {
+    const last = undoStack.at(-1);
+    try {
+      if (item.kind === "reminder") await loadReminders.tick(await apiJson(`/reminders/${item.id}`), box);
+      else {
+        await ensureModule("tasksView");
+        await loadReminders.tickTask({ entry_id: item.entry_id }, item, box.checked);
+      }
+    } catch (error) {
+      box.checked = false;
+      toast(error.message, true);
+      return;
+    }
+    const act = undoStack.at(-1);
+    if (act && act !== last) {
+      for (const way of ["undo", "redo"]) {
+        const run = act[way];
+        act[way] = async () => {
+          await run();
+          await entityRoomAgain();
+        };
+      }
+    }
+    await entityRoomAgain();
+  }
+
+  //: A task says the note it is in; one with a day says that first, and whether it has gone.
   function entityOpenRow(item) {
-    const due = item.kind === "reminder" ? `Reminder, ${entityWhen(item.due_at)}` : `To do, in ${noteNamePlain(item.title) || "Untitled note"}`;
-    const row = entityNoteButton(item.entry_id, item.text, due, "", item.kind === "reminder" ? item.id : null);
-    row.querySelector("button").prepend(entityIcon(item.kind === "reminder" ? "reminder" : "task"));
+    const due = item.due_at && parseServerTime(item.due_at);
+    const when = due && `${due < new Date() ? "Was due" : "Due"} ${entityWhen(due)}`;
+    const where = item.kind === "task" ? `in ${noteNamePlain(item.title) || "Untitled note"}` : "reminder";
+    const row = entityNoteButton(item.entry_id, item.text, when ? `${when}, ${where}` : where[0].toUpperCase() + where.slice(1), item.kind === "task" ? item.text : "", item.kind === "reminder" ? item.id : null);
+    return entityTicked(row, `Done: ${item.text}`, (box) => entityTick(item, box), due && due < new Date());
+  }
+
+  function entityTicked(row, label, onTick, late = false) {
+    const words = document.createElement("div");
+    words.className = "room-words";
+    words.append(...row.childNodes);
+    if (late) words.querySelector(".entity-row-sub")?.classList.add("is-late");
+    row.classList.add("room-tick");
+    row.append(listCheck(false, label, onTick), words);
     return row;
+  }
+
+  function entityPromiseRow(promise) {
+    const said = promise.said[promise.said.length - 1];
+    const due = promise.due && `${promise.overdue ? "was due" : "due"} ${entityWhen(promise.due)}`;
+    const who = promise.side === "mine" ? `You owe ${promise.person.name}` : `${promise.person.name} owes you`;
+    const row = entityNoteButton(said.entry_id, promise.what, [who, due, promise.state === "quiet" && "gone quiet"].filter(Boolean).join(", "), said.quote);
+    const settle = async (state) => {
+      await apiJson(`/promises/${promise.id}`, { method: "POST", body: JSON.stringify({ state }) });
+      await entityRoomAgain();
+    };
+    return entityTicked(row, `Done: ${promise.what}`, async (box) => {
+      try {
+        await settle("done");
+        offerUndo("Marked a promise done", "Marked it done.", () => settle("open"), () => settle("done"));
+      } catch (error) {
+        box.checked = false;
+        toast(error.message, true);
+      }
+    }, promise.overdue);
   }
 
   //: A claim opens its note with the sentence marked; its line says the note
@@ -294,6 +535,26 @@
     ];
   }
 
+  /** The page of a name typed by hand, made if there is none. `close` shuts what it was typed in, once there is a page. */
+  async function openRoom(name, close) {
+    const make = () => apiJson("/entities", { method: "POST", body: JSON.stringify({ name }) });
+    const room = await make().catch((e) => {
+      toast(e.message, true);
+      return null;
+    });
+    if (!room) return;
+    close?.();
+    await openEntityPage(room.id);
+    if (!room.made) return;
+    //: The page is one more name in People and things, so making it can be taken back; made again it may have a new number.
+    let id = room.id;
+    const unmake = async () => {
+      await api(`/entities/${id}/unmake`, { method: "POST" });
+      if (entityRoom?.id === id) entityPageClose?.();
+    };
+    offerUndo(`Made a page for ${name}`, `“${name}” has a page in People and things now.`, unmake, async () => ({ id } = await make()));
+  }
+
   /** Every entity, most named first, with a filter; or, to merge one, the
    *  list of where it can go. */
   async function openEntitiesSheet({ mergeFrom = null } = {}) {
@@ -309,6 +570,7 @@
         filter.type = "search";
         filter.className = "search-field-input";
         filter.placeholder = "Filter names";
+        if (!mergeFrom) filter.placeholder = "Find a name, or type any";
         filter.setAttribute("aria-label", "Filter names");
         const filterWell = document.createElement("div");
         filterWell.className = "search-field entity-filter";
@@ -348,8 +610,13 @@
           if (!shown.length) {
             const p = document.createElement("p");
             p.className = "muted inbox-empty";
-            p.textContent = rows.length ? "No name matches." : "No people or things yet. Atlas finds them as it reads your notes.";
+            p.textContent = q ? "No name matches." : "No people or things yet. Type any name you write about, such as a project or a place.";
             list.appendChild(p);
+          }
+          //: Any words can have a page: nothing has to have read the notes for names first.
+          if (q && !mergeFrom && !rows.some((r) => r.name.toLowerCase() === q)) {
+            const name = filter.value.trim();
+            list.appendChild(sheetRow("ph ph-stack", `Gather everything about “${name}”`, () => openRoom(name, close)));
           }
         };
         filter.addEventListener("input", draw);
@@ -360,5 +627,5 @@
   }
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
-  Object.assign(window, { openEntitiesSheet, openEntityPage, toastEntityMerge });
+  Object.assign(window, { openEntitiesSheet, openEntityPage, openRoom, toastEntityMerge });
 })();

@@ -441,6 +441,8 @@ FALLBACK_ALLOWED = {
     "--pane-dock-h",  # set by ensurePaneTabs (settings-controls-panes.js) from measured heights; 0px is a pane with no dock or row
     "--pane-stick-h",  # same writer: dock plus jump row
     "--grip-gap",  # set per grip by panelGripRoom (panel-movable.js) as minus the panel's own row gap; 0px is a panel with none
+    "--written-at",  # set per part by documents-written.js from where its words start; 0px is a date over its words
+    "--written-run",  # same writer: how far down that part runs
     "--desk-wave",  # set inline per frame by scripts/render_desk_frames.js only; the fallback is the idle wave
 }
 
@@ -896,7 +898,7 @@ def test_the_nested_surfaces_are_concentric():
 #: 2026-12-20 (L-world-class-1041): 99 board-only rules moved from 07 to board-lazy.css and one literal went with
 #: them: 07 38 to 37, board-lazy 0 to 1 (the total is unchanged).
 LITERAL_HEIGHTS = {
-    "01-forms-settings.css": 21, "02-chat-graph.css": 31, "03-dashboard-widgets.css": 18,
+    "01-forms-settings.css": 21, "02-chat-graph.css": 30, "graph-lazy.css": 1, "03-dashboard-widgets.css": 18,
     "04-chat-dock-appearance.css": 18, "05-sidebars-themes.css": 27, "06-timeline-dialogs.css": 19,
     "07-whiteboard-misc.css": 28, "09-editor.css": 3, "board-lazy.css": 1,
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
@@ -1119,7 +1121,7 @@ LOCAL_LAYERS = {
     "library-lazy:.wb-resize-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-rotate-handle=5": "board objects, ranked by script",
     "library-lazy:.wb-map-resize-grip=5": "board objects, ranked by script",
-    "library-lazy:.wb-object-grip:where(:not(.wb-map-resize-grip, .wb-resize-h=6": "board objects, ranked by script",
+    "library-lazy:.wb-object-grip=6": "board objects, ranked by script",
     "library-lazy:.wb-card:active=100": "board objects, ranked by script",
     "library-lazy:.wb-map-collapse=6": "board chrome",
     "library-lazy:.wb-map-count=5": "board chrome",

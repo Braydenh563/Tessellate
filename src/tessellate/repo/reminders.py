@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import event_times, recognise_holidays, recognise_reminders, recognise_rules, recognise_windows, reminder_detail
 from tessellate.core import clock, config, deps
-from tessellate.core.database import Entry, Reminder, utcnow
+from tessellate.core.database import AuditLog, Entry, Reminder, utcnow
 from tessellate.entry import people_names
 from tessellate.entry.manager import log_action
 from tessellate.repo import Conflict, NotFound
@@ -358,7 +358,8 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     reminder.alert_minutes = event.alert_minutes
     reminder.done = event.done
     end = event.event_end
-    reminder.kind = "event" if end else "reminder"
+    #: A meeting's own, read back from this app's file, keeps its mark (`entry/meeting_reminder.py`).
+    reminder.kind = "event" if end else "meeting" if reminder.kind == "meeting" else "reminder"
     reminder.end_at = end.replace(tzinfo=timezone.utc) if end else None
     #: Only what the file says; this app's own export writes the note's opening into DESCRIPTION, so an
     #: update leaves the stored description alone (it would double on every round trip).
@@ -380,6 +381,25 @@ def their_zone(tz_offset_minutes: int):  # noqa: ANN202
     if zone is not None and utcnow().replace(tzinfo=timezone.utc).astimezone(zone).utcoffset() == offset:
         return zone
     return timezone(offset)
+
+
+#: What the log says of a time a task's words moved (`entry/task_follow.py`): the moment the new words were read.
+_BY_WORDS = "moved with its words, read "
+
+
+def moved_by_words(session: Session, reminder: Reminder, read_at: datetime) -> None:
+    log_action(session, "edited", "reminder", reminder.id, f"{_BY_WORDS}{read_at.isoformat()}")
+
+
+def words_read_at(session: Session, reminder: Reminder) -> datetime:
+    """When the words that placed this reminder's time were read: the last rewording that moved it, else its making."""
+    said = session.scalar(
+        select(AuditLog.detail)
+        .where(AuditLog.entity_type == "reminder", AuditLog.entity_id == reminder.id, AuditLog.detail.startswith(_BY_WORDS, autoescape=True))
+        .order_by(AuditLog.id.desc())
+        .limit(1)
+    )
+    return datetime.fromisoformat(said[len(_BY_WORDS):]) if said else clock.aware_utc(reminder.created_at)
 
 
 def move(reminder: Reminder, to: datetime, zone=None) -> None:  # noqa: ANN001
@@ -453,6 +473,14 @@ def purge(session: Session, reminder: Reminder) -> None:
     session.flush()
 
 
+def set_already(session: Session, entry_ids: list[int], since: datetime) -> list[tuple[int | None, datetime, str]]:
+    """(note, due, words) of every reminder on these notes, a done one too, and of any other due after `since`."""
+    query = select(Reminder.entry_id, Reminder.due_at, Reminder.text).where(
+        Reminder.deleted_at.is_(None), or_(Reminder.entry_id.in_(entry_ids), Reminder.due_at >= since)
+    )
+    return [(row[0], row[1], row[2]) for row in session.execute(query)]
+
+
 def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:
     """The reminders on these notes still pending, soonest first."""
     if not entry_ids:
@@ -464,3 +492,23 @@ def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:
             .order_by(*ORDER)
         )
     )
+
+
+def one_offs(session: Session, entry_ids: list[int], *, done: bool) -> list[Reminder]:
+    """The reminders that fire once, on these notes or on none, that are done (or are not)."""
+    return list(
+        session.scalars(
+            select(Reminder)
+            .where(
+                or_(Reminder.entry_id.in_(entry_ids), and_(Reminder.entry_id.is_(None), Reminder.document_id.is_(None))),
+                Reminder.done.is_(done), Reminder.deleted_at.is_(None), or_(Reminder.recurring.is_(None), Reminder.recurring.in_(("", "none"))),
+            )
+            .order_by(*ORDER)
+        )
+    )
+
+
+def set_done(session: Session, reminder: Reminder, done: bool) -> None:
+    """A reminder that fires once marked done, or open again."""
+    reminder.done = done
+    log_action(session, "edited", "reminder", reminder.id, "done" if done else "reopened")

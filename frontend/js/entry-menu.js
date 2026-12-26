@@ -122,6 +122,7 @@
             entry.title || noteNamePlain(entry.content, 80)
           )),
       },
+      ...fillEntryMenu.follow(entry),
       {
         label: "ph:clock-counter-clockwise History",
         title: "Earlier versions of this note", description: "See earlier versions of this note, and put one back",
@@ -396,7 +397,7 @@
     //: The Connect rows that send the note somewhere else join it; the rest of Connect is links and places.
     const shareWords = ["Add to a document", "Add to a board or map", "Expand into a document", "Copy wiki link", "Copy app link"];
     //: Done to the note, not ways to send it out: a Manage group with Select (L-ui-modernisation-332).
-    const manage = topLevel.filter((item) => ["Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
+    const manage = topLevel.filter((item) => ["Follow along", "Duplicate", "Make private", "Make readable", "Private in this space", "History"].some((w) => item.label.endsWith(` ${w}`)));
     const share = topLevel.filter((item) => ![select, move, headings, connections, ...manage].includes(item));
     const shareLinks = connectItems.filter((item) => shareWords.some((word) => item.label.endsWith(` ${word}`)));
     const connect = connectItems.filter((item) => !shareLinks.includes(item));
@@ -479,6 +480,12 @@
       toast(err.message || voiceLine("failed", "duplicate note"), true);
       return null;
     }
+  };
+
+  //: A note with steps in it opens them one at a time (follow-along.js).
+  fillEntryMenu.follow = (entry) => {
+    const row = { label: "ph:list-numbers Follow along", title: "Its steps one at a time, in large type", run: () => ensureModule.follow("note", entry.id) };
+    return noteIsMeeting.steps(entry) ? [row] : [];
   };
 
   fillEntryMenu.headingCount = function (entry) {

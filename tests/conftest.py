@@ -406,8 +406,8 @@ def app_state(tmp_path, monkeypatch, _db_template):
         if not database.exists():
             shutil.copyfile(_db_template, database)
             selfcheck.observe_start(tmp_path / "no-database-yet")  # to the app this is still a first start
-            # A start's catch-up of the search table (six reconciles, 40 ms) reads an empty notebook here and
-            # writes nothing. Held off for this one start only: a reload, or a test's own start, runs it.
+            # A start's catch-up of the search table reads an empty notebook here and writes nothing.
+            # Held off for this one start only: a reload, or a test's own start, runs it.
             start.setattr(DatabaseManager, "_ensure_search_index", lambda self: None)
         deps.init_app_state(data_dir=tmp_path / "data")
     # The last confirmed card's Undo is process-global: a card a test confirmed
@@ -788,7 +788,6 @@ def _release_fastapi_callable_caches():
     to recompute). Found by `cache_clear` rather than by name so a FastAPI
     release that renames or adds one of them is still covered."""
     yield
-    import sys
 
     models = sys.modules.get("fastapi.dependencies.models")
     if models is not None:

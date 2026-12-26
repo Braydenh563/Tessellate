@@ -1,9 +1,6 @@
-// Ask answers, part 3: grounding, the evidence strip and verification panels. Shares the AnswerKit object with answer-kit.js.
+// Ask answers, part 3: grounding marks, figures and the answer object. Shares the AnswerKit object with answer-kit.js.
 (() => {
-  let evidenceViewCount = 0;
-
   const Kit = window.AnswerKit;
-
 
   function renderAnswerGrounding(
     target, sentences, rawResults, answerEl = null, question = "", orderedSources = null,
@@ -11,13 +8,14 @@
   ) {
     if (!target) return;
     if (support?.digest) {
-      //: A digest (CHAT_PLAN decision 70, INBOX 812): one mark a line, the
-      //: records numbered to match, and no chips or count under the answer,
-      //: because the column on the right already is the sources.
+      //: A digest (CHAT_PLAN decision 70, INBOX 812): its own shape and offer; its sources are listed as any
+      //: answer's are, without the notice.
+      const numberFor = Kit.citationNumbers(sentences, orderedSources);
       Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
-      Kit.numberMatchingRecords(target, Kit.citationNumbers(sentences, orderedSources));
+      Kit.numberMatchingRecords(target, numberFor);
       target.replaceChildren();
       target.classList.add("hidden");
+      Kit.answerSources(target, { sentences, rawResults, answerEl, support, numberFor, question, pictureAlts, showPictures });
       ensureModule("askCompose").then(() => {
         digestShape(answerEl, support.shape, support.figure);
         digestMore(answerEl, support.more);
@@ -34,234 +32,36 @@
     // Both are built from the same `sentences` and the same numbering
     // (`citationNumbers`), so they cannot disagree about which note is number 2,
     // and passing the panel's order in makes the third thing on screen agree too.
+    const numberFor = Kit.citationNumbers(sentences || [], orderedSources);
     Kit.addInlineCitations(answerEl, sentences, rawResults, orderedSources);
     target.replaceChildren();
-    if (!sentences?.length) return noneBacked(target, rawResults, answerEl, support);
-    //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
-    const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
-    const byNote = new Map(); // citeKey -> { noteId, kind, said: sentences[] }
-    const labelFor = new Map(); // citeKey -> backend label, for touched notes
-    for (const g of sentences) {
-      const key = Kit.citeKey(g.kind, g.note_id);
-      if (!byNote.has(key)) byNote.set(key, { noteId: g.note_id, kind: g.kind, source: g.kind_source, title: g.title, line: g.line, said: [] });
-      byNote.get(key).said.push(g.sentence);
-      if (g.label && !labelFor.has(key)) labelFor.set(key, g.label);
-    }
-    ensureModule("replyKit");
-    const fold = target.appendChild(document.createElement("details"));
-    fold.className = "agent-step grounding-fold";
-    fold.open = prefs.get("grounding-fold") !== "0";
-    fold.ontoggle = () => prefs.set("grounding-fold", +fold.open);
-    const summary = fold.appendChild(document.createElement("summary"));
-    summary.className = "fold-summary answer-grounding-label";
-    summary.textContent = "Grounded in";
-    const body = fold.appendChild(document.createElement("div"));
-    body.className = "grounding-body";
-    const numberFor = Kit.citationNumbers(sentences, orderedSources);
     //: The records column numbered from the same map (INBOX 299): a fourth
     //: loop deriving "the same" order is how the first three came to disagree.
-    Kit.numberMatchingRecords(target, numberFor);
-    //: In the order the digits run: a key reading 2, 1, 3 has to be searched.
-    const chips = [...byNote.entries()].sort(
-      (a, b) => (numberFor.get(a[0]) || 0) - (numberFor.get(b[0]) || 0)
-    );
-    for (const [key, { noteId, kind, source, title, line, said: forSentences }] of chips) {
-      const entry = Kit.isItemRow({ kind }) ? undefined : byId.get(noteId);
-      const n = numberFor.get(key) || 0;
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip result-reason-chip result-reason-connected answer-grounding-chip";
-      chip.dataset.cite = key;
-      setNoteLabel(chip, `ph:file-text ${n}`, noteNamePlain(entry?.content) || labelFor.get(key) || "", 40);
-      // A tooltip prints characters: `plainText` (chat-attach.js, run at render).
-      chip.title = plainText(forSentences.join(" "));
-      chip.addEventListener("click", () => {
-        //: A document, recording or other item opens itself, never the note that shares its id (L-chat-666).
-        if (Kit.isItemRow({ kind })) return void Kit.openRecordItem({ kind, id: noteId, kind_source: source, title, line });
-        if (question) {
-          apiJson("/learned/corrections", {
-            method: "POST",
-            silent: true,
-            body: JSON.stringify({
-              kind: "open_after_ask",
-              subject: { question, entry_id: noteId },
-            }),
-          }).catch(() => {});
-        }
-        flashEntry(noteId);
-      });
-      //: The items grid beside the answer already draws them (`showPictures` false), so a chip carries no thumbs.
-      const pictures = showPictures ? Kit.notePictures(entry) : [];
-      if (pictures.length) {
-        const item = document.createElement("span");
-        item.className = "answer-grounding-item";
-        item.append(chip, Kit.groundingThumbs(pictures, n, pictureAlts));
-        body.appendChild(item);
-      } else {
-        body.appendChild(chip);
-      }
-    }
-    evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor);
+    if (sentences?.length) Kit.numberMatchingRecords(target, numberFor);
+    //: The holder keeps what else is offered there (patterns, related); empty, it draws nothing.
+    target.classList.toggle("hidden", !sentences?.length);
+    //: The notes and their quoted lines (answer-sources.js), in place of the chips and the evidence view.
+    Kit.answerSources(target, { sentences: sentences || [], rawResults, answerEl, support, numberFor, question, pictureAlts, showPictures });
   }
 
   //: Whether an answer has anything for `renderAnswerGrounding`: rows, or a model's count of none.
   renderAnswerGrounding.due = (rows, support) => Boolean(rows.length || (support?.sentences && support.by_model !== false));
-
-  //: None of it backed is a count too: the evidence view with every sentence marked.
-  function noneBacked(target, rawResults, answerEl, support) {
-    if (support?.sentences) return evidenceFoot(target, [], rawResults, answerEl, support, new Map());
-    target.classList.add("hidden");
-  }
-
-  function evidenceFoot(target, sentences, rawResults, answerEl, support, numberFor) {
-    const foot = document.createElement("div");
-    foot.className = "ev-foot";
-    foot.appendChild(evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor));
-    //: Settings, What the notebook learned, Evidence checks (WORLD_CLASS I6,
-    //: OPEN 1073): off, the answer has no evidence view to open.
-    foot.classList.toggle("hidden", evidenceChecksKnown === false);
-    evidenceChecksOn().then((on) => foot.classList.toggle("hidden", !on));
-    target.appendChild(foot);
-    target.classList.remove("hidden");
-  }
-
-  function evidenceChecksOn() {
-    if (!evidenceSwitchLoad) {
-      evidenceSwitchLoad = apiJson("/learned/switches")
-        .then((switches) => (evidenceChecksKnown = switches?.evidence_checks !== false))
-        .catch(() => {
-          evidenceSwitchLoad = null;
-          return true;
-        });
-    }
+  renderAnswerGrounding.clear = (within) => Kit.answerSources.clear(within);
+  renderAnswerGrounding.reserve = (scope) => Kit.answerSources.reserve(scope);
+  renderAnswerGrounding.settle = (scope) => Kit.answerSources.settle(scope);
+  renderAnswerGrounding.cited = (rows) => Kit.answerSources.cited(rows);
+  //: The Evidence checks switch, read once (`evidenceChecksKnown`, capture-ask.js, cleared when Settings writes it).
+  function drawChecks() {
+    if (evidenceChecksKnown !== null) return Promise.resolve(evidenceChecksKnown);
+    evidenceSwitchLoad ||= apiJson("/learned/switches")
+      .then((switches) => (evidenceChecksKnown = switches?.evidence_checks !== false))
+      .catch(() => {
+        evidenceSwitchLoad = null;
+        return true;
+      });
     return evidenceSwitchLoad;
   }
-
-  //: Show the evidence (I6, row 6): each sentence beside its passages, the
-  //: unsupported ones included; the toggle carries the trust count.
-  function evidenceToggle(target, sentences, rawResults, answerEl, support, numberFor) {
-    target.parentElement?.querySelector(":scope > .answer-evidence")?.remove();
-    const counted = support && Number.isInteger(support.sentences) && support.sentences > 0;
-    const none = counted && !support.supported;
-    const label = none ? "ph:list-checks None of this is from your notes" : counted
-      ? `ph:list-checks ${support.supported} of ${support.sentences} from your notes`
-      : "ph:list-checks Show the evidence";
-    const button = smallButton(label, "Show each sentence beside the passage it came from", () => {
-      const open = button.getAttribute("aria-expanded") === "true";
-      let view = target.parentElement?.querySelector(":scope > .answer-evidence");
-      if (open) {
-        view?.classList.add("hidden");
-        button.setAttribute("aria-expanded", "false");
-        return;
-      }
-      if (!view) {
-        view = document.createElement("section");
-        view.className = "answer-evidence";
-        view.id = `answer-evidence-${++evidenceViewCount}`;
-        view.setAttribute("aria-label", "Evidence for this answer");
-        target.after(view);
-        button.setAttribute("aria-controls", view.id);
-      }
-      renderEvidenceView(view, sentences, support, rawResults, answerEl, numberFor);
-      view.classList.remove("hidden");
-      button.setAttribute("aria-expanded", "true");
-    });
-    button.classList.add("answer-evidence-toggle");
-    button.classList.toggle("answer-evidence-zero", Boolean(none));
-    button.setAttribute("aria-expanded", "false");
-    return button;
-  }
-
-  //: Sentences in answer order, an unsupported one placed by its letters.
-  function evidenceRows(sentences, support, answerEl) {
-    const targets = answerEl && !answerEl.nodeType ? [...answerEl] : answerEl ? [answerEl] : [];
-    const text = targets.length ? Kit.citationTextIndex(targets).text : "";
-    const rows = new Map();
-    for (const g of sentences || []) {
-      const key = Kit.citationKey(g.sentence);
-      if (!rows.has(key)) rows.set(key, { sentence: g.sentence, sources: [] });
-      if (!rows.get(key).sources.some((row) => row.note_id === g.note_id)) rows.get(key).sources.push(g);
-    }
-    for (const sentence of (support && support.unsupported) || []) {
-      const key = Kit.citationKey(sentence);
-      if (!rows.has(key)) rows.set(key, { sentence, sources: [] });
-    }
-    const at = (key) => {
-      const found = text ? text.indexOf(key) : -1;
-      return found === -1 ? Number.MAX_SAFE_INTEGER : found;
-    };
-    return [...rows.entries()]
-      .map(([key, row], order) => ({ ...row, order, place: at(key) }))
-      .sort((a, b) => a.place - b.place || a.order - b.order);
-  }
-
-  function renderEvidenceView(view, sentences, support, rawResults, answerEl, numberFor) {
-    //: Notes only: a document or recording in `rawResults` has its own table's id, and note 1 is not document 1.
-    const byId = new Map((rawResults || []).filter((entry) => !Kit.isItemRow(entry)).map((entry) => [entry.id, entry]));
-    const list = evidenceSpan("answer-evidence-list", "", "ol");
-    for (const row of evidenceRows(sentences, support, answerEl)) {
-      const item = evidenceSpan("answer-evidence-row", "", "li");
-      const sources = evidenceSpan("answer-evidence-sources", "", "div");
-      //: I6: said in words, in the lighter tone.
-      if (!row.sources.length) {
-        item.classList.add("answer-evidence-unsupported");
-        sources.append(evidenceSpan("muted answer-evidence-none", "No note says this", "p"));
-      }
-      for (const g of row.sources) {
-        //: A document, recording or other item keys by its own table's id: never the note that shares it (L-chat-666).
-        const item = Kit.isItemRow(g);
-        const entry = item ? null : byId.get(g.note_id) || allEntries.find((e) => e.id === g.note_id) || null;
-        const content = entry?.content || g.label || "";
-        const card = evidenceSpan("answer-evidence-card", "", "button");
-        card.type = "button";
-        const head = evidenceSpan("citation-peek-head");
-        const number = String(numberFor.get(Kit.citeKey(g.kind, g.note_id)) || "");
-        //: The note's name, never its words run together (the owner: "random ahh sketch random ahh sketch").
-        const title = g.title || noteNamePlain(content, 60);
-        head.append(evidenceSpan("citation-peek-number", number), evidenceSpan("citation-peek-title", title));
-        const quote = evidenceSpan("citation-peek-body answer-evidence-quote");
-        const fill = (text) => {
-          const { before, passage, after } = citationPeekText(text, g.start, g.end, title);
-          quote.replaceChildren(before, ...(passage ? [evidenceSpan("", passage, "mark")] : []), after);
-          return passage;
-        };
-        let passage = fill(content);
-        //: The offsets are into the whole note; a clipped list row holds its first 300 characters (INBOX 1525 review).
-        if (entry?.content_truncated) fullEntry(g.note_id).then((whole) => (passage = fill(whole.content)), () => {});
-        card.append(head, quote);
-        const evidence = evidenceBlock(g);
-        if (evidence) card.append(evidence);
-        const facts = [entry?.category, entry?.created_at ? relativeTime(entry.created_at) : ""].filter(Boolean);
-        const said = evidenceSpan("library-file-meta answer-evidence-meta", facts.join(" · "));
-        if (entry?.category) paintCategoryDot(said, entry.category);
-        if (facts.length) card.append(said);
-        //: No `aria-label`: it replaced the passage and the verdict for a screen reader (audit 1222). The press is the title's.
-        card.title = "Open this source";
-        const board = g.kind === "board" || g.kind === "map";
-        card.addEventListener("click", () => (item || board ? Kit.openRecordItem({ kind: g.kind, id: g.note_id, kind_source: g.kind_source, title: g.title, line: g.line }) : openBeside("note", g.note_id, passage)));
-        //: I7: the card and its verdict pair side by side, never a button in a button.
-        const holder = evidenceSpan("answer-evidence-item", "", "div");
-        holder.append(card);
-        if (!item) evidenceCardVerdict(holder, g, content, row.sentence);
-        sources.append(holder);
-      }
-      item.append(evidenceSpan("answer-evidence-sentence", plainText(row.sentence), "p"), sources);
-      list.append(item);
-    }
-    view.replaceChildren(list);
-  }
-
-  //: **Wrong on an evidence card** (WORLD_CLASS I7): the verdict pair a cited
-  //: line's peek carries (`citationVerdictRow`), on the passage the card shows.
-  //: Not right is a correction the next answer and the next filing leave out;
-  //: Confirm pins it; each is a row in What the notebook learned, whose Delete
-  //: is the toast's Undo.
-  function evidenceCardVerdict(holder, g, content, line) {
-    ensureModule("askCompose").then(() => {
-      const verdicts = citationVerdictRow({ ...g, noteId: g.note_id, line: plainText(line) }, content);
-      if (verdicts) holder.append(verdicts);
-    }).catch(() => {});
-  }
+  if (Kit.answerSources) Kit.answerSources.checks = drawChecks;
 
   function answerFigure(entry, n, k, alts, sizes) {
     const pictures = Kit.notePictures(entry);
@@ -396,6 +196,8 @@
       next: next || [],
       stats: stats || null,
       verification: verification || null,
+      //: The grounding rows as they came, for what the sources panel leaves to the column beside the answer.
+      cites: grounding || [],
     };
   }
 
@@ -440,7 +242,7 @@
     //: the answer and carries the answer's own numbers on its rows. A control
     //: that leads to what you can already see is furniture.
     const panel = elsewhere.length
-      ? Kit.chatSourcesPanel({ sources: elsewhere, meta, numberFrom: object.sources })
+      ? Kit.chatSourcesPanel({ sources: elsewhere, meta, numberFrom: object.sources, sentences: object.cites })
       : null;
     if (panel) sources.appendChild(panel);
     sources.classList.toggle("hidden", !panel);

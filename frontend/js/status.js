@@ -1025,9 +1025,14 @@ function toastYield(target = document.activeElement) {
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();
   //: A target that fills the window (the sketch's drawing area) hides nothing a toast could cover, and it ghosted every toast there (audit 1029 N16).
-  //: Nor does a row or a landing place focused after a tap: binning a note focuses the next one, and its Undo could not be pressed on a phone.
-  const place = target.matches?.('li, [tabindex="-1"]:not([role], button, a, input)') && !target.matches(":focus-visible");
-  const wide = place || (focused.width > innerWidth / 2 && focused.height > innerHeight / 2);
+  //: Nor does a row or a landing place the app focused after a tap (binning a note focuses the next one), nor a button beside
+  //: the one pressed ("Not a guess" gave the focus to the next row's menu): their Undo could not be pressed on a phone.
+  const movedTo = (el) => {
+    const pressed = toastYield.pressed;
+    const place = el.matches?.('li, [tabindex="-1"]:not([role], button, a, input)');
+    return (place || (pressed && el.matches?.("button") && !el.contains(pressed))) && !el.matches(":focus-visible");
+  };
+  const wide = movedTo(target) || (focused.width > innerWidth / 2 && focused.height > innerHeight / 2);
   //: Skipped content-visibility buttons are not drawn; measuring one lays it out alone (INBOX 1415).
   //: The dialog before the section inside it: the Guide's own section holds only its topics, so a toast sat on its composer at 390.
   const area = ["[role=dialog]", "form, section"].map((s) => target.closest(s)).find(Boolean);
@@ -1057,6 +1062,7 @@ function toastYield(target = document.activeElement) {
   }));
 }
 document.addEventListener("focusin", (e) => toastYield(e.target));
+document.addEventListener("pointerdown", (e) => (toastYield.pressed = e.target), true);
 //: A frame after the press, never inside it: the reads settled the page the press had just changed, so with any notice
 //: up every press anywhere paid a whole layout (160 of a 196 ms press at 4x CPU, ra.js; the owner's log, 2026-12-23).
 document.addEventListener("click", () => {
@@ -1522,7 +1528,7 @@ function offerUndo(label, message, undo, redo, opts = {}) {
     async () => {
       settleUndoFromToast(action);
       await Promise.resolve()
-        .then(undo)
+        .then(() => action.undo())
         .catch((error) => toast(error.message, true));
     },
     opts
@@ -1664,7 +1670,8 @@ async function performUndoNow() {
   } catch (error) {
     // Nothing changed: put it back rather than silently dropping it off
     // the stack, so a transient network error doesn't cost the undo itself.
-    undoStack.push(action);
+    // One refused for good (the text has moved on) would block the steps under it.
+    if (!error.refused) undoStack.push(action);
     toast(error.message || voiceLine("failed", `undo “${action.label}”`), true);
   }
   renderUndoBar();
@@ -1685,7 +1692,7 @@ async function performRedoNow() {
     undoStack.push(action);
     toast(`Redone: ${action.label}`);
   } catch (error) {
-    redoStack.push(action);
+    if (!error.refused) redoStack.push(action);
     toast(error.message || voiceLine("failed", "redo that"), true);
   }
   renderUndoBar();

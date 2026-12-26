@@ -51,3 +51,11 @@ def test_a_gist_cut_from_the_bodys_first_sentence_is_dropped(content):
 def test_a_gist_that_says_something_else_is_kept():
     assert not _repeats("Three sessions a week, legs first.", f"# Gym plan\n\n{SENTENCE}.")
     assert not _repeats("", f"# Gym plan\n\n{SENTENCE}.")
+
+
+def test_a_gist_never_joins_two_lines_with_a_list_between_them():
+    from tessellate.ai import composer_gist
+
+    steps = "\n".join(f"{i}. Fold the dough and leave it for {i}0 minutes in the warm" for i in range(1, 8))
+    line = composer_gist.gist(f"# Slow focaccia\n\nServes 4\n\n{steps}\n\nWet your hands first.")
+    assert line == "Wet your hands first."

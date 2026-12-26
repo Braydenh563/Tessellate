@@ -948,7 +948,6 @@ def stop_process_soon() -> None:
     (also what another copy's Settings asks for at `POST /instance/shutdown`)."""
     import os
     import signal
-    import time
 
     from tessellate.core import jobs, quit_hook
 

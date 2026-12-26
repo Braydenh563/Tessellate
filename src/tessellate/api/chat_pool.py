@@ -16,7 +16,7 @@ from datetime import date
 from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
+from tessellate.ai import line_kind, done_jobs
 from tessellate.ai import composer_ask, composer_property, composer_tables
 from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
 from tessellate.api import chat_items, document_sources
@@ -29,6 +29,7 @@ from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relations as relations_repo
+from tessellate.repo import study as study_repo
 from tessellate.repo import tags as tags_repo
 from tessellate.entry import manager
 from tessellate.entry import manager_text
@@ -53,7 +54,7 @@ PICTURE_MATCHES = 3
 
 #: The person's abbreviations, learned once per state of the notebook (the
 #: count and the newest edit), not once per question.
-_GLOSSARY: dict[str, object] = {"key": None, "terms": {}}
+_GLOSSARY: dict[str, object] = {"key": None, "terms": {}, "units": {}, "stand_ins": {}}
 
 
 def _glossary(session: Session) -> dict[str, str]:
@@ -62,8 +63,20 @@ def _glossary(session: Session) -> dict[str, str]:
     key = (writes(Entry), *chat_pool_repo.glossary_key(session))
     if _GLOSSARY["key"] != key:
         texts = chat_pool_repo.live_texts(session)
-        _GLOSSARY.update(key=key, terms=glossary.learn(texts))
+        units = glossary.learn_units(texts)
+        _GLOSSARY.update(key=key, terms=glossary.learn(texts), units=units, stand_ins=glossary.unit_stand_ins(texts, units))
     return _GLOSSARY["terms"]  # type: ignore[return-value]
+
+
+def _units() -> dict[str, list[str]]:
+    """The unit codes by subject word (`glossary`, L-chat-741) the last `_glossary` call learned: one pass serves both."""
+    return _GLOSSARY.get("units") or {}  # type: ignore[return-value]
+
+
+def _as_unit(session: Session, question: str) -> str:
+    """"Accounting" read as ACC2100 where only the code is written (L-chat-3670)."""
+    _glossary(session)
+    return glossary.as_unit_code(question, _GLOSSARY["stand_ins"])  # type: ignore[arg-type]
 
 
 def _widened(session: Session, question: str, entries: list, scope: str = "") -> list:
@@ -74,7 +87,7 @@ def _widened(session: Session, question: str, entries: list, scope: str = "") ->
     from tessellate.ai import composer_overview
 
     extra = _picture_notes(session, composer.subject_terms(question)) + _decision_notes(session, question)
-    subject = composer_overview.topic(question)
+    subject = composer_overview.topic(question) or composer_overview.named_alone(question)
     if subject:
         #: The notes filed under the subject (its category, its tag) come first:
         #: a keyword rank by how often a word repeats put a note that says
@@ -218,6 +231,12 @@ class _Found:
     match_info: dict = field(default_factory=dict)
     #: A whole-notebook scan hit its cap, so older notes were not read (L-chat-1103).
     scan_left_out: bool = False
+    #: A model reads these, so only what bears on the question goes to it (`chat_general`).
+    for_model: bool = False
+    #: The turn carries on a question about the person (`chat_general.carried`).
+    theirs: bool = False
+    #: The app answered before any search was made.
+    unsearched: bool = False
     when_phrase: str = ""
     #: As of a date: per note, the revision its text came from.
     as_of_then: dict = field(default_factory=dict)
@@ -249,6 +268,8 @@ class _NoteCtx:
     also_in: dict = field(default_factory=dict)
     #: Pinned as AI context (L-chat-846): the prompt marks and clips these.
     pinned_ids: set = field(default_factory=set)
+    #: What is done in the notebook (not said of a past day, when it was not yet).
+    marked: done_jobs.Marked | None = None
 
 
 def _mark_cut(session: Session, pool: list, window: tuple, archived: bool, changed: bool = False) -> None:
@@ -395,6 +416,8 @@ def _with_holders(session: Session, question: str, entries: list, locale: str | 
     fills the five places with other notes that say number: the person's notes are fetched as well, on the name alone, so a
     denial is made over everything the notebook says of them (round 3, R3-2)."""
     whose = composer_property.subject(question) if composer_property.asked(question) == "phone" else ""
+    #: "study for accounting": every note that says ACC2100, not only the likest (L-chat-741).
+    whose = whose or glossary.units_asked(question, _units())
     if not whose:
         return entries
     have = {e.id for e in entries}
@@ -408,8 +431,6 @@ def _records_beside(session: Session, question: str, attached: list, locale: str
     items ride beside it, never in its place (second eye F15)."""
     have = {e.id for e in attached}
     return [e for e in _with_records(session, question, list(attached), locale) if e.id not in have]
-
-
 
 
 def _whole_pool(session: Session, question: str, found: _Found) -> None:
@@ -434,8 +455,6 @@ def _whole_pool(session: Session, question: str, found: _Found) -> None:
     if recorded := composer_money.recorded_notes(lambda **page: manager.list_entries(session, **page), holds):
         found.entries, found.scan_left_out = recorded, recorded.left_out
         found.mode, found.connected_ids, found.match_info = mode, set(), {}
-
-
 
 
 def _composer_reads(question: str) -> bool:
@@ -484,9 +503,11 @@ def _document_row(document, session: Session | None = None) -> dict:  # noqa: AN
     # Entry's, so folding it through the Entry-shaped helper would be the wrong
     # abstraction, not a shortcut. `connected`/`match_info` are never true for a
     # hand-picked document, same as an attached note.
+    #: A saved set from a note now private shows none of its questions (L-chat-3668).
+    held = session is not None and study_repo.held_ids(session, {document.id})
     return {
         "id": document.id,
-        "content": f"{document.title}\n\n{document.content}",
+        "content": document.title if held else f"{document.title}\n\n{document.content}",
         "created_at": document.created_at.isoformat() if document.created_at else None,
         "category": "Document",
         "kind": "document",

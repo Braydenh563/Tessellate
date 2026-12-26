@@ -43,6 +43,12 @@ async function batchMerge() {
   }
 }
 
+function batchCompare() {
+  const ids = batchSelection();
+  if (ids.length !== 2) return ids.length ? toast("Tick two notes to compare.", "info") : undefined;
+  return compareNotes(ids, { merge: batchMerge });
+}
+
 //: Print, or a Word file, of the ticked notes as one (skills.js joins them).
 async function batchOut(how) {
   const ids = batchSelection();
@@ -77,12 +83,14 @@ fillBatchMore.run = (host) => {
         { label: "ph:archive Archive", run: batchArchive, group: "state" },
         { label: "ph:lock Make private", run: batchPrivate, group: "state" },
         { label: "ph:git-merge Merge into one note", title: "Join the ticked notes into one", run: batchMerge, group: "edit" },
+        { label: "ph:columns Compare two notes", title: "Side by side, what differs marked", run: batchCompare, group: "edit" },
         { label: "ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection()), group: "edit" },
         { label: "ph:file-text Write a document", title: "One document from the selected notes", run: () => (batchSelection().length ? expandNoteIntoDocument(batchSelection()) : toast("Select some notes first.")), group: "move" },
         { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },
         { label: "ph:download-simple Download .md", title: "Save notes as markdown files", description: "Save the selected notes as markdown files in one zip", run: batchExport, group: "move" },
         { label: "ph:file-doc Download as Word", title: "One Word file of the ticked notes", run: () => batchOut("asWord"), group: "move" },
         { label: "ph:printer Print or save as PDF", title: "Print the ticked notes, or save a PDF", run: () => batchOut("print"), group: "move" },
+        { label: "ph:globe Save as a web page", title: "One page that opens in any browser", run: () => batchSelection().length && saveWebCopy(batchSelection()), group: "move" },
       ],
       "More for the selected notes"
     )

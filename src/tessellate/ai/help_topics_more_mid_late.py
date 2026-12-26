@@ -111,22 +111,21 @@ MID_LATE_TOPICS.extend(
             "id": "promises",
             "keywords": (
                 "promises", "promise", "what do i owe", "who owes me", "owed", "waiting on", "borrowed", "lent",
-                "commitments", "follow up with someone", "i said i would", "between me and", "predictions", "my guesses",
+                "commitments", "follow up with someone", "i said i would", "between me and",
             ),
             "body": (
                 "Notes, Promises lists what you owe people and what they owe you.\n"
                 "## What it reads\n- It reads sentences you write: I told Lena I'd send her two case studies, borrowed Dan's drill.\n"
                 "- Also still waiting on Tom for the budget, or Priya to test the wording.\n"
+                "- In a meeting, an action item with @Priya beside it is something they owe you.\n"
                 "- No model is used; a row is the sentence, and pressing it opens the note there.\n"
                 "- Likely by means the day was guessed from what it is, as in a Christmas present.\n"
                 "- Private and archived notes ask for nothing.\n"
                 "## How a row moves\n- A later note saying it happened (Sent Priya the scope) moves it to Settled, with that sentence.\n"
                 "- One raised in more than one note is marked Came up again, and one with a day shows when it is due.\n"
                 "- One unmentioned for two months moves to Gone quiet.\n"
-                "## Guesses\n- A guess with a day or a length of time, such as I bet it rains Saturday.\n"
-                "- After that day it is asked once: Right, Wrong, Partly or Drop it.\n"
-                "- Unanswered for two months, it is let go.\n- From five marked, the counts show how they turned out.\n"
-                "- Tick one when it is done; a tick box in its note is ticked too.\n"
+                "- Tick it here, its box in a note or its reminder: one tick does all three, and answers say it is done.\n"
+                "- Undo opens it again in every one. A repeating reminder rolls on and settles nothing.\n"
                 "## Rows and questions\n- Press a name for everything between you and that person.\n"
                 "- A row can be with several people: one tick covers all, and one person done leaves the rest.\n"
                 "- The row's menu has Remind me, and Set aside for a row that is not a promise.\n"
@@ -134,6 +133,21 @@ MID_LATE_TOPICS.extend(
                 "- Ask or Chat answer what do I owe people, what am I waiting on or what have I borrowed.\n"
                 "- Also what's outstanding with Priya and did I ever send Lena the case studies.\n"
                 "- A reminder that names a person brings what is open between you in its Brief."
+            ),
+            "badge": {"label": "Notes", "tab": "notes"},
+        },
+        {
+            "id": "guesses",
+            "keywords": ("guess", "guesses", "my guesses", "prediction", "predictions", "mark as a guess", "not a guess", "how did my guess turn out"),
+            "body": (
+                "Notes, Promises also keeps the guesses you write down and asks once how each turned out.\n"
+                "## What counts\n- A guess of yours about what will happen: I bet it rains Saturday, no way Tom sells by June, 70% the lease is renewed.\n"
+                "- Plans, hopes, questions, advice and what somebody else reckons are left alone.\n"
+                "- One it missed: select words of it in the note, then Mark as a guess in the menu.\n"
+                "- A line added to an old note counts from that edit, or from a date written by it.\n"
+                "## How it turned out\n- After its day (three months on, if it has none) it is asked once: Right, Wrong, Partly or Drop it.\n"
+                "- Those still ahead are behind one line; a row's menu has Not a guess.\n"
+                "- One you see and leave is not asked again; one not seen for two months is let go.\n- Your answers are under Settled, to read or change; from five, the counts show."
             ),
             "badge": {"label": "Notes", "tab": "notes"},
         },
@@ -210,9 +224,9 @@ MID_LATE_TOPICS.extend(
                 "- An import adds what is missing, links between contacts too, and has Undo. Export saves all but private ones.\n"
                 "- Each detail (phone, email, address, link) has a label. A phone or email opens your app, and Edit changes them.\n"
                 "## Log and links\n- Interactions is the log. Log adds what happened, with its day, and Link a note joins notes.\n"
-                "- Linked contacts: pick a kind, then Link a contact.\n"
-                "- Events, Promises and Named in list what names them, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
-                "## Privacy and search\n- Make private seals it with your password. A private or binned note is never listed on a contact.\n"
+                "- Linked contacts: pick a kind, then Link a contact. Meetings lists those they come to.\n"
+                "- Events, Promises and Named in list what names them by @ or full name, goals and saved links too. Their name is marked.\n- Under a short list are people your notes name often, with Add and Not now.\n"
+                "## Privacy and search\n- Make private seals it and its name with your password. No private or binned note is listed on a contact.\n"
                 "- Search reads a contact's words, never a private one.\n"
                 "- Delete keeps the notes, and has Undo.\n"
                 "## In Chat\n- Say add a contact called Sarah Lee, phone 0412 555 019, or log a call with Sarah Lee: asked about the lease.\n"
@@ -252,10 +266,12 @@ MID_LATE_TOPICS.extend(
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"
                 "- Type a contact's name without @ and Link is offered: the key shown on it reaches it. Stop offering turns that off.\n"
+                "- Notes that say a contact's name join it by themselves, old ones too: see Connections, or a reminder that names them.\n"
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"
-                "- A name your notes give, like Gen, is offered there.\n"
+                "- While private spaces are closed, only people with an ordinary contact can be given other names, merged, listed or briefed.\n"
+                "- A name your notes use, like Gen or a first name alone, is offered there.\n"
                 "- In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),
             "badge": {"label": "Library", "tab": "library"},

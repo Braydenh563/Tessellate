@@ -221,9 +221,9 @@ def test_every_way_to_end_the_tool_links_ends_the_calendar_links():
     """One place ends them all, so the next lasting permission cannot be missed at one of five."""
     from pathlib import Path
 
-    import tessellate.api
+    from tessellate.api import routes_auth
 
-    calls = [f.name for f in Path(tessellate.api.__path__[0]).glob("*.py") if "mcp_clients.revoke_all()" in f.read_text(encoding="utf-8")]
+    calls = [f.name for f in Path(routes_auth.__file__).parent.glob("*.py") if "mcp_clients.revoke_all()" in f.read_text(encoding="utf-8")]
     assert calls == ["routes_auth.py"]
 
 

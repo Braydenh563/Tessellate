@@ -172,26 +172,14 @@
   //: `key` is the pattern's: after the redraw, focus goes to that row's
   //: first button, never to the page (the ux-auditor found it on BODY).
   function tidyPatternUndo(run, redraw, host, key) {
-    const button = document.createElement("button");
-    button.type = "button";
-    //: The verdict pair's own compact recipe, so the row keeps its height.
-    button.className = "insight-verdict";
-    button.title = "Take that answer back";
-    setLabel(button, "ph:arrow-counter-clockwise Undo");
-    button.addEventListener("click", () => {
-      button.disabled = true;
+    return insightDone.undoButton(() =>
       run()
         .then(redraw)
         .then(() => [...host.querySelectorAll(".insight-line")].find((line) => line.dataset.key === key)?.querySelector("button")?.focus())
-        .catch((error) => {
-          button.disabled = false;
-          toast(error.message, true);
-        });
-    });
-    return button;
+    );
   }
 
-  function tidyPatternSettled(pattern, result, undoButton) {
+  function tidyPatternSettled(pattern, verdict, result, undoButton) {
     const line = document.createElement("p");
     line.className = "insight-line";
     line.dataset.key = pattern.key || "";
@@ -200,9 +188,9 @@
     words.textContent = `Patterns: ${pattern.text}`;
     const said = line.appendChild(document.createElement("span"));
     said.className = "muted text-sm";
-    said.textContent = "Marked not right.";
-    const ids = result?.correction_ids || [];
-    if (ids.length) line.append(undoButton(() => Promise.all(ids.map((id) => apiJson(`/learned/corrections/${id}`, { method: "DELETE" }))), pattern.key));
+    said.textContent = verdict === "done" ? "Marked done everywhere it shows." : "Marked not right.";
+    const back = insightDone.back(pattern, verdict, result);
+    if (back) line.append(undoButton(back, pattern.key));
     return line;
   }
 
@@ -225,12 +213,11 @@
       ...body.patterns.map((pattern) => {
         if (!pattern.confirmed_id)
           return insightLine(pattern, `Patterns: ${pattern.text}`, (row, verdict, result) => {
-            if (verdict === "confirmed") {
+            if (verdict === "confirm") {
               if (result?.id != null) state.answered.add(result.id);
               return redraw();
             }
-            if (verdict === "dismissed") return row.replaceWith(tidyPatternSettled(pattern, result, undoButton));
-            row.hidden = true;
+            row.replaceWith(tidyPatternSettled(pattern, verdict, result, undoButton));
           });
         const line = document.createElement("p");
         line.className = "insight-line";
@@ -243,7 +230,7 @@
           description: item.description,
           run: () =>
             insightSend(pattern, item.verdict)
-              .then(redraw)
+              .then((result) => line.replaceWith(tidyPatternSettled(pattern, item.verdict, result, undoButton)))
               .catch((error) => toast(error.message, true)),
         }));
         const id = pattern.confirmed_id;
@@ -546,7 +533,17 @@
     dismiss.addEventListener("click", () => tidyDismiss(row));
     li.className = "tidy-row-item";
     li.append(label, dismiss);
+    label.after(...tidyCompare(row));
     return li;
+  }
+
+  //: Two notes to merge can be read against each other first: the row's percentage does not say which words differ.
+  function tidyCompare(row) {
+    if (TIDY.state.key !== "duplicates" || row.entry_ids?.length !== 2) return [];
+    const compare = smallButton("ph:columns", "Compare these two notes", () => compareNotes(row.entry_ids));
+    compare.classList.add("icon-only", "tidy-dismiss");
+    compare.setAttribute("aria-label", `Compare ${row.title}`);
+    return [compare];
   }
 
   async function tidyDismiss(row) {

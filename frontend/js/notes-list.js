@@ -1770,9 +1770,10 @@ function renderWindowed(list, items, buildItem, { keep, afterChunk, settled, gro
   });
   noteWindow.win = win;
   noteWindow.fill = win.fill;
-  //: A redraw builds the rows built before it, the note jumped to or edited, or the first screenful.
+  //: The first screenful is always built, so a row new at the top is not an empty shell that grows under the pointer; a
+  //: redraw also builds the rows built before it and the note jumped to or edited.
   const first = windowRows.firstScreenful(notesViewMode, innerWidth, innerHeight, NOTE_WINDOW.first);
-  win.add(list, items, (item, i) => (keep.size ? keep.has(item[0].id) : i < first));
+  win.add(list, items, (item, i) => i < first || keep.has(item[0].id));
   noteWindow.masonry?.changed();
   afterChunk?.();
 }

@@ -725,6 +725,9 @@ def _startup_maintenance() -> None:
             ("_install_pending_extras", "Install the packages picked in Setup"),
             ("_read_note_dates", "Queue reading the dates written in your notes"),
             ("_seed_companion_milestone", "Note how many notes there are"),
+            #: These two last: their length is the notebook's, and Stop ends either between two chunks.
+            ("_read_notes_for_filing", "Read your notes for filing"),
+            ("_join_contacts_to_notes", "Join contacts to the notes that name them"),
         )
         run.plan([words for _, words in steps])
         for index, (step, words) in enumerate(steps):
@@ -736,6 +739,27 @@ def _startup_maintenance() -> None:
                 run.say(f"That step did not finish: {words.lower()}. Settings, Logs has the detail.")
             run.step(index + 1)
         run.result = "at start"
+
+
+def _maintenance_stopped() -> bool:
+    from tessellate.core import jobs, passes
+
+    return jobs.stop_requested() or passes.stop_requested("maintenance")
+
+
+def _read_notes_for_filing() -> None:
+    """So the first note saved is not the one that waits for it (`ai/lexical_filing.warm`)."""
+    from tessellate.ai import lexical_filing
+
+    with deps.get_db().session() as session:
+        lexical_filing.warm(session, _maintenance_stopped)
+
+
+def _join_contacts_to_notes() -> None:
+    """Contacts from before they were matched to notes, and any match a job was stopped in (`core/passes.py`)."""
+    from tessellate.core import passes
+
+    passes.join_contacts_to_notes(_maintenance_stopped)
 
 
 def _rewrite_old_pages() -> None:
@@ -918,6 +942,11 @@ def _warm_routes(app) -> None:
                 lazy.load_all()
             asyncio.run(app(scope, receive, send))
             warm_static()
+            from tessellate.ai import warm_reads
+            from tessellate.core import power
+
+            if power.allowed("warmup"):
+                warm_reads.words()
         except Exception:  # noqa: BLE001  # a warm-up that fails changes nothing but the first request's time
             logging.getLogger("tessellate.startup").debug("route warm-up did not run", exc_info=True)
 
@@ -979,6 +1008,7 @@ def _start_services() -> Path:
     startup_status.set_phase(startup_status.OPENING)
     init_app_state()
     _finish_restore()
+    jobs.thread("search catch-up", _catch_up_search)
     # A job record still saying "running" belongs to the process that just
     # ended; say so before anything new can be mistaken for it.
     jobruns.mark_interrupted()
@@ -1045,7 +1075,13 @@ def _start_services() -> Path:
     search_query.configure_before(deps.get_config().get_preference("before_includes_day", False))
     if deps.get_config().get_preference("warm_search_model_at_launch", True):
         afterunlock.defer("search-warmup", _warm_search_at_launch)
-        _warm_reads_again()
+        afterunlock.defer("reads-warmup", _warm_reads, gentle=True)
+        afterunlock.again("reads-again", _reads_emptied, _warm_reads, gentle=True)
+    #: Before the tidy warm-up, whose duplicate scan takes a minute in a big notebook: a first save waits for whatever
+    #: of the filing read is left, and contacts from before wait to be joined. With no lock screen, housekeeping does both.
+    if afterunlock.armed():
+        afterunlock.defer("filing-read", _read_notes_for_filing)
+        afterunlock.defer("contact-join", _join_contacts_to_notes)
     afterunlock.defer("tidy-warmup", _warm_tidy_at_launch)
     # The filing model's warm-up and the retry of stand-ins are *not* started
     # here: `create_app` runs for every test app too, and a model call at
@@ -1053,6 +1089,14 @@ def _start_services() -> Path:
     # page asks for both once it is unlocked (`POST /models/warm-filing`).
     startup_status.set_phase(startup_status.SERVING)
     return ledger_path
+
+
+def _catch_up_search() -> None:
+    """The index's catch-up with an older version's notebook, off the start path (L-general-7503)."""
+    try:
+        deps.get_db().catch_up_search_index()
+    except Exception:  # noqa: BLE001  # search still answers from the index as it was; the next start tries again
+        logging.getLogger("tessellate.startup").warning("The search index was not caught up this start", exc_info=True)
 
 
 def _has_password() -> bool:
@@ -1088,16 +1132,21 @@ def _warm_tidy_at_launch() -> None:
         routes_tidy.warm_summary()
 
 
-def _warm_reads_again() -> None:
-    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
-    first one did (L-general-8551)."""
+def _warm_reads() -> None:
+    """What the answers read of every note, before anybody asks."""
     from tessellate.ai import warm_reads
     from tessellate.core import power
 
-    afterunlock.again(
-        "reads-again", lambda: warm_reads.emptied() and power.allowed("warmup"),
-        lambda: warm_reads.warm_in_background(deps.get_db().session),
-    )
+    if power.allowed("warmup"):
+        warm_reads.warm_in_background(deps.get_db().session)
+
+
+def _reads_emptied() -> bool:
+    """A lock lets go of all that was read of the notes, so the unlock after it reads them again behind the page, as the
+    first one did (L-general-8551)."""
+    from tessellate.ai import warm_reads
+
+    return warm_reads.emptied()
 
 
 def _warm_search_at_launch() -> None:
@@ -1113,9 +1162,6 @@ def _warm_search_at_launch() -> None:
     from tessellate.ai import spelling
 
     spelling.warm_in_background()
-    from tessellate.ai import warm_reads
-
-    warm_reads.warm_in_background(deps.get_db().session)
 
 
 class Layer(NamedTuple):
@@ -1246,6 +1292,14 @@ def _first_segment(path: str) -> str:
     return "/" + path.lstrip("/").split("/", 1)[0]
 
 
+def _runs_nothing(lifespan) -> bool:  # noqa: ANN001  # a FastAPI lifespan context
+    """Whether it is FastAPI's own empty one, or several of them merged (a router that includes others)."""
+    if type(lifespan).__name__ == "_DefaultLifespan":
+        return True
+    merged = getattr(lifespan, "__wrapped__", None)
+    return getattr(merged, "__name__", "") == "merged_lifespan" and all(_runs_nothing(cell.cell_contents) for cell in merged.__closure__ or ())
+
+
 class _LazyRouters(BaseRoute):
     """Includes each router of `ROUTER_ROWS` at the first request that could reach it
     (L-world-class-230). It sits in `app.routes` where the table's routers used to start
@@ -1310,11 +1364,16 @@ class _LazyRouters(BaseRoute):
                 if self.settled[index]:
                     continue
                 routes = self.app.router.routes
+                own = self.app.router.lifespan_context
                 try:
                     self.app.include_router(router, dependencies=self.gates[row.gate])
                 except Exception:  # noqa: BLE001
                     self._log_failure(index, row)
                     continue
+                #: FastAPI wraps the app's lifespan once per include, 146 deep at a start; a router with
+                #: nothing of its own to run adds only the depth (L-general-7504).
+                if _runs_nothing(router.lifespan_context) and not (router.on_startup or router.on_shutdown):
+                    self.app.router.lifespan_context = own
                 included = routes.pop()
                 # In place, not a new list: the request that called `matches` is
                 # iterating this very list and must see the router it just included.
@@ -1538,6 +1597,10 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
     # used to be defined inline here, but it feeds and is fed by the rest
     # of that module's update machinery, so it moved to sit next to it.
 
+    _add_changelog_route(app, locked)
+
+
+def _add_changelog_route(app: FastAPI, locked: list) -> None:
     @app.get("/changelog", tags=["system"], dependencies=locked)
     def changelog(offset: int = Query(default=0, ge=0), limit: int = Query(default=60, ge=0, le=2000), cursor: str | None = paging.cursor_param()) -> dict:
         """CHANGELOG.md, so "what changed?" is answerable inside the app.
@@ -1616,6 +1679,10 @@ def create_app(*, lazy_routes: bool | None = None) -> FastAPI:
     # started multi-worker: `python -m tessellate` hands uvicorn an app object
     # rather than an import string, and uvicorn cannot fork that.
     deps.refuse_multiple_workers()
+    #: Each registers its after-grant step on import, and an unlock can beat the lazy routes that would import it.
+    from tessellate.core import sealed_rekey  # noqa: F401
+    from tessellate.entry import manager_private, private_once, private_tags  # noqa: F401
+
     ledger_path = _start_services()
 
     # **Nothing stopped background work when the app quit, and that was the

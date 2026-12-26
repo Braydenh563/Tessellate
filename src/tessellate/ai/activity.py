@@ -43,6 +43,8 @@ _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
 _PAST = re.compile(r"\b(?:did|was|were|been)\b|\b\w+ed\b|\b(?:made|done|built|threw|thrown|got|activity|history)\b", re.I)
 #: "what happened last week" has no "I" and asks the same: what the notebook saw happen (audit 1031 C27).
 _HAPPENED = re.compile(r"^(?:so |ok |okay )?(?:what|whatever) (?:has |had )?(?:happened|went on|got done)\b", re.I)
+#: "What happened in 1066" is history, not a day of the notebook's: no year before 1900 is one it saw.
+_BEFORE_LIVING = re.compile(r"\b(?:in|of|during|around|since) (?:1[0-8]\d\d|[1-9]\d\d)\b(?! ?(?:words|notes|days))", re.I)
 _DONE_BARE = re.compile(r"^(?:so\s+)?what (?:have|did) (?:i|we) (?:finish(?:ed)?|complete[d]?|get done|got done)(?: lately| recently| so far)?\s*\??$", re.I)
 _LISTED = re.compile(r"\b(?:notes?|entries|entry)\b", re.I)
 #: "stuff done today", "things I did yesterday", "what I got done this week": the
@@ -91,6 +93,11 @@ class Asked:
     phrase: str
     verb: str
     kinds: frozenset[str]
+
+
+def before_living(text: str) -> bool:
+    """Whether the question names a year no one keeping this notebook has lived in."""
+    return bool(_BEFORE_LIVING.search(text))
 
 
 def _window(text: str, today: date) -> tuple[str, tuple] | None:
@@ -165,6 +172,13 @@ def read(question: str, today: date) -> Asked | None:
     return _read_windowed(question, today)
 
 
+def _gone_window(text: str, today: date, back):  # noqa: ANN001, ANN202
+    """The window asked about, when it is of days gone by: "before you were born" and a day ahead are none."""
+    if before_living(text) or not (back or _PAST.search(text)):
+        return None
+    return _window(text, today)
+
+
 def _read_windowed(question: str, today: date) -> Asked | None:
     """The window, the doing and the kinds of an own-activity question, or
     None when it is not one (no window, no doing, or a subject named)."""
@@ -177,8 +191,8 @@ def _read_windowed(question: str, today: date) -> Asked | None:
     generic = _GENERIC.search(text)
     if not (back or _OWN.search(text) or _HAPPENED.match(text) or generic) or _is_dated_listing(text, back):
         return None
-    window = _window(text, today)
-    if window is None or not (back or _PAST.search(text)):
+    window = _gone_window(text, today, back)
+    if window is None:
         return None
     phrase, span = window
     verb = _doing_of(text, phrase, back)
@@ -272,6 +286,7 @@ def _document_events(session: Session, lo: datetime, hi: datetime, inside) -> li
     out: list[_Event] = []
     documents = session.scalars(
         select(Document).where(
+            Document.is_private.is_(False),
             ((Document.created_at >= lo) & (Document.created_at < hi))
             | ((Document.updated_at >= lo) & (Document.updated_at < hi))
             | ((Document.deleted_at >= lo) & (Document.deleted_at < hi))
@@ -331,7 +346,7 @@ def _upload_events(session: Session, lo: datetime, hi: datetime, inside) -> list
 
 
 def _reminder_events(session: Session, lo: datetime, hi: datetime, inside) -> list[_Event]:  # noqa: ANN001
-    from tessellate.ai.tools.tool_write import reminder_texts
+    from tessellate.ai.reminder_private import reminder_texts
     from tessellate.core.database import Reminder
 
     out: list[_Event] = []
@@ -728,6 +743,13 @@ def _themed(session: Session, rows: list[_Event], asked: Asked) -> list[str] | N
     return themed
 
 
+def _news(rows: list) -> list:
+    """The rows whose words may be said: a reminder on a private note is counted and is not news."""
+    from tessellate.ai.reminder_private import PRIVATE_REMINDER
+
+    return [r for r in rows if r[3] != PRIVATE_REMINDER]
+
+
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The activity recap, or None when `question` is not an own-activity question with a window."""
     from tessellate.ai import question_noise
@@ -748,7 +770,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     themed = _themed(session, rows, asked)
     from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
 
-    lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
+    lines = [*composer_extra.composer_happened.recap_lead(session, _news(rows), _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:
         lines = [f"{_head(asked, today)}, your notes say:", *named, "", *lines]
     if len(rows) > _LIMIT and not themed:

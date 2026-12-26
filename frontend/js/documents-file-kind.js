@@ -124,7 +124,7 @@
     if (head && !head.firstChild) {
       const { wrap, opener } = docTypeMenu((ext) => startBlankDocument(ext), "Start a document of another type");
       opener.id = "doc-new-type";
-      opener.classList.remove("icon-only", "ghost");
+      opener.classList.remove("icon-only");
       opener.classList.add("split-button-caret");
       setLabel(opener, "ph:caret-down");
       opener.title = "New document of another type";
@@ -655,12 +655,6 @@
       setLabel(row, "ph:file-svg Download as .svg");
       add($("doc-export-picture"), "before", row);
     }
-    //: Plain text beside the source (L-general-8401): a prose page's words alone (`export.txt`).
-    if (!$("doc-export-txt")) {
-      const row = Object.assign(document.createElement("button"), { id: "doc-export-txt", type: "button", className: "menu-item doc-dock-menu-item", title: "Download the words, with no Markdown" });
-      setLabel(row, "ph:text-t Download as .txt");
-      add($("doc-export-md"), "after", row);
-    }
   })();
 
   //: A code file's phone rows (L-documents-211): Go to line and Go to symbol have a key and no button, so a
@@ -715,7 +709,7 @@
   setLabel(docGoalRow, "ph:flag Word goal");
   document.getElementById("doc-delete").before(docGoalRow);
   syncDocFileType.groups = [foldDocMenuGroup("ph:layout Page and toolbar", [
-    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-code-wrap-row", "doc-whitespace-row",
+    "doc-width-menu", "doc-page-view-menu", "doc-text-size", "doc-line-spacing", "doc-serif", "doc-line-numbers-row", "doc-code-wrap-row", "doc-whitespace-row",
     "doc-minimap-row", "doc-format-toggle", "doc-toolbar-mode",
   ]), foldDocMenuGroup("ph:pencil-simple While you write", [
     docGoalRow, "doc-dim-others", "doc-typewriter", "doc-margin-reader", "doc-autocorrect-row", "doc-autocorrect-here-row", "doc-complete-row",

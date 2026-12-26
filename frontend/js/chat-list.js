@@ -241,9 +241,7 @@ loadConversationList.row = function (conversation) {
   if (conversation.turns) {
     bits.push(`${conversation.turns} ${conversation.turns === 1 ? "exchange" : "exchanges"}`);
   }
-  meta.textContent = bits[0];
-  //: Its own span: the narrow sidebar of a half-size window drops the count whole ("8 exchang…" at 1024).
-  if (bits[1]) meta.append(Object.assign(document.createElement("span"), { className: "conv-count", textContent: ` · ${bits[1]}` }));
+  meta.textContent = bits[0]; // the time alone (L-ui-modernisation-6970); the count is in the hover, with the date
   //: The hover holds the exact time (OPEN #593); the row reads relative.
   meta.title = [parseServerTime(conversation.last_at)?.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short", ...clockOptions() }), ...bits.slice(1), conversation.tokens && `${formatTokens(conversation.tokens)} tokens`].filter(Boolean).join(" · ");
   title.append(name, meta);

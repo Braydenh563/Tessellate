@@ -35,7 +35,8 @@ def test_the_reader_finds_kind_and_name(text, kind, name):
     assert acts.parse(text, NOW)["intent"] == "open_object"
 
 
-@pytest.mark.parametrize("text", ["show me my tasks", "find passport", "find notes about passport", "open the note about the boiler", "open settings", "what is on my calendar"])
+@pytest.mark.parametrize("text", ["show me my tasks", "find passport", "find notes about passport", "open the note about the boiler", "open settings", "what is on my calendar",
+    "Open https://bread.example/ and tell me what it says", "go to www.bread.example", "open up http://bread.example/rye"])
 def test_what_is_not_an_open_stays_with_its_own_reader(text):
     assert open_acts.read(text) is None
 

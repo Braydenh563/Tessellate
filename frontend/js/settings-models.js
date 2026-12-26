@@ -353,8 +353,10 @@
   const modelActs = new WeakMap(); // button -> (button) => void
   const modelMenus = new WeakMap(); // stub wrap -> { model, state }
 
-  function modelAction(label, title, run, ghost) {
+  function modelAction(label, title, run, ghost, here) {
     const button = smallButton(label, title, null, ghost);
+    if (here) button.dataset.thisComputer = "";
+    if (here && window.whyHeldBack?.()) button.dataset.heldBack = "1";
     modelActs.set(button, run);
     return button;
   }
@@ -486,9 +488,7 @@
       }
     } else {
       const label = state.kind === "failed" ? "Retry" : "Download";
-      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
-      primary.dataset.thisComputer = "";
-      if (window.whyHeldBack?.()) primary.dataset.heldBack = "1";
+      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big", true);
       if (state.offline) {
         primary.disabled = true;
         primary.title = `Start Ollama first, then download ${model.name}`;
@@ -803,12 +803,15 @@
     if (modelCustom && !catalogued.has(modelCustom.name)) wanted.set(modelCustom.name, modelCustom.info);
     const cards = [];
     for (const [name, info] of wanted) {
+      //: Once it is here its size is known, so the card says that and not that it will be known later.
+      const here = (status.installed_models || []).find((m) => m.size && modelSame(m.name, modelInstalledName(name, status)));
       const model = {
         name,
         custom: true,
         kind: "custom",
         fit: "unknown",
-        detail: info ? `${info.title}. ${info.detail}` : "A download you started.",
+        detail: !info ? "A download you started." : here ? `${info.title}.` : `${info.title}. ${info.detail}`,
+        ...(here && { size: modelBytes(here.size), size_source: "measured" }),
         good_for: [],
       };
       cards.push(modelCardFor(model, status));

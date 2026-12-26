@@ -421,6 +421,7 @@ async function openBinnedNote(entryId) {
   // binned note is still a note, and showing it as flat text here would make
   // it look like a different, lesser thing than the one you deleted.
   renderMarkdown(body, entry.content || "");
+  if (await lazyScript("/js/notes-list-late.js")) wikiLinks.layer(body);
 }
 
 function closeBinnedReader() {

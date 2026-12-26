@@ -21,6 +21,6 @@ def test_it_sticks_level_with_the_sticky_head():
     rule = CSS[CSS.index("#sidebar:not(.sidebar-collapsed) > .sidebar-collapse-toggle {") :].split("}")[0]
     assert "position: sticky;" in rule and "top: 0;" in rule
     #: Sibling margins collapse to the most negative, so this carries the head's pull-up.
-    assert "calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y)))" in rule
+    assert "calc(-1 * (max(var(--sidebar-toggle-size), var(--target-min)) + var(--card-pad-y)))" in rule
     head = CSS[CSS.index("  #sidebar > .sidebar-head {\n    position: sticky;") :].split("}")[0]
     assert "margin-top: calc(-1 * var(--card-pad-y));" in head

@@ -32,6 +32,26 @@ from tessellate.ai import composer_remark, sentiment
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"
+#: Something anyone could teach, that no note answers (`general_ask`). Never `classify`'s answer: only a search that
+#: kept nothing can say so, and only where a model runs (`api/chat_general.py`).
+GENERAL = "general"
+
+#: "Do reminders repeat", "can a note have two categories": how a kind of thing works, which is the app's help, and not a
+#: list of the asker's own ("do my reminders repeat") nor a thing to do ("do a reminder to call mum").
+_ASKS_THE_KIND = re.compile(
+    r"^\W*(?:(?:and|so|but|ok|okay|hey|also) )*(?:do|does|can|could|will) (?P<whose>my |our |any |an? |the )?"
+    r"(?:reminders?|notes?|events?|boards?|whiteboards?|mind ?maps?|documents?|goals?|bookmarks?|files?|tags?|categor(?:y|ies)|spaces?|chats?|recordings?|templates?) "
+    r"(?:ever |also |automatically |all |only )?(?:repeat|recur|work|save|sync|expire|have|need|support|link|show|make|ring|notify|send|go|get|keep|open|hold|be|update|back|cost|take|use|stay|disappear)\b", re.I)
+
+
+def asks_of_a_kind(text: str) -> bool:
+    """A question of what such things do, whoever's they are: never a thing to do."""
+    return bool(_ASKS_THE_KIND.match(text or ""))
+
+
+def asks_the_kind(text: str) -> bool:
+    found = _ASKS_THE_KIND.match(text or "")
+    return bool(found) and (found["whose"] or "").strip().lower() not in ("my", "our", "any", "the")
 NOTES = "notes"
 #: A sum, a conversion, the time, a count of days, a roll of a die: worked out
 #: by the app (`ai/utilities.py`, CHAT_PLAN decision 41), never searched for.

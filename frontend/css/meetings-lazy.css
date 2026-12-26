@@ -488,7 +488,7 @@ button.recording-play:is(:hover, :focus-visible) {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--accent);
+  background: var(--accent-text);
 }
 
 .mic-test-status {
@@ -602,4 +602,26 @@ button.captions-off {
 
 .meeting-wrap-next > .prop-value {
   flex: 1 1 12rem;
+}
+
+/* What the sheet knows before the meeting (meetings-before.js), loaded with it. */
+.meeting-before {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.meeting-before > ul:last-child,
+.meeting-before > div:last-child {
+  margin-bottom: 0;
+}
+
+.meeting-before p {
+  margin: 0;
+}
+
+.meeting-before > h4 {
+  margin: 0 0 var(--space-1);
+  font-weight: 500;
 }

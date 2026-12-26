@@ -46,14 +46,13 @@ PHRASES: dict[str, str] = {
     "long_good": "That sounds like a good day.",
     "long_hard": "That sounds like a lot.",
     "long_plain": "Thanks for telling me.",
-    "long_save_a": " It reads like an entry rather than a question, so I have not searched your notes for it. Save it as a note?",
-    "long_save_b": " That reads like a journal entry, not a question. Want it kept as a note?",
-    "long_save_pro": " This reads as an entry rather than a question. Save it as a note?",
+    "long_save_a": " Save it as a note?",
+    "long_save_b": " Want it kept as a note?",
+    "long_save_pro": " Shall I save it as a note?",
     "long_left_one": "One more question was left out; ask it again on its own.",
     "long_left_two": "Two more questions were left out; ask them again on their own.",
     "long_left_three": "Three more questions were left out; ask them again on their own.",
     "long_left_many": "Several more questions were left out; ask them again a few at a time.",
-    "long_save_label": "Save as a note",
 }
 
 #: Words a period follows without ending a sentence ("Dr. Patel", "approx. 3").
@@ -378,13 +377,13 @@ def _widened(ask: str, context: list[str]) -> str:
 
 
 #: "I think I wrote something about the boiler": a search said as a statement, not an entry.
-_RECALLS = lazy_compile(r"\b(?:wrote|written|write|note|notes|noted|saved|jotted|notebook|remember|remind)\b", re.I)
+RECALLS = lazy_compile(r"\b(?:wrote|written|write|note|notes|noted|saved|jotted|notebook|remember|remind)\b", re.I)
 
 
 def _is_statement(text: str, sentences: list[str]) -> bool:
     """An entry about the writer's day, with nothing asked and no act ordered."""
     words = len(text.split())
-    if not sentences or words < 8 or (len(sentences) < 2 and words < 15) or _RECALLS.search(text):
+    if not sentences or words < 8 or (len(sentences) < 2 and words < 15) or RECALLS.search(text):
         return False
     if _lead_act_verb(sentences[0]) is not None or _ASK_VERB.match(unfilled(sentences[0])):
         return False
@@ -453,15 +452,13 @@ def _feeling(text: str) -> str:
     return max(found)[1] if found else "long_plain"
 
 
-def statement_parts(text: str, *, voice: str = "natural", seed: str = "") -> tuple[list[tuple], dict]:
-    """`(parts, offer)` for an entry: a line in kind, then the offer to keep it as a note."""
+def statement_parts(text: str, *, voice: str = "natural", seed: str = "") -> list[tuple]:
+    """The parts for an entry: a line in kind, then the offer to keep it as a note (`composer_offers` reads the reply)."""
     if voice == "professional":
         save = "long_save_pro"
     else:
         save = ("long_save_a", "long_save_b")[int(hashlib.sha256(f"{seed}:{text}".encode()).hexdigest(), 16) % 2]
-    parts = [("template", PHRASES[_feeling(text)]), ("template", PHRASES[save])]
-    offer = {"kind": "note", "label": PHRASES["long_save_label"], "text": text.strip()}
-    return parts, offer
+    return [("template", PHRASES[_feeling(text)]), ("template", PHRASES[save])]
 
 
 def left_line(count: int) -> str:

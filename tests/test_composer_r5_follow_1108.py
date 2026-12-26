@@ -48,7 +48,7 @@ def test_e22_my_landlord_is_your_landlord_in_the_frame(ask):
 
 def test_e22_a_name_only_titles_write_keeps_its_capital(ask):
     #: The count is of the notes with the word, said in one line (audit 1222); the capital is what this test keeps.
-    assert ask("how many notes mention tokyo")["text"].startswith("2 notes mention Tokyo."), ask("how many notes mention tokyo")
+    assert ask("how many notes mention tokyo")["text"].startswith("You have 2 notes that mention Tokyo."), ask("how many notes mention tokyo")
     assert ask("tell me about tokyo")["text"].startswith("You have two notes about Tokyo."), ask("tell me about tokyo")
 
 

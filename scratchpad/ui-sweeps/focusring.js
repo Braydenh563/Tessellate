@@ -32,11 +32,15 @@ const { boot } = require('./lib.js');
         //: A search field's input is ringed by its field (`.search-field:
         //: focus-within`, an outline over an accent border).
         //: A card's title takes the focus but the card wears the ring (`:has()`, 08-consistency.css).
-        const host = e.closest('.search-field:focus-within') || (e.classList.contains('card-open') && e.closest('.library-card, .doc-list-item')) || e;
+        //: So do a timeline row's title, the composers (note, chat) and the page under the document dock: the
+        //: container is the ring, and a text page is marked by the dock's accent hairline (09-editor.css), not a box.
+        if (e.matches('.cm-content') && e.closest('.doc-editor')) return null;
+        const worn = e.closest('.note-composer, .chat-dock') || (e.classList.contains('timeline-row-title') && e.closest('.timeline-row'));
+        const host = e.closest('.search-field:focus-within') || (e.classList.contains('card-open') && e.closest('.library-card, .doc-list-item')) || worn || e;
         const s = getComputedStyle(host);
         let ring = null, w = 0;
         if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && rgba(s.outlineColor)[3] > 0) { ring = s.outlineColor; w = parseFloat(s.outlineWidth) + (host !== e && s.borderTopColor === s.outlineColor ? parseFloat(s.borderTopWidth) : 0); }
-        else { const m = s.boxShadow.match(/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)[^,]*?(\d+(?:\.\d+)?)px(?:\s|$)/); if (s.boxShadow !== 'none' && !/inset/.test(s.boxShadow) && m) { ring = m[1]; w = 2; } }
+        else { const m = s.boxShadow.match(/(rgba?\([^)]*\)|oklch\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)[^,]*?(\d+(?:\.\d+)?)px(?:\s|$)/); if (s.boxShadow !== 'none' && (host === e ? !/inset/.test(s.boxShadow) : true) && m) { ring = m[1]; w = 2; } }
         const id = (e.id ? '#' + e.id : e.tagName.toLowerCase()) + '.' + [...e.classList].slice(0, 2).join('.') + (e.matches(':focus-visible') ? '' : ' (not :focus-visible)') + ' ' + s.outlineStyle + ' ' + s.outlineColor;
         if (!ring) return { id, cr: 0, w: 0 };
         const a = lum(rgba(ring)), b = lum(ground);

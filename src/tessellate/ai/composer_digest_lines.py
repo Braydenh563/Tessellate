@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
-    composer, composer_account,
+    composer, composer_account, composer_piece, composer_refer,
     composer_aliases,
     composer_ask, composer_digest_cues,
     composer_frame, composer_naming, composer_note_time,
@@ -1536,7 +1536,34 @@ def _as_an_account(out: _Out, kind: str, today: date, summary: str) -> None:
         out.lines.insert(1, summary)
 
 
+def _said_plainly(view, sentence) -> str:  # noqa: ANN001
+    return _tidy(_second_person(composer_refer.resolved(view, sentence)), view.written)
+
+
+def _told_as_piece(members: list, name: str) -> tuple | None:
+    return composer_piece.piece(members, name, _said_plainly)
+
+
+#: "Show me my running notes" asks for the notes, so how many there are is part of the answer.
+_NOTES_ASKED = lazy_compile(r"\bnotes\b", re.I)
+
+
 def _overview(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
+    """An overview in the shape its notes ask for; one that would read the notes out is told as a piece instead."""
+    told = _Out()
+    _overview_shaped(told, question, members, facts, today, kind)
+    topic = _topic(question, members)
+    asked = composer_overview.topic(question) or composer_overview.named_alone(question)
+    plain = kind == "overview" and asked and len(members) <= composer_piece.NOTES and composer_piece.reads_out(told.lines + told.more) and not any(p.search(question) for p in (_HISTORY_ASKED, _GOING, _COUNT_ASKED, _NOTES_ASKED))
+    made = _told_as_piece(_definer_first(question, members, facts)[0], topic) if plain else None
+    if made:
+        told.lines, told.more, told.rows = made
+        told.closing, told.spare, told.framed, told.piece = [], (), True, True
+    for name, value in vars(told).items():
+        setattr(out, name, value)
+
+
+def _overview_shaped(out: _Out, question: str, members, facts, today: date, kind: str) -> None:  # noqa: ANN001
     if _HISTORY_ASKED.search(question):
         members, facts = _filed_first(question, members, facts)
     if kind == "overview" and (_HISTORY_ASKED.search(question) or not _defined(question, members)) and not _GOING.search(question) and not _COUNT_ASKED.search(question) and _storied(out, question, _chosen_members(question, members, kind), facts, today):

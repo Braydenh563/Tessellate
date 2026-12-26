@@ -333,6 +333,14 @@
       });
       meetingChip.title = "Open the meeting";
       addState(meetingChip);
+    } else if (options.actions && !entry.is_board && noteIsMeeting.steps(entry, false) > 2) {
+      //: A recipe or a how-to: its chip opens it one step at a time (follow-along.js).
+      const stepsChip = chip(`ph:list-numbers ${noteIsMeeting.steps(entry, false)} steps`, "steps", (event) => {
+        event.stopPropagation();
+        ensureModule.follow("note", entry.id);
+      });
+      stepsChip.title = "Follow along, one step at a time";
+      addState(stepsChip);
     }
     // A draft (the selection popup's "Save as draft note", the Writing Room's
     // "Save as note"): the Drafts filter finds them, and **the chip publishes**,

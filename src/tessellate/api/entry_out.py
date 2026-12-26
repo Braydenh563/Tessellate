@@ -253,15 +253,22 @@ _FENCE = re.compile(r"^[ \t]*(?:```|~~~)")
 _ATX = re.compile(r"^#{1,6}[ \t]+\S")
 
 
-def _heading_count(text: str) -> int:
-    """`#` headings outside code fences, as the card's outline (`mdTocEntries`) counts them."""
-    fenced, count = False, 0
+#: A numbered line, as Follow along reads one (`noteIsMeeting.steps`, note-cards-late.js).
+#: A step's own line, not a numbered line inside one: Follow along reads those as part of their step.
+_STEP = re.compile(r"^ ?\d{1,3}[.)][ \t]+\S")
+
+
+def _line_counts(text: str) -> tuple[int, int]:
+    """`#` headings and numbered lines outside code fences, as the card's outline (`mdTocEntries`) and its steps chip
+    count them."""
+    fenced, headings, steps = False, 0, 0
     for line in text.split("\n"):
         if _FENCE.match(line):
             fenced = not fenced
-        elif not fenced and _ATX.match(line):
-            count += 1
-    return count
+        elif not fenced:
+            headings += bool(_ATX.match(line))
+            steps += bool(_STEP.match(line))
+    return headings, steps
 
 
 #: The longest half word a preview backs up over. Past it the "word" is a link or a line of code, and backing up
@@ -275,12 +282,14 @@ def _cut_at_a_word(cut: str) -> str:
     return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
 
 
-def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
+def previewed(rows: list[EntryOut], preview: int, whole_upto: int = 0) -> list[EntryOut]:
     """`rows` with each note's text cut to `preview` characters (0 keeps it
     whole), at the last space before the cut when that drops only a half word, and
     `content_truncated` set so a caller knows it holds a part. `content_hash`
     stays the whole text's, so a save is still checked against the note as it
-    is. A list that draws a row's first lines never needs the rest (BK10)."""
+    is. A list that draws a row's first lines never needs the rest (BK10). A
+    note of at most `whole_upto` characters is not cut: a card with room for it
+    would read it at once and change height under the pointer (L-general-6362)."""
     if not preview:
         return rows
     for row in rows:
@@ -290,13 +299,13 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         row.tasks_open = len(_TASK_OPEN.findall(row.content)) if boxed else 0
         row.tasks_done = len(_TASK_DONE.findall(row.content)) if boxed else 0
         row.wiki_linked = bool(_WIKI_LINK.search(row.content))
-        row.heading_count = _heading_count(row.content)
+        row.heading_count, row.step_count = _line_counts(row.content)
         row.gist = "" if row.is_private else composer_gist.gist(row.content)
         #: A meeting's card reads its sections from the whole text (`meetingGlance`), so a meeting is sent whole. So is
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
         whole = row.is_private or "meeting" in {v.lower() for v in row.properties.get("type", [])}
-        if len(row.content) > preview and not whole:
+        if len(row.content) > max(preview, whole_upto) and not whole:
             row.content = _cut_at_a_word(row.content[:preview])
             row.content_truncated = True
     return rows

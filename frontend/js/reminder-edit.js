@@ -693,6 +693,5 @@
     return pushUndo(label, put({ ...before, restore: true }), put({ ...after, restore: true }));
   }
   window.reminderPutUndoably = reminderPutUndoably;
-
   setTimeout(() => ensureModule("reminderMonth"), 0);
 })();

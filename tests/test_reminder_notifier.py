@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import os
 import stat
+import subprocess
+import sys
 import time
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -302,6 +304,59 @@ def test_done_from_a_notification_completes_without_the_route_query_default(clie
     made = client.post("/reminders", json={"text": "ring", "due_at": "2099-01-01T09:00:00"}).json()
     rn.apply_action(made["id"], "done")
     assert client.get("/reminders").json()[0]["done"] is True
+
+
+def test_a_launcher_that_asks_before_the_app_is_wired_builds_nothing(tmp_path):
+    """The companion asked for the settings at every desktop start before the AI services were wired: the notebook was
+    opened on the window's thread, the rest failed, and the first reminder check failed with it (Windows runner, 2026-12-26)."""
+    code = (
+        "from tessellate.core import deps, desk_companion\n"
+        "desk_companion.enabled()\n"
+        "assert deps.peek_db() is None and deps.peek_config() is None\n"
+        "try:\n    deps.get_config()\nexcept RuntimeError:\n    pass\n"
+        "assert deps.peek_db() is None and deps.peek_config() is None\n"
+    )
+    env = {**os.environ, "TESSELLATE_DATA_DIR": str(tmp_path), "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
+    done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert not list(tmp_path.glob("*.db"))
+
+
+def test_the_first_check_waits_for_the_app_a_second_at_a_time(tmp_path):
+    """Half a minute asleep because the app was still starting is a reminder half a minute late."""
+    notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "notify-send", session_source=lambda: None)
+    assert notifier.tick() <= 1.0
+
+
+def test_a_faded_banner_is_still_listened_to():
+    """Windows reports a banner that fades as dismissed (TimedOut, after about 7 s) though its buttons live on in the
+    notification centre: only a notification closed by hand, or hidden, ends the wait. Pressed for real by
+    `device_check.py reminder-toast`."""
+    script = rn._TOAST_SCRIPT
+    loop = script[script.index("while (") :]
+    assert loop.index("TryTake([ref]$said, $left * 1000)") < loop.index("ToastDismissedEventArgs") < loop.index(".Arguments")
+    assert "-in 'UserCanceled', 'ApplicationHidden') { break }; continue }" in loop
+    assert loop.count("{") == loop.count("}") and str(rn.ACTION_WAIT_S) in script
+
+
+def test_the_notification_shows_whether_or_not_its_buttons_can_be_heard():
+    """Windows PowerShell refuses Register-ObjectEvent for these events, and the script ended there: no reminder with buttons
+    was ever shown on Windows (device-checks run 51981643526). Listening is tried, showing always happens."""
+    script = rn._TOAST_SCRIPT
+    assert "Register-ObjectEvent" not in script
+    assert script.index("try { Add-Type") < script.index("catch { $deaf") < script.index(".Show($toast)") < script.index("exit 3")
+    assert '"' not in script and "'" not in rn._TOAST_EARS and script.count("{") == script.count("}")
+
+
+def test_a_notification_that_could_not_be_shown_is_in_the_log(tmp_path, caplog):
+    """The command's error went to DEVNULL: a reminder that never showed left no word anywhere."""
+
+    notifier = rn.ReminderNotifier(rn.FiredStore(tmp_path / rn.STORE_NAME), "powershell")
+    notifier._listen([sys.executable, "-c", "import sys; print('no such app', file=sys.stderr); sys.exit(1)"], {}, 1)
+    notifier.listening[0][0].wait(timeout=30)
+    with caplog.at_level("WARNING"):
+        notifier.collect()
+    assert "the reminder notification went wrong: no such app" in caplog.text and notifier.listening == []
 
 
 def test_the_notifier_asks_the_sign_in_routes_and_takes_no_answer_as_locked(app_state, session, monkeypatch):

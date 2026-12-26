@@ -20,7 +20,7 @@ def eval_rows():
 
 
 def test_the_maxims_lint_is_zero_over_the_eval_answers(eval_rows):
-    """115 answers (the 25 showcase and the 90 voice questions): measured 17
+    """116 answers (the 25 showcase and the 91 voice questions): measured 17
     findings before Brief 67 (12 values said twice, 4 capitals after a comma
     that were titles, 1 number in a joining phrase), 0 after."""
     found = [
@@ -28,7 +28,7 @@ def test_the_maxims_lint_is_zero_over_the_eval_answers(eval_rows):
         for row, notes in eval_rows
         for f in validate.maxims(row["result"], row["question"], notes) + validate.computed_rule(row["result"], row["question"])
     ]
-    assert len(eval_rows) == 115
+    assert len(eval_rows) == 116
     assert found == []
 
 
@@ -159,6 +159,7 @@ def test_every_broad_answer_over_several_notes_opens_with_the_topic_and_the_coun
         return "measure" in before and "asked" in before
 
     broad = [row for row, _ in eval_rows if row["result"].get("broad") and len({g["note_id"] for g in row["result"]["grounding"]}) >= 2]
+    #: "Catch me up on the half marathon" quotes its one plan (L-chat-3660); "catch me up on running" took its place here.
     assert len(broad) >= 10
     assert [row["question"] for row in broad if not opens_with_summary(row["result"])] == []
     assert "What do my notes say about running?" in {row["question"] for row in broad}

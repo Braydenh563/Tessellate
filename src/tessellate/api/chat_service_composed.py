@@ -5,6 +5,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
+import re
 import sys
 import logging
 
@@ -14,7 +15,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_any, chat_service_walk, chat_web, onebox
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick, chat_service_any, chat_service_walk, chat_web, onebox
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -47,7 +48,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
     if digest is not None or (follow and not restated) or not _may_digest(prepared, req.question):
         return digest
     ask = lambda pool: composer.offered(composer_digest.answer(  # noqa: E731
-        follow.question if restated else req.question, pool, today=today,
+        chat_pool._as_unit(req.session, follow.question if restated else req.question), pool, today=today,
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
@@ -104,7 +105,8 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
     dialogue = composer.Dialogue.from_history(req.history)
     attempt = req.body.attempt
     return composer.compose(
-        follow.question if follow else req.question,
+        #: Read with the notes' unit code (L-chat-3670); the words shown, saved and sent to a model stay.
+        chat_pool._as_unit(req.session, follow.question if follow else req.question),
         current,
         today=today,
         recent=str(prepared.get("search_mode") or "").endswith("recent"),
@@ -248,7 +250,7 @@ def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
 
 def _beside_the_point(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
     """What a general question gets when the notes only share a word with it, with no model and no web to ask instead."""
-    if follow or req.ollama.is_running() or _web_allowed(req) or _web_pref_on() or _framed(req):
+    if follow or req.ollama.is_running() or _web_allowed(req) or _web_pref_on() or _leans_on_a_frame(req.question or "", req.history or []):
         return None
     return chat_service_any.beside_the_point(req, result, missed, user_now(deps.get_config()).date(), _reply_seed(req)[1])
 
@@ -313,14 +315,26 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
         related = _linked_unless_walk(req, result)
         if related:
             events.append({"type": "related", "items": related})
-    elif chips := _next_asks(req, missed, asks, suggested):
+    elif chips := _next_asks(req, result, missed, asks, suggested):
         events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": chips}})
     return feature_link.offer_events(events, link)
 
 
-def _next_asks(req: _StreamRequest, missed: bool, asks: list, suggested: list) -> list:
-    """The chips a composed answer ends with: its own, or after a miss the notebook's own subjects, never the generic trio (L-chat-951)."""
-    return [*asks, *suggested][:4] or (chat_recent.own_asks(req.session)[:3] if missed else [])
+def _next_asks(req: _StreamRequest, result: dict, missed: bool, asks: list, suggested: list) -> list:
+    """The chips a composed answer ends with: its own, or after a miss the note that is not there yet, then the notebook's
+    own subjects, never the generic trio (L-chat-951, L-chat-8503)."""
+    if (said := [*asks, *suggested][:4]) or not missed:
+        return said
+    #: How the app works is no note that is missing ("undo"), nor is the rest of an answer that was whole ("tell me more").
+    about = "" if result.get("shape") == "help" or composer_dialogue.asks_more(req.question or "") else _missing(req.question or "", result)
+    return [*([f"Make a note about {about}"] if about else []), *chat_recent.own_asks(req.session)[:2]]
+
+
+def _missing(question: str, result: dict) -> str:
+    """What a miss was about, as the question said it: the words no note holds, or its subject; "" when it is no name."""
+    named = [str(part[1]) for part in result.get("parts") or [] if part[0] == "asked"][:1] or [" ".join(composer.subject_terms(question))]
+    found = re.search(rf"\b{re.escape(named[0])}\b", question, re.I) if named[0] else None
+    return found.group() if found and len(found.group()) <= 40 else ""
 
 
 def _cited_records(prepared: dict, result: dict) -> list[dict]:
@@ -477,16 +491,17 @@ def _about_the_world(question: str) -> bool:
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
-    if not missed or follow or _framed(req) or result.get("shape") == "help":
+    question = req.question or ""
+    if not missed or follow or result.get("shape") == "help" or _leans_on_a_frame(question, req.history or []) or composer_digest_sentences.about_this(question):
         return ""
-    if _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or ""):
+    if _about_the_world(question) or personal.the_thing(question):
         return _of_the_world(req)
     return "" if req.ollama.is_running() else _near_card(req)
 
 
-def _framed(req: _StreamRequest) -> bool:
+def _leans_on_a_frame(question: str, history: list) -> bool:
     """"which came first" under three words after a framed answer leans on it, never the world (L-chat-479)."""
-    return len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
+    return len(question.split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in history[-2:])
 
 
 def _near_card(req: _StreamRequest) -> str:
@@ -515,7 +530,8 @@ def _composed_text(req: _StreamRequest, prepared: dict, result: dict, follow, *,
     """The composed text and the asks that close it (`_with_next_step`)."""
     text = result["text"]
     asks: list[str] = []
-    world = _world_reply(req, result, missed=missed and not result.get("held"), follow=follow)
+    #: A note attached is what is asked about, so a miss is never "general knowledge".
+    world = "" if req.body.note_ids else _world_reply(req, result, missed=missed and not result.get("held"), follow=follow)
     text = world or chat_nearest.names_what_is_missing(req.session, text, composer_general.note_words)
     if world and world.endswith(composer_general.NEAREST_BELOW):
         asks = composer_general.near_asks(req.question or "")

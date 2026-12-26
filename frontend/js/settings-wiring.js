@@ -284,7 +284,7 @@ window.addEventListener("storage", (event) => {
 lockNow.gone = async function () {
   //: Up already: locked, or this very call made twice (a burst of 401s), for nothing waits before the cover is up.
   const cover = $("lock-overlay");
-  if (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt") return;
+  if (lockNow.restoring || (!cover.classList.contains("hidden") && cover.dataset.mode !== "prompt")) return;
   prefs.remove("token"); // dead for every tab of this browser: they hear it and do the same
   lockedByHand = true; // no loader starts again, no quiet new session
   vaultOpen = false;

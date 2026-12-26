@@ -190,6 +190,33 @@ def test_stop_leaves_the_old_model_in_use(ai_client, fake_embeddings, monkeypatc
     assert _staged_count() == 0
 
 
+@pytest.mark.parametrize(
+    ("said", "shown"),
+    [
+        (
+            "Search by meaning is not installed here and automatic downloads are switched off; search uses keywords.",
+            "Couldn't switch. Search by meaning is not installed here and automatic downloads are switched off. "
+            "Search stayed on the model it was using.",
+        ),
+        (
+            "Search by meaning is not installed yet; search uses keywords until you allow the download in Settings, Search and index.",
+            "Couldn't switch. Search by meaning is not installed yet; search uses keywords until you allow the download in "
+            "Settings, Search and index. Search stayed on the model it was using.",
+        ),
+        (
+            "OSError: [WinError 126] The specified module could not be found",
+            "Couldn't switch: the model didn't load. Search stayed on the model it was using. Settings, Logs has the details.",
+        ),
+    ],
+)
+def test_a_switch_that_fails_says_the_apps_own_reason_and_keeps_a_librarys_error_in_the_logs(said, shown):
+    assert embedswitch.failed_words(embedswitch._DidNotAnswer(said)) == shown
+
+
+def test_a_pull_that_ollama_refuses_is_not_quoted_raw():
+    assert "manifest" not in embedswitch.failed_words(RuntimeError("pull model manifest: file does not exist"))
+
+
 def test_a_model_that_will_not_load_fails_the_switch_and_keeps_search(ai_client, fake_embeddings, monkeypatch):
     ai_client.post("/entries", json={"content": "buy milk and eggs"})
     _wait(lambda: len(_versions()) == 1)

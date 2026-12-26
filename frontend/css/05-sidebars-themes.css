@@ -353,6 +353,12 @@ select.ai-unavailable,
   border-style: dashed;
   cursor: not-allowed;
 }
+/* A menu row has no border of its own, so a dashed style drew a 3px one: 40.5px beside 34.5px and its
+   words 3px off their column. It reads unavailable by its muted ink. */
+.action-menu .menu-item.ai-unavailable,
+:is(.menu-item, .doc-dock-menu-item, .wb-menu-item, .editor-menu-item, .select-option).ai-unavailable {
+  border-style: none;
+}
 /* The "/" menu's "No command matches" row: words, not a choice. */
 .editor-menu-empty {
   color: var(--muted);
@@ -2497,6 +2503,10 @@ body.resizing-sidebar {
   cursor: pointer;
   border-radius: var(--radius-md);
 }
+.doc-toolbar button:is(.icon-only, .icon-button):where(:not(.ghost, .active)) {
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+}
 /* **The bar recipe's own hover, not an accent one.** consistency.md item 3
    listed this strip as the last surface off `.dock > * > button.ghost`
    (07-whiteboard-misc.css), and measuring it said which half: the resting state
@@ -2626,12 +2636,6 @@ body.resizing-sidebar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-/* The 192px sidebar of a half-size window has room for the time alone; the count is in the row's title. */
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .conv-count {
-    display: none;
-  }
 }
 #conversation-list .entry-actions {
   flex: 0 0 auto;
@@ -3883,11 +3887,6 @@ button.is-on {
   --on-accent: #0d1017;
   --accent-surface-hover: color-mix(in oklab, var(--accent-surface) 84%, #fff);
   --hover-veil: rgba(255, 255, 255, 0.09);
-}
-/* Chips carry 12px text, where AA is least forgiving, and were using the
-   muted ink: 3.54:1. Chips are labels, not secondary prose. */
-.chip {
-  color: var(--ink);
 }
 /* --- The second level: `.tabs-line` (INBOX 522) -------------------------------
    The owner: "is there a better, more modern, professional ... way to design
@@ -5405,7 +5404,7 @@ button.ghost.doc-template-choice[aria-checked="true"] {
     top: 0;
     right: auto;
     z-index: calc(var(--layer-stuck) + 1);
-    margin: 0 0 calc(-1 * (var(--sidebar-toggle-size) + var(--card-pad-y))) auto;
+    margin: 0 0 calc(-1 * (max(var(--sidebar-toggle-size), var(--target-min)) + var(--card-pad-y))) auto;
   }
   /* The same row while the collapsed sidebar is peeked open (INBOX 1336): the
      class that makes it a rail also drops the sticky rule above, so the

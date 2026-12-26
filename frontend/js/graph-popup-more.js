@@ -612,7 +612,6 @@ function renderGraphPopupActions(entry) {
     const b = smallButton(`ph:${a.icon} ${a.short || a.word}`, a.title, (event) => a.run(event), !a.primary);
     b.dataset.action = a.key;
     if (a.description) b.setAttribute("aria-description", a.description);
-    if (a.primary) b.classList.add("graph-popup-tool-primary");
     if (a.pressed != null) b.setAttribute("aria-pressed", String(a.pressed));
     row.appendChild(b);
   }
@@ -731,6 +730,7 @@ async function saveGraphPopup() {
     //: note form: keep mine saves again over theirs, take theirs puts their
     //: text in the popup, Not now leaves the edit unsaved.
     let base = was.hash;
+    let replaced = { content: was.content, tags: wasTags };
     let saved = null;
     for (;;) {
       try {
@@ -741,7 +741,9 @@ async function saveGraphPopup() {
         const current = error.detail.current;
         const answer = await editConflictPrompt({ noun: "note", mine: content, theirs: current.content || "" });
         if (answer === "mine") {
+          //: Undo gives back what this save replaces, which is now the other window's.
           base = current.content_hash;
+          replaced = { content: current.content, tags: current.tags };
           continue;
         }
         if (graphPopupId === id) {
@@ -751,12 +753,13 @@ async function saveGraphPopup() {
             graphPopupClean = { ...was, content: current.content || "", hash: current.content_hash };
             status.textContent = "Showing the other window's version.";
             syncGraphPopupSave();
+            $("graph-popup-content").focus({ preventScroll: true }); // the Save button that asked has put itself away
           }
         }
         return;
       }
     }
-    pushEntryPutUndo(id, "Edited a note on the map", { content: was.content, tags: wasTags }, { content, tags });
+    pushEntryPutUndo(id, "Edited a note on the map", replaced, { content, tags });
     if (typeof offerWikiRename === "function") offerWikiRename(id, saved);
     //: The popup may have moved on to another note while the request ran.
     if (graphPopupId === id) {

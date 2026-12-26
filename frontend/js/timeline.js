@@ -571,9 +571,42 @@ function timelineQuery() {
   return url;
 }
 
+//: A range with nothing in it is not a notebook with nothing in it: it says so, and the way out is the whole of it.
+function timelineEmptySays(box) {
+  const range = $("timeline-days");
+  const elsewhere = range.value !== "0" && allEntries.length > 0;
+  box.querySelector(".empty-title").textContent = elsewhere ? "Nothing in these days" : "Nothing here yet";
+  box.querySelector("p.muted").textContent = elsewhere ? "Your notes are from other days." : "Notes with a date, written or mentioned, will appear here.";
+  box.querySelector('[data-empty-action="capture"]').classList.toggle("hidden", elsewhere);
+  const all = box.querySelector("[data-timeline-all]");
+  all.classList.toggle("hidden", !elsewhere);
+  all.onclick = () => {
+    range.value = "0";
+    range.dispatchEvent(new Event("change", { bubbles: true }));
+    const options = range.closest("details")?.querySelector("summary");
+    (options?.checkVisibility() ? options : $("tab-timeline")).focus({ preventScroll: true });
+  };
+}
+
 //: The body takes no room while the empty state or its failure shows: a class, not a `:has` (restyled the feed per row fill, L-general-160).
 function timelineBodyEmpty(on) {
   $("timeline-empty").previousElementSibling?.classList.toggle("is-empty", on);
+}
+
+//: The table's and the calendar's own wait: neither is drawn before the answer, and placeholders cannot stand in a
+//: table's `<tr>`s or a grid's cells, so a block stands above where they come (the feed's five cards were drawn for no
+//: view but the feed).
+function timelineViewWaiting(load) {
+  const table = $("timeline-table");
+  const mode = timelineViewMode();
+  const drawn = mode === "table" ? $("timeline-table-body") : $("timeline-calendar");
+  if (mode === "feed" || table.closest(".tab-page.hidden") || drawn.firstChild || $("timeline-empty")?.matches(":not(.hidden)")) return; //: under a failed load's words nothing is drawn over them
+  const id = `timeline-${mode}-loading`;
+  $(id)?.remove(); //: a newer load's, in place of the one it overtook
+  const holder = Object.assign(document.createElement("div"), { id });
+  table.before(holder);
+  showSkeletons(holder, 8, "div", load);
+  load.finally(() => holder.remove());
 }
 
 async function renderTimeline() {
@@ -586,7 +619,9 @@ async function renderTimeline() {
   const arrival = pageArrives.over(feed);
   if (arrival) [renderTimelineRecall(), renderTimelineDayStrip({ fresh: true })].forEach((work) => arrival.wait(work)); //: both with the page (the recall row moves the rows), not after it
   //: Which entries are maps is asked with the timeline, not before it: neither needs the other's answer.
-  const [body] = await Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
+  const load = Promise.all([apiJson(url).catch(() => null), loadMapBoardIndex()]);
+  if (!quiet) timelineViewWaiting(load);
+  const [body] = await load.catch(() => []); //: a load that fell over reads as one that failed
   //: A newer render started while this one waited (a range chosen after the tab's own, L483): its answer is painted, not this one.
   if (render !== timelineRenders.n) return;
   clearSkeletons(feed);
@@ -823,6 +858,9 @@ timelineCountLine.show = (loaded, tail, rows) => {
   const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
   const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
   if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
+  //: "17 of 18 items" was cut to "17 of 18 ..." there too: the noun goes, as a span the phone's bar already hides.
+  const noun = strong.lastChild?.nodeType === Node.TEXT_NODE && strong.textContent.includes(" of ") && strong.lastChild.textContent.match(/ items?.*$/)?.[0];
+  if (noun) strong.lastChild.textContent = strong.lastChild.textContent.slice(0, -noun.length), strong.append(Object.assign(document.createElement("span"), { textContent: noun }));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 
@@ -1026,6 +1064,7 @@ function paintTimeline() {
   //: with nothing in it is still a month to look at and drop a reminder on.
   const nothingLoaded = timelineRows.length === 0 && !calendar;
   $("timeline-empty").classList.toggle("hidden", !nothingLoaded);
+  if (nothingLoaded && !$("timeline-empty").classList.contains("is-failed")) timelineEmptySays($("timeline-empty"));
   //: With nothing loaded there is no day to jump back to: Today sat alone over the empty card (L-timeline-3160).
   $("timeline-jump-today").classList.toggle("hidden", nothingLoaded);
   timelineBodyEmpty(!calendar && rows.length === 0);

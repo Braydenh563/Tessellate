@@ -702,17 +702,16 @@
   //: A Recent row's second line; the live word count (documents-scroll-status.js) redraws it whole. It used to write into the
   //: line's last piece, which became the "ago" span, so a new document read "0 words · just now · 2 words · just now".
   function docItemFacts(doc) {
-    //: **What kind of file this is.** The list showed a word count and a
-    //: time, so a .py and a .md were the same row: reported as part of the
-    //: sidebar redesign. `file_type` is already in `GET /documents`'s summary
-    //: (`_summary` in routes_documents.py), so this costs nothing, no second
-    //: request and no per-row fetch.
-    const type = document.createElement("span");
-    type.className = "doc-item-type";
-    type.textContent = `.${doc.file_type || "md"}`;
     //: "ago" is its own span: a narrow list drops that word and keeps the time, which was cut off its end.
     const said = relativeTime(doc.updated_at), ago = said.endsWith(" ago") ? " ago" : "";
-    return [type, ` · ${docSizeText(doc)} · ${said.slice(0, said.length - ago.length)}`, Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago })];
+    const when = [said.slice(0, said.length - ago.length), Object.assign(document.createElement("span"), { className: "doc-item-ago", textContent: ago })];
+    //: A markdown page, what most rows are, says its time alone; another file leads with its type and size (the count of
+    //: a page is in the row's tooltip), since a .py and a .md were the same row. `file_type` is already in the summary.
+    if ((doc.file_type || "md") === "md") return when;
+    const type = document.createElement("span");
+    type.className = "doc-item-type";
+    type.textContent = `.${doc.file_type}`;
+    return [type, ` · ${docSizeText(doc)} · `, ...when];
   }
   function renderDocList() {
     document.dispatchEvent(new Event("docs-listed")); //: the tab strip follows the list (documents-tabs.js)
@@ -747,7 +746,7 @@
       title.className = "doc-item-title";
       title.textContent = doc.title;
       //: One line of title, cut with an ellipsis; the whole title is the row's tooltip.
-      button.title = doc.title || "Untitled";
+      button.title = `${doc.title || "Untitled"} · ${docSizeText(doc)}`;
       const meta = document.createElement("span");
       meta.className = "muted doc-item-meta";
       meta.append(...docItemFacts(doc));
@@ -1003,16 +1002,16 @@
     const box = docSurface();
     const CM = window.CM6;
     if (!box || box.kind !== "codemirror" || !CM) return;
-    if (!saved) return;
     const view = box.view;
     const max = view.state.doc.length;
-    const head = Math.max(0, Math.min(Number(saved.head) || 0, max));
-    const top = Math.max(0, Math.min(Number(saved.top) || 0, max));
-    if (!head && !top) return;
-    view.dispatch({
-      selection: { anchor: head },
-      effects: CM.view.EditorView.scrollIntoView(top, { y: "start", yMargin: 0 }),
-    });
+    const head = Math.max(0, Math.min(Number(saved?.head) || 0, max));
+    const top = Math.max(0, Math.min(Number(saved?.top) || 0, max));
+    //: One scroller holds every document, so one with no place, or whose place is its first line, starts at the very
+    //: top: it kept the last document's scroll, was drawn with its title cut, and remembered that as its own place.
+    const place = top > view.state.doc.line(1).to
+      ? { effects: CM.view.EditorView.scrollIntoView(top, { y: "start", yMargin: 0 }) } : {};
+    if (!place.effects) view.scrollDOM.scrollTop = 0;
+    if (head || place.effects) view.dispatch({ selection: { anchor: head }, ...place });
   }
 
   //: The file's surface: what other files call (L-documents-117).

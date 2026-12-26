@@ -33,7 +33,8 @@ if TYPE_CHECKING:
 
 _NOTE_LINK = re.compile(r"#/notes/(\d+)")
 _MD_TABLE = re.compile(r"^\|.*\|\s*$", re.M)
-#: The columns a note card says itself (title, date, category, words, tags): rows of these are cards.
+#: The columns a note card says itself (title, date, category, words, tags): rows of these are cards, unless they are
+#: ranked by a figure ("my longest notes"), which is read down a table.
 _CARD_COLUMNS = {"date", "title", "category", "words", "tags"}
 _WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*")
 
@@ -140,7 +141,9 @@ def _records(session: Session, result: dict, said: str) -> dict | None:
         return None  # said as a table already: no second one
     groups = [g for g in result.get("groups") or [] if isinstance(g, dict)]
     if groups:
-        return _groups_table(result, groups) if len(groups) >= _AT_LEAST else None
+        #: A line a group in the words is the table already, as one drawn in them is.
+        listed = said.count("\n- ") >= len(groups)
+        return _groups_table(result, groups) if len(groups) >= _AT_LEAST and not listed else None
     return _rows_block(session, result)
 
 
@@ -157,22 +160,63 @@ def _rows_block(session: Session, result: dict) -> dict | None:
 def _card_ids(result: dict, columns: list[dict], rows: list[dict]) -> list[int]:
     """The rows' note ids when every row is a note said in a card's own columns, else none."""
     ids = [r["_note"] for r in rows if isinstance(r.get("_note"), int)]
-    cardable = result.get("table") == "notes" and len(ids) == len(rows) and {c["key"] for c in columns} <= _CARD_COLUMNS
+    cardable = result.get("table") == "notes" and not result.get("ranked") and len(ids) == len(rows) and {c["key"] for c in columns} <= _CARD_COLUMNS
     return ids if cardable else []
 
 
 def _records_table(result: dict, columns: list[dict], rows: list[dict]) -> dict:
+    columns = sorted(columns, key=lambda c: c["key"] == result.get("ranked"))  # the figure they are ranked by ends each row
     cols = [{"key": c["key"], "label": str(c.get("header") or c["key"]), **({"align": "end"} if c.get("type") == "number" else {})} for c in columns]
     noun = result.get("noun") or ["row", "rows"]
     kinds = {c["key"]: c.get("type") for c in columns}
     return answer_layout.table(f"{len(rows)} {noun[-1]}", cols, [{**{c["key"]: _cell(r.get(c["key"]), kinds[c["key"]]) for c in cols}, **_row_id(r)} for r in rows])
 
 
+def _grouped_by(result: dict) -> str:
+    """What the groups are: "week" for a week of the day a note was made ("week:created_at")."""
+    return str(result.get("group") or "group").partition(":")[0]
+
+
 def _groups_table(result: dict, groups: list[dict]) -> dict:
-    label = str(result.get("group") or "group").replace("_", " ").capitalize()
+    label = _grouped_by(result).replace("_", " ").capitalize()
     noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
     columns = [{"key": "key", "label": label}, {"key": "count", "label": noun, "align": "end"}]
     return answer_layout.table(str(result.get("sentence") or "").rstrip(":"), columns, [{"key": g.get("key"), "count": g.get("count")} for g in groups])
+
+
+#: A grouped table's groups, as its count cards name them.
+_NONE = "None"
+_GROUP_SAID = {"week": "Weeks", "month": "Months", "tags": "Tags", "category": "Categories"}
+
+
+def _group_tiles(result: dict) -> dict | None:
+    """The count cards under a per week, month, tag or category table (L-chat-3672): how much, how many groups,
+    and the biggest one; the average a week or month over the groups that hold something."""
+    by = _grouped_by(result)
+    groups = [g for g in result.get("groups") or [] if isinstance(g, dict) and isinstance(g.get("count"), int)]
+    if by not in _GROUP_SAID or len(groups) < _AT_LEAST or result.get("agg", "count") != "count":
+        return None
+    noun = (result.get("noun") or ["", "Count"])[-1].capitalize()
+    #: The notes filed nowhere are a row of the table, and no tag or category.
+    named = [g for g in groups if g.get("key") != _NONE] or groups
+    #: A note can carry several tags, so only the records' own total counts them once.
+    total = result.get("total") if isinstance(result.get("total"), int) else sum(g["count"] for g in groups)
+    return answer_layout.tiles("", _group_items(by, noun, total, groups, named))
+
+
+def _group_items(by: str, noun: str, total: int, groups: list[dict], named: list[dict]) -> list[dict]:
+    """The cards themselves: `named` leaves out the records filed nowhere."""
+    top = max(named, key=lambda g: g["count"])
+    items = [{"label": f"All {noun.lower()}" if by == "tags" else noun, "value": total}, {"label": _GROUP_SAID[by], "value": len(named)},
+             {"label": f"Most in one {by.removesuffix('s')}", "value": top["count"], "line": str(top.get("key"))}]
+    if by in ("week", "month"):
+        items.append({"label": f"Average a {by}", "value": f"{sum(g['count'] for g in groups) / len(groups):.1f}".removesuffix(".0")})
+    return items
+
+
+def _blocks(result: dict, layout: dict | None) -> list[dict]:
+    """The records answer's `panel` events: its block, and under a grouped table the count cards."""
+    return [answer_layout.event(b) for b in map(answer_layout.clean, (layout, _group_tiles(result))) if b]
 
 
 def _row_id(row: dict) -> dict:
@@ -200,9 +244,11 @@ def layout_for(session: Session, prepared: dict, answer_text: str, *, named: boo
 
 
 def layout_events(session: Session, prepared: dict, answer_text: str, *, named: bool = True) -> list[dict]:
-    """The stream's `panel` event for the block, sent as the turn settles."""
-    block = answer_layout.clean(layout_for(session, prepared, answer_text, named=named))
-    return [answer_layout.event(block)] if block else []
+    """The stream's `panel` events for the block, sent as the turn settles."""
+    found = _result(prepared)
+    if found and sent(prepared):
+        return []  # the records reader's own events carry the block and its count cards
+    return _blocks(found[0] if found else {}, layout_for(session, prepared, answer_text, named=named))
 
 
 _BULLET = re.compile(r"^- \[[^\]]*\]\(#/notes/(\d+)\)[^\n]*$")
@@ -234,9 +280,8 @@ def _cell(value: object, kind: str) -> object:
 
 
 def records_events(session: Session, result: dict, answer_text: str) -> list[dict]:
-    """The `panel` event for a records answer's block, or none."""
-    block = answer_layout.clean(_records(session, result, answer_text))
-    return [answer_layout.event(block)] if block else []
+    """The `panel` events for a records answer's block, or none."""
+    return _blocks(result, _records(session, result, answer_text))
 
 
 def settle(req: _StreamRequest, prepared: dict, t: _Turn) -> Iterator[str]:

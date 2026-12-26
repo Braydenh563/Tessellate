@@ -359,3 +359,28 @@ WRITTEN_SHAPES = {
     #: A colour by its own word, or a paint's or yarn's name after the label ("Paint for the hall: Skimming Stone").
     "colour": lazy_compile(r":\s+[A-Z][a-z]+|\b(?:is|in)\s+[A-Z][a-z]+|\b(?:red|orange|yellow|green|blue|purple|pink|brown|black|white|gr[ae]y|navy|teal|cream|beige|sage)\b"),
 }
+
+
+#: How a length of time is put: "a couple of weeks", "five more days", "2 to 3 months".
+_LENGTH_COUNT = r"\d{1,3}|an?|(?:a )?couple(?: of)?|(?:a )?few|half a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|eighteen|twenty"
+_LENGTH_UNIT = r"minute|min|hour|hr|day|week|wk|weekend|fortnight|month|year|yr|decade"
+_LENGTH_LONG = {"min": "minute", "hr": "hour", "wk": "week", "weekend": "week", "yr": "year"}
+_LENGTH_WORDS = {"a": 1, "an": 1, "half a": 1, "couple": 2, "few": 3, "fifteen": 15, "eighteen": 18, "twenty": 20} | {
+    word: n for n, word in enumerate("one two three four five six seven eight nine ten eleven twelve".split(), 1)
+}
+
+#: A length of time, in any words around it, but not one that has gone, is somebody's age or is a rate.
+_LENGTH_SAID = lazy_compile(
+    rf"(?<![\w.,/:$£€])(?:(?:{_LENGTH_COUNT}) ?(?:to|or|-|–) ?)?(?P<n>{_LENGTH_COUNT})(?: more| another| good| full| solid| whole)?[- ]?(?P<unit>{_LENGTH_UNIT})s?\b"
+    r"(?!'?s? (?:ago|old|late|early|ahead|notice|earlier|later than|in a row|running|since)\b|[- ]old\b| (?:a|per|every|each) )",
+    re.I,
+)
+
+
+def length_said(said: str) -> tuple[int, str] | None:
+    """(how many, of what) for the last length of time `said` gives, or None."""
+    spans = [m for m in _LENGTH_SAID.finditer(said) if not re.search(r"\b(?:last|past|previous|for the) $", said[: m.start()], re.I)]
+    if not spans:
+        return None
+    n, unit = re.sub(r"^a (?=few|couple)| of$", "", spans[-1].group("n").lower()), spans[-1].group("unit").lower()
+    return (int(n) if n.isdigit() else _LENGTH_WORDS[n]), _LENGTH_LONG.get(unit, unit)

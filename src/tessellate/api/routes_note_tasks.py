@@ -7,8 +7,7 @@ a tick from here leaves a revision, re-indexes the note and can be undone
 like any edit. The text logic is `entry/task_lines.py`.
 
 A reminder on the note whose words are a task's is that task's due time:
-ticking the task completes it here, and `task_of_reminder` ticks the task
-when the reminder is completed.
+one tick on either marks both (`ai/one_tick.py`).
 """
 
 from __future__ import annotations
@@ -19,10 +18,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import promises_read
+from tessellate.ai import one_tick, promises_read
 from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.entry.schemas import EntryUpdate
 from tessellate.core import clock, config, deps
+from tessellate.core.content_hash import content_hash
 from tessellate.core.database import Entry
 from tessellate.core.deps import get_session
 from tessellate.entry import editing, manager, manager_text, private_space, task_lines
@@ -39,7 +39,7 @@ def _project(entry: Entry, text: str, due: dict[str, object]) -> dict | None:
     if not tasks and not task_lines.is_empty_list(text):
         return None
     for task in task_lines.flat(tasks):
-        reminder = due.get(task["text"].casefold())
+        reminder = due.get(task_lines.key(task["text"]))
         if reminder is not None and not task["done"]:
             task["reminder_id"] = reminder.id
             task["due_at"] = reminder.due_at.isoformat()
@@ -69,7 +69,7 @@ def _due_by_words(session: Session, entry_ids: list[int]) -> dict[int, dict[str,
     """Per note: its open reminders by their words, the soonest kept."""
     out: dict[int, dict[str, object]] = {}
     for reminder in reminder_repo.open_on_notes(session, entry_ids):
-        out.setdefault(reminder.entry_id, {}).setdefault((reminder.text or "").strip().casefold(), reminder)
+        out.setdefault(reminder.entry_id, {}).setdefault(task_lines.key(reminder.text or ""), reminder)
     return out
 
 
@@ -103,8 +103,10 @@ def list_tasks(limit: int = Query(LIST_NOTES, ge=1, le=LIST_NOTES), session: Ses
 def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # noqa: ANN001
     """One line of one note changed and saved as an edit, under its save lock.
     Answers the note and its text before and after, which is the Undo's two
-    bodies (`pushEntriesPutUndo`). A private note is not in the list, so it
-    is not written from it either."""
+    bodies (`pushEntriesPutUndo`), each with its hash: one goes as the other's
+    `base_hash`, so an Undo pressed after the note was edited again is refused,
+    not laid over that edit. A private note is not in the list, so it is not
+    written from it either."""
     with one_save_at_a_time("entry", entry_id):
         entry = NOTES.writable(session, entry_id)
         if entry.is_private or entry.is_board:
@@ -116,13 +118,14 @@ def _rewrite(session: Session, entry_id: int, change) -> tuple[Entry, dict]:  # 
             raise HTTPException(status_code=409, detail="That task is no longer in the note. Reload to see it.") from exc
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        texts = {"before": before, "content": new, "before_hash": content_hash(before), "content_hash": content_hash(new)}
         if new == before:
-            return entry, {"before": before, "content": new}
+            return entry, texts
         try:
             editing.update(session, entry, EntryUpdate(content=new))
         except private_space.NeedsKey as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
-        return entry, {"before": before, "content": new}
+        return entry, texts
 
 
 class _Line(BaseModel):
@@ -172,8 +175,8 @@ class AddIn(BaseModel):
 
 def _named(session: Session, entry_id: int, words: str) -> list:
     """The note's open reminders whose words are this task's."""
-    wanted = task_lines.shown(words).casefold()
-    return [r for r in reminder_repo.open_on_notes(session, [entry_id]) if (r.text or "").strip().casefold() == wanted]
+    wanted = task_lines.key(words)
+    return [r for r in reminder_repo.open_on_notes(session, [entry_id]) if task_lines.key(r.text or "") == wanted]
 
 
 def _change(reminder, before: dict, after: dict) -> dict:  # noqa: ANN001
@@ -181,16 +184,18 @@ def _change(reminder, before: dict, after: dict) -> dict:  # noqa: ANN001
     return {"id": reminder.id, "before": before, "after": after}
 
 
-def _tick_reminders(session: Session, entry_id: int, words: str, tz: int) -> list:
-    """The reminders a ticked task takes with it: a one-off is done, a repeating one rolls to its next time."""
+def _take_along(session: Session, entry_id: int, words: str, done: bool, tz: int) -> list:
+    """What a task ticked or unticked takes with it: its promise and its reminder (`ai/one_tick.py`), answered as the two
+    bodies of an Undo. A repeating reminder rolls to its next time instead, and ends nothing."""
+    rolling = [r for r in _named(session, entry_id, words) if r.recurring not in (None, "", "none")]
+    if not rolling:
+        return [{"id": i, "before": {"done": not done}, "after": {"done": done}} for i in one_tick.mark(session, entry_id, words, done)["reminders"]]
     moved = []
-    for reminder in _named(session, entry_id, words):
+    for reminder in rolling if done else []:
         was = clock.aware_utc(reminder.due_at).isoformat()
         reminder_repo.complete(session, reminder, tz)
-        if reminder.done:
-            moved.append(_change(reminder, {"done": False}, {"done": True}))
-        else:
-            moved.append(_change(reminder, {"due_at": was}, {"due_at": clock.aware_utc(reminder.due_at).isoformat()}))
+        after = {"done": True} if reminder.done else {"due_at": clock.aware_utc(reminder.due_at).isoformat()}
+        moved.append(_change(reminder, {"done": False} if reminder.done else {"due_at": was}, after))
     return moved
 
 
@@ -214,10 +219,8 @@ def tick(
         return text if rolls else ticked
 
     entry, texts = _rewrite(session, entry_id, change)
-    moved = []
-    if body.done:
-        moved = _tick_reminders(session, entry.id, body.text, tz_offset_minutes)
-        session.commit()
+    moved = _take_along(session, entry.id, body.text, body.done, tz_offset_minutes)
+    session.commit()
     out = {**_one(session, entry), **texts, "reminders": moved}
     if rolls:
         out["next_due"] = next(m["after"]["due_at"] for m in moved if "due_at" in m["after"])
@@ -243,7 +246,7 @@ def all_done(
         return text
 
     entry, texts = _rewrite(session, entry_id, change)
-    moved = [m for text in dict.fromkeys(words) for m in _tick_reminders(session, entry.id, text, tz_offset_minutes)]
+    moved = [m for text in dict.fromkeys(words) for m in _take_along(session, entry.id, text, True, tz_offset_minutes)]
     session.commit()
     return {**_one(session, entry), **texts, "reminders": moved}
 
