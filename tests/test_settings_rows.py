@@ -106,7 +106,6 @@ NO_ROW = {
     "locale_reads": "a reading, not a choice: what each automatic row comes to for this browser, named in that row's own option",
     "week_start_locale": "reported by the browser at startup; the First day of the week row overrides it",
     "season_locale": "reported by the browser at startup; the Seasons row overrides it",
-    "locale_reads": "a reading, not a choice: what each row's From my language and region comes to, said in that row",
     "semantic_engine_moved": "a status, not a choice: the old engine's files, listed under Old search files with Remove",
     "semantic_choice_made": "set by the one-time download question; Download search by meaning is the row that changes the answer",
     # Edited as lists or documents in their own panes, not one control.
