@@ -261,7 +261,7 @@ def _subjects(ask: Ask, count: int) -> list[str]:
     said = ask.find(r"\b(?:for|in|on|covering) ((?:[a-z ]{3,25}, ?){0,8}[a-z ]{3,25}(?:,? and [a-z ]{3,25}))")
     said = re.split(r"\s+(?:over|in|across|during)\b", said)[0]
     known = [s for s in _TAUGHT if re.search(rf"\b{s}\b", ask.low)]
-    if len(known) > 1:
+    if known:
         return [upper_first(proper(s)) for s in sorted(known, key=ask.low.index)]
     if one := study_subject(ask.low):
         return [upper_first(one)]
@@ -746,14 +746,14 @@ PLANS = (
     (r"pack(?:ing)?(?: list)?\b|what (?:should i|to) pack", packing),
     (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in (?!(?:bash|python|javascript|js|sql|excel|css|html|regex)\b)[a-z]", trip),
     (r"workout|exercise (?:plan|routine)|gym|running plan|training plan|fitness", workout),
-    (r"(?:study|revision) (?:timetable|plan|schedule)|revise for|study for", study),
+    (r"(?:study|revision) (?:timetable|plan|schedule)|(?:timetable|plan|schedule) (?:for|of) (?:my |the )?(?:revision|revising|study|studying|exams?|finals)\b|revise for|study for", study),
     (r"meal plan|(?:meal|dinner|lunch|tea)s? for (?:the|a|this|next) week|dinner plan|weekly meals|week(?:'?s worth)? of (?:[a-z]+ ){0,2}(?:meals|dinners|lunches|teas)", meals),
     (r"to[- ]?do list for moving|moving (?:house|checklist)|move house|moving out", moving),
     (r"cleaning (?:plan|schedule|checklist|list|routine)", cleaning),
     (r"chore", chores),
     (r"budget", budget),
     (r"habit track", habits),
-    (r"weekly (?:planner|schedule|timetable)|week planner", planner),
+    (r"^(?!.*\b(?:revis|exam|stud)).*(?:weekly (?:planner|schedule|timetable)|week planner)", planner),
     (r"(?:morning|evening|night|bedtime) routine", routine),
     (r"party (?:plan|checklist)|plan (?:a|an|my|the|\w+'s) (?:[\w']+ )?party|organi[sz]e (?:a|an) (?:\w+ )?party", party),
     (r"agenda", agenda),
