@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 1 | 2 | 1 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 5 | 0 | 0 | 4 | 5 |
-| ui-modernisation | 0 | 46 | 0 | 0 | 10 | 46 |
+| ui-modernisation | 0 | 47 | 0 | 0 | 10 | 47 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
 | world-class | 0 | 39 | 0 | 0 | 9 | 39 |
 | general | 0 | 80 | 1 | 5 | 17 | 81 |
-| all | 0 | 213 | 4 | 8 | 66 | 217 |
+| all | 0 | 214 | 4 | 8 | 66 | 218 |
 
 ## Dispatch
 
@@ -119,6 +119,7 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-6973** `ui-modernisation` open, M: Settings, the panes: small faults by pane. From w-designlook-1226 (L-ui-modernisation-3262). Evidence: 1440 light: Appearance: 75 buttons, 33 grounds, 36 lit things, 80px theme tiles with the pointed-at one framed like the chosen one; Peek, Pop out, Expand all, Reset 1 change in accent; keep every control, one row for the four. Data: 7 accent export buttons as a wall: one row each with its words left and Export right. Models: three notices and a switch to hide them (`.extra-notice`): one. Help: 12 blue topic titles, 53px rows: ink. Logs: its notice is a beige band, the rest are grey. General: From my language and region 4 times: say Automatic. Skills: 32 pieces at 12px. Files: settings-appearance.js, settings-looks.js, settings-data.js, extra-notice.js, settings-log.js, help-page.js. Check: count accent words per pane, `settingsheads.js`.
 - [ ] **L-ui-modernisation-6974** `ui-modernisation` open, M: Dialogs and sheets: one head, one foot, one row. From w-designlook-1226 (L-ui-modernisation-3262). Evidence: 1440: (1) a head carries up to 5 icons (help, dock, minimise, back or forward, close): help and close at rest, the rest on hover of the head or in one ⋯. (2) title 16/600 in all, but the `?` touches it in Suggestions (`#sheet-suggestions`) and stands 8px off elsewhere. (3) tops at 73, 109, 112, 192, 264, 311, 312, 517: sheets of one kind open at one height. (4) row heights 24, 28, 30, 32, 37, 42, 52, 55, 73. (5) Tidy says Nothing to tidy 8 times (`#sheet-tidy`): one line for all clear groups. (6) Suggestions draws a percent bar, a reason and 4 actions on each of 9 rows: name and reason, Accept, the rest in the ⋯. (7) Manage categories has Select all and New category as outlined blue. (8) the confirm that is not a delete says OK. (9) the palette's preview repeats the row's words. Files: dialogs.js, popup-anatomy-lazy.css, tidy.js, suggestions-inbox.js, categories-panel.js, palette.js. Check: `dialogheads.js`, `popups` recipes in `tests/test_ui_recipes.py`.
 - [ ] **L-ui-modernisation-6975** `ui-modernisation` open, S: The status bar: speak when something changed. From w-designlook-1226 (L-ui-modernisation-3262). Evidence: 1440: 14 controls at rest at 12px: the AI mark, notes, open reminders, Commands, agent, guide, search, tray, network, back, forward, history, undo, redo; the notes count, reminders count and search are also on the pages above, the mark also in the top bar. All stay reachable. (1) one ink and one icon size, no ground on `#ai-status`. (2) three groups with `--space-6` between: state, find, history. (3) undo and redo at `--muted` and dimmed with nothing to undo, as now. (4) at 1024 the icon run folds behind one ⋯. Files: `#status-bar` in frontend/index.html:1608, status-bar.js, 00-tokens-shell.css. Hiding any by default is the owner's call. Check: the bar's inks 1, heights 1, both modes; `docks.js`.
+- [ ] **L-ui-modernisation-8250** `ui-modernisation` open, M: Settings at wide widths: a pane's heading repeats the navigation item beside it. From w-designrows-1226. Evidence: settings.js ensureSettingsPaneTitle, settings-controls-lazy.css:140-235; at 1440 all 25 panes: selected navigation item, pane h3 and, on panes with a jump row, its first tab over the first fold (Import & export, then Export your data twice). Below 820px the h3 is dropped already (.jump-echo). Fix: the same from 820px up, with the jump row and Expand all sharing the head's row so no pane keeps an empty 50px strip; panes with a '?' beside the title (Memory) need its place too. The tab and the fold keep one name by the owner's order of 2026-12-16. Check: settingsheads.js, tests/test_jump_echo_keeps_heading_p32.py
 
 ## timeline
 

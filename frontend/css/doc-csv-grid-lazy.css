@@ -159,7 +159,6 @@
 }
 .csv-grid-grip.dragging {
   background: var(--accent);
-  outline: none;
 }
 
 /* A phone: the buttons are icons (their titles name them), so the bar stays one row, and a cell is a touch target. */

@@ -9329,13 +9329,12 @@ def test_the_no_model_banners_say_no_model_is_needed() -> None:
     assert js.count('"No model needed:') == 4
 
 
-def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -> None:
-    """L-ui-modernisation-475: the blank Goals page offered nothing to press (the creators were in the dock only);
-    measured 2026-12-20 at 1440: New goal 110x32 and New list 101x32 under the sentence, the gap the space-2 token."""
-    js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
-    assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
-    css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+def test_the_goals_page_offers_new_goal_and_new_list_in_its_dock_alone() -> None:
+    """L-ui-modernisation-475 drew both creators in the empty state too. The rule moved on 2026-12-26 (DESIGN.md, "At rest": an empty
+    state's button never repeats the dock's), so the blank page has them once, in the head; `tests/test_said_once.py` keeps the other half."""
+    page = (ROOT / "frontend" / "surfaces" / "notes.html").read_text(encoding="utf-8")
+    dock = page.split('data-dock-name="goals"', 1)[1].split('id="goals-list"', 1)[0]
+    assert 'id="goals-new-goal"' in dock and 'id="goals-new-list"' in dock
 
 
 def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
