@@ -366,6 +366,13 @@ def _hand_on_late(session: Session, entry: Entry, late, category: str, confidenc
         filing_background.filing_retry.queue()
 
 
+def save(session: Session, body) -> Created:  # noqa: ANN001
+    """A note saved by an act rather than a request: `create` with filing started. A shut vault raises `private_space.NeedsKey`."""
+    made = create(session, body)
+    start_background(made)
+    return made
+
+
 def start_background(made: Created) -> None:
     """Started last, on purpose: everything in `create` still runs inside the
     request, so the thread can never race the commit that makes this note

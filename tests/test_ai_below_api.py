@@ -3,7 +3,6 @@
 `ai` sits below `api` (L-general-3734): it never imports a route or anything beside one.
 
 What an act and a route both do lives in `entry` or `core`, and both call it.
-`STILL_UP` is what is left to move; it only shrinks, and a new import fails.
 """
 
 from __future__ import annotations
@@ -12,16 +11,6 @@ import ast
 from pathlib import Path
 
 AI = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "ai"
-
-STILL_UP: dict[str, set[str]] = {
-    "app_acts.py": {"sample_seed", "wb_boards"},
-    "commands.py": {"routes_meetings"},
-    "open_acts.py": {"wb_boards"},
-    "task_acts.py": {"routes_reminders"},
-    "tools/board_edit.py": {"routes_board_library"},
-    "tools/notebook_actions.py": {"wb_boards"},
-    "topic_acts.py": {"routes_graph"},
-}
 
 
 def _reached(path: Path) -> set[str]:
@@ -46,6 +35,7 @@ def _reached(path: Path) -> set[str]:
     return {name.removeprefix("tessellate.api.") for name in found}
 
 
-def test_ai_imports_nothing_from_api_beyond_what_is_left_to_move():
+def test_ai_imports_nothing_from_api():
+    """Source text: an import that runs the wrong way answers every request the same as one that does not."""
     found = {p.relative_to(AI).as_posix(): r for p in AI.rglob("*.py") if (r := _reached(p))}
-    assert found == STILL_UP
+    assert found == {}
