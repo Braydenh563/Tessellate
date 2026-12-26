@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tessellate.ai import reference
+from tessellate.ai import composer_reference as reference
 from tessellate.core import shelf
 
 

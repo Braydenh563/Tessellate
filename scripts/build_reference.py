@@ -95,7 +95,7 @@ def dictionary(folder: Path) -> list[tuple[str, object]]:
         for _count, _number, part, meaning, example, offset, position, _word in rows[:1 if rare and not used else SENSES]:
             same = [w.replace("_", " ") for w in words[(part, offset)] if w.lower() != word][:4]
             back = opposite.get((part, offset, position))
-            entry.append([PARTS[part], meaning[:170], example[:90], same, words[back[:2]][back[2] - 1].replace("_", " ") if back else ""])
+            entry.append([PARTS[part], meaning[:170], example if len(example) <= 90 else "", same, words[back[:2]][back[2] - 1].replace("_", " ") if back else ""])
         out.append((name, entry))
     return out
 
@@ -198,6 +198,33 @@ def reference(folder: Path, everyday: set[str]) -> tuple[list[tuple[str, object]
     return sorted(rows), also_known(rows, named)
 
 
+#: Wikidata's preferred figure is years old for these: it had India behind China. From the UN's World Population Prospects 2024, rounded.
+UN_2024 = {
+    "India": 1_451_000_000,
+    "Nigeria": 232_700_000,
+    "Vietnam": 101_000_000,
+    "Tanzania": 68_600_000,
+    "Kenya": 56_400_000,
+    "Uganda": 50_000_000,
+    "Sudan": 50_400_000,
+    "Iraq": 46_000_000,
+    "Uzbekistan": 36_400_000,
+    "Ethiopia": 132_100_000,
+    "Indonesia": 283_500_000,
+    "Niger": 27_000_000,
+    "Yemen": 40_600_000,
+    "Philippines": 115_800_000,
+    "Netherlands": 18_200_000,
+    "Mali": 24_500_000,
+    "Mozambique": 34_600_000,
+    "Zambia": 21_300_000,
+    "Malawi": 21_700_000,
+    "Canada": 39_700_000,
+    "United Kingdom": 69_100_000,
+    "Democratic Republic of the Congo": 109_300_000,
+}
+
+
 def main() -> None:
     folder = Path(sys.argv[1])
     print("dictionary", shelf.write(DATA / "dictionary.shelf", words := dictionary(folder / "wordnet"), {"source": "WordNet 3.0", "licence": WORDNET_LICENCE}), len(words))
@@ -207,7 +234,9 @@ def main() -> None:
     print("reference", shelf.write(DATA / "reference.shelf", rows, about), len(rows))
     nations = json.loads((folder / "countries.json").read_text(encoding="utf-8"))
     nations = {k.removeprefix("Kingdom of Denmark") or "Denmark": v for k, v in nations.items() if k not in GONE}
-    (DATA / "countries.json").write_text(json.dumps({"source": "Wikidata, CC0", "countries": nations}, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8")
+    for name, people in UN_2024.items():
+        nations[name]["population"] = people
+    (DATA / "countries.json").write_text(json.dumps({"source": "Wikidata, CC0; UN World Population Prospects 2024 for some populations", "countries": nations}, ensure_ascii=False, separators=(",", ":"), sort_keys=True), encoding="utf-8")
 
 
 if __name__ == "__main__":

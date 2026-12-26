@@ -12,7 +12,7 @@ import statistics
 from collections import Counter
 from fractions import Fraction
 
-from tessellate.ai.algebra import decimal, number
+from tessellate.ai.composer_algebra import decimal, number
 from tessellate.ai.composer_request import Request
 
 _N = r"-?\d{1,12}(?:\.\d{1,8})?"
@@ -233,6 +233,8 @@ def _one_fraction(_r: Request, low: str) -> str | None:
 
 
 def _to_fraction(_r: Request, low: str) -> str | None:
+    if len(re.findall(_N, low)) != 1:  # "45 out of 60 as a percentage" is not 45 as one
+        return None
     found = re.search(rf"({_N})\s*(%|percent)?.*\b(?:as|to|into|in) (?:a |its )?(?:simplest )?(fraction|decimal|percent(?:age)?|%)", low)
     if not found or "/" in low:
         return None
@@ -263,7 +265,7 @@ def _prime_parts(n: int) -> list[int]:
 
 
 def _as_powers(parts: list[int]) -> str:
-    from tessellate.ai.algebra import power
+    from tessellate.ai.composer_algebra import power
 
     return " × ".join(f"{p}{power('', c) if c > 1 else ''}" for p, c in sorted(Counter(parts).items()))
 
@@ -382,7 +384,7 @@ def _log(_r: Request, low: str) -> str | None:
         return "That logarithm does not exist: a logarithm needs a positive number, and a base that is not 1."
     made = math.log(size) if base == "e" else math.log(size, int(base))
     if base != "e" and abs(made - round(made)) < 1e-9:
-        from tessellate.ai.algebra import power
+        from tessellate.ai.composer_algebra import power
 
         return f"**{round(made)}**, because {base}{power('', round(made)) if round(made) not in (0, 1) else '¹' if round(made) else '⁰'} = {value}."
     return f"**{decimal(made)}**: {base} to that power is {value}."
@@ -463,7 +465,7 @@ def _change(_r: Request, low: str) -> str | None:
     way = "increase" if by > 0 else "decrease"
     if not by:
         return "There is no change: both are the same."
-    return f"That is a **{_plain(abs(by))}% {way}**.\n\nThe change is {_plain(abs(b - a))}. Divide it by where it started, {_plain(a)}, and multiply by 100."
+    return f"That is {'an' if by > 0 else 'a'} **{way} of {_plain(abs(by))}%**.\n\nThe change is {_plain(abs(b - a))}. Divide it by where it started, {_plain(a)}, and multiply by 100."
 
 
 def _shared(_r: Request, low: str) -> str | None:
@@ -563,7 +565,7 @@ def _points(_r: Request, low: str) -> str | None:
     if x1 == x2:
         return f"The line is vertical, x = {number(x1)}, so its gradient is not defined."
     m = (y2 - y1) / (x2 - x1)
-    from tessellate.ai.algebra import said
+    from tessellate.ai.composer_algebra import said
 
     return (f"The gradient is **{number(m, both=True)}**.\n\nIt is the change in y over the change in x: "
             f"({number(y2)} − {number(y1)}) / ({number(x2)} − {number(x1)}). The line is y = {said({1: m, 0: y1 - m * x1})}.")
@@ -613,7 +615,7 @@ def _second_gap(values: list[Fraction], gaps: list[Fraction]) -> str | None:
 
 
 def _nth(gap: Fraction, first: Fraction) -> str:
-    from tessellate.ai.algebra import said
+    from tessellate.ai.composer_algebra import said
 
     return said({1: gap, 0: first - gap}, "n")
 

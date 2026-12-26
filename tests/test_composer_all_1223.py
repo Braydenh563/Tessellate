@@ -51,7 +51,7 @@ NOTES = ["# Oil change\n\nThe garage did it in March.", "Make the change easy, t
     ("where is the spare key", "do not say where the spare key is"),
     ("When does Jo's passport expire", "do not say when Jo's passport expires"),
     ("When does Jo's visa run out", "do not say when Jo's visa runs out"),
-    ("what is the capital of France", "general knowledge"),
+    ("what is the capital of France", "The capital of France is **Paris**.\n\n*General knowledge, not from your notes"),  # answered since 2026-12-26, and still said not to be the notes
 ])
 def test_a_miss_on_a_thing_of_ones_own_says_what_the_notes_lack(ask, asked, said):
     text = ask(NOTES, asked)["text"]

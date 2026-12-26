@@ -43,7 +43,7 @@ _NOTEBOOK = (
 
 
 def _mended(text: str) -> str:
-    from tessellate.ai import reference
+    from tessellate.ai import composer_reference as reference
 
     def fix(found: re.Match) -> str:
         word = found[0]
@@ -209,6 +209,19 @@ def dinners(ask: Ask) -> str:
 # -- dispatch -----------------------------------------------------------------
 
 
+def product(ask: Ask) -> str:
+    """A shop listing: what is known from the ask, and marked gaps for what only the seller knows."""
+    what = ask.find(r"\b(?:description|listing|ad|advert)(?: (?:for|of|about))? (?:a |an |my |our |the )?(.+)") or "[product]"
+    thing = proper(what)
+    return "\n\n".join((
+        f"## {upper_first(thing)}",
+        f"A {thing} made to be used every day, from [material] that [what it does well: lasts, wipes clean, ages nicely].",
+        "- **Size:** [width, depth, height]\n- **Made from:** [material and finish]\n- **Good for:** [who, and where they would use it]\n- **Care:** [how to look after it]\n- **In the box:** [what arrives, and whether it needs putting together]",
+        f"[One line on where it is made, or what makes yours different.] Order by [time] and your {thing} arrives in [days].",
+        "*Tell me the material, the size and the price and I'll put them in.*",
+    ))
+
+
 def _poem_or_card(ask: Ask) -> str:
     return composer_draft_verse.card(ask) or composer_draft_verse.poem(ask)
 
@@ -234,6 +247,7 @@ _FORMS = (
     (r"\bsong\b|\blyrics\b", composer_draft_verse.song),
     (r"\bstory\b|\bbedtime tale\b|\btale about\b", composer_draft_verse.story),
     (r"\b(?:\w+ )?names?\b(?= (?:ideas|for))|\b(?:cat|dog|pet|team|band|blog|app|business|company|shop|cafe) names?\b", names),
+    (r"\bproduct descriptions?\b|\bdescription (?:for|of) (?:a|an|my|our) product\b|\b(?:sales |shop |ebay |etsy )listing\b", product),
     (r"\bcaptions?\b", captions),
     (r"\btweets?\b", tweets),
     (r"\bbio\b|\bbiography for me\b", bio),

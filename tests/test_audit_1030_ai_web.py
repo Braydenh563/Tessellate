@@ -151,7 +151,8 @@ def test_ask_with_web_on_does_not_ask_to_turn_it_on(client, session):
     manager.create_entry(session, "# Dentist\n\nCheck-up booked for the 21st.")
     session.commit()
     deps.get_config().set_preference("web_search_enabled", True)
-    out = _ask(client, "what is the capital of France", notes_only=True, use_tools=False)
+    #: The capital of France is answered from the built-in reference since 2026-12-26, so this asks what only the web holds.
+    out = _ask(client, "who won the 1987 state netball league", notes_only=True, use_tools=False)
     assert "Turn on web search" not in out["text"]
     assert "Agent mode" in out["text"]
 

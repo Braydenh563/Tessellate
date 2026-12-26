@@ -30,13 +30,15 @@ def test_a_text_to_a_person_is_generative():
 
 
 def test_the_translate_line_names_the_offline_translator(client):
-    assert "Translate this" in stream(client, "translate thank you to japanese")["text"]
+    assert "Translate this" in stream(client, "translate the ferry was late again this morning to japanese")["text"]  # "thank you" itself is answered since 2026-12-26
 
 
 def test_a_study_plan_with_no_model_says_so_and_prints_dates(client, session):
     manager.create_entry(session, "# Mid sem\n\nMid sem exam on 12 January 2027. Study chapters 1 to 5.", category_name="Life")
     session.commit()
     text = stream(client, "write me a study plan for the mid sem")["text"]
-    assert text.startswith("I cannot write a plan without a model")
+    #: Laid out by rule since 2026-12-26: a row for each day up to the exam, whose date is named as the note's.
+    assert "Mon 11 Jan" in text and "Tue 12 Jan" not in text, text
+    assert "The day, 12 January 2027, is from [Mid sem](#/notes/" in text, text
     free = [line for line in text.splitlines() if line.startswith("Free weekdays")]
     assert not free or all(word not in free[0] for word in ("Monday", "Friday")), free

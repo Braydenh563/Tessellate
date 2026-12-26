@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_known, reference
+from tessellate.ai import composer_known, composer_reference as reference
 from tessellate.ai.composer_request import Request, choose
 
 _MINE = r"\b(?:i|im|i'm|ive|i've)\b"
@@ -52,7 +52,7 @@ _BETTER = re.compile(r"^(?:(?:whats|what's|what is|which is|which one is|whos|wh
 _VERSUS = re.compile(r"\b(?:vs\.?|versus|compared (?:to|with))\b|^(?:[\w'-]+ ){1,3}or (?:[\w'-]+ ?){1,3}\??$|\b(?:better|healthier|cheaper|worse|easier)\b.*\bor\b|\bdifferences? between\b|^compare\b|\bcomparing\b|\bshould i\b.*\bor\b", re.I)
 
 
-def _sides(request: Request) -> tuple[str, str] | None:
+def sides(request: Request) -> tuple[str, str] | None:
     low = request.low.strip(" ?.!")
     if not (request.act == "compare" or _VERSUS.search(low)):
         return None
@@ -128,7 +128,7 @@ def _weighed(request: Request) -> str | None:
         return f"{card['verdict']}\n\n| For | Against |\n|---|---|\n" + "\n".join(f"| {p} | {c} |" for p, c in cells)
     if not re.match(r"(?:should i|is it worth|is it a good idea|do you think)", request.low):
         return None
-    if (sides := _sides(request)) and (made := compared(*sides)):
+    if (pair := sides(request)) and (made := compared(*pair)):
         return made
     return _how_to(request) or _decide(request, found["of"])
 
@@ -188,7 +188,7 @@ def answer(request: Request) -> str | None:
         return None
     if made := _weighed(request) if request.act in ("compare", "", "what") else None:
         return made
-    if (sides := _sides(request)) and (made := compared(*sides)):
+    if (pair := sides(request)) and (made := compared(*pair)):
         return made
     if request.act == "compare" and request.opener == "should i" and not _NOT_ADVICE.search(request.low):
         return _how_to(request) or _decide(request, request.object.strip(" ?.!"))

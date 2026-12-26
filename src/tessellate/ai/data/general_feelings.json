@@ -2,6 +2,38 @@
  "about": "Replies to a feeling or a piece of news. `said` is matched on the whole message.",
  "cards": [
   {
+   "said": "\\b(?:nervous|scared|anxious|worried|terrified|stressed) (?:about|for|of) (?:my |the |a |an |this )?(?:\\w+ )?(?:presentation|speech|talk|interview|exam|test|date|performance|audition|meeting)\\b",
+   "answers": [
+    "That's normal, and a few nerves even help. They usually peak just before you start and fade within a minute or two.\n\n1. Practise it out loud twice, standing up, once with someone listening.\n2. Know your first two sentences by heart. The rest follows from them.\n3. Just before, breathe in for four and out for six, a few times.\n\nWhat part worries you most?"
+   ],
+   "asks": [
+    "Give me tips for public speaking",
+    "How do I calm down quickly"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling|i get|i've been|ive been)(?: \\w+){0,3} (?:stressed|stressing|anxious|worried|panicking|on edge)\\b",
+   "answers": [
+    "That sounds like a lot to be carrying. Let's take some weight off it.\n\nBreathe out slowly for longer than you breathe in, five times. Then write down what is actually due, and next to each one the very next step. Most of it will shrink once it's on the page.\n\nWhat is the one thing pressing hardest?",
+    "I'm sorry it's like that at the moment. Being stressed makes everything look the same size, so start by sorting it.\n\nWhat has to happen today, what can wait until next week, and what is somebody else's to do? Do one from the first pile, then stop for ten minutes.\n\nTell me the list and we can go through it."
+   ],
+   "asks": [
+    "Make a plan for my week",
+    "How do I calm down quickly"
+   ]
+  },
+  {
+   "said": "^(?:i'?m|im|i am|i feel|feeling|i'm feeling|i get|i've been|ive been)(?: \\w+){0,3} (?:angry|mad|furious|annoyed|pissed off|frustrated|fed up)\\b|\\b(?:i hate|sick of) my (?:brother|sister|boss|job|mum|mom|dad|flatmate|roommate)\\b",
+   "answers": [
+    "That sounds infuriating. It makes sense to be angry when it's someone or something you can't just walk away from.\n\nGive it an hour before you say or send anything. Then say what happened, how it landed, and what you want instead: “When you did that, I felt ignored. Next time, ask me first.”\n\nWhat happened?",
+    "I can see why you'd be wound up. You don't have to sort it out while it's still hot.\n\nWalk it off first if you can. When you're ready, pick the one thing you want to change and say only that.\n\nDo you want to tell me what happened, or work out what to say?"
+   ],
+   "asks": [
+    "Help me write what I want to say",
+    "How do I calm down when I'm angry"
+   ]
+  },
+  {
    "said": "\\b(?:my|our) (?:dog|cat|pet|puppy|kitten|rabbit|hamster|horse) (?:just )?(?:died|passed away|was put down)\\b|\\blost my (?:dog|cat|pet)\\b",
    "answers": [
     "I'm so sorry. Losing a pet leaves a hole in every part of the day, and it's a real loss.\n\nThere's nothing you need to do right now. When you feel up to it, some people find it helps to write down a few things they loved about them. I can keep that somewhere safe for you. What were they like?",

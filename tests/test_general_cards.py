@@ -1,4 +1,4 @@
-"""The general knowledge cards the rule-based writer answers from."""
+"""Source text: the cards are data a person wrote, and their shape (keys, length, punctuation) shows in no one answer."""
 
 import json
 import re
@@ -104,3 +104,17 @@ def test_facts_are_short_and_lead_in_bold():
         assert card["answer"].startswith("**"), first
         assert card["answer"].count("**") % 2 == 0, first
         assert len(card["answer"].split()) <= 60, first
+
+
+def test_lists_are_well_shaped():
+    text = (DATA / "general_lists.json").read_text(encoding="utf-8")
+    assert "\u2014" not in text
+    assert "!" not in text
+    rows = json.loads(text)["lists"]
+    names = [name for row in rows for name in row["names"]]
+    assert all(name == name.lower() and name.strip() for name in names)
+    assert not sorted({n for n in names if names.count(n) > 1})
+    for row in rows:
+        first = row["names"][0]
+        assert row["one"] and row["items"] and isinstance(row["whole"], bool), first
+        assert len(set(row["items"])) == len(row["items"]), first

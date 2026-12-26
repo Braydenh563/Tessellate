@@ -297,7 +297,8 @@ def story(ask: Ask) -> str:
     if not hero:
         hero = pick(_NAMES, ask.seed, ask.low)
     opening = f"There {be} once {intro}.\n\n" if be else ""
-    plot = _feared(fear[1].strip()) if fear else pick(tables()["plots"], ask.seed, ask.low + "plot")
+    own = next((p for word, p in tables()["creature_plots"].items() if hero == f"the {word}"), "")
+    plot = _feared(fear[1].strip()) if fear else own or pick(tables()["plots"], ask.seed, ask.low + "plot")
     body = plot.replace("{Hero}", upper_first(hero)).replace("{hero}", hero)
     title = re.split(r"\s+(?:who|that)\b", subject)[0] or f"{hero} and the long way"
     return f"## {upper_first(re.sub(r'^(?:a|an|the) ', '', title))}\n\n{opening}{body}"

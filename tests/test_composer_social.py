@@ -127,7 +127,8 @@ def test_the_identity_lines_speak_as_atlas_never_as_its_assistant(client, questi
 
 def test_a_model_question_says_what_a_model_adds(client):
     out = _ask(client, "can you translate?", notes_only=True, use_tools=False)
-    assert out["text"].startswith("Only with a model running.")
+    #: Common phrases are translated with no model since 2026-12-26, so it leads with that and says what needs more.
+    assert out["text"].startswith("Common phrases, yes.") and "a model from" in out["text"]
     assert "Settings, Models" in out["text"]
 
 

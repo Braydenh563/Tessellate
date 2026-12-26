@@ -23,9 +23,12 @@ from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_maths, composer_request, line_reading, meaning, question_noise, spelling, typo_context, variants
+from tessellate.ai import line_reading, meaning, question_noise, spelling, typo_context, variants
 from tessellate.search import own_vocabulary, query, search_manager
 
+#: Whether a whole line is given as it is: the general answerer (`chat_service_any`) puts its reader here as it loads,
+#: so this file, which the acts read, need not import what the acts are read by.
+AS_TYPED = [lambda text: False]
 #: Words in quotes, a link's or in code are given letter by letter.
 _GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
 #: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
@@ -113,10 +116,7 @@ def _each_under(var: ContextVar, value, lines: Iterator) -> Iterator:  # noqa: A
 def _handed_over(text: str) -> bool:
     """Text given to be mended or rewritten is given letter by letter, slips and all; and a sum that reads as typed
     ("solv 4x - 9 = 2x + 5") has nothing to put right."""
-    request = composer_request.read(text)
-    if request.given:
-        return request.act == "rewrite"
-    return bool(re.search(r"\d", text)) and composer_maths.answer(request) is not None
+    return AS_TYPED[0](text)
 
 
 def read(text: str, session: Session, before: str = "") -> Reading:

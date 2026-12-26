@@ -63,7 +63,7 @@ def test_what_it_cannot_do_is_said_with_something_it_can(question):
 
 
 def test_an_unknown_subject_offers_two_ways_on():
-    said = composer_general.unknown(read("explain the frobnicator protocol"))
+    said = composer_general.unknown("explain the frobnicator protocol")
     assert "frobnicator" in said and "#/settings/websearch" in said and "#/settings/models" in said
 
 

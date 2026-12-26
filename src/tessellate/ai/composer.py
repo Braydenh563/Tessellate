@@ -109,6 +109,10 @@ from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
 from tessellate.ai.composer_fit import _clarify, _fit_terms, _readings  # noqa: E402
 
 
+#: Ask again over a digest, by the same front door.
+retried = composer_retry.retried
+
+
 def focus(text: str) -> str:
     """What a long message asks, which retrieval searches for, model on or off (decision 75); the front door, so routes skip `composer_long`."""
     return composer_long.focus(text)

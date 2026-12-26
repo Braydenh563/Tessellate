@@ -7,11 +7,16 @@ was asked of it ("when", "who", "why"), the answer says so before it gives what 
 
 from __future__ import annotations
 
+import functools
+import json
 import re
 from dataclasses import replace
+from pathlib import Path
 
-from tessellate.ai import composer_known, reference, related_terms
+from tessellate.ai import composer_known
+from tessellate.ai import composer_reference as reference
 from tessellate.ai.composer_request import Request
+from tessellate.ai.realise import join_items
 
 _WHOLE = re.compile(r"(?<=[.?])\s+(?=[A-Z\"“(\d])")
 
@@ -46,7 +51,8 @@ def _word(request: Request) -> str | None:
         if found := pattern.search(low):
             return reader(next(g for g in found.groups() if g).strip())
     found = _MEANING.match(low)
-    return meaning(found["w"].strip()) if found else meaning(request.object.lower().strip("\"'“” ?.!"))
+    word = found["w"].strip() if found else request.object.lower().strip("\"'“” ?.!")
+    return studied(word) or meaning(word)
 
 
 def meaning(word: str) -> str | None:
@@ -59,6 +65,21 @@ def meaning(word: str) -> str | None:
     numbered = "\n".join(f"{i}. {line}" for i, line in enumerate(lines, 1))
     said = f"**{key}** {lines[0]}" if len(lines) == 1 else f"**{key}**\n\n{numbered}"
     return "\n\n".join(p for p in (said, _near(key, rows[:2]), reference.WORD_CREDIT) if p)
+
+
+GLOSSARY = "*From the study glossary built into the app, not your notes.*"
+
+
+@functools.lru_cache(maxsize=1)
+def _glossary() -> list[dict]:
+    return json.loads((Path(__file__).parent / "data" / "study_terms.json").read_text(encoding="utf-8"))
+
+
+def studied(word: str) -> str | None:
+    """A term of study in plain words, from the glossary the app keeps; its own words are clearer than a dictionary's senses."""
+    word = re.sub(r"^(?:a|an|the) ", "", word)
+    row = next((r for r in _glossary() if word in (r["term"].lower(), *(a.lower() for a in r.get("aliases", [])))), None)
+    return f"**{row['term']}**: {row['meaning']}\n\n{GLOSSARY}" if row else None
 
 
 def _near(key: str, rows: list) -> str:
@@ -74,15 +95,34 @@ def _listed(words: str | list) -> str:
 
 
 def _sense(row: list) -> str:
-    part, what, example = _PARTS.get(row[0], row[0]), row[1], row[2]
+    part, what, example = _PARTS.get(row[0], row[0]), row[1], row[2] if len(row[2]) < 90 else ""  # the shelf cuts at 90: half an example is none
+    if len(what) >= 170:
+        what = re.split(r"[;,] (?=[^;,]*$)", what)[0]
     return f"({part}): {what[:1].lower()}{what[1:]}".rstrip(".") + "." + (f" For example: “{example}”." if example else "")
+
+
+#: The words people ask this of most, by feel and in everyday use; the dictionary groups only exact equals ("happy": "glad").
+SAME = dict(row.split(":") for row in (
+    "happy:glad cheerful joyful content delighted pleased merry thrilled|sad:unhappy down miserable sorrowful gloomy upset heartbroken blue|good:great fine excellent decent solid pleasant strong|bad:poor awful terrible dreadful nasty rotten weak|big:large huge great vast enormous massive sizeable|"
+    "small:little tiny slight compact minor miniature|nice:pleasant lovely kind agreeable friendly delightful|important:key major vital crucial significant essential main|beautiful:lovely gorgeous stunning pretty attractive striking elegant|interesting:absorbing gripping intriguing engaging curious fascinating|"
+    "angry:cross furious annoyed irate mad livid outraged|tired:weary exhausted sleepy worn drained spent|hard:tough difficult tricky demanding challenging firm|easy:simple straightforward effortless painless light|fast:quick rapid swift speedy brisk|slow:gradual sluggish unhurried leisurely steady|"
+    "smart:clever bright intelligent sharp quick brainy|funny:amusing witty hilarious comical humorous|scared:afraid frightened nervous fearful alarmed terrified|very:extremely highly really deeply truly|said:stated replied remarked told explained added mentioned|walk:stroll wander march stride amble hike|"
+    "look:glance gaze stare peer watch glimpse|show:display present reveal demonstrate exhibit|help:assist support aid back guide|think:believe reckon consider suppose reflect feel|make:create build produce craft form construct|start:begin launch open commence|end:finish close stop conclude|also:too additionally besides moreover plus|"
+    "because:since as for|however:but though yet still nevertheless|strong:powerful sturdy tough robust solid firm|brave:bold courageous fearless daring heroic|kind:caring gentle thoughtful considerate warm generous|new:fresh recent modern latest novel|old:aged ancient elderly vintage worn|cold:chilly cool freezing icy frosty|"
+    "hot:warm boiling scorching roasting blazing|quiet:silent hushed calm still peaceful|loud:noisy deafening booming blaring|rich:wealthy affluent prosperous flush|amazing:astonishing incredible remarkable wonderful stunning|different:unlike distinct varied unusual separate|use:apply employ handle operate").split("|"))
+
+
+def _thesaurus(word: str) -> list[str]:
+    from tessellate import data
+
+    return data.table("thesaurus.json")["words"].get(word, [])
 
 
 def _same(word: str) -> str | None:
     key, rows = reference.senses(word)
     groups = [(row, [w for w in row[3] if w.lower() != key]) for row in rows]
     lines = [f"- **{', '.join(same[:6])}** ({_PARTS.get(row[0], row[0])}: {row[1]})" for row, same in groups if same][:3]
-    everyday = [w for w in related_terms._thesaurus(key or word) if w != key][:8]
+    everyday = [w for w in dict.fromkeys([*SAME.get(key or word, "").split(), *_thesaurus(key or word)]) if w != key][:8]
     if everyday:
         return f"Other words for **{key or word}**: **{', '.join(everyday)}**." + ("\n\nBy meaning:\n\n" + "\n".join(lines) if lines else "") + f"\n\n{reference.WORD_CREDIT}"
     if not lines:
@@ -145,12 +185,12 @@ def _nation_fact(what: str, where: str) -> str | None:
     what = {"money": "currency", "languages": "language"}.get(what, what)
     if what == "population":
         said = _population(row.get("population") or 0)
-        return f"About **{said}** people live in {of}. That is Wikidata's figure when the app shipped, so today's will differ a little.\n\n{reference.COUNTRY_CREDIT}" if said else None
+        return f"About **{said}** people live in {of}. That is the figure when the app shipped, so today's will differ a little.\n\n{reference.PEOPLE_CREDIT}" if said else None
     values = row.get(what) or []
     if not values:
         return None
     many = len(values) > 1
-    shown = f"**{_and(values[:6])}**" + (f", and {len(values) - 6} more" if len(values) > 6 else "")
+    shown = f"**{join_items(values[:6])}**" + (f", and {len(values) - 6} more" if len(values) > 6 else "")
     lead = {"capital": f"The capital{'s' * many} of {of} {'are' if many else 'is'} {shown}.", "currency": f"{of[0].upper()}{of[1:]} uses the {shown}.",
             "language": f"The official language{'s' * many} of {of} {'are' if many else 'is'} {shown}.", "continent": f"{of[0].upper()}{of[1:]} is in {shown}."}[what]
     return f"{lead}\n\n{reference.COUNTRY_CREDIT}"
@@ -160,10 +200,6 @@ def _population(n: int) -> str:
     if n >= 10**9:
         return f"{n / 10**9:.2f}".rstrip("0").rstrip(".") + " billion"
     return (f"{n / 10**6:.1f}".rstrip("0").rstrip(".") + " million") if n >= 10**6 else f"{round(n, -3):,}" if n else ""
-
-
-def _and(values: list[str]) -> str:
-    return values[0] if len(values) == 1 else ", ".join(values[:-1]) + f" and {values[-1]}"
 
 
 # --- the encyclopedia --------------------------------------------------------------
@@ -267,6 +303,47 @@ def _subject(request: Request) -> Request | None:
     return None if request.given or _NO_SUBJECT.match(request.object.lower().strip(" ?.!")) else request
 
 
+#: "who is", "which", "how many": never a question about what a word means.
+_NOT_A_WORD = re.compile(r"^(?:when|where|which|who|whose|how|did|do|does|is|are|was|were|has|have|can|find|show|what (?!is\b|are\b|was\b|were\b|s\b|does\b))", re.I)
+#: How a day or a piece of work stands: "what is due" is about what the person has on, not about the word.
+_STANDING = frozenset("due new left next open done overdue late pending planned missing urgent important happening on coming recent changed free booked owed unread".split())
+_WHEN = re.compile(r"(?:today|tonight|tomorrow|yesterday|(?:this|next|last) \w+|(?:mon|tues|wednes|thurs|fri|satur|sun)day)", re.I)
+_PERSONAL = re.compile(r"\b(?:you|your|yours|my|mine|our|ours|i|me)\b", re.I)
+
+
+def _looked_up(request: Request) -> str | None:
+    """The encyclopedia, then the dictionary: only for a thing in the world, never one of the person's own."""
+    said = request.object.lower().strip(" ?.!\"'")
+    if _PERSONAL.search(said) or _WHEN.fullmatch(said) or said in _STANDING or re.match(r"(?:find|show|open|which)\b", request.low) or _ones_own(request):
+        return None
+    found = _article(request)
+    if found and _OFFICE.search(request.low):
+        return f"{OFFICE_NOW}\n\n{found}"
+    if found or request.act == "advise":  # "how do i backup" asks for a way, not the word
+        return found
+    return None if _NOT_A_WORD.match(request.low) else studied(said) or meaning(said)
+
+
+def _ones_own(request: Request) -> bool:
+    """"the boiler", "the dentist": one in particular, so the person's own; "the moon" has an article that says "the" too."""
+    named = re.search(r"\bthe (\w+)[ ?.!]*$", request.low)
+    if not named or re.match(r"(?:define|what|how|why|explain|meaning)\b", request.low):
+        return False
+    article = reference.article(named[1])
+    return article is None or not re.match(rf"the {re.escape(named[1])}\b", article.text, re.I)
+
+
+def about(request: Request) -> str:
+    """What an encyclopedia answer is about, for finding it in the notes: "when does the marathon start" is about the marathon."""
+    return _asked_parts(request)[2] or request.object
+
+
+def loose(request: Request) -> bool:
+    """Whether any note naming the subject answers better: one word asked of openly ("tell me about Tom", "who is Doug",
+    "when is the exam") is likely someone's own; "what is", "explain" and "define" ask what the world means by it."""
+    return not re.match(r"(?:what(?:'?s| is| are| was| were| does| do)|define|definition|meaning|explain|teach|describe|how (?:do|does|did|is|are)|why|help me understand)\b", request.low) and len(composer_known.plain(request.object).split()) < 2
+
+
 def _of_a_word(request: Request) -> bool:
     return request.act == "define" or any(p.search(request.low) for p in (_STANDS, _SAME_WORDS, _OPPOSITE))
 
@@ -275,14 +352,9 @@ def answer(asked: Request) -> str | None:
     request = _subject(asked)
     if request is None:
         return None
-    if _of_a_word(request):
+    if _of_a_word(request) and not composer_known.asked_exactly("explain", request.low):
         if made := _word(request):
             return made
     if made := _nation(request) or _card(request):
         return made
-    if not request.act:
-        return None
-    found = _article(request)
-    if found and _OFFICE.search(request.low):
-        return f"{OFFICE_NOW}\n\n{found}"
-    return found or meaning(request.object.lower().strip(" ?.!\"'"))
+    return _looked_up(request) if request.act else None

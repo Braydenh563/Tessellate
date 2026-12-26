@@ -55,4 +55,5 @@ def test_a_short_turn_after_an_answer_is_never_the_world(chain):
 
 
 def test_a_world_question_with_no_answer_before_is_still_the_world(chain):
-    assert "general knowledge" in chain("what is the capital of France")[-1]
+    #: Answered since 2026-12-26 from the built-in reference; that it is the world's and not the notes' is still said.
+    assert "General knowledge, not from your notes" in chain("what is the capital of France")[-1]

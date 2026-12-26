@@ -1,6 +1,6 @@
 """A shelf: one read-only file of many short texts, each found by its key without reading the rest.
 
-The offline dictionary and reference (`ai/reference.py`) hold tens of thousands of entries. As one JSON file each
+The offline dictionary and reference (`ai/composer_reference.py`) hold tens of thousands of entries. As one JSON file each
 would cost its whole size in memory and a slow first question, so the texts sit in small compressed blocks behind an
 index of keys: a look-up unpacks one block. The file is made by `scripts/build_reference.py` and only read here.
 

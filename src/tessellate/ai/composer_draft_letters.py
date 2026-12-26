@@ -9,19 +9,20 @@ import re
 import zlib
 from dataclasses import dataclass
 
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, WEEKDAY_ANY
+
 #: The most of the person's own words that is ever echoed back in one part.
 CAP = 200
 
-_DAYS = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
-_MONTHS = r"(?:january|february|march|april|may|june|july|august|september|october|november|december)"
+_MONTHS = rf"(?:{MONTH_ALT_LOWER})"
 _DATE = rf"(?:\d{{1,2}}(?:st|nd|rd|th)? (?:of )?{_MONTHS}|{_MONTHS} \d{{1,2}}(?:st|nd|rd|th)?)"
-_ONE_WHEN = rf"(?:(?:next |this |on |last )?{_DAYS}|tomorrow|today|tonight|yesterday|(?:next|this|last) (?:week|month|weekend)|{_DATE})"
+_ONE_WHEN = rf"(?:(?:next |this |on |last )?{WEEKDAY_ANY}|tomorrow|today|tonight|yesterday|(?:next|this|last) (?:week|month|weekend)|{_DATE})"
 _WHEN = re.compile(rf"\b{_ONE_WHEN}(?: (?:to|until|and|-) {_ONE_WHEN})?\b", re.I)
 _TIME = re.compile(r"\b(?:at |from )?(\d{1,2}(?::\d\d)? ?(?:am|pm)|\d{1,2}:\d\d|noon|midday)\b", re.I)
 _PLACE = re.compile(r"\bat (my (?:place|house|flat)|the [a-z]{2,20}(?: [a-z]{2,20})?|(?-i:[A-Z])[\w']{1,20}(?: (?-i:[A-Z])[\w']{1,20})?)")
 _MONEY = re.compile(r"(?:[$£€]\s?\d[\d,]{0,12}(?:\.\d\d)?|\b\d[\d,]{0,12}(?:\.\d\d)? (?:dollars|pounds|euros|bucks)\b)", re.I)
 _PROPER = re.compile(
-    rf"\b(?:{_DAYS}s?|spanish|french|german|italian|japanese|chinese|english|january|february|"
+    rf"\b(?:{WEEKDAY_ANY}s?|spanish|french|german|italian|japanese|chinese|english|january|february|"
     rf"march(?=\s\d)|april|june|july|august|september|october|november|december|christmas|easter)\b",
     re.I,
 )
@@ -30,7 +31,7 @@ _PROPER = re.compile(
 def clip(text: str) -> str:
     """One echoed part: single spaced, without the characters that would break Markdown, and never long."""
     flat = " ".join(str(text or "").split()).strip(" ,.;:!?-\"'")
-    flat = re.sub(r"[{}<>`*#|\[\]]", "", flat).replace("—", ",").replace("–", "-").replace("!", "")
+    flat = re.sub(r"[{}<>`*#|\[\]]", "", flat).replace("\u2014", ",").replace("–", "-").replace("!", "")
     return flat if len(flat) <= CAP else flat[:CAP].rsplit(" ", 1)[0]
 
 
@@ -191,7 +192,7 @@ def name_of(ask: Ask) -> str:
 
 
 def _is_word(word: str) -> bool:
-    from tessellate.ai import reference
+    from tessellate.ai import composer_reference as reference
 
     return reference.is_word(word)
 
@@ -235,7 +236,7 @@ def render(ask: Ask, letter: Letter) -> str:
     parts = [] if spoken or not letter.subject else [f"**Subject:** {upper_first(letter.subject)}"]
     parts.append(f"{letter.greeting or greeting(ask)},")
     parts += body
-    if close and not (spoken and close == "Thanks"):
+    if close and not (spoken and close in ("Thanks", "Sincerely", "Kind regards")):
         parts.append(f"{close},\\\n[your name]")
     if letter.offer and not spoken:
         parts.append(f"*{letter.offer}*")
@@ -425,6 +426,13 @@ def _complaint(ask: Ask) -> Letter:
         or "[the problem]"
     )
     what = proper(re.sub(r"^(?:the|a) (?=noise|service)", "the ", what))
+    if ask.has(r"\b(?:deliver\w*|order|parcel|package)\b"):
+        body = [
+            "I'm writing about order [order number], placed on [date]. It was due on [promised date] and " + ("has still not arrived." if not ask.has(r"\bdamaged|\bbroken|\bwrong") else "arrived [damaged, or not as ordered]."),
+            "The delay has meant [what it stopped you doing]. [If you've already contacted them, say when and what they said.]",
+            "Please confirm by [date] when it will arrive, and refund the delivery charge. If it can't be here by then, I'd like the order cancelled and refunded in full.",
+        ]
+        return Letter("Complaint about order [order number]", body, "Yours sincerely", "Dear Sir or Madam")
     body = [
         f"I'm writing to complain about {what}.",
         "This started on [date]. It has not been acceptable, and I would like it put right.",
@@ -436,6 +444,9 @@ def _complaint(ask: Ask) -> Letter:
 def _apology(ask: Ask) -> Letter:
     what = ask.find(r"\b(?:sorry|apologi[sz]\w*|apology)\b.*?\b(?:for|about) (?!my (?:boss|friend|manager|teacher|mum|dad)\b)(.+)")
     what = proper(re.sub(r"^an? ", "the ", what)) if what else "what happened"
+    if relation(ask) in _CLOSE or ask.has(_SPOKEN) and not ask.has(r"\b(?:boss|manager|client|customer|teacher|formal)\b"):
+        late = "You shouldn't have been left waiting. I'll set off earlier next time." if ask.has(r"\blate\b") else "You didn't deserve that, and I'll do better."
+        return Letter("Sorry", [f"I'm so sorry for {what}. That's on me. {late}", "Let me make it up to you: [coffee, dinner, your pick]?"], "", offer="")
     body = [
         f"I'm really sorry for {what}. That was my fault, and I understand why it would be frustrating.",
         "I'm going to make sure it doesn't happen again. If there's anything I can do to put it right, please tell me.",
@@ -500,11 +511,13 @@ def _birthday(ask: Ask) -> Letter:
         "I hope today is easy, happy and spent with people who make you laugh.",
         "I hope you get spoilt today, because you deserve every bit of it.",
     )
-    body = [f"Happy {nth}birthday. {wishes[zlib.crc32(f'{ask.seed}|{ask.low}'.encode()) % len(wishes)]} Here's to a brilliant year ahead."]
+    who = relation(ask)
+    dear = f" I'm so lucky to have you as my {who}." if who in ("sister", "brother", "mum", "mom", "dad", "grandma", "grandpa", "best friend", "wife", "husband") else ""
+    body = [f"Happy {nth}birthday.{dear} {wishes[zlib.crc32(f'{ask.seed}|{ask.low}'.encode()) % len(wishes)]} Here's to a brilliant year ahead."]
     return Letter(
         f"Happy {nth}birthday",
         body,
-        "Love" if relation(ask) in ("mum", "mom", "dad", "grandma", "grandpa", "nan", "partner", "wife", "husband") else "All the best",
+        "Love" if who in _CLOSE else "All the best",
         offer="",
     )
 
@@ -528,11 +541,40 @@ def _condolence(ask: Ask) -> Letter:
     return Letter("Thinking of you", body, "With love" if not ask.has(r"colleague|boss|client") else "With sympathy", offer="")
 
 
+_CLOSE = frozenset("mum mom dad grandma grandpa nan partner wife husband girlfriend boyfriend sister brother friend mate parents".split()) | {"best friend"}
+_SHIFTS = r"barista|waiter|waitress|server|bar|chef|cook|kitchen|shop|retail|sales assistant|cashier|cleaner|warehouse"
+#: (the job, what someone in it has done, why it appeals). Said as a draft to correct, so nothing is claimed that is not usual in the job.
+_TRADES = (
+    (r"barista|coffee", "made drinks to order through the morning rush, kept the machine and counter clean, and got to know the regulars", "I enjoy good coffee and the pace of a busy counter, and I like being the friendly start to someone's day."),
+    (r"waiter|waitress|server|front of house|\bbar(?: staff|tender|maid|man)?\b", "looked after several tables at once, took orders accurately, and handled complaints before they grew", "I like working with people, and I enjoy a busy service that runs well."),
+    (r"chef|cook|kitchen", "prepped and ran a section through service, kept to food safety rules, and cut waste", "I care about food that goes out right every time, and I work well in a team under pressure."),
+    (r"retail|shop|sales assistant|cashier|store", "served customers, handled the till, and kept shelves stocked and tidy", "I like helping people find what they came in for, and I'm comfortable on my feet all day."),
+    (r"clean(?:er|ing)|housekeep", "cleaned to a checklist and a deadline, looked after supplies, and was trusted with keys", "I take pride in leaving a place better than I found it, and I can work without being watched."),
+    (r"warehouse|driver|courier|delivery", "picked, packed and delivered on time, followed safety rules, and kept records straight", "I'm careful, punctual and happy with physical work."),
+    (r"developer|engineer|programmer|software", "built and maintained software used every day, reviewed code with others, and fixed faults at the cause", "I like solving real problems with simple, well tested code, and your work on [product] caught my eye."),
+    (r"design", "took work from a rough brief to a finished design, tested it with real people, and handed it over clearly", "I like making things clear and pleasant to use, and your work on [product] caught my eye."),
+    (r"teach|tutor|teaching assistant", "planned lessons for mixed abilities, kept a calm room, and helped students who had fallen behind", "I like the moment something finally makes sense to a student, and I'd like to give more of them that."),
+    (r"nurse|carer|care (?:worker|assistant)|support worker", "gave day to day care with patience and respect, kept accurate notes, and worked closely with families", "I want work that makes someone's day easier, and I take that trust seriously."),
+    (r"reception|admin|office|assistant|secretary", "answered calls and emails, kept diaries and records in order, and was the first face visitors met", "I like keeping things organised so that everyone else can get on with their work."),
+    (r"market|social media|content", "planned and wrote campaigns, watched what worked, and changed what didn't", "I like finding the plain way to say why something matters, and I'd enjoy doing that for [company's product]."),
+    (r"account|financ|bookkeep", "kept accurate books, closed the month on time, and explained the numbers to people who don't work with them", "I like getting figures exactly right, and I'm careful with what I'm trusted with."),
+)
+
+
 def _cover(ask: Ask) -> Letter:
     job = ask.find(r"\b(?:for|as) (?:a |an |the )?((?:[\w-]+ ){0,3}?[\w-]+?)(?: (?:role|job|position))?(?= at\b| with\b| because\b|$|[,.])")
     job = re.sub(r"(?:^| )(?:job|role|position)$", "", job) or "[job title]"
     firm = ask.find(r"\b(?:at|with) ((?:[\w&'.-]+ ?){1,4}?)(?=$|[,.]| as\b| because\b)") or "[company]"
     firm = firm if firm.startswith("[") else upper_first(firm)
+    done, want = next(((d, w) for pattern, d, w in _TRADES if re.search(pattern, job, re.I)), ("", ""))
+    if done:
+        body = [
+            f"I'm applying for the {job} role at {firm}. {want}",
+            f"In my last role at [employer] I {done}. [One moment you're proud of, with a number if you have one.]",
+            "I'm reliable, I learn quickly and I stay calm when it's busy. I'm free to work [days and hours] and could start on [date].",
+            "Thank you for reading my application. I'd be glad to come in for a trial shift or a chat, and my CV is attached." if re.search(_SHIFTS, job, re.I) else "Thank you for reading my application. I'd welcome the chance to talk, and my CV is attached.",
+        ]
+        return Letter(f"Application for the {job} role", body, "Kind regards", "Dear hiring manager", "Change any line that isn't true of you, and add one thing you like about the place.")
     body = [
         f"I'm applying for the {job} role at {firm}. It caught my attention because it matches both what I do well and what I want to do next.",
         "In my most recent role at [current or last employer] I [one result you're "
@@ -584,7 +626,18 @@ def _fault(ask: Ask) -> str:
         thing = re.sub(r"^(?:the|my|a) ", "", thing)
         return f"there is no {thing}" if state.lower() == "no" else f"the {thing} is {state.lower()}"
     said = ask.find(r"\b(?:the|my) ([\w ]{2,30}? (?:is|has been|isn't|won't|doesn't|keeps)\b[\w' ]{0,60})")
-    return f"the {said}" if said else ""
+    if said:
+        return f"the {said}"
+    #: "about the leak": the fault itself; "about the boiler": the thing it is with.
+    about = ask.find(r"\babout (?:the |my |a |an |some )?([\w ]{3,30}?)(?=$|[,.?!]| in\b| and\b| since\b| for\b)")
+    if not about:
+        return ""
+    return f"there is {'' if re.search(_MASS, about) else 'a '}{about}" if re.search(_TROUBLE, about) else f"there is a problem with the {about}"
+
+
+#: What goes wrong in a home by its own name, and which of those take no "a".
+_TROUBLE = r"(?i)\b(?:leak|crack|draught|draft|smell|blockage|hole|short|fault|mould|mold|damp|noise|mice|rats|ants|cockroaches|condensation|water damage)$"
+_MASS = r"(?i)\b(?:mould|mold|damp|noise|mice|rats|ants|cockroaches|condensation|water damage)$"
 
 
 def _repair(ask: Ask) -> Letter:
@@ -596,8 +649,8 @@ def _repair(ask: Ask) -> Letter:
         "Could you please arrange a repair as soon as possible? I'm happy to give access, and [times that suit you] would work well.",
         "Please confirm when someone can come. I can send photos if that helps.",
     ]
-    thing = re.sub(r"^(?:the |there is no )|(?: is \w+)$", "", fault) if not fault.startswith("[") else "needed"
-    return Letter(f"Repair request: {thing}"[:80], body, "Kind regards")
+    thing = re.sub(r"^(?:the |there is (?:no |a problem with the |a )?)|(?: is \w+)$", "", fault)
+    return Letter("Repair request" if fault.startswith("[") else f"Repair request: {thing}"[:80], body, "Kind regards")
 
 
 def _refund(ask: Ask) -> Letter:

@@ -1,0 +1,214 @@
+"""Sums told as a story: "a shirt costs 40 and is 25% off, what do I pay" (L-chat-3671). Each reads one kind of sentence,
+shows the one line of working, and is None when the words do not fit it exactly."""
+
+from __future__ import annotations
+
+import re
+
+from tessellate.ai.composer_request import Request
+
+_WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"twenty": "20", "thirty": "30", "fifty": "50", "hundred": "100"}
+_N = r"(?:[$£€]\s?)?(\d[\d,]*(?:\.\d+)?)"
+_ASKS = re.compile(r"\bhow (?:many|much|long|far|fast)\b|\bwhat(?:'?s| is| do| will| would| does)?\b|\bwhen\b|\bleft\b|\btotal\b|\b(?:split|share|divide|round)\b", re.I)
+
+
+def _num(text: str) -> float:
+    return float(text.replace(",", ""))
+
+
+def _say(value: float) -> str:
+    return f"{round(value, 2):,.2f}".rstrip("0").rstrip(".")
+
+
+def _money(low: str, value: float) -> str:
+    sign = next((s for s in "$£€" if s in low), "")
+    return f"{sign}{value:,.2f}" if sign and value % 1 else f"{sign}{_say(value)}"
+
+
+def _figures(low: str) -> str:
+    """Number words as digits: "three boxes" is "3 boxes"."""
+    return re.sub(rf"\b({'|'.join(_WORDS)})\b", lambda m: _WORDS[m[1]], low)
+
+
+# --- gained and lost -------------------------------------------------------------------------
+
+_LOSES = r"(?:gives? away|gave away|gives?|gave|loses?|lost|eats?|ate|spends?|spent|sells?|sold|uses?|used|takes? away|took away|breaks?|broke|drops?|dropped|fly away|flew away|leave|left|get off|got off|removes?|removed|drinks?|drank)"
+_GAINS = r"(?:gets?|got|buys?|bought|finds?|found|receives?|received|wins?|won|adds?|added|picks?|picked|gain(?:s|ed)?|is given|am given|was given|earns?|earned|get on|got on|join|joined|arrive|arrived|saves?|saved|bakes?|baked|makes?|made)"
+_START = re.compile(rf"\b(?:has|have|had|got|start(?:s|ed)? with|there (?:are|were|is)|contains?|holds?|with)\s+{_N}\b", re.I)
+_CHANGE = re.compile(rf"\b(?:(?P<less>{_LOSES})|(?P<more>{_GAINS}))\s+(?:\w+ )?{_N}\b(?:\s+more)?|\b{_N}(?: more)? (?:\w+ )?(?:(?P<less2>{_LOSES})|(?P<more2>{_GAINS}))\b", re.I)
+
+
+def _kept(low: str) -> str | None:
+    start = _START.search(low)
+    if not start or not re.search(r"\bhow (?:many|much)\b|\bleft\b|\btotal\b", low) or re.search(r"%|percent|\beach\b|\bper\b", low):
+        return None
+    total, shown = _num(start[1]), start[1]
+    changes = list(_CHANGE.finditer(low, start.end()))
+    if not changes or len(re.findall(r"\d[\d,.]*", low)) != len(changes) + 1:
+        return None
+    for change in changes:
+        size = change[3] or change[4]
+        less = change["less"] or change["less2"]
+        total += -_num(size) if less else _num(size)
+        shown += f" {'−' if less else '+'} {size}"
+    return f"**{_say(total)}**. {shown} = {_say(total)}." if total >= 0 else None
+
+
+# --- so many of so much ------------------------------------------------------------------------
+
+_EACH = (
+    re.compile(rf"{_N} (?:\w+ ){{1,2}}(?:with|of|containing|holding|has|have|contain|hold|cost|costs|at|weigh|weighs|and each \w+ (?:has|holds|costs))\s+{_N}(?: \w+)?(?: \w+)? (?:each|in each|apiece|every one|per \w+)\b", re.I),
+    re.compile(rf"\b(?:each|every) \w+ (?:has|holds|contains|costs|weighs|takes)\s+{_N}\b.*?\b(?:in|for|are there in|do)\s+{_N}\b", re.I),
+    re.compile(rf"\b(?:earn|make|get|am paid|get paid|paid|charge|pay|costs?)\s+{_N}(?: \w+)? (?:an|a|per|each|every) (?:hour|day|week|month|shift|night|person|ticket|item|kilo|kg)\b.*?{_N}\b", re.I),
+)
+
+
+def _times(low: str) -> str | None:
+    found = next((m for pattern in _EACH if (m := pattern.search(low))), None)
+    if not found or len(re.findall(r"\d[\d,.]*", low)) != 2 or "%" in low:
+        return None
+    first, second = _num(found[1]), _num(found[2])
+    return f"**{_money(low, first * second)}**. {_say(first)} × {_say(second)} = {_say(first * second)}."
+
+
+_SHARE = re.compile(rf"\b(?:split|share|shared|divide|divided|sharing|splitting)\s+(?:a |the |an )?(?:bill (?:of )?|total (?:of )?)?{_N}(?: \w+){{0,2}}? (?:between|among|amongst|by|with|into|equally between|evenly between)\s+{_N}\b", re.I)
+
+
+def _shared(low: str) -> str | None:
+    found = _SHARE.search(low)
+    if not found or not _num(found[2]):
+        return None
+    whole, parts = _num(found[1]), _num(found[2])
+    said = f"**{_money(low, whole / parts)} each**. {_say(whole)} ÷ {_say(parts)} = {_say(whole / parts)}."
+    if whole % 1 == 0 and parts % 1 == 0 and whole % parts and not re.search(r"[$£€]|bill|cost", low):
+        said += f" If it can't be cut up, that is {int(whole // parts)} each with {int(whole % parts)} left over."
+    return said
+
+
+# --- prices --------------------------------------------------------------------------------------
+
+_OFF = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent) (?:off|discount|cheaper|reduction|less)\b", re.I)
+_UP = re.compile(r"(\d+(?:\.\d+)?)\s?(?:%|percent|per cent) (?:tax|vat|gst|more|extra|increase|rise|raise)\b|\b(?:plus|add) (\d+(?:\.\d+)?)\s?(?:%|percent)", re.I)
+
+
+def _priced(low: str) -> str | None:
+    off, up = _OFF.search(low), _UP.search(low)
+    change = off or up
+    if not change:
+        return None
+    rest = low[:change.start()] + " " + low[change.end():]
+    price = re.findall(_N, rest)
+    if len(price) != 1:
+        return None
+    rate, whole = _num(next(g for g in change.groups() if g)), _num(price[0])
+    part = whole * rate / 100
+    end = whole - part if off else whole + part
+    return f"**{_money(low, end)}**. {_say(rate)}% of {_say(whole)} is {_say(part)}, and {_say(whole)} {'−' if off else '+'} {_say(part)} = {_say(end)}."
+
+
+# --- going somewhere ------------------------------------------------------------------------------
+
+_SPEED = re.compile(rf"{_N}\s?(km/h|kmh|kph|km per hour|kilometres per hour|kilometers per hour|km an hour|mph|miles per hour|miles an hour)", re.I)
+_FAR = re.compile(rf"{_N}\s?(km|kilometres|kilometers|miles|mi)\b(?!\s?(?:/|per|an? ))", re.I)
+_HOURS = re.compile(rf"{_N}\s?(hours?|hrs?|minutes?|mins?)\b", re.I)
+
+
+def _moved(low: str) -> str | None:
+    speed, hours = _SPEED.search(low), _HOURS.search(low)
+    far = _FAR.search(low.replace(speed[0], " ") if speed else low)
+    if speed and far and _num(speed[1]) and re.search(r"\bhow long\b|\bwhen\b|\btime\b", low):
+        taken = _num(far[1]) / _num(speed[1])
+        return f"**{_span(taken * 60)}**. {_say(_num(far[1]))} ÷ {_say(_num(speed[1]))} = {_say(taken)} hours."
+    time = _num(hours[1]) / (60 if hours[2].lower().startswith("m") else 1) if hours else 0
+    return _over(low, speed, far, time) if time else None
+
+
+def _over(low: str, speed, far, time: float) -> str | None:
+    """How far, or how fast, over a time given in hours."""
+    if speed and re.search(r"\bhow far\b|\bdistance\b", low):
+        unit = "miles" if speed[2].lower()[0] == "m" else "km"
+        return f"**{_say(_num(speed[1]) * time)} {unit}**. {_say(_num(speed[1]))} × {_say(time)} hours."
+    if far and not speed and re.search(r"\bhow fast\b|\bspeed\b", low):
+        unit = "km/h" if far[2].lower().startswith("k") else "mph"
+        return f"**{_say(_num(far[1]) / time)} {unit}** on average. {_say(_num(far[1]))} ÷ {_say(time)} hours."
+    return None
+
+
+def _span(minutes: float) -> str:
+    hours, rest = divmod(round(minutes), 60)
+    said = [f"{hours} hour{'s' * (hours != 1)}"] if hours else []
+    return " ".join([*said, *([f"{rest} minute{'s' * (rest != 1)}"] if rest or not hours else [])])
+
+
+# --- the clock --------------------------------------------------------------------------------------
+
+_CLOCK = r"(\d{1,2})(?:[:.](\d{2}))?\s?(am|pm)?"
+_ARRIVES = re.compile(rf"\bat {_CLOCK}\b.*?\b(?:takes?|lasts?|for|is|goes on for)\s+(?:(\d+(?:\.\d+)?) ?(?:hours?|hrs?|h)\b)?\s*(?:and )?(?:(\d+) ?(?:minutes?|mins?|m)\b)?", re.I)
+_BETWEEN = re.compile(rf"\b(?:from|between) {_CLOCK} (?:to|until|till|and) {_CLOCK}(?!\w)", re.I)
+
+
+def _minute(hour: str, minute: str | None, half: str | None) -> int:
+    at = int(hour) % 12 + 12 * (half.lower() == "pm") if half else int(hour)
+    return at * 60 + int(minute or 0)
+
+
+def _clocked(low: str) -> str | None:
+    found = _BETWEEN.search(low) if re.search(r"\bhow (?:long|many hours)\b", low) else None
+    if found and any(found[i] for i in (2, 3, 5, 6)):
+        start, end = _minute(found[1], found[2], found[3] or None), _minute(found[4], found[5], found[6] or None)
+        return f"**{_span((end - start) % 1440)}**." if max(start, end) < 1440 else None
+    found = _ARRIVES.search(low)
+    if not found or not (found[4] or found[5]) or not re.search(r"\bwhen\b|\bwhat time\b", low):
+        return None
+    return _at(_minute(found[1], found[2], found[3]) + round(float(found[4] or 0) * 60) + int(found[5] or 0), bool(found[3]))
+
+
+def _at(end: int, halves: bool) -> str:
+    hour, minute = divmod(end % 1440, 60)
+    said = f"{(hour - 1) % 12 + 1}:{minute:02d}{'pm' if hour >= 12 else 'am'}" if halves else f"{hour}:{minute:02d}"
+    return f"**{said}**{', the next day' if end >= 1440 else ''}."
+
+
+# --- rounding, dozens, a recipe for more ---------------------------------------------------------------
+
+_ROUND = re.compile(r"\bround(?:ed)? (-?\d[\d,]*(?:\.\d+)?) (?:to|off to) (?:the )?(?:(\d+) (?:decimal places?|dp|d\.p\.)|(?:(\w+) (?:decimal places?|dp))|nearest (\w+))", re.I)
+_NEAREST = {"whole": 0, "integer": 0, "one": 0, "unit": 0, "ten": -1, "10": -1, "hundred": -2, "100": -2, "thousand": -3, "1000": -3, "tenth": 1, "hundredth": 2, "thousandth": 3}
+_RECIPE = re.compile(rf"\b(?:serves|for|feeds|makes) {_N}\b.*?\b(?:needs?|uses?|has|calls? for|takes?|requires?) {_N}\s?(\w+)?(?: of)? ?(\w+)?.*?\bfor {_N}\b", re.I)
+
+
+def _rounded(low: str) -> str | None:
+    from decimal import ROUND_HALF_UP, Decimal
+
+    found = _ROUND.search(low)
+    if found:
+        places = int(found[2]) if found[2] else _NEAREST.get(found[4] or "", None)
+        if places is None or places > 12:
+            return None
+        value = Decimal(found[1].replace(",", "")).quantize(Decimal(1).scaleb(-places), ROUND_HALF_UP)
+        return f"**{value:,f}**."
+    dozen = re.search(r"\b(\d+|a|half a) dozen\b", low)
+    if dozen and re.search(r"\bhow (?:much|many)\b", low):
+        count = {"a": 1, "half a": 0.5}.get(dozen[1]) or int(dozen[1])
+        return f"**{_say(count * 12)}**. A dozen is 12."
+    return None
+
+
+def _scaled(low: str) -> str | None:
+    found = _RECIPE.search(low)
+    if not found or not _num(found[1]):
+        return None
+    one, unit = _num(found[2]) / _num(found[1]), found[3] or ""
+    need = one * _num(found[5])
+    of = f" of {found[4]}" if found[4] and unit in ("g", "kg", "ml", "l", "cups", "cup", "tsp", "tbsp", "grams", "litres") else ""
+    gap = "" if unit in ("g", "kg", "ml", "l") else " "
+    return f"**{_say(need)}{gap}{unit}{of}**. {_say(_num(found[2]))} ÷ {_say(_num(found[1]))} is {_say(one)} a portion, times {_say(_num(found[5]))}."
+
+
+_KINDS = (_rounded, _priced, _moved, _clocked, _scaled, _shared, _times, _kept)
+
+
+def answer(request: Request) -> str | None:
+    low = _figures(request.low)
+    if request.given or not re.search(r"\d", low) or not _ASKS.search(low) or re.search(r"\b(?:remind|notes?|save|log)\b", low):
+        return None
+    return next((made for kind in _KINDS if (made := kind(low))), None)

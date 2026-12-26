@@ -19,13 +19,20 @@ def ask(client, session, monkeypatch):
     ("question", "line"),
     [
         ("search the web for kettles", "Web search is off"),
-        ("write me a poem", "needs a model: connect one in Settings, Models"),
-        ("translate hello to french", "Translating needs a model"),
+        #: "write me a poem" and "translate hello to french" are answered since 2026-12-26 (below); these are what still needs more.
+        ("write me an essay about rivers", "The full prose needs a local model"),
+        ("translate the ferry was late again to french", "Translate offline"),
         ("what is the weather", "nothing leaves this computer"),
     ],
 )
 def test_each_limit_is_named_with_its_step(ask, question, line):
     assert line in ask(question)["text"]
+
+
+@pytest.mark.parametrize(("question", "said"), [("write me a poem", "\n"), ("translate hello to french", "bonjour")])
+def test_what_rules_can_do_is_done_and_not_refused(ask, question, said):
+    text = ask(question)["text"]
+    assert said in text and "needs a model" not in text, text
 
 
 @pytest.mark.parametrize("question", ["hello", "what is 2+2", "tell me a joke", "what did I write yesterday", "call me Sam", "write me a poem", "thanks"])

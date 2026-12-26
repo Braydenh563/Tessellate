@@ -98,7 +98,7 @@ def test_the_parts_of_the_ask_are_used(words: str, parts: list[str]) -> None:
     assert out, words
     for part in parts:
         assert part in out, out
-    assert "None" not in out and "—" not in out and "{s}" not in out and "{name}" not in out.lower()
+    assert "None" not in out and "\u2014" not in out and "{s}" not in out and "{name}" not in out.lower()
     if "```" not in out:
         assert "{" not in out and "!" not in out and " a a " not in out
 

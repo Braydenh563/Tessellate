@@ -21,7 +21,7 @@ from tessellate.ai import (
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_any, chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import chat_service_any, chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.api.chat_attach import _attached_notes
@@ -480,12 +480,12 @@ def _held_or_open_events(req: _StreamRequest, follow) -> list[dict] | None:  # n
 
 
 def _general_events(req: _StreamRequest, follow, *, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
-    """A request about anything, answered by the app itself (`chat_any`, L-chat-3671). Someone who chose their notes
+    """A request about anything, answered by the app itself (`chat_service_any`, L-chat-3671). Someone who chose their notes
     over a running model asked for the notes alone."""
     if req.body.answer_from == "notes" and req.ollama.is_running():
         return None
     now = user_now(deps.get_config())
-    return chat_any.events(req, now, _reply_seed(req)[1], follow=follow, web=_web_allowed(req), at_once=at_once)
+    return chat_service_any.events(req, now, _reply_seed(req)[1], follow=follow, web=_web_allowed(req), at_once=at_once)
 
 
 def _app_first_events(req: _StreamRequest, follow, ollama_running: bool) -> list[dict] | None:  # noqa: ANN001
@@ -562,7 +562,7 @@ def _first_events(req: _StreamRequest, prepared: dict, ollama_running: bool, too
 
 def _act_then_general(req: _StreamRequest, prepared: dict, ollama_running: bool) -> Iterator[dict]:
     """The act, then the general half of the same message ("remind me to buy eggs and tell me how to boil one")."""
-    act, rest = chat_any.with_act(req.question or "", user_now(deps.get_config())) if _app_answers(req, ollama_running) else ("", "")
+    act, rest = chat_service_any.with_act(req.question or "", user_now(deps.get_config())) if _app_answers(req, ollama_running) else ("", "")
     yield from _act_events(replace(req, question=act) if rest else req, prepared)
     if rest:
         yield {"type": "answer", "delta": f"\n\n{rest}"}

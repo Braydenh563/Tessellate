@@ -148,6 +148,11 @@ def _reply(lines: list[str], buttons: list[dict]) -> dict:
     return {"text": text, "offer": {**buttons[0], "also": buttons[1:]} if buttons else None}
 
 
+def shown(lines: list[str], badges: list[dict]) -> dict:
+    """The Guide's text with the button that opens each place it names."""
+    return _reply(lines, _buttons(badges))
+
+
 def _guide(question: str) -> dict:
     from tessellate.ai import help_chat
 

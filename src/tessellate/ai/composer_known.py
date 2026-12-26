@@ -56,6 +56,11 @@ def _index(name: str) -> dict[str, dict]:
     return table
 
 
+def asked_exactly(name: str, words: str) -> bool:
+    """Whether a card is written for these very words ("the meaning of life"), so no wider rule reads them first."""
+    return plain(words) in _index(name)
+
+
 def find(name: str, *asked: str, over: int = 1) -> dict | None:
     """The card any of `asked` names: its words exactly, then without a trailing "work" or "form", then one slip off."""
     index = _index(name)
@@ -84,8 +89,8 @@ def _keyed(name: str) -> tuple[tuple[frozenset, dict], ...]:
 
 
 def _met(key: str, word: str) -> bool:
-    """A key is the word or, from four letters, its stem: "procrastinat" is met by "procrastinating"."""
-    return word == key or len(key) > 3 and word.startswith(key)
+    """A key is the word or, from four letters, its stem: "procrastinat" is met by "procrastinating", "star" never by "start"."""
+    return word == key or len(key) > 3 and word.startswith(key) and not (len(key) < 6 and len(word) == len(key) + 1 and word[-1] not in "sdey")
 
 
 def _left(keys: frozenset, words: frozenset) -> int | None:

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote
 
-from tessellate.core.shelf import Shelf
+from tessellate.core import shelf
 
 _DATA = Path(__file__).resolve().parents[1] / "data"
 _LEADING = re.compile(r"^(?:a|an|the|some|any)\s+", re.I)
@@ -33,13 +33,13 @@ class Article:
 
 
 @functools.lru_cache(maxsize=1)
-def _words() -> Shelf:
-    return Shelf(_DATA / "dictionary.shelf")
+def _words() -> shelf.Shelf:
+    return shelf.Shelf(_DATA / "dictionary.shelf")
 
 
 @functools.lru_cache(maxsize=1)
-def _articles() -> Shelf:
-    return Shelf(_DATA / "reference.shelf")
+def _articles() -> shelf.Shelf:
+    return shelf.Shelf(_DATA / "reference.shelf")
 
 
 @functools.lru_cache(maxsize=1)
@@ -121,3 +121,4 @@ def country(name: str) -> tuple[str, dict] | None:
 
 WORD_CREDIT = "*From the built-in dictionary (WordNet), not your notes.*"
 COUNTRY_CREDIT = "*General knowledge, not from your notes: Wikidata, as the app shipped.*"
+PEOPLE_CREDIT = "*General knowledge, not from your notes: Wikidata and the UN's World Population Prospects 2024.*"

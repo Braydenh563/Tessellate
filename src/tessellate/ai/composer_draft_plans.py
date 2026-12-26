@@ -10,6 +10,7 @@ import re
 
 from tessellate.ai.composer_draft_letters import Ask, proper, upper_first
 from tessellate.ai.composer_draft_verse import shuffled
+from tessellate.core.calendar_words import MONTHS_SHORT_LOWER, WEEKDAYS
 
 _NUMBER_WORDS = {
     "one": 1,
@@ -26,7 +27,6 @@ _NUMBER_WORDS = {
     "fourteen": 14,
 }
 _NUMBER = r"(\d{1,3}|" + "|".join(_NUMBER_WORDS) + r")"
-_DAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
 def number(ask: Ask, unit: str, default: int, top: int = 60) -> int:
@@ -199,7 +199,7 @@ def workout(ask: Ask, today: datetime.date) -> str:
         ]
     spread = {1: [0], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5]}[days]
     rows = []
-    for i, name in enumerate(_DAY_NAMES):
+    for i, name in enumerate(WEEKDAYS):
         rows.append((name, *sessions[spread.index(i)]) if i in spread else (name, "Rest", "Stretch or a gentle walk"))
     return (
         f"## Workout week, {days} days\n\n{table(('Day', 'Session', 'What to do'), rows)}\n\nWarm up for 5 minutes "
@@ -210,13 +210,63 @@ def workout(ask: Ask, today: datetime.date) -> str:
 def _subjects(ask: Ask, count: int) -> list[str]:
     said = ask.find(r"\b(?:for|in|on|covering) ((?:[a-z ]{3,25}, ?){0,8}[a-z ]{3,25}(?:,? and [a-z ]{3,25}))")
     said = re.split(r"\s+(?:over|in|across|during)\b", said)[0]
+    if one := study_subject(ask.low):
+        return [upper_first(one)]
     names = [upper_first(proper(s.strip())) for s in re.split(r",| and ", said) if s.strip() and not re.search(r"\d|exam|week|my |test", s)]
     return names if len(names) > 1 else [f"Exam {i}" for i in range(1, count + 1)]
 
 
+_ONE_SUBJECT = re.compile(r"\b(?:timetable|plan|schedule|revise|study|revision) for (?:the |my )(?P<x>(?!(?:exams|tests|finals|week|weekend|next|coming)\b)[a-z][a-z' -]*?)(?: (?:exam|test|final))?(?= on \d|[ ?.!]*$)", re.I)
+_ON = re.compile(r"\b(?P<d>\d{1,2})(?:st|nd|rd|th)? (?:of )?(?P<m>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:,? (?P<y>20\d{2}))?\b", re.I)
+
+
+def study_subject(low: str) -> str:
+    """The one exam a study plan is for: "a study plan for the mid sem" is for the mid sem."""
+    found = _ONE_SUBJECT.search(low)
+    return found["x"] if found else ""
+
+
+def day_named(text: str, today: datetime.date) -> datetime.date | None:
+    """The first day still ahead that a text writes out: "exam on 12 January", this year's or the next."""
+    for found in _ON.finditer(text):
+        month = MONTHS_SHORT_LOWER.index(found["m"].lower()) + 1
+        for year in [int(found["y"])] if found["y"] else [today.year, today.year + 1]:
+            try:
+                day = datetime.date(year, month, int(found["d"]))
+            except ValueError:
+                continue
+            if day > today:
+                return day
+    return None
+
+
+def _by_day(named: list[str], days: int, today: datetime.date) -> str:
+    """Two blocks a day, each exam in turn: learn, then practise, then papers, with every seventh day free."""
+    stages = ("Learn the topics you know least", "Test yourself, then fix the gaps", "Past paper under time")
+    rows, block, working = [], 0, [d for d in range(days) if d % 7 != 6]
+    for day in range(days):
+        date = today + datetime.timedelta(days=1 + day)
+        when = f"{date:%a} {_day(date)}"
+        if day not in working:
+            rows.append((when, "Rest", "Rest"))
+            continue
+        stage = stages[min(2, working.index(day) * 3 // len(working))]
+        pair = [named[(block + i) % len(named)] for i in range(2)]
+        block += 2
+        rows.append((when, f"{pair[0]}: {stage.lower()}", f"{pair[-1]}: {stage.lower()}"))
+    return (f"## Study timetable, {days} days\n\n{table(('Day', 'First block', 'Second block'), rows)}\n\nEach block is two lots of 50 minutes with a 10-minute break. Keep the last evening light, and sleep.\n\n"
+            "*Tell me the topics and I'll put them in, hardest first.*")
+
+
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
+    days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0)
     named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
+    if on := day_named(ask.low, today):
+        left = (on - today).days - 1
+        days, weeks = left if left <= 21 else 0, min(16, max(1, left // 7))
+    if days:
+        return _by_day(named, days, today)
     rows = []
     for week in range(weeks):
         start = today + datetime.timedelta(days=1 + 7 * week)
@@ -268,7 +318,7 @@ def meals(ask: Ask, today: datetime.date) -> str:
     days = number(ask, "day", 7, 7)
     week = shuffled(pool, ask.seed, ask.low)
     week = [week[i % len(week)] for i in range(days)]
-    rows = [(_DAY_NAMES[i], meal[0]) for i, meal in enumerate(week)]
+    rows = [(WEEKDAYS[i], meal[0]) for i, meal in enumerate(week)]
     shop = sorted({item for meal in week for item in meal[2].split(",")})
     extras = (
         "Breakfast and lunch basics: oats, fruit, milk, bread, eggs, salad things."
@@ -353,7 +403,7 @@ def chores(ask: Ask, today: datetime.date) -> str:
     jobs = ["Dishes", "Bins", "Vacuuming", "Bathroom", "Laundry", "Cooking", "Tidy the living room", "Water the plants"]
     rows = [(job, *[people[(i + d) % len(people)] for d in range(7)]) for i, job in enumerate(jobs)]
     return (
-        f"## Chore chart\n\n{table(('Chore', *[d[:3] for d in _DAY_NAMES]), rows)}\n\n*Jobs rotate each day; tell me if your chores are different.*"
+        f"## Chore chart\n\n{table(('Chore', *[d[:3] for d in WEEKDAYS]), rows)}\n\n*Jobs rotate each day; tell me if your chores are different.*"
     )
 
 
@@ -384,13 +434,13 @@ def habits(ask: Ask, today: datetime.date) -> str:
     days = number(ask, "day", 7, 14)
     said = ask.find(r"\b(?:tracking|for) ((?:[a-z ]{3,20}, ?){0,8}[a-z ]{3,20} and [a-z ]{3,20})")
     names = [upper_first(n.strip()) for n in re.split(r",| and ", said) if n.strip()] or [f"Habit {i}" for i in range(1, count + 1)]
-    head = ("Habit", *([d[:3] for d in _DAY_NAMES] if days == 7 else range(1, days + 1)))
+    head = ("Habit", *([d[:3] for d in WEEKDAYS] if days == 7 else range(1, days + 1)))
     return f"## Habit tracker\n\n{table(head, [(n, *[''] * days) for n in names])}\n\n*Tick a box each day you do it.*"
 
 
 def planner(ask: Ask, today: datetime.date) -> str:
     monday = today + datetime.timedelta(days=7 - today.weekday())
-    rows = [(f"{_DAY_NAMES[i][:3]} {_day(monday + datetime.timedelta(days=i))}", "", "", "") for i in range(7)]
+    rows = [(f"{WEEKDAYS[i][:3]} {_day(monday + datetime.timedelta(days=i))}", "", "", "") for i in range(7)]
     return (
         f"## Week of {_day(monday)}\n\n{table(('Day', 'Morning', 'Afternoon', 'Evening'), rows)}\n\n**Top three this week**\n\n{_boxes(['', '', ''])}"
     )
@@ -454,14 +504,14 @@ def party(ask: Ask, today: datetime.date) -> str:
         ),
         ("On the day", ["Decorate", "Put drinks on ice", "Greet people and introduce them", "Do the cake or toast after food"]),
     ]
-    title = f"{upper_first(who) + chr(39) + 's ' if who and who.lower() not in _DAY_NAMES else ''}{kind + ' ' if kind else ''}party plan"
+    title = f"{upper_first(who) + chr(39) + 's ' if who and who.title() not in WEEKDAYS else ''}{kind + ' ' if kind else ''}party plan"
     return _sections(upper_first(title), groups, "Tell me the date, numbers and budget and I'll tighten it.")
 
 
 def agenda(ask: Ask, today: datetime.date) -> str:
     topic = ask.find(r"\b(?:about|on|for|to discuss) (?:a |the |our |my )?(.{3,60}?)(?= meeting| on \w+day|$)")
     topic = re.sub(r"(?i)\bmeeting\b", "", topic).strip()
-    topic = "" if topic.title() in _DAY_NAMES or topic.lower() in ("today", "tomorrow", "next week") else topic
+    topic = "" if topic.title() in WEEKDAYS or topic.lower() in ("today", "tomorrow", "next week") else topic
     length = number(ask, "(?:minute|min)", 60 if ask.has(r"\b(?:hour|1h)\b") else 30, 240)
     parts = (
         ("Welcome and goal of the meeting", 0.1),
@@ -519,6 +569,20 @@ def general_plan(ask: Ask, today: datetime.date) -> str | None:
 # -- essays -------------------------------------------------------------------
 
 
+def _known_of(topic: str):  # noqa: ANN202
+    """The encyclopedia's opening on the essay's subject, when it is long enough to build on."""
+    from tessellate.ai import composer_reference as reference
+
+    found = reference.article(topic.strip(" ?.!"), mend=False)
+    return found if found and len(found.text) > 160 else None
+
+
+def _points(text: str) -> str:
+    from tessellate.ai.composer_teach import sentences
+
+    return "\n".join(f"- {s}" for s in sentences(text)[:4])
+
+
 def essay(ask: Ask, today: datetime.date) -> str | None:
     topic = ask.find(r"\b(?:essay|outline)(?: outline| plan)?(?: (?:about|on|for|discussing|arguing))(?: (?:the topic|whether|that))? (.+)")
     topic = (
@@ -531,8 +595,17 @@ def essay(ask: Ask, today: datetime.date) -> str | None:
     said = re.sub(r"^(?:my|a|an) ", "", topic)
     claim = re.search(r"\b(?:should|is|are|can|does|do|must|will)\b", said)
     t = "this question" if claim else said
+    full = ask.has(r"\bessay\b") and not ask.has(r"\boutline\b|\bplan\b|\bstructure\b")
+    length = re.search(r"\b(\d[\d,]{2,5})[- ]words?\b", ask.low)
+    known = _known_of(said)
+    if known and not claim:
+        said = t = known.title if known.title.lower() == said.lower() else said
+    words = int(length[1].replace(",", "")) if length else 0
+    share = f" For {words:,} words, allow about {round(words * 0.1, -1):,.0f} each for the introduction and conclusion and {round(words * 0.2, -1):,.0f} for each numbered part." if words else ""
     out = [
+        *([f"The full prose needs a local model, so here is the plan to write it from.{share}"] if full else []),
         f"## Outline: {upper_first(proper(said))}",
+        *([f"**What to build on**\n\n{_points(known.text)}\n\n{known.credit}"] if known else []),
         f"**Introduction**\n\n- Open with a question, a short scene or a fact you can back up.\n- "
         f"Say what you mean by {t} and why it matters.\n- State your position in one sentence.",
         f"**1. Background**\n\n- Where does the story of {t} start, and what has changed since?\n- What does the reader need to know first?",
@@ -541,8 +614,8 @@ def essay(ask: Ask, today: datetime.date) -> str | None:
         "**4. The other side**\n\n- What would someone who disagrees say?\n- Where are they right, and why does your view still hold?",
         f"**Conclusion**\n\n- Answer your opening.\n- Say what should happen next, or what the reader should think about {t}.",
     ]
-    if ask.has(r"\bessay\b") and not ask.has(r"\boutline\b|\bplan\b|\bstructure\b"):
-        out.append("*A full essay in prose needs a local model; fill in this outline and I can help tidy each part.*")
+    if full:
+        out.append("*Write a rough paragraph for each part and paste it here: I can shorten it, fix the grammar or make it formal.*")
     return "\n\n".join(out)
 
 

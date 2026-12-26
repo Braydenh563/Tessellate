@@ -79,7 +79,7 @@ _SUM = re.compile(
 )
 _SIGN = {"+": "+", "-": "-", "*": "×", "x": "×", "X": "×", "×": "×", "/": "÷", "÷": "÷"}
 _WEATHER = re.compile(r"\b(?:weather|forecast|temperature|raining|rain|snow|news|headlines?)\b", re.I)
-OUTSIDE_REPLY = "That is outside the app: I only know Tessellate's own help{why}. Ask me how something here works, or browse Settings, Help."
+OUTSIDE_REPLY = "That is outside the app: I only know Tessellate's own help{why}. Ask that in Chat, which answers general questions too, ask me how something here works, or browse Settings, Help."
 
 
 def worked_sum(question: str) -> str | None:

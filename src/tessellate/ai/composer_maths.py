@@ -1,6 +1,6 @@
 """Maths worked by code, with its steps: equations, factorising, expanding, calculus and simultaneous equations.
 
-Every number here is computed (`ai/algebra.py`), never recalled: each answer to an equation is put back into it before
+Every number here is computed (`ai/composer_algebra.py`), never recalled: each answer to an equation is put back into it before
 it is said. Figures, shapes and number facts are `composer_maths_figures`; what a method is and why, `composer_lessons`.
 """
 
@@ -10,8 +10,8 @@ import math
 import re
 from fractions import Fraction
 
-from tessellate.ai import algebra
-from tessellate.ai.algebra import NotAlgebra, Poly, decimal, number, polynomial, said
+from tessellate.ai import composer_algebra as algebra
+from tessellate.ai.composer_algebra import NotAlgebra, Poly, decimal, number, polynomial, said
 from tessellate.ai.composer_request import Request
 
 _LEAD = re.compile(

@@ -9,7 +9,7 @@ import sys
 import logging
 
 
-from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
+from tessellate.ai import composer_general, composer_money, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
 from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
     validate,
@@ -53,7 +53,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
     ), req.question, framed=bool(req.history))
     try:
-        return composer_retry.retried(ask(current), current, ask, req.body.attempt)
+        return composer.retried(ask(current), current, ask, req.body.attempt)
     except Exception:  # noqa: BLE001  # the composer's answer stands
         logging.getLogger("tessellate.chat").exception("chat: the digest failed")
         return None
@@ -456,7 +456,7 @@ def _in_persona(req: _StreamRequest, result: dict, text: str, *, missed: bool) -
 
 def _about_the_world(question: str) -> bool:
     """A question for the web, never one that names a day still to come: that is the person's calendar (audit 1222 c1)."""
-    return personal.general(question) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
+    return (personal.general(question) or composer_general.asked(question)) and not composer_extra.composer_plan.on_a_day_ahead(question, user_now(deps.get_config()).date())
 
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
@@ -469,9 +469,10 @@ def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> 
 
 def _of_the_world(req: _StreamRequest) -> str:
     """What the notes lack, when the thing asked of is one's own ("when is the dentist"); else that it is general knowledge."""
-    allowed, pref = _web_allowed(req), _web_pref_on()
-    return personal.unsaid_reply(req.question or "", allowed, web_pref=pref) or personal.general_reply(
-        allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
+    allowed, pref, question = _web_allowed(req), _web_pref_on(), req.question or ""
+    if (own := personal.unsaid_reply(question, allowed, web_pref=pref)) or allowed or pref or req.ollama.is_running():
+        return own or personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
+    return composer_general.unknown(question, _reply_seed(req)[1])
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:

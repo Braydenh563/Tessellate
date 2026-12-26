@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tessellate.ai import algebra, composer_maths, composer_maths_figures
+from tessellate.ai import composer_algebra as algebra, composer_maths, composer_maths_figures
 from tessellate.ai.composer_request import read
 
 
@@ -55,7 +55,7 @@ def _said(question: str) -> str:
     ("2^10", "**1,024**"),
     ("compound interest on $12,500 at 5% for 3 years", "**$14,470.31**"),
     ("probability of rolling two sixes", "1/36"),
-    ("price went from 80 to 92 what percent increase", "**15% increase**"),
+    ("price went from 80 to 92 what percent increase", "**increase of 15%**"),
     ("gradient between (1,2) and (3,8)", "**3**"),
     ("what comes next 1 4 9 16 25", "**36**"),
     ("share 60 in the ratio 2:3", "**24 : 36**"),
