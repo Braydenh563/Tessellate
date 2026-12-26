@@ -315,6 +315,7 @@ def import_event(session: Session, event) -> tuple[str, Reminder]:  # noqa: ANN0
     #: update leaves the stored description alone (it would double on every round trip).
     said = {"location": event.location, "people": event.people}
     if verb == "added":
+        reminder.repeat_day = event.repeat_day  # an update keeps the row's own
         said["description"] = event.description
     for column, value in reminder_detail.stored(said).items():
         setattr(reminder, column, value)

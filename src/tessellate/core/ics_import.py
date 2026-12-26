@@ -39,6 +39,8 @@ class IcsReminder:
     due_at: datetime | None = None
     priority: str = "normal"
     recurring: str = "none"
+    #: The month day a repeat was begun on, when a shorter month has none (`Reminder.repeat_day`).
+    repeat_day: int | None = None
     #: The calendar's own RRULE and the zone its start is in, read together at the event's end: either may come first.
     rule: str = ""
     zone: tzinfo = timezone.utc
@@ -399,6 +401,12 @@ def _move(event: IcsReminder, at: datetime) -> None:
     event.end_at = event.end_at + moved if event.end_at else None
 
 
+def _month_day(event: IcsReminder, begun: int, at: datetime) -> int | None:
+    """The 31st a series was begun on, when its next time is in a month without one: it goes back to it after."""
+    monthly = event.recurring.lower().startswith(("monthly", "freq=monthly", "yearly", "freq=yearly"))
+    return begun if monthly and begun > at.day >= 28 and "BYDAY" not in event.recurring else None
+
+
 def _repeat(event: IcsReminder, reading: IcsReading) -> bool:
     """The event's repeat, and the series brought to its next time; one the store cannot say is told, not dropped.
     False when every time it has is cancelled."""
@@ -428,5 +436,6 @@ def _repeat(event: IcsReminder, reading: IcsReading) -> bool:
     event.once = theirs is None
     event.recurring = theirs or "none"
     event.excepted = event.recurring != "none" and (event.excepted or _rings_on_a_cancelled_date(event, rule, at))
+    event.repeat_day = _month_day(event, start.day, at)
     _move(event, at)
     return True

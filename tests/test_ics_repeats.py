@@ -295,3 +295,10 @@ def test_two_utc_series_an_hour_apart_stay_two_for_a_reader_with_summer_time(cli
     offset = int(config.loaded_user_now().utcoffset().total_seconds() // 60)
     body = _file(*[("SUMMARY:Take pills", f"DTSTART:20990105T{hour}0000Z", "RRULE:FREQ=DAILY") for hour in ("08", "09")])
     assert len(_send(client, body, tz=offset)["added"]) == 2
+
+
+def test_a_month_end_goes_back_to_the_31st_after_a_short_month():
+    now = datetime(2031, 2, 10, tzinfo=timezone.utc)
+    body = "\r\n".join(["BEGIN:VCALENDAR", "BEGIN:VEVENT", "SUMMARY:Rent", "DTSTART:20301231T093000Z", "RRULE:FREQ=MONTHLY", "END:VEVENT", "END:VCALENDAR", ""])
+    [event] = ics_import.read(body, 0, now=now).events
+    assert (event.due_at, event.repeat_day) == (datetime(2031, 2, 28, 9, 30), 31)
