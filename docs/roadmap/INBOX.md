@@ -58,6 +58,8 @@ with its owner named in the entry.
     `claude/hub-1219-ledger`: it must stay runnable, and they are told when a hub's work has landed there).
     **Decided by hub 15 (L-general-3500):** "Always alive" keeps its full motion while you use the app; after 30 seconds without a
     press Atlas moves in a lighter way until you come back, and the setting's help says so. The owner may change it.
+    **The owner, ~10:37Z:** "do you have the free roam opus and sonnet agents running?" (they were set for after the open rows; both
+    started now in hub 15's own free places, one Opus, one Sonnet, own branches, reviewed before a merge, L-general-6367).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
