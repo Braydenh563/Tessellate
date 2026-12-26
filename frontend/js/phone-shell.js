@@ -1216,6 +1216,7 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
   const title = document.createElement("h2");
   title.className = "sheet-title dialog-head-title";
   title.textContent = label;
+  overlay.closeSheet = () => close();
   const closeButton = document.createElement("button");
   closeButton.type = "button";
   closeButton.className = "icon-only ghost small dialog-head-btn sheet-close";
@@ -1338,7 +1339,8 @@ function openSheet({ label, sub = "", name, build, variant = "", modal = true, r
       const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
       const field = touchOnly
         ? [...card.querySelectorAll("input:not([type=hidden], [type=range], [type=checkbox], [type=radio]), textarea")].find(
-            (el) => el.offsetParent !== null
+            //: One further down than the first screen is not where the sheet starts: a contact opened scrolled past its name.
+            (el) => el.offsetParent !== null && el.getBoundingClientRect().top < innerHeight
           )
         : card.querySelector("input:not([type=hidden]), select, textarea");
       //: The first of these that actually takes focus: a field inside a closed

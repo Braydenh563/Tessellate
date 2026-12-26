@@ -717,7 +717,8 @@ button.captions-off {
 }
 
 .meeting-page .mp-point.is-current .mp-words::before {
-  content: "Now: ";
+  content: "Now:\A0";
+  white-space: nowrap;
   color: var(--muted);
 }
 
@@ -804,7 +805,7 @@ button.captions-off {
   flex: 1 0 14rem;
   margin-top: var(--space-2);
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
 .meeting-page .mp-extra {
@@ -940,7 +941,11 @@ button.captions-off {
     gap: var(--space-3);
     overflow-y: auto;
     overflow-x: hidden;
-    padding-bottom: calc(var(--control-h-touch) + var(--space-6));
+    padding: 0 var(--space-1) calc(var(--control-h-touch) + var(--space-6));
+  }
+
+  .meeting-page .mp-head {
+    padding-inline: var(--space-1);
   }
 
   .meeting-page .mp-left {
@@ -951,7 +956,7 @@ button.captions-off {
   .meeting-page .mp-side {
     flex: none;
     overflow: visible;
-    padding-bottom: 0;
+    padding: 0;
   }
 
   .meeting-page .mp-points {
@@ -984,6 +989,7 @@ button.captions-off {
     min-height: var(--control-h-touch);
     justify-content: center;
     z-index: 2;
+    box-shadow: 0 0 0 var(--space-3) var(--modal-bg-opaque);
   }
 }
 
@@ -1001,5 +1007,10 @@ button.captions-off {
   .meeting-page .link-button,
   .meeting-page button.mp-minutes {
     min-width: var(--target-min);
+  }
+
+  /* Each name is a finger tall here, so three rows are three of those: at three lines the second row was cut in half. */
+  .meeting-page .mp-sub {
+    max-height: calc(3 * var(--target-min));
   }
 }

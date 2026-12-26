@@ -63,9 +63,10 @@ function routerCloseTopOverlay() {
     const top = sheets[sheets.length - 1];
     const own = document.getElementById(OVERLAY_CLOSE_BUTTONS[top.id]);
     const x = top.querySelector(".sheet-close") || own;
-    //: A `<sheet-host>` (quick note, New goal, templates) draws no X of the sheet's: close the host, as Escape does.
+    //: A headless sheet (a `<sheet-host>`, a meeting's page) draws no X of the sheet's: closed as Escape does it. A
+    //: meeting had neither, so Back changed the address and left it open.
     if (x) x.click();
-    else top.querySelector("sheet-host:not([hidden])")?.close();
+    else top.closeSheet?.();
     if (own && !top.classList.contains("hidden") && !top.querySelector(".sheet-close")) top.classList.add("hidden");
     return true;
   };

@@ -311,7 +311,9 @@
   }
 
   /** A contact's page: beside the list when that is what is on screen, else a sheet, the open one where there is one. */
-  async function openContact(id) {
+  //: `how` "before" is the page to read before you meet them (contact-brief.js).
+  async function openContact(id, how = "") {
+    if (how === "before") return ContactPage.brief.open(id);
     const page = await readContact(id);
     if (!page) return;
     if (contactSheet) return contactSheet.draw(page);
@@ -672,6 +674,11 @@
             fields: fields.read().filter((f) => f.label || f.value),
             birthday: born.read(),
           };
+          if (payload.birthday === null) {
+            toast(birthdays.UNREAD, "info");
+            born.row.querySelector("input").focus();
+            return;
+          }
           if (!payload.name) {
             toast("A contact needs a name.", "info");
             name.setAttribute("aria-invalid", "true");
@@ -697,7 +704,7 @@
           nameRow,
           same.line,
           descRow,
-          ...born.rows,
+          born.row,
           contactSection("Contact details", [details.list, addDetail], ""),
           contactSection("Fields", [fields.list, addField], ""),
           ...extra,

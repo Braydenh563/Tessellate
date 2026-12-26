@@ -3,6 +3,8 @@ written by `entry/meeting_page.py`, and the route the page saves through."""
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -325,3 +327,40 @@ def test_minutes_typed_on_the_page_are_read(client) -> None:
     saved = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": page["content_hash"], "agenda": typed})
     assert saved.status_code == 200, saved.text
     assert [(p["text"], p["minutes"]) for p in saved.json()["agenda"]] == [("Cabinet", 10), ("Budget", 15), ("Holidays", 5), ("Room 12", None)]
+
+
+def test_finish_says_when_and_the_meeting_is_no_longer_coming(client, monkeypatch) -> None:
+    contact = client.post("/contacts", json={"name": "Ines Varga"}).json()["id"]
+    made = _meeting(client, when="2026-12-30 10:00", attendees=["Ines Varga"], agenda=["Ribbon", "Paper"])
+    page_of = client.get(f"/contacts/{contact}").json()
+    assert page_of["meetings"][0]["coming"] is True and page_of["brief"]["next"]["id"] == made["id"]
+    got = _read(client, made["id"])
+    assert got["finished"] == ""
+    done = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": got["content_hash"], "tidy": True}).json()
+    now = f"{SUITE_NOW:%Y-%m-%d %H:%M}"
+    assert (done["finished"], done["date"]) == (now, "2026-12-30 10:00")
+    pin_clock(monkeypatch, SUITE_NOW + timedelta(minutes=1))
+    page_of = client.get(f"/contacts/{contact}").json()
+    assert (page_of["meetings"][0]["coming"], page_of["meetings"][0]["at"]) == (False, now)
+    assert page_of["brief"]["next"] is None and page_of["brief"]["last"]["id"] == made["id"]
+    #: Finished with no point ticked, every one of them was not reached.
+    follow = _meeting(client, when="2027-01-06 10:00", attendees=["Ines Varga"], agenda=[])
+    assert _last(client, follow["id"])["points"] == ["Ribbon", "Paper"]
+
+
+@pytest.mark.parametrize(
+    "said,owner",
+    [("Ines sends the invoice", "Ines"), ("ines varga to call the printer", "ines"), ("Ask Ines about paper", None), ("Ines's invoice", None), ("Rosa sends the invoice", None)],
+)
+def test_a_job_that_starts_with_somebody_there_is_theirs(client, said, owner) -> None:
+    made = _meeting(client, attendees=["Ines Varga"])
+    got = _read(client, made["id"])
+    done = client.put(f"/entries/{made['id']}/meeting", json={"base_hash": got["content_hash"], "actions": [{"text": said}]}).json()
+    assert done["actions"][0]["owner"] == owner
+
+
+def test_what_is_noted_about_somebody_is_said_before_the_meeting(client) -> None:
+    client.post("/contacts", json={"name": "Ines Varga", "fields": [{"label": "Allergy", "value": "Nuts"}]})
+    made = _meeting(client, when="2026-12-30 10:00", attendees=["Ines Varga"])
+    [row] = client.get(f"/entries/{made['id']}/meeting/before").json()["people"]
+    assert row["known"] == [{"label": "Allergy", "value": "Nuts"}]

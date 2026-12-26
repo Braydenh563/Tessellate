@@ -1,11 +1,11 @@
-// contact-brief.js: what to know before you meet somebody (L-general-8508). `ContactBrief.says` is the sentence a contact's
-// page opens with, `owed` its rows of what is open between you, and `openBeforeYouMeet(id)` the page itself: what you owe
+// contact-brief.js: what to know before you meet somebody (L-general-8508). `ContactPage.brief.says` is the sentence a contact's
+// page opens with, `owed` its rows of what is open between you, and `openContact(id, "before")` the page itself: what you owe
 // them and they owe you, the last time, what is worth raising, and Start meeting with those points as its agenda. All of it
 // is the server's `brief` (api/contact_brief.py), read from the notes with no model. In the contacts bundle, before
 // contact-page.js; contacts.js wires `redraw`.
 
 (() => {
-  const { el, on } = ContactLines;
+  const { el, on } = ContactPage.lines;
   const COUNTS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
   const count = (n, one, many = `${one}s`) => `${COUNTS[n] || n} ${n === 1 ? one : many}`;
 
@@ -65,7 +65,7 @@
   /** The page's first words: when you meet, what is open between you, what you have to say; null when nothing is known. */
   function says(page) {
     const { next, last, owe, owed, raise, lately } = page.brief;
-    const brief = (words) => link(words, `Before you meet ${first(page)}`, () => openBeforeYouMeet(page.id));
+    const brief = (words) => link(words, `Before you meet ${first(page)}`, () => openBrief(page.id));
     const parts = [];
     if (next) parts.push(["You see ", first(page), " ", link(said(next), `Open “${next.text}”`, () => open(next)), "."]);
     else if (last && last.kind !== "log") parts.push(["You last met ", link(said({ ...last, at: last.at.slice(0, 10), kind: "meeting" }), `Open “${last.title}”`, () => open(last)), "."]);
@@ -224,8 +224,12 @@
     return form;
   }
 
+  const knownWords = (page) => page.fields.filter((f) => f.value).map(({ label, value }) => (label ? `${label}: ${value}` : value));
+
   function aboutThem(page) {
     const rows = [];
+    //: First what is a fact to have in mind in the room: an allergy, a company, who their children are.
+    for (const words of knownWords(page)) rows.push(el("p", "contact-words", words));
     if (page.description) rows.push(el("p", "contact-words", page.description));
     for (const note of page.brief.lately) {
       const what = el("div", "contact-story-what", link(noteNamePlain(note.title) || "Untitled note", "Open this note", () => open(note)));
@@ -277,11 +281,11 @@
     add("They owe you", theirs.map((row) => row.text));
     add("Last time", held.flatMap((row) => [[day(moment(row)), row.title && noteNamePlain(row.title), row.said].filter(Boolean).join(": "), ...row.decided.map((text) => `Decided: ${text}`), ...row.left.map((text) => `Still open: ${text}`)]));
     add("Worth raising", raise.map((row) => row.text).filter((text) => !off.has(text)));
-    add("About them", [page.description, ...page.brief.lately.map((note) => [noteNamePlain(note.title), note.passage].filter(Boolean).join(": "))].filter(Boolean));
+    add("About them", [...knownWords(page), page.description, ...page.brief.lately.map((note) => [noteNamePlain(note.title), note.passage].filter(Boolean).join(": "))].filter(Boolean));
     return printDialog({ heading: "Print one page", without: ["comments", "suggestions", "tasks", "links"], live: () => paper, facts: () => ({ title }) });
   }
 
-  async function openBeforeYouMeet(id) {
+  async function openBrief(id) {
     const page = await apiJson(`/contacts/${id}`).catch((error) => void toast(error.message, true));
     if (!page || shown) return;
     const off = new Set();
@@ -315,6 +319,5 @@
     });
   }
 
-  window.ContactBrief = { first, moment, shortDay, clock, link, part, says, owed };
-  window.openBeforeYouMeet = openBeforeYouMeet;
+  ContactPage.brief = { first, moment, shortDay, clock, link, part, says, owed, open: openBrief };
 })();

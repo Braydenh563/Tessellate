@@ -279,6 +279,12 @@ def get(session: Session, contact_id: int) -> Contact:
     return contact
 
 
+def known_fields(session: Session, contact_id: int) -> list[dict]:
+    """The lines written about one contact ("Allergy", "Nuts"); none for a locked one."""
+    contact = session.get(Contact, contact_id)
+    return [] if contact is None or _sealed_unreadable(contact) else _json_list(contact.fields)
+
+
 def _sealed_unreadable(contact: Contact) -> bool:
     """A private contact while the key is not loaded: its name reads as the placeholder."""
     return bool(contact.is_private) and not _vault_open()

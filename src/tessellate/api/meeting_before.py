@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from tessellate.api import contact_between
 from tessellate.entry import manager, meeting_page, meeting_people, meeting_reminder, people, private_space, task_lines
 from tessellate.entry import meetings as shape
-from tessellate.repo import address_book
+from tessellate.repo import address_book, contacts
 from tessellate.repo import meetings as meeting_repo
 from tessellate.repo import reminders as reminder_repo
 
@@ -52,9 +52,10 @@ def action_rows(session: Session, entry_id: int, content: str) -> list[dict]:
 
 
 def _not_reached(content: str) -> list[str]:
-    """The points it never got to; none when no point was ticked, since it may just never have been written up."""
+    """The points it never got to; none when no point was ticked and Finish never pressed: it may just never have been
+    written up."""
     points = meeting_page.read_page(content)["agenda"]
-    return [point["text"] for point in points if not point["done"]] if any(point["done"] for point in points) else []
+    return [point["text"] for point in points if not point["done"]] if shape.finished_at(content) or any(point["done"] for point in points) else []
 
 
 def _last(session: Session, meeting: meeting_people.Meeting | None) -> dict | None:
@@ -82,20 +83,23 @@ def _remind(session: Session, entry, meeting: meeting_people.Meeting, now) -> di
 
 
 def _coming(session: Session, meeting, directory: people.Directory, met: list, last_id: int | None) -> list[dict]:  # noqa: ANN001
-    """Each person coming who has something open with you, or was met before; what the last meeting left open is said once, above."""
+    """Each person coming who has something open with you, something noted about them, or was met before; what the last meeting left open is said once, above."""
     rows = []
     for written in meeting.attendees:
         person = directory.named(written)
         names = [written.strip().lstrip("@"), *(person.names if person else ())]
         open_now = [p for p in contact_between.open_promises(session, names) if p["entry_id"] not in (last_id, meeting.id)]
         held = [m for m in meeting_people.of(directory, person, met) if not m["coming"] and m["id"] != meeting.id]
-        if open_now or held:
+        #: What was written down about them to be known in the room: "Allergy: nuts".
+        known = [field for field in contacts.known_fields(session, person.contact) if field["value"]] if person and person.contact else []
+        if open_now or held or known:
             rows.append(
                 {
                     "name": person.name if person else names[0],
                     "contact": person.contact if person else None,
                     "promises": open_now[:MOST_EACH],
                     "more": max(0, len(open_now) - MOST_EACH),
+                    "known": known[:MOST_EACH],
                     "last_met": {key: held[0][key] for key in ("id", "title", "at")} if held else None,
                 }
             )

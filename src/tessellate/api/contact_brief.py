@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_entries
-from tessellate.core import clock, config, sentence_end
+from tessellate.core import clock, config, sentence_end, task_line
 from tessellate.core.database import Entry
 from tessellate.entry import editing, meeting_people, meetings, people, people_names, properties
 from tessellate.entry.manager_text import bare_line, join_blocks
@@ -40,7 +40,6 @@ _LEAD = r"(?:(?:i|we)(?: (?:must|should|need to|have to|want to|could|can))? |(?
 _TO_THEM = r"(?:ask|tell|show|give|remind|thank|invite|congratulate)"
 _WITH_THEM = r"(?:talk|speak|check|discuss|raise|mention|go over|agree|bring|return|suggest)"
 _LIST_FOR = re.compile(r"^(?:questions?|points?|things|topics|ideas|notes?|agenda|to (?:raise|ask|discuss|talk))\b.{0,60}\b(?:for|with|to|ask)\s+@?$", re.I)
-_TASK = re.compile(r"^[ \t]*[-*+][ \t]+\[([ xX])\][ \t]+(.*)$")
 _ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+(.*)$")
 #: What the agenda keeps in brackets after a point's words (`entry/meeting_page.py`), not part of the point.
 
@@ -190,8 +189,8 @@ def _note_points(entry: Entry, who: _Who, sentences_too: bool) -> list[str]:
     listed = bool(hit and _LIST_FOR.match(title[: hit.start()].strip() + " ") and not title[hit.end() :].strip(" .:"))
     found = []
     for line in body.splitlines():
-        task, item = _TASK.match(line), _ITEM.match(line)
-        if task and task[1] in "xX":
+        task, item = task_line.read(line), _ITEM.match(line)
+        if task and task[2] in "xX":
             continue
         words = who.without_at(bare_line(line))
         if listed:

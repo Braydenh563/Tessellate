@@ -209,7 +209,7 @@
     const facts = [whoSaid(item)];
     if (item.reminder_due) {
       const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
-      const shape = { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() };
+      const shape = { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() };
       facts.push(`reminder ${clockOptions.day(due, shape)}`);
     }
     main.append(words, el("span", "mp-facts muted", facts.join(" · ")));
@@ -330,7 +330,25 @@
   //: The notes field writes to the point chosen, else to the notes of no point; `! ` and `[] ` lines leave it on Enter.
   function wireNotes(s, ui) {
     const { notes } = ui;
-    notes.addEventListener("blur", () => (s.typing = null));
+    //: The line the caret is on, as a decision or a job when it is marked as one: taken out of the notes and put there.
+    const takeMark = (wait = 0) => {
+      const from = notes.value.lastIndexOf("\n", notes.selectionStart - 1) + 1;
+      const to = notes.value.indexOf("\n", notes.selectionStart);
+      const end = to < 0 ? notes.value.length : to;
+      const mark = kit.page.typedMark(notes.value.slice(from, end));
+      if (!mark) return false;
+      notes.setRangeText("", from, Math.min(end + 1, notes.value.length), "end");
+      notes.dispatchEvent(new Event("input"));
+      const add = () => addLine(s, mark.part, mark.text);
+      //: A press on a point is still on its way: the rows are drawn again only once it has landed.
+      s.marking = wait ? new Promise((done) => setTimeout(() => done(add()), wait)) : add();
+      return true;
+    };
+    notes.addEventListener("blur", (event) => {
+      //: Left without Enter it is meant all the same; not when the window itself lost the focus, mid-word.
+      if (document.activeElement !== notes) takeMark(ui.list.contains(event.relatedTarget) ? 300 : 0);
+      s.typing = null;
+    });
     notes.addEventListener("input", () => {
       const point = s.model.agenda[s.sel];
       if (!s.typing) s.fresh = s.typing = { point: point?.text ?? null, before: point ? point.notes || "" : s.model.notes };
@@ -341,15 +359,7 @@
     });
     notes.addEventListener("beforeinput", (event) => {
       if (!/^insert(LineBreak|Paragraph)$/.test(event.inputType) || notes.selectionStart !== notes.selectionEnd) return;
-      const from = notes.value.lastIndexOf("\n", notes.selectionStart - 1) + 1;
-      const to = notes.value.indexOf("\n", notes.selectionStart);
-      const end = to < 0 ? notes.value.length : to;
-      const mark = kit.page.typedMark(notes.value.slice(from, end));
-      if (!mark) return;
-      event.preventDefault();
-      notes.setRangeText("", from, Math.min(end + 1, notes.value.length), "end");
-      notes.dispatchEvent(new Event("input"));
-      addLine(s, mark.part, mark.text);
+      if (takeMark()) event.preventDefault();
     });
   }
 
@@ -363,8 +373,9 @@
   function drawClock(s, ui) {
     const clock = clockRead(s.id);
     ui.card.classList.toggle("is-on", Boolean(clock));
-    setLabel(ui.main, clock ? "ph:check Finish" : "ph:play Start meeting");
-    ui.main.title = clock ? "End the meeting and tidy the note" : "Start the clock on the first point";
+    const over = Boolean(s.data.finished);
+    setLabel(ui.main, clock ? "ph:check Finish" : over ? "ph:play Start again" : "ph:play Start meeting");
+    ui.main.title = clock ? "End the meeting and tidy the note" : `Start the clock on the first point${over ? " left" : ""}`;
     const point = s.model.agenda[s.sel];
     const running = Boolean(clock && point && clock.at === s.sel);
     let said = point?.minutes ? `${point.minutes} min planned` : "";
@@ -383,7 +394,7 @@
     const held = /\d:\d\d$/.test(s.data.date) ? new Date(s.data.date.replace(" ", "T")) : null;
     const from = clockRead(s.id)?.started || held || Date.now();
     const ends = new Date(new Date(from).getTime() + minutes * 60000);
-    ui.total.textContent = `${minutes} min, ends ${ends.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...clockOptions() })}`;
+    ui.total.textContent = `${minutes} min, ends ${ends.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", ...clockOptions() })}`;
   }
 
   function drawMiddle(s, ui) {
@@ -417,6 +428,7 @@
         ui.heading.textContent = data.title || "Meeting";
         const when = data.date ? kit.meetingWhenText(data.date) : "No date yet";
         ui.sub.replaceChildren(`${when} · `, ...(data.attendees.length ? thingKind.people(data.attendees) : ["nobody named yet"]));
+        if (data.finished && !clockRead(s.id)) ui.sub.append(` · finished ${kit.meetingWhenText(data.finished)}`);
         if (data.private) ui.sub.append(" · private");
       },
       clock: () => drawClock(s, ui),
@@ -486,6 +498,7 @@
   }
 
   async function finish(s, ui, clockRun) {
+    await s.marking;
     const clock = clockRead(s.id);
     const at = clock?.at ?? -1;
     const point = s.model.agenda[at];

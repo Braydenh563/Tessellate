@@ -61,7 +61,7 @@
     if (item.owner) facts.push(`Owner ${item.owner}`);
     if (item.reminder_due) {
       const due = parseServerTime(item.reminder_due) || new Date(item.reminder_due);
-      facts.push(`Reminder ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...clockOptions() })}`);
+      facts.push(`Reminder ${clockOptions.day(due, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", ...clockOptions() })}`);
     }
     if (facts.length) {
       const line = document.createElement("span");
@@ -140,6 +140,7 @@
     const name = person.contact ? thingKind.link("contact", person.contact, person.name) : thingKind.link("person", person.name, person.name);
     const met = person.last_met && person.last_met.id !== lastId ? [`, last met ${kit.meetingWhenText(person.last_met.at)}`] : [];
     const rows = person.promises.map(promiseRow);
+    if (person.known?.length) rows.unshift(plain(person.known.map(({ label, value }) => (label ? `${label}: ${value}` : value)).join(" · ")));
     if (person.more) rows.push(plain(`And ${person.more} more, on their page.`));
     if (born) rows.push(plain(born));
     return rows.length || met.length ? [heading([name, ...met]), list(rows)] : [];

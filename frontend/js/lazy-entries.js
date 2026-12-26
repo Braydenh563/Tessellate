@@ -581,7 +581,7 @@ installStandIns({
   noteHistory: ["undoActorFrom"],
   mention: ["openMention", "mentionLayer", "mentionSays"],
   //: Opened or drawn for their effect (the Library tab, the entity page, the palette).
-  contacts: ["openContact", "openContactEditor", "renderContacts", "personMenu", "openBeforeYouMeet"],
+  contacts: ["openContact", "openContactEditor", "renderContacts", "personMenu"],
   contactsVcf: ["importContactsFile"],
   //: saveEntry and saveEntryAsDraft are bound as click handlers, watchFiling is fire and forget: nobody reads a return value.
   captureSave: ["saveEntry", "saveEntryAsDraft", "watchFiling"],

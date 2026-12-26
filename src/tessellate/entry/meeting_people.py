@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, time
 
 from sqlalchemy.orm import Session
@@ -33,7 +33,7 @@ def title_of(content: str) -> str:
 class Meeting:
     id: int
     title: str
-    #: As written: "2026-10-07 14:00", a day alone, or "" for none.
+    #: As written: "2026-10-07 14:00", a day alone, or "" for none; when it was finished, where that was sooner.
     at: str
     attendees: tuple[str, ...]
     content: str
@@ -57,7 +57,10 @@ class Meeting:
 
 def read(entry) -> Meeting:  # noqa: ANN001
     content = readable_content(entry)
-    return Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
+    meeting = Meeting(entry.id, title_of(content), shape.meeting_date(content), tuple(shape.attendees(content)), content)
+    #: Held early, or on a day with no time: it is over once Finish says so, not when its date comes.
+    over = shape.finished_at(content)
+    return replace(meeting, at=over) if meeting.ends and over and shape.starts(over) < meeting.ends else meeting
 
 
 def now() -> datetime:

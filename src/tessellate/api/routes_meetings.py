@@ -32,7 +32,7 @@ from tessellate.core.database import utcnow
 from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.entry import manager_text, meeting_page, meeting_reminder, reminders, task_lines
+from tessellate.entry import manager_text, meeting_page, meeting_people, meeting_reminder, reminders, task_lines
 from tessellate.entry import meetings as shape
 from tessellate.entry.meetings import MeetingCreate
 
@@ -80,6 +80,7 @@ def _page_of(session: Session, entry) -> dict:  # noqa: ANN001
         "title": manager_text.extract_title(content) or "",
         "content_hash": content_hash(content),
         "date": shape.meeting_date(content),
+        "finished": shape.finished_at(content),
         "attendees": shape.attendees(content),
         "agenda": parts["agenda"],
         "notes": parts["notes"],
@@ -155,9 +156,12 @@ def write_meeting(entry_id: int, body: PageBody, response: Response, session: Se
         raise HTTPException(status_code=409, detail="This meeting changed somewhere else since you opened it.")
     parts = body.model_dump(include={"decisions", "actions"})
     parts["agenda"] = None if body.agenda is None else [point.point() for point in body.agenda]
+    for item in parts["actions"] or []:
+        if item["line"] is None:
+            item["text"] = shape.named_first(item["text"], shape.attendees(content))
     updated = meeting_page.write_page(content, notes=body.notes, **parts)
     if body.tidy:
-        updated = meeting_page.tidy(updated)
+        updated = shape.finish(meeting_page.tidy(updated), f"{meeting_people.now():%Y-%m-%d %H:%M}")
     if updated != content:
         routes_entries.update_entry(entry.id, EntryUpdate(content=updated, base_hash=body.base_hash), response, session, None)
     return _page_of(session, _meeting_entry(session, entry_id))

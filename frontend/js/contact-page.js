@@ -11,8 +11,8 @@
     address: { word: "Address", icon: "ph-map-pin", href: null },
     link: { word: "Link", icon: "ph-link", href: (raw) => (/^https?:\/\//i.test(raw) ? raw : `https://${raw}`) },
   };
-  const { on, el } = ContactLines;
-  const { shortDay, clock, moment, part, link } = ContactBrief;
+  const { on, el } = ContactPage.lines;
+  const { shortDay, clock, moment, part, link } = ContactPage.brief;
   const STORY_FIRST = 12;
   const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
@@ -266,7 +266,7 @@
 
   function contactStory(page) {
     const { coming, been, undated } = timeline(page);
-    const first = ContactBrief.first(page);
+    const first = ContactPage.brief.first(page);
     const nothing = el("p", "muted", `Nothing yet. Write what happened above, or type @${first} in a note.`);
     return [
       ...(coming.length ? [part("Coming up", some(coming))] : []),
@@ -280,7 +280,7 @@
   /** Add a note, write to them or call, and the page to read before you meet; `null` for a locked one. */
   function contactPageActs(page) {
     if (page.locked) return null;
-    const meet = smallButton("Before you meet", `What to know before you meet ${page.name}`, () => openBeforeYouMeet(page.id), !page.brief.next);
+    const meet = smallButton("Before you meet", `What to know before you meet ${page.name}`, () => ContactPage.brief.open(page.id), !page.brief.next);
     meet.id = "contact-before";
     const note = smallButton("ph:note Add a note", `Start a note that names ${page.name}`, () => {
       on.leave();
@@ -384,19 +384,19 @@
     const value = el(kind.href ? "a" : "span", "contact-detail-value", contactIcon(kind.icon), el("span", "", d.value, ...(d.label ? [" ", el("span", "muted", d.label)] : [])));
     if (kind.href) value.href = kind.href(d.value);
     if (d.kind === "link") Object.assign(value, { target: "_blank", rel: "noopener noreferrer" });
-    return ContactLines.line({ key: `details-${page.details.indexOf(d)}`, shown: value, name: kind.word.toLowerCase(), link: Boolean(kind.href), edit: () => ContactLines.editing(page, "details", d, kind.word) });
+    return ContactPage.lines.line({ key: `details-${page.details.indexOf(d)}`, shown: value, name: kind.word.toLowerCase(), link: Boolean(kind.href), edit: () => ContactPage.lines.editing(page, "details", d, kind.word) });
   }
 
   function fieldLine(page, f) {
     const next = nextBirthday(f);
     const shown = el("span", "", el("span", "muted contact-field-label", f.label), " ", f.value, ...(next ? [el("span", "muted contact-field-next", next)] : []));
-    return ContactLines.line({ key: `fields-${page.fields.indexOf(f)}`, shown, name: f.label || "this", edit: () => ContactLines.editing(page, "fields", f, f.label || "It") });
+    return ContactPage.lines.line({ key: `fields-${page.fields.indexOf(f)}`, shown, name: f.label || "this", edit: () => ContactPage.lines.editing(page, "fields", f, f.label || "It") });
   }
 
   function bornLine(page) {
     const next = nextBirthday({ label: "Birthday", value: page.birthday });
     const shown = el("span", "", contactIcon("ph-cake"), birthdays.words(page.birthday), ...(next ? [" ", el("span", "muted", next)] : []));
-    return ContactLines.line({ key: "birthday", shown, name: "birthday", edit: () => ContactLines.born(page) });
+    return ContactPage.lines.line({ key: "birthday", shown, name: "birthday", edit: () => ContactPage.lines.born(page) });
   }
 
   /** The side of the page: only what is known, and one button for what is not. */
@@ -415,15 +415,15 @@
     };
     const kinds = Object.entries(CONTACT_DETAIL_KINDS).map(([kind, { word, icon }]) => ({
       label: `ph:${icon.slice(3)} ${word}`,
-      run: () => here(word, ContactLines.adding(page, "details", { kind, label: "", value: "" }, word)),
+      run: () => here(word, ContactPage.lines.adding(page, "details", { kind, label: "", value: "" }, word)),
     }));
     const menu = kebabMenu([
       ...kinds,
-      !page.birthday && { label: "ph:cake Birthday", run: async () => (await lazyScript("/js/birthdays.js")) && here("Birthday", ContactLines.form({ ...ContactLines.born(page), cancel: () => place.replaceChildren() })) },
+      !page.birthday && { label: "ph:cake Birthday", run: async () => (await lazyScript("/js/birthdays.js")) && here("Birthday", ContactPage.lines.form({ ...ContactPage.lines.born(page), cancel: () => place.replaceChildren() })) },
       { label: "ph:at Another name", run: () => (names.classList.remove("hidden"), also.querySelector("form").show()) },
       { label: "ph:users Linked contact", run: () => (here("Linked contact", contactRelationAdd(page)), $("contact-relation-kind").focus()) },
-      !page.description && { label: "ph:text-align-left Who they are", run: () => here("Who they are", ContactLines.form({ ...ContactLines.about(page), cancel: () => place.replaceChildren() })) },
-      { label: "ph:plus Something else", run: () => here("Something else", ContactLines.adding(page, "fields", { label: "", value: "" }, "It")) },
+      !page.description && { label: "ph:text-align-left Who they are", run: () => here("Who they are", ContactPage.lines.form({ ...ContactPage.lines.about(page), cancel: () => place.replaceChildren() })) },
+      { label: "ph:plus Something else", run: () => here("Something else", ContactPage.lines.adding(page, "fields", { label: "", value: "" }, "It")) },
     ].filter(Boolean), "Add a detail");
     const add = menu.querySelector("button");
     add.classList.remove("icon-only", "kebab-opener");
@@ -444,7 +444,7 @@
   }
 
   /** Who they are, in their own line: pressed to change. */
-  const contactAbout = (page) => (page.description ? ContactLines.line({ key: "about", shown: page.description, name: "who they are", edit: () => ContactLines.about(page) }) : null);
+  const contactAbout = (page) => (page.description ? ContactPage.lines.line({ key: "about", shown: page.description, name: "who they are", edit: () => ContactPage.lines.about(page) }) : null);
 
   function contactPageBody(page) {
     if (page.locked) {
@@ -453,10 +453,10 @@
       }, false);
       return el("div", "contact-page-body", el("p", "muted inbox-empty", "A private contact. Unlock to read it."), unlock);
     }
-    const says = ContactBrief.says(page);
-    const top = el("div", "contact-page-top", ...(says ? [says] : []), contactPageActs(page), ...ContactBrief.owed(page));
+    const says = ContactPage.brief.says(page);
+    const top = el("div", "contact-page-top", ...(says ? [says] : []), contactPageActs(page), ...ContactPage.brief.owed(page));
     return el("div", "contact-page-body is-open", top, contactKnown(page), el("div", "contact-page-story", ...contactStory(page)));
   }
 
-  window.ContactPage = { on, CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactFacts, contactAbout, contactPageBody };
+  Object.assign(ContactPage, { on, CONTACT_DETAIL_KINDS, contactIcon, contactWhen, contactSection, contactNoteLink, contactFacts, contactAbout, contactPageBody });
 })();
