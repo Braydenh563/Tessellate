@@ -770,7 +770,7 @@ if not "!MM_NEED_PARTS!"=="0" (
     del /q "!MM_PIP_LOG!" >nul 2>nul
     if "!MM_LOADS!"=="0" (
       call :status !MM_STEP_DEPS! "Dependencies" "Could not install" "failed"
-      set "MM_FAIL_MSG=First-time setup needs an internet connection to install dependencies."
+      set "MM_FAIL_MSG=Some packages Tessellate needs are missing, and getting them needs an internet connection."
       set "MM_FAIL_FIX=Connect and run this again. start.bat --doctor shows what could not be reached."
       goto :fail
     ) else (

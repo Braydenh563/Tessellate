@@ -1284,7 +1284,7 @@ if [ $((MM_READY & 3)) -ne 0 ]; then
         mm_status "$MM_STEP_DEPS" "Dependencies" "Kept the existing install" "done"
       else
         mm_status "$MM_STEP_DEPS" "Dependencies" "Could not install" "failed"
-        mm_fail "First-time setup needs an internet connection to install dependencies." \
+        mm_fail "Some packages Tessellate needs are missing, and getting them needs an internet connection." \
                 "Connect and run this again. ./start.sh --doctor shows what could not be reached."
       fi
       break
