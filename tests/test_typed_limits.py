@@ -65,3 +65,14 @@ def test_the_page_is_told_the_limits(client):
         used |= set(re.findall(r"data-limit-(?:text|placeholder)=\"[^\"]*?\{([a-z_]+)\}", text))
     used |= {m for p in (ROOT / "frontend/js").glob("*.js") for m in re.findall(r"prefs\.limits\.([a-z_]+)", p.read_text(encoding="utf-8"))}
     assert used and used <= set(told), used - set(told)
+
+
+def test_the_bench_refusal_names_the_switch_the_page_has():
+    """Source text: the sentence points at a place in the markup (L-general-8605)."""
+    from pathlib import Path
+
+    from tessellate.api import routes_bench
+
+    page = (Path(__file__).resolve().parents[1] / "frontend" / "surfaces" / "settings.html").read_text(encoding="utf-8")
+    assert "Test my models" in routes_bench.OFF and "What it knows" not in routes_bench.OFF
+    assert "Test my models</h3>" in page and 'id="pref-model-bench"' in page

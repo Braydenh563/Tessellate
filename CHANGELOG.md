@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The local engine's download is chosen on its sheet (address and SHA-256), with no file to edit.
+- The model test's refusal names its own switch, Settings, Models, Test my models.
 - On a Mac, the keys that cannot be rebound now read ⌘, ⌥ and ⇧ in tooltips, menus, hints and help, not Ctrl.
 - Words: every limit, size and count a message or the Guide names (password length, upload and merge limits, download sizes, how long the network door waits, the question limit, thinking words) is read from where the app holds it, so it cannot go stale.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.

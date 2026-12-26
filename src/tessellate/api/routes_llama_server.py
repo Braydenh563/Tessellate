@@ -23,6 +23,16 @@ async def _run(call, *args):
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
+class Release(BaseModel):
+    url: str = Field(max_length=2000)
+    sha256: str = Field(max_length=80)
+
+
+@router.put("/release")
+async def release(body: Release) -> dict:
+    return await _run(llama_server.set_release, body.url, body.sha256)
+
+
 @router.get("")
 def status() -> dict:
     return llama_server.status()

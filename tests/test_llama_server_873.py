@@ -66,10 +66,25 @@ def _pin(url, blob, sha=None):
     path.write_text(json.dumps({"version": "b1", "assets": {platform_key(): entry}}), encoding="utf-8")
 
 
-def test_without_a_release_file_nothing_is_fetched_and_a_template_appears(served):
-    with pytest.raises(llama_server.EngineError, match="Fill in"):
+def test_without_a_release_nothing_is_fetched_and_no_file_is_left_to_edit(served):
+    with pytest.raises(llama_server.EngineError, match="address and SHA-256"):
         llama_server.download()
-    assert llama_server.manifest_path().exists() and llama_server.status()["pinned"] is False
+    assert not llama_server.manifest_path().exists() and llama_server.status()["pinned"] is False
+
+
+def test_a_release_named_on_the_sheet_downloads_without_a_size(ai_client, served):
+    blob, url, _ = served
+    sha = hashlib.sha256(blob).hexdigest()
+    named = ai_client.put("/models/llama-server/release", json={"url": url, "sha256": "sha256:" + sha.upper()})
+    assert named.status_code == 200 and named.json()["pinned"] and named.json()["sha256"] == sha
+    assert llama_server.download()["downloaded"]
+
+
+def test_a_release_that_is_not_safe_is_refused(ai_client, served):
+    for url, sha in (("http://example.com/x.zip", "0" * 64), ("https://example.com/x.zip", "abc")):
+        refused = ai_client.put("/models/llama-server/release", json={"url": url, "sha256": sha})
+        assert refused.status_code == 409
+    assert not llama_server.manifest_path().exists()
 
 
 def test_the_offline_lock_refuses_before_any_connection(served):
@@ -173,5 +188,5 @@ def test_the_routes_report_and_refuse_plainly(ai_client, served):
     status = ai_client.get("/models/llama-server").json()
     refused = ai_client.post("/models/llama-server/download")
     stopped = ai_client.post("/models/llama-server/stop").json()
-    assert status["downloaded"] is False and refused.status_code == 409 and "Fill in" in refused.json()["detail"]
+    assert status["downloaded"] is False and refused.status_code == 409 and "SHA-256" in refused.json()["detail"]
     assert stopped["running"] is False
