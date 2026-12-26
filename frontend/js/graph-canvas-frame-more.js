@@ -521,12 +521,15 @@
   //: check waits for the seating it reads (`gcSeatPending`); a hover, the keyboard, a drag, a layer and a pane seat in the frame.
   const GC_SEAT_SLICE_MS = 16;
   const GC_SEAT_SLICE_NODES = 1000;
+  //: A map's first seating measures every name cold (L-graph-6800: 250 notes at 4x CPU, 107 to 184 ms in the
+  //: first frame), so from this size it runs in slices too and the names arrive just after the dots.
+  const GC_SEAT_FIRST_NODES = 100;
 
   function gcSeatSlices(f) {
     const { s } = f;
     //: A name pointed at, or the keyboard's, is drawn in the frame that asks for it.
     if (f.over || s.size !== "full" || s.dragNode || s.paintMode || s.hoveredId != null || gcKeyboardId(s) != null) return false;
-    return gcTickSnaps(s) || s.nodes.length >= GC_SEAT_SLICE_NODES;
+    return gcTickSnaps(s) || s.nodes.length >= (s.seatKept ? GC_SEAT_SLICE_NODES : GC_SEAT_FIRST_NODES);
   }
 
   //: One step of a seating: the label boxes, then the dots and the line grid, then the placing,
