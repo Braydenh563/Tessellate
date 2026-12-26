@@ -5,11 +5,11 @@
    tests/test_palette_contrast_8501.py. */
 /* --- Fjord: Slate water and low cloud. --- */
 :root[data-palette="fjord"] {
-  --page: #e3e8ed;
+  --page: #c8dde9;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #f8fafb;
-  --inner: #eef2f5;
+  --inner: #e7f0f5;
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #f8fafb;
@@ -41,7 +41,7 @@
 }
 /* --- Moss: Lichen on a north wall. --- */
 :root[data-palette="moss"] {
-  --page: #e5e8dd;
+  --page: #e4e7cd;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #f9faf5;
@@ -77,7 +77,7 @@
 }
 /* --- Pine: Deep woods, one coral. --- */
 :root[data-palette="pine"] {
-  --page: #e2ebe5;
+  --page: #cfe3d2;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #f9fbf9;
@@ -113,11 +113,11 @@
 }
 /* --- Dusk: The blue hour and a rose. --- */
 :root[data-palette="dusk"] {
-  --page: #e3e5ef;
+  --page: #d2d8f8;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #fafafd;
-  --inner: #eeeff6;
+  --inner: #e9ecfb;
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #fafafd;
@@ -149,11 +149,11 @@
 }
 /* --- Cocoa: Warm brown, cool mint. --- */
 :root[data-palette="cocoa"] {
-  --page: #eae4df;
+  --page: #e1d7ca;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #fbf9f7;
-  --inner: #f2eeea;
+  --inner: #f0e9e2;
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #fbf9f7;
@@ -167,14 +167,14 @@
   --chip-bg: rgba(42, 34, 29, 0.055);
 }
 :root[data-palette="cocoa"][data-mode="dark"] {
-  --page: #1a1512;
+  --page: #201611;
   --blob-a: transparent;
   --blob-b: transparent;
-  --card: #251f1b;
-  --inner: #2d2622;
-  --input-bg: #1e1916;
+  --card: #2d201a;
+  --inner: #37281f;
+  --input-bg: #241914;
   --glass-border: var(--border);
-  --modal-bg: #28211d;
+  --modal-bg: #31231c;
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
   --ink: #efe9e4;
   --muted: #b7aba2;
@@ -256,11 +256,11 @@
 }
 /* --- Heather: Moor under a grey sky. --- */
 :root[data-palette="heather"] {
-  --page: #e6e2ea;
+  --page: #e5d5ed;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #f9f8fb;
-  --inner: #efecf3;
+  --inner: #f1e9f5;
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #f9f8fb;
@@ -292,7 +292,7 @@
 }
 /* --- Clay: Unglazed pot, deep glaze. --- */
 :root[data-palette="clay"] {
-  --page: #edd9d0;
+  --page: #f1d4ca;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #fbf4f1;
@@ -328,7 +328,7 @@
 }
 /* --- Newsprint: Black type, one red. --- */
 :root[data-palette="newsprint"] {
-  --page: #dddee0;
+  --page: #dcdddf;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #efeff0;
@@ -346,14 +346,14 @@
   --chip-bg: rgba(8, 8, 10, 0.055);
 }
 :root[data-palette="newsprint"][data-mode="dark"] {
-  --page: #1c1d1f;
+  --page: #1a1c1f;
   --blob-a: transparent;
   --blob-b: transparent;
-  --card: #252628;
-  --inner: #2e2f32;
-  --input-bg: #202123;
+  --card: #23262a;
+  --inner: #2c3034;
+  --input-bg: #1e2023;
   --glass-border: var(--border);
-  --modal-bg: #292a2d;
+  --modal-bg: #272a2f;
   --glass-shadow: 0 1px 2px rgba(0, 0, 0, calc(0.4 * var(--shadow-low) + 0.5 * var(--shadow-t)));
   --ink: #efeff0;
   --muted: #b0b2b6;
@@ -364,7 +364,7 @@
 }
 /* --- Seaglass: Tumbled glass and sea plum. --- */
 :root[data-palette="seaglass"] {
-  --page: #d8ede7;
+  --page: #cfefeb;
   --blob-a: transparent;
   --blob-b: transparent;
   --card: #f6fcfa;
@@ -400,11 +400,11 @@
 }
 /* --- Aurora: Frost by day, green sky by night. --- */
 :root[data-palette="aurora"] {
-  --page: #edf3f8;
+  --page: #e7fcf1;
   --blob-a: transparent;
   --blob-b: rgba(139, 108, 240, 0.12);
   --card: #fbfdff;
-  --inner: #f1f6fa;
+  --inner: #effcf5;
   --input-bg: #ffffff;
   --glass-border: var(--border);
   --modal-bg: #fbfdff;
@@ -436,7 +436,7 @@
 }
 :root[data-palette="fjord"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #f8fafb calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #eef2f5 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e7f0f5 calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="fjord"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
@@ -466,7 +466,7 @@
 }
 :root[data-palette="dusk"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #fafafd calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #eeeff6 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #e9ecfb calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="dusk"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
@@ -476,13 +476,13 @@
 }
 :root[data-palette="cocoa"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #fbf9f7 calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #f2eeea calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f0e9e2 calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="cocoa"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --card: color-mix(in srgb, #251f1b calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #2d2622 calc(var(--glass-opacity) * 100%), transparent);
-  --input-bg: color-mix(in srgb, #1e1916 calc(var(--glass-opacity) * 100%), transparent);
+  --card: color-mix(in srgb, #2d201a calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #37281f calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #241914 calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="onyx"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
@@ -506,7 +506,7 @@
 }
 :root[data-palette="heather"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #f9f8fb calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #efecf3 calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #f1e9f5 calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="heather"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
@@ -530,9 +530,9 @@
   --input-bg: color-mix(in srgb, #f9f9f9 calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="newsprint"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
-  --card: color-mix(in srgb, #252628 calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #2e2f32 calc(var(--glass-opacity) * 100%), transparent);
-  --input-bg: color-mix(in srgb, #202123 calc(var(--glass-opacity) * 100%), transparent);
+  --card: color-mix(in srgb, #23262a calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #2c3034 calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, #1e2023 calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="seaglass"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #f6fcfa calc(var(--glass-opacity) * 100%), transparent);
@@ -546,7 +546,7 @@
 }
 :root[data-palette="aurora"]:not([data-glass="off"]):not([data-contrast="on"]) {
   --card: color-mix(in srgb, #fbfdff calc(var(--glass-opacity) * 100%), transparent);
-  --inner: color-mix(in srgb, #f1f6fa calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, #effcf5 calc(var(--glass-opacity) * 100%), transparent);
   --input-bg: color-mix(in srgb, #ffffff calc(var(--glass-opacity) * 100%), transparent);
 }
 :root[data-palette="aurora"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {

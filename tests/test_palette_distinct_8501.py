@@ -39,3 +39,13 @@ def test_every_new_palette_differs_from_every_other(mode):
         if (a in NEW or b in NEW) and _apart(a, b, mode) < max(floor, 0.04)
     )
     assert not close, f"{mode}, floor {floor:.3f}: {close}"
+
+
+#: By day the grounds tell them apart on their own, with no help from the accent (they were 0.009 apart).
+PAGE_FLOOR = 0.022
+
+
+def test_the_new_light_grounds_differ_without_their_accents():
+    pages = {p: _look(p, "light")[0] for p in NEW}
+    close = sorted((round(math.dist(pages[a], pages[b]), 3), a, b) for a, b in itertools.combinations(NEW, 2) if math.dist(pages[a], pages[b]) < PAGE_FLOOR)
+    assert not close, close
