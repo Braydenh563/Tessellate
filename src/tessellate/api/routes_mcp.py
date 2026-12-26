@@ -48,7 +48,7 @@ PARSE_ERROR = -32700
 #: that needs more sends more requests, each counted on its token.
 BATCH_LIMIT = 20
 TOO_MANY = f"A batch holds at most {BATCH_LIMIT} messages; send the rest in another request."
-NOT_HERE = "The tool server answers only on this computer. Turn on LAN mode in Settings to use it from another device."
+NOT_HERE = "The tool server answers only on this computer. To use it from another device, turn on Other devices in Settings, Account & security."
 NO_TOKEN = "This needs a tool server token from Settings, Tools it can use, sent as Authorization: Bearer, or an OAuth sign-in approved there."
 
 

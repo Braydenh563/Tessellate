@@ -404,4 +404,4 @@ def with_model(ask: str, model: dict, model_name: str, provider) -> dict:  # noq
     if kept:
         return {"ops": kept, "said": "", "by": "model", "dropped": dropped}
     ruled = by_rule(ask, model)
-    return {**ruled, "said": ("The model's answer could not be used, so this is by rule. " + ruled["said"]).strip()}
+    return {**ruled, "said": ("The model's answer could not be used, so this was done without it. " + ruled["said"]).strip()}

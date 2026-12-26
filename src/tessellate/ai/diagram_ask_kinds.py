@@ -427,4 +427,4 @@ def with_model(kind: str, ask: str, model: dict, model_name: str, provider) -> d
         said = f"{dropped} of the model's {len(wrote)} changes could not be applied and were left out." if dropped else ""
         return {"ops": kept, "said": said, "by": "model", "dropped": dropped}
     ruled = by_rule(kind, ask, model)
-    return {**ruled, "said": ("The model's answer could not be used, so this is by rule. " + ruled["said"]).strip()}
+    return {**ruled, "said": ("The model's answer could not be used, so this was done without it. " + ruled["said"]).strip()}

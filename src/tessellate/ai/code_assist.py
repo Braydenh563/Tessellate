@@ -61,7 +61,7 @@ TOOLS = [
         "name": "format_code", "description": "Format the file or the selected lines.",
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
-        "name": "quick_fix", "description": "Apply the quick fix for the problem at the caret.",
+        "name": "quick_fix", "description": "Apply the quick fix for the problem at the cursor.",
         "parameters": {"type": "object", "properties": {}}}},
     {"type": "function", "function": {
         "name": "run_tests", "description": "Run the tests in this file.",
