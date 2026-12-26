@@ -173,7 +173,8 @@ clockOptions.choice = () => {
 //: "Sun, Dec 1"); `tests/test_day_words.py` fails on a day written any other way.
 clockOptions.day = (when, options) => {
   if (!when) return "";
-  const far = when.getFullYear() !== new Date().getFullYear();
+  //: Only beside a date: a weekday alone read "2026 Wednesday" in early January.
+  const far = (options.day || options.month) && when.getFullYear() !== new Date().getFullYear();
   return when.toLocaleString(undefined, { ...options, ...(far ? { year: "numeric" } : {}), ...(options.hour ? clockOptions() : {}) });
 };
 
@@ -181,7 +182,7 @@ clockOptions.day = (when, options) => {
 //: formatters are built once.
 clockOptions.days = (options) => {
   const here = new Intl.DateTimeFormat(undefined, options);
-  const far = new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" });
+  const far = options.day || options.month ? new Intl.DateTimeFormat(undefined, { ...options, year: "numeric" }) : here;
   return { format: (date) => (new Date(date).getFullYear() === new Date().getFullYear() ? here : far).format(date) };
 };
 

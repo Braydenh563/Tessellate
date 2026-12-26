@@ -132,3 +132,20 @@ def test_the_import_says_what_happened_in_sentences_and_never_a_zero():
         '1 reminder was brought up to date. "Dentist" was left out: already past. 1 more was left out.',
         "That file has no reminders in it.",
     ]
+
+
+@needs_node
+def test_a_weekday_alone_never_gains_a_year():
+    """Early January's chat headings read "2026 Wednesday": the year goes only beside a date."""
+    day = _cut("prefs.js", "clockOptions.day = ", "\n};")
+    days = _cut("prefs.js", "clockOptions.days = ", "\n};")
+    got = _run(f"""
+        const clockOptions = () => ({{}});
+        {day}
+        {days}
+        const last = new Date(new Date().getFullYear() - 1, 11, 31);
+        console.log(JSON.stringify([clockOptions.day(last, {{ weekday: "long" }}), clockOptions.days({{ weekday: "short" }}).format(last),
+          clockOptions.day(last, {{ dateStyle: "medium" }}), clockOptions.day(last, {{ month: "short" }})]));
+    """)
+    year = str(__import__("datetime").date.today().year - 1)
+    assert year not in got[0] + got[1] and year in got[2] and year in got[3], got
