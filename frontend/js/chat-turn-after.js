@@ -501,7 +501,6 @@
           .catch(() => {});
       try {
         const payload = Kit.chatTurnPayload(t, turnRecord);
-        //: A private chat is never stored: what Copy and Save need stays on the turn (chat-copy.js).
         if (convRef.private) {
           Kit.chatSendTurn.stage.keepInMemory(t, turnRecord, payload);
         } else if (convRef.id === null) {

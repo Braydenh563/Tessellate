@@ -143,8 +143,15 @@
     tick("Plain text instead of Markdown", chosen.format === "text", (on) => (chosen.format = on ? "text" : "md"));
 
     const { close, open } = dialogLife(overlay);
+    //: Read as the dialog opens: Safari refuses a clipboard write that a fetch holds back from its press.
+    let reading = null;
+    const read = () => (reading ||= messagesNow().catch((error) => {
+      reading = null;
+      throw error;
+    }));
+    read().catch(() => {}); // a press reads again and says what went wrong
     const build = async () => {
-      const messages = await messagesNow();
+      const messages = await read();
       const title = ($("chat-title")?.textContent || "Chat").trim();
       const isPrivate = Boolean(chatConv.private);
       const text = chatCopyText(messages, { ...chosen, title, isPrivate, assistant: aiNameNow(), sourcesOf });
