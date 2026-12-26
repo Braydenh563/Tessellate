@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import pytest
 
+from tessellate.ai import stats_ask
 from tests import _composer_book as nb
 from tests._clock import pin_clock
 from tests.test_composer_route_688 import _ask
@@ -48,3 +49,12 @@ def test_a_topic_read_whole_holds_no_archived_note(session, book):
 
     held = [e.content for e in chat_pool._filed_under(session, ["work"])] + [e.content for e in chat_pool._widened(session, "summarise what I know about work", [])]  # noqa: SLF001
     assert held and not any(c.startswith("# Old roof quote") for c in held)
+
+
+@pytest.mark.parametrize("question,notes,named", [(q, n, name) for q, n, name in ASKED if q.startswith("overview")] + [
+    ("what is in the running tag", RUNNING, "tagged running"), ("what's in my health category?", HEALTH, "in Health"), ("summary of the running tag", RUNNING, "tagged running"),
+])
+def test_statistics_lists_the_set_by_its_name(session, book, question, notes, named):
+    got = stats_ask.ask(question, session, nb.NOW, {}, nb.NOW.date(), "")
+    assert f" {len(notes)} " in got.text and named in got.text, got.text
+    assert {n.name for n in notes} <= {t["title"] for t in got.things}, got.things

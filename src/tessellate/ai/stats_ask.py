@@ -15,7 +15,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_ask, composer_smalltalk, note_order, query_answer, query_say, question_noise, stats_group, stats_say
+from tessellate.ai import activity_ask, composer_smalltalk, note_order, query_answer, query_say, question_noise, stats_group, stats_say, set_summary
 from tessellate.ai.stats_book import Narrow
 from tessellate.ai.stats_phrase import opens
 from tessellate.ai.stats_read import Ask, Miss
@@ -85,7 +85,7 @@ def _the_one(said: query_say.Said) -> dict | None:
 
 def _tabled(asked: str, session: Session, now: datetime, before: str, by_day: bool) -> tuple[Counted | None, Counted | None]:
     """(the answer from the notebook's own tables, what stopped it): the reader Chat asks too (`query_answer`)."""
-    said, book = query_answer.answer(asked, session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
+    said, book = query_answer.answer(set_summary.listing(asked, session, now), session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
     #: "When did I write the compost ratio note" names one note: no share of anything, whatever its title says.
     if by_day and not (isinstance(said, query_say.Said) and said.plan.agg == "tell"):
         return None, None

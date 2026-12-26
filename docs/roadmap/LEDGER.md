@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 2 | 0 | 0 | 7 | 2 |
-| chat | 0 | 20 | 5 | 1 | 21 | 25 |
+| chat | 0 | 20 | 4 | 1 | 21 | 24 |
 | whiteboard | 0 | 2 | 0 | 0 | 3 | 2 |
 | documents | 0 | 3 | 0 | 0 | 2 | 3 |
 | mindmap | 0 | 12 | 2 | 0 | 7 | 14 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 4 | 0 | 19 | 11 |
 | general | 0 | 56 | 6 | 0 | 21 | 62 |
-| all | 0 | 129 | 17 | 1 | 107 | 146 |
+| all | 0 | 129 | 16 | 1 | 107 | 145 |
 
 ## Dispatch
 
@@ -79,7 +79,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7400** `chat` open, L: Retire the older records readers behind the table reader. From composer worker, 2026-12-26. Evidence: query_* answers first in Chat, Ask and Statistics; composer_records, composer_query, composer_sources and stats_read, stats_say, stats_book still run behind it for the shapes it gives way on and for charts. Move those shapes over, then delete them Not started 2026-12-26.
 - [ ] **L-chat-7401** `chat` open, M: Read acts over a filtered set. From composer worker, 2026-12-26. Evidence: 'tag my notes from last week as recent' and 'move all notes with no category to Home' are refused; query_read already gives the set, the act has to take it with one confirmation Already read: tag, file, mark, remove, rename and move acts on a named set. Still refused: "tag my notes from last week as recent", "move all notes with no category to Home", "archive notes from January", "delete all empty notes", "put the notes with no words in the bin", "set all reminders due this week to high priority".
 - [ ] **L-chat-7402** `chat` open, M: Answer trends and vague gaps over the tables. From composer worker, 2026-12-26. Evidence: 'are my notes getting longer', 'how do my goals compare', 'what are my notes missing', 'who do i have more details for', 'longest title' are not read; '3 random notes' gives one Also unread 2026-12-26: writing more or less each month, which goal is furthest along, what is incomplete; "longest title" is answered by words.
-- [ ] **L-chat-7404** `chat` partly, S: Summary of a tag or category says all of it, by its name. From composer worker, 2026-12-26. Evidence: 'summarize everything tagged running' uses 3 of 5 notes; 'quick summary of my health notes' says 'about running' Done (e8f88f96..be255d24, tests/test_summary_of_a_named_set_7404.py): both askings in Chat and Ask. Left: Statistics reads "overview of notes tagged running" as a search for the word "overview"; "what is in the running tag" there gives tag counts.
 - [ ] **L-chat-7405** `chat` open, S: Flashcards, entities, note groups and revisions as kinds the table reader knows. From composer worker, 2026-12-26. Evidence: query_kinds LEFT_OUT names them; they are not counted or listed Seen 2026-12-26, no model: "list my flashcards", "flashcards due today", "list the entities" and revision askings find nothing; "how many people are in my notes" and "how many note groups" answer with the note count (wrong); "how many times has Marathon plan been edited" answers "has no changed.".
 
 ## whiteboard
