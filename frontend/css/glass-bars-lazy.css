@@ -66,11 +66,15 @@
   }
 
   /* **A bar keeps its look as the page scrolls** (the owner, 2026-12-25: "they lose the rounded edges and change in
-     background"). The Library's strip stands above the box that scrolls, so nothing passes behind it: it stays bare. The
-     Notes strip has the list go under it, so it is the rounded top of the one pane it makes with the dock. */
+     background"), and the Library's strip is glass like the rest (2026-12-26). It stands above the box that scrolls, so it
+     is a pane of the card's own glass, the same at rest and scrolled. The Notes strip has the list go under it, so it is
+     the rounded top of the one pane it makes with the dock. */
+  #tab-library .library-subtabs,
   #tab-library .library-subtabs[data-scrolled="1"] {
-    background: transparent;
+    background: var(--card);
+    border-radius: var(--radius-strip);
     box-shadow: none;
+    backdrop-filter: var(--glass-filter);
   }
   #tab-notes .notes-subtabs[data-scrolled="1"] {
     border-bottom-left-radius: 0;
@@ -144,17 +148,15 @@
     border-radius: var(--radius-lg);
     background: none;
   }
-  /* In the Library the pane is the card's own head: its four corners and its hairline, from the edge the rows go by. */
+  /* In the Library the pane is the card's own head: its four corners and its hairline, from the scroller's own top edge,
+     so the room kept for a focus ring shows no sliver of the rows. Never a `clip-path` on the section for that: it makes
+     the section a backdrop root, and the pane's blur then drew nothing (the titles under it stayed sharp at 18px). */
   #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
-    inset-block-start: calc(var(--ring-room) - var(--selectbar-top) - 1px);
+    inset-block-start: calc(-1 * var(--ring-room));
     box-sizing: border-box;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: none;
-  }
-  /* The room kept there for a focus ring showed a sliver of the rows above the pane. */
-  #tab-library .library-view-section:has(> .card > .dock[data-scrolled="1"]) {
-    clip-path: inset(var(--ring-room) 0 0);
   }
 }
 
