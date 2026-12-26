@@ -26,6 +26,7 @@ from pathlib import Path
 import pytest
 from tests._app_js import app_js_text, with_pieces
 from tests._app_js import frontend_text
+from tests._js_run import function, run
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = frontend_text("avatars.js")  # with its pieces: nameMood moved to avatars-mood.js (L-world-class-1029)
@@ -467,17 +468,36 @@ def test_atlas_style_is_a_choice_that_every_atlas_follows() -> None:
     # the character (default) or the classic globe; the draw path, the
     # companion's figure and a mood change all branch on it, and a change of
     # style redraws what is on the page.
-    atlas = with_pieces("atlas.js")
-    settings = with_pieces("settings.js")  # the body listeners are in settings-controls.js since INBOX 1501
-    index = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert '"atlas-style": "character"' in settings
-    #: One section of Reset's own since 2026-12-24 (each can be left alone), over two lines.
-    kept = " ".join(settings.split())
-    assert '"avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark"' in kept, "Reset forgets the choice"
-    assert 'id="atlas-style"' in index and '<option value="classic">Classic globe</option>' in index
-    assert 'atlasStyle() === "classic") return atlasClassicMark(size, mood);' in atlas
-    assert 'if (atlasStyle() === "classic") return atlasClassicFigure();' in atlas
-    assert "function atlasRepaint()" in atlas and "atlasRepaint()" in settings
+    draws = "\n".join([function("atlas-classic.js", "atlasStyle"), function("atlas.js", "atlasDraw"), function("atlas.js", "atlasFigure")])
+    stands = """
+    let chosen = null; const appearancePref = (key, fallback) => chosen ?? fallback;
+    const atlasSheet = () => {}, atlasMoodNow = "calm", atlasLevelFor = () => "head";
+    const atlasClassicMark = () => "globe", atlasClassicFigure = () => "globe figure";
+    const ATLAS_LEVELS = new Proxy({}, { get() { throw new Error("character"); } });
+    const document = { createElement() { throw new Error("character"); } };
+    const tried = (draw) => { try { return draw(); } catch (e) { return e.message; } };
+    """
+    seen = run(draws, stands, """
+    const look = () => [atlasStyle(), tried(() => atlasDraw(20)), tried(() => atlasFigure())];
+    const byDefault = look(); chosen = "classic"; return [byDefault, look()];
+    """)
+    assert seen == [["character", "character", "character"], ["classic", "globe", "globe figure"]]
+
+    #: A change of the select keeps the choice and redraws; Reset's faces section forgets it.
+    wiring = (ROOT / "frontend" / "js" / "settings-controls-appearance.js").read_text(encoding="utf-8")
+    start = wiring.index('wire("atlas-style").addEventListener')
+    stands = """
+    const did = []; let listener;
+    const wire = () => ({ addEventListener: (name, fn) => { listener = fn; } });
+    const prefs = { set: (k, v) => did.push([k, v]) }, atlasRepaint = () => did.push("repaint"), BG_KEYS = [];
+    """
+    did, forgotten = run(wiring[start : wiring.index("});", start) + 3] + "\n" + function("settings-appearance.js", "RESET_KEYS"), stands,
+                         'listener({ target: { value: "classic" } }); return [did, RESET_KEYS.faces()];')
+    assert did == [["atlas-style", "classic"], "repaint"]
+    assert {"avatar-buddy", "avatar-buddy-size", "avatar-buddy-actions", "atlas-style", "assistant-avatar", "atlas-look", "face-look", "dash-mark"} <= set(forgotten)
+
+    select = re.search(r'<select id="atlas-style".*?</select>', (ROOT / "frontend" / "index.html").read_text(encoding="utf-8"), re.S)
+    assert select and re.findall(r'<option value="(\w+)"', select[0]) == ["character", "classic"]
 
 
 def test_atlas_look_says_when_it_follows_face_looks() -> None:
