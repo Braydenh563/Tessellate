@@ -15,9 +15,9 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | mindmap | 0 | 4 | 0 | 0 | 4 | 4 |
 | ui-modernisation | 0 | 21 | 0 | 0 | 10 | 21 |
 | timeline | 0 | 3 | 0 | 1 | 1 | 3 |
-| world-class | 0 | 39 | 0 | 0 | 9 | 39 |
+| world-class | 0 | 38 | 0 | 0 | 9 | 38 |
 | general | 0 | 79 | 1 | 5 | 17 | 80 |
-| all | 0 | 183 | 4 | 8 | 66 | 187 |
+| all | 0 | 182 | 4 | 8 | 66 | 186 |
 
 ## Dispatch
 
@@ -199,7 +199,6 @@ Rows that cannot close on this machine's fake transport or headless Chromium.
 - [ ] **L-world-class-972** `world-class` open, M: World-class row 14: needs a real model. From BACKLOG audit 2026-12-19, BL-world-class-plan-14, area tests-ci, impact 2. Evidence: row text names a real model; L-id not in LEDGER Can be done on GitHub runner (apple simulator): Name-field zoom on iOS; printed PDF and model answers run here.
 - [ ] **L-world-class-975** `world-class` open, M: World-class row 17: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-17, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on GitHub runner (apple simulator): Profile install, network category, macOS readers, export and import dialog (trial for dialogs).
 - [ ] **L-world-class-977** `world-class` open, M: World-class row 19: needs a real model. From BACKLOG audit 2026-12-19, BL-world-class-plan-19, area tests-ci, impact 2. Evidence: row text names a real model; L-id not in LEDGER Can be done on GitHub runner (linux-extras): Model load and dark rows run here; Ollama pulls need the runner.
-- [ ] **L-world-class-978** `world-class` open, M: World-class row 20: needs Ollama. From BACKLOG audit 2026-12-19, BL-world-class-plan-20, area tests-ci, impact 2. Evidence: row text names Ollama; L-id not in LEDGER 2026-12-21 worker w-model: not run; keep_alive is an Ollama setting and this session has llama-server only. Left: the Ollama check. Can be done on GitHub runner (linux-extras): keep_alive 0 and /api/ps on a runner.
 - [ ] **L-world-class-979** `world-class` blocked-hardware, M: World-class row 21: needs the owner Windows machine. From BACKLOG audit 2026-12-19, BL-world-class-plan-21, area tests-ci, impact 2. Evidence: row text names the owner Windows machine; L-id not in LEDGER
 - [ ] **L-world-class-980** `world-class` open, M: World-class row 22: needs a real database. From BACKLOG audit 2026-12-19, BL-world-class-plan-22, area tests-ci, impact 2. Evidence: row text names a real database; L-id not in LEDGER Can be done on this machine: Create a database with a pre-Brief-7 commit and upgrade it; your own file is only a last check.
 - [ ] **L-world-class-981** `world-class` open, M: World-class row 23: needs a real device or model. From BACKLOG audit 2026-12-19, BL-world-class-plan-23, area tests-ci, impact 2. Evidence: row text names a real device or model; L-id not in LEDGER Can be done on this machine: Point the receipt at a second server and check status ring motion.
