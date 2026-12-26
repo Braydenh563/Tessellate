@@ -275,6 +275,13 @@ def _days_said(phrase: str, first: date, today: date) -> str:
 _A_FEW = 5
 
 
+def _times_bound(found: re.Match[str]) -> str:
+    """ "more than 10 times", "5 times or fewer": the bound on a number of times, "" for exactly it."""
+    if found["or"]:
+        return "least" if found["or"].endswith("more") else "most"
+    return next((op for op in _BOUND_SAID if found[op]), "")
+
+
 class _Reading:
     """One question read as being about one kind."""
 
@@ -377,11 +384,9 @@ class _Reading:
         found = self.words.take(rf"(?:(?:that |which )?(?:i |have |has |been |are |is )*(?:used|opened|on|appear(?:s|ing)?|seen|read|viewed))? ?(?:exactly |only |just |{_TIMES_BOUND} )?{_TIMES}(?P<or> or (?:more|less|fewer))?(?: only)?")
         if not found:
             return
-        key = "notes" if "notes" in self.fields else "access_count" if "access_count" in self.fields else ""
-        said, bound = found["n"], next((op for op in _BOUND_SAID if found[op]), "")
+        key = next((k for k in ("notes", "access_count") if k in self.fields), "")
+        said, bound = found["n"], _times_bound(found)
         n = _ONCE.get(said) or _amount(said.split()[0])
-        if found["or"]:
-            bound = "least" if found["or"].endswith("more") else "most"
         if key and n is not None and (n or bound):
             times = "once" if n == 1 else "twice" if n == 2 else f"{n:.0f} times"
             how = f"{_BOUND_SAID[bound]} {times}" if bound else times if key == "notes" else said

@@ -25,6 +25,7 @@ from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.core import clock, first_line, request_words
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTH_ALT
 from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
@@ -435,15 +436,21 @@ def _follow_ordinal(text: str, previous: str, last: dict, turns: list[dict]) -> 
     return None if composer_carry.nth_asked(text) is not None and _frame_of(last).get("note_ids") else _NOT_THIS
 
 
+def _shown_lately(turns: list[dict], name: re.Pattern[str], mark: str = "") -> re.Match[str] | None:
+    """The newest answer of the last four turns that names a list with `name`: it may be a turn or two back
+    ("the second one", then "how many are left")."""
+    said = (str(t.get("answer") or "") for t in reversed(turns[-4:]))
+    return next((m for text in said if mark in text and (m := name.search(text))), None)
+
+
 def _follow_item(text: str, previous: str, last: dict, turns: list[dict]) -> Any:
     nth, left, which = _ITEM_NTH.match(text), _ITEMS_LEFT.match(text), _ITEMS_WHICH.match(text)
-    part = next((m for t in reversed(turns[-4:]) if (m := SHOWN_PART_NAME.search(str(t.get("answer") or "")))), None)
+    part = _shown_lately(turns, SHOWN_PART_NAME)
     if part and SHOWN_PART_NAME.search(str(last.get("answer") or "")) and HOW_MANY_THAT.match(text):
         return FollowOn(f"how many items are {'done' if part['state'].lower() == 'done' else 'open'} on the {part['name']}", previous, "", "ordinal")
     if not (nth or left or which):
         return _NOT_THIS
-    #: The list may be a turn or two back ("the second one", then "how many are left").
-    named = next((m for t in reversed(turns[-4:]) if "- [" in str(t.get("answer") or "") and (m := SHOWN_LIST_NAME.search(str(t.get("answer"))))), None)
+    named = _shown_lately(turns, SHOWN_LIST_NAME, "- [")
     listed = named.group(1) if named else part["name"] if part else ""
     if not listed:
         return _NOT_THIS
@@ -780,7 +787,7 @@ _ASKED_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when(?:'s| is| a
 _ASKED_WHEN_DOES = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*when (?:does|do) (?P<what>.+? [a-z]+?)(?P<up> (?:out|back|up|over))?\W*$", re.I)
 
 
-_MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+_MONTH = rf"(?:{MONTH_ALT})"
 #: Either order: the page writes a day the way its reader does, and sends the answer back so.
 _A_DAY_SAID = lazy_compile(rf"\b(?:(?P<d>\d{{1,2}}) (?P<m>{_MONTH})(?:,? (?P<y>\d{{4}}))?|(?P<m2>{_MONTH}) (?P<d2>\d{{1,2}})(?:,? (?P<y2>\d{{4}}))?)\b")
 _ASKS_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when|what (?:day|date))\b(?! (?:did|was|were|have|has)\b)", re.I)

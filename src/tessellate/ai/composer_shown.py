@@ -16,8 +16,6 @@ SHOWN_LIST_NAME = lazy_compile(r"\bYour (?:note )?\**([^*\n]+?)\**(?: note)? has
 SHOWN_PART_NAME = lazy_compile(r"^\d+ (?P<state>still to do|done) on \**(?P<name>[^*\n]+?)\**:\s*$", re.I | re.M)
 #: "How many is that" under such a list.
 HOW_MANY_THAT = lazy_compile(r"^\s*(?:and |so |ok )*how many (?:is|are|was|were) (?:that|those|these|there|they|it)(?: (?:in all|in total|altogether|then))?[\s?.]*$", re.I)
-#: "What's in my paint costs note": the note shown, not a price in it nor the note a reminder of that name is on.
-ASKS_WHAT_IS_IN = lazy_compile(r"^\s*(?:(?:and|so|ok|okay) )*what(?:'s|\u2019s|s| is| does it say) (?:in|on|inside) (?:my|the|our|that) (?:[\w'&-]+ ){1,6}note[\s?.]*$", re.I)
 #: "which one is done", "which are left" after a checklist: its items in that state.
 _ITEMS_WHICH = lazy_compile(r"^\s*(?:and |so )?which (?:ones?|items?|things?)? ?(?:is|are|have i|did i)? ?(?:still )?(left|open|done|remaining|ticked|unticked|finished|to do|not done)(?: yet)?[\s?.]*$", re.I)
 

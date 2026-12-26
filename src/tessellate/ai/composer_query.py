@@ -438,9 +438,6 @@ def answer(question: str, today: date, sources: list[Source], fetch: Fetch, *, a
     return res if res.text else None  # a kind's own reader may decline a plain question it cannot settle
 
 
-#: Words that may stand before a source's noun and are the query's own ("my 2 latest notes", "every note").
-_BEFORE_NOUN = frozenset("""my the all every each your any which what how many latest newest oldest earliest first last recent most
-least few some these those of 's""".split()) | frozenset(composer_records._NUMBER_WORDS)
 #: "which notes have a table": the kind of note, not the answer's shape.
 _KIND_TABLE = re.compile(r"\b(?:have|has|with|contains?|containing)\s+(?:a\s+)?(?:table|spreadsheet|grid|checklist|check list)s?\b", re.I)
 
@@ -458,6 +455,13 @@ _CHARTED = re.compile(r"\b(?:chart|graph|plot|visuali[sz]e)\b", re.I)
 _ON_ONE = re.compile(r"\bwhat(?:'s|’s|s| is)? (?:on|in) (?:my|the|this) .*\b(?:board|map)\W*$", re.I)
 
 
+def _another_shape(question: str, q: Query) -> bool:
+    """What notes say, a kind of note, a count in each group, a value or a chart after a group, a bare table."""
+    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+        return True
+    return bool(q.group and (_VALUED_GROUP.search(question) or _CHARTED.search(question))) or _bare_table(q)
+
+
 def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up: bool = False) -> bool:
     """A notes ask the reader would answer short of what it says, left to the composer's own readers. On either
     surface: what notes say, a count in each category or tag, a grouping with a value after it, and a chart. On Ask, whose composer readers answer a
@@ -470,26 +474,11 @@ def _left_to_others(question: str, q: Query, src: Source, *, ask: bool, model_up
         return bool(_SAYS.search(question) or _ON_ONE.search(question))
     if src.name != "notes":
         return False
-    if _SAYS.search(question) or _KIND_TABLE.search(question) or (_counted_by_group(q) and _EACH.search(question)):
+    if _another_shape(question, q):
         return True
-    if (q.group and _VALUED_GROUP.search(question)) or (q.group and _CHARTED.search(question)) or _bare_table(q):
-        return True
-    if names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
+    if note_recency.names_one_note(question, q.agg == "sum" or re.search(r"\btotal\b", question, re.I) is not None):
         return True
     return ask and _left_on_ask(question, q, src, model_up=model_up)
-
-
-#: "From my shop prices note, what do the bicycle and the helmet cost": one note, named by what it is called, which is searched for;
-#: a money note elsewhere is not the answer (L-chat-1540). One singular "note" after the words a reader places does not count.
-_NAMED_NOTE = re.compile(r"\b(?:from|in|per|using|according to|check|read|see)\s+(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})notes?\b", re.I)
-
-#: "The total of my paint costs note" is that note's figures added, never the notes of the notebook counted.
-_SUMMED_NOTE = re.compile(r"\b(?:my|the|this|that)\s+((?:[\w'&-]+\s+){1,4})note\b", re.I)
-
-
-def names_one_note(question: str, summed: bool = False) -> bool:
-    named = [*_NAMED_NOTE.finditer(question), *(_SUMMED_NOTE.finditer(question) if summed else ())]
-    return any(not (w.isdigit() or w.lower() in _BEFORE_NOUN) for found in named for w in found.group(1).split())
 
 
 def _left_on_ask(question: str, q: Query, src: Source, *, model_up: bool = False) -> bool:
@@ -530,4 +519,4 @@ def _nothing_added(q: Query) -> bool:
 def _unplaced(question: str, src: Source) -> bool:
     """A word before the source's noun the reader cannot place: "baking" in "my 2 latest baking notes"."""
     words = re.findall(r"[a-z0-9']+", question.lower())
-    return any(not (words[i - 1].isdigit() or words[i - 1] in _BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)
+    return any(not (words[i - 1].isdigit() or words[i - 1] in note_recency.BEFORE_NOUN) for i, w in enumerate(words) if i and w in src.noun)

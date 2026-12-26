@@ -36,7 +36,7 @@ from datetime import date, datetime, timedelta
 
 from tessellate.ai.composer_small import MY_LIST, list_title
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_shown, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
+from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise, toolwords
 from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
 from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
 from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
@@ -1008,7 +1008,7 @@ def _looked_up(out: _Out, asked: str, question: str, views: list, today: date) -
     abbr = glossary.asked(question)
     if abbr and _stands_for(out, abbr, views, today):
         return True
-    if composer_shown.ASKS_WHAT_IS_IN.match(question):
+    if toolwords.ASKS_WHAT_IS_IN.match(question):
         return composer_slots.answer(out, asked, views, today)  # its ticks, and never one price of several
     return composer_money_kind.answer(out, question, views, today) or _exact_lookup(out, asked, question, views, today)
 
@@ -1019,6 +1019,11 @@ def _exact_lookup(out: _Out, asked: str, question: str, views: list, today: date
     #: A superlative over a table, a count of a list, a distance on a day (R9-10).
     if composer_tally.answer(out, asked, views) or composer_credit.answer(out, asked, views) or composer_label.answer(out, asked, views) or composer_each.answer(out, asked, views):
         return True
+    return _amount_or_day(out, asked, question, views, today)
+
+
+def _amount_or_day(out: _Out, asked: str, question: str, views: list, today: date) -> bool:
+    """The rest of `_exact_lookup`: a sum asked for as one, then the slot, then a day or a count."""
     #: The question's slot (a tick, an open task, a dated line) is what answers it, or the answer says no note holds it (audit 1029 rank 19).
     if composer_money.sums_a_measure(question) and composer_money.answer(out, question, views, today):
         return True

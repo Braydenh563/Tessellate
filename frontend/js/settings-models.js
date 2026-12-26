@@ -353,8 +353,10 @@
   const modelActs = new WeakMap(); // button -> (button) => void
   const modelMenus = new WeakMap(); // stub wrap -> { model, state }
 
-  function modelAction(label, title, run, ghost) {
+  function modelAction(label, title, run, ghost, here) {
     const button = smallButton(label, title, null, ghost);
+    if (here) button.dataset.thisComputer = "";
+    if (here && window.whyHeldBack?.()) button.dataset.heldBack = "1";
     modelActs.set(button, run);
     return button;
   }
@@ -481,9 +483,7 @@
       }
     } else {
       const label = state.kind === "failed" ? "Retry" : "Download";
-      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big");
-      primary.dataset.thisComputer = "";
-      if (window.whyHeldBack?.()) primary.dataset.heldBack = "1";
+      primary = modelAction(label, `Download ${model.name} with Ollama`, (button) => modelDownload(model, button), !filled || model.fit === "too_big", true);
       if (state.offline) {
         primary.disabled = true;
         primary.title = `Start Ollama first, then download ${model.name}`;

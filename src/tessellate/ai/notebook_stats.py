@@ -297,9 +297,7 @@ def _total_or_window_count(text: str, session: Session) -> StatAnswer | None:
     if window is not None and not _SUBJECT_AFTER.search(bare):
         return _recent_words(session, window) if _WORDS_ASKED.search(text) else _recent_count(session, window)
     if _asks(text, _COUNT, r"\bnotes?\b") and not _SUBJECT_AFTER.search(text):
-        from tessellate.ai import composer_query
-
-        return None if composer_query.names_one_note(text, summed=True) else _note_count(session)
+        return None if note_recency.names_one_note(text, summed=True) else _note_count(session)
     return None
 
 

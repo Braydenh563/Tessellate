@@ -47,14 +47,20 @@ def _ordered() -> re.Pattern[str]:
                       r"(?:(?:them|it|these|those|everything|(?:my|the) \w+ (?:as|with))\b|(?:this|that)(?: (?:down|as|with|one|note|too|for me|please)\b.*)?$)")
 
 
+def _another_readers(text: str, before: Plan | None) -> bool:
+    """How to do a thing, a run of days, an order, and what "it" or "that" is with nothing here before it."""
+    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text):
+        return True
+    if _HOW_MANY_THAT.match(text):
+        return before is None or before.agg == "tell"
+    return before is None and bool(_THE_OPEN_ONE.search(text) or _BARE_HOW_LONG.fullmatch(text.strip(" ?.")))
+
+
 def understood(question: str, book: query_kinds.Book, before: Plan | None = None) -> Plan | Unread | None:
     """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
     text = query_read.plain(question)
     #: "How many words in “the quick brown fox”" is of the words in the question, not of the notebook.
-    #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
-    if _HOW_MANY_THAT.match(text) and (before is None or before.agg == "tell"):
-        return None
-    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text) or before is None and (_THE_OPEN_ONE.search(text) or _BARE_HOW_LONG.fullmatch(text.strip(" ?."))):
+    if _another_readers(text, before):
         return None
     if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
         return None

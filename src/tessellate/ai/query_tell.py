@@ -7,7 +7,7 @@ import re
 from collections.abc import Iterable
 
 from tessellate.ai import query_run
-from tessellate.ai.composer_shown import ASKS_WHAT_IS_IN
+from tessellate.ai.toolwords import ASKS_WHAT_IS_IN
 from tessellate.ai.query_kinds import KINDS, Book, Field
 from tessellate.ai.query_read import _FILLER, Plan, _any_of, _word, _Words
 

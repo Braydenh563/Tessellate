@@ -226,7 +226,10 @@ def _spent(session: Session, what: str) -> str | None:
     #: A note that says the money was spent answers "spend"; a budget line is another kind (L-chat-498).
     if not rows or _spent_elsewhere(notes, {e.id for e, _a in budgets}, stem):
         return None
-    label = next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem))
+    return _spent_said(next(a[k][0] for _e, a in budgets for k in a if k.startswith(stem)), rows)
+
+
+def _spent_said(label: str, rows: list[tuple[Entry, float]]) -> str:
     say = _cash(*(e for e, _v in rows))
     parts = ", ".join(f"{say(v)} in {_name_of(e)}" for e, v in rows)
     kind = " These are budgeted, not spent." if all(_BUDGET_TITLE.search(_name_of(e)) for e, _v in rows) else ""

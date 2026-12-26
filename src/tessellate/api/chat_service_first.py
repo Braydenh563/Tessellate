@@ -306,6 +306,13 @@ def _this_note_ids(req: _StreamRequest) -> tuple[list, bool]:
     return req.body.note_ids or ([req.body.open_note_id] if req.body.open_note_id else []) or _last_frame_lead(req), attached
 
 
+def _of_the_last_answer(req: _StreamRequest) -> bool:
+    from tessellate.ai import composer_this
+
+    asked = req.question or ""
+    return composer_this.asks_when_it_is(asked) or composer_dialogue.asks_how_far_off(asked, req.history)
+
+
 def _this_note_said(req: _StreamRequest) -> str | None:
     """"When did I make this note?" with one note attached or open: said from
     that note's own record, no other note read (INBOX 1461, `composer_this`)."""
@@ -316,7 +323,7 @@ def _this_note_said(req: _StreamRequest) -> str | None:
         return composer_this.WHICH_ONE
     if not composer_this.kind(req.question or "") or len(ids) > 1:
         return None
-    if not attached and (composer_this.asks_when_it_is(req.question or "") or composer_dialogue.asks_how_far_off(req.question or "", req.history)):
+    if not attached and _of_the_last_answer(req):
         return None  # "when is it" after an answer follows that answer's subject; only a note attached or open is "it" (L-chat-982)
     if not ids:
         #: "This note" with none attached or open: asked, never the week's list. After an answer, a "this note"
