@@ -147,6 +147,10 @@ below). Versioning is `0.x` while the app stabilises.
 - "When is the dentist and where is it" answers both, in the order asked, and "how long is that" after it counts the days to that day.
 - "Do reminders repeat", "can a note have two categories": how a kind of thing works is answered from the Guide, never with a new reminder or a list.
 - A countdown reads as a sentence ("Your passport expires in 243 days"), and a day held only in a note's title is found.
+- "Notes I have opened more than 10 times", "tags used fewer than 3 times": a bound on a number of times is read; it was taken for a number of words.
+- "Tag all of them", "link these", "note this down" are orders again, and not a list of the tags, links or notes.
+- A count of anything the notebook keeps is said another way from chat to chat, in the persona's voice, as the other answers are.
+- `#/statistics` and `#/manual` typed into an open window open their page, where nothing opened before, and the window's title names them.
 - After "what's left to do on the shed job", "how many is that" and "which ones are done" are of that list.
 - Private: the words of a reminder on a private note or document no longer show in digests, briefings, recaps, tool lists or the acts that look a reminder up.
 - A reminder that repeats is counted on every day it falls, not only the first.

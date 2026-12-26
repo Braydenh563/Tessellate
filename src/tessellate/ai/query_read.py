@@ -134,7 +134,9 @@ _UN = (
 )
 _EMPTY = re.compile(r"\bwith nothing in (?:them|it) (?:but|except) an? (?:title|heading|name)\b|\b(?:is |are |that are |which are )?(?:completely |totally )?(?:empty|blank|bare)\b|\bwith (?:absolutely )?nothing (?:in|on|inside)(?: (?:them|it))?\b|\bnothing (?:in|on) (?:them|it)\b|\b(?:that are |which are )?(?:just|only) (?:have )?(?:an? |the )?(?:titles?|headings?)(?: only)?\b|\btitle[- ]only\b|\bwith no (?:text|body|content|words)\b|\bhas nothing (?:in|on) it\b|\bwithout (?:any )?(?:text|body|content)\b")
 _ONCE = {"once": 1, "twice": 2, "just once": 1, "only once": 1, "exactly once": 1, "one time": 1}
-_TIMES = r"(?P<n>once|twice|(?:one|two|three|four|five|\d+) times?)"
+_TIMES = rf"(?P<n>once|twice|{_NUM} times?)"
+_TIMES_BOUND = rf"(?:(?P<least>at least|no (?:less|fewer) than|a minimum of)|(?P<most>at most|no more than|up to)|(?P<over>{_OVER})|(?P<under>{_UNDER}))"
+_BOUND_SAID = {"least": "at least", "most": "at most", "over": "more than", "under": "fewer than"}
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
 _PER = r"(?:(?:grouped|split|broken down|broken up|divided|sorted|counted|organi[sz]ed|arranged)(?: up)? (?:by|into|per)|break(?:down)? (?:of|by)|per|by|for each|in each|on each|with each|does each|has each|each|in every|on every|for every|every)(?: my| the| each)?"
 #: What is done to a kind to make one, where "made" is not said of it.
@@ -371,14 +373,19 @@ class _Reading:
         return True
 
     def _once(self) -> None:
-        """"used only once", "opened twice": a number of times."""
-        found = self.words.take(rf"(?:used|opened|on|appear(?:s|ing)?|seen|read|viewed)? ?(?:exactly |only |just )?{_TIMES}(?: only)?")
-        if found:
-            key = "notes" if "notes" in self.fields else "access_count" if "access_count" in self.fields else ""
-            said = found["n"]
-            n = _ONCE.get(said) or _amount(said.split()[0])
-            if key and n:
-                self.add(key, "exactly", n, f"used {'once' if n == 1 else 'twice' if n == 2 else f'{n:.0f} times'}" if key == "notes" else f"opened {said}")
+        """"used only once", "opened twice", "opened more than 10 times": a number of times, or a bound on it."""
+        found = self.words.take(rf"(?:(?:that |which )?(?:i |have |has |been |are |is )*(?:used|opened|on|appear(?:s|ing)?|seen|read|viewed))? ?(?:exactly |only |just |{_TIMES_BOUND} )?{_TIMES}(?P<or> or (?:more|less|fewer))?(?: only)?")
+        if not found:
+            return
+        key = "notes" if "notes" in self.fields else "access_count" if "access_count" in self.fields else ""
+        said, bound = found["n"], next((op for op in _BOUND_SAID if found[op]), "")
+        n = _ONCE.get(said) or _amount(said.split()[0])
+        if found["or"]:
+            bound = "least" if found["or"].endswith("more") else "most"
+        if key and n is not None and (n or bound):
+            times = "once" if n == 1 else "twice" if n == 2 else f"{n:.0f} times"
+            how = f"{_BOUND_SAID[bound]} {times}" if bound else times if key == "notes" else said
+            self.add(key, bound or "exactly", n, f"{'used' if key == 'notes' else 'opened'} {how}")
 
     def _empty(self) -> None:
         if self.kind.holds and self.words.take(_EMPTY):

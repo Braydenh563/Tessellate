@@ -10,6 +10,7 @@ from datetime import timedelta
 
 import pytest
 
+from tessellate.ai import query_answer
 from tests import _composer_book as nb
 from tests._clock import pin_clock
 
@@ -154,3 +155,30 @@ def test_what_is_in_a_note_is_all_of_it_and_not_one_price(talk, asked):
 def test_what_is_in_a_note_is_not_the_note_of_a_reminder_so_named(talk):
     said = talk("whats in my passport note")
     assert "14 June 2027" in said and "has no note" not in said
+
+
+def test_the_point_of_a_price_ends_no_line_of_a_budget():
+    from tessellate.ai import composer_figures
+
+    lines = composer_figures.budget_lines("# Paint costs\n\n- Primer £18.50\n- White paint £42. Brushes £9.50")
+    assert sum(amount for _label, amount in lines.values()) == 70
+
+
+@pytest.mark.parametrize("asked", ["tag all of them", "tag them", "link these", "please bookmark all of them", "note this down", "document all of this"])
+def test_a_kind_said_as_a_verb_is_an_order_and_no_list(client, session, monkeypatch, asked):
+    pin_clock(monkeypatch, nb.NOW)
+    assert query_answer.answer(asked, session, nb.NOW) is None
+
+
+@pytest.mark.parametrize(
+    ("asked", "said"),
+    [
+        ("notes i have opened more than 10 times", "opened more than 10 times"),
+        ("notes viewed at least 3 times", "opened at least 3 times"),
+        ("tags used more than 5 times", "used more than 5 times"),
+        ("tags used 5 times or fewer", "used at most 5 times"),
+    ],
+)
+def test_a_bound_on_a_number_of_times_is_of_times_and_not_words(talk, asked, said):
+    got = talk(asked)
+    assert said in got and " words, newest" not in got.split("\n", 1)[0], got

@@ -8,6 +8,7 @@ from collections import Counter
 from collections.abc import Iterable
 from dataclasses import replace
 from datetime import datetime
+from functools import cache
 
 from sqlalchemy.orm import Session
 
@@ -38,6 +39,14 @@ _HOW_MANY_THAT = re.compile(r"^(?:(?:and|so|but|ok) )*how many (?:is|are|was|wer
 _YES_OR_NO = re.compile(r"(?:so |and |ok |are |is |have |has |got |do |did |there |i |we |my |you )*(?:any\b|(?<=have )(?!to\b)|(?<=there )(?=\w)|(?<=got )(?=\w))")
 
 
+@cache
+def _ordered() -> re.Pattern[str]:
+    """ "Tag all of them", "link these", "note this down": a kind's own name said as a verb is an order, and no list of that kind."""
+    named = "|".join(sorted({re.escape(kind.one) for kind in query_kinds.KINDS.values()}))
+    return re.compile(rf"^(?:(?:please|now|and|then|ok|okay|just|can you|could you) )*(?:{named}) (?:(?:down|up) )?(?:(?:all|both|each|any|some|most)(?: of)? )?"
+                      r"(?:(?:them|it|these|those|everything|(?:my|the) \w+ (?:as|with))\b|(?:this|that)(?: (?:down|as|with|one|note|too|for me|please)\b.*)?$)")
+
+
 def understood(question: str, book: query_kinds.Book, before: Plan | None = None) -> Plan | Unread | None:
     """The question as a plan, what stopped it when it is plainly one of these, or None when it is not."""
     text = query_read.plain(question)
@@ -45,7 +54,7 @@ def understood(question: str, book: query_kinds.Book, before: Plan | None = None
     #: How to do a thing, a run of days, and an act on "it" are other readers' questions.
     if _HOW_MANY_THAT.match(text) and (before is None or before.agg == "tell"):
         return None
-    if _NOT_ROWS.search(text) or intent.asks_the_kind(text) or before is None and (_THE_OPEN_ONE.search(text) or _BARE_HOW_LONG.fullmatch(text.strip(" ?."))):
+    if _NOT_ROWS.search(text) or _ordered().match(text) or intent.asks_the_kind(text) or before is None and (_THE_OPEN_ONE.search(text) or _BARE_HOW_LONG.fullmatch(text.strip(" ?."))):
         return None
     if not text or len(text) > 300 or re.search(r"\b(?:words|letters|characters)(?: are)?(?: there)? in \"", text):
         return None

@@ -783,11 +783,11 @@ _ASKED_WHEN_DOES = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*when (?:does|d
 _MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 #: Either order: the page writes a day the way its reader does, and sends the answer back so.
 _A_DAY_SAID = lazy_compile(rf"\b(?:(?P<d>\d{{1,2}}) (?P<m>{_MONTH})(?:,? (?P<y>\d{{4}}))?|(?P<m2>{_MONTH}) (?P<d2>\d{{1,2}})(?:,? (?P<y2>\d{{4}}))?)\b")
-_ASKS_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when\b|what (?:day|date)\b)", re.I)
+_ASKS_WHEN = lazy_compile(r"^\W*(?:(?:and|so|ok|okay|but) )*(?:when|what (?:day|date))\b(?! (?:did|was|were|have|has)\b)", re.I)
 
 
 def asks_how_far_off(question: str, history: list[dict] | None) -> bool:
-    """"How long is that" after a question of when: of the day, and never the note's own length."""
+    """"How long is that" after a question of a day to come: of the day. After "when did I write it" it is the note's length."""
     last = (history or [{}])[-1] or {}
     return bool(_HOW_FAR_OFF.match(question or "") and _ASKS_WHEN.match(str(last.get("question") or "")))
 

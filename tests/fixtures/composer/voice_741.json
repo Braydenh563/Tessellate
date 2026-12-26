@@ -231,6 +231,11 @@
   },
   {
    "category": "casual",
+   "question": "catch me up on running",
+   "expect": "what"
+  },
+  {
+   "category": "casual",
    "question": "so what did i decide about the store listing",
    "expect": "what"
   },
