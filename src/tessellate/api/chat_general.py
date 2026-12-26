@@ -8,11 +8,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import general_ask, intent, librarian, presets, relevance
+from tessellate.ai import cite_marks, general_ask, intent, librarian, presets, relevance
 from tessellate.api import chat_recent
 from tessellate.core import deps
+from tessellate.core.database import Entry
 
 #: A general question whose model said nothing.
 NOTHING_SAID = "The model gave no answer to that. Ask again, or pick another model."
@@ -105,6 +107,14 @@ def example_facts(session: Session, question: str, history: list[dict] | None) -
         return ""  # an example of what was taught
     asks = "; ".join(f'"{ask}"' for ask in (chat_recent.own_asks(session) or ["What are my latest notes?"])[:3])
     return f"Give one of these as the example, word for word, and say what they would get back. Never make up a note: {asks}."
+
+
+def noted(req, prepared: dict) -> frozenset[int]:  # noqa: ANN001
+    """The note numbers the model has seen this turn: the prompt's own, and any note a tool may have read to it."""
+    if "noted" not in prepared:
+        read = frozenset(req.session.scalars(select(Entry.id))) if req.use_tools else frozenset()
+        prepared["noted"] = cite_marks.noted_in(prepared.get("notes") or []) | read
+    return prepared["noted"]
 
 
 def taught(kind: str, events) -> Iterator[dict]:  # noqa: ANN001

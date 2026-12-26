@@ -281,6 +281,13 @@ def test_the_model_is_given_a_real_ask_for_an_example_of_what_it_can_do(notebook
     assert "Never make up a note" not in "\n".join(m["content"] for m in fake_ollama.chat_calls[-1])
 
 
+def test_the_number_of_a_note_a_tool_read_leaves_the_prose_too(notebook, fake_ollama):
+    far = notebook.post("/entries", json={"content": "Walked by the river and it helped."}).json()["id"]
+    fake_ollama.librarian_reply = f"Your shoes are worn out. **Note {far}** mentions that you walked by the river."
+    said = _text(_stream(notebook, "what do my notes say about running shoes", use_tools=True))
+    assert "note mentions that you walked" in said and str(far) not in said
+
+
 class _Thinker:
     """A provider that thinks one piece a second for `seconds`, then answers."""
 
