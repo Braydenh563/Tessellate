@@ -311,11 +311,11 @@ GAPS_TOPICS.append({
     "keywords": ("due for review", "review queue", "spaced repetition", "what should i review"),
     "body": (
         "Quizzes and flashcard decks you save from Chat come back for review on a spaced schedule, with or without a model.\n"
-        "- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
+        "## Review\n- Ask “what's due for review” for the sets due today, each with a chip that starts it.\n"
         "- A new set is due the next day.\n"
         "- Four in five or better, or every card got, waits longer: 1, 3, 7, 14, 30, then 60 days.\n"
         "- A weaker quiz comes back tomorrow.\n"
-        "- The Library card says when a set is next due.\n"
+        "## Your sets\n- The Library card says when a set is next due.\n"
         "- Make a note private and its quizzes and decks are sealed with it, and open again with it."
     ),
     "badge": {"label": "Chat", "tab": "chat"},
