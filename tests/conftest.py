@@ -26,11 +26,12 @@ from fastapi.testclient import TestClient
 from tessellate.ai import model_manager, spelling, wiring
 from tessellate.core import crypto, deps, extras, jobs, selfcheck, taskhistory, vault
 from tessellate.core.database_manager import DatabaseManager
-from tests import _one_copy, _test_map
+from tests import _no_model_server, _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
 assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
 wiring.register()
+_no_model_server.install()
 
 #: Loaded for what they register (the typed reader, the help topics), which a
 #: test that classifies a question without the chat route would otherwise miss.
