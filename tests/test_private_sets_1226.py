@@ -122,6 +122,7 @@ def test_the_next_unlock_seals_a_set_an_older_version_left_readable(client, sess
 
 #: A quiz saved in a chat: only its first turn has the question's words, and none names the note.
 RUN = [
+    {"role": "assistant", "content": f"I made one flashcard from [**Clinic**](#/notes/9):\n\n**Q:** {CARD[0]}\n**A:** {CARD[1]}\n"},
     {"role": "user", "content": "study flashcards from Clinic"},
     {"role": "assistant", "content": f"**Flashcards from Clinic** · 1 of 2\n\n{CARD[0]}"},
     {"role": "user", "content": "next"},
@@ -153,7 +154,7 @@ def test_a_chat_in_another_space_keeps_none_of_it_and_a_private_spaces_own_chat_
         assert manager_private.set_private(session, note, True)
         session.commit()
     assert _said(session, other) == ["Any time."]
-    assert len(_said(session, own)) == 3
+    assert len(_said(session, own)) == 4
 
 
 def test_a_deck_made_private_by_itself_takes_its_chat_with_it_and_leaves_its_open_notes_answers(client, session, unlocked_vault):
@@ -176,12 +177,12 @@ def test_the_next_unlock_redacts_the_quiz_turns_an_older_version_left_once(clien
         old.setattr(private_answers, "redact", lambda *_: 0)
         private_space.switch(session, note if shut == "note" else doc, True)
         session.commit()
-    assert len(_said(session, chat)) == 3
+    assert len(_said(session, chat)) == 4
     private_files.seal_legacy()
     assert _said(session, chat) == ["Any time."]
     later = _chat_kept(session)
     private_files.seal_legacy()
-    assert len(_said(session, later)) == 3, "the look through every chat is done once"
+    assert len(_said(session, later)) == 4, "the look through every chat is done once"
 
 
 def test_an_older_notebooks_vault_gets_the_column_empty_and_a_new_vault_is_done(tmp_path):
@@ -222,3 +223,13 @@ def test_a_set_that_may_come_from_a_note_no_key_opens_is_not_given_any(client, s
     private_files.seal_legacy()
     session.expire_all()
     assert "notes" not in study_sets.marked(doc)
+
+
+def test_a_card_with_a_blank_is_known_by_its_own_words(client, session, unlocked_vault):
+    question = "Fill the gap: ____: counts the crates by hand"
+    study_sets.keep(session, [{"type": "study", "study": {"kind": "quiz", "name": "Crates", "retake": "Quiz me on Crates", "cards": [(question, "Quillon")]}}])
+    said = Conversation(title="Q", messages=json.dumps([{"role": "assistant", "content": f"**Quiz on Crates** · question 1 of 1\n\n{question}"}]))
+    session.add(said)
+    private_space.switch(session, session.query(Document).one(), True)
+    session.commit()
+    assert _said(session, said.id) == []

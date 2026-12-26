@@ -28,6 +28,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: "what should I revise first?" skips ticked lines and other work, and still names the next exam.
 - Calendar export: a monthly repeat on the 29th to 31st, or a yearly 29 February, no longer skips short months in other calendar apps; left-out days go with it.
 - Private notes: a quiz or deck is sealed with the note it was made from, even one saved later or by an older version; its turns in Chat lose their questions and answers; one you made private yourself stays private.
+- Private notes: an answer that quoted a note is cleared in every space's chats, not only the open one; a quiz or deck you move to a private space takes its own turns in Chat with it; and chats from older versions are looked through once, at the next unlock.
+- Spaces: moving something to a locked private space asks for your password and goes on. A note said it was there already, and stayed where it was.
+- Library and Documents: no longer slow down with old saved quizzes once some notes are private (200 quizzes, 2,000 notes: 430 ms to 100, and 360 to 30).
 - Chat: a quiz's 1, 2 and 3 are full-size targets on a phone.
 - Chat: "show me everything about accounting" finds notes that write only the unit code, and codes written "ACC-2100" or "acc 2100" are read.
 - Chat: a quiz no longer counts a right choice or true or false on its last question as a miss.

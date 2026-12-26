@@ -40,6 +40,9 @@ _AT_ONCE = 400
 #: (`ai/composer_decks.py`, `ai/composer_study.py`).
 _RUN = re.compile(r"\*\*(?:Quiz on|Flashcards from) (.+?)\*\* ·|Quiz finished on \[?\*\*(.+?)\*\*")
 
+#: A card's question in a saved set, and in a reply that lists the cards of a deck it made.
+_LISTED = re.compile(r"^\*\*Q:\*\* (.+)$", re.M)
+
 
 @dataclass
 class Shut:
@@ -52,13 +55,14 @@ class Shut:
     def add_note(self, entry_id: int, text: str) -> None:
         self.ids.add(entry_id)
         self.words |= _word_runs(text)
-        self.add_set(text)
-
-    def add_set(self, text: str) -> None:
-        """A saved quiz or deck: only its runs are its own, since its cards' words are its notes', which may be open."""
         from tessellate.ai import study
 
         self.questions.update(card.q for card in study.cards(text, facts=True))
+
+    def add_set(self, text: str) -> None:
+        """A saved quiz or deck: only its runs are its own, since its cards' words are its notes', which may be open.
+        Its questions as they were put, blanks and all."""
+        self.questions.update(_LISTED.findall(text))
 
     def quoted_in(self, text: str) -> bool:
         return bool(self.words) and not self.words.isdisjoint(_word_runs(text))
@@ -183,7 +187,8 @@ def _quoting_replies(messages: list, shut: Shut) -> list[dict]:
             asked_with_it = bool(shut.ids & _ids_in(message.get("note_ids")))
         elif message.get("role") == "assistant" and not message.get("redacted"):
             runs = {(quiz or finished).casefold() for quiz, finished in _RUN.findall(str(message.get("content") or ""))}
-            replies.append((message, asked_with_it or _names_or_quotes(message, shut), runs))
+            listed = not shut.questions.isdisjoint(_LISTED.findall(str(message.get("content") or "")))
+            replies.append((message, asked_with_it or listed or _names_or_quotes(message, shut), runs))
     return _with_their_runs(replies, shut)
 
 

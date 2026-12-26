@@ -1,4 +1,4 @@
-"""L-general-8450: a monthly repeat on the 29th to 31st, or a yearly 29 February, is exported so a calendar app keeps the
+"""L-general-8412: a monthly repeat on the 29th to 31st, or a yearly 29 February, is exported so a calendar app keeps the
 short months, on the app's own days, and reading the file back gives the same repeat."""
 
 from datetime import date, datetime
