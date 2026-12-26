@@ -6,7 +6,7 @@ in the realiser's voice.
 Every line says its kind: a `count` (a number the
 notebook's rows give, each listed in `counts`, and no other number) or a `quote` (words copied from one
 note or one reminder, with where they came from), or a `record` (a number the person keeps, gone past
-every reading before it, `ai/kept_numbers_store.records`). Nothing is summarised,
+every reading before it, `ai/kept_numbers_store.records`), or a `meeting` of today (its title, time and who is coming). Nothing is summarised,
 inferred or paraphrased, so a line can always be checked against its
 source; `tests/test_day_digest.py` checks every one.
 """
@@ -22,7 +22,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core import clock
-from tessellate.ai import due_summary, kept_numbers_store, questions, realise
+from tessellate.ai import due_summary, kept_numbers_store, meetings_today, questions, realise
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry.manager_text import PICTURE, unpictured
 
@@ -206,7 +206,8 @@ def _numbers(session: Session, now: datetime) -> list[dict]:
 def compose(session: Session, now: datetime) -> dict:
     """The digest's lines in the order the widget shows them, and an
     empty-day line when there is nothing to say."""
-    lines = _due(session, now) + _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
+    lines = meetings_today.digest(session, now.date(), QUOTES) + _due(session, now)
+    lines += _questions(session) + _changed(session, now) + _numbers(session, now) + _quiet(session, now)
     return {"lines": lines, "empty": _empty(session, now) if not lines else ""}
 
 

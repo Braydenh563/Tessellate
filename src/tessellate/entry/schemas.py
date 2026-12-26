@@ -484,11 +484,13 @@ class EntryOut(BaseModel):
     # still write `[[old]]`: {"old", "new", "notes"}, for the offer to
     # rewrite them (`POST /entries/{id}/wiki-rename`).
     wiki_rename: dict | None = None
+    #: On an edit: how many reminders of its task lines were finished, reopened or reworded with it.
+    reminders_moved: int = 0
 
     @model_serializer(mode="wrap")
     def _drop_empty_memberships(self, handler):  # noqa: ANN001, ANN202
         out = handler(self)
-        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked"):
+        for key in ("also_in", "groups", "trimmed", "filing_offer", "filing_check", "private_unchecked", "reminders_moved"):
             if key in out and not out[key]:
                 del out[key]
         #: Null on every list row (only `GET /entries/{id}` sets it); 21 bytes a row against the byte budget.
