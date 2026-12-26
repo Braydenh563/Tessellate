@@ -133,7 +133,7 @@ function libraryCard(item) {
   // A note's title is its first line, markup and all, so block markdown comes off before inline
   // rendering: `# Title` showed the raw `# `. Everything else has a real title, which it leaves alone.
   const said = libraryCard.called(item);
-  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+  let cleanTitle = said.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "").replace(/ · (?:-|(?:- )?\[[ xX]?\])(?= ·|\s*$)/g, "");
   const { title: shownTitle, preview: shownPreview } = libraryTitleAndPreview(
     cleanTitle,
     item.preview,
@@ -177,7 +177,7 @@ function libraryCard(item) {
     if (item.kind === "activity") {
       preview.textContent = activityDetailText(shownPreview);
     } else if (!libraryCard.codePreview(preview, item)) {
-      const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "");
+      const cleanPreview = shownPreview.replace(/^#{1,6}\s+/gm, "").replace(/^>\s?/gm, "").replace(/ · (?:-|(?:- )?\[[ xX]?\])(?= ·|\s*$)/g, "");
       renderInlineMarkdown(preview, cleanPreview, []);
     }
     card.appendChild(preview);

@@ -53,7 +53,7 @@ def test_one_list_of_switches_and_one_stored_choice() -> None:
     assert 'document.querySelectorAll("button[data-library-view]")' in cards
     assert index_html_text().count("data-library-view=") == 6
     assert 'prefs.get("libraryView"' not in frontend_text("boards-gallery.js")
-    assert 'libraryView() === "list"' in frontend_text("boards-gallery.js")
+    assert 'libraryView("boards") === "list"' in frontend_text("boards-gallery.js")
 
 
 def test_the_documents_list_follows_the_choice_with_one_class() -> None:

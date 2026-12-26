@@ -8,7 +8,8 @@
       item, `rowOf(ref)` finds its row, `refAt(node)` the one a node is in, `sig(item)` says everything the page shows of it, `draw(item)` gives its nodes.
       `hold()`: true while the pane has words nobody saved, so nothing replaces it. */
   function sidePane({ after, rows, id, label, wide, refOf, rowOf, refAt, sig, draw, hold = () => false }) {
-    const media = matchMedia(wide);
+    //: The blend's Library has its list of places beside this too, so the pair needs a wider window.
+    const media = matchMedia(document.documentElement.dataset.design === "blend" ? "(min-width: 1100px)" : wide);
     const root = document.createElement("aside");
     root.className = "file-pane hidden";
     root.id = id;

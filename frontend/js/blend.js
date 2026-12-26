@@ -1327,6 +1327,25 @@ blend.person = (host) => {
   if (!part.querySelector(":scope > :not(.contact-section-head)")) part.remove();
 };
 blend.people = new MutationObserver(() => blend.person($("library-view-contacts")));
+//: **A note's row in the Library is its first line, then what it goes on to say**: the app runs the two together as one bold
+//: name when a note has no title of its own.
+blend.library = new MutationObserver(() => {
+  for (const name of $("library-grid").querySelectorAll(".library-note:not([data-named]) > .library-card-top > .library-card-title")) {
+    const card = name.closest(".library-card");
+    card.dataset.named = "";
+    const words = name.lastElementChild || name;
+    const [first, ...rest] = words.textContent.split(" · ");
+    if (!rest.length || first.length < 3) continue;
+    let said = card.querySelector(":scope > .library-card-preview");
+    if (!said) {
+      said = Object.assign(document.createElement("p"), { className: "library-card-preview" });
+      card.querySelector(":scope > .library-card-top").after(said);
+      card.classList.remove("library-card-bare", "library-card-whole");
+    }
+    said.prepend(rest.join(" · ").replace(/…$/, "") + " ");
+    words.textContent = first;
+  }
+});
 //: After the app has wired itself: the frame moves nodes its own files look up as they load.
 const blendStart = () => {
   if (typeof whenScriptsLoaded !== "function") return setTimeout(blendStart, 30);
@@ -1336,6 +1355,7 @@ const blendStart = () => {
     blend.keys();
     blend.rows.observe($("entry-list"), { childList: true, subtree: true });
     $("entry-list").querySelectorAll(":scope > li[data-id]").forEach(blend.nameRow);
+    blend.library.observe($("library-grid"), { childList: true });
     blend.people.observe($("library-view-contacts"), { childList: true, subtree: true });
     blend.person($("library-view-contacts"));
   });
