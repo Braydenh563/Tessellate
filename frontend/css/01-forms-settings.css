@@ -4286,12 +4286,17 @@ html.modal-open body {
    grid re-measures the card's span when it grows (`watchDashWidgets`). */
 /* Boards & maps too (INBOX 553(d)): its height is the large map's, which
    `dashMapFeature` already bounds (320px at most), plus four rows; scrolling
-   inside a 320px body hid every row under a tall map. */
+   inside a 320px body hid every row under a tall map.
+   And the lists of a fixed few notes (L-timeline-3160): the cap cut a row through its words, and a card that
+   scrolls inside a page that scrolls hid that there was more. */
 .dash-widget[data-widget="boards"] .dash-body,
 .dash-widget[data-widget="art"] .dash-body,
 .dash-widget[data-widget="capture"] .dash-body,
 .dash-widget[data-widget="stats"] .dash-body,
 .dash-widget[data-widget="tag-cloud"] .dash-body,
+.dash-widget[data-widget="recent-notes"] .dash-body,
+.dash-widget[data-widget="most-opened"] .dash-body,
+.dash-widget[data-widget="most-linked"] .dash-body,
 .dash-widget[data-widget="night"] .dash-body {
   max-height: none;
   overflow: visible;
