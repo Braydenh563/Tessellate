@@ -64,3 +64,12 @@ def test_start_bat_forwards_the_restart_pid_to_the_app():
     assert 'if /i "%~1"=="--restart-after"' in text
     assert text.count("!MM_RESTART_ARG!") == 2
     assert "-m tessellate --desktop !MM_RESTART_ARG!" in text
+
+
+def test_the_start_up_hand_off_to_a_hidden_copy_does_not_go_round_start_bat(monkeypatch):
+    """Through start.bat the copy has no `--hidden-relaunch`, hides again, and so on for ever."""
+    calls = _win_source(monkeypatch)
+    monkeypatch.setattr(launcher_relaunch, "_pythonw_path", lambda: Path("pythonw.exe"))
+    assert launcher_relaunch._maybe_relaunch_hidden(show_on_startup=False, already_relaunched=False) is not None
+    argv = calls[0][0]
+    assert argv[:1] == ["pythonw.exe"] and "--hidden-relaunch" in argv, argv

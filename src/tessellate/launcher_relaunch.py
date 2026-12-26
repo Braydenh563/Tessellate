@@ -80,7 +80,10 @@ def _spawn_desktop(hidden: bool, restart_after: int | None = None):
                 close_fds=True,
                 cwd=os.getcwd(),
             )
-        bat = _launcher_bat()
+        # Only a restart goes round start.bat. The start-up hand-off to a hidden
+        # copy is already past it, and through it the copy loses
+        # `--hidden-relaunch` and hands off again, for ever.
+        bat = _launcher_bat() if restart_after else None
         if bat is not None:
             # Through start.bat like any start; its own preference handling
             # hides the console (exit code 42 hand-off), so no flag per mode.
