@@ -21,6 +21,8 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from contextvars import ContextVar
+
+from tessellate.ai import composer_close
 from tessellate.core.lazyre import lazy_compile
 
 #: "summarise what I know about Priya", "tell me everything about the allotment", "catch me up on Priya" ask what
@@ -139,8 +141,11 @@ def topic(question: str) -> str | None:
 
 
 def told_whole(question: str) -> str:
-    """"Catch me up on Priya" as the question it is, "what do I know about Priya"; any other question as it was."""
+    """"Catch me up on Priya" as the question it is, "what do I know about Priya"; any other question as it was. "What do my
+    notes say about uni" stays its own: it reads the records found by meaning too (`composer_close`)."""
     text = " ".join((question or "").split())
+    if composer_close.asks_the_records(text):
+        return question
     said = next((m.group("t") for p in _WHOLE if (m := p.match(text))), "") if topic(text) else ""
     return f"what do I know about {said}?" if said else question
 
