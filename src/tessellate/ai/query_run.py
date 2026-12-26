@@ -1,0 +1,201 @@
+"""A `query_read.Plan` answered from the rows of `query_kinds`: kept, put in order, counted, added up, averaged or
+grouped by plain comparison, so a figure is of the rows and nothing else (L-chat-3660). Reads only."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime, time
+
+from tessellate.ai.query_kinds import Book
+from tessellate.ai.query_read import Cond, Plan
+
+
+@dataclass(frozen=True)
+class Found:
+    plan: Plan
+    rows: list[dict] = field(default_factory=list)
+    """What the answer names, in its order."""
+    total: int = 0
+    """How many rows met what was asked, before a limit."""
+    value: float | None = None
+    groups: list[tuple[str, float, int]] = field(default_factory=list)
+    """(name, figure, rows) of each group."""
+    level: int = 0
+    """How many more are level with the one that leads."""
+
+
+def size_of(value: object) -> float | None:
+    """What a value measures: a number itself, a list by how many it holds."""
+    if isinstance(value, (list, tuple)):
+        return float(len(value))
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _lower(value: object) -> list[str]:
+    return [str(v).lower() for v in (value if isinstance(value, (list, tuple)) else [value]) if v not in (None, "")]
+
+
+def _day(value: object) -> date | None:
+    return value.date() if isinstance(value, datetime) else value if isinstance(value, date) else None
+
+
+def _text(row: dict) -> str:
+    held = [row.get(k) for k in ("_title", "content", "text", "title", "description", "url", "note", "caption", "ocr_text", "location")]
+    return " ".join(str(v) for v in held if v).lower()
+
+
+def _says(row: dict, what: str) -> bool:
+    """Every word of it, at the start of a word: "harbor" is in "Harbor's", "art" is not in "start"."""
+    text = _text(row)
+    return bool(re.search(r"(?<!\w)" + r"\W+".join(map(re.escape, what.lower().split())), text)) if what.strip() else False
+
+
+def _is(held: object, c: Cond) -> bool:
+    values = _lower(held)
+    if c.op in ("any", "not"):
+        met = any(str(v).lower() in values for v in c.value)  # type: ignore[attr-defined]
+        return met if c.op == "any" else not met
+    return str(c.value).lower() in values
+
+
+def _measured(held: object, c: Cond) -> bool:
+    got, want = size_of(held) or 0.0, float(c.value)  # type: ignore[arg-type]
+    return {"over": got > want, "under": got < want, "least": got >= want, "most": got <= want, "exactly": got == want}[c.op]
+
+
+def _dated(held: object, c: Cond) -> bool:
+    first, last = c.value  # type: ignore[misc]
+    if c.op == "month":
+        months = {(first.month - 1 + n) % 12 + 1 for n in range((last.year - first.year) * 12 + last.month - first.month + 1)}
+        return bool(held) and int(str(held)[-5:-3]) in months
+    day = _day(held)
+    return day is not None and first <= day <= last
+
+
+def met(row: dict, c: Cond, now: datetime) -> bool:
+    held = row.get(c.key)
+    if c.op in ("says", "silent"):
+        return _says(row, str(c.value)) == (c.op == "says")
+    if c.op in ("lacks", "has"):
+        return bool(held) == (c.op == "has")
+    if c.op in ("true", "false"):
+        return bool(held) == (c.op == "true")
+    if c.op in ("late", "ahead"):
+        if not isinstance(held, datetime):
+            return False
+        #: A goal is due on a day, which is not gone until it is over; a reminder is due at a time.
+        at = datetime.combine(held.date(), time.max) if held.time() == time.min else held
+        gone = at < now.replace(tzinfo=None)
+        return not row.get("done") and gone if c.op == "late" else not gone
+    if c.op in ("within", "month"):
+        return _dated(held, c)
+    return _is(held, c) if c.op in ("is", "any", "not") else _measured(held, c)
+
+
+def kept(plan: Plan, book: Book) -> list[dict]:
+    rows = book.rows(plan.kind)
+    if plan.part:
+        rows = [r for r in rows if r.get(plan.part.key) == plan.part.value]
+    return [r for r in rows if all(met(r, c, book.now) for c in plan.conds)]
+
+
+def _key(value: object) -> object:
+    if isinstance(value, (datetime, date)):
+        return value.timestamp() if isinstance(value, datetime) else datetime.combine(value, time()).timestamp()
+    sized = size_of(value)
+    return sized if sized is not None else str(value).lower()
+
+
+def ordered(rows: list[dict], key: str, down: bool) -> list[dict]:
+    """By the field, one with nothing there last; what is level keeps the order it was made in."""
+    have = [r for r in rows if r.get(key) is not None and r.get(key) != ""]
+    return [*sorted(have, key=lambda r: _key(r[key]), reverse=down), *(r for r in rows if r.get(key) is None or r.get(key) == "")]  # type: ignore[arg-type,return-value]
+
+
+_WEEKDAYS = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
+
+
+def _grain(value: object, grain: str) -> tuple[object, str] | None:
+    day = _day(value)
+    if day is None:
+        return None
+    if grain == "weekday":
+        return day.weekday(), _WEEKDAYS[day.weekday()]
+    if grain == "year":
+        return day.year, str(day.year)
+    if grain == "month":
+        return (day.year, day.month), f"{day:%B} {day.year}"
+    if grain == "week":
+        year, week, _ = day.isocalendar()
+        monday = date.fromisocalendar(year, week, 1)
+        return monday, f"the week of {monday.day} {monday:%B %Y}"
+    return day, f"{day.day} {day:%B %Y}"
+
+
+def _grouped(rows: list[dict], plan: Plan, book: Book) -> list[tuple[str, float, int]]:
+    grain, _, key = plan.group.rpartition(":")
+    held: dict[object, tuple[str, list[dict]]] = {}
+    if plan.group == "each":
+        held = {i: (r["_title"], [r]) for i, r in enumerate(rows)}
+    elif grain:
+        for r in rows:
+            if (found := _grain(r.get(key), grain)) is not None:
+                held.setdefault(found[0], (found[1], []))[1].append(r)
+    else:
+        for r in rows:
+            value = r.get(key)
+            for one in (value if isinstance(value, list) else [value]) or [""]:
+                held.setdefault(str(one or "").lower(), (str(one or ""), []))[1].append(r)
+    out = [(name, _figure(found, plan), len(found)) for name, found in held.values()]
+    if grain and not plan.sort:
+        order = sorted(held, key=lambda k: k)  # type: ignore[type-var]
+        return [(held[k][0], _figure(held[k][1], plan), len(held[k][1])) for k in order]
+    out.sort(key=lambda g: (not g[0], -g[1] if plan.down or not plan.sort else g[1], g[0].lower()))
+    named = [g for g in out if g[0]]
+    #: Those with nothing in the field are said last, and are none of "the top three".
+    return named[plan.skip : plan.skip + plan.limit] if plan.limit else [*named, *(g for g in out if not g[0])]
+
+
+def _figure(rows: list[dict], plan: Plan) -> float:
+    if plan.agg not in ("sum", "average") or not plan.measure:
+        return float(len(rows))
+    sized = [size_of(r.get(plan.measure)) or 0.0 for r in rows]
+    return sum(sized) if plan.agg == "sum" else sum(sized) / len(sized) if sized else 0.0
+
+
+def run(plan: Plan, book: Book) -> Found:
+    rows = kept(plan, book)
+    if plan.agg == "tell":
+        rows = [r for r in rows if r["_open"] == plan.name] or rows
+        return Found(plan, rows[:1], len(rows))
+    if plan.group:
+        return Found(plan, rows, len(rows), groups=_grouped(rows, plan, book))
+    if plan.agg:
+        figure = _figure(rows, plan)
+        if plan.agg == "sum" and plan.measure == "links" and plan.kind == "note" and not plan.conds:
+            figure /= 2  # a link joins two notes, and is one link
+        return Found(plan, ordered(rows, usual_order(plan), True), len(rows), figure)
+    if not plan.sort:
+        return Found(plan, ordered(rows, usual_order(plan), plan.kind not in ("reminder", "goal")), len(rows))
+    rows = ordered(rows, plan.sort, plan.down)
+    if plan.limit == 1 and any(r.get(plan.sort) not in (None, "") for r in rows):
+        rows = [r for r in rows if r.get(plan.sort) not in (None, "")]
+    shown = rows[plan.skip : plan.skip + plan.limit] if plan.limit else rows
+    level = sum(_key(r.get(plan.sort)) == _key(shown[0].get(plan.sort)) for r in rows) - 1 if shown and plan.limit == 1 else 0
+    return Found(plan, shown, len(rows), level=level)
+
+
+def usual_order(plan: Plan) -> str:
+    from tessellate.ai.query_kinds import KINDS
+
+    kind = KINDS[plan.kind]
+    return "target_date" if plan.kind == "goal" else kind.size if plan.kind in ("tag", "category", "space") else kind.when
+
+
+def one(plan: Plan, book: Book) -> dict | None:
+    """The single thing a plan's answer was of, for "which note is it in"."""
+    if plan.group or plan.sides:
+        return None
+    found = run(replace(plan, agg="tell") if plan.agg == "tell" else plan, book)
+    return found.rows[0] if len(found.rows) == 1 else None

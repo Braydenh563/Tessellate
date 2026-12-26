@@ -246,7 +246,7 @@ _AMOUNT_RE = rf"(\d{{1,3}}|a couple of|a few|a|an|{NUMBER_WORD_PATTERN})"
 _LEAD_IN = r"(?:(?:in|during|over|throughout|through) )?"
 _PART_OF_MONTH = (
     r"(?:the )?(?:first|second|third|fourth|1st|2nd|3rd|4th|last|final|latter|back) (?:week|half) of "
-    r"(?:(?:this|next|last) (?:month|year)|" + _MONTH_RE + _YEAR_NAMED + r")"
+    r"(?:(?:this|next|last) (?:month|year)|" + _MONTH_RE + _YEAR_NAMED + r"|(?:19|20)\d{2})"
 )
 _SEASON_RE = r"(spring|summer|autumn|fall|winter)"
 _SEASON_FIND = (
@@ -968,7 +968,7 @@ def _span_holiday(text: str, a: date, tense: str | None) -> Any:
 _WEEK_NUMBER = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "fourth": 4, "4th": 4}
 _PART_OF_MONTH_RX = lazy_compile(
     r"(?:the )?(first|second|third|fourth|1st|2nd|3rd|4th|last|final|latter|back) (week|half) of "
-    r"(?:(this|next|last) (month|year)|" + _MONTH_RE + r"(?: (\d{4}))?)"
+    r"(?:(this|next|last) (month|year)|" + _MONTH_RE + r"(?: (\d{4}))?|((?:19|20)\d{2}))"
 )
 
 
@@ -1005,9 +1005,9 @@ def _span_part_of_period(text: str, a: date, tense: str | None) -> Any:
     found = _PART_OF_MONTH_RX.fullmatch(re.sub(r"^(?:in|during|over|throughout|through) ", "", text))
     if not found:
         return _MISS
-    nth, unit, which, whole, month, year = found.groups()
-    if whole == "year":
-        part = _part_of_year(a.year + _SHIFT[which], nth, unit)
+    nth, unit, which, whole, month, year, alone = found.groups()
+    if whole == "year" or alone:
+        part = _part_of_year(int(alone) if alone else a.year + _SHIFT[which], nth, unit)
         return None if part is None else (part[0], part[1], unit)
     named = which is None and year is None
     first = _shift_months(a.replace(day=1), _SHIFT[which]) if which else _month_span(_MONTHS[month], a, tense, int(year) if year else None)[0]

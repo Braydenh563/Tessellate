@@ -343,6 +343,8 @@ def miscounts(req: _StreamRequest, events: list[dict]) -> bool:
 
     if req.skill or req.images_raw or req.body.as_of or req.body.note_ids or _of_the_table(req, composer_working_table):
         return False
+    if any(e.get("tabled") for e in events):
+        return False  # the shared count itself: `query_answer`, which the Statistics page asks too
 
     counted = chat_service_retrieve._counted(req.session, req.question or "")
     return counted is not None and counted.value is not None and not stats_say.states("".join(str(e.get("delta") or "") for e in events), counted.value)
@@ -429,7 +431,8 @@ def _model_on_events(req: _StreamRequest, question: str) -> list[dict] | None:
         return chat_extra.kinds_events(req.session, question, now, finds=False)
     #: A question over the records is the records' answer, the model's facts word for word (L-chat-627).
     #: Then a board, document, image, file or recording listed, picked or found (lane P), model or none.
-    return (chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
+    return ((None if req.body.open_note_id else chat_extra.table_events(req.session, req.body.question or question, req.history, now))
+            or chat_extra.record_events(req.session, question, now=now, bare=getattr(req, "bare", ""), ask=bool(req.body.notes_only), model_up=True)
             or chat_extra.kinds_events(req.session, question, now) or chat_extra.open_events(req.session, question) or _focus_events(req)
             or chat_extra.worked_events(req.session, question, now))
 

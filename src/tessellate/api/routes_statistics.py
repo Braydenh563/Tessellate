@@ -102,7 +102,7 @@ def ask_statistics(body: AskBody, session: Session = Depends(get_session)) -> di
     config = deps.get_config()
     now, first_day = user_now(config), week_first_day(config)
     done = stats_ask.ask(body.question, session, now, usage.summary(config.data_dir, []), first_day, body.before)
-    sent = {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked")}
+    sent = {name: getattr(done, name) for name in ("kind", "text", "facts", "value", "opens", "chart", "next", "asked", "things")}
     if done.kind == "none" and not done.next:
         #: Never a dead end: the questions this notebook has an answer for.
         sent["next"] = stats_page.questions(session, now, first_day)

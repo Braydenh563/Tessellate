@@ -10,7 +10,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, realise, run_query, which_one
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, query_answer, query_say, realise, run_query, which_one
 from tessellate.ai import composer_digest_sentences
 from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.tools import tool_records
@@ -99,6 +99,39 @@ def _figures_first(session: Session, question: str, *, now: datetime, bare: str)
     return number_events(session, question, now=now) or money_events(session, question, now=now, bare=bare)
 
 
+#: What a question over the tables is not: the notes' own words on a subject, which the composer reads and cites.
+_OF_THE_WORDS = re.compile(r"\bwhat (?:do|does|did|have|has) .*\b(?:say|says|said|written|know|learn(?:ed|t)?)\b|\b(?:summari[sz]e|summary|sum up|recap|overview|explain|tell me (?:about|more)|everything|remind me|draft|quiz|table|chart|graph|plot|csv|spreadsheet)\b", re.I)
+
+
+def table_events(session: Session, question: str, history: list[dict] | None, now: datetime, *, for_model: bool = False) -> list[dict] | None:
+    """A question any kind of thing the notebook keeps answers by its fields ("any notes with no tag", "the biggest file"),
+    read, counted and said by the reader the Statistics page asks (`ai/query_answer`), model or none (L-chat-3660)."""
+    from tessellate.ai import acts, composer_mermaid
+
+    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question) or _OF_THE_WORDS.search(question):
+        return None
+    if composer_extra.drawn_asks(question) or composer_mermaid.asks(question):
+        return None
+    earlier = [str(turn.get("question") or "") for turn in (history or [])[-6:]]
+    try:
+        said, book = query_answer.answer(question, session, now, earlier), query_answer.query_kinds.book(session, now)
+        if isinstance(said, query_answer.Unread) and said.why == "value":
+            return [{"type": "answer", "delta": query_say.miss(said, book), "records": True}]
+        if not isinstance(said, query_say.Said) or _left_to_the_composer(said.plan):
+            return None
+        result = query_answer.result(said, book)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the notebook's tables could not be read")
+        return None
+    drawn = chat_layout.records_events(session, result, "" if for_model else said.text) if for_model or query_answer.on_cards(said) else []
+    return [{"type": "answer", "delta": said.text, "records": True, "result": result, "tabled": True}, *drawn]
+
+
+def _left_to_the_composer(plan: query_answer.Plan) -> bool:
+    """"My notes about Lisbon": the notes on a subject, which the composer finds by meaning and not by one word."""
+    return plan.kind == "note" and not plan.agg and not plan.sort and not plan.group and bool(plan.conds) and all(c.op == "says" for c in plan.conds)
+
+
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
                   model_up: bool = False) -> list[dict] | None:
     """A question read as a query over the notebook's records ("the last 12 notes I wrote", "my decisions in December as
@@ -115,6 +148,8 @@ def record_events(session: Session, question: str, *, now: datetime, bare: str =
         return None
     if (figures := _figures_first(session, question, now=now, bare=bare)) is not None:
         return figures
+    if for_model and (tabled := table_events(session, question, None, now, for_model=True)) is not None:
+        return tabled
     if composer_extra.drawn_asks(question) or composer_mermaid.asks(question):
         return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
     engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
@@ -232,6 +267,8 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
         return undone
     if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
         return nothing
+    if (tabled := table_events(session, typed, history, now)) is not None:
+        return tabled
     #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
     #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
     if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:

@@ -278,6 +278,8 @@ CHATS = [
     Chat(_at("2026-10-12 10"), "Press email wording", 9, "Harbor"),
 ]
 SPACES = {"studio": "Studio"}
+#: The spaces a new notebook opens with (`core/database_manager.py`); the test holds this against the rows.
+BUILT_IN_SPACES = ("Default space", "Work", "Personal", "Projects")
 CATEGORIES = sorted({n.category for n in NOTES if n.category}) + ["Music"]
 """Music holds nothing, for "which category is empty"."""
 TAGS = sorted({t for n in NOTES for t in n.tags})

@@ -35,6 +35,8 @@ class Counted(StatAnswer):
     chart: dict | None = None
     next: list[str] = field(default_factory=list)
     asked: str = ""
+    things: list[dict] = field(default_factory=list)
+    """What a list names, each with what opens it: {"said", "kind", "id"}."""
 
 
 # --- the answers ---------------------------------------------------------------------

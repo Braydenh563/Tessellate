@@ -147,7 +147,7 @@ for q, n in [
     ("how many bookmarks have I saved", size(nb.BOOKMARKS)), ("how many chats have we had", size(nb.CHATS)), ("how many links between my notes", size(nb.LINKS)),
     ("how many code files do I have", size(nb.CODE)), ("how many notes are tagged harbor", size(N(tag="harbor"))), ("how many notes in the garden category", size(N(category="Garden"))),
     ("how many work notes do i have", size(N(category="Work"))), ("how many notes mention Priya", size(N(says="Priya"))), ("how many notes are in the Studio space", size([n for n in nb.NOTES if n.space == "studio"])),
-    ("how many unread bookmarks", size([m for m in nb.BOOKMARKS if not m.read])), ("how many unticked boxes do I have", size([1 for _, t in boxes if not t])), ("how many spaces do I have", {1, 2}),
+    ("how many unread bookmarks", size([m for m in nb.BOOKMARKS if not m.read])), ("how many unticked boxes do I have", size([1 for _, t in boxes if not t])), ("how many spaces do I have", size([*nb.SPACES, *nb.BUILT_IN_SPACES])),
     ("how many events are coming up", size([r for r in OPEN if r.kind == "event"])), ("total number of notes and documents?", size(nb.NOTES)),
 ]:
     ask("count", q, Num(n))

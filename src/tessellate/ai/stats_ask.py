@@ -9,11 +9,14 @@ ledger. A question about one note by its place ("my third note") is `note_order`
 
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_ask, composer_smalltalk, note_order, question_noise, stats_say
+from tessellate.ai import activity_ask, composer_smalltalk, note_order, query_answer, query_say, question_noise, stats_group, stats_say
+from tessellate.ai.stats_book import Narrow
+from tessellate.ai.stats_phrase import opens
 from tessellate.ai.stats_read import Ask, Miss
 from tessellate.ai.stats_say import Counted
 
@@ -65,16 +68,57 @@ def _placed(question: str, session: Session, now: datetime) -> Counted | None:
     return Counted("note-order" if place.n > 1 else "latest-note" if place.newest else "first-note", text)
 
 
+def _tabled(asked: str, session: Session, now: datetime, before: str) -> tuple[Counted | None, Counted | None]:
+    """(the answer from the notebook's own tables, what stopped it): the reader Chat asks too (`query_answer`)."""
+    said, book = query_answer.answer(asked, session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
+    if isinstance(said, query_answer.Unread):
+        return None, Counted("none", query_say.miss(said, book), next=[f"List my {query_answer.query_kinds.KINDS[said.plan.kind if said.plan else 'note'].many}"])
+    if said is None:
+        return None, None
+    found = said.found
+    things = [{"said": line, "kind": said.plan.kind, "id": row["id"]} for line, row in query_say.lines(said, book)]
+    one = {"kind": said.plan.kind, "id": found.rows[0]["id"]} if found and len(found.rows) == 1 and "id" in found.rows[0] and not said.plan.agg else None
+    return Counted("table", said.plain, said.facts, value=int(said.value) if said.value is not None else None, opens=one, chart=_drawn(said), next=said.next, asked=query_say.question(said.plan, book), things=things), None
+
+
+_OF_TIME = re.compile(r"\b(?:days?|weeks?|months?|years?|hours?|weekdays?|when|time|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mornings?|evenings?|nights?)\b", re.I)
+
+
+def _charted(read: Ask | Miss | None, asked: str) -> bool:
+    """What the counts by day answer better than a table can: a run of days, the use of the app, one stretch against the
+    last, a chart by date."""
+    if not isinstance(read, Ask):
+        return False
+    if read.op in ("group", "end"):
+        return (read.per or read.by) in (*stats_group.TIMES, *stats_group.CLOCKS) and bool(_OF_TIME.search(asked))
+    return read.op in ("streak", "why", "share") or read.op == "compare" and len(read.periods) > 1
+
+
+def _drawn(said: query_say.Said) -> dict | None:
+    """The bars under a grouped answer, each opening the notes it counts where the page has a list of them."""
+    plan, groups = said.plan, said.found.groups if said.found else []
+    if len(groups) < 2 or not plan.group or ":" in plan.group:
+        return None
+    opened = plan.kind == "note" and plan.group in ("category", "tags") and not plan.conds
+    at = "tag" if plan.group == "tags" else plan.group
+    kind = query_answer.query_kinds.KINDS[plan.kind]
+    return {"kind": "bars", "by": plan.group, "title": said.plain.partition(":")[0], "unit": [kind.one, kind.many],
+            "rows": [{"label": name or "None", "value": round(n, 1), "opens": opens("notes", None, Narrow(**{at: name})) if opened and name else None} for name, n, _ in groups[:12]]}
+
+
 def ask(question: str, session: Session, now: datetime, usage_summary: dict, first_day: int = 0, before: str = "") -> Counted:
     """The answer to one question about the page's figures, going on from the question `before` it where it does. Never
     raises for a question it cannot count: it says what it can."""
     asked = (question or "").strip()
     read, said = stats_say.reply(asked, session, now, first_day, before)
+    tabled, missed = (None, None) if _charted(read, asked) else _tabled(asked, session, now, before)
+    if tabled:
+        return tabled
     if isinstance(read, Ask):
         return said or (_usage(usage_summary) if read.op == "usage" else _unused(usage_summary))
     placed = _placed(asked, session, now)
-    if placed or isinstance(read, Miss):
-        return placed or said
+    if placed or missed or isinstance(read, Miss):
+        return placed or missed or said
     done = activity_ask.answer(asked, session, now) if asked else None
     if done:
         return Counted(done.kind, done.text, done.facts, done.offer)
