@@ -187,8 +187,9 @@ jobs:
             requirements/extras/*.txt
       - name: Checks
         run: |
-          pip install Pillow numpy
-          python packaging/device_check.py --out out launchers start-and-restart llama-server served-packages
+          pip install Pillow
+          python packaging/device_check.py --out out launchers start-and-restart
+          .venv/bin/python packaging/device_check.py --out out llama-server served-packages
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
