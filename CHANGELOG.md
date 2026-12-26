@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Ask and Chat: "Elsewhere in your notebook" shows three notes at most, each with its reason in full under its name, and only when there is a reason worth reading: a shared tag, the same day or "both reference a student" no longer brings one. A note already listed beside the answer is not said twice. A note's Connections show the same reason. "Show fewer" sits under the lines it folds.
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.

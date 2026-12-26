@@ -126,6 +126,7 @@ button.connection-row:is(:hover, :focus-visible) {
 /* A preview is a clip of another note's first line and can be long: it gives
    way with an ellipsis rather than wrapping, so the left edge stays one line. */
 .connection-row-title {
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -139,5 +140,25 @@ button.connection-row:is(:hover, :focus-visible) {
   white-space: nowrap;
   font-size: var(--text-sm);
   color: var(--muted);
+}
+
+/* Why the link is worth opening (`entry/link_worth.py`): whole, on as many lines as it takes, and so is the name over it.
+   A sentence to read, so at the name's size; the name leads by its weight. */
+.connection-row-why {
+  overflow-wrap: anywhere;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--muted);
+}
+/* The glyph stands by the name, whatever is under it. */
+button.connection-row:has(.connection-row-cue, .connection-row-why) {
+  align-items: flex-start;
+}
+button.connection-row:has(.connection-row-cue, .connection-row-why) > .connection-row-icon {
+  line-height: 1.5;
+}
+.connection-row-title:has(~ .connection-row-why) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 

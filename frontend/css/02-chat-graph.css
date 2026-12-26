@@ -3455,35 +3455,12 @@ html {
   border-radius: inherit;
   background: var(--accent-text);
 }
-/* The "Elsewhere in your notebook" row, shown only when a question found no
-   notes at all (`renderRelatedElsewhere`, app.js). Same shape as the
-   sources row it sits in place of, so the answer area has one way of
-   offering things to open rather than two. */
+/* "Elsewhere in your notebook" (`renderRelatedElsewhere`, reply-kit.js): a name, then connection rows. */
 .answer-related {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin-top: var(--space-3);
-}
-.answer-related-chip > .ph-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  min-width: 0;
-  /* INBOX 35: this is a `<button>`, and neither this rule nor the one
-     below ever set `text-align`, so the browser's own default for a
-     button (`center`) won this. Measured: a long, truncated title read
-     centred with its ellipsis in the middle of the visible run rather than
-     at its end, the "clip and centre" report. The chip recipe used
-     everywhere else in this app (`.chat-source-row`) is left-aligned;
-     matched here too. */
-  text-align: left;
-}
-.answer-related-chip {
-  max-width: min(18rem, 100%);
-  overflow: hidden;
-  text-align: left;
 }
 /* --- a stored file that is no longer stored --------------------------------
    `replaceMissingMedia` (app.js) swaps a failed `/media` or `/files` image for
