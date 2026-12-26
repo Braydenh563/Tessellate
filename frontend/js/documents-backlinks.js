@@ -99,7 +99,8 @@
       } else {
         content = (await apiJson(`/documents/${row.id}`)).content;
       }
-      const slice = (content || "").slice(row.start, row.end);
+      const [from, to] = [row.start, row.end].map((place) => textPlace(content || "", place));
+      const slice = (content || "").slice(from, to);
       //: The offsets were taken when the panel was drawn. A source edited in
       //: another tab since would have this land in the middle of a sentence, so
       //: the span is checked against the title before anything is written and
@@ -109,7 +110,7 @@
         renderDocBacklinks();
         return;
       }
-      const next = content.slice(0, row.start) + `[[${title}]]` + content.slice(row.end);
+      const next = content.slice(0, from) + `[[${title}]]` + content.slice(to);
       const mentionUndo = () =>
         pushRequestUndo(
           `Linked a mention in ${row.title}`,

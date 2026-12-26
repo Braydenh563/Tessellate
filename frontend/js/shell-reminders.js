@@ -1214,6 +1214,7 @@ function reminderItem(reminder, label) {
   main.append(text, facts);
   drawMentions(text);
   row.appendChild(main);
+  if (reminder.moved) ensureModule("movedLines").then((ok) => ok && main.append(movedLines.reminder(reminder)));
 
   const actions = document.createElement("span");
   actions.className = "entry-actions";

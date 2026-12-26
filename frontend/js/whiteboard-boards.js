@@ -195,6 +195,7 @@
     view.append(line);
     view.classList.add("wb-opening");
     const phases = renderWhiteboard.parts.phases;
+    phases.drop(); // a board still building stops here: the state it was drawing is about to be replaced
     phases.coming = line;
     try {
       await run();
@@ -556,7 +557,7 @@
         // once someone found the picker.
         body: JSON.stringify(
           kind === "map"
-            ? { name: name.trim(), type: "map", layout: "tree-right" }
+            ? { name: name.trim(), type: "map", layout: wbMapTidyFresh.layout() }
             : { name: name.trim() }
         ),
       });
