@@ -102,6 +102,14 @@
 
   //: `read`: the Settings section's GET of the preferences already on its way (renderPrefs), so the pane does not
   //: ask for the same document twice (INBOX 1696 f); without one (a save, an edit) it asks.
+  //: A built-in persona back to what it came as. The words the person wrote go, so it is asked first.
+  async function resetPersona(persona, custom) {
+    const items = [{ key: "edit", label: `Your changes to ${persona.name}`, detail: persona.prompt.slice(0, 90) }];
+    const picked = await askReset("Reset persona", items, { note: "Untick to keep your version." });
+    if (!picked) return;
+    await savePersonaList(custom.filter((p) => p.name !== persona.name));
+  }
+
   async function renderPersonas(read) {
     //: The greeting picker is filled before the wait, not after it (the owner:
     //: "the dashboard greeting persona selection box is broken and there is no
@@ -165,9 +173,7 @@
       );
       if (persona.builtin && persona.overridden) {
         actions.appendChild(
-          smallButton("Reset", "Restore the default prompt", async () => {
-            await savePersonaList(custom.filter((p) => p.name !== persona.name));
-          })
+          smallButton("Reset", "Restore the default prompt", () => resetPersona(persona, custom))
         );
       }
       if (!persona.builtin) {

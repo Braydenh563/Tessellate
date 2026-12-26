@@ -230,10 +230,27 @@
     renderBgStyleGrid.choose(scene);
     draw();
   });
-  control("reset").addEventListener("click", async () => {
-    const was = await screensaverDo("reset");
-    toast("The screensaver is back to its defaults.", false, { action: ["Undo", () => screensaverDo("set", was)] });
-  });
+  //: The choices by the words the question asks them in; each can be kept.
+  const RESET_GROUPS = [
+    ["Turned on, and when it starts", ["on", "wait", "where", "lock"]],
+    ["Scene", ["scene"]],
+    ["Shuffle", ["shuffle", "each", "mix"]],
+    ["How the scene looks", ["hour", "who", "colours", "moves", "sky", "year", "face", "size"]],
+    ["Time and logo", ["time", "logo"]],
+    ["Dimming and battery", ["dim", "saver", "saverScene"]],
+  ];
+  async function resetScreensaver() {
+    const [now, usual] = [await screensaverDo("read"), await screensaverDo("usual")];
+    const changed = (key) => String(now[key]) !== String(usual[key]);
+    const items = RESET_GROUPS.filter(([, keys]) => keys.some(changed)).map(([label]) => ({ key: label, label }));
+    const picked = await askReset("Reset the screensaver", items, { same: "The screensaver is already on its defaults." });
+    if (!picked) return;
+    const keys = RESET_GROUPS.filter(([label]) => picked.includes(label)).flatMap(([, own]) => own);
+    const { was } = await screensaverDo("set", Object.fromEntries(keys.map((key) => [key, usual[key]])));
+    const back = Object.fromEntries(keys.map((key) => [key, was[key]]));
+    toast("The screensaver is reset.", false, { action: ["Undo", () => screensaverDo("set", back)] });
+  }
+  control("reset").addEventListener("click", resetScreensaver);
   group.addEventListener("toggle", draw);
   //: The pictures are drawn while any of the group is in sight, and never wait on the preview.
   new IntersectionObserver(([seen]) => {

@@ -32,6 +32,14 @@ ASKING = [
     ("dash-hero.js", "buildLook"),
     ("print-dialog.js", "resetChoices"),
     ("shortcut-run.js", "resetShortcuts"),
+    ("screensaver-settings.js", "resetScreensaver"),
+    ("graph-canvas-regions.js", "gcResetTopicEdits"),
+    ("whiteboard-style.js", "wbAskStyleReset"),
+    ("whiteboard-format.js", "resetPictureEdits"),
+    ("companion-settings.js", "nameMarkBuddyCallBack"),
+    ("personas-pane.js", "resetPersona"),
+    ("settings-templates.js", "resetTemplate"),
+    ("settings-controls-about.js", "resetGuide"),
 ]
 
 #: Named functions that hold a reset as an inline one (a menu entry's `run`, a property).
@@ -152,3 +160,40 @@ def test_the_background_reset_leaves_an_unticked_choice_alone():
         + "resetBackground().then(() => console.log(JSON.stringify([...stored.keys()])));"
     )
     assert _node(script) == ["bg-intensity"]
+
+
+def test_every_screensaver_choice_is_in_one_group_of_the_question():
+    """Source text: a choice left out would never be reset, with the screensaver said to be on its defaults."""
+    control = (JS / "screensaver-control.js").read_text(encoding="utf-8")
+    usual = control[control.index("const USUAL = {") : control.index("};", control.index("const USUAL = {"))]
+    keys = re.findall(r"[{,] (\w+):", usual)
+    src = (JS / "screensaver-settings.js").read_text(encoding="utf-8")
+    table = src[src.index("const RESET_GROUPS = [") : src.index("\n  ];\n", src.index("const RESET_GROUPS = ["))]
+    asked = [key for row in re.findall(r'\["[^"]+", \[(.*?)\]\]', table) for key in re.findall(r'"(\w+)"', row)]
+    assert len(keys) > 15
+    assert sorted(asked) == sorted(keys)
+
+
+def test_a_topic_edit_reset_keeps_the_kind_that_was_unticked():
+    script = (
+        "const graphStructure = { topic_edits: { merges: 1, removed: 2 } }; const sent = [];\n"
+        "const was = { merges: [[1, 2]], excluded: [3, 4] };\n"
+        "const apiJson = async (path, opts) => { const edits = JSON.parse(opts.body); sent.push(edits); return { edits, was }; };\n"
+        "let row; const gcTopicEditUndo = async (label, request) => { row = await request(); };\n"
+        "const askReset = async () => ['merges'];\n"
+        + _function("graph-canvas-regions.js", "gcResetTopicEdits")
+        + "gcResetTopicEdits().then(() => console.log(JSON.stringify([sent.at(-1), row.was])));"
+    )
+    assert _node(script) == [{"merges": [], "excluded": [3, 4]}, {"merges": [[1, 2]], "excluded": [3, 4]}]
+
+
+def test_a_call_back_keeps_the_place_on_an_unticked_page():
+    script = (
+        "const nmb = {}; let kept; const nameMarkBuddySpots = () => ({ notes: 1, graph: 2 });\n"
+        "const nameMarkBuddyKeepSpots = (spots) => { kept = spots; throw new Error('far enough'); };\n"
+        "const document = { getElementById: () => ({ textContent: 'x' }) };\n"
+        "const askReset = async () => ['notes'];\n"
+        + _function("companion-settings.js", "nameMarkBuddyCallBack")
+        + "nameMarkBuddyCallBack().catch(() => console.log(JSON.stringify(kept)));"
+    )
+    assert _node(script) == {"graph": 2}

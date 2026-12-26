@@ -436,6 +436,13 @@
     });
   }
 
+  //: The person's version of a shipped guide goes for good, so it is asked first.
+  async function resetGuide(guide, drop) {
+    const items = [{ key: "edit", label: `Your version of ${guide.name}`, detail: guide.when ? `Offered for: ${guide.when}` : "" }];
+    const picked = await askReset("Reset guide", items, { note: "Untick to keep your version." });
+    if (picked) await drop();
+  }
+
   function guideRow(guide) {
     const li = rowEdit.row(document.createElement("li"), guide.name);
     const row = document.createElement("div");
@@ -452,10 +459,11 @@
     actions.appendChild(rowEdit.button(guide.name, () => editGuide(guide)));
     if (!guide.builtin) {
       const word = guidesNow.shipped.has(guide.name.toLowerCase()) ? "Reset" : "Delete";
-      actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, () =>
+      const drop = () =>
         saveGuides(ownGuides().filter((g) => !sameName(g.name, guide.name)))
           .then(() => ($("guide-status").textContent = `${guide.name}: ${word === "Reset" ? "back to the built-in" : "deleted"}.`))
-          .catch((error) => toast(error.message, true))));
+          .catch((error) => toast(error.message, true));
+      actions.appendChild(smallButton(word, `${word} the ${guide.name} guide`, word === "Reset" ? () => resetGuide(guide, drop) : drop));
     }
     li.append(row, actions);
     return li;

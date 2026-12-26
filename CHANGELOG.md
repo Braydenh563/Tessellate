@@ -7,7 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
-- A reset asks what to keep: Settings, Appearance, the background, the map, the dashboard, Quick access, the clock's look, print options, shortcuts, feature models, sampling, search, address names, currency rates, memory figures, learned things and your own face list what they would change; any of it can be unticked, and nothing to change shows no dialog.
+- A reset asks what to keep: Settings, Appearance, the background, the map, the dashboard, Quick access, the clock's look, print options, shortcuts, feature models, sampling, search, address names, currency rates, memory figures, learned things, your own face, the screensaver, board styles and picture edits, topic edits, the companion's call back and edited personas, templates and guides list what they would change; any of it can be unticked, and nothing to change shows no dialog. Putting the tabs back in order offers Undo.
 - From the next release on, going back to it after a later one keeps working: a search index in a form it does not know is made again from your notes. Releases already out (0.8.0 and before) are still refused.
 - Building the app no longer nests one start-and-stop wrapper per route module (about 10 ms of garbage collection per build).
 - A start no longer re-checks the whole search index: the repairs for older rows run once after an update or a crash (from 57 to 70 ms of every start to about 1 ms).

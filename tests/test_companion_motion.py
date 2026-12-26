@@ -109,7 +109,8 @@ def test_pinned_on_every_page_means_it_never_moves_on_its_own() -> None:
 
 def test_it_can_always_be_called_back() -> None:
     callback = _fn("nameMarkBuddyCallBack")
-    assert "nameMarkBuddyKeepSpots({})" in callback and 'revealFeature("set-companion")' in callback
+    #: It forgets the places ticked in the question every reset asks (L-ui-modernisation-6553), all of them unless unticked.
+    assert "nameMarkBuddyKeepSpots(" in callback and 'revealFeature("set-companion")' in callback
     assert "run: nameMarkBuddyCallBack" in _fn("nameMarkBuddyMenu")
     assert "act: () => nameMarkBuddyCallBack()" in APP
     assert 'id="avatar-buddy-recall"' in HTML

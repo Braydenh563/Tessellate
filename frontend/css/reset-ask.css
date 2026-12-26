@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--control-h-hit);
+  min-height: var(--target-min); /* 44 under a finger */
   margin: 0;
 }
 

@@ -513,6 +513,7 @@
     end: () => shown && finish({}), // as a press would: what is listening goes with it
     //: Everything as it was made, handing back what it was so the caller can offer it again.
     reset: () => change(USUAL).was,
+    usual: () => ({ ...USUAL }),
     settings: () => revealFeature("set-screensaver"),
     //: What the chat's card or the AI's tool asked for: a start, or a patch. Hands back what those keys were and are.
     asked: (patch) => {

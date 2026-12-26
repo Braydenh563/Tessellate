@@ -292,14 +292,20 @@
   //: forgotten and it comes to the tab's best perch, walking there when it
   //: can be seen, arriving there when it could not. With no companion on, it
   //: opens the setting that turns one on.
-  function nameMarkBuddyCallBack() {
-    nmb.home = null;
+  async function nameMarkBuddyCallBack() {
     const buddy = document.getElementById("nm-buddy");
     if (!buddy) {
       if (typeof revealFeature === "function") revealFeature("set-companion");
       return;
     }
-    nameMarkBuddyKeepSpots({});
+    //: Each page it was put on can keep its place; with none, there is nothing to ask.
+    const spots = nameMarkBuddySpots();
+    const page = (key) => (key === "*" ? "Every page" : document.getElementById(`tab-btn-${key}`)?.textContent.trim() || key);
+    const items = Object.keys(spots).map((key) => ({ key, label: page(key), detail: "Its place here is forgotten" }));
+    const picked = await askReset("Call the companion back", items, { go: "Call back", allowNone: true, note: "Untick a page to keep its place there." });
+    if (!picked) return;
+    nameMarkBuddyKeepSpots(Object.fromEntries(Object.entries(spots).filter(([key]) => !picked.includes(key))));
+    nmb.home = null;
     nmb.pinned = false;
     //: Hidden with its page, out for a while or on its way in: it is here now, whatever its mind had in hand (the asked-for button must always bring it).
     const wasAway = nmb.away || nmb.absent || !!nmb.afield;
