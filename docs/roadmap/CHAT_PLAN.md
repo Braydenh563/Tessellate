@@ -529,8 +529,13 @@ the context and tool writing posts at anthropic.com/engineering, and llama.cpp's
 | The first call | A required call is held to the schema by the server | An instruction's first round must be a call | "Make one new note" and "throw away" were not read as instructions. Kept: the first word came at 1.0 s, 3.9 s without it |
 | Acts read with no model | Not studied | A plain act never reaches the model | An act with a second half was read as a name. Pays |
 
-Measured on 18 fixed jobs with a real 1.5B, two runs a side: 10 and 14 passed before (35.7k and 46.3k tokens), 17 and 16 after
-(32.2k and 33.1k). A temperature of 0.2 passed the same 16 and wasted two rounds: not kept. Provisional until five runs a side.
+Measured on 20 fixed jobs with a real 1.5B, five runs a side (the build before the harness work, and fecb6ef3): 15, 13, 14, 16, 16
+passed before (mean 14.8), 17, 18, 16, 18, 18 after (17.4); tokens a run 41.5k before, 30.4k after; wasted calls none before, one
+a run after. By job, of five: "find the invoice note and pin it" 0 to 5, one note from two 0 to 5, throw away both 0 to 5, tag both
+trips 3 to 5, summarise the newsletter 4 to 5. "Pen y Pas" went 5 to 4. The trip budget's total went 5 to 0: the app's sum reader
+handed the model "Food £80." for a list of two; fixed after these runs (`composer_sum.listed`, `tests/test_added_up_1226.py`). "Open note
+9999, or tell me what the plumber note says" fails all ten: the model does not go on to the second half. Times are not compared: other
+work shared the machine. A temperature of 0.2 passed no more and wasted two rounds: not kept.
 A 0.5B is offered no tools (L-chat-8440): a question on a note took 15.8 s with them, 3.8 s without.
 
 ## 6. Consistency rules

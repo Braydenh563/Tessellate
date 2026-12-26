@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, realise, recognise
+from tessellate.ai import added_up, composer, composer_lists, composer_money, composer_money_kind, realise, recognise
 
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).
@@ -136,6 +136,37 @@ def _total_line(items: list, whole: bool, label: str) -> str:
     return f"{parts.capitalize()} come to {total} as written{tail}."
 
 
+#: What asks for a total and names nothing: "how much is my trip budget in total".
+_ASKING = frozenset({"how", "much", "what", "whats", "what's", "is", "was", "are", "does", "do", "did", "come", "comes", "to", "in", "for", "up", "add", "adds", "please", "altogether", "together", "overall"})
+
+
+def listed(out, question: str, views: list) -> bool:  # noqa: ANN001
+    """The total of one line that lists the amounts of the thing asked: "Trip budget: 120 pounds for petrol and 80 pounds
+    for food" is 200 pounds. A reader of single amounts gave the last, and a small model then said it (2026-12-26)."""
+    q = " ".join(composer_lists._q(question).split()).rstrip("?.! ")  # noqa: SLF001
+    name = [w for w in q.lower().split() if w not in _DROP | _ASKING]
+    stems = {w for w in composer._words(" ".join(name)) if w}  # noqa: SLF001
+    if not stems or set(q.lower().split()) & _JOINERS:
+        return False
+    for view in sorted(views, key=lambda v: v.rank):
+        for sentence in view.sentences:
+            head, colon, rest = sentence.text.partition(":")
+            if not colon or len(head.split()) > 6 or not stems <= set(composer._words(head)):  # noqa: SLF001
+                continue
+            #: "Add up my trip budget" and "total trip budget" ask the same.
+            if found := added_up.of_list(q, rest):
+                line = f"Your {composer_lists._title(view) if view.titled else ' '.join(name)} adds up to {added_up.worded(*found)}: {rest.strip().rstrip('.')}."  # noqa: SLF001
+                out.lines.append(line)
+                composer_lists._cite(out, view, sentence, line)  # noqa: SLF001
+                return True
+    return False
+
+
+def _one_of_many(items: list) -> bool:
+    """One amount of a note that holds several: never said for the total of it."""
+    return len(items) == 1 and len([m for s in items[0].view.sentences for m in recognise.measures(s.text) if m[0] == "money"]) > 1
+
+
 def answer(out, question: str, views: list, today: date) -> bool:  # noqa: ANN001, ARG001
     """A sum of the named things; False when `question` names no sum or a name holds no amount."""
     read = _read(question)
@@ -149,7 +180,7 @@ def answer(out, question: str, views: list, today: date) -> bool:  # noqa: ANN00
         else:
             missing.append(" ".join(name))
         whole_note = whole_note or whole
-    if not found:
+    if not found or (len(read[0]) == 1 and not whole_note and _one_of_many(found)):
         return False
     label = composer_lists._title(found[0].view)  # noqa: SLF001
     line = _total_line(found, whole_note and len(read[0]) == 1, label)

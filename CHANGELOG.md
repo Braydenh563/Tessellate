@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- "How much is my trip budget in total" over "Trip budget: 120 pounds for petrol and 80 pounds for food" says 200 pounds; the last amount alone was given.
 - A yes or no over two dates is only given when each note has one date for the thing; a price list no longer takes a year, an age, rent or income for a subscription; a planned run is not a run done; a letter that also asks for a reminder keeps its tools.
 - "Whose birthday is next" and "who has the next birthday" read your notes with a model on; one of them had come to be answered as a question about the world.
 - "How much do I spend on subscriptions a month" reads "Netflix is 10.99 a month, Spotify 11.99, gym 32" as three regular amounts and adds them up; with a model on, that note is sent and a recipe's grams no longer are.
