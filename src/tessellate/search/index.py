@@ -49,6 +49,7 @@ that has never had this table.
 """
 from __future__ import annotations
 
+import importlib
 import json
 from collections.abc import Callable, Iterable, Iterator
 
@@ -58,7 +59,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core import clock, txguard
-from tessellate.search import document_rows, filed_rows, index_store, title_rank  # noqa: F401  (document_rows: its flush hook)
+from tessellate.search import filed_rows, index_store, title_rank
 from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers and tests read them here
     _BY_MODEL,
     _SOURCES,
@@ -75,6 +76,9 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     sealed_sql,
 )
 from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
+
+#: Loaded for its session hooks alone (what a saved document is owed): no name in it is used here.
+importlib.import_module("tessellate.search.document_rows")
 
 
 #: The whiteboard object kinds whose `data.content` is words someone wrote:
