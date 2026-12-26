@@ -440,13 +440,13 @@ async function cmdPaletteSaveAsChat({ open = false } = {}) {
     const [first, ...rest] = cmdPaletteTurns;
     const conversation = await apiJson("/conversations", {
       method: "POST",
-      body: JSON.stringify({ question: first.question, answer: first.answer, frame: first.frame, held: first.held }),
+      body: JSON.stringify({ question: first.question, answer: first.answer, frame: first.frame, held: first.held, by: first.by }),
     });
     for (const turn of rest) {
       await apiJson(`/conversations/${conversation.id}/turns`, {
         method: "POST",
         //: The frame and held directives go with it, so the saved chat follows on as the session did.
-        body: JSON.stringify({ question: turn.question, answer: turn.answer, frame: turn.frame, held: turn.held }),
+        body: JSON.stringify({ question: turn.question, answer: turn.answer, frame: turn.frame, held: turn.held, by: turn.by }),
       });
     }
     //: **The confirmation is a toast with an action, not a link in the status
@@ -1383,7 +1383,7 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
       onWebSources: (event) => panels.push({ web: event.sources }),
       onWhy: (event) => (trail = event.lines),
       onHint: (e) => (why = why || e?.text || ""),
-      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; }, onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer) || asked.picks; },
+      onGrounding: cite, onGroundingLive: cite, onFrame: (f) => { if (f) kept.frame = f; }, onHeld: (h) => { if (Array.isArray(h)) kept.held = h; }, onSource: (s) => { kept.used = s.used; asked.source = s; }, onOffer: (e) => { asked.picks = AnswerKit.askPicks(e?.offer) || asked.picks; },
       //: The trimmed text replaces a one-box answer; a reply broken by steps
       //: keeps its boxes, as Chat's timeline does.
       onAnswerFinal: (e) => {
@@ -1423,9 +1423,10 @@ async function cmdPaletteAsk(text, { plan = null } = {}) {
         ...found,
         ...[...touched.values()].filter((item) => item.kind === "note"),
       ]);
+      kept.by = { composed: meta?.composed, model: stats?.model || meta?.answered_by, source: asked.source };
       cmdPaletteTurns.push({ question: text, answer: answerRaw, ...kept });
       if (panels.length) drawAnswerPanels(lastBox(), panels);
-      finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta) });
+      finishReply(answerBoxes, { composed: meta?.composed, head: agentLabel, model: stats?.model || meta?.answered_by, engine: Boolean(meta), source: asked.source });
       //: The first turn is what turns "Save as chat" from a dead row into a
       //: live one, so the menu is rebuilt here rather than only on reset.
       renderCmdPaletteMenu();

@@ -131,7 +131,7 @@
     onFrame, onHeld,
     onUnsupported, onWebSources,
     onWhy, onWaiting,
-    onOffer, onTip,
+    onOffer, onTip, onSource,
     peek,
     attempt, continueFrom,
     isPrivate,
@@ -227,6 +227,8 @@
         else if (event.type === "why" || event.type === "waiting") (event.type === "why" ? onWhy : onWaiting)?.(event);
         //: A counted answer's one acting offer ("Open Statistics ..."), decision 70.
         else if (event.type === "offer" && onOffer) onOffer(event);
+        //: What the answer drew on, "From your notes" or "From the app" (L-general-3110), just before `done`.
+        else if (event.type === "source" && onSource) onSource({ used: event.used, label: event.label });
         //: The screen-aware next step, apart from the answer's text (audit 1028 E52).
         else if (event.type === "tip" && onTip) onTip(event);
         else if (event.type === "ask" && onAsk) onAsk(event);

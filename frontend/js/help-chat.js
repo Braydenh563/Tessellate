@@ -20,7 +20,7 @@ const GUIDE_TITLE = `${GUIDE_NAME} guide`;
 //: where the answers come from. It has to fit on one line (INBOX 270 part 4;
 //: L-chat-36: 172 px at the default width), and the CSS ellipsises it, so a
 //: longer translation cannot put the second line back.
-const GUIDE_LINE = "The app's own help";
+const GUIDE_LINE = "The app and your notes";
 
 // --- Help mini AI chat (ROADMAP.md item 40's second half) -------------------
 // App-guidance only, backed by /help/ask. Deliberately not persisted: the
@@ -326,8 +326,8 @@ const HELP_CONTEXT_CHARS = 1200;
 //: have: a dock of buttons whose `title` and `aria-label` are the app's own
 //: words for what each one does.
 //:
-//: **Attributes only, never the text on screen.** This chat's whole promise
-//: is that it cannot read your notebook, and a tab is full of your notebook:
+//: **Attributes only, never the text on screen.** An answer about the app
+//: carries no word of a note, and a tab is full of your notebook:
 //: `textContent` anywhere near a list of notes would put a note in a prompt
 //: by accident, which is the sort of leak nobody notices until it is in a log.
 //: `title` and `aria-label` on a control are authored markup and can hold
@@ -483,7 +483,7 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
       signal.aborted ? null : result?.system || null
     );
     if (answerRow && !signal.aborted) {
-      finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result?.composed, head: answerRow.querySelector(".msg-role"), help: true });
+      finishReply(answerRow.querySelector(".help-chat-prose"), { composed: result?.composed, source: result?.source, engine: !!result?.source, head: answerRow.querySelector(".msg-role"), help: true });
     }
     if (answerRow && result?.greeting && !signal.aborted) renderHelpChatGreeting(answerRow);
     //: The what-next line sits under the answer, not in it (audit 1028 E52), as in Chat.
@@ -492,7 +492,9 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
     place(answerRow);
     helpChatHistory.push({ role: "user", content: question });
     //: The conversation's held directives ride on the answer, sent back with the next question (`api/chat_held.py`).
-    helpChatHistory.push({ role: "assistant", content, ...(result?.held ? { held: result.held } : {}) });
+    //: Its start is what a follow-on leans on; the server refuses a longer turn (`MAX_HISTORY_TURN_CHARS`), and an
+    //: answer from the notes can be one.
+    helpChatHistory.push({ role: "assistant", content: content.slice(0, 4000), ...(result?.held ? { held: result.held } : {}), ...(result?.source ? { used: result.source.used } : {}), ...(result?.frame ? { frame: result.frame } : {}) });
   } catch (error) {
     pending.remove();
     if (signal.aborted || error?.name === "AbortError") {
@@ -521,7 +523,10 @@ async function submitHelpChatQuestion(question, { keepBox = false } = {}) {
   }
 }
 
+const openHelpTopics = () => lazyScript("/js/manual.js").then((ok) => ok && openManual());
+
 onSurface("atlasChat", () => {
+  $("help-chat-topics")?.addEventListener("click", openHelpTopics);
   $("help-chat-form")?.addEventListener("submit", (event) => {
     event.preventDefault();
     const input = $("help-chat-input");
@@ -600,7 +605,7 @@ function renderHelpChatMenu() {
           label: "ph:book-open-text Open the manual",
           title: "Every help topic on one page",
           description: "Every help topic on one page: search it, read it through or print it",
-          run: () => lazyScript("/js/manual.js").then((ok) => ok && openManual()),
+          run: openHelpTopics,
         },
       ],
       "More actions for this chat"

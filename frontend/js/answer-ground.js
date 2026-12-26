@@ -491,6 +491,7 @@
   //: span. Remade rather than rewired: a panel is wired once per trigger.
   function setAnsweredBy(text, full, kind = "") {
     let chip = $("answered-by");
+    chip.parentElement.querySelector(":scope > .reply-from")?.remove();
     if (kind || chip.tagName === "BUTTON") {
       document.getElementById(chip.getAttribute("aria-controls"))?.remove();
       const next = document.createElement(kind ? "button" : "span");
@@ -507,6 +508,15 @@
     if (full) chip.title = full;
     else chip.removeAttribute("title");
     if (kind) ensureModule("replyKit").then(() => chip.isConnected && window.ReplyKit.replyByBadge(chip, kind, text)).catch(() => {});
+  }
+
+  //: What this answer drew on, once it is known (L-general-3110): Chat's own words and chip (`replyBylineFacts`).
+  async function setAnsweredFrom(meta, source) {
+    await ensureModule("replyKit");
+    const { replyBylineFacts, replyFrom } = window.ReplyKit;
+    $("ai-answer").classList.toggle("answer-composed", !!meta?.composed && source.used !== "app");
+    if (meta?.answered_by) $("answered-by").after(replyFrom(source));
+    else setAnsweredBy(...replyBylineFacts({ composed: meta?.composed, engine: true, source }));
   }
 
   //: Whether every row has its number (or is a linked row, which says Linked).
