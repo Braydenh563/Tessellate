@@ -450,7 +450,7 @@
       }
       ({ question, opts } = Kit.withAppended(question, base, opts, typed));
       // Over the server's limit: say so, keep the draft (audit 1028 E8).
-      if (question.length > 2e4) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
+      if (question.length > prefs.limits.question_max) return { done: true, value: lazyScript("/js/chat-edit.js").then(() => chatTooLong(typed, !preset)) };
       lastChatQuestion = question;
       if (!opts.replaceLast && !opts.again) regenerateLastAnswer.retries = 0; // a new question is a first ask
 
@@ -1353,7 +1353,7 @@
           run: () => run(now()?.override_kind === "composer" ? "composer" : now()?.model || "")(),
         },
         ...others.map((name) => ({ label: `ph:cpu ${name}`, title: `Answer this once with ${name}`, run: run(name) })),
-        { label: "ph:notebook Without a model", title: "Answer from your notes alone, no model", run: run("composer") },
+        { label: "ph:notebook {name:withoutModel}", title: "Answer from your notes alone, no model", run: run("composer") },
       ],
     };
   }

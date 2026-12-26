@@ -3,7 +3,7 @@
 The page of a person, place, project, organisation or thing (`api/routes_entities.py`) said only what the mentions a
 model had made led to, so a project's documents, boards and recordings were not on it, and with no model nothing was.
 Here its notes are the mentioned ones and every other that says the name, and beside them stand the promises,
-questions, reminders, documents, boards and recordings that say it or hang on those notes. Everything is read under
+questions, reminders, documents, boards, recordings, goals and saved links that say it or hang on those notes. Everything is read under
 the same rule as the notes: nothing private, binned or half written lends a word."""
 
 from __future__ import annotations
@@ -95,6 +95,8 @@ def gather(session: Session, entity: Entity, note_ids: set[int], holds: people.H
         "boards": [row for row in places if row["kind"] == "board"],
         "reminders": [row for row in places if row["kind"] == "reminder"],
         "recordings": _recordings(session, holds, says, note_ids),
+        "goals": [row for row in places if row["kind"] == "goal"],
+        "bookmarks": [row for row in places if row["kind"] == "bookmark"],
     }
     return {name: {"items": rows[:MOST], "total": len(rows)} for name, rows in parts.items()}
 

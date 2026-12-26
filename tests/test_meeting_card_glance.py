@@ -10,10 +10,12 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from tests._app_js import md_lists_js
 from tests._js_scope import unwrapped
 from tests._things import THINGS_JS
 
 import pytest
+from tests._app_js import day_words_js
 
 ROOT = Path(__file__).resolve().parents[1]
 CARDS = ((ROOT / "frontend/js/note-cards.js").read_text(encoding="utf-8") + unwrapped((ROOT / "frontend/js/entry-card.js").read_text(encoding="utf-8")))
@@ -54,9 +56,11 @@ def _glance(content: str, types=("Meeting",), **props):
     if not node:  # pragma: no cover
         pytest.skip("node is not available")
     script = (
-        THINGS_JS
+        md_lists_js()
+        + THINGS_JS
         + "thingKind.link = (kind, id, words) => words;\n"
         + "const clockOptions = () => ({ hour12: false });\n"
+        + day_words_js()
         + _block(REMINDERS, "function stripFrontmatter(text) {", "\n}\n")
         + _block(CARDS, "const MEETING_GLANCE_SECTIONS = {", "};\n")
         + _block(CARDS, "const MEETING_EMPTY_ITEM =", ";\n")

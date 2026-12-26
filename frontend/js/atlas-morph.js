@@ -303,6 +303,13 @@
       m.timer = document.hidden ? 0 : setTimeout(step, 1000);
       return true;
     };
+    //: Whether the shapes hold this turn: at rest, or dozing (L-general-3500), where the irises go on.
+    const still = () => {
+      const resting = atlasTailCalm.rest.sync(rig.box, low.state);
+      const dozing = !resting && !!rig.box.atlasDozing;
+      if (buddy && (resting || dozing)) atlasBlink.saccade.pace(dozing && !rig.box.closest(".nm-viewer-figure"));
+      return resting || dozing;
+    };
     //: **A rest begins or ends just after a drawn frame** (L-general-6360): asked in the task that changed the page (a dialog
     //: closed, a window restored), `rest.sync` paid for the whole page's restyle, 78 to 261 ms at 4x CPU. True when `run`
     //: waits for that frame; a wake asked for meanwhile is run in the step's place, as it does the step too.
@@ -350,8 +357,7 @@
       if (parked(live)) return;
       const now = performance.now();
       //: At rest the paths keep the shape they have; the first input starts them again (`atlasTailCalm.rest`).
-      if (atlasTailCalm.rest.sync(box, low.state)) {
-        if (buddy) atlasBlink.saccade.pace(false);
+      if (still()) {
         m.at = 0;
         m.g = m.gain;
         m.timer = setTimeout(step, 1000);

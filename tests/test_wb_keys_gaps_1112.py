@@ -51,8 +51,8 @@ NEW_KEYS = {
 
 
 def _rows() -> dict[str, dict[str, str]]:
-    block = COMMANDS[COMMANDS.index("const WB_COMMANDS = [") :]
-    block = block[: block.index("\n];\n")]
+    block = COMMANDS[COMMANDS.index("const WB_COMMANDS = appName.live([") :]
+    block = block[: block.index("\n]);\n")]
     rows = {}
     for line in block.splitlines():
         found = re.search(r'\{ id: "([\w-]+)".*?keys: "([^"]*)", surface: "(\w+)"', line)

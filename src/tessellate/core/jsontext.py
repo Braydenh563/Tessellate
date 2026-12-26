@@ -26,6 +26,21 @@ def json_list(raw: str | bytes | None) -> list:
     return value if isinstance(value, list) else []
 
 
+def wrapped_json_object(text: str) -> dict:
+    """The `{...}` in a model's reply, chatter around it dropped. ValueError
+    when there is none, it does not parse, or it is nested too deeply."""
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        raise ValueError(f"no JSON object in reply: {text!r}")
+    try:
+        parsed = json.loads(text[start : end + 1])
+    except RecursionError as exc:
+        raise ValueError("reply JSON is nested too deeply") from exc
+    if not isinstance(parsed, dict):
+        raise ValueError("reply JSON is not an object")
+    return parsed
+
+
 def json_file_dict(path: Path) -> dict:
     try:
         return json_dict(path.read_text(encoding="utf-8"))

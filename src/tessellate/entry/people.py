@@ -309,8 +309,24 @@ def _boards(session: Session, holds: Holds, says: Callable[[str | None], bool]) 
     return list(found.values())[:PAGE_ELSEWHERE]
 
 
+def _goals_and_links(session: Session, holds: Holds, says: Callable[[str | None], bool]) -> list[dict]:
+    """The goals, lists and saved links that say a name."""
+    goals = _holding(holds, lambda like: references_repo.goals_writing(session, like))
+    rows = [
+        {"kind": "goal", "id": g.id, "title": strip_inline_markdown(wiki_plain(g.title)), "added": g.created_at, "changed": g.created_at}
+        for g in sorted(goals, key=lambda g: -g.id)
+        if says(g.title) or any(says(step) for step in references_repo.step_texts(session, g.id))
+    ][:PAGE_ELSEWHERE]
+    marks = _holding(holds, lambda like: references_repo.bookmarks_writing(session, like))
+    rows += [
+        {"kind": "bookmark", "id": b.id, "title": strip_inline_markdown(wiki_plain(b.title or b.url)), "added": b.created_at, "changed": b.created_at}
+        for b in sorted(marks, key=lambda b: -b.id) if says(b.title) or says(b.note)
+    ][:PAGE_ELSEWHERE]
+    return rows
+
+
 def elsewhere(session: Session, holds: Holds, says: Callable[[str | None], bool]) -> list[dict]:
-    """The documents, boards and reminders that say a name, newest first of each: `{kind, id, title, added, changed}`."""
+    """The documents, boards, reminders, goals and saved links that say a name, newest first of each: `{kind, id, title, added, changed}`."""
     if not holds.names:
         return []
     #: A person is named in what a document says; a thing in its title too ("Seed library grant").
@@ -329,6 +345,7 @@ def elsewhere(session: Session, holds: Holds, says: Callable[[str | None], bool]
         for r in sorted(reminders, key=lambda r: r.due_at, reverse=True)
         if says(r.text) or says(r.description)
     ][:PAGE_ELSEWHERE]
+    rows += _goals_and_links(session, holds, says)
     return rows
 
 
@@ -369,6 +386,9 @@ def adopt(session: Session, contact: Contact) -> None:
         if person.entity not in entities_repo.entity_ids_in_note(session, note.id):
             entities_repo.add_mention(session, person.entity, note.id)
     session.flush()
+
+
+contacts_repo.ADOPT = adopt
 
 
 # ---- a renamed contact -----------------------------------------------------------------------------------------
