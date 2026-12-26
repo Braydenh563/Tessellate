@@ -142,11 +142,8 @@
       note.maxLength = 300;
       note.placeholder = `Note to model ${label} (optional)`;
       note.setAttribute("aria-label", `Note to model ${label}`);
-      //: The app's own length choices (L-chat-3669), filled when `/models/blind/prompts` answers.
-      const length = document.createElement("select");
-      length.setAttribute("aria-label", `Answer length for model ${label}`);
-      wrap.append(select, length, note);
-      return { wrap, select, length, note };
+      wrap.append(select, note);
+      return { wrap, select, note };
     }
 
   //: Blind A and B comparison (L-chat-822, routes_blind.py): the server keeps which model is behind A and B until the vote.
@@ -170,11 +167,7 @@
         const samples = document.createElement("select");
         samples.setAttribute("aria-label", "Sample prompts");
         samples.append(new Option("Sample prompts", ""));
-        apiJson("/models/blind/prompts").then(({ groups, modes, mode }) => {
-          for (const { length } of [a, b]) {
-            length.append(...modes.map((m) => new Option(m.label, m.id)));
-            length.value = mode;
-          }
+        apiJson("/models/blind/prompts").then(({ groups }) => {
           for (const group of groups) {
             const set = document.createElement("optgroup");
             set.label = group.name;
@@ -204,7 +197,6 @@
           shown.replaceChildren();
           status.textContent = "Both models are answering…";
           const query = new URLSearchParams({ prompt: prompt.value, a: a.select.value, b: b.select.value, note_a: a.note.value, note_b: b.note.value });
-          for (const [key, column] of [["mode_a", a], ["mode_b", b]]) if (column.length.value) query.set(key, column.length.value);
           try {
             const round = await apiJson(`/models/blind/round?${query}`);
             status.textContent = "Which answer is better?";

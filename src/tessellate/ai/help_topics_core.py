@@ -646,7 +646,6 @@ HELP_TOPICS: list[dict] = [
             "- Say \"more\" or \"shorter\" to adjust the summary.\n"
             "- \"What's due this week\", \"what's left to do\", \"plan my week\" read reminders, dates and checklists.\n"
             "- So do \"when is my exam\" and \"how long until the exam\".\n"
-            "- \"Study for accounting\" finds notes that only say its unit code.\n"
             "## Sums and text\n- It does percentages, marks needed, dates (\"what day is 3 weeks from friday\", \"how many days since 1 october\") and word counts.\n"
             "- It defines common study terms your notes do not cover.\n"
             "- \"pick one of pizza, sushi, tacos\", \"what week is it\" or \"is 2028 a leap year\" need no model.\n"

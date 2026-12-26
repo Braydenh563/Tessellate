@@ -9,7 +9,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 4 | 0 | 0 | 7 | 4 |
-| chat | 0 | 42 | 0 | 1 | 15 | 42 |
+| chat | 0 | 45 | 0 | 1 | 15 | 45 |
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 2 | 0 | 0 | 2 | 2 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
@@ -17,7 +17,7 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
 | general | 0 | 92 | 4 | 2 | 18 | 96 |
-| all | 0 | 243 | 7 | 3 | 89 | 250 |
+| all | 0 | 246 | 7 | 3 | 89 | 253 |
 
 ## Dispatch
 
@@ -76,9 +76,12 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-7911** `chat` open, S: Chat's and Ask's own copy still says only the notes can be asked; w-chatquality has the greeting and that copy. From w-onebox-1226. Evidence: surfaces/chat.html placeholder 'Ask your notes anything', the no-model line 'Chat answers from your notes'; the Guide's box says 'Ask about the app or your notes'
 - [ ] **L-chat-3667** `chat` open, L: The built-in model the app runs itself, with no separate program, was built and never landed: port it. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-873 says built; claude/w-chat25-1221 23d7a8e5d (llama_helper, llama_process, llama_client, test_llama_builtin_873) is not here, extras_table.py:456 says "Not built yet" while extras_bundles.py:63 offers "models without a separate runner"
 - [ ] **L-chat-3668** `chat` open, M: Saved quizzes and flashcards come back for spaced review, asked in chat ("what is due for review"). From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-828 says built; claude/w-chat25-1221 c62544198 (study_review.py) is not here; the review queue covers notes only
+- [ ] **L-chat-3669** `chat` open, S: Blind A and B compare: a length and an instruction per column. From lost branch check 2026-12-26 (hub 15). Evidence: L-chat-822 says built; claude/w-chat25-1221 9b7dd2edb; blind compare landed another way, model-bench.js has no instruction
+- [ ] **L-chat-3670** `chat` open, S: A question about a unit by its name finds notes that use its code ("study for accounting", ACC2100). From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 c2a0cbe25 (unit_codes.py, composer_covers.py) not here; tests/test_owner_asks_1104.py MISSES points at L-chat-1904, now an unrelated row: point it here
 - [ ] **L-chat-3671** `chat` open, M: The chat25 rows recorded as built are proved again or finished: slash guide steps (1110), scripted conversations (1107), the 200 questions (980), newest and ordinals (738, 741, 1894). From lost branch check 2026-12-26 (hub 15). Evidence: their cited tests (test_slash_steps_1110, test_chat_scripts_1107, test_ask_misses_980, test_composer_newest_1894) are not here; claude/w-chat25-1221 and 6c9516702 hold them: run those tests against today's code, bring over what fails
 - [ ] **L-chat-3672** `chat` open, M: "List" asks look past notes: documents, boards and reminders too. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1704 was lost with claude/w-chatB4-1220 7f1fa2f5c; intent.py:421 searches notes only. Same commit: L-chat-1700 and 1701, and 436fd931f L-chat-1443 (thanks in a persona) and 1445 (exam and date leftovers): retest each, keep what still fails
 - [ ] **L-chat-3673** `chat` open, M: A plain chat turn that uses tools has the same budget as a skill run, and Stop undoes what it half did. From lost branch check 2026-12-26 (hub 15). Evidence: row L-chat-1786 (9010f09ea) was lost; RunBudget is used only in skill_runner.py while L-chat-847 reads as built
+- [ ] **L-chat-3674** `chat` open, S: A linked note filed in the topic's own category is not called a stray. From lost branch check 2026-12-26 (hub 15). Evidence: claude/w-chat25-1221 404fe7e46 not here; composer_links.strays() takes no category: probe first
 - [ ] **L-chat-8600** `chat` open, S: Confirm cards show raw numbers for maps and notes: say the title. From w-words-1226 (L-general-4517). Evidence: ai/tools/tool_confirm.py:111,173 ("to map #3", "#12")
 - [ ] **L-chat-8601** `chat` open, S: Atlas without a model: the formal voice says Please where the app never does, and "by plain rule" is odd to a newcomer ("without a model" would do). From w-words-1226 (L-general-4517). Evidence: ai/composer_lines.py:233, composer_replies.py, composer_parts.py ("Please ..." in the formal voice); composer_mermaid.py:544, composer_write.py:618 ("by plain rule, with no model")
 - [ ] **L-chat-8400** `chat` open, L: General questions are answered freely, with a model, in Chat, Ask and Agent, said to be general knowledge, never refused because no note matches. From owner 2026-12-26 ~11:43Z (to hub B). Evidence: Word for word: "also the ai needs to be able to do things freely like answer general questions, as I tried asking it to teach me the quadratic equation but since it didnt have anythign to do with any of my notes it refused." personal.general() is False for "teach me the quadratic equation", "explain photosynthesis" and "solve x^2-5x+6=0" (True for "what is the capital of France"), and general_reply only sends the person to web search.

@@ -26,7 +26,7 @@ from tessellate.search import search_manager
 from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
-from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _units, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
+from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
 from tessellate.api import chat_pinned, chat_turn
 from tessellate.api.chat_turn import _meaning_loading, _social_line
 
@@ -187,8 +187,7 @@ def _search_notes(session: Session, question: str, found: _Found, attached: list
     #: A long message is searched for on its asking sentences, as the composer reads it (decision 75).
     question = composer_intent.without_event_window(_slips_put_right(composer.focus(question)))
     hit = search_manager.retrieve_detailed(
-        #: A subject word reaches the notes that name it by unit code only ("accounting", ACC2100; L-chat-3670).
-        session, glossary.expand_units(glossary.expand(question, _glossary(session)), _units()), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
+        session, glossary.expand(question, _glossary(session)), deps.get_embeddings(), limit=search_manager.widened_limit(widen),
         locale=locale, unscoped=widen > 0,
     )
     #: "The latest notes about running", "my last 2 notes": the notes the
@@ -379,7 +378,7 @@ def _retrieve_ranked(session: Session, question: str, found: "_Found", attached:
     #: names, then the one that defines it, then the rest as retrieved.
     if as_of is None and found.mode != "recent":
         found.entries = note_rank.lead(found.entries, question)
-    stray = composed and composer_links.strays(question, found.entries, found.connected_ids, lambda e: manager.category_name_for(session, e))
+    stray = composed and composer_links.strays(question, found.entries, found.connected_ids)
     found.entries = [e for e in found.entries if e.id not in stray] if stray else found.entries
     #: A chat opened inside an open private space reads its sealed notes too (INBOX 1727).
     if intent.needs_retrieval(found.detected) and found.stats is None:
