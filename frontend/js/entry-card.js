@@ -156,11 +156,9 @@
     }
 
     if (inlineAction.kind === "remind") {
-      const shown = stripFrontmatter(entry.content).trim();
-      const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
       const textInput = document.createElement("input");
       textInput.type = "text";
-      textInput.value = `Follow up: ${preview}`;
+      textInput.value = `Follow up: ${noteNamePlain(entry.content, 40)}`;
       const dueInput = document.createElement("input");
       dueInput.type = "datetime-local";
       dueInput.value = defaultDueValue();

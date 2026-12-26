@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Remind me on a note, on a map node and on a chat answer writes the reminder in plain words, without the note's marks or its "Follow up" preview.
 - Chat: after a dated answer, "when does my passport expire" is said as "my passport expires", not "expire".
 - Chat: "what's in my bookmarks?" lists them, as "what is in" already did.
 - Chat: "when is the deadline?" answers with the date a note's Deadline or Due line gives, not another of its lines.
