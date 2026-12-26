@@ -1,0 +1,349 @@
+// cite-engine.js: what a document's citations say in the style it asks for (APA, Harvard, MLA, Chicago or numbers).
+//
+// The document's own text is the one place a source is kept: `[@smith-2020]` where it is cited and, at the foot, a line
+// anyone can read or correct:
+//
+//   [@smith-2020]: Smith, Jane; Lee, Kim (2020). "On tiling". In Nature, 12(3), 4-9. <https://doi.org/x>.
+//
+// Every style is written from that line, so one correction reaches each place the source is cited, a style is changed
+// in one press, and the file still says who wrote what in any other editor. A line that is not in this shape is drawn
+// as it was typed. Pure text in, text out: `core/citations.py` is its twin for downloads, and both answer to
+// tests/fixtures/citations.json (tests/test_cite_styles.py).
+(() => {
+  // CITE-ENGINE-BEGIN
+  const STYLES = [
+    { id: "numbers", name: "Numbered notes", heading: "" },
+    { id: "apa", name: "APA", heading: "References" },
+    { id: "harvard", name: "Harvard", heading: "Reference list" },
+    { id: "mla", name: "MLA", heading: "Works cited" },
+    { id: "chicago", name: "Chicago", heading: "References" },
+  ];
+  const HEADING = /^#{1,6}\s+(?:references?|reference list|works cited|bibliography)\s*#*\s*$/i;
+  const DEFINITION = /^\[@([^\]\s]{1,40})\]:[ \t]*(.*)$/;
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const MLA_MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "June", "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec."];
+
+  const style = (id) => STYLES.find((one) => one.id === String(id || "").trim().toLowerCase()) || STYLES[0];
+
+  //: The style a document asks for: `citations: apa` in its properties, read here so a render needs no panel.
+  function styleOf(text) {
+    const source = String(text || "");
+    if (!/^---[ \t]*\n/.test(source)) return STYLES[0];
+    for (const line of source.split("\n").slice(1, 200)) {
+      if (/^---[ \t]*$/.test(line)) break;
+      const said = /^citations[ \t]*:[ \t]*["']?([a-z]+)/i.exec(line);
+      if (said) return style(said[1]);
+    }
+    return STYLES[0];
+  }
+
+  //: `Smith, Jane` is a person; a name with no comma (World Health Organization) is written whole.
+  function person(name) {
+    const at = name.indexOf(",");
+    if (at < 0) return { family: name.trim(), given: "" };
+    return { family: name.slice(0, at).trim(), given: name.slice(at + 1).trim() };
+  }
+
+  //: The source line as facts, or null when it is not in the shape above.
+  function parse(line) {
+    const text = String(line || "").trim();
+    const head = /\((\d{4}(?:-\d{2}(?:-\d{2})?)?|n\.d\.)\)\. ["“]([^"”]{1,400})["”]\./.exec(text);
+    if (!head) return null;
+    let rest = text.slice(head.index + head[0].length);
+    const take = (pattern) => {
+      const found = pattern.exec(rest);
+      if (found) rest = rest.slice(0, found.index);
+      return found ? found[1].trim() : "";
+    };
+    const kept = take(/ Kept as ([^\n]{1,400})\.$/);
+    const read = take(/ Accessed (\d{4}-\d{2}-\d{2})\.$/);
+    const url = take(/ <([^<>\s]{1,2000})>\.?$/);
+    const where = rest.trim().replace(/\.$/, "");
+    const part = where.startsWith("In ");
+    const place = part ? where.slice(3) : where;
+    const cut = /, (?=(?:vol|no|pp?|ch|issue)\b|\d)/i.exec(place);
+    return {
+      authors: text.slice(0, head.index).split(";").map((name) => name.trim()).filter(Boolean),
+      date: head[1] === "n.d." ? "" : head[1],
+      title: head[2].trim(),
+      part,
+      where: cut ? place.slice(0, cut.index) : place,
+      detail: cut ? place.slice(cut.index + 2) : "",
+      url, read, kept,
+    };
+  }
+
+  const oneLine = (value) => String(value || "").replace(/\s+/g, " ").trim();
+  const bare = (value) => oneLine(value).replace(/[.;,\s]+$/, "");
+
+  //: Facts as the line `parse` reads back. What would break the shape (a double quote in a title) is changed, never lost.
+  function write(facts) {
+    const authors = (facts.authors || []).map((name) => oneLine(name).replace(/;/g, ",")).filter(Boolean).join("; ");
+    const where = [bare(facts.where), bare(facts.detail)].filter(Boolean).join(", ");
+    const url = oneLine(facts.url).replace(/[<>\s]/g, "");
+    return [
+      authors,
+      `(${facts.date || "n.d."}). "${oneLine(facts.title).replace(/["“”]/g, "'") || "Untitled"}".`,
+      where && `${facts.part ? "In " : ""}${where}.`,
+      url && `<${url}>.`,
+      facts.read && `Accessed ${facts.read}.`,
+      facts.kept && `Kept as ${oneLine(facts.kept)}.`,
+    ].filter(Boolean).join(" ");
+  }
+
+  const initials = (given) =>
+    given.split(/[\s.]+/).filter(Boolean)
+      .map((word) => word.split("-").filter(Boolean).map((bit) => `${[...bit][0].toUpperCase()}.`).join("-")).join(" ");
+  const inverted = (one, short) => (one.given ? `${one.family}, ${short ? initials(one.given) : one.given}` : one.family);
+  const natural = (one) => [one.given, one.family].filter(Boolean).join(" ");
+  const stop = (text) => (/[.?!]["”']?\*?$/.test(text) ? text : `${text}.`);
+  const italic = (text) => (text ? `*${text.replace(/\*/g, "")}*` : "");
+  const link = (url) => (url ? `[${url.replace(/^https?:\/\/(?:www\.)?/i, "").replace(/\/$/, "").replace(/[[\]]/g, "")}](${url})` : "");
+  const shown = (url) => (url ? `<${url}>` : "");
+  const ranged = (pages) => pages.replace(/(\d)\s*-\s*(\d)/g, "$1–$2");
+  const year = (facts) => (facts.date || "").slice(0, 4);
+
+  function day(date, months, dayFirst) {
+    const [, month, at] = (date || "").split("-");
+    if (!month) return "";
+    const name = months[Number(month) - 1] || "";
+    if (!at) return name;
+    return dayFirst ? `${Number(at)} ${name}` : `${name} ${Number(at)}`;
+  }
+
+  //: `12(3), 4-9` as volume, issue and pages; null when it is written some other way and is shown as typed.
+  function numbered(detail) {
+    const found = /^(\d+)(?:\(([^()]{1,12})\))?(?:, ?(?:pp?\. ?)?([a-z]?\d[\w.]*(?: ?[-–] ?[a-z]?\d+)?))?$/i.exec(detail);
+    if (found) return { volume: found[1], issue: found[2] || "", pages: ranged(found[3] || "") };
+    const pages = /^pp?\. ?(\d+(?: ?[-–] ?\d+)?)$/i.exec(detail);
+    return pages ? { volume: "", issue: "", pages: ranged(pages[1]) } : null;
+  }
+  const pp = (pages) => (pages ? `${/[–,]/.test(pages) ? "pp." : "p."} ${pages}` : "");
+
+  const NAMES = {
+    apa(people) {
+      const names = people.map((one) => inverted(one, true));
+      if (names.length > 20) return `${names.slice(0, 19).join(", ")}, . . . ${names[names.length - 1]}`;
+      if (names.length < 2) return names.join("");
+      return `${names.slice(0, -1).join(", ")}, & ${names[names.length - 1]}`;
+    },
+    harvard(people) {
+      const names = people.map((one) => inverted(one, true));
+      if (names.length > 3) return `${names[0]} *et al.*`;
+      return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+    },
+    mla(people) {
+      if (people.length > 2) return `${inverted(people[0])}, et al.`;
+      return people.length < 2 ? people.map((one) => inverted(one)).join("") : `${inverted(people[0])}, and ${natural(people[1])}`;
+    },
+    chicago(people) {
+      if (people.length > 6) return `${[inverted(people[0]), ...people.slice(1, 3).map(natural)].join(", ")}, et al.`;
+      const names = people.map((one, i) => (i ? natural(one) : inverted(one)));
+      return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+    },
+  };
+
+  //: A web page is a source with an address and no journal round it; a DOI marks a book or a paper kept online.
+  const isPage = (facts) => Boolean(facts.url) && !facts.part && !/\/\/(?:dx\.)?doi\.org\//i.test(facts.url);
+
+  const ENTRY = {
+    apa(facts, people, letter) {
+      const names = NAMES.apa(people);
+      const said = day(facts.date, MONTHS);
+      const when = `(${(year(facts) || "n.d.") + (letter && (year(facts) ? letter : `-${letter}`))}${said && `, ${said}`}).`;
+      const title = stop(facts.part ? facts.title : italic(facts.title));
+      const n = facts.detail && numbered(facts.detail);
+      const volume = n?.volume ? `${italic(n.volume)}${n.issue && `(${n.issue})`}` : "";
+      const tail = n ? [volume, n.volume ? n.pages : pp(n.pages)].filter(Boolean).join(", ") : facts.detail;
+      const site = facts.where === names ? "" : facts.where;
+      //: Pages with no volume are a chapter's: "In *The book* (pp. 4-9)".
+      const chapter = facts.part && n && !n.volume;
+      const where = chapter ? `In ${italic(site)} (${tail})` : [facts.part ? italic(site) : site, tail].filter(Boolean).join(", ");
+      return [...(names ? [stop(names), when, title] : [title, when]), where && stop(where), shown(facts.url)];
+    },
+    harvard(facts, people, letter) {
+      const names = NAMES.harvard(people);
+      const when = `(${(year(facts) || "no date") + letter})`;
+      const title = facts.part ? `'${facts.title}'` : italic(facts.title);
+      const n = facts.detail && numbered(facts.detail);
+      const tail = n ? [n.volume && `${n.volume}${n.issue && `(${n.issue})`}`, pp(n.pages)].filter(Boolean).join(", ") : facts.detail;
+      const where = [facts.part ? (n && !n.volume ? "in " : "") + italic(facts.where) : facts.where, tail].filter(Boolean).join(", ");
+      const [at, month] = [day(facts.read, MONTHS, true), (facts.read || "").slice(0, 4)];
+      const read = at && ` (Accessed: ${at} ${month})`;
+      const opening = names ? `${names} ${when} ${title}` : `${title} ${when}`;
+      return [
+        facts.part && where ? stop(`${opening}, ${where}`) : stop(opening), !facts.part && where && stop(where),
+        facts.url && `Available at: ${shown(facts.url)}${read}.`,
+      ];
+    },
+    mla(facts, people) {
+      const names = NAMES.mla(people);
+      const quoted = facts.part || isPage(facts);
+      const n = facts.detail && numbered(facts.detail);
+      const said = day(facts.date, MLA_MONTHS, true);
+      const site = facts.where === names ? "" : facts.where;
+      const rest = [
+        quoted ? italic(site) : site,
+        ...(n ? [n.volume && `vol. ${n.volume}`, n.issue && `no. ${n.issue}`] : [facts.detail]),
+        [said, year(facts)].filter(Boolean).join(" "),
+        n && pp(n.pages),
+        link(facts.url),
+      ].filter(Boolean).join(", ");
+      const read = facts.read && !facts.date ? `Accessed ${day(facts.read, MLA_MONTHS, true)} ${facts.read.slice(0, 4)}.` : "";
+      return [names && stop(names), quoted ? `"${stop(facts.title)}"` : stop(italic(facts.title)), rest && stop(rest), read];
+    },
+    chicago(facts, people, letter) {
+      const names = NAMES.chicago(people);
+      const quoted = facts.part || isPage(facts);
+      const when = `${(year(facts) || "n.d.").replace(/\.$/, "")}${letter && (year(facts) ? letter : `-${letter}`)}.`;
+      const n = facts.detail && numbered(facts.detail);
+      const tail = n ? [n.volume && ` ${n.volume}`, n.issue && ` (${n.issue})`, n.pages && `${n.volume ? ": " : ", "}${n.pages}`].filter(Boolean).join("") : facts.detail && `, ${facts.detail}`;
+      const where = (facts.part ? (n && !n.volume ? "In " : "") + italic(facts.where) : facts.where) + (tail || "");
+      const title = quoted ? `"${stop(facts.title)}"` : stop(italic(facts.title));
+      const said = !facts.part && day(facts.date, MONTHS);
+      const read = facts.read && !facts.date ? `Accessed ${day(facts.read, MONTHS)}, ${facts.read.slice(0, 4)}.` : "";
+      return [...(names ? [stop(names), when, title] : [title, when]), where && stop(where), said && stop(said), read, facts.url && `${shown(facts.url)}.`];
+    },
+  };
+
+  const shorten = (title) => {
+    const words = title.split(/[:?!.]\s/)[0].split(" ");
+    return words.length > 5 ? words.slice(0, 4).join(" ") : words.join(" ");
+  };
+
+  //: What stands for the author in the sentence: the family names, or a short title when nobody is named.
+  function called(facts, people, id) {
+    if (!people.length) {
+      const title = shorten(facts.title);
+      return facts.part || (id !== "apa" && id !== "harvard" && isPage(facts)) ? `"${title}"` : italic(title);
+    }
+    const most = id === "harvard" ? 3 : 2;
+    if (people.length > most) return `${people[0].family} et al.`;
+    const names = people.map((one) => one.family);
+    return names.length < 2 ? names[0] : `${names.slice(0, -1).join(", ")} ${id === "apa" ? "&" : "and"} ${names[names.length - 1]}`;
+  }
+
+  //: The place in the source: a bare number is a page. MLA and Chicago write the number alone.
+  function place(locator, id) {
+    const said = oneLine(locator);
+    const page = /^(?:pp?\.? ?)?(\d+(?: ?[-–] ?\d+)?(?:, ?\d+(?: ?[-–] ?\d+)?)*)$/i.exec(said);
+    if (!page) return said;
+    const pages = ranged(page[1]);
+    return id === "mla" || id === "chicago" ? pages : pp(pages);
+  }
+
+  //: A source typed some other way ("Smith, J. (2020). Notes on tiling", an address, [[a note]]): listed as typed, and
+  //: named in the sentence by what can be read from it.
+  function loose(line) {
+    const text = oneLine(line);
+    const dated = /^([^()]{2,80}?)[,.]? \((\d{4})\)/.exec(text);
+    if (dated) return { authors: dated[1].split(/;| (?:&|and) /).map((name) => name.replace(/,$/, "").trim()), date: dated[2], title: text, typed: text };
+    const site = /^<?https?:\/\/(?:www\.)?([^/\s>]+)/i.exec(text);
+    const title = site ? site[1] : text.replace(/^!?\[\[([^\]|]+)(?:\|([^\]]+))?\]\].*$/, (_, name, words) => words || name).replace(/^\[([^\]]+)\]\(.*$/, "$1");
+    return { authors: [], date: "", title: title || "Untitled", typed: text };
+  }
+
+  //: Letters without their accents, in lower case: the order of the list, the same in both twins.
+  const plain = (text) => text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const before = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  //: The text with code blanked, every position kept.
+  function mask(text) {
+    let fence = false;
+    return text.split("\n").map((line) => {
+      const edge = /^\s*(?:```|~~~)/.test(line);
+      if (edge) fence = !fence;
+      return edge || fence ? " ".repeat(line.length) : line.replace(/`[^`\n]*`/g, (code) => " ".repeat(code.length));
+    }).join("\n");
+  }
+
+  //: Every mark and every definition of a text: `[@key]`, `[@key, p. 12]`, and `[-@key]` for "Smith (2020) says".
+  function scan(text) {
+    const masked = mask(text);
+    const defs = new Map();
+    const starts = new Set();
+    let from = 0;
+    masked.split("\n").forEach((line, index) => {
+      const key = DEFINITION.exec(line)?.[1];
+      const to = from + line.length;
+      if (key) starts.add(from);
+      if (key && !defs.has(key)) defs.set(key, { key, line: index, from, to, text: text.slice(from, to).replace(DEFINITION, "$2") });
+      from = to + 1;
+    });
+    const marks = [];
+    for (const found of masked.matchAll(/\[(-?)@([^\]\s]{1,40}?)(?:, +([^\]\n]{1,60}))?\](?!\()/g)) {
+      if (!starts.has(found.index) && defs.has(found[2])) marks.push({ from: found.index, to: found.index + found[0].length, key: found[2], quiet: found[1] === "-", locator: found[3] || "" });
+    }
+    return { defs, marks };
+  }
+
+  const join = (parts) => parts.filter(Boolean).join(" ");
+
+  //: One source as its entry in the list, in Markdown.
+  function entry(facts, id, letter = "") {
+    if (facts.typed) return facts.typed;
+    return join(ENTRY[id === "numbers" ? "apa" : id](facts, facts.authors.map(person), letter));
+  }
+
+  //: What a cited source says in the sentence, without its brackets.
+  function mention(source, mark, id) {
+    const { facts, people, letter } = source;
+    const at = mark.locator ? place(mark.locator, id) : "";
+    const name = mark.quiet ? "" : called(facts, people, id);
+    if (id === "mla") return join([name, at]);
+    const none = id === "harvard" ? "no date" : "n.d.";
+    const when = year(facts) ? year(facts) + letter : letter ? `${none}-${letter}` : none;
+    return [id === "chicago" ? join([name, when]) : [name, when].filter(Boolean).join(", "), at].filter(Boolean).join(", ");
+  }
+
+  //: Two sources that would read the same in the sentence get a letter each, in the order of the list.
+  function lettered(sources, id) {
+    if (id === "mla" || id === "numbers") return;
+    const same = new Map();
+    for (const one of sources) {
+      const said = `${called(one.facts, one.people, id)}|${year(one.facts)}`;
+      same.set(said, [...(same.get(said) || []), one]);
+    }
+    for (const group of same.values()) if (group.length > 1) group.forEach((one, i) => (one.letter = String.fromCharCode(97 + (i % 26))));
+  }
+
+  //: **The whole answer for a text**: `marks` with the words each one becomes (neighbours share one pair of brackets),
+  //: `entries` in the order the style lists them, and where the list belongs. Null when nothing is defined.
+  function plan(text, wanted) {
+    const body = String(text || "");
+    if (!body.includes("[@")) return null;
+    const { defs, marks } = scan(body);
+    if (!defs.size) return null;
+    const id = (wanted ? style(wanted) : styleOf(body)).id;
+    const cited = [...new Set(marks.map((mark) => mark.key))];
+    const listed = cited.length ? cited : [...defs.keys()];
+    const sources = new Map();
+    for (const [key, def] of defs) {
+      const facts = parse(def.text) || loose(def.text);
+      const people = facts.authors.map(person);
+      const named = people.map((one) => `${one.family} ${one.given}`).join(" ") || facts.title.replace(/^(?:the|an?) /i, "");
+      sources.set(key, { key, facts, people, letter: "", sort: [plain(named), year(facts), plain(facts.title)] });
+    }
+    const inList = listed.map((key) => sources.get(key));
+    if (id !== "numbers") inList.sort((a, b) => before(a.sort[0], b.sort[0]) || before(a.sort[1], b.sort[1]) || before(a.sort[2], b.sort[2]) || before(a.key, b.key));
+    lettered(inList, id);
+    const groups = [];
+    for (const mark of marks) {
+      const last = groups[groups.length - 1];
+      if (last && last.to === mark.from) Object.assign(last, { to: mark.to, marks: [...last.marks, mark] });
+      else groups.push({ from: mark.from, to: mark.to, marks: [mark] });
+    }
+    for (const group of groups) {
+      const said = group.marks.map((mark) => ({ key: mark.key, text: mention(sources.get(mark.key), mark, id) })).filter((one) => one.text);
+      group.said = said;
+      group.words = said.length ? `(${said.map((one) => one.text).join("; ")})` : "";
+    }
+    return {
+      style: id, heading: style(id).heading, marks: groups, defs, uncited: [...defs.keys()].filter((key) => cited.length && !cited.includes(key)),
+      entries: inList.map((one) => ({ key: one.key, text: entry(one.facts, id, one.letter), kept: one.facts.kept || "" })),
+    };
+  }
+  // CITE-ENGINE-END
+
+  window.CiteEngine = { STYLES, HEADING, entry, loose, mask, parse, person, plan, style, styleOf, write };
+})();

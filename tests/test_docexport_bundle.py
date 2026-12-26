@@ -17,7 +17,7 @@ import io
 import zipfile
 
 
-from tessellate.core import docexport
+from tessellate.core import citations, docexport
 
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d4948445200000001000000010806000000"
@@ -127,11 +127,11 @@ def test_a_name_cannot_climb_out_of_the_media_folder(app_state, tmp_path):
 
 def test_citations_leave_as_footnotes():
     text = "Claim [@lamport] and [@missing].\n\n```\n[@lamport] in code\n```\n\n[@lamport]: <https://example.org/paper>\n"
-    out = docexport.citations_to_footnotes(text)
+    out = citations.for_export(text)
     assert "Claim [^lamport] and [@missing]." in out
     assert "[@lamport] in code" in out
     assert "[^lamport]: <https://example.org/paper>" in out
-    assert docexport.citations_to_footnotes("no keys [@x]") == "no keys [@x]"
+    assert citations.for_export("no keys [@x]") == "no keys [@x]"
 
 
 def test_export_md_carries_citations_as_footnotes(client):

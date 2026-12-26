@@ -28,7 +28,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from tessellate.core import first_line, sealed_files
+from tessellate.core import citations, first_line, sealed_files
 from tessellate.core.note_marks import HEADING_MARK
 
 #: Where a `%%…%%` is not a comment: inside a fence or inline code it is an
@@ -133,12 +133,12 @@ def with_title(content: str, title: str) -> str:
 
 def bundle_markdown(source: str, title: str) -> str:
     """The Markdown a bundle carries for a document (before its picture links move): what its import compares with."""
-    converted = citations_to_footnotes(comments_to_footnotes(source or ""))
+    converted = citations.for_export(comments_to_footnotes(source or ""))
     return title_prefix(converted, title) + converted
 
 
 def markdown_download(content: str | None, title: str) -> str:
-    """A markdown document as it leaves the app: titled, comments and citations as footnotes.
+    """A markdown document as it leaves the app: titled, comments as footnotes, citations in its own style.
 
     A comment leaves as a footnote (DOCUMENTS_PLAN Phase 5 item 1): the remarks
     in `==words== %%about them%%` are part of the work, and a download that
@@ -147,7 +147,7 @@ def markdown_download(content: str | None, title: str) -> str:
     preamble is markdown only: `%%` is not a comment in python, so in a code
     file it is text somebody typed.
     """
-    return with_title(citations_to_footnotes(comments_to_footnotes(content or "")), title)
+    return with_title(citations.for_export(comments_to_footnotes(content or "")), title)
 
 
 def comments_to_footnotes(text: str, prefix: str = "c") -> str:
@@ -169,32 +169,6 @@ def comments_to_footnotes(text: str, prefix: str = "c") -> str:
         out = f"{out[: comment.start]}[^{label}]{out[comment.end :]}"
     tail = "" if out.endswith("\n") else "\n"
     return f"{out}{tail}\n" + "\n".join(notes) + "\n"
-
-
-_CITE_DEFINITION = re.compile(r"^\[@([^\]\s]{1,40})\]:", re.MULTILINE)
-_CITE_USE = re.compile(r"\[@([^\]\s]{1,40})\]")
-
-
-def citations_to_footnotes(text: str) -> str:
-    """`[@key]` and its `[@key]: source` line as footnotes, as the Read view draws them.
-
-    Port of `docPairInput.citeFootnotes` (documents-prose.js): only a key with a
-    definition changes, and fenced code is left alone. Without it an exported
-    file would carry the editor's own sigil, which no other reader knows.
-    """
-    body = text or ""
-    keys = set(_CITE_DEFINITION.findall(body))
-    if not keys:
-        return body
-    fenced = False
-    lines = []
-    for line in body.split("\n"):
-        if re.match(r"\s*(```|~~~)", line):
-            fenced = not fenced
-        if not fenced:
-            line = _CITE_USE.sub(lambda m: f"[^{m.group(1)}]" if m.group(1) in keys else m.group(0), line)
-        lines.append(line)
-    return "\n".join(lines)
 
 
 _FENCE = re.compile(r"\s{0,3}(`{3,}(?=[^`]*$)|~{3,})")
@@ -327,7 +301,7 @@ def bundle(title: str, text: str, media_dir: Path, names: set[str]) -> tuple[byt
             continue
         carried.append(name)
     source = text or ""
-    converted = citations_to_footnotes(comments_to_footnotes(source))
+    converted = citations.for_export(comments_to_footnotes(source))
     prefix = title_prefix(converted, title)
     body = prefix + rewrite_media_links(converted, set(carried))
     #: What the import reads to take off only what was added here (`document_bundle`).
