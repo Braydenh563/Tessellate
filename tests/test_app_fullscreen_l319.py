@@ -52,6 +52,7 @@ def _window(body):
 
 
 def test_the_bar_button_and_the_palette_row_call_the_one_toggle() -> None:
+    """Source text: the button's first state is markup and the palette row is one entry of a list; the presses run."""
     button = re.search(r'<button[^>]*id="fullscreen-btn"[^>]*>', HTML).group(0)
     assert 'aria-pressed="false"' in button
     row = next(line for line in FEATURES.split("\n") if "Toggle full screen" in line).strip().rstrip(",")
@@ -69,7 +70,9 @@ def test_the_editors_focus_view_gives_back_only_what_it_took() -> None:
 def test_the_bar_icon_follows_the_editors_full_screen_in_the_desktop_window() -> None:
     """Owner 2026-12-20: bar full screen, the editor's focus view, its own leave-full-screen button, then Exit left the
     bar showing "leave full screen". The editor asks the desktop window through `appFullscreen.desktopToggle`, which
-    updated the shared state but never redrew the bar; every answer now redraws it."""
+    updated the shared state but never redrew the bar; every answer now redraws it.
+
+    Source text: the two full screen files are read whole to be run in node."""
     editor = "\n".join(function("documents-focus.js", name) for name in ("docDesktopFs", "docFocusToggleFullscreen"))
     stands = "const docFocusSyncFullscreen = () => {}, docSurface = () => null; let docFocusOwnsFullscreen = false;"
     press = stands + editor + " await docFocusToggleFullscreen();"
