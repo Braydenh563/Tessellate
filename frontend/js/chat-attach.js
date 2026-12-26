@@ -436,15 +436,6 @@ function renderAttachments() {
 //: something new; the rest is what the notebook holds.
 let notePickerSource = "notes";
 
-//: "In Weekly review", or "In Weekly review and 2 more": where a file or a
-//: picture is used, which places it better than a generated filename does.
-function notePickerUsedIn(row) {
-  const used = Array.isArray(row.used_by) ? row.used_by : [];
-  const first = used[0]?.label;
-  if (!first) return "";
-  return used.length > 1 ? `In ${first} and ${used.length - 1} more` : `In ${first}`;
-}
-
 //: One line of facts, the parts that exist joined by a middle dot.
 function notePickerFacts(...parts) {
   return parts.filter(Boolean).join(" · ");
