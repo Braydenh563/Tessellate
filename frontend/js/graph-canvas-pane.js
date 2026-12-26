@@ -468,6 +468,9 @@
     },
   };
 
+  //: The least share of its rise an arc may keep once the names are seated: none asked of a long row.
+  const gcArcLeast = (s) => s.arcClear.least ?? ARC_CLEAR_RISE;
+
   //: **An arc is balanced by moving, not zooming** (L-graph-91): its scale is solved with the height its
   //: arcs leave (`arcFrame`), so the dots, the names AND the tallest arc's apex are centred in the free
   //: part of the map at that zoom.
@@ -489,7 +492,8 @@
       cMinY = Math.min(cMinY, ny - r); cMaxY = Math.max(cMaxY, ny + r);
     }
     const down = Boolean(s.tree.vertical);
-    const apex = (l) => Math.max(down ? Math.abs(l.target.y - l.source.y) / 2 : (l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
+    //: A link drawn right to left rises as high as any: unsigned, or the frame left its arc out (L-general-8552).
+    const apex = (l) => Math.max(Math.abs(down ? l.target.y - l.source.y : l.target.x - l.source.x) / 2, 1) * ARC_FIT.rise;
     for (const l of s.tree.links || []) {
       const rise = apex(l) * (l.riseBy ?? 1);
       if (down) cMinX = Math.min(cMinX, l.source.x - rise);
@@ -506,7 +510,7 @@
     const tall = Math.max(0, ...(s.tree.links || []).map((l) => apex(l) * (l.riseBy ?? 1)));
     if (over > 0.5 && tall > over) {
       const cut = (tall - over) / tall;
-      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= ARC_CLEAR_RISE) {
+      if (Math.min(...s.tree.links.map((l) => (l.riseBy ?? 1) * cut)) >= gcArcLeast(s)) {
         for (const l of s.tree.links) l.riseBy = (l.riseBy ?? 1) * cut;
         cMinY += over;
         graphMinimapQueuePaint();
@@ -539,6 +543,20 @@
     out[a] += extra;
     out[z] += extra;
     return out;
+  }
+
+  //: A row too long to fit is panned, so it runs under a side corner however far it is inset (2,000 notes,
+  //: L-general-8552): it starts past the minimap across the row instead, and `gcBalanceArc` centres it there
+  //: (`arcClear`). One side only: with the corner's room on both, the names alone overshot what was left and
+  //: the longest arcs ran back under the minimap. A row that fits is inset as before (`arcBand`).
+  function gcArcBandInsets(a, ins, band, vertical, width, height, own) {
+    const long = vertical ? a.box.bottom - a.box.top > height : a.box.right - a.box.left > width;
+    //: `least`: a long row's arcs are already flat, so `gcBalanceArc` may flatten them further to make room for the names.
+    const room = { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right, least: 0 };
+    if (long && vertical) room.left = Math.max(room.left, ins.corner.right);
+    else if (long) room.top = Math.max(room.top, ins.corner.bottom);
+    if (own) [gcTab.arcBand, gcTab.arcClear] = long ? [false, room] : [true, null];
+    return long ? room : band;
   }
 
   //: **An arc is framed as if the minimap were not there, until the drawing would meet it** (L-graph-92:
@@ -583,8 +601,7 @@
       if (cleared && own) gcTab.arcClear = room;
     }
     if (!cleared && over(a)) {
-      if (own) gcTab.arcBand = true;
-      ins = gcFitInsets(gcTab, true);
+      ins = gcArcBandInsets(a, ins, gcFitInsets(gcTab, true), vertical, width, height, own);
       const f = inside(fullSize.width, fullSize.height, ins);
       offX = ins.left;
       offY = ins.top;

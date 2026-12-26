@@ -136,7 +136,6 @@
  "graph-canvas-overlays.js::drawRoute#0": 32,
  "graph-canvas-overlays.js::gcLabelText#0": 27,
  "graph-canvas-pane.js::gcBalanceArc#0": 34,
- "graph-canvas-pane.js::gcFrameArc#0": 26,
  "graph-canvas-pointer.js::gcPointerHover#0": 39,
  "graph-canvas-render.js::renderGraphCanvas#0": 84,
  "graph-canvas-scene.js::gcDrawComposed#0": 78,

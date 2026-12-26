@@ -37,7 +37,8 @@ const VPS = (process.env.VPS || '1280x800,2560x1440').split(',').map((v) => v.sp
         const under = [];
         for (const sel of ['#graph-zoom', '#graph-minimap']) {
           const el = document.querySelector(sel);
-          if (!el || !el.getClientRects().length) continue;
+          //: A minimap faded out because every note is in view (`graph-minimap-redundant`) covers nothing.
+          if (!el || !el.getClientRects().length || +getComputedStyle(el).opacity === 0) continue;
           const q = el.getBoundingClientRect();
           const o = { left: q.left - c.left, right: q.right - c.left, top: q.top - c.top, bottom: q.bottom - c.top };
           if (l < o.right && rt > o.left && tp < o.bottom && b > o.top) under.push(sel);
