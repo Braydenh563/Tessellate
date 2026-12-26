@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 17 | 4 | 0 | 23 | 21 |
 | timeline | 0 | 1 | 0 | 0 | 4 | 1 |
 | world-class | 0 | 13 | 8 | 0 | 20 | 21 |
-| general | 0 | 64 | 5 | 0 | 21 | 69 |
-| all | 0 | 157 | 20 | 1 | 108 | 177 |
+| general | 0 | 66 | 5 | 0 | 21 | 71 |
+| all | 0 | 159 | 20 | 1 | 108 | 179 |
 
 ## Dispatch
 
@@ -206,6 +206,8 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8509** `general` open, M: A meeting is a page: timed agenda, notes, decisions and actions. From owner 2026-12-26, design page, yes. Evidence: INBOX 1999 16:14Z; set B P22
 - [ ] **L-general-8510** `general` open, S: The companion never rests over a message, its picture or a button, and its head is never cut by the window's edge. From owner 2026-12-26, two pictures of Chat. Evidence: seen in the owner's picture; companions worker
 - [ ] **L-general-9101** `general` open, S: Duplicating a repeating reminder keeps its skipped days; two series under one calendar id both keep theirs. From agent 2026-12-26, calendar import. Evidence: Duplicate on a repeating reminder leaves out reminders.skip_dates; a second series under one UID gets no exceptions (core/ics_series.py)
+- [ ] **L-general-8513** `general` open, S: A note's Connections says 'Nothing is joined' though another note is about the same person. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
+- [ ] **L-general-8514** `general` open, S: Filing proposes a new category 'Relationships' for a shopping list. From Opus free roam 2026-12-26. Evidence: Seen in the running app by the roam agent; not reproduced again
 
 ## Owner calls
 

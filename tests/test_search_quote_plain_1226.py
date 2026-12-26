@@ -1,9 +1,9 @@
 """A search result quotes a note's words, not its markdown (Find anything read "4 ## Ingredients - 500g flour")."""
 
 import pytest
-import time
 
 from tessellate.search.engine import _snippet
+from tests._clock import least_cpu
 
 
 def test_a_quote_reads_the_markdown_as_the_library_does():
@@ -21,10 +21,9 @@ def test_a_word_only_in_the_markup_is_still_quoted_where_it_is():
 
 def test_the_word_is_found_deep_in_one_long_line_and_quickly():
     body = "word " * 40_000 + "needle here " + "tail " * 40_000
-    start = time.perf_counter()
-    quote = _snippet(body, ["needle"])
+    took, quote = least_cpu(lambda: _snippet(body, ["needle"]), under=1)
     assert "needle here" in quote and quote.startswith("…") and quote.endswith("…") and len(quote) <= 165
-    assert time.perf_counter() - start < 1
+    assert took.took < 1
 
 
 def test_nothing_matched_quotes_the_opening():

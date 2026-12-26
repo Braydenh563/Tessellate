@@ -473,6 +473,14 @@ def purge(session: Session, reminder: Reminder) -> None:
     session.flush()
 
 
+def set_already(session: Session, entry_ids: list[int], since: datetime) -> list[tuple[int | None, datetime, str]]:
+    """(note, due, words) of every reminder on these notes, a done one too, and of any other due after `since`."""
+    query = select(Reminder.entry_id, Reminder.due_at, Reminder.text).where(
+        Reminder.deleted_at.is_(None), or_(Reminder.entry_id.in_(entry_ids), Reminder.due_at >= since)
+    )
+    return [(row[0], row[1], row[2]) for row in session.execute(query)]
+
+
 def open_on_notes(session: Session, entry_ids: list[int]) -> list[Reminder]:
     """The reminders on these notes still pending, soonest first."""
     if not entry_ids:

@@ -399,7 +399,9 @@ async function renderRemindersWidget(body) {
   const reminders = (await openReminders()).filter((r) => !r.done).slice(0, 4);
   //: Birthdays in the next fortnight stand with them (L-general-4686).
   const born = (await lazyScript("/js/birthdays.js")) ? await birthdays.soon() : [];
-  if (!reminders.length && !born.length) {
+  //: And what a note says is this week, with no reminder set.
+  const noted = (await lazyScript("/js/dates-ahead.js")) ? await datesAhead.soon() : [];
+  if (!reminders.length && !born.length && !noted.length) {
     dashEmpty(body, "No open reminders.", { label: "ph:plus Add a reminder", run: "reminder", tab: "reminders" });
     return;
   }
@@ -414,6 +416,7 @@ async function renderRemindersWidget(body) {
     ul.lastElementChild.classList.toggle("overdue", parseServerTime(reminder.due_at) < new Date());
     renderRemindersWidget.check(ul.lastElementChild, reminder);
   }
+  for (const date of noted) datesAhead.widgetRow(ul, date);
   body.appendChild(ul);
 }
 

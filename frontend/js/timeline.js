@@ -863,6 +863,9 @@ timelineCountLine.show = (loaded, tail, rows) => {
   const all = rows.length === loaded && !timelineFilter && !$("timeline-search").value.trim();
   const read = timelineNextCursor && all && strong.textContent.match(/^\d+ of /)?.[0];
   if (read) strong.replaceChildren(Object.assign(document.createElement("span"), { className: "timeline-read", textContent: read }), strong.textContent.slice(read.length));
+  //: "17 of 18 items" was cut to "17 of 18 ..." there too: the noun goes, as a span the phone's bar already hides.
+  const noun = strong.lastChild?.nodeType === Node.TEXT_NODE && strong.textContent.includes(" of ") && strong.lastChild.textContent.match(/ items?.*$/)?.[0];
+  if (noun) strong.lastChild.textContent = strong.lastChild.textContent.slice(0, -noun.length), strong.append(Object.assign(document.createElement("span"), { textContent: noun }));
   $("timeline-count").dataset.kinds = timelineKindsText(rows);
 };
 

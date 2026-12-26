@@ -16,6 +16,10 @@ below). Versioning is `0.x` while the app stabilises.
 - Speed: a page is made ready while the pointer is on its way to its tab, so the press only shows it: a first Chat press works out the look of 27 elements where it was 541, and its longest wait at 4x CPU is about 90 ms from 170 (L-general-8150).
 - Speed: a Settings section is built and its lists are asked for while the pointer is on its way to its row, so a first visit comes in about half the time (Web search 107 ms from 513, Filing 98 from 347; L-ui-modernisation-6800).
 - Speed: putting one thing on a page (a line of an answer, a toast, a menu) no longer works out the look of the whole page again: 184 elements on Notes instead of 1,643, 15 on Chat instead of 391.
+- The dashboard follows what you write while it is open: a note saved with Alt+N or Quick capture shows in its counts, first steps and widgets at once, where it used to wait for the next visit.
+- A reminder made from a quick note keeps who and where: "Dinner with Sam on Friday at 7pm at Nonna's" was a reminder reading only "Dinner". The Reminders list now shows the people of any reminder too.
+- **New: the Reminders page lists the days your notes name that nothing will remind you of** ("Passport expires 3 March 2027", "Mum's birthday is 14 January"), with one press to set one: a month ahead for what runs out, every year for a birthday, an hour before for an appointment. "Not this one" is remembered. In its last week such a day is on the Dashboard's Reminders widget too.
+- Dates in notes are read in more of the ways people write them: "again in a year", "two years ago", "by Wednesday", "Thursday 10am" and "due in March". Notes already saved are read again once, in the background.
 - Restoring a backup: the page no longer reloads to the lock screen before it has said "Restored" and what came with it.
 
 - Colours: one picker everywhere (accent, tabs, page background, board, quick sketch, documents' code): the app's colours, your last eight, any colour by eye, hex or RGB, the screen dropper where the browser has one, and Escape puts the old colour back. It says when a colour would be hard to read and offers the nearest shade that reads. Category, note type, cover and diagram colours can be any colour, text highlight is picked from swatches, and the companion's skin and hair are picked from the tones themselves.
@@ -30,6 +34,11 @@ below). Versioning is `0.x` while the app stabilises.
 - Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 
+- Reminders search puts a slip right ("pasport" finds "Renew passport") and says what it searched for.
+- Timeline on a phone: a filtered or partial count reads "17 of 18" rather than "17 of 18 ...".
+- Writing: typing a marker over one that Enter already made no longer doubles it (`- [ ] - [ ] adapter` is `- [ ] adapter`), for tasks and numbered lists; "# Trip plan" as a document title becomes "Trip plan".
+- Search: a result found only by a related word can no longer be listed above one that holds the words you typed.
+- Command palette: typing "dark" or "light mode" offers the theme switch first; the date a typed reminder was read as sits under the box instead of over the words; no "nearest command" guess beside an action the words already made.
 - A job that ends in a failure ("Couldn't read that page") is announced as an alert to a screen reader, as other failures are, and stays nine seconds like them.
 - **The one ask box, after driving it.** In the Guide, a mistyped question offers "As typed: ..." as Chat does (the cut to four chips took it). A privacy question in words the help has no topic for was labelled "From your notes" with a model running; it now says "From the app". "What can you do for me" asked after another question with no model running is answered as the first time, with its chips. The label of who answered is shown whole at 360px in Chat and in the Guide.
 - A repeat whose months left out cover every turn ("3 March except in March") is now asked about instead of being set centuries ahead.

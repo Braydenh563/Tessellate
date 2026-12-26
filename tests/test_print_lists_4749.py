@@ -62,7 +62,7 @@ global.openReminders = async () => [
   { text: "Post the parcel", due_at: "2026-12-22T09:00:00Z", location: "Post office", recurring: "weekly", repeat_words: "every Tuesday" },
   { text: "Ring Sam", due_at: "2026-12-23T09:00:00Z" },
 ];
-global.loadReminders = { matches: (r, q) => r.text.toLowerCase().includes(q), group: (rows) => ({ Overdue: [], Today: [rows[0]], Upcoming: rows.slice(1), Done: [] }) };
+global.loadReminders = { spelled: async (typed) => typed, matches: (r, q) => r.text.toLowerCase().includes(q), group: (rows) => ({ Overdue: [], Today: [rows[0]], Upcoming: rows.slice(1), Done: [] }) };
 global.$ = () => ({ value: "" });
 (async () => {
   (0, eval)(fs.readFileSync(process.argv[2], "utf8"));

@@ -345,6 +345,9 @@ li.priority-low .reminder-text {
   color: var(--muted);
   text-decoration: line-through;
 }
+#dates-ahead > .reminder-group-head {
+  margin-top: var(--space-6);
+}
 #reminder-groups li.priority-high .reminder-facts > .chip-priority {
   color: var(--error);
 }

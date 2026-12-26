@@ -191,7 +191,7 @@
     //: Words typed while this file loaded had no input listener to ask for
     //: their notes (E2E shell, 2026-10-27: only "Search everything for" showed).
     paletteAskNotes($("palette-input").value);
-    quickAddAttach($("palette-input"), "palette");
+    quickAddAttach($("palette-input"), "palette", { after: $("palette-input").closest(".palette-head") });
     //: The Settings index (its lazy bundle) is fetched in an idle slot after the open, not by the first key (L-ui-modernisation-384:
     //: the first key was 100 to 140 ms at 4x, the bundle's load and a second full draw when it landed).
     if (!paletteGen.settingsAsked) setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(() => paletteSettingRows("")) : paletteSettingRows("")), 300);
@@ -358,11 +358,20 @@
     //: A note that matches the words is the answer: the "Close in meaning"
     //: commands (guesses by the search model) would only sit above it.
     const noteRows = paletteObjectRows(typed);
-    const shownCommands = noteRows.length ? commands.filter((row) => row.group !== "Close in meaning") : commands;
+    const worked = utilityPaletteRows(lowered);
+    const shownCommands = paletteNoGuesses(commands, noteRows.length, act || worked.length);
     //: Three words or more is a note's opening (audit 1031 N13): its notes lead, as they do over rows that only mention
     //: it, unless they are the words of a command's own name: "back up now" is that command (L-general-3233).
     const lead = [!shownCommands.some((row) => paletteName(row).toLowerCase().includes(lowered)) && typed.split(/\s+/).length > 2, shownCommands.every((row) => row.loose)].includes(true);
-    return [...(act ? [act] : []), ...utilityPaletteRows(lowered), ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
+    return [...(act ? [act] : []), ...worked, ...(lead ? noteRows : []), ...shownCommands, ...(lead ? [] : noteRows), handoff];
+  }
+
+  //: A guess is dropped beside a real answer: a matching note makes "Close in
+  //: meaning" noise, and words that made an act or a worked answer are not a
+  //: slip for a command ("nearest is" beside "Remind you").
+  function paletteNoGuesses(commands, noted, answered) {
+    const guesses = new Set([noted && "Close in meaning", answered && "Nearest"]);
+    return commands.filter((row) => !guesses.has(row.group));
   }
 
   // ---- generated rows (UI_MODERNISATION "the command palette", rows 1, 3 and 5; Brief 90) ----
@@ -613,8 +622,12 @@
     //: Settings, Models first by list position (blind test 2026-12-21).
     const place = row.tab ? label.replace(/^go to /, "") : !row.help && label.startsWith("open ") ? label.slice(5) : "";
     //: `row.was` is the name the place had before, still the one people say (L-ui-modernisation-2868).
-    if ([place].concat(row.was || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
-    if (label.startsWith(phrase) || label.includes(` ${phrase}`)) return 4;
+    //: `row.names` are the words that mean this command in full, so it leads a
+    //: feature that merely holds the word ("dark" is the theme switch, not the
+    //: "Dark room" screensaver).
+    if ([place].concat(row.was || [], row.names || []).some((name) => name && (name === phrase || name === `${phrase}s` || `${name}s` === phrase))) return 5;
+    //: A slash or a bracket starts a word too: "dark" begins one in "light/dark".
+    if (label.startsWith(phrase) || [" ", "/", "("].some((gap) => label.includes(gap + phrase))) return 4;
     if (paletteHolds(label, phrase)) return 3;
     const named = `${label} ${paletteText(row.keywords)} ${PALETTE_ALIASES[paletteTarget(row)] || ""}`;
     if (paletteHolds(named, phrase) || words.every((w) => paletteHolds(named, w))) return 2;

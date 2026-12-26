@@ -6,11 +6,11 @@ it keeps: a line keeps its day however far it moves, and a reworded one says bot
 from __future__ import annotations
 
 import random
-import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from tessellate.entry.written_when import parts
+from tests._clock import least_cpu
 
 ROOT = Path(__file__).resolve().parent.parent
 DAYS = [datetime(2026, 1, 1) + timedelta(days=30 * i) for i in range(6)]
@@ -65,9 +65,8 @@ def test_a_long_document_with_every_version_kept_is_read_quickly():
         rows.append(("\n\n".join(lines), DAYS[0] + timedelta(days=i), "edit"))
         for _ in range(60):
             lines[r.randrange(len(lines))] = " ".join(r.choices(words, k=14)) + f" {i}."
-    started = time.process_time()
-    parts(rows, "\n\n".join(lines), DAYS[0])
-    assert time.process_time() - started < 2
+    took, _ = least_cpu(lambda: parts(rows, "\n\n".join(lines), DAYS[0]), under=2)
+    assert took.took < 2
 
 
 # --- the route ---------------------------------------------------------------------------

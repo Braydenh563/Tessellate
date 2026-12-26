@@ -709,6 +709,8 @@
     const palette = $("palette-input");
     if (palette) {
       quickAddAttach(palette, "palette", {
+        //: Under the head row: beside the input the chips drew over its words.
+        after: palette.closest(".palette-head"),
         onSlots: () => {
           if (!$("palette-overlay").classList.contains("hidden") && typeof renderPalette === "function") renderPalette(palette.value);
         },

@@ -300,10 +300,10 @@ def _statements(session, run):
 
 def test_housekeeping_reads_the_notes_once_and_not_again_until_something_changed(client, session):
     _book(session, 60, 30)
-    first = _statements(session, lambda: passes.join_contacts_to_notes())
+    first = _statements(session, passes.join_contacts_to_notes)
     assert len(first) < 25, f"{len(first)} statements: one reading for everybody, not one each"
     assert len(_named(session)) == 1
-    again = _statements(session, lambda: passes.join_contacts_to_notes())
+    again = _statements(session, passes.join_contacts_to_notes)
     assert not [s for s in again if "entries.content" in s], "nothing new, so no note is read"
     session.query(EntityMention).delete()
     session.commit()
