@@ -4739,7 +4739,7 @@
 }
 :root[data-design="blend"] .blend-room-strip a > i {
   aspect-ratio: 0.866;
-  background: oklch(from var(--subject) var(--lit) calc(0.055 + (var(--lit) - 0.43) * 0.2) h);
+  background: oklch(from var(--subject) var(--lit) var(--deep) h);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 :root[data-design="blend"] .blend-room-strip a.is-on > i {
@@ -6159,10 +6159,25 @@
     width: 0;
     min-width: 0;
   }
-  :root[data-design="blend"] #top-bar.has-make {
+  :root[data-design="blend"] #top-bar {
     padding-right: 3.75rem;
   }
-  :root[data-design="blend"] .dock-fab.dock-fab.dock-fab {
+  :root[data-design="blend"] :is(#tasks-new-task, #goals-new-goal) {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar > .blend-make {
+    position: absolute;
+    background: var(--accent);
+    border: 0;
+    color: var(--on-accent);
+  }
+  :root[data-design="blend"] #top-bar > .blend-make.hidden {
+    display: none;
+  }
+  :root[data-design="blend"] #top-bar > .blend-make > :not(.ph) {
+    display: none;
+  }
+  :root[data-design="blend"] :is(.dock-fab.dock-fab.dock-fab, #top-bar > .blend-make) {
     top: calc(env(safe-area-inset-top, 0px) + 0.5625rem);
     right: 0.75rem;
     bottom: auto;
@@ -6181,7 +6196,7 @@
     line-height: 0;
     z-index: calc(var(--layer-dock) + 4);
   }
-  :root[data-design="blend"] .dock-fab.dock-fab .ph {
+  :root[data-design="blend"] :is(.dock-fab.dock-fab, #top-bar > .blend-make) .ph {
     display: block;
     margin: 0;
     font-size: 1.25rem;
@@ -6740,4 +6755,186 @@
     margin-inline: 0;
     padding-inline: 0;
   }
+}
+/* On a phone: five places of one width, one ground under every head, and words set where the text above them starts. */
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #phone-tab-dock > #tab-bar {
+    flex: 4 1 0;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #phone-tab-dock > .phone-tab-more {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #phone-tab-dock #tab-bar > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #settings-modal#settings-modal :is(.dialog-head, .pane-tabs-bar) {
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  :root[data-design="blend"] #settings-modal#settings-modal .pane-tabs-bar {
+    border-radius: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #chat-mode-seg#chat-mode-seg {
+    overflow: visible;
+  }
+  :root[data-design="blend"] #chat-offline > .ai-offline-text {
+    position: absolute;
+    width: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :root[data-design="blend"] .blend-starts.blend-starts > button {
+    padding-block: 0.625rem;
+  }
+  :root[data-design="blend"] .blend-starts.blend-starts b {
+    white-space: nowrap;
+  }
+  :root[data-design="blend"] #tab-graph#tab-graph {
+    padding-inline: 0;
+  }
+  :root[data-design="blend"] #graph-card :is(.graph-overlay, .graph-legend-row) {
+    margin-inline: 0.5rem;
+  }
+  :root[data-design="blend"] .note-page-list > .blend-beside {
+    border-radius: 0;
+  }
+}
+/* What the lines mean is said on the map's one row, before any subject folds. */
+:root[data-design="blend"] #graph-legend#graph-legend {
+  gap: 0;
+}
+:root[data-design="blend"] #graph-legend .legend-item.legend-toggle {
+  gap: 0.25rem;
+  padding-inline: 0.25rem;
+}
+:root[data-design="blend"] #graph-legend .legend-edge-key {
+  padding-inline: 0.25rem 0;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #top-bar > .blend-make {
+    display: none;
+  }
+}
+/* A document says its name once: at its head, and in the bar when the head has scrolled away. */
+:root[data-design="blend"] #tab-documents .doc-main.is-at-head .doc-title-input:not(:focus, :hover) {
+  opacity: 0;
+}
+@media (max-width: 819.98px) {
+  /* Library's row runs to both edges of the screen and fades there, so no word is cut by one. */
+  :root[data-design="blend"] #tab-library > .blend-side {
+    max-width: none;
+    margin-inline: -1rem;
+    padding-left: 1rem;
+    mask-image: linear-gradient(to right, transparent, black 1rem, black calc(100% - 6.5rem), transparent calc(100% - 4.75rem));
+  }
+}
+@media (max-width: 599.98px) {
+  :root[data-design="blend"] #graph-card#graph-card .graph-legend-row {
+    width: auto;
+    max-width: calc(100% - 1rem);
+  }
+  :root[data-design="blend"] #tab-reminders .notice {
+    margin-bottom: 1rem;
+  }
+  :root[data-design="blend"] .note-page-list .entry-meta > :first-child {
+    margin-left: 0;
+  }
+}
+@media (max-width: 599.98px) {
+  /* Before the first question the bar over it has one thing to say: where your other chats are. */
+  :root[data-design="blend"] .phone-sidebar-opener > .blend-chats {
+    display: none;
+  }
+  :root[data-design="blend"] #chat-main:has(.chat-empty) .chat-toolbar .phone-sidebar-opener.icon-only {
+    gap: 0.5rem;
+    width: max-content;
+    max-width: none;
+    aspect-ratio: auto;
+    font-size: var(--text-base);
+    padding-inline: 0.5rem;
+  }
+  :root[data-design="blend"] #chat-main:has(.chat-empty) .phone-sidebar-opener > .blend-chats {
+    display: inline;
+  }
+  :root[data-design="blend"] #chat-main:has(.chat-empty) .chat-headline {
+    visibility: hidden;
+  }
+  /* One line over the people: the search, the web of who knows whom, the rest. */
+  :root[data-design="blend"] #tab-library #library-view-contacts > section .dock.dock {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+  }
+  :root[data-design="blend"] #tab-library #library-view-contacts > section .dock > .dock-identity {
+    position: absolute;
+  }
+  :root[data-design="blend"] #tab-library #library-view-contacts > section .dock > .dock-find {
+    order: -1;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :root[data-design="blend"] #tab-library #library-view-contacts > section .dock > .dock-actions {
+    flex: none;
+    margin: 0;
+  }
+}
+/* Capture: the page starts clear of the bar, its tools stand under a line, and each way to see the note has its name. */
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-notes section#capture:not(.hidden) {
+    padding-top: 2.5rem;
+  }
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #capture .note-toolbar.doc-toolbar {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  :root[data-design="blend"] #capture .note-toolbar button:has(> .toolbar-word) {
+    width: auto;
+    padding-inline: 0.625rem;
+  }
+  :root[data-design="blend"] #capture .note-toolbar .toolbar-word {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    clip-path: none;
+  }
+  :root[data-design="blend"] #capture .note-toolbar button > .ph-lead:has(~ .toolbar-word) {
+    display: none;
+  }
+}
+/* Tasks: a project is a short list, so a wide page holds two of them side by side and both edges are used. */
+@media (min-width: 1100px) {
+  :root[data-design="blend"] #tab-notes #tasks > .dock,
+  :root[data-design="blend"] #tab-notes #tasks .goals-list {
+    max-width: none;
+  }
+  :root[data-design="blend"] #tasks-list {
+    display: block;
+    columns: 2;
+    column-gap: 4rem;
+  }
+  :root[data-design="blend"] #tasks-list > li {
+    break-inside: avoid;
+  }
+}
+/* Settings is the place you are in: its mark is the solid one, and the page behind it gives its up. */
+:root[data-design="blend"] body.settings-open #tab-bar#tab-bar > button.active .tab-icon {
+  font-family: Phosphor, "Phosphor Full" !important;
+}
+:root[data-design="blend"] body.settings-open .blend-foot > .is-settings > .ph {
+  font-family: "Phosphor Fill", Phosphor, "Phosphor Full" !important;
+}
+/* One blue for the main action, wherever it stands. */
+:root[data-design="blend"] :is(#chat-send, #save-btn, .blend-box-go, .dock-fab.dock-fab, .dock-fab.dock-fab > .split-button-main):not(:disabled):not(:hover) {
+  background-color: var(--accent);
 }

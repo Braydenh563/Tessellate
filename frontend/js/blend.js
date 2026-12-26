@@ -176,6 +176,7 @@ blend.shell = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
     afterFrames(blend.shell.phoneHead, 1);
+    setTimeout(blend.shell.phoneHead, 250); // a page that floats its button late
     //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
     document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     //: The chosen kind is on screen in the row that scrolls, however it was reached.
@@ -246,6 +247,22 @@ blend.shell.all = (row, name) => {
   return b;
 };
 //: **A phone has one head.** What this page makes is a + at its end, and its "?" is a row of the head's menu.
+//: A document's bar holds its name back while the page's own first heading says it.
+blend.docHead = () => {
+  const main = document.querySelector("#tab-documents .doc-main");
+  const page = $("doc-preview");
+  if (!main || !page || blend.docHead.on) return;
+  blend.docHead.on = true;
+  const read = () => {
+    const head = page.offsetWidth ? page.querySelector("h1, h2, h3") : $("doc-editor")?.querySelector(".cm-line");
+    const name = $("doc-title").value.trim();
+    const said = name && head?.offsetWidth && head.textContent.replace(/^#+ /, "").trim().startsWith(name);
+    main.classList.toggle("is-at-head", Boolean(said && head.getBoundingClientRect().bottom > $("doc-panes").getBoundingClientRect().top + 8));
+  };
+  main.addEventListener("scroll", () => resizeNextFrame(read), { capture: true, passive: true });
+  blend.watch(page, { childList: true, subtree: true }, () => setTimeout(read, 60)); // the name is set after the page is
+  $("doc-panes") && blend.watch($("doc-panes"), { attributes: true, attributeFilter: ["class"] }, () => resizeNextFrame(read));
+};
 blend.phoneHead = () => {
   const word = (id, press) => {
     const b = blend.el("button", "blend-word hidden");
@@ -256,6 +273,10 @@ blend.phoneHead = () => {
   };
   const ask = () => [...document.querySelectorAll(".tab-page:not(.hidden) .graph-help-toggle")].find((b) => b.offsetWidth && b.closest(".dock, .blend-page-bar, .dash-dock"));
   const help = word("blend-help", () => setTimeout(() => ask()?.click()));
+  //: The head's + is on every screen, in one place: the page's own when it floats one, else this one, which presses the
+  //: page's or offers everything that can be new.
+  const make = blend.button("plus", "New", () => (make.dataset.presses ? $(make.dataset.presses).click() : blend.menu(make, blend.quick)), "blend-make");
+  $("top-bar").append(make);
   //: A list is for reading until you say you are choosing: its tick boxes come with this, and with the first tick.
   const pick = word("blend-select", () => {
     if (!document.body.classList.toggle("blend-picking")) for (const box of document.querySelectorAll(".tab-page:not(.hidden) :is(.library-card-tick, .doc-list-tick, .library-tile-tick):checked")) box.click();
@@ -266,7 +287,11 @@ blend.phoneHead = () => {
     help.classList.toggle("hidden", !ask());
     pick.classList.toggle("hidden", document.body.dataset.tab !== "library");
     pick.dataset.menuLabel = document.body.classList.contains("blend-picking") ? "ph:x Stop choosing" : "ph:check-square Select";
-    $("top-bar").classList.toggle("has-make", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth));
+    const part = document.body.dataset.tab === "notes" ? document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls") : "";
+    const at = ["tasks", "goals"].includes(part) && document.querySelector(BLEND_MAIN[part]);
+    make.dataset.presses = at ? at.id : "";
+    make.ariaLabel = make.title = at ? at.textContent.trim() : "New";
+    make.classList.toggle("hidden", [...document.querySelectorAll(".dock-fab")].some((b) => b.offsetWidth && getComputedStyle(b).visibility !== "hidden"));
   };
 };
 const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
@@ -603,7 +628,7 @@ blend.floor = (host, { notes, due, byId }) => {
   const words = blend.el("p", "");
   says.append(words);
   if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
-  const rest = () => words.replaceChildren(blend.el("b", "", `${nounCount(notes.length, "note")}, a tile each`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
+  const rest = () => words.replaceChildren(blend.el("b", "", `${nounCount(notes.length, "note")}, a tile each`), blend.el("span", "", due.length ? "Strong colour is new. A dot is due." : "Strong colour is new."));
   let picked = null;
   //: Pointing at a subject's name lights its whole patch and says what a press does.
   const patch = (name) => {
@@ -1187,7 +1212,10 @@ blend.room.tiles = (own) => {
     const a = blend.el("a", "", blend.el("i", ""), blend.el("span", "visually-hidden", n.name));
     a.href = `#/notes/${n.id}`;
     a.dataset.note = n.id;
-    a.style.setProperty("--lit", (0.45 + (0.3 * (i + 1)) / all.length).toFixed(3));
+    //: As on the floor: new is the strong colour, and what is old settles into the ground it lies on.
+    const age = 1 - (i + 1) / all.length;
+    a.style.setProperty("--lit", (blend.dark() ? 0.75 - 0.3 * age : 0.62 + 0.24 * age).toFixed(3));
+    a.style.setProperty("--deep", (0.12 - 0.065 * age).toFixed(3));
     a.addEventListener("focus", () => say(n));
     strip.lastChild.append(a);
   });
@@ -1477,6 +1505,7 @@ blend.chat = () => {
   const list = $("chat-messages");
   if (!list || blend.chat.on) return;
   blend.chat.on = true;
+  document.querySelector('.phone-sidebar-opener[aria-controls="chat-sidebar"]')?.append(blend.el("span", "blend-chats", "Your chats"));
   let soon = 0;
   const seen = new IntersectionObserver(([on]) => {
     const name = $("chat-title").textContent.replace(/(…|\.\.\.)$/, "").trim();
@@ -1637,6 +1666,7 @@ blend.arrive = () => {
   if (name === "notes") blend.notes();
   if (name === "chat") blend.chat();
   if (name === "timeline") blend.timeline();
+  if (name === "documents") blend.docHead();
 };
 //: **A person, not a form.** The page opens on who they are to you, in the words you gave them; then what has passed
 //: between you, dated down the left; how to reach them stands at the side. The app's own sections, told apart by name.
