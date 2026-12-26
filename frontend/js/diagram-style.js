@@ -36,7 +36,7 @@
     const keyOf = (hue) => Object.keys(CATEGORY_PALETTE).find((k) => CATEGORY_PALETTE[k] === hue) || null;
     const apply = (key) => {
       for (const n of nodes) {
-        if (key) n.fill = CATEGORY_PALETTE[key];
+        if (key) n.fill = CATEGORY_PALETTE[key] || key;
         else delete n.fill;
       }
       h.commit(S, key ? `Coloured ${named} ${key}.` : `Cleared the colour of ${named}.`);
@@ -47,7 +47,7 @@
       name: "diagram-colour",
       build: (card, close) => {
         card.classList.add("swatch-card");
-        card.append(swatchPicker({ label: "Colour", value: keyOf(nodes[0].fill), onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
+        card.append(swatchPicker({ label: "Colour", value: keyOf(nodes[0].fill) || nodes[0].fill, custom: true, onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
       },
     });
   }
@@ -57,7 +57,7 @@
     const to = h.ops.node(S.m, link.to)?.text ?? h.ops.group(S.m, link.to)?.title ?? link.to;
     const keyOf = (hue) => Object.keys(CATEGORY_PALETTE).find((k) => CATEGORY_PALETTE[k] === hue) || null;
     const apply = (key) => {
-      if (key) link.colour = CATEGORY_PALETTE[key];
+      if (key) link.colour = CATEGORY_PALETTE[key] || key;
       else delete link.colour;
       h.commit(S, key ? `Coloured the arrow to ${to} ${key}.` : `Cleared the colour of the arrow to ${to}.`);
     };
@@ -67,7 +67,7 @@
       name: "diagram-colour",
       build: (card, close) => {
         card.classList.add("swatch-card");
-        card.append(swatchPicker({ label: "Colour", value: keyOf(link.colour), onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
+        card.append(swatchPicker({ label: "Colour", value: keyOf(link.colour) || link.colour, custom: true, judge: { kind: "mark", mode: "both" }, onChange: () => {}, onChoose: (key) => (close(), apply(key)), none: "Automatic" }));
       },
     });
   }

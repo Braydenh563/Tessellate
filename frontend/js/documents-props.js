@@ -362,7 +362,7 @@
   //: cover and icon). Two ordinary properties, so the file stays plain text any
   //: other editor reads: `icon` is an emoji or `ph:name` (a Phosphor icon, from
   //: the one picker), `cover` is the name of one of the category palette's
-  //: colours (`red` ... `pink`, notes-list.js). Anything else in either key is
+  //: colours (`red` ... `pink`, notes-list.js) or a quoted `#rrggbb`. Anything else in either key is
   //: left alone and not drawn, rather than guessed at.
   function docCoverLook(fm) {
     const text = (key) => {
@@ -374,7 +374,7 @@
     const named = /^ph:[a-z0-9-]{1,40}$/.test(icon);
     return {
       icon: named ? { kind: "icon", value: icon.slice(3) } : icon && icon.length <= 16 && !/\s/.test(icon) ? { kind: "emoji", value: icon } : null,
-      cover: /^[a-z][a-z-]{1,15}$/.test(cover) ? cover : null,
+      cover: /^([a-z][a-z-]{1,15}|#[0-9a-f]{6})$/.test(cover) ? cover : null,
     };
   }
 
@@ -683,7 +683,7 @@
   //: is one Undo step in the document.
   function docPropsLookRow(host, fm) {
     const look = docCoverLook(fm);
-    const colour = look.cover && Object.hasOwn(CATEGORY_PALETTE, look.cover) ? CATEGORY_PALETTE[look.cover] : null;
+    const colour = look.cover?.startsWith("#") ? look.cover : (Object.hasOwn(CATEGORY_PALETTE, look.cover || "") ? CATEGORY_PALETTE[look.cover] : null);
     const row = document.createElement("div");
     row.className = "doc-look";
     const write = (key, value) => {
@@ -743,6 +743,7 @@
         label: "Cover colour",
         value: look.cover,
         none: "No cover",
+        custom: true,
         onChange: () => {},
         onChoose: (key) => write("cover", key),
       }));

@@ -5703,6 +5703,13 @@ button.ghost.tour-row:is(:focus-visible, :has(:focus-visible)) {
   outline-offset: calc(var(--space-1) + 4px);
 }
 
+.swatch-option.swatch-more {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--input-bg);
+  color: var(--text);
+}
 .swatch-option.swatch-auto {
   grid-column: 1 / -1;
   justify-self: start;

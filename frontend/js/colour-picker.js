@@ -211,11 +211,18 @@
       menu.style.top = `${Math.round(Math.max(8, Math.min(keepAt.top, window.innerHeight - 8 - box.height)))}px`;
     } else {
       placeEscapedMenu(menu, opener);
+      //: Too tall for either side of its opener: cover the opener rather than hide rows behind a scroll.
+      if (menu.scrollHeight > menu.clientHeight + 1) {
+        menu.style.maxHeight = `${window.innerHeight - 16}px`;
+        const { top, height } = menu.getBoundingClientRect();
+        menu.style.top = `${Math.round(Math.max(8, Math.min(top, window.innerHeight - 8 - height)))}px`;
+      }
     }
   }
 
   //: `open(opener, {title, value, onInput, onChange, onRevert, palette, extras, judge, none, onAlpha, keepAt, id,
-  //: className, onClose, onEscape})`. `onInput` is the preview, at most once a frame; `onChange` once when a gesture
+  //: className, onClose, onEscape, only})`. `only(name)`: just the named `palette` swatches, no custom colour.
+  //: `onInput` is the preview, at most once a frame; `onChange` once when a gesture
   //: settles (a drag, a key held, a box, a swatch): one Undo step, one write.
   async function open(opener, opts) {
     if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) return null;
@@ -260,6 +267,8 @@
     const palette = opts.palette || SWATCHES;
     const keyFor = (hex) => Object.keys(palette).find((k) => palette[k] === hex) || null;
     const pick = (hex) => {
+      //: Named swatches alone (text highlight): the answer is the name, not a hex.
+      if (opts.only) return closeActionMenus(), opts.only(keyFor(hex));
       set(hex);
       settle();
       remember(hex);
@@ -456,7 +465,7 @@
     rows.push(...(extras.bottom || []));
     if (warn) rows.push(warn);
 
-    menu.replaceChildren(...rows.filter(Boolean));
+    menu.replaceChildren(...(opts.only ? [head, colours] : rows.filter(Boolean)));
     closeActionMenus();
     const host = opener?.closest("dialog, .modal-overlay, #sketch-overlay") || document.body;
     if (menu.parentElement !== host) host.appendChild(menu);

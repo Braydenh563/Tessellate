@@ -54,6 +54,12 @@
   /* White and near-white swatches need an edge on a light card. */
   border: 1px solid var(--divider);
 }
+/* Pinned to the foot while it has something to say: a warning below the fold is no warning. */
+.colour-picker .colour-judge:not(.colour-judge-quiet) {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--modal-bg-opaque);
+}
 .colour-none {
   align-self: start;
 }
