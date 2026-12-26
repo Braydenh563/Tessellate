@@ -33,6 +33,10 @@ def test_an_ask_for_anything_about_a_thing_is_the_notebooks(question):
         ("my phone battery dies by lunchtime. What can I do about it?", "bright"),
         ("my neighbour plays loud music at 1am every night, what should i do", "neighbour"),
         ("how do i keep my bike from getting nicked", "D lock"),
+        ("how to cook rice on the stove without it going mushy", "rinse"),
+        ("how can i stop my cut basil from wilting so fast", "counter"),
+        ("my son won't eat vegetables", "without pressure"),
+        ("In Python how do I read a text file line by line?", "with open("),
         ("can i take ibuprofen with paracetamol", "Yes, most adults"),
     ],
 )
@@ -42,6 +46,15 @@ def test_an_everyday_trouble_finds_what_to_do(question, word):
 
 def test_a_card_on_another_sense_of_a_word_is_not_offered():
     assert "honey" not in said("Roughly how does a fridge keep things cold?").lower()
+
+
+@pytest.mark.parametrize("question", ["is it normal to talk to yourself", "what's a good name for a goldfish"])
+def test_a_card_on_something_else_is_not_the_nearest(question):
+    assert "The closest I have" not in said(question)
+
+
+def test_the_weather_today_is_not_answered_with_things_to_do_in_the_rain():
+    assert "can't see the weather" in said("will it rain today")
 
 
 def test_a_name_that_ends_in_the_apps_own_keeps_it():

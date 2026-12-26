@@ -258,9 +258,16 @@ def turned(question: str) -> str:
     return question
 
 
+#: A child of theirs, by any name: what is so of one is so of the other, unless a card is on just that one.
+_A_CHILD = re.compile(r"(?<=\bmy )(?:(?:little|\d+[- ]year[- ]old|two|three|four|five|teenage) )?(?:son|daughter|kid|little one|boy|girl)\b", re.I)
+#: How it must not turn out, and how fast it goes: said of any way to do it.
+_HOW_IT_GOES = re.compile(r"\s+(?:without (?:it|them|him|her|the \w+) [\w ]+|so (?:fast|quickly|soon|badly|often))$", re.I)
+
+
 def _bare(question: str) -> str:
+    question = _A_CHILD.sub("child", question)
     said = _HOW_MUCH_OF_IT.sub("", question) if re.match(r"how (?:long|to|do|should)\b", question) else question
-    cut = _WHERE_IT_IS.sub("", _WHEN_IT_IS.sub("", said).strip()).strip()
+    cut = _WHERE_IT_IS.sub("", _HOW_IT_GOES.sub("", _WHEN_IT_IS.sub("", said).strip(" ?.!"))).strip()
     return cut if len(cut.split()) > 2 else said
 
 
@@ -323,7 +330,7 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing:
         return None
     left = _left_over(fit, card)
-    if likeness.wants(question) in ("number", "safe") and left:  # how heavy the earth is says nothing of the ocean
+    if likeness.wants(question) in ("number", "safe", "name", "normal") and left:  # how heavy the earth is says nothing of the ocean
         return None
     if not (fit.score >= _VERY_NEAR and _A_TROUBLE.match(question)) and max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
         return None

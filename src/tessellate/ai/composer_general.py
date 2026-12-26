@@ -556,7 +556,7 @@ def _named_card(request: Request, first: General | None) -> General | None:
         return None
     if (card := composer_known.written("advice", request.low)) is not None:
         return General(_credited(card["answer"]), "advice", request.object, loose=True)
-    if not for_any or _theirs(request):
+    if not for_any or _theirs(request) or first.kind == "cannot" and _TODAYS.search(request.low):  # "will it rain today" is not after things to do in the rain
         return None
     if (found := composer_known.clearly(request.low)) is None:
         return None

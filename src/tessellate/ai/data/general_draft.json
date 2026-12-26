@@ -149,7 +149,7 @@
     ]
    ],
    "use": "Replace notes.txt with your file's path.",
-   "code": "from pathlib import Path\n\npath = Path(\"notes.txt\")\nif path.exists():\n    for line in path.read_text(encoding=\"utf-8\").splitlines():\n        print(line)\nelse:\n    print(f\"{path} was not found\")"
+   "code": "with open(\"notes.txt\", encoding=\"utf-8\") as file:\n    for line in file:\n        print(line.rstrip(\"\\n\"))"
   },
   {
    "lang": "python",
