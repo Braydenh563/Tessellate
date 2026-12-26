@@ -22,7 +22,6 @@ from tessellate.ai.chat_directives_render import WORD
 from tessellate.core.listing import listed
 from tessellate.core.sentence_end import SENTENCE_END
 
-
 _LONE_I = re.compile(r"(?<![\w'])i(?=(?:'m|'ve|'ll|'d)?(?![\w']))")
 _SPACES = re.compile(r"[ \t]{2,}")
 _TIGHT = re.compile(r"(?<=[a-z])([,.])(?=[A-Za-z]{2,})")

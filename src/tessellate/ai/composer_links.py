@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import first_line
 from tessellate.ai import composer_frame, meaning, realise
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 
 _ASKS = lazy_compile(

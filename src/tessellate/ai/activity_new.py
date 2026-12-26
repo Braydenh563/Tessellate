@@ -241,8 +241,7 @@ def streak(session: Session, now: datetime, timed: bool) -> StatAnswer:
 
 def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     """The answer to a new, changed or streak question, or None."""
-    from tessellate.ai import question_noise
-    from tessellate.ai import composer_ask
+    from tessellate.ai import composer_ask, question_noise
 
     text = question_noise.repair(question_noise.tidy(question or ""))
     asked = read(text)

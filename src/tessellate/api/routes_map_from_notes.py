@@ -39,11 +39,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import Entry, UNCATEGORISED
-from tessellate.repo import categories as categories_repo
+from tessellate.core.database import UNCATEGORISED, Entry
 from tessellate.core.deps import get_session
 from tessellate.core.sentence_end import SENTENCE_END
 from tessellate.entry.properties import strip as strip_properties
+from tessellate.repo import categories as categories_repo
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import whiteboard as whiteboard_repo
 

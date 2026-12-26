@@ -7,15 +7,16 @@ re-exports every name here. Imports run one way: this module never imports it.
 from __future__ import annotations
 
 import re
-from datetime import datetime, time as time_type
+from datetime import datetime
+from datetime import time as time_type
 
-from tessellate.core import note_marks
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS
-from tessellate.ai import composer_frame, composer_shift, when as when_words
+from tessellate.ai import composer_frame, composer_shift
+from tessellate.ai import when as when_words
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
+from tessellate.core import note_marks
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS
 from tessellate.core.lazyre import lazy_compile
-
 
 # --- the frame a composed answer sends (fable-composer-1110 F1) ---------------------
 

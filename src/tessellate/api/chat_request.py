@@ -17,20 +17,42 @@ import re
 import threading
 from dataclasses import dataclass, field
 from datetime import date
+from typing import Annotated, Literal
+
 from fastapi import HTTPException
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
-from typing import Annotated, Literal
 
-from tessellate.ai import slash, captioning, composer_ask, composer_digest_sentences, composer_talk, consent, composer_frame, composer_open, edit_lock, frame_refs, librarian, memory, persona_scope, toolwords, presets, question_noise, skills, study_say, tools, vocative
+from tessellate.ai import (
+    captioning,
+    composer_ask,
+    composer_digest_sentences,
+    composer_frame,
+    composer_open,
+    composer_talk,
+    consent,
+    edit_lock,
+    frame_refs,
+    librarian,
+    memory,
+    persona_scope,
+    presets,
+    question_noise,
+    skills,
+    slash,
+    study_say,
+    tools,
+    toolwords,
+    vocative,
+)
 from tessellate.api import bounds, chat_held, chat_items
 from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_notes
+from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.api.schemas import EntryOut, TurnFrame
 from tessellate.core import activity, deps, sealed_files
 from tessellate.core.database import MediaUpload
 from tessellate.repo import categories as categories_repo
-from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo

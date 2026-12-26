@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-from tessellate.ai import realise
-
-
 import re
 from datetime import date
-from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
+
+from tessellate.ai import realise
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER
 
 _NAMES = MONTH_ALT_LOWER
 _DAY_FIRST = re.compile(rf"\b(?P<d>\d{{1,2}})(?:st|nd|rd|th)?(?: of)? (?P<m>{_NAMES})\b(?:,? (?P<y>\d{{4}}))?", re.IGNORECASE)

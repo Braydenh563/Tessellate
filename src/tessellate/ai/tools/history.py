@@ -23,7 +23,13 @@ from tessellate.ai.tools._common import ToolError, _clip, _readable, mark_outsid
 from tessellate.ai.tools.everything import DOCUMENT_KINDS, _Item, gather, kind_of, on
 from tessellate.core import clock
 from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision, like_escape
-from tessellate.core.database_models_more import AuditLog, Document, DocumentRevision, WhiteboardNode, WhiteboardObject
+from tessellate.core.database_models_more import (
+    AuditLog,
+    Document,
+    DocumentRevision,
+    WhiteboardNode,
+    WhiteboardObject,
+)
 
 #: Edits shown, newest first, and the characters of changed text kept per edit.
 MAX_EVENTS = 12

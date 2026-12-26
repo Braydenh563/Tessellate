@@ -4,17 +4,24 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from tessellate.core.lazyre import lazy_compile
+
 from tessellate.ai import composer_lists, realise
-from tessellate.ai.composer_digest_sentences import (
-    Fact, PHRASES, _NAMES, _Out, _REVIEWED_WORDS, _STILL_TO, _day,
-)
 from tessellate.ai.composer_digest_lines import (
-    _GOING, _context_note, _topic,
+    _GOING,
+    _context_note,
+    _topic,
 )
 from tessellate.ai.composer_digest_measures import _measures
-
-
+from tessellate.ai.composer_digest_sentences import (
+    _NAMES,
+    _REVIEWED_WORDS,
+    _STILL_TO,
+    PHRASES,
+    Fact,
+    _day,
+    _Out,
+)
+from tessellate.core.lazyre import lazy_compile
 
 _PLACE = lazy_compile(r"\b(?:the )?(driving range|range|gym|pool|court|course|track|studio|climbing wall|park)\b", re.I)
 

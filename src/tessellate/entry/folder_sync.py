@@ -45,10 +45,18 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import atomic_io, crypto, paths, sync_state
-from tessellate.core import events
+from tessellate.core import atomic_io, crypto, events, paths, sync_state
 from tessellate.core.database import Entry, impersonate_workspace, utcnow
-from tessellate.entry import manager, sync_bytes, sync_extras, sync_facts, sync_kinds, sync_pull, sync_rows, sync_segments
+from tessellate.entry import (
+    manager,
+    sync_bytes,
+    sync_extras,
+    sync_facts,
+    sync_kinds,
+    sync_pull,
+    sync_rows,
+    sync_segments,
+)
 from tessellate.entry.bin import including_binned
 
 FORMAT = "tessellate-sync"

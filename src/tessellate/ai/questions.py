@@ -26,9 +26,8 @@ the graph unasked, as it never writes to a note (I1).
 
 from __future__ import annotations
 
-import re
-
 import json
+import re
 from typing import Any
 
 from sqlalchemy import select

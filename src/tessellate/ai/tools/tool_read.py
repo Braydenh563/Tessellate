@@ -7,21 +7,51 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
-from tessellate.ai.context import CHARS_PER_TOKEN
-from tessellate.core.database import Category, Entry, LIKE_ESCAPE, like_escape
-from tessellate.ai.tools._common import DEFAULT_CONTEXT_TOKENS, DEFAULT_LIST_LIMIT, FULL_NOTE_CHARS, MAX_LIST_LIMIT, PREVIEW_CHARS, SEARCH_CONTEXT_SHARE, SUMMARY_NOTE_LIMIT, _READ_MORE, _category_clause, _clip, _limit_arg, _note_summary, _page, WRITTEN_OR_EDITED, _readable, _require_note, _since_days, _none_matched, _since_said, _span_not_category, _listed
+from datetime import timedelta
+
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.orm import Session
+
 import tessellate.ai.tools.names as names
 import tessellate.ai.tools.windows as windows
-from sqlalchemy.orm import Session
-from sqlalchemy import and_, func, or_, select
-from tessellate.core import deps, mcp_scope
-from tessellate.entry import link_wording, manager, manager_links, paths
 from tessellate.ai import note_rank, note_recency
+from tessellate.ai.context import CHARS_PER_TOKEN
+from tessellate.ai.tools._common import (
+    _READ_MORE,
+    DEFAULT_CONTEXT_TOKENS,
+    DEFAULT_LIST_LIMIT,
+    FULL_NOTE_CHARS,
+    MAX_LIST_LIMIT,
+    PREVIEW_CHARS,
+    SEARCH_CONTEXT_SHARE,
+    SUMMARY_NOTE_LIMIT,
+    WRITTEN_OR_EDITED,
+    _category_clause,
+    _clip,
+    _limit_arg,
+    _listed,
+    _none_matched,
+    _note_summary,
+    _page,
+    _readable,
+    _require_note,
+    _since_days,
+    _since_said,
+    _span_not_category,
+)
+from tessellate.ai.tools.tool_list_page import (
+    count_matching,
+    describe_filters,
+    page_of_notes,
+    span_facts,
+    unknown_category_hint,
+)
+from tessellate.core import deps, mcp_scope
+from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
+from tessellate.entry import link_wording, manager, manager_links, paths
+from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import memberships
 from tessellate.search import search_manager
-from tessellate.entry.properties import strip as strip_properties
-from datetime import timedelta
-from tessellate.ai.tools.tool_list_page import count_matching, describe_filters, page_of_notes, span_facts, unknown_category_hint
 
 # --- handlers (session, args) -> result dict -----------------------------------
 # Results always include a human "label" on success; the UI shows it
@@ -254,8 +284,8 @@ def _suggested_neighbours(session: Session, entry: Entry, exclude: set[int]) -> 
     """
     from tessellate.ai.embeddings import bytes_to_vector
     from tessellate.ai.embeddings_pairs import cosine_similarity
-    from tessellate.core.database import EmbeddingRecord
     from tessellate.core import deps
+    from tessellate.core.database import EmbeddingRecord
 
     embeddings = deps.get_embeddings()
     backend = embeddings.backend_id()

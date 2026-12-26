@@ -62,14 +62,13 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts_kinds, line_kind, question_cues
-from tessellate.ai import presets
+from tessellate.ai import facts_kinds, line_kind, presets, question_cues
 from tessellate.ai.question_cues import LEAD_MARKS, YOU
 from tessellate.core import first_line, jobruns, model_gate, undo_bin
 from tessellate.core.database import DerivedFact, Entry, EntryLink, utcnow
+from tessellate.core.listing import numbered
 from tessellate.core.logbuffer import safe_value
 from tessellate.core.sentence_end import ends_at
-from tessellate.core.listing import numbered
 
 logger = logging.getLogger("tessellate.ai.facts")
 

@@ -416,6 +416,7 @@ class OriginCheckMiddleware:
 
 from tessellate.core.security_csp_hash import inline_script_hashes  # noqa: E402,F401  # moved out whole (L624); `security.inline_script_hashes` stays
 
+
 def build_csp(script_hashes: list[str]) -> str:
     """The policy. Every source is 'self' or a hash: no host is named at all.
 

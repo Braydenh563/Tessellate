@@ -9,7 +9,6 @@ from datetime import date
 from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
-
 #: "how much did I deadlift", "how much do I sleep": a measure of something done, not money; the lead is the
 #: sentence holding a figure, never the goals' "$5,000" (L-chat-612).
 DONE_HOW_MUCH = lazy_compile(r"\bhow much (?:did|do|does|have|can|could) (?:i|you|we) (?!(?:spend|spent|pay|paid|save|saved|earn|earned|owe|cost|charge|lend|lent|borrow|give|gave|make|made|get|got)\b)[a-z]+\b(?!.*\b(?:on|for)\b)", re.I)

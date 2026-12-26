@@ -14,11 +14,17 @@ running, so a person waits at most for the one background call already in
 flight. Nothing here holds a lock across a model call, so there is nothing to
 deadlock: an interactive call never waits on this module, and a background
 call that waits gives up after `MAX_YIELD_SECONDS` rather than starving.
+
+**The app's load is left alone** (L-general-6457). Decorations and warm-ups a
+page start asks for (the greeting, the day's rewording, the filing model's
+warm-up) wait `QUIET_SECONDS` after sign-in or a page start, run one at a time
+inside `background()`, and are cut the moment a person's call begins.
 """
 
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -26,8 +32,51 @@ from contextlib import contextmanager
 #: going anyway: a chat left streaming must not stop the night pass for ever.
 MAX_YIELD_SECONDS = 120.0
 
+#: How long after a sign-in or a page start no background model work begins.
+QUIET_SECONDS = 120.0
+
 _condition = threading.Condition()
 _interactive = 0
+_one_background = threading.Lock()
+_cuttable: set[threading.Event] = set()
+_started_at: float | None = None
+_clock = time.monotonic
+
+
+def app_started() -> None:
+    """Someone signed in, or a page started: the quiet window begins again."""
+    global _started_at
+    _started_at = _clock()
+
+
+def quiet_in() -> float:
+    """Seconds of the quiet window left; 0 once background work may run."""
+    if _started_at is None:
+        return 0.0
+    return max(0.0, QUIET_SECONDS - (_clock() - _started_at))
+
+
+@contextmanager
+def background() -> Iterator[threading.Event]:
+    """Run one background model call: alone, after any interactive one, and cut
+    (its stop flag set, so `provider_http` closes the socket) when one begins."""
+    from tessellate.core import activity, deadline
+
+    yield_to_interactive()
+    with _one_background:
+        stop = deadline.current() or activity.StopEvent()
+        with _condition:
+            _cuttable.add(stop)
+            waiting = _interactive > 0
+        if waiting:
+            stop.set()
+        token = deadline.bind(stop)
+        try:
+            yield stop
+        finally:
+            deadline.unbind(token)
+            with _condition:
+                _cuttable.discard(stop)
 
 
 @contextmanager
@@ -36,6 +85,9 @@ def interactive() -> Iterator[None]:
     global _interactive
     with _condition:
         _interactive += 1
+        cut = list(_cuttable)
+    for stop in cut:
+        stop.set()
     try:
         yield
     finally:

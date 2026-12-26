@@ -42,7 +42,9 @@ def _content(note: Any) -> str:
 
 def asked_about(question: str) -> list[str]:
     """The words the request is about, as typed, without the asking words."""
-    from tessellate.ai import composer_ask  # the defining module: `composer` re-exports it and reads this module back
+    from tessellate.ai import (
+        composer_ask,  # the defining module: `composer` re-exports it and reads this module back
+    )
 
     return composer_ask.subject_terms(question)
 

@@ -20,8 +20,8 @@ import re
 from functools import lru_cache
 
 from tessellate.ai import persona_answer, persona_voices, variants
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import MONTH_ALT
+from tessellate.core.lazyre import lazy_compile
 
 #: Spans no directive touches: code, a markdown link (its title is a note's
 #: name), a bare address, a quotation and a quoted line.

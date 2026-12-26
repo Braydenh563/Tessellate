@@ -30,10 +30,8 @@ from tessellate.api import routes_documents, routes_entries
 from tessellate.api.schemas import EntryUpdate
 from tessellate.core.database import Entry, like_escape
 from tessellate.core.deps import get_session
-from tessellate.repo import documents as documents_repo, relations as relations_repo
 from tessellate.entry import by_address, manager, manager_wiki
 from tessellate.entry.manager_text import WIKI_LINK, plain_label
-from tessellate.repo import notes as notes_repo
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
     BACKLINK_SOURCES_MAX,
@@ -41,6 +39,9 @@ from tessellate.entry.mentions import (
     backlink_rows,
     backlink_spans,
 )
+from tessellate.repo import documents as documents_repo
+from tessellate.repo import notes as notes_repo
+from tessellate.repo import relations as relations_repo
 
 router = APIRouter(prefix="/entries", tags=["entries"])
 

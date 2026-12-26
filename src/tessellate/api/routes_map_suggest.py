@@ -36,10 +36,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.listing import listed
 from tessellate.core import activity, deps, events
 from tessellate.core.database import Entry, WhiteboardObject
 from tessellate.core.deps import get_session
+from tessellate.core.listing import listed
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import whiteboard as whiteboard_repo
 
@@ -332,7 +332,12 @@ class BranchesBody(BaseModel):
 def add_branches(board_id: int, node_id: int, body: BranchesBody, db: Session = Depends(get_session)) -> list[dict]:
     """Make the ticked suggestions under the topic: one transaction, a
     `created` event per topic, and the note each came from in its note."""
-    from tessellate.api.routes_whiteboard import MAP_COL, MAP_ROW, WhiteboardObjectData, _object_to_out
+    from tessellate.api.routes_whiteboard import (
+        MAP_COL,
+        MAP_ROW,
+        WhiteboardObjectData,
+        _object_to_out,
+    )
     from tessellate.core.events import object_state as _object_state
     from tessellate.entry import manager_text
 

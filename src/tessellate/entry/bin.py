@@ -27,6 +27,7 @@ from typing import Iterator
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
+from tessellate.core import events, reading_bin, recordings
 from tessellate.core.database import (
     INCLUDE_BINNED,
     Document,
@@ -39,7 +40,6 @@ from tessellate.core.database import (
     Reminder,
     utcnow,
 )
-from tessellate.core import events, reading_bin, recordings
 from tessellate.entry import manager_purge, stay_home
 from tessellate.repo import map_refs
 

@@ -43,30 +43,29 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api import bounds
 from tessellate.api.downloads import attachment_headers, safe_filename
-from tessellate.api.wb_model import PDF_PAGE_URL_RE
 from tessellate.api.routes_whiteboard import (
     BOARD_BG_COLOR_RE,
     BOARD_LAYOUTS,
     MAP_REFERENCE_KINDS,
     MAP_TOPIC_KIND,
     MEDIA_URL_RE,
+    BoardBackground,
     WhiteboardObjectBase,
     WhiteboardObjectData,
     WhiteboardSketchIn,
+    _board_settings,
+    _object_to_out,
+    _on_current_layer,
     _require_board,
     _require_object_data,
-    _board_settings,
-    _on_current_layer,
-    _object_to_out,
     _store_board_background,
     _store_board_settings,
     _store_board_theme,
-    BoardBackground,
 )
-from tessellate.core.events import object_state as _object_state, sketch_state as _sketch_state
+from tessellate.api.wb_model import PDF_PAGE_URL_RE
 from tessellate.core import deps, events, undo_bin
-from tessellate.repo import board_library as repo_bl
 from tessellate.core.database import (
     BoardLibrary,
     BoardLibraryItem,
@@ -75,8 +74,10 @@ from tessellate.core.database import (
     WhiteboardSketch,
     utcnow,
 )
-from tessellate.api import bounds
 from tessellate.core.deps import get_session
+from tessellate.core.events import object_state as _object_state
+from tessellate.core.events import sketch_state as _sketch_state
+from tessellate.repo import board_library as repo_bl
 
 router = APIRouter(tags=["board-library"])
 

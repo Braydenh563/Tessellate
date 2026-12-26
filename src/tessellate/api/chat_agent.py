@@ -14,16 +14,28 @@ import json
 import logging
 import re
 from collections.abc import Iterator
+
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 
-from tessellate.ai import act_steps, acts, budget as run_budget, commands, composer_compose, consent_store, edit_lock, skill_runner, starter_acts, tools
+from tessellate.ai import (
+    act_steps,
+    acts,
+    commands,
+    composer_compose,
+    consent_store,
+    edit_lock,
+    skill_runner,
+    starter_acts,
+    tools,
+)
+from tessellate.ai import budget as run_budget
 from tessellate.ai.lazy import LazyModule
 from tessellate.ai.tools import tool_off
-from tessellate.api.chat_request import ChatRequest, _StreamRequest, _in_full, _small_model_mode
+from tessellate.api.chat_request import ChatRequest, _in_full, _small_model_mode, _StreamRequest
 from tessellate.core import deps, stream_steps
-from tessellate.entry import manager
 from tessellate.core.logbuffer import safe_value
+from tessellate.entry import manager
 
 agent = LazyModule("tessellate.ai.agent")
 

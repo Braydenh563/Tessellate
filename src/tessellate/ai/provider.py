@@ -46,7 +46,6 @@ from urllib.parse import urlparse
 
 from tessellate.core import jobruns_calls
 
-
 #: Returns the user's stored sampling overrides, installed by the app's own
 #: wiring so this module never has to import it.
 #:

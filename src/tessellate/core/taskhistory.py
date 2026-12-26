@@ -31,10 +31,11 @@ refuses to run with more than one worker (`deps.refuse_multiple_workers`), so
 
 from __future__ import annotations
 
-from tessellate.core import clock
 import logging
 import threading
 from collections import deque
+
+from tessellate.core import clock
 
 logger = logging.getLogger("tessellate.taskhistory")
 

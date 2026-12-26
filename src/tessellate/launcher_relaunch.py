@@ -11,8 +11,6 @@ import sys
 import time
 from pathlib import Path
 
-
-
 logger = logging.getLogger("tessellate.launcher")
 
 

@@ -15,16 +15,42 @@ import threading
 from collections.abc import Iterator
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+)
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.api import routes_auth, routes_debug
-from tessellate.core import backup, backup_bundle, backup_files, backup_read, backup_records, backup_tidy, daily_backup, deps, diskspace, extras, jobruns, jobs, older_notebook, selfcheck, stream_steps, sync_state
+from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
+from tessellate.core import (
+    backup,
+    backup_bundle,
+    backup_files,
+    backup_read,
+    backup_records,
+    backup_tidy,
+    daily_backup,
+    deps,
+    diskspace,
+    extras,
+    jobruns,
+    jobs,
+    older_notebook,
+    selfcheck,
+    stream_steps,
+    sync_state,
+)
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
-from tessellate.api.this_computer import is_another_device, this_computer_only, without_folders
 
 router = APIRouter(tags=["settings"])
 

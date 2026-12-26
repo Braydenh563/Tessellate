@@ -17,7 +17,14 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import LIKE_ESCAPE, Bookmark, Conversation, Entry, EntryBookmark, like_escape
+from tessellate.core.database import (
+    LIKE_ESCAPE,
+    Bookmark,
+    Conversation,
+    Entry,
+    EntryBookmark,
+    like_escape,
+)
 from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.entry.manager_text import display_title
 from tessellate.repo import documents as documents_repo

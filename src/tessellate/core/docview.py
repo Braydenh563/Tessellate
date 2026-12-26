@@ -59,8 +59,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 
-from tessellate.core.atomic_io import atomic_write_text
 from tessellate.core import filetypes, parse_guard, pdfpages, textdecode, zipread
+from tessellate.core.atomic_io import atomic_write_text
 
 #: Files that are already text. Read straight off disk and decoded, no
 #: converter, no optional package, so these work on a bare install.

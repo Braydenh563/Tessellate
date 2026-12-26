@@ -9,8 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, object_session
 
 from tessellate.core.picture_kinds import PICTURES
-from tessellate.search import index_core as _ix
 from tessellate.search import filed_rows, index_store
+from tessellate.search import index_core as _ix
 from tessellate.search.index_core import (
     SLOT_STRIDE,
     Row,

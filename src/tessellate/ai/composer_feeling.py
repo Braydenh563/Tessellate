@@ -11,9 +11,9 @@ import re
 from datetime import datetime
 
 from tessellate.ai.composer_study import Ctx, Reply, _link
+from tessellate.core.calendar_words import localised_days
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_GAP
-from tessellate.core.calendar_words import localised_days
 
 _ASKS = lazy_compile(
     r"^(?:so\s+|and\s+)?how\s+(?:am\s+i|have\s+i\s+been|was\s+i|did\s+i\s+feel|do\s+i\s+feel)(?:\s+(?:feeling|doing))?"

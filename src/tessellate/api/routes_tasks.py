@@ -34,9 +34,9 @@ from pydantic import BaseModel, Field
 
 from tessellate.ai import embeddings as embeddings_module
 from tessellate.ai import model_manager as jobs
+from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.core import deps, embedmodels, extras, jobruns, jobstore, question_seal, taskhistory
 from tessellate.core import jobs as bgpool
-from tessellate.api.this_computer import is_another_device, this_computer_only
 from tessellate.entry import import_report
 
 router = APIRouter(tags=["tasks"])

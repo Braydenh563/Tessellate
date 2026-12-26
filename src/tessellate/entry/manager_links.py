@@ -7,15 +7,21 @@ from __future__ import annotations
 
 import importlib
 import json
+
 from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
+
 from tessellate.core import events
-from tessellate.core.database import EmbeddingRecord, Entry, EntryLink, LIKE_ESCAPE
+from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryLink
 from tessellate.entry import link_facts
 from tessellate.entry.link_wording import AUTO_REASON_TEXT
+from tessellate.entry.manager import (
+    _placeholder_link,
+    entry_dates_bulk,
+    log_action,
+    sealed_stand_ins,
+)
 from tessellate.repo import relation_types
-from tessellate.entry.manager import _placeholder_link, entry_dates_bulk, log_action, sealed_stand_ins
-
 
 # How close two notes' embeddings must be, cosine-wise, before a link left
 # with no reason gets one deduced for it. The same bar `/entries/link-

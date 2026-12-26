@@ -108,7 +108,9 @@ def _describe(session: Session, name: str, description: str) -> None:
 
 def _titled(previous: list[dict], entries: list) -> list[dict]:
     """The undo's rows with each note's title, so the change shows which note went where (L-general-758)."""
-    from tessellate.ai.study import note_title  # the reader itself: composer_frame is the composer's door (boundary cap)
+    from tessellate.ai.study import (
+        note_title,  # the reader itself: composer_frame is the composer's door (boundary cap)
+    )
 
     titles = {e.id: note_title(e.content, size=50) for e in entries}
     return [{**row, "title": titles.get(row["id"], "")} for row in previous]

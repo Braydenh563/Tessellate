@@ -13,12 +13,12 @@ import os
 import sys
 from datetime import datetime, timezone, tzinfo
 from pathlib import Path
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from dotenv import load_dotenv
 
-from tessellate.core import secrets_store, clock
+from tessellate.core import clock, secrets_store
 from tessellate.core.atomic_io import atomic_write_json, loads_stored
 
 # Defaults for every user-changeable preference. Stored as data in one

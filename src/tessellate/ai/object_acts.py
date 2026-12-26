@@ -15,13 +15,11 @@ nothing above it.
 from __future__ import annotations
 
 import re
-
 from typing import NamedTuple
 
 from rapidfuzz import fuzz, process
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
 
 
 class Helpers(NamedTuple):
@@ -359,8 +357,7 @@ def _plan_rename_tag(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
 
 
 def _plan_rename_category(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
-    from tessellate.entry import manager
-    from tessellate.entry import manager_categories
+    from tessellate.entry import manager, manager_categories
 
     rows = manager_categories.all_categories(session)
     names = [row["name"] for row in rows]
@@ -447,8 +444,9 @@ def _plan_restore(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
 
 
 def _plan_create_category(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
-    from tessellate.core.database import Category
     from sqlalchemy import func
+
+    from tessellate.core.database import Category
 
     name = parsed["name"]
     if session.scalar(select(Category.id).where(func.lower(Category.name) == name.lower())) is not None:

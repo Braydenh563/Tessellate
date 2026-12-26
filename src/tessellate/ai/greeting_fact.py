@@ -15,8 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from tessellate.core import clock
 from tessellate.ai import due_summary, quote_marks, realise
+from tessellate.core import clock
 
 #: A streak or a note total worth saying once it is reached exactly.
 STREAKS = (7, 14, 30, 60, 100, 200, 365)

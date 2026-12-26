@@ -13,32 +13,30 @@ import json
 import logging
 import re
 from datetime import timedelta
+from pathlib import Path
 
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.entry import move_lessons, names_let_go, private_board
-
-from pathlib import Path
-
+from tessellate.core import events, file_drop, paths, reading_bin
 from tessellate.core.database import (
     Attachment,
     ChunkVector,
+    ContactNote,
+    DerivedFact,
+    DocumentLink,
     EmbeddingRecord,
     EntityMention,
     Entry,
-    DerivedFact,
-    DocumentLink,
     EntryBookmark,
     EntryCategory,
     EntryDate,
-    EntryOpen,
     EntryLink,
-    ContactNote,
-    GoalNote,
+    EntryOpen,
     EntryProperty,
-    NoteGroupMember,
     EntryRevision,
+    GoalNote,
+    NoteGroupMember,
     NoteScore,
     PromiseMark,
     Reminder,
@@ -48,7 +46,7 @@ from tessellate.core.database import (
     WhiteboardSketch,
     utcnow,
 )
-from tessellate.core import events, file_drop, paths, reading_bin
+from tessellate.entry import move_lessons, names_let_go, private_board
 from tessellate.entry.manager import log_action, tags_from_json
 from tessellate.entry.manager_text import readable_content
 from tessellate.repo import map_refs

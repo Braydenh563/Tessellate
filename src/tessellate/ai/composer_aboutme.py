@@ -12,6 +12,7 @@ answers it. Free of project imports so `question_noise` can ask it first.
 from __future__ import annotations
 
 import re
+
 from tessellate.core.lazyre import lazy_compile
 
 #: What makes a message about the person's own notes, whatever else it says.

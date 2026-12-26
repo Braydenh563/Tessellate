@@ -14,8 +14,26 @@ from datetime import datetime
 from sqlalchemy import Boolean, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 
-from tessellate.core.database_models_more import Document, DocumentAiEdit, DocumentAskTurn, DocumentRevision, MediaUpload
-from tessellate.core.database_base import _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, Base, DateTime, PermanentIds, SealedText, SealedTitle, WorkspaceMixin, stamp
+from tessellate.core.database_base import (
+    _OWN_PRIVATE,
+    _SEALED_BY_OWNER,
+    _SEALED_COLUMNS,
+    _SPACE_SEALED,
+    Base,
+    DateTime,
+    PermanentIds,
+    SealedText,
+    SealedTitle,
+    WorkspaceMixin,
+    stamp,
+)
+from tessellate.core.database_models_more import (
+    Document,
+    DocumentAiEdit,
+    DocumentAskTurn,
+    DocumentRevision,
+    MediaUpload,
+)
 
 
 class Contact(Base, WorkspaceMixin, PermanentIds):

@@ -20,14 +20,14 @@ composer's record reader, which knows a plan from a record.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import first_line
 from tessellate.ai import ask_focus, recognise
+from tessellate.core import first_line
 
 _ASKS = re.compile(r"^(?:(?:and|so|ok|okay|but|then|also)[, ]+)*(?P<aux>is|are|was|were|am|do|does|will)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
 #: Another reader's question: a comparison, the diary, a count, a thing named only by a pronoun, the app itself.

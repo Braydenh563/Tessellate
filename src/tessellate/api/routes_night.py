@@ -17,12 +17,11 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-
-from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import facts
+from tessellate.api import paging
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
 

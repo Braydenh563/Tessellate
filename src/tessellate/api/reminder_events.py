@@ -14,9 +14,9 @@ from datetime import datetime, timedelta, timezone
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from tessellate.ai import adapt_answers_use, event_times, reminder_detail
 from tessellate.core import clock
 from tessellate.core.config import loaded_users_clock
-from tessellate.ai import event_times, adapt_answers_use, reminder_detail
 from tessellate.entry.manager import log_action
 from tessellate.repo import reminders as reminder_repo
 

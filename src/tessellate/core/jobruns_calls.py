@@ -8,8 +8,15 @@ from __future__ import annotations
 import time
 from contextlib import contextmanager
 
-from tessellate.core.jobruns import Run, _bound, _clip, _request_scope, active, bound, failure_reason
-
+from tessellate.core.jobruns import (
+    Run,
+    _bound,
+    _clip,
+    _request_scope,
+    active,
+    bound,
+    failure_reason,
+)
 
 #: What a request is for, in words, keyed by the end of its path. Wording is
 #: written here, never derived from a route function's name (audit 1206 #5).

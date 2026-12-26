@@ -9,10 +9,9 @@ import hashlib
 import os
 from pathlib import Path
 
-from tessellate.entry import provenance
 from tessellate.core import deps, jobs
 from tessellate.core.database import utcnow
-from tessellate.entry import frontmatter_keys, manager
+from tessellate.entry import frontmatter_keys, manager, provenance
 from tessellate.entry.export_folder import BIN_FOLDER
 from tessellate.repo import notes as notes_repo
 

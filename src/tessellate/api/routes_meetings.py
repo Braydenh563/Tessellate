@@ -28,11 +28,10 @@ from tessellate.api import routes_entries, routes_reminders
 from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
 from tessellate.core import activity, config, deps
 from tessellate.core.database import utcnow
-from tessellate.repo import reminders as reminder_repo
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
-from tessellate.entry import manager_text
+from tessellate.entry import manager, manager_text
 from tessellate.entry import meetings as shape
+from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(tags=["meetings"])
 

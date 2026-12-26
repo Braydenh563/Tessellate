@@ -6,13 +6,15 @@ import json
 import logging
 import time
 import uuid
-from pydantic import ValidationError as PydanticValidationError
-from sqlalchemy.exc import StatementError
-from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError as PydanticValidationError
+from sqlalchemy.exc import StatementError
+from sqlalchemy.orm.exc import ObjectDeletedError, StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
 from tessellate.ai import embeddings
 from tessellate.ai.provider import ProviderError
 from tessellate.api.this_computer import is_another_device, without_folders
@@ -26,8 +28,6 @@ from tessellate.core import (
     origin,
     validation_copy,
 )
-
-
 
 #: PLAN.md §3 B3. Every one of the ~200 `HTTPException(status_code=..., ...)`
 #: call sites across the routers picks a status and a human message; none of

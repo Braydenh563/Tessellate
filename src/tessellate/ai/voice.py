@@ -17,6 +17,7 @@ from pathlib import Path
 
 from tessellate.core.logbuffer import safe_value
 
+
 #: Names the add-on as Settings, Packages lists it ("Voice notes"), not the
 #: command that installs it: the person reads this in a toast.
 class SpeechError(RuntimeError):

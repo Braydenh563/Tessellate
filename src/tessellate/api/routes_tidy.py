@@ -25,8 +25,8 @@ from tessellate.ai import adapt_feeds
 from tessellate.core import deps, jobruns, jobs, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import writes_total
-from tessellate.core.read_scope import every_open_space, rescope, scope
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import every_open_space, rescope, scope
 from tessellate.entry import shelves, tidy
 
 router = APIRouter(prefix="/tidy", tags=["tidy"])

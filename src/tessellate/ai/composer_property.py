@@ -9,6 +9,7 @@ about anything else is left to the ordinary answer."""
 from __future__ import annotations
 
 import re
+
 from tessellate.core.lazyre import lazy_compile
 
 _DIGITS = lazy_compile(r"\+?\d[\d ()./-]{6,}\d")

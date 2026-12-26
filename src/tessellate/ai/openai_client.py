@@ -45,10 +45,10 @@ import time
 from collections.abc import Iterator
 from urllib.parse import urlparse, urlunparse
 
+from tessellate.ai import cloud_models, forced_call, ollama_client, sampling
+
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
-
-from tessellate.ai import cloud_models, forced_call, ollama_client, sampling
 from tessellate.ai.fallback import fallback_urls, send_with_fallback
 from tessellate.ai.provider import (
     Provider,

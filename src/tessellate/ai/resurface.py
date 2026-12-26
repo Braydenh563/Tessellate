@@ -38,8 +38,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
-from tessellate.core import jobruns
+from tessellate.core import clock, jobruns
 from tessellate.core.database import Entry, EntryLink, EntryOpen, NoteScore
 
 #: How many notes a notebook needs before resurfacing says anything at all.

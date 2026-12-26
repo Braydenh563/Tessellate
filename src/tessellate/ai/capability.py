@@ -16,10 +16,10 @@ question stops at the thing ("the web", "maths", "reminders").
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from tessellate.ai import guide_intent, persona_voices
 from tessellate.core.lazyre import lazy_compile
-from dataclasses import dataclass
 
 _LEAD = lazy_compile(
     r"^(?:hey |so |ok |okay )?(?:atlas,? )?"

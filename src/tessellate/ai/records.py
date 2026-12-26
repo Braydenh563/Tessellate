@@ -21,11 +21,11 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
-from tessellate.core.calendar_words import MONTHS, day_said
 from tessellate.ai import notebook_stats, realise
 from tessellate.ai.realise import NUMBERS
 from tessellate.ai.recognise import recognise, window
+from tessellate.core import clock
+from tessellate.core.calendar_words import MONTHS, day_said
 
 _I = r"(?:i|we)"
 _SEARCHES = re.compile(

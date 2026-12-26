@@ -6,8 +6,8 @@ from __future__ import annotations
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.listing import listed
 from tessellate.core.database import Attachment, Document, Entry, impersonate_workspace
+from tessellate.core.listing import listed
 from tessellate.entry import sync_kinds, sync_rows
 
 

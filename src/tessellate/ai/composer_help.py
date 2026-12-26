@@ -20,11 +20,14 @@ from tessellate.ai.composer_dialogue import _MORE
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.help_surface import ABOUT_AN_ANSWER, FEATURE_FILLER, surface_word  # shared with feature_link, outside the composer
+from tessellate.ai.help_surface import (  # shared with feature_link, outside the composer
+    ABOUT_AN_ANSWER,
+    FEATURE_FILLER,
+    surface_word,
+)
 from tessellate.core import shortcut_keys
-from tessellate.search import query as query_understanding
 from tessellate.core.lazyre import lazy_compile
-
+from tessellate.search import query as query_understanding
 
 #: A message this short that names one of the app's own tools ("timer",
 #: "countdown", "pomodoro") is a request for the tool as much as a search.
@@ -158,9 +161,7 @@ def _help_answer(question: str) -> dict | None:
     (decision 36's help register): the sentence of the best topic that
     shares the most of the question's words, then where to read the rest.
     None when no topic matches."""
-    from tessellate.ai import help_chat
-
-    from tessellate.ai import intent
+    from tessellate.ai import help_chat, intent
 
     question = intent.request_core(question or "")
     best = help_line(question, help_chat.topics_for(question))

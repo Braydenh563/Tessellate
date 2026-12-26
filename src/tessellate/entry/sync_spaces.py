@@ -23,7 +23,14 @@ from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import import_spaces, moving
 from tessellate.entry.import_spaces import HOME
 from tessellate.entry.sync_facts import iso, storable, utc, when
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _hold_time, digest
+from tessellate.entry.sync_segments import (
+    DAMAGED,
+    KEY_PREFIX,
+    SID,
+    SegmentError,
+    _hold_time,
+    digest,
+)
 
 FORMAT = 1
 _MODELS = {"entry": Entry, "document": Document}

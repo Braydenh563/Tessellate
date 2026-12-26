@@ -10,11 +10,11 @@ from tessellate.core.extra_downloads import Download
 from tessellate.core.extras_model import (  # noqa: F401  (re-exported: callers and tests read them here)
     CAPTIONS_MODEL_FILE,
     CAPTIONS_MODEL_VERSION,
-    Extra,
     NATURAL_VOICE_VERSION,
     VAD_MODEL_OLDER,
     VAD_MODEL_VERSION,
     VAD_PIN,
+    Extra,
     _reading_language_extras,
     _spell_pack_extras,
     _translate_language_extras,

@@ -14,14 +14,22 @@ import hashlib
 import re
 from datetime import date
 
-from tessellate.ai import composer_flavor, composer_stale, composer_subject, composer_tables, grounding, realise, recognise as rec
+from tessellate.ai import (
+    composer_flavor,
+    composer_stale,
+    composer_subject,
+    composer_tables,
+    grounding,
+    realise,
+)
+from tessellate.ai import recognise as rec
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.ai.realise import NUMBERS
-from tessellate.search import query as query_understanding
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.calendar_words import day_said
+from tessellate.core.lazyre import lazy_compile
+from tessellate.search import query as query_understanding
 
 #: The digest's weekday pin, put here by `composer_digest_sentences` when it loads: the digest reads the composer, so an
 #: import from here would close a cycle (tests/test_no_import_cycles.py, test_import_module_cycles.py).

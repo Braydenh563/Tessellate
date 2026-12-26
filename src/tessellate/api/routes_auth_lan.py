@@ -8,17 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from tessellate.core import (
-    lanlive,
-    lanserve,
-    lantrust,
-    netbind,
-    vault,
-)
-from tessellate.core.config import ConfigManager
-from tessellate.core.deps import get_config, get_session
-from tessellate.core.database import User
-from tessellate.api.this_computer import this_computer_only
+
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
@@ -35,6 +25,17 @@ from tessellate.api.routes_auth import (
     _unlock_succeeded,
     require_unlock,
 )
+from tessellate.api.this_computer import this_computer_only
+from tessellate.core import (
+    lanlive,
+    lanserve,
+    lantrust,
+    netbind,
+    vault,
+)
+from tessellate.core.config import ConfigManager
+from tessellate.core.database import User
+from tessellate.core.deps import get_config, get_session
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

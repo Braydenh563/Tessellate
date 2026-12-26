@@ -14,8 +14,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import captions, diarize, natural_voice, voice
-from tessellate.core import activity, deps
 from tessellate.api.this_computer import is_another_device, this_computer_only
+from tessellate.core import activity, deps
 from tessellate.core.deps import get_session
 from tessellate.entry.manager import log_action
 

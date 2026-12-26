@@ -14,7 +14,7 @@ import re
 from datetime import date
 
 from tessellate.ai import composer_done, composer_tables, composer_threads, composer_tree
-from tessellate.ai.composer_answer import _RETRY, _SESSION, _Answer, _address_of
+from tessellate.ai.composer_answer import _RETRY, _SESSION, _address_of, _Answer
 from tessellate.ai.composer_overview import ENDS
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_read import NoteView, Sentence

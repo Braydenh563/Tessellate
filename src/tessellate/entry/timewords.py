@@ -25,6 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+
 from tessellate.core.calendar_words import WEEKDAY_NUMBERS
 from tessellate.core.lazyre import lazy_compile
 

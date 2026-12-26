@@ -170,8 +170,7 @@ def read(text: str, one_target, resolve) -> dict | None:  # noqa: ANN001
 
 
 def _delete_category(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
-    from tessellate.entry import manager
-    from tessellate.entry import manager_categories
+    from tessellate.entry import manager, manager_categories
 
     rows = manager_categories.all_categories(session)
     names = [row["name"] for row in rows]
@@ -187,8 +186,7 @@ def _delete_category(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
 
 
 def _merge(session: Session, parsed: dict, c) -> dict:  # noqa: ANN001
-    from tessellate.entry import manager
-    from tessellate.entry import manager_categories
+    from tessellate.entry import manager, manager_categories
 
     rows = manager_categories.all_categories(session)
     names = [row["name"] for row in rows]
@@ -321,10 +319,9 @@ def _to_reminders(session: Session, parsed: dict, note_ids: list[int] | None, he
 
 def _run_skill(parsed: dict) -> dict:
     """The model's own hand-over (`run_skill`), said as a sentence: the page asks before it starts the run."""
+    from tessellate.ai import skills
     from tessellate.ai.tools import tool_handoff
     from tessellate.ai.tools._common import ToolError
-
-    from tessellate.ai import skills
     from tessellate.ai.tools.tool_table import TOOLS
     from tessellate.ai.tools.tool_turn import MAX_NAME_ECHO, MAX_SKILL_NAMES, _match_skill
     from tessellate.core import deps

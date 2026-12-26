@@ -92,7 +92,9 @@ def _read_log() -> list[dict]:
 
 def log_undo(undo: list[dict] | None, title: str) -> None:
     """Add the note a rename or move changed (from the `edit_note` Undo step) to the on-disk log."""
-    from tessellate.ai.composer_frame import note_title  # the name reader itself: commands would close an import cycle
+    from tessellate.ai.composer_frame import (
+        note_title,  # the name reader itself: commands would close an import cycle
+    )
 
     rows = []
     for step in undo or []:

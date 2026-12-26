@@ -11,10 +11,16 @@ from __future__ import annotations
 
 import re
 
+from tessellate.ai import (
+    composer_chat,
+    composer_figures,
+    composer_frame,
+    realise,
+    recognise_questions,
+)
 from tessellate.core import first_line, note_marks
 from tessellate.core.calendar_words import WEEKDAY_ANY
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai import composer_chat, composer_figures, composer_frame, realise, recognise_questions
 from tessellate.core.sentence_end import SENTENCE_END
 
 MAX_CHIPS = 4

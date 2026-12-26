@@ -11,7 +11,6 @@ import re
 
 from tessellate.ai import when as when_words
 
-
 #: "Summarise my week", "recap last week", "sum up the month": a request for a
 #: period's recap, which is asked as "what did I do ..." (the class: any
 #: summary of a bare period, not of a subject). The period is read by `when`

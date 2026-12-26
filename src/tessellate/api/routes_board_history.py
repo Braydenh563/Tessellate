@@ -43,14 +43,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
-from tessellate.entry import private_board
-from tessellate.core import events
+from tessellate.core import clock, events
 from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
 from tessellate.core.database_models_more import AuditLog
+from tessellate.core.deps import get_session
+from tessellate.entry import private_board
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import whiteboard as whiteboard_repo
-from tessellate.core.deps import get_session
 
 router = APIRouter(prefix="/whiteboard", tags=["whiteboard"])
 

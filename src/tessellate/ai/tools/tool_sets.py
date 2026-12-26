@@ -8,10 +8,10 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 import tessellate.ai.tools.tool_groups_notebook as _nb
-from tessellate.ai.tools._common import ONLINE_TOOLS  # noqa: F401  (re-exported: tool_schema)
-from tessellate.core import deps
 from tessellate.ai import personal, toolwords
 from tessellate.ai.provider import set_write_tools
+from tessellate.ai.tools._common import ONLINE_TOOLS  # noqa: F401  (re-exported: tool_schema)
+from tessellate.core import deps
 
 # The tools that change something: the agent's "claimed it saved but never called a write tool"
 # safety net and the skill list (which skills act) read this one list, so they can't disagree.

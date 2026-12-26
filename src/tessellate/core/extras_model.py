@@ -6,15 +6,14 @@ Moved out of `extras.py` whole (L-world-class-914, a pure move); `extras` import
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from tessellate.core import bundled, extra_downloads, ocr_packs
+from tessellate.core.extra_downloads import Download
 from tessellate.core.extras_translate_data import (
     _TRANSLATE_BASE,
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
 )
-from tessellate.core import bundled, extra_downloads, ocr_packs
-from tessellate.core.extra_downloads import Download
-
-
 
 CAPTIONS_MODEL_FILE = "ggml-tiny.en-q5_1.bin"
 

@@ -14,16 +14,15 @@ from __future__ import annotations
 import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-
-from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import drafter
+from tessellate.api import paging
 from tessellate.core import deps, jobruns, text_memo
 from tessellate.core.database import Entry, writes
-from tessellate.core.read_scope import scope
 from tessellate.core.deps import get_session
+from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, manager
 from tessellate.repo import notes as notes_repo
 

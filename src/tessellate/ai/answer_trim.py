@@ -23,8 +23,8 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 #: A whole first sentence that only announces, greets or acknowledges. Anchored
 #: and fully matched, so "Hello there" goes and "Hello, the note about Hello

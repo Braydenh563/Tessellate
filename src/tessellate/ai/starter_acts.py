@@ -22,10 +22,19 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import first_line
-from tessellate.ai import act_steps, commands, day_digest, filing_noise, lexical_filing, realise, tagging, utilities
-from tessellate.ai import recognise_questions
+from tessellate.ai import (
+    act_steps,
+    commands,
+    day_digest,
+    filing_noise,
+    lexical_filing,
+    realise,
+    recognise_questions,
+    tagging,
+    utilities,
+)
 from tessellate.ai.composer_frame import note_title
+from tessellate.core import first_line
 from tessellate.core.database import Document, Entry, EntryLink, Reminder
 from tessellate.core.sentence_end import SENTENCE_END
 

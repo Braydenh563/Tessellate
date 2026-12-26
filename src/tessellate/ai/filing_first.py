@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import filing_errands, filing_noise, plain_words, recognise_units
-from tessellate.core.database import Category, Entry, UNCATEGORISED
+from tessellate.core.database import UNCATEGORISED, Category, Entry
 
 #: A category is chosen by its opening word only when its notes open with it this often.
 MIN_OPENERS = 2

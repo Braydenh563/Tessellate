@@ -9,11 +9,20 @@ import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from tessellate.ai import capture_said, find_topic, note_recency, place_acts, spelling
+from tessellate.ai.commands_text import (
+    ASKING,
+    _bare_target,
+    _cap,
+    _drop_article,
+    _one_target,
+    _pinned_form,
+    _split_last,
+    _target,
+)
 from tessellate.ai.filed_name import filed_listing
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (ASKING, _bare_target, _cap, _drop_article, _one_target, _pinned_form, _split_last, _target)
-
 
 _NOTE_HEADS_NEW = (
     ("note to self", False), ("note that", False), ("new note", True), ("quick note", True), ("make a note", False),

@@ -12,9 +12,25 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_compose, composer_flavor, composer_lines, composer_tables, grounding, personal, realise, recognise as rec
-from tessellate.ai.composer_answer import _Answer, _SESSION
+from tessellate.ai import (
+    composer_compose,
+    composer_flavor,
+    composer_lines,
+    composer_tables,
+    grounding,
+    personal,
+    realise,
+)
+from tessellate.ai import recognise as rec
+from tessellate.ai.composer_answer import _SESSION, _Answer
 from tessellate.ai.composer_ask import _holds, _stem, user_today
+from tessellate.ai.composer_empty_gap import (  # noqa: F401  (the gap owns the word helpers it shares with this module)
+    _VALUE_NOUNS,
+    _act_verb,
+    _content_words,
+    _says,
+    lead_gap,
+)
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_intent import _RECALL_VERBS, Plan
 from tessellate.ai.composer_metadata import lacks_metadata
@@ -22,9 +38,7 @@ from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
 from tessellate.ai.composer_select import NOTE_COVERAGE
-from tessellate.ai.composer_empty_gap import _VALUE_NOUNS, lead_gap, _act_verb, _content_words, _says  # noqa: F401  (the gap owns the word helpers it shares with this module)
 from tessellate.ai.composer_unfound import _MISSING_MIN, _NOT_A_NOUN, _is_unfound, topic_word
-
 
 #: The chat's own voice (natural, professional, playful or plain, a persona's
 #: cue included) while `compose` runs: the no-answer is composed in it

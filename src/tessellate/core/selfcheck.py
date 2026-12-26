@@ -38,8 +38,6 @@ file folder, never a walk; measured in `tests/test_data_dir_selfcheck.py`.
 
 from __future__ import annotations
 
-from tessellate.core import clock, first_line, sync_state
-from tessellate.core.aside import set_aside_database
 import logging
 import os
 import re
@@ -48,6 +46,9 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+
+from tessellate.core import clock, first_line, sync_state
+from tessellate.core.aside import set_aside_database
 
 logger = logging.getLogger("tessellate.selfcheck")
 

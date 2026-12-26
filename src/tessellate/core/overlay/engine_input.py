@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+
 from . import extras
 from .engine_consts import (
     CLICK_SLOP,
@@ -15,13 +16,13 @@ from .engine_consts import (
     NOTICE_NEAR,
     NOTICE_VERY_NEAR,
     PERCH_THROW,
-    Perch,
     SPIN_STEPS,
     THROW_MAX,
     THROW_MIN,
     THROW_WINDOW,
     TITLE_BAR,
     TRAIL_CAP,
+    Perch,
     stand_x,
 )
 

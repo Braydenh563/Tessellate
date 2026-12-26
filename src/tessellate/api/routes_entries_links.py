@@ -12,8 +12,10 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from tessellate.ai import librarian, model_errors
+from tessellate.ai import kept_numbers_store, librarian, model_errors
 from tessellate.ai.provider import ProviderError
+from tessellate.api.entry_out import to_out
+from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries import (
     LinkBody,
     LinkPatchBody,
@@ -21,19 +23,15 @@ from tessellate.api.routes_entries import (
     _existing_entry,
     _refuse_while_sealed,
 )
-from tessellate.api.entry_out import to_out
-from tessellate.ai import kept_numbers_store
-from tessellate.api.routes_entities import names_in_note
 from tessellate.api.routes_entries_refs import _reference_rows
 from tessellate.api.schemas import EntryOut
 from tessellate.core import deps
 from tessellate.core.deps import get_session
-from tessellate.entry import manager_links
+from tessellate.entry import manager_links, manager_text
 from tessellate.entry import service as entry_service
-from tessellate.entry import manager_text
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
-from tessellate.repo import notes as notes_repo
 
 logger = logging.getLogger("tessellate.api.entries")
 

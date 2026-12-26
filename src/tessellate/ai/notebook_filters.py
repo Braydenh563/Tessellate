@@ -18,8 +18,8 @@ from sqlalchemy import literal, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import close_names
-from tessellate.core.listing import listed
 from tessellate.core.database import Category, Entry, EntryLink
+from tessellate.core.listing import listed
 
 _UNLINKED = re.compile(
     r"\b(?:orphan(?:s|ed)?|unlinked|unconnected|not (?:linked|connected)|(?:isn'?t|aren'?t|are not|is not|aren't) (?:linked|connected)"

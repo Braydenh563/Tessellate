@@ -57,6 +57,15 @@ def current() -> StopEvent | None:
     return _current.get()
 
 
+def bind(event: StopEvent) -> contextvars.Token:
+    """Make `event` the flag this thread's model calls read; undo with `unbind`."""
+    return _current.set(event)
+
+
+def unbind(token: contextvars.Token) -> None:
+    _current.reset(token)
+
+
 def seconds_for(method: str, template: str) -> float | None:
     return DEADLINES.get((method.upper(), template))
 

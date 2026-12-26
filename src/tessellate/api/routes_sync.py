@@ -15,8 +15,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.api.routes_auth import MAX_PASSWORD_CHARS, _check_current_password, require_unlock
 from tessellate.api.this_computer import is_another_device, this_computer_only
-from tessellate.core import deps, lantrust, sync_state
-from tessellate.core import lantrust_names
+from tessellate.core import deps, lantrust, lantrust_names, sync_state
 from tessellate.core.config import ConfigManager
 from tessellate.core.deps import get_config, get_session
 from tessellate.entry import sync_extras, sync_keys, sync_left, sync_link, sync_pull, sync_segments

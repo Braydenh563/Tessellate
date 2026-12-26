@@ -13,6 +13,7 @@ from tessellate.ai import toolwords
 from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, CORE_TOOLS, TOOL_GROUPS, WRITE_TOOLS
 from tessellate.ai.tools.tool_table import TOOLS
 
+
 def needs_confirm(name: str, arguments: dict | None = None, approved: bool = False) -> bool:
     """Whether this call parks for a Confirm card whatever else is true of the turn.
 

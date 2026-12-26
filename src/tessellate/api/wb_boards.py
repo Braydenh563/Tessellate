@@ -10,22 +10,40 @@ from __future__ import annotations
 import json
 import re
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
+
+from tessellate.api import paging
+from tessellate.api.wb_board import (
+    MAX_BOARD_LAYERS,
+    BoardBackground,
+    BoardCreate,
+    BoardLayer,
+    BoardOut,
+    BoardTypeMixin,
+    _board_background,
+    _board_layers,
+    _board_numbered,
+    _board_settings,
+    _board_theme,
+    _require_board,
+    _store_board_background,
+    _store_board_layers,
+    _store_board_numbered,
+    _store_board_settings,
+    _store_board_theme,
+)
+from tessellate.api.wb_model import BOARD_TYPES, DEFAULT_BOARD_TYPE
+from tessellate.api.wb_preview import _preview_fields
+from tessellate.core import deps, events
+from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.deps import get_session
+from tessellate.entry import manager_private, private_board
+from tessellate.entry.manager import update_entry
+from tessellate.entry.manager_text import apply_title, extract_title, readable_content
 from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
-from pydantic import BaseModel, Field
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch
-from sqlalchemy.orm import Session
-from tessellate.entry import private_board
-from tessellate.entry.manager import update_entry
-from tessellate.entry import manager_private
-from tessellate.entry.manager_text import apply_title, extract_title, readable_content
-from tessellate.core import deps, events
-from tessellate.core.deps import get_session
-from tessellate.api import paging
-from tessellate.api.wb_model import BOARD_TYPES, DEFAULT_BOARD_TYPE
-from tessellate.api.wb_board import BoardBackground, BoardCreate, BoardLayer, BoardOut, BoardTypeMixin, MAX_BOARD_LAYERS, _board_background, _board_layers, _board_numbered, _board_settings, _board_theme, _require_board, _store_board_background, _store_board_layers, _store_board_numbered, _store_board_settings, _store_board_theme
-from tessellate.api.wb_preview import _preview_fields
 
 router = APIRouter()
 

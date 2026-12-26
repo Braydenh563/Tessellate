@@ -33,8 +33,10 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from tessellate.ai import grounding as _grounding
+from tessellate.ai import realise
+from tessellate.ai import source_check as _source_check
 from tessellate.core import first_line
-from tessellate.ai import grounding as _grounding, realise, source_check as _source_check
 from tessellate.core.calendar_words import MONTH_ALT
 
 #: Words that are numbers when said in a sentence.

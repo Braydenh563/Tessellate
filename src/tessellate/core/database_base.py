@@ -6,9 +6,9 @@ import json
 import re
 import zlib
 from datetime import datetime, timezone
+
 from sqlalchemy import (
     Column,
-    DateTime as SaDateTime,
     String,
     Text,
     TypeDecorator,
@@ -19,6 +19,7 @@ from sqlalchemy import (
     select,
     type_coerce,
 )
+from sqlalchemy import DateTime as SaDateTime
 from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import (
     ColumnProperty,
@@ -31,7 +32,6 @@ from sqlalchemy.orm import (
 )
 
 from tessellate.core import clock, text_memo
-
 
 
 def utcnow() -> datetime:

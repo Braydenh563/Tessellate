@@ -14,10 +14,17 @@ import re
 from datetime import date, time
 from typing import Callable
 
-from tessellate.ai.recognise_windows import _MONTHS, _ORDINAL_N, _PARTS, _WEEKDAY_CODES, HOLIDAY_NAMES, _amount
-from tessellate.core.listing import listed
+from tessellate.ai.recognise_windows import (
+    _MONTHS,
+    _ORDINAL_N,
+    _PARTS,
+    _WEEKDAY_CODES,
+    HOLIDAY_NAMES,
+    _amount,
+)
+from tessellate.core.calendar_words import ORDINALS, WEEKDAY_ALT_LOWER, WEEKDAYS, localised_days
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
+from tessellate.core.listing import listed
 
 _SHORT = "mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"
 _NAMES = f"{WEEKDAY_ALT_LOWER}|{_SHORT}"

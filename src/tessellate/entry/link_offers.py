@@ -33,8 +33,8 @@ would write a word that does nothing.
 
 from __future__ import annotations
 
-from bisect import bisect_left
 import re
+from bisect import bisect_left
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
@@ -42,8 +42,8 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import filetypes
 from tessellate.core.database import Document, Entry, writes
-from tessellate.entry.manager_wiki import opening_name
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
+from tessellate.entry.manager_wiki import opening_name
 from tessellate.vendor.flashtext import KeywordProcessor
 
 #: Offers returned for one text. A document that names twelve other pages

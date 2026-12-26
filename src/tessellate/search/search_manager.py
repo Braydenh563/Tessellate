@@ -22,20 +22,35 @@ from datetime import datetime, time
 from sqlalchemy import exc, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
 from tessellate.ai import recognise, variants
-from tessellate.ai.help_words import one_edit_apart
-from tessellate.ai.note_recency import is_recency_ask
 from tessellate.ai.embeddings import (
     EmbeddingService,
     bytes_to_vector,
 )
-from tessellate.core import cjk
-from tessellate.core.database import LIKE_ESCAPE, EmbeddingRecord, Entry, EntryDate, like_escape, link_strength
-from tessellate.search import long_question, matrix_hooks, name_terms, own_vocabulary, quantifier, query_habits, related_match, title_rank
-from tessellate.search import query as query_understanding
+from tessellate.ai.help_words import one_edit_apart
+from tessellate.ai.note_recency import is_recency_ask
+from tessellate.core import cjk, clock
+from tessellate.core.database import (
+    LIKE_ESCAPE,
+    EmbeddingRecord,
+    Entry,
+    EntryDate,
+    like_escape,
+    link_strength,
+)
 from tessellate.entry.manager import tags_from_json
 from tessellate.repo import memberships
+from tessellate.search import (
+    long_question,
+    matrix_hooks,
+    name_terms,
+    own_vocabulary,
+    quantifier,
+    query_habits,
+    related_match,
+    title_rank,
+)
+from tessellate.search import query as query_understanding
 
 # **No `TYPE_CHECKING: import numpy as np` here**, for the reason janitor.py
 # records at length: the one annotation naming `np.ndarray` is a local

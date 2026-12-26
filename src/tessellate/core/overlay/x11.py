@@ -43,9 +43,9 @@ import time
 from typing import Any, Callable
 
 from tessellate.core import jobs
-from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.overlay import pacing, xlib
 from tessellate.core.overlay.win32 import IDC_SIZENESW, IDC_SIZENWSE, WinInfo
+from tessellate.core.subproc import NO_WINDOW
 
 logger = logging.getLogger(__name__)
 

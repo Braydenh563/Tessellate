@@ -62,7 +62,17 @@ def in_private_space(session: Session) -> bool:
 
 
 def owner_private(session: Session, entity_type: str, entity_id: int) -> bool:
-    from tessellate.core.database import Bookmark, Conversation, Category, Document, Entry, NoteGroup, Recording, Reminder, Space
+    from tessellate.core.database import (
+        Bookmark,
+        Category,
+        Conversation,
+        Document,
+        Entry,
+        NoteGroup,
+        Recording,
+        Reminder,
+        Space,
+    )
 
     model = {"board": Entry, "entry": Entry, "reminder": Reminder, "conversation": Conversation, "bookmark": Bookmark, "recording": Recording, "category": Category, "group": NoteGroup}.get(entity_type, Document)
     with session.no_autoflush:

@@ -14,11 +14,11 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import screensaver_asks, study
-from tessellate.core import first_line
 import tessellate.ai.tools.names as names
+from tessellate.ai import screensaver_asks, study
 from tessellate.ai.tools._common import ToolError, _readable, _require_note, _visible
 from tessellate.ai.tools.everything import board_items
+from tessellate.core import first_line
 from tessellate.entry import manager
 from tessellate.entry.manager_text import apply_title, extract_title
 

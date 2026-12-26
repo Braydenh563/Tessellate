@@ -19,17 +19,25 @@ from __future__ import annotations
 import hashlib
 import json
 import uuid
-from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 from functools import partial
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
-from tessellate.core import crypto, docthreads, events, file_drop, sealed_files, sync_state, vault, clock
-from tessellate.core.database_base import SealOrHide, note_private
+from tessellate.core import (
+    clock,
+    crypto,
+    docthreads,
+    events,
+    file_drop,
+    sealed_files,
+    sync_state,
+    vault,
+)
 from tessellate.core.database import (
     Attachment,
     Document,
@@ -38,16 +46,39 @@ from tessellate.core.database import (
     Entry,
     impersonate_workspace,
 )
+from tessellate.core.database_base import SealOrHide, note_private
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import (
-    export_folder, import_spaces, manager, private_board, private_files, private_space, sync_bytes, sync_extras, sync_facts, sync_here,
-    sync_keys, sync_kinds, sync_links, sync_refs, sync_rows, sync_segments, sync_spaces,
+    export_folder,
+    import_spaces,
+    manager,
+    private_board,
+    private_files,
+    private_space,
+    sync_bytes,
+    sync_extras,
+    sync_facts,
+    sync_here,
+    sync_keys,
+    sync_kinds,
+    sync_links,
+    sync_refs,
+    sync_rows,
+    sync_segments,
+    sync_spaces,
 )
 from tessellate.entry.bin import including_binned, purge_document
-from tessellate.repo import documents as document_repo
 from tessellate.entry.sync_base import Base
-from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SID, SegmentError, _find, _hold_time, commit_one
-
+from tessellate.entry.sync_segments import (
+    DAMAGED,
+    KEY_PREFIX,
+    SID,
+    SegmentError,
+    _find,
+    _hold_time,
+    commit_one,
+)
+from tessellate.repo import documents as document_repo
 
 #: How many files one pull fetches at most; the rest come at the next.
 MAX_FILES = 200

@@ -14,6 +14,7 @@ from __future__ import annotations
 import bisect
 import itertools
 import re
+
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
 

@@ -8,18 +8,18 @@ from __future__ import annotations
 from collections import Counter
 from datetime import date
 
-from tessellate.core.calendar_words import day_said
 from tessellate.ai import recognise
 from tessellate.ai.insights import (
+    _PLAIN,
     DRIFT_DAYS,
     MIN_NOTES,
     TIME_OF_DAY_MIN,
     Insight,
     _fill,
     _holds,
-    _PLAIN,
     _written,
 )
+from tessellate.core.calendar_words import day_said
 from tessellate.core.note_marks import MID_SENTENCE_NAME
 
 #: Two notes naming each other are enough to say they come up together.

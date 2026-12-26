@@ -14,24 +14,21 @@ import sys
 import zipfile
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-
-from tessellate.api import paging
-from tessellate.api.this_computer import this_computer_only, without_folders
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.ai import backend_hint
+from tessellate.api import paging
+from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import deps, events, events_redo, file_bin, logbuffer, question_seal, security
 from tessellate.core.database import utcnow
 from tessellate.core.database_models_more import AuditLog
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
-from tessellate.entry import manager_purge
+from tessellate.entry import kept_bin, manager, manager_purge
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import diagnostics as diagnostics_repo
-from tessellate.entry import kept_bin
 from tessellate.repo import relations
 from tessellate.search import searxng_manager
 

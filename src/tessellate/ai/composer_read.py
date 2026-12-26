@@ -15,15 +15,15 @@ import re
 from dataclasses import dataclass, field, replace
 from datetime import date
 
-from tessellate.ai import composer_frame, composer_tables, realise, recognise as rec
+from tessellate.ai import composer_frame, composer_tables, realise
+from tessellate.ai import recognise as rec
 from tessellate.ai.composer_ask import _words
 from tessellate.ai.composer_frame import SPLIT_HYPHEN
 from tessellate.core import note_marks, picture_kinds, text_memo
+from tessellate.core.calendar_words import MONTH_ALT, MONTHS, WEEKDAYS_LOWER
 from tessellate.core.docmeta import block_end, prose
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED
-from tessellate.core.calendar_words import MONTHS, MONTH_ALT, WEEKDAYS_LOWER
-
 
 #: A quote longer than this is cut at a word with an ellipsis, which says it
 #: was cut. Long enough for almost every sentence a person writes in a note.

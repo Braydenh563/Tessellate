@@ -26,22 +26,30 @@ import hashlib
 import logging
 import math
 import re
-
-from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated table, never fetched by an answer)
-    current_rates,
-    source_said,
-)
-from tessellate.core.listing import listed, numbered
-from tessellate.core import cjk, clock, text_memo
-from tessellate.core.lazyre import lazy_compile
 import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import NamedTuple
 
-from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
+from tessellate.ai import (
+    arithmetic,
+    recognise,
+    recognise_questions,
+    recognise_units,
+    utilities_decline,
+    writing_acts,
+)
 from tessellate.ai import when as when_words
-from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
+from tessellate.ai.currency_rates import (  # noqa: F401 (re-exported: a dated table, never fetched by an answer)
+    current_rates,
+    source_said,
+)
+from tessellate.ai.units_said import _number, _one, _said
+from tessellate.ai.units_said import compound as _compound
+from tessellate.ai.units_said import pair as _pair_of
+from tessellate.core import cjk, clock, text_memo
 from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS, localised_days
+from tessellate.core.lazyre import lazy_compile
+from tessellate.core.listing import listed, numbered
 
 # --- units -----------------------------------------------------------------------
 

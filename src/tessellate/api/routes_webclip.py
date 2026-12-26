@@ -27,7 +27,8 @@ from tessellate.api.schemas import EntryCreate, EntryOut, EntryUpdate
 from tessellate.core import deps, webclip, webimage
 from tessellate.core.config import user_now
 from tessellate.core.deps import get_session
-from tessellate.entry import manager, properties as note_properties
+from tessellate.entry import manager
+from tessellate.entry import properties as note_properties
 from tessellate.repo import notes as notes_repo
 
 router = APIRouter(prefix="/links", tags=["links"])

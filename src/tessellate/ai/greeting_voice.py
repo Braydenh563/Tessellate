@@ -23,12 +23,10 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from tessellate.ai import address
+from tessellate.ai import address, greeting_empty, persona_words
 from tessellate.ai import greeting_compose as gc
-from tessellate.ai import greeting_empty
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_voices as pv
-from tessellate.ai import persona_words
 
 NAME_PLACEHOLDER = "{name}"
 #: A custom persona's own name stands in one sentence ("This is Pirate, and you are welcome here"; any name, plural or not, reads right): plain words only.

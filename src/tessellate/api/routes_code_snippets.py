@@ -21,7 +21,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api.routes_board_library import MAX_NAME, SNIPPET_KIND, _clean_tags, _item_out, _yours
+from tessellate.api.routes_board_library import (
+    MAX_NAME,
+    SNIPPET_KIND,
+    _clean_tags,
+    _item_out,
+    _yours,
+)
 from tessellate.core import events, filetypes
 from tessellate.core.database import BoardLibraryItem, utcnow
 from tessellate.core.deps import get_session

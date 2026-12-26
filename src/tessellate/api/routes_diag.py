@@ -18,10 +18,11 @@ from sqlalchemy.orm import Session
 
 from tessellate import __version__
 from tessellate.core import deps, diagring, jobruns, lagwatch, maintenance
-from tessellate.repo import documents as documents_repo, relations as relations_repo
-from tessellate.entry import manager
 from tessellate.core.deps import get_session
+from tessellate.entry import manager
+from tessellate.repo import documents as documents_repo
 from tessellate.repo import notes as notes_repo
+from tessellate.repo import relations as relations_repo
 
 router = APIRouter(tags=["logs"])
 

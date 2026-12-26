@@ -23,27 +23,22 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import bounds, contact_between
-from tessellate.core import clock, text_memo
-from tessellate.ai.embeddings import bytes_to_vector, derived_pairs as derive_pairs
+from tessellate.ai.embeddings import bytes_to_vector
+from tessellate.ai.embeddings import derived_pairs as derive_pairs
 from tessellate.ai.embeddings_pairs import similar_pairs
-from tessellate.core import activity, cjk, companion_events
-from tessellate.core import deps
+from tessellate.api import bounds, contact_between
+from tessellate.core import activity, cjk, clock, companion_events, deps, text_memo
 from tessellate.core.database import Entry, writes
 from tessellate.core.deps import get_session
 from tessellate.core.read_scope import scope
-from tessellate.entry import manager, paths
-from tessellate.entry import manager_wiki
-from tessellate.entry import manager_links
-from tessellate.entry import manager_text
-from tessellate.entry.manager import PRIVATE_LABEL
-from tessellate.repo import documents as documents_repo
-from tessellate.repo import graph_kept, graph_layers
-from tessellate.repo import categories as categories_repo
-from tessellate.repo import entities as entities_repo
-from tessellate.repo import relation_types
-from tessellate.repo import relations as relations_repo
+from tessellate.entry import manager, manager_links, manager_text, manager_wiki, paths
 from tessellate.entry import topics as topic_finder
+from tessellate.entry.manager import PRIVATE_LABEL
+from tessellate.repo import categories as categories_repo
+from tessellate.repo import documents as documents_repo
+from tessellate.repo import entities as entities_repo
+from tessellate.repo import graph_kept, graph_layers, relation_types
+from tessellate.repo import relations as relations_repo
 from tessellate.search import search_manager
 
 router = APIRouter(tags=["graph"])

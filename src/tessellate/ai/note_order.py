@@ -10,9 +10,6 @@ as in `ai/filters.resolve`.
 
 from __future__ import annotations
 
-from tessellate.core import clock
-from tessellate.ai import realise
-
 import re
 from datetime import datetime
 from typing import NamedTuple
@@ -20,6 +17,8 @@ from typing import NamedTuple
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import realise
+from tessellate.core import clock
 from tessellate.core.database import Entry
 
 _WORDS = {

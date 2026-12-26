@@ -21,12 +21,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, computed_field
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
 from tessellate.ai import captioning, vision_ocr
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import reading_sureness
 from tessellate.api.downloads import unsealed
-from tessellate.core import activity, deps, ocr, pdfpages, reading_bin
+from tessellate.core import activity, clock, deps, ocr, pdfpages, reading_bin
 from tessellate.core.deps import get_session
 from tessellate.core.last_answer import LastAnswer
 from tessellate.entry import private_files

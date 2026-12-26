@@ -5,11 +5,12 @@
 from __future__ import annotations
 
 import math
+from typing import Any
+
 from . import extras
 from .engine_consts import (
     CLIMB_EVERY,
     CLIMB_SOON,
-    Cover,
     EAGER_EVERY,
     FLING_CARRY,
     FLING_ESCAPE,
@@ -21,11 +22,9 @@ from .engine_consts import (
     GRIP_MOOD,
     HANG_HANDS,
     HOP_OFF_V,
-    Monitor,
     PERCH_FOR,
     PERCH_MIN_RISE,
     PERCH_MOVED,
-    Perch,
     SCRABBLE_FOR,
     SLIP_REACH,
     SLIP_SPEED,
@@ -34,10 +33,12 @@ from .engine_consts import (
     WALK_SPEED,
     WALL_REACH,
     WALL_SCRABBLE,
+    Cover,
+    Monitor,
+    Perch,
     perch_room,
     stand_x,
 )
-from typing import Any
 
 
 class RoamMixin:

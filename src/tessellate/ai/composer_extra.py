@@ -11,8 +11,38 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_ages, composer_amounts, composer_feeling, composer_limits, composer_measures, composer_calc, composer_diagrams, composer_query, composer_records, composer_sources, composer_follow, composer_free, composer_goals, composer_money_rows, composer_notes, composer_plan, composer_read_next, composer_reminders, composer_quick, composer_study, composer_switch, composer_walk, composer_web, composer_happened, composer_realise_check, composer_records_floor, composer_topics, composer_follow_rank, composer_aliases  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
-from tessellate.ai import composer_forms
+from tessellate.ai import (  # noqa: F401  # re-exported (tests/test_composer_boundary.py)
+    composer_ages,
+    composer_aliases,
+    composer_amounts,
+    composer_calc,
+    composer_diagrams,
+    composer_feeling,
+    composer_follow,
+    composer_follow_rank,
+    composer_forms,
+    composer_free,
+    composer_goals,
+    composer_happened,
+    composer_limits,
+    composer_measures,
+    composer_money_rows,
+    composer_notes,
+    composer_plan,
+    composer_query,
+    composer_quick,
+    composer_read_next,
+    composer_realise_check,
+    composer_records,
+    composer_records_floor,
+    composer_reminders,
+    composer_sources,
+    composer_study,
+    composer_switch,
+    composer_topics,
+    composer_walk,
+    composer_web,
+)
 from tessellate.ai.composer_study import Ctx, Reply
 
 # Read through this front door (the one the boundary test counts): `composer_walk` by the walk route,

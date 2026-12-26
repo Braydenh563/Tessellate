@@ -20,10 +20,33 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import filing_certainty, janitor, lexical_filing, lexical_hold, model_category, sensitive_rules
+from tessellate.ai import (
+    filing_certainty,
+    janitor,
+    lexical_filing,
+    lexical_hold,
+    model_category,
+    sensitive_rules,
+)
 from tessellate.core import deps
-from tessellate.core.database import LIKE_ESCAPE, Entry, MediaUpload, Space, WhiteboardNode, impersonate_workspace, like_escape
-from tessellate.entry import app_import, manager, manager_links, manager_private, manager_text, manager_wiki, named_in_text
+from tessellate.core.database import (
+    LIKE_ESCAPE,
+    Entry,
+    MediaUpload,
+    Space,
+    WhiteboardNode,
+    impersonate_workspace,
+    like_escape,
+)
+from tessellate.entry import (
+    app_import,
+    manager,
+    manager_links,
+    manager_private,
+    manager_text,
+    manager_wiki,
+    named_in_text,
+)
 from tessellate.entry.filing_check import RECENT_WHY, check_why, runner_up
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import relation_types

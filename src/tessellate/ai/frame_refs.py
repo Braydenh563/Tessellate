@@ -26,9 +26,9 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.request_words import IT
 from tessellate.core.database import Goal, Reminder
 from tessellate.core.database_models_more import Document
+from tessellate.core.request_words import IT
 
 _LEAD = r"^(?:please\s+)?"
 _MOVE = re.compile(rf"{_LEAD}(?:move|snooze|push|reschedule|postpone|shift)\s+{IT}\s+(?:(?:to|until|till|for|back to)\s+)?(?P<when>.+?)\s*[.!]?$", re.I)
@@ -182,9 +182,8 @@ def note_act(session: Session, question: str, history: list[dict] | None, attach
     turn's frame, not a search for its title and not "which note?". The id is client input, read again
     here, so a binned, private or locked note is never reached. With one note attached, "it" is that note
     (L-chat-960); with several attached, the turn is left as it was."""
-    from tessellate.repo import visible_notes
-
     from tessellate.ai import commands
+    from tessellate.repo import visible_notes
 
     note_id = attached[0] if len(attached or []) == 1 else None if attached else framed_note(history) or _lead_note(question, history)
     sentence = note_it(question, note_id, now.replace(tzinfo=None))

@@ -13,21 +13,21 @@ from __future__ import annotations
 import logging
 import re
 from pathlib import Path
+
 from sqlalchemy.orm import Session
 
-from tessellate.api import document_sources
-from tessellate.core.picture_kinds import PICTURE_ALT
 from tessellate.ai import starter_acts, vision_ocr
+from tessellate.api import document_sources
 from tessellate.core import ai_reads, clock, deps, docview, first_line, sealed_files
 from tessellate.core.config import days_from_today
 from tessellate.core.database import MediaUpload
+from tessellate.core.imagesize import image_size
+from tessellate.core.picture_kinds import PICTURE_ALT
+from tessellate.entry import manager_text
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import notes as notes_repo
 from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.documents import Document
-from tessellate.core.imagesize import image_size
-from tessellate.entry import manager_text
-
 
 #: `/media/<filename>` as it appears inside note and document content, 
 #: the only record a note keeps of a picture it holds.

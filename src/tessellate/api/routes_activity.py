@@ -13,7 +13,14 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from tessellate.api import activity_names
-from tessellate.api.routes_tasks import MODEL_CALL_KINDS, _RUN_KINDS_IN_COLLECT, CancelTaskBody, _stop_model_calls, cancel_task, collect
+from tessellate.api.routes_tasks import (
+    _RUN_KINDS_IN_COLLECT,
+    MODEL_CALL_KINDS,
+    CancelTaskBody,
+    _stop_model_calls,
+    cancel_task,
+    collect,
+)
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
 

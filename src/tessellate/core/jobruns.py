@@ -38,7 +38,6 @@ run.
 
 from __future__ import annotations
 
-from tessellate.core import clock
 import contextvars
 import itertools
 import logging
@@ -47,6 +46,8 @@ import time
 from collections import deque
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+
+from tessellate.core import clock
 
 logger = logging.getLogger("tessellate.jobruns")
 

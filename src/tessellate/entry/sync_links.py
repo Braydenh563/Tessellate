@@ -27,9 +27,16 @@ from sqlalchemy import Text, select, type_coerce, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, vault
-from tessellate.core.database import LINK_TYPES, Entry, EntryLink, RelationType, impersonate_workspace
+from tessellate.core.database import (
+    LINK_TYPES,
+    Entry,
+    EntryLink,
+    RelationType,
+    impersonate_workspace,
+)
 from tessellate.entry import manager, manager_links, private_space
-from tessellate.entry.sync_facts import Pair, iso, pair as _pair, said_of_links, storable, utc, when
+from tessellate.entry.sync_facts import Pair, iso, said_of_links, storable, utc, when
+from tessellate.entry.sync_facts import pair as _pair
 from tessellate.entry.sync_keys import Keys
 from tessellate.entry.sync_segments import DAMAGED, KEY_PREFIX, SegmentError, digest
 from tessellate.repo import Conflict, Invalid, relation_types

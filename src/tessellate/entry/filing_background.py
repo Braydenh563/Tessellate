@@ -17,7 +17,14 @@ from sqlalchemy.orm import Session
 from tessellate.ai import janitor, model_category
 from tessellate.core import deps, jobruns, jobs
 from tessellate.core.database import Entry, impersonate_workspace
-from tessellate.entry import app_import, duplicates, filing_retry, manager, manager_text, tag_suggestions
+from tessellate.entry import (
+    app_import,
+    duplicates,
+    filing_retry,
+    manager,
+    manager_text,
+    tag_suggestions,
+)
 from tessellate.entry.filing_late import LateFiling as _LateFiling
 from tessellate.repo import memberships
 from tessellate.search import search_manager

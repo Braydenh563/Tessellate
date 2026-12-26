@@ -12,9 +12,16 @@ from sqlalchemy import select, text, update
 from sqlalchemy.orm import Session, object_session
 from sqlalchemy.orm.attributes import InstrumentedAttribute
 
-from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject, WhiteboardSketch, note_private, seal_row, unseal_row
+from tessellate.core.database import (
+    Entry,
+    WhiteboardNode,
+    WhiteboardObject,
+    WhiteboardSketch,
+    note_private,
+    seal_row,
+    unseal_row,
+)
 from tessellate.core.database_models_more import AuditLog
-
 
 #: The column itself, for a query that selects or filters on it. The one name
 #: for it outside `core/database.py` (`tests/test_private_board_settings_164.py`

@@ -32,7 +32,14 @@ from tessellate.core import backup, backup_files, crypto, sealed_files, undo_bin
 from tessellate.core.backup_read import readable
 from tessellate.core.database import Attachment, Document, Entry, MediaUpload, Recording, Space
 from tessellate.core.database_manager import DatabaseManager
-from tessellate.entry import backup_rows, export_folder, folder_files, import_files, manager, manager_text
+from tessellate.entry import (
+    backup_rows,
+    export_folder,
+    folder_files,
+    import_files,
+    manager,
+    manager_text,
+)
 from tessellate.entry.bin import including_binned
 from tessellate.entry.import_types import Imported, ReadResult
 from tessellate.entry.rows import _row, day_of

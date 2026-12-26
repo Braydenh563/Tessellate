@@ -12,7 +12,6 @@ import re
 
 from tessellate.core import note_marks
 
-
 #: A note shorter than this is read whole on its card; it needs no gist.
 MIN_CHARS = 280
 #: The line stays under this many characters, the plan's gate ("under 90").

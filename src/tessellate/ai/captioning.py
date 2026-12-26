@@ -26,11 +26,11 @@ import threading
 import time
 from pathlib import Path
 
-from tessellate.core.picture_kinds import READABLE
 from tessellate.ai import presets
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.ai.vision_ocr import cut_reading_loops
 from tessellate.core import jobs, sealed_files, vault
+from tessellate.core.picture_kinds import READABLE
 
 logger = logging.getLogger("tessellate.captioning")
 
@@ -277,10 +277,8 @@ def caption_and_store(upload_id: int, image_path: Path, force: bool = False) -> 
     regenerate request and the tests that cover it can call this directly
     without waiting on a real thread.
     """
-    from tessellate.core import deps
+    from tessellate.core import deps, taskhistory
     from tessellate.core.database import MediaUpload
-
-    from tessellate.core import taskhistory
 
     with deps.get_db().session() as session:
         upload = session.get(MediaUpload, upload_id)

@@ -29,11 +29,11 @@ import threading
 from urllib.parse import urljoin, urlsplit
 
 import requests
+from requests import ConnectionError as RefusedError
 from requests import ConnectTimeout, HTTPError, ReadTimeout, RequestException, Response
 from requests.adapters import HTTPAdapter
 from urllib3.connection import HTTPConnection, HTTPSConnection
 from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
-from requests import ConnectionError as RefusedError
 
 from tessellate.core import egress
 

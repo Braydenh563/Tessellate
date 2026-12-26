@@ -7,13 +7,21 @@ from __future__ import annotations
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+
 from tessellate.core.database import Category, EmbeddingRecord, Entry, EntryCategory
 from tessellate.core.filed import Filed
 from tessellate.entry import category_icons, saved_words
 from tessellate.entry.cleantext import is_blank, name_key
-from tessellate.entry.manager import BROKEN_BAR, UNCATEGORISED, category_label, category_space, get_or_create_category, log_action, note_filter
+from tessellate.entry.manager import (
+    BROKEN_BAR,
+    UNCATEGORISED,
+    category_label,
+    category_space,
+    get_or_create_category,
+    log_action,
+    note_filter,
+)
 from tessellate.repo import memberships
-
 
 # --- category management (rename / delete) -----------------------------------
 

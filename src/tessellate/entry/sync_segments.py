@@ -32,7 +32,14 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Text, func, select, type_coerce, update
-from sqlalchemy.exc import DataError, DBAPIError, IntegrityError, InterfaceError, ProgrammingError, StatementError
+from sqlalchemy.exc import (
+    DataError,
+    DBAPIError,
+    IntegrityError,
+    InterfaceError,
+    ProgrammingError,
+    StatementError,
+)
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -40,9 +47,19 @@ from tessellate.core import crypto, events, vault
 from tessellate.core.database import Document, Entry, EntryRevision, impersonate_workspace
 from tessellate.core.database_base import SealedWriteRefused
 from tessellate.core.database_models_more import AuditLog
-from tessellate.entry import private_space  # its hook seals what lands in a private space here
-from tessellate.entry import import_spaces, manager, manager_private, manager_purge, sync_facts, sync_here, sync_keys
-from tessellate.entry.sync_facts import iso as _iso, utc as _utc, when as _when
+from tessellate.entry import (
+    import_spaces,
+    manager,
+    manager_private,
+    manager_purge,
+    private_space,  # its hook seals what lands in a private space here
+    sync_facts,
+    sync_here,
+    sync_keys,
+)
+from tessellate.entry.sync_facts import iso as _iso
+from tessellate.entry.sync_facts import utc as _utc
+from tessellate.entry.sync_facts import when as _when
 from tessellate.entry.sync_here import KEY_PREFIX
 
 logger = logging.getLogger("tessellate.sync")

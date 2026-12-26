@@ -21,9 +21,18 @@ from fastapi import HTTPException, Request
 from sqlalchemy.exc import DatabaseError
 from sqlalchemy.orm import Session
 
-from tessellate.core import bundled, embedmodels, jobruns, spacelock, stream_steps, text_memo
+from tessellate.core import (
+    board_thumbs,
+    bundled,
+    embedmodels,
+    jobruns,
+    sealed_files,
+    spacelock,
+    stream_steps,
+    text_memo,
+    vault,
+)
 from tessellate.core.config import ConfigManager
-from tessellate.core import board_thumbs, sealed_files, vault
 from tessellate.core.database import Entry
 from tessellate.core.database_manager import DatabaseManager, from_newer_version
 

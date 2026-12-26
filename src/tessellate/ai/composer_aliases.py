@@ -91,7 +91,9 @@ def widen(session: Session, subject: str, entries: list[Entry], *, skip: bool = 
 def read(question: str, notes: list[dict]) -> dict:
     """`{subject stem: stems of the names its notes give it}` for a one-subject question over `notes`;
     empty when the notes name nothing. The caller sets it on `composer_ask.ALIASES` for a "latest" ask."""
-    from tessellate.ai import composer_ask  # the defining module; this one is read by search, which the composer imports
+    from tessellate.ai import (
+        composer_ask,  # the defining module; this one is read by search, which the composer imports
+    )
 
     terms = composer_ask.subject_terms(question)
     stems = {composer_ask._stem(t) for t in terms}  # noqa: SLF001

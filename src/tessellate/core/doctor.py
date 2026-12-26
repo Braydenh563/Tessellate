@@ -19,8 +19,8 @@ import re
 import socket
 import sys
 import tempfile
-from urllib.parse import urlparse
 from pathlib import Path
+from urllib.parse import urlparse
 
 from tessellate.core import diskspace, egress
 

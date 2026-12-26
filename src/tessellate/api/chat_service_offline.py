@@ -6,31 +6,94 @@ read back through `_cs()` at call time so the patch still takes effect.
 from __future__ import annotations
 
 import copy
-import sys
 import logging
+import sys
 from collections.abc import Iterator
 from datetime import timezone
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import address, ask_sentence, fact_check, composer, composer_social, composer_unplaced, composer_aware, composer_digest_sentences, composer_suggest, find_it, personal, run_query
-from tessellate.ai import ask_chips, composer_empty, composer_smalltalk, composer_talk, persona_smalltalk, private_asks, question_noise
 from tessellate.ai import (
+    address,
+    ask_chips,
+    ask_sentence,
+    composer,
+    composer_aware,
+    composer_digest_sentences,
+    composer_empty,
+    composer_smalltalk,
+    composer_social,
+    composer_suggest,
+    composer_talk,
+    composer_unplaced,
+    fact_check,
+    find_it,
     intent,
     librarian,
+    persona_smalltalk,
+    personal,
+    private_asks,
+    question_noise,
+    run_query,
 )
 from tessellate.ai.answer_trim import trim_assistant_padding
-from tessellate.api import chat_by_name, chat_extra, chat_nearest, chat_people, chat_pinned, chat_ranking, chat_recent, chat_unsure, chat_service_walk
+from tessellate.api import (
+    chat_by_name,
+    chat_extra,
+    chat_nearest,
+    chat_people,
+    chat_pinned,
+    chat_ranking,
+    chat_recent,
+    chat_service_walk,
+    chat_unsure,
+)
+from tessellate.api.chat_elsewhere import _related_elsewhere
+from tessellate.api.chat_pool import _or_empty_notebook
+from tessellate.api.chat_request import (
+    ChatRequest,
+    ChatResponse,
+    _composed,
+    _in_full,
+    _nothing_open,
+    _StreamRequest,
+    _Turn,
+)
+from tessellate.api.chat_said import (
+    _app_answers,
+    _asks_capability,
+    _asks_only_a_time,
+    _awareness,
+    _capability_answer,
+    _engine_counts,
+    _engine_stands,
+    _held_reply,
+    _help_events,
+    _listed_below,
+    _miss_events,
+    _model_said,
+    _newest_titles,
+    _newest_word,
+    _ping_offer,
+    _related_sentence,
+    _reply_seed,
+    _saved_joke_reply,
+    _sees,
+    _stats_chart,
+    _stats_listed,
+    _suggest_events,
+    reply_panel,
+)
+from tessellate.api.chat_service_assist import (
+    _composer_embed,
+    _composer_voice,
+    _persona_voice,
+    _tool_read_events,
+)
+from tessellate.api.chat_web import _web_chip, _web_pref_on
 from tessellate.core import deps
 from tessellate.core.config import user_now
 from tessellate.repo import notes as notes_repo
-from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _composed, _in_full, _nothing_open
-from tessellate.api.chat_pool import _or_empty_notebook
-from tessellate.api.chat_web import _web_chip, _web_pref_on
-from tessellate.api.chat_elsewhere import _related_elsewhere
-from tessellate.api.chat_said import _capability_answer, _miss_events, _app_answers, _asks_capability, _asks_only_a_time, _awareness, _engine_counts, _engine_stands, _held_reply, _help_events, _listed_below, _model_said, _newest_titles, _newest_word, _ping_offer, _related_sentence, _reply_seed, _saved_joke_reply, _sees, _stats_chart, _stats_listed, _suggest_events, reply_panel
-
-from tessellate.api.chat_service_assist import _composer_embed, _composer_voice, _persona_voice, _tool_read_events
 
 
 def _persona(req: _StreamRequest) -> tuple[str, ...]:

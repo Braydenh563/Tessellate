@@ -12,21 +12,21 @@ from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-
-from tessellate.api import bounds, chat_items, conversation_drawn, paging
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
+from tessellate.ai import consent_store, forms
+from tessellate.ai.grounding import composed_support
+from tessellate.ai.grounding import support as grounding_support
+from tessellate.api import bounds, chat_items, conversation_drawn, paging
+from tessellate.api.schemas import TurnFrame
 from tessellate.core import chat_view, deps, first_line, run_chat
 from tessellate.core.conversation_text import conversation_matches
 from tessellate.core.database import Conversation, like_escape, utcnow
+from tessellate.core.deps import get_session
+from tessellate.entry.manager import log_action
 from tessellate.repo import conversations as conversations_repo
 from tessellate.repo import uploads as uploads_repo
-from tessellate.core.deps import get_session
-from tessellate.ai import consent_store, forms
-from tessellate.api.schemas import TurnFrame
-from tessellate.ai.grounding import composed_support, support as grounding_support
-from tessellate.entry.manager import log_action
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 

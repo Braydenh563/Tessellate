@@ -62,7 +62,9 @@ def notes_of(session: Session, goal_id: int) -> list[dict]:
 
 
 def by_goal(session: Session, goal_ids: list[int]) -> dict[int, list[dict]]:
-    from tessellate.ai.study import title_of as note_title  # the one name reader, outside the composer boundary
+    from tessellate.ai.study import (
+        title_of as note_title,  # the one name reader, outside the composer boundary
+    )
 
     found: dict[int, list[dict]] = {}
     if not goal_ids:

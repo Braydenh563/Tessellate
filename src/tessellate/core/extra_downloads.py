@@ -65,7 +65,6 @@ from urllib.parse import urlparse
 
 from tessellate.core import egress, fetch_deadline
 
-
 #: The file that says an install finished, and which version it was.
 MARKER = "installed.json"
 

@@ -14,8 +14,8 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import and_, or_
 
 from tessellate.ai.tools._common import _since_window
-from tessellate.core import clock, config as cfg
-from tessellate.core import deps
+from tessellate.core import clock, deps
+from tessellate.core import config as cfg
 
 
 def _end_of(day: date, tz) -> datetime:  # noqa: ANN001

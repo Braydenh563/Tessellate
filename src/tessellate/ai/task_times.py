@@ -5,8 +5,8 @@ from __future__ import annotations
 import re
 from datetime import datetime, timedelta
 
-from tessellate.core import clock
 from tessellate.ai import recognise_reminders
+from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 
 #: "push the rent reminder back a day", "bring the dentist reminder forward an hour", "make the rent reminder a day later".

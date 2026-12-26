@@ -4,23 +4,34 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from tessellate.core.lazyre import lazy_compile
+
 from tessellate.ai import (
     composer_stale,
     composer_story,
     composer_subject,
     factgraph,
     realise,
-    recognise as recogniser,
 )
+from tessellate.ai import recognise as recogniser
 from tessellate.ai.composer_digest_sentences import (
-    _as_you, PHRASES, VOICES, _BASE,
-    _NAMES, _SEED, _TODAY, _TURN, _VOICE, _did, _fragment, _fresh, _lead_day,
+    _BASE,
+    _NAMES,
+    _SEED,
+    _TODAY,
+    _TURN,
+    _VOICE,
+    PHRASES,
+    VOICES,
+    _as_you,
+    _did,
+    _fragment,
+    _fresh,
+    _lead_day,
 )
 from tessellate.ai.composer_digest_words import _CALENDAR_WORD, _LEAD_VERBS, _NOUN_AFTER, _verb_led
-from tessellate.core.sentence_end import SENTENCE_END, sentences
 from tessellate.core.calendar_words import MONTH_ALT, WEEKDAYS_LOWER
-
+from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END, sentences
 
 #: A note's own plural "we" and "our": said by the writer, so kept as reported speech.
 _WE = lazy_compile(r"(?:we|we're|we've|we'd|we'll|our|us)\b", re.I)

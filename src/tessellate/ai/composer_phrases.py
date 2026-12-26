@@ -9,8 +9,15 @@ the layer list in `composer.py`'s docstring, never back to `composer`.
 
 from __future__ import annotations
 
-from tessellate.ai import composer_ack, composer_flavor, composer_judge, composer_long, composer_open, composer_tables, composer_versus
-
+from tessellate.ai import (
+    composer_ack,
+    composer_flavor,
+    composer_judge,
+    composer_long,
+    composer_open,
+    composer_tables,
+    composer_versus,
+)
 
 #: The fixed connective phrases: the only words this module writes. Named so
 #: the composition reads as a sequence of decisions, and closed so the

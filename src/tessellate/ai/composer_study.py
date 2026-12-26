@@ -21,34 +21,44 @@ import re
 from dataclasses import replace
 from datetime import date
 
-from tessellate.ai import composer_cards, composer_day_said, composer_frame, composer_rank, factgraph, filed_name, realise, recognise, study
+from tessellate.ai import (
+    composer_cards,
+    composer_day_said,
+    composer_frame,
+    composer_rank,
+    factgraph,
+    filed_name,
+    realise,
+    recognise,
+    study,
+)
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_quiz_set as quiz_set
 from tessellate.ai.composer_decks import (
     _FLASH_LIST,
-    over,
     _RETRY,
     _continue_quiz,
     _flashcards,
     _last_header,
     _retry_quiz,
-    resumes,
     _save_quiz,
-    settings,
     _start_quiz,
+    over,
+    resumes,
+    save_deck,
     saving,
     saving_deck,
-    save_deck,
-    deck_text_titled as deck_text_titled,
+    settings,
 )
+from tessellate.ai.composer_decks import deck_text_titled as deck_text_titled
 from tessellate.ai.composer_study_base import (
     _FILLER,
+    ABOUT_LEAD,
     Ctx,
     Reply,
     _link,
     _target,
     _titled_as,
-    ABOUT_LEAD,
     category_notes,
     match,
     pick,

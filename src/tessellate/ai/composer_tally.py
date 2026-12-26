@@ -7,8 +7,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer, composer_lists, realise, recognise
-from tessellate.ai import recognise_questions
+from tessellate.ai import composer, composer_lists, realise, recognise, recognise_questions
 
 _MONEY = re.compile(r"([$£€¥])\s?(\d[\d,]*(?:\.\d+)?)")
 _SIZE = {"cheapest": min, "lowest": min, "smallest": min, "dearest": max, "highest": max, "biggest": max, "largest": max, "most expensive": max}

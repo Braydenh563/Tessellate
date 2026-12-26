@@ -19,8 +19,9 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
+from tessellate.ai import composer_money_records as money_records
+from tessellate.ai import realise, recognise
 from tessellate.core.calendar_words import month_said
-from tessellate.ai import composer_money_records as money_records, realise, recognise
 
 _MONEY = re.compile(r"\b(?:expenses?|spen[dt]|spending|amounts?|costs?|cost|budgets?|money|paid|payments?|bills?|figures)\b|\bwent on\b|\bexpensive\b", re.I)
 _CHANGE = re.compile(r"\b(?:chang\w*|gone (?:up|down)|go(?:ne)? (?:up|down)|went (?:up|down)|ris(?:e|en)|rose|increase\w*|decrease\w*|over time|history)\b|^what has my .+ been\b", re.I)

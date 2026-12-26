@@ -20,11 +20,11 @@ import re
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import presets
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient
 from tessellate.core import model_gate
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.core.database import (
     ENTITY_KINDS,
     LIKE_ESCAPE,

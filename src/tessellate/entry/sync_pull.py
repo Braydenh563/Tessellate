@@ -29,7 +29,13 @@ from sqlalchemy.orm import Session
 from tessellate.core import sync_state, vault
 from tessellate.entry import sync_keys, sync_link
 from tessellate.entry.sync_extras_apply import pull_extras
-from tessellate.entry.sync_segments import DAMAGED, SAME_ID, SegmentError, apply_segment, last_problem
+from tessellate.entry.sync_segments import (
+    DAMAGED,
+    SAME_ID,
+    SegmentError,
+    apply_segment,
+    last_problem,
+)
 
 logger = logging.getLogger("tessellate.sync")
 

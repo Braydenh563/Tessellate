@@ -7,7 +7,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 
-
 @dataclass(frozen=True)
 class Counts:
     """What the notebook holds, counted in SQL (`api/remarks_proactive._counts`): a remark's number is never

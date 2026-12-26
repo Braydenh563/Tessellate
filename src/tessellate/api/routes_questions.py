@@ -12,12 +12,11 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-
-from tessellate.api import paging
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from tessellate.ai import questions
+from tessellate.api import paging
 from tessellate.core.deps import get_session
 
 router = APIRouter(prefix="/questions", tags=["questions"])

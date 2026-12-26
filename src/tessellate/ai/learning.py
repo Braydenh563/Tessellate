@@ -690,8 +690,7 @@ def filing_evidence(
     and `exclude_entry_id` keeps a note being re-filed from being its own
     nearest neighbour.
     """
-    from tessellate.entry import manager
-    from tessellate.entry import manager_text
+    from tessellate.entry import manager, manager_text
 
     wanted = _words(text)
     out: list[dict] = []

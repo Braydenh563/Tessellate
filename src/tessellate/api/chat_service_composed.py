@@ -5,28 +5,106 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
-import sys
 import logging
+import sys
 
-
-from tessellate.ai import composer_money, composer_retry, composer, composer_unplaced, composer_aware, composer_digest, composer_digest_sentences, composer_extra, composer_suggest, composer_tone, composer_web, personal
-from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link, grounding, persona_answer, persona_jobs, persona_vary, realise, said_where
 from tessellate.ai import (
+    app_howto,
+    ask_chips,
+    composer,
+    composer_aware,
+    composer_dialogue,
+    composer_digest,
+    composer_digest_sentences,
+    composer_extra,
+    composer_money,
+    composer_retry,
+    composer_suggest,
+    composer_tone,
+    composer_unplaced,
+    composer_web,
+    feature_link,
+    grounding,
+    persona_answer,
+    persona_jobs,
+    persona_vary,
+    personal,
+    realise,
+    said_where,
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import (
+    chat_by_name,
+    chat_chips,
+    chat_items,
+    chat_nearest,
+    chat_people,
+    chat_pick,
+    chat_recent,
+    chat_service_walk,
+    chat_web,
+)
+from tessellate.api.chat_cited import (
+    _cited_bodies,
+    _cited_titles,
+    _first_cited_has_list,
+    _linked_unless_walk,
+    _name_documents,
+)
 from tessellate.api.chat_meta import lean_row, meta_event
+from tessellate.api.chat_request import _resolve_mode, _StreamRequest
+from tessellate.api.chat_said import (
+    _ROWS_KEPT,
+    _asked_before,
+    _awareness,
+    _current_notes,
+    _newest_titles,
+    _older_dates,
+    _open_note_answer,
+    _remember_rows,
+    _reply_seed,
+    _row_source,
+    _rows_key,
+    _says_cannot,
+    _search_footer,
+    _suggest_events,
+    _with_words_only,
+)
+from tessellate.api.chat_service_assist import (
+    _composer_embed,
+    _composer_style,
+    _composer_voice,
+    _persona_voice,
+    _web_answer,
+    _web_events,
+)
+from tessellate.api.chat_service_offline import (
+    _changed_line,
+    _unplaced_events,
+    _with_lapsed,
+    _with_older,
+)
+from tessellate.api.chat_turn import (
+    _composed_support,
+    _frame_events,
+    _insight_level,
+    _insight_memory,
+    _may_digest,
+    _not_again,
+    _verdicts,
+    _with_frame,
+)
+from tessellate.api.chat_web import (
+    _can_start_searxng,
+    _offer_events,
+    _search_service,
+    _web_allowed,
+    _web_chip,
+    _web_pref_on,
+)
 from tessellate.core import deps
-from tessellate.entry import task_lines
 from tessellate.core.config import user_now
-from tessellate.api.chat_request import _StreamRequest, _resolve_mode
-from tessellate.api.chat_web import _can_start_searxng, _offer_events, _search_service, _web_allowed, _web_chip, _web_pref_on
-from tessellate.api.chat_cited import _cited_bodies, _cited_titles, _first_cited_has_list, _linked_unless_walk, _name_documents
-from tessellate.api.chat_said import _says_cannot, _ROWS_KEPT, _asked_before, _awareness, _current_notes, _older_dates, _newest_titles, _open_note_answer, _remember_rows, _reply_seed, _row_source, _rows_key, _search_footer, _suggest_events, _with_words_only
-from tessellate.api.chat_turn import _composed_support, _frame_events, _not_again, _with_frame, _insight_level, _insight_memory, _may_digest, _verdicts
-
-from tessellate.api.chat_service_assist import _composer_embed, _composer_style, _composer_voice, _persona_voice, _web_answer, _web_events
-from tessellate.api.chat_service_offline import _changed_line, _unplaced_events, _with_lapsed, _with_older
+from tessellate.entry import task_lines
 
 
 def _cs():  # noqa: ANN202

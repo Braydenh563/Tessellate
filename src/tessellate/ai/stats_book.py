@@ -23,11 +23,21 @@ from sqlalchemy.orm import Session
 from tessellate.ai import composer_frame, notebook_tasks
 from tessellate.ai.stat_answer import _tags_of
 from tessellate.ai.stats_period import Period
-from tessellate.core import first_line
-from tessellate.core import filetypes
+from tessellate.core import filetypes, first_line
 from tessellate.core.database import (
-    Attachment, Category, Conversation, Entity, EntityMention, Entry, EntryLink, EntryRevision, Goal, GoalItem,
-    Reminder, UNCATEGORISED, writes,
+    UNCATEGORISED,
+    Attachment,
+    Category,
+    Conversation,
+    Entity,
+    EntityMention,
+    Entry,
+    EntryLink,
+    EntryRevision,
+    Goal,
+    GoalItem,
+    Reminder,
+    writes,
 )
 from tessellate.core.database_models_more import Document, MediaUpload, Recording
 from tessellate.core.read_scope import scope

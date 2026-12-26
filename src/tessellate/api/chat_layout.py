@@ -24,9 +24,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import answer_layout
 from tessellate.api.chat_request import _event
+from tessellate.core.calendar_words import localised_days
 from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import UNCATEGORISED
-from tessellate.core.calendar_words import localised_days
 
 if TYPE_CHECKING:
     from tessellate.api.chat_request import _StreamRequest, _Turn
@@ -81,7 +81,9 @@ def _outs(session: Session, note_ids: list[int]) -> list:
 
 
 def _name(out) -> str:  # noqa: ANN001
-    from tessellate.ai.study import title_of  # composer_frame.note_title's reader, outside the composer boundary
+    from tessellate.ai.study import (
+        title_of,  # composer_frame.note_title's reader, outside the composer boundary
+    )
 
     return out.title or title_of(out.content or "").rstrip(":").rstrip() or "A note"
 

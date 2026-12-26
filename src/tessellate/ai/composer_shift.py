@@ -14,8 +14,8 @@ import calendar
 import re
 from datetime import date, timedelta
 
-from tessellate.core.calendar_words import day_said
 from tessellate.ai import realise, recognise_questions
+from tessellate.core.calendar_words import day_said
 from tessellate.core.lazyre import lazy_compile
 
 _NUMBERS = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}

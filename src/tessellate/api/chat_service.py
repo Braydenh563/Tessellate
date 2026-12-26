@@ -12,47 +12,232 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
 from dataclasses import replace as with_changes
 from datetime import date
 from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
-from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
-from tessellate.ai import (
+from tessellate.ai import (  # noqa: F401  (tests patch composer_digest through this module)
     acts,
+    agent_policy,
+    answer_brevity,
+    card_amend,
+    chat_directives,
+    cite_marks,
+    composer_ack,
+    composer_digest,
+    composer_intent,
+    composer_story,
+    consent,
     intent,
     librarian,
+    memory,
     question_noise,
     question_uncategorised,
+    recognise,
     source_check,
     starter_acts,
+    timetravel,
     validate,
+    verdicts,
+    vocative,
+    why,
+    writing_guides,
 )
-from tessellate.ai.grounding import ground_answer_sentences, support as grounding_support
-from tessellate.api import chat_people, chat_attach, chat_degrade, chat_items, chat_extra, chat_held, chat_layout, chat_pool, chat_service_parts, chat_turn_kind
-from tessellate.ai import chat_directives, writing_guides
+from tessellate.ai.grounding import ground_answer_sentences
+from tessellate.ai.grounding import support as grounding_support
+from tessellate.api import (
+    chat_attach,
+    chat_degrade,
+    chat_extra,
+    chat_held,
+    chat_items,
+    chat_layout,
+    chat_people,
+    chat_pool,
+    chat_service_composed,
+    chat_service_parts,
+    chat_service_scope,
+    chat_turn,
+    chat_turn_kind,
+    composer_choice,
+    typed_line,
+)
+from tessellate.api.chat_agent import (
+    HEARTBEAT_SECONDS,
+    _agent_events,
+    _first_agent_event,
+    consent_events,
+    stop_when_gone,
+    with_dry_run,
+)
+from tessellate.api.chat_attach import (
+    _attached_boards,
+    _attached_documents,
+    _attached_files,
+    _attached_media_files,
+    _attached_notes,
+    _grounding_candidates,
+)
+from tessellate.api.chat_meta import check_meta
+from tessellate.api.chat_pool import (
+    _chat_payload,
+    _Found,
+    _frame_matches,
+    _window_documents,
+    _with_sources,
+    mark_open_category,
+)
+from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
+from tessellate.api.chat_request import (
+    ChatRequest,
+    ChatResponse,
+    _apply_open,
+    _chat_model_sees_images,
+    _check_refs,
+    _composed,
+    _event,
+    _image_caption_context,
+    _in_full,
+    _meta_event,
+    _resolve_chat_images,
+    _resolve_mode,
+    _resolve_persona,
+    _resolve_skill,
+    _StreamRequest,
+    _Turn,
+)
+from tessellate.api.chat_said import (
+    MODEL_STOPPED_NOTE,
+    _app_answers,
+    _composed_lines,
+    _in_notes,
+    _late_panel,
+    _newest_titles,
+    _run_title,
+    _save_ask_turn,
+)
+from tessellate.api.chat_service_assist import (  # noqa: F401
+    WEB_PAGES_DEADLINE,
+    _answer_voice,
+    _assist,
+    _chat_voice,
+    _composer_embed,
+    _composer_voice,
+    _meaning_off,
+    _notes_answer_due,
+    _reminder_window_args,
+    _tool_read_events,
+    _web_answer,
+    _web_events,
+    _web_pages,
+)
+from tessellate.api.chat_service_composed import (  # noqa: F401
+    _asked_back_events,
+    _compose_for,
+    _compose_over,
+    _composed_events,
+    _composed_grounding_event,
+    _composed_result,
+    _composed_text,
+    _digest_for,
+    _earlier_rows,
+    _missed_events,
+    _told_sources,
+    _web_events_or_down,
+    _with_next_step,
+    _world_reply,
+)
+from tessellate.api.chat_service_first import (  # noqa: F401
+    _BULK_DELETE,
+    _act_events,
+    _act_planned_events,
+    _app_first_events,
+    _charted,
+    _early_events,
+    _exact_note_events,
+    _extra_events,
+    _first_events,
+    _follow_up,
+    _forced_notes,
+    _no_model_events,
+    _note_tool_read,
+    _own_window,
+    _plain_events,
+    _pre_answer_events,
+    _quiz_turn,
+    _spoken_act,
+    _starter_events,
+    _this_note_events,
+    _this_note_said,
+    _tools_provider,
+    miscounts,
+)
+from tessellate.api.chat_service_offline import (  # noqa: F401
+    _app_said,
+    _call_events,
+    _capability_response,
+    _changed_line,
+    _conversational_messages,
+    _early_small_events,
+    _exact_events,
+    _fact_events,
+    _hello_reply,
+    _no_notes_answer,
+    _no_notes_events,
+    _no_notes_line,
+    _personal_unsearched,
+    _repair_reply,
+    _small_talk_events,
+    _social_reply,
+    _stats_events,
+    _unplaced_events,
+    _welcome,
+    _with_lapsed,
+    _with_older,
+)
+from tessellate.api.chat_service_retrieve import (  # noqa: F401
+    _activity,
+    _computed_answer,
+    _context_note,
+    _context_notes,
+    _from_records,
+    _placed,
+    _recall_window,
+    _resolve_plan,
+    _retrieve_for,
+    _retrieve_ranked,
+    _rewind_as_of,
+    _search_notes,
+    _worked_out,
+)
+from tessellate.api.chat_service_slash import _guarded_slash_lines
+from tessellate.api.chat_turn import (
+    _chat_reply,
+    _checks_grounding,
+    _composes_offline,
+    _detect_intent,
+    _facts_turn,
+    _is_composing,
+    _log_question,
+    _note_with_hint,
+    _notes_first,
+    _relay_events,
+    _trim_answer,
+    _uncut,
+    _verdicts,
+    _why,
+    _will_answer,
+    model_chips,
+    one_turn_models,
+    one_turn_provider,
+    unbacked,
+)
 from tessellate.core import activity, concurrency, deps, model_gate, private_turn, question_seal
 from tessellate.core.config import user_now
 from tessellate.search import chunks as search_chunks
-from tessellate.api.chat_attach import _attached_boards, _attached_documents, _attached_files, _attached_media_files, _attached_notes, _grounding_candidates
-from tessellate.api.chat_meta import check_meta
-from tessellate.api.chat_request import ChatRequest, ChatResponse, _StreamRequest, _Turn, _apply_open, _chat_model_sees_images, _check_refs, _composed, _event, _image_caption_context, _in_full, _meta_event, _resolve_chat_images, _resolve_mode, _resolve_persona, _resolve_skill
-from tessellate.api.chat_pool import _Found, _chat_payload, _frame_matches, _window_documents, _with_sources, mark_open_category
-from tessellate.api.chat_recent import AGENT_SURFACE, ASK_SURFACE, _feature_for
-from tessellate.api.chat_agent import HEARTBEAT_SECONDS, with_dry_run, stop_when_gone, _agent_events, consent_events, _first_agent_event
-from tessellate.api.chat_said import MODEL_STOPPED_NOTE, _app_answers, _composed_lines, _in_notes, _late_panel, _newest_titles, _run_title, _save_ask_turn
-from tessellate.api import chat_service_scope, chat_service_composed, chat_turn, composer_choice, typed_line
-from tessellate.api.chat_turn import _chat_reply, _checks_grounding, _composes_offline, one_turn_models, one_turn_provider, _detect_intent, _facts_turn, _is_composing, _log_question, model_chips, unbacked, _note_with_hint, _notes_first, _relay_events, _trim_answer, _uncut, _verdicts, _why, _will_answer
-from collections.abc import AsyncIterator
-from tessellate.api.chat_service_retrieve import _resolve_plan, _worked_out, _from_records, _activity, _computed_answer, _recall_window, _search_notes, _retrieve_for, _rewind_as_of, _placed, _context_note, _context_notes, _retrieve_ranked  # noqa: F401
-from tessellate.api.chat_service_assist import _answer_voice, _chat_voice, _composer_voice, _meaning_off, _composer_embed, _assist, WEB_PAGES_DEADLINE, _web_pages, _web_answer, _web_events, _notes_answer_due, _reminder_window_args, _tool_read_events  # noqa: F401
-from tessellate.api.chat_service_offline import _capability_response, _welcome, _hello_reply, _social_reply, _repair_reply, _call_events, _app_said, _stats_events, _exact_events, _fact_events, _no_notes_line, _with_older, _changed_line, _with_lapsed, _small_talk_events, _early_small_events, _conversational_messages, _personal_unsearched, _unplaced_events, _no_notes_events, _no_notes_answer  # noqa: F401
-from tessellate.api.chat_service_composed import _digest_for, _told_sources, _earlier_rows, _compose_for, _compose_over, _composed_result, _composed_grounding_event, _with_next_step, _composed_events, _world_reply, _composed_text, _missed_events, _asked_back_events, _web_events_or_down  # noqa: F401
-from tessellate.api.chat_service_slash import _guarded_slash_lines
-from tessellate.api.chat_service_first import _early_events, _no_model_events, _plain_events, _pre_answer_events, _act_events, _act_planned_events, _forced_notes, _BULK_DELETE, _this_note_said, _extra_events, miscounts, _own_window, _charted, _this_note_events, _app_first_events, _quiz_turn, _first_events, _starter_events, _spoken_act, _exact_note_events, _note_tool_read, _follow_up, _tools_provider  # noqa: F401
 
 
 @concurrency.prepping

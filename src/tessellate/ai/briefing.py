@@ -23,8 +23,8 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 
 from tessellate.core import deps
-from tessellate.core.database import Conversation, Entry, Reminder, utcnow
 from tessellate.core.calendar_words import localised_days
+from tessellate.core.database import Conversation, Entry, Reminder, utcnow
 
 logger = logging.getLogger("tessellate.briefing")
 

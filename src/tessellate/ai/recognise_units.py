@@ -11,7 +11,6 @@ import re
 
 from tessellate.core.lazyre import lazy_compile
 
-
 # --- units and currencies (the tables `ai/utilities.py` converts with) -------------
 
 #: name -> (dimension, size in the dimension's base unit, the name said).

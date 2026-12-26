@@ -8,9 +8,8 @@ unlock like every route, and at `/api/v1/read` for an outside client.
 
 from __future__ import annotations
 
-import logging
-
 import json
+import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -256,8 +255,7 @@ def answer_flashcards(title: str = Query("Answer", max_length=200), text: str = 
     as the deck's markdown, for the Ask answer's "Make flashcards"; written
     nowhere, the page saves it as a document with an undo. `count` 0 says the
     answer holds nothing to ask about."""
-    from tessellate.ai import study
-    from tessellate.ai import composer_study
+    from tessellate.ai import composer_study, study
 
     deck = study.cards(text)
     return {"count": len(deck), "text": composer_study.deck_text_titled(title.strip() or "Answer", deck) if deck else ""}

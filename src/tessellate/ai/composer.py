@@ -84,29 +84,131 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.core.calendar_words import day_said
-from tessellate.ai import act_registry, cite_marks, composer_ack, composer_frame, composer_long, composer_reminder_rank, composer_ood, composer_dialogue, composer_retry, composer_brief, composer_links, composer_names, composer_numbers, composer_overview, composer_small, composer_topic_switch, composer_open, composer_tables, help_surface, composer_versus, composer_fact_change, grounding, phrasing, realise, question_noise, typo_context, utilities, composer_judge
-from tessellate.ai import note_recency, recognise as rec
-from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_ask import _KNOWN, _guessing_recent, _holds, _stem, _newest_answers, _still_recent, _words, asks_written_when, classify, compare_sides, rephrase, subject_terms, user_now, user_today, when_terms
-from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
-from tessellate.ai.composer_select import MAX_PER_NOTE, MAX_POINTS, MEANING_POOL, QUOTED, _ASKS_NOW, _Meaning, _plain_quotes, _score, meant, select
-from tessellate.ai.composer_answer import _Answer, asks_now, _RETRY, _SESSION
-from tessellate.ai.composer_unfound import _missing
-from tessellate.ai.composer_body import BROAD_FULL, BROAD_NOTES, FULL_POINTS, _body, _compare, _confirmed_lead, _disagreement, _disagreements, _insight_close, _insight_lead, _newest, _still_open, _until_note, _versus_answer, length_wish, style_length, STYLE_LENGTH, _LEARNED
+from tessellate.ai import (
+    act_registry,
+    cite_marks,
+    composer_ack,
+    composer_brief,
+    composer_dialogue,
+    composer_fact_change,
+    composer_frame,
+    composer_judge,
+    composer_links,
+    composer_long,
+    composer_names,
+    composer_numbers,
+    composer_ood,
+    composer_open,
+    composer_overview,
+    composer_reminder_rank,
+    composer_retry,
+    composer_small,
+    composer_tables,
+    composer_topic_switch,
+    composer_versus,
+    grounding,
+    help_surface,
+    note_recency,
+    phrasing,
+    question_noise,
+    realise,
+    typo_context,
+    utilities,
+)
+from tessellate.ai import recognise as rec
+from tessellate.ai.composer_answer import _RETRY, _SESSION, _Answer, asks_now
+from tessellate.ai.composer_ask import (
+    _KNOWN,
+    _guessing_recent,
+    _holds,
+    _newest_answers,
+    _stem,
+    _still_recent,
+    _words,
+    asks_written_when,
+    classify,
+    compare_sides,
+    rephrase,
+    subject_terms,
+    user_now,
+    user_today,
+    when_terms,
+)
+from tessellate.ai.composer_body import (
+    _LEARNED,
+    BROAD_FULL,
+    BROAD_NOTES,
+    FULL_POINTS,
+    STYLE_LENGTH,
+    _body,
+    _compare,
+    _confirmed_lead,
+    _disagreement,
+    _disagreements,
+    _insight_close,
+    _insight_lead,
+    _newest,
+    _still_open,
+    _until_note,
+    _versus_answer,
+    length_wish,
+    style_length,
+)
 from tessellate.ai.composer_dialogue import Dialogue, _next_questions, follow_on
+from tessellate.ai.composer_empty import (
+    _REGISTER,
+    _absent,
+    _as_phrase,
+    _as_typed,
+    _bare_title,
+    _did_you_mean,
+    _filtered,
+    _nothing,
+    refusal,
+    stray_reply,
+    window_said,
+)
+from tessellate.ai.composer_fit import _clarify, _fit_terms, _readings  # noqa: E402
+from tessellate.ai.composer_help import (
+    _feature_instead,
+    _help_answer,
+    _in_window,
+    _result,
+    _utility,
+    cannot_answer,
+    help_line,
+    offered,
+)
 from tessellate.ai.composer_intent import _ACT_VERBS, _lead_act_verb, plan, tag_gap
-from tessellate.ai.composer_help import _feature_instead, cannot_answer, _help_answer, _in_window, _result, _utility, help_line, offered
-from tessellate.ai.composer_empty import _absent, refusal, _as_phrase, _as_typed, _bare_title, _did_you_mean, _filtered, _nothing, _REGISTER, stray_reply, window_said
-from tessellate.ai.composer_named_days import _best_dated_title, ago_note, said_as_event
-from tessellate.ai.composer_recall import _BROAD, _overview_answer, _recall, _recall_next, trivia, window_as_topic
-
 
 # --- a question in two parts, and one that could mean two things -------------
-
 #: Where one message's questions part (`asked_parts`, `MAX_PARTS`; `split_parts` is read there) is `composer_long`'s, with the rest of long input.
 from tessellate.ai.composer_long import MAX_PARTS, asked_parts  # noqa: E402
-from tessellate.ai.composer_fit import _clarify, _fit_terms, _readings  # noqa: E402
+from tessellate.ai.composer_named_days import _best_dated_title, ago_note, said_as_event
+from tessellate.ai.composer_phrases import PHRASES
+from tessellate.ai.composer_read import NoteView, Sentence, _cue, _distinct_ids, read_note
+from tessellate.ai.composer_recall import (
+    _BROAD,
+    _overview_answer,
+    _recall,
+    _recall_next,
+    trivia,
+    window_as_topic,
+)
+from tessellate.ai.composer_select import (
+    _ASKS_NOW,
+    MAX_PER_NOTE,
+    MAX_POINTS,
+    MEANING_POOL,
+    QUOTED,
+    _Meaning,
+    _plain_quotes,
+    _score,
+    meant,
+    select,
+)
+from tessellate.ai.composer_unfound import _missing
+from tessellate.core.calendar_words import day_said
 
 
 def focus(text: str) -> str:

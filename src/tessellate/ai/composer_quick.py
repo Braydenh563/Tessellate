@@ -10,7 +10,15 @@ Each reader takes a `Ctx` and returns a `Reply` or None; only the counter's read
 
 from __future__ import annotations
 
-from tessellate.ai import composer_chance, composer_clock, composer_counter, composer_epoch, composer_sums, composer_symbol, composer_text
+from tessellate.ai import (
+    composer_chance,
+    composer_clock,
+    composer_counter,
+    composer_epoch,
+    composer_sums,
+    composer_symbol,
+    composer_text,
+)
 from tessellate.ai.composer_study import Ctx, Reply
 
 

@@ -7,10 +7,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
+
 from sqlalchemy.orm import Session
+
 from tessellate.core.database import MediaUpload
-from tessellate.repo import timeline as repo_timeline
 from tessellate.core.media_gc import sealed_only
+from tessellate.repo import timeline as repo_timeline
 
 
 def _in_window(at: datetime, since, until, on, today_here: str) -> bool:  # noqa: ANN001

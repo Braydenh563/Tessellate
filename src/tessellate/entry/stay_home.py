@@ -13,7 +13,14 @@ from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import DocumentBookmark, Entry, EntryBookmark, MediaUpload, Recording, Reminder
+from tessellate.core.database import (
+    DocumentBookmark,
+    Entry,
+    EntryBookmark,
+    MediaUpload,
+    Recording,
+    Reminder,
+)
 from tessellate.core.database_models_more import StaysHome
 
 _REMINDER, _LINK, _RECORDING, _PICTURE = "reminder", "bookmark", "recording", "media"  # the names `sync_kinds` gives them

@@ -19,9 +19,9 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
 from tessellate.ai import activity, realise
 from tessellate.ai.toolwords import asks
+from tessellate.core import clock
 from tessellate.core.sentence_end import SENTENCE_GAP
 
 #: "... and what did I add": the sentences its edits brought in and took out, said after the count.

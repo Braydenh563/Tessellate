@@ -18,29 +18,27 @@ DuckDuckGo rather than breaking search entirely.
 
 from __future__ import annotations
 
-import sys
 import html
 import ipaddress
 import logging
 import re
 import socket
+import sys
 import time
 from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
 import requests
 
-from tessellate.core import egress
+from tessellate.core import egress, fetch_deadline, webclip
 from tessellate.core.logbuffer import safe_value
-from tessellate.core.security import UnsafeUrl, is_internal_address, public_addresses
-from tessellate.search import lock_message
-from tessellate.core import fetch_deadline, webclip
-from tessellate.search import browser_reads
 from tessellate.core.privacy_http import (  # noqa: F401 - the old names stay importable from here
     PRIVACY_HEADERS,
-    PinnedAdapter as _PinnedAdapter,
-    pin_url as _pin_url,
     strip_tracking,
 )
+from tessellate.core.privacy_http import PinnedAdapter as _PinnedAdapter
+from tessellate.core.privacy_http import pin_url as _pin_url
+from tessellate.core.security import UnsafeUrl, is_internal_address, public_addresses
+from tessellate.search import browser_reads, lock_message
 
 logger = logging.getLogger(__name__)
 

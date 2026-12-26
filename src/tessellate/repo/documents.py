@@ -16,8 +16,8 @@ from collections import Counter
 from collections.abc import Callable
 from datetime import datetime
 
-from sqlalchemy import func, or_, select
 from sqlalchemy import delete as sa_delete
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (

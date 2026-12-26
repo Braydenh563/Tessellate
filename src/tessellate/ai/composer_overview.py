@@ -21,6 +21,7 @@ import re
 from collections import Counter
 from collections.abc import Callable, Iterable
 from contextvars import ContextVar
+
 from tessellate.core.lazyre import lazy_compile
 
 #: The frames that ask about a subject as a whole. "games notes", "ideas for

@@ -6,10 +6,10 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import composer
 from tessellate.ai.composer_digest_sentences import PHRASES, _day, _spans
 from tessellate.core.calendar_words import MONTHS
+from tessellate.core.lazyre import lazy_compile
 
 #: The word a measure is of: "squats" in "squats up to 90 kg".
 _MEASURE_OF = lazy_compile(r"\b([a-z]+)(?: up to| down to| at)? $", re.I)

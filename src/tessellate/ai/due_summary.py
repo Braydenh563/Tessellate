@@ -21,9 +21,9 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from tessellate.core import clock
 from tessellate.ai import clock_words, event_times, realise
 from tessellate.ai.recognise_repeats import rule_words
+from tessellate.core import clock
 
 
 @dataclass(frozen=True)

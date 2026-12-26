@@ -16,20 +16,19 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt_feeds
-from tessellate.ai import inbox, learning
+from tessellate.ai import adapt_feeds, inbox, learning
 from tessellate.ai.entities import merge_with_undo
 from tessellate.api.routes_mentions import note_names
 from tessellate.core.database import LINK_TYPES, Entry
 from tessellate.core.deps import get_session
+from tessellate.entry import manager_links
+from tessellate.entry.manager_text import WIKI_LINK, plain_label
+from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, backlink_spans, sentence_around
 from tessellate.repo import entities as entities_repo
 from tessellate.repo import inbox as inbox_repo
 from tessellate.repo import other_names
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tag_repo
-from tessellate.entry import manager_links
-from tessellate.entry.manager_text import WIKI_LINK, plain_label
-from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, backlink_spans, sentence_around
 
 router = APIRouter(prefix="/suggestions", tags=["suggestions"])
 

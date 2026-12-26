@@ -5,34 +5,91 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
-import sys
 import logging
 import re
+import sys
 from collections.abc import Iterator
 
-
-from tessellate.ai import activity, composer, composer_unplaced, note_language, composer_compose, composer_digest, composer_digest_sentences, composer_suggest, composer_web, composer_lists, personal
-from tessellate.ai import composer_chat, composer_dialogue, composer_study, composer_talk, said_where, setting_asks
-from tessellate.ai import briefing, private_asks
 from tessellate.ai import (
+    activity,
     acts,
+    briefing,
+    composer,
+    composer_chat,
+    composer_compose,
+    composer_dialogue,
+    composer_digest,
+    composer_digest_sentences,
+    composer_lists,
+    composer_study,
+    composer_suggest,
+    composer_talk,
+    composer_unplaced,
+    composer_web,
     intent,
+    note_language,
+    personal,
+    private_asks,
+    said_where,
+    setting_asks,
     starter_acts,
     tool_fallback,
 )
-from tessellate.api import chat_bare_language, chat_by_name, chat_extra, chat_items, chat_service_retrieve, chat_service_scope, chat_service_walk, study_sets
+from tessellate.api import (
+    chat_bare_language,
+    chat_by_name,
+    chat_extra,
+    chat_items,
+    chat_service_retrieve,
+    chat_service_scope,
+    chat_service_walk,
+    study_sets,
+)
+from tessellate.api.chat_agent import _starter_read, run_card_events
+from tessellate.api.chat_attach import _attached_notes
+from tessellate.api.chat_request import _composed, _StreamRequest, _Turn, take_up_offer
+from tessellate.api.chat_said import (
+    _app_answers,
+    _chart_line,
+    _current_notes,
+    _diagram_events,
+    _newest_titles,
+    _reply_seed,
+    _suggest_events,
+    acts_on_listed_task,
+)
+from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
+from tessellate.api.chat_service_composed import (
+    _composed_events,
+    _composed_grounding_event,
+    _to_do_events,
+    _web_events_or_down,
+)
+from tessellate.api.chat_service_offline import (
+    _app_said,
+    _conversational_messages,
+    _exact_events,
+    _no_notes_events,
+    _persona,
+    _small_talk_events,
+    _unplaced_events,
+)
+from tessellate.api.chat_turn import (
+    _asks_change,
+    _engine_answers,
+    _find_act_facts,
+    _model_stream_events,
+    _notes_messages,
+)
+from tessellate.api.chat_web import (
+    _link_events,
+    _torn_events,
+    _web_allowed,
+    _web_first,
+    _web_pref_on,
+)
 from tessellate.core import deps
 from tessellate.core.config import user_now
-from tessellate.api.chat_attach import _attached_notes
-from tessellate.api.chat_request import _StreamRequest, _Turn, take_up_offer, _composed
-from tessellate.api.chat_web import _torn_events, _link_events, _web_allowed, _web_first, _web_pref_on
-from tessellate.api.chat_agent import run_card_events, _starter_read
-from tessellate.api.chat_said import acts_on_listed_task, _app_answers, _chart_line, _current_notes, _diagram_events, _newest_titles, _reply_seed, _suggest_events
-from tessellate.api.chat_turn import _find_act_facts, _asks_change, _engine_answers, _model_stream_events, _notes_messages
-
-from tessellate.api.chat_service_assist import _composer_voice, _tool_read_events
-from tessellate.api.chat_service_offline import _persona, _app_said, _conversational_messages, _exact_events, _no_notes_events, _small_talk_events, _unplaced_events
-from tessellate.api.chat_service_composed import _to_do_events, _composed_events, _composed_grounding_event, _web_events_or_down
 
 
 def _cs():  # noqa: ANN202

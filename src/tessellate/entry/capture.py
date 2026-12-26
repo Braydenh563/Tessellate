@@ -18,8 +18,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tessellate.ai import janitor, model_category
-from tessellate.ai import adapt, adapt_capture, filing_pace
+from tessellate.ai import adapt, adapt_capture, filing_pace, janitor, model_category
 from tessellate.core import companion_events, deps, jobs
 from tessellate.core.config import user_now
 from tessellate.core.database import Category, Entry

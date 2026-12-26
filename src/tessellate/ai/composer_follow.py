@@ -13,7 +13,13 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from tessellate.ai import composer_amounts_pick, composer_frame, composer_working_set, realise, recognise_questions
+from tessellate.ai import (
+    composer_amounts_pick,
+    composer_frame,
+    composer_working_set,
+    realise,
+    recognise_questions,
+)
 from tessellate.ai.composer_study import Ctx, Reply, pick
 
 _ITEM = re.compile(r"^- (?P<text>.+?)(?: \(\[(?P<title>[^\]]+)\]\(#/notes/(?P<id>\d+)\)\)| \(reminder(?:, (?P<rest>[^)]*))?\))$")

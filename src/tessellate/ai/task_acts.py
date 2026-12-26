@@ -20,12 +20,14 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import first_line
 from tessellate.ai import meaning, recognise_reminders, task_times
-from tessellate.ai.task_twins import told_apart as _told_apart, twins as _twins, utc_iso as _utc_iso
+from tessellate.ai.task_twins import told_apart as _told_apart
+from tessellate.ai.task_twins import twins as _twins
+from tessellate.ai.task_twins import utc_iso as _utc_iso
+from tessellate.core import first_line
 from tessellate.core.calendar_words import PLACES_IN_LIST, localised_days
-from tessellate.core.listing import listed
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.listing import listed
 
 #: The item ends on a non-space so the trailing `[ \t]*` has one place to start (CodeQL: `\S.*?[ \t]*$` was polynomial on tabs).
 _BOX = re.compile(r"^(?P<lead>[ \t]*(?:[-*+]|\d+[.)])[ \t]+)\[ \][ \t]+(?P<item>\S(?:[^\n]*[^ \t\n])?)[ \t]*$", re.MULTILINE)

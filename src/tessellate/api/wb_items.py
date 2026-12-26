@@ -9,20 +9,39 @@ from __future__ import annotations
 
 import json
 
-from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.orm import Session
 from sqlalchemy.orm.exc import StaleDataError
+
+from tessellate.api import wb_binds
+from tessellate.api.wb_board import (
+    _forget_links_to,
+    _on_current_layer,
+    _require_board,
+    _require_entry,
+)
+from tessellate.api.wb_model import (
+    WhiteboardNodeBase,
+    WhiteboardNodeOut,
+    WhiteboardObjectBase,
+    WhiteboardObjectOut,
+    WhiteboardObjectPlace,
+    WhiteboardSketchIn,
+    WhiteboardSketchOut,
+    _object_to_out,
+    _require_object_data,
+)
+from tessellate.core import deps, events
 from tessellate.core.database import WhiteboardNode, WhiteboardObject, WhiteboardSketch
+from tessellate.core.deps import get_session
+from tessellate.core.events import DELETED as _DELETED
+from tessellate.core.events import node_state as _node_state
+from tessellate.core.events import object_state as _object_state
+from tessellate.core.events import sketch_state as _sketch_state
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import whiteboard as whiteboard_repo
-from tessellate.core import deps, events
-from tessellate.core.deps import get_session
-from tessellate.api import wb_binds
-from tessellate.api.wb_model import WhiteboardNodeBase, WhiteboardNodeOut, WhiteboardObjectBase, WhiteboardObjectOut, WhiteboardObjectPlace, WhiteboardSketchIn, WhiteboardSketchOut, _object_to_out, _require_object_data
-from tessellate.core.events import DELETED as _DELETED, node_state as _node_state, object_state as _object_state, sketch_state as _sketch_state
-from tessellate.api.wb_board import _forget_links_to, _on_current_layer, _require_board, _require_entry
 
 router = APIRouter()
 

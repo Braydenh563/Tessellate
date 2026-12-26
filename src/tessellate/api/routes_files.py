@@ -20,14 +20,15 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.core.picture_kinds import DRAWN, MEDIA as MEDIA_SUFFIXES
 from tessellate.ai import captioning, docreader, vision_ocr
-from tessellate.api import media_kinds, bounds, paging, svg_upload
-from tessellate.api.routes_photo_marks import PhotoFactsOut, of as photo_of, stamp as photo_stamp
+from tessellate.api import bounds, media_kinds, paging, svg_upload
 from tessellate.api.downloads import sealed_aware, unsealed
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
+from tessellate.api.routes_photo_marks import PhotoFactsOut
+from tessellate.api.routes_photo_marks import of as photo_of
+from tessellate.api.routes_photo_marks import stamp as photo_stamp
 from tessellate.api.schemas import EntryOut
 from tessellate.core import (
     deps,
@@ -46,9 +47,12 @@ from tessellate.core import (
 )
 from tessellate.core.database import Attachment, MediaUpload
 from tessellate.core.deps import get_session
+from tessellate.core.picture_kinds import DRAWN
+from tessellate.core.picture_kinds import MEDIA as MEDIA_SUFFIXES
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.entry import manager, manager_purge, private_files
-from tessellate.repo import library_meta, uploads as uploads_repo
+from tessellate.repo import library_meta
+from tessellate.repo import uploads as uploads_repo
 from tessellate.repo.content import FILES
 
 logger = logging.getLogger(__name__)
@@ -1907,8 +1911,8 @@ from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
     _engine_choice,
     _forget_region_misses,
     _forget_regions,
-    _local_region_text,
     _local_pdf_text,
+    _local_region_text,
     _local_text,
     _page_read_count_map,
     _page_read_key,

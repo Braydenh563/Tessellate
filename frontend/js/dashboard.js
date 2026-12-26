@@ -342,9 +342,9 @@ function cachedGreetingPhrase(now = new Date(), shown = !entriesEverLoaded) {
 //: Regenerate steps along the composer's frames for the day (L-chat-291): each press asks for
 //: the next one, so with no model two presses never show the same line. Kept on the
 //: function, not as a new shared global name.
-async function refreshAiGreeting(forced = false) {
+async function refreshAiGreeting(forced = false, again = false) {
   const now = new Date();
-  if (!forced && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
+  if (!forced && !again && cachedGreetingPhrase(now)) return refreshAiGreeting.paintFact(); // still fresh for this block
   const block = greetingBlock(now.getHours());
   const rotate = forced ? ++refreshAiGreeting.rotation : 0;
   const body = await apiJson(`/insights/greeting?block=${block}&rotate=${rotate}`, { silent: true }).catch(
@@ -352,6 +352,11 @@ async function refreshAiGreeting(forced = false) {
   );
   const phrase = body && body.greeting;
   if (!phrase) return false;
+  //: The server keeps the model quiet while the app loads (L-general-6457): ask once more when it says.
+  if (body.later) {
+    clearTimeout(refreshAiGreeting.later);
+    refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(forced, true), body.later * 1000 + 500);
+  }
   const punctuation = (body && body.punctuation) || ".";
   const appendName = !(body && body.append_name === false);
   prefs.set(

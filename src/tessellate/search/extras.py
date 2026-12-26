@@ -53,10 +53,9 @@ def _present(session: Session, want: set[str]) -> dict[str, list[tuple[str, str]
     exists."""
     from sqlalchemy import String, case, cast, literal, union_all
 
-    from tessellate.search.hit_facts import SPACE_NAMES
-
     from tessellate.core.database import EntryProperty, Space
     from tessellate.core.database_models_more import Document
+    from tessellate.search.hit_facts import SPACE_NAMES
 
     parts = []
     if "space" in want:
@@ -141,8 +140,8 @@ def _first_other(body: str | None, title: str | None) -> str:
 
 def meetings(session: Session, terms: list[str], space: str) -> list[dict]:
     """Notes typed Meeting, found by their text and tags."""
-    from tessellate.core.database import EntryProperty
     from tessellate.core import database as db
+    from tessellate.core.database import EntryProperty
     from tessellate.search import index as search_index
 
     typed = select(EntryProperty.entry_id).where(EntryProperty.key == "type", func.lower(EntryProperty.value) == "meeting")

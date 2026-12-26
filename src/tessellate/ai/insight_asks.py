@@ -11,8 +11,8 @@ import re
 from collections import Counter
 from datetime import date
 
-from tessellate.core.calendar_words import day_said
 from tessellate.ai import insights, insights_more
+from tessellate.core.calendar_words import day_said
 
 _SUBJECT = re.compile(r"\b(?:about|with|on|alongside|around|of|in)\s+(?:my |the |our )?([a-z][\w' -]{1,40}?)(?:\s+notes?)?\s*[?.!]*$", re.I)
 _STREAK = re.compile(r"\bstreaks?\b|\bweeks? (?:in a row|running)\b|\bevery week\b", re.I)

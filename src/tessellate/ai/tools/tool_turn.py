@@ -10,12 +10,12 @@ from __future__ import annotations
 import json
 import re
 
-from tessellate.ai.ollama_client import OllamaError
 from sqlalchemy.orm import Session
+
+from tessellate.ai import librarian, skills
+from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ToolError, _clip
 from tessellate.core import deps
-from tessellate.ai import librarian, skills
-
 
 #: How many choices an `ask_user` question may offer. Two is the minimum for a
 #: question to be one; six is where a list of buttons stops being quicker to

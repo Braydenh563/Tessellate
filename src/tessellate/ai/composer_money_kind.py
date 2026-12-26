@@ -10,8 +10,8 @@ import re
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.core import first_line
 from tessellate.ai import composer_lists, composer_money, realise
+from tessellate.core import first_line
 from tessellate.core.lazyre import lazy_compile
 
 _SPEND_ON = lazy_compile(r"^how much (?:money )?(?:did|have|do) (?:i|we) (?:spend|spent|pay|paid) (?:on|for) (?P<x>[\w' -]+)$", re.I)

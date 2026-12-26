@@ -10,6 +10,7 @@ exactly these notes.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import secrets
@@ -22,9 +23,18 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, BinaryIO, Callable, Coroutine, Iterable, Iterator
 
-import json
-
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.responses import FileResponse
 from fastapi.routing import APIRoute
 from sqlalchemy.orm import Session
@@ -33,7 +43,15 @@ from starlette.formparsers import MultiPartException
 
 from tessellate.core import activity, deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import app_import, export_folder, filing_background, import_report, importer, manager, provenance
+from tessellate.entry import (
+    app_import,
+    export_folder,
+    filing_background,
+    import_report,
+    importer,
+    manager,
+    provenance,
+)
 from tessellate.entry.cleantext import import_path
 
 #: Files in one request: a vault picked as a folder is many files.

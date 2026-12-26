@@ -10,27 +10,25 @@ land somewhere with no dependency back on any of them.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 import contextlib
 import contextvars
 import json
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from typing import Callable
-
 
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.provider import DEFAULT_CONTEXT_TOKENS
-from tessellate.core.calendar_words import day_said
 from tessellate.core import clock, deps, events, mcp_scope
-from tessellate.repo import memberships
+from tessellate.core.calendar_words import day_said
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import EmbeddingRecord, Entry
-from tessellate.entry import manager
-from tessellate.entry import manager_text
+from tessellate.entry import manager, manager_text
+from tessellate.repo import memberships
 
 __all__ = [
     "ONLINE_TOOLS",

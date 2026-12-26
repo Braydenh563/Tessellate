@@ -4,10 +4,27 @@ from __future__ import annotations
 
 import math
 from typing import Any
+
 from . import travel as tv
 from .engine_consts import (
-    BIG_EVERY, CARD_FOR, CARD_STAND, COME_FOR, COME_GAP, COME_MOVED,
-    COME_WAIT, DEST_RUN, FOLLOW_FOR, FOLLOW_GAP, HANG_TRIP_WEIGHT, LIVELY, LONG_WALK_GAP, LONG_WALK_WEIGHT, RESUMED_THENS, STROLL, TRIP_EVERY, WANDER_MIN,
+    BIG_EVERY,
+    CARD_FOR,
+    CARD_STAND,
+    COME_FOR,
+    COME_GAP,
+    COME_MOVED,
+    COME_WAIT,
+    DEST_RUN,
+    FOLLOW_FOR,
+    FOLLOW_GAP,
+    HANG_TRIP_WEIGHT,
+    LIVELY,
+    LONG_WALK_GAP,
+    LONG_WALK_WEIGHT,
+    RESUMED_THENS,
+    STROLL,
+    TRIP_EVERY,
+    WANDER_MIN,
 )
 
 

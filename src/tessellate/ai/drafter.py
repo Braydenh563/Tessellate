@@ -16,11 +16,11 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.ai import presets
-from tessellate.ai import librarian, offline
+from tessellate.ai import librarian, offline, presets
 from tessellate.ai.drafter_continue import ContinueStream, appends, continued
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
+
 
 #: **Says how, not just what.** Every message in this app that reported the
 #: model being unavailable said "start Ollama" and stopped there, which is no

@@ -42,16 +42,15 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, aliased
 
-from tessellate.core import first_line
 from tessellate.ai import composer_frame, note_recency, plain_words, spelling, stats_ranked
 from tessellate.ai.recognise_questions import stats_is_subject
 from tessellate.ai.stat_answer import StatAnswer, _plural, _tags_of, _visible  # noqa: F401
-from tessellate.core.listing import listed
-from tessellate.core.database import Category, Entry, EntryLink, UNCATEGORISED, utcnow
-from tessellate.entry import manager
-from tessellate.entry import private_board
-from tessellate.repo import study as study_repo
+from tessellate.core import first_line
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
+from tessellate.core.database import UNCATEGORISED, Category, Entry, EntryLink, utcnow
+from tessellate.core.listing import listed
+from tessellate.entry import manager, private_board
+from tessellate.repo import study as study_repo
 
 #: How many rows a "top N" answer lists. Ten is a glance; fifty is a report
 #: nobody reads in a chat bubble, and the next question ("show me all of

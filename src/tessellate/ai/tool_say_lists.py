@@ -5,7 +5,17 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.realise import count_noun
-from tessellate.ai.tool_say_links import GRAPH, NOTES, _chips, _number, _table, board_at, document_at, link, note_at
+from tessellate.ai.tool_say_links import (
+    GRAPH,
+    NOTES,
+    _chips,
+    _number,
+    _table,
+    board_at,
+    document_at,
+    link,
+    note_at,
+)
 
 Said = tuple[str, str, str]
 

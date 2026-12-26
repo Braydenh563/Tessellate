@@ -6,13 +6,25 @@ Moved out of `database.py` whole (L-world-class-914, a pure move: the classes, t
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import Boolean, ForeignKey, Integer, Float, String, Text, UniqueConstraint, text as sql_text
+
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import text as sql_text
 from sqlalchemy.orm import Mapped, mapped_column
+
+from tessellate.core.database_base import (
+    Base,
+    DateTime,
+    PermanentIds,
+    SealedJSON,
+    SealedText,
+    SealedTitle,
+    WorkspaceMixin,
+    stamp,
+)
+from tessellate.core.filed import Filed
 from tessellate.core.packed_payload import PackedJSON
 from tessellate.core.packed_vector import PackedVector
-from tessellate.core.filed import Filed
 from tessellate.core.photo_marks import PhotoMarks
-from tessellate.core.database_base import Base, DateTime, PermanentIds, SealedJSON, SealedText, SealedTitle, WorkspaceMixin, stamp
 
 
 class Document(Filed, Base, WorkspaceMixin, PermanentIds):

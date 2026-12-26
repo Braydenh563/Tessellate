@@ -27,11 +27,10 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
-from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ANY
-from tessellate.ai import recognise
-from tessellate.ai import recognise_questions
+from tessellate.ai import recognise, recognise_questions
 from tessellate.ai import when as when_words
 from tessellate.core import clock, text_memo
+from tessellate.core.calendar_words import MONTH_ANY, MONTHS_LOWER
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.note_marks import HEADING_MARK, PICTURES_HEAD
 from tessellate.core.sentence_end import NOT_ABBREVIATED

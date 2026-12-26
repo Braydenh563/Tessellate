@@ -24,15 +24,14 @@ import json
 import logging
 from contextlib import contextmanager
 
-
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from tessellate.entry import provenance
 from tessellate.ai import adapt_capture
 from tessellate.core import crypto, jobs, vault
 from tessellate.core.database import Entry, EntryRevision, seal_row, unseal_row
 from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import provenance
 from tessellate.entry.manager import tags_from_json
 
 _log = logging.getLogger(__name__)

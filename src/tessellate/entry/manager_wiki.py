@@ -7,15 +7,17 @@ from __future__ import annotations
 
 import re
 from datetime import timedelta
+
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
+
 from tessellate.core import first_line
-from tessellate.core.database import Entry, EntryLink, LIKE_ESCAPE, utcnow
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, utcnow
 from tessellate.core.note_marks import HEADING_MARK
-from tessellate.repo.references import like_part
 from tessellate.entry.manager import create_entry
 from tessellate.entry.manager_links import create_link, delete_link
 from tessellate.entry.manager_text import WIKI_LINK, wiki_target
+from tessellate.repo.references import like_part
 
 
 def wiki_link_targets(content: str) -> list[str]:

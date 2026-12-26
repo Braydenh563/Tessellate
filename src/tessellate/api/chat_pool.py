@@ -13,26 +13,52 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from datetime import date
+
 from sqlalchemy.orm import Session
 
-from tessellate.ai import chat_record, composer, composer_frame, composer_intent, composer_lists, composer_money, composer_slots, composer_sum, composer_versus, glossary, intent, librarian, neighbours, question_noise
-from tessellate.ai import line_kind
-from tessellate.ai import composer_ask, composer_property, composer_tables
-from tessellate.api.chat_attach import _MEDIA_REF, _attached_boards, _attachment_readings, _file_pictures, _media_readings, _mostly_pictures, _named_sources, _picture_alts, _picture_sizes
+from tessellate.ai import (
+    chat_record,
+    composer,
+    composer_ask,
+    composer_frame,
+    composer_intent,
+    composer_lists,
+    composer_money,
+    composer_property,
+    composer_slots,
+    composer_sum,
+    composer_tables,
+    composer_versus,
+    glossary,
+    intent,
+    librarian,
+    line_kind,
+    neighbours,
+    question_noise,
+)
 from tessellate.api import chat_items, document_sources, study_sets
+from tessellate.api.chat_attach import (
+    _MEDIA_REF,
+    _attached_boards,
+    _attachment_readings,
+    _file_pictures,
+    _media_readings,
+    _mostly_pictures,
+    _named_sources,
+    _picture_alts,
+    _picture_sizes,
+)
 from tessellate.core import deps
 from tessellate.core.database import Entry, like_escape, writes
+from tessellate.entry import manager, manager_text
 from tessellate.repo import chat_pool as chat_pool_repo
-from tessellate.repo import memberships
-from tessellate.repo import notes as notes_repo
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.repo import memberships
+from tessellate.repo import notes as notes_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo import tags as tags_repo
-from tessellate.entry import manager
-from tessellate.entry import manager_text
 from tessellate.search import engine, search_manager, window_count
-
 
 #: A topic asked about as a whole reads this many notes (INBOX 787): "games
 #: notes" answered from the five a similarity search ranked counted five, and

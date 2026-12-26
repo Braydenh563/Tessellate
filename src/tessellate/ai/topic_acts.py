@@ -17,8 +17,8 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
 
 INTENTS = frozenset({"topic_rename", "topic_merge"})
 OWN_STEPS = frozenset({"rename_topic", "set_topic_edits"})

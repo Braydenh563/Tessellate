@@ -30,19 +30,42 @@ and measured by `tests/_composer_eval.py --noise`.
 
 from __future__ import annotations
 
-import json
 import difflib
+import json
 import re
 import sys
 from pathlib import Path
 
+from tessellate.ai import (
+    act_registry,
+    composer_aboutme,
+    line_reading,
+    noise_asides,
+    own_words,
+    question_need,
+    real_word_slips,
+    repair_turn,
+    spelling,
+    typo_context,
+    variants,
+)
+from tessellate.ai.question_meaning import (  # noqa: F401
+    _EMBED_CACHE,
+    _EXAMPLE_GRAMS,
+    EMBED_FLOOR,
+    EXAMPLES,
+    MARGIN,
+    TRIGRAM_FLOOR,
+    _cosine,
+    _example_grams,
+    _trigrams,
+    _vector_cosine,
+    guess_kind,
+)
+from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.data import LazyTable
-from tessellate.ai.question_meaning import EMBED_FLOOR, EXAMPLES, MARGIN, TRIGRAM_FLOOR, _EMBED_CACHE, _EXAMPLE_GRAMS, _cosine, _example_grams, _trigrams, _vector_cosine, guess_kind  # noqa: F401
-
-from tessellate.ai import act_registry, composer_aboutme, line_reading, noise_asides, own_words, question_need, real_word_slips, repair_turn, spelling, typo_context, variants
-from tessellate.ai.spelling import distance  # noqa: F401 - re-exported: the speller owns it, so the two modules do not import each other
 
 # --- 1. slang and text-speak ----------------------------------------------------
 

@@ -20,8 +20,6 @@ best-effort contract as its two siblings.
 
 from __future__ import annotations
 
-
-
 import base64
 import importlib
 import logging
@@ -32,9 +30,9 @@ import threading
 import time
 from pathlib import Path
 
-from tessellate.core.picture_kinds import READABLE
 from tessellate.ai.unreachable import server_unreachable
 from tessellate.core import jobs, pdfpages
+from tessellate.core.picture_kinds import READABLE
 
 #: Page reads in flight right now, keyed by an opaque id -> what is being read.
 #:

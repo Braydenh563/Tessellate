@@ -12,7 +12,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
-    Attachment, Bookmark, Contact, Document, Entry, Goal, GoalItem, GoalLink, GoalNote, MediaUpload, Recording, Reminder,
+    Attachment,
+    Bookmark,
+    Contact,
+    Document,
+    Entry,
+    Goal,
+    GoalItem,
+    GoalLink,
+    GoalNote,
+    MediaUpload,
+    Recording,
+    Reminder,
 )
 from tessellate.entry import private_space
 from tessellate.entry.manager_purge import board_type_of

@@ -40,10 +40,10 @@ import re
 from collections import Counter
 from datetime import date, datetime, timedelta
 
-from tessellate.ai.composer_made import review_lead
 from tessellate.ai import composer, composer_happened, composer_quote, composer_read, scheduled_acts
 from tessellate.ai.composer import NoteView, Sentence, _Answer, read_note
 from tessellate.ai.composer_answer import _count_word
+from tessellate.ai.composer_made import review_lead
 from tessellate.ai.composer_voice_counts import Counts, counted, week_top_category
 from tessellate.search import query as query_understanding
 

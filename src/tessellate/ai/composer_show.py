@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import activity
 
-
 #: "show me smth cool": one thing from the notebook, never a question back (L-chat-1649). "Interesting" stays with
 #: `composer_kinds.surprised` (L-chat-762, a random pick), which this is asked before.
 _SHOW_SOMETHING = re.compile(

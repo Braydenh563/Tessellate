@@ -15,10 +15,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, resurface
 from tessellate.core import jobruns
-from tessellate.repo import resurface as resurface_repo
+from tessellate.core.calendar_words import MONTHS
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text
-from tessellate.core.calendar_words import MONTHS
+from tessellate.repo import resurface as resurface_repo
 
 router = APIRouter(prefix="/resurface", tags=["resurface"])
 

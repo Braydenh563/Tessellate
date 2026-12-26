@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from tessellate.ai import activity, composer_extra, composer_voice, notebook_stats, realise
 from tessellate.ai.review_words import kind  # noqa: F401  (the review words live in a leaf the Guide also reads)
 
+
 def _notes(session: Session, start: date, zone, end: date | None = None) -> list[dict]:  # noqa: ANN001
     """Notes made from `start` (to `end`, when given) on the person's clock; no
     private note, board, map topic or draft. Both bounds are in SQL with a

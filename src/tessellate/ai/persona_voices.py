@@ -17,8 +17,13 @@ import re
 from functools import cache
 
 from tessellate.ai import persona_frames as frames
-from tessellate.ai import sentiment
-from tessellate.ai import persona_moods, persona_moods_more, persona_roles, persona_roles_more
+from tessellate.ai import (
+    persona_moods,
+    persona_moods_more,
+    persona_roles,
+    persona_roles_more,
+    sentiment,
+)
 
 ROLES: dict[str, dict[str, str]] = {**persona_roles.ROLES, **persona_roles_more.ROLES}
 MOODS: dict[str, dict[str, str]] = {**persona_moods.MOODS, **persona_moods_more.MOODS}

@@ -15,8 +15,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.ai.composer_lists import clean
+from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.core.lazyre import lazy_compile
 
 #: A present-tense verb said of someone, lower case: "climbs", "works", "lives"; "is" and "has" too.

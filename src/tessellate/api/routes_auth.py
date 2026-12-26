@@ -32,11 +32,20 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from tessellate.api.this_computer import (
+    REFUSAL,
+    device_label,
+    is_another_device,
+    this_computer_only,
+)
 from tessellate.core import (
     afterunlock,
     diskspace,
     hellostore,
     lantrust,
+    lantrust_names,
+    mcp_clients,
+    model_gate,
     netbind,
     pinstore,
     reminder_token,
@@ -44,12 +53,10 @@ from tessellate.core import (
     sync_state,
     vault,
 )
-from tessellate.core import lantrust_names, mcp_clients
 from tessellate.core.config import ConfigManager
-from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
+from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
 from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
@@ -802,6 +809,7 @@ _session_meta: dict[str, dict] = {}
 
 
 def _issue_token(request: Request | None = None) -> str:
+    model_gate.app_started()
     token = secrets.token_hex(32)
     now = time.time()
     _active_tokens[token] = [now, now]

@@ -36,9 +36,9 @@ from datetime import date
 
 from tessellate.ai import realise, recognise_questions
 from tessellate.core import clock, first_line
+from tessellate.core.calendar_words import MONTH_ALT, MONTH_ALT_LOWER, MONTHS, day_said
 from tessellate.core.sentence_end import SENTENCE_GAP
 from tessellate.search import query as query_understanding
-from tessellate.core.calendar_words import MONTHS, MONTH_ALT, MONTH_ALT_LOWER, day_said
 
 #: Words that say when a value holds, not what it is about.
 _VALIDITY = frozenset(

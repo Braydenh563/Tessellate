@@ -18,9 +18,10 @@ from datetime import date
 from typing import NamedTuple
 
 from tessellate.ai import arithmetic, composer_money_goal, composer_money_scan, realise
-from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
+
 #: `left_out_line` is read by the chat routes through this front door (tests/test_composer_boundary.py).
 from tessellate.ai.composer_money_scan import Scanned, left_out_line
+from tessellate.ai.composer_money_window import _in_window, _month_asked, _Win, _window_asked
 
 __all__ = ["left_out_line"]
 from tessellate.ai import composer, composer_frame, composer_lists, recognise

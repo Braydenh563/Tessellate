@@ -19,10 +19,10 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 
-from tessellate.core import first_line
 from tessellate.ai import tools
 from tessellate.ai.agent_events import _tool_event
 from tessellate.ai.tools._common import _readable
+from tessellate.core import first_line
 from tessellate.core.database import Entry
 
 #: Pages the runner may read in one scan. A runner page costs no model call,

@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import math
-from . import behaviour as bh, landing as ld
+
+from . import behaviour as bh
+from . import landing as ld
 from .engine_consts import (
     AWAY_DRIFT,
     AWAY_FALL,
@@ -23,7 +25,6 @@ from .engine_consts import (
     GRAVITY,
     HOP_RISE,
     HOP_SPAN,
-    Monitor,
     RIGHT_RAMP,
     RIGHT_SPEED,
     RIGHT_SPENT,
@@ -36,9 +37,9 @@ from .engine_consts import (
     SPIN_SWIRL,
     THROW_MAX,
     WALK_SPEED,
+    Monitor,
 )
 from .engine_touch import UPRIGHT
-
 
 #: Each throw's own give: BOUNCE_DAMP scaled down by up to this much, drawn at the release from its own stream (L148).
 #: Only down: a livelier wall bounce sends a walker into a longer stumble that stands past the feet bound (1.632 s at

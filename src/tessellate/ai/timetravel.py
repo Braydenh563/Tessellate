@@ -232,9 +232,9 @@ def _meaning_floor(values: list[float]) -> float:
     search's own two floors (`search_manager.semantic_search`), the absolute
     one and, over five or more, the question's own mean plus a margin, since
     an anisotropic model scores unrelated texts at 0.4 to 0.6."""
-    from tessellate.search import search_manager
-
     import numpy as np
+
+    from tessellate.search import search_manager
 
     least, margin = search_manager.configured_thresholds()
     if len(values) < search_manager.RELATIVE_MIN_CANDIDATES:

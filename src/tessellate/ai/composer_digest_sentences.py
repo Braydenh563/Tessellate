@@ -10,19 +10,45 @@ from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
 from datetime import date
 from functools import lru_cache, wraps
+
+from tessellate import data
 from tessellate.ai import (
-    composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy,
-    filed_name, realise,
+    composer,
+    composer_ahead,
+    composer_answer,
+    composer_ask,
+    composer_frame,
+    composer_property,
+    composer_subject,
+    composer_tidy,
+    filed_name,
+    realise,
 )
 from tessellate.ai.composer_day_said import (
-    _ECHO, _REGISTER, _TODAY, _ago, _day, _pin, _when_gone, _pin_weekdays, _spans, _was_going,
+    _ECHO,
+    _REGISTER,
+    _TODAY,
+    _ago,
+    _day,
+    _pin,
+    _pin_weekdays,
+    _spans,
+    _was_going,
+    _when_gone,
 )
-from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
-from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
-from tessellate.ai.composer_digest_words import _CALENDAR_WORD, FUNCTION_WORDS, _a_name, _dictionary, _verb_led
-from tessellate import data
-from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.composer_digest_words import (
+    _CALENDAR_WORD,
+    FUNCTION_WORDS,
+    _a_name,
+    _dictionary,
+    _verb_led,
+)
+from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX
+from tessellate.ai.composer_lists import clean
+from tessellate.ai.composer_subject import as_you as _as_you  # noqa: F401  # `composer_digest_tense` reads both here
+from tessellate.ai.composer_subject import did as _did
 from tessellate.core.calendar_words import localised_days
+from tessellate.core.lazyre import lazy_compile
 
 #: The connecting words, one table (decision 72: a voice swaps this, never
 #: the facts). `{}` slots are filled in order.

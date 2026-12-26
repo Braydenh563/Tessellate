@@ -42,11 +42,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from tessellate.core import clock
-from tessellate.core import paths, sealed_files
+from tessellate.core import clock, paths, sealed_files
 from tessellate.entry import folder_files, folder_refs, folder_rest, import_files
 from tessellate.entry.import_spaces import space_for
-from tessellate.entry.rows import _row, _parsed, _restore, _decoded, _json, _keep_updated
+from tessellate.entry.rows import _decoded, _json, _keep_updated, _parsed, _restore, _row
 
 FORMAT = "memorymap-folder"
 VERSION = 1
@@ -176,9 +175,14 @@ def _grouped(rows: list, key: str) -> dict:
 def _related(session) -> _Related:  # noqa: ANN001
     from sqlalchemy import select
 
-    from tessellate.core.database import Attachment, Category, DocumentLink, EntryLink, Reminder
-
-    from tessellate.core.database import Entry
+    from tessellate.core.database import (
+        Attachment,
+        Category,
+        DocumentLink,
+        Entry,
+        EntryLink,
+        Reminder,
+    )
     from tessellate.repo import memberships, promises
 
     reminders = list(session.scalars(select(Reminder).order_by(Reminder.id)))
@@ -664,8 +668,7 @@ _ENTRY_SKIP = set(ENTRY_LEFT_OUT) | {"parent_id", "is_private"}
 
 def _make_entry(session, record: dict, said: list[str], spaces: dict | None = None):  # noqa: ANN001, ANN202
     from tessellate.core import vault
-    from tessellate.entry import manager
-    from tessellate.entry import frontmatter_keys, manager_private
+    from tessellate.entry import frontmatter_keys, manager, manager_private
 
     entry = manager.create_entry(session, record["content"], category_name=record.get("category") or manager.UNCATEGORISED,
                                  tags=record.get("tags") or [], ai_confidence=int(record.get("ai_confidence") or 0), commit=False,

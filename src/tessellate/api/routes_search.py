@@ -25,11 +25,9 @@ from sqlalchemy.orm import Session
 from tessellate.api import typed_line
 from tessellate.core import companion_events, deps
 from tessellate.core.deps import get_session
-from tessellate.search import engine, filed_rows, literal
-from tessellate.search import code_literal
+from tessellate.search import code_literal, engine, filed_rows, literal, nearest_title
 from tessellate.search import extras as search_extras
 from tessellate.search import index as search_index
-from tessellate.search import nearest_title
 from tessellate.search import query as search_query
 
 router = APIRouter(prefix="/search", tags=["search"])

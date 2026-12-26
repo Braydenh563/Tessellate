@@ -27,13 +27,12 @@ import re
 from datetime import date, datetime, time
 from pathlib import Path
 
-from tessellate.ai import arithmetic, realise, recognise, study, utilities
-from tessellate.ai import recognise_questions
+from tessellate.ai import arithmetic, realise, recognise, recognise_questions, study, utilities
+from tessellate.ai import composer_compose as compose
+from tessellate.ai.composer_study import Ctx, Reply, topic_notes
 from tessellate.ai.utilities import NUMBER
 from tessellate.core import cjk
 from tessellate.core.calendar_words import WEEKDAYS
-from tessellate.ai import composer_compose as compose
-from tessellate.ai.composer_study import Ctx, Reply, topic_notes
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:(?:so|ok|okay|hey|please|pls|can you|could you|quick question|tell me)[, ]+)*"

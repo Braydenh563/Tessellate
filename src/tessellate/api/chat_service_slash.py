@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 
 from tessellate.ai import slash, slash_chain
-from tessellate.api.chat_request import _StreamRequest, _composed
+from tessellate.api.chat_request import _composed, _StreamRequest
 from tessellate.api.chat_said import _composed_lines, _slash_chart, reply_panel
 from tessellate.core import deps
 from tessellate.core.config import user_now

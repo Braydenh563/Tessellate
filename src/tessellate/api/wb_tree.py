@@ -9,14 +9,15 @@ from __future__ import annotations
 
 import json
 
+from fastapi import HTTPException
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from tessellate.api.wb_board import _require_entry
+from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
 from tessellate.core import first_line
 from tessellate.core.database import WhiteboardObject
 from tessellate.repo import whiteboard as whiteboard_repo
-from fastapi import HTTPException
-from sqlalchemy.orm import Session
-from tessellate.api.wb_model import MAP_REFERENCE_KINDS, MAP_TOPIC_KIND
-from tessellate.api.wb_board import _require_entry
 
 # --- maps: the same board, with a tree on it --------------------------------
 #

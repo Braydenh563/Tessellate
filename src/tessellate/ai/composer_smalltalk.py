@@ -12,12 +12,19 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import composer_compose, composer_lines, composer_parts, composer_replies, composer_tables, phrasing, question_noise
+from tessellate.ai import (
+    composer_compose,
+    composer_lines,
+    composer_parts,
+    composer_replies,
+    composer_tables,
+    phrasing,
+    question_noise,
+)
 from tessellate.ai.composer_answer import _SESSION
 from tessellate.ai.composer_ask import subject_terms
 from tessellate.ai.composer_body import _asked_span
 from tessellate.ai.composer_quote import _pick
-
 
 # --- small talk, in the app's own voice ----------------------------------------
 

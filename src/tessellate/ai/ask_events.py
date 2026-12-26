@@ -7,8 +7,20 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from tessellate.ai import (
+    ask_claim,
+    ask_compare,
+    ask_field,
+    ask_finished,
+    ask_focus,
+    ask_item,
+    ask_people,
+    ask_priced,
+    ask_sentence,
+    ask_shape,
+    ask_slot,
+)
 from tessellate.core.note_marks import NOTE_LINK
-from tessellate.ai import ask_claim, ask_compare, ask_field, ask_finished, ask_focus, ask_item, ask_people, ask_priced, ask_sentence, ask_shape, ask_slot
 
 
 def events(session: Session, question: str, history: list[dict] | None, now: datetime, words=None, frame_of=None) -> list[dict] | None:  # noqa: ANN001

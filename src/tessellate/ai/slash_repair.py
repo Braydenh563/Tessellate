@@ -15,9 +15,9 @@ from datetime import datetime
 from rapidfuzz.distance import DamerauLevenshtein
 from sqlalchemy.orm import Session
 
-from tessellate.core.listing import listed
 from tessellate.ai import slash_extra
 from tessellate.ai.slash_more import _newest, note_title, tag_counts
+from tessellate.core.listing import listed
 
 #: How many names a slip is offered.
 OFFERED = 3

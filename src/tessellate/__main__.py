@@ -16,18 +16,19 @@ import time
 import warnings
 from pathlib import Path
 
+from tessellate import launcher_background
 from tessellate.core import desktop_entry, startup_status
-from tessellate.launcher_loading import (
-    _STARTUP_PHASE_PERCENT,
-    _loading_html,
-)
+from tessellate.core.window_fit import WINDOW_MEMORY as _WINDOW_MEMORY
+from tessellate.core.window_fit import reassert_window_state as _reassert_window_state
+from tessellate.core.window_fit import track_window_state as _track_window_state
 
 #: Names other modules read from here; they live in `launcher_loading` now.
 from tessellate.launcher_loading import (
     _LOADING_HTML,
+    _STARTUP_PHASE_PERCENT,
     _colour_loading_page,
+    _loading_html,
 )
-from tessellate import launcher_background
 from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers and tests read them here)
     _app_icon_path,
     _maybe_relaunch_hidden,
@@ -38,8 +39,8 @@ from tessellate.launcher_relaunch import (  # noqa: F401  (re-exported: callers 
     _stop_background_work,
     _wait_for_exit,
     _warn_webview2_missing,
-    message_box,
     _webview2_runtime_missing,
+    message_box,
     restart_in_console_mode,
 )
 from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and tests read them here)
@@ -55,11 +56,6 @@ from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and
     _splash_status,
     _start_frozen_splash,
     _window_class_name,
-)
-from tessellate.core.window_fit import (
-    WINDOW_MEMORY as _WINDOW_MEMORY,
-    reassert_window_state as _reassert_window_state,
-    track_window_state as _track_window_state,
 )
 
 logger = logging.getLogger("tessellate.launcher")
@@ -859,9 +855,8 @@ def _open_window_onto(port: int) -> None:
         print(f"Tessellate is already running; opening {url}")
         webbrowser.open(url)
         return
-    from tessellate.core.config import resolved_data_dir
-
     from tessellate.core import opening, window_fit
+    from tessellate.core.config import resolved_data_dir
 
     width, height = window_fit.WINDOW_SIZE
     window = webview.create_window(
@@ -1304,9 +1299,7 @@ def _start_reminder_notifier(window, icon_path: Path, data_dir: Path):  # noqa: 
             logger.warning("could not open the reminders from a notification: %s", exc)
 
     try:
-        from tessellate.core import reminder_notifier
-
-        from tessellate.core import desk_companion
+        from tessellate.core import desk_companion, reminder_notifier
 
         notifier = reminder_notifier.start(
             data_dir,

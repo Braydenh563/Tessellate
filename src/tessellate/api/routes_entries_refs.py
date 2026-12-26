@@ -17,12 +17,11 @@ from tessellate.core.database import (
     like_escape,
 )
 from tessellate.entry import by_address, manager_purge, manager_text
-from tessellate.entry.service import REFERENCE_SOURCES_MAX
 from tessellate.entry.mentions import MENTION_MIN_TITLE_CHARS, names_label
+from tessellate.entry.service import REFERENCE_SOURCES_MAX
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goal_links
 from tessellate.repo import references as references_repo
-
 
 #: How many rows a references scan answers with; how many sources it reads is
 #: `REFERENCE_SOURCES_MAX`, kept beside the wiki-link reader in entry/service.py.

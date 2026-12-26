@@ -27,15 +27,23 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
 from tessellate import __version__
 from tessellate.api import routes_activity, routes_tasks
 from tessellate.api.this_computer import without_folders
-from tessellate.core import deps, filecheck, jobs, logbuffer, selfcheck, taskhistory, undo_bin
+from tessellate.core import (
+    clock,
+    deps,
+    filecheck,
+    jobs,
+    logbuffer,
+    selfcheck,
+    taskhistory,
+    undo_bin,
+)
+from tessellate.core.deps import get_session
 from tessellate.repo import diagnostics as diagnostics_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import reminders as reminder_repo
-from tessellate.core.deps import get_session
 
 router = APIRouter(prefix="/debug", tags=["debug"])
 

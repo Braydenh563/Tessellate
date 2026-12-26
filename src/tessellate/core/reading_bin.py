@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Attachment, BinnedReading, MediaUpload, PageRead, utcnow
 
+
 def page_reads_of(session: Session, kind: str, source_ids: list[int]) -> list[dict]:
     """Every stored page reading of these files as plain dicts, for an undo
     payload: a delete drops them (ids are reused), Undo puts them back."""

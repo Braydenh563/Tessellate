@@ -19,8 +19,8 @@ from sqlalchemy.orm import Session
 from tessellate.ai import code_assist
 from tessellate.api import chat_held
 from tessellate.core import deps, filetypes
-from tessellate.repo import documents as documents_repo
 from tessellate.core.deps import get_session
+from tessellate.repo import documents as documents_repo
 
 router = APIRouter(tags=["documents"])
 

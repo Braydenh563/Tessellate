@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
 from collections.abc import Iterator
@@ -15,7 +16,18 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.ai import adapt_feeds, address, backend_hint, composer_compose, greeting_compose, greeting_fact, greeting_reply, greeting_voice, librarian, presets
+from tessellate.ai import (
+    adapt_feeds,
+    address,
+    backend_hint,
+    composer_compose,
+    greeting_compose,
+    greeting_fact,
+    greeting_reply,
+    greeting_voice,
+    librarian,
+    presets,
+)
 from tessellate.ai.answer_trim import trim_assistant_padding
 from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests import the guards from here)
     _greets_a_stranger,
@@ -25,13 +37,13 @@ from tessellate.ai.greeting_names import (  # noqa: F401  (re-exported: tests im
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.api import chat_turn, paging
 from tessellate.api.chat_agent import stop_when_gone
-from tessellate.core import activity, clock, companion_events, deps, first_line, jobs
+from tessellate.core import activity, clock, companion_events, deps, first_line, jobs, model_gate
 from tessellate.core.config import days_from_today, user_now
 from tessellate.core.database import Entry, utcnow
 from tessellate.core.deps import get_session
+from tessellate.entry import manager, paths
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import insights as insights_repo
-from tessellate.entry import manager, paths
 from tessellate.repo import tags as tags_repo
 
 router = APIRouter(prefix="/insights", tags=["insights"])
@@ -247,6 +259,9 @@ def _greeting_within(config, ollama, block: str, fallback: dict) -> dict:  # noq
             return flight.result()
         except Exception:  # noqa: BLE001  # a failed late call is the composed greeting
             return fallback
+    wait = model_gate.quiet_in()
+    if wait:
+        return {**fallback, "later": math.ceil(wait)}
     flight = jobs.future("greeting", _ai_greeting, config, ollama, block, fallback)
     flight.speaks = speaks
     _GREETING_FLIGHT[block] = flight
@@ -354,13 +369,14 @@ def _ai_greeting(config, ollama, block: str, fallback: dict) -> dict:  # noqa: A
         voice_names = ()
     system, ask = _greeting_prompts(config, block, name, use_name, fallback, voice_names)
     try:
-        reply = ollama.chat(
-            deps.get_model_manager().utility_model(),
-            [
-                {"role": "system", "content": system},
-                {"role": "user", "content": ask},
-            ],
-        )
+        with model_gate.background():
+            reply = ollama.chat(
+                deps.get_model_manager().utility_model(),
+                [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": ask},
+                ],
+            )
     except Exception:  # noqa: BLE001  # any model failure degrades to fallback
         return fallback
 
@@ -431,7 +447,16 @@ def day_digest_lines(now: str = "", refine: bool = False, session: Session = Dep
         #: One short call, never on a quote; Save power and a stopped model skip it.
         provider = deps.get_ollama()
         model = deps.get_model_manager().chat_model()
-        got["lines"] = _refine_within(got["lines"], lambda prompt: (provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""))
+
+        def say(prompt: str) -> str:
+            with model_gate.background():
+                return provider.chat(model, [{"role": "user", "content": prompt}], mode=presets.BACKGROUND_MODE).get("content") or ""
+
+        wait = model_gate.quiet_in()
+        if wait:
+            got["later"] = math.ceil(wait)
+        else:
+            got["lines"] = _refine_within(got["lines"], say)
     return got
 
 

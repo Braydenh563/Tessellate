@@ -44,26 +44,25 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable, Iterator
-from itertools import chain
 from dataclasses import dataclass
 from dataclasses import field as dc_field
 from enum import Enum
+from itertools import chain
 from typing import NamedTuple
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import presets, tool_says
-from tessellate.ai import agent_turn, consent_store
-from tessellate.ai.lazy import LazyModule
-from tessellate.ai import budget as run_budget, plan_writes, skills, tools
+from tessellate.ai import agent_turn, consent_store, plan_writes, presets, skills, tool_says, tools
+from tessellate.ai import budget as run_budget
 from tessellate.ai import skill_scan as scan_steps
+from tessellate.ai.lazy import LazyModule
+from tessellate.ai.model_manager import ModelManager
+from tessellate.ai.ollama_client import OllamaClient
 from tessellate.ai.skill_state import (  # noqa: F401  (re-exported: callers and tests read them here)
     MAX_PAGES_PER_STEP,
     _absorb,
     _absorb_change,
 )
-from tessellate.ai.model_manager import ModelManager
-from tessellate.ai.ollama_client import OllamaClient
 from tessellate.ai.steps import drive as drive_steps
 
 logger = logging.getLogger("tessellate.skills")

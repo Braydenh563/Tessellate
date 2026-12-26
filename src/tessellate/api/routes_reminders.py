@@ -7,22 +7,36 @@ nothing runs in the cloud.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
-
-from tessellate.api import bounds, paging, reminder_events, typed_line
-from tessellate.api.reminder_calendar import ICS_RRULE, calendar_rule, complete_or_refuse, ics_response, ics_time, reject_if_off_the_calendar
-from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
-from tessellate.api.schemas import not_blank
-from pydantic import BaseModel, Field, field_validator, model_validator
-from sqlalchemy.orm import Session
 from typing import Annotated, Literal
 from urllib.parse import quote, urlencode
 
-from tessellate.ai import adapt_answers_use, recognise as rec
-from tessellate.ai import recognise_reminders, reminder_detail
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
+from pydantic import BaseModel, Field, field_validator, model_validator
+from sqlalchemy.orm import Session
+
+from tessellate.ai import adapt_answers_use, recognise_reminders, reminder_detail
+from tessellate.ai import recognise as rec
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.core import activity, clock, deps, ics_import, reminder_token, ring_times, textdecode
+from tessellate.api import bounds, paging, reminder_events, typed_line
+from tessellate.api.reminder_calendar import (
+    ICS_RRULE,
+    calendar_rule,
+    complete_or_refuse,
+    ics_response,
+    ics_time,
+    reject_if_off_the_calendar,
+)
+from tessellate.api.reminder_detail_schemas import DetailEdit, DetailIn
+from tessellate.api.schemas import not_blank
+from tessellate.core import (
+    activity,
+    clock,
+    deps,
+    ics_import,
+    reminder_token,
+    ring_times,
+    textdecode,
+)
 from tessellate.core.config import on_users_clock
 from tessellate.core.database import PRIVATE_SPACES, Entry, utcnow
 from tessellate.core.deps import get_session

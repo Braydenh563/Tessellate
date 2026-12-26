@@ -27,7 +27,8 @@ from dataclasses import dataclass
 
 from tessellate.ai import act_registry, composer_replies, meaning, realise
 from tessellate.ai.act_registry import SENTENCE_INTENTS
-from tessellate.ai.capability import ASK_FILLER as _FILLER, BARE_VERBS, open_ended
+from tessellate.ai.capability import ASK_FILLER as _FILLER
+from tessellate.ai.capability import BARE_VERBS, open_ended
 
 log = logging.getLogger(__name__)
 

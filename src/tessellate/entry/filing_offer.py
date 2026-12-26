@@ -29,8 +29,8 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
-from tessellate.core.listing import listed
 from tessellate.core.database import LINK_TYPES, Entry
+from tessellate.core.listing import listed
 from tessellate.core.sentence_end import SENTENCE_END
 
 logger = logging.getLogger("tessellate.entry.filing_offer")

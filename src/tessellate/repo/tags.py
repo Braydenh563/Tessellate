@@ -21,9 +21,18 @@ from sqlalchemy.orm import Session
 from tessellate.core import database, events, vault
 from tessellate.core.database import LIKE_ESCAPE, Entry, like_escape, writes
 from tessellate.core.read_scope import scope
-from tessellate.entry.manager import entry_tags, log_action, mark_edited, note_is_sealed, record_revision, tags_from_json
-from tessellate.entry.tagnames import families as _families, normalise_tags, renamed
+from tessellate.entry.manager import (
+    entry_tags,
+    log_action,
+    mark_edited,
+    note_is_sealed,
+    record_revision,
+    tags_from_json,
+)
+from tessellate.entry.tagnames import families as _families
+from tessellate.entry.tagnames import normalise_tags, renamed
 from tessellate.repo import NotFound
+
 
 class _TagCache:
     """Holds the tag-count cache's mutable state as attributes rather than

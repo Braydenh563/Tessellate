@@ -11,20 +11,18 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from tessellate.core.listing import listed
 from tessellate.ai import janitor, job_line, librarian
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import (
     _existing_entry,
 )
-from tessellate.api.entry_out import to_out
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
-from tessellate.entry import manager_links
-from tessellate.entry import manager_text, tag_reasons, tag_suggestions
-from tessellate.search import search_manager
+from tessellate.core.listing import listed
+from tessellate.entry import manager, manager_links, manager_text, tag_reasons, tag_suggestions
 from tessellate.repo import notes as notes_repo
+from tessellate.search import search_manager
 
 logger = logging.getLogger("tessellate.api.entries")
 

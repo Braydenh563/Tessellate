@@ -18,8 +18,8 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.core import first_line
 from tessellate.ai import ask_claim, ask_focus
+from tessellate.core import first_line
 from tessellate.core.request_words import ASK_LEAD
 
 _WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)

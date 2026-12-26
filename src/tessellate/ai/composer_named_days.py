@@ -7,7 +7,8 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer_versus, recognise as rec, recognise_questions, when
+from tessellate.ai import composer_versus, recognise_questions, when
+from tessellate.ai import recognise as rec
 from tessellate.ai.composer_ask import _holds
 from tessellate.ai.composer_read import NoteView
 from tessellate.core.calendar_words import WEEKDAYS_LOWER

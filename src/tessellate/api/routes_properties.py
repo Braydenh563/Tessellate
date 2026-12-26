@@ -15,11 +15,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import routes_entries
+from tessellate.api import bounds, routes_entries
 from tessellate.api.schemas import EntryOut, EntryUpdate
-from tessellate.core.database import NOTE_FIELD_KINDS, NoteType
 from tessellate.core import deps
-from tessellate.api import bounds
+from tessellate.core.database import NOTE_FIELD_KINDS, NoteType
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text
 from tessellate.entry import properties as note_properties

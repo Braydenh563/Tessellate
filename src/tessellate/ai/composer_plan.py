@@ -18,21 +18,36 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from tessellate.entry import task_lines
-from tessellate.ai import clock_words, composer_done, composer_event_verdict, composer_frame, composer_plan_kinds as plan_kinds, question_noise, realise, recognise, study
-from tessellate.ai import act_registry, open_work, recognise_questions, recognise_windows
-from tessellate.ai import when as when_words
+from tessellate.ai import (
+    act_registry,
+    clock_words,
+    composer_done,
+    composer_event_verdict,
+    composer_frame,
+    due_summary,
+    note_rank,
+    open_work,
+    question_noise,
+    realise,
+    recognise,
+    recognise_questions,
+    recognise_windows,
+    reminder_parser,
+    study,
+)
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import composer_day_part as day_part
 from tessellate.ai import composer_due_lines as due_lines
 from tessellate.ai import composer_event_fit as event_fit
+from tessellate.ai import composer_plan_kinds as plan_kinds
 from tessellate.ai import composer_plan_tense as tense
-from tessellate.ai import due_summary, note_rank, reminder_parser
+from tessellate.ai import when as when_words
 from tessellate.ai.composer_ask import rephrase
 from tessellate.ai.composer_study import Ctx, Reply, pick
 from tessellate.core import request_words, text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.entry import task_lines
 
 _SENTENCE = lazy_compile(SENTENCE_END + r"\s+(?=[A-Z0-9*\"“(\[])")
 _DONE = lazy_compile(r"^\s*[-*+]\s+\[[xX]\]")

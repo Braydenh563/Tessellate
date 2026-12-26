@@ -14,9 +14,9 @@ from collections.abc import AsyncIterator
 
 from fastapi import APIRouter, Depends, Query, Request, Response
 from fastapi.responses import StreamingResponse
-from tessellate.api.this_computer import this_computer_only, without_folders
 from pydantic import BaseModel, Field
 
+from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import logbuffer
 
 router = APIRouter(tags=["settings"])

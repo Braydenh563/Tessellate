@@ -27,6 +27,8 @@ from sqlalchemy import delete as sa_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core import backup_tidy, database
+from tessellate.core import birthday as dates
 from tessellate.core.database import (
     Contact,
     ContactInteraction,
@@ -38,7 +40,6 @@ from tessellate.core.database import (
     seal_row,
     unseal_row,
 )
-from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names

@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core import first_line, note_marks
 from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.core import first_line, note_marks
 
 _NAME = r"[A-Za-z][\w'’ -]{0,24}?"
 _ASK = (

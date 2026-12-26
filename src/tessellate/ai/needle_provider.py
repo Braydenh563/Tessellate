@@ -64,10 +64,10 @@ import time
 from collections.abc import Iterator
 from pathlib import Path
 
-from tessellate.core import clock
 from tessellate.ai import composer_compose as compose
 from tessellate.ai import needle_control
 from tessellate.ai.provider import Provider, ProviderError, normalise_tool_calls
+from tessellate.core import clock
 
 #: Written into the environment before the engine loads (see the docstring).
 TELEMETRY_OFF = {"NEEDLE_TELEMETRY": "0", "DO_NOT_TRACK": "1", "CACTUS_TELEMETRY": "0"}

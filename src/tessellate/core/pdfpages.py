@@ -178,8 +178,8 @@ def available() -> bool:
     what matters is whether this process can use it.
     """
     try:
-        import pypdfium2  # noqa: F401
         import PIL  # noqa: F401
+        import pypdfium2  # noqa: F401
     except ImportError:
         return False
     return True

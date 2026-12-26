@@ -5,30 +5,31 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
-import sys
 import logging
+import sys
 import time
 from collections.abc import Iterator
 
-
-from tessellate.ai import fact_check, composer, composer_compose, composer_digest, composer_lists
-from tessellate.ai import greeting_voice, persona_scope
 from tessellate.ai import (
+    composer,
+    composer_compose,
+    composer_digest,
+    composer_lists,
     context,
+    fact_check,
+    greeting_voice,
     intent,
     librarian,
+    persona_scope,
     tool_say_lists,
 )
-from tessellate.api import chat_chips
-from tessellate.core import deps, jobs
-from tessellate.core.config import user_now
-from tessellate.api import chat_nearest
+from tessellate.api import chat_chips, chat_nearest
 from tessellate.api.chat_request import _StreamRequest
-from tessellate.api.chat_web import WEB_PAGES, _home_place, _unmatched_recents, _web_page_row
 from tessellate.api.chat_said import _filed_or_counted_events, _reminder_window, _said_events
 from tessellate.api.chat_turn import _composed_support
-
-
+from tessellate.api.chat_web import WEB_PAGES, _home_place, _unmatched_recents, _web_page_row
+from tessellate.core import deps, jobs
+from tessellate.core.config import user_now
 
 
 def _cs():  # noqa: ANN202
@@ -322,7 +323,14 @@ def _tool_read_events(req: _StreamRequest, notes: list | None = None) -> list[di
     names the tool (`reading.tool_of`), Chat runs it with no arguments, and
     the realiser says it in one line and draws it in its form. Empty when the
     sentence names no such tool, so the composer answers as before."""
-    from tessellate.ai import act_registry, composer_slots, question_noise, reading, realise, tool_say
+    from tessellate.ai import (
+        act_registry,
+        composer_slots,
+        question_noise,
+        reading,
+        realise,
+        tool_say,
+    )
     from tessellate.ai import tools as agent_tools
 
     now = user_now(deps.get_config())

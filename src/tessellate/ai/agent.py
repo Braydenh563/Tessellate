@@ -20,13 +20,27 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, tool_says, tools, turn_claims
+from tessellate.ai import (
+    act_registry,
+    agent_outbound,
+    consent_store,
+    librarian,
+    tool_says,
+    tools,
+    turn_claims,
+)
 from tessellate.ai import budget as run_budget
-from tessellate.ai.tools.tool_dry import dry_run_result
-from tessellate.ai.tools import _common as tools_common
 from tessellate.ai.agent_card import RoundLog, _TurnCard, logged
+from tessellate.ai.agent_events import _tool_event, _tool_events
+from tessellate.ai.agent_guards import (
+    _AFTER_HANDOVER,
+    _BEFORE_HANDOVER,
+    _barred,
+    _Call,
+    _first_verdict,
+    plan_now,
+)
 from tessellate.ai.agent_policy import (
-    ROW_ICON,
     _CLAIMED_ACTIONS,
     _WRITE_TOOLS,
     BUDGET_EXHAUSTED,
@@ -39,6 +53,7 @@ from tessellate.ai.agent_policy import (
     PRIVATE_BLOCKED,
     REPEATED_CALL_NOTE,
     REPLY_CAP_NOTE,
+    ROW_ICON,
     THINKING_CARRIED_CHARS,
     TOOL_EXHAUSTED_NOTE,
     TOOL_RESULT_BUDGET_CHARS,
@@ -59,31 +74,22 @@ from tessellate.ai.agent_policy import (
     reads_outside,
     unsupported_claims,
 )
-from tessellate.ai.agent_guards import (
-    _AFTER_HANDOVER,
-    _BEFORE_HANDOVER,
-    _Call,
-    _barred,
-    _first_verdict,
-    plan_now,
-)
 from tessellate.ai.agent_turn import (
-    unrun_act_events,
-    from_outside as _from_outside,
+    OutsideSeen,
     _first_round_tools,
     _fit_result,
     _prepare_turn,
     _requires_a_call,
     _round_stream,
-    _wrap_up_round,
-    settle_round,
-    stuck_answer,
-    OutsideSeen,
     _TurnPlan,
     _TurnState,
+    _wrap_up_round,
     recovery_for,
+    settle_round,
+    stuck_answer,
+    unrun_act_events,
 )
-from tessellate.ai.agent_events import _tool_event, _tool_events
+from tessellate.ai.agent_turn import from_outside as _from_outside
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import (
     OllamaClient,
@@ -92,6 +98,8 @@ from tessellate.ai.ollama_client import (
 )
 from tessellate.ai.provider import tools_unsupported_message
 from tessellate.ai.steps import drive as drive_steps
+from tessellate.ai.tools import _common as tools_common
+from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.core import private_turn
 
 

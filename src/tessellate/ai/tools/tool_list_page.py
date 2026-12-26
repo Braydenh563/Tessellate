@@ -76,7 +76,13 @@ def span_facts(session: Session, base: list, tag: str, since: object, pairs: lis
     written in it, and, when it holds none, the newest notes written before
     it, so "what did I write this week" can say none and still show the
     latest with their real dates. `base` is every filter but the window."""
-    from tessellate.ai.tools._common import _note_summary, _since_clause, _since_said, _since_window, written_on
+    from tessellate.ai.tools._common import (
+        _note_summary,
+        _since_clause,
+        _since_said,
+        _since_window,
+        written_on,
+    )
 
     bounds = _since_window(since)
     if bounds is None:

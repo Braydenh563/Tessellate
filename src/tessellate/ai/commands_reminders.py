@@ -8,14 +8,24 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from datetime import datetime
+
 from tessellate.ai import recognise_reminders, reminder_detail, reminder_parser, when
+from tessellate.ai.commands_text import (
+    _THESE,
+    ASKING,
+    _bare_target,
+    _cap,
+    _drop_article,
+    _one_target,
+    _split_last,
+    _tags,
+    _target,
+)
 from tessellate.ai.commands_when import _ahead
 from tessellate.ai.recognise_repeats import rule_words
 from tessellate.ai.recognise_windows import _MONTHS
 from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.commands_text import (ASKING, _THESE, _bare_target, _cap, _drop_article, _one_target, _split_last, _tags, _target)
-
 
 _reminder_head = reminder_parser.reminder_head
 

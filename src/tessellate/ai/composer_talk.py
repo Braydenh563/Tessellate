@@ -27,11 +27,23 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.ai import (
+    composer_chips,
+    composer_compose,
+    composer_remark,
+    composer_shift,
+    consent,
+    consent_store,
+    follow_items,
+    intent,
+    realise,
+    recognise_questions,
+    slash,
+    slash_more,
+)
+from tessellate.ai.realise import numbered
 from tessellate.core.calendar_words import WEEKDAYS
 from tessellate.repo import content as content_repo
-from tessellate.ai import composer_compose, consent, consent_store, composer_chips, composer_remark, composer_shift, follow_items, intent, realise, slash, slash_more
-from tessellate.ai import recognise_questions
-from tessellate.ai.realise import numbered
 
 #: The charts the app can already draw from the notes, in the order offered.
 CHARTS = ("time", "tag", "category", "weekday")
@@ -674,7 +686,11 @@ def social_turn(question: str, history: list[dict] | None = None) -> bool:
     has no subject, so no statistics chips sit under it (INBOX 1749). Here, not in `composer_remark`,
     because `intent` asks `composer_remark` whether a turn is a remark: asking `intent` from there was an import
     cycle (code scanning 2175, 2176)."""
-    from tessellate.ai import composer_chat, personal, question_noise  # lazy: the composer loads these on first use
+    from tessellate.ai import (  # lazy: the composer loads these on first use
+        composer_chat,
+        personal,
+        question_noise,
+    )
 
     return (
         intent.classify(question) == intent.SMALLTALK

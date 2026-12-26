@@ -21,17 +21,17 @@ from sqlalchemy.orm import Session
 from tessellate.core import chat_folders, database, deps, event_words, vault
 from tessellate.core.database import (
     AskTurn,
+    Attachment,
+    Bookmark,
     Conversation,
     Document,
     DocumentAiEdit,
     DocumentAskTurn,
     DocumentRevision,
     Entry,
-    Reminder,
-    Recording,
-    Bookmark,
     MediaUpload,
-    Attachment,
+    Recording,
+    Reminder,
     Space,
     seal_row,
     unseal_row,
@@ -373,7 +373,9 @@ def _claim_folders(session: Session, space_id: str) -> None:
 
 
 def _seal_owned(session: Session, owned: list) -> None:
-    from tessellate.repo import other_names as names  # it seals before the row does, while they are readable
+    from tessellate.repo import (
+        other_names as names,  # it seals before the row does, while they are readable
+    )
 
     for row in owned:
         if isinstance(row, database.Contact):

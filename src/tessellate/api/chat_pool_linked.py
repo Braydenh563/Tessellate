@@ -3,7 +3,6 @@ answer links ("[Doctor](#/notes/34)") that no search listed. Beside `chat_pool`,
 
 from __future__ import annotations
 
-
 from sqlalchemy.orm import Session
 
 from tessellate.api import chat_named_links

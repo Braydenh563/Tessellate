@@ -21,8 +21,8 @@ from datetime import datetime, time, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock
 from tessellate.ai import due_summary, kept_numbers_store, questions, realise
+from tessellate.core import clock
 from tessellate.core.database import Category, Entry, Reminder
 from tessellate.entry.manager_text import PICTURE, unpictured
 

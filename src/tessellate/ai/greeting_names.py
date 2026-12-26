@@ -8,7 +8,6 @@ import re
 
 from tessellate.ai import close_names
 
-
 #: How close a word has to be to the saved name before it is treated as the
 #: model's attempt at it rather than as a different word. 0.72 accepts
 #: "Braden"/"Brayden" (0.77) and "Sammy"/"Sam" (0.75) while refusing ordinary

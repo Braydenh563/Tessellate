@@ -11,16 +11,32 @@ import os
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from tessellate.core import clock
+
 from tessellate.ai import captioning
 from tessellate.api import bounds, paging
+from tessellate.api import routes_files as _base  # patched on the original by tests: read late
 from tessellate.api.downloads import unsealed
+from tessellate.api.routes_files import (
+    MediaUploadOut,
+    _existing_upload,
+    _within,
+    safe_filename,
+)
+from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
+    _checked_engine,
+    _forget_regions,
+    _local_pdf_text,
+    _page_read_key,
+    _set_edited_reading,
+)
 from tessellate.api.this_computer import this_computer_only, without_folders
 from tessellate.core import (
+    clock,
     deps,
     diskspace,
     media_process,
@@ -29,20 +45,6 @@ from tessellate.core import (
 from tessellate.core.database import MediaUpload
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_purge
-from tessellate.api.routes_files_ocr import (  # noqa: E402,F401
-    _checked_engine,
-    _forget_regions,
-    _local_pdf_text,
-    _page_read_key,
-    _set_edited_reading,
-)
-from tessellate.api import routes_files as _base  # patched on the original by tests: read late
-from tessellate.api.routes_files import (
-    _within,
-    safe_filename,
-    MediaUploadOut,
-    _existing_upload,
-)
 
 router = APIRouter(tags=["files"])
 

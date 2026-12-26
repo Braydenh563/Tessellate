@@ -11,19 +11,41 @@ import re
 from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise import (
-    Span,
     _END_OF_DAY_WORDS,
+    Span,
     _part_alone,
     _still_tonight,
     recognise,
     resolve,
     strip_lead,
 )
-from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
-from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
+from tessellate.ai.recognise_days import (
+    dotted_clocks,
+    in_part,
+    no_such_day,
+    unread_clock,
+    which_after_next,
+    window_opens,
+)
+from tessellate.ai.recognise_repeats import (
+    end_said,
+    limit_said,
+    rule_words,
+    says_repeat,
+    second_question,
+    unkept_repeat,
+    weekly_question,
+)
+from tessellate.ai.recognise_rules import (
+    _STORED_REPEATS,
+    _add_months,
+    _day_fits,
+    _rule_parts,
+    next_occurrence,
+    past_end,
+)
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
-from tessellate.core.calendar_words import usual_clock, localised_days
+from tessellate.core.calendar_words import localised_days, usual_clock
 from tessellate.core.clock import on_users_zone
 from tessellate.core.lazyre import lazy_compile
 

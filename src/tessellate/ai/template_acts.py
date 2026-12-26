@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core.request_words import ACT_LEAD
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.request_words import ACT_LEAD
 
 INTENTS = frozenset({"make_template", "template_section", "delete_template", "show_template"})
 OWN_STEPS = frozenset({"save_template", "drop_template"})

@@ -57,7 +57,8 @@ def _assert_external(url: str) -> list:
 
 
 def _session(resolve: list[str]):  # noqa: ANN202
-    from curl_cffi import CurlOpt, requests as curl_requests
+    from curl_cffi import CurlOpt
+    from curl_cffi import requests as curl_requests
 
     options = {CurlOpt.RESOLVE: resolve}
     left = fetch_deadline.left()

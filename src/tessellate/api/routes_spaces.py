@@ -2,16 +2,15 @@ import re
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from tessellate.api.schemas import SpaceResponse, SpaceCreate, SpaceUpdate
+from tessellate.api.schemas import SpaceCreate, SpaceResponse, SpaceUpdate
 from tessellate.core import backup_tidy, deps, file_bin, paths, spacelock, vault
-from tessellate.core.database import Entry, Space
-from tessellate.core.database import impersonate_workspace
+from tessellate.core.database import Entry, Space, impersonate_workspace
 from tessellate.core.deps import get_session
 from tessellate.entry import saved_words
-from tessellate.repo import spaces as space_repo
 from tessellate.entry.cleantext import clean_name, is_blank, name_key
-from sqlalchemy.orm import Session
+from tessellate.repo import spaces as space_repo
 
 router = APIRouter(tags=["Spaces"])
 
@@ -322,7 +321,11 @@ def _purge_forget_index(session: Session, ids: dict[str, list]) -> None:
     reminders stayed findable from All spaces after the space itself was gone
     (measured, tests/test_search_engine.py)."""
     from tessellate.core.database import (
-        Attachment, Bookmark, Document, MediaUpload, Reminder,
+        Attachment,
+        Bookmark,
+        Document,
+        MediaUpload,
+        Reminder,
     )
     from tessellate.search import index as search_index
 
@@ -339,7 +342,8 @@ def purge_space_contents(session: Session, space_id: str) -> list:
     the files they named come back, to unlink after the commit. The space row stays
     (`delete everything` empties the default space and keeps it)."""
     from tessellate.core.database import Document
-    from tessellate.entry import bin as other_bin, stay_home
+    from tessellate.entry import bin as other_bin
+    from tessellate.entry import stay_home
 
     with impersonate_workspace(session, "all"), other_bin.including_binned(session):
         ids, to_unlink = _purge_collect(session, space_id)

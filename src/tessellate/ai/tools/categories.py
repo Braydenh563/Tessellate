@@ -10,8 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Category, Entry
-from tessellate.entry import manager
-from tessellate.entry import manager_categories
+from tessellate.entry import manager, manager_categories
 from tessellate.repo import categories as categories_repo
 
 from ._common import ToolError

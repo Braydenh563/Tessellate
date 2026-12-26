@@ -15,7 +15,14 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from tessellate.ai import composer, composer_lists, composer_money, composer_money_kind, realise, recognise
+from tessellate.ai import (
+    composer,
+    composer_lists,
+    composer_money,
+    composer_money_kind,
+    realise,
+    recognise,
+)
 
 #: The phrasings that carry the names to add; the names are cut word by word
 #: afterwards (one split, so no pattern can divide them two ways: CodeQL).

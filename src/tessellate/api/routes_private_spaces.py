@@ -18,8 +18,7 @@ from tessellate.core import backup_tidy, deps, hellostore, pinstore, spacelock, 
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import manager, private_once, private_space
-from tessellate.entry import manager_private
+from tessellate.entry import manager, manager_private, private_once, private_space
 
 router = APIRouter(tags=["spaces"])
 

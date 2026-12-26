@@ -11,7 +11,6 @@ Confirm card does the rest. Used by the composed answer and the model's draft al
 from __future__ import annotations
 
 import logging
-
 from collections.abc import Callable
 
 from tessellate.ai import composer, composer_chips, grounding

@@ -7,11 +7,8 @@ from __future__ import annotations
 import re
 from datetime import date, timedelta
 
-from tessellate.ai import composer_ahead, recognise
-from tessellate.ai import recognise_questions, recognise_windows
+from tessellate.ai import composer_ahead, recognise, recognise_questions, recognise_windows
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
-
-
 
 _NAMED = frozenset((*WEEKDAYS, *MONTHS))
 

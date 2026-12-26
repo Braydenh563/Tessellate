@@ -31,7 +31,16 @@ from sqlalchemy.orm import Session
 import tessellate.ai.tools.windows as windows
 from tessellate.ai import loose_match
 
-from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _keyword_context, _limit_arg, _page, _readable
+from ._common import (
+    DEFAULT_LIST_LIMIT,
+    PREVIEW_CHARS,
+    ToolError,
+    _clip,
+    _keyword_context,
+    _limit_arg,
+    _page,
+    _readable,
+)
 
 #: Words that carry no search meaning in a request like "the receipt from the hardware store".
 _FILLER = {"a", "an", "the", "of", "from", "for", "to", "in", "on", "my", "me", "and", "or", "with", "about", "that", "this", "file", "files"}

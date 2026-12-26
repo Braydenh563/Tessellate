@@ -6,25 +6,43 @@ import functools
 import re
 from collections import Counter
 from datetime import date
-from tessellate.core.lazyre import lazy_compile
-from tessellate.ai.composer_chips import is_routine
+
 from tessellate.ai import (
     composer,
-    composer_ask, composer_chip_subject, composer_frame,
+    composer_ask,
+    composer_chip_subject,
+    composer_frame,
     composer_likeness,
-    composer_slots, composer_verbuse,
+    composer_slots,
+    composer_verbuse,
     realise,
-    recognise as recogniser, when as when_words,
 )
-from tessellate.ai.composer_lists import clean
+from tessellate.ai import recognise as recogniser
+from tessellate.ai import when as when_words
+from tessellate.ai.composer_chips import is_routine
+from tessellate.ai.composer_digest_gist import _on_subject
 from tessellate.ai.composer_digest_sentences import (
-    CONTEXT_TAGS, FACETS, Fact, PHRASES, _DAYS_PLURAL, _ASKING, _NAMES, _Out, _STILL_TO,
-    _TODAY, _VERBS, _VIEWS, _fragment, _spans, _stems, _title_capitals, _titled_names, 
+    _ASKING,
+    _DAYS_PLURAL,
+    _NAMES,
+    _STILL_TO,
+    _TODAY,
+    _VERBS,
+    _VIEWS,
+    CONTEXT_TAGS,
+    FACETS,
+    PHRASES,
+    Fact,
+    _fragment,
+    _Out,
+    _spans,
+    _stems,
+    _title_capitals,
+    _titled_names,
 )
 from tessellate.ai.composer_digest_words import _dictionary, _verb_led
-from tessellate.ai.composer_digest_gist import _on_subject
-
-
+from tessellate.ai.composer_lists import clean
+from tessellate.core.lazyre import lazy_compile
 
 #: "when did I start learning Spanish": the start asks for a day, it is not a
 #: word the note must hold (a streak note says "42 days in a row").

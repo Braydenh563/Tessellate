@@ -3,13 +3,44 @@
 from __future__ import annotations
 
 import math
+
 from . import behaviour as bh
 from . import travel as tv
 from .engine_consts import (
-    Cover, EMERGE_FOR, HANG_DRAG_IN, HANG_ENDS, HANG_GLANCE,
-    HANG_HANDS, HANG_KICK, HANG_KICK_FOR, HANG_LEAP, HANG_PERIOD, HANG_SWING, Monitor, PEEK_BEHIND, PEEK_HEAD, PEEK_OPEN, PEEK_PLAN,
-    PEEK_SIDE, PEEK_TOP_PEER, PEEK_TOP_PLAN, PEEK_TOP_SHOWN, PEEK_TUCK, PERCH_MOVED, Perch, REACT_FOR, RISE_FOR, SCRABBLE_DRAG, SCRABBLE_HZ,
-    SWING_BOOST, SWING_FOR, SWING_REACH, TUCK_FRESH, TUCK_PLAN, TUCK_REACH, TuckSpot,
+    EMERGE_FOR,
+    HANG_DRAG_IN,
+    HANG_ENDS,
+    HANG_GLANCE,
+    HANG_HANDS,
+    HANG_KICK,
+    HANG_KICK_FOR,
+    HANG_LEAP,
+    HANG_PERIOD,
+    HANG_SWING,
+    PEEK_BEHIND,
+    PEEK_HEAD,
+    PEEK_OPEN,
+    PEEK_PLAN,
+    PEEK_SIDE,
+    PEEK_TOP_PEER,
+    PEEK_TOP_PLAN,
+    PEEK_TOP_SHOWN,
+    PEEK_TUCK,
+    PERCH_MOVED,
+    REACT_FOR,
+    RISE_FOR,
+    SCRABBLE_DRAG,
+    SCRABBLE_HZ,
+    SWING_BOOST,
+    SWING_FOR,
+    SWING_REACH,
+    TUCK_FRESH,
+    TUCK_PLAN,
+    TUCK_REACH,
+    Cover,
+    Monitor,
+    Perch,
+    TuckSpot,
     stand_x,
 )
 

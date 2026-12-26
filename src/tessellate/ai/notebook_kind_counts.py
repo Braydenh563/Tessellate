@@ -12,8 +12,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Entry
-from tessellate.entry import manager
 from tessellate.core.listing import numbered
+from tessellate.entry import manager
 
 _PRIVATE = re.compile(r"\bprivate (?:notes?|entries)\b|\bnotes? (?:that (?:are|is) )?(?:marked |set )?(?:as )?private\b")
 _BINNED = re.compile(r"\b(?:deleted|binned|trashed) (?:notes?|entries)\b|\bnotes? (?:(?:are|is|do i have|have i got) )?(?:in|from|inside) (?:the |my )?(?:bin|trash|recycle bin)\b|\b(?:bin|trash) (?:holds?|has|contains?)\b")

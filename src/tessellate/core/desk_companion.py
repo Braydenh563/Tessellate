@@ -38,8 +38,29 @@ import threading
 import time
 from typing import Any, Callable
 
+from tessellate.core import desk_companion_tray as _tray
 from tessellate.core import jobs
-from tessellate.core.overlay import capture, sizing
+from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
+    HWND_TOPMOST,
+    LOOK_SCRIPT,
+    SW_HIDE,
+    SW_RESTORE,
+    SW_SHOWNOACTIVATE,
+    SWP_FLAGS,
+    SWP_PLACE,
+    _look_answer,
+    _SnoozeTimer,
+    _system_dpi,
+    clamp_corner,
+    companion_ex_style,
+    hit_script,
+    panel_corner,
+    panel_placement,
+    physical_rect,
+    pick_area,
+    to_logical,
+    window_handle,
+)
 from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported: callers and tests read them here)
     COMPANION_ATLAS,
     COMPANION_KIND,
@@ -52,28 +73,7 @@ from tessellate.core.desk_companion_scripts import (  # noqa: F401  (re-exported
     TODAY_SCRIPT,
     WALK_SCRIPT,
 )
-from tessellate.core import desk_companion_tray as _tray
-from tessellate.core.desk_companion_screen import (  # noqa: F401  (re-exported: callers and tests read them here)
-    HWND_TOPMOST,
-    LOOK_SCRIPT,
-    SWP_FLAGS,
-    SWP_PLACE,
-    SW_HIDE,
-    SW_RESTORE,
-    SW_SHOWNOACTIVATE,
-    _SnoozeTimer,
-    _look_answer,
-    _system_dpi,
-    clamp_corner,
-    companion_ex_style,
-    hit_script,
-    panel_corner,
-    panel_placement,
-    physical_rect,
-    pick_area,
-    to_logical,
-    window_handle,
-)
+from tessellate.core.overlay import capture, sizing
 
 #: Read here by __main__ and the tests; the tray code lives in desk_companion_tray.
 tray_marshal = _tray.tray_marshal
