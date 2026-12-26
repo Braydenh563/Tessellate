@@ -1,4 +1,4 @@
-"""The certificate link and its '?' on the lock card share one centre line.
+"""Source text: the alignment shows only in a drawn browser on a LAN page. The certificate link and its '?' on the lock card share one centre line.
 
 The link is the card's only `<a>` among `.lock-forgot` buttons: a button
 centres its words in a tall box by itself, a block link draws them at the top,
