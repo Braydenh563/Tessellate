@@ -280,14 +280,13 @@
       changed: () => { noteFormDirty = true; keepDraft(); },
     });
     tagField.prepend(tagsInput);
-    if (focusTagsAfterRender === entry.id) {
-      focusTagsAfterRender = null;
-      // The form is not in the document yet; focus once it is.
-      requestAnimationFrame(() => tagEntry.focus());
-    }
+    //: The wish for the caret waits for a form that reached the page: with this file still on the way, each draw of the
+    //: list asked for one, and the first, never shown, took the wish with it.
+    if (focusTagsAfterRender === entry.id) requestAnimationFrame(() => tagEntry.isConnected && ((focusTagsAfterRender = null), tagEntry.focus()));
     if (focusBodyAfterRender === entry.id) {
-      focusBodyAfterRender = null;
       requestAnimationFrame(() => {
+        if (!textarea.isConnected) return;
+        focusBodyAfterRender = null;
         const surface = noteSurfaceIfAny(textarea) || textarea;
         renderEditForm.caret?.(entry.id, surface);
         surface.focus();

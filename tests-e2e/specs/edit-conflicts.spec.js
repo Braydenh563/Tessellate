@@ -130,3 +130,21 @@ test("the map popup's Keep mine can be undone to the other window's text", async
   await page.keyboard.insertText(" typed here");
   await keepMineThenUndo(page, id, { save: page.locator("#graph-popup-save"), editor });
 });
+
+//: In the first seconds after a start the form's file is still on the way, and every draw of the list asks for a form:
+//: the first one asked for is never shown, and it used to take the caret's place with it.
+test("the edit form that is shown takes the caret, though the list drew again before its file arrived", async ({ page }) => {
+  await openApp(page);
+  const id = await captureNote(page, "Drawn twice as it opens");
+  await waitFiled(page, id);
+  const row = await noteRow(page, id);
+  await page.evaluate(async (noteId) => {
+    await ensureModule("notePanels");
+    const real = window.renderEditForm;
+    const late = (...args) => new Promise((done) => setTimeout(done, 300)).then(() => real(...args));
+    window.renderEditForm = Object.assign(late, real);
+    await openNoteEditor(noteId);
+    await renderEntries();
+  }, id);
+  await expect(row.locator('.cm-content[aria-label="Note text"]')).toBeFocused();
+});

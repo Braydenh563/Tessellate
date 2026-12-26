@@ -743,7 +743,8 @@ async function saveGraphPopup() {
         const answer = await editConflictPrompt({ noun: "note", mine: content, theirs: current.content || "" });
         if (answer === "mine") {
           //: Undo gives back what this save replaces, which is now the other window's.
-          [base, replaced] = [current.content_hash, { content: current.content, tags: current.tags }];
+          base = current.content_hash;
+          replaced = { content: current.content, tags: current.tags };
           continue;
         }
         if (graphPopupId === id) {
