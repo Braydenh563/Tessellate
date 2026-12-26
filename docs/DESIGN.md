@@ -358,8 +358,13 @@ Every list, panel and dialog has all six before it is finished.
 
 1. Done: one dark palette, capitals through a token, no line that a later one always overrides.
 2. Done: the Library's sheet has no `:where(:not(...))` chain (339 went); `scratchpad/ui-sweeps/samecss.js` is the check.
-3. A component written in several sheets (`.select-opener`, `.icon-only`, `.chip`, `.dock` first) moves to the last
-   of them, then into `@layer components`. A look moves to `@layer overrides` after it.
+3. Begun: `.chip`, `.dock`, `.select-opener` and an icon button's centring are each one rule in `@layer components`;
+   what a bare `button` or `summary` is sits in `@layer base`. A state (hover, focus, disabled) stays outside the layers.
+   Left: an icon button's box and `button.small`, then a look moves to `@layer overrides`.
+
+A kind of button says what it is in its own rule, under one class: the layer below gives way to it, so it is added to
+no list. A layered rule loses to every plain one, so moving a rule in wakes the lines it used to beat: replay, then
+delete each woken line.
 
 ## The references (decision 23)
 

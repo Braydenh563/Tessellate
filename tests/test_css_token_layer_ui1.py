@@ -112,6 +112,17 @@ def test_a_component_is_written_once_in_the_components_layer() -> None:
         assert len([1 for _, at in places if at == ("@layer components",)]) == 1, (name, places)
 
 
+def test_an_icon_buttons_shape_is_said_in_one_place() -> None:
+    """Its centring is in the layer and its box outside it, side by side; it was three rules in two sheets."""
+    places = [
+        (sheet.name, at)
+        for sheet in sorted(CSS.glob("*.css"))
+        for head, at in _rules_with_layer(_strip(sheet.read_text(encoding="utf-8")))
+        if "button.icon-only" in {s.strip() for s in split_top(head)}
+    ]
+    assert places == [("07-whiteboard-misc.css", ("@layer components",)), ("07-whiteboard-misc.css", ())], places
+
+
 def test_what_an_element_is_sits_in_the_base_layer() -> None:
     """A bare `button` or `summary` rule outside it would beat every layered component (`button.chip`'s fill)."""
     for sheet in sorted(CSS.glob("*.css")):

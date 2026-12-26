@@ -2830,36 +2830,42 @@ dialog[data-panel-moved]::backdrop {
   background: var(--accent);
   cursor: grab;
 }
-/* --- icon-only buttons are square, everywhere -----------------------------
+/* --- an icon button's shape, once ------------------------------------------
    Reported as part of why controls read as "just shapes with text in them":
-   "some single icon or character buttons are rectangular and not square".
-   Measured across seven tabs and Settings, twenty-one of them were, the
-   header set (notifications, theme, settings, lock, quit) at 44x32.
-   `.icon-only` already declares `aspect-ratio: 1` in 00-tokens-shell.css and
-   it was not enough, for a reason worth writing down: **aspect-ratio only
-   sizes an axis that nothing else has decided.** A container like
-   `.header-controls button:not(.ai-status)` sets an explicit `height` *and*
-   an inline padding, which fixes the height and lets the content plus that
-   padding fix the width, both axes taken, nothing left for the ratio to
-   do. Its selector is (0,2,1), exactly equal to `button.small.icon-only`, so
-   it won purely by being later in the cascade.
-   Zeroing the inline padding is the whole fix: with width no longer pinned
-   by padding, the ratio derives it from the height the context already
-   declared, and the button comes out square at whatever size that context
-   wants. This block lives at the end of the last stylesheet so it wins that
-   source-order tie honestly, rather than by an !important or a doubled
-   class. The floor keeps a button square rather than shrinking to its glyph
-   in the rarer case where the height is `auto` too. */
+   "some single icon or character buttons are rectangular and not square"
+   (twenty-one of them, the header's at 44x32). `aspect-ratio` sizes only an
+   axis nothing else has decided, so nothing here pins the width: no inline
+   padding, `width: auto`, and the ratio derives it from the height the row
+   declares. Self-centred on both axes with no growth, or a stretching row
+   makes it an oval; the floor keeps it square, not shrunk to its glyph, where
+   the height is `auto`. `summary` too: a menu in `<details>` opens from one.
+   What a bar must not undo stands outside the layer, in the last boot sheet,
+   so it wins its ties with `.bar button`. Its face, and the small one's side
+   padding, are beside `button` (01). */
+@layer components {
+button.icon-only,
+button.icon-button,
+summary.icon-only,
+summary.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+}
+}
 button.icon-only,
 button.icon-button,
 summary.icon-only,
 summary.icon-button,
 button.graph-help-toggle,
 button.setting-hint-toggle {
-  padding-inline: 0;
+  align-self: center;
   width: auto;
   min-width: var(--target-min);
   min-height: var(--target-min);
+  padding-inline: 0;
 }
 /* The two help buttons declare an explicit 2rem box of their own; keep the
    width pinned to it rather than letting `width: auto` above hand it back to

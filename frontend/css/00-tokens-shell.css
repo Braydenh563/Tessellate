@@ -3065,28 +3065,6 @@ header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-p
      alpha (0.42 light, 0.10 dark), so both modes read the same rule. */
   background-image: var(--glass-catch);
 }
-/* Center icon-only buttons by squaring their padding.
-   `summary` alongside `button`: the Documents dock's "⋯" menu and the Image
-   Gallery's kebab (library.js) both carry `icon-button` on a `<summary>`
-   (the `<details>` disclosure pattern this app uses for a menu-that-opens-
-   on-click, not a real `<button>`), reported directly, with a screenshot,
-   as the Documents dock one sitting off-centre. `button.icon-button` simply
-   never matched either of them, so neither ever got this rule at all;
-   whatever position the icon glyph landed at was the browser's own default
-   `<summary>` layout, not a measurement worth chasing. */
-button.icon-only,
-button.icon-button,
-summary.icon-only,
-summary.icon-button {
-  aspect-ratio: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  /* Not ovalled by the row (the comment below): both axes self-centred, no flex growth. */
-  align-self: center;
-  justify-self: center;
-  flex: 0 0 auto;
-}
 /* **A button holding one icon is square, whether or not anyone remembered
    the class.** Reported directly, as part of why controls "feel like just
    shapes with text in them": "some single icon or character buttons are
@@ -3158,27 +3136,6 @@ summary.icon-button {
   align-items: center;
   justify-content: center;
   line-height: 1;
-}
-/* Reported live, with a screenshot: the Settings modal's back/forward
-   nav arrows sit noticeably larger and boxier than "Close" right beside
-   them (43px square against Close's 30px). `.small`'s own `padding:
-   0.25rem 0.8rem` (01-forms-settings.css, a later file) was clobbering
-   `.icon-only`'s `padding-inline` above for its horizontal component, 
-   both set the same physical left/right padding, so whichever file
-   happens to load second wins, not whichever rule was actually meant for
-   an icon-only button. `aspect-ratio: 1` then squared that oversized
-   width into an oversized height too, which is the part that actually
-   read as "too large" rather than merely "a bit wide". A compound
-   selector (three classes) beats either single-class rule on specificity
-   alone, so this fix holds regardless of file order, and it's general
-   rather than scoped to the two nav buttons, since every `.small.icon-
-   only` control in the app (several: search, sort, filter icon buttons)
-   inherited the same oversized square from the same cascade fight. */
-button.small.icon-only,
-button.small.icon-button,
-summary.small.icon-only,
-summary.small.icon-button {
-  padding-inline: 0.3em;
 }
 /* --- back / forward through pages --------------------------------------------
    In the status bar, immediately before undo/redo. Asked for specifically to

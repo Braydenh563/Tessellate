@@ -793,6 +793,13 @@ button.small {
   padding: 0 var(--space-5);
   font-size: var(--text-md);
 }
+/* Small, an icon button is sized by its glyph: the side padding above made the Settings arrows 43px beside a 30px Close. */
+button.small.icon-only,
+button.small.icon-button,
+summary.small.icon-only,
+summary.small.icon-button {
+  padding-inline: 0.3em;
+}
 /* A menu opener standing on its own (`summary.ghost.small` with a label,
    outside a dock) is a small button with a caret, and sizes as one.
    Measured in the reminder sheet: "Quick set" at 35.6px and 16px type beside

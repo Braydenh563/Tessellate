@@ -1203,7 +1203,6 @@ body.graph-fullscreen-on .sidebar-panel {
      strip two pixels off the 32px dock above it; a finger still gets 44. */
   width: max(var(--control-h-lg), var(--target-min));
   height: max(var(--control-h-lg), var(--target-min));
-  display: grid;
   place-content: center;
   font-size: var(--text-body);
   line-height: 1;
