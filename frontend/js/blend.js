@@ -440,9 +440,10 @@ blend.floor = (host, { notes, due, byId }) => {
   const at = new Map();
   for (const t of tiles) {
     const days = (now - t.note.at) / 86400000;
-    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
+    //: New is vivid and settles towards the ground it lies on: down into the dark, up into the paper.
+    const age = Math.min(1, Math.sqrt(Math.max(0, days) / 30));
     t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
-    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
+    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${(blend.dark() ? 0.72 - 0.36 * age : 0.66 + 0.2 * age).toFixed(3)} ${(blend.dark() ? 0.12 - 0.072 * age : 0.13 - 0.085 * age).toFixed(3)} h)`;
     at.set(t.note.id, t);
   }
   const joins = blend.svg("path", { class: "blend-joins" }, svg);
@@ -784,10 +785,12 @@ blend.level = (article, beside, title) => {
     const want = found.map((f) => (level ? f.range.getBoundingClientRect().top : 0));
     for (const f of found) f.row.style.marginTop = "";
     let pushed = 0;
+    if (head) head.style.marginTop = "";
     const tops = found.map((f) => f.row.getBoundingClientRect().top);
     found.forEach((f, i) => {
       const push = Math.max(0, Math.round(want[i] - tops[i] - pushed));
-      if (push) f.row.style.marginTop = `${push}px`;
+      //: The heading comes down with the first of them, so no gap opens under it.
+      if (push) (i || !head ? f.row : head).style.marginTop = `${push}px`;
       pushed += push;
     });
   };
@@ -1241,8 +1244,24 @@ blend.timeline = async () => {
   feed.style.setProperty("--lanes", subjects.length);
   subjects.forEach((name, i) => feed.style.setProperty(`--lane-${i}`, categoryDotColour(name)));
   const colour = (i) => `var(--lane-${i})`;
-  const image = subjects.map((_, i) => `linear-gradient(${blend.dark() ? `oklch(from ${colour(i)} max(l, 0.74) c h)` : colour(i)} 0 0)`);
-  feed.style.setProperty("--lanes-image", image.join(","));
+  //: `one` is the lane to leave lit while its name is pointed at.
+  const lay = (one = -1) => feed.style.setProperty("--lanes-image", subjects.map((_, i) => `linear-gradient(oklch(from ${colour(i)} ${blend.dark() ? "max(l, 0.74)" : "l"} c h / ${one < 0 || one === i ? 1 : 0.15}) 0 0)`).join(","));
+  lay();
+  //: The lines are named once, over the list (which opens scrolled to now), in their order; a name opens its room.
+  const key = $("blend-lanes") || blend.el("div", "blend-lanes");
+  key.id = "blend-lanes";
+  key.setAttribute("role", "group");
+  key.setAttribute("aria-label", "The lines, by subject");
+  key.replaceChildren(...subjects.map((name, i) => {
+    const b = blend.el("button", "has-subject", name);
+    b.type = "button";
+    b.title = `Open ${name}`;
+    b.style.setProperty("--subject", categoryDotColour(name));
+    b.addEventListener("click", () => blend.subject(name));
+    for (const [type, on] of [["pointerenter", i], ["focus", i], ["pointerleave", -1], ["blur", -1]]) b.addEventListener(type, () => lay(on));
+    return b;
+  }));
+  if (!key.isConnected) feed.closest(".timeline-body").before(key);
   feed.style.setProperty("--lanes-place", subjects.map((_, i) => `calc(${i} * var(--lane-step) + 4px) 0`).join(","));
   const mark = () => {
     const now = new Date();
@@ -1255,6 +1274,9 @@ blend.timeline = async () => {
       li.style.setProperty("--lane", lane);
       if (lane >= 0) li.style.setProperty("--subject", colour(lane));
       li.classList.toggle("has-stop", lane >= 0);
+      //: A row that is not a note says what it is, in the word the filter uses, where a note's subject stands.
+      const meta = li.querySelector(".timeline-row-meta");
+      if (meta && row && row.kind !== "note") meta.dataset.kind = TIMELINE_KIND_NAMES[row.kind];
       const ahead = Boolean(row?.when && row.when > now);
       li.classList.toggle("is-ahead", ahead);
       li.classList.toggle("is-now", !ahead && last === true);
