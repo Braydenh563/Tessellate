@@ -262,15 +262,15 @@ def _heading(content: str) -> str:
 def _name(content: str) -> str:
     """A note as a list names it. "Your quick sketch note" is how a sentence says it: here it is "quick sketch"."""
     said = short_name({"content": content}) or "Untitled"
-    if said.endswith("…”"):
-        said = stopped_title({"content": content}) or said
     return said[5:-5] if said.startswith("your ") and said.endswith(" note") else said
 
 
 def _titles_of(content: str) -> tuple[str, str]:
     """(its title or nothing, what a list calls it): a first line that stands as a title is one."""
     name = _name(content)
-    return _heading(content) or ("" if name.startswith("“") or name == "Untitled" else name), name
+    title = _heading(content) or ("" if name.startswith("“") or name == "Untitled" else name)
+    #: A first sentence short enough to be its name is said whole, and is still no title.
+    return title, stopped_title({"content": content}) or name if name.endswith("…”") else name
 
 
 def _joined(book: Book, by_id: dict[int, dict]) -> dict[int, list[str]]:

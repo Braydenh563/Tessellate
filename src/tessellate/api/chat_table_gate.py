@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import query_answer, query_say, question_noise
+from tessellate.ai import query_answer, query_say, question_noise, recognise
 
 _RECAP = re.compile(r"\bwhat(?:'d| did| have| had|'ve|s)? i\b|\bwhat was i\b", re.I)
 _NOTES_SAID = re.compile(r"\b(?:notes?|entry|entries|pages?)\b", re.I)
@@ -182,9 +182,9 @@ def the_notes_say_more(said: query_say.Said, book: query_answer.query_kinds.Book
     if said.plan.kind != "reminder" or said.plan.agg != "tell" or said.plan.tells != ("due_at",):
         return False
     row = said.found.rows[0]
-    #: The day too: a note that names the dentist and no day has nothing to add to when it is.
-    words = {*re.findall(r"\w+", row["_title"].lower()), *([str(row["due_at"].day)] if row.get("due_at") else [])}
-    return any(words <= set(re.findall(r"[a-z]+|\d+", note["content"].lower())) for note in book.rows("note"))
+    words = set(re.findall(r"\w+", row["_title"].lower()))
+    #: A date too: a note that names the dentist and "in six months" has nothing to add to when it is.
+    return any(words <= set(re.findall(r"\w+", note["content"].lower())) and recognise.date_mentions(note["content"].lower()) for note in book.rows("note"))
 
 
 def left_to_the_composer(said: query_say.Said, question: str) -> bool:
