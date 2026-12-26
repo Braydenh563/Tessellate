@@ -13,7 +13,7 @@ from tests.test_other_names_1222 import _contact, _database_text, _match_now, _n
 from tests.test_private_spaces_round2 import _in, _lock, _signed_in, _space, _unlock
 from tessellate.ai.tools import tool_contacts
 from tessellate.ai.tools._common import ToolError
-from tessellate.core import jobs, passes, vault
+from tessellate.core import deps, jobs, passes, vault
 from tessellate.core.database import Contact, Entity, EntityMention, Entry, Space, impersonate_workspace
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import manager, name_matching, names_let_go, people
@@ -465,3 +465,17 @@ def test_a_name_two_contacts_share_is_neither_and_is_the_ones_again_when_the_oth
     else:
         _ok(client.patch(f"/contacts/{second['id']}", json={"name": "Tom Bridges"}))
     assert _notes_of(session, first["entity_id"]) == {plain, meant, after}
+
+
+def test_a_contact_moved_into_a_private_space_is_scrubbed_from_the_file_and_its_log(client, session):
+    """Sealing rewrites the row; the pages it was on stay in the database's log until that is emptied."""
+    _signed_in(client)
+    _unlock(client)
+    tom = _contact(client, "Quillon Varga", description="keeps the zanzibar ledger")
+    _ok(client.post(f"/contacts/{tom['id']}/names", json={"name": "Quillby"}))
+    space = _space(client)
+    session.close()  # an open read would hold the log's checkpoint back
+    _move(client, tom, space)
+    data_dir = deps.get_config().data_dir
+    held = b"".join(path.read_bytes() for path in sorted(data_dir.glob("*.db*")))
+    assert [word for word in (b"Quillon", b"zanzibar", b"Quillby") if word in held] == []

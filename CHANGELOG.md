@@ -17,6 +17,7 @@ below). Versioning is `0.x` while the app stabilises.
   so it says nothing about who has a private contact. The activity log keeps no line about a contact made private.
 - Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes, is made private or is renamed.
 - Contacts: what a model found in your notes, and what another contact brought, stays when a contact is deleted, renamed, joined or made private. Undo puts
+- Private: moving a document, contact, file or anything else into a private space clears its old words from the database file and its log at once.
   back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
 - Speed: the notes that filing compares with are read as the app starts, so the first note you save after opening it does not wait for them.
 - Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
