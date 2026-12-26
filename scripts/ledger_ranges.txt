@@ -27,7 +27,6 @@ hub13-w-look 6400
 claude/w-smallui-1226 8350
 claude/w-devicechecks-1226 7250
 claude/w-lagpress-1226 8150
-claude/hub-b-1226 8400
 claude/w-deslop-1226 8450
 claude/w-words-1226 8100
 claude/w-words-1226 8600
@@ -47,7 +46,6 @@ claude/w-speed-1226 8750
 claude/w-roam-1226 8800
 claude/w-pagesone-1226 8850
 claude/w-pagestwo-1226 8900
-claude/hub-1219-ledger 8500
 claude/w-companions-1226 8950
 claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050

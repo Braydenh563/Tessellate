@@ -1042,7 +1042,6 @@ document.addEventListener(
 //: `gemma3:latest` are already short and are returned untouched, tag and all.
 function shortModelName(name) {
   const raw = String(name || "").trim();
-  if (!raw) return "";
   //: llama.cpp names a model by its file; the folder and the packing are not its name (INBOX 1997).
   if (/\.gguf$/i.test(raw)) return raw.replace(/^.*[\\/]|([-_.](i?q\d\w*|b?f16|f32))?\.gguf$/gi, "");
   //: Only when a registry host is stripped is the `org/` before the model dropped: a bare `library/llama3` from a
