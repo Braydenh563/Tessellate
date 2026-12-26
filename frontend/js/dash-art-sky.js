@@ -2,18 +2,18 @@
 // (dash-art.js holds the card and the sketch). Classic script, wrapped; the lazy
 // `dashArt` bundle loads it after dash-art-still.js, and `window.dashArtStill.sky` is its surface.
 //
-// A star is a note, its size the note's length; a cluster is a category, its spread
-// the category's share. A line is a link between two notes, and linked notes stand near
-// each other; a thread is a link across categories. A category with few links keeps its
-// dotted figure: the shortest lines through its biggest stars. The notes past the ones a
-// category sends are its dust: faint points of its colour, as many as there are of them.
+// A star is a note: bigger the longer it is, brighter the newer. A category is a figure of its own shape, its room the
+// category's share, and it stands where its name puts it, so a note more moves nothing far. A line is a link between two
+// notes, and linked notes stand near each other; a thread is a link across categories. A category with few links keeps
+// its dotted figure: the shortest lines through its biggest stars. The notes past the ones a category sends are its
+// dust: faint points of its colour along the same shape, as many as there are of them.
 
 (() => {
   //: As many as `GET /insights/sky` answers with (routes_insights.py `SKY_CATEGORIES`, `SKY_EACH`).
   const CATEGORIES = 8;
   const EACH = 24;
   //: How many of a cluster's stars, the biggest first, its figure is drawn through.
-  const FIGURE = 9;
+  const FIGURE = 7;
   //: How many links across categories are drawn at rest (a star in hand shows all of its own), one for any two categories.
   const THREADS = 8;
   //: How many of this week's notes shine. After an import every note is this week's, and a sky of nothing but glints says nothing.
@@ -27,46 +27,86 @@
   //: A hue below nought is no hue: the notes in no category, grey here as in the legend.
   const ART_GREY = -220;
 
+  //: A dice of its own for each category and each star, thrown from its name or id: what one draws never moves another.
+  function artDice(seed) {
+    let at = seed | 0;
+    const random = (from, to) => {
+      at = (at + 0x6d2b79f5) | 0;
+      let t = Math.imul(at ^ (at >>> 15), 1 | at);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      const part = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      return to === undefined ? part * (from ?? 1) : from + (to - from) * part;
+    };
+    return { TWO_PI: Math.PI * 2, random };
+  }
+  const artHash = (words) => [...String(words)].reduce((hash, letter) => Math.imul(hash ^ letter.codePointAt(0), 16777619), 2166136261);
+
   //: The grid whose cells are nearest to one and a half wide: eight categories are four by two
-  //: on a wide card and three by three on a phone, so names never share a line of sky.
+  //: on a wide card and three by three on a phone, so names never share a line of sky. Never a row with nothing in it.
   function artGrid(n, width, height) {
     let best = { rows: 1, cols: n, off: Infinity };
     for (let rows = 1; rows <= n; rows++) {
       const cols = Math.ceil(n / rows);
+      if ((rows - 1) * cols >= n) continue;
       const off = Math.abs(Math.log(width / cols / (height / rows) / 1.5)) + (rows * cols - n) * 0.05;
       if (off < best.off) best = { rows, cols, off };
     }
     return best;
   }
 
-  //: Each category's cell in a shuffled order, its centre moved about inside the room its spread leaves.
-  function artClusters(p, groups, width, height) {
-    if (groups.length === 1) return [artBand(p, groups[0], width, height)];
+  //: Each category's cell, in an order its name gives it and Regenerate's `roll` shuffles, never its count: a person
+  //: learns where Garden is. A bigger category has the wider cell; its centre moves about inside the room its spread leaves.
+  function artClusters(groups, width, height, roll) {
+    const dice = (group) => artDice(artHash(`${group.name}|${roll}`));
+    if (groups.length === 1) return [artBand(dice(groups[0]), groups[0], width, height)];
     const { rows, cols } = artGrid(groups.length, width, height);
-    const order = groups.map((group) => ({ group, at: p.random() })).sort((a, b) => a.at - b.at);
+    const order = groups.map((group) => ({ group, p: dice(group) })).map((one) => ({ ...one, at: one.p.random() })).sort((a, b) => a.at - b.at);
     const cellH = height / rows;
     const most = Math.max(...groups.map((g) => g.count), 1);
-    return order.map(({ group }, i) => {
+    //: In tenths, so a note written in one category does not resize the others.
+    const part = (group) => Math.round(Math.sqrt(group.count / most) * 10) / 10;
+    return order.map(({ group, p }, i) => {
       const row = Math.floor(i / cols);
-      const inRow = row === rows - 1 ? groups.length - cols * row : cols;
-      const cellW = width / inRow;
+      const beside = order.slice(row * cols, (row + 1) * cols);
+      const wide = (one) => 0.65 + 0.35 * part(one.group);
+      const unit = width / beside.reduce((sum, one) => sum + wide(one), 0);
+      const left = unit * beside.slice(0, i % cols).reduce((sum, one) => sum + wide(one), 0);
+      const cellW = unit * wide(order[i]);
       //: A handful of stars stay near the name under them, as on a band.
-      const share = (0.6 + 0.4 * Math.sqrt(group.count / most)) * Math.min(1, 0.5 + group.count / 12);
-      const rx = Math.min(cellW * 0.4, cellH * 0.85) * share;
-      const ry = ((cellH - LABEL_ROOM) / 2 - 12) * share;
+      const share = (0.5 + 0.5 * part(group)) * Math.min(1, 0.5 + group.count / 12);
+      const rx = Math.min(cellW * 0.43, cellH * 0.95) * share;
+      const ry = ((cellH - LABEL_ROOM) / 2 - 10) * share;
       const roomX = Math.max(0, Math.min(cellW / 2 - rx - 10, cellW * 0.16));
-      const roomY = Math.max(0, (cellH - LABEL_ROOM) / 2 - ry - 11);
-      return {
+      const roomY = Math.max(0, (cellH - LABEL_ROOM) / 2 - ry - 9);
+      const c = {
         name: group.name,
         count: group.count,
         hue: group.hue,
-        x: cellW * ((i % cols) + 0.5) + p.random(-roomX, roomX),
+        x: left + cellW / 2 + p.random(-roomX, roomX),
         y: cellH * row + (cellH - LABEL_ROOM) / 2 + p.random(-roomY, roomY),
         rx,
         ry,
+        left,
+        right: left + cellW,
         room: cellW - 12,
       };
+      return Object.assign(c, { spine: artSpine(p) });
     });
+  }
+
+  //: The line a category's stars gather along, across its oval and high and low by turns: its own shape, where stars
+  //: anywhere in the oval made every category the same dish of dots.
+  function artSpine(p) {
+    const up = p.random() < 0.5 ? 1 : -1;
+    return [-0.88, -0.3, 0.28, 0.86].map((x, i) => ({ x: x + p.random(-0.1, 0.1), y: (i % 2 ? 1 : -1) * up * p.random(0.25, 0.85) }));
+  }
+  //: A place `along` it, off to a side by up to `wide`.
+  function artBeside(p, c, along, wide) {
+    const at = Math.min(0.999, Math.max(0, along)) * (c.spine.length - 1);
+    const [a, b] = [c.spine[Math.floor(at)], c.spine[Math.floor(at) + 1]];
+    const part = at % 1;
+    const off = () => (p.random() + p.random() - 1) * wide;
+    return { x: c.x + (a.x + (b.x - a.x) * part + off() * 0.7) * c.rx, y: c.y + (a.y + (b.y - a.y) * part + off()) * c.ry };
   }
 
   //: **A notebook with one category has the whole sky** (the owner, 2026-12-22): its stars cross it as a band, the
@@ -83,13 +123,10 @@
     return band;
   }
 
-  //: A place for a star in its cluster: anywhere in the oval, or on the band at its own time.
+  //: A place for a star in its cluster: a figure's star at its turn along the spine, another anywhere about it, or on
+  //: the band at its own time.
   function artSpot(p, c, star, count) {
-    if (!c.band) {
-      const turn = p.random(p.TWO_PI);
-      const out = Math.sqrt(p.random());
-      return { x: c.x + Math.cos(turn) * out * c.rx, y: c.y + Math.sin(turn) * out * c.ry };
-    }
+    if (!c.band) return star.step === undefined ? artBeside(p, c, p.random(), 0.8) : artBeside(p, c, star.step, 0.22);
     //: A slow wave, its stars to either side of it by turns, so no two links lie along one line.
     const along = (count - 1 - star.idx + p.random(0.25, 0.75)) / count;
     const side = star.idx % 2 ? 1 : -1;
@@ -113,18 +150,20 @@
   }
 
   //: A cluster's stars: the notes there are to name, or as many unnamed ones as its count when the names did not arrive.
-  function artStars(p, cluster, group, sized) {
+  function artStars(cluster, group, sized, roll) {
     const { notes } = group;
     const count = notes.length || Math.min(EACH, group.count);
     const grow = Math.min(1, Math.sqrt(14 / count));
-    return Array.from({ length: count }, (_, i) => ({
+    const dice = (i) => artDice(artHash(`${notes[i]?.id ?? `${cluster.name}/${i}`}|${roll}`));
+    return Array.from({ length: count }, (_, i) => ({ i, p: dice(i) })).map(({ i, p }) => ({
+      p,
       baseX: 0,
       baseY: 0,
       x: 0,
       y: 0,
       phase: p.random(p.TWO_PI),
       amp: p.random(1, 4),
-      size: (2.6 + (notes.length ? sized(notes[i].length) : p.random()) * 6.4) * (0.7 + 0.3 * grow) * cluster.scale,
+      size: (2.2 + (notes.length ? sized(notes[i].length) : p.random()) ** 1.7 * 8.4) * (0.7 + 0.3 * grow) * cluster.scale,
       hue: cluster.hue,
       //: Which star this is across a Regenerate (INBOX 686): the n-th star
       //: of a category glides to where the n-th star of that category goes.
@@ -138,21 +177,30 @@
       //: How far a line from here bows: on a band, where straight ones would lie along each other.
       bow: cluster.band ? 0.16 : 0,
       fresh: 0,
+      bright: notes[i] ? artBright(notes[i], Date.now()) : 0.6,
     }));
   }
+  //: How bright a note is at `now`: this week's the most, half as bright at six weeks, and an old one all but only its
+  //: core, whose colour is as strong whatever its age (3:1 on the sky, ledger 934).
+  const artBright = (note, now) => Math.min(1, Math.max(0.08, 1.15 / (1 + Math.max(0, now - new Date(note.created_at)) / (45 * 86_400_000))));
 
   const artFar = (a, b) => Math.hypot(a.baseX - b.baseX, a.baseY - b.baseY);
 
   //: Where a cluster's stars stand: the most linked first, each in the emptiest of a few places, nearer the stars it
   //: is linked to; then eased apart where two are too close and together where a link is long.
-  function artPlace(p, cluster, stars) {
-    const space = Math.min(cluster.ry, Math.sqrt((Math.PI * cluster.rx * cluster.ry) / stars.length));
+  function artPlace(cluster, stars) {
+    const space = Math.min(cluster.ry, Math.sqrt((Math.PI * cluster.rx * cluster.ry) / stars.length)) * (cluster.band ? 1 : 0.62 * artCrowd(stars));
     const placed = [];
-    for (const star of [...stars].sort((a, b) => b.near.length - a.near.length)) {
+    const main = artMain(stars);
+    main.sort((a, b) => a.phase - b.phase).forEach((star, i) => (star.step = main.length > 1 ? i / (main.length - 1) : 0.5));
+    const first = new Set(main);
+    for (const star of [...stars].sort((a, b) => first.has(b) - first.has(a) || b.near.length - a.near.length)) {
       const kin = star.near.filter((other) => placed.includes(other));
       let best = null;
-      for (let tries = 0; tries < 12; tries++) {
-        const { x: baseX, y: baseY } = artSpot(p, cluster, star, stars.length);
+      //: The emptiest of many places is an even spread: past the first few stars a shape is worth more than the room.
+      const most = cluster.band || placed.length < EACH ? 12 : 2;
+      for (let tries = 0; tries < most; tries++) {
+        const { x: baseX, y: baseY } = artSpot(star.p, cluster, star, stars.length);
         const gap = Math.min(space, ...placed.map((other) => artFar(other, { baseX, baseY })));
         const score = gap - kin.reduce((sum, other) => sum + artFar(other, { baseX, baseY }), 0) / (kin.length * 2 || 1);
         if (!best || score > best.score) best = { baseX, baseY, score };
@@ -172,17 +220,23 @@
       star.baseY = cluster.y + (star.baseY - my) / reach;
     }
   }
+  //: 1 for a card's stars, less the more there are past those.
+  const artCrowd = (stars) => Math.min(1, (EACH / stars.length) ** 0.4);
+  //: The stars a category's figure goes through: its longest notes.
+  const artMain = (stars) => [...stars].sort((a, b) => b.size - a.size).slice(0, FIGURE);
   //: A cluster's stars take the room there is: where they stand close, each is smaller and its light shorter, so
   //: twenty four in a phone's cell are twenty four points and not one bright smear; and none stands so low that it,
   //: its drift or its rays cross the name.
   function artRoom(cluster, stars) {
     const space = Math.sqrt((Math.PI * cluster.rx * cluster.ry) / stars.length);
     for (const star of stars) {
-      star.size = Math.min(star.size, Math.max(2.4, space * 0.37));
+      star.size = Math.min(star.size, Math.max(2.4, space * (star.step === undefined ? 0.3 * artCrowd(stars) : 0.48)));
       star.halo = Math.min(3, Math.max(1.5, (space * 0.85) / star.size));
       star.ray = Math.min(star.size * (star.fresh > 1 ? 3.2 : 2.1), Math.max(6, space * 0.8));
       const low = cluster.y + cluster.ry + 6 - star.amp - (star.fresh ? star.ray : star.size / 2);
       star.baseY = Math.min(star.baseY, Math.max(cluster.y, low));
+      //: How long a ray it has room for over the name, on a day it glints and today it does not.
+      star.clear = Math.max(star.size / 2, cluster.y + cluster.ry + 6 - star.amp - star.baseY);
     }
   }
   function artSettle(c, stars, space) {
@@ -234,7 +288,7 @@
     }
     for (const link of spare) if (room > 0) draw(link);
     if (links.length >= stars.length / 2) return;
-    artFigure([...stars].sort((a, b) => b.size - a.size).slice(0, FIGURE));
+    artFigure(artMain(stars));
     for (const star of stars) if (star.near.includes(star.to)) star.to = null;
   }
   //: The links across categories that are drawn: the shortest between any two.
@@ -255,8 +309,9 @@
     for (const star of recent.slice(0, FRESH)) star.fresh = at(star).toDateString() === new Date(now).toDateString() ? 2 : 1;
   }
 
-  function layout(p, groups, width, height) {
-    const clusters = artClusters(p, groups, width, height);
+  //: `roll` is Regenerate's: another number is another arrangement of the same notes.
+  function layout(groups, width, height, roll = 0) {
+    const clusters = artClusters(groups, width, height, roll);
     const byName = new Map(groups.map((group) => [group.name, group]));
     //: This notebook's shortest note is the smallest star and its longest the largest, by the logarithm
     //: between; notes within a factor of eight of each other use only part of that range.
@@ -267,16 +322,17 @@
     //: Stars are bigger in a taller sky, and in one with few of them.
     const few = groups.reduce((n, group) => n + group.count, 0) < 14 ? 1.2 : 1;
     const scale = Math.min(1.5, Math.max(1, Math.sqrt(height / 340))) * few;
-    const sets = clusters.map((cluster) => artStars(p, Object.assign(cluster, { scale }), byName.get(cluster.name), sized));
+    const sets = clusters.map((cluster) => artStars(Object.assign(cluster, { scale }), byName.get(cluster.name), sized, roll));
     const stars = sets.flat();
     const byNote = new Map(stars.filter((star) => star.note).map((star) => [star.note.id, star]));
     for (const star of stars) star.near = (star.note?.links || []).map((id) => byNote.get(id)).filter(Boolean);
     artShine(stars, Date.now());
     sets.forEach((set, i) => {
-      artPlace(p, clusters[i], set);
+      artPlace(clusters[i], set);
       artRoom(clusters[i], set);
       artWeave(set);
       clusters[i].dust = Math.min(DUST, clusters[i].count - set.length);
+      clusters[i].motes = artMotes(clusters[i], roll);
     });
     artThreads(stars);
     return { clusters, stars };
@@ -316,7 +372,7 @@
   function artDrawLines(ctx, particles, lines, dark) {
     if (lines <= 0) return;
     ctx.lineWidth = 1;
-    for (const [kind, strength] of [["far", 0.21], ["to", 0.36], ["links", 0.72]]) {
+    for (const [kind, strength] of [["far", 0.18], ["to", 0.6], ["links", 0.78]]) {
       const buckets = new Map();
       for (const a of particles) {
         for (const b of a[kind] ? [a[kind]].flat() : []) {
@@ -402,10 +458,16 @@
     for (const dot of dots) {
       const twinkle = (0.85 + 0.15 * Math.sin(t * 2 + dot.phase)) * dot.vis * dot.lit;
       const step = Math.round(twinkle * ART_TWINKLE_STEPS);
-      const reach = dot.drawSize * dot.halo;
-      ctx.globalAlpha = Math.max(0, dot.fresh ? twinkle : twinkle * 0.75);
-      ctx.drawImage(artGlow(dot.hue, dark), dot.x - reach, dot.y - reach, reach * 2, reach * 2);
+      const { bright = 1 } = dot;
+      const reach = dot.drawSize * dot.halo * (0.8 + 0.4 * bright);
+      const shine = dot.fresh ? twinkle : twinkle * bright;
+      //: A light too faint to see is not drawn: half the cost of a sky of a thousand old notes.
+      if (shine > 0.1) {
+        ctx.globalAlpha = shine;
+        ctx.drawImage(artGlow(dot.hue, dark), dot.x - reach, dot.y - reach, reach * 2, reach * 2);
+      }
       if (dot.fresh) {
+        ctx.globalAlpha = Math.max(0, twinkle);
         ctx.drawImage(artGlint(dot.hue, dark), dot.x - dot.ray, dot.y - dot.ray, dot.ray * 2, dot.ray * 2);
       }
       const core = artBucket(cores, dot.hue, step);
@@ -419,18 +481,28 @@
     }
   }
 
-  //: The notes a category has past the ones it sends, thickest at its middle: how many there are, seen before it is read.
-  function artDust(p, ctx, c, dark) {
-    if (!(c.dust > 0)) return;
+  //: The notes a category has past the ones it sends, thickest along its shape: how many there are, seen before it is
+  //: read. The first few of them are the same few however many there are, so a day more adds to the haze and moves none.
+  function artMotes(c, roll) {
+    const p = artDice(artHash(`${c.name}|dust|${roll}`));
+    return Array.from({ length: Math.max(0, c.dust) }, () => {
+      const at = c.band ? artSpot(p, c, { idx: p.random(c.count), step: 0 }, c.count) : artBeside(p, c, p.random(), 1.15);
+      return { ...at, r: p.random(0.5, 1.05) };
+    });
+  }
+  function artDust(ctx, c, dark, many = c.motes.length) {
+    if (!(many > 0)) return;
     ctx.fillStyle = artCss(c.hue, dark ? 75 : 70, dark ? 78 : 38, dark ? 0.62 : 0.5);
-    ctx.beginPath();
-    for (let i = 0; i < c.dust; i++) {
-      const [turn, out, r] = [p.random(p.TWO_PI), p.random() ** 0.7, p.random(0.5, 1.05)];
-      const [x, y] = [c.x + Math.cos(turn) * out * c.rx * 1.12, c.y + Math.sin(turn) * out * c.ry];
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+    //: Traced once for a number of them: the larger view lays the dust every frame.
+    if (c.dusted?.many !== many) {
+      const path = new Path2D();
+      for (const { x, y, r } of c.motes.slice(0, many)) {
+        path.moveTo(x + r, y);
+        path.arc(x, y, r, 0, Math.PI * 2);
+      }
+      c.dusted = { many, path };
     }
-    ctx.fill();
+    ctx.fill(c.dusted.path);
   }
 
   //: Everything behind the stars, painted once for an arrangement and copied each frame: the wash,
@@ -439,7 +511,8 @@
   //: Light is an off-white well, lightness 97 down to 92, the accent's hue
   //: faintly in it, as dark is a deep one: it was 250 to 240, which HSL
   //: clamps to pure white, the same as the card it sat on (INBOX 803).
-  function artGround(p, clusters, width, height, washHue, dark, scale) {
+  //: The larger view lays the dust itself (`many`): there it is as much as there was on the day shown.
+  function artGround(p, clusters, { width, height, washHue, dark, scale, dusty }) {
     const canvas = document.createElement("canvas");
     canvas.width = Math.floor(width * scale);
     canvas.height = Math.floor(height * scale);
@@ -470,7 +543,7 @@
       path.moveTo(x + r, y);
       path.arc(x, y, r, 0, Math.PI * 2);
     }
-    for (const c of clusters) artDust(p, ctx, c, dark);
+    if (dusty) for (const c of clusters) artDust(ctx, c, dark);
     for (const { hue, step, path } of dust.values()) {
       ctx.fillStyle = artCss(hue, 30, dark ? 88 : 40, ((dark ? 0.12 : 0.07) * step).toFixed(3));
       ctx.fill(path);
@@ -514,6 +587,13 @@
 
   //: The names, in the sky under their clusters. Drawn after the view is undone, so they keep
   //: their size while the stars come closer; a rim of the sky's own colour keeps a line off the letters.
+  //: Where a name stands: under its cluster, and inside its own cell, so it is never cut by the sky's edge or a neighbour's.
+  function artLabelAt(c, view, w) {
+    const middle = view.sx(c.x) - w / 2;
+    if (c.left === undefined) return middle;
+    const [from, to] = [view.sx(c.left) + 2, view.sx(c.right) - w - 2];
+    return to < from ? (from + to) / 2 : Math.min(to, Math.max(from, middle));
+  }
   function artLabels(ctx, clusters, { view, strength, lit, ...ink }) {
     for (const c of clusters.flatMap((cluster) => [cluster, ...(cluster.marks || [])])) {
       const alpha = strength * lit(c.cat || c.name);
@@ -522,7 +602,7 @@
       //: On whole pixels, or the copy is a blur.
       const whole = (at) => Math.round(at * scale) / scale;
       ctx.globalAlpha = Math.min(1, alpha);
-      ctx.drawImage(canvas, whole(view.sx(c.x) - w / 2), whole(view.sy(c.y + c.ry) + LABEL_ROOM / 2 + 3 - h / 2), w, h);
+      ctx.drawImage(canvas, whole(artLabelAt(c, view, w)), whole(view.sy(c.y + c.ry) + LABEL_ROOM / 2 + 3 - h / 2), w, h);
     }
     ctx.globalAlpha = 1;
   }
@@ -568,7 +648,7 @@
   //: stay put; a name with no free side, clear of the other names and of every star, is left out.
   function artNames(ctx, sky, picks, born = () => 1) {
     const { clusters, camera, held, width, height, strength, ink } = sky;
-    const taken = clusters.map((c) => ({ x: camera.sx(c.x) - (c.sign?.w ?? 90) / 2, y: camera.sy(c.y + c.ry) + 2, w: c.sign?.w ?? 90, h: 24 }));
+    const taken = clusters.map((c) => ({ x: artLabelAt(c, camera, c.sign?.w ?? 90), y: camera.sy(c.y + c.ry) + 2, w: c.sign?.w ?? 90, h: 24 }));
     //: The card naming the star in hand stands over it, or under it near the top.
     if (held) taken.push({ x: camera.sx(held.x) - 110, y: camera.sy(held.y) < 80 ? camera.sy(held.y) - 10 : camera.sy(held.y) - 76, w: 220, h: 86 });
     for (const star of sky.stars) if (born(star) > 0.5 && (!camera.focused || star.cat === camera.focused)) taken.push({ x: camera.sx(star.x) - 4, y: camera.sy(star.y) - 4, w: 8, h: 8 });
@@ -605,5 +685,6 @@
     if (picks.length) artNames(ctx, sky, picks);
   }
 
-  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artSkyNames, artInside, artRing, artFit };
+  const draws = { artDust, artDrawLines, artDrawHeld, artDrawStars, artGround, artLabels, artNames, artSkyNames, artRing };
+  window.dashArtStill.sky = { CATEGORIES, ART_GREY, layout, artBright, artInside, artFit, ...draws };
 })();

@@ -34,8 +34,9 @@
 
   //: `sky` is the sketch's own: `stars()` and `clusters()` as drawn, `place(point)` on screen, `hold(star)`
   //: to stop the drift with a ring on it, `focus(name)` to look closer, `held()` and `focused()` to read back,
-  //: `leave()` what the larger view does before a note opens.
+  //: `reader` the larger view's panel, where a pressed star is read before it is opened (dash-art-read.js).
   window.dashArtStill.touch = function artTouch(holder, sky) {
+    const { reader } = sky;
     const tip = artTip(holder);
     const named = () => sky.stars().filter((star) => star.note && (!sky.focused() || star.cat === sky.focused()));
     const hold = (star) => {
@@ -60,10 +61,9 @@
       return nearest(event, named(), (star) => Math.max(near, star.drawSize));
     };
     const clusterAt = (event) => nearest(event, sky.clusters(), (c, i) => (i ? c.ry + 24 : c.rx + 12) * sky.zoom());
-    const open = (star) => {
-      sky.leave?.();
-      flashEntry(star.note.id);
-    };
+    const open = (star) => (reader ? reader.press(star) : flashEntry(star.note.id));
+    //: With a note being read, the arrow keys read the next.
+    const go = (star) => (reader?.star ? reader.read(star) : hold(star));
     //: The star a finger's press is naming: its second press opens it, as there is no pointing first.
     let tapped = null;
 
@@ -82,28 +82,29 @@
       click(event) {
         const star = starAt(event);
         if (star) {
-          if (event.pointerType !== "touch" || star === tapped) return open(star);
+          if (reader || event.pointerType !== "touch" || star === tapped) return open(star);
           hold((tapped = star));
           return;
         }
         tapped = null;
         hold(null);
+        if (reader?.away()) return;
         const cluster = clusterAt(event);
         sky.focus(cluster && cluster.name !== sky.focused() ? cluster.name : null);
       },
       blur: () => hold(null),
       keydown(event) {
         const stars = named();
-        const at = stars.indexOf(sky.held());
+        const at = stars.indexOf(sky.held() ?? reader?.star);
         const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
         const jump = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-        if (step && stars.length) hold(stars[(at + step + (at < 0 && step < 0 ? 1 : 0) + stars.length) % stars.length]);
+        if (step && stars.length) go(stars[(at + step + (at < 0 && step < 0 ? 1 : 0) + stars.length) % stars.length]);
         else if (jump && stars.length) {
           const cats = [...new Set(stars.map((star) => star.cat))];
-          const cat = cats[(cats.indexOf(sky.held()?.cat) + jump + cats.length + (at < 0 && jump < 0 ? 1 : 0)) % cats.length];
-          hold(stars.find((star) => star.cat === cat));
+          const cat = cats[(cats.indexOf(stars[at]?.cat) + jump + cats.length + (at < 0 && jump < 0 ? 1 : 0)) % cats.length];
+          go(stars.find((star) => star.cat === cat));
         } else if (event.key === "Enter" && at >= 0) open(stars[at]);
-        else if (event.key === " ") sky.focus(sky.focused() ? null : (sky.held() || stars[0])?.cat ?? null);
+        else if (event.key === " ") sky.focus(sky.focused() ? null : (sky.held() ?? reader?.star ?? stars[0])?.cat ?? null);
         else if (event.key === "Escape" && (at >= 0 || sky.focused())) at >= 0 ? hold(null) : sky.focus(null);
         else return;
         event.preventDefault();

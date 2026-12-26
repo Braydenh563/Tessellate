@@ -30,9 +30,9 @@ groups = []; written = []; fill("Old", 5, { days: 40 }); written.forEach((n) => 
 def test_a_category_is_as_dusty_as_the_notes_it_did_not_send():
     out = _run(
         """
-const { layout, CATEGORIES } = dashArtStill.sky; const p = { TWO_PI: Math.PI * 2, random: (a, b) => (b === undefined ? (a ?? 1) * Math.random() : a + (b - a) * Math.random()) };
+const { layout, CATEGORIES } = dashArtStill.sky;
 fill("Many", 24, { count: 150 }); fill("All", 24); fill("Most", 24, { count: 9000 });
-const { clusters } = layout(p, groups.map((g) => ({ ...g, hue: 10, notes: written.filter((n) => n.category === g.name) })), 700, 280);
+const { clusters } = layout(groups.map((g) => ({ ...g, hue: 10, notes: written.filter((n) => n.category === g.name) })), 700, 280);
 out.dust = Object.fromEntries(clusters.map((c) => [c.name, c.dust]));
 """
     )
@@ -43,12 +43,12 @@ out.dust = Object.fromEntries(clusters.map((c) => [c.name, c.dust]));
 def test_no_star_its_drift_or_its_rays_cross_the_name_and_crowded_stars_are_small():
     out = _run(
         """
-const { layout } = dashArtStill.sky; const p = { TWO_PI: Math.PI * 2, random: (a, b) => (b === undefined ? (a ?? 1) * Math.random() : a + (b - a) * Math.random()) };
+const { layout } = dashArtStill.sky;
 for (const cat of ["A", "B", "C", "D", "E", "F", "G", "H"]) fill(cat, 24, { days: 1 });
 const g = groups.map((x) => ({ ...x, hue: 10, notes: written.filter((n) => n.category === x.name) }));
 out.low = 0; out.big = {}; out.reach = {};
 for (const [name, w] of [["wide", 1200], ["phone", 336]]) for (let i = 0; i < 20; i++) {
-  const { clusters, stars } = layout(p, g, w, 280); const of = Object.fromEntries(clusters.map((c) => [c.name, c]));
+  const { clusters, stars } = layout(g, w, 280, i); const of = Object.fromEntries(clusters.map((c) => [c.name, c]));
   for (const s of stars) { const c = of[s.cat]; if (s.baseY > c.y) out.low = Math.max(out.low, s.baseY + s.amp + (s.fresh ? s.ray : s.size / 2) - (c.y + c.ry + 6)); }
   out.big[name] = Math.max(out.big[name] || 0, ...stars.map((s) => s.size)); out.reach[name] = Math.max(out.reach[name] || 0, ...stars.map((s) => s.size * s.halo));
 }

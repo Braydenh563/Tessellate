@@ -57,11 +57,14 @@ const enlarge = async () => { await press("Larger view").run(); const holder = o
 """
 
 
-def _run(body: str, view: bool = False):
-    names = ["dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"] + (["dash-art-view.js"] if view else [])
+def _run(body: str, view: bool = False, asks: str = ""):
+    """`asks` is a route answered with `globalThis.made` rather than the sky's notes."""
+    names = ["dash-art-still.js", "dash-art-sky.js", "dash-art-touch.js", "dash-art.js"] + (["dash-art-read.js", "dash-art-view.js"] if view else [])
+    if asks:
+        body = f'const plain = apiJson; apiJson = async (path) => (path === "{asks}" ? globalThis.made : plain(path));\n{body}'
     files = shared_js() + "\n".join((JS / name).read_text(encoding="utf-8") for name in names)
     script = f"{STAGE}\n{MORE}\nconst out = {{}};\n{files}\n(async () => {{ const body = node('div');\n{body}\nprocess.stdout.write(JSON.stringify(out)); }})();"
-    done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    done = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, timeout=30)
     assert done.returncode == 0, done.stderr[-2000:]
     return json.loads(done.stdout)
 
@@ -238,11 +241,12 @@ def test_a_note_not_written_yet_on_that_day_cannot_be_pointed_at_or_opened():
     out = _run(
         UP
         + """
-slide(0); key("ArrowRight"); key("Enter"); out.first = out.opened; out.shut = !sheet.open;
+slide(0); key("ArrowRight"); key("Enter"); out.read = one("art-read-title").textContent; key("Enter"); out.first = out.opened; out.shut = !sheet.open;
 """,
         view=True,
     )
-    assert out == {"first": 4, "opened": 4, "shut": True}, "the only note there was, the oldest"
+    #: Enter reads the star over the sky and, on the one being read, opens it (L-ui-modernisation-6600).
+    assert out == {"first": 4, "opened": 4, "read": "Work 4", "shut": True}, "the only note there was, the oldest"
 
 
 def test_a_star_in_hand_is_let_go_when_the_sky_goes_back_before_it_or_grows():

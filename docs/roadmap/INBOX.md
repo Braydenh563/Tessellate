@@ -35,6 +35,15 @@ with its owner named in the entry.
 
 ## Open items
 
+1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
+    "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
+    and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
+    do things I hadnt even said or thought of. you opus and sonnet often catch issues and things that werent explored before. do your
+    magic. on every aspect of the app."
+    Order: (1) hub 13 checks each of the owner's own messages since 2026-12-22 against the app, a miss becomes a row; (2) every open row;
+    (3) rounds, repeated until one finds nothing: the slop list (L-general-6364), speed by flame graph (6366), both models' audits (6365),
+    free roam (6367), and L-ui-modernisation-6550, L-general-6550, L-general-6551, L-general-6552.
+
 1997. **The owner's list of 2026-12-26** (hub 13; each line is fixed and moved to HISTORY, or becomes a row).
     **Rows:** N1 L-chat-3651, N2 3652, C-A 3653, C-B 3654, C-C to C-E 3655, C-F 3656, C-G 3657, C-H 3658, C-I 3659, N14 3660,
     the composer rebuilt 3661; N13 L-general-6363, N9 6364, audits 6365, flame graphs 6366, free roam 6367; design

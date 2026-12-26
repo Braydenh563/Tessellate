@@ -3261,6 +3261,7 @@
               <button type="button" data-target='[data-fold-key="extras-bundles"]'><i class="ph ph-stack pop-tab-glyph ph-lead" aria-hidden="true"></i>Bundles</button>
               <button type="button" data-target='[data-fold-key="extras-packages"]'><i class="ph ph-package pop-tab-glyph ph-lead" aria-hidden="true"></i>Each package</button>
               <button type="button" data-target='[data-fold-key="extras-dictation"]'><i class="ph ph-microphone pop-tab-glyph ph-lead" aria-hidden="true"></i>Dictation</button>
+              <button type="button" data-target='[data-fold-key="extras-run"]'><i class="ph ph-play pop-tab-glyph ph-lead" aria-hidden="true"></i>Running code</button>
             </nav>
             <details class="settings-group settings-fold" data-fold-key="extras-bundles" open>
               <summary><h3 class="inline-h3">Bundles</h3></summary>
@@ -3283,6 +3284,10 @@
                 <summary class="muted">What pip is doing</summary>
                 <pre id="extras-log" class="task-log-lines"></pre>
               </details>
+            </details>
+            <details class="settings-group settings-fold" data-fold-key="extras-run" open>
+              <summary><h3 class="inline-h3">Running code</h3></summary>
+              <ul id="run-types-list" class="muted"></ul>
             </details>
             <details class="settings-group settings-fold" data-fold-key="extras-dictation" open>
               <summary><h3 class="inline-h3">Dictation</h3></summary>
