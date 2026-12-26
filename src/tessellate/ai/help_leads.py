@@ -272,6 +272,7 @@ TOPIC_LEADS: dict[str, str] = {
     "graph-display": "Show tags, files and unwritten links on the graph, and change how it is drawn.",
     "graph-options-help": "See in a line what each of the graph's options does to the map.",
     "graph-row-layouts": "Read your notes by date, by category or along coloured lines, each with its name.",
+    "graph-3d-views": "Turn your notes round in 3D, as a galaxy with orbits or on the shape of a brain.",
     "graph-map-keys": "Save with Ctrl+S on the map, what Esc keeps, what Reset and a saved view cover.",
     "graph-draft-map": "Turn selected notes into one draft, or lay notes out by what they mean.",
     "kept-numbers": "Follow a weight, a time or a blood pressure you write in your notes.",

@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Graph: two 3D layouts, Galaxy (the best-linked or the newest notes in the middle, the rest on orbits) and Brain (each category its own part of one): drag to turn, wheel or two fingers to zoom, a tour of the best-linked notes, and the map as a list for a screen reader. The same shapes are a new screensaver, Galaxy and brain.
 - Lag: with a notice on screen, opening Appearance in Settings no longer lays the page out about thirty times to place the notice (forced layout 900 to 1,580 ms before, 115 to 330 ms after, at four times CPU slowdown).
 - The app no longer goes back to its loading screen by itself when an updated background worker takes over.
 - Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.

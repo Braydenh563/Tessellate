@@ -1,7 +1,7 @@
-"""The 3D views of the notes (L-graph-2803), Galaxy and Brain: where everything stands, run in node.
-
-Source text: the last tests read where the views are chosen, loaded and let go, since the drawing itself (WebGL, names,
+"""Source text: the last tests read where the views are chosen, loaded and let go, since the drawing itself (WebGL, names,
 the pointer) is measured in a browser and cannot run here.
+
+The 3D views of the notes (L-graph-2803), Galaxy and Brain: where everything stands, run in node.
 """
 
 import json
@@ -238,3 +238,17 @@ def test_orbits_keep_the_choice_and_reset_with_the_rest():
     page = index_html_text()
     assert 'id="graph-orbits"' in page
     assert '"graph-orbits": "links"' in _source("graph.js")
+
+
+def test_the_screensaver_stands_on_the_same_shapes_and_shows_no_word():
+    from tessellate.ai.screensaver_asks import SCENES
+
+    scene = SCENES["galaxy"]
+    assert scene["files"] == ["galaxy"] and "from" not in scene
+    control = _source("screensaver-control.js")
+    assert 'LAZY_MODULES["screensaver-galaxy"] ??= ["/js/graph-3d-shape.js", "/js/screensaver-galaxy.js"]' in control
+    #: The numbers it reads are kept while it is the one chosen, as for the constellation.
+    assert 'const OF_NOTES = ["sky", "galaxy"];' in control
+    own = _source("screensaver-galaxy.js")
+    assert 'prefs.json("screensaver-sky"' in own
+    assert not re.search(r"fillText|textContent|innerHTML|allEntries|\bapi\(", own)

@@ -84,7 +84,7 @@
     document.getElementById("graph-selection-dock").after(bar);
     const card = document.getElementById("graph-card");
     card.addEventListener("keydown", (event) => {
-      if (!tour || event.key !== "Escape" || graphPopupId !== null) return;
+      if (!tour || event.key !== "Escape" || (typeof graphPopupId !== "undefined" && graphPopupId !== null)) return;
       event.stopPropagation();
       stop(true);
     }, true);

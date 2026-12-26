@@ -408,21 +408,16 @@
     }
 
     // --- the names ----------------------------------------------------------------
-    //: The names there is room for, most wanted first. Each stands on a plate of the card's colour, so it reads over
-    //: whatever turns behind it, and none covers another (`seat`).
-    said(ctx, eye, hl, order, marked, now) {
-      const view = eye.view;
-      const on = document.getElementById("graph-labels")?.checked ?? true;
-      const pointed = s.hoveredId == null ? undefined : s.byId.get(s.hoveredId)?._i3;
-      const shown = new Set(order);
+    //: The dots whose names are wanted, most wanted first: the one pointed at and the marked, its links, the last frame's.
+    wanted(on, pointed, marked, most) {
       const wants = [pointed, ...marked.sort((a, b) => this.depth[a] - this.depth[b])];
-      const most = S.nameRoom(view);
-      if (on) {
-        if (pointed !== undefined) wants.push(...[...(s.adj.get(s.hoveredId) || new Map()).keys()].map((id) => s.byId.get(id)?._i3));
-        wants.push(...this.names.keys(), ...this.best.slice(0, most * 12));
-      }
-      ctx.font = `600 ${NAME.size}px ${GC.s.gcTokens.font}`;
-      ctx.textBaseline = "middle";
+      if (!on) return wants;
+      if (pointed !== undefined) wants.push(...[...(s.adj.get(s.hoveredId) || new Map()).keys()].map((id) => s.byId.get(id)?._i3));
+      wants.push(...this.names.keys(), ...this.best.slice(0, most * 12));
+      return wants;
+    }
+    //: What each of them asks a seat for: its words, their room, and whether it must be said.
+    asking(ctx, shown, wants, pointed, most) {
       const [list, asked] = [[], new Set()];
       //: The same dots are kept clear in every frame, and the last frame's names go first: what has a seat keeps it.
       const top = new Set(this.best.slice(0, most));
@@ -436,6 +431,19 @@
         const text = GC.gcLabelText(node, s);
         list.push({ i, x: node.x, y: node.y, r: node.r, w: this.wide(ctx, text), text, must, hold: must || top.has(i) });
       }
+      return list;
+    }
+
+    //: The names there is room for, most wanted first. Each stands on a plate of the card's colour, so it reads over
+    //: whatever turns behind it, and none covers another (`seat`).
+    said(ctx, eye, hl, order, marked, now) {
+      const view = eye.view;
+      const on = document.getElementById("graph-labels")?.checked ?? true;
+      const pointed = s.hoveredId == null ? undefined : s.byId.get(s.hoveredId)?._i3;
+      const most = S.nameRoom(view);
+      ctx.font = `600 ${NAME.size}px ${GC.s.gcTokens.font}`;
+      ctx.textBaseline = "middle";
+      const list = this.asking(ctx, new Set(order), this.wanted(on, pointed, marked, most), pointed, most);
       if (on && pointed === undefined && !hl.active) list.splice(list.findLastIndex((one) => one.must) + 1, 0, ...this.captions(ctx, eye));
       const seats = S.seat(list, view, most, NAME.high);
       let fading = false;
@@ -546,7 +554,6 @@
       dragged = s.panning = true;
       solid.move = solid.spin = null;
       s.userZoomed = true;
-      clearGraphKeyboardFocus();
       GC.gcSetHovered(s, null);
       canvas.classList.add("graph-turning");
     };
@@ -621,9 +628,10 @@
     }, { passive: false });
   }
 
+  //: `fill`: a fit asks the view itself, as it does a layout laid out for its room (`gcFrameFilled`).
   const layout = (kind) => (nodes, width, height, info) => {
     for (const node of nodes) [node.x, node.y] = [width / 2, height / 2];
-    return { nodes, links: [], useLinks: true, solid: new Solid(kind, nodes, info) };
+    return { nodes, links: [], useLinks: true, fill: true, solid: new Solid(kind, nodes, info) };
   };
   Object.assign(window.gcLayouts, {
     galaxy: {

@@ -682,7 +682,7 @@
     //: goes through `frameTree` and its rectangles. A subset (a group) still
     //: frames its own dots.
     const whole = typeof gcTab !== "undefined" && gcTab.svg === svg ? gcTab : null;
-    if (whole?.tree?.solid) return void whole.tree.solid.frame(instant, nodes);
+    if (GraphCanvasKit.gcFitSolid(whole, instant, nodes)) return;
     if (whole?.tree && nodes.length >= whole.nodes.length) {
       frameTree(svg, zoomBehavior, gcTreeFrameNodes(whole.tree, whole.nodes), width, height, whole.tree.radial, whole.tree.arc, instant);
       return;
@@ -693,7 +693,7 @@
     // name's room is in screen pixels (`fitOverhang`), and the tab's
     // canvas then balances on the names it actually drew (`gcBalanceFit`).
     const box = graphDotBox(nodes);
-    const tab = typeof gcTab !== "undefined" && gcTab.svg === svg;
+    const tab = Boolean(whole);
     const all = tab && nodes.length === gcTab.nodes.length;
     //: Fitted to the whole map is a view a panel may refit (`gcRefitForPanels`);
     //: framed on some of it (a topic) is a place the person was taken to.

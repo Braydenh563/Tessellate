@@ -279,7 +279,7 @@
   //: minimap costing its corner only. Laid out again only when that room changes, so a note dragged aside stays there
   //: while it does not. Returns the camera that shows it, or null for any other layout.
   function gcFillRoom(s, width, height) {
-    if (!s.tree || !s.tree.fill) return null;
+    if (!s.tree || !s.tree.fill || s.tree.solid) return null;
     const ins = gcFitInsets(s, false);
     const room = { width: Math.max(1, width - ins.left - ins.right), height: Math.max(1, height - ins.top - ins.bottom), corner: null };
     if (ins.corner && ins.corner.left - ins.left < 40) room.corner = { right: ins.corner.right - ins.left, bottom: ins.corner.bottom - ins.top };
@@ -321,6 +321,7 @@
   }
 
   function gcFrameFilled(svg, zoomBehavior, width, height, instant) {
+    if (GC.gcFitSolid(gcTab, instant)) return;
     const framed = gcFillRoom(gcTab, width, height);
     graphZoomFloor(svg, zoomBehavior, framed.k);
     if (instant) svg.interrupt().call(zoomBehavior.transform, framed);
