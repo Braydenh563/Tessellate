@@ -231,7 +231,7 @@
  "whiteboard-drag.js::wbUpdateLinkedSketches#0": 31,
  "whiteboard-draw-more.js::find#0": 37,
  "whiteboard-export.js::drawObject#0": 84,
- "whiteboard-format-colour-menu.js::wbOpenColourMenu#0": 34,
+ "whiteboard-format-colour-menu.js::wbOpenColourMenu#0": 26,
  "whiteboard-format-table.js::wbTableReshape#0": 26,
  "whiteboard-format.js::wbFmtValue#0": 225,
  "whiteboard-format.js::wbFormatSync#0": 89,

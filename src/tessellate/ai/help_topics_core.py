@@ -458,8 +458,6 @@ HELP_TOPICS: list[dict] = [
         ),
         "body": (
             "Settings, Appearance controls theme (light/dark/system), accent colour, fonts, density, glass and background. Its row of section buttons (Themes, Colour, Text, Glass and more) opens a section and goes to it.\n"
-            "## Choosing a colour\n- Every colour opens one picker: the app's colours, your last eight, then any colour by eye, hex or RGB.\n"
-            "- It says when words or a mark would be hard to read and offers the nearest shade that reads. Escape puts the old colour back.\n"
             "## Motion and comfort\n- There are High-contrast and motion options for comfort and accessibility.\n"
             "- Motion is Follow the system (the default), Always on or Off.\n"
             "- Follow the system stills Atlas, background art, the Graph and whiteboard when your browser asks for less motion.\n"

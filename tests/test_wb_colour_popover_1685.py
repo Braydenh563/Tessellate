@@ -166,7 +166,7 @@ def test_a_blank_number_box_is_ignored_never_read_as_zero() -> None:
     assert 'String(raw).trim() === ""' in save
     channels = PICKER[PICKER.index("for (const channel of channels) {") :][:500]
     assert "|| 0" not in channels
-    assert "c.field.value.trim()" in channels and 'v === ""' in channels and "return paint()" in channels
+    assert "c.field.value.trim()" in channels and 'v === ""' in channels and "return at.paint()" in channels
 
 
 def test_no_menu_row_opens_the_native_colour_dialog() -> None:

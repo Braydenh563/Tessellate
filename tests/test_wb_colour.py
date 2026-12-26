@@ -53,7 +53,7 @@ def test_the_recent_row_is_eight_per_device_under_the_palette() -> None:
 
 def test_swatches_come_from_the_one_swatch_recipe() -> None:
     picker = frontend_text("colour-picker.js")
-    assert "swatchPicker({" in picker and "swatch-option" not in picker
+    assert "namedRows(at, opts, swatchPicker)" in picker and "swatches({" in picker and "swatch-option" not in picker
     assert "swatch-option" not in FORMAT.replace(".swatch-option", "")
 
 

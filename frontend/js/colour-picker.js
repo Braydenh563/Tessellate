@@ -220,85 +220,91 @@
     }
   }
 
-  //: `open(opener, {title, value, onInput, onChange, onRevert, palette, extras, judge, none, onAlpha, keepAt, id,
-  //: className, onClose, onEscape, only})`. `only(name)`: just the named `palette` swatches, no custom colour.
-  //: `onInput` is the preview, at most once a frame; `onChange` once when a gesture
-  //: settles (a drag, a key held, a box, a swatch): one Undo step, one write.
-  async function open(opener, opts) {
-    if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) return null;
-    const id = opts.id || "colour-picker";
-    if (session) {
-      const old = session.menu;
-      end(old);
-      old.classList.add("hidden");
-    }
-    const menu = shell(id);
-    menu.className = `action-menu colour-picker hidden ${opts.className || ""}`;
-    const extras = opts.extras || {};
+  //: The colour in hand: `value` (#rrggbb) and where the thumb is, what was last previewed and what was last saved.
+  function handOver(opts) {
     const opening = hexOf(opts.value) || "#000000";
-    let value = opening;
-    let settled = opening;
-    let sent = opening;
-    let frame = 0;
-    let hsv = toHsv(value);
-
-    const send = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      if (sent !== value) opts.onInput?.((sent = value));
+    const at = { opening, value: opening, settled: opening, sent: opening, frame: 0, hsv: toHsv(opening), paint: () => {} };
+    at.send = () => {
+      cancelAnimationFrame(at.frame);
+      at.frame = 0;
+      if (at.sent !== at.value) opts.onInput?.((at.sent = at.value));
     };
-    const settle = () => {
-      send();
-      if (settled === value) return;
-      settled = value;
-      opts.onChange?.(value);
-      remember(value);
+    at.settle = () => {
+      at.send();
+      if (at.settled === at.value) return;
+      at.settled = at.value;
+      opts.onChange?.(at.value);
+      remember(at.value);
     };
+    //: A new colour from anywhere: painted now, previewed on the next frame.
+    at.set = (colour, from = null, thumb = null) => {
+      const hex = hexOf(colour);
+      if (!hex) return;
+      at.value = hex;
+      //: A grey has no hue of its own, nor black a saturation: keep the ones the thumb is on.
+      const next = thumb || toHsv(hex);
+      at.hsv = thumb || (next.s && next.v ? next : { h: at.hsv.h, s: next.v ? next.s : at.hsv.s, v: next.v });
+      at.paint(from);
+      if (!at.frame) at.frame = requestAnimationFrame(at.send);
+    };
+    at.setHsv = (next) => at.set(fromHsv(next), null, next);
+    //: Escape: the opening colour back, previewed and (if a change was saved on the way) saved again.
+    at.revert = () => {
+      at.set(opening);
+      cancelAnimationFrame(at.frame);
+      at.frame = 0;
+      if (at.sent !== opening || at.settled !== opening) {
+        opts.onInput?.(opening);
+        if (at.settled !== opening) opts.onChange?.(opening);
+        opts.onRevert?.();
+      }
+      at.sent = at.settled = at.value = opening;
+    };
+    return at;
+  }
 
-    const chip = el("span", "colour-chip");
-    chip.setAttribute("aria-hidden", "true");
-    const titleWords = el("span", "", opts.title || "Colour");
-    const head = el("p", "colour-head");
-    head.id = `${id}-head`;
-    head.append(chip, titleWords);
-    menu.setAttribute("aria-label", opts.name || opts.title || "Colour");
+  const section = (words) => el("p", "colour-section", words);
 
-    const rows = [head, ...(extras.top || [])];
+  //: The named swatches (the app's, or the asker's), the recent ones and the asker's own palettes.
+  function namedRows(at, opts, swatches) {
+    const extras = opts.extras || {};
     const palette = opts.palette || SWATCHES;
     const keyFor = (hex) => Object.keys(palette).find((k) => palette[k] === hex) || null;
     const pick = (hex) => {
       //: Named swatches alone (text highlight): the answer is the name, not a hex.
       if (opts.only) return closeActionMenus(), opts.only(keyFor(hex));
-      set(hex);
-      settle();
+      at.set(hex);
+      at.settle();
       remember(hex);
       closeActionMenus();
     };
-    const rowOf = (label, map, chosen) => {
-      const row = swatchPicker({ label, value: chosen, palette: map, none: null, onChoose: (key) => pick(map[key]) });
-      return row;
-    };
-    const section = (words) => el("p", "colour-section", words);
-    const colours = rowOf("Colours", palette, keyFor(value));
-    rows.push(section("Colours"), colours);
+    const rowOf = (label, map, chosen) => swatches({ label, value: chosen, palette: map, none: null, onChoose: (key) => pick(map[key]) });
+    const colours = rowOf("Colours", palette, keyFor(at.value));
+    const rows = [section("Colours"), colours];
     if (opts.none) {
       const none = el("button", "ghost small colour-none", opts.none.label);
       none.type = "button";
       none.addEventListener("click", () => {
         opts.none.run();
-        sent = settled = value;
+        at.sent = at.settled = at.value;
         closeActionMenus();
       });
       rows.push(none);
     }
     const used = recent();
     if (used.length) {
-      const row = rowOf("Recent colours", Object.fromEntries(used.map((c) => [c, c])), used.includes(value) ? value : null);
+      const row = rowOf("Recent colours", Object.fromEntries(used.map((c) => [c, c])), used.includes(at.value) ? at.value : null);
       row.classList.add("colour-recent");
       rows.push(section("Recent"), row);
     }
-    if (extras.palettes) rows.push(extras.palettes(pick, value));
+    if (extras.palettes) rows.push(extras.palettes(pick, at.value));
+    return { colours, rows };
+  }
 
+  const MOVES = { ArrowLeft: ["s", -1], ArrowRight: ["s", 1], ArrowDown: ["v", -1], ArrowUp: ["v", 1] };
+
+  //: The saturation and brightness area: a drag or the arrows (1%, Shift 10%).
+  function areaOf(at) {
     const area = el("div", "colour-area");
     area.tabIndex = 0;
     area.setAttribute("role", "slider");
@@ -307,10 +313,46 @@
     area.setAttribute("aria-valuemax", "100");
     const thumb = el("span", "colour-thumb");
     area.append(thumb);
+    const moveTo = (e) => {
+      const r = area.getBoundingClientRect();
+      const share = (n, size) => Math.max(0, Math.min(1, n / (size || 1)));
+      at.setHsv({ h: at.hsv.h, s: share(e.clientX - r.left, r.width), v: 1 - share(e.clientY - r.top, r.height) });
+    };
+    area.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      area.focus();
+      area.setPointerCapture?.(e.pointerId);
+      moveTo(e);
+      area.addEventListener("pointermove", moveTo);
+      area.addEventListener("lostpointercapture", () => {
+        area.removeEventListener("pointermove", moveTo);
+        at.settle();
+      }, { once: true });
+    });
+    area.addEventListener("keydown", (e) => {
+      if (!MOVES[e.key]) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const [side, way] = MOVES[e.key];
+      const step = way * (e.shiftKey ? 0.1 : 0.01);
+      at.setHsv({ ...at.hsv, [side]: Math.max(0, Math.min(1, at.hsv[side] + step)) });
+    });
+    area.addEventListener("keyup", (e) => MOVES[e.key] && at.settle());
+    return { area, thumb };
+  }
+
+  function hueOf(at) {
     const hue = el("input", "colour-hue");
     Object.assign(hue, { type: "range", min: "0", max: "359" });
     hue.setAttribute("aria-label", "Hue");
+    hue.addEventListener("input", () => at.setHsv({ ...at.hsv, h: Number(hue.value) }));
+    hue.addEventListener("change", at.settle);
+    return hue;
+  }
 
+  //: The hex box (it takes a paste) and the R, G and B boxes.
+  function fieldsOf(at, opts) {
     const fields = el("div", "colour-fields");
     const box = (word, full, extra) => {
       const label = el("label", `colour-field ${extra}`);
@@ -329,25 +371,133 @@
     hint.setAttribute("role", "status");
     fields.append(code.label, ...channels.map((c) => c.label), hint);
 
-    //: The line about reading keeps its place while it has nothing to say, so a drag never moves the area under it.
-    let warn = null;
-    let warnWords = null;
-    let use = null;
-    if (opts.judge) {
-      warn = el("div", "notice notice-warn colour-judge");
-      warn.setAttribute("role", "status");
-      warnWords = el("span");
-      use = el("button", "ghost small");
-      use.type = "button";
-      use.addEventListener("click", () => {
-        set(use.dataset.tone);
-        settle();
-        area.focus();
+    code.field.addEventListener("change", () => {
+      const parsed = parse(code.field.value);
+      if (!parsed) {
+        code.field.setAttribute("aria-invalid", "true");
+        hint.classList.remove("hidden");
+        return;
+      }
+      at.set(parsed.hex);
+      at.settle();
+      if (parsed.alpha != null) opts.onAlpha?.(parsed.alpha);
+    });
+    //: A paste is complete when it lands: no Enter needed.
+    code.field.addEventListener("paste", () => setTimeout(() => code.field.dispatchEvent(new Event("change")), 0));
+    for (const channel of channels) {
+      channel.field.addEventListener("change", () => {
+        //: A blank or non-number box puts the colour back; it is not 0.
+        const raw = channels.map((c) => c.field.value.trim());
+        if (raw.some((v) => v === "" || !Number.isFinite(Number(v)))) return at.paint();
+        at.set(hex2(...raw.map(Number)));
+        at.settle();
       });
-      warn.append(warnWords, use);
     }
+    //: Shows the colour in the boxes, leaving alone the one being typed in.
+    const show = (from) => {
+      if (from !== code.field) code.field.value = at.value;
+      code.field.removeAttribute("aria-invalid");
+      hint.classList.add("hidden");
+      if (from?.matches?.(".colour-num input")) return;
+      at.value.slice(1).match(/../g).forEach((pair, i) => (channels[i].field.value = String(parseInt(pair, 16))));
+    };
+    return { fields, show };
+  }
 
-    function paint(from) {
+  //: The line about reading keeps its place while it has nothing to say, so a drag never moves the area under it.
+  function judgeOf(at, judge, back) {
+    if (!judge) return { warn: null, show: () => {} };
+    const warn = el("div", "notice notice-warn colour-judge");
+    warn.setAttribute("role", "status");
+    const words = el("span");
+    const use = el("button", "ghost small");
+    use.type = "button";
+    use.addEventListener("click", () => {
+      at.set(use.dataset.tone);
+      at.settle();
+      back.focus();
+    });
+    warn.append(words, use);
+    const show = () => {
+      const bad = judged(at.value, judge);
+      warn.classList.toggle("colour-judge-quiet", !bad);
+      if (!bad) return;
+      const what = judge.kind === "mark" ? "This mark" : judge.kind === "page" ? "Words on it" : "Words in it";
+      words.textContent = `${what} would read at ${bad.ratio.toFixed(1)}:1 in ${bad.modes.join(" and ")} mode, under ${bad.min}:1.`;
+      use.classList.toggle("hidden", !bad.shade);
+      if (bad.shade) {
+        use.dataset.tone = bad.shade;
+        use.textContent = `Use ${bad.shade}`;
+      }
+    };
+    return { warn, show };
+  }
+
+  //: "From screen" where the browser has a dropper, then the asker's own tools.
+  function toolsOf(at, extra = []) {
+    const tools = el("div", "colour-actions");
+    if ("EyeDropper" in window) {
+      tools.append(button("eyedropper", "From screen", "Take any colour on the screen", async () => {
+        try {
+          const picked = await new window.EyeDropper().open();
+          at.set(picked.sRGBHex);
+          at.settle();
+        } catch {
+          /* cancelled with Escape: nothing to take */
+        }
+      }));
+    }
+    tools.append(...extra);
+    return tools.childElementCount ? tools : null;
+  }
+
+  //: Puts the filled popover on screen, over whatever holds its opener.
+  function reveal(menu, opener) {
+    closeActionMenus();
+    const host = opener?.closest("dialog, .modal-overlay, #sketch-overlay") || document.body;
+    if (menu.parentElement !== host) host.appendChild(menu);
+    window._menuOpenedAt = performance.now();
+    menu._escapedOpener = opener;
+    menu.classList.add("action-menu-escaped");
+    menu.classList.remove("hidden");
+    menu.showPopover();
+    opener?.classList.add("colour-open");
+    if (opener && opener.type !== "color") opener.setAttribute("aria-expanded", "true");
+  }
+
+  //: `open(opener, {title, value, onInput, onChange, onRevert, palette, extras, judge, none, onAlpha, keepAt, id,
+  //: className, onClose, onEscape, only})`. `only(name)`: just the named `palette` swatches, no custom colour.
+  //: `onInput` is the preview, at most once a frame; `onChange` once when a gesture
+  //: settles (a drag, a key held, a box, a swatch): one Undo step, one write.
+  async function open(opener, opts) {
+    if (typeof swatchPicker !== "function" && !(await ensureModule("categories"))) return null;
+    const id = opts.id || "colour-picker";
+    if (session) {
+      const old = session.menu;
+      end(old);
+      old.classList.add("hidden");
+    }
+    const menu = shell(id);
+    menu.className = `action-menu colour-picker hidden ${opts.className || ""}`;
+    menu.setAttribute("aria-label", opts.name || opts.title || "Colour");
+    const extras = opts.extras || {};
+    const at = handOver(opts);
+
+    const chip = el("span", "colour-chip");
+    chip.setAttribute("aria-hidden", "true");
+    const titleWords = el("span", "", opts.title || "Colour");
+    const head = el("p", "colour-head");
+    head.id = `${id}-head`;
+    head.append(chip, titleWords);
+
+    //: `swatchPicker` is handed down from here, where its bundle was just made sure of.
+    const named = namedRows(at, opts, swatchPicker);
+    const { area, thumb } = areaOf(at);
+    const hue = hueOf(at);
+    const boxes = fieldsOf(at, opts);
+    const reading = judgeOf(at, opts.judge, area);
+    at.paint = (from) => {
+      const { value, hsv } = at;
       chip.style.setProperty("--swatch", value);
       area.style.backgroundColor = fromHsv({ h: hsv.h, s: 1, v: 1 });
       thumb.style.left = `${hsv.s * 100}%`;
@@ -357,143 +507,22 @@
       area.setAttribute("aria-valuenow", String(s));
       area.setAttribute("aria-valuetext", `Saturation ${s}%, brightness ${v}%, ${value}`);
       hue.value = String(Math.round(hsv.h) % 360);
-      if (from !== code.field) code.field.value = value;
-      code.field.removeAttribute("aria-invalid");
-      hint.classList.add("hidden");
-      if (!from || !from.matches?.(".colour-num input")) {
-        value.slice(1).match(/../g).forEach((pair, i) => (channels[i].field.value = String(parseInt(pair, 16))));
-      }
+      boxes.show(from);
       for (const radio of menu.querySelectorAll('button[role="radio"]')) {
         radio.setAttribute("aria-checked", String(radio.style.getPropertyValue("--swatch") === value));
       }
-      if (warn) {
-        const bad = judged(value, opts.judge);
-        warn.classList.toggle("colour-judge-quiet", !bad);
-        if (bad) {
-          const what = opts.judge.kind === "mark" ? "This mark" : opts.judge.kind === "page" ? "Words on it" : "Words in it";
-          warnWords.textContent = `${what} would read at ${bad.ratio.toFixed(1)}:1 in ${bad.modes.join(" and ")} mode, under ${bad.min}:1.`;
-          use.classList.toggle("hidden", !bad.shade);
-          if (bad.shade) {
-            use.dataset.tone = bad.shade;
-            use.textContent = `Use ${bad.shade}`;
-          }
-        }
-      }
-    }
-
-    //: A new colour from anywhere: painted now, previewed on the next frame.
-    function set(colour, from = null, at = null) {
-      const hex = hexOf(colour);
-      if (!hex) return;
-      value = hex;
-      //: A grey has no hue of its own, nor black a saturation: keep the ones the thumb is on.
-      const next = at || toHsv(hex);
-      hsv = at || (next.s && next.v ? next : { h: hsv.h, s: next.v ? next.s : hsv.s, v: next.v });
-      paint(from);
-      if (!frame) frame = requestAnimationFrame(send);
-    }
-    const setHsv = (next) => set(fromHsv(next), null, next);
-
-    const areaAt = (e) => {
-      const r = area.getBoundingClientRect();
-      const share = (n, size) => Math.max(0, Math.min(1, n / (size || 1)));
-      setHsv({ h: hsv.h, s: share(e.clientX - r.left, r.width), v: 1 - share(e.clientY - r.top, r.height) });
+      reading.show();
     };
-    area.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
-      e.preventDefault();
-      area.focus();
-      area.setPointerCapture?.(e.pointerId);
-      areaAt(e);
-      area.addEventListener("pointermove", areaAt);
-      area.addEventListener("lostpointercapture", () => {
-        area.removeEventListener("pointermove", areaAt);
-        settle();
-      }, { once: true });
-    });
-    const MOVES = { ArrowLeft: ["s", -1], ArrowRight: ["s", 1], ArrowDown: ["v", -1], ArrowUp: ["v", 1] };
-    area.addEventListener("keydown", (e) => {
-      if (!MOVES[e.key]) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const [side, way] = MOVES[e.key];
-      const step = way * (e.shiftKey ? 0.1 : 0.01);
-      setHsv({ ...hsv, [side]: Math.max(0, Math.min(1, hsv[side] + step)) });
-    });
-    area.addEventListener("keyup", (e) => MOVES[e.key] && settle());
-    hue.addEventListener("input", () => setHsv({ ...hsv, h: Number(hue.value) }));
-    hue.addEventListener("change", settle);
 
-    code.field.addEventListener("change", () => {
-      const parsed = parse(code.field.value);
-      if (!parsed) {
-        code.field.setAttribute("aria-invalid", "true");
-        hint.classList.remove("hidden");
-        return;
-      }
-      set(parsed.hex);
-      settle();
-      if (parsed.alpha != null) opts.onAlpha?.(parsed.alpha);
-    });
-    //: A paste is complete when it lands: no Enter needed.
-    code.field.addEventListener("paste", () => setTimeout(() => code.field.dispatchEvent(new Event("change")), 0));
-    for (const channel of channels) {
-      channel.field.addEventListener("change", () => {
-        //: A blank or non-number box puts the colour back; it is not 0.
-        const raw = channels.map((c) => c.field.value.trim());
-        if (raw.some((v) => v === "" || !Number.isFinite(Number(v)))) return paint();
-        set(hex2(...raw.map(Number)));
-        settle();
-      });
-    }
-
-    const tools = el("div", "colour-actions");
-    if ("EyeDropper" in window) {
-      tools.append(button("eyedropper", "From screen", "Take any colour on the screen", async () => {
-        try {
-          const picked = await new window.EyeDropper().open();
-          set(picked.sRGBHex);
-          settle();
-        } catch {
-          /* cancelled with Escape: nothing to take */
-        }
-      }));
-    }
-    tools.append(...(extras.tools || []));
-    rows.push(section("Custom"), area, hue, fields);
-    if (tools.childElementCount) rows.push(tools);
-    rows.push(...(extras.bottom || []));
-    if (warn) rows.push(warn);
-
-    menu.replaceChildren(...(opts.only ? [head, colours] : rows.filter(Boolean)));
-    closeActionMenus();
-    const host = opener?.closest("dialog, .modal-overlay, #sketch-overlay") || document.body;
-    if (menu.parentElement !== host) host.appendChild(menu);
-    window._menuOpenedAt = performance.now();
-    session = {
-      menu, opener, opts, settle, keepAt: opts.keepAt || null,
-      revert: () => {
-        set(opening);
-        cancelAnimationFrame(frame);
-        frame = 0;
-        if (sent !== opening || settled !== opening) {
-          opts.onInput?.(opening);
-          if (settled !== opening) opts.onChange?.(opening);
-          opts.onRevert?.();
-        }
-        sent = settled = value = opening;
-      },
-    };
-    menu._escapedOpener = opener;
-    menu.classList.add("action-menu-escaped");
-    menu.classList.remove("hidden");
-    menu.showPopover();
-    opener?.classList.add("colour-open");
-    if (opener && opener.type !== "color") opener.setAttribute("aria-expanded", "true");
-    paint();
+    const rows = [head, ...(extras.top || []), ...named.rows, section("Custom"), area, hue, boxes.fields,
+      toolsOf(at, extras.tools), ...(extras.bottom || []), reading.warn];
+    menu.replaceChildren(...(opts.only ? [head, named.colours] : rows.filter(Boolean)));
+    reveal(menu, opener);
+    session = { menu, opener, opts, settle: at.settle, revert: at.revert, keepAt: opts.keepAt || null };
+    at.paint();
     place();
-    (colours.querySelector('[tabindex="0"]') || area).focus({ preventScroll: true });
-    return { menu, set: (c) => { set(c); settle(); }, place, title: (words) => (titleWords.textContent = words) };
+    (named.colours.querySelector('[tabindex="0"]') || area).focus({ preventScroll: true });
+    return { menu, set: (c) => { at.set(c); at.settle(); }, place, title: (words) => (titleWords.textContent = words) };
   }
 
   //: A colour field as an asker: it keeps the value, and its own `input` and `change` handlers save it. A row may hang

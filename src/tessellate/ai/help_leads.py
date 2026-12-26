@@ -56,6 +56,7 @@ TOPIC_LEADS: dict[str, str] = {
     "note-outbox": "A note saved while the server is down waits on this device and sends itself later.",
     "attachments": "Keep pictures and files with a note by pasting or dropping them in.",
     "quick-sketch": "A paint pad for a quick drawing, with a key for every tool.",
+    "colour-picker": "Any colour, from one picker that says when it would be hard to read.",
     "quick-sketch-saving": "Keep a sketch in a note, carry on with it later, or take it out as a picture.",
     "notes-controls": "Save, find and move through notes from the keyboard, and filter the list with no AI.",
     "notes-list": "Sort your notes, edit one in place and copy a link to it.",
