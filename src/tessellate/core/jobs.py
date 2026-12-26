@@ -1092,6 +1092,16 @@ def resume(db=None) -> dict:  # noqa: ANN001
     return jobstore.resume(db=database, enqueue=again)
 
 
+def resume_when_quiet() -> None:
+    """`resume` once the sign-in's quiet window is over: what the last run left
+    is mostly model work (L-general-6457)."""
+    wait = model_gate.quiet_in()
+    if wait:
+        timer(wait, resume)
+    else:
+        resume()
+
+
 def stop_running(kind: str, name: str = "", durable_id: int | None = None) -> tuple[bool, str]:
     """`Pool.stop_running` on the singleton, without making one."""
     with _default_lock:

@@ -353,10 +353,11 @@ async function refreshAiGreeting(forced = false, again = false) {
   const phrase = body && body.greeting;
   if (!phrase) return false;
   //: The server keeps the model quiet while the app loads (L-general-6457): ask once more when it says.
-  if (body.later) {
-    clearTimeout(refreshAiGreeting.later);
-    refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(forced, true), body.later * 1000 + 500);
-  }
+  //: Five asks at most: a model that never answers must not be asked all day.
+  clearTimeout(refreshAiGreeting.later);
+  const tries = again ? refreshAiGreeting.tries + 1 : 0;
+  refreshAiGreeting.tries = tries;
+  if (body.later && tries < 5) refreshAiGreeting.later = setTimeout(() => refreshAiGreeting(false, true), body.later * 1000 + 500);
   const punctuation = (body && body.punctuation) || ".";
   const appendName = !(body && body.append_name === false);
   prefs.set(

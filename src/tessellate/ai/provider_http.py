@@ -35,7 +35,7 @@ from urllib3.connection import HTTPConnection, HTTPSConnection
 from urllib3.connectionpool import HTTPConnectionPool, HTTPSConnectionPool
 from requests import ConnectionError as RefusedError
 
-from tessellate.core import egress
+from tessellate.core import egress, model_gate
 
 __all__ = [
     "Cancelled", "ConnectTimeout", "HTTPError", "OffHostRedirect", "ReadTimeout", "RefusedError", "RequestException", "Response",
@@ -174,6 +174,10 @@ def _stop_events() -> list:
     return [event for event in (activity.current_stop_event(), deadline.current()) if event is not None]
 
 
+#: The calls that keep a model busy writing; probes, pulls and embeds are not.
+_MODEL_PATHS = ("/api/chat", "/api/generate", "/chat/completions")
+
+
 @egress.labelled("Talking to your model server (the address set in Settings)")
 def _send(method: str, url: str, kwargs: dict) -> Response:
     kwargs = _guarded(kwargs)
@@ -212,7 +216,12 @@ def get(url: str, **kwargs) -> Response:  # noqa: ANN003
 
 
 def post(url: str, **kwargs) -> Response:  # noqa: ANN003
-    return _send("POST", url, kwargs)
+    """A chat call from anywhere but `deadline.background()` is one a person or
+    their work waits for: the background one in flight is cut as it starts."""
+    if not urlsplit(url).path.endswith(_MODEL_PATHS) or model_gate.in_background():
+        return _send("POST", url, kwargs)
+    with model_gate.interactive():
+        return _send("POST", url, kwargs)
 
 
 def delete(url: str, **kwargs) -> Response:  # noqa: ANN003

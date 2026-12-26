@@ -982,7 +982,7 @@ def _start_services() -> Path:
     afterunlock.arm(_has_password())
     # The durable jobs (core/jobstore.py): the readings and filings a closed
     # or killed process left queued or half done are queued again, once.
-    afterunlock.defer("resume-jobs", jobs.resume)
+    afterunlock.defer("resume-jobs", jobs.resume_when_quiet)
     ledger_path = deps.get_config().data_dir / egress.LEDGER_NAME
     # Keep the ledger current as connections happen, not only on a receipt
     # read and at a clean shutdown, so a killed process loses at most

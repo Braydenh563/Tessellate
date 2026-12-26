@@ -436,14 +436,17 @@ jobs.AFTER_PULL.append(_warm_after_pull)
 def _warm_quietly(model_manager, ollama) -> None:  # noqa: ANN001
     from tessellate.ai import janitor
 
-    with deadline.background():
+    with deadline.background() as stop:
         janitor.warm_filing_model(model_manager, ollama)
+    if model_gate.gave_way(stop):
+        _start_work.timer = bgpool.timer(model_gate.RETRY_SECONDS, _start_work, True)
 
 
 def _start_work(reachable: bool) -> None:
     """The page start's model work, run once the quiet window is over."""
     from tessellate.entry import filing_retry
 
+    _start_work.timer = None
     if reachable:
         bgpool.enqueue("warm-filing", _warm_quietly, deps.get_model_manager(), deps.get_ollama(), dedupe_key="warm-filing")
     #: Only when a note is waiting: queued unconditionally, a launch with no
@@ -477,11 +480,10 @@ def warm_filing() -> dict:
         reachable = False
     model_gate.app_started()
     wait = model_gate.quiet_in()
-    if _start_work.timer is not None:
-        _start_work.timer.cancel()
-        _start_work.timer = None
     if wait:
-        _start_work.timer = bgpool.timer(wait, _start_work, reachable)
+        #: One timer, not re-armed by a reload.
+        if _start_work.timer is None:
+            _start_work.timer = bgpool.timer(wait, _start_work, reachable)
     else:
         _start_work(reachable)
     #: Says what it did: `{"status": "ok"}` alone read as a warm model with

@@ -18,7 +18,7 @@ import threading
 from datetime import timedelta
 
 from tessellate.ai import janitor, lexical_filing
-from tessellate.core import clock, database_base, deps, jobs
+from tessellate.core import clock, database_base, deadline, deps, jobs, model_gate
 from tessellate.core.database import Entry, impersonate_workspace
 from tessellate.entry import manager, manager_text
 from tessellate.entry.filing_late import LateFiling
@@ -95,8 +95,12 @@ def _retry_one(workspace_id: str, entry_id: int) -> int:
                 return 0
             with _lock:
                 _attempts[key] = _attempts.get(key, 0) + 1
-            if _ask(session, entry, workspace_id):
-                _attempts.pop(key, None)
+            #: Background: one at a time, and a cut ask does not use up a try.
+            with deadline.background() as stop:
+                if _ask(session, entry, workspace_id):
+                    _attempts.pop(key, None)
+                elif model_gate.gave_way(stop):
+                    _attempts[key] -= 1
             return 1
 
 

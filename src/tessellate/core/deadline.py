@@ -20,7 +20,7 @@ from contextlib import contextmanager
 
 from fastapi import Request
 
-from tessellate.core import model_gate
+from tessellate.core import activity, model_gate
 from tessellate.core.activity import StopEvent
 
 #: Seconds, by (method, route template). A title or a tag list is short work;
@@ -65,7 +65,8 @@ def background() -> Iterator[StopEvent]:
     """Run one background model call: alone, after any interactive one, and cut
     (its stop flag set, so `provider_http` closes the socket) when one begins."""
     stop = current() or StopEvent()
-    with model_gate.alone(stop):
+    job = activity.current_stop_event()
+    with model_gate.alone(stop, () if job is None else (job,)):
         token = _current.set(stop)
         try:
             yield stop
