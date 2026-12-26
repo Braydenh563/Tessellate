@@ -245,7 +245,7 @@ def test_notes_by_people_who_never_saw_the_reader():
     found = [one["note"] for one in notes if one["guess"] and _guess(one["note"])]
     false = [one["note"] for one in notes if not one["guess"] and _guess(one["note"])]
     assert false == []
-    assert len(found) >= 32 and sum(one["guess"] for one in notes) == 38
+    assert len(found) >= 58 and sum(one["guess"] for one in notes) == 68
 
 
 def test_the_table_is_half_things_that_are_not_guesses():

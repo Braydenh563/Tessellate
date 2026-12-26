@@ -51,9 +51,11 @@ _SPELT = [
         (r"\bprob(?:s|ly|ably|aly)?\b", "probably"),
         (r"(?<=[a-z])'(ll|re|ve|d|m|s)\b", r" '\1"),
         (r"(?<=\d) ?(?:percent|per cent|pc)\b", "%"),
-        (r"\b(?:like|than|whatever|despite what|not what) (?:the |my )?\w+(?: 's)?(?: \w+)? (?:says?|claims?|said|predicted|quoted|thinks?|reckons?|"
+        (r"\b(?:like|than|whatever|despite what|not what|what) (?:the |my )?\w+(?: 's)?(?: \w+)? (?:says?|claims?|said|predicted|quoted|thinks?|reckons?|"
             r"expects?)\b", ""),
         (r",? ?\b(?:if i 'm (?:being )?honest|to be (?:fair|honest)|in all honesty)\b", ""),
+        #: "Macca reckons not, but I reckon it does": the writer's own half.
+        (r"^.*\b(?:reckons?|says?|thinks?)\b.*? but (?=i (?:reckon|think|bet|say)\b)", ""),
         (r"\s+", " "),
     )
 ]
@@ -69,7 +71,7 @@ def _plain(text: str) -> str:
 # -- the stance -----------------------------------------------------------------
 
 _OPEN = (
-    r"(?:^|(?<=[,;:.(] )|(?<=- )|\b(?:and|but|so|though|because) )"
+    r"(?:^|(?<=[,;:.(] )|(?<=- )|\b(?:and|but|so|though|because|that) )"
     r"(?:(?:and|but|so|ok|okay|well|right|probably|somehow|yeah|yep|nah|anyway|still|also|though|tbh|ngl|lol|honestly|frankly|personally|sadly|now|then|"
     r"oh|man|god|mum|dad|deep down|for what it 's worth|fwiw|between us),? )*"
 )
@@ -103,11 +105,12 @@ _LEADS = (
     rf"{_I}{_ADV}know\b(?= (?:it|he|she|they|this|that) (?:'ll|will|won't|(?:'s |is |are |'re )?gonna)\b)",
     r"(?:there )?(?:isn't|not) an? (?:\w+ ){1,3}?(?:in hell 's )?chance\b(?: that)?",
     rf"(?:{_I})?(?:don't|can't|can|couldn't|could|do not|not) {_ADV}(?:see|think|expect(?:ing)?|imagine|reckon|fancy|believe|picture|rate|bet on|hear)\b",
-    rf"(?:{_I})?wouldn't (?:{_ADV}be (?:\w+ )?{_AMAZED}|(?:surprise|shock|amaze) (?:me|us)|bet (?:on|against)|put it past|rule out|"
+    rf"(?:{_I})?(?:wouldn't|shouldn't) (?:{_ADV}be (?:\w+ )?{_AMAZED}|(?:surprise|shock|amaze) (?:me|us)|bet (?:on|against)|put it past|rule out|"
     rf"say no to)\b(?: (?:if|that|when|to see))?",
     rf"(?:(?:i|we) )?(?:'d|'ll|will|would) be (?:\w+ )?(?:{_AMAZED}|lucky)\b(?: (?:if|that|when|to|not to))?",
     r"(?:it )?(?:'d|would|wouldn't) (?:not )?(?:surprise|shock|amaze) me\b(?: (?:if|that|to see))?",
     r"shouldn't wonder(?: if)?\b",
+    rf"(?:{_I})?not holding (?:my|our) breath\b",
     r"(?:i )?swear(?: (?:down|to god))?\b",
     rf"(?:{_I})?(?:have|got|had|get)? ?(?:'ve )?(?:got )?(?:a|this|an|the|every|no) {_FEW}(?:feeling|hunch|suspicion|inkling|sense|vibe|doubt|"
     rf"confidence)\b",
@@ -144,7 +147,7 @@ _EACH = [_rx(_OPEN + lead) for lead in _LEADS]
 _TRAILS = _rx(
     rf"(?:(?:,|\.| -|\b) ?(?:{_I}{_ADV}(?:reckon|think|guess|suspect|expect|imagine|bet|say|fear|predict|hazard|wager|know it)|"
     r"(?<!you )(?:i )?(?:can |could )?(?:just )?(?:feel|know|smell|sense) it(?: in .*)?|mark (?:my words|it)|you (?:just )?(?:watch|wait)(?: and see)?|"
-    r"you 'll see|(?:just )?(?:watch|wait and see)|"
+    r"you 'll see|(?<!to )(?<!and )(?<!or )(?:just )?(?:watch|wait and see)|"
     r"calling it(?: now)?|no doubt(?: about it)?|no question|no contest|not a chance|no chance|give it time|count on it|guaranteed|nailed on|obviously|"
     r"surely|easily|comfortably|"
     r"bet you (?:anything|a \w+|\w+ \w+)|sure of it|trust me|not even close|probably|most likely|likely|for sure|if i know \w+|if you ask me|by a mile|"
@@ -312,7 +315,7 @@ _IDIOM = _rx(
     r"heart) \w+ \w* ?(?:explode|burst)|go(?:ing)? (?:mad|insane|spare|mental)|die of|end of the world|"
     r"boys will be boys|time will tell|que sera|never (?:mind|know|ever)$|over my dead body|when hell freezes|pigs)\b"
 )
-_CLAUSE = _rx(r"[,;]| (?:because|but|and|now it|now that) ")
+_CLAUSE = _rx(r"[,;]| (?:because|but|and|now it|now that|with the|with my) ")
 #: How a thing is now, or always is.
 _NOW = _rx(r"\b(?:today|now|currently|best|worst|already|too \w+ to|in \w+ years)\b")
 _GENERAL = _rx(r"\b(?:if|when|unless) you\b|\banything that\b|\byou 'll\b|\b(?:always|usually|often|do that)\b|(?<!seen it )\bevery (?:year|spring|"
@@ -455,6 +458,8 @@ _SCHEDULED = _rx(
     r"\b(?:today|tonight|tomorrow)\b"
 )
 _WEATHER = _rx(r"\b(?:rain|snow|pour|hail|freeze|flood|thaw|storm)(?:s|ing|y)?\b")
+#: What is said against a doubt, not only told.
+_MARKED = _rx(r"n't\b|\b(?:never|gonna)\b")
 _BRIEF = _rx(r"\b(?:minutes?|mins?|hours?|hrs?)\b")
 
 
@@ -474,7 +479,8 @@ def _flat(said: str, timed: bool) -> bool:
         return True
     #: With no time and no doubt shown, only what is said of somebody or something in particular: "shops will argue" is
     #: how shops are.
-    return bool(_PARTICULAR.search(said)) and not _RESOLVED.search(said)
+    #: "The warranty will cover parts" is how it is, too.
+    return bool(_PARTICULAR.search(said) and _MARKED.search(said)) and not _RESOLVED.search(said)
 
 
 def asked_on(sentence: str, written: datetime) -> date:
