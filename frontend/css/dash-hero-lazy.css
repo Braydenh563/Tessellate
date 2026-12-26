@@ -388,7 +388,8 @@ button.dash-pattern-ask {
   }
   .dash-look {
     right: 0;
-    bottom: 0;
+    /* Above the tab bar, which stays in reach while the look is being chosen (L-timeline-3160). */
+    bottom: calc(var(--status-bar-h) + var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));
     left: 0;
     width: auto;
     max-height: 56dvh;
