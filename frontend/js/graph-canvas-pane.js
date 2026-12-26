@@ -420,11 +420,16 @@
     s.revealAfterFit = true;
     gcRequestDraw(s);
     clearTimeout(s.revealTimer);
-    s.revealTimer = setTimeout(() => {
+    let waits = 8;
+    const late = () => {
       if (!s.revealAfterFit) return;
+      //: Names being seated, or a draw on its way, end in a draw that reveals: shown before it, the map was
+      //: painted whole with the names of the first guess and whole again with its own (L-general-3214).
+      if ((s.seatJob || s.drawQueued) && waits-- > 0) return void (s.revealTimer = setTimeout(late, 250));
       s.revealAfterFit = false;
       gcReveal(s);
-    }, 250);
+    };
+    s.revealTimer = setTimeout(late, 250);
   }
 
   function gcReveal(s) {

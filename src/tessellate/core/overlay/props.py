@@ -398,16 +398,17 @@ def draw(frame: sp.Frame, prop: tuple[str, int, int], flip: bool) -> sp.Frame:
     m = int(h * ROOM)  # the canvas grows so a line, a plant or a sky is never cut at the picture's edge (the window keeps its place)
     cw, ch = frame.width + 2 * m, frame.height + 2 * m
     layer = _layer(spec, prop, flip, (frame.width, frame.height, (lx, t, r, b)), m)
+    # The pixels stay premultiplied BGRA: only the rectangle the prop draws in is composited, the rest is copied as it is.
     whole = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    whole.paste(Image.frombytes("RGBA", (frame.width, frame.height), frame.bgra, "raw", "BGRa"), (m, m))
-    if spec.under:
-        done = layer.copy()
-        done.alpha_composite(whole)
-    else:
-        done = whole
-        done.alpha_composite(layer)
+    whole.paste(Image.frombuffer("RGBA", (frame.width, frame.height), frame.bgra, "raw", "RGBA", 0, 1), (m, m))
+    at = layer.getbbox()
+    if at is not None:
+        size = (at[2] - at[0], at[3] - at[1])
+        figure, art = Image.frombytes("RGBA", size, whole.crop(at).tobytes(), "raw", "BGRa"), layer.crop(at)
+        done = Image.alpha_composite(art, figure) if spec.under else Image.alpha_composite(figure, art)
+        whole.paste(Image.frombuffer("RGBA", size, sp.cleared_bgra(done), "raw", "RGBA", 0, 1), at[:2])
     fl, ft, fr, fb = frame.box
-    return sp.Frame(cw, ch, sp.cleared_bgra(done), frame.pad_x + m, frame.pad_y + m, (fl + m, ft + m, fr + m, fb + m))
+    return sp.Frame(cw, ch, whole.tobytes(), frame.pad_x + m, frame.pad_y + m, (fl + m, ft + m, fr + m, fb + m))
 
 
 def _book(g: Any, x: float, y: float, u: float, d: int, phase: int) -> None:

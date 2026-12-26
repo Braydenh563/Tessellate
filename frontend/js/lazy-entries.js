@@ -73,7 +73,7 @@ const LAZY_MODULES = {
   appImport: ["/js/app-import.js"],
   usageLedger: ["/css/usage-lazy.css", "/js/navigation-late.js", "/js/usage-ledger.js"],
   //: The Library list without the editors (audit FE-03(c)): they were about 900 KB gzipped. A document or a board brings the whole `library` surface.
-  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/bookmark-kind.js", "/js/media-busy.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
+  libraryList: ["/css/library-lazy.css", "/js/undo-store.js", "/js/picture-name.js", "/js/media-busy.js", "/js/library-doc-types.js", "/js/library-log.js", "/js/library-render.js", "/js/library-cards.js", "/js/library-create-skills.js", "/js/library-skills-docs.js", "/js/filed.js", "/js/documents-actions.js", "/js/media-acts.js", "/js/library-docs-images.js", "/js/library-ocr-reads.js", "/js/library-readings.js", "/js/library.js", "/js/library-link-groups.js", "/js/library-contents.js", "/js/library-contents-more.js", "/js/library-links.js", "/js/library-selectbars.js"],
   //: Capture's template picker (note-templates.js's header).
   noteTemplates: ["/js/picture-name.js", "/js/editor.js", "/js/note-templates.js"],
   quickAdd: ["/css/quickadd-lazy.css", "/js/shell-reminders-late.js", "/js/quickadd-lines.js", "/js/quickadd.js", "/js/quickadd-edit.js"],
@@ -116,7 +116,7 @@ const LAZY_MODULES = {
   library: [
     "/js/documents-warm.js", //: First: the Documents open starts its list, file types, first document and engine fetches while the rest of the bundle is still arriving.
     "/css/library-lazy.css", //: The styles only this bundle's surfaces draw, out of the boot budget.
-    "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", "/js/bookmark-kind.js", //: First: both editors and the list read it.
+    "/js/undo-store.js", "/js/picture-name.js", "/js/pick-row.js", //: First: both editors and the list read it.
     "/css/read-tasks-lazy.css", "/js/read-tasks.js",
     "/js/editor.js", //: Before the documents files, which call its "/" menu code (editorHandleInput, editorSplice); editor-boot.js (boot) keeps what runs before (L-general-153).
     "/js/chat-picker.js", //: The Attach picker's table, read synchronously by the board pickers.
@@ -382,7 +382,7 @@ Object.assign(LAZY_MODULES, {
   //: Improve (improve-panel.js) and a note's re-check and attach actions (lightbox-actions.js).
   noteActions: ["/css/improve-lazy.css", "/js/picture-name.js", "/js/improve-panel.js", "/js/lightbox-actions.js"],
   //: The Library item picker (library-pick.js).
-  libraryPick: ["/js/picture-name.js", "/js/pick-row.js", "/js/bookmark-kind.js", "/js/library-pick.js", "/js/pick-things.js"],
+  libraryPick: ["/js/picture-name.js", "/js/pick-row.js", "/js/library-pick.js", "/js/pick-things.js"],
   statusPanels: ["/js/settings-late.js", "/js/status-panels.js"],
   featureModelSheet: ["/js/phone-shell-late.js", "/js/ai-tools-late.js", "/js/feature-model-sheet.js"],
   //: The composer's model picker: search, Recent, a row per source, pins (model-menu.js's header; INBOX 1477).
@@ -619,7 +619,7 @@ installStandIns({
   libraryPick: ["pickEntryDialog", "pickLibraryItemDialog", "pickMediaDialog"],
   statusPanels: ["renderSearchEngineHealth", "emailSupportReport", "renderBackendPicker", "openUndoHistoryMenu", "openModelOffer"],
   featureModelSheet: ["openFeatureModelSheet"],
-  dashLazy: ["renderOrphanNotesWidget", "renderNightWidget", "renderDayDigest", "dashPatternBit", "dashTodayLine", "renderBackupsWidget"],
+  dashLazy: ["renderOrphanNotesWidget", "renderNightWidget", "renderDigestWidget", "dashPatternBit", "dashTodayLine", "renderBackupsWidget"],
   dashArt: ["renderArtWidget"],
   phoneMore: ["openPhoneMoreSheet"],
   screenContext: ["screenContext"],
@@ -878,7 +878,7 @@ LAZY_MODULES.tasksView = ["/css/goals-lazy.css", "/js/capture-ask-late.js", "/js
 //: The file pointed at, beside the Files list in a wide window: once the list is up (library-docs-images.js).
 LAZY_MODULES.filePreview = ["/css/file-preview-lazy.css", "/js/picture-name.js", "/js/side-pane.js", "/js/file-preview.js"];
 //: The chosen bookmark's page, beside its list or as a sheet: once the list is up (library-selectbars.js).
-LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/bookmark-kind.js", "/js/library-bookmark-page.js"];
+LAZY_MODULES.bookmarkPage = ["/css/file-preview-lazy.css", "/js/side-pane.js", "/js/library-offers.js", "/js/picture-name.js", "/js/pick-row.js", "/js/library-bookmark-page.js"];
 //: A note or a document read beside the page (beside.js).
 LAZY_MODULES.beside = ["/css/beside-lazy.css", "/js/beside.js"];
 installStandIns({ beside: ["openBeside"] });

@@ -5,6 +5,9 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows a "waves and phases" development history (see the milestones
 below). Versioning is `0.x` while the app stabilises.
 
+- Documents: pictures that come in with an imported zip get their words and captions, as on a saved document.
+- Renaming a note: a `[[@name]]` mention is left alone, a link is rewritten only when a click on it opened that note, a new name is never cut to a stub, and a first line ending in a #tag updates full links too.
+- Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
@@ -14,10 +17,64 @@ below). Versioning is `0.x` while the app stabilises.
 - Restoring a backup leaves its "Restored" line up for three seconds instead of one before the page reloads.
 - Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
 - Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
+- Digest: says each thing once, and a job you ticked off is told as done, not as something you still need to do. Without a model it is written afresh each time the Dashboard opens.
+- A `⋯` button that opened its menu shuts it on the second press, everywhere.
+- The Guide: Atlas's small picture is its head and shoulders, without rings across the face. A notice stands beside the Guide, and its close button works whenever you can see it.
+- Graph: links are plain lines again; a small dot shows only on the links of the note you point at. The folds in its options have room round their words.
+- Phone: with two notices stacked, a tap on the front one's button was lost ("+1 more" grew the card under the finger); it is taken the first time.
+- Phone: a favourite in the Library no longer prints its title over its preview, and a reminder's long linked note stops at the card with an ellipsis.
+- Left open past midnight, the dashboard, Timeline, Reminders and Library move on to the new day; "Tomorrow" stayed beside a reminder due today until you changed tab. A tick box or button left focused no longer holds it back.
+- Documents: the "with pictures" zip can be imported again, giving back the title and text as they were (your own heading, comments and picture captions included, unless the Markdown was edited, when what you see in it is what comes in; a re-zipped export with Windows line ends reads the same); it was refused with "Can't read a .zip". One zipped again on a Mac or Windows imports too, and an export too big to come back says so. It is held to a saved document's limits, to 50 MB of pictures together, and brings in all or nothing. Captioned pictures now travel in the export too.
+- Links: renaming a note now also offers to update links written as its first few words (the way the capture box suggests linking); they went dead without a word. Such a link takes the whole new name, or the words before its first #tag, never a stub cut at "Dr." (a `|label` is kept), private notes and board text boxes that hold one are counted, and a new name something else already has is not offered. A rename reads and writes only the renamed item's own space, from All spaces too. Inside an open private space the rename is now offered at all (its links died silently), stays in that space and writes nothing unsealed. A renamed picture, file or recording follows the same one-space rule; it rewrote other spaces' notes.
+- A refusal to use an online model names the switch as Settings writes it, Keep Atlas on this machine, and the Guide's Two windows help names the three buttons.
+- The Timeline's Year view reads up to 40,000 items and says where it starts when a year holds more; its day numbers stay readable on any category colour you pick.
+- The side panel's drag handle no longer lies on the edge of the notes list and its scrollbar, and the focus ring on the Dashboard's quick buttons is whole at the right edge.
+- Speed: after a lock and an unlock, Patterns and Statistics are ready again as they are after a start (Patterns 57 ms at 1,888 notes, from 1.2 seconds); before, the first look at each read every note while you waited (L-general-8551).
+- Speed: switching between light and dark with a background on works out the page's look once instead of three times, so the new theme shows about a third sooner on a slow computer (320 ms from 450 to 525), and the quiet text changes with it instead of a moment later (L-general-6850).
+- Speed: a message, a menu, a background's picture or a batch of a list coming or going no longer makes the browser work out the look of most of the page again: 837 elements before, 26 now, and with Settings open 1,303 before, 113 now (L-general-8554).
+- Lag log: a row for a busy frame loop says who asked for the frames and whether anyone was using the page ("asked by gcFrameEnd, no input for 12 s"), so a pan no longer reads like a page redrawing by itself (L-general-6359).
+- Companions other than Atlas: getting its faces ready no longer holds up the page. Parts two expressions share are one picture to the browser (30 loaded where 94 were), each holds only the colours it uses, and a face is drawn in one idle moment and cut up in the next: eleven blocks of 123 to 145 ms at 4x CPU are gone, and the blocked time of a page start fell from 857 to 1,609 ms to 210 to 344. Every face looks the same, pixel for pixel (L-general-6460).
+- Desktop companion: the figure that stands still is drawn from about 60 strips a tick instead of 103, and nothing that does not move is warped again; a tick is 3.6 ms on average where it was 4.8 (slowest hundredth 6.9, was 8.2; 2560x1504, measured on Linux), and a leaning body no longer steps half a pixel from strip to strip (L-general-3604).
+- Speed: the Graph paints a big map once when it opens, with its names in place, where a slow computer painted it two or three times and the names hopped
+- Speed: Statistics opens in about 0.3 s after a start instead of 2.3 s at 2,000 notes (what was promised in them is read ahead, and a new person's name has only the notes that could name them read again). In the seconds after an unlock a page waits at most half a second where it waited 1.6 s: the warm-up now gives way to pages, and the plural library loads in 10 ms instead of 1.1 s.
+- Privacy: a note made private, or a private space that shuts, now empties the promises and the statistics lists kept in memory with the rest.
+- The turning ring in a quiet button that is working is the accent colour again, like every other ring; it had gone grey with the icons.
+- Timeline: the calendar has a Year. Twelve small months on one page, every day in the colour of the category most of it was about and deeper the more it holds, so a year's work, trips and cooking show at a glance. Press a category to see only its days, a day or a month to open it; it works on a phone, by keyboard and on paper.
+- Timeline: T on a calendar day goes to today and no longer opens the "t, then a key" panel over it.
+- Boards and maps: an open board stands in from both edges alike (its right side ran off the window), and on a touch laptop the tools are one row, where the last button had dropped to a second.
+- Graph: "Showing part of the map" leaves with the Graph on a phone, where it stayed over the next tab for six seconds.
+- Documents: on a touch screen each row of the list shows its menu again (Rename, Delete); it was there and invisible, and the row's time faded beside it.
+- Library: the menu on a picture's card has the card's own ground, so its dots read on any picture.
+- Timeline: on a phone the title is the whole count ("346 items"), where it was cut to "299 of ...".
+- Reminders: "every tuesday night" repeats in the evening and the reminder is no longer called "Bins night".
+
+- Typing a list mark right after Enter gave you one no longer doubles it ("- [ ] - [ ] milk").
+
+- Find anything: the words you typed are marked in results, and a result no longer repeats its title as the preview line.
+
+- Reminders: "can you remind me to", "don't forget to" and "todo:" are not kept as words, "wake up 6:30" means the morning, and no space is left before a "!".
+
+- Find anything answers a sum, a percentage, a unit conversion or a date question above the results, with Copy (it was only in Ctrl+K).
+
+- Find anything: the quick answer to a question shows its bold text as bold, and lines up with the results.
+
+- Reminders keep their words: "finish slides before friday" is no longer saved as "Finish slides before", and "turn the oven on tomorrow" keeps its "on".
+
 - **An ad blocker no longer leaves you at a lock screen that waits for ever.** When AdGuard, a VPN or a web shield makes this computer look like another device, the lock screen says so and what to turn off. The Forgot your password window on another device lists the steps and has a button back to sign in.
 - Sign-in: Tessellate opened on its own computer at its network address no longer waits for that same computer to allow it, and a PIN typed there is told where it works.
 - A question with a very long run of tabs, spaces or full stops in it no longer holds the answer up (7.6 s for 40,000 of them, now 1 ms).
 - The Guide without a model: "how do I search by tag", what leaves your computer, sums and what Ask can read open on the sentence that answers them again.
+- Settings, About: the data folder's path no longer pushes the rows under it down as it loads.
+- Fixed: "Keep mine" on a document changed in another window now keeps that window's text in the document's history.
+- Mind map: a selected topic's line grips are drawn over the topics, so a bent line under a neighbour can still be dragged or straightened.
+- Mind map: the topic's strip sits centred just over (or under) it and covers no other topic; on a phone it takes the tool bar's place while a topic is chosen.
+- Mind map: a topic with a picture is a 160 wide, 16:9 card with its title under it, so it no longer towers over its siblings.
+- Mind map on touch: the chosen topic's parent shows its fold arrow too.
+- Mind map and board stamps: the second "..." beside each stamp is gone; right-click, hold, or press Shift+F10 on a stamp for Remove one and Clear all.
+- Opening a page is a little lighter: the status bar waits for the page to be drawn before deciding what goes behind its ... menu (82 ms to 17 ms of one Library card open at 4x CPU, 2,000 notes).
+
+- Scrolling a long list: the back to top button looks for a clear spot once, after the scroll, with a fraction of the work it did (612 ms to 134 ms of checks in one scroll of 2,000 notes at 4x CPU).
+
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.
 - Lists that were drawn over their placeholders (Documents, Contacts) no longer keep the placeholders' height, and what is remembered for them no longer grows with every window width.

@@ -1,7 +1,7 @@
 """A stamp vote can be taken back (INBOX 1493, the owner: "no wqay tp remove a
 stamp vote"). Pressing a stamp on a topic is a toggle per person: the first
-press adds yours, the second takes yours back. The chip also has a menu
-(`kebabMenu`): Remove one and Clear all, so a count that predates the toggle
+press adds yours, the second takes yours back. The chip has its own menu
+(right-click, hold, Shift+F10): Remove one and Clear all, so a count that predates the toggle
 (the owner's "star 8") can be brought down. Every change is one Undo step
 (`wbMapSetExtra`, `wbRecordGesture`). The browser half is
 `scratchpad/ui-sweeps/mapdepth2.js mapstamps`."""
@@ -102,21 +102,24 @@ def test_a_stamp_toggles_per_person_and_a_count_comes_down_one_or_all():
     assert got["none"] is None and got["unknown"] is None and got["cap"] is None
 
 
-def test_the_chip_is_a_toggle_with_a_menu_and_every_change_is_one_undo_step():
+def test_the_chip_is_a_toggle_whose_menu_opens_from_itself_and_every_change_is_one_undo_step():
     toggle = _body(MAP, "async function wbMapStampSet(")
     assert "wbMapSetExtra(node, { stamps: patch.stamps, stamped: patch.stamped }, patch.said)" in toggle
     assert "wbMapAddStamp" not in MAP and "wbMapAddStamp" not in WB, "the add-only path is replaced, not layered"
-    paint = _body(MAP, "function wbMapPaintExtras(")
-    assert "kebabMenu(" in paint and '"Remove one"' in paint and '"Clear all"' in paint
-    assert 'wrap.className = "wb-map-stamp-wrap"' in paint
+    chip = _body(MAP, "function wbStampChip(")
+    assert '"Remove one"' in chip and '"Clear all"' in chip and "openMenuAtPoint(" in chip
+    assert '"contextmenu"' in chip and "wireLongPress(chip" in chip and "kebabMenu(" not in chip, "no second button beside a stamp"
+    assert "wbStampChip(" in _body(MAP, "function wbMapPaintExtras(")
+    assert "wbStampChip(" in frontend_text("whiteboard-map-stamps.js")
+    assert "wb-map-stamp-wrap" not in MAP and "wb-map-stamp-wrap" not in CSS
     tags = MAP[MAP.index('case "tags":') :][:900]
-    assert '.closest(".wb-map-stamp-wrap")' in tags and 'wbMapStampSet(live(), stamp.dataset.stamp, "toggle")' in tags
+    assert '.closest(".wb-map-stamp")' in tags and 'wbMapStampSet(live(), stamp.dataset.stamp, "toggle")' in tags
     assert '"stamped"' in MAP[MAP.index("const WB_MAP_CONTENT_KEYS") :][:400], "yours is content: a look reset keeps it"
     assert 'wbMapStampSet(mapNode, name, "toggle")' in WB and "{ stamps: null, stamped: null }" in WB
-    assert ".wb-map-stamp-wrap" in CSS and ".wb-map-stamp-wrap .kebab-opener" in CSS
 
 
 def test_the_guide_says_a_stamp_is_a_toggle_with_a_menu():
+    """Source text: the Guide's words are the thing under test."""
     from tessellate.ai.help_topics_more import MORE_TOPICS  # noqa: PLC0415
 
     topic = next(t for t in MORE_TOPICS if t["id"] == "mind-map-callouts")

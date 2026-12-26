@@ -94,7 +94,8 @@ def test_looked_at_alone_it_is_as_it_was_painted(live: dict) -> None:
 
 def test_quiet_text_is_stronger_over_any_of_them(live: dict) -> None:
     over, without = live["choices"]["words"]
-    assert over.startswith("rgb(") and without == ""
+    assert 0 < over["over"] < over["theme"] * 0.6, over
+    assert without["worn"] == "" and without["over"] == without["theme"]
 
 
 def test_a_press_on_a_card_waits_for_nothing(live: dict) -> None:

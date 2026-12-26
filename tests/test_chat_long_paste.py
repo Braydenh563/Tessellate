@@ -38,7 +38,7 @@ const toast = () => {{}};
 const apiJson = async (u, o) => {{ out.posts.push([u, JSON.parse(o.body).content.length]); return {{ id: 9 }}; }};
 const sendChatMessage = (q, o) => {{ out.sent = [q, o]; }};
 {_fn(edit, "chatTooLong")}
-{MOST.search(edit).group(0)}
+{re.search(r"^chatTooLong[.]most = .*$", edit, re.M).group(0)}
 chatTooLong(text, true);
 out.draftKept = box.value.length;
 act().then(() => process.stdout.write(JSON.stringify({{ ...out, afterSave: box.value.length }})));

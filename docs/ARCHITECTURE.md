@@ -503,7 +503,7 @@ Tessellate/
 │   ├── nav-history.js       # the rows of the status bar's Back and Forward
 │   │                        #   list (with css/nav-history-lazy.css); lazy
 │   ├── chord-guide.js · batch-space.js · note-templates.js · companion-menu.js
-│   │   · vault-unlock.js · help-chat.js · pick-row.js · bookmark-kind.js · drag-edge.js
+│   │   · vault-unlock.js · help-chat.js · pick-row.js · drag-edge.js
 │   │                        #   lazy, each out of a boot script: the key
 │   │                        #   chord's panel, a selection's Move to space, the
 │   │                        #   Capture box's template picker, the companion's

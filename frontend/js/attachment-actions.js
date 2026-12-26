@@ -251,6 +251,7 @@
       const next = ext && !attachmentExt(typed) ? `${typed}.${ext}` : typed;
       try {
         if (spec.attachment) {
+          await lazyScript("/js/picture-name.js"); //: media-acts.js names a file with it
           await lazyScript("/js/media-acts.js");
           if (!(await mediaActs.rename({ id: spec.attachment.id, original_name: label, _isAttachment: true }, next, () => spec.onChange?.()))) return;
           spec.onChange?.();

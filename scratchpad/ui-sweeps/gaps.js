@@ -233,11 +233,15 @@ const INSTALL = ([joinedList, rowList]) => {
             if (b.top >= a.top ? a.cuts.b || b.cuts.t : b.cuts.b || a.cuts.t) continue;
             if (rowOf(a.el) >= 0 && rowOf(a.el) === rowOf(b.el)) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
+            //: Two runs of one paragraph with a link between them: each run's box spans the lines it wraps over.
+            if (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && /^(block|list-item|inline)$/.test(cssOf(a.el.parentNode).display)) continue;
             add('touching', 'v', dy, a.el, b.el, el);
           } else if (dx > -0.3 * wide && dy < 0) {
             if (-dy < 0.3 * tall) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
             if (b.left >= a.left ? a.cuts.r || b.cuts.l : b.cuts.r || a.cuts.l) continue;
+            //: A splitter's box fills the gap up to what it resizes; lying over it still counts.
+            if (dx > -EPS && [a.el, b.el].some((e) => e.nodeType === 1 && e.matches('[role="separator"]'))) continue;
             if (inSentence(a.el, b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
             add('touching', 'h', dx, a.el, b.el, el);
           }

@@ -91,7 +91,7 @@ class Choice:
         """The question that asks the other source, for the chip under a reply that was not sure."""
         if self.sure or self.used not in (NOTES, APP):
             return ""
-        said = self.question.rstrip("?.! \t\n")
+        said = self.question.rstrip("?.! \t\r\n")
         return f"{said[:1].upper()}{said[1:]}, {IN_APP if self.used == NOTES else IN_NOTES}?"
 
 

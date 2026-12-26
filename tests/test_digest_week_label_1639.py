@@ -20,7 +20,7 @@ def test_the_source_caption_is_a_footnote_not_the_first_line():
     assert "source: streamDigest.source" in frontend_text("dashboard.js")
     assert "renderMarkdown(out, text.trimStart())" in w and 'note.className = "muted"' in w
     # The footnote follows the week, never leads it.
-    assert "(head, out, note, controls)" in w
+    assert "(head, out, foot)" in w and "foot.append(note, " in w
 
 
 def test_the_week_has_its_label_and_is_scrolled_to():

@@ -187,6 +187,6 @@ def test_help_says_sizes_stay_on_the_device(topic):
     from tessellate.ai.help_topics_more import MORE_TOPICS
 
     body = next(t["body"] for t in MORE_TOPICS if t["id"] == topic)
-    assert "On this device" in body
+    assert "on this device" in body.lower()
     if topic != "companion":
         assert "zoom" in body.lower()

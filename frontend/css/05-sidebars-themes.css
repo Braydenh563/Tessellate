@@ -592,7 +592,8 @@ select.ai-unavailable,
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.entry-content mark {
+.entry-content mark,
+.finder-row mark {
   background: var(--accent-soft);
   color: inherit;
   border-radius: var(--radius-sm);
@@ -1991,14 +1992,15 @@ math .math-xcancel {
 .web-panel-resize::after {
   content: none;
 }
-/* The Notes Connections rail's handle (L-ui-modernisation-2101) is a grid item centred on the rail's edge: its own box is
-   the 24px target, the 2px line is a centred gradient, and no ::after reaches out. */
+/* The Notes Connections rail's handle (L-ui-modernisation-2101) is a grid item that starts at the page card's edge
+   (page-aside.js): its own box is the 24px target, the 2px line is a gradient in the middle of the gap, and no
+   ::after reaches out. */
 .notes-rail-resize {
   width: 1.5rem;
-  background: linear-gradient(var(--control-edge), var(--control-edge)) center / 0.14rem 2rem no-repeat;
+  background: linear-gradient(var(--control-edge), var(--control-edge)) left 0.18rem center / 0.14rem 2rem no-repeat;
 }
 .notes-rail-resize:is(:hover, :focus-visible) {
-  background: linear-gradient(var(--ghost-btn-border-hover), var(--ghost-btn-border-hover)) center / 0.3rem 100% no-repeat;
+  background: linear-gradient(var(--ghost-btn-border-hover), var(--ghost-btn-border-hover)) left 0.1rem center / 0.3rem 100% no-repeat;
   outline: none;
 }
 .notes-rail-resize:focus-visible {

@@ -83,9 +83,10 @@ def test_a_private_spaces_document_name_is_not_written_from_all_spaces(client):
     _retitle(client, document["id"], "VIOLETOTTER", **inside)
 
     every = {"X-Workspace-ID": "all"}
+    #: A rename in a private space reads that space only (roam 1226 N6): the public note is not its holder.
     offer = _ok(_ask(client, "documents", document["id"], "Alpha", preview=True, **every))
-    assert offer["blocked"] == "private"
-    assert _ask(client, "documents", document["id"], "Alpha", **every).status_code == 422
+    assert (offer["notes"], offer["documents"]) == (0, 0)
+    assert _ok(_ask(client, "documents", document["id"], "Alpha", **every))["rewritten"] == 0
     assert _content(client, "entries", note["id"]) == "See [[Alpha]]"
 
 

@@ -72,6 +72,15 @@ const EDITOR_SURFACES = {
         const empty = !value.slice(here.from + here.mark[0].length, end < 0 ? value.length : end).trim();
         return empty ? { from: here.from, to: pos, text: "" } : { from: pos, to: pos, text: `\n${next(here.mark)}` };
       },
+      //: A second mark typed right after the one Enter gave ("- [ ] " then "- ") takes its place.
+      retyped(value, pos, from) {
+        const line = value.slice(from, pos);
+        const first = MARK.exec(line);
+        const rest = first ? line.slice(first[0].length) : "";
+        const second = MARK.exec(rest);
+        if (!second || second[0] !== rest || Boolean(first[4]) !== Boolean(second[4])) return null;
+        return { from, to: pos, text: first[1] + rest.trimStart() };
+      },
       paste(value, pos, text) {
         const here = at(value, pos);
         const lines = text.split(/\r?\n/).filter((line) => line.trim());
@@ -81,11 +90,17 @@ const EDITOR_SURFACES = {
       },
     };
   })();
+  //: Where Enter last put a mark, so only that mark can be typed over.
+  let given = null;
   const change = (event, box, make) => {
     if (event.defaultPrevented || EDITOR_SURFACES[box?.id] !== "note" || box.selectionStart !== box.selectionEnd) return;
     const made = make(box.value, box.selectionStart);
     if (!made) return;
     event.preventDefault();
+    given = made.text.startsWith("\n") ? { box, from: made.from + 1 } : null;
+    write(event, box, made);
+  };
+  const write = (event, box, made) => {
     if (box.kind === "codemirror") {
       event.stopPropagation();
       box.replaceRange(made.from, made.to, made.text);
@@ -102,6 +117,15 @@ const EDITOR_SURFACES = {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     change(event, event.target, noteListKeys.enter);
+  });
+  document.addEventListener("input", (event) => {
+    const box = given?.box;
+    if (event.target !== box || box.selectionStart !== box.selectionEnd) return;
+    const pos = box.selectionStart;
+    if (box.value.lastIndexOf("\n", pos - 1) + 1 !== given.from) return void (given = null);
+    const made = noteListKeys.retyped(box.value, pos, given.from);
+    //: After the input has landed: a box may not be written from inside its own input event.
+    if (made) queueMicrotask(() => write(event, box, made));
   });
   //: Capture: a box that has mounted the rendering editor handles its own paste before the event bubbles.
   document.addEventListener("paste", (event) => {

@@ -711,11 +711,7 @@
     //: lanes they were mostly empty: eight rows of whitespace with a handful of
     //: dots in each. The same choice is worth more as "show me only this", which
     //: is what the rest of the app does with a category.
-    $("timeline-band").addEventListener("change", (event) => {
-      timelineFilter = event.target.value || null;
-      syncTimelineFilterChip();
-      paintTimeline();
-    });
+    $("timeline-band").addEventListener("change", (event) => timelineShowOnly(event.target.value));
     //: One delegated handler on the list, not one per row: the rows are rebuilt
     //: after every fetch, and a listener bound per row would accumulate with them
     //: (`tests/test_frontend_handlers.py` exists because of exactly that shape).
@@ -729,12 +725,7 @@
       if (!box || box.disabled) return;
       toggleTimelineKind(box.dataset.timelineKind);
     });
-    $("timeline-filter-clear").addEventListener("click", () => {
-      timelineFilter = null;
-      $("timeline-band").value = "";
-      syncTimelineFilterChip();
-      paintTimeline();
-    });
+    $("timeline-filter-clear").addEventListener("click", () => timelineShowOnly(null));
     $("timeline-start-date")?.addEventListener("change", () => {
       if ($("timeline-end-date").value) renderTimeline();
     });

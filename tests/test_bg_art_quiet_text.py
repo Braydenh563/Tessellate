@@ -141,4 +141,4 @@ def test_every_colour_a_canvas_style_uses_leaves_quiet_text_readable(tmp_path):
     assert all(got["colours"] for got in out.values())
     #: The shade the page wears follows the theme by itself. It was a colour made from the theme of the moment, and dark
     #: mode's pale one stayed on light cards when the next picture did not finish (the owner, 2026-12-27).
-    assert told["worn"] == ["--muted: color-mix(in srgb, var(--muted-plain) 40%, var(--ink))"]
+    assert told["worn"] == ["--muted: color-mix(in srgb, var(--muted-theme), var(--ink) 60%)"]

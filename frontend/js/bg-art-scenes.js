@@ -118,25 +118,23 @@
     return Array.from({ length: STOPS + 1 }, (_, i) => flip(bend(flip((i / STOPS) * 255))) / 255);
   }
 
-  //: The quiet text a shade nearer the full ink, while there is a background behind it; not `up` puts the theme's back.
-  //: **Said as a sum of the theme's own tokens, never as a colour**: it was the colour worked out when the picture was
-  //: put up, and a switch of theme whose picture did not finish left dark mode's pale grey on white cards (the owner,
-  //: 2026-12-27: "hard to read on light theme", 1.6:1).
+  //: The quiet text a shade nearer the full ink, while there is a background behind it (`up`); without one, its own again.
   //: Settings has a ground of its own and keeps the theme's: the background's switch stands in it, and does not restyle it.
-  //: `--muted-plain` is the theme's own, kept on the root under a name that <body>'s deeper `--muted` does not shadow.
-  document.documentElement.style.setProperty("--muted-plain", "var(--muted)");
-  const OVER = `color-mix(in srgb, var(--muted-plain) ${Math.round((1 - DEEPER) * 100)}%, var(--ink))`;
+  //: A mix of the theme's own two, not a colour worked out from them: it follows a new theme in the theme's own style pass. As
+  //: a colour it was a frame late, and writing it restyled the page a second time (L-general-6850).
+  const DEEPER_TEXT = `color-mix(in srgb, var(--muted-theme), var(--ink) ${DEEPER * 100}%)`;
   function quietText(up) {
-    for (const [el, shade] of [[document.body, OVER], [$("settings-modal"), "var(--muted-plain)"]]) {
-      if (!up) el?.style.removeProperty("--muted");
+    for (const [el, shade] of [[document.body, up && DEEPER_TEXT], [$("settings-modal"), up && "var(--muted-theme)"]]) {
+      if (!shade) el?.style.removeProperty("--muted");
       else if (el && el.style.getPropertyValue("--muted") !== shade) el.style.setProperty("--muted", shade);
     }
   }
 
   function deeper() {
     const [[muted], [ink]] = [coloursOf("--muted"), coloursOf("--ink")];
+    const words = muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
     quietText(true);
-    return muted.map((v, i) => Math.round(v + (ink[i] - v) * DEEPER));
+    return words;
   }
   window.BgArtKit.words = (up) => void (up ? deeper() : quietText(false));
   const strength = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--bg-art-opacity")) || 0.45;

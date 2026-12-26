@@ -236,11 +236,14 @@ function wikiRenameWords(offer) {
   const notes = offer.notes || 0;
   const documents = offer.documents || 0;
   const left = wikiLeftAlone(offer);
-  if (offer.blocked) toast(`Links to [[${offer.old}]] were left: ${why[offer.blocked]}`);
+  //: A note linked by its first few words is named as those links were written.
+  const was = offer.old_link || offer.old;
+  if (offer.blocked) toast(`Links to [[${was}]] were left: ${why[offer.blocked]}`);
   else if (notes + documents) {
-    return { count, many: notes + documents > 200, line: `${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"} to [[${offer.old}]]. ${left}`.trim() };
-  } else if (offer.locked && !offer.private && !offer.boxes) toast(`Private notes are locked, so any that write [[${offer.old}]] keep the old name.`);
-  else if (left) toast(`[[${offer.old}]] is still written elsewhere. ${left}`);
+    const still = `${count(notes, documents)} still ${notes + documents === 1 ? "links" : "link"}`;
+    return { count, many: notes + documents > 200, line: `${still} to [[${was}]]. ${left}`.trim() };
+  } else if (offer.locked && !offer.private && !offer.boxes) toast(`Private notes are locked, so any that write [[${was}]] keep the old name.`);
+  else if (left) toast(`[[${was}]] is still written elsewhere. ${left}`);
 }
 
 //: GRAPH_PLAN 518: a rename that leaves notes or documents writing the old
@@ -254,7 +257,7 @@ async function offerWikiRename(entryId, saved, base = `/entries/${entryId}`) {
   const words = offer && wikiRenameWords(offer); // no offer: nothing renamed, or the preview said why
   if (!words) return;
   const { count, many, line } = words;
-  toastAction(line, `Rename to [[${offer.new}]]`, async () => {
+  toastAction(line, `Rename to [[${offer.new_link || offer.new}]]`, async () => {
     const progress = many ? toastProgress(`Updating links in ${count(offer.notes, offer.documents)}. You can keep working.`) : null; // seconds, at thousands
     const say = (text) => (progress ? progress.done(text) : toast(text));
     try {

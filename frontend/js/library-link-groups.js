@@ -487,9 +487,6 @@
     return { root, body };
   }
 
-  //: `bookmarkKind` (what a link points at, its tile) lives in bookmark-kind.js,
-  //: which is loaded at boot: the notebook picker draws it too (INBOX 572).
-
   //: **A note typed right here** (L-general-713): the field is the search field's well, and Enter saves what is in it
   //: as a note through the same door as the quick note, with that note's toast and Undo (`announceSavedNote`), so a
   //: thought needs no trip to the Notes tab. A refusal keeps the words in the field.

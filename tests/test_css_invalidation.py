@@ -162,9 +162,6 @@ ROOT_CUSTOM_PROPERTIES = {
     # settings.js and theme-boot.js: the splash's and lock screen's hue, at boot
     # and when an accent is picked, never per frame.
     "--opening-hue",
-    # bg-art-scenes.js: the theme's own quiet text under a second name, written once as the file loads, always the
-    # same words (`var(--muted)`), so nothing restyles after.
-    "--muted-plain",
     # app.js: a ResizeObserver on the top bar, and the on-screen keyboard.
     "--header-h", "--keyboard-inset",
     # panel-movable.js (INBOX 1474): the app's side margins while a panel is
@@ -467,4 +464,13 @@ def test_settings_keeps_the_theme_s_quiet_text_over_a_picture():
     """Source text: what a write restyles is timing. L-general-6459: the background's switch deepened `--muted` on <body>, so
     every row of Settings was styled again (55 ms at 1x, 19 with the window keeping the theme's own)."""
     body = _function_body(_js("bg-art-scenes.js"), "function quietText(")
-    assert "document.body, OVER" in body and '$("settings-modal"), "var(--muted-plain)"' in body
+    assert "document.body, up && DEEPER_TEXT" in body and '$("settings-modal"), up && "var(--muted-theme)"' in body
+
+
+def test_the_deeper_quiet_text_follows_a_theme_by_itself():
+    """Source text: what a write restyles is timing. L-general-6850: written as a colour worked out from the theme's, it had to be
+    written again a frame after each new theme, and the whole page was styled a second time (106 to 143 ms at 4x)."""
+    js = _js("bg-art-scenes.js")
+    assert "const DEEPER_TEXT = `color-mix(in srgb, var(--muted-theme), var(--ink) ${DEEPER * 100}%)`" in js
+    assert "rgb(" not in _function_body(js, "function deeper(")
+    assert [sel for _, sel, _ in _rules(r"--muted-theme\s*:\s*var\(--muted\)")] == [":root"]

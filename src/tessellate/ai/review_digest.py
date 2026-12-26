@@ -49,10 +49,14 @@ def _notes(session: Session, start: date, zone, end: date | None = None) -> list
 _DATE_STUB = re.compile(r"(?<![\s,;:])(?:[\s,;:]+(?:probably|maybe|perhaps|around|about|at|on|by|before|for|until|till))+[\s,;:.]*$", re.I)
 
 
+#: "play golf at at Boomerang Hills": a time was lifted out from between the two.
+_TWICE = re.compile(r"\b(at|on|in|to|by|for|with|the|a)\s+\1\b", re.I)
+
+
 def _reminder_words(text: str) -> str:
     """A reminder's text as the digest says it: no space before a comma and no
     dangling lead-in to a date that is said beside it."""
-    words = re.sub(r"\s+([,.;:!?])", r"\1", realise.cut_title(text or "", 80))
+    words = re.sub(r"\s+([,.;:!?])", r"\1", realise.cut_title(_TWICE.sub(r"\1", text or ""), 80))
     return _DATE_STUB.sub("", words).rstrip(" ,;:") or words
 
 
@@ -91,16 +95,44 @@ def _unlinked(session: Session) -> set[int]:
         return set()
 
 
-def _counts(rows: list, start: date, today: date, zone) -> str:  # noqa: ANN001
-    """"Reminders: 4 made, 1 done." as counts, or "" when neither."""
+#: The lead to a job in the reader's own sentence: "I still need to buy ..." is the job "Buy ...".
+_STILL_TO = re.compile(r"^(?:i|we)(?:['’](?:ve|ll|m))?\s+(?:(?:still|also|really|just|have|has|got|need|want|going|will|must|should|to)\s+)+", re.I)
+
+
+def _job(quote: str) -> str:
+    """A promise as the job it was, in the words it was made in, quoted."""
+    said = _reminder_words(_STILL_TO.sub("", quote).rstrip(" ."))
+    return f"“{said[:1].upper()}{said[1:]}”"
+
+
+def _promises_kept(session: Session, notes: list[dict], start: date, zone) -> list[str]:  # noqa: ANN001
+    """What was said would be done and since has been: marks each note's sentence as `finished`, and answers
+    what was finished since `start`, in its own words."""
+    from tessellate.ai import promises
+
+    by_id = {note["id"]: note for note in notes}
+    kept = []
+    for promise in promises.ledger(session).promises:
+        if not promise.closed:
+            continue
+        for said in promise.said:
+            if note := by_id.get(said.entry_id):
+                note.setdefault("finished", []).append(said.line.quote)
+        if promise.side == promises.MINE and promise.settled_at and (d := activity._local(promise.settled_at, zone)) and d.date() >= start:
+            kept.append(_job(promise.said[0].line.quote))
+    return kept
+
+
+def _counts(rows: list, start: date, today: date, zone, *, ticked: bool = False) -> str:  # noqa: ANN001
+    """"Reminders: 4 made, 1 done." as counts, or "" when neither. `ticked`: the done ones were named already."""
     local = activity._local
     made = sum(1 for r in rows if (m := local(r.created_at, zone)) and start <= m.date() <= today)
     done = sum(1 for r in rows if r.done and (d := local(r.done_at, zone)) and start <= d.date() <= today)
-    bits = ([f"{made} made"] if made else []) + ([f"{done} done"] if done else [])
+    bits = ([f"{made} made"] if made else []) + ([f"{done} done"] if done and not ticked else [])
     return "Reminders: " + ", ".join(bits) + "." if bits else ""
 
 
-def _reminder_lines(rows: list, start: date, today: date, zone, *, ahead: int) -> list[str]:  # noqa: ANN001
+def _reminder_lines(rows: list, start: date, today: date, zone, *, ahead: int, ticked: bool = False) -> list[str]:  # noqa: ANN001
     """Made and done as counts; overdue and next as titles with their days."""
     due = lambda r: activity._local(r.due_at, zone).date()  # noqa: E731
     open_ = [r for r in rows if not r.done]
@@ -109,7 +141,7 @@ def _reminder_lines(rows: list, start: date, today: date, zone, *, ahead: int) -
     return [
         line
         for line in (
-            _counts(rows, start, today, zone),
+            _counts(rows, start, today, zone, ticked=ticked),
             f"Overdue: {_named(late, today, zone)}" if late else "",
             f"Next: {_named(coming, today, zone)}" if coming else "",
         )
@@ -128,16 +160,24 @@ def week_window(today: date) -> tuple[date, str]:
     return (monday, "this week") if monday < today else (today - timedelta(days=6), "in the last seven days")
 
 
-def week(session: Session, now: datetime) -> str:
-    """The week to today as a review."""
+def _finished(rows: list, kept: list[str], start: date, today: date, zone) -> list[str]:
+    """What was ticked off from `start` to `today`: reminders, then promises kept that no reminder says already."""
+    done = [_reminder_words(r.text) for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
+    said = {text.casefold() for text in done}
+    return done + [what for what in kept if what.strip("“”").casefold() not in said]
+
+
+def week(session: Session, now: datetime, *, headed: bool = False) -> str:
+    """The week to today as a review, each thing said once. `headed`: a "This week" heading stands over it."""
     today, zone = now.date(), now.tzinfo or timezone.utc
     start, said = week_window(today)
     notes, rows = _notes(session, start, zone), _reminders(session)
-    paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None)["text"].strip()] if notes else []
+    done = _finished(rows, _promises_kept(session, notes, start, zone), start, today, zone)
+    told = composer_extra.composer_happened.told_ids(notes, done) | {n["id"] for n in notes if composer_extra.composer_happened.only_finished(n)}
+    paras = [composer_voice.week_review(notes, today=today, unlinked=_unlinked(session), since=start if said == "this week" else None, told=told)["text"].strip()] if notes else []
     #: What the week held comes before its counts (L-chat-485).
-    done = [r.text for r in rows if r.done and (d := activity._local(r.done_at, zone)) and start <= d.date() <= today]
-    paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, said)) else []
-    tail = _reminder_lines(rows, start, today, zone, ahead=7)
+    paras[:0] = [lead] if (lead := composer_extra.composer_happened.happened(notes, done, "" if headed else said)) else []
+    tail = _reminder_lines(rows, start, today, zone, ahead=7, ticked=0 < len(done) <= _NAMED)
     if not paras and not tail:
         return f"Nothing was written or finished {said}."
     if not paras:
@@ -173,10 +213,14 @@ def day(session: Session, now: datetime) -> str:
 
 def reminder_note(session: Session, now: datetime) -> str:
     """The week's reminder lines as a sentence for the model's digest prompt,
-    so its prose has what the composed review says; "" when there are none."""
+    so its prose has what the composed review says; "" when there are none.
+    What was finished since it was written goes with them: the note still says it is to do."""
     today, zone = now.date(), now.tzinfo or timezone.utc
-    lines = _reminder_lines(_reminders(session), week_window(today)[0], today, zone, ahead=7)
-    return " Reminders, say the overdue ones briefly: " + " ".join(lines) if lines else ""
+    start = week_window(today)[0]
+    kept = _promises_kept(session, [], start, zone)
+    since = f" These have since been done, so never call them open: {_listed(kept)}." if kept else ""
+    lines = _reminder_lines(_reminders(session), start, today, zone, ahead=7)
+    return (" Reminders, say the overdue ones briefly: " + " ".join(lines) if lines else "") + since
 
 
 def answer(question: str, session: Session, now: datetime) -> notebook_stats.StatAnswer | None:

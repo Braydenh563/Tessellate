@@ -324,6 +324,8 @@ wbMapNodeSize.css = (d) => {
   if (!WB_MAP_KINDS.has(d.kind)) return `${d.width}px`;
   const narrow = wbMapNodeSize.narrow(d);
   if (narrow) return `${narrow}px`;
+  //: A picture nobody sized stands 160 wide (16:9, its title under it): 220 square towered over its 44px siblings.
+  if (d.data?.image && !d.data.sized && wbMapLevelLooks.calm()) return "calc(162px + var(--space-2) * 2)";
   return wbMapNodeSize.hugs(d) ? "max-content" : `${d.width}px`;
 };
 
@@ -509,7 +511,7 @@ function wbMapEdgeApply(wrap, geom) {
   hit.setAttribute("d", geom.line);
   //: The grips only once built (`wbRenderMapEdges.grips`), which places them
   //: itself from the topics as they are then.
-  const handle = wrap.querySelector(".wb-map-edge-handle");
+  const handle = path._wbHandle;
   if (handle) {
     handle.setAttribute("cx", String(geom.grip.x));
     handle.setAttribute("cy", String(geom.grip.y));

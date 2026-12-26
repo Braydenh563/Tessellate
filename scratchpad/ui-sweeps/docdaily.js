@@ -21,7 +21,7 @@ const ok = (n, c, d) => {
   await page.evaluate(() => switchTab("documents"));
   await page.waitForTimeout(2200);
 
-  //: timeline.js loads with the Timeline's first press (L-general-153); dailyNoteTitle is its.
+  //: the Timeline loads as one set with its first press (L-general-153); dailyNoteTitle is in it, and one file alone draws no rows.
   await page.evaluate(() => ensureModule("timeline"));
   const gallery = await page.evaluate(() => {
     const daily = DOC_TEMPLATES.find((t) => t.id === "daily");

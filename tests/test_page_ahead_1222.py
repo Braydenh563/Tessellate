@@ -100,7 +100,7 @@ def test_the_start_waits_for_the_whole_page_and_what_can_wait_comes_after_it():
     assert shell.index("window.pageAhead?.(") < shell.index("pageArrives.after(") < shell.index("loadCharactersIdle()")
     late = frontend_text("js/dashboard-activity.js").split("startAppBeforeRecover.apply", 1)[1].split("app-started", 1)[0]
     assert late.index("pageArrives.after(") < late.index("streamAgentLogs()") < late.index("/recordings/recover")
-    assert "pageArrives.after(() => renderDayDigest(box, true));" in frontend_text("js/dash-day.js")
+    assert "pageArrives.after(() => renderDayDigest(box, quietBox, true));" in frontend_text("js/dash-day.js")
 
 
 def test_the_dashboards_outline_is_its_own_last_shape_under_its_real_head():
