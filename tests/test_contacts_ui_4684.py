@@ -18,8 +18,8 @@ def test_details_and_fields_can_be_added_from_the_sheet():
 
 
 def test_the_editor_keeps_a_birthday_as_a_date():
-    assert 'input.type = "date"' in frontend_text("birthdays.js")
-    assert "birthday: born.read()" in JS
+    #: Typed as it is said since L-general-8508, and still kept as a date: `tests/test_birthday_typed_8508.py` runs the reader.
+    assert "birthday: born.read()" in JS and "payload.birthday === null" in JS
     assert "`/bin/contact/${page.id}/restore`" in JS  # Undo of a delete takes the row out of the bin, day and all
 
 
