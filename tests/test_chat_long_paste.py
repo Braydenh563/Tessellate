@@ -34,6 +34,7 @@ const toast = () => {{}};
 const apiJson = async (u, o) => {{ out.posts.push([u, JSON.parse(o.body).content.length]); return {{ id: 9 }}; }};
 const sendChatMessage = (q, o) => {{ out.sent = [q, o]; }};
 {_fn(edit, "chatTooLong")}
+{re.search(r"^chatTooLong[.]most = .*$", edit, re.M).group(0)}
 chatTooLong(text, true);
 out.draftKept = box.value.length;
 act().then(() => process.stdout.write(JSON.stringify({{ ...out, afterSave: box.value.length }})));
@@ -59,5 +60,5 @@ def test_an_edit_over_the_limit_is_refused_before_the_chat_is_cut():
     then sent: a 25,000-character edit lost the turns after it and was refused
     (W1 A4). The length is checked before the truncate."""
     body = _fn((JS_DIR / "chat-edit.js").read_text(encoding="utf-8"), "editAndResend")
-    guard = body.index("edited.length > 2e4")
+    guard = body.index("edited.length > chatTooLong.most")
     assert guard < body.index("/truncate") and guard < body.index("dropChatBubble")

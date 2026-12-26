@@ -129,6 +129,7 @@ function measureIn(root) {
     return m;
   };
   //: Through the app's own toggle: prefs keeps its read until a write it made, so a bare localStorage write went unseen.
+  await page.evaluate(() => ensureModule("library"));
   await page.evaluate(() => { docGutterPref.sweep.setDocGutter(true); });
 
   // 1. Capture, before the box is focused: the textarea and its `.doc-gutter`.
@@ -153,16 +154,15 @@ function measureIn(root) {
   }
 
   // 3. The note edit form, on a note made for it.
-  const id = await page.evaluate(async (text) => (await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: text, title: 'Gutter sweep' }) })).id, LINES);
+  const id = await page.evaluate(async (text) => (await apiJson('/entries', { method: 'POST', body: JSON.stringify({ content: text }) })).id, LINES);
   await page.evaluate(() => showNotesSection('browse'));
   await page.waitForTimeout(1200);
   await page.evaluate(async (entryId) => { if (typeof loadEntries === 'function') await loadEntries(); }, id);
   await page.waitForTimeout(900);
   const opened = await page.evaluate((entryId) => {
     const card = document.querySelector(`#entry-list [data-id="${entryId}"], #entry-list [data-entry-id="${entryId}"]`);
-    const btn = (card || document).querySelector('#entry-list button[title="Edit this entry"], button[title="Edit this entry"]');
-    if (btn) { btn.click(); return true; }
-    return false;
+    openNoteEditor(entryId);
+    return !!card;
   }, id);
   await page.waitForTimeout(1500);
   if (opened) {

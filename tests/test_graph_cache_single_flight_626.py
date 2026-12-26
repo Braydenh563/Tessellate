@@ -9,6 +9,7 @@ import threading
 import time
 
 from tessellate.api import routes_graph
+from tessellate.entry import graph_cache
 
 
 def test_concurrent_asks_for_one_version_build_it_once():
@@ -25,7 +26,7 @@ def test_concurrent_asks_for_one_version_build_it_once():
 
     def ask():
         start.wait()
-        results.append(routes_graph._cached("structure", ("v1",), build))
+        results.append(graph_cache.cached("structure", ("v1",), build))
 
     threads = [threading.Thread(target=ask) for _ in range(8)]
     for t in threads:
@@ -38,10 +39,10 @@ def test_concurrent_asks_for_one_version_build_it_once():
 
 def test_a_new_version_still_builds_and_other_names_do_not_wait():
     routes_graph.reset_graph_cache()
-    assert routes_graph._cached("structure", ("v1",), lambda: 1) == 1
-    assert routes_graph._cached("structure", ("v2",), lambda: 2) == 2
-    assert routes_graph._cached("topics", ("v2",), lambda: 3) == 3
-    assert routes_graph._cached("structure", ("v2",), lambda: 99) == 2
+    assert graph_cache.cached("structure", ("v1",), lambda: 1) == 1
+    assert graph_cache.cached("structure", ("v2",), lambda: 2) == 2
+    assert graph_cache.cached("topics", ("v2",), lambda: 3) == 3
+    assert graph_cache.cached("structure", ("v2",), lambda: 99) == 2
 
 
 def test_a_build_that_raises_lets_the_next_ask_build():
@@ -51,7 +52,7 @@ def test_a_build_that_raises_lets_the_next_ask_build():
         raise RuntimeError("boom")
 
     try:
-        routes_graph._cached("structure", ("v1",), broken)
+        graph_cache.cached("structure", ("v1",), broken)
     except RuntimeError:
         pass  # the failure is the point: the next call must not see it cached
-    assert routes_graph._cached("structure", ("v1",), lambda: 5) == 5
+    assert graph_cache.cached("structure", ("v1",), lambda: 5) == 5

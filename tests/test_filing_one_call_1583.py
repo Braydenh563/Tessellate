@@ -22,6 +22,7 @@ import pytest
 
 from tessellate.ai import janitor, lexical_filing, offers, taxonomy
 from tessellate.entry import manager
+from tests.fakes import FakeEmbeddingService
 
 NOW = datetime(2026, 11, 3, 10, 0, tzinfo=timezone.utc)
 
@@ -115,7 +116,7 @@ def _saved(session, text: str, monkeypatch, model=None) -> str | None:
     """The category a save with no embedder files `text` into (None:
     Uncategorised, waiting)."""
     monkeypatch.setattr(janitor, "_semantic_category", lambda *a, **k: None)
-    name, _confidence, method = janitor.categorise(session, text, object(), _Models(), model or _NoModel())
+    name, _confidence, method = janitor.categorise(session, text, FakeEmbeddingService(available=False), _Models(), model or _NoModel())
     return None if method == "none" else name
 
 

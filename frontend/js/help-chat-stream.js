@@ -74,7 +74,7 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
   const follow = () => helpChatFollow(list, pending);
 
   let text = "";
-  let done = null;
+  let done = {};
   const take = (event) => {
     if (event.type === "thinking") {
       think.hidden = false;
@@ -96,16 +96,15 @@ async function helpChatStreamTurn({ pending, signal, body, line = null }) {
   await api.ndjson(response, take, { label: "Guide stream" });
   line?.remove();
   return {
-    content: done?.content || text,
-    badges: done?.badges || [],
-    sources: done?.sources || [],
-    system: done?.system || null,
-    composed: !!done?.composed,
-    greeting: !!done?.greeting,
-    asks: done?.asks || [],
-    asks_to: done?.asks_to || "chat",
+    content: done.content || text,
+    badges: done.badges || [],
+    sources: done.sources || [],
+    system: done.system || null,
+    composed: !!done.composed, answered_by: done.answered_by || "", source: done.source || null,
+    greeting: !!done.greeting,
+    asks: done?.asks || [], asks_to: done.asks_to || "chat",
     tip: done?.tip || "",
-    held: Array.isArray(done?.held) ? done.held : null,
+    held: Array.isArray(done.held) ? done.held : null, frame: done.frame || null,
     shown: text,
   };
 }

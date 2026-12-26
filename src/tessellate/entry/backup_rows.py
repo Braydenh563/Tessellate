@@ -30,6 +30,7 @@ from tessellate.core.database import (
     WhiteboardObject,
     WhiteboardSketch,
 )
+from tessellate.core.jsontext import json_dict
 from tessellate.entry import folder_files, folder_rest
 from tessellate.entry.import_spaces import place_in
 from tessellate.entry.rows import _restore, _row, day_of
@@ -279,11 +280,7 @@ def _shown(states: dict[str, dict]) -> list[str]:
 
 
 def _data(state: dict) -> dict:
-    try:
-        data = json.loads(state.get("data") or "{}")
-    except ValueError:
-        return {}
-    return data if isinstance(data, dict) else {}
+    return json_dict(state.get("data"))
 
 
 def canvas_words(states: dict[str, dict]) -> str:

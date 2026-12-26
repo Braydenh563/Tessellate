@@ -1066,7 +1066,7 @@ document.addEventListener("click", () => {
     toastYield();
   }, 1);
 });
-//: L-general-1767: hover or Alt draws a dimmed toast whole; clicks pass through.
+//: L-general-1767: hover or Alt draws a dimmed toast whole; its buttons work, clicks beside them pass through.
 {
   const peek = (on) => $("toast-box")?.classList.toggle("is-peek", on);
   //: No toast, no read: the box's rect forced a layout on every move of every drag (L-mindmap-49, 8 to 10ms of a 4x pick-up).

@@ -44,6 +44,8 @@ QUIET_POLL_SECONDS = 0.1
 _lock = threading.Lock()
 _state = {"armed": False, "fired": False}
 _pending: list[tuple[str, Callable[[], None]]] = []
+#: What any later unlock may have to do again: a name, whether it is due now, and the work.
+_again: list[tuple[str, Callable[[], bool], Callable[[], None]]] = []
 
 
 def arm(held: bool = True) -> None:
@@ -54,6 +56,7 @@ def arm(held: bool = True) -> None:
         _state["armed"] = held
         _state["fired"] = False
         _pending.clear()
+        _again.clear()
 
 
 def disarm() -> None:
@@ -64,6 +67,7 @@ def disarm() -> None:
         _state["armed"] = False
         _state["fired"] = False
         _pending.clear()
+        _again.clear()
 
 
 def armed() -> bool:
@@ -82,15 +86,23 @@ def defer(name: str, run: Callable[[], None]) -> None:
         run()
 
 
+def again(name: str, due: Callable[[], bool], run: Callable[[], None]) -> None:
+    """Run `run` after each unlock past the first for which `due()` is true: a lock empties what the launch's own
+    work had filled (`core/text_memo.py`), and a second device's unlock empties nothing."""
+    with _lock:
+        _again.append((name, due, run))
+
+
 def fire() -> None:
     """A token has been issued: release the held work after the settle. Safe
-    to call on every unlock; only the first does anything."""
+    to call on every unlock; past the first, only what is due again runs."""
     with _lock:
-        if not _state["armed"] or _state["fired"]:
-            return
+        first = _state["armed"] and not _state["fired"]
         _state["fired"] = True
         work = list(_pending)
         _pending.clear()
+        if not first:
+            work = [(name, run) for name, due, run in _again if due()]
     if work:
         jobs.thread("after-unlock", lambda: _run_all(work))
 
@@ -101,6 +113,26 @@ def _busy() -> int:
     from tessellate.core import deps
 
     return deps.requests_in_flight()
+
+
+class Turns:
+    """Launch work in small pieces that a page never waits behind: call `rest` between them. It sleeps a moment after
+    every few milliseconds of work, which lets a request in, and then until the ones being answered are done. One
+    thread's Python work otherwise turned a 16 ms read into 250 ms and more for as long as it ran."""
+
+    WORK, REST, LONGEST = 0.005, 0.002, 1.0
+
+    def __init__(self) -> None:
+        self._since = time.monotonic()
+
+    def rest(self) -> None:
+        now = time.monotonic()
+        if now - self._since < self.WORK:
+            return
+        time.sleep(self.REST)
+        while _busy() and time.monotonic() - now < self.LONGEST:
+            time.sleep(self.REST)
+        self._since = time.monotonic()
 
 
 def _wait_for_quiet() -> None:

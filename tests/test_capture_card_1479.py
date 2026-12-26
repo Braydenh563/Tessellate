@@ -138,7 +138,7 @@ def test_the_dots_are_the_category_swatch_picker_over_eight_of_its_twelve_keys()
     sync = _function_body(MORE, "syncCaptureExtras")
     assert "swatchPicker(" in sync and "CATEGORY_PALETTE[key]" in sync
     keys = re.search(r"CAPTURE_COLOURS = \[([^\]]+)\]", MORE).group(1)
-    from tessellate.api.schemas import NOTE_COLOURS
+    from tessellate.entry.schemas import NOTE_COLOURS
 
     for key in re.findall(r'"(\w+)"', keys):
         assert key in NOTE_COLOURS

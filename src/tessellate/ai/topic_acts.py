@@ -4,7 +4,7 @@ directly?"): "rename the glaze topic to Pottery", "merge the glaze and kiln
 topics".
 
 Same shape as `app_acts`: the reader finds the sentence, the planner resolves
-each name against the topics the legend shows (`routes_graph.topics_now`,
+each name against the topics the legend shows (`graph_topics.topics_now`,
 `composer_topics.find`) and draws the card that waits for Confirm. The steps
 write the same preferences as the topic card's pencil and its Merge with
 (`PUT /graph/topics/name`, `POST /graph/topics/merge`), and Undo puts the
@@ -78,9 +78,9 @@ def read(text: str) -> dict | None:
 
 
 def _topics(session: Session) -> list[dict]:
-    from tessellate.api import routes_graph
+    from tessellate.entry import graph_topics
 
-    return routes_graph.topics_now(session)
+    return graph_topics.topics_now(session)
 
 
 def _one(topics: list[dict], name: str) -> tuple[dict | None, dict | None]:
@@ -120,8 +120,8 @@ def plan(session: Session, parsed: dict, c: dict) -> dict:
 
 
 def _rename_topic(session: Session, args: dict) -> dict:
-    from tessellate.api import routes_graph
     from tessellate.core import deps
+    from tessellate.entry import graph_topics
     from tessellate.entry import topics as topic_finder
 
     ids = [int(i) for i in args.get("ids") or [] if str(i).isdigit()]
@@ -129,26 +129,26 @@ def _rename_topic(session: Session, args: dict) -> dict:
         return {"error": "That topic could not be found."}
     name = " ".join(str(args.get("name") or "").split())[:_NAME_CHARS]
     config = deps.get_config()
-    stored = config.get_preference(routes_graph.TOPIC_NAMES_KEY, [])
+    stored = config.get_preference(graph_topics.TOPIC_NAMES_KEY, [])
     was = next((row["name"] for row in topic_finder.apply_names([{"ids": ids, "name": ""}], stored) if row.get("found_name") is not None), "")
-    config.set_preference(routes_graph.TOPIC_NAMES_KEY, topic_finder.store_name(stored, ids, name))
+    config.set_preference(graph_topics.TOPIC_NAMES_KEY, topic_finder.store_name(stored, ids, name))
     said = f"Renamed the topic to “{name}”" if name else "Gave the topic back its found name"
     return {"label": said, "undo": {"tool": "rename_topic", "arguments": {"ids": ids, "name": was}}}
 
 
 def _set_topic_edits(session: Session, args: dict) -> dict:
     """A merge (`merge`: the notes of every topic joined) or a stored state put back (`edits`, Undo's)."""
-    from tessellate.api import routes_graph
     from tessellate.core import deps
+    from tessellate.entry import graph_topics
     from tessellate.entry import topics as topic_finder
 
     config = deps.get_config()
-    was = topic_finder.clean_edits(config.get_preference(routes_graph.TOPIC_EDITS_KEY, {}))
+    was = topic_finder.clean_edits(config.get_preference(graph_topics.TOPIC_EDITS_KEY, {}))
     if args.get("merge"):
         edits, label = topic_finder.store_merge(was, [int(i) for i in args["merge"]]), "Merged the topics"
     else:
         edits, label = topic_finder.clean_edits(args.get("edits") or {}), "Put the topics back"
-    config.set_preference(routes_graph.TOPIC_EDITS_KEY, edits)
+    config.set_preference(graph_topics.TOPIC_EDITS_KEY, edits)
     return {"label": label, "undo": {"tool": "set_topic_edits", "arguments": {"edits": was}}}
 
 

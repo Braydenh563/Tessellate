@@ -28,6 +28,16 @@ _TOP_LEVEL = re.compile(
 )
 
 
+_EXPORTED = re.compile(r"^export (?=(?:async )?(?:function|const|let|class)\b)", re.M)
+_EXPORTED_NAME = re.compile(r"^export (?:async )?(?:function\s*\*?|const|let|class)\s+([A-Za-z_$][\w$]*)", re.M)
+
+
+def is_module(source: str) -> bool:
+    """A real ES module (lazy-entries.js `lazyScript.modules`): it exports at top
+    level, and only what it exports reaches `window`."""
+    return bool(_EXPORTED.search(source))
+
+
 def is_wrapped(source: str) -> bool:
     """The whole script is one closure: nothing but comments before its opening
     line, nothing after its closing one."""
@@ -55,6 +65,8 @@ def global_names(source: str) -> set[str]:
     any other script's top-level declarations."""
     if is_wrapped(source):
         return exported(source)
+    if is_module(source):
+        return set(_EXPORTED_NAME.findall(source))
     return {a or b for a, b in _TOP_LEVEL.findall(strip_js_comments(source))}
 
 
@@ -150,6 +162,9 @@ def _unwrapped(source: str) -> str:
     Only the wrapper changed, so nothing a test asserts is weaker; the closure
     itself is covered by the ratchet. The foot's `Object.assign(window, ...)`
     goes too: unwrapped, every name is a global already."""
+    if is_module(source):
+        #: As a classic script would declare them, for a test that runs or slices the code.
+        return _EXPORTED.sub("", source)
     if not is_wrapped(source):
         return source
     lines = source.split("\n")

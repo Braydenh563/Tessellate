@@ -124,28 +124,56 @@ def _source(note: dict, content: str) -> str:
     return f" ({study.note_title(content, size=60)})" if len(lines) > 1 else ""
 
 
-def _clauses(notes: list[dict]) -> list[str]:
+def _finished(note: dict, sentence: str) -> bool:
+    """Whether a sentence is a job since ticked off (`note["finished"]`): "you still need to buy Gene a present" was
+    said the day after it was ticked (owner, 2026-12-26)."""
+    return any(quote in sentence or sentence in quote for quote in note.get("finished") or ())
+
+
+def only_finished(note: dict) -> bool:
+    """A note that says nothing but jobs since ticked off, so there is nothing of it to bring up."""
+    return bool(note.get("finished")) and all(_finished(note, s) for s in _sentences(str(note.get("content") or "")))
+
+
+def _clauses(notes: list[dict]) -> list[tuple[int | None, str]]:
     """One clause a note, newest note first: its first two telling sentences joined with "and",
-    then the note they came from, linked (L-general-3181)."""
+    then the note they came from, linked (L-general-3181), each beside its note's id."""
     out = []
     for note in sorted(notes, key=lambda n: str(n.get("created_at") or ""), reverse=True):
         content = str(note.get("content") or "")
-        told = [_said(s) for s in _sentences(content) if _telling(s)][:2]
+        told = [_said(s) for s in _sentences(content) if _telling(s) and not _finished(note, s)][:2]
         if told:
-            out.append(" and ".join(told) + _source(note, content))
+            out.append((note.get("id"), " and ".join(told) + _source(note, content)))
     return out[:_CLAUSES]
+
+
+def _account(notes: list[dict], done: list[str]) -> list[tuple[int | None, str]]:
+    """The clauses a period is told by: one line out of a whole period is no account of it (audit 1222 a2)."""
+    clauses = _clauses(notes)
+    return [] if len(clauses) < 2 and not done else clauses
+
+
+def told_ids(notes: list[dict], done: list[str]) -> set[int]:
+    """The notes `happened` has already told, so what follows it does not name them again."""
+    return {ident for ident, _ in _account(notes, done) if ident is not None}
+
+
+_WHOLE_SENTENCE = re.compile(r"(?:I|I'm|I’m|I'll|I’ll|I've|I’ve|we|we're|we’re)\s", re.I)
+def _ticked(text: str) -> str:
+    """A finished reminder's words: a whole sentence of the reader's is quoted, never run into ours."""
+    return f"“{text}”" if _WHOLE_SENTENCE.match(text) else text
 
 
 def happened(notes: list[dict], done: list[str], said: str) -> str:
     """"This week: Dana asked for a plan by 20 December and you decided to hire
     a contractor for testing; launch moves to 15 January. You ticked off Pay
     rent." for the period `said` names, or "" when nothing in it says so."""
-    clauses = _clauses(notes)
-    if len(clauses) < 2 and not done:
-        clauses = []  # one line out of a whole period is no account of it (audit 1222 a2)
-    lines = [f"{said[:1].upper()}{said[1:]}: {'; '.join(clauses)}."] if clauses else []
+    told = "; ".join(clause for _, clause in _account(notes, done))
+    #: `said` is "" under a heading that has named the period already.
+    opening = f"{said[:1].upper()}{said[1:]}: {told}" if said else f"{told[:1].upper()}{told[1:]}"
+    lines = [f"{opening}."] if told else []
     if done:
-        lines.append(f"You ticked off {realise.join_items(done[:3])}.")
+        lines.append(f"You ticked off {realise.join_items([_ticked(text) for text in done[:3]])}.")
     return " ".join(lines)
 
 

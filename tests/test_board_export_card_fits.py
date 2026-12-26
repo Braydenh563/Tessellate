@@ -11,6 +11,7 @@ def test_card_is_capped_to_the_window():
     start = css.index(".wb-export-card {")
     block = css[start : css.index("}", start)]
     assert "max-height: calc(100dvh" in block
+    # The body scrolls, not the card, so the head and Export hold still.
     start = css.index(".wb-export-body {")
     body = css[start : css.index("}", start)]
     assert "overflow-y: auto" in body and "min-height: 0" in body

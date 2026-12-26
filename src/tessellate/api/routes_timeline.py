@@ -32,9 +32,9 @@ from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
 from tessellate.ai import day_digest
-from tessellate.api import reminder_events
 from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
+from tessellate.entry import reminder_events
 from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo

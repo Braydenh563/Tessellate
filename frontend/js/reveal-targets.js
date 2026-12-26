@@ -792,7 +792,7 @@
     return id ? revealFeature("extra-row", id) : revealFeature("settings:extras");
   }
 
-  //: Moved from settings-panes.js; the boot keeps a stand-in that loads this file.
+  //: The boot keeps a stand-in that loads this file.
   const revealTimers = new WeakMap();
 
   //: **Re-aimed once the scroll ends** (L447: at 390 the row sat at y 1527 of 900, and

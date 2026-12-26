@@ -16,7 +16,7 @@ import pytest
 from pydantic import ValidationError
 
 from tessellate.api.routes_whiteboard import WhiteboardObjectData
-from tessellate.api.wb_model import MAX_TAG_CHARS, MAX_TAGS_PER_ITEM, check_sketch_data
+from tessellate.core.board_model import MAX_TAG_CHARS, MAX_TAGS_PER_ITEM, check_sketch_data
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "frontend" / "js"

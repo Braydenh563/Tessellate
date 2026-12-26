@@ -66,7 +66,7 @@ window.withTitle = (content, title) => ((title || "").trim() ? `# ${title.trim()
 
 //: The note limit check the card runs before Save (`captureNeedsWords.overLimit`, capture-ask.js, which this page does
 //: not load; without it Save threw "captureNeedsWords is not defined" and no note was ever sent). Same limit as
-//: MAX_NOTE_CONTENT (api/schemas.py); the card passes its own `show`.
+//: MAX_NOTE_CONTENT (entry/schemas.py); the card passes its own `show`.
 window.captureNeedsWords = {
   overLimit: (text, show) => {
     const over = text.length - 500000;

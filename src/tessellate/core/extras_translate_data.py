@@ -1,6 +1,6 @@
 """The translator language pairs: the Mozilla release files, their hashes and sizes.
 
-Moved out of `extras.py` for its size cap; `extras` imports both names, so
+`extras` imports both names, so
 `extras._TRANSLATE_PAIRS` still reads. Pure data.
 """
 

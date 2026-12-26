@@ -628,9 +628,20 @@
   overflow-wrap: anywhere;
 }
 
-/* The licence carries a sentence and a link, so it takes the full row. */
-.about-fact:last-child {
+/* The data folder, the companion's motion and the licence carry a path or a sentence, so each takes the full row. */
+.about-fact:nth-last-child(-n + 3) {
   grid-column: 1 / -1;
+}
+/* On a phone their words sit under the name, so a path has the row's whole width. */
+@media (max-width: 599.98px) {
+  .about-fact:nth-last-child(-n + 3) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* The folder's path is a second read, on a line of its own: its room is there from the start, so nothing under it moves. */
+#about-data {
+  min-height: 2lh;
+  white-space: pre-line;
 }
 /* A fact's value can be a sentence (a file name, seven counts): it wraps in the row's right half instead of dropping
    under the name or squeezing the hint. */

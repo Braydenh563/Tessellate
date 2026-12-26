@@ -1084,6 +1084,7 @@
     let groundedInsights = []; // the lines it volunteered (decision 73)
     let answerWhy = []; // how it was made (B30)
     let answerOffer = null; // a counted answer's offer (decision 70)
+    let turnUsed = {}; // what the answer drew on (L-general-3110)
     let answerTip = ""; // the pick-up line, under the answer as in Chat (audit 1028 E52)
     const answerPanels = [], answerActs = []; // the app's panels under the answer (INBOX 1300 C06); an act's card, run in place (L-chat-392)
     let composedNext = []; // a composed answer's own next questions (INBOX 725)
@@ -1226,6 +1227,7 @@
         onOffer: (event) => {
           answerOffer = event.offer || null;
         },
+        onSource: (source) => { turnUsed = { used: source.used }; setAnsweredBy.from(answerMeta, source).catch(() => {}); },
         onTip: (event) => { answerTip = event.text || ""; },
         //: Drawn with the foot, once the answer's text is final.
         onPanel: (event) => { replyOpenNow(event); answerPanels.push(event); }, onConfirm: (event) => answerActs.push(event),
@@ -1277,7 +1279,7 @@
       if (!hinted) {
         //: The notes this answer cited ride with the turn, as Chat's do, so
         //: "how much does it cost" after an Ask answer names what "it" was.
-        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}), ...(turnHeld ? { held: turnHeld } : {}) });
+        conversation.push({ question, answer: answerRaw, objects: chatTurnObjects(liveSources), ...(turnFrame ? { frame: turnFrame } : {}), ...(turnHeld ? { held: turnHeld } : {}), ...turnUsed });
         show("retry-btn", "copy-btn", "speak-btn", "new-chat-btn");
         //: What the ⋯ keeps (B12): the answer as written, and the notes it cites.
         askKept = {

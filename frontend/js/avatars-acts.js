@@ -42,10 +42,11 @@
   const NMB_H = 92;
   const NMB_HEAD = 52;
   //: Where the body meets a ledge, from the top of its box: sitting puts the
-  //: seat on the edge, standing the soles, hanging the middle of the hands.
+  //: seat on the edge, standing the soles, hanging the tops of the hands (the
+  //: middle of them, 5, left half of each behind the bar: L-general-8510).
   const NMB_SEAT = 72;
   const NMB_FEET = 90;
-  const NMB_GRIP = 5;
+  const NMB_GRIP = 0;
   //: Hanging, the character drops this far below its box's top (the CSS's
   //: `top: 12px` on `.nm-buddy-char`) so its arms show between the ledge and
   //: its head; the hands are drawn this far above the drawing's top.
