@@ -262,7 +262,7 @@
  "whiteboard-map-drag.js::close#0": 30,
  "whiteboard-map-drag.js::holdLinks#0": 26,
  "whiteboard-map-drag.js::open#0": 40,
- "whiteboard-map-edges.js::wbMapEdgeAnchors#0": 40,
+ "whiteboard-map-edges.js::wbMapEdgeAnchors#0": 37,
  "whiteboard-map-link.js::wbMapTransplant#0": 37,
  "whiteboard-map-look.js::wbRenderMapLegend#0": 26,
  "whiteboard-map-node.js::keys#0": 30,

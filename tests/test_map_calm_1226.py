@@ -203,6 +203,11 @@ def test_a_calm_timeline_lists_beside_its_lines_and_a_radial_leaf_keeps_its_word
     """Its lines ran through the words; a radial leaf was held to 120px and broke a short name over three lines."""
     tidy, edges, link = (_file(f"whiteboard-map-{part}.js") for part in ("tidy", "edges", "link"))
     assert "depth: r.depth + step" in tidy and 'layout === "timeline" && wbMapLevelLooks.calm() ? "elbow"' in tidy
-    assert '(layout === "timeline" && !fromRoot && wbMapLevelLooks.calm())' in edges
+    assert '(layout !== "timeline" || fromRoot || !wbMapLevelLooks.calm())' in edges
     narrow = link[link.index("wbMapNodeSize.narrow = ") :]
     assert narrow.startswith("wbMapNodeSize.narrow = (d) =>\n  !wbMapNodeSize.hugs(d) &&")
+
+
+def test_the_resize_grip_starts_from_the_height_the_topic_has():
+    """A calm topic is one line, 33px, under the grip's 40px floor: the first pixel of a drag made it jump by 7."""
+    assert "Math.max(Math.min(WB_MAP_NODE_MIN_H, startH), startH +" in _file("whiteboard-map-notes.js")

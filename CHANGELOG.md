@@ -384,6 +384,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Mind maps: a topic is as wide as its words and families stand apart, so a tidied map of 30 topics fits the window at 67% where it needed 42%.
 - Mind maps: links between topics go round the topics in their way; on a map of 250, 98 of them ran through words.
 - Mind maps: a link into a folded branch runs to the topic that is folded; it hung in empty space where the hidden topic was.
+- Board thumbnails: a folded branch is one topic, as on the map, and a list's lines run beside its words.
+- Mind maps: taking hold of a one-line topic's resize grip no longer makes it jump taller.
 - Mind maps: a timeline's lists stand beside their lines, radial topics keep a short name on one line, and a change to the Classic look gives topics their boxes back and lays the map out again.
 - Mind maps: the arrow that folds a branch shows with the pointer, the keyboard focus or the selection; a folded topic shows one count, and pressing it opens the branch.
 - Mind maps: a screen reader hears a topic's level, how many topics are inside it and whether it is folded, and each arrow and mark says which topic it belongs to.

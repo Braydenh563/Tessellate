@@ -80,24 +80,8 @@
       const right = child.x + c.w / 2 > parent.x + p.w;
       return { horizontal: false, rib: true, right, x1: right ? parent.x + p.w : parent.x, y1: parent.y + p.h / 2, x2: right ? child.x : child.x + c.w, y2: up ? child.y + c.h : child.y };
     }
-    //: A cause under a fishbone's main topic (or a cause under a cause) stands
-    //: one indent in. Its line drops from the parent's edge half an indent in,
-    //: left of every cause above it, whichever side the bones are turned to.
-    //: A calm timeline's list hangs the same way (`wbMapColumnPositions`).
-    if (layout === "fishbone" || (layout === "timeline" && !fromRoot && wbMapLevelLooks.calm())) {
-      const half = WB_MAP_INDENT / 2;
-      const near = (a, b) => Math.abs(a - b) < 1.5;
-      const down = child.y + c.h / 2 > parent.y + p.h / 2;
-      const y1 = down ? parent.y + p.h : parent.y;
-      const y2 = child.y + c.h / 2;
-      const atRight = near(child.x + c.w, parent.x + p.w - WB_MAP_INDENT);
-      //: Two names as long as their indent apart line up on both sides: a map's own bones hang from the right.
-      const ownBone = atRight && layout === "fishbone" && !child._bl;
-      if (near(child.x, parent.x + WB_MAP_INDENT) && !ownBone) {
-        return { horizontal: true, x1: parent.x + half, y1, x2: child.x, y2 };
-      }
-      if (atRight) return { horizontal: true, x1: parent.x + p.w - half, y1, x2: child.x + c.w, y2 };
-    }
+    const row = wbMapEdgeAnchors.row(parent, p, child, c, layout, fromRoot);
+    if (row) return row;
     if (layout === "radial" || layout === "free" || layout === "fishbone") {
       horizontal = Math.abs(child.x - parent.x) >= Math.abs(child.y - parent.y);
     } else if (!horizontal && layout !== "timeline" && wbMapBesideParent(parent, p, child, c)) {
@@ -122,6 +106,26 @@
       y2: upward ? child.y + c.h : child.y,
     };
   }
+
+  //: A cause under a fishbone's main topic (or a cause under a cause) stands
+  //: one indent in. Its line drops from the parent's edge half an indent in,
+  //: left of every cause above it, whichever side the bones are turned to.
+  //: A calm timeline's list hangs the same way (`wbMapColumnPositions`).
+  //: Null when the child does not stand there.
+  wbMapEdgeAnchors.row = (parent, p, child, c, layout, fromRoot) => {
+    if (layout !== "fishbone" && (layout !== "timeline" || fromRoot || !wbMapLevelLooks.calm())) return null;
+    const half = WB_MAP_INDENT / 2;
+    const near = (a, b) => Math.abs(a - b) < 1.5;
+    const y1 = child.y + c.h / 2 > parent.y + p.h / 2 ? parent.y + p.h : parent.y;
+    const y2 = child.y + c.h / 2;
+    const atRight = near(child.x + c.w, parent.x + p.w - WB_MAP_INDENT);
+    //: Two names as long as their indent apart line up on both sides: a map's own bones hang from the right.
+    const ownBone = atRight && layout === "fishbone" && !child._bl;
+    if (near(child.x, parent.x + WB_MAP_INDENT) && !ownBone) {
+      return { horizontal: true, x1: parent.x + half, y1, x2: child.x, y2 };
+    }
+    return atRight ? { horizontal: true, x1: parent.x + p.w - half, y1, x2: child.x + c.w, y2 } : null;
+  };
 
   //: **Where the line into a topic bends** (MINDMAP_PLAN.md §12.1 item 5's
   //: third, "the control points on a curve drag to reshape it").

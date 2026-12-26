@@ -612,6 +612,8 @@ def _link_preview(data: dict, boxes: dict) -> tuple | None:
             return None
         ends.append((box[0] + box[2] / 2, box[1] + box[3] / 2))
     (x1, y1), (x2, y2) = ends
+    if ends[0] == ends[1]:
+        return None
     colour = data.get("color")
     colour = colour if isinstance(colour, str) and colour else None
     dx, dy = abs(x2 - x1), abs(y2 - y1)
@@ -638,12 +640,19 @@ def _sketch_preview_rows(db: Session, board_id: int | None) -> list[tuple]:
     boxes: dict = {}
     for node in whiteboard_repo.rows_on(db, WhiteboardNode, board_id):
         boxes[("node", node.id)] = (float(node.x), float(node.y), *_preview_size("card", node.width, node.height))
+    topics: dict[int, dict] = {}
+    parents: dict[int, int | None] = {}
     for obj in whiteboard_repo.rows_on(db, WhiteboardObject, board_id):
         boxes[("object", obj.id)] = (
             float(obj.x),
             float(obj.y),
             *_preview_size(obj.kind or "object", obj.width, obj.height),
         )
+        if obj.kind == MAP_TOPIC_KIND or obj.kind in MAP_REFERENCE_KINDS:
+            topics[obj.id], parents[obj.id] = _object_data(obj), obj.parent_id
+    #: A link into a folded branch ends at the topic that holds it.
+    for topic, holder in _folded_away(topics, parents).items():
+        boxes[("object", topic)] = boxes[("object", holder)]
     for sketch in whiteboard_repo.rows_on(db, WhiteboardSketch, board_id):
         try:
             parsed = json.loads(sketch.data or "{}")
@@ -767,6 +776,39 @@ def _preview_aspect(rows: list[tuple], kept: list[int]) -> float:
     return round(wide / tall, 3)
 
 
+#: One step of a timeline's, fishbone's or tree table's list, `WB_MAP_INDENT` on the canvas.
+LIST_INDENT = 24
+
+
+def _folded_away(data_of: dict[int, dict], parents: dict[int, int | None]) -> dict[int, int]:
+    """Each topic inside a folded branch, and the outermost folded topic that stands for it on the canvas."""
+    held: dict[int, int] = {}
+    for topic in data_of:
+        seen = {topic}
+        above = parents.get(topic)
+        while above is not None and above not in seen:
+            seen.add(above)
+            if data_of.get(above, {}).get("collapsed"):
+                held[topic] = above
+            above = parents.get(above)
+    return held
+
+
+def _list_rail(parent: tuple, child: tuple) -> tuple[float, float, float, float] | None:
+    """A list row's line, in board units: down beside the words and in to the row, as `wbMapEdgeAnchors` draws it.
+    None when the child does not stand one step in. The right-hand side is a sum of estimated widths, so it is
+    allowed half a step."""
+    px, py, pw, ph = parent[0], parent[1], parent[5], parent[6]
+    cx, cy, cw, ch = child[0], child[1], child[5], child[6]
+    half = LIST_INDENT / 2
+    start = py + ph if cy + ch / 2 > py + ph / 2 else py
+    if abs(cx - px - LIST_INDENT) < 1.5:
+        return px + half, start, cx, cy + ch / 2
+    if abs(cx + cw - (px + pw - LIST_INDENT)) < half:
+        return px + pw - half, start, cx + cw, cy + ch / 2
+    return None
+
+
 def _edge_ends(parent: dict, child: dict) -> tuple[float, float, float, float]:
     """Where a branch line starts and stops in a thumbnail.
 
@@ -788,7 +830,9 @@ def _edge_ends(parent: dict, child: dict) -> tuple[float, float, float, float]:
     return round(px, 4), round(py, 4), round(cx, 4), round(cy, 4)
 
 
-def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[dict]) -> list[dict]:
+def _preview_edges(
+    parent_of: dict, owners: list, kept: list[int], items: list[dict], rows: list[tuple]
+) -> list[dict]:
     """A line from each kept child to its kept parent. An edge takes the
     *child's* colour, which is what the canvas does: a branch is one colour
     from where it leaves the trunk all the way out."""
@@ -798,8 +842,24 @@ def _preview_edges(parent_of: dict, owners: list, kept: list[int], items: list[d
     at = {owners[i]: n for n, i in enumerate(kept) if owners[i] is not None}
     for child_id, parent_id in parent_of.items():
         if child_id in at and parent_id in at:
-            child = items[at[child_id]]
-            edge = dict(zip(("x1", "y1", "x2", "y2"), _edge_ends(items[at[parent_id]], child), strict=True))
+            child, parent = items[at[child_id]], items[at[parent_id]]
+            raw = rows[kept[at[parent_id]]]
+            rail = _list_rail(raw, rows[kept[at[child_id]]]) if child.get("shape") in CALM_SHAPES else None
+            if rail:
+                wide, tall = parent["w"] / raw[5], parent["h"] / raw[6]
+                ends = tuple(
+                    round(base + (value - origin) * scale, 4)
+                    for value, base, origin, scale in zip(
+                        rail,
+                        (parent["x"], parent["y"]) * 2,
+                        (raw[0], raw[1]) * 2,
+                        (wide, tall) * 2,
+                        strict=True,
+                    )
+                )
+            else:
+                ends = _edge_ends(parent, child)
+            edge = dict(zip(("x1", "y1", "x2", "y2"), ends, strict=True))
             if child.get("color"):
                 edge["color"] = child["color"]
             edges.append(edge)
@@ -864,6 +924,11 @@ def _board_preview(
         ]
         if calm:
             rows = _calm_rows(rows, owners, tree_parents, topics)
+        #: A folded branch is one topic on the canvas, so it is one here: its topics keep the places they were
+        #: folded at, which the rest of the map has since moved over.
+        if away := _folded_away(topics, tree_parents):
+            shown = [i for i, owner in enumerate(owners) if owner not in away]
+            rows, owners = [rows[i] for i in shown], [owners[i] for i in shown]
 
     # Sample here rather than inside `_preview_items` so the edges can be
     # drawn against the *same* survivors: passing an already-sampled list
@@ -871,7 +936,7 @@ def _board_preview(
     # kept whole), so nothing about the items changes.
     kept = _preview_sample([(row[0], row[1]) for row in rows])
     items = _preview_items([rows[i] for i in kept])
-    return items, _preview_edges(parent_of, owners, kept, items), _preview_aspect(rows, kept)
+    return items, _preview_edges(parent_of, owners, kept, items, rows), _preview_aspect(rows, kept)
 
 
 #: How many boards' thumbnails are remembered at once. The Library lists every

@@ -389,7 +389,8 @@
     grip.setPointerCapture?.(event.pointerId);
     const move = (moveEvent) => {
       width = Math.max(WB_MAP_NODE_MIN_W, startW + (moveEvent.clientX - startX) / k);
-      height = Math.max(WB_MAP_NODE_MIN_H, startH + (moveEvent.clientY - startY) / k);
+      //: A calm topic is one line of words, under the floor: the first pixel of a drag must not make it jump.
+      height = Math.max(Math.min(WB_MAP_NODE_MIN_H, startH), startH + (moveEvent.clientY - startY) / k);
       width = Math.round(width);
       height = Math.round(height);
       font = moveEvent.shiftKey
