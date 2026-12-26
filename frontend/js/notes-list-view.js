@@ -373,11 +373,11 @@ function renderEntries(appendOnly = false) {
     });
     return renderEntries.waiting;
   }
-  //: A row's open menu would be drawn away under the pointer (its ⋯ is in the row), so the draw
-  //: waits for it to close: a save landing a moment after Make private took the menu that was
-  //: being read (deepflows private and link, 2 of 14 runs at 1440).
-  const heldMenu = document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"]');
-  if (heldMenu) return renderEntries.afterMenu(heldMenu, appendOnly);
+  //: **A draw waits for what it would take from under the hand**: a row's open menu (its ⋯ is in the row: a save landing
+  //: just after Make private took the menu being read), and a box or button still pressed, whose click was lost with it
+  //: (L-general-6362: the card's box "now and then does not take a press").
+  const underHand = () => document.querySelector('#entry-list > li [aria-haspopup="menu"][aria-expanded="true"], #entry-list > li :is(input, button):active');
+  if (underHand()) return renderEntries.afterHeld(appendOnly, underHand);
   const list = $("entry-list");
   rememberNoteFilter(noteSearch);
   // Drafts stay out of All/category views entirely, user-reported: they
@@ -469,7 +469,7 @@ function renderEntries(appendOnly = false) {
     list,
     ordered,
     ([entry, depth]) => {
-      const li = typing?.row(entry) || noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? 2 : 0, host: list }));
+      const li = typing?.row(entry) || noteWindow.reused(entry, depth, () => entryItem(entry, { actions: true, linksShown: notesViewMode !== "rows" ? (matchMedia("(max-width: 599.98px)").matches ? 1 : 2) : 0, host: list }));
       if (depth > 0) {
         li.classList.add("thread-child");
         li.style.marginLeft = `${Math.min(depth, 4) * 1.4}rem`;
@@ -749,7 +749,7 @@ function showEntrySkeletons() {
 //: request). `aria-busy` tells a screen reader the list is on its way.
 //: K1: a skeleton stands for what the last render drew in this container: a placeholder in each box a row or a card had
 //: (kept per list and way of being drawn, `skeletonRemember`), so the swap moves nothing and a new design is followed
-//: after one look at it. `count` is only the first-visit guess.
+//: after one look at it. Before that look, `skeletonGuess` (page-outline.js) stands the list's usual row where it goes.
 //: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
 //: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
 showSkeletons.most = 20_000;
@@ -762,7 +762,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
-  const boxes = seen?.[1]?.length ? seen[1] : null;
+  const boxes = seen?.[1]?.length ? seen[1] : window.skeletonGuess?.(container, count);
   for (let i = 0; i < (boxes?.length || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
@@ -781,7 +781,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   }
   const first = container.children[0];
   //: Lower by what is not above the list yet (read in the next frame, not in the press).
-  if (boxes && seen[2]) {
+  if (boxes && seen?.[2]) {
     resizeNextFrame({
       read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
       write(by) {

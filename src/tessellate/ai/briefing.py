@@ -23,8 +23,11 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import select
 
 from tessellate.ai.realise import say_day
+from tessellate.ai.reminder_private import reminder_texts
 from tessellate.core import deps
+from tessellate.core.config import loaded_users_clock
 from tessellate.core.database import Conversation, Entry, Reminder, utcnow
+from tessellate.entry import meeting_people
 
 logger = logging.getLogger("tessellate.briefing")
 
@@ -78,13 +81,8 @@ def due_slot(now: datetime, frequency: str, at: time, last: str) -> datetime | N
     return slot if done is None or slot > done else None
 
 
-def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
-    """The briefing's own lines: what is due, what is overdue, what changed."""
-    day_start = datetime.combine(slot.date(), time.min)
-    #: A reminder's time is the wall clock it was set on, read without its zone (as `composer_plan` reads it).
-    due = [(r, r.due_at.replace(tzinfo=None)) for r in session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))]
-    today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
-    overdue = [(r, at) for r, at in due if at < day_start]
+def _changed(session, since: datetime, label: str) -> list[str]:  # noqa: ANN001
+    """How many notes changed `since`, and the newest five by name; nothing when none did."""
     changed = session.scalars(
         #: Never a private note's name in a plain chat, nor a draft, a board or a map topic (as `activity_recent._touches`).
         select(Entry)
@@ -95,18 +93,35 @@ def _lines(session, slot: datetime, since: datetime, changed_label: str = "since
         .order_by(Entry.updated_at.desc())
         .limit(50)
     ).all()
-    out: list[str] = []
-    if today:
-        out += ["**Due today**"] + [f"- {r.text} ({at:%H:%M})" for r, at in today]
-    if overdue:
-        out += ["**Overdue**"] + [f"- {r.text} ({say_day(at, weekday=False)})" for r, at in overdue[:10]]
-    if changed:
-        #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
-        from tessellate.ai import activity
+    if not changed:
+        return []
+    #: The one name for a note, through the activity answers' reader (the composer boundary only shrinks).
+    from tessellate.ai import activity
 
-        names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
-        more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
-        out += [f"**Notes changed {changed_label}:** {len(changed)}", "- " + "; ".join(names) + more]
+    names = [activity._note_name(e.content) for e in changed[:5]]  # noqa: SLF001
+    more = f", and {len(changed) - 5} more" if len(changed) > 5 else ""
+    return [f"**Notes changed {label}:** {len(changed)}", "- " + "; ".join(names) + more]
+
+
+def _lines(session, slot: datetime, since: datetime, changed_label: str = "since the last briefing") -> list[str]:  # noqa: ANN001
+    """The briefing's own lines: the day's meetings, what is due, what is overdue, what changed."""
+    day_start = datetime.combine(slot.date(), time.min)
+    from tessellate.ai import meetings_today
+
+    every = meeting_people.every(session)
+    meetings = meetings_today.among(every, slot.date())
+    #: Stored as UTC, said on the user's clock. A meeting's own reminder is the meeting, today's row or a day gone by.
+    open_ones = session.scalars(select(Reminder).where(Reminder.done.is_(False), Reminder.due_at.is_not(None)).order_by(Reminder.due_at))
+    due = [(r, loaded_users_clock(r.due_at).replace(tzinfo=None)) for r in open_ones if not meetings_today.is_its_own(session, r, every)]
+    texts = reminder_texts(session, [r for r, _ in due])
+    today = [(r, at) for r, at in due if day_start <= at < day_start + timedelta(days=1)]
+    overdue = [(r, at) for r, at in due if at < day_start]
+    out = meetings_today.briefing(session, meetings, every)
+    if today:
+        out += ["**Due today**"] + [f"- {texts[r.id]} ({at:%H:%M})" for r, at in today]
+    if overdue:
+        out += ["**Overdue**"] + [f"- {texts[r.id]} ({say_day(at, slot.date(), weekday=False)})" for r, at in overdue[:10]]
+    out += _changed(session, since, changed_label)
     return out or ["Nothing is due and no notes changed."]
 
 

@@ -81,7 +81,7 @@ def test_every_linked_kind_is_an_address_the_router_reads(hash_, section):
 def test_the_router_opens_a_library_item_as_its_card_does():
     source = function("router.js", "routerOpen") + "\n" + function("citation-peek.js", "itemDoor")
     stands = """
-    const did = []; let routerReplacing = false;
+    const did = [], OVERLAY_TABS = ["Manual", "Statistics"]; let routerReplacing = false;
     const document = { body: { dataset: { tab: "dashboard" } } }, ensureModule = async (m) => did.push(m);
     const openCitationPeek = { restore: (k, id) => did.push(["restore", k, id]), openAddress: (a) => did.push(["open", a]) };
     const openHistoryEntry = (e) => did.push(["history", e.section]), openUpload = (id) => did.push(["upload", id]);

@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 
 from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.orm import Session
@@ -112,6 +113,17 @@ def entries_holding(session: Session, like: str) -> list[Entry]:
             .order_by(Entry.id)
         )
     )
+
+
+def notes_saying(session: Session, likes: Iterable[str]) -> list[tuple[int, str]]:
+    """(id, text) of the live, finished, non-private notes matching any of the LIKE patterns."""
+    said = [Entry.content.ilike(like, escape=LIKE_ESCAPE) for like in likes]
+    if not said:
+        return []
+    query = select(Entry.id, Entry.content).where(
+        Entry.is_deleted.is_(False), Entry.is_private.is_(False), Entry.is_draft.is_(False), Entry.is_board.is_(False), or_(*said)
+    )
+    return [(i, text or "") for i, text in session.execute(query)]
 
 
 def sealed_entries(session: Session) -> list[Entry]:

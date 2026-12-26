@@ -110,9 +110,9 @@ S_STATE = [
     ("how many tasks are left to do", r"\b4 (unticked|open) (items|tasks|boxes)"),
     ("how many reminders do I have", r"\b3 (open |upcoming )?reminders"),
     ("how many reminders have I got", r"\b3 (open |upcoming )?reminders"),
-    ("number of reminders", r"\b3 (open |upcoming )?reminders"),
+    ("number of reminders", r"\b(?:3 (open |upcoming )?reminders|4 reminders\. 3 are open)"),
     ("how many reminders this week", r"\b1 reminder\b"),
-    ("how many reminders do I have this week", r"\b1 reminder\b"),
+    ("how many reminders do I have this week", r"\b1 (?:open )?reminder\b"),
     ("how many reminders are due this week", r"\b1 reminder\b"),
     ("number of reminders this week", r"\b1 reminder\b"),
 ]

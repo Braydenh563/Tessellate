@@ -155,6 +155,7 @@ HELP_TOPICS: list[dict] = [
             "The Graph tab shows your notes as a map, with links and threads drawn between them. Show, Similar notes in Options adds lines between notes with a similar meaning.\n"
             "## Look around\n- Contacts, beside Options, maps people instead of notes.\n- Search highlights matches, dragging rearranges, and the legend toggles categories on and off.\n"
             "- A screen reader finds the matches in a hidden list.\n"
+            "- The ? by the count explains it; a big map's names follow its dots.\n"
             "- The corner strip zooms out, in and fits, and arrow keys move along it. Ctrl+Plus (or Ctrl+=) zooms in, Ctrl+- out and Ctrl+0 fits.\n"
             "- A hub's lines run straight and faint until you point at it.\n"
             "## Search the map\n- The Graph's search box reads filters as well as words: \"connected to Harbor\", \"untouched since June\", \"tagged work\".\n"
@@ -181,23 +182,23 @@ HELP_TOPICS: list[dict] = [
         "keywords": ("reminder", "due date", "snooze", "recur", "recurring", "early alert", "meeting prep", "brief"),
         "body": (
             "Reminders groups items into Overdue, Today, Tomorrow, Next 7 days, Later and Done.\n"
-            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder when narrow) and press Add.\n"
+            "## Add one\n- Add a reminder on the Reminders tab: type plain words in the box (New reminder goes there) and press Add.\n"
             "- “probably around 7pm” reads as the time; “when I get home” is left off.\n- Chips under it show how it was read. A chip's pencil edits it, and a dashed chip adds a missing one. More options has every field.\n"
             "- Quick set adds your usual times.\n- An unclear or past time is asked about.\n- A day with no time is set at your usual hour, else 9:00. The row says Time assumed; press it to change.\n"
             "## Several, or no date\n- \"next friday\" works.\n- \"Call mum tomorrow at 9 and pay rent on Friday at 5pm\" sets two.\n"
             "- Pasted lines are listed, then added together.\n- With no date, Keep without a date puts it in your Tasks Inbox.\n"
             "## From elsewhere\n- Or say \"call mum tomorrow evening\" in a note.\n"
             "- Tell the chat \"I need to call the dentist on Friday\" and press its chip.\n"
-            "- Select words in a note, then Set a reminder in the selection menu.\n"
+            "- Select words in a note, then Set a reminder.\n"
             "- Remind me is on a note's, document's, board's and file's ⋯ menu, and in the / menu.\n"
-            "- A reminder's row opens what it is about; right-click or hold it for its ⋯ menu.\n"
+            "- A row opens what it is about; right-click or hold it for its ⋯ menu.\n"
             "- The chat also answers \"when is my dentist reminder?\" and does \"push the dentist reminder back a day\".\n"
-            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- Set a priority or repeat one, with an early alert like \"1 day before\".\n"
-            "- Repeats: \"every weekday\", \"last working day\", \"for 4 weeks\", \"until March\" (excluded), "
+            "## Look after them\n- Double-click a row to edit. Ctrl or Shift+click picks several: Done, Move or Delete.\n- Snooze: ten minutes, an hour, or tomorrow at 9am.\n- A reminder can repeat daily, weekly or monthly, under More options.\n- Set a priority, or an alert \"1 day before\".\n"
+            "- Or type \"every weekday\", \"last working day\", \"for 4 weeks\", \"until March\" (excluded), "
             "\"not in August\", \"except 25 December\", \"except bank holidays\".\n"
             "## Notifications\n- Notifications fire on the minute while a tab is open, with Done and Snooze on them.\n"
             "- The desktop app notifies when closed.\n"
-            "- If notifications are off, the list and Settings, General have Allow or the steps. Quiet hours are there too.\n"
+            "- If notifications are off, the list says so once; Settings, General has Allow. Quiet hours are there too.\n"
             "- A due reminder still chimes. The x hides the “notifications are off” line on this device."
         ),
         "badge": {"label": "Reminders", "tab": "reminders"},
@@ -219,6 +220,7 @@ HELP_TOPICS: list[dict] = [
             "## The greeting\n- A plain hello comes in your persona's voice, with one true line only when there is one.\n"
             "- That line is an overdue reminder, what is due today, a checklist left open or a milestone.\n"
             "- A line composed from your notes says what you wrote today or last, worded differently now and then.\n"
+            "- \"N notes to sort\" counts the notes with no category; press it to open Tidy and file them.\n"
             "- It also shows a pattern your notes show, such as a subject you keep writing about. Tidy lists them.\n"
             "## Widgets\n- Widgets include reminders, recent notes, stats, your streak, Most opened this month and Filings to check; Today lists what is overdue or due, tasks included, with ticks.\n"
             "- Cards due is there too, off until you add it.\n"
@@ -299,7 +301,7 @@ HELP_TOPICS: list[dict] = [
             "## The status bar\n- The status bar counts characters, words, lines and reading time. An emoji is one character.\n"
             "- A code file shows lines, characters and language instead. Past 200 lines, the cursor's place adds how far through you are.\n"
             "- The type button lists file types; Markdown is rich text, a .mmd diagram opens beside its picture (Library, Diagrams).\n"
-            "- Code files show line numbers in a monospace face, and Tab and Shift+Tab indent.\n"
+            "- Line numbers (on for code): right-click the left edge, the ⋯ menu or {keys:palette}. Tab and Shift+Tab indent.\n"
             "- The status bar shows the indent (Spaces: 4 or Tabs). Press it to change it for that document, or detect it from the file."
         ),
         "badge": {"label": "Library", "tab": "library"},
@@ -500,7 +502,7 @@ HELP_TOPICS: list[dict] = [
             "## Buttons\n- Find anything, back, forward, undo and redo are always there. Right-click back or forward for where you have been.\n"
             "- The ⋯ holds Commands ({keys:palette}), the agent, the Guide, your note count, the tray, other devices ({keys:lanPanel}) and Navigation history.\n"
             "- One with news comes out beside the ⋯: the agent working or asking you something, cards in the tray, a device using the app.\n"
-            "- In Navigation history, X or Delete removes a row and Clear this list keeps where you are.\n"
+            "- In Recent places, X or Delete removes a row and Clear this list keeps where you are.\n"
             "## Badges and choosing\n- The offline and power-saver badges and the running-job slot appear only when there is something to say.\n"
             "- Hover or press a badge, or Tab to it and press Enter, to read what it means.\n"
             "- Settings, Appearance, Status bar chooses which of the rest to show."
@@ -827,6 +829,10 @@ HELP_TOPICS: list[dict] = [
             "- Start and open recorder records into its Notes. In the recorder press Record ({keys:recordMeeting}).\n"
             "## Actions and the sheet\n- Write an action item as \"- [ ] Send the deck @Sam by Friday\": @Name is its owner, the plain words its due.\n"
             "- The meeting chip (or ... menu, Meeting) opens the sheet. Remind me makes an action item a reminder.\n"
+            "- Tick it in the sheet or the note, or reword it, and its reminder follows; a new day in its words moves it.\n"
+            "- Before a meeting to come, the sheet shows how the last one ended, what is open with each person and a birthday near.\n"
+            "- Remind me there rings ten minutes before, and moves with the meeting.\n"
+            "- Ask \"prepare me for my next meeting\" or \"when did I last meet Ana\" in Ask or Chat.\n"
             "- Record into it transcribes on this computer, and Date and people changes when and who.\n## Wrap up\n- In the sheet, type its decisions, its action items and the next meeting's date, then press Save.\n- An action item that says when gets a reminder. One Undo takes it all back.\n- \"Wrap up a meeting\" in the command palette opens the last one.\n"
             "- Summarise finds decisions and actions, each with its words, and adds them only when you press Add. Undo removes them.\n"
             "- With no AI, Summarise reads lines saying decided, agreed, Action or TODO, or a name taking a task.\n- With the AI on it rewords the same list.\n"
@@ -1019,15 +1025,20 @@ HELP_TOPICS: list[dict] = [
             "name this version",
             "compare versions",
             "side by side",
+            "when was this written",
+            "when did i write",
+            "dates in the text",
         ),
         "body": (
             "Documents keep a history.\n"
             "## Versions\n- The ... menu, History, lists every version, newest first, with who changed it: you, an AI edit or a restore.\n"
             "- Each shows how many words it gained or lost, and its opening.\n"
-            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one.\n"
+            "- Name this version keeps the text under a name. Named shows only those, and a row's ... menu renames one or opens that day on the calendar.\n"
             "- \"Changes\" shows a version side by side with the one after it on a wide window.\n"
             "- \"View\" reads an old version without changing anything.\n"
             "- \"Restore\" puts it back at once and keeps the replaced one. {keys:undo} or the toast's Undo returns your text.\n"
+            "- \"Dates in the text\" says beside each part in Read when it was written and last changed. "
+            "Press a date for what changed then; the button hides them.\n"
             "- Rename, archive, a detached note or link and a dictionary word undo the same way.\n"
             "## What is kept\n- A stretch of editing is one entry, holding the text from before it. A save that cuts much of the text adds another.\n"
             "- The AI panel has a separate \"AI edits\" log for reverting one specific suggestion the model made."

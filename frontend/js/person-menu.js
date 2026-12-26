@@ -19,7 +19,7 @@
     return words && words.length <= 90 && !/\n/.test(words) && words.split(/\s+/).length <= 5 && /\p{L}/u.test(words) ? "name" : "";
   }
 
-  //: "Gene's" and "Rowan," are marked with their endings.
+  //: "Nell's" and "Rowan," are marked with their endings.
   const tidy = (words) => String(words || "").trim().replace(/^[“”"'‘@[]+|[“”"’')\],.;:!?]+$/g, "").replace(/['’]s$/i, "").replace(/\s+/g, " ");
 
   const changed = () => {

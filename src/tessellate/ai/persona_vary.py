@@ -71,6 +71,19 @@ def _count_rxs() -> tuple[re.Pattern[str], ...]:
 
 
 @cache
+def _table_rx() -> re.Pattern[str]:
+    """The count the notebook's tables answer with (`query_say`: "You have 3 open reminders due this week, soonest first:"),
+    of a kind they keep. Never of "You have no": "yet" and its like are said of having none."""
+    from tessellate.ai.query_kinds import KINDS
+
+    many = "|".join(re.escape(kind.many) for kind in KINDS.values())
+    one = "|".join(re.escape(kind.one) for kind in KINDS.values())
+    of = rf"(?:1 (?:[\w-]+ ){{0,3}}?(?:{one})|\d[\d,]* (?:[\w-]+ ){{0,3}}?(?:{many}))\b"
+    #: A name in quotes or a link may hold a full stop; the sentence ends at the first one outside them.
+    return re.compile(rf"^You have (?P<thing>{of}(?:“[^”\n]*”|\[[^\]\n]*\]\([^)\n]*\)|[^.:\n“\[])*)(?P<end>[.:])(?=\s|$)")
+
+
+@cache
 def _confirm_rxs() -> tuple[re.Pattern[str], ...]:
     """The Confirm lines (`composer_replies.CONFIRM`), each read back to the change it names."""
     lines = dict.fromkeys([*(t for family in data.table("composer_tables.json")["CONFIRM.1"].values() for t in family), *parts.LEGACY_CONFIRM])
@@ -117,7 +130,9 @@ def _shape(paragraph: str, rest: bool) -> tuple[str, dict[str, str], str] | None
         return "measured", {"v": m["v"], "t": m["t"]}, paragraph[m.end():]
     if paragraph.startswith(_GENERAL + " ") or paragraph == _GENERAL:
         return "general", {}, paragraph[len(_GENERAL):]
-    return _read_count(paragraph) or _read_none(paragraph) or _read_confirm(paragraph)
+    if (read := _read_count(paragraph)) is None and (m := _table_rx().match(paragraph)):
+        return "table", {"thing": m["thing"], "end": m["end"]}, paragraph[m.end():]
+    return read or _read_none(paragraph) or _read_confirm(paragraph)
 
 
 def _frames(shape: str, slots: dict[str, str]) -> list[str]:
@@ -130,8 +145,8 @@ def _frames(shape: str, slots: dict[str, str]) -> list[str]:
         return [f" {tail}" for tail in parts.FOUND_TAILS]
     if shape == "general":
         return list(parts.GENERAL_FRAMES)
-    table = {"count": parts.COUNT_FRAMES, "list": parts.LIST_FRAMES, "measured": parts.FOUND_MEASURED}[shape]
-    count = slots.get("count", "")
+    table = {"count": parts.COUNT_FRAMES, "list": parts.LIST_FRAMES, "measured": parts.FOUND_MEASURED, "table": parts.TABLE_FRAMES}[shape]
+    count = slots.get("count") or slots.get("thing", "")
     filled = {**slots, "Count": _cap(count), "be": _be(count) if count else "", "V": _cap(slots.get("v", ""))}
     return [f.format(**filled) for f in table]
 
@@ -226,7 +241,7 @@ def reword(text: str, *, key: str, turn: int = 0, recent: Iterable[str] = (), qu
         if shape == "confirm" and len(paras) > 1:
             return text, ""
         new = lead(shape, slots, key=key, turn=turn, recent=said, voice=voice)
-        out = new + tail if shape in ("measured", "general") else f"{new}{tail and ' ' + tail.strip()}"
+        out = new + tail if shape in ("measured", "general", "table") else f"{new}{tail and ' ' + tail.strip()}"
         if not _kept(slots, out):
             return text, ""
         return "\n\n".join([*paras[:i], out, *paras[i + 1:]]), shape

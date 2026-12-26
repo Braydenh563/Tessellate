@@ -57,6 +57,11 @@ CANON = {
                 ["Turn on web search in [Settings](#/settings/websearch) to look it up."]),
     "count": ("There are three notes about bread.\n\nYou wrote “Rye bread wants a long proof overnight”.",
               ["three notes", "bread", "\n\nYou wrote “Rye bread wants a long proof overnight”."]),
+    #: What the notebook's own tables say since L-chat-3660: of any kind, over a list or with its names after it.
+    "table": ("You have 3 notes about bread. They are [**Rye bread**](#/notes/3) and two more.",
+              ["3 notes about bread", " They are [**Rye bread**](#/notes/3) and two more."]),
+    "table_list": ("You have 2 open reminders about “St. Ives” due this week, soonest first:\n\n- Pay rent",
+                   ["2 open reminders about “St. Ives” due this week, soonest first:\n\n- Pay rent"]),
     "list": (f"I found three notes about “bread”.\n\n{LIST_BODY}", ["three notes", "“bread”", f".\n\n{LIST_BODY}"]),
     "act": ("I will make a new note: “Garden ideas”. Confirm or Cancel.", ["make a new note: “Garden ideas”", "Confirm", "Cancel"]),
     "remind": ("I will remind you tomorrow at 9am: call mum. Confirm or Cancel.", ["remind you tomorrow at 9am: call mum", "Confirm", "Cancel"]),
@@ -141,7 +146,7 @@ def test_consecutive_turns_of_one_chat_never_say_the_lead_the_same_way():
 
 
 def test_every_part_is_a_word_the_speller_knows():
-    tables = [parts.FOUND_TAILS, parts.FOUND_MEASURED, parts.COUNT_FRAMES, parts.LIST_FRAMES, parts.NONE_FRAMES,
+    tables = [parts.FOUND_TAILS, parts.FOUND_MEASURED, parts.COUNT_FRAMES, parts.TABLE_FRAMES, parts.LIST_FRAMES, parts.NONE_FRAMES,
               parts.NONE_ASKS, parts.GENERAL_FRAMES, parts.CONFIRM_HEADS, parts.CONFIRM_TAILS,
               *parts.OFFERS]
     words = {w for table in tables for line in table for w in re.findall(r"[A-Za-z']+", re.sub(r"\{\w+\}", " ", line))}
@@ -150,9 +155,14 @@ def test_every_part_is_a_word_the_speller_knows():
         assert chr(0x2014) not in line and "!" not in line, line
 
 
+def test_only_a_count_of_what_the_notebook_keeps_is_said_another_way():
+    for said in ("You have 4 weeks until the exam.", "You have no tags yet.", "You have 3 ripe bananas to use."):
+        assert persona_vary.reword(said, key="k", turn=1) == (said, "")
+
+
 def test_a_reworded_answer_still_counts_as_the_one_before():
     """"and kyoto?" after the budget must not give the budget again, however the budget was said."""
-    for shape in ("count", "list", "found"):
+    for shape in ("count", "table", "table_list", "list", "found"):
         last = [{"question": "q", "answer": _said(shape, "Coach", 3)}]
         assert persona_vary.repeats(CANON[shape][0], last)
     bare = persona_vary.reword(BARE, key="k", turn=1, quotes=[BARE])[0]
@@ -222,7 +232,7 @@ def test_a_chat_says_the_count_another_way_and_the_count_never_moves(notebook):
     said = {notebook("how many notes about bread", chat)["text"] for chat in range(12)}
     assert len(said) >= 6, said
     leads = [text.split("\n", 1)[0].lower() for text in said]
-    assert all("three notes" in lead and "bread" in lead for lead in leads), leads
+    assert all("3 notes" in lead and "bread" in lead for lead in leads), leads
 
 
 def test_the_first_answer_of_a_new_chat_keeps_the_composers_words(notebook, monkeypatch):
@@ -236,7 +246,7 @@ def test_the_first_answer_of_a_new_chat_keeps_the_composers_words(notebook, monk
 def test_just_the_number_is_the_count_alone_in_every_chat_and_persona(notebook, persona):
     #: "about", not "mention" (d61f0b8c23).
     said = {notebook("how many notes about bread, just the number", chat, persona)["text"] for chat in range(4)}
-    assert said == {"There are three notes about bread."}
+    assert said == {"You have 3 notes about bread."}
 
 
 @pytest.mark.parametrize("persona", [None, "Coach", "Tired Wizard"])
@@ -249,5 +259,5 @@ def test_one_line_is_one_line(notebook):
     #: "about", not "mention" (d61f0b8c23).
     for chat in range(3):
         text = notebook("how many notes about bread, one line", chat, "Coach")["text"]
-        assert text and "\n" not in text.strip() and re.search(r"\bthree (?:of your )?notes\b", text), text
+        assert text and "\n" not in text.strip() and re.search(r"\b3 notes\b", text), text
 

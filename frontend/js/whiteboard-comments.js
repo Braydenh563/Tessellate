@@ -609,7 +609,7 @@
     //: a comment is typed as lines ("See the spec", then the address), and
     //: the markdown reads two lines as one paragraph, which keeps a link inline.
     renderMarkdown(text, String(comment.text).split("\n").map((line) => (LONE_LINK.test(line) ? `\n${line}\n` : line)).join("\n"));
-    wbCommentWikiChips(text);
+    wikiLinks.layer(text);
     const meta = document.createElement("div");
     meta.className = "wb-comment-meta";
     const when = document.createElement("time");
@@ -716,24 +716,6 @@
     row.append(box, actions);
     box.focus({ preventScroll: true });
     box.setSelectionRange(box.value.length, box.value.length);
-  }
-
-  //: `renderMarkdown` is the answer renderer and leaves `[[a note]]` as text;
-  //: the note card's own inline renderer draws it as the chip that opens the
-  //: note, document or board. Applied to the text runs only, never inside a
-  //: link or code.
-  function wbCommentWikiChips(root) {
-    if (typeof renderNoteInline !== "function") return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (node) => (node.data.includes("[[") && !node.parentElement?.closest("a, code, pre") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
-    });
-    const runs = [];
-    while (walker.nextNode()) runs.push(walker.currentNode);
-    for (const run of runs) {
-      const span = document.createElement("span");
-      renderNoteInline(span, run.data, []);
-      run.replaceWith(span);
-    }
   }
 
   //: **A topic, and a text box with its markdown off, show a [[link]] and an "@Name" as the words that open them**, not
