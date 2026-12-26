@@ -110,12 +110,12 @@ EXPECTED = {
         '"That section cannot go inside itself."',
     ],
     'documents-prose-check.js': [
-        '"That text has changed, the list is refreshed."',
+        '"That text has changed, so the list was refreshed."',
         '"Nothing left to fix."',
     ],
     'documents-blockref.js': [
-        '"Give the document a title first, a block link is named by it."',
-        '"Put the caret in a paragraph first."',
+        '"Give the document a title first. A block link is named after it."',
+        '"Put the cursor in a paragraph first."',
         '"That block is not in this document any more."',
     ],
     'documents-suggest.js': [
@@ -163,13 +163,13 @@ EXPECTED = {
     'settings-controls.js': [
         '"No skills found in that file."',
         '"No personas found in that file."',
-        '"Restart isn\'t available in this build, close and reopen Tessellate by hand."',
+        '"Restart isn\'t available in this version. Close and reopen Tessellate yourself."',
     ],
     'settings-controls-appearance.js': [
         '"Nothing to copy: the filters above are hiding every record."',
     ],
     'settings-controls-about.js': [
-        '"Pick an embedding model first, e.g. nomic-embed-text."',
+        '"Pick a model for search by meaning first, for example nomic-embed-text."',
     ],
     'settings-models.js': [
         'voiceLine("failed", "copy it from here")',
@@ -190,13 +190,13 @@ EXPECTED = {
     ],
     'gesture-kit.js': [
         '"An empty answer isn\'t a correction: delete the message instead."',
-        '"Microphone access was blocked, allow it in your browser."',
+        '"Microphone access was blocked. Allow it in your browser."',
     ],
     'skills-boot.js': [  # with batchSelection, L-general-153
         '"Tick some notes first."',
     ],
     'suggestions-inbox.js': [
-        '"Marked what I could, Atlas isn\'t running, so none could be put into words yet."',
+        '"Marked what I could. Atlas isn\'t running, so no reasons could be written yet."',
         '"Atlas isn\'t running, so no reasons could be guessed."',
     ],
     'tag-manager.js': [
@@ -256,7 +256,7 @@ EXPECTED = {
 
 #: Rule 4 (2026-10-10): situations the app expects, moved here from FAULTS.
 EXPECTED_RULE4 = {'settings-wiring.js': ['body.warning'], 'attachment-actions.js': ['"That upload is no longer in the Library; it may have been deleted."',
-        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
+        '"That file is no longer in the Library; it may have been deleted."'], 'documents-code-format.js': ['"Formatting needs the code editor, which has not loaded."'], 'whiteboard-library.js': ['"That icon is not in the library\'s set."'], 'documents-suggest.js': ['"The chat isn\'t available right now. Reload the page and try again."'], 'documents-prose-suggest.js': ['`Reading stopped: ${said[event.error] || "the voice did not answer"}.`', '"Reading stopped: the voice did not answer."']}
 for _name, _messages in EXPECTED_RULE4.items():
     EXPECTED.setdefault(_name, []).extend(_messages)
 
@@ -268,25 +268,25 @@ FAULTS = {
         'voiceLine("failed", "read that transcript")': 'the transcript was made and its read was refused or failed',
     },
     'diagram-embed.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'sketch-host.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'mermaid-figure-menu.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'whiteboard-map-more.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'ask-chart.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'navigation.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'table-block.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
     },
     'citation-peek.js': {
         'voiceLine("failed", "load the Library")': "the list of uploads was not read, so a file's absence is unknown",
@@ -470,7 +470,7 @@ FAULTS = {
         'voiceLine("failed", "delete that")': 'the bulk delete request failed (it offers Try again)',
     },
     'whiteboard-export.js': {
-        '"The picture writer could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
+        '"The part that saves files could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         '"The export dialog could not be loaded."': 'the lazy script failed to load: a file missing from the install or a broken fetch',
         'voiceLine("failed", "read that file")': 'reading the chosen file threw',
     },
@@ -494,7 +494,7 @@ FAULTS = {
 DYNAMIC = {
     "status.js": {"isError"},  # agentActivityNotice and toast(): passes the caller's flag through
     "sketch-host.js": {"isError"},  # the sketch pad's host toast: passes the pad's flag through (a failed save is red)
-    "status-settings.js": {'!/already running/i.test(error.message || "")'},  # a 409 "already running" is plain
+    "status-settings.js": {"error.status !== 409"},  # a 409 (it is already under way) is plain
     #: A failed request is red; the server's own refusal (started or removed false) is a plain notice.
     "settings-packages.js": {'result.failed ? true : result.started ? false : "info"', 'result.failed ? true : result.removed ? false : "info"'},
     "suggestions-inbox.js": {"linked < sure.length"},  # a partial link run

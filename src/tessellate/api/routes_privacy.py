@@ -51,8 +51,8 @@ _ON_REQUEST = (
 )
 
 _COVERS = (
-    "Every connection and name lookup this app's own process made since it "
-    "started, recorded by the interpreter itself, so no code path can skip it. "
+    "Every connection and name lookup Tessellate itself made since it "
+    "started, recorded at the lowest level, so none can be skipped. "
     "Your model server (Ollama, LM Studio, llama.cpp) and SearXNG are separate "
     "programs with their own connections, which this receipt cannot see; their "
     "addresses are shown instead."

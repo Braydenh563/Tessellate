@@ -7006,7 +7006,7 @@ def test_a_live_view_mark_reveals_per_span() -> None:
     )
     topics = help_chat_text()
     assert '"id": "live-view-marks"' in topics
-    assert "shows its markdown only while the caret" in topics
+    assert "shows its markdown only while the cursor" in topics
 
 
 def test_an_equation_field_has_one_door() -> None:

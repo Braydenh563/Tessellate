@@ -904,7 +904,7 @@ def record_dates(session: Session, entry: Entry, now: datetime | None = None) ->
             "dated",
             "entry",
             entry.id,
-            f"{len(resolved)} date(s)",
+            f"{len(resolved)} date{'' if len(resolved) == 1 else 's'}",
             payload={"dates": resolved},
         )
         session.flush()

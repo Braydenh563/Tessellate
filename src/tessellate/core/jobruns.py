@@ -56,7 +56,7 @@ logger = logging.getLogger("tessellate.jobruns")
 #: never a gate.
 KINDS: dict[str, str] = {
     "reindex": "Search index rebuild",
-    "embeddings-backfill": "Embeddings backfill",
+    "embeddings-backfill": "Search by meaning catch-up",
     "backup": "Backup",
     "duplicate-scan": "Duplicate scan",
     "import": "Import",
@@ -71,15 +71,15 @@ KINDS: dict[str, str] = {
     "link-reasons": "Link reasons",
     #: INBOX 691: a Tidy review applied, or the link reason pass.
     "tidy": "Tidy",
-    "filing": "Filing re-evaluation",
+    "filing": "Filing notes again",
     "ocr": "Reading text from images",
     "caption": "Image captions",
     "model-download": "Model download",
-    "embedding-model": "Embedding model download",
+    "embedding-model": "Search model download",
     #: The search model fetched or fixed by the app itself on a load that
     #: found it missing or broken (INBOX 1289).
     "embedding-fix": "Search model fix",
-    "embed-switch": "Embedding model switch",
+    "embed-switch": "Search model switch",
     "maintenance": "Housekeeping",
     #: Notes saved before written-out dates were read (`entry/redate.py`).
     "redate": "Reading dates in notes",
