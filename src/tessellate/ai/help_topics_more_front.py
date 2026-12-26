@@ -7,6 +7,11 @@ so the Guide's order is the one it always had. Data only: no imports.
 
 from __future__ import annotations
 
+from tessellate.core import jobruns
+
+#: The jobs with a time of their own, named as Background jobs names them.
+_SCHEDULED = ", ".join(jobruns.KINDS[kind].lower() for kind in ("embeddings-backfill", "backup", "night-shift", "learned-audit", "autonomous", "resurface", "maintenance"))
+
 FRONT_TOPICS: list[dict] = [
     {
         "id": "graph-categories",
@@ -499,9 +504,9 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "Settings, Search and index chooses how search by meaning works.\n"
             "## The engine\n- Search engine: the built-in one (recommended) or an Ollama model such as nomic-embed-text.\n"
-            "- Built in, it uses about 300 MB of memory while open; with Ollama the app stays near 100 MB.\n"
+            "- Built in, it uses about {limit:engine_memory_mb} MB of memory while open; with Ollama the app stays near {limit:app_memory_mb} MB.\n"
             "- Chat models cannot do this.\n"
-            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, about 130 MB.\n"
+            "## Download and changes\n- It comes with the installed app; a source copy fetches fastembed and a model, {limit:search_download}.\n"
             "- It asks once, with Download and No thanks; search uses keywords until you say yes.\n"
             "- Download search by meaning turns it on or off. Once downloaded, it reads Repair search by meaning by itself.\n"
             "- Settings, Packages keeps a manual Install.\n"
@@ -527,7 +532,7 @@ FRONT_TOPICS: list[dict] = [
         "body": (
             "After an upgrade from a version that ran search by meaning on PyTorch, the question about downloading it says the engine moved.\n"
             "## The one download\n- The old model files do not work with the new engine, so one download replaces them.\n"
-            "- It is about 130 MB for BGE Small, asked first, with keyword search working meanwhile.\n"
+            "- It is {limit:search_download} for BGE Small, asked first, with keyword search working meanwhile.\n"
             "- Notes made with BGE Small or Multilingual E5 Small keep their search data; notes made with any other model are read again in the background.\n"
             "## Old files\n- Once ready, Settings, Search and index, Old search files lists old model folders with sizes.\n"
             "- Remove deletes one; in the packaged app it also removes PyTorch and sentence-transformers.\n"
@@ -604,7 +609,7 @@ FRONT_TOPICS: list[dict] = [
             "- Stop is also in Activity, opened from the status bar's job slot.\n"
             "## Background jobs\n- Background jobs lists every job, never-run ones too, with when it ran and how it went.\n"
             "- That record survives a restart.\n"
-            "- Scheduled ones (librarian, night shift, daily backup, resurfacing, embeddings, housekeeping) say when and have Run now.\n"
+            f"- The scheduled ones ({_SCHEDULED}) say when and have Run now.\n"
             "- Controls like Back up now, Rebuild search index and importers show \"Last run 2h ago, succeeded, 412 notes indexed\".\n"
             "- Hover for the exact time; a failure says why.\n"
             "- Ask \"what ran overnight\" or \"when did I last back up\" and the answer comes from these records, with times.\n"
@@ -655,7 +660,7 @@ FRONT_TOPICS: list[dict] = [
             "- A damaged file is kept aside.\n"
             "- Attached files that are gone are listed with their notes; the backups hold them, and Restore puts them back.\n"
             "- Check and repair removes recording audio no recording names, and attached files no note names.\n"
-            "- Restoring a backup within 14 days still finds them, and files older than this notebook stay."
+            "- Restoring a backup within {limit:undo_keep_days} days still finds them, and files older than this notebook stay."
         ),
         "badge": {"label": "About", "section": "about"},
     },

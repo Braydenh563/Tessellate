@@ -156,7 +156,7 @@ MID_TOPICS.extend(
             ),
             "body": (
                 "The Chats list beside the chat shows your latest saved chats, under New chat.\n"
-                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to 32 matches.\n"
+                "## Find and open\n- The search box above it finds a chat by its title or by anything said in it and lists up to {limit:chats_found} matches.\n"
                 "- A fork, or a chat with forks, wears a branch mark.\n"
                 "- Press it, or Forks of this chat in the chat's ⋯ menu, for the tree of copies.\n"
                 "- Each shows the turn it was forked after; press one to open it.\n"

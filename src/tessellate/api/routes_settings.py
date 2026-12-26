@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
+from tessellate.core import limits
 from tessellate.ai import budget as run_budget
 from tessellate.ai import librarian, persona_draft, presets, skill_composer, skills, writing_guides
 from tessellate.ai.writing_guides import MAX_GUIDES, GuideItem
@@ -34,7 +35,7 @@ from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
-from tessellate.api.this_computer import REFUSAL, holds_proof, is_another_device, set_here_cookie, this_computer_only
+from tessellate.api.this_computer import REFUSAL, holds_proof, is_another_device, runs_on_this_computer, set_here_cookie, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -153,14 +154,14 @@ class PersonaItem(BaseModel):
         cleaned = [w.strip() for w in words if w.strip()]
         if not cleaned:
             return []  # "use the default list", not "a list of nothing"
-        if not (8 <= len(cleaned) <= 40):
+        if not (limits.WORDS_MIN <= len(cleaned) <= limits.WORDS_MAX):
             raise ValueError(
-                f"thinking words: 8 to 40 items, got {len(cleaned)} (or leave it empty "
+                f"thinking words: {limits.WORDS_MIN} to {limits.WORDS_MAX} items, got {len(cleaned)} (or leave it empty "
                 "to use the default list)"
             )
         for word in cleaned:
-            if len(word) > 40:
-                raise ValueError(f'thinking word "{word}" is longer than 40 characters')
+            if len(word) > limits.WORD_CHARS:
+                raise ValueError(f'thinking word "{word}" is longer than {limits.WORD_CHARS} characters')
             if "!" in word:
                 raise ValueError(f'thinking word "{word}" must not use an exclamation mark')
             if _EM_DASH in word:
@@ -1365,7 +1366,7 @@ def import_preferences(payload: dict, request: Request, session: Session = Depen
     }
 
 
-@router.post("/system/console-mode", dependencies=[Depends(this_computer_only)])
+@router.post("/system/console-mode", dependencies=[Depends(runs_on_this_computer)])
 def set_console_mode(
     body: dict, background_tasks: BackgroundTasks, session: Session = Depends(get_session)
 ) -> dict:

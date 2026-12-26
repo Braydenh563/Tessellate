@@ -35,6 +35,7 @@ from tessellate.api.this_computer import (
     came_over_loopback,
     device_label,
     is_another_device,
+    is_docker_host,
     marked_yet_here,
     set_here_cookie,
     this_computer_only,
@@ -47,10 +48,12 @@ from tessellate.core import (
     lantrust,
     lantrust_names,
     launch_proof,
+    limits,
     mcp_clients,
     model_gate,
     netbind,
     pinstore,
+    reminder_feed,
     reminder_notifier,
     reminder_token,
     security,
@@ -280,7 +283,12 @@ def _from_this_computer(request: Request) -> bool:
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in
       core/security.py passes it; the Host it sends is still its own name.
+
+    In the Docker setup the host's browser is let in by `is_docker_host`,
+    which holds the last two as well.
     """
+    if is_docker_host(request):
+        return True
     client = request.client.host if request.client else ""
     if not marked_yet_here(request):
         if not netbind.is_loopback(client or ""):
@@ -699,6 +707,19 @@ def require_unlock_media(
         raise HTTPException(status_code=401, detail="The app is locked. Unlock it first.")
 
 
+def end_lasting_passes() -> None:
+    """End every permission that outlives a session: tool tokens and sign-ins (L-general-450), a paired computer's
+    pass (L-world-class-929) and the calendar links (L-general-7806). Each goes though a full disk stops another."""
+    config = get_config()
+    try:
+        mcp_clients.revoke_all()
+    finally:
+        try:
+            reminder_feed.revoke_all(config)
+        finally:
+            sync_state.revoke_passes(config.data_dir)
+
+
 def end_every_session() -> int:
     """Sign every session out and forget the data key; the number ended.
 
@@ -716,8 +737,7 @@ def end_every_session() -> int:
     vault.revoke_all()
     vault.close()
     reminder_token.rotate(get_config().data_dir)
-    sync_state.revoke_passes(get_config().data_dir)  # a pass is a lasting session (L-world-class-929)
-    mcp_clients.revoke_all()  # and so is a tool's token
+    end_lasting_passes()
     # The PIN is bound to the vault row being replaced (`pinstore.binding`):
     # it could open nothing now, so it goes rather than lingering as five
     # strikes' worth of guesses at a record that is already dead.
@@ -793,6 +813,8 @@ def status(
         # (the database deleted, damaged or its log lost) is offered that
         # backup. This computer only: another device learns nothing of them.
         "restore_offer": _restore_offer(request, session, config),
+        #: Plain numbers and sizes the page words its messages with (core/limits.py).
+        "limits": limits.values(),
     }
 
 
@@ -1401,8 +1423,7 @@ def change_password(
     _active_tokens.clear()
     _media_tickets.clear()
     vault.revoke_all()
-    sync_state.revoke_passes(get_config().data_dir)  # a paired computer pairs again with the new password
-    mcp_clients.revoke_all()  # an app connected with the old password connects again (L-general-450)
+    end_lasting_passes()
     token = _issue_token(request)
     vault.grant(token)
     _grant_media(request, response, token)
@@ -1534,10 +1555,7 @@ def lock_all(request: Request, response: Response) -> dict:
     vault.close()
     # SEC-A5: as `/auth/lock`, a notification left on screen must not act.
     reminder_token.rotate(get_config().data_dir)
-    try:
-        mcp_clients.revoke_all()
-    finally:
-        sync_state.revoke_passes(get_config().data_dir)  # the panic button ends the paired computer's pass too
+    end_lasting_passes()
     return {"locked": True, "sessions_ended": ended}
 
 

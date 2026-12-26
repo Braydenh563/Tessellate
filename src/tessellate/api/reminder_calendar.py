@@ -209,7 +209,7 @@ def ics_span(reminder, zone: ZoneInfo | None = None) -> list[str]:
     return [f"DTSTART{_clock_time(reminder.due_at, zone)}", f"DTEND{_clock_time(end or reminder.due_at + timedelta(minutes=15), zone)}"]
 
 
-def ics_event(session: Session, reminder, stamp: str, zone: ZoneInfo | None) -> list[str]:
+def ics_event(session: Session, reminder, stamp: str, zone: ZoneInfo | None, *, notes: bool = True) -> list[str]:
     zone = zone if reminder.recurring in ICS_RRULE or reminder.recurring.startswith("FREQ=") else None
     span = ics_span(reminder, zone)
     lines = [
@@ -222,7 +222,7 @@ def ics_event(session: Session, reminder, stamp: str, zone: ZoneInfo | None) -> 
         f"X-TESSELLATE-KIND:{(reminder.kind or 'reminder').upper()}",
         f"PRIORITY:{_ICS_PRIORITY.get(reminder.priority, 5)}",
     ]
-    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder))))
+    opening = " ".join(filter(None, (reminder.description, _event_details(session, reminder) if notes else "")))
     if opening:
         lines.append(f"DESCRIPTION:{ics_text(opening)}")
     if reminder.location:
@@ -243,13 +243,13 @@ def ics_event(session: Session, reminder, stamp: str, zone: ZoneInfo | None) -> 
     return lines
 
 
-def ics_response(session: Session, reminders: list, filename: str) -> Response:
+def ics_response(session: Session, reminders: list, filename: str, *, notes: bool = True) -> Response:
     stamp = ics_time(utcnow())
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tessellate//Reminders//EN", "CALSCALE:GREGORIAN"]
     zone = repeat_zone()
     events: list[str] = []
     for reminder in reminders:
-        events += ics_event(session, reminder, stamp, zone)
+        events += ics_event(session, reminder, stamp, zone, notes=notes)
     if zone and (starts := [int(line.rpartition(":")[2][:4]) for line in events if line.startswith("DTSTART;TZID=")]):
         lines += zone_lines(zone, min(starts) - 1, max(*starts, utcnow().year) + _ZONE_YEARS)
     lines += events

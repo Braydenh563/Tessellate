@@ -49,4 +49,5 @@ claude/w-backgrounds-1226 9000
 claude/w-themes-1226 9050
 claude/w-predictions2-1226 8550
 claude/w-tasklines-1226 7600
+claude/w-linuxdesk2-1226 9200
 claude/w-delight-1226 9150
