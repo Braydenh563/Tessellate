@@ -31,7 +31,7 @@ from tessellate.core.database import (
 from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
-from tessellate.entry import names_let_go, private_board, private_files, private_log, private_tags
+from tessellate.entry import names_let_go, private_board, private_files, private_log, private_sets, private_tags
 from tessellate.entry.private_files import scrub_private_leftovers
 
 
@@ -477,6 +477,7 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if plain is not None:
             private_files.embed_media(session, plain)
         entry.is_private = True
+        private_sets.shut(session, entry.id, plain)
         private_log.hide_notes(session, entry.id)
         private_tags.seal(session, entry, key)  # L-general-779
         session.execute(delete(EmbeddingRecord).where(EmbeddingRecord.entry_id == entry.id))
@@ -522,6 +523,8 @@ def set_private(session: Session, entry: Entry, private: bool, at: str = "") -> 
         if crypto.is_encrypted(entry.content):
             entry.content = crypto.decrypt(key, entry.content)
         entry.is_private = False
+        session.flush()
+        private_sets.reopen(session, entry.id, entry.content, key)
         private_tags.unseal(session, entry)  # L-general-779
         entry.source_path = provenance.opened_path(entry.source_path, key)
         record_dates(session, entry)  # readable again, so it can be read again

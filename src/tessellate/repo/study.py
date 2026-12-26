@@ -63,6 +63,15 @@ def _held_in(card: tuple[str, str], texts: list[str]) -> bool:
     return any(f" {answer} " in t and 2 * sum(f" {w} " in t for w in words) >= len(words) for t in texts)
 
 
+def came_from(record: dict, content: str, entry_id: int, text: str | None) -> bool:
+    """Whether a set was made from this note: by the ids it kept, else by its cards' words being in the note."""
+    ids = record.get("notes")
+    if ids is not None:
+        return entry_id in ids
+    held = [f" {_plain(text)} "]
+    return bool(text) and any(_held_in(card, held) for card in _cards(content))
+
+
 def open_sources(session: Session) -> Callable[[Document], bool]:
     """A test of whether a saved set may still show its questions (L-chat-3668): every note it was made from is
     there and not private. A set saved before the note ids were kept has its source found by its cards' words:
