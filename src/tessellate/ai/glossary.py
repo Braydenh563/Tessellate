@@ -166,13 +166,29 @@ def unit_stand_ins(texts: list[str], units: dict[str, list[str]]) -> dict[str, s
 def as_unit_code(question: str, only: dict[str, str]) -> str:
     """`question` with a subject word swapped for the unit code the notes use for it:
     every reader downstream then matches the note's own word."""
-    word, codes = named_unit(question, {w: [c] for w, c in only.items()})
+    word, codes = _unit_meant(question, {w: [c] for w, c in only.items()})
     return re.sub(rf"\b{re.escape(word)}\b", codes[0], question, flags=re.I) if word else question
+
+
+#: What follows a subject word when it names a unit ("history exam", "accounting notes").
+_UNIT_NOUN = r"(?:unit|subject|course|class(?:es)?|exams?|tests?|quiz(?:zes)?|notes?|stuff|assignments?|lectures?|tutorials?|tutes?|mid ?sems?|finals?|assessments?)\b"
+
+
+def _unit_meant(question: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:
+    """`named_unit`, only where the word is said as a unit: "my history exam", "study for law",
+    "accounting notes"; never "chat history", "the history of Rome" or "my business plan"."""
+    word, codes = named_unit(question, units)
+    if not word:
+        return "", []
+    low, w = " ".join(question.lower().split()), re.escape(word)
+    led = rf"\b(?:my|for|about|study|revise|everything on) {w}(?=\s*(?:$|[?.!,]|due\b|{_UNIT_NOUN}))"
+    named = rf"(?:^|\b(?:my|the|any|all|for|about|next|in|on|study|revise|many|show|list|this) ){w} {_UNIT_NOUN}"
+    return (word, codes) if re.search(led, low) or re.search(named, low) else ("", [])
 
 
 def units_asked(question: str, units: dict[str, list[str]]) -> str:
     """The unit codes a question names, by code or by subject word, space-joined."""
-    return " ".join(dict.fromkeys([*("".join(c) for c in _UNIT_CODE.findall(question.upper())), *named_unit(question, units)[1]]))
+    return " ".join(dict.fromkeys([*("".join(c) for c in _UNIT_CODE.findall(question.upper())), *_unit_meant(question, units)[1]]))
 
 
 def named_unit(text: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:
@@ -187,6 +203,6 @@ def named_unit(text: str, units: dict[str, list[str]]) -> tuple[str, list[str]]:
 def expand_units(question: str, units: dict[str, list[str]]) -> str:
     """`question` with the codes of the subject it names added, for search:
     "study for accounting" -> "study for accounting ACC2100"."""
-    _, codes = named_unit(question, units)
+    _, codes = _unit_meant(question, units)
     extra = [c for c in codes if c.lower() not in question.lower()]
     return f"{question} {' '.join(extra)}" if extra else question

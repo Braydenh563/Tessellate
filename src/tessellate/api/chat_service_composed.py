@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_pool, chat_recent, chat_pick, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -47,7 +47,7 @@ def _digest_for(req: _StreamRequest, prepared: dict, follow, current: list, rest
     if digest is not None or (follow and not restated) or not _may_digest(prepared, req.question):
         return digest
     ask = lambda pool: composer.offered(composer_digest.answer(  # noqa: E731
-        follow.question if restated else req.question, pool, today=today,
+        chat_pool._as_unit(req.session, follow.question if restated else req.question), pool, today=today,
         #: A retry rewords the answer (INBOX 1466) and, over one note, reads the others (L93).
         voice=_cs()._answer_voice(), turn=len(req.history or []) + req.body.attempt,
         insight=_insight_level(), learned=_insight_memory(req.session), known=_verdicts(req.session),
@@ -104,7 +104,8 @@ def _compose_over(req: _StreamRequest, prepared: dict, follow, current: list, to
     dialogue = composer.Dialogue.from_history(req.history)
     attempt = req.body.attempt
     return composer.compose(
-        follow.question if follow else req.question,
+        #: Read with the notes' unit code (L-chat-3670); the words shown, saved and sent to a model stay.
+        chat_pool._as_unit(req.session, follow.question if follow else req.question),
         current,
         today=today,
         recent=str(prepared.get("search_mode") or "").endswith("recent"),

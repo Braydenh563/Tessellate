@@ -27,6 +27,7 @@ from tessellate.repo import memberships
 from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
 from tessellate.api.chat_request import ChatRequest
 from tessellate.api.chat_pool import (
+    _as_unit,
     _Found,
     _NoteCtx,
     _composer_reads,
@@ -175,6 +176,8 @@ def _computed_answer(session: Session, question: str, detected: str, as_of, atta
     #: is never read as a question about what was done.
     if detected == intent.SMALLTALK and _social_line(question):
         return detected, None
+    #: Counted by the notes' unit code where only that is written (L-chat-3670); the question itself is unchanged.
+    question = _as_unit(session, question)
     stats = (_runs(session, question) or _counted(session, question) or _activity(session, question)) if as_of is None and not attached else None
     if stats is not None:
         return intent.NOTES, stats

@@ -507,9 +507,6 @@ def _asked(body: ChatRequest, session: Session, skill: dict | None) -> tuple:
     question, address = _address(skill["question"] if skill else question_noise.media_kind(question_noise.new_notes_as_newest(question_noise.drop_courtesy(question_noise.drop_filler(question_noise.tidy(head))))) or head, session, skill)
     question = recognise.spell_asked_days(question, user_now(deps.get_config()).date(), body.locale, not skill)  # W8 B18
     question = question if skill else question_uncategorised.as_category(question)
-    #: Never in an act: its words are written into the person's own note.
-    if not skill and acts.parse(question, user_now(deps.get_config())) is None:
-        question = chat_pool._as_unit(session, question)
     return question, address, None if skill else (body.raw_question or (question + tail if tail else None))
 
 
