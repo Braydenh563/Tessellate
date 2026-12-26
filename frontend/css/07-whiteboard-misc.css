@@ -16103,9 +16103,8 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  #entry-title,
-  #entry-content,
-  #entry-read {
+  /* Every row but the last spans both columns, whatever wraps the text box (the line gutter) or sits above it (its x). */
+  .note-composer:has(> .note-toolbar.is-collapsed) > * {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {

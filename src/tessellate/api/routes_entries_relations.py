@@ -23,6 +23,8 @@ from tessellate.entry.schemas import (
 )
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
+from tessellate.core.database import Entry
+from tessellate.core.jsontext import json_list
 from tessellate.core.read_scope import scope
 from tessellate.entry import duplicates, link_facts, manager
 from tessellate.entry import manager_links
@@ -34,6 +36,7 @@ from tessellate.repo import notes as notes_repo
 from tessellate.repo import relations as relations_repo
 from tessellate.repo.content import NOTES
 from tessellate.search import engine as search_engine
+from tessellate.search import kindred
 
 logger = logging.getLogger("tessellate.api.entries")
 
@@ -631,6 +634,7 @@ def _backfill_reasons(session: Session, options: "BackfillReasonsBody") -> dict:
 #: `MIN_SIMILARITY` are visibly two different decisions rather than one
 #: number copied twice.
 RELATED_MIN_SIMILARITY = 0.3
+RELATED_SHOWN = 3
 
 
 @router.get("/{entry_id}/related", response_model=list[EntryOut])
@@ -648,8 +652,6 @@ def related_entries(entry_id: int, session: Session = Depends(get_session)) -> l
     except Exception:  # noqa: BLE001  # a "see also" panel never fails a note
         neighbours = []
     wanted = [other_id for other_id, score in neighbours if score >= RELATED_MIN_SIMILARITY]
-    if not wanted:
-        return []
     #: Each row is a press that links the two notes, so a note already linked
     #: (either way round) is left out, and so is a draft against a committed
     #: note (`manager.create_link` refuses both with a 400).
@@ -663,8 +665,38 @@ def related_entries(entry_id: int, session: Session = Depends(get_session)) -> l
         for other in entities_repo.notes_by_ids(session, list(wanted)).values()
         if not other.is_deleted and not other.is_private and other.id not in linked and bool(other.is_draft) == bool(entry.is_draft)
     }
-    ordered = [found[other_id] for other_id in wanted if other_id in found]
-    return _with_reasons(session, entry.id, [to_out(session, e) for e in ordered[:3]])
+    ordered = [found[other_id] for other_id in wanted if other_id in found][:RELATED_SHOWN]
+    rows = _with_reasons(session, entry.id, [to_out(session, e) for e in ordered])
+    return rows + _by_words(session, entry, {entry.id, *linked, *(e.id for e in ordered)}, RELATED_SHOWN - len(rows))
+
+
+def _by_words(session: Session, entry: Entry, besides: set[int], room: int) -> list[EntryOut]:
+    """The rest of the "see also" places, from the words alone: all of them while no search model is on the computer."""
+    if room <= 0 or entry.is_private or entry.is_deleted:
+        return []
+    kin = kindred.close_to(session, entry.content, tags=json_list(entry.tags), note_id=entry.id, besides=besides, drafts=bool(entry.is_draft), limit=room)
+    found = entities_repo.notes_by_ids(session, [k.id for k in kin]) if kin else {}
+    rows = []
+    for k in kin:
+        other = found.get(k.id)
+        if other is not None:
+            row = to_out(session, other)
+            row.link_reason = k.reason
+            rows.append(row)
+    return rows
+
+
+class WritingBody(BaseModel):
+    content: str = Field(max_length=200_000)
+    #: The note being edited, so it is not offered to itself.
+    note_id: int | None = Field(default=None, ge=1)
+
+
+@router.post("/close")
+def close_to_writing(body: WritingBody, session: Session = Depends(get_session)) -> list[dict]:
+    """The saved notes that say the same things as words still being written. Nothing is kept."""
+    kin = kindred.close_to(session, body.content, note_id=body.note_id)
+    return [{"id": k.id, "title": k.title, "written": k.written, "reason": k.reason, "snippet": kindred.passage(k)} for k in kin]
 
 
 def _with_reasons(session: Session, entry_id: int, rows: list[EntryOut]) -> list[EntryOut]:
