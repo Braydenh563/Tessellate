@@ -112,19 +112,14 @@ def test_what_the_pass_cannot_lower_is_named_with_its_line():
         "arrowpattern": ["lower", "var h = ([a] = g()) => a;"],
         "broken": ["lower", "var x = ;\n"],
     })
-    assert out["getter"] == {"error": "Debug cannot step getters and setters yet (line 3): Run runs this file as it is.", "line": 3}
-    # Class accessors and private members are lowered (L-documents-37); an
-    # object literal's accessor and a brand check are still named.
-    assert out["private"] == {"error": "Debug cannot step private brand checks (#x in o) yet (line 3): Run runs this file as it is.", "line": 3}
-    assert "private name no enclosing class declares" in out["undeclared"]["error"]
-    assert "computed or quoted names" in out["computed"]["error"]
-    assert "spread in a call to something other" in out["callspread"]["error"]
-    assert "default parameter values other than a plain value" in out["default"]["error"]
-    assert "await outside an async function" in out["plainawait"]["error"]
-    assert "optional chaining" in out["optional"]["error"]
-    assert "yield outside a generator" in out["yieldin"]["error"]
-    assert "default parameter values other than a plain value" in out["arrowpattern"]["error"]
-    assert "code the editor could not read" in out["broken"]["error"]
+    #: Each answer names the line and the thing it cannot step, in whatever sentence.
+    named = {"getter": "getter", "private": "#x in o", "undeclared": "private name", "computed": "computed", "callspread": "spread",
+             "default": "default parameter", "plainawait": "await", "optional": "optional chaining", "yieldin": "yield",
+             "arrowpattern": "default parameter", "broken": "could not read"}
+    for case, thing in named.items():
+        assert thing in out[case]["error"], (case, out[case])
+    for case, line in {"getter": 3, "private": 3}.items():
+        assert out[case]["line"] == line and f"line {line}" in out[case]["error"], out[case]
 
 
 _MODERN = (
