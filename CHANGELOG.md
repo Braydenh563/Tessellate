@@ -7,6 +7,10 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Chat: the model that answered is named once, by its short name; hover for the full one.
+- Documents: Download as .txt sits beside Download as .md, in Download or print and the command palette.
+- Back (or Escape) with a question up over the manual or Statistics closes the question and keeps the page.
+- Reminders: "the 31st" said late on the 31st means next month's.
 - Remind me on a note, and other labels taken from one, say the note's words without its Markdown; a private note's words are never copied into a reminder.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
