@@ -11,7 +11,6 @@ name (`PARTS`, `LEFT_OUT`), never by oversight. Reads only, by `select` over the
 from __future__ import annotations
 
 import json
-import re
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
@@ -22,7 +21,7 @@ from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.composer_frame import note_words, short_name, stopped_title
-from tessellate.core import clock, filetypes
+from tessellate.core import clock, filetypes, task_line
 from tessellate.core.database import (
     Attachment, Bookmark, Category, Conversation, Entry, EntryLink, EntryProperty, Goal, GoalItem, Reminder, Space, UNCATEGORISED,
 )
@@ -308,11 +307,11 @@ def _unnamed(stored: str) -> dict:
 
 
 def _boxes(content: str) -> list[str]:
-    return [line.strip()[5:].strip() for line in content.splitlines() if re.match(r"\s*[-*] \[[ xX]\]", line)]
+    return [found[3] for line in content.splitlines() if (found := task_line.read(line))]
 
 
 def _unticked(content: str) -> list[str]:
-    return [line.strip()[5:].strip() for line in content.splitlines() if line.strip().startswith(("- [ ]", "* [ ]"))]
+    return [found[3] for line in content.splitlines() if (found := task_line.read(line)) and found[2] == task_line.OPEN]
 
 
 def _notes(book: Book) -> list[dict]:

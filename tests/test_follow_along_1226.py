@@ -47,6 +47,7 @@ def run(expression: str):
     script = (
         "const window = globalThis;\nconst ensureModule = { follow: {} }, document = { addEventListener() {} };\n"
         "const stripFrontmatter = (t) => t.replace(/^---\\n[\\s\\S]*?\\n---\\n/, '');\n"
+        + (JS_DIR / "markdown.js").read_text(encoding="utf-8").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0]
         + (JS_DIR / "follow-along.js").read_text(encoding="utf-8")
         + f"\nconst F = ensureModule.follow.open; console.log(JSON.stringify({expression}));"
     )

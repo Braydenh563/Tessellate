@@ -87,6 +87,7 @@ const box = {
 };
 box.window = box;
 vm.createContext(box);
+vm.runInContext(fs.readFileSync(__DIR__ + "/markdown.js", "utf8").split("// MD-LISTS-BEGIN")[1].split("// MD-LISTS-END")[0], box);
 for (const file of ["utility-tools.js", "follow-along.js"]) vm.runInContext(fs.readFileSync(__DIR__ + "/" + file, "utf8"), box);
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 const open = async (content) => {

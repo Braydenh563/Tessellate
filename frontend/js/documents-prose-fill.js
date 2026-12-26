@@ -613,7 +613,7 @@ function docListEnter(line) {
 //: Backspace swapped the marker for spaces to keep the text aligned, which left
 //: `- one` over a line of two spaces. Returns the line's new text ("") or null
 //: when the line is not an empty list item (a quote line is left to the keymap).
-docListEnter.backspace = (line) => (/^(\s*)(?:[-*+]|\d{1,9}[.)])(?: \[[ xX]\])? ?$/.test(line) ? "" : null);
+docListEnter.backspace = (line) => (!line.startsWith(">") && docListEnter(line) !== null ? "" : null);
 
 //: **An ordered list is numbered again after a line comes or goes** (DX15,
 //: audit 1102): deleting item 2 left `1. a`, `3. c`, and Live showed "3.". The

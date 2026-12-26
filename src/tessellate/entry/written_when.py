@@ -12,12 +12,13 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+from tessellate.core import task_line
+
 #: Of the fewer words of the two, how many must be shared for a line to be the older one reworded.
 SAME = 0.5
 #: Lines one save can both take out and put in before pairing them is skipped: past it the text was replaced, not edited.
 PAIRS_MOST = 160
 _WORD = re.compile(r"\w+", re.UNICODE)
-_BOX = re.compile(r"^\[[ xX]\]\s+")
 _MARK = re.compile(r"^(?:[-*+]|\d+[.)]|#{1,6}|>)\s+")
 
 
@@ -38,8 +39,9 @@ class Part:
 
 def _key(line: str) -> str:
     """The words of a line: its indent, its list mark and a box ticked since are not a rewording."""
-    text = _MARK.sub("", line.strip())
-    return " ".join(_BOX.sub("", text).split())
+    text = line.strip()
+    boxed = task_line.LEAD.match(text)
+    return " ".join((text[boxed.end() :] if boxed else _MARK.sub("", text)).split())
 
 
 def _reworded(new: dict[str, None], gone: list[str]) -> dict[str, str]:

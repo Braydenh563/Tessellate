@@ -12,7 +12,7 @@
 
   //: --- Reading the text ----------------------------------------------------------------------------------------
 
-  const ITEM = /^([ \t]*)(?:(\d{1,3})[.)]|[-*+](?:[ \t]+\[([ xX])\])?)[ \t]+(\S.*)$/;
+  const ITEM = /^([ \t]*)(?:(\d{1,3})[.)]|[-*+])[ \t]+(\S.*)$/;
   const NEEDS_HEADING = /^(ingredients|what you need|you(?:'ll| will)? need|materials|tools|equipment|parts|kit|before you start)\b/i;
   const METHOD = /^(?:method|steps|instructions|directions|what to do|how to)\b/i;
 
@@ -55,7 +55,8 @@
       } else if (inner) {
         item.text += `${blank ? "\n" : ""}\n${line.replace(/^(?: {1,4}|\t)/, "")}`;
       } else if (found) {
-        item = { kind: found[2] ? "number" : found[3] ? "task" : "bullet", text: found[4], done: /x/i.test(found[3] || ""), heading };
+        const box = found[2] ? null : mdList.box(found[3]);
+        item = { kind: found[2] ? "number" : box ? "task" : "bullet", text: box ? box[2] : found[3], done: /x/i.test(box?.[1] || ""), heading };
         items.push(item);
       } else if (item && !blank) {
         item.text += `\n${line.trim()}`;
