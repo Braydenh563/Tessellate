@@ -13,11 +13,11 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | whiteboard | 0 | 1 | 0 | 0 | 3 | 1 |
 | documents | 0 | 1 | 0 | 0 | 2 | 1 |
 | mindmap | 0 | 8 | 2 | 0 | 7 | 10 |
-| ui-modernisation | 0 | 53 | 0 | 0 | 23 | 53 |
+| ui-modernisation | 0 | 52 | 0 | 0 | 23 | 52 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
 | general | 0 | 95 | 4 | 0 | 18 | 99 |
-| all | 0 | 249 | 8 | 1 | 88 | 257 |
+| all | 0 | 248 | 8 | 1 | 88 | 256 |
 
 ## Dispatch
 
@@ -116,7 +116,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-ui-modernisation-3262** `ui-modernisation` open, L: The design as a whole: research, then general improvement, then the small places. From owner, 2026-12-26. Evidence: "the design is a lot of small places and niche things is still wrong. on a wider stance I thing the desing still needs a lot of overall general improvement so do research on that as well". "clean it up to be a proper usable app professionaly built". Research with sources, findings against docs/DESIGN.md, then surface by surface, measured in both themes and on glass Step 1 (research, reading, rules) done 2026-12-26 in w-designlook-1226: eight causes with their rules in docs/DESIGN.md, the work in L-ui-modernisation-6950 to 6957 (causes, first) and 6958 to 6975 (pages, after them).
 - [ ] **L-ui-modernisation-6550** `ui-modernisation` open, L: One way of moving: every open, close, switch, load and drag uses the same few motions. From owner, 2026-12-26. Evidence: Owner, 2026-12-22 to 26: transitions, skeletons and page loads 'professionally and mordernly handled', 'transitions should hide lag'. After L-general-6500 to 6503 and the tab rows: list every motion in the app with its length and curve, reduce to the few tokens in docs/DESIGN.md, and measure that nothing jumps (layout shift 0) and a press answers inside 100 ms at 4x slowdown.
 - [ ] **L-ui-modernisation-8350** `ui-modernisation` open, M: Midnight palette says 'lamplight gold' over a gold accent: check against the no-gold taste, as Parchment was (6503). From w-smallui-1226. Evidence: frontend/js/settings.js:1547, accent #9a6a00 light #f2c14e dark
-- [ ] **L-ui-modernisation-8357** `ui-modernisation` open, M: Notes sidebar reported clipped at 390. From w-smallui-1226. Evidence: errors.js 390: aside#sidebar.sidebar-panel 855>710 on five Notes sub-tabs; not checked whether it is the off-canvas drawer
 - [ ] **L-ui-modernisation-6551** `ui-modernisation` open, S: Dashboard: one line says how many notes have no category and opens Tidy. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (a), owner chose it: under the greeting, e.g. "22 notes to sort", opens openTidySheet("shelves"); within the boot budget; nothing shown at zero
 - [ ] **L-ui-modernisation-6552** `ui-modernisation` open, S: Phone note card: 'Needs a category' keeps its words and the other chips fold. From owner answer 2026-12-26 10:27Z. Evidence: INBOX 1925 (b), owner chose it: at 390 the chips fold to +1 and bare glyphs
 - [ ] **L-ui-modernisation-6553** `ui-modernisation` open, M: Every reset asks what to keep. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: only the "Reset appearance" link asks; the header "Reset N changes" button and the other settings pages reset with no choice: settings-rows.js:487-505, settings-appearance.js:339-420; send all through askResetSections

@@ -7,6 +7,7 @@ app with a browser; the words of the rules are all the suite can hold without on
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from tests._css_paths import css_text
 
@@ -45,3 +46,10 @@ def test_narrow_dashboard_words_are_a_full_target_on_touch():
 def test_the_chat_composer_wears_a_two_pixel_ring():
     shadows = [body for sel, body in _rules(css_text()) if sel == ".chat-dock:focus-within"]
     assert any("inset 0 0 0 1px var(--accent-text)" in body and "border-color: var(--accent-text)" in body for body in shadows)
+
+
+def test_the_open_phone_sidebar_scrolls_and_a_shut_one_is_not_reported_clipped():
+    opened = [body for sel, body in _rules(css_text()) if "#sidebar" in sel and "#skills-sidebar" in sel]
+    assert any("overflow-y: auto" in body or "overflow: auto" in body for body in opened)
+    sweep = (Path(__file__).parents[1] / "scratchpad/ui-sweeps/errors.js").read_text(encoding="utf-8")
+    assert "!e.closest('[inert]')" in sweep

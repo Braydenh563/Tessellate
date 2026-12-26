@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Development: the error sweep no longer reports a shut phone sidebar as clipped.
 - Keyboard: Chat's box shows a two-pixel ring when you type in it, like the note box.
 - Keyboard: the focus ring is no longer cut off on Writing's starting points, Bookmarks' group chips, the Contents jump rail and the Documents storage line.
 - Phones: the Dashboard's focus lengths and "Most in" categories are a full 44px wide to the finger.
