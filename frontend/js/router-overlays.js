@@ -126,7 +126,8 @@ function routerBackHook(event) {
   }
   //: Settings has an entry of its own and is not in the closer table, so an overlay over it (a sheet, a dialog) takes this Back first and Settings stays (L-world-class-75: it used to close under the sheet).
   //: The manual and Statistics have entries of their own, as Settings does.
-  if (!document.querySelector("body > .screensaver") && OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
+  //: A question up over either is answered first, the page stays (L-general-7350).
+  if (!document.querySelector("body > .screensaver, .confirm-overlay") && OVERLAY_TABS[tabHistory.stack[tabHistory.index]?.tab]) return false;
   //: Ask's trail (ask-browser.js, L-chat-58): a step back off a thread or a note opened around.
   if (routerBack.browse?.(event.state)) return true;
   const navId = event.state && event.state.navId;

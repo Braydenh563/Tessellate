@@ -833,6 +833,19 @@
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking) {
   --glass-filter-clear: blur(max(var(--glass-blur), 6px));
 }
+/* **A light window keeps more ground than a dark one** (the owner, 2026-12-26: Settings labels hard to read at the lowest
+   glass). Light glass over the dimmed page is mid grey, and the labels' dark words fell to 1.8:1 on it at 8%; at 72% the
+   worst run is 4.5:1. A chosen name, in the accent, leans to the ink while the glass is that clear (3.7:1 without). */
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal:not(.peeking) > .modal-card::before,
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .dock,
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #settings-modal .settings-section > .pane-tabs-bar,
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) .appearance-panel:not(.peeking),
+:where(:root:not([data-mode="dark"]):not([data-glass="off"]):not([data-contrast="on"])) #appearance-panel .settings-section > .pane-tabs-bar {
+  background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.72) * 100%), transparent);
+}
+:root[data-glass-clear="on"] :is(#settings-modal, #appearance-panel) .theme-card[aria-pressed="true"] > .theme-card-name {
+  color: color-mix(in srgb, var(--accent-text) 60%, var(--ink));
+}
 /* The window's glass is a layer behind its content, not the card's own: a blur inside a blurred box cannot smear what
    scrolls between the two, and the page's words lay sharp under the heading (the owner, 2026-12-23). The heading and
    the section tabs under it blur harder than the window, since the page's own words pass right behind theirs. */

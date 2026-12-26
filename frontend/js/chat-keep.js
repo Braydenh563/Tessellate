@@ -132,7 +132,7 @@
   // toast's "Edit" action jumps straight to it in the Reminders tab for
   // anyone who wants a different time.
   async function reminderFromChatAnswer(answer) {
-    const text = answer.length > 100 ? answer.slice(0, 97).trim() + "…" : answer;
+    const text = clipText(notePreviewText(flattenNoteMarkdown(answer)), 100);
     const due = presetDate("tomorrow");
     try {
       const reminder = await apiJson("/reminders", {
