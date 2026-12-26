@@ -58,7 +58,7 @@ globalThis.document = { createElement: (t) => wired(node(t)), createTextNode: (t
   fonts: { status: "loaded" } };
 globalThis.window = globalThis; globalThis.matchMedia = () => ({ matches: false });
 globalThis.getComputedStyle = () => ({ fontFamily: "x", getPropertyValue: () => "#fff" });
-Object.assign(globalThis, { reducedMotionWanted: () => still, batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", refreshArtForTheme: { faces: { changes: 0 } }, currentAccentHex: () => "#336699",
+Object.assign(globalThis, { reducedMotionWanted: () => still, emblemHsl: () => [230, 0.8, 0.6], batteryModeOn: () => false, Power: { allows: () => true }, resolvedTheme: () => "dark", refreshArtForTheme: { faces: { changes: 0 } }, currentAccentHex: () => "#336699",
   categoryDotColour: () => "#884422", categoryMark: () => wired(node("i")),
   observeSize: Object.assign((el, job) => {
     globalThis.sized = () => job.write(job.read([{ contentRect: { width: wide, height: 280 } }]));

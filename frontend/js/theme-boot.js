@@ -243,5 +243,5 @@ const LOOK = {
   _r.style.setProperty("--glass-blur", pref("glass-blur", "14") + "px");
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
-  if (CSS.supports("background", page)) _r.style.setProperty("--page", page);
+  if (page && CSS.supports("background", page)) _r.style.setProperty("--page", page);
 })();

@@ -24,7 +24,7 @@ def _css() -> str:
 
 
 def test_every_rule_leaves_quiet_paper_and_mono_alone():
-    selectors = [s.strip() for s in re.findall(r"([^{}]+)\{", _css())]
+    selectors = [s.strip() for s in re.findall(r"(?:(?<=[{}])|\A)([^{}]+)\{", _css())]
     assert len(selectors) == 2
     for selector in selectors:
         for look in PINNED:

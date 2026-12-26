@@ -33,11 +33,11 @@
   //: [tile side in px, strength, marks]. The strength times the marks' share of the tile stays near 0.2%, which moves
   //: no text's contrast by 0.1 (tests/test_page_material_9050.py).
   const MATERIALS = {
-    grain: () => [64, 0.07, scatter(230, 64, 1, 1)],
-    linen: () => [8, 0.04, rect(0, 1, 3, 1) + rect(5, 4, 1, 3)],
+    grain: () => [64, 0.085, scatter(110, 64, 1, 1)],
+    linen: () => [12, 0.055, rect(1, 2, 4, 1) + rect(8, 7, 1, 2)],
     dots: () => [20, 0.14, "<circle cx='10' cy='10' r='1.1'/>"],
-    grid: () => [32, 0.05, rect(0, 0, 32, 1) + rect(0, 1, 1, 31)],
-    contours: () => [320, 0.07, contours(320)],
+    grid: () => [40, 0.045, rect(0, 0, 40, 1) + rect(0, 1, 1, 39)],
+    contours: () => [320, 0.06, contours(320)],
   };
   const svgMask = (width, height, marks) => {
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'>${marks}</svg>`;
