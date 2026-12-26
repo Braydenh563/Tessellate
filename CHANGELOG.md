@@ -27,6 +27,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: Stop keeps the words already written and nothing more is added; it used to put an answer from the notes in their place, and a message of two questions went on to the second.
 - Models: Connect a model is no longer drawn as a chosen model in the Model menu, and "Regenerate with, Same model" follows the Chat tab's own choice.
 - Chat: Copy chat and Save chat (⋯ menu, palette, /copy, /save) take the whole stored chat as Markdown or plain text, with thinking and sources as remembered choices; a private chat says the copy leaves the private space.
+- Chat: the New chat button wears the accent's soft wash and words, not a grey block.
 - Screensaver: the Real moon paints its face once and keeps it, about a tenth of the drawing time it took, the picture unchanged.
 - Chat: "What can you change?" under the starter cards moved from a chip to a text link.
 - Proofreading without a model: "buyed", "goed", "teached" and the like are put right, and "I has went yesterday" is "I went yesterday".
