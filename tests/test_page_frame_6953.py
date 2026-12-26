@@ -67,3 +67,5 @@ def test_a_short_page_reaches_the_foot():
     assert ".skills-split > .tab-main > .card {\n  flex: 1 0 auto;" in skills
     reminders = (CSS_DIR / "reminders-lazy.css").read_text(encoding="utf-8")
     assert "align-content: stretch;" in reminders and "#reminder-month,\n  #reminder-compose:has(+ .hidden) {\n    flex: 1 0 auto;" in reminders
+    #: `.tab-page > *` centres its children, which in the Reminders grid is down the page.
+    assert "#reminder-list-card {\n  align-self: stretch;\n  flex: 1 0 auto;" in reminders

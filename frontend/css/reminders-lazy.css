@@ -41,6 +41,12 @@
     display: none;
   }
 }
+/* The list fills the page however few rows it has. In the grid above, the page's `align-self: center` is down, not
+   across: two reminders stood 267px under the top at 1440. */
+#reminder-list-card {
+  align-self: stretch;
+  flex: 1 0 auto;
+}
 
 /* Open, All, Done keep to one line; the search beside them gives the room. */
 #reminder-filter {
