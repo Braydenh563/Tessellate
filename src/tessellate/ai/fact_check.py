@@ -562,7 +562,7 @@ def keeps(prose: str, facts: str, question: str, counts: dict[str, set[str]], ne
     spans = _spans(facts) + _spans(question) + fact_dates.dated_spans(facts, now)
     if not _dates_kept(prose, f"{facts} {question}", now):
         return False
-    if _denies_facts(prose, facts, question):
+    if _denies_facts(prose, facts, question) or _talks_round(prose, facts, question):
         return False
     if not _spans_tied(prose, facts, now) or not _counts_tied(prose, facts):
         return False
@@ -582,6 +582,22 @@ def _denies_facts(prose: str, facts: str, question: str) -> bool:
     if not _MISS_WORDS.search(prose) or not says_nothing_found(prose, question) or not _FACT_ROW.search(facts):
         return False
     return not _NEGATION.search(SENTENCE_GAP.split(facts.strip(), maxsplit=1)[0].lower())
+
+
+#: The app's workings named in a reply: the person sees one answer, not a block the app handed over.
+_WORKINGS = re.compile(r"\b(?:the |this )?app(?:'s)? (?:logic|has|have|already|says?|worked|calculated|solved)\b|\b(?:data|facts?) ?blocks?\b|\bthe ?block\b", re.I)
+_NOTES_LACK = re.compile(r"\b(?:notes?|notebook|records?) (?:\w+ )?(?:do not|does not|don't|doesn't|never) (?:\w+ )?(?:mention|say|tell|show|include|list|give|contain|cover|specify|record)\b", re.I)
+
+
+def _talks_round(prose: str, facts: str, question: str) -> bool:
+    """A reply with no wrong figure in it that still is not the facts: it tells of the app's workings, says the notes
+    lack something the facts do not, or leaves out that the app could not tell ("I'll just say: the app has already
+    worked out exactly how much you paid", over "I could not tell which were spent on the new tyres")."""
+    if _WORKINGS.search(prose) and not _WORKINGS.search(f"{facts} {question}"):
+        return True
+    if _NEGATION.search(facts.lower()):
+        return not re.search(r"\d", facts) and not _FACT_ROW.search(facts) and not _NEGATION.search(prose.lower())
+    return bool(_NOTES_LACK.search(prose))
 
 
 _CLAUSE = re.compile(r"[.;!?\n]+")

@@ -99,6 +99,13 @@ def test_a_note_is_held_only_when_it_went_out_whole():
     assert not _in_the_prompt(BEST, _went_out({**LONG, "content": LONG["content"] + " x" * librarian.MAX_NOTE_CHARS}, RUNNING))
 
 
+def test_an_answer_that_told_the_whole_note_is_the_answer(app_state):
+    """A 2B model's reply, 2026-12-26: every word of the note, then filler that read as a gap, and 100 s of rounds."""
+    told = "They don't cover every possible event. You have a tempo run on Tuesday and a long run on Sunday."
+    said, _events = _turn(ASK, told)
+    assert said.offered == [set()]
+
+
 @pytest.mark.parametrize("short", [
     "Your notes mention tempo runs on Tuesday, but nothing about your best time.", "The provided notes only contain the Tuesday run.",
     "Tempo run on Tuesday. Your notes don't say how far.", "You ran on Tuesday, but not your best time.", "I can't tell your best time.",

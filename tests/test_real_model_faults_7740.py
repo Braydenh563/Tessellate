@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from tessellate.ai import general_ask, librarian, whole_answer
+from tessellate.ai import fact_check, general_ask, librarian, whole_answer
 from tessellate.ai.recognise_questions import asked_gap
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.core import deadline, jobs
@@ -215,3 +215,22 @@ def test_a_background_calls_flag_can_be_asked_about_its_clock():
     with deadline.background():
         deadline.current().heard()
         assert deadline.ran_out() is None and deadline.current().is_writing()
+
+
+PAID = "You paid £85, going by Plumber."
+UNTOLD = "Your notes hold amounts, but I could not tell which were spent on the new tyres."
+
+
+@pytest.mark.parametrize(("facts", "said", "kept"), [
+    (PAID, "You paid Sam £85, going by your Plumber note.", True),
+    (PAID, "Based on the app's logic, you paid £85.", False),
+    (PAID, "You paid £85. The notes don't mention Sam directly, but the link is clear.", False),
+    (UNTOLD, "I can't tell from your notes which amounts were for the new tyres.", True),
+    (UNTOLD, "The app has already worked out exactly how much you paid for the new tyres.", False),
+    (UNTOLD, "It is in the data block.", False),
+    (UNTOLD, "Your notes say how much the new tyres were.", False),
+    ("You have 2 reminders due.\n- Update the app\n- Block the calendar", "You have 2 reminders due, the first to update the app.", True),
+])
+def test_the_apps_line_stands_when_the_model_talks_round_it(facts, said, kept):
+    """A 2B model's replies to "how much did I pay for the new tyres" and "... Sam", with every figure in them right."""
+    assert fact_check.keeps(said, facts, "how much did I pay", {}, False) is kept
