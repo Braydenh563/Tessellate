@@ -29,7 +29,8 @@ _ABOUT = re.compile(
     re.I,
 )
 _MET = re.compile(_LEAD + r"who (?:have|did|had) (?:i|we) (?:met|meet)(?: with)? (?P<when>[^?.!]{3,30}?)\W*$", re.I)
-_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])[ \t]+")
+#: A marker alone ("1." once the section is trimmed) is an empty row too.
+_BULLET = re.compile(r"^[ \t]*(?:[-*+]|\d{1,3}[.)])(?:[ \t]+|$)")
 
 
 def _capped(lines: list[str]) -> list[str]:

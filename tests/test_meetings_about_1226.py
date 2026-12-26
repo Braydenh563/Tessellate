@@ -76,3 +76,8 @@ def test_an_empty_meeting_does_not_take_the_question_from_other_notes(client, se
     client.post("/entries", json={"content": "# Budget\n\nRent is 900 a month and the float is 250."})
     assert parity_reads.answer(session, asked) is None
 
+
+def test_an_untouched_agenda_is_nothing_written(client, session):
+    client.post("/meetings", json={"title": "Stock take", "when": "2026-12-29 10:00", "attendees": ["Lena"]})
+    said = parity_reads.answer(session, "summarise the stock take meeting")
+    assert "still to come" in said and "Agenda" not in said and "1." not in said
