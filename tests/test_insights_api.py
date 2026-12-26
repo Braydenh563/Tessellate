@@ -41,8 +41,8 @@ def test_stats_counts_and_activity(client):
     body = client.get("/insights/stats").json()
     assert body["total_entries"] == 3
     assert body["categories"][0] == {"name": "Alpha", "count": 2}
-    assert len(body["per_day"]) == body["days"]
-    assert body["per_day"][-1] == 3  # all created today
+    days = client.get("/statistics/widgets").json()["fortnight"]["notes-day"]["rows"]
+    assert [day["value"] for day in days] == [0] * 13 + [3]  # all created today
 
 
 def test_stats_leave_drafts_out_like_the_notes_list(client):
@@ -56,7 +56,7 @@ def test_stats_leave_drafts_out_like_the_notes_list(client):
     body = client.get("/insights/stats").json()
     assert body["total_entries"] == 1
     assert body["categories"] == [{"name": "Alpha", "count": 1}]
-    assert body["per_day"][-1] == 1
+    assert client.get("/statistics/widgets").json()["fortnight"]["notes-day"]["rows"][-1]["value"] == 1
 
 
 def test_stats_name_the_oldest_notes_day(client):
@@ -295,20 +295,19 @@ def test_greeting_never_contains_a_name(ai_client, fake_ollama):
 def test_heatmap_counts_recent_notes(client):
     _save(client, "first note")
     _save(client, "second note")
-    body = client.get("/insights/heatmap").json()
-    assert body["days"] == len(body["counts"]) == 371
-    assert body["total"] == 2
+    year = client.get("/statistics/widgets").json()["year"]
+    counts = year["notes-days"]["counts"]
+    assert len(counts) == 371
+    assert year["notes"]["value"] == sum(counts) == 2
     # Today is the last bucket.
-    assert body["counts"][-1] == 2
-    assert body["busiest"] == 2
+    assert counts[-1] == year["busiest"]["value"] == 2
 
 
 def test_tag_cloud_weights_by_frequency(client):
     _save(client, "note one", tags=["work", "ideas"])
     _save(client, "note two", tags=["work"])
-    cloud = client.get("/insights/tag-cloud").json()
-    assert cloud[0] == {"tag": "work", "count": 2}
-    assert {"tag": "ideas", "count": 1} in cloud
+    cloud = client.get("/statistics/widgets").json()["all"]["tags"]["rows"]
+    assert [(row["label"], row["value"]) for row in cloud] == [("work", 2), ("ideas", 1)]
 
 
 def test_all_tags_is_not_rescanned_for_an_unchanged_notebook(client, monkeypatch, session):
@@ -367,16 +366,18 @@ def test_dashboard_layout_roundtrip(client):
 
 def test_the_activity_counts_do_not_read_every_note_body(client):
     """Performance pass, 2026-10-03 (INBOX 441, item 6). `/insights/stats` and
-    `/insights/heatmap` run at every unlock and only need a note's day, but
+    the dashboard's figures run at every unlock and only need a note's day, but
     loaded each recent note as a whole object, its text included: 5,000 recent
     notes cost 208 ms and 204 ms of object building apiece. A statement that
-    reads `entries.content` is the regression."""
+    reads `entries.content` is the regression. The figures count words too since
+    2026-12-26, so they read a changed notebook's text once and never again."""
     from sqlalchemy import event
 
     from tessellate.core import deps
 
     for i in range(3):
         client.post("/entries", json={"content": f"a note about gardens {i}"})
+    client.get("/statistics/widgets")
     seen: list[str] = []
 
     def _record(_conn, _cursor, statement, *_args, **_kwargs):
@@ -385,8 +386,8 @@ def test_the_activity_counts_do_not_read_every_note_body(client):
     engine = deps.get_db().engine
     event.listen(engine, "before_cursor_execute", _record)
     try:
-        assert client.get("/insights/heatmap").json()["total"] == 3
-        assert sum(client.get("/insights/stats").json()["per_day"]) == 3
+        assert client.get("/statistics/widgets").json()["all"]["notes"]["value"] == 3
+        assert client.get("/insights/stats").json()["total_entries"] == 3
     finally:
         event.remove(engine, "before_cursor_execute", _record)
     reading_bodies = [s for s in seen if "entries.content" in s]

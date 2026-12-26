@@ -124,7 +124,7 @@ function docDebugToggleAt(view, pos, cond) {
 
 //: F9 and the palette's row: the caret's line.
 function docDebugToggleHere() {
-  if (!docCmView || !DOC_DEBUG_KINDS.has(docFileType().ext)) return false;
+  if (!docCmView || !docRunWay(docFileType().ext).debug) return false;
   return docDebugToggleAt(docCmView, docCmView.state.selection.main.head);
 }
 
@@ -333,7 +333,7 @@ function docDebugRemoveButton(label, run) {
 //: What the open file reads its Input box with, or "" when it has no such call: Python's
 //: `input()`, and `prompt()` in a JavaScript or TypeScript run (L-documents-283).
 function docRunReads() {
-  return { py: "input()", js: "prompt()", ts: "prompt()" }[docFileType().ext] || "";
+  return docRunWay(docFileType().ext).reads || "";
 }
 
 //: A step pressed on its button disables it until the next stop, which dropped the focus to the page: the button has
@@ -481,7 +481,7 @@ function docRunPanel(view) {
   const dom = document.createElement("div");
   dom.className = "cm-run-panel";
   const ext = docFileType().ext;
-  const pythonFile = DOC_RUN_KINDS[ext] === "python";
+  const pythonFile = docRunWay(ext).page === "python";
   const chrome = parts.head();
   const out = parts.output(pythonFile);
   const consoleTab = parts.console(pythonFile, ext);
@@ -788,7 +788,7 @@ function docRunHeadSync() {
   const { ext } = docFileType();
   const { tab } = docRun;
   const log = { output: docRun.log, tests: docRun.testsLog, console: docRun.consoleLog }[tab];
-  docRun.testsButton.classList.toggle("hidden", tab !== "tests" || !DOC_RUN_TESTS.has(ext));
+  docRun.testsButton.classList.toggle("hidden", tab !== "tests" || !docRunWay(ext).tests);
   docRun.live.classList.toggle("hidden", tab !== "output" || !docRun.preview);
   docRun.queryButton.classList.toggle("hidden", tab !== "output" || ext !== "csv");
   docRun.clearButton.classList.toggle("hidden", !log?.childElementCount);

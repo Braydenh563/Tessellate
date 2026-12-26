@@ -33,7 +33,6 @@ def test_the_ground_and_the_blur_have_floors():
         '#tab-notes .notes-subtabs[data-scrolled="1"]',
         ".note-composer > .note-toolbar",
         "#tab-documents.doc-focus #doc-toolbar",
-        '.graph-overlay .dock[data-dock-name="graph"]',
         ".layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:hover",
         ".layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:is(:focus-visible, :has(:focus-visible))",
     ],
@@ -66,6 +65,24 @@ def test_a_stuck_dock_blurs_from_its_layer_not_itself():
     """A dock with its own blur is the backdrop its layer sees, so the layer would smear nothing."""
     dock = RULES.split('.dock[data-dock-name="notes"][data-scrolled="1"],')[1].split("}")[0]
     assert "backdrop-filter: none" in dock and "background: transparent" in dock
+
+
+def test_the_maps_dock_is_the_head_of_its_card_not_a_box_in_it():
+    """The owner, 2026-12-26: "the glass in the graph top dock doesnt look right". With the Opacity dial at its full the
+    bars' ground is solid, so in Classic dark the dock was rgb(24 27 37) on a card near rgb(54 58 78), with a border, a
+    rim and a shadow of its own 8px inside the card's; the Library's dock is bare on its card. Drawn now on the card's own
+    tint, and never under 44%: a panned map's darkest dot under it leaves its words 5.6:1 or more at the dial's least."""
+    shared = RULES.split(".graph-overlay .dock[data-dock-name=\"graph\"],\n  .graph-legend-row {")[1].split("}")[0]
+    assert "color(from var(--card) srgb r g b / calc(max(var(--glass-opacity), 0.8) * 0.55))" in shared and "backdrop-filter: var(--bar-blur)" in shared
+    head = RULES.split('.graph-overlay .dock[data-dock-name="graph"] {')[1].split("}")[0]
+    assert "box-shadow: none" in head and "border-color: transparent transparent var(--border)" in head
+
+
+def test_the_maps_card_keeps_its_glass_on_a_layer_so_its_dock_can_blur_the_map():
+    """With a background scene on the card blurs what is behind it, and a dock inside a blurred box smeared nothing:
+    a dot panned under it stayed sharp (Aurora, 35% opacity)."""
+    card = '#graph-card:not(:root:not([data-bg-art="on"]) .graph-fullscreen)'
+    assert "backdrop-filter: none" in _rule(card + ",") and "backdrop-filter: var(--glass-filter)" in _rule(card + "::before")
 
 
 def test_no_other_sheet_uses_the_bars_blur():
