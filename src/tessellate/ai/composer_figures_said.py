@@ -270,7 +270,7 @@ def _average(low: str) -> str | None:
 
 
 _SPEED = re.compile(rf"{MONEY}\s?(km/h|kmh|kph|km per hour|kilometres per hour|kilometers per hour|km an hour|mph|miles per hour|miles an hour)", re.I)
-_FAR = re.compile(rf"{MONEY}\s?(km|kilometres|kilometers|miles|mi)\b(?!\s?(?:/|per|an? ))", re.I)
+_FAR = re.compile(rf"{MONEY}\s?(km|kilomet(?:re|er)s?|miles?|mi)\b(?!\s?(?:/|per|an? ))", re.I)
 def _both_ways(low: str) -> str | None:
     """There at one speed and back at another, over the same road: not the middle of the two."""
     speeds = _SPEED.findall(low)
@@ -297,6 +297,24 @@ def _moving(low: str) -> str | None:
     if not speeds and len(fars) == 1 and took:
         return _speed(low, fars[0], took)
     return None
+
+
+_PACE = re.compile(rf"\b(?:at |of )?(?:an? )?{N}(?::(\d\d))? ?(?:min(?:ute)?s?)?(?: ?(?:/|per|an?|a) ?)(km|kilomet(?:re|er)|mile)s?\b")
+
+
+def _pace(low: str) -> str | None:
+    """How long a run takes at so many minutes a kilometre."""
+    pace, rest = _PACE.search(low), _PACE.sub(" | ", low)
+    far = _FAR.search(rest)
+    if not pace or not far or not re.search(r"\bhow long\b|\btime\b|\bfinish\b", low) or not re.search(r"\bmin|:\d\d", pace[0]) or not only(rest, float(far[1])):
+        return None
+    each = float(pace[1]) + int(pace[2] or 0) / 60
+    long, a_mile, goes_in_miles = float(far[1]), pace[3] == "mile", far[2].startswith("m")
+    count = long * (1.609344 if goes_in_miles else 1) / (1.609344 if a_mile else 1)
+    turned = f" ({say(long)} {'miles' if goes_in_miles else 'km'} is {say(round(count, 2))} {'miles' if a_mile else 'km'})" if goes_in_miles != a_mile else ""
+    whole, seconds = divmod(round(count * each * 60), 60)
+    took = f"{lasting(whole)}{f' {seconds} seconds' if seconds else ''}"
+    return f"**{took}**. {say(round(count, 2))} × {say(round(each, 2))} minutes{turned}."
 
 
 def _time_taken(low: str, speed: re.Match, far: re.Match) -> str | None:
@@ -455,7 +473,7 @@ def _at_rate(low: str) -> str | None:
 
 
 _READERS = (kitchen.answer, when.answer)
-_SUMS = (_twice_off, _tip_split, _with_vat, _changed, _between_two, _fuel, _better_deal, _unit_price, _pay, _average, _both_ways, _moving,
+_SUMS = (_twice_off, _tip_split, _with_vat, _changed, _between_two, _fuel, _better_deal, _unit_price, _pay, _average, _both_ways, _pace, _moving,
          _two_numbers, _triangle, _run_of_numbers, _chain, _at_rate)
 #: Asks that are a thing to do in the app, or words to be written, whatever figures they hold.
 _NOT_A_SUM = re.compile(r"\b(?:remind\w*|notes?|notebook|shopping list|to[- ]do|calendar)\b|^(?:please |can you )*(?:turn|rewrite|reword|write|summari[sz]e|proofread|translate|tidy|draft|format|make (?:this|these|a))\b")

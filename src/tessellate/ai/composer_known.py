@@ -221,6 +221,8 @@ _THE_SAME = 0.63
 _NEAR = 0.5
 #: The least of a question the nearest card may hold.
 _HELD = 0.45
+#: So near in meaning that a word the card lacks (\"plays loud music\" of a noisy neighbour) does not rule it out, with its name said first.
+_VERY_NEAR = 0.66
 
 
 @functools.lru_cache(maxsize=1)
@@ -265,7 +267,9 @@ def _ranked(question: str) -> list[tuple[likeness.Fit, dict]]:
     """The cards likest to a question, the best first."""
     held, askings = _askings()
     fits = askings.rank(question)
-    fits[:4] = sorted((askings.widened(question, fit) for fit in fits[:4]), key=lambda fit: -fit.score)
+    #: "how do i keep my bike from getting nicked" is after how to lock it, not what to do once it is gone.
+    does = 0.1 if likeness.wants(question) == "how to" else 0.0
+    fits[:4] = sorted((askings.widened(question, fit) for fit in fits[:4]), key=lambda fit: -fit.score - does * held[askings.group[fit.at]]["ask"][0].startswith("how to "))
     return [(fit, held[askings.group[fit.at]]) for fit in fits]
 
 
@@ -295,8 +299,8 @@ def nearest(question: str) -> tuple[dict, bool, bool] | None:
     None when nothing is near."""
     question = turned(question)
     found = _nearest(question)
-    if not (found and found[1]) and (bare := _bare(question)) != question and (other := _nearest(bare)) and other[1]:
-        return other[0], True, False
+    if not (found and found[1]) and (bare := _bare(question)) != question and (other := _nearest(bare)) and (other[1] or not found):
+        return other[0], other[1], False
     return found
 
 
@@ -320,7 +324,7 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     left = _left_over(fit, card)
     if likeness.wants(question) in ("number", "safe") and left:  # how heavy the earth is says nothing of the ocean
         return None
-    if max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
+    if fit.score < _VERY_NEAR and max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
         return None
     return None if any(likeness.is_fixed(w) for w in left) or fit.said < _HELD else (card, False, False)
 

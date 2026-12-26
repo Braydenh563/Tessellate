@@ -216,3 +216,17 @@ def test_left_to_others(ask: str) -> None:
 def test_a_pasted_text_is_never_answered_with_a_formula() -> None:
     made = composer_general.answer(NOT_OURS[-1], TODAY)
     assert made is None or "A = " not in made.text and "formula" not in made.text.lower(), made.text
+
+
+@pytest.mark.parametrize(
+    ("question", "figure"),
+    [
+        ("how long does it take to run 10km at 6 min per km", "1 hour"),
+        ("how long to run 5 km at 5:30 per km", "27 minutes 30 seconds"),
+        ("how long will a 10 mile run take at 9 minutes a mile", "1 hour 30"),
+        ("convert 10km to miles and tell me how long it takes at 6 min per km", "1 hour"),
+    ],
+)
+def test_a_pace_gives_the_time_of_a_run(question, figure):
+    made = composer_general.answer(question, datetime.date(2026, 12, 26))
+    assert made and figure in made.text, made

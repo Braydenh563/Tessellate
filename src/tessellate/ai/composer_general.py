@@ -46,7 +46,8 @@ class General:
 _HELD = re.compile(
     r"\b(?:notes|notebook|reminders?|tasks?|flashcards?|quiz(?:zes)?|tags?|calendar|timeline|whiteboards?|library|the graph)\b"
     r"|\b(?:a|the|my|this|that|new|two|last|sticky) note\b(?! (?:to|for) (?:leave |give )?(?:(?:my|the|our|your) )?(?:neighbou?rs?|teacher|school|cleaner|postman|babysitter|next door)\b)|\bmy (?:list|to-?do|documents?|boards?|maps?|plan|day|week)\b"
-    r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$", re.I)
+    r"|^(?:please )?(?:pin|unpin|tag|untag|delete|restore|tick|untick|check off|rename|open|save|remind|add|move|archive|merge|link|star|file|remember|note) |\bagain\W*$"
+    r"|^(?:(?:is|was) there |have (?:i|we) got |got |do (?:i|we) have )?anything (?:about|on|to do with|regarding) (?!(?:the )?(?:tv|telly|telephone)\b)", re.I)
 #: "what's outstanding", "how many days until new year": the lists and the calendar the app keeps.
 _STANDING = re.compile(
     r"^what(?:'?s| is| are) (?:still )?(?:outstanding|related|linked|connected|due|overdue|next|pending|new|left(?: over| to do)?|unfinished|open|planned|coming up)\W*$"
@@ -271,12 +272,25 @@ def _carried(part: str, before: list[str], done: list[General]) -> str:
         for pattern, sum_ in ((r"^square\b.*", f"{value}^2"), (r"^double\b.*", f"{value} * 2"), (r"^triple\b.*", f"{value} * 3"), (r"^halve\b.*", f"{value} / 2")):
             part = re.sub(pattern, sum_, part, flags=re.I)
         return re.sub(r"\b(?:the (?:answer|result)|it|that)\b", value, part)
+    if done and (much := re.search(r"\b\d[\d.,]* ?(?:km|kilomet(?:re|er)s?|miles?)\b", before[-1], re.I)) and re.search(r"\bhow long (?:it takes|does it take|would it take|will it take)\b", part, re.I):
+        return re.sub(r"^.*?how long (?:it takes|does it take|would it take|will it take)", f"how long does it take to run {much[0]}", part, flags=re.I)
     subject = read(before[-1]).object if before else ""
+    if (place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", subject, re.I)) and re.search(r"\b(?:do|does|did) they\b", part):  # "the capital of Peru and what currency do they use"
+        return re.sub(r"\b(do|does|did) they\b", rf"\1 {place[1]}", part)
     if subject and re.search(r"\bhave one$", part) and (thing := re.search(r"\b(an? [a-z]+(?: [a-z]+)?|[a-z]+ years?)$", before[-1], re.I)):
         return re.sub(r"\bone$", re.sub(r"^(?!an? )(.+?)s$", r"a \1", thing[1]), part)
     if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before[-1])):
         return re.sub(r"\bone$", thing[1], part)
     return re.sub(r"\b(?:it|that|them|this)$", subject, part) if subject else part
+
+
+def _last_line(text: str) -> str:
+    return text.rsplit("\n", 1)[-1]
+
+
+def _uncredited(text: str) -> str:
+    """The answer without the line that says where it is from."""
+    return re.sub(r"\n\n\*General knowledge[^\n]*\*$", "", text)
 
 
 def _several(question: str, today: datetime.date, seed: str) -> General | None:
@@ -287,7 +301,7 @@ def _several(question: str, today: datetime.date, seed: str) -> General | None:
     for at, part in enumerate(asked):
         said = _carried(part, asked[:at], done)
         request = read(said, seed)
-        made = None if of_the_notebook(request) else _one(request, today) or _social(said, seed) or _summed(said)
+        made = None if of_the_notebook(request) else _one(request, today) or _social(said, seed) or _summed(said) or (answer(said, today, seed) if done else None)
         if made is None and not done:
             return None
         if made is None:
@@ -295,6 +309,8 @@ def _several(question: str, today: datetime.date, seed: str) -> General | None:
         else:
             done.append(made)
     texts = [d.text.replace(f"\n\n{CREDIT}", "") for d in done]
+    #: Two parts from one place name it once, at the end.
+    texts = [_uncredited(text) if any(_last_line(text) == _last_line(later) for later in texts[at + 1 :]) else text for at, text in enumerate(texts)]
     if asks:
         texts.append("Press below for the other part." if len(asks) == 1 else "Press below for the other parts.")
     general = any(CREDIT in d.text for d in done)
@@ -507,6 +523,8 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     if composer_figures_said.calculators(question):
         return None
     question = composer_known.turned(question)
+    if not (request := read(question, seed)).given and not _HELD.search(request.low) and (made := composer_draft.spelled_out(request)) is not None:
+        return General(made, "draft")
     first = _answer(question, today, seed)
     if _HELD.search(question) and first is None:
         return None
@@ -585,8 +603,6 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return _one(request, today)
     if (made := _several(question, today, seed)) is not None:
         return made
-    if not _HELD.search(request.low) and (made := composer_draft.spelled_out(request)) is not None:
-        return General(made, "draft")
     if (made := vague(request)) is not None:
         return made
     if (made := composer_story_sums.answer(request)) is not None:  # "I earn 25 an hour" holds every figure it needs
@@ -654,6 +670,8 @@ def asked(question: str) -> bool:
         return len(request.low.split()) > 2
     if of_the_notebook(request) or not request.object:
         return False
+    if _TROUBLE_OF_ANYONES.match(request.text):  # "my phone battery dies by lunchtime"
+        return True
     return request.act in ("teach", "define", "solve", "advise", "compare") or bool(_OF_THE_WORLD.match(request.low))
 
 
@@ -719,8 +737,8 @@ def about_the_app(question: str) -> tuple[dict, str] | None:
     return (reply, composer_app.subject(question)) if reply is not None and not has_card(question) else None
 
 
-#: "should i bake banana bread", "the gist of the launch", "anything about Christmas": the words round the subject, which no note holds.
-_ROUND_A_SUBJECT = re.compile(r"^(?:(?:should|do|can|could|must) (?:i|we|you) (?:need to |have to )?|(?:is there |got |have i got )?(?:anything|something) (?:about|on|to do with) |(?:the )?(?:gist|upshot|short version|key points?|main points?) (?:of|from|in) )")
+#: "should i bake banana bread", "the gist of the launch": the words round the subject, which no note holds.
+_ROUND_A_SUBJECT = re.compile(r"^(?:(?:should|do|can|could|must) (?:i|we|you) (?:need to |have to )?|(?:the )?(?:gist|upshot|short version|key points?|main points?) (?:of|from|in) )")
 
 
 def subject_words(general: General) -> list[list[str]]:
