@@ -8,6 +8,14 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Chat: "what is the vet's name" reads the name in the note, a title asked for is said ("It is called Wifi."), and a subject with no note last month names the last note there was.
+- Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
+- Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.
+- The command palette has "Export your notes" (download, take out, copy): "download my notes" used to find only the search-model download.
+- **New: citation styles.** Insert, Citation style in a document has APA, Harvard, MLA, Chicago and numbered notes, each shown on your own first citation: it writes every citation and the list at the end, the same in Edit, Read, print, Word and Markdown files. `[@key, p. 12]` names a page.
+- **New: citing opens a form** (title, authors, date, journal, page) that shows how the source will read in your style. Names are read as people write them ("Kim Lee, Ren Ito"), a clipped page fills in its own author and day, sources cited before are offered first, and pressing a citation opens it to change.
+- Fixed: a Word file made from a document with citations carried their raw `[@key]` marks.
+- Fixed: a half-typed link with no words, `[](address)`, stopped the document editor drawing anything until it was changed.
+- Notes, Capture: at window widths of 1100px and up the writing box took a 260px strip on the right of the card; it has the whole width again.
 - Chat: "my boards", "how many boards do I have", "my newest board", "most used documents", "my tags" and "documents from June" are answered by the reader that knows each kind again: boards and mind maps are counted apart, tags bring their chart, and used documents say what they were ranked by. "Which notes haven't I touched since August" counts the ones last touched in August, and "what should I review today" goes to the notes when no quiz or deck is saved.
 - Chat: "what else do my notes say about university" reads the notes about it that never use the word again, and an answer in other words finds its source again.
 - Chat: "how many notes per week" shows its count cards again, and the table's first column is named Week.
@@ -49,7 +57,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Chat: the /list step panel was covered by the "/" menu and could not be clicked; it now stands alone, lists meetings too and asks which word; /made keeps its one chip strip instead of drawing the panel as well (L-chat-3671).
 - Chat and Ask: the notes an answer used stand beside it with the quoted line each sentence came from; press a sentence to light its line, and the foot says which sentences have none.
 - **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
-- Live captions: a few words said and stopped before the model had loaded are kept; they used to come back empty.
+- Live captions: a few words said and stopped before the model had loaded are kept; they used to come back empty. When the words could not be read, Stop says why instead of "Nothing was said".
+- **Fixed on a Mac: the first live captions came back empty.** The speech engine built its graphics library as it loaded, for nearly all the time the app allows; it runs on the processor now, and a slow first start is waited for longer.
+- **Fixed: on a Mac the built-in model could not be installed.** The file it comes from is damaged where it is published, so the install stopped half way. A Mac takes a sound version now.
 - **Fixed: on most Windows PCs the built-in model never started.** The version it came from was compiled for a processor feature few computers have; it uses one that runs on all of them now. When it, or the captions helper, does not start, Logs say why.
 - Settings: a button pressed in the first moment of the window (Export settings, Sync now, Pair) is kept and carried out; it used to do nothing. The new-password box says its shortest length again.
 - Everything about one thing on one page: a person's or project's page now also gathers its promises, questions, documents, boards, reminders, recordings, goals and bookmarks, says what is new since you last opened it, and lets you tick things off, add a note or ask about it there. It needs no model, and any name can have a page: type it in People and things, or select it in a note.
