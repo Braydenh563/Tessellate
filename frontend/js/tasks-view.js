@@ -32,7 +32,7 @@
       renderRemindersWidget.redraw?.();
       if (key === "before") listRefocus($("tasks-list")?.querySelector(`[data-project="${project.entry_id}"] [data-line="${body.line}"] ${path.startsWith("/tick") ? ".task-check input" : ".task-title"}`));
     };
-    const notes = [{ entry_id: project.entry_id, before: saved.before, content: saved.content }, ...(saved.to ? [saved.to] : [])];
+    const notes = [{ ...saved, entry_id: project.entry_id }, ...(saved.to ? [saved.to] : [])];
     //: The Notes list holds a copy of each note written here: told now, not at its next look for changes.
     refreshEntries(notes.map((n) => n.entry_id)).catch(() => {});
     //: Awaited: until undo-kit.js has loaded the name answers a promise, and the first tick's toast Undo threw on it.
