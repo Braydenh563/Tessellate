@@ -149,14 +149,17 @@ def _claimed(text: str, op: str, order: tuple | None, rows: list, named: list, w
 EACH_TIME = re.compile(r"^(?:and |so )?(?:what|how much) do (?:i|we) (?:usually |normally )?(?:spend|pay)\b.*\b(?:a|per|each|every) (?:week|fortnight|month|year)$", re.I)
 
 
+def _standing_asked(text: str, rows: list) -> bool:
+    """Nothing to query: no rows, or a question on the standing amounts."""
+    return not rows or bool(EACH_TIME.match(text)) and any(r.kind == "rate" for r in rows)
+
+
 def read(question: str, rows: list, now: datetime) -> Ask | None:
     """The query a question asks of the money rows, or None when it is not one."""
     text = " ".join(question.split()).rstrip("?.! ")
-    if EACH_TIME.match(text) and any(r.kind == "rate" for r in rows):
-        return None
     cats = sorted({r.category for r in rows})
     named = _named(text, cats)
-    if not rows or not (named or _MONEY.search(text)):
+    if not (named or _MONEY.search(text)) or _standing_asked(text, rows):
         return None
     text, order = _order(text)
     op = _op(text)

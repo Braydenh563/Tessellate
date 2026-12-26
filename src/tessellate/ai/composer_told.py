@@ -39,6 +39,14 @@ def spelled(text: str) -> str:
     return re.sub(r"(?<= )([a-z]{4,})s (?=(?:moved|been moved|been cancelled|cancelled|off|on|starting|now) (?:to|at|this|next|on|for|until)\b)", r"\1's ", out)
 
 
+def _ideas(said: str) -> str:
+    """Ideas asked for with the day they are for told first, or last."""
+    if (found := _LAST_LINE_IDEAS.match(said)) and not re.match(r"(?:what|which|how|who|where|when|why|do|does|did|is|are|any|have|has|show|find|list|give|write|make|i (?:have|had|wrote)|my notes?)\b", said, re.I):
+        when = _WET.sub("rainy day", _AGES.sub("kids", re.sub(r"^(?:a|an|the) ", "", found["when"], flags=re.I)))
+        return f"ideas for a {when}{found['how'] or ''}"
+    return f"give me {said}" if _IDEAS_FIRST.match(said) else ""
+
+
 def recast(question: str) -> str:
     """`question` as one request that opens with what is asked for; as it stands when it is not told that way."""
     said = " ".join(str(question or "").replace("’", "'").split()).strip(" .!?")
@@ -57,12 +65,7 @@ def recast(question: str) -> str:
         return f"write {found['piece']}{found['rest']}"
     if found := _FOR_WHOM.match(said):
         return f"give me gift ideas for {found['who']}{found['rest']}"
-    if (found := _LAST_LINE_IDEAS.match(said)) and not re.match(r"(?:what|which|how|who|where|when|why|do|does|did|is|are|any|have|has|show|find|list|give|write|make|i (?:have|had|wrote)|my notes?)\b", said, re.I):
-        when = _WET.sub("rainy day", _AGES.sub("kids", re.sub(r"^(?:a|an|the) ", "", found["when"], flags=re.I)))
-        return f"ideas for a {when}{found['how'] or ''}"
-    if _IDEAS_FIRST.match(said):
-        return f"give me {said}"
-    return question
+    return _ideas(said) or question
 
 
 #: How it should come across, how long it should be, or what is not to be said: for the writer, never written into the piece.

@@ -34,19 +34,28 @@ def table(request: Request) -> str:
     if len(rows) < 2:
         return ""
     if all("," in row or "\t" in row for row in rows):
-        cells = [[c.strip() for c in re.split(r"[,\t]", row)] for row in rows]
-        return _drawn(cells[0], cells[1:]) if len({len(c) for c in cells}) == 1 else ""
-    heads, left = [], []
-    days = [_DAY.match(row) for row in rows]
-    if all(days):
-        heads, left, rows = ["Day"], [_up(d["at"].lower()) for d in days], [d["rest"].strip() for d in days]
-    elif all(named := [_NAMED.match(row) for row in rows]):
-        heads, left, rows = ["Item"], [_up(n["at"].strip()) for n in named], [n["rest"].strip() for n in named]
+        return _as_split(rows)
+    heads, left, rows = _first_column(rows)
     name, cells, other = _last_column(rows, bool(heads))
     if not (heads or name):
         return ""
     heads += [other if not heads or heads[0] == "Day" else "Detail"] + ([name] if name else [])
     return _drawn(heads, [([left[i]] if left else []) + [_up(what)] + ([at] if name else []) for i, (what, at) in enumerate(cells)])
+
+
+def _as_split(rows: list[str]) -> str:
+    """Rows already parted by commas or tabs, the first of them the headings."""
+    cells = [[c.strip() for c in re.split(r"[,\t]", row)] for row in rows]
+    return _drawn(cells[0], cells[1:]) if len({len(c) for c in cells}) == 1 else ""
+
+
+def _first_column(rows: list[str]) -> tuple[list[str], list[str], list[str]]:
+    """(its heading, its cells, what is left of each row) when every row opens on a day or on a name and a colon."""
+    if all(days := [_DAY.match(row) for row in rows]):
+        return ["Day"], [_up(d["at"].lower()) for d in days], [d["rest"].strip() for d in days]
+    if all(named := [_NAMED.match(row) for row in rows]):
+        return ["Item"], [_up(n["at"].strip()) for n in named], [n["rest"].strip() for n in named]
+    return [], [], rows
 
 
 def _last_column(rows: list[str], led: bool) -> tuple[str, list[tuple[str, str]], str]:

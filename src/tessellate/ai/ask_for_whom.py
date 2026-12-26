@@ -28,6 +28,23 @@ def planned_for(question: str) -> str:
     return (found["who"] or found["them"] or "").lower() if found else ""
 
 
+def _on_them(line: str, before: list[str], named: re.Pattern) -> bool:
+    """The line names them, or says "she" after one that did."""
+    return bool(named.search(line)) or bool(re.match(r"(?:she|he|they)\b", line, re.I)) and any(named.search(b) for b in before)
+
+
+def _liked(told: list[str], title: str, named: re.Pattern) -> list[str]:
+    return [s for i, s in enumerate(told) if _LIKES.search(s) and _on_them(s, [*told[:i], title], named)]
+
+
+def _how_far_off(day: date | None, today: date) -> list[str]:
+    if day is None or day < today:
+        return []
+    away = (day - today).days
+    when = "today" if not away else "tomorrow" if away == 1 else f"{away} days away"
+    return [f"The birthday is {day.day} {day:%B}, {when}"]
+
+
 def known(session: Session, question: str, today: date, day_named) -> str:  # noqa: ANN001
     """The lines that go before the ideas: what they like and how far off the day is, each from the note that says so.
     `day_named`: the composer's reader of a day written out, handed in by the chat route (tests/test_composer_boundary.py)."""
@@ -37,18 +54,12 @@ def known(session: Session, question: str, today: date, day_named) -> str:  # no
     named = re.compile(rf"\b{re.escape(who)}(?:'?s)?\b", re.I)
     for row in chat_pool_repo.containing_text(session, who, 30):
         text = (row.content or "").replace("’", "'")
-        told = ask_focus._sentences(text)  # noqa: SLF001
-        if not named.search(text):
-            continue
-        liked = [s for i, s in enumerate(told) if _LIKES.search(s) and (named.search(s) or re.match(r"(?:she|he|they)\b", s, re.I) and any(named.search(b) for b in (*told[:i], text.split("\n")[0])))]
+        told = ask_focus._sentences(text) if named.search(text) else []  # noqa: SLF001
+        liked = _liked(told, text.split("\n")[0], named)
         born = next((s for s in told if named.search(s) and _BIRTHDAY.search(s)), "")
         day = day_named(born, today) if born else None
         if not (liked or day):
             continue
-        away = (day - today).days if day else 0
-        parts = [f"Start from this: {ask_focus.quoted(liked[0])}"] if liked else []
-        if day and away >= 0:
-            when = "today" if not away else "tomorrow" if away == 1 else f"{away} days away"
-            parts.append(f"{'the' if parts else 'The'} birthday is {day.day} {day:%B}, {when}")
-        return f"{'. '.join(p[0].upper() + p[1:] for p in parts)}, {ask_focus._cited(row.id, row.content)}.\n\n" if parts else ""  # noqa: SLF001
+        parts = ([f"Start from this: {ask_focus.quoted(liked[0])}"] if liked else []) + _how_far_off(day, today)
+        return f"{'. '.join(parts)}, {ask_focus._cited(row.id, row.content)}.\n\n" if parts else ""  # noqa: SLF001
     return ""

@@ -378,13 +378,17 @@ def _by_day(named: list[str], days: int, today: datetime.date) -> str:
 _STUDY_DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
 
+def _to_study(ask: Ask) -> list[str]:
+    """The subjects named, or "Topic 1" to as many topics as they said there are."""
+    named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
+    topics = number(ask, "(?:topic|chapter|module|unit)s?", 0, 12) if re.search(r"\b(?:topic|chapter|module|unit)s?\b", ask.low) else 0
+    return [f"Topic {i}" for i in range(1, topics + 1)] if topics and named[0].startswith("Exam ") else named
+
+
 def study(ask: Ask, today: datetime.date) -> str:
     weeks = number(ask, "week", 4, 16)
     days = number(ask, "day", 0, 21) or (weeks * 7 if weeks < 3 else 0) or 7 * bool(re.search(r"\bnext week\b", ask.low))
-    topics = number(ask, "(?:topic|chapter|module|unit)s?", 0, 12) if re.search(r"\b(?:topic|chapter|module|unit)s?\b", ask.low) else 0
-    named = _subjects(ask, number(ask, "(?:exam|subject|test|paper)", 3, 12))
-    if topics and named[0].startswith("Exam "):
-        named = [f"Topic {i}" for i in range(1, topics + 1)]
+    named = _to_study(ask)
     if on := day_named(ask.low, today):
         left = (on - today).days - 1
         days, weeks = left if left <= 21 else 0, min(16, max(1, left // 7))

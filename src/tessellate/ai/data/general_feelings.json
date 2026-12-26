@@ -80,7 +80,48 @@
    ]
   },
   {
-   "said": "\\b(?:took|takes|taking|stole|stealing|got) (?:the |all the |all )?credit (?:for|of)\\b|\\b(?:boss|manager|colleague|coworker|co-worker|team)\\b.*\\b(?:shouted|yelled|ignored|blamed|humiliated|undermin\\w+|rude|unfair|picking on|had a go)\\b",
+   "said": "\\b(?:boss|manager|supervisor|colleague|coworker|co-worker|customer|client)\\b.*\\b(?:shouted|shouts|yelled|yells|screamed|snapped|swore|had a go|humiliated|embarrassed|told me off|laid into|blames?|blamed|ignores?|ignored|undermin\\w+|rude|unfair|bull(?:y|ies|ied)|pick(?:s|ing) on)\\b",
+   "answers": [
+    "That's a horrible way to be treated at work, and worse when other people are there to see it. Whatever the mistake was, or wasn't, that isn't how it should be handled.\n\nWhen you've had some air, write down what was said, when and who was there, while it's fresh. If you want to raise it, do it calmly and in private: \"I'm happy to hear what went wrong, but not like that.\" If it keeps happening, those notes are what a more senior person will need.\n\nHow are you now?"
+   ],
+   "asks": [
+    "Write a message to my boss about how I was spoken to",
+    "How do I calm down quickly"
+   ]
+  },
+  {
+   "said": "\\b(?:i want to|i wanna|i'?m going to|i'?m gonna|i'?m thinking (?:of|about)|thinking (?:of|about)|tempted to|ready to|about to) (?:just )?(?:quit(?:ting)?|leav(?:e|ing)|jack(?:ing)? in|pack(?:ing)? in) (?:my |this )job\\b",
+   "answers": [
+    "That's a lot to be carrying to work every day. It's worth knowing which kind it is before you act on it.\n\n- **A bad week:** one person, one project. It often looks different after some proper rest.\n- **A bad fit:** you've felt it for months, and Sunday evenings are ruined. That one's worth planning for.\n\nIf it's the second, check your notice period, work out how many months' costs you have saved, and look while you're still paid. Leave with nothing lined up only if staying is making you ill.\n\nWhat's the part you'd be gladdest to walk away from?"
+   ],
+   "asks": [
+    "Write a resignation letter",
+    "Pros and cons of quitting my job"
+   ]
+  },
+  {
+   "said": "\\b(?:should i|shall i|i want to|i wanna|tempted to|thinking (?:of|about)|about to) (?:text|call|message|ring|contact)(?:ing)? my ex\\b",
+   "answers": [
+    "Not tonight. If it's a good idea, it'll still be one tomorrow after you've slept.\n\nWrite the text, but not in the message box. Then ask what reply you're hoping for, and how you'd be if you got \"ok\", or nothing. If there's something practical to sort, keep it to that one thing. If it's because you miss them, that's real, and ringing a friend is usually kinder to yourself.\n\nWhat brought them to mind?"
+   ],
+   "asks": [
+    "How do I get over someone",
+    "Help me make a decision"
+   ]
+  },
+  {
+   "said": "^(?:(?:please|go on|now|can you|just) )*(?:roast|insult|diss|burn) me\\b",
+   "answers": [
+    "You came to a notebook to be insulted. That's the most organised way anyone has ever been hurt.\n\nYou have a plan for everything except starting, and a note somewhere about finishing it.",
+    "You've asked an app with no feelings to hurt yours, and you'll still save the reply.\n\nYour to-do list isn't a list any more, it's a memoir."
+   ],
+   "asks": [
+    "Give me a compliment",
+    "Tell me a joke"
+   ]
+  },
+  {
+   "said": "\\b(?:took|takes|taking|stole|stealing|got) (?:the |all the |all )?credit (?:for|of)\\b",
    "answers": [
     "That's infuriating, and it's unfair. You did the work and someone else got the thanks.\n\nTwo things help next time: send a short summary with your name on it before the meeting (\"Here's the draft I finished today\"), and say \"I\" when you talk about it in the room. For this one, a calm private line works best: \"I'd like my part in that to be mentioned.\"\n\nHas it happened before?"
    ]

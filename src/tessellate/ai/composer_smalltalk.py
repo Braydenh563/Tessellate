@@ -355,6 +355,11 @@ def greeting_ask(message: str, voice: str, seed: str) -> str:
 _HELLO_FIRST = re.compile(r"\W*((?:good )?(?:morning|afternoon|evening)|hello|hi|hey)\b(?=\W+\w)", re.I)
 
 
+def _hello_back(message: str, line: str) -> str:
+    hello = None if _HELLO_FIRST.match(line) else _HELLO_FIRST.match(message or "")
+    return f"{upper_first(' '.join(hello[1].lower().split()))}. {line}" if hello else line
+
+
 def _social_line(message: str, kind: str, previous: str, last_question: str, voice: str, recent, seed: str, hour: int | None = None) -> str:  # noqa: ANN001
     """The stored opener of `kind`, and a next step after an acknowledgement."""
     recent = [r for r in recent if r] or ([previous] if previous else [])
@@ -365,8 +370,8 @@ def _social_line(message: str, kind: str, previous: str, last_question: str, voi
         line = phrasing.choose(composer_compose.eligible(f"social_{kind}", mood), f"social:{kind}:{message}", recent, seed or _SESSION.get())
     else:
         line = _stored_social(message, kind, professional, recent, seed, hour)
-    if kind == "how" and (hello := _HELLO_FIRST.match(message or "")) and not _HELLO_FIRST.match(line):
-        line = f"{upper_first(' '.join(hello[1].lower().split()))}. {line}"
+    if kind == "how":
+        line = _hello_back(message, line)
     subject = _talked_about(last_question) if kind in _NEXT_STEP_KINDS else ""
     if subject and len(subject) <= 40 and _spelt(subject):
         line = f"{line} {_next_step(line, message, subject, professional)}"

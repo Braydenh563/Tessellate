@@ -90,6 +90,15 @@ def _against(session: Session, question: str, words: ask_claim.Words) -> tuple[s
     return f"{found['level']}{unit}. {verdict} {_quote(note_id, content, sentence)}", note_id, " ".join(about)
 
 
+def _asked_rows(rows: list[tuple], question: str, held: set[str], words: ask_claim.Words) -> list[tuple]:
+    """The amounts the question names, two or more, and what is put by when it asks after saving."""
+    named = [r for r in rows if set(words(r[0])) & held]
+    if len(named) < 2:
+        return []
+    saving = [r for r in rows if r not in named and re.search(r"\bsav", r[0], re.I)] if re.search(r"\bsav", question, re.I) else []
+    return [(re.sub(r"^.*\bsav\w*$", "savings", label, flags=re.I).lower(), sign, n) for label, sign, n in [*named, *saving]]
+
+
 def _needed(session: Session, question: str, words: ask_claim.Words) -> tuple[str, int, str] | None:
     if not (_NEED.search(question) and re.search(r"\bmonth\b", question, re.I)):
         return None
@@ -98,12 +107,9 @@ def _needed(session: Session, question: str, words: ask_claim.Words) -> tuple[st
         line = next((s for s in sentences if len(_LABELLED.findall(s)) > 1 and re.search(r"\bmonth(?:ly)?\b", content, re.I)), None)
         if line is None:
             continue
-        rows = [(m["label"].strip(), m["sign"], _value(m["n"])) for s in sentences for m in _LABELLED.finditer(s)]
-        named = [r for r in rows if set(words(r[0])) & held]
-        if len(named) < 2:
+        parts = _asked_rows([(m["label"].strip(), m["sign"], _value(m["n"])) for s in sentences for m in _LABELLED.finditer(s)], question, held, words)
+        if not parts:
             continue
-        saving = [r for r in rows if r not in named and re.search(r"\bsav", r[0], re.I)] if re.search(r"\bsav", question, re.I) else []
-        parts = [(re.sub(r"^.*\bsav\w*$", "savings", label, flags=re.I).lower(), sign, n) for label, sign, n in [*named, *saving]]
         total = sum(n for _, _, n in parts)
         return f"{_money(parts[0][1], total)} a month: {realise.join_items([f'{label} {_money(sign, n)}' for label, sign, n in parts])}. {_quote(note_id, content, line)}", note_id, "budget"
     return None

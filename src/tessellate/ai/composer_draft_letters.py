@@ -828,33 +828,32 @@ def _ing(deed: str) -> str:
 _ONE_READER = ("landlord", "landlady", "boss", "manager", "neighbour", "neighbor", "teacher", "agent", "builder", "plumber")
 
 
+def _as_told(ask: Ask, told: str) -> Letter:
+    """What they said to say, as one letter's body."""
+    if re.match(r"(?!The |My |Your |Our |I |We |It |There |You |Please )(?:[A-Z][a-z]+) (?:can|is|are|has|will|needs?|should|must|goes|go)\b", told):
+        told = "The " + told[:1].lower() + told[1:]
+    if relation(ask) in _ONE_READER:
+        told = upper_first(composer_told.to_them(told))
+    subject = re.split(r"(?:,| and| but) |\.", told)[0]
+    return Letter("" if ask.has(_SPOKEN) or ask.has(r"\bnote\b") else subject if len(subject) < 60 else "[subject]", [told], "Thank you", offer="")
+
+
+def _closing(stated: str) -> str:
+    if "to ask whether" in stated:
+        return "Let me know either way."
+    return "Thank you, I appreciate it." if stated.endswith("?") else "Let me know if you have any questions."
+
+
 def _general(ask: Ask) -> Letter:
     if (told := _telling(ask)) is not None and ask.has(r"\b(?:text|message|sms|note)\b"):
         return told
     stated, words = topic(ask)
     told = ask.told()
     if not stated and told:
-        spare = re.match(r"(?!The |My |Your |Our |I |We |It |There |You |Please )(?:[A-Z][a-z]+) (?:can|is|are|has|will|needs?|should|must|goes|go)\b", told)
-        stated, told = ("The " + told[:1].lower() + told[1:] if spare else told), ""
-        if relation(ask) in _ONE_READER:
-            stated = upper_first(composer_told.to_them(stated))
-        subject = re.split(r"(?:,| and| but) |\.", stated)[0]
-        return Letter("" if ask.has(_SPOKEN) or ask.has(r"\bnote\b") else subject if len(subject) < 60 else "[subject]", [stated], "Thank you", offer="")
+        return _as_told(ask, told)
     if not stated:
         stated, words = "I'm writing about [what you need to say].", ""
-    asks = "to ask whether" in stated
-    body = (
-        [stated]
-        if ask.has(_SPOKEN) or ask.has(r"^(?:text|message) ")
-        else [
-            stated,
-            "Let me know either way."
-            if asks
-            else "Thank you, I appreciate it."
-            if stated.endswith("?")
-            else "Let me know if you have any questions.",
-        ]
-    )
+    body = [stated] if ask.has(_SPOKEN) or ask.has(r"^(?:text|message) ") else [stated, _closing(stated)]
     if ask.has(r"\b(?:will|going to|might|may) be (?:a (?:bit|little|few days) )?(?:late|delayed)\b"):
         body = [stated, f"I expect to have it sorted by {ask.when() or '[date]'}.", "I'm sorry for the trouble, and thank you for understanding."]
     short = re.sub(r"(?i)^(i) (can|could|may) (.+)", r"\2 \1 \3?", re.split(r",| and | because ", words)[0])

@@ -274,19 +274,25 @@ _GOODS = (
 )
 
 
+_WEAR = re.compile(r"\b(?:scratch\w*|dent\w*|worn|wear|chip\w*|crack\w*|stain\w*|missing|needs?|broken|faded|scuff\w*|marks?)\b", re.I)
+
+
+def _sort_of_fact(fact: str) -> str:
+    if re.search(r"[£$€]\s?\d|\b\d+ ?(?:quid|pounds|ono)\b", fact):
+        return "price"
+    return "wear" if _WEAR.search(fact) else "size" if len(fact.split()) < 3 else "said"
+
+
 def _second_hand(ask: Ask) -> str | None:
     """"a kids bike, 16 inch, red, few scratches, £30": the thing, its price and what was said of it, nothing made up."""
     parts = [p.strip() for p in re.split(r"\s*[,;]\s*(?:and |but )?", ask.find(r"\b(?:listing|ad|advert)(?: (?:for|of|to sell))? (?:a |an |my |our |the )?(.+)")) if p.strip()]
     if len(parts) < 3:
         return None
     thing, *facts = parts
-    price = next((f for f in facts if re.search(r"[£$€]\s?\d|\b\d+ ?(?:quid|pounds|ono)\b", f)), "")
-    wear = re.compile(r"\b(?:scratch\w*|dent\w*|worn|wear|chip\w*|crack\w*|stain\w*|missing|needs?|broken|faded|scuff\w*|marks?)\b", re.I)
-    good, marks = [f for f in facts if f != price and not wear.search(f)], [f for f in facts if f != price and wear.search(f)]
-    size = [f for f in good if len(f.split()) < 3]
-    lines = [f"- {upper_first(proper(f))}" for f in good if f not in size] + [f"- Condition: used, {proper(m)}" for m in marks]
-    about = f"{upper_first(proper(thing))}, {', '.join(proper(f) for f in size)}" if size else upper_first(proper(thing))
-    return "\n\n".join(p for p in (f"## {about}{f': {price}' if price else ''}", "\n".join(lines), "Collection from [your area]. Message me if you'd like to see it or have any questions.") if p)
+    price, size, longer, marks = [[f for f in facts if _sort_of_fact(f) == kind] for kind in ("price", "size", "said", "wear")]
+    lines = [f"- {upper_first(proper(f))}" for f in longer] + [f"- Condition: used, {proper(m)}" for m in marks]
+    about = ", ".join([upper_first(proper(thing)), *map(proper, size)])
+    return "\n\n".join(p for p in (f"## {about}{f': {price[0]}' if price else ''}", "\n".join(lines), "Collection from [your area]. Message me if you'd like to see it or have any questions.") if p)
 
 
 def product(ask: Ask) -> str:

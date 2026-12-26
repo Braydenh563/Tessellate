@@ -252,6 +252,8 @@ likeness.WARMED.append(_askings)
 
 #: One asking said another way round, whatever it is about.
 _TURNS = (
+    (re.compile(r"^(?:(?:can|could) you )?(?:please )?remind me (?=(?:why|how|what) (?:the|an?|do|does|did|is|are|was|were|[a-z]+ (?:is|are|works?|happens?)\b))", re.I), ""),
+    (re.compile(r"^how ((?!to\b|do|come\b|many\b|much\b|long\b)[a-z]+(?: [a-z]+){0,3}?) works?$", re.I), r"how does \1 work"),
     (re.compile(r"^(?:what|which) year did (?:the )?(.+?) come out\b", re.I), r"when was the \1 released"),
     (re.compile(r"^i (?:really |just |honestly )*(?:don'?t|do not) know (what|how|where|which|who|when) to\b", re.I), r"\1 should i"),
     (re.compile(r"^(?:is it|would it be) better to\b|^am i better off\b", re.I), "should i"),
@@ -427,16 +429,21 @@ def _foods(text: str) -> frozenset[str]:
 _MAINS = _foods("beef chicken lamb fish prawns mussels squid tofu sushi meatballs steak chilli burgers bolognese")
 
 
+def _held(items: list, words) -> int:  # noqa: ANN001
+    """How many of the things are among the words."""
+    return sum(any(w in words for w in item) for item in items)
+
+
 def dish_from(items: list[str]) -> tuple[dict, int] | None:
     """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
     wanted = [_foods(item) for item in items]
     fits = []
     for card in (c for c in cards("advice") if c["ask"][0].startswith(("how to make ", "how to cook "))):
         name, method = _foods(card["ask"][0]), _foods(card["answer"])
-        if any(main in name and not any(main in item for item in wanted) for main in _MAINS):
+        if any(main in name for main in _MAINS if not _held(wanted, {main})):
             continue  # a beef stew is no use to someone with no beef
-        if used := sum(any(w in method for w in item) for item in wanted):
-            fits.append((used, sum(any(w in name for w in item) for item in wanted), card))
+        if used := _held(wanted, method):
+            fits.append((used, _held(wanted, name), card))
     best = max(fits, key=lambda fit: fit[:2], default=None)
     return (best[2], best[0]) if best and best[0] > 1 and (best[1] and best[0] * 2 >= len(items) or best[0] * 4 >= len(items) * 3) else None
 

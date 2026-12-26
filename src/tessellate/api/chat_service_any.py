@@ -297,12 +297,16 @@ def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
     return any(m and _named_after(session, composer_general.note_words(next(filter(None, m.groupdict().values()), ""))) for m in pointed)
 
 
+def _own_quote(session, question: str) -> bool:  # noqa: ANN001
+    return bool(_A_QUOTE.search(question)) and any(chat_pool_repo.category_note_ids(session, name, 1) for name in ("quote", "quotes"))
+
+
 def _unless_theirs(req, general: composer_general.General, question: str, held: str, now) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
     if _INTERESTING.match(question) and chat_pool_repo.containing_text(req.session, "", 1) or _on_their_own(req.session, question, general.kind) or _reminded_of(req.session, general, question):
         return None
     about, mentioned = _own_notes(req.session, general)
-    if about or general.kind == "advice" and _own_choice(req.session, question) or _A_QUOTE.search(question) and any(chat_pool_repo.category_note_ids(req.session, name, 1) for name in ("quote", "quotes")):
+    if about or general.kind == "advice" and _own_choice(req.session, question) or _own_quote(req.session, question):
         return None
     if general.kind == "advice" and (due := said_where.to_do(question, now, False)):  # "I need to renew my passport" is to be done, and here is how
         return _said(f"{general.text}\n\n{due[0]['delta']}", general.asks)

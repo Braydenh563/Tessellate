@@ -222,7 +222,7 @@ def _felt(request: Request, today: datetime.date) -> General | None:
     """A feeling or a piece of news said to it, answered as one: no table, no credit line, one way on."""
     if _ASKED_BACK.match(request.low):
         return None
-    card = next((c for c in composer_known.cards("feelings") if re.search(c["said"], request.low, re.I)), None)
+    card = next((c for c in composer_known.cards("feelings") if re.search(c["said"], request.low, re.I) or re.search(c["said"], request.raw.replace("’", "'"), re.I)), None)
     return General(choose(request, card["answers"], "felt"), "feeling", asks=card.get("asks", [])) if card else None
 
 
@@ -320,10 +320,17 @@ _A_DISTANCE = re.compile(r"\b\d[\d.,]* ?(?:km|kilomet(?:re|er)s?|miles?)\b", re.
 _THEY_DO = re.compile(r"\b(do|does|did) they\b", re.I)
 
 
+_DID_IT = re.compile(r"^((?:and )?(?:why|how|when|where)(?: \w+)? (?:do|does|did|is|was|are|were|can|will)) (?:it|they)\b", re.I)
+_WHAT_WAS = re.compile(r"^(?:what|who) (?:actually |really )?(?:caused?|causes|started|made|invented|discovered|is|are|was|were) ((?:the |an? )?(?!my\b|our\b|i\b|we\b)[a-z]+(?: [a-z]+){0,5})$", re.I)
+
+
 def with_its_place(part: str, before: str) -> str:
     """"the capital of Peru and what currency do they use": "they" is the place the part before named."""
-    place = re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", before.strip(" ?.!"), re.I)
-    return _THEY_DO.sub(rf"\1 {place[1]}", part) if place else part
+    said = before.strip(" ?.!")
+    if place := re.search(r"\bof ([a-z]+(?: [a-z]+)?)$", said, re.I):
+        part = _THEY_DO.sub(rf"\1 {place[1]}", part)
+    #: "what caused the great fire and why did it spread": "it" is the fire.
+    return _DID_IT.sub(rf"\1 {thing[1]}", part, count=1) if (thing := _WHAT_WAS.match(said)) else part
 
 
 def _with_its_subject(part: str, before: str) -> str:
@@ -910,6 +917,8 @@ def subject_words(general: General) -> list[list[str]]:
     said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made|formula)$", "", general.subject.lower()).strip(" ?.!")
     said = _ROUND_A_SUBJECT.sub("", said)
     said = re.sub(r"^(?:(?:do|does|will) )?(?:(?:i|we) )?(?:(?:still |really )?need |(.+?) needs?$)", r"\1", said) or said
+    if general.loose:  # a card on the thing, asked for one figure of it: a note holds "175 degrees", not the word
+        said = re.sub(r"^(?:oven )?(?:temperature|temp|heat|time|cooking time) (?:for|of|to (?:cook|bake)) ", "", said)
     if general.kind == "advice":  # their own "Banana bread" note is how they make banana bread
         said = re.sub(r"^(?:make|cook|bake|prepare|brew) (?=\w)", "", said)
     weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"

@@ -517,15 +517,19 @@ def _holds_other_amounts(views: list, win, named: tuple) -> bool:  # noqa: ANN00
     return bool(all(named) and _items(views, win, []))
 
 
+def _each_time(rest: str, views: list, win, subject: list[str]) -> list:  # noqa: ANN001
+    """The standing amounts, when they are what is asked: "what do I spend each month"."""
+    return _rates(views, subject) if _PERIOD_ASKED.search(rest) and not win else []
+
+
 def _spent(out, rest: str, views: list, today: date) -> bool:  # noqa: ANN001
     win = _window_asked(rest, today, views)
     subject, said = _subject(_PERIOD_ASKED.sub(" ", rest))
-    if _PERIOD_ASKED.search(rest) and not win and (rates := _rates(views, subject)):  # "what do I spend each month"
+    if rates := _each_time(rest, views, win, subject):
         return _say_rates(out, rates, "Your notes give a regular amount:")
     every = _items(views, win, subject)
     items = [i for i in spent_only(every, today) if not _a_rate(i)]
-    on = f" on {said}" if said else ""
-    when = f" {win.said}" if win else ""
+    on, when = f" on {said}" * bool(said), f" {win.said}" if win else ""
     if not items:
         #: Amounts the subject did not match say so plainly, rather than "no amounts" (L-chat-1103, the last argument).
         return _spent_nothing(out, every, [] if win else _rates(views, subject), on, when, _holds_other_amounts(views, win, (subject, said)))
