@@ -64,7 +64,6 @@ ROWS = [
     ("the board and map undo", lambda: _js("whiteboard-undo.js", r"WB_UNDO_MAX = (\d+)"), "({} steps", ["guide:mind-map-controls"]),
     ("a PDF as pictures", lambda: _js("whiteboard-pdf.js", r"MAX_PAGES = (\d+)"), "first {} pages", ["guide:board-pdf"]),
     ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "{} characters", ["guide:chat-controls"]),
-    ("a question's length", lambda: f"{_limit(chat_request.ChatRequest, 'question', 'max_length'):,}", "limit is {}.", ["js/chat-edit.js"]),
     ("the run limit", lambda: _js("documents-code-tools.js", r'"docRunTimeoutMs", (\d+)') // 1000, "({} seconds unless", ["guide:code-run"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "({})", ["guide:app-packages"]),
     ("the search model", lambda: next(m.size for m in embedmodels_table.EMBED_MODELS if m.default).strip("~"), "{}, from huggingface.co", ["js/settings-packages.js"]),
@@ -75,8 +74,8 @@ ROWS = [
     ("captions", lambda: _extra("32 MB"), "a {} English model", ["guide:live-captions"]),
     ("the natural voice", lambda: _extra("64 MB"), "a {} voice", ["guide:audio-overview"]),
     ("the capture key's default", lambda: hotkey.DEFAULT, "{} until you type another", ["guide:capture-anywhere"]),
-    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} cores or", [SETTINGS]),
-    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"hardwareConcurrency <= (\d+)"), "{} processor cores or", [SETTINGS]),
+    ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB of memory or less", [SETTINGS]),
     ("a light machine", lambda: _js("settings.js", r"deviceMemory <= (\d+)"), "or {} GB or fewer", ["guide:appearance"]),
 ]
 
@@ -85,6 +84,12 @@ ROWS = [
 def test_the_number_said_is_the_number_used(what, value, words, places):
     line = words.format(value())
     assert line in _said(*places), f"{what}: {places} should say “{line}”"
+
+
+def test_the_question_limit_the_page_says_is_the_server_s():
+    """The page says `chatTooLong.most` in its message (read, not typed); that number is the server's."""
+    page = re.search(r"chatTooLong\.most = (\d+e\d+|\d+);", (FRONT / "js" / "chat-edit.js").read_text(encoding="utf-8"))
+    assert float(page[1]) == _limit(chat_request.ChatRequest, "question", "max_length")
 
 
 def test_the_filing_wait_says_the_range_the_server_takes():

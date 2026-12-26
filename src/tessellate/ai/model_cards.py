@@ -98,9 +98,9 @@ def good_for(kind: str, entry: dict) -> list[str]:
         return ["ocr"]
     if re.search(r"agent|tool", purpose):
         tags.append("agent")
-    if re.search(r"writing|summaris", purpose):
+    if re.search(r"writ(?:ing|es)|summaris", purpose):
         tags.append("writing")
-    if re.search(r"long-document|context window", purpose):
+    if re.search(r"long.document|context window|a lot at once", purpose):
         tags.append("long documents")
     return tags
 
