@@ -33,19 +33,8 @@
     const { LW, base, beast, body, capSlot, cuff, eyes, eyewear, full, head, heart, line, make, mini, outlined, reading, shape, star, stroke, svg, top } = ctx;
     // --- arms in front, and the thing in its hand (the figure only) ------------------
     if (full) {
-      const armColour = base;
-      const claw = beast?.claws;
       for (const side of ["l", "r"]) {
-        const [d, width] = K.nmArmPath(ctx.creature, side);
-        const arm = outlined(d, armColour, width, body, { class: `nmb-arm nmb-arm-${side}${ctx.creature?.arm?.big ? " nmc-bigclaw" : ""}`, "data-pivot": ctx.creature?.arm?.big?.[side] || (side === "l" ? "13.5 56" : "50.5 56") });
-        if (!ctx.creature?.arm) K.nmSleeve(ctx, arm, side, "rest");
-        K.nmHandArt(ctx, arm, side);
-        if (cuff && !ctx.creature?.arm) {
-          const [ax, ay, bx, by] = side === "l" ? [5, 61.9, 12.4, 65.1] : [59, 61.9, 51.6, 65.1];
-          make("path", { d: `M${ax} ${ay} L${bx} ${by}`, stroke: cuff.fill, "stroke-width": 3.6 }, arm);
-          for (const o of [-1.5, 1.5]) make("path", { d: `M${ax} ${ay + o} L${bx} ${by + o}`, stroke: cuff.line, "stroke-width": 0.7 }, arm);
-        }
-        if (claw) shape("path", { d: side === "l" ? "M7.5 67 L2 70 L6 72 L3 75 L10 72 Z" : "M56.5 67 L62 70 L58 72 L61 75 L54 72 Z", fill: nmMix(base, "#000000", 0.1) }, arm);
+        const arm = K.nmArm(ctx, side);
         if (side === "r" && reading.hand) nameCharacterHeld(reading.hand, arm, { make, shape, stroke, outlined, star, heart, base, line, ctx });
         //: The hand slots: a bell and a lantern held up in the right hand,
         //: the unplugged cable in the left.

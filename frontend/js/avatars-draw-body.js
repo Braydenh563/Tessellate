@@ -15,13 +15,10 @@
       for (const [side, sx] of [["l", -1], ["r", 1]]) {
         const w = make("g", { class: `nm-wing nm-wing-${side}` }, back);
         const x0 = 32 + sx * 14;
-        const span = creature?.wingSpan;
         const d = ["bat", "dragon"].includes(wing)
           ? `M${x0} 50 C${x0 + sx * 10} 38 ${x0 + sx * 24} 36 ${x0 + sx * 28} 42 C${x0 + sx * 24} 46 ${x0 + sx * 22} 50 ${x0 + sx * 24} 56 C${x0 + sx * 18} 54 ${x0 + sx * 14} 58 ${x0 + sx * 12} 62 C${x0 + sx * 8} 58 ${x0 + sx * 4} 58 ${x0} 60 Z`
           : `M${x0} 52 C${x0 + sx * 8} 36 ${x0 + sx * 24} 34 ${x0 + sx * 27} 44 C${x0 + sx * 22} 46 ${x0 + sx * 24} 52 ${x0 + sx * 19} 55 C${x0 + sx * 17} 60 ${x0 + sx * 8} 62 ${x0} 60 Z`;
-        //: A kind's wider wings grow from the root they flap on; the outline keeps its width.
-        const grown = span ? { transform: `translate(${x0} 56) scale(${span}) translate(${-x0} -56)`, "stroke-width": LW / span } : {};
-        shape("path", { d, fill: wingColour, "fill-opacity": soft ? 0.7 : 1, ...grown }, w);
+        shape("path", { d, fill: wingColour, "fill-opacity": soft ? 0.7 : 1, ...K.nmWingGrown(creature, x0, LW) }, w);
       }
     }
     const tails = {
@@ -30,7 +27,7 @@
       hamster: "puff", deer: "puff", cow: "tuft", unicorn: "tuft", koala: "puff", shark: "thick", snake: "thick",
       otter: "thick", turtle: "thin", leafling: "puff", tideling: "thick", jackalope: "puff", moonrabbit: "puff",
     };
-    const tail = beast ? creature.tail !== false && !creature.tailed && tails[reading.animal] : reading.mutant && tailRoll < 0.3 ? "thin" : null;
+    const tail = beast ? K.nmTail(creature, tails[reading.animal]) : reading.mutant && tailRoll < 0.3 ? "thin" : null;
     if (tail && full) {
       const t = make("g", { class: "nm-tail" }, back);
       const tailColour = nmMix(base, "#000000", 0.08);
@@ -100,7 +97,7 @@
       }
     };
     hairUnder(back, backHair);
-    if (creature?.mane && !creature.behind) {
+    if (K.nmRuff(creature)?.mane) {
       if (creature.mane !== "rainbow") {
         for (let i = 0; i < 12; i += 1) {
           const a = (Math.PI * 2 * i) / 12;
@@ -108,7 +105,7 @@
         }
       }
     }
-    if (creature?.wool && !creature.behind) {
+    if (K.nmRuff(creature)?.wool) {
       for (let i = 0; i < 9; i += 1) {
         const a = Math.PI + (Math.PI * i) / 8;
         make("circle", { cx: 32 + Math.cos(a) * 25, cy: 26 + Math.sin(a) * 21, r: 7.5, fill: creature.wool, stroke: nmMix(creature.wool, "#000000", 0.35), "stroke-width": LW }, back);
@@ -149,12 +146,7 @@
     if (creature?.eyesUp) for (const sx of [-1, 1]) shape("circle", { cx: 32 + sx * 11, cy: 8, r: 9, fill: base }, back);
     if (beast?.fin) shape("path", { d: "M26 6 C30 -6 38 -10 42 -8 C38 -2 38 2 40 6 Z", fill: shade }, back);
     if (beast?.spikes) for (const x of [18, 32, 46]) shape("path", { d: `M${x - 6} ${x === 32 ? 5 : 8} L${x} ${x === 32 ? -6 : -2} L${x + 6} ${x === 32 ? 5 : 8} Z`, fill: beast.spikes }, back);
-    if (full) {
-      for (const [side, d] of [["l", "M14 56 C-2 52 -6 18 6 -6"], ["r", "M50 56 C66 52 70 18 58 -6"]]) {
-        const hold = outlined(d, base, 6, back, { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "14 56" : "50 56" });
-        K.nmSleeve(ctx, hold, side, "held");
-      }
-    }
+    if (full) K.nmHolds(ctx, back);
     Object.assign(ctx, { capSlot, earColour, ears, hairColour, hairLine, hairLit, hairShade, hairShape, hairUnder, lock });
   }
 
@@ -166,11 +158,9 @@
       const legColour = nmMix(base, "#000000", 0.1);
       const limbs = reading.limbs || creature?.limbs;
       const footColour = nmHex(beast?.foot) || legColour;
-      if (creature?.shape) {
-        // A ghost has no legs to stand on; its hem is its feet. A slime is its own puddle, a tree friend its own root (`nmBase`).
-        K.nmBase(ctx);
-      } else if (creature?.legs) {
-        K.nmOwnLegs(ctx);
+      // A kind that stands its own way (`nmStood`): a hem, a puddle, a coil, side legs.
+      if (K.nmStood(ctx)) {
+        // Drawn.
       } else if (limbs === "tentacles") {
         for (const [side, x] of [["l", 22], ["l", 29], ["r", 35], ["r", 42]]) {
           outlined(`M${x} 66 C${x - 3} 76 ${x + 3} 82 ${x - 1} 89`, legColour, 5, body, { class: `nmb-leg nmb-leg-${side} nm-tentacle`, "data-pivot": `${x} 66` });

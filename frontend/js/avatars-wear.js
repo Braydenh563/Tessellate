@@ -235,12 +235,63 @@
     if (!own) return [ARM_REST.d[side], ARM_REST.w];
     return [side === "l" ? own.l : own.r || flip(own.l), own.w];
   };
-  //: What ends a kind's arm (a claw, a wing), and a left arm a legless kind has no use for.
+  //: What ends a kind's arm (a claw, a wing).
   function nmHandArt(ctx, arm, side) {
     const { creature, paint } = ctx;
     if (creature?.hand) nmArt(ctx, arm, side === "l" ? creature.hand : mirrored(creature.hand), paint);
-    if (side === "l" && creature?.arm?.hideLeft) arm.setAttribute("opacity", "0");
   }
 
-  Object.assign(K, { nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
+  //: One of the figure's two front arms: the kind's own limb and what ends it, or the rest arm in its sleeve and cuff.
+  function nmArm(ctx, side) {
+    const { base, body, creature, cuff, make, outlined } = ctx;
+    const own = creature?.arm;
+    const [d, width] = nmArmPath(creature, side);
+    const pivot = own?.big?.[side] || (side === "l" ? "13.5 56" : "50.5 56");
+    const kindOfArm = `nmb-arm nmb-arm-${side}${own?.big ? " nmc-bigclaw" : ""}${own?.hideLeft ? " nmc-tailarm" : ""}`;
+    //: A kind whose one "arm" is its tail has nothing on the left: an empty group holds what that hand would.
+    if (own?.hideLeft && side === "l") return make("g", { class: kindOfArm, "data-pivot": pivot }, body);
+    const arm = outlined(d, base, width, body, { class: kindOfArm, "data-pivot": pivot });
+    if (!own) nmSleeve(ctx, arm, side, "rest");
+    nmHandArt(ctx, arm, side);
+    if (cuff && !own) {
+      const [ax, ay, bx, by] = side === "l" ? [5, 61.9, 12.4, 65.1] : [59, 61.9, 51.6, 65.1];
+      make("path", { d: `M${ax} ${ay} L${bx} ${by}`, stroke: cuff.fill, "stroke-width": 3.6 }, arm);
+      for (const o of [-1.5, 1.5]) make("path", { d: `M${ax} ${ay + o} L${bx} ${by + o}`, stroke: cuff.line, "stroke-width": 0.7 }, arm);
+    }
+    return arm;
+  }
+
+  //: The two arms raised to a ledge (hanging, climbing); a tail-armed kind hangs by its tail alone.
+  function nmHolds(ctx, back) {
+    const { base, creature, make, outlined } = ctx;
+    for (const [side, d] of [["l", "M14 56 C-2 52 -6 18 6 -6"], ["r", "M50 56 C66 52 70 18 58 -6"]]) {
+      const attrs = { class: `nmb-hold nmb-hold-${side}`, "data-pivot": side === "l" ? "14 56" : "50 56" };
+      if (side === "l" && creature?.arm?.hideLeft) make("g", attrs, back);
+      else nmSleeve(ctx, outlined(d, base, 6, back, attrs), side, "held");
+    }
+  }
+
+  //: What a kind's silhouette row (avatars-kinds.js) changes in a layer of `drawCharacter`.
+  const nmWingGrown = (creature, x0, LW) => {
+    const rise = creature?.wingRise;
+    //: Bigger wings stand up from the root they flap on rather than reaching out of the box; the outline keeps its width.
+    return rise ? { transform: `translate(${x0} 56) scale(1 ${rise}) translate(${-x0} -56)`, "stroke-width": LW / Math.sqrt(rise) } : {};
+  };
+  const nmTail = (creature, tail) => creature.tail !== false && !creature.tailed && tail;
+  //: A kind with its own `behind` rows draws no generic mane or wool.
+  const nmRuff = (creature) => (creature?.behind ? null : creature);
+  function nmStood(ctx) {
+    if (ctx.creature?.shape) nmBase(ctx);
+    else if (ctx.creature?.legs) nmOwnLegs(ctx);
+    else return false;
+    return true;
+  }
+  const nmEyeY = (creature) => creature?.eyeY ?? (creature?.eyesUp ? 10 : 30);
+  const nmMouthY = (creature, beast, eyeY) => creature?.mouthY ?? (beast?.beak || beast?.bill ? 44 : eyeY + 11);
+  //: Under stalk eyes a crooked smile reads as a mouth off the centre line, so it is drawn level.
+  const nmEvenMouth = (creature, mouth) => (creature?.headClear && (mouth === "lopsided" || mouth === "smirk") ? "smile" : mouth);
+  //: A kind with something where a brim would fall (stalks, a tall mantle) wears its hat higher.
+  const nmHatSeat = ({ creature, make }, top) => (creature?.hatLift ? make("g", { transform: `translate(0 ${-creature.hatLift})` }, top) : top);
+
+  Object.assign(K, { nmArm, nmEvenMouth, nmHolds, nmEyeY, nmHatSeat, nmMouthY, nmRuff, nmStood, nmTail, nmWingGrown, nmArmPath, nmHandArt, nmOwnLegs, nmBase, nmEye, nmEyeStyle, nmFaceParts, nmFacewear, nmGarment, nmHat, nmHeld, nmLegwear, nmNeckAndBack, nmPalette, nmRows, nmSleeve });
 })();

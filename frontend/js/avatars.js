@@ -365,7 +365,7 @@
     shark: { head: "#7a8fa6", fin: true, muzzle: "#f5f4ef", mouth: "evil" },
     snake: { head: "#59a14f", tongue: true, scales: true },
     axolotl: { head: "#ff9da7", gills: "#e8364f" },
-    crab: { head: "#e15759", stalks: true, claws: true },
+    crab: { head: "#e15759" },
     raccoon: { head: "#8e9aa6", ears: "pointy", bandit: "#2b2a28", muzzle: "#f5f4ef" },
     hedgehog: { head: "#d9b38c", quills: "#6b4a2f", nose: true },
     sloth: { head: "#9c755f", patches: "#5a4030", muzzle: "#d9b38c" },

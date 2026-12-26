@@ -322,7 +322,7 @@
   const tints = new Map();
   function tintFor(seed) {
     if (!tints.has(seed)) {
-      const [line, coat] = [...K.drawCharacter(seed, 64, "figure").querySelectorAll(".nmb-arm-l path")].map((p) => p.getAttribute("stroke"));
+      const [line, coat] = [...K.drawCharacter(seed, 64, "figure").querySelectorAll(".nmb-arm-l path, .nmb-arm-r path")].map((p) => p.getAttribute("stroke"));
       tints.set(seed, { coat: coat || "#c3aef0", line: line || "#4a3b5c" });
     }
     return tints.get(seed);
@@ -426,7 +426,7 @@
       const eyes = mark.querySelector(".nm-eyes");
       const [x, y, w, h] = eyes ? unitsOf(eyes) : [16, 20, 32, 12];
       if (spec.eyes) front = spec.eyes(Math.round(x + w / 2), Math.round(y + h / 2)) + front;
-      if (spec.paws) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)]) + front;
+      if (spec.paws && !mark.querySelector(".nmc-tailarm")) front = pawArms(spec.paws, tintFor(buddy.dataset.seed || ""), [+(x + w * 0.28).toFixed(1), +(x + w * 0.72).toFixed(1), +(y + h / 2).toFixed(1)]) + front;
     }
     if (front) layer("front", act, front, [0, 0, 64, 92], null, mark);
   }

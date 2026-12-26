@@ -1,0 +1,136 @@
+"""The creature kinds read from their silhouettes (avatars-kinds.js).
+
+The owner asked for it by name: a pig without a cat's ears, a snake without
+arms and legs, a crab that is more than a red blob, real tentacles. The picture
+itself is measured in a browser by `CHECK=kinds scratchpad/ui-sweeps/figuresheet.js`
+(overlap of each pair of kinds as solid shapes); this holds the structure.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+JS = ROOT / "frontend" / "js"
+NAMED = ("pig", "snake", "crab", "octopus", "kraken", "monkey", "otter", "shark", "sheep")
+
+needs_node = pytest.mark.skipif(not shutil.which("node"), reason="needs node")
+
+
+def _kinds() -> dict:
+    """What the file lays over each kind, read by running it against empty rows."""
+    script = f"""
+const fs = require("fs");
+const creatures = new Proxy({{}}, {{ get: (t, k) => (t[k] ||= {{}}) }});
+global.window = {{ AvatarKit: {{ NAME_MARK_CREATURES: creatures, NM_BUILDS: {{ small: ["x"] }} }} }};
+eval(fs.readFileSync({json.dumps(str(JS / "avatars-kinds.js"))}, "utf8"));
+const out = {{}};
+for (const [kind, c] of Object.entries(creatures)) {{
+  out[kind] = {{ ...c, outlined: window.AvatarKit.nmOutline(c, "") }};
+}}
+console.log(JSON.stringify(out));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)
+    return json.loads(run.stdout)
+
+
+@pytest.fixture(scope="module")
+def kinds() -> dict:
+    return _kinds()
+
+
+def test_the_file_loads_with_the_companions() -> None:
+    entries = (JS / "lazy-entries.js").read_text(encoding="utf-8")
+    assert entries.index('"/js/avatars-wear.js"') < entries.index('"/js/avatars-kinds.js"')
+    assert entries.index('"/js/avatars-kinds.js"') < entries.index('"/js/avatars-draw.js"')
+
+
+@needs_node
+def test_each_kind_named_has_a_shape_of_its_own(kinds) -> None:
+    shapes = {name: json.dumps(kinds[name], sort_keys=True) for name in NAMED}
+    assert len(set(shapes.values())) == len(NAMED)
+    for name in NAMED:
+        entry = kinds[name]
+        assert entry.get("outlined") or entry.get("behind") or entry.get("legs"), name
+
+
+@needs_node
+def test_a_snake_has_a_coil_and_no_legs(kinds) -> None:
+    snake = kinds["snake"]
+    assert snake["shape"] == "coil" and snake["stand"] and not snake.get("legs")
+    # One tail tip to hold things with; the other arm is drawn but unseen.
+    assert snake["arm"]["hideLeft"] is True
+    assert snake["tail"] is False
+
+
+@needs_node
+def test_a_pig_has_folded_ears_a_snout_side_tail_and_no_cat_ears(kinds) -> None:
+    pig = kinds["pig"]
+    assert pig["ears"] is None and pig["behind"] and pig["crest"] and pig["tailed"]
+
+
+@needs_node
+def test_a_crab_has_claws_as_hands_and_side_legs(kinds) -> None:
+    crab = kinds["crab"]
+    assert crab["hand"] and len(crab["legs"]) >= 3
+    # The claw turns about itself, so a raised arm does not lay it over the face.
+    assert set(crab["arm"]["big"]) == {"l", "r"}
+    css = (ROOT / "frontend" / "css" / "characters-lazy.css").read_text(encoding="utf-8")
+    assert ".nmb-arm-l.nmc-bigclaw" in css and ".nmb-arm-r.nmc-bigclaw" in css
+
+
+@needs_node
+def test_a_monkey_and_an_otter_differ_by_tail_and_body(kinds) -> None:
+    monkey, otter = kinds["monkey"], kinds["otter"]
+    for part in ("tailed", "behind", "outlined"):
+        assert monkey.get(part) != otter.get(part), part
+
+
+@needs_node
+def test_every_outline_is_one_closed_path(kinds) -> None:
+    for name, entry in kinds.items():
+        outline = entry.get("outlined")
+        if outline:
+            assert outline.startswith("M") and outline.endswith("Z") and "undefined" not in outline, name
+
+
+@needs_node
+def test_octopus_and_kraken_have_tentacles_for_legs_and_arms(kinds) -> None:
+    for name in ("octopus", "kraken"):
+        entry = kinds[name]
+        # Three a side (the left rows are mirrored), each drawn over its own line.
+        assert len(entry["legs"]) >= 6, name
+        assert entry["arm"]["l"].count("C") >= 2, name
+    assert kinds["octopus"]["outline"] != kinds["kraken"]["outline"]
+
+
+@needs_node
+def test_a_shark_has_teeth_and_fins_and_a_sheep_wool_on_its_body(kinds) -> None:
+    shark, sheep = kinds["shark"], kinds["sheep"]
+    assert shark["noseArt"] and shark["behind"] and shark["stand"] and shark["tail"] is False
+    assert len(sheep["marking"]) >= 6 and sheep["behind"]
+
+
+@needs_node
+def test_the_duck_bill_lies_under_the_mouth(kinds) -> None:
+    # `noseArt` is painted after the mouth and hid every mood's; `facing` is painted before it.
+    duck = kinds["duck"]
+    assert duck["noseArt"] is None and duck["facing"] and duck["mouthY"]
+
+
+@needs_node
+def test_no_kind_reaches_far_outside_the_box(kinds) -> None:
+    # The companion rests in its box plus a few px a side; parts further out overlap the neighbour.
+    for name, entry in kinds.items():
+        for key in ("behind", "crest", "tailed", "legs", "stand", "hand"):
+            for row in entry.get(key) or []:
+                d = row[0].lstrip("@")
+                numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", d)]
+                xs = numbers[:1] if d.startswith("o ") else numbers[0::2]
+                assert all(-13 <= x <= 77 for x in xs), (name, key, d[:40])

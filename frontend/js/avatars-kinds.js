@@ -30,7 +30,11 @@
     return `M32 4 ${right} ${TORSOS[torso] || TORSO} ${end} 50 ${left} Z`;
   };
   //: A kind's outline; a picked build wins over the kind's own torso.
-  const nmOutline = (creature, build) => creature.outline || (creature.headShape || creature.torso ? shaped(creature.headShape, K.NM_BUILDS[build]?.[0] ? "" : creature.torso) : null);
+  const nmOutline = (creature, build, shapes = {}) => {
+    if (!creature) return null;
+    const own = creature.headShape || creature.torso ? shaped(creature.headShape, K.NM_BUILDS[build]?.[0] ? "" : creature.torso) : null;
+    return shapes[creature.shape] || creature.outline || own;
+  };
 
   // --- shared pieces ------------------------------------------------------------------
   const roundEars = (cx, cy, r, fill, inner) => both([`o ${cx} ${cy} ${r}`, fill], [`o ${cx + 0.6} ${cy + 0.6} ${r * 0.56}`, inner, 0]);
@@ -50,7 +54,7 @@
     voltling: { behind: both(["M22 12 L4 2 L11 0 L-10 -18 L20 -8 L15 -5 L30 6 Z", "base"], ["M-10 -18 L5 -13 L-1 -8 Z", "#2b5f7a", 0]) },
     emberling: { crest: [["M14 12 C0 -4 14 -8 12 -20 C22 -16 22 -8 22 -5 C24 -18 34 -16 34 -25 C46 -18 44 -10 43 -7 C48 -14 54 -14 54 -21 C64 -10 60 2 50 12 Z", "#f3a93b"], ["M24 9 C18 -2 28 -4 30 -12 C38 -4 40 0 37 9 Z", "#fbe27a", 0]], tall: true },
     griffin: {
-      wingSpan: 1.7, tall: true,
+      wingRise: 1.7, tall: true,
       behind: both(["M10 22 L-6 26 L2 31 L-9 39 L1 41 L-5 52 L8 50 L6 60 L20 50 Z", "#f3e3c0", "#a89658"]),
     },
     elf: { sideEars: null, behind: both(["M10 20 L-13 4 C-8 20 -2 30 9 36 Z", "base"], ["M7 23 L-6 13 C-3 21 1 27 7 31 Z", "#e8a58f", 0]) },
@@ -85,8 +89,9 @@
     frog: { headShape: "flat", tall: true, hatLift: 9, behind: both(["o 14 0 12.5", "base"], ["M14 68 C-6 62 -10 80 -2 86 L-8 91 L8 91 C6 84 10 78 18 78 Z", "base"]) },
     pig: {
       ears: null, headShape: "wide", torso: "plump",
-      behind: both(["M20 8 L1 1 C0 10 2 18 10 23 Z", "base-"], ["M15 9 L4 5 C4 11 6 15 10 18 Z", "#f07a8e", 0]),
-      crest: both(["M20 8 L5 3 Q9 13 18 14 Z", "base"]),
+      behind: both(["M16 9 C10 2 0 3 -3 11 C-4 17 0 22 6 24 Z", "base-"]),
+      //: The tip folds forward over the head; only a sliver of the inside shows.
+      crest: both(["M17 10 C11 6 3 7 -3 11 C-4 18 0 25 7 29 C7 22 10 15 17 10 Z", "base-"], ["M-1 12 C3 9 8 9 12 10", null, "#f07a8e", 1.8]),
       tailUp: true, tailed: tube("M54 66 C68 66 72 52 64 50 C57 49 58 60 66 60 C72 60 74 56 76 52", "base-", 3.2),
     },
     owl: {
@@ -98,13 +103,15 @@
       crest: [["M31 6 C22 0 20 -8 24 -12 C28 -9 30 -5 31 -2 C30 -10 32 -15 37 -17 C38 -11 36 -6 34 -2 C37 -8 41 -10 45 -9 C43 -3 38 2 33 6 Z", "base"]], tall: true,
     },
     duck: {
-      headShape: "egg", torso: "pear", tail: false, legs: webbed, arm: flipper, bill: null, mouthY: 46,
-      noseArt: [["M32 33 C40 33 45 36 55 36 C63 36 63 44 53 44 C45 46 39 45 32 45 C25 45 19 46 11 44 C1 44 1 36 9 36 C19 36 24 33 32 33 Z", "#f28e2c"], ["M16 40 Q32 43 48 40", null, "#b35f10", 1.2]],
+      headShape: "egg", torso: "pear", tail: false, legs: webbed, arm: flipper, bill: null, mouthY: 40,
+      //: The bill is under the face's layers, so every mood's mouth is drawn on it.
+      noseArt: null, facing: [["M32 33 C40 33 48 36 48 40.5 C48 46 40 48.5 32 48.5 C24 48.5 16 46 16 40.5 C16 36 24 33 32 33 Z", "#f28e2c"]],
       behind: [["M46 64 C60 62 68 56 76 40 C78 58 72 72 52 74 Z", "base"], ["M27 6 C24 -6 36 -10 40 -4 C35 -5 33 -2 34 5 Z", "base"]],
     },
     penguin: {
       headShape: "egg", torso: "pear", arm: { l: "M12 50 Q-1 56 -6 70", w: 8 }, legs: webbed,
-      behind: both(["M19 13 C10 10 3 11 -6 5 C-3 12 0 13 -5 19 C5 19 11 20 18 20 Z", "#f5c518", "#9a7300"]),
+      crest: both(["M25 21 C20 19 14 18 9 13", null, "#f5c518", 2.4]),
+      behind: [["M24 78 L32 95 L40 78 Z", "base"]],
     },
     ghost: { crest: [["M28 6 C24 -6 34 -14 44 -10 C36 -10 34 -4 40 6 Z", "base"]], tall: true },
     alien: { headShape: "dome", torso: "slim" },
@@ -177,7 +184,7 @@
       tailed: [["M44 66 C60 62 70 70 74 86 C62 80 52 84 44 76 Z", "base"]],
     },
     crab: {
-      claws: false, stalks: false, eyeY: 13, mouthY: 37, hatLift: 6, headClear: true,
+      eyeY: 13, mouthY: 37, hatLift: 6, headClear: true,
       outline: "M32 22 C48 22 57 31 57 43 C57 57 46 65 32 65 C18 65 7 57 7 43 C7 31 16 22 32 22 Z",
       behind: both(["M18 30 L17 14 L25 14 L24 30 Z", "base"], ["o 21 13 7.5", "base"]),
       legs: [...tube("M20 62 L4 72 L2 84", "base-", 4), ...tube("M24 64 L13 78 L13 90", "base-", 4), ...tube("M29 65 L24 80 L26 90", "base-", 4)],
@@ -195,7 +202,7 @@
     },
     capybara: { headShape: "box", torso: "broad", ears: null, behind: roundEars(9, 5, 4.6, "base", "#5a3f2e"), legs: [["M20 70 L30 70 L30 89 L18 89 Z", "base-"]] },
     bee: {
-      antennae: false, tall: true, wingSpan: 1.9,
+      antennae: false, tall: true, wingRise: 1.9,
       behind: [...both(["M26 8 C22 -4 16 -8 12 -10", null, "#2b2a28", 2.6], ["o 11 -12 5", "#2b2a28"]), ["M26 72 L32 95 L38 72 Z", "#2b2a28"]],
     },
     goblin: { sideEars: null, torso: "slim", behind: both(["M10 24 C-2 16 -12 14 -18 8 C-14 24 -6 34 9 38 Z", "base"], ["M6 26 C-2 21 -8 19 -12 16 C-9 24 -3 30 6 33 Z", "#6fae66", 0]), crest: [["M26 6 Q32 -8 38 6 Z", "base"]], tall: true },
@@ -237,7 +244,7 @@
       wool: null, mask: "#9fb8d0", torso: "broad", tall: true, behind: [burst(32, 38, 42, 13, 0.14, "#e8eef5", 40), ...both(["M14 12 C6 8 4 0 8 -8 C10 0 16 2 22 6 Z", "#8fa6bd"])],
       arm: { l: "M11 54 Q1 62 0 74", w: 10 },
     },
-    bat: { ears: null, tall: true, torso: "slim", behind: both(["M8 24 L-4 -19 C12 -12 22 -2 28 7 Z", "base"], ["M9 14 L2 -10 L20 6 Z", "#ff9da7", 0]), wingSpan: 1.75 },
+    bat: { ears: null, tall: true, torso: "slim", behind: both(["M8 24 L-4 -19 C12 -12 22 -2 28 7 Z", "base"], ["M9 14 L2 -10 L20 6 Z", "#ff9da7", 0]), wingRise: 1.75 },
     redpanda: { ears: null, tall: true, behind: both(["M8 26 C-6 12 -8 -6 -3 -14 C10 -12 22 -1 27 8 Z", "#fbf1e2"], ["M10 19 C1 10 -1 0 1 -7 C9 -6 17 0 21 8 Z", "#c2592e", 0], ["M10 30 L-8 38 L0 40 L-6 50 L14 46 Z", "#fbf1e2"]) },
     otter: {
       ears: null, headShape: "wide", torso: "slim", behind: roundEars(15, 7, 4.8, "base-", "#4a3226"),
@@ -279,14 +286,31 @@
     },
     oni: { behind: [burst(32, 24, 37, 10, 0.2, "#3a2a44", 31), ["M54 52 L70 18 C76 14 82 20 78 26 L62 56 Z", "#6b4a2f"]], tall: true },
     faun: { behind: both(["M16 10 C2 -6 -16 6 -12 22 C-9 34 6 34 6 24 C2 28 -4 22 -2 16 C0 10 8 10 14 16 Z", "#8a6a4a"]), crest: [], tall: true, wool: null, torso: "slim" },
-    pegasus: { tall: true, wingSpan: 2.2, behind: [["M46 8 C62 6 76 16 74 30 C80 36 76 46 68 46 C70 38 64 36 58 36 C62 24 56 18 46 16 Z", "#8ec1ec"]] },
+    pegasus: { tall: true, wingRise: 2.2, behind: [["M46 8 C62 6 76 16 74 30 C80 36 76 46 68 46 C70 38 64 36 58 36 C62 24 56 18 46 16 Z", "#8ec1ec"]] },
     jackalope: { crest: both(["M20 9 C16 4 6 6 0 5 C-6 4 -10 0 -14 -6 C-9 -4 -6 -3 -3 -3 C-6 -8 -6 -12 -5 -16 C-1 -11 0 -8 0 -3 C3 -6 5 -10 5 -14 C9 -9 9 -4 8 -1 C16 -2 24 0 27 7 Z", "#6b4a2f"]), tall: true },
     moonrabbit: { ears: null, behind: both(["M24 8 C8 -8 -12 -2 -12 24 C-12 40 -2 42 2 34 C4 24 8 16 20 16 Z", "base"], ["M16 7 C4 0 -6 6 -6 24 C-6 32 -2 32 -1 28 C0 18 6 11 16 11 Z", "#c8b4ee", 0]), tall: true },
   };
 
+  // --- the box ------------------------------------------------------------------------
+  //: The companion rests in its box plus about 6 px a side, so what reaches further is drawn in towards it.
+  const ROWS = ["behind", "crest", "facing", "marking", "tailed", "legs", "stand", "hand", "noseArt"];
+  const tuck = (x) => (x < -2 ? -2 + (x + 2) * 0.6 : x > 66 ? 66 + (x - 66) * 0.6 : x);
+  const tuckPath = (d) => {
+    if (d.startsWith("@")) return `@${tuckPath(d.slice(1))}`;
+    //: `o cx cy rx ry`: only the centre moves.
+    let i = d.startsWith("o ") ? -1 : 0;
+    return d.replace(/-?[\d.]+/g, (n) => {
+      i += 1;
+      const isX = d.startsWith("o ") ? i === 0 : i % 2 === 1;
+      return isX ? String(Number(tuck(Number(n)).toFixed(1))) : n;
+    });
+  };
+
   for (const [kind, extra] of Object.entries(NM_SILHOUETTES)) {
     const creature = K.NAME_MARK_CREATURES[kind];
-    if (creature) Object.assign(creature, extra);
+    if (!creature) continue;
+    Object.assign(creature, extra);
+    for (const key of ROWS) if (creature[key]?.length) creature[key] = creature[key].map(([d, ...rest]) => [tuckPath(d), ...rest]);
   }
   Object.assign(K, { nmOutline });
 })();
