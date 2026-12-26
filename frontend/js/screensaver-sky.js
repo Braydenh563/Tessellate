@@ -171,7 +171,7 @@ void main(){ vec2 q = vec2(uv.x * 1.6 + drift, uv.y);
         void dt;
         const t = k.t;
         k.cam.x = 0;
-        k.cam.sway = Math.sin(t * 0.041) * 150 + Math.sin(t * 0.0173) * 190;
+        k.cam.sway = Math.sin(t * 0.041) * 150 + Math.sin(t * 0.0173) * 190 - (k.lean?.x || 0) * 70;
         k.cam.lift = Math.sin(t * 0.031 + 1) * 70;
         Object.assign(ship, { x: Math.max(260, k.size[0] * 0.4) + Math.sin(t * 0.037) * 46, y: 838 + Math.sin(t * 0.62) * 7 + Math.sin(t * 0.27) * 9, a: Math.sin(t * 0.53 + 0.6) * 0.022 + Math.sin(t * 0.21) * 0.02 });
         if (k.guest) k.guest.x = ship.x - 116 + (k.guest.spot?.id === "bow" ? 214 : 0);

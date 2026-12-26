@@ -131,6 +131,7 @@
     for (const name of own) LAZY_MODULES[`screensaver-${name}`] ??= [`/js/screensaver-${name}.js`];
     await Promise.all([ensureModule("companionMenu"), ensureModule("screensaverDraw"), from && ensureModule(from)]);
     for (const name of own) await ensureModule(`screensaver-${name}`); // one may read the one before it
+    await window.screensaverPlaces?.[id]?.files?.(); // the pictures it reads, for one that has any
   }
   //: The same as addresses, for a scene drawn in a thread of its own (screensaver-worker.js): nobody is in it, and of the
   //: bundle one stands on it needs the backgrounds that are drawn.

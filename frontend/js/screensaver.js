@@ -260,6 +260,14 @@
     return true;
   }
 
+  //: Behind the page the view leans from the mouse (`BgArtKit.parallax`, bg-art.js): the camera is a step to the side while a
+  //: frame is drawn, so every plane moves by its own distance, and is put back after it.
+  const LEAN = 44;
+  function leaned({ lean, cam, place, wide, size }, dt) {
+    lean.x += (lean.to - lean.x) * (1 - Math.exp(-dt * 2.2));
+    const to = cam.x - lean.x * LEAN;
+    return place.endless ? to : clamp(to, 0, Math.max(0, wide - size[0]));
+  }
   function loop(kit) {
     const { run, pace, world, place } = kit;
     let [last, id, due, nap] = [0, 0, 0, 0];
@@ -269,6 +277,8 @@
       world?.step(kit.t, dt * kit.speed, kit.size, place.line);
       kit.dt = dt;
       place.camera(kit, dt);
+      const level = kit.cam.x;
+      if (kit.lean) kit.cam.x = leaned(kit, dt);
       kit.guest?.frame(kit.t, dt);
       kit.back.begin(kit.t, place.light?.(kit) || world?.light, place.lamps?.(kit) || []);
       place.frame(kit, kit.t, dt * kit.speed);
@@ -281,6 +291,7 @@
         kit.read = null;
       }
       kit.peek?.();
+      kit.cam.x = level;
       pace.frames += 1;
       pace.ms += performance.now() - began;
     };
@@ -323,7 +334,8 @@
       cancelAnimationFrame(id);
       id = 0;
     };
-    kit.once = (dt = 0) => draw(dt);
+    //: Not while its pictures are painted again: `remake` draws it when they are all there.
+    kit.once = (dt = 0) => { if (!kit.remaking) draw(dt); };
   }
 
   //: A place that has none of its own: it follows the companion a little late, and drifts by itself without one.
@@ -474,6 +486,7 @@
     const scene = screensaverScene(layer, rec, { ...how, behind: true });
     const { kit } = scene;
     const { run } = kit;
+    kit.lean = { x: 0, to: 0 };
     let [curve, alone] = [null, Boolean(how.alone)];
     const tone = (to) => {
       if (kit.back.toned) [kit.back, kit.front].forEach((stage) => stage.toned(to && new Float32Array(to)));
@@ -494,6 +507,7 @@
     });
     return Object.assign(scene, {
       ready: scene.ready.then(() => (run.on ? look() : undefined)),
+      lean(to) { kit.lean.to = to; },
       alone(on) {
         alone = on;
         if (!curve) return;

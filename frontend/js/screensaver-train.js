@@ -7,15 +7,18 @@
   const { css, ease } = P;
 
   const [PANE, PANES, SEAT] = [900, 4, 822];
-  const WOOD = [134, 88, 58];
-  const PLUSH = [58, 88, 80];
+  //: The colours a carriage was done up in: its wood, its seats, its curtains. The run's seed picks one.
+  const LIVERIES = [
+    { wood: [134, 88, 58], plush: [58, 88, 80], cloth: [150, 66, 56] }, { wood: [118, 78, 54], plush: [118, 50, 56], cloth: [122, 96, 56] },
+    { wood: [150, 112, 74], plush: [58, 78, 112], cloth: [84, 106, 136] }, { wood: [104, 74, 60], plush: [128, 96, 52], cloth: [74, 102, 82] },
+  ];
   const BRASS = [198, 160, 92];
   const GLASS = [46, 92, PANE - 92, 596]; // one window: left, top, wide, high
   //: How far off each row outside is: 1 is the wires beside the line.
   const FAR = { downs: 0.025, farms: 0.1, wood: 0.36, bank: 1.25 };
 
   // --- the carriage: one light of it, from its rack to the floor ---
-  function pane(ctx, roll, w) {
+  const pane = ({ wood: WOOD, plush: PLUSH }) => (ctx, roll, w) => {
     const [x, y, wide, high] = GLASS;
     ctx.save();
     ctx.beginPath();
@@ -54,23 +57,23 @@
     for (let i = 0; i < 900; i += 1) { const [nx, ny] = [roll() * w, roll.of(808, 880)]; P.line(ctx, [[nx, ny], [nx + roll.near(3), ny + roll.of(3, 8)]], 0.9, css(P.tone(PLUSH, roll.of(0.6, 1.5)), 0.35)); }
     P.line(ctx, [[0, 884], [w, 884]], 4, css(P.tone(BRASS, 0.6)));
     P.boards(ctx, 0, 886, w, 114, { colour: P.tone(WOOD, 0.56), roll, wide: 57, across: true });
-  }
+  };
   //: A curtain drawn back to the post, tied.
-  function curtain(ctx, roll, w, h) {
+  const curtain = ({ cloth }) => (ctx, roll, w, h) => {
     const wide = (y) => (y < h * 0.62 ? P.mix(w * 0.98, w * 0.42, ease(0, h * 0.62, y)) : P.mix(w * 0.42, w * 0.7, ease(h * 0.62, h, y)));
     for (let i = 0; i < 9; i += 1) {
       const points = L.list(22, (n) => { const y = n / 21 * h; return [wide(y) * (i + 0.5) / 9 + Math.sin(y * 0.012 + i) * 2, y]; });
-      P.line(ctx, points, w / 8.2, css(P.tone([150, 66, 56], i % 2 ? 1.12 : 0.74)));
-      P.line(ctx, points.map(([x, y]) => [x + 3, y]), 2, css(P.tone([150, 66, 56], 0.5), 0.5));
+      P.line(ctx, points, w / 8.2, css(P.tone(cloth, i % 2 ? 1.12 : 0.74)));
+      P.line(ctx, points.map(([x, y]) => [x + 3, y]), 2, css(P.tone(cloth, 0.5), 0.5));
     }
     P.shape(ctx, css(BRASS), () => ctx.roundRect(-4, h * 0.62 - 7, w * 0.46 + 6, 14, 6));
-  }
+  };
   // --- what is on the little table, and on the seat: each one's foot is the foot of its picture ---
-  function table(ctx, roll, w, h) {
+  const table = ({ wood: WOOD }) => (ctx, roll, w, h) => {
     P.boards(ctx, w / 2 - 9, 14, 18, h - 14, { colour: P.tone(WOOD, 0.7), roll, wide: 18 });
     P.boards(ctx, 0, 0, w, 16, { colour: P.tone(WOOD, 1.28), roll, wide: 16, across: true });
     P.line(ctx, [[1, 15], [w - 1, 15]], 3, css(P.tone(BRASS, 0.85)));
-  }
+  };
   function lampstand(ctx, _, w, h) {
     P.shape(ctx, css(P.tone(BRASS, 0.8)), () => ctx.ellipse(w / 2, h - 6, 24, 7, 0, 0, P.TAU));
     P.line(ctx, [[w / 2, h - 8], [w / 2, 44]], 6, css(BRASS));
@@ -111,54 +114,7 @@
   }
   const THINGS = { suitcase: [170, 118, suitcase], books: [110, 48, books], basket: [132, 104, basket] };
 
-  // --- the country, in pieces that run into each other ---
-  const LONG = { downs: 1900, farms: 1900, wood: 1500, bank: 1200 };
-  const LAP = 80;
-  function downs(ctx, roll, w, h) {
-    const line = P.wave(roll, 0.0022, 4);
-    P.land(ctx, w, h, (x) => h - 60 - 150 * P.inner(x, w, LAP, 500) * (0.4 + 0.6 * line(x)), { colour: [112, 122, 126], roll, strokes: 1.2 });
-    P.feather(ctx, w, h, LAP);
-  }
-  const FIELDS = [[138, 144, 80], [170, 152, 86], [108, 126, 76], [150, 128, 78], [96, 116, 72]];
-  const farms = (houses) => (ctx, roll, w, h) => {
-    const line = P.wave(roll, 0.002, 3);
-    const top = (x) => h - 150 - 56 * P.inner(x, w, LAP) * line(x);
-    P.wood(ctx, w, (x) => top(x) + 3, { colour: [82, 98, 74], roll, tall: 22, gap: 9 });
-    P.land(ctx, w, h, top, { colour: [112, 126, 78], roll, strokes: 1.3 });
-    for (let i = 0; i < 34; i += 1) {
-      const [x, y] = [roll.of(110, w - 380), 0];
-      const [at, wide, deep, skew] = [top(x + 90) + 14 + (h - top(x + 90) - 50) * roll() + y, roll.of(110, 270), roll.of(12, 34), roll.near(50)];
-      const c = roll.pick(FIELDS);
-      P.shape(ctx, css(c, 0.75), () => { ctx.moveTo(x, at); ctx.lineTo(x + wide, at + roll.near(4)); ctx.lineTo(x + wide + skew, at + deep); ctx.lineTo(x + skew, at + deep); });
-      for (let n = 1; n < 8; n += 1) P.line(ctx, [[x + wide * n / 8, at], [x + wide * n / 8 + skew, at + deep]], 1, css(P.tone(c, 0.78), 0.5));
-    }
-    for (let i = 0; i < 34; i += 1) { const x = roll.of(120, w - 120); P.broadleaf(ctx, x, top(x) + roll.of(14, 110), roll.of(20, 46), { colour: [80, 100, 58], roll, many: 0.5 }); }
-    for (const { x, y, s, church } of houses) {
-      P.shape(ctx, css([214, 198, 172]), () => ctx.rect(x - s, y - s, s * 2, s));
-      P.shape(ctx, css([148, 86, 66]), () => { ctx.moveTo(x - s * 1.2, y - s); ctx.lineTo(x - s * 0.8, y - s * 1.7); ctx.lineTo(x + s * 0.8, y - s * 1.7); ctx.lineTo(x + s * 1.2, y - s); });
-      for (const dx of [-0.5, 0.4]) P.shape(ctx, css([92, 82, 78]), () => ctx.rect(x + s * dx, y - s * 0.7, s * 0.28, s * 0.34));
-      if (church) { P.shape(ctx, css([196, 184, 164]), () => ctx.rect(x + s, y - s * 2.6, s * 0.9, s * 2.6)); P.shape(ctx, css([96, 100, 108]), () => { ctx.moveTo(x + s * 0.9, y - s * 2.6); ctx.lineTo(x + s * 1.45, y - s * 4.6); ctx.lineTo(x + s * 2, y - s * 2.6); }); }
-    }
-    P.feather(ctx, w, h, LAP);
-  };
-  const wood = (kind) => (ctx, roll, w, h) => {
-    const line = P.wave(roll, 0.0024, 3);
-    const top = (x) => h - 96 - 34 * P.inner(x, w, LAP) * line(x);
-    for (let i = 0; i < { trees: 15, open: 3, pines: 17 }[kind]; i += 1) {
-      const x = roll.of(150, w - 150);
-      if (kind === "pines" || roll() < 0.2) P.pine(ctx, x, top(x) + 8, roll.of(130, 236), { roll });
-      else P.broadleaf(ctx, x, top(x) + 8, roll.of(110, 220), { roll, colour: P.mix([96, 122, 62], [122, 128, 64], roll()), many: 0.8, lean: 0.05 });
-    }
-    P.land(ctx, w, h, top, { colour: [120, 134, 78], roll, strokes: 1.5 });
-    for (let x = LAP; x < w - LAP; x += 8) P.disc(ctx, x, top(x) + 40, roll.of(5, 12), css(P.tone([78, 96, 56], roll.of(0.8, 1.25))));
-    P.feather(ctx, w, h, LAP);
-  };
-  //: The bank of the line itself, long grass and poppies, always half a blur.
-  function bank(ctx, roll, w, h) {
-    P.land(ctx, w, h, () => 60, { colour: [104, 114, 70], roll, strokes: 1 });
-    P.blades(ctx, w, () => 74, { colour: [118, 130, 76], roll, tall: 58, many: 1.2, lean: 0.5, wide: 3, heads: 0.05, head: P.bloom([[214, 92, 70], [232, 226, 206]]) });
-    P.feather(ctx, w, h, LAP);
-  }
+  // --- what stands and passes right outside; the country itself is screensaver-train-land.js ---
   //: One pole and the wires to the next: they are lowest half way, as they are.
   const SPAN = 860;
   function pole(ctx, roll, w, h) {
@@ -233,23 +189,12 @@
     return { tunnel, carriage };
   }
 
-  screensaverPlaces.train = (kit) => {
-    const { roll, cells } = kit;
-    const { rolls } = P.travel(kit);
-    const lay = rolls("carriage");
-    const wide = PANE * PANES;
-    //: A table under every second post with a lamp on it, the tea at one of them, and somebody's things along the seat.
-    const tables = [PANE, PANE * 3].map((x, i) => ({ x, tea: i === 0, books: i === 1 }));
-    const kinds = Object.keys(THINGS).filter((name) => name !== "books");
-    const left = kinds.map((name, i) => ({ name, x: PANE * (i ? 3.45 : 1.72) + lay.near(60), flip: lay() < 0.5 }));
-    const country = L.list(3, () => L.list(7, (i) => ({ x: lay.of(200, LONG.farms - 200), y: lay.of(110, 214), s: lay.of(9, 16), church: i === 0, p: lay() * 90, on: lay.of(120, 400) })));
-    const S = {
-      way: lay() * 90000, speed: 0, dark: 0, tunnel: L.sometimes(kit, { gap: [120, 300], lasts: [9, 18] }), stars: L.stars(kit, 160, { line: 460 }), other: { at: kit.t + roll.of(30, 90), way: 1 }, turn: roll() * 60,
-    };
+  //: The rows of the country, each at its own speed.
+  function rows(S, line) {
     //: Which piece stands at a number along a row: always the same one, so the land behind you is the land you passed.
     const pick = (n, of, salt) => { const v = Math.sin(n * 127.1 + salt * 311.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * of); };
-    const row = (stage, k, kind, of, y, high, salt, opts, each) => {
-      const [long, step] = [LONG[kind], LONG[kind] - LAP];
+    return (stage, k, kind, of, y, high, salt, opts, each) => {
+      const [long, step] = [line.LONG[kind], line.LONG[kind] - line.LAP];
       const from = S.way * FAR[kind] + k.cam.x * 0.3;
       for (let n = Math.floor((from - long) / step); n * step - from < k.size[0]; n += 1) {
         const [one, flip, x] = [pick(n, of, salt), pick(n, 2, salt + 9) === 1, n * step - from];
@@ -258,11 +203,28 @@
         each?.(one, flip, x, long);
       }
     };
+  }
+
+  screensaverPlaces.train = (kit) => {
+    const { roll, cells } = kit;
+    const { rolls } = P.travel(kit);
+    const lay = rolls("carriage");
+    const wide = PANE * PANES;
+    //: A table under every second post with a lamp on it, the tea at one of them, and somebody's things along the seat.
+    const tables = [PANE, PANE * 3].map((x, i) => ({ x, tea: i === 0, books: i === 1 }));
+    const kinds = Object.keys(THINGS).filter((name) => name !== "books").sort(() => lay() - 0.5);
+    const left = kinds.map((name, i) => ({ name, x: PANE * (i ? 3.45 : 1.72) + lay.near(60), flip: lay() < 0.5 }));
+    const line = P.trainLine(kit, rolls("line"));
+    const livery = lay.pick(LIVERIES);
+    const S = {
+      way: lay() * 90000, speed: 0, dark: 0, tunnel: L.sometimes(kit, { gap: [120, 300], lasts: [9, 18] }), stars: L.stars(kit, 160, { line: 460 }), other: { at: kit.t + roll.of(30, 90), way: 1 }, turn: roll() * 60,
+    };
+    const row = rows(S, line);
     const lamp = (k) => (0.45 + 0.55 * Math.max(k.world.night, S.dark)) * (0.97 + 0.03 * Math.sin(k.t * 9) * Math.sin(k.t * 2.1));
     const { tunnel, carriage } = inside(kit, S, tables, left, lamp);
     const spot = (id, x, acts, weight, more) => ({ id, x, secs: [30, 90], acts, when: () => weight, y: 800, ...more });
     return {
-      wide, line: 560, S, strolls: true, going: 6, world: { sky: ["clear", "fair", "mist"] }, from: Math.max(0, PANE * 1.4 - kit.size[0] / 2),
+      wide, line: 560, S, country: line.name, strolls: true, going: 6, world: { sky: ["clear", "fair", "mist"] }, from: Math.max(0, Math.min(PANE * 1.4 - kit.size[0] / 2, PANE - 150)),
       start: () => ({ x: PANE + (kit.size[0] < 900 ? 190 : 240) + roll.near(20) }),
       ground: () => ({ y: SEAT, size: 1.02 }),
       lamps: (k) => tables.map(({ x }) => ({ x: x - k.cam.x, y: 640, reach: 760, power: lamp(k), colour: [1.2, 0.78, 0.42] })),
@@ -272,10 +234,9 @@
         spot("doze", PANE * 2.4, ["nap", "yawn"], 1.1), spot("sketch", PANE * 0.5, ["sketch", "knit"], 1.1, { pose: "sit" }),
       ],
       paint: () => [
-        L.moonly(kit), ["pane", PANE, 1000, pane], ["curtain", 118, 620, curtain], ["table", 236, 76, table], ["lampstand", 60, 116, lampstand], ["shade", 118, 66, shade], ["tea", 56, 60, tea],
+        L.moonly(kit), ["pane", PANE, 1000, pane(livery)], ["curtain", 118, 620, curtain(livery)], ["table", 236, 76, table(livery)], ["lampstand", 60, 116, lampstand], ["shade", 118, 66, shade], ["tea", 56, 60, tea],
         ...Object.entries(THINGS).map(([name, how]) => [name, ...how]),
-        ...[0, 1].map((i) => [`downs${i}`, LONG.downs, 260, downs, { share: 0.6 }]), ...country.map((houses, i) => [`farms${i}`, LONG.farms, 250, farms(houses), { share: 0.8 }]),
-        ...["trees", "open", "pines"].map((kind, i) => [`wood${i}`, LONG.wood, 340, wood(kind), { share: 0.8 }]), ["bank0", LONG.bank, 220, bank, { share: 0.5 }], ["pole", SPAN, 460, pole], ["coach", 620, 190, coach, { share: 0.7 }], ["windows", 620, 190, windows, { share: 0.7 }],
+        ...line.pictures, ["pole", SPAN, 460, pole], ["coach", 620, 190, coach, { share: 0.7 }], ["windows", 620, 190, windows, { share: 0.7 }],
       ],
       frame(k, t, dt) {
         const { back: stage } = k;
@@ -298,13 +259,16 @@
       if (S.dark > 0.985) return void tunnel(stage, k);
       S.stars(stage, world.stars);
       L.moon(k, stage, world.night + 0.2);
-      row(stage, k, "downs", 2, 396, 260, 3, { fog: [0.4, 0.3, 1.2], rim: 0.5 });
+      row(stage, k, "downs", 2, 656 - line.tall, line.tall, 3, { fog: [0.4, 0.3, 1.2], rim: 0.5 });
+      if (line.sea) glints(stage, k, t);
       row(stage, k, "farms", 3, 476, 250, 5, { fog: [0.14, 0.3, 1.5], rim: 0.5 }, (one, flip, x, long) => {
         if (world.night < 0.15) return;
-        for (const house of country[one]) {
+        for (const house of line.homes[one]) {
           const [hx, hy] = [x + (flip ? long - house.x : house.x), 476 + house.y - house.s * 0.55];
           const on = ease(-0.2, 0, Math.sin((t + house.p) / house.on * 6)) * world.night;
           if (on < 0.02 || hx < -40 || hx > size[0] + 40) continue;
+          //: The lighthouse looks round: a slow swell of light, and its flash as it comes past.
+          if (house.lamp) { const flash = Math.max(0, Math.sin(t * 0.78 + house.p)) ** 24; stage.sprite(sheet, cells.glow, hx, hy - 80, 130 + 900 * flash, 60 + 130 * flash, 0, [1, 0.94, 0.78], (0.35 + 0.6 * flash) * world.night, 1); continue; }
           stage.sprite(sheet, cells.glow, hx, hy, 46, 34, 0, [1, 0.64, 0.3], 0.6 * on, 1);
           stage.sprite(sheet, cells.disc, hx, hy, 4.2, 4.2, 0, [1, 0.86, 0.56], on, 0.6);
         }
@@ -315,6 +279,14 @@
       const from = S.way + k.cam.x * 0.3;
       for (let n = Math.floor(from / SPAN) - 1; n * SPAN - from < size[0]; n += 1) stage.layer(pic.pole, [n * SPAN - from, 226, SPAN, 460], { rim: 0.6, season: false });
       if (S.dark > 0.01) tunnel(stage, k);
+    }
+    //: Light on the sea, brightest under the sun or the moon.
+    function glints(stage, k, t) {
+      const mid = k.world.sun.up > 0 ? k.world.sun.x : k.size[0] * 0.62;
+      for (let i = 0; i < 26; i += 1) {
+        const [y, on] = [564 + 74 * ((i * 0.618) % 1), Math.sin(t * (0.7 + (i % 5) * 0.23) + i * 2.4)];
+        if (on > 0) stage.sprite(k.sheet, cells.glow, mid + Math.sin(i * 12.9) * (60 + (y - 560) * 3.4), y, 26 + (y - 560) * 0.7, 3, 0, k.world.night > 0.5 ? [0.72, 0.82, 1] : [1, 0.95, 0.82], on * 0.5, 1);
+      }
     }
     //: The other train: a rush of lit windows, and gone.
     function passing(stage, k, t) {

@@ -499,6 +499,11 @@
     // Still vs moving is decided in setup, so the sketch has to be rebuilt.
     if (bgArtOn()) startBgArt();
   });
+  //: Nothing is drawn anew: the picture comes level, or leans at the next move.
+  wire("bg-lean").addEventListener("change", (e) => {
+    prefs.set("bg-lean", e.target.checked ? "on" : "off");
+    window.BgArtKit?.parallax?.level();
+  });
   // Custom CSS (advanced).
   wire("custom-css-apply").addEventListener("click", () => {
     const css = $("custom-css").value;

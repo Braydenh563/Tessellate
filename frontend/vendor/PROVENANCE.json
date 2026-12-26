@@ -760,6 +760,46 @@
   "notice": "frontend/vendor/mermaid/LICENSE"
  },
  {
+  "path": "frontend/vendor/natural-earth/LICENSE",
+  "sha256": "5136b117f51087cddf39eb8234ea4414a51aa4647d9e455d556c8feddb178f68",
+  "size": 880,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/build.py",
+  "sha256": "1bc221195712512cb2233f370bee973bce6e17d8171ef33ef411b3b515eaf7c7",
+  "size": 7767,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/ground.webp",
+  "sha256": "7df865468db4303074ee0df7e4a8c443f73673969825fdb8bb39a91ac6543fcd",
+  "size": 71022,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
+  "path": "frontend/vendor/natural-earth/masks.webp",
+  "sha256": "f4092a0bbec7fcc7b27449345ac88b7acbb491209283b06d1482677f62d2eaf1",
+  "size": 196550,
+  "library": "Natural Earth",
+  "version": "5.2.0-pre (December 2026), built by natural-earth/build.py",
+  "upstream": "https://www.naturalearthdata.com",
+  "licence": "public domain",
+  "notice": "frontend/vendor/natural-earth/LICENSE"
+ },
+ {
   "path": "frontend/vendor/opendyslexic/LICENSE",
   "sha256": "797cb441b593b3326a69fcf83d84264301d89e8871a75b38bae1d101e922e10c",
   "size": 4452,

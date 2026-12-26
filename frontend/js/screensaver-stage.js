@@ -157,6 +157,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.aside = gl.getExtension("KHR_parallel_shader_compile");
       this.kept.clear();
       this.targets = {};
+      this.rounds = {};
       this.quad = gl.createVertexArray();
       gl.bindVertexArray(this.quad);
       const corners = gl.createBuffer();
@@ -305,6 +306,16 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.gl.deleteTexture(picture.texture);
       this.kept.delete(picture);
     }
+    //: A picture that goes round (the Earth): no edge at its sides, and smaller copies of it for what is far away.
+    round(made) {
+      const { gl } = this;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, made.texture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      return made;
+    }
     //: A picture the stage draws into: the small sky, the scene the water gives back.
     target(name, width, height) {
       const { gl } = this;
@@ -449,6 +460,36 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
         this.into(back);
         Object.assign(own, { drawn: true, age: 0, from: at });
       }
+      this.shown(own);
+    }
+    //: A view too dear for one frame: `strip` is asked for a part of it each frame, `start` before its first and `last`
+    //: over the whole, and until then the one before is shown. The first of all, and any with one part, is drawn at once.
+    turns(name, parts, start, strip, last) {
+      const { canvas, at: back, view: [w, h] } = this;
+      const round = (this.rounds[name] ??= { part: 0, next: 0 });
+      const own = this.target(`${name}${round.next}`, canvas.width, canvas.height);
+      const before = this.target(`${name}${1 - round.next}`, canvas.width, canvas.height);
+      const whole = parts === 1 || !before.drawn;
+      if (whole) round.part = 0;
+      this.into(own);
+      do {
+        if (!round.part) {
+          start();
+          round.made = true;
+        }
+        round.made = strip([0, round.part / parts * h, w, h / parts]) && round.made;
+        round.part += 1;
+      } while (whole && round.part < parts);
+      const done = round.part === parts;
+      if (done) last();
+      this.into(back);
+      if (done) Object.assign(round, { part: 0, next: round.made ? 1 - round.next : round.next });
+      if (done) own.drawn = round.made;
+      this.shown(done ? own : before);
+    }
+    //: A kept picture of the whole view, on what is drawn into now.
+    shown(own) {
+      const { gl } = this;
       this.flush();
       if (this.at) return void this.copy(own, [0, 0, ...this.view], { flip: 1 });
       gl.clear(gl.COLOR_BUFFER_BIT); // a browser clears a shown frame at the first thing drawn after it, and a copy is not one
@@ -474,7 +515,8 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       this.fill(made, [0, line, this.view[0], foot - line]);
     }
-    //: A picture drawn by a scene's own words (the deep's light, the folding floor). `values` are its uniforms.
+    //: A picture drawn by a scene's own words (the deep's light, the folding floor). `values` are its uniforms; false while
+    //: the driver is still making it.
     draw(name, fs, values, box = [0, 0, ...this.view], pictures = {}) {
       this.flush();
       const made = this.program(name, QUAD_VS, HEAD + fs);
@@ -482,6 +524,7 @@ void main(){ vec4 q = texture(t, uv); o = vec4(q.rgb * c.rgb, q.a * (1.0 - add))
       this.bind(1, this.noise, made, "noise");
       Object.entries(pictures).forEach(([uniform, picture], i) => this.bind(2 + i, picture.texture, made, uniform));
       this.fill(made, box);
+      return Boolean(made);
     }
     //: One small picture out of a sheet: gathered, and drawn together when the sheet or the turn changes.
     sprite(sheet, cell, x, y, w, h, turn = 0, tint = [1, 1, 1], alpha = 1, add = 0) {
