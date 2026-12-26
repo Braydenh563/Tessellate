@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Background: quiet text stays readable where the soft accent light at the page's corner meets a background scene or art (it dipped just under the contrast line).
 - Colour: the fill in small meters (a reply's share bar, the microphone level, evidence scores, a running timer) stands out from its track in every theme and accent.
 - Glass: in the light theme, Settings and Appearance stay readable with Opacity and Blur at their lowest (their labels were grey on grey).
 - Glass: in the dark, Frosted is now visibly paler than Thick (the two looked nearly the same).
