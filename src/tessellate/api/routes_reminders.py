@@ -417,7 +417,7 @@ def import_ics(
     """Reminders from a calendar file, with what was skipped and why."""
     raw = file.file.read(ics_import.MAX_BYTES + 1)
     if len(raw) > ics_import.MAX_BYTES:
-        raise HTTPException(status_code=413, detail="That calendar file is over 2 MB. Export only the reminders and try again.")
+        raise HTTPException(status_code=413, detail=f"That calendar file is over {ics_import.MAX_BYTES // 1_000_000} MB. Export only the reminders and try again.")
     text = textdecode.decode(raw)[0]
     if "BEGIN:VCALENDAR" not in text.upper():
         raise HTTPException(status_code=422, detail="That is not a calendar (.ics) file.")

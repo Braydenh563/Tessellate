@@ -901,7 +901,7 @@ const DEFAULT_SHORTCUTS = {
   // view". A plain F5 keeps the service worker's cache and, in the desktop
   // webview, sometimes the old app.js with it, which is how a fixed button
   // gets reported broken again. This drops every cache first.
-  forceReload: { keys: "Ctrl+Alt+R", label: "Reload the app (clearing cached files)" },
+  forceReload: { keys: "Ctrl+Alt+R", label: "Reload the app (with fresh files)" },
   toggleTheme: { keys: "Ctrl+Shift+L", label: "Switch light / dark" },
   undo: { keys: "Ctrl+Z", label: "Undo the last change" },
   redo: { keys: "Ctrl+Shift+Z", label: "Redo" },

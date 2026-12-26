@@ -331,7 +331,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
         c("Not quite: {a}", "t"), c("Missed. It is: {a}", "t"),
         c("That is not correct. The note reads: {a}", "f"), c("Incorrect on this occasion. The note states: {a}", "f"),
         c("Not quite, but now you know. The note says: {a}", "p"), c("Swing and a miss. The note says: {a}", "p"),
-        c("Not quite, and that is fine, this is how it sticks. Your note says: {a}", "w", "SU"),
+        c("Not quite, and that is fine. This is how it sticks. Your note says: {a}", "w", "SU"),
     ),
     "quiz_skip": (
         c("Skipped. The answer: {a}", "wt"), c("No problem. The answer is: {a}", "w"), c("The answer was: {a}", "wt"),
@@ -493,7 +493,7 @@ FRAMES: dict[str, tuple[Cand, ...]] = {
     ),
     "card_gone": (
         c("That card is no longer open, so nothing was done. Ask again and I will set it up.", "w"), c("That card has closed, so I did nothing. Ask me again and I will set it up.", "w"), c("That card is not open any more, so nothing was done. Ask again and I will set it up.", "w"),
-        c("Card closed. Nothing done. Ask again.", "t"), c("That card is gone, nothing was done.", "t"), c("No open card, so nothing ran. Ask again.", "t"),
+        c("Card closed. Nothing done. Ask again.", "t"), c("That card is gone, so nothing was done.", "t"), c("No open card, so nothing ran. Ask again.", "t"),
         c("That card is no longer open and no action was taken. Please ask again and it will be set up.", "f"), c("The card has expired, so nothing was done. Ask again to set it up.", "f"),
         c("That card has slipped away and nothing was done. Ask again and I will set it up.", "p"), c("The card is closed and nothing happened. Ask me again and I will set it up.", "p"),
     ),

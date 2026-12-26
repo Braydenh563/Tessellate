@@ -12,7 +12,10 @@ below). Versioning is `0.x` while the app stabilises.
 - "Remind me" on a meeting action for a day across a daylight saving change keeps the clock time said (it came an hour out).
 - A file dropped or picked twice onto the same note is kept once (a changed file of the same name is still added).
 - Importing a Google or Outlook calendar keeps its repeats (they used to come in once, or be dropped as past), a series that began long ago arrives at its next time instead of years overdue, a repeat that cannot be kept is named, and times keep their clock across a daylight saving change.
+- A question with a very long run of tabs, spaces or full stops in it no longer holds the answer up (7.6 s for 40,000 of them, now 1 ms).
+- Speed: in a big, tagged notebook (2,000 notes), saving a note takes under half the time, suggested tags for a draft come 4 to 6 times sooner, the Notes filter box answers each key in 11 ms where it took 28, and the Tidy badge is counted a quarter faster.
 - Checks: the companion's cut check times a late hand-over by the frame it is drawn in, so a busy runner no longer reads its own movement as a jump.
+- Words: every label, message, tooltip, empty state, error and Guide line was read again and put plainly: one word for one thing (the bin, the model, the cursor, a package), errors say what to do next, and counts read as words ("1 note", "2 notes", no "note(s)").
 - Back while a question is on screen (delete this, name this) closes the question and stays on the page; it used to change the page behind it.
 - Back (browser button or a phone's gesture) now closes quick note, New goal, the templates, New space and the other dialogs like them; it used to do nothing.
 - Keyboard: after deleting several selected notes, focus is on the next note rather than lost.

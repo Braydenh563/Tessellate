@@ -945,7 +945,7 @@
           badge.className = "chip msg-attachment-read-badge";
           setLabel(badge, `ph:scan Read · ${words.toLocaleString()} words`);
           badge.title = "Text found in this picture";
-          badge.setAttribute("aria-description", "Text was found in this picture, click it to see the page");
+          badge.setAttribute("aria-description", "Text was found in this picture. Press it to see the page");
           //: Same lightbox call the thumbnail itself uses, so "click the
           //: picture" and "click the badge that says there is text on it" land
           //: on the same place rather than becoming two different doors.

@@ -252,7 +252,7 @@
     const edits = held.filter((item) => item.edit_id).length;
     const notes = count - edits;
     const parts = [notes && (notes === 1 ? "1 note" : `${notes} notes`), edits && (edits === 1 ? "1 edit" : `${edits} edits`)].filter(Boolean);
-    setLabel(text, `ph:cloud-slash ${parts.join(" and ")} ${count === 1 ? "is" : "are"} kept on this device until the server answers.`);
+    setLabel(text, `ph:cloud-slash ${parts.join(" and ")} ${count === 1 ? "is" : "are"} kept on this device until the app answers.`);
   }
 
   //: A held note is a pending row at the top of `#entry-list`, in the note
@@ -290,8 +290,8 @@
       const meta = document.createElement("div");
       meta.className = "entry-meta note-meta";
       const waiting = chip("ph:cloud-slash Waiting to save", "item-label");
-      waiting.title = "Kept here until the server answers";
-      waiting.setAttribute("aria-description", "Kept on this device until the server answers. It is sent on its own.");
+      waiting.title = "Kept here until the app answers";
+      waiting.setAttribute("aria-description", "Kept on this device until the app answers. It is sent on its own.");
       meta.appendChild(waiting);
       if (item.blobs) meta.appendChild(chip("ph:paperclip Files kept with it", "item-label"));
       for (const tag of item.tags || []) meta.appendChild(chip(tag, "tag hashtag"));
@@ -471,7 +471,7 @@
       if (result.queued) {
         //: The reminder chip needs the saved note's id, which a held note does
         //: not have yet: it is held with the note and set when the note goes in.
-        toast(`Saved on this device. It goes into your notebook as soon as the server answers.${heldReminder ? " Its reminder is set then too." : ""}`);
+        toast(`Saved on this device. It goes into your notebook as soon as the app answers.${heldReminder ? " Its reminder is set then too." : ""}`);
         return;
       }
       const saved = result.saved;
@@ -685,7 +685,7 @@
       return null;
     });
     if (!result) return;
-    if (result.queued) return toast(voiceLine("done", "Saved here; it is sent when the app's server is back"));
+    if (result.queued) return toast(voiceLine("done", "Saved here. It is sent when the app answers again"));
     const id = result.saved.id;
     refreshEntries([id]);
     const bin = async () => {

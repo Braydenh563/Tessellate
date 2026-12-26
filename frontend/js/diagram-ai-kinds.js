@@ -124,7 +124,7 @@
     try {
       reply = await apiJson("/drafts/diagram-ask", { method: "POST", body: JSON.stringify({ ask: words, kind: A.name, kind_model: { nodes: dakFlatten(A, ko, S.m) } }) });
     } catch (error) {
-      return { say: error.message || "That did not reach the app." };
+      return { say: error.message || "That did not reach the app. Try again." };
     }
     const next = JSON.parse(JSON.stringify(S.m));
     const run = dakApply(A, ko, next, reply.ops || []);

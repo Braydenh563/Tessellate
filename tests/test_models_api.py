@@ -347,7 +347,7 @@ def test_a_second_rebuild_while_one_runs_is_refused(ai_client, fake_embeddings, 
     )
     response = ai_client.post("/models/reindex")
     assert response.status_code == 409
-    assert "already running" in response.json()["detail"]
+    assert "already being made ready for search" in response.json()["detail"]
 
 
 def test_status_names_the_model_an_openai_server_actually_runs(client, monkeypatch):

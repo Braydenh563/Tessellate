@@ -15,7 +15,7 @@ HTML = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
 
 def test_the_map_help_names_the_three_ways_to_select_several_notes():
     line = guide("graph-select")
-    assert "Three ways on the Graph: Shift-click each one" in line and "Shift-drag on empty map to draw a box" in line
+    assert "Three ways" in line and "Shift-click each one" in line and "Shift-drag on empty map to draw a box" in line
 
 
 def test_the_guide_names_them_too_in_a_topic_of_their_own():
