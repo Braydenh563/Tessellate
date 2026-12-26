@@ -1,0 +1,12 @@
+{
+  "autoCompactWindow": 400000,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash scripts/orient.sh" }
+        ]
+      }
+    ]
+  }
+}

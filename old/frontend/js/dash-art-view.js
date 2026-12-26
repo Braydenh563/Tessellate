@@ -1,0 +1,446 @@
+// dash-art-view.js: the notebook constellation, larger: a star read where it is, one found by
+// name, a category to enter, and the sky as it was on any day since the first star. Classic
+// script, wrapped; dash-art.js fetches it and dash-art-read.js the first time the card's Larger
+// view is pressed, and draws the sky itself (`startArt`): what is here is the window and the days.
+
+(() => {
+  const still = window.dashArtStill;
+  //: As many of each category's notes as `GET /insights/sky` will answer with (routes_insights_sky.py `SKY_EACH_MOST`).
+  const EACH = 96;
+  //: Up to as many categories as it will answer for (`SKY_CATEGORIES_MOST`), each with this much of the window in px
+  //: squared: a phone's sky holds fewer than a desk's.
+  const CATEGORIES = 24;
+  const CATEGORY_ROOM = 22_000;
+  const DAY = 86_400_000;
+  //: How long the sky takes to fill when it is asked to grow, however many months that is.
+  const GROW_MS = 9000;
+  //: Names are read this near the pointer, and no more of them than this at once.
+  const NEAR_PX = 170;
+  const NEAR_MOST = 7;
+  const { el, day: date } = still.read;
+  //: A quarter of an hour, which `GET /insights/sky/made` counts notes in (`SKY_MADE_SECONDS`).
+  const QUARTER = 900_000;
+  let up = null;
+  //: Where a person was when they opened a note from here, for the next time the sky is opened.
+  let left = null;
+
+  //: A note whose name did not come has no day to say either: it is in today's sky and no other.
+  const made = (star) => (star.made ??= star.note ? +new Date(star.note.created_at) : Infinity);
+
+  //: **The sky on another day.** `at` is that moment, `null` for today: a star made after it is not there yet. While it
+  //: grows a star comes in over `ease`; the week behind that moment shines, as this week does today.
+  //: `since` is the notebook's first note, where the stars are not all of it.
+  function artDays(stars, changed, since = Infinity) {
+    const first = Math.min(since, ...stars.map(made));
+    const start = new Date(first).setHours(0, 0, 0, 0);
+    const last = Math.max(1, Math.round((new Date().setHours(0, 0, 0, 0) - start) / DAY));
+    const ease = Math.max(DAY, (last * DAY) / 25);
+    let began = 0;
+    const days = {
+      at: null,
+      last,
+      playing: false,
+      born: (star) => (days.at === null ? 1 : days.playing ? Math.min(1, Math.max(0, (days.at - made(star)) / ease)) : Number(made(star) <= days.at)),
+      //: The slider's place: whole days since the first star's.
+      //: From midnight to midnight and rounded, as one of the days between may be an hour short or long.
+      day: () => (days.at === null ? last : Math.min(last, Math.max(0, Math.round((new Date(days.at).setHours(0, 0, 0, 0) - start) / DAY)))),
+      //: By the calendar, not by twenty-four hours: a clock change moves midnight.
+      go(day) {
+        days.playing = false;
+        const to = new Date(start);
+        to.setDate(to.getDate() + Number(day) + 1);
+        days.at = day >= last ? null : to - 1;
+        changed();
+      },
+      play() {
+        began = performance.now();
+        days.at = start;
+        days.playing = true;
+        changed();
+      },
+      tick() {
+        if (!days.playing) return false;
+        const share = (performance.now() - began) / GROW_MS;
+        if (share >= 1) days.go(last);
+        else {
+          days.at = start + share * (last * DAY + DAY + ease);
+          changed();
+        }
+        return days.playing;
+      },
+      //: Brightness is a note's age on that day too.
+      shine(all) {
+        for (const star of all) {
+          star.shine ??= star.fresh;
+          star.fresh = days.at === null ? star.shine : Number(days.at - made(star) < 7 * DAY);
+          if (star.note) star.bright = still.sky.artBright(star.note, days.at ?? Date.now());
+        }
+      },
+    };
+    return days;
+  }
+
+  //: **How many notes there were**, by category and day, where a sky draws only the newest of them: a past day counted
+  //: its stars alone, so a notebook of 2,000 had 1,005 today and hardly any a year ago. `made` is the route's answer.
+  function artCounts(made) {
+    const upTo = (rows, at) => {
+      let sum = 0;
+      for (const [quarter, count] of rows || []) {
+        if (quarter * QUARTER > at) break;
+        sum += count;
+      }
+      return sum;
+    };
+    return {
+      known: Boolean(made),
+      since: Math.min(Infinity, ...Object.values(made || {}).map((rows) => rows[0][0] * QUARTER)),
+      upTo: (name, at) => upTo(made?.[name], at),
+    };
+  }
+
+  //: Which stars are named: the ones found; in a category entered, all of them, the longest notes first; elsewhere what
+  //: the star in hand is linked to, then the stars nearest the pointer, fainter the further; and a few with none in hand.
+  function artNamed({ stars, camera, held: pointed }, pointer, { days, finder, reader }) {
+    const held = pointed ?? reader.star;
+    const there = stars.filter((star) => star.note && star !== held && days.born(star) > 0.5);
+    if (finder.on) return there.filter(finder.hit).map((star) => ({ star, part: 1 }));
+    if (camera.focused) return still.sky.artInside(there, camera.focused);
+    const from = pointed || !pointer ? held && { x: camera.sx(held.x), y: camera.sy(held.y) } : pointer;
+    if (!from) return days.at === null ? still.read.resting(there) : [];
+    const linked = new Set(held?.near);
+    return there
+      .map((star) => ({ star, far: linked.has(star) ? 0 : Math.hypot(camera.sx(star.x) - from.x, camera.sy(star.y) - from.y) / NEAR_PX }))
+      .filter(({ far }) => far < 1)
+      .sort((a, b) => a.far - b.far)
+      .slice(0, NEAR_MOST + linked.size)
+      .map(({ star, far }) => ({ star, part: 1 - far ** 3 }));
+  }
+
+  //: The title's row: the '?' and what it opens, as every sheet's head has them, the find field and the menu.
+  function artHead(state, card) {
+    const head = card.querySelector(".sheet-head");
+    const help = smallButton("ph:question", "About the constellation", () => {});
+    help.classList.add("dialog-head-btn");
+    help.type = "button";
+    for (const [name, value] of [["data-help-for", "art-view-help"], ["aria-controls", "art-view-help"], ["aria-expanded", "false"]]) help.setAttribute(name, value);
+    const body = helpCard("art-view-help", "About the constellation", "Your notes as a sky of stars.", [
+      ["Read", "Press a star, then Next or an arrow key."],
+      ["Open", "Press the star again, or Open note."],
+      ["Get closer", "Press a category's name."],
+      ["Go back", "Drag the slider under the sky."],
+    ], "constellation#Larger view");
+    const actions = el("span", "dialog-head-actions");
+    actions.append(artMenu(state), head.querySelector(".sheet-close"));
+    head.querySelector(".sheet-title").after(help);
+    //: On a phone the field is a row of its own under the others, so it comes after them to the keyboard too.
+    head.append(...(window.matchMedia("(max-width: 599.98px)").matches ? [actions, state.finder.box] : [state.finder.box, actions]));
+    head.after(body);
+  }
+
+  //: Every star as a button for a screen reader, which cannot walk a canvas by touch. Out of the tab order: the
+  //: arrow keys on the sky are the keyboard's way.
+  function artList(groups, open) {
+    const list = el("ul", "visually-hidden");
+    list.setAttribute("aria-label", "Notes in this sky");
+    for (const group of groups) {
+      for (const note of group.notes) {
+        const button = smallButton(note.title, "", () => open(note.id));
+        button.textContent = `${note.title}, ${group.name}, ${date.format(new Date(note.created_at))}`;
+        button.tabIndex = -1;
+        const item = document.createElement("li");
+        item.append(button);
+        list.append(item);
+      }
+    }
+    return list;
+  }
+
+  //: What the card's menu has. It and the find field are in the title's row: a bar of its own took 46px from the sky
+  //: (L-ui-modernisation-6401). A press on a category is the way into it, by keyboard Space, and Escape the way out.
+  function artMenu(state) {
+    const again = () => {
+      state.changed = true;
+      state.kit.again();
+      state.sky.regenerate();
+    };
+    return kebabMenu([
+      { label: "ph:dice-five {name:rearrange}", title: "A fresh arrangement of the same notes", run: again },
+      { label: "ph:floppy-disk Save PNG", title: "Save an image large enough to print", run: () => state.sky.saveSettled() },
+    ], "This picture");
+  }
+
+  //: The way to the notes of the category looked at, over the sky's corner: in the line under it, it took the sky's
+  //: height as it came and the sky was laid out again beneath the finger.
+  function artShow(state) {
+    const show = smallButton("ph:arrow-right Show in Notes", "The notes in this category", () => {
+      const name = state.sky.focused();
+      state.close();
+      showCategoryNotes(name);
+    });
+    show.classList.add("art-show");
+    show.hidden = true;
+    state.view.say = (name) => (show.hidden = !name);
+    return show;
+  }
+
+  //: The line under the sky: the key, and the days.
+  function artUnder(state) {
+    const under = el("div", "art-under");
+    under.append(state.key.list, state.time);
+    return under;
+  }
+
+  //: How many notes the sky is of on the day in hand.
+  function artThere({ view, days, counts }, stars) {
+    const drawn = stars.filter((star) => days.at === null || made(star) <= days.at).length;
+    const all = view.groups.reduce((sum, group) => sum + (days.at === null ? group.count : counts.upTo(group.name, days.at)), 0);
+    //: Before the counts are in, or without them, what is drawn is the least there were.
+    const least = days.at !== null && !counts.known && view.groups.some((group) => group.count > group.notes.length);
+    return `${least ? "at least " : ""}${nounCount(Math.max(all, drawn), "note")} in the sky`;
+  }
+
+  //: The row under the sky: the day it is shown as it was, and Watch it grow, which nothing presses but a person.
+  function artTime(state) {
+    const row = el("div", "art-time");
+    const range = Object.assign(document.createElement("input"), { type: "range", min: 0 });
+    range.setAttribute("aria-label", "The sky on a day");
+    const said = el("span", "muted art-time-said");
+    const play = smallButton("ph:play Watch it grow", "Fill the sky from its first star to today", () => (state.days.playing ? state.days.go(state.days.last) : state.days.play()));
+    range.addEventListener("input", () => state.days.go(Number(range.value)));
+    row.append(play, range, said);
+    //: What the row says for the day in hand; the sky follows.
+    let shown = "";
+    state.changedDay = () => {
+      const { days } = state;
+      const stars = state.sky?.artStars() || [];
+      const gone = (star) => star && (days.playing || days.born(star) <= 0.5);
+      if (gone(state.held())) state.sky.stepBack();
+      if (gone(state.reader.star)) state.reader.away();
+      state.reader.link();
+      days.shine(stars);
+      const day = days.day();
+      const words = `${days.at === null ? "Today" : date.format(new Date(days.at))}: ${artThere(state, stars)}`;
+      if (words + days.playing + days.last !== shown) {
+        shown = words + days.playing + days.last;
+        range.max = days.last;
+        range.value = day;
+        range.setAttribute("aria-valuetext", words);
+        said.textContent = words;
+        setLabel(play, days.playing ? "ph:stop Stop" : "ph:play Watch it grow");
+        //: With less motion asked for the sky is only ever shown whole or on the day chosen.
+        play.hidden = state.kit.holdsStill();
+      }
+      if (!state.sky) return;
+      if (days.playing) state.sky.attend();
+      else state.sky.repaint();
+    };
+    return row;
+  }
+
+  //: Draw the sky (again: the theme or the notes changed) at the size its box has now.
+  function artMount(state) {
+    const { holder, view } = state;
+    view.looked = state.sky ? state.sky.focused() : state.from?.looked ?? null;
+    state.sky?.remove();
+    [view.width, view.height] = [holder.clientWidth, holder.clientHeight];
+    const stars = view.groups.flatMap((group) => group.notes.map((note) => ({ note })));
+    state.sky = null;
+    if (!state.days?.playing) {
+      const at = state.days?.at ?? null;
+      state.days = artDays(stars, () => state.changedDay(), state.counts.since);
+      state.days.at = at;
+    }
+    state.time.hidden = stars.length < 2 || new Date(Math.min(...stars.map(made))).toDateString() === new Date().toDateString();
+    state.sky = state.kit.startArt(holder, view);
+    view.say(view.looked);
+    state.changedDay();
+    const drawn = state.sky.artStars();
+    state.key.read(drawn, view.groups.some((group) => group.notes.length && group.count > group.notes.length));
+    state.finder.count();
+    //: The note the sky was opened for, or was left at, once its star is in it.
+    const wanted = drawn.find((star) => star.note && star.note.id === state.from?.note);
+    if (!wanted) return;
+    state.from = null;
+    state.reader.read(wanted);
+  }
+
+  //: What the reading panel and the find field ask of the sky they are over.
+  function artParts(state) {
+    const { read } = still;
+    const stars = () => state.sky?.artStars() || [];
+    //: Those that can be read: there on that day, in the category looked at and by the name looked for.
+    const looked = (star) => !state.sky.focused() || star.cat === state.sky.focused();
+    const walk = () => state.view.within(stars()).filter((star) => star.note && looked(star));
+    const away = (id) => {
+      left = { looked: state.sky.focused(), note: id };
+      state.close();
+    };
+    state.reader = read.reader({
+      walk,
+      away,
+      there: (star) => state.days.born(star) > 0.5,
+      //: The arrow keys are the sky's: where the focus goes when what had it is gone.
+      home: () => state.holder.focus({ preventScroll: true }),
+      leave(id) {
+        away(id);
+        flashEntry(id);
+      },
+      show() {
+        if (!state.sky) return;
+        const { star } = state.reader;
+        //: A star read by hand: not the one the sky was opened at, which may still be on its way.
+        if (star) state.from = null;
+        if (star && state.sky.focused() && star.cat !== state.sky.focused()) state.sky.focus(null);
+        if (state.held()) state.sky.stepBack();
+        state.view.camera.show();
+        state.sky.frameRate(60);
+        state.sky.attend();
+        state.sky.repaint();
+      },
+    });
+    state.finder = read.finder({
+      stars: () => state.view.within(stars()),
+      next: (by) => state.reader.step(by),
+      found() {
+        if (state.finder.on && state.sky.focused()) state.sky.focus(null);
+        state.sky.repaint();
+      },
+      search(words) {
+        state.close();
+        openFinder(words, { kind: "" });
+      },
+    });
+    state.key = read.key();
+  }
+
+  function artViewKeys(state) {
+    //: A step back out of a star or a category before the window closes: the sheet's own Escape listens on the
+    //: document, ahead of anything in it, so this is asked first.
+    //: Out of the search, then the note being read, then the star or category. A menu that is open closes itself first.
+    const step = () => {
+      const at = document.activeElement;
+      if (state.finder.box.contains(at) && state.finder.clear()) return true;
+      if (!at?.closest?.(".action-menu") && state.reader.away()) return true;
+      if (at?.closest?.(".action-menu") || !((at === state.holder && state.held()) || state.sky.focused())) return false;
+      state.sky.stepBack();
+      return true;
+    };
+    const back = (event) => {
+      if (event.key !== "Escape" || !step()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    };
+    window.addEventListener("keydown", back, true);
+    return () => window.removeEventListener("keydown", back, true);
+  }
+
+  function open(kit) {
+    if (up) return;
+    const holder = el("div", "art-holder art-holder-large");
+    holder.tabIndex = 0;
+    holder.setAttribute("role", "application");
+    holder.setAttribute("aria-label", kit.says);
+    let pointer = null;
+    let held = null;
+    const from = kit.note ? { note: kit.note } : left;
+    const state = (up = { kit, holder, from, sky: null, days: null, time: null, held: () => held, counts: artCounts(null) });
+    left = null;
+    state.view = {
+      groups: [...kit.groups, ...kit.rest].slice(0, Math.max(kit.groups.length, Math.min(CATEGORIES, Math.floor((innerWidth * innerHeight) / CATEGORY_ROOM)))),
+      reader: null,
+      //: How much of a star is there: by the day shown, and by the name looked for.
+      born: (star) => state.days.born(star) * state.finder.lit(star),
+      //: A category is named from its first star.
+      named: (name) => (state.days.at === null ? 1 : Math.max(0, ...(state.sky?.artStars() || []).filter((star) => star.cat === name).map(state.days.born))),
+      growing: () => state.days.at !== null,
+      //: What can be pointed at and walked: the notes there were on that day, with the name looked for, and none while the sky is filling.
+      within: (stars) => (state.days.playing ? [] : stars.filter((star) => state.days.born(star) > 0.5 && (!star.note || state.finder.hit(star)))),
+      shine(stars) {
+        state.days.shine(stars);
+        state.reader.settle(stars);
+      },
+      tick: () => state.days.tick(),
+      //: Each category's dust, over the ground: as much as it had of older notes on that day.
+      under(ctx, clusters, dark) {
+        const { days, counts } = state;
+        const stars = days.at === null ? [] : state.sky?.artStars() || [];
+        for (const c of clusters) {
+          const drawn = stars.filter((star) => star.cat === c.name && made(star) <= days.at).length;
+          const older = days.at === null || !counts.known ? c.dust : counts.upTo(c.name, days.at) - drawn;
+          ctx.globalAlpha = state.view.camera.lit(c.name) * (state.finder.on ? 0.3 : 1);
+          still.sky.artDust(ctx, c, dark, Math.max(0, Math.min(older, c.dust)));
+        }
+        ctx.globalAlpha = 1;
+      },
+      over(ctx, sky) {
+        held = sky.held;
+        const { star } = state.reader;
+        still.sky.artNames(ctx, sky, artNamed(sky, pointer, state), state.view.born);
+        const { camera, ink } = sky;
+        if (star && star !== held) still.sky.artRing(ctx, camera.sx(star.x), camera.sy(star.y), (star.drawSize / 2) * camera.zoom() + 5, ink.dark);
+      },
+    };
+    artParts(state);
+    state.view.reader = state.reader;
+    const point = (event) => {
+      if (event.pointerType === "touch") return;
+      const box = holder.getBoundingClientRect();
+      pointer = event.type === "pointerleave" ? null : { x: event.clientX - box.left, y: event.clientY - box.top };
+      //: A sky that is resting has no next frame to show the names in.
+      if (state.sky?.rested) state.sky.repaint();
+    };
+    for (const type of ["pointermove", "pointerleave"]) holder.addEventListener(type, point);
+    const unkey = artViewKeys(state);
+    openSheet({
+      label: "Notebook constellation",
+      name: "constellation",
+      variant: "panel",
+      build(card, close) {
+        state.close = close;
+        card.classList.add("art-view");
+        artHead(state, card);
+        state.time = artTime(state);
+        state.list = artList(state.view.groups, (id) => {
+          close();
+          flashEntry(id);
+        });
+        const stage = el("div", "art-stage");
+        stage.append(holder, artShow(state), state.finder.none, state.reader.panel);
+        card.append(stage, artUnder(state), state.list);
+      },
+      onClose() {
+        unkey();
+        state.sky?.remove();
+        up = null;
+        if (state.changed) kit.follow();
+      },
+    });
+    artMount(state);
+    holder.focus({ preventScroll: true });
+    artMore(state);
+  }
+
+  //: The card draws the newest of each category; here there is room for more, asked for only where there are more.
+  async function artMore(state) {
+    const { groups } = state.view;
+    //: No name came for the card's own: this ask would fail the same way.
+    if (!state.kit.groups.some((group) => group.notes.length) || groups.every((group) => group.notes.length >= group.count)) return;
+    const [notes, times] = await Promise.all([`/insights/sky?each=${EACH}&categories=${groups.length}`, "/insights/sky/made"].map((path) => apiJson(path).catch(() => null)));
+    if (!notes || up !== state) return;
+    state.counts = artCounts(times && !Array.isArray(times) ? times : null);
+    state.view.groups = groups.map((group) => ({ ...group, notes: notes.filter((note) => note.category === group.name) }));
+    artMount(state);
+    //: Its own task once the sky is up: 1,000 buttons to lay out were 120ms of the longest at 4x, before a star moved.
+    afterFrames(() => {
+      if (up !== state) return;
+      const list = artList(state.view.groups, (id) => {
+        state.close();
+        flashEntry(id);
+      });
+      state.list.replaceWith(list);
+      state.list = list;
+    });
+  }
+
+  still.view = Object.assign(open, { recolour: () => up && artMount(up), days: artDays });
+})();

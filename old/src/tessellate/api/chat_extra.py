@@ -1,0 +1,735 @@
+"""The route's side of `ai/composer_extra.py` (INBOX 1351): load the notes and
+reminders a study, plan or calculation answer reads, and turn its reply into
+stream events. Kept out of `routes_chat.py`, which is large enough."""
+
+from __future__ import annotations
+
+import logging
+import re
+from datetime import datetime
+
+from sqlalchemy.orm import Session
+
+from tessellate.ai import act_registry, activity, composer_cancel, composer_kinds, composer_thennow, composer_extra, composer_suggest, composer_talk, composer_web, forms, realise, run_query, which_one
+from tessellate.ai import composer_digest_sentences
+from tessellate.ai.composer_study import Ctx, Reply
+from tessellate.ai.tools import tool_records
+from tessellate.ai.tools._common import _visible
+from tessellate.api import chat_layout, chat_life
+from tessellate.api.chat_loaders import _boards, _documents, _documents_made, _documents_of, _documents_read, _goals, _links, _near, _notes, _older_open, _open_more, _reminders  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.core import deps, first_line
+from tessellate.core.config import user_now
+from tessellate.repo import categories as categories_repo
+from tessellate.repo import chat_pool as chat_pool_repo
+from tessellate.repo import notes as notes_repo
+
+log = logging.getLogger("tessellate.chat")
+
+
+def persona_talk(question: str, persona: tuple[str, ...], recent: list[str], seed: str) -> str:
+    """Small talk ("hii", "thanks", "how are you", "bye") in the persona's own
+    voice, never the person's spelling back (the owner 2026-12-13); "" for Atlas
+    or any other turn (`ai/persona_smalltalk`)."""
+    from tessellate.ai import composer_smalltalk, persona_smalltalk
+
+    hour = user_now(deps.get_config()).hour
+    return persona_smalltalk.line(composer_smalltalk.social_kind(question), persona, question, recent, seed, hour) if persona else ""
+
+
+def casual_greeting(question: str, voice: str, recent: list[str], seed: str, history: list[dict] | None, persona: tuple[str, ...] = ()) -> str:
+    """A tapped hello ("heyy", "yo") answered in a line in the person's own
+    register, with no status report, card or link (INBOX 1749); "" for a
+    written hello, which keeps the welcome."""
+    from tessellate.ai import address, composer_remark, composer_smalltalk, intent, question_noise
+
+    #: A greeting that leads a request ("hey what's been happening?") is the request's, not a hello.
+    if intent.classify(question) != intent.SMALLTALK:
+        return ""
+    if composer_smalltalk.social_kind(question) not in ("greeting", "morning") or composer_remark.register(question) != "casual" or not composer_remark.bare_hello(question):
+        return ""
+    if said := persona_talk(question, persona, recent, seed):
+        return said
+    line = composer_remark.casual_hello(question, voice, recent, seed, asked_how=question_noise.asks_how(question))
+    how = composer_smalltalk.hello_how(question, voice, [line, *recent], seed)
+    return address.greet(" ".join(p for p in (line, how) if p), address.name_of(deps.get_config()), history)
+
+
+_PATTERNS = re.compile(
+    r"^(?:what|which|anything)\b.*\b(?:keeps?|keep) coming up\b|\bany (?:patterns?|trends?)\b|\bwhat (?:patterns?|trends?)\b"
+    r"|\b(?:recurring|repeated|repeating) (?:themes?|topics?|subjects?)\b|\bwhat do i keep (?:writing|mentioning)\b",
+    re.IGNORECASE,
+)
+_CONTRADICTIONS = re.compile(r"\b(?:contradict\w*|conflicting notes?|changed my mind|change of mind|disagree\w*)\b|\b(?:conflicts?|disagreements?) (?:in|between|among|across) (?:my |the |these )?notes\b"
+                             r"|\binconsistenc(?:y|ies)\b|^\W*(?:please )?(?:check|look|search|scan|go through)(?: (?:through|over) )?(?: (?:my|the) notes)? for (?:any )?(?:contradictions?|conflicts?|clashes)\b|\b(?:any (?:of )?(?:my |the )?notes?|(?:anything|something)\b[^?.]{0,30}\bnotes?)\b[^?.]{0,30}\b(?:inconsistent|contradictory|conflict(?:s|ing)?\b(?!\s+with\b(?!\s+(?:each|one|another|other))))", re.IGNORECASE)  # notes among themselves, never "conflicts with the dentist"
+#: "What am I forgetting" is what is outstanding; "what have I forgotten" is the faded notes
+#: (second eye F13d), which the older readers list as titles.
+_FORGETTING = re.compile(
+    r"\bwhat (?:am i|have i been|did i) forget\w*\b|\banything (?:i(?:'m| am)|i have) forgett\w+\b"
+    r"|^(?:is there )?anything (?:i(?:'ve| have)? )?(?:forgot|forgotten|missed|overlooked)\b|\bdid i forget (?:anything|something)\b"
+    #: "do I need to follow up on anything": the open loops, not a word match on a note about follow-up questions (L-chat-676).
+    r"|\b(?:do i (?:need|have) to|should i|anything (?:i|to)(?: (?:need|have|ought) to)?|is there anything (?:i (?:need|have) )?to|what (?:do|should) i (?:need to )?)\s*follow(?:ing)? up(?: on| with)?\s*(?:anything|something|on anything)?\W*$",
+    re.IGNORECASE,
+)
+
+
+def _changes_of_mind(session: Session, now: datetime, question: str = "") -> str:
+    """The insights reader's dated changes of mind (a plan left open is none: audit 1222 b1), then each subject a newer
+    note replaced (`supersede.changes`, the pairing answers are read through), L-chat-8."""
+    from tessellate.ai import insights, supersede
+
+    subject = supersede.ask_subject(question)
+    #: A named subject keeps only its own changes (L-chat-245): the words in the line or in either note.
+    lines = [i.text for i in insights.from_session(session, now.date(), limit=12) if i.rule == "contrast" and supersede.about(subject, i.text)][:4]
+    lines += [supersede.changes_line(r, now.date()) for r in supersede.changes(_notes(session)) if supersede.about(subject, str(r.older.get("content")), str(r.newer.get("content")))][-4:]
+    if not lines and subject:
+        return f"I found no change of mind about {subject} in your dated notes."
+    if not lines:
+        return "I found no change of mind in your dated notes. Notes that say different things about the same subject on different days would show here."
+    return "Each change of mind in your dated notes:\n\n" + "\n".join(f"- {line}" for line in lines)
+
+
+#: A change asked for that no act parses ("please edit board item for me") is the model's tool to park, never a
+#: records query for boards "about me" (tests/test_harness_l565.py).
+_CHANGES = re.compile(r"^(?:please |pls |can you |could you )*(?:edit|delete|remove|rename|move|update|merge|archive|trash|restore|replace|overwrite|unlink|untag)\b", re.I)
+
+
+def _figures_first(session: Session, question: str, *, now: datetime, bare: str, rewound: bool = False) -> list[dict] | None:
+    """A number the person keeps ("dad's blood pressure", "my 5k times"), whose every word is its name or an asking word;
+    then money's own words: a change over time, a month pivot, a total with its months (L-chat-628). Before both, a time
+    named by the person's own life ("around when we moved house"): its words are a day, not a subject."""
+    #: `rewound`: the notebook asked for as it read on another day, which this reads only as it is now.
+    if not rewound and (life := chat_life.answer(session, question, now=now)):
+        return [{"type": "answer", "delta": life.text}, {**_cites_event(life.rows), "next": list(life.next)}]
+    return number_events(session, question, now=now) or money_events(session, question, now=now, bare=bare)
+
+
+def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
+                  model_up: bool = False, rewound: bool = False) -> list[dict] | None:
+    """A question read as a query over the notebook's records ("the last 12 notes I wrote", "my decisions in December as
+    a table"), answered as rows, model or none (L-chat-627, L-chat-631, decision 75); the event carries them as `result`
+    (`composer_query.published`). `for_model`: the model's `read_records` call, so a table in its words still draws."""
+    from tessellate.ai import acts, composer_mermaid
+
+    #: An imperative is the act layer's ("make a mind map called X", "mark the passport reminder done"): a records
+    #: reader answering it lists what exists and does nothing. A find is a search, which the reader answers as rows.
+    if (act := acts.parse(question, now)) is not None and act.get("intent") != "find" or _CHANGES.match(question):
+        return None
+    #: One board picked (lane P), what documents hold (lane NT), a quiz or deck "on my golf notes" (L-chat-758): no list.
+    if composer_kinds.not_rows(question):
+        return None
+    if (figures := _figures_first(session, question, now=now, bare=bare, rewound=rewound)) is not None:
+        return figures
+    if composer_extra.drawn_asks(question) or composer_mermaid.asks(question):
+        return None  # "chart my runs by week", "draw a mind map of my garden notes": drawn (L-chat-414), not listed as rows
+    engine = composer_extra.composer_query  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+    pool = None
+
+    def notes() -> list[dict]:
+        nonlocal pool
+        pool = pool if pool is not None else _notes(session)
+        return pool
+
+    fetch = composer_extra.composer_records.Fetch(notes=notes, reminders=lambda: _reminders(session), goals=lambda: _goals(session), documents=lambda: _documents(session),
+                                                  links=lambda: _links(session), boards=lambda: _boards(session), meaning=_near(session),
+                                                  runs=lambda: run_query.rows(notes()))
+    try:
+        sources = composer_extra.composer_sources.SOURCES
+        if run_query.owns(question, composer_extra.composer_records.parse(question, now.date(), sources), now):
+            return None  # the run's own words answer it, model or none (`chat_service_retrieve._runs`, L-chat-629)
+        res = engine.answer(question, now.date(), sources, fetch, ask=ask, model_up=model_up)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the records reader failed")
+        return None
+    if res is None or not res.text:
+        return None
+    result = engine.published(res)
+    #: The notes it linked frame the next turn ("when did I write that", L-chat-635).
+    from tessellate.ai import composer_dialogue
+
+    frame = composer_dialogue.turn_frame(question, {"text": res.text}, pool or [], now.date())
+    #: The same block the model's `read_records` call draws (L-chat-634), so the layout is the same model or none.
+    return [{"type": "answer", "delta": res.text, "records": True, "result": result}, *chat_layout.records_events(session, result, "" if for_model else res.text),
+            *([{"type": "frame", "frame": frame}] if frame else [])]
+
+
+tool_records.use_reader(record_events)  # the model's `read_records` reads what this reads (L-chat-634)
+
+def notebook_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """The answer to a question about the notebook's shape that rules can
+    settle: the Patterns line ("what keeps coming up"), the dated changes of
+    mind ("any contradictions"), what is overdue or open ("what am I
+    forgetting"). With no model it is the answer; with one it is handed over
+    as facts, so both paths say the same (second audit G11, parity)."""
+    from tessellate.ai import composer_plan, insight_asks, insights
+
+    text = " ".join((question or "").split())
+    try:
+        if _FORGETTING.search(text):
+            pool = _notes(session)
+            ctx = Ctx(question=text, notes=pool, now=now, reminders=_reminders(session), goals=_goals(session), older_open=_older_open(session, pool), open_more=_open_more(session))
+            reply = composer_plan._left(ctx)  # noqa: SLF001
+            said = "" if reply and reply.empty and re.search(r"\bfollow(?:ing)? up\b", text, re.I) else reply.text if reply else ""  # nothing open on a follow up searches the notes (L-chat-1894)
+        elif _CONTRADICTIONS.search(text):
+            said = _changes_of_mind(session, now, text)
+        elif (asked := insight_asks.answer(text, _notes(session), now.date())) is not None:
+            said = asked
+        elif _PATTERNS.search(text):
+            found = insights.from_session(session, now.date(), limit=4)
+            said = ("\n".join(f"- {line}" for line in insights.listed(found)) if found else
+                    "Nothing repeats enough to call a pattern yet. A subject needs to turn up in several notes over a few weeks.")
+        else:
+            return None
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the notebook-shape reader failed")
+        return None
+    return [{"type": "answer", "delta": said}] if said else None
+
+
+def starter_leads(session: Session, now: datetime) -> list[str]:
+    """Starter chips that name something in the notebook: what is due this
+    week first, then `composer_voice.suggested_searches` (the latest on the
+    newest titled note, what is outstanding), in place of category names said
+    as topics (second composer audit G12)."""
+    from datetime import timedelta
+
+    from tessellate.ai import composer_voice
+
+    leads: list[str] = []
+    try:
+        week = now.date() + timedelta(days=7)
+        if any(not r["done"] and r["due_at"] is not None and now.date() <= r["due_at"].date() <= week for r in _reminders(session)):
+            leads.append("What's due this week?")
+        latest = [str(s["query"]) for s in composer_voice.suggested_searches(_notes(session), today=now.date(), limit=2)]
+        leads += [*latest[:1], *chat_life.offer(session, now, latest), *latest[1:]]
+    except Exception:  # noqa: BLE001  # the category chips stand in
+        log.exception("chat: the starter leads failed")
+    return leads
+
+
+def kinds_events(session: Session, typed: str, now: datetime, *, finds: bool = True) -> list[dict] | None:
+    """A kind that is not notes listed, picked or found, with a model up: the reader the no-model turn reads
+    in `_early_events` (decision 75, lane P)."""
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None  # the tool's, not a find of saved views (L-chat-990)
+    try:
+        #: The tables, pictures and checklists inside notes first ("show me my tables"), then the kinds' own.
+        found = (composer_kinds.composer_items.answer(session, typed) or composer_kinds.listed(session, typed, now, _titled(typed), finds=finds)
+                 or composer_kinds.composer_kind_asks.events(session, typed, now))
+    except Exception:  # noqa: BLE001  # a reader's failure leaves the question to the model
+        log.exception("chat: the kinds reader failed")
+        return None
+    #: Said word for word, as the records are (`chat_turn._facts_turn`): the links are the answer.
+    return [{**e, "records": True} if e.get("type") == "answer" else e for e in found] if found else None
+
+
+def _early_events(session: Session, typed: str, history: list[dict], now: datetime, *, note_open: bool = False, voice: str = "natural",
+                  bare: str = "", ask: bool = False, rewound: bool = False) -> list[dict] | None:
+    """The readers that go before any note is read. Each reads what was typed, not the rewritten
+    question: a follow-on rewrites that ("no cancel it" became a question about a note)."""
+    #: "show me where the graph view is on screen" names the tool that takes the person there, not a find
+    #: of saved graph views, which answered it before any model was asked (L-chat-990).
+    if act_registry.cued_tool(typed) == "find_on_screen":
+        return None
+    #: "cancel" while a card waits drops that card (CHAT_PLAN X17); the card waiting is not a topic.
+    if (dropped := composer_cancel.reply(typed, history)) is not None:
+        return dropped
+    if (undone := composer_cancel.undo_reply(session, typed, history)) is not None:
+        return undone
+    if (nothing := composer_cancel.nothing_reply(typed, history)) is not None:
+        return nothing
+    #: An edit history, a non-note kind found or counted, advice, a note's sum (L-chat-382 to 388), before the
+    #: records reader: its sources read one kind at a time and would count maps as boards or miss a search.
+    if (kinds := composer_kinds.events(session, typed, now, _titled(typed))) is not None:
+        return kinds
+    if (decided := record_events(session, typed, now=now, bare=bare, ask=ask,
+                               rewound=rewound)) is not None:
+        return decided
+    #: A kind and a subject the records reader has no table for: "any targets to do with running" (L-chat-2880).
+    if (found := composer_kinds.composer_kind_asks.events(session, typed, now)) is not None:
+        return found
+    if (changed := composer_thennow.answer(session, typed)) is not None:
+        return [{"type": "answer", "delta": changed}]
+    #: A follow-on that reads the turn before ("any other diagrams", "what are those tags", INBOX 1729 b).
+    if (talked := composer_talk.reply(session, typed, history, now.date(), voice=voice)) is not None:
+        return talked
+    #: With a note open, "what am I forgetting" is that note's own list (L228), not the notebook's.
+    if note_open and _FORGETTING.search(typed):
+        return None
+    return notebook_events(session, typed, now=now)
+
+
+def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
+           follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "",
+           rewound: bool = False) -> list[dict] | None:
+    """The answer events for a question this module reads, else None. A
+    failure is logged and leaves the question to the older readers."""
+    if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask,
+                               rewound=rewound)) is not None:
+        return early
+    parsed, opened = _to_open(session, asked or question)
+    if any(item["kind"] != "note" for item in opened):
+        return None  # the open act's own (ai/open_acts.py): a button per thing, not the composer's note links
+    if _summary_goes_elsewhere(session, question):
+        return None
+    if (read := read_events(session, asked or question, model=deps.get_ollama().is_running())) is not None:
+        return read
+    pool = _notes(session)
+    ctx = Ctx(question=question, notes=pool, now=now, history=history, seed=seed, open_ids=open_ids, older_open=_older_open(session, pool), open_more=_open_more(session),
+              follow_kind=follow_kind, said=said, asked=asked or question, ask=ask, reminders=_reminders(session), goals=_goals(session), voice=voice,
+              documents_made=_documents_made(session), documents_of=_documents_of(session), documents_read=_documents_read(session))
+    said = _extra_events(ctx)
+    if said and opened:
+        #: Only notes matched: the composer's own answer and link stay (the ranker's defining note, the follow-ons
+        #: that read it), and the open act's buttons ride under it (reply-kit.js `replyOpenPanel`).
+        from tessellate.ai import open_acts
+
+        said = [*said, open_acts.panel(parsed, opened)]
+    return said
+
+
+def _titled(text: str) -> bool:
+    """"Find the document Test Document", "find the Kitchen plan board": a kind and a title, which the open act
+    answers (`open_acts`, with its own "I found no document called" line); "find the board about Harbor" is a search."""
+    from tessellate.ai import open_acts
+
+    opened = open_acts.read(" ".join(str(text or "").replace("?", " ").split()))
+    return bool(opened and opened["kind"] and not re.match(r"(?:about|with|that|which|containing|mentioning|on|for|where)\b", opened["name"], re.I))
+
+
+def _to_open(session: Session, typed: str) -> tuple[dict | None, list[dict]]:
+    """How "open Test Document" was read and the things it names (a document, board, map or a note by its
+    title), for the open act."""
+    from tessellate.ai import open_acts
+
+    parsed = open_acts.read(typed)
+    return parsed, ((open_acts.plan(session, parsed).get("open") or []) if parsed else [])
+
+
+def open_events(session: Session, typed: str) -> list[dict] | None:
+    """The open act said and done, model or none (decision 75, L-chat-313): "Open “Cloud plan”" names one
+    thing, so the line and its button come back and the page opens it. None when nothing is named."""
+    from tessellate.ai import open_acts
+
+    parsed, opened = _to_open(session, typed)
+    if not opened:
+        return None
+    return [{"type": "answer", "delta": open_acts.plan(session, parsed)["line"]}, open_acts.panel(parsed, opened)]
+
+
+def _summary_goes_elsewhere(session: Session, question: str) -> bool:
+    """"Summarise this" and "summarise Travel" read the open note or a whole
+    category, which the digest does better than a title match; "summarise my
+    week" is the week's recap (`ai/activity`), not a note's summary."""
+    return bool(
+        composer_digest_sentences.about_this(question)
+        or composer_digest_sentences.named_category(question, categories_repo.names(session))
+        or activity.as_recap(question) != question
+    )
+
+
+def _extra_events(ctx: Ctx) -> list[dict] | None:
+    try:
+        reply = composer_extra.answer(ctx)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the study, plan or calc reader failed")
+        return None
+    return None if reply is None else _reply_events(reply)
+
+
+def worked_events(session: Session, question: str, now: datetime) -> list[dict] | None:
+    """A price against a limit the notes state, worked out by the app, model or none (L-chat-953)."""
+    reply = composer_extra.worked(Ctx(question=question, notes=_notes(session), now=now)) if composer_extra.asks_worked(question) else None
+    return None if reply is None else _reply_events(reply)
+
+
+def _reply_events(reply: Reply) -> list[dict]:
+    out: list[dict] = [{"type": "answer", "delta": reply.text}]
+    if reply.offer:
+        out.append({"type": "offer", "offer": reply.offer})
+    if reply.asks:  # a deck saves as a note and offers its study run (L-chat-287)
+        out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": reply.asks}})
+    if card := forms.build(getattr(reply, "form", None)):
+        out.append(forms.event(card))
+    if getattr(reply, "study", None):
+        out.append({"type": "study", "study": reply.study})
+    if getattr(reply, "cites", None):
+        out.append(_cites_event(reply.cites))
+    return out
+
+
+def _cites_event(rows: list[dict]) -> dict:
+    """The notes a listed answer found, as its grounding: the "Cites N notes" button under it (L-chat-372).
+    `exact`: the rows are the notes the reader listed, not sentences matched after the fact."""
+    from tessellate.ai import grounding
+
+    return {"type": "grounding", "sentences": rows, "next": [], "support": grounding.composed_support(None, rows), "exact": True}
+
+
+def reminder_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """The reminders' answer to `question` ("did I pay the phone bill"), or None: the answer with no
+    model (`composer_extra`), facts with one, so both paths read the same reminders (audit 2 G3 parity)."""
+    from tessellate.ai import composer_plan, utilities
+
+    text = " ".join((question or "").split())
+    if utilities.kind_of(text) == "generate":
+        return None  # "write me a study plan" is the model's to write, from the notes it is given (L-chat-948)
+    try:
+        #: The notes ride in the first context too: "when is Jess's party" is the reminder and the note's own
+        #: sentence, the same two paragraphs with a model up and off (L-chat-760).
+        notes = _notes(session)
+        ctx = Ctx(question=text, notes=notes, now=now, reminders=_reminders(session))
+        reply = composer_extra.when(ctx, text)
+        if reply is None:
+            #: "what's on today": the agenda the composer lays out, the notes' dates and the reminders together.
+            reply = composer_plan.answer(Ctx(question=text, notes=notes, now=now, reminders=ctx.reminders, goals=_goals(session)))
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the reminder reader failed")
+        return None
+    if not reply:
+        return notebook_events(session, text, now=now)
+    return [{"type": "answer", "delta": reply.text}]
+
+
+def hello_events(session: Session, question: str, *, now: datetime, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
+    """The facts of a hello (the streak, the last note, the reminders due), so
+    a model that answers "good morning" writes from the same numbers the
+    composed welcome says (parity, decision 75). None for any other turn."""
+    from tessellate.ai import composer_remark, composer_smalltalk
+
+    #: A hello that leads a request is the request's turn, not a hello (review of 1749).
+    if composer_smalltalk.social_kind(question) not in ("greeting", "morning") or not composer_remark.bare_hello(question):
+        return None
+    if composer_remark.register(question) == "casual":
+        #: A tapped hello is answered in a line, in the composer voice, for the model too (INBOX 1749, parity).
+        return [{"type": "answer", "delta": persona_talk(question, persona, [], "") or composer_remark.casual_hello(question, voice)}]
+    try:
+        line = welcome_line(session, now, question=question)
+    except Exception:  # noqa: BLE001  # the model greets as before
+        log.exception("chat: the welcome facts failed")
+        return None
+    return [{"type": "answer", "delta": line}] if line else None
+
+
+def remark_facts(session: Session, question: str) -> str:
+    """What a model is told about a remark: that it is one, and the one note that bears on it."""
+    from tessellate.ai import composer_remark
+
+    return composer_remark.facts(question, lambda word: note_bearing(session, word))
+
+
+def facts_events(session: Session, question: str, *, now: datetime, chat: bool = True, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
+    """What the app knows that a model is handed as facts: the reminders'
+    answer, the agenda, a hello's numbers (Chat only: the Ask box answers a hello with its hint), or one of the reads the agent has a
+    tool for (`ai/parity_reads`)."""
+    return reminder_events(session, question, now=now) or goal_events(session, question, now=now) or topic_events(session, question) or (hello_events(session, question, now=now, voice=voice, persona=persona) if chat else None) or read_events(session, question, model=True)
+
+
+def goal_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """What the Goals table (or the Diagrams store) answers to `question` ("what goals do I have",
+    "what's left on X", "what diagrams do I have"), as an answer event, or None: the composer's answer
+    with no model, the model's facts with one (decision 75 parity)."""
+    try:  # through composer_extra, the composer's front door for these asks (tests/test_composer_boundary.py)
+        ctx = Ctx(question=" ".join((question or "").split()), notes=[], now=now, goals=_goals(session), documents_of=_documents_of(session))
+        #: A kind noun reads its store either way (L-chat-339): goals and lists, then diagrams.
+        reply = composer_extra.composer_goals.answer(ctx) or composer_extra.composer_diagrams.answer(ctx)
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the goals reader failed")
+        return None
+    return [{"type": "answer", "delta": reply.text}] if reply else None
+
+
+def item_cards(session: Session, grounding: list[dict] | None, question: str | None, answer: str, sent: set) -> list[dict]:
+    """The cards for the tables, pictures, files and checklists an answer cites, model or composer alike
+    (decision 75): the items of a kind the question names, or the ones the answer quotes. None under a panel."""
+    if "panel" in sent or not answer or not grounding:
+        return []
+    try:
+        found = composer_kinds.composer_items.cited(session, [row.get("note_id") for row in grounding], question or "", answer)
+    except Exception:  # noqa: BLE001  # the answer stands without its cards
+        log.exception("chat: the item cards failed")
+        return []
+    return [found] if found else []
+
+
+def topic_events(session: Session, question: str) -> list[dict] | None:
+    """The graph's topics read ("topics?", "notes in the glaze topic", lane Q) as an answer event, or None:
+    the composer's answer with no model, the model's facts with one (decision 75 parity)."""
+    said = " ".join((question or "").split())
+    if not composer_extra.composer_topics.asks(said):
+        return None
+    try:
+        from tessellate.entry import graph_topics
+        from tessellate.entry.manager_text import plain_label
+
+        topics = graph_topics.topics_now(session)
+        ids = {int(i) for t in topics for i in t.get("ids", [])}
+        rows = notes_repo.by_ids(session, ids) if ids else []
+        titles = {e.id: plain_label(e.content, 80) for e in rows if not e.is_private and not e.is_deleted}
+        reply = composer_extra.composer_topics.answer(said, topics, titles)
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the topics reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
+
+
+def number_events(session: Session, question: str, *, now: datetime) -> list[dict] | None:
+    """A number written down again and again, answered from its readings with its chart (`ai/kept_numbers_ask.py`), or None."""
+    from tessellate.ai import kept_numbers_store
+
+    try:
+        got = kept_numbers_store.answer(session, question, now)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: the kept numbers reader failed")
+        return None
+    if got is None:
+        return None
+    drawn = [{"type": "chart", "chart": got.chart}] if got.chart else []
+    return [{"type": "answer", "delta": got.text}, *drawn, _cites_event(got.rows)]
+
+
+def money_events(session: Session, question: str, *, now: datetime, bare: str = "") -> list[dict] | None:
+    """The money in the notes queried as rows ("groceries by month", "biggest expense in November", L-chat-628),
+    as an answer event, or None: the composer's answer with no model, the model's facts with one (decision 75)."""
+    try:  # through composer_extra, the composer's front door (tests/test_composer_boundary.py)
+        reply = composer_extra.composer_money_rows.answer(" ".join((question or "").split()), _notes(session), now, number=bare == "count")
+    except Exception:  # noqa: BLE001  # the model answers as before
+        log.exception("chat: the money reader failed")
+        return None
+    return [{"type": "answer", "delta": reply}] if reply else None
+
+
+def read_events(session: Session, question: str, *, model: bool = False) -> list[dict] | None:
+    """The bin, earlier chats or the export hand-off, said once for the
+    composer and, with a model up, handed over as facts (`ai/parity_reads`)."""
+    from tessellate.ai import parity_reads
+
+    try:
+        found = parity_reads.answer(session, question, model=model)
+    except Exception:  # noqa: BLE001  # the older readers answer
+        log.exception("chat: a parity read failed")
+        return None
+    if found is None:
+        return None
+    return [{"type": "answer", "delta": found}]
+
+
+def name_events(session: Session, question: str) -> list[dict] | None:
+    """"what's my name", "who am I": answered from the profile, with a model up
+    or not (G7; the name is local data, so the profile switch does not gate it)."""
+    from tessellate.ai import address, personal
+    from tessellate.core import deps
+
+    kind = address.asks(question)
+    if kind is None:
+        return None
+    line = address.answer(address.name_of(deps.get_config()))
+    if kind == "who":
+        own = personal.answer(question, lambda: personal.notes_of(session))
+        if own and own.get("grounding"):
+            line = f"{line}\n\n{own['text']}"
+    return [{"type": "answer", "delta": line}]
+
+
+def figures_events(session: Session, typed: str, history: list[dict], today, open_ids: tuple = ()) -> list[dict] | None:  # noqa: ANN001  # a date
+    """A comparison, count or sum over the figures the last answers showed (`ai/composer_figures`, F6),
+    or the links of the note "it" is (`ai/composer_openlinks`, F13 j)."""
+    from tessellate.ai import composer_aliases, composer_checklist, composer_figures, composer_openlinks
+    from tessellate.api import chat_people
+
+    try:
+        with composer_aliases.called(chat_people.groups(session, [])):  # a birthday goes under its person's own name
+            said = composer_figures.answer(session, typed, history, today) or composer_openlinks.answer(session, typed, history, list(open_ids)) or composer_checklist.finished(session, typed)
+    except Exception:  # noqa: BLE001  # the ordinary readers answer
+        log.exception("chat: the figures reader failed")
+        return None
+    return [{"type": "answer", "delta": said}] if said else None
+
+
+def note_bearing(session: Session, topic: str) -> tuple[int, str] | None:
+    """`(id, title)` of the newest note that names `topic` as a word (or its
+    stem: "run" finds "running"), for the one gentle link under a remark
+    (INBOX 1749); None when no note does. Archived notes and drafts do not count."""
+    from tessellate.ai import study
+
+    from tessellate.ai import composer_remark
+
+    if not (pattern := composer_remark.topic_pattern(topic)):
+        return None
+    word = re.compile(pattern, re.I)
+    for n in _notes(session):
+        if not n["archived"] and not n["draft"] and word.search(n["content"]):
+            return n["id"], realise.cut_title(study.title_of(n["content"]), 60)
+    return None
+
+
+def only_chat(question: str) -> bool:
+    """A hello, thanks, "how are you" or goodbye: nothing was read or handed over, so no Why trail."""
+    from tessellate.ai import composer_smalltalk, persona_smalltalk
+
+    return composer_smalltalk.social_kind(question or "") in persona_smalltalk.KINDS
+
+
+def _hello_or_aside(typed: str, voice: str, recent: list[str], seed: str, history: list[dict], persona: tuple[str, ...]) -> list[dict] | None:
+    """A tapped hello, with a persona's starter asks as the next chips; or a
+    persona's own "how are you", "thanks" or "bye" line (the owner 2026-12-13).
+    A written hello is not here: it keeps the day's facts (`_hello_reply`)."""
+    from tessellate.ai import composer_smalltalk, intent, persona_smalltalk
+
+    if hello := casual_greeting(typed, voice, recent, seed, history, persona):
+        asks = persona_smalltalk.asks(persona, seed)
+        return [{"type": "answer", "delta": hello}, *([{"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}] if asks else [])]
+    aside = persona and intent.classify(typed) == intent.SMALLTALK and composer_smalltalk.social_kind(typed) in ("thanks", "how", "bye")
+    own = persona_talk(typed, persona, recent, seed) if aside else ""
+    return [{"type": "answer", "delta": own}] if own else None
+
+
+def _with_sources(session: Session, history: list[dict]) -> list[dict]:
+    """`history` with the notes each answer's frame names, by title, so "where did you get that" can say the note an
+    answer quoted without naming it. The ids are client input: only notes that can still be read are named."""
+    from tessellate.repo import visible_notes
+
+    out = list(history)
+    for i, turn in list(enumerate(history))[-3:]:
+        ids = ((turn or {}).get("frame") or {}).get("note_ids") or []
+        titles = {row.id: _turn_label(row.content) for row in visible_notes.by_ids(session, ids)} if ids else {}
+        out[i] = {**turn, "sources": [titles[n] for n in ids if titles.get(n)]} if titles else turn
+    return out
+
+
+def talk_events(session: Session, typed: str, history: list[dict], seed: str, question: str, voice: str = "natural", persona: tuple[str, ...] = ()) -> list[dict] | None:
+    """The turn when it is about the talk itself (`ai/composer_chat`: a feeling,
+    "shorter", "which is higher") or about Atlas ("do you have feelings"), read
+    on what was typed since a follow-on rewrites `question`. A feeling or a
+    missed name offers the notes on its subject only when some are found."""
+    from tessellate.ai import composer_chat, composer_remark, personal, phrasing
+
+    if (named := name_events(session, question)) is not None:
+        return named
+    recent = [str(t.get("answer") or "") for t in history][-phrasing.RECENT :]
+    if (hello := _hello_or_aside(typed, voice, recent, seed, history, persona)) is not None:
+        return hello
+    said = composer_chat.reply(typed, _with_sources(session, history), seed)
+    if said is None and (remark := composer_remark.reply(typed, history, seed, voice)) is not None:
+        #: A remark gets a human line and, when a note clearly bears on it, one link (INBOX 1749).
+        said = composer_remark.with_link(remark[0], remark[1], lambda word: note_bearing(session, word), seed, voice)
+    if said is None:
+        itself = personal.about_me(question)
+        return [{"type": "answer", "delta": itself}] if itself else None
+    out: list[dict] = [{"type": "answer", "delta": said}]
+    subject = composer_chat.feeling_subject(typed)
+    #: A note must name the subject itself: the search also reads related words, and "visa" is not the Passport note.
+    if subject and note_bearing(session, subject.split()[-1]) and mentioning(session, subject.split()[-1]):
+        out.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [f"What do my notes say about {subject}?"]}})
+    return out
+
+
+def welcome_line(session: Session, now: datetime, *, question: str = "", voice: str = "natural", seed: str = "", said: list[str] | None = None, link: bool = False, bare: bool = False) -> str:
+    """The composed welcome (CHAT_PLAN 1353): the time of day, the reminders
+    due today, the title of the last note and the writing streak, built by the
+    composition layer in the person's voice. A failure to count anything
+    leaves that clause out; it never fails the greeting."""
+    from tessellate.ai import composer_compose, due_summary, greeting_compose, study
+
+    #: The dashboard counts neither a draft nor an archived note as a note, so
+    #: neither is "the last note" here (audit 1028 S11).
+    notes = [n for n in _notes(session) if not n["archived"] and not n["draft"]][:1]
+    try:
+        facts = greeting_compose.gather(session, now)
+        total = facts.total
+    except Exception:  # noqa: BLE001  # the clause is left out
+        log.exception("welcome: the notebook's numbers failed")
+        facts = greeting_compose.NotebookFacts()
+        total = len(notes)
+    #: The count is `due_summary`'s: today's and the overdue are said apart, as the dashboard says them.
+    counted = due_summary.of(_reminders(session), now.replace(tzinfo=None))
+    last = study.title_of(notes[0]["content"]) if notes else ""
+    mood = composer_compose.mood_of(question, voice=voice, seed=seed, said=said or [], intent="welcome")
+    #: In Chat the last note is a link the client opens (INBOX 1485: "didnt
+    #: reference the note and no link or source was shown?").
+    href = f"#/notes/{notes[0]['id']}" if link and notes else ""
+    return composer_compose.welcome(mood, hour=now.hour, due=counted.today, overdue=counted.overdue, last=realise.cut_title(last, 60), streak=facts.streak, notes=total, question=question, last_href=href, bare=bare)
+
+
+def language_events(session: Session, language: str, *, web_on: bool) -> list[dict]:
+    """The notes in a language the person named ("japanese note", INBOX 1490):
+    found by script or everyday words (`ai/note_language.py`), listed with
+    their links, never a web search. None found says so and, with web search
+    on, offers the web as a chip."""
+    from tessellate.ai import composer_compose, note_language, tool_say
+
+    found = [n for n in _notes(session) if not n["archived"] and not n["draft"] and note_language.is_in(n["content"], language)]
+    label = note_language.label(language)
+    if not found:
+        events: list[dict] = [{"type": "answer", "delta": composer_compose.said_plain("none_language", language, label=label)}]
+        if web_on:
+            events.append({"type": "offer", "offer": {"kind": "ask", "label": "", "asks": [f"Search the web for {language}"]}})
+        return events
+    lead, body, chips = tool_say._found_notes(f"I found {realise.count_noun(len(found), 'note')} in {label}.", [{"id": n["id"], "content": n["content"]} for n in found], len(found), "")  # noqa: SLF001
+    return [{"type": "answer", "delta": "\n\n".join(part for part in (lead, body, chips) if part)}]
+
+
+_JOKE_FILED = frozenset({"joke", "jokes", "funny", "humour", "humor"})
+
+
+def saved_joke(session: Session, seed: str = "") -> tuple[int, str] | None:
+    """`(note id, its text)` of a note the person filed as a joke, by tag or by
+    category (#jokes, Fun, Humour), newest first and the next one for each
+    `seed`; None when there is none: "tell me a joke" is answered from them
+    before the app owns up to having none (audit 1031 C46)."""
+    from tessellate.entry import manager
+
+    found = []
+    for entry in chat_pool_repo.newest_notes(session, tuple(_visible()), 500):
+        filed = {t.lower() for t in manager.shown_tags(entry)} | {str(manager.category_name_for(session, entry) or "").lower()}
+        if filed & _JOKE_FILED or "fun" in filed:
+            found.append(entry)
+    if not found:
+        return None
+    entry = found[sum(map(ord, seed)) % len(found)]
+    return entry.id, str(entry.content or "").strip()
+
+
+def mentioning(session: Session, word: str) -> int:
+    """How many notes the notes search finds for `word` ("test" finds
+    "testing"), for a ping's one line (INBOX 1485). The search the listing
+    runs (`search_notes`), so the count offered, the list shown and the answer
+    given are one number (INBOX 1487); 0 when unreadable."""
+    from tessellate.ai import tool_say
+    from tessellate.ai import tools as agent_tools
+
+    if not word.isalpha():
+        return 0
+    try:
+        return tool_say.matched(agent_tools.execute_tool(session, "search_notes", {"query": word}))
+    except Exception:  # noqa: BLE001  # no index yet: nothing is counted
+        log.exception("chat: counting the notes a ping names failed")
+        return 0
+
+
+def _turn_label(content: str) -> str:
+    """(Lives here, not in chat_turn: slot_reply reads it and chat_turn imports this
+    module, so the other way round was an import cycle, CodeQL 1998.)
+    A note as a history turn names it (`chatTurnObjects` in chat-attach.js):
+    its first line without heading or list marks, up to the first stop."""
+    first = re.sub(r"^[#*>\-\s]+", "", first_line.of(content))
+    return re.split(r"[:.!?]", first)[0].strip()[:80]
+
+
+def notes_instead(history: list[dict]) -> str:
+    """The question the "Search my notes instead" chip was offered under: the
+    last turn's, or "" when there is none (L217)."""
+    return str(history[-1].get("question") or "").strip() if history else ""
+
+
+def slot_reply(session: Session, question: str, history: list[dict]) -> str:
+    """The reply to "Which note do you want pinned?" completes that act before anything
+    routes it ("erm, the interesting bean one" is "Pin note 3"; INBOX 1570). The
+    question itself when the last answer was not asking for a note."""
+    if question.strip() == composer_web.NOTES_INSTEAD:
+        return notes_instead(history) or question
+    if picked := which_one.fill(question, composer_suggest.reference(question), history):
+        return picked  # "Which note about “harbor”: ...?", answered
+    if not composer_suggest.pending_kind(history):
+        return question
+    #: The notes the other readers here read (`_notes`: visible, newest 400), not a query of its own.
+    return composer_suggest.fill_slot(question, history, [(n["id"], _turn_label(n["content"])) for n in _notes(session)]) or question

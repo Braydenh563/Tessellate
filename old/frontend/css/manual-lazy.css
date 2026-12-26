@@ -1,0 +1,146 @@
+/* manual-lazy.css: the manual (manual.js, WORLD_CLASS_PLAN 25c, Brief 49),
+   fetched when it first opens. The keys-sheet recipe's card (`.wb-help-card`,
+   07-whiteboard-misc.css) at reading size: contents on the left, the topics
+   scrolling on the right, one column below 820px. */
+
+.manual-card {
+  width: min(64rem, 96vw);
+  height: 88vh;
+  overflow: hidden;
+  gap: var(--space-2);
+}
+.manual-about,
+.manual-count {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.manual-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.manual-contents {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* The contents rows, the Quiet tier: no fill at rest, a rail on the one being read. */
+.manual-jump {
+  justify-content: flex-start;
+  height: auto;
+  min-height: 0;
+  /* A short window scrolls the contents rather than squeezing every row (24px rows were 9px at 1440x330, INBOX 1696 e). */
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+}
+.manual-jump:focus-visible {
+  outline-offset: -2px;
+}
+.manual-jump:is(:hover, :focus-visible),
+.manual-jump:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--hover-veil);
+  color: var(--ink);
+}
+.manual-jump[aria-current="location"] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+/* Positioned, so a topic's `offsetTop` is measured from here (the jumps). */
+.manual-topics {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-1);
+  /* Ring room: the topics' "Go to" links start at this scroller's left edge.
+     The margin keeps the text where it was. */
+  padding-left: var(--ring-room);
+  margin-left: calc(-1 * var(--ring-room));
+  scroll-padding-block: var(--ring-room);
+}
+.manual-group h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-md);
+}
+.manual-group:first-of-type h3 {
+  margin-top: 0;
+}
+.manual-topic {
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+}
+.manual-topic h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+.manual-topic p {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* A topic's page (help-page.js): small headings over lists, so the eye finds the job before the words. */
+.manual-topic h5 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.manual-topic ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-width: 70ch;
+}
+
+/* A topic's picture (L-world-class-785): the file's own size is the cap, so it is never upscaled. */
+.manual-topic img.manual-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--space-2) 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-md);
+}
+/* The topic's one line (INBOX 1612), first under its title. */
+.manual-topic p.manual-lead {
+  font-weight: 500;
+  color: var(--text);
+}
+.manual-where {
+  font-size: var(--text-sm);
+}
+.manual-go {
+  font-size: var(--text-sm);
+}
+.manual-lit {
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 819.98px) {
+  .manual-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manual-contents {
+    display: none;
+  }
+}
+

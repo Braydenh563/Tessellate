@@ -1,0 +1,1131 @@
+/* reply-kit-lazy.css: what the app draws into a reply beside its words
+   (reply-kit.js, INBOX 1300 C06), loaded with it (`LAZY_MODULES.replyKit`)
+   rather than at boot, for the boot budget.
+
+   **A reply panel**: the Ask chart's card (an edge, `--radius-lg`, padded
+   `--space-3`), a head of the panel's icon and name with its one way on at
+   the right, then its content. Every colour is a theme token. */
+.reply-panel {
+  margin-block: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.reply-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.reply-panel-title {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+/* Open chips (L-chat-677): one wrapping row of ghost chips under the answer, no head, no box, no label column. */
+.reply-panel.reply-open {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.reply-open-button {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reply-panel-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* The notebook in cards: the Statistics tiles' ground, three to a row at
+   most, two in a phone's bubble (each at least 5.5rem). */
+.reply-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(5.5rem, calc((100% - 2 * var(--space-2)) / 3)), 1fr));
+  gap: var(--space-2);
+}
+
+.reply-stat-grid[aria-busy="true"] {
+  min-height: calc(3 * var(--space-9));
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+}
+
+.reply-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  min-width: 0;
+}
+
+.reply-stat-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reply-stat-icon {
+  color: var(--accent-text);
+  font-size: var(--text-md);
+}
+
+.reply-stat-value {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.reply-stat-label {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.reply-stat-line {
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+/* A ranked count's card is a button: the stat card's ground, left-aligned, with the shared hover and focus. */
+.reply-rank {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.reply-rank:hover {
+  background: var(--surface-3);
+}
+
+.reply-rank:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The small charts: a spark line, a meter, two bars. Each fills by a
+   transform from the left once the panel is drawn (`is-drawn`), so nothing
+   lays out (`replyFillMeters` sets each one's scale); `--ui-slow` is 0 with
+   Interface animations off. */
+.reply-spark {
+  width: 100%;
+  height: var(--space-7);
+  margin-top: var(--space-1);
+  overflow: visible;
+}
+
+.reply-spark-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.reply-spark-area {
+  fill: var(--accent-soft);
+  stroke: none;
+}
+
+.reply-meter,
+.reply-compare-bar {
+  display: block;
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.reply-meter {
+  margin-top: var(--space-2);
+}
+
+.reply-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform var(--ui-slow) var(--ease-out);
+}
+
+.reply-compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.reply-compare-bar.is-before .reply-meter-fill {
+  background: var(--muted);
+}
+
+/* The answer's own "Open Statistics" line steps aside for the panel's head,
+   which says the same with the figures beside it. */
+:is(.msg, #ai-answer):has(.reply-stats) p:has(> .digest-offer[data-surface="statistics"]) {
+  display: none;
+}
+
+/* **The calculator** (`openCalculator`): the sheet recipe's card, a tab strip
+   for its three modes (Work out, Convert units, the Equation editor), the box, the result as a live region (the figure large,
+   how it was read muted under it), a four-column keypad of square-ish keys
+   as ghost buttons (operators in the accent's text colour, = among them: the filled one is Insert, in the action row),
+   then the last results as ghost buttons. The panes sit in `.calc-panes` and the action row under them. */
+/* **One height for the three tabs** (INBOX 1530 g M2). A bottom sheet grows
+   upward, so a card that took each tab's own height moved the strip 188 px
+   between Sum and Units. The card is one height, the strip and the action row
+   are pinned, and the panes between them scroll. **Tall enough that Sum and
+   Units need no scroll** (INBOX 1537): the keypad's pane is 325px and the
+   head, strip and action row 219px and the History bar 44px, so 588px; 86dvh is 619px at 720 and the
+   cap 42rem (672px) keeps a tall window's card from outgrowing its panes. */
+.sheet-card.calc-card {
+  /* **Fits its content** (INBOX 1622, the owner: "fix the sizing of the calculator window to fit the calculator"): the card is as tall as its tallest pane in the chosen kind, so Standard has no dead space under the keypad. A sheet is two thirds of the window at most (10-responsive.css); this one is the exception the owner asked for, and only a window too short for its keypad scrolls the panes. */
+  height: auto;
+  max-height: min(94dvh, 48rem);
+  overflow: hidden;
+}
+
+/* The panes share one grid cell, so the card is as tall as the tallest of them and a tab never moves the strip (INBOX 1530 g M2); a hidden pane keeps its box and drops out of sight and the Tab order. */
+.calc-panes {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Room for a focus ring at the scroll edge, given back by the same margin. */
+  padding: var(--space-1);
+  margin: calc(-1 * var(--space-1));
+  /* The panes answer to this box's width, not the window's (the side-by-side Scientific rule below). */
+  container: calc-panes / inline-size;
+}
+
+.calc-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.calc-pane.is-off {
+  display: flex;
+  visibility: hidden;
+}
+
+/* A pane's rows keep their own height; the pane scrolls when it must (a result box squeezed to its min-height let its Copy button run past it). */
+.calc-pane > * {
+  flex-shrink: 0;
+}
+
+/* The Equation editor is taller than any keypad (2668px with its palette): it takes the row the other panes set and scrolls inside it, so it never sets the card's height. */
+.calc-pane.calc-equation {
+  contain: size;
+  overflow-y: auto;
+}
+
+/* **Scientific beside the digits** (INBOX 1622): the function keys in the left column and the keypad in the right, so the card is as tall as Standard's (684px, not 767) and a 1024 by 768 window needs no scroll. The dialog is wider for it from 600px. */
+@media (min-width: 600px) {
+  .sheet-card.calc-card:has(.calc-pane.is-sci) {
+    width: min(40rem, 94vw);
+    max-width: min(40rem, 94vw);
+  }
+}
+
+/* **Side by side only where there is room** (the owner, 2026-12-13: in the Calculator widget the two grids ran 90 to 130px past a 368 to 411px card). The panes answer to their own width, not the window's, so a dashboard card stacks the function keys over the digits and the dialog (612px of panes at its widest) and a two-column widget keep them beside each other. */
+@container calc-panes (min-width: 600px) {
+  .calc-pane.is-sci {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .calc-pane.is-sci > * {
+    grid-column: 1 / -1;
+  }
+
+  .calc-pane.is-sci > .calc-keys-sci {
+    grid-column: 1;
+  }
+
+  .calc-pane.is-sci > .calc-keys:not(.calc-keys-sci) {
+    grid-column: 2;
+  }
+}
+
+/* **The action row** (`replyCalcActions`): where Insert writes, then Copy, Insert as equation and the one filled Insert, the same on every tab. */
+.calc-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--divider);
+}
+
+/* A short window (a phone on its side, a small laptop) cannot spare a third of itself for a pinned row: the card scrolls as one, the strip with it, and the action row sticks to the bottom so Insert is still in reach. */
+@media (max-height: 640px) {
+  .sheet-card.calc-card {
+    height: auto;
+    overflow: auto;
+  }
+
+  .calc-panes {
+    flex: none;
+    overflow: visible;
+  }
+
+  .calc-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--space-5));
+    margin-bottom: calc(-1 * var(--space-4));
+    padding-bottom: var(--space-4);
+    background: var(--modal-bg-opaque);
+  }
+}
+
+.calc-where {
+  margin: 0;
+  font-size: var(--text-sm);
+  /* Two lines whatever it says, so the buttons under it do not move. */
+  min-height: 2lh;
+}
+
+/* The dialog foot (DESIGN.md, "A dialog foot"): at the end of the row, the one filled button last; the quiet third action takes the start. */
+.calc-actions-buttons {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* A button, not a caption (INBOX 1579: "Insert as equation" read as plain text): the keys' quiet fill and a glyph, no edge, so the row still holds one bordered button. */
+.calc-actions-buttons .calc-as-equation {
+  margin-inline-end: auto;
+  background: var(--chip-bg);
+  color: var(--ink);
+}
+
+.calc-actions-buttons .calc-as-equation:is(:hover, :focus-visible) {
+  background: var(--ghost-btn-bg);
+}
+
+.calc-actions-buttons [aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+
+.calc-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The sum as typeset maths, as typed (INBOX 1579): one line the height of its tallest formula, always reserved so
+   the result and the keypad under it do not move when the first key is pressed; a long sum scrolls inside it. */
+.calc-typeset {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  align-items: center;
+  min-height: var(--space-8);
+  padding: 0 var(--space-1);
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: var(--text-h3);
+  scrollbar-width: thin;
+}
+
+.calc-typeset math {
+  /* Never wraps: a bracket cut from its sum reads as two sums. */
+  white-space: nowrap;
+}
+
+.calc-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--space-9);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.calc-figure-row {
+  display: flex;
+  flex-wrap: wrap;
+  /* **The figure and the Copy button share one centre line** (INBOX 1622, "are that = and 36 aligned??"): baseline alignment hung the 22px figure at the top of the row beside the 28px button, 3px above its centre, and the button ran 2px past the box. The row is the button's height, so the box is one height with or without Copy. */
+  align-items: center;
+  min-height: var(--control-h);
+  gap: var(--space-2);
+}
+
+.calc-tag {
+  font-size: var(--text-sm);
+}
+
+.calc-figure {
+  font-size: var(--text-lg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-result.is-preview .calc-figure {
+  color: var(--muted);
+}
+
+.calc-result.is-error .calc-read {
+  color: var(--error);
+}
+
+.calc-read {
+  font-size: var(--text-sm);
+}
+
+.calc-keys {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* A key's label is one line whatever the key's width ("( )" wrapped onto two in a narrow card). */
+.calc-keys > button {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* **One head row** (INBOX 1584, the owner: "poor design"): Standard and Scientific as the `.seg` at the start, the angle
+   unit beside it in Scientific only, the memory's value at the end, one row and never two. The angle unit's
+   words are their short forms (Deg, Rad: the button's name stays the full word), so the row is still one row at 390. */
+.calc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The kind and the angle unit are `.tabs-line` strips (INBOX 1622: no pills in a popup). In the head row they carry no hairline of their own (the Sum strip above is the line), and a tab gives up the strip's side room and floor so the row holds at 390. The ring is the strip's `:focus-visible` one, never a press. */
+.calc-head .calc-seg {
+  flex: none;
+  margin: 0;
+  box-shadow: none;
+}
+
+.calc-head .calc-seg > button {
+  min-width: 0;
+  padding-inline: var(--space-3);
+}
+
+.calc-memory {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The function keys are words and signs, not digits: a size down from the keypad's, and the same four columns. */
+.calc-keys-sci .calc-key {
+  font-size: var(--text-md);
+}
+
+.calc-key {
+  min-height: var(--space-9);
+  font-size: var(--text-h3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* **History** (INBOX 1541, 1584): a disclosure row under the pane (`button.ghost.disclosure-row`: the caret, History, the
+   count as a muted badge) with Clear at the end of the same line as the quiet text action; closed until opened so the
+   keypad keeps its room, the rows under it newest first, each a button that puts the row back in the fields, then
+   Copy, Edit and Remove as quiet icons. No filled ground at rest, open or shut. */
+.calc-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.calc-log-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+button.ghost.disclosure-row.calc-log-toggle {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.calc-log-toggle .calc-log-count {
+  min-width: 1.25rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.calc-log-toggle[aria-expanded="false"] .contents-caret {
+  rotate: -90deg;
+}
+
+.calc-log-toggle .contents-caret {
+  transition: rotate var(--ui-base) var(--ease-out);
+}
+
+:where(:root[data-motion="reduced"]) .calc-log-toggle .contents-caret {
+  transition: none;
+}
+
+.calc-log .calc-log-note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.calc-log .calc-log-note:empty {
+  display: none;
+}
+
+.calc-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.calc-history li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.calc-history li.is-editing {
+  background: var(--accent-soft);
+}
+
+.calc-again {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The past sum is the row itself, so its ground is the pointer's. */
+button.ghost.quiet.calc-again:not(:hover, :focus-visible) {
+  background: none;
+}
+
+.calc-history li > .icon-only {
+  flex: none;
+}
+
+/* The copy beside an answer: quiet, in the figure's row, at the far end. */
+.calc-copy {
+  margin-inline-start: auto;
+  align-self: center;
+}
+
+/* The amount on a row of its own and the two units under it, so a unit opener has half the card, not a fifth of it (INBOX 1530 g L5: 86 px at 320 and "kilometres an hour" clipped at 320, 390 and 1280). Under 600 px the units stack, one to a row. */
+.calc-convert-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.calc-convert-row .calc-amount {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 599.98px) {
+  .calc-convert-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calc-convert-row .calc-swap {
+    justify-self: end;
+  }
+}
+
+.calc-convert-row .small-select,
+.calc-kind {
+  max-width: none;
+  min-width: 0;
+}
+
+.calc-note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* **The notes a reply gives** (`replyNotePreviews`, INBOX 1300 C07): the
+   document embed's cards, one under another; a note link's peek is the
+   citation peek, whose number slot a link has nothing for. */
+.reply-notes {
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+}
+
+.citation-peek-number:empty {
+  display: none;
+}
+
+/* A linked board, document, image, file or recording peeks as a note does (lane P): its kind's glyph in
+   the number slot, and an image's own picture above its words, never wider than the card. */
+.citation-peek-number > .ph {
+  vertical-align: -0.1em;
+}
+.citation-peek-thumb {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  max-height: calc(var(--control-h-touch) * 4);
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+
+/* **A long block, folded** (`replyFoldLong`, INBOX 1300 C08): the web
+   fold's look, shut, its summary the block's gist and its length; open, the
+   block reads in the same inset panel, capped and scrolling. */
+/* A gap under it as under any answer paragraph: the line after it sat flush
+   against the shut fold (INBOX 1524). */
+.long-fold {
+  margin: var(--space-2) 0;
+}
+
+.long-fold:last-child {
+  margin-bottom: 0;
+}
+
+.long-fold[open] {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button) {
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding: var(--space-2) var(--space-3);
+}
+
+.long-fold[open] > .fold-summary:not(.icon-only):not(.icon-button):not(:hover, :focus-visible) {
+  background: transparent;
+}
+
+/* The disclosure sizes to its words; a gist longer than the bubble is cut
+   with an ellipsis rather than running past it. */
+.long-fold > .fold-summary {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.long-fold-gist {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.long-fold-size {
+  flex: none;
+}
+
+.long-fold > .long-fold-body {
+  max-block-size: min(24rem, 50dvh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+/* **Who wrote it, as a badge in the head** (INBOX 1300 C14): `replyByline`'s
+   `chip item-label answer-model`. In a head a long model id stops at a
+   measure and ends in an ellipsis; its title holds it in full. */
+.msg-role > .reply-by {
+  max-width: min(16rem, 50%);
+  margin-inline-start: var(--space-1);
+}
+
+/* What a model's answer drew on (L-general-3110), after its name: whole, since it is the shorter of the two. */
+:is(.msg-role, .answer-head) > .reply-from {
+  flex: none;
+  margin-inline-start: var(--space-1);
+  text-transform: none;
+}
+
+/* The badge no model wrote is a button (INBOX 1344): it keeps the chip's
+   look and opens its `data-help-for` popover. */
+button.reply-by {
+  font: inherit;
+  color: inherit;
+  cursor: help;
+  /* The chip's own `overflow: hidden` (the ellipsis) clipped the shared
+     overhang to the 20px box. `clip` with a margin keeps the ellipsis and
+     lets the invisible hit area reach the target floor (L-ui-modernisation-352). */
+  overflow: clip;
+  overflow-clip-margin: padding-box calc((var(--target-min) - 1.5rem) / 2);
+  /* Painted 24px, not 20 (L-chat-2224: the audit measured 173x20 and 148x20 on touch); a touch pointer has the
+     whole floor as its own box, since the clipped overhang did not reach it there. */
+  min-block-size: 1.5rem;
+}
+/* `.chip.item-label` (07-whiteboard-misc.css) sets min-height 1.5em + 2px at three classes; this matches it. */
+button.reply-by.chip.item-label {
+  min-block-size: 1.5rem;
+}
+@media (pointer: coarse) {
+  button.reply-by.chip.item-label {
+    min-block-size: var(--target-min);
+    /* The finger's 44px, painted 24: the rest is a clear edge of the button, so the badge stays a chip. */
+    border-block: calc((var(--target-min) - 1.5rem) / 2) solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+/* **A Matching records card** (INBOX 1735, the owner: "messy and
+   unprofessional"): a title, three lines of the note, one quiet facts line
+   (`category · date · score`, each present only when it has something to
+   say, the dot drawn by the next fact so no slot is ever empty), the reason
+   (INBOX 1310) as one plain secondary line and the links behind one "N links"
+   row. Built by `replyRecordCards` (reply-kit.js) for Ask (`#raw-results`) and
+   Chat (`.records-cards`). Even padding on both
+   sides: the citation number sits in the padding's top corner and only the
+   title steps clear of it. Nothing is clipped that fits: the facts and the
+   reason wrap, never ellipsise. */
+:is(#raw-results, .records-cards) > li.record-card[data-id],
+:is(#raw-results, .records-cards) > li.record-card.is-numbered[data-id] {
+  padding-inline: var(--space-5);
+  --note-preview-lines: 3;
+}
+
+/* **Three lines cut at a line, faded, never an ellipsis** (L-chat-466, the
+   owner: one line of preview, then "connections...."). The note list's
+   `line-clamp` draws its own ellipsis after the last line, so a line ending
+   on a full stop read as a doubled stop. Here the box is the lines' height
+   and the end of the last line fades; "Show more" says the rest is there.
+   `noteClampFit` still measures it (scrollHeight against clientHeight). */
+:is(#raw-results, .records-cards) > li.record-card > .entry-content.entry-clamped {
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  max-height: calc(var(--note-preview-lines) * 1lh);
+  -webkit-mask:
+    linear-gradient(currentColor, currentColor) top / 100% calc(100% - 1lh) no-repeat,
+    linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
+  mask:
+    linear-gradient(currentColor, currentColor) top / 100% calc(100% - 1lh) no-repeat,
+    linear-gradient(to right, currentColor calc(100% - 6em), transparent) bottom / 100% 1lh no-repeat;
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .cm-md-figure,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content .thumb-wrap,
+:is(#raw-results, .records-cards) > li.record-card > .entry-content img.entry-inline-image {
+  display: none;
+}
+
+/* The row's hidden thumb, moved out of the clamped text by `excerpt` (reply-kit.js): the picture whole in a box of its own, under its words; a strip of the photo read as a cut-off card. */
+:is(#raw-results, .records-cards) > li.record-card > .entry-row-thumb {
+  display: block;
+  /* The box is the picture's own shape: a wider box showed as a grey strip beside a sketch (2026-12-24). */
+  inline-size: auto;
+  max-inline-size: min(100%, 20rem);
+  block-size: auto;
+  max-block-size: 8rem;
+  margin-block: var(--space-2);
+  border-radius: var(--radius-sm);
+  align-self: flex-start;
+  justify-self: start;
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .record-index {
+  right: var(--space-5);
+}
+
+.record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.record-meta > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.record-meta > :nth-child(n + 2)::before {
+  content: "\00b7";
+  margin-inline: var(--space-2);
+}
+
+.record-why {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:is(#raw-results, .records-cards) > li.record-card.is-numbered > .entry-content {
+  padding-inline-end: calc(1.25rem + var(--space-2));
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .record-links-toggle {
+  min-height: 0;
+  margin-top: var(--space-1);
+  /* The box steps out by its own padding so the words sit on the card's text edge (L-chat-714, measured 7.4px in). */
+  margin-inline-start: calc(-1 * var(--space-2) - 1px); /* 1px: the button's border */
+  padding: var(--space-1) var(--space-2);
+  justify-content: flex-start;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .entry-more {
+  display: block;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+:is(#raw-results, .records-cards) > li.record-card > .entry-links {
+  margin-top: var(--space-2);
+}
+
+:is(#raw-results, .records-cards) > li.record-card .link-connection {
+  max-width: 100%;
+}
+
+:is(#raw-results, .records-cards) > li.record-card .link-connection > .chip.link {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(#raw-results, .records-cards) > li.record-card .link-connection > .chip.link > span:last-child {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* **Grounded in, as a source list** (INBOX 1323, the owner: "the grounding
+   needs a redesign and modern/professional ui/ux"). A quiet heading over
+   bordered source cards, each led by its number as a badge, a cited note's
+   pictures inside its card. The boot rules (03-dashboard-widgets.css) are
+   the fallback until this file arrives. */
+.answer-grounding {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.answer-grounding-label {
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+}
+
+/* The heading is the toggle (a native details, the Thinking fold's summary);
+   its body is the chip row. Ask and Chat share the one builder
+   (`renderAnswerGrounding`), so this is the one rule set. */
+.grounding-fold {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.grounding-fold > .fold-summary {
+  gap: var(--space-2);
+}
+
+/* The heading of this fold reads as its siblings' do (Why this answer,
+   Thinking): sentence case at the disclosure's size, not the small
+   uppercase label the same class gives a plain caption elsewhere. */
+.grounding-fold > .fold-summary.answer-grounding-label {
+  font-size: var(--text-sm);
+  font-weight: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The one disclosure caret (DESIGN.md, "A disclosure marker"), drawn here
+   because this fold lives in a lazy sheet; same glyph, turn and timing. */
+.grounding-fold > .fold-summary::before {
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down */
+  flex: none;
+  font-family: Phosphor, sans-serif;
+  font-size: 1em;
+  font-style: normal;
+  line-height: 1;
+  transform: rotate(-90deg);
+  transition: transform var(--ui-base) var(--ease-out);
+  /* At the row's end, where every full-width fold keeps it (A2). */
+  order: 1;
+  margin-inline-start: auto;
+}
+
+.grounding-fold > .fold-summary::after {
+  content: none;
+}
+
+.grounding-fold[open] > .fold-summary::before {
+  transform: none;
+}
+
+:where(:root[data-motion="reduced"]) .grounding-fold > .fold-summary::before {
+  transition: none;
+}
+
+.grounding-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.answer-grounding-chip,
+.answer-grounding-item {
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.answer-grounding-chip {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.answer-grounding-item {
+  flex-wrap: nowrap;
+  padding-inline-end: var(--space-1);
+}
+
+.answer-grounding-item > .answer-grounding-chip {
+  background: none;
+}
+
+.answer-grounding-chip:is(:hover, :focus-visible),
+.answer-grounding-item:has(> .answer-grounding-chip:is(:hover, :focus-visible)) {
+  text-decoration: underline;
+}
+
+.answer-grounding-chip .note-label-prefix {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  line-height: 1.25rem;
+  margin-inline-end: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* A cited note's pictures (INBOX 502, `groundingThumbs`): 32px squares that
+   open the picture, after the note's own label. */
+.answer-grounding-thumbs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+button.answer-grounding-thumb {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+  box-shadow: none;
+  cursor: zoom-in;
+}
+
+.answer-grounding-thumb > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+button.answer-grounding-thumb:hover,
+button.answer-grounding-thumb:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--edge-hover);
+}
+
+/* A finger's target, not a pointer's (DESIGN.md, "Hit targets"). */
+@media (pointer: coarse) {
+  button.answer-grounding-thumb {
+    width: var(--target-min);
+    height: var(--target-min);
+  }
+}
+
+.answer-grounding-more {
+  font-size: var(--text-sm);
+}
+
+/* The number badge leads; the note icon would be a second lead. */
+.answer-grounding-chip > .ph-lead {
+  display: none;
+}
+
+/* The chat's queue (INBOX 1321, `chatQueuePaint`): one quiet row per
+   message waiting, above the box, its words cut to one line. */
+.chat-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.chat-queue-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline-start: var(--space-3);
+  border: 1px dashed var(--divider);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.chat-queue-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+
+/* **The Calculator as a dashboard widget** (`openCalculator.inline(host, mode)`; INBOX 1558): the dialog's strip, Sum and Units panes and Copy row in the widget body, which sizes to what is on it. */
+.calc-inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* On the page the panes are as tall as they are (L-general-436): the dialog's scrolling middle hid the entry above the pad. */
+.calc-inline .calc-panes {
+  flex: none;
+  overflow: visible;
+}
+
+/* The Calculator and Convert widgets are as tall as entry, result and pad (L-general-436): a 320px body hid the entry. Here,
+   with the module both widgets load, not in boot CSS (tests/test_boot_budget.py). */
+.dash-widget:is([data-widget="calculator"], [data-widget="convert"]) .dash-body {
+  max-height: none;
+  overflow: visible;
+}
+
+/* **Answer layouts** (`replyLayoutPanel`, reply-layout.js, L-chat-633): the
+   reply panel's shell around a recipe the app already draws. A table scrolls
+   sideways in its own box and its figures sit at the end edge in tabular
+   figures; note cards fill a grid of columns at least 16rem wide (one column
+   in a phone's bubble); a timeline puts its dates in one column. */
+.reply-layout .md-table-block {
+  margin: 0;
+}
+
+.reply-layout .md-table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.reply-layout .md-table th,
+.reply-layout .md-table td {
+  padding: var(--space-1) var(--space-3);
+  text-align: start;
+}
+
+.reply-layout .md-table .is-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+}
+
+.reply-layout-timeline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply-layout-timeline > li {
+  display: contents;
+}
+
+.reply-layout-when,
+.reply-layout-record dt {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.reply-layout-record {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.reply-layout-record dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.reply-layout-open {
+  text-align: start;
+}
+/* The Guide's head holds no actions, so the label has the row: at half of it a phone read "Composer, from your no...". */
+.help-chat-msg > .msg-role > .reply-by {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 16rem;
+}

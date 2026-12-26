@@ -1,0 +1,729 @@
+// note-edit-panels.js: the two panels an open note's edit form shows under the
+// text, "Similar" notes and the note's saved links, and the picker that attaches
+// a saved link. Moved out of notes-list.js on 2026-10-05 (the boot-script gzip
+// budget, ratchet in tests/test_static_compression.py): they draw only after a
+// person presses Edit. Loaded on first use, in the same bundle as
+// note-panels.js (`LAZY_MODULES.notePanels`, lazy-entries.js; `similarNoteRow` is
+// there), whose stand-ins for `renderRelatedWhileEditing` and
+// `renderNoteBookmarksWhileEditing` fetch this file and then call the real
+// one. `renderEditForm` calls both and reads neither's result (they are
+// `async` and fill a panel they append themselves), so a stand-in's promise is
+// the shape they already return; the panels appear a moment late on the first
+// Edit of a session and on time after that.
+// The edit form's formatting strip (`noteEditToolbar`, last in this
+// file) moved here from notes-list.js the same day: `renderEditForm` is its only caller.
+
+// **A related-notes panel, live while a note is open for editing**, asked
+// for as a competitor gap (Mem.ai's own "AI Thought Partner" pitch keeps a
+// similar-notes rail visible continuously while writing, not behind a
+// click). This app already had the same signal one click away
+// (`toggleRelated`'s "≈ Similar notes" menu item, same `/entries/{id}/related`
+// endpoint): the gap was that it stayed hidden until asked for, so it read
+// as a lookup rather than a thing the app was already thinking about. Shown
+// automatically the moment the edit form opens, not gated behind a second
+// interaction; a note with nothing similar says so rather than leaving a
+// blank space that looks broken.
+(() => {
+  async function renderRelatedWhileEditing(li, entry) {
+    const panel = document.createElement("div");
+    panel.className = "entry-related-live muted text-sm";
+    setLabel(panel, "ph:spin Finding related notes…");
+    //: Above the form's foot (INBOX 606), which stays the last row.
+    li.insertBefore(panel, li.querySelector(":scope > .note-edit-foot"));
+    let related;
+    try {
+      related = await apiJson(`/entries/${entry.id}/related`);
+    } catch {
+      panel.remove(); // a failed lookup says nothing rather than "no notes found"
+      return;
+    }
+    // The form may have closed (Save/Cancel) or moved on to a different note
+    // while this was in flight.
+    if (appState.get("note") !== entry.id || !panel.isConnected) return;
+    panel.replaceChildren();
+    if (!related.length) return panel.remove(); // nothing to offer is not worth a line in the form
+    //: **Folded into one line until asked for** (INBOX 616, the owner: Related
+    //: was "three large rows" under the text): "3 suggested links" with a caret,
+    //: and the notes as compact chips with a + each once it is opened.
+    panel.classList.add("note-edit-related");
+    const list = document.createElement("div");
+    list.className = "note-edit-related-list";
+    list.hidden = true;
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "ghost small note-edit-related-toggle";
+    toggle.setAttribute("aria-expanded", "false");
+    const say = () => {
+      const n = list.querySelectorAll(".entry-related-row").length;
+      if (!n) {
+        panel.textContent = "All related notes are linked.";
+        return;
+      }
+      setLabel(toggle, `${list.hidden ? "ph:caret-right" : "ph:caret-down"} ${nounCount(n, "suggested link")}`);
+    };
+    toggle.addEventListener("click", () => {
+      list.hidden = !list.hidden;
+      toggle.setAttribute("aria-expanded", String(!list.hidden));
+      say();
+    });
+    for (const other of related) list.appendChild(similarNoteRow(entry, other, say));
+    panel.append(toggle, list);
+    say();
+  }
+
+  // **A note's References** (§30, directly requested: "attach a bookmark to
+  // a note... show up in References"): the saved-links half of what a note
+  // can point at, alongside `entry.links`' [[wiki links]] to other notes.
+  // Its own small panel and its own endpoint (`/entries/{id}/bookmarks`),
+  // not folded into `entry.links`, a Bookmark isn't an Entry (see the
+  // Bookmark model's own docstring), so this is a second, parallel kind of
+  // reference rather than a variant of the first.
+  async function renderNoteBookmarksWhileEditing(li, entry) {
+    const panel = document.createElement("div");
+    panel.className = "entry-related-live muted text-sm";
+    li.insertBefore(panel, li.querySelector(":scope > .note-edit-foot"));
+
+    //: In the form's foot, a quiet icon at its left (INBOX 606: a lone boxed
+    //: button under everything else).
+    const attachButton = document.createElement("button");
+    attachButton.type = "button";
+    attachButton.className = "ghost small icon-only";
+    setLabel(attachButton, "ph:link-simple-horizontal");
+    attachButton.title = "Attach a link";
+    attachButton.setAttribute("aria-label", "Attach a link");
+    attachButton.addEventListener("click", () => openBookmarkAttachPicker(entry, refresh));
+
+    async function refresh() {
+      let attached;
+      try {
+        attached = await apiJson(`/entries/${entry.id}/bookmarks`);
+      } catch {
+        return;
+      }
+      if (appState.get("note") !== entry.id || !panel.isConnected) return;
+      panel.replaceChildren();
+      if (attached.length) {
+        const label = document.createElement("span");
+        label.textContent = "References: ";
+        panel.appendChild(label);
+        for (const bookmark of attached) {
+          // safeHref(): same scheme guard as library.js's bookmark rows
+          // (INBOX 310), so an already-stored bad-scheme bookmark can't reach
+          // window.open() from this chip either.
+          const bmChip = chip(`${thingIcon("bookmark")} ${bookmark.title || bookmark.url}`, "link", () =>
+            window.open(safeHref(bookmark.url), "_blank", "noopener,noreferrer")
+          );
+          bmChip.title = bookmark.url;
+          const detach = document.createElement("span");
+          detach.className = "unlink";
+          setLabel(detach, "ph:x"); // raw "×" glyph vs Phosphor icon font mismatch mis-centers the icon
+          detach.title = "Remove this reference";
+          detach.setAttribute("aria-label", `Remove reference to ${bookmark.title || bookmark.url}`);
+          detach.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const path = `/entries/${entry.id}/bookmarks/${bookmark.id}`;
+            const gone = await apiJson(path, { method: "DELETE" }).catch((error) => {
+              toast(error.message, true);
+              return null;
+            });
+            if (!gone) return;
+            refresh();
+            //: Undo puts it back where it was in the list (undo-1005): the
+            //: DELETE answers with when it was attached, the order References
+            //: are listed in. The panel repaints only while this note is open.
+            const repaint = () => { if (appState.get("note") === entry.id && panel.isConnected) refresh(); };
+            const reattach = async () => {
+              await apiJson(`/entries/${entry.id}/bookmarks`, { method: "POST", body: JSON.stringify({ bookmark_id: bookmark.id, created_at: gone.created_at }) });
+              repaint();
+            };
+            const action = pushUndo(`Removed the reference to ${bookmark.title || bookmark.url}`, reattach, async () => {
+              await apiJson(path, { method: "DELETE" });
+              repaint();
+            });
+            toastAction("Reference removed.", "Undo", async () => {
+              settleUndoFromToast(action);
+              await reattach().catch((error) => toast(error.message, true));
+            });
+          });
+          makeUnlinkAccessible(detach);
+          bmChip.appendChild(detach);
+          panel.appendChild(bmChip);
+        }
+      }
+      panel.hidden = !attached.length;
+      const foot = li.querySelector(":scope > .note-edit-foot");
+      if (foot) {
+        if (!attachButton.isConnected) foot.prepend(attachButton);
+      } else {
+        panel.hidden = false;
+        panel.appendChild(attachButton);
+      }
+    }
+    await refresh();
+  }
+
+  //: **The app's one-thing picker on its Bookmarks source** (INBOX 616, the
+  //: owner: "the note edit form attach a link button doesnt do anything"). It
+  //: put a bare select into the References panel, which is hidden while the
+  //: note has no reference, so the first press drew nothing anyone could see,
+  //: and a pick re-ran the whole panel, which added a second Attach button. The
+  //: picker dialog (`pickLibraryItemDialog`, selection.js) is what the "/"
+  //: menu's bookmark link already uses; its empty state says where links come
+  //: from. `done` repaints the one panel this form already has.
+  async function openBookmarkAttachPicker(entry, done) {
+    const chosen = await pickLibraryItemDialog("Attach a link", { sources: ["link"] });
+    const id = chosen?.row?.id;
+    if (id == null || appState.get("note") !== entry.id) return;
+    try {
+      await apiJson(`/entries/${entry.id}/bookmarks`, {
+        method: "POST",
+        body: JSON.stringify({ bookmark_id: Number(id) }),
+      });
+      const repaint = () => (appState.get("note") === entry.id ? done() : null);
+      pushUndo(
+        "Attached a link to a note",
+        async () => {
+          await apiJson(`/entries/${entry.id}/bookmarks/${Number(id)}`, { method: "DELETE" });
+          repaint();
+        },
+        async () => {
+          await apiJson(`/entries/${entry.id}/bookmarks`, { method: "POST", body: JSON.stringify({ bookmark_id: Number(id) }) });
+          repaint();
+        }
+      );
+    } catch (error) {
+      toast(error.message, true);
+      return;
+    }
+    toast("Link attached.");
+    done();
+  }
+
+  //: **A note's text as the edit form holds it** (meetings-644 audit, item 6):
+  //: the property block aside, the leading heading as the Title, the rest as the
+  //: body. A note of a type opens with its `---` block, so the heading was never
+  //: at offset 0 and the Title stayed empty, and the block's raw lines were the
+  //: first thing in the box (until the editor mounted and hid them, if it did).
+  //: The block is the Properties sheet's to edit; the form puts it back on save.
+  function noteFormParts(content) {
+    const source = String(content || "");
+    const afterBlock = stripFrontmatter(source);
+    const heading = /^\n*#[ \t]+([^\n]+)\n*/.exec(afterBlock);
+    return {
+      block: source.slice(0, source.length - afterBlock.length),
+      title: heading ? heading[1].trim() : "",
+      body: heading ? afterBlock.slice(heading[0].length) : afterBlock,
+    };
+  }
+
+  //: The note edit form, moved from notes-list.js (boot gzip): `entryItem`
+  //: reaches it through its stand-in (`LAZY_ENTRY_POINTS.notePanels`), and the
+  //: bundle is fetched a few seconds after boot so the first Edit is not a wait.
+  //: The form edits the whole text, never a list row's preview (INBOX 1525): an open from a clipped row, or a list
+  //: reload while editing, hands it a row with a part. Every way into the form comes here, so the read is here only. A clipped row restores nothing yet (L-general-461).
+  function renderEditForm(li, entry) {
+    const draft = entry.content_truncated ? null : restoreKeptNoteEdit(entry, closeNoteForm);
+    noteFormDirty = Boolean(draft);
+    if (draft?.base) entry = { ...entry, content_hash: draft.base }; // the text the kept words were typed on: one changed since is asked about, not replaced
+    if (entry.content_truncated) return fullEntry(entry.id).then((whole) => renderEditForm(li, whole), (error) => (toast(error.message, true), closeNoteForm()));
+    //: **A title field, as Capture has** (INBOX 432: renaming a note meant
+    //: finding and editing its "# " line by hand). Not a stored field: the
+    //: leading heading is split off into it and put back on save, the shape
+    //: `withTitle` writes in Capture, so the two cannot disagree.
+    //: The property block is held aside and the heading looked for after it
+    //: (`noteFormParts`, meetings-644 audit item 6).
+    const parts = noteFormParts(entry.content);
+    const titleInput = document.createElement("input");
+    titleInput.type = "text";
+    titleInput.maxLength = 200;
+    titleInput.className = "note-edit-title";
+    titleInput.dataset.autocorrect = ""; // autocorrect.js serves it
+    titleInput.placeholder = "Title";
+    titleInput.setAttribute("aria-label", "Title: becomes the note's first heading");
+    titleInput.value = draft ? draft.title : parts.title;
+    titleInput.addEventListener("input", () => { noteFormDirty = true; });
+    //: A private note's text sits in these two while the form is open: the lock empties them
+    //: wherever the form is drawn (`purgeLockedContent`, INBOX 1747 row 26).
+    titleInput.dataset.holdsNotebook = "";
+    const textarea = document.createElement("textarea");
+    textarea.dataset.holdsNotebook = "";
+    textarea.rows = 3; textarea.dir = "auto"; // dir: L-general-479
+    textarea.setAttribute("aria-label", "Note text"); // its editor takes this name (noteSurfaceName)
+    textarea.value = draft ? draft.content : parts.body;
+    textarea.addEventListener("input", () => { noteFormDirty = true; });
+    //: A stable id, because three separate features key off one: the "/" menu
+    //: and the `[[` autocomplete (EDITOR_SURFACES in editor.js), the selection
+    //: bar, and this form's own toolbar. Safe to be a constant rather than a
+    //: per-note id: the note slice (`appState.get("note")`) allows exactly one open edit form at a time.
+    textarea.id = "entry-edit-content";
+    if (entry.is_private) textarea.dataset.private = "1"; // a picture put in goes up sealed (attach-accept.js)
+    textarea.className = "note-edit-box";
+    textarea.dataset.autocorrect = "";
+    //: Ctrl+B/Ctrl+I/Ctrl+Shift+S, same as the capture box (documents.js: `wireMdFormatShortcuts`). The element
+    //: itself, not its id: it is not in the document yet, and every open makes a fresh one.
+    if (typeof wireMdFormatShortcuts === "function") wireMdFormatShortcuts(textarea);
+    //: Three rows is a form field; a note is prose. Grows with its content the
+    //: way the composer does, up to the same shared ceiling.
+    textarea.addEventListener("input", () => autoGrow(textarea));
+    //: `requestAnimationFrame`, not `queueMicrotask`: `autoGrow` reads `scrollHeight`, 0 on an element not yet
+    //: laid out, and the box stayed three rows high. Also on focus: a note opened while its list was hidden is
+    //: laid out only when it becomes visible.
+    textarea.addEventListener("focus", () => autoGrow(textarea));
+    requestAnimationFrame(() => autoGrow(textarea));
+
+    //: The tags, as chips with one input (`tagChipsField`, note-cards-late.js, which the graph's card shares).
+    const tagsInput = document.createElement("input");
+    tagsInput.type = "hidden";
+    tagsInput.value = draft ? draft.tags : entry.tags.join(", ");
+    const { field: tagField, input: tagEntry, commit: commitTag, draw: drawTagChips } = tagChipsField(tagsInput, {
+      typed: () => { noteFormDirty = true; },
+      changed: () => { noteFormDirty = true; keepDraft(); },
+    });
+    tagField.prepend(tagsInput);
+    if (focusTagsAfterRender === entry.id) {
+      focusTagsAfterRender = null;
+      // The form is not in the document yet; focus once it is.
+      requestAnimationFrame(() => tagEntry.focus());
+    }
+    if (focusBodyAfterRender === entry.id) {
+      focusBodyAfterRender = null;
+      requestAnimationFrame(() => {
+        const surface = noteSurfaceIfAny(textarea) || textarea;
+        renderEditForm.caret?.(entry.id, surface);
+        surface.focus();
+      });
+    }
+
+    const categorySelect = renderEditForm.categorySelect(entry, draft);
+    categorySelect.addEventListener("change", () => { noteFormDirty = true; });
+    //: **The category is its chip** (INBOX 606), opening a menu of the categories. The select is the value
+    //: `resolveCategoryChoice` reads, never in the page.
+    const categoryChip = chip("", "category note-edit-category", (event) => {
+      event.stopPropagation();
+      const box = categoryChip.getBoundingClientRect();
+      const items = [...categorySelect.options].map((option) => ({
+        group: option.value === "__new__" ? "new" : "pick",
+        label: option.dataset.category ? option.textContent : `${option.value ? "ph:plus" : "ph:sparkle"} ${option.textContent.replace(/^\+ /, "")}`,
+        lead: option.dataset.category ? () => categoryMark(option.dataset.category) : null,
+        radio: option.value !== "__new__",
+        current: option.selected,
+        run: async () => {
+          let value = option.value;
+          if (value === "__new__") {
+            const name = await openCategoryLook();
+            if (!name) return;
+            const made = Object.assign(document.createElement("option"), { value: name, textContent: name });
+            made.dataset.category = name;
+            categorySelect.insertBefore(made, option);
+            value = name;
+          }
+          categorySelect.value = value;
+          categorySelect.dispatchEvent(new Event("change"));
+        },
+      }));
+      openMenuAtPoint(items, "Category", box.left, box.bottom + 4);
+    });
+    categoryChip.setAttribute("aria-haspopup", "menu");
+    const drawCategoryChip = () => {
+      const name = categorySelect.value;
+      const label = categorySelect.selectedOptions[0]?.textContent || "Let Atlas decide";
+      categoryChip.replaceChildren(
+        Object.assign(document.createElement("span"), { className: "ph-text", textContent: label }),
+        Object.assign(document.createElement("i"), { className: "ph ph-caret-down" })
+      );
+      categoryChip.setAttribute("aria-label", `Category: ${label}`);
+      if (name) paintCategoryDot(categoryChip, name);
+    };
+    drawCategoryChip();
+    categorySelect.addEventListener("change", drawCategoryChip);
+    const fields = () => ({ id: entry.id, title: titleInput.value, content: textarea.value, tags: tagsInput.value, category: categorySelect.value, private: entry.is_private, base: entry.content_hash });
+    //: The form on the note's text as it is now, with nothing of the old one left for a redraw or the next save to bring back.
+    const takeText = (current) => {
+      Object.assign(entry, current);
+      Object.assign(parts, noteFormParts(current.content));
+      [titleInput.value, textarea.value] = [parts.title, parts.body];
+      tagsInput.value = (current.tags || []).join(", ");
+      renderEditForm.pickCategory(categorySelect, current.category);
+      for (const draw of [drawTagChips, drawCategoryChip]) draw();
+      [noteFormDirty, noteFormDraft] = [false, null];
+      forgetNoteEditLocally();
+    };
+    const keepDraft = () => {
+      noteFormDraft = fields();
+      keepNoteEditLocally(noteFormDraft);
+    };
+    for (const field of [titleInput, textarea]) field.addEventListener("input", keepDraft);
+    categorySelect.addEventListener("change", keepDraft);
+
+    if (!draft) renderEditForm.current(entry, () => !noteFormDirty && li.isConnected, takeText);
+    const row = document.createElement("div");
+    row.className = "row";
+    const saveButton = (
+      smallButton(
+        "Save changes",
+        "Save your corrections",
+        (renderEditForm.save = renderEditForm.once(async (known) => {
+          commitTag();
+          const category = await resolveCategoryChoice(categorySelect);
+          if (category === undefined) return; // user cancelled the prompt
+          //: An emptied box used to save as "Note saved." while quietly
+          //: keeping the old text (INBOX 432). Said instead, with the way to
+          //: actually remove a note.
+          //: The held block goes back on top, unless the box now has a block
+          //: of its own (typed, or a draft kept before the block was held).
+          const typed = textarea.value.trim();
+          const written = (stripFrontmatter(typed) === typed ? parts.block : "") + withTitle(typed, titleInput.value);
+          if (!written.trim()) {
+            toast("A note needs some text. To remove it, use Move to bin in its menu.", "info");
+            return;
+          }
+          const before = { content: entry.content };
+          const after = { content: written };
+          //: Only what this form changed is sent: tags or a category filed by
+          //: the AI (or another tab) while it was open stay, where the form's
+          //: unchanged copy had put the old ones back (sm-1111 row 6).
+          const tags = tagsInput.value.split(",").map((t) => t.trim()).filter(Boolean);
+          if (category !== entry.category) [before.category, after.category] = [entry.category, category];
+          if (tags.join("\n") !== (entry.tags || []).join("\n")) [before.tags, after.tags] = [entry.tags, tags];
+          //: `base_hash`: the text this form opened on, so a save over a
+          //: newer text from another window is refused rather than silently
+          //: replacing it (WORLD_CLASS_PLAN 22.1 item 5); the prompt then
+          //: decides: "keep mine" saves again from the other window's text,
+          //: "take theirs" puts that text in the form to go on from.
+          let base = entry.content_hash;
+          let saved = null;
+          const sent = JSON.stringify(fields());
+          for (;;) {
+            try {
+              saved = await api(`/entries/${entry.id}`, {
+                method: "PUT",
+                body: JSON.stringify({ ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }),
+              });
+              break;
+            } catch (error) {
+              //: The server is gone (audit 1031 N47): the edit is kept on this device like a new note and goes in by itself.
+              if (error instanceof TypeError && (await holdNoteEdit(entry.id, { ...after, base_hash: base, ai_assisted: textarea.dataset.aiTouched === "1" }, entry.is_private))) return;
+              if (!isEditConflict(error)) throw error;
+              const current = error.detail.current;
+              const answer = await editConflictPrompt({ noun: "note", mine: after.content, theirs: current.content || "" });
+              if (answer === "mine") {
+                base = current.content_hash;
+                continue;
+              }
+              if (answer === "theirs") takeText(current);
+              return;
+            }
+          }
+          const answer = await saved?.json?.().catch(() => null);
+          //: The form takes keys while the save is away: words typed since keep it open, on the text just
+          //: saved, and a form opened on another note meanwhile is not this save's to close.
+          const mine = appState.get("note") === entry.id;
+          const more = mine && JSON.stringify(fields()) !== sent;
+          if (more) Object.assign(entry, answer);
+          else if (mine) renderEditForm.saved(entry.id, answer);
+          known();
+          toast("Note saved.");
+          pushEntryPutUndo(entry.id, "Edited a note", before, after);
+          offerWikiRename(entry.id, answer);
+          await refreshEntries([entry.id]);
+          if (mine && !more) focusNoteRow(entry.id); // the Save button went with the form (audit 1031 N11)
+        })),
+        false
+      )
+    );
+    saveButton.dataset.keepClear = ""; // the tag list stays off it (tag-suggest.js)
+    //: Ctrl+Enter saves, as in the capture box (INBOX 432). The editor view forwards the chord here.
+    textarea.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        saveButton.click();
+      }
+    });
+    //: Escape closes the form, asking first when it has changes (INBOX 432:
+    //: it did nothing). Bubbling, and only when nothing inside took it first,
+    //: so the "/" menu, the [[ list and the editor's own Escape still win.
+    const escapeForm = async (event) => {
+      if (event.key !== "Escape" || event.defaultPrevented || appState.get("note") !== entry.id) return;
+      if (document.querySelector(".action-menu:not(.hidden), #editor-menu:not(.hidden)")) return;
+      event.preventDefault();
+      if (await noteFormMayClose()) closeNoteForm();
+    };
+    li.addEventListener("keydown", escapeForm);
+    //: With the caret nowhere (a click on the page's blank, a closed popover
+    //: handing focus to <body>) the key never reaches the form; the page
+    //: takes it for as long as this form is the one on screen.
+    const escapeFromBody = (event) => {
+      if (!li.isConnected) {
+        if (renderEditForm.bodyKeys === escapeFromBody) renderEditForm.bodyKeys = null;
+        return;
+      }
+      if (document.querySelector("dialog[open], .modal-overlay:not(.hidden), .lock-overlay:not(.hidden)")) return;
+      if (event.target === document.body) escapeForm(event);
+      //: Ctrl+S saves this form (L-world-class-102). Capture phase, so the chord is taken before the page's own, which finds nothing to save here.
+      if (event.key.toLowerCase() === "s" && (event.ctrlKey || event.metaKey) && (event.target === document.body || li.contains(event.target))) {
+        event.preventDefault();
+        event.stopPropagation();
+        saveButton.click();
+      }
+    };
+    //: The page has one listener for this (below the function); each render only
+    //: points it at the form now on screen, so re-renders never stack listeners.
+    renderEditForm.bodyKeys = escapeFromBody;
+    row.append(
+      smallButton("Cancel", "Discard changes", async () => {
+        if (await noteFormMayClose()) closeNoteForm();
+      }),
+      saveButton
+    );
+
+    //: **The properties line**, under the title inside the surface (INBOX 616,
+    //: the owner: "the core concepts dropdown is completely out of place"): the
+    //: category chip, then the tags, then the add-tag input, one chip height,
+    //: wrapping as one line. The foot under everything: the panels' Attach a
+    //: link at its left, the word count, then Cancel and the one filled Save at
+    //: its right (INBOX 606: Save sat mid-row between the fields and Cancel).
+    const meta = document.createElement("div");
+    meta.className = "note-edit-meta";
+    row.classList.add("note-edit-actions");
+    meta.append(categoryChip, tagField);
+    //: **The tags turned down on this note, each one press from coming back**
+    //: (the owner, 2026-10-10: "is there a way to undo it or see the list of
+    //: things not to show again"). At the end of the properties line, quiet,
+    //: only when there are any.
+    if (entry.discarded_tags?.length) {
+      const down = document.createElement("span");
+      down.className = "muted note-edit-turned-down";
+      down.append("Not suggested:");
+      for (const tag of entry.discarded_tags) {
+        const back = chip(`ph:arrow-counter-clockwise #${tag}`, "", () => answerTags(entry, { restore: [tag] }));
+        back.title = `Suggest #${tag} for this note again`;
+        down.append(" ", back);
+      }
+      meta.append(down);
+    }
+    //: Words and reading time while the note is open (WORLD_CLASS_PLAN 5 item
+    //: 9): the count a document's head carries, for a note, at the documents'
+    //: 220 words a minute; the properties block is not prose, so not counted.
+    const count = document.createElement("span");
+    count.className = "char-count muted note-edit-count note-edit-counts";
+    count.setAttribute("aria-live", "polite");
+    const recount = () => {
+      const words = wordCount(stripFrontmatter(`${titleInput.value}
+${textarea.value}`));
+      const minutes = words / 220;
+      const read = !words ? "" : minutes < 1 ? " · under a min" : ` · ${Math.round(minutes)} min read`;
+      count.textContent = `${words.toLocaleString()} word${words === 1 ? "" : "s"}${read}`;
+    };
+    recount();
+    for (const field of [titleInput, textarea]) field.addEventListener("input", recount);
+    const foot = document.createElement("div");
+    foot.className = "note-edit-foot";
+    const { marginBtn, marginHost } = renderEditForm.margin();
+    foot.append(count, marginBtn, row);
+    const toolbarEl = noteEditToolbar(textarea.id);
+    //: Preview: reported: "there is no preview", then, once there was one,
+    //: "if the formatting bar was the same, the preview button would be in
+    //: it". So there is no second Write / Preview control any more: the
+    //: cloned strip's own Preview button is the switch, exactly as in the
+    //: capture box and the document editor, and it renders the textarea's
+    //: current text with the same renderer every note card uses.
+    //: The cloned strip's Source button (wiring.js `setNoteSource`): the same
+    //: one choice as Capture's, for every note box. The edit box renders as you
+    //: type, so there is no Preview to switch to (INBOX 430).
+    const sourceBtn = toolbarEl.querySelector("[data-note-preview]");
+    sourceBtn?.addEventListener("click", () => setNoteSource(!noteSourceOn()));
+    if (sourceBtn) {
+      sourceBtn.setAttribute("aria-pressed", String(noteSourceOn()));
+      sourceBtn.classList.toggle("is-active", noteSourceOn());
+    }
+    const chipsHost = renderEditForm.chipsHost();
+    //: **One writing surface** (INBOX 606): the title, the properties line, the
+    //: text and the strip under it (L-ui-modernisation-39) in the capture box's own `.note-composer`, which
+    //: carries the edge, the ground and the focus ring for all of them.
+    const surface = document.createElement("div");
+    surface.className = "note-composer note-edit-surface";
+    surface.append(titleInput, meta, textarea, toolbarEl);
+    li.append(surface, marginHost, chipsHost, foot); li.classList.add("is-editing"); // no accent edge (03 css); a redraw drops it
+    //: The editor's offers (quickadd.js `noteOffersAttach`): a form
+    //: opened before the bundle loads has none rather than an error.
+    if (typeof noteOffersAttach === "function") noteOffersAttach(textarea, { after: surface, category: categorySelect, entryId: entry.id });
+    // The same line-number gutter the capture box and the documents editor
+    // carry (documents.js `mountGutterFor`); it follows the one remembered
+    // choice, so a person who turned numbers on in Capture sees them here too.
+    //: On the next frame: this <li> is still detached, and `applyDocGutter` walks the document to set the
+    //: strip button's pressed state. **Both are lazy entry points** (`LAZY_ENTRY_POINTS`): before the Library
+    //: bundle had loaded the call threw in the middle of `renderEntries` and left the list half drawn (the owner's
+    //: "the first time I try editing a note after a restart, the notes page goes blank"). The mount is awaited.
+    //: The same wait mounts the margin reader (the bundle holds it; margin-reader.js). Mid-load it waits for the whole bundle, not just mountGutterFor's file.
+    (ensureModule.ready.has("library") ? Promise.resolve(mountGutterFor(textarea)) : ensureModule("library").then(() => mountGutterFor(textarea))).then(() => requestAnimationFrame(() => { applyDocGutter(); document.dispatchEvent(new CustomEvent("note-margin-mount", { detail: { textarea, host: marginHost, button: marginBtn, entryId: entry.id } })); }));
+    renderEntryAttachmentChips(textarea, chipsHost);
+    textarea.addEventListener("input", () => renderEntryAttachmentChips(textarea, chipsHost, { paced: true }));
+    renderRelatedWhileEditing(li, entry);
+    renderNoteBookmarksWhileEditing(li, entry);
+  }
+  //: One run at a time: a second Ctrl+Enter while the save is away sent the note again.
+  //: `saving`: settled once it is known what became of the words (`noteFormMayClose` waits for it, not for the redraw).
+  renderEditForm.once = (run) => {
+    let busy = false;
+    return async () => {
+      if (busy) return;
+      busy = true;
+      let known;
+      renderEditForm.saving = new Promise((done) => (known = done));
+      //: A save the server refuses (the note binned meanwhile, too long, a 500) says why; the form stays as typed.
+      await Promise.resolve(run(known))
+        .catch((error) => toast(error.message || voiceLine("failed", "save that note"), true))
+        .finally(() => {
+          busy = false;
+          known();
+        });
+    };
+  };
+  //: **A saved form goes as its answer comes.** It stayed until the list had been read again (197 ms at 5,000 notes)
+  //: and took words nobody kept.
+  renderEditForm.saved = (id, answer) => {
+    const row = allEntries.find((e) => e.id === id);
+    if (row && typeof answer?.content === "string") Object.assign(row, { content_truncated: false }, answer);
+    return closeNoteForm();
+  };
+  //: The category select of the edit form, filled and set from the draft; split from `renderEditForm`.
+  //: **The form opens on the note as it is now.** The list hears of a write by another part of the app, another window or
+  //: the phone up to 15 s late; a note opened in between showed the old text, and its save asked about "another window".
+  //: Words already typed stay: the save asks then, as it must.
+  renderEditForm.current = async (entry, free, take) => {
+    const now = await apiJson(`/entries/${entry.id}`, { silent: true }).catch(() => null);
+    if (now?.content_hash && now.content_hash !== entry.content_hash && free() && appState.get("note") === entry.id) take(now);
+  };
+  renderEditForm.pickCategory = (select, name) => {
+    fillCategoryOptions(select, name);
+    //: One made elsewhere that this list has not met: without its option the select would name, and save, another.
+    if (name && select.value !== name) select.add(new Option(name, name, true, true), 0);
+  };
+  renderEditForm.categorySelect = (entry, draft) => {
+    const categorySelect = document.createElement("select");
+    fillCategoryOptions(categorySelect, entry.category);
+    categorySelect.setAttribute("aria-label", "Category");
+    if (draft && [...categorySelect.options].some((o) => o.value === draft.category)) {
+      categorySelect.value = draft.category;
+    }
+    return categorySelect;
+  };
+  //: The attachment cards' host of the edit form, split from `renderEditForm`.
+  //: The margin reader's switch and column, split from `renderEditForm`.
+  renderEditForm.margin = () => {
+    //: The margin reader, the note half (WORLD_CLASS_PLAN I2): one switch with
+    //: the document editor's, its column under the text (margin-reader.js).
+    const marginBtn = document.createElement("button");
+    marginBtn.type = "button";
+    marginBtn.className = "ghost small icon-only note-edit-margin-toggle";
+    marginBtn.setAttribute("aria-pressed", "false");
+    marginBtn.setAttribute("aria-label", "Margin reader");
+    marginBtn.title = "Show margin notes"; marginBtn.setAttribute("aria-description", "Show notes of yours about the paragraph you are writing, under the text");
+    marginBtn.innerHTML = '<i class="ph ph-notepad" aria-hidden="true"></i>';
+    const marginHost = document.createElement("aside");
+    marginHost.className = "doc-margin note-edit-margin hidden";
+    marginHost.setAttribute("aria-label", "Margin reader");
+    marginHost.setAttribute("aria-live", "polite");
+    return { marginBtn, marginHost };
+  };
+  renderEditForm.chipsHost = () => {
+    //: Attachment cards for the files this note's text points at, the same
+    //: cards and the same menu as the capture box (INBOX 440 (2)).
+    const chipsHost = document.createElement("div");
+    chipsHost.className = "att-cards hidden";
+    chipsHost.id = "entry-edit-attachment-chips";
+    chipsHost.setAttribute("role", "group");
+    chipsHost.setAttribute("aria-label", "Files in this note");
+    return chipsHost;
+  };
+  //: The note form's page-level keys (Escape with focus on <body>, Ctrl+S): one
+  //: capture listener for the page's life, calling whichever form renderEditForm set.
+  document.addEventListener("keydown", (event) => renderEditForm.bodyKeys?.(event), true);
+
+  //: Hold an edit the server could not take and close the form on it. False
+  //: when it cannot be held (storage full or blocked), so the form stays and
+  //: says what failed.
+  async function holdNoteEdit(id, body, shut) {
+    await ensureModule("quickNote");
+    if (!(await noteEditOutboxAdd(id, body, shut))) return false;
+    toast(voiceLine("done", "Saved on this device. The change goes into your notebook as soon as the app answers"));
+    await closeNoteForm();
+    focusNoteRow(id);
+    return true;
+  }
+
+  // Moved from notes-list.js (boot gzip): the edit form's Cancel and Escape are its callers.
+  async function closeNoteForm() {
+    //: The focus goes back to the note (WCAG 2.4.3): the redraw removes the form
+    //: that held it.
+    const back = appState.get("note");
+    const held = document.activeElement;
+    const wasInside = !held || held === document.body || Boolean(held.closest?.("#entry-list"));
+    setEditingNote(null);
+    noteFormDirty = false;
+    noteFormDraft = null;
+    forgetNoteEditLocally();
+    if (!swapNoteRows(back)) {
+      //: Until the whole list is redrawn the old form is still on screen: it takes no more words, as nothing keeps them.
+      const row = noteRowFor(back);
+      if (row) row.inert = true;
+      await renderEntries();
+      if (row) row.inert = false;
+    }
+    if (back != null && wasInside) focusNoteRow(back);
+  }
+
+
+  //: **The formatting row the note edit form never had.**
+  //:
+  //: Editing an existing note is the most common editing action, and it was a bare three-row textarea with no
+  //: toolbar, no "/" menu and no selection bar, most of what *"the editors feel very fake"* is about.
+  //:
+  //: The same `data-md` contract the other two toolbars use, wired here rather
+  //: than through `initMarkdownToolbars` (documents.js), which runs once at load.
+  function noteEditToolbar(boxId) {
+    //: **The same strip as the capture box, cloned**, reported: "the toolbar
+    //: isn't the same as the note capture and documents". The capture strip
+    //: (`#note-toolbar`) is the source of truth; a clone drops the extras the
+    //: mount appended (their listeners do not survive cloning) and is wired
+    //: fresh by `wireMarkdownToolbar`, which mounts them again.
+    const source = document.getElementById("note-toolbar");
+    const clone = source.cloneNode(true);
+    clone.removeAttribute("id");
+    //: `note-toolbar` is kept on the clone: it is what makes this the
+    //: *composer's* strip rather than the full-page editor's, and dropping it
+    //: gave a form inside a note card the document editor's own chrome padding
+    //: (measured 91px against the composer's 88 at the same width, both above
+    //: a small box). Reported with the capture strip beside it.
+    clone.className = "doc-toolbar note-toolbar note-edit-toolbar";
+    clone.setAttribute("aria-label", "Formatting");
+    for (const extra of clone.querySelectorAll("[data-md-extra]")) extra.remove();
+    //: **The Source button stays in the strip**, marked because the id is
+    //: stripped two lines down and renderEditForm wires it (INBOX 430: it was
+    //: Preview, a pane the box already is).
+    //: Only Source of the capture strip's Live, Source, Read segment is the edit box's.
+    const viewSeg = clone.querySelector("#entry-view-seg");
+    viewSeg?.replaceWith(viewSeg.querySelector("#entry-preview-toggle"));
+    clone.querySelector("#entry-preview-toggle")?.setAttribute("data-note-preview", "1");
+    //: **Every id goes.** A clone carries the capture strip's ids, and two
+    //: elements with one id means `document.getElementById` hands back the
+    //: *capture* toolbar's control: so the edit form's dropdowns opened and
+    //: then applied their formatting to the capture box instead of the note
+    //: being edited (reported: "none of the toolbar dropdowns work"). Nothing
+    //: in `wireMarkdownToolbar` needs an id; it walks elements.
+    for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
+    delete clone.dataset.mdExtras;
+    clone.dataset.mdTarget = boxId;
+    //: The wrap/collapse group is appended by `mountDocToolbarControls`, so a
+    //: clone carries a *dead* copy of it -- two arrow buttons whose listeners
+    //: did not survive cloning -- and, because it was cloned in place rather
+    //: than appended, it sat mid-strip where the capture bar's sits last.
+    //: Dropped and re-mounted, which is the same trick `data-md-extra` plays
+    //: for the dropdown menus.
+    clone.querySelector(".doc-toolbar-tools")?.remove();
+    wireMarkdownToolbar(clone);
+    if (typeof mountDocToolbarControlsFor === "function") mountDocToolbarControlsFor(clone);
+    return clone;
+  }
+  Object.assign(window, { renderEditForm });
+})();

@@ -1,0 +1,666 @@
+/* ==========================================================================
+   THE SHELL BANDS (UI_MODERNISATION_PLAN decision 19)
+   ==========================================================================
+   Loaded last, after the component files (00 to 09), so it wins ties on
+   source order. Since phase 13b it holds only the shell's own band rules:
+   the tab strip from 600 to 1200, the phone's bottom tab bar and its More
+   sheet, and the status bar's bands. Every other phone or band rule lives
+   beside its component, in the file that draws it.
+   The four bands are stated once, at the top of the responsive section in
+   07-whiteboard-misc.css: half-open, [lower, upper): >= 1100 desktop,
+   820-1100 iPad landscape, 600-820 iPad portrait, < 600 phone.
+   No new rule comes here unless it is the shell's. */
+/* --- band 3 (600 to 820): the tab strip fits on its own row ---------------
+   Measured, `scratchpad/ui-sweeps/tabfit.js` at commit 684f152: at 600 the
+   seven tabs need 640px and the row they wrapped onto is 574px wide, so the
+   strip scrolled sideways inside its own full-width row and two tabs sat
+   out of reach behind an edge fade. At 720 and above the same 640px fits,
+   which is why this was invisible at every width the app is usually driven
+   at, and why it is a band rule rather than a component fix.
+   Wrapping is the right answer here and stays: the strip cannot fit beside
+   the wordmark in this band whatever it is wearing (one row needs 640px
+   against 171px of space at 600 and 376px at 819), and the wordmark is what
+   tells you which app this is, reported twice when it was hidden.
+   So the strip gets smaller instead. The caption steps down one token and
+   the horizontal padding one step, which takes the seven tabs from 640px to
+   under 500px: they fit at 600 with room to spare, nothing scrolls, nothing
+   is clipped and no caption is abbreviated. The button's *height* does not
+   move: it is `--target-min` in this band and a 44px hit target is the point
+   of the band.
+   Deliberately not a grid of equal columns, which was tried first and is a
+   trap: `tabContentWidth` (shell-reminders.js) sums the buttons' own widths to decide
+   whether to wrap, so stretching them to fill the row makes the strip report
+   that it needs the whole header, and the header can then never unwrap as
+   the window grows back. */
+@media (min-width: 600px) and (max-width: 819.98px) {
+  #tab-bar button {
+    padding-inline: var(--space-4);
+  }
+  #tab-bar .tab-label {
+    font-size: var(--text-sm);
+  }
+  /* The band's own rule, applied to the one strip that was exempt from it by
+     accident. Below 820 a hit target is 44px (`--target-min`, set once at the
+     root); the tab buttons take `--header-control-h` instead, because they
+     are levelled with the rest of the header's controls, and that is 40px.
+     Measured with `touch.js` at 800x1180 with `hasTouch`: all seven tab
+     buttons came back at 40.0px tall while every dock control on Notes,
+     Library and Chat passed. `min-height`, not `height`, so the levelling
+     rule still owns the desktop and only the touch band is raised. */
+  #tab-bar button {
+    min-height: var(--target-min);
+  }
+  /* The 1717 zoom pass: at 720 (200 % zoom) the labelled strip needed 100px more than
+     the row beside the logo and the buttons had, so it took a row of its own
+     (108px bar). Only the chosen tab keeps its caption here, as the 360 to
+     480 band already does; the others are icons at the 44px target, named by
+     their `aria-label`, and the wordmark (width 0 in a flex row, still a gap)
+     is out of the row. */
+  #tab-bar button:not(.active) .tab-label {
+    display: none;
+  }
+  /* The icons this band promises: `.tab-icon` is off above 600 (07), so
+     without this each unchosen tab was an empty box (owner, 2026-12-13, 800px). */
+  #tab-bar button:not(.active) .tab-icon {
+    display: block;
+  }
+  #tab-bar button.active {
+    flex: 0 1 auto;
+    padding-inline: var(--space-2);
+  }
+  header#top-bar {
+    --header-pad-x: var(--space-4);
+    gap: var(--space-2);
+  }
+  header#top-bar h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  header#top-bar {
+    column-gap: var(--space-2);
+  }
+
+#top-bar .header-controls,
+  #top-bar .header-cluster {
+    gap: var(--space-1);
+  }
+
+#space-switcher-btn .ph-caret-down {
+    display: none;
+  }
+}
+/* --- band 2 (820 to 1200): the tabs keep their names, set small ----------
+   **The tabs keep their names on a laptop** (WORLD_CLASS_PLAN 22.1.3 as the
+   owner re-scoped it, INBOX 430: "the desktop that matters is a small uni
+   laptop, 1366x768 at 125% = 1093x614 CSS px"). This band used to draw six
+   of the seven tabs as bare glyphs, which is what a 1366 laptop at 125%
+   gets: measured with `tabnames.js`, 1 name of 7 at 1093x614, at 1024 and
+   at 820. The reason was arithmetic at full size (696px of captions beside
+   the wordmark's 521px at 1024), and the tabs are the one control that
+   says what the app has, so a word beats a glyph wherever the word fits.
+   So the captions stay, at the band's small step (`--text-sm`, the
+   padding a step tighter), and the strip is placed the way every width
+   places it (`syncTabOverflowFade`): centred on the window, else centred in
+   the gap between the two groups, else on a row of its own, still named.
+   Up to 1200, not 1100: at full size the captions took a row of their own
+   from 1100 to about 1190 as well (108px of header at 1100 and 1152).
+   Measured after: see `tabnames.js` in the commit that made this. */
+@media (min-width: 820px) and (max-width: 1199.98px) {
+  #tab-bar button {
+    gap: var(--space-2);
+  }
+  /* --- and the band's own promise, kept: one row, and a finger's target -----
+     UI_MODERNISATION_PLAN.md Phase 11, the two band-2 faults. Measured at 820
+     with `scratchpad/ui-sweeps/tabfit.js`: the header was 112px, two rows, on
+     the band whose first line is "the header is one row", and the seven tab
+     buttons were 36px tall, under the 44px floor every control one band down
+     meets.
+     The wrap was arithmetic rather than a rule failing to reach: the strip
+     needed 505px and the room beside the wordmark, the space switcher and the
+     header controls is 448px at 820 (the three of them plus gaps are a fixed
+     372px at every width in this band, so the strip fits from about 877 up and
+     not below it). Three things closed 57px and then some, and each is worth
+     having on its own:
+     - The buttons take the same padding step band 3 takes, `--space-4`, and
+       the same `--text-sm` caption. In a strip of icons the padding is most of
+       the width: measured, an icon-only button was 49px of which 33 was air.
+     - So they get a floor instead, on both axes, which is the second fault
+       fixed by the first one's cure: `--target-min` redeclared **on the strip
+       only**, because 820 to 1100 is an iPad in landscape and the tabs are the
+       thing a finger lands on there. Scoped to `#tab-bar` rather than `:root`
+       deliberately: raising every dock control in the band to 44px is a real
+       change with its own measurements to take, and this is the strip's fault,
+       not the band's.
+     - The due-reminders badge stops standing beside its glyph and sits on its
+       corner, which is what a badge on an icon is (measured: the Reminders tab
+       was 80.2px against 49px for every other icon in the row, entirely
+       because of a count pill in the flow).
+     After, at 820: seven buttons at 44px tall, the strip 385px in 448, the
+     header 64px and one row. */
+  /* **The bar is as tall as the strip it carries** (L-ui-modernisation-60):
+     the buttons keep their 44px floor and the well adds 2px a side, so the
+     strip is 48; the bar has been 44 since Phase 12 and the centred strip stuck
+     out 2.5px above it (tour.js at 1184x760, `#tab-bar` top -2.5). 3.25rem
+     is 52, which leaves 1.5px each side. Only when the strip is centred
+     (absolute, so it does not size the bar): in a row or on its own row it
+     already does, and a taller token would add 8px to 1100, 1000 and 900. */
+  header#top-bar.tabs-centred:not(.tabs-wrapped) {
+    --topbar-h: 3.25rem;
+  }
+  #tab-bar {
+    --target-min: 44px;
+  }
+  #tab-bar button {
+    min-height: var(--target-min);
+    min-width: var(--target-min);
+    /* Lane WL: 820 to 849 needed 437px in 410 to 435. */
+    padding-inline: var(--space-2);
+    justify-content: center;
+  }
+  #tab-bar .tab-label {
+    font-size: var(--text-sm);
+  }
+  /* The header holds the 44px strip in every mode. Centred, the strip is
+     absolutely placed and adds no height, so the header stayed at its 44px
+     row and the 48px strip ran 2px past its top and bottom (measured at 1184:
+     strip -2 to 46 in a 44px header; the tour's ring on it left the window).
+     This is the height the strip gives the header when it is in the flow
+     (56px at 1000), so the two modes are one height. */
+  header#top-bar {
+    min-height: calc(44px + 4px + 2 * var(--header-pad-y) + 1px);
+  }
+  /* **A mouse keeps the laptop bar** (WORLD_CLASS_PLAN 22.4, shell pass): the
+     44px strip is for an iPad in landscape. At 1093x614 with a mouse it made
+     the bar 56 against 44 at 1280, 12px of a 614px window, for a pointer
+     that needs no more than the 32px row above 1200. */
+  @media (hover: hover) and (pointer: fine) {
+    #tab-bar {
+      --target-min: 1.75rem;
+    }
+    header#top-bar {
+      min-height: 0;
+    }
+  }
+}
+/* Below 1100 the strip is words alone, so a count follows its word in the room the button's end padding gives it:
+   on the corner it covered the last 16px of "Reminders" (TIMELINE_PLAN 13). The phone's glyphs take it on the corner
+   (the rule below). */
+@media (max-width: 1099.98px) {
+  #tab-bar button {
+    position: relative;
+  }
+  #tab-bar .tab-badge {
+    margin-left: var(--space-1);
+  }
+}
+
+/* On the phone strip the glyph is centred over its word, so the count anchors
+   on the glyph's own corner (centre plus half the glyph less a small overlap)
+   rather than the button's: at 390 it sat 7px clear of the glyph and at 320
+   it touched it (L426). */
+@media (max-width: 599.98px) {
+  #tab-bar .tab-badge {
+    position: absolute;
+    top: var(--space-1);
+    left: calc(50% + var(--space-1));
+    margin-left: 0;
+  }
+}
+/* The agent's run count on a phone's More (INBOX 430, `syncPhoneMoreRuns`):
+   on the corner of the glyph like a tab's count, and in the accent rather
+   than the error red a due reminder wears, because a run is news rather than
+   a thing overdue. The same count ends More's "Agent activity" row. */
+.phone-tab-more {
+  position: relative;
+}
+.phone-tab-more > .tab-badge {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-2);
+  margin-left: 0;
+}
+:is(.phone-tab-more, .sheet-row) > .tab-badge {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.sheet-row > .tab-badge {
+  margin-left: auto;
+}
+:is(.space-menu, .notif-panel, #status-clock-detail, .nav-history-menu, .chat-model-panel, .global-find-bar,
+  .note-picker-panel, .chat-skills-panel, .chat-dock-more-panel, .graph-popup).hidden {
+  opacity: 0;
+  scale: 0.96;
+  pointer-events: none;
+  transition: opacity var(--ui-fast) var(--ease-in), scale var(--ui-fast) var(--ease-in),
+    display var(--ui-fast) linear allow-discrete;
+}
+/* The rule that hid the agent's wand and the Guide's '?' on phones is gone
+   with the buttons: measured at 390 with them in the header, the bar's
+   scrollWidth was 407px against a 390px client, and hiding them on phones
+   was the tell that the header could not afford them at any width. INBOX
+   207 moved both to the status bar (#status-agent, #status-guide) and left
+   the phone's More sheet rows where they already were. */
+/* --- band 4: five columns, and the fifth is a sheet -----------------------
+   UI_MODERNISATION_PLAN.md Phase 11, item 1.
+   The measurement the phase opens with: seven equal columns on a 390px screen
+   are 55.7px each, which is a glyph and no caption, so the bottom of a phone
+   named nowhere. Keeping the selected tab's caption fixed half of that; the
+   other half is arithmetic that no rule can argue with. Seven captions need
+   476px. Five need 340px, and five columns at 360 are 72px each, which fits
+   every caption in the set with room over.
+   So the bar shows four tabs, Dashboard, Notes, Chat and Library (Simple
+   mode's four, INBOX 1314), and a fifth column, last, that is not a tab:
+   More, a sheet holding Graph, Timeline and Reminders, then the tools. Nothing is hidden, which is this phase's own decision ("it is
+   reached through a sheet or a menu instead"), and nothing in the app is more
+   than two taps away.
+   **The bar is `#phone-tab-dock` now, not `#tab-bar`.** The strip is a
+   `role="tablist"` and cannot hold a button that is not a tab, so the fixed
+   bar is the box around it and the strip inside it goes back to being a plain
+   row: everything 07-whiteboard-misc.css gives `#tab-bar` in this band (the
+   fixed position, the ground, the top hairline, the blur, the bottom inset)
+   moves out one level, and the strip keeps only its columns. `dockTabBar`
+   (phone-shell.js) moves the same node as before, into the box rather than onto the
+   body.
+   The height changes by the safe-area inset and deliberately. 07's rule reads
+   `height: var(--bottom-tabs-h)` with `padding-bottom: env(...)` inside it,
+   which on a notched phone takes the inset *out of* the row the tabs stand
+   in; the page's own reservation for the bar (`#status-bar`'s bottom margin,
+   same file) is the height plus the inset. The box is that sum, so the row
+   stays 57.6px on any phone and the two numbers agree. */
+#phone-tab-dock {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  #phone-tab-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: calc(var(--layer-bar) - 1);
+    display: flex;
+    align-items: stretch;
+    height: calc(var(--bottom-tabs-h) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-sizing: border-box;
+    /* The status bar's treatment, for the reason its own comment gives:
+       furniture at the edge of the window is never ambiguous about being
+       furniture. On the `[data-glass="off"]` list in 03-dashboard-widgets.css
+       with every other blurred surface. */
+    background: var(--modal-bg);
+    border-top: 1px solid var(--glass-border);
+    backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+    /* Height, because that is the only thing that changes when it recedes,
+       and it is one of the three animations in this stylesheet that a
+       transform cannot replace (INBOX 308, the owner on doing animations as
+       cheaply as they can be done). It is not dead code: measured on a 390
+       viewport, setting `data-receded` walks the box from 57.59px to 44px
+       across twelve frames, and costs a median 15 layouts and 1.0ms of
+       layout time against a floor of 0, once per recede.
+       A transform would be cheaper and wrong. `translateY` pushes the bar
+       down, so the bottom of a 44px touch target leaves the screen instead
+       of the caption leaving the row; `scaleY` squashes the icons, and the
+       point of the receded state is that it is still a full row of 44px
+       targets. What shrinks here is a real box with real content in it, so
+       it is a real layout change.
+       The reduced-motion block in this file turns every transition off. */
+    transition: height var(--ui-slow) var(--ease-out);
+  }
+  /* Four parts to the strip against one to More is five equal columns: the
+     strip's own buttons are each `flex: 1 1 0` inside it, so the units divide
+     the same way they would if all five were siblings. */
+  #phone-tab-dock > #tab-bar {
+    position: static;
+    flex: 4 1 0;
+    height: 100%;
+    min-width: 0;
+    background: none;
+    border-top: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding-bottom: 0;
+  }
+  /* The tabs past the fourth, which the More sheet holds; simple mode shows
+     only four, so none. `display: none` rather than a
+     narrower strip: a tab button with no box is not in the roving tabindex's
+     way and not in `tabContentWidth`'s sum either.
+     Qualified by the strip, and measured rather than assumed: `#tab-bar
+     button` in 07-whiteboard-misc.css is (1,0,1) and an id on its own is
+     (1,0,0), so the bare ids lost to it and all seven columns stayed on
+     screen. */
+  :root:not([data-simple="on"]) #tab-bar button:nth-of-type(n+5) {
+    display: none;
+  }
+  /* The fifth column, which mirrors `#tab-bar button`'s phone block in
+     07-whiteboard-misc.css rather than inventing a second shape. It is the
+     ramp's Plain tier (DESIGN.md, the button ramp: "tab-bar buttons,
+     `.linklike`, `.status-item`: no fill at rest, a tint on hover"), because
+     that is what it stands beside. When the two files are free at the same
+     time the two blocks should become one selector list. */
+  .phone-tab-more {
+    flex: 1 1 0;
+    min-width: var(--target-min);
+    height: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: var(--text-sm);
+  }
+  .phone-tab-more.active {
+    color: var(--accent-surface);
+  }
+  /* Five captions fit where seven did not, so the selected-tab-only rule one
+     band up (07-whiteboard-misc.css, 360 to 479.98) has nothing left to buy:
+     with four columns in the strip every caption is whole at 360 and above.
+     `display: block` rather than `revert`, which would revert past the author
+     origin entirely: the labels are flex children and blockified already, so
+     this is the value they compute to when nothing hides them.
+     **And `button`, not `button:not(.active)`, because of what the exception
+     did at 320.** The hide-everything rule under 360 in the same file is
+     `.tab-label` at (0,1,0); this one at (1,2,1) beat it for the six inactive
+     columns and left the *selected* tab as the only one with no word, which is
+     the exact inverse of what the bar is for. Measured with
+     `phonetabs.js` at 320: four of five columns captioned, the selected one
+     0px wide. With five columns at 64px and the longest caption 44.9px, the
+     words fit at 320 as they do at 360, so the right fix is the rule reaching
+     every column rather than the exception being widened.
+     Two ids, because dropping `:not(.active)` drops the specificity with it:
+     the 360-to-479.98 rule in the same file is `#tab-bar button:not(.active)
+     .tab-label`, (1,2,1), which this used to tie with and beat on source
+     order. At (1,1,1) it lost and three of the five captions went out across
+     that whole band; `#phone-tab-dock` in front makes it (2,1,1), and an id
+     count of two settles it before either of the others is read. */
+  #phone-tab-dock #tab-bar button .tab-label,
+  .phone-tab-more .tab-label {
+    display: block;
+  }
+  #tab-bar button.active {
+    flex: 1 1 0;
+    padding-inline: 0;
+  }
+  /* --- the recede on the way down (INBOX 104) -----------------------------
+     DESIGN.md's Liquid Glass rule 10, and the half of it that is easy to lose
+     is in the rule itself: what goes is the caption, not the bar. 57.6px of
+     bar with words becomes 44px of icons, which is still a full row of 44px
+     targets and still says which tab you are on. `markTabBarRecede` (shell-reminders.js)
+     sets the attribute, off the one scroll listener the edge effect already
+     owns.
+     The page's reservation for the bar does not move with it: `#status-bar`'s
+     bottom margin and `--page-viewport` stay on the full `--bottom-tabs-h`,
+     so the content under the bar never moves, so shrinking the bar cannot
+     fire the scroll that shrank it.
+     Two selectors rather than one, and both carry `#tab-bar` or
+     `.phone-tab-more` for specificity: the rule that puts the captions back
+     twenty lines up is (1,2,1), and a bare `#phone-tab-dock[data-receded]
+     .tab-label` is (1,2,0), which loses. */
+  #phone-tab-dock[data-receded] {
+    height: calc(var(--target-min) + env(safe-area-inset-bottom, 0px));
+  }
+  /* The status bar follows the bar down (INBOX 430: a gap between the tab bar
+     and the status bar at the end of a page). Its reservation stays put, for
+     the reason above, so it is moved rather than resized: a transform, which
+     changes nothing the scroll that receded the bar can see. */
+  :root #phone-tab-dock[data-receded] ~ #status-bar {
+    transform: translateY(calc(var(--bottom-tabs-h) - var(--target-min)));
+  }
+  #phone-tab-dock[data-receded] #tab-bar button .tab-label,
+  #phone-tab-dock[data-receded] .phone-tab-more .tab-label {
+    display: none;
+  }
+}
+/* --- Phase 11 item 1: the phone top bar is three controls, not six ----------
+   Measured at 320 before (scratchpad/ui-sweeps/phonehead.js): the space
+   switcher, notifications, theme, settings, lock and quit, 44px each, the
+   last ending at 332 in a 320 window, so the page scrolled sideways by one
+   button. Below 600 the four everyday-and-session squares become the rows of
+   one menu (`#header-more`, `initPhoneHeaderMore` in phone-shell.js), so the bar is
+   where you are (the space), what came in (notifications) and one way to
+   the rest. Nothing is hidden that the desktop has; it is one press further.
+   The end cluster's own margin goes with the divider it drew: one control
+   does not need a group boundary on its left. */
+@media (max-width: 599.98px) {
+  #top-bar #theme-btn,
+  #top-bar #fullscreen-btn,
+  #top-bar #settings-btn,
+  #top-bar #lock-btn,
+  #top-bar #quit-btn,
+  #top-bar #privacy-chip {
+    display: none;
+  }
+  #top-bar #header-more {
+    display: inline-flex;
+  }
+  #top-bar .header-cluster-end {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  /* **The bar's targets are 44 CSS pixels, not 2.75rem** (OPEN.md, from the
+     last round: at 360 with Text size Large and Density Spacious the shell
+     was 368px wide and every tab scrolled sideways by 8px). The floor is a
+     rem, so Large text (18px root) made it 49.5px, and the phone header holds
+     six of them (the space switcher, Back, Undo, the AI dot, the bell, More)
+     beside a switcher wider than a square: 353px of controls in the 331 a
+     360 window leaves. A finger does not grow with the caption size, and 44
+     is the floor the band is built on, so it is 44 at every text size (Small
+     measured 39.9 with 2.75rem). The dock's own five columns are
+     proportional and were never the cause: they only followed the layout
+     viewport the header had stretched. Measured with `shellwidth.js`. */
+  header#top-bar {
+    --target-min: 44px;
+    /* The same cap on the height the bar's squares are levelled to, which
+       is also their minimum width (05-sidebars-themes.css, `icon-only`). */
+    --header-control-h: min(calc(var(--control-h-body) + 0.5rem), 44px);
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px), (min-width: 600px) and (pointer: coarse) {
+  #status-bar {
+    --status-h: var(--target-min);
+  }
+  #status-bar .status-item {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
+}
+/* Three more a finger found on a tablet (768x1024, phonechrome.js). The
+   header's tab strip let its shortest caption, "Chat", shrink its column to
+   41px; the chat composer's model picker was 30px tall in a strip of 44s;
+   and a note's action strip, which sits in a lane the row keeps above its
+   text on a touch screen, overlapped the note's title, because the lane is
+   `--control-h-lg` tall and the buttons in it are `--target-min`, which the
+   new default look's compact density made the taller of the two. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  #top-bar #tab-bar button {
+    min-width: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  #status-bar {
+    --status-h: var(--target-min);
+  }
+  /* **Not the agent's runs** (INBOX 430, the owner: "hide the agent-runs bar
+     on phones and fold its count into More"). A finished run kept the bar up
+     for the rest of the session, a second bar over the tab bar for a thing
+     nobody has to see without asking; the count is a badge on More and the
+     runs are a row in its sheet (`syncPhoneMoreRuns`, phone-shell.js). */
+  #status-bar [data-status-zone] > :not(#status-task, #status-timer, #offline-indicator, #power-saver-indicator) {
+    display: none;
+  }
+  /* `status-bar-idle` is put on the root by `watchStatusBarIdle`
+     (phone-shell.js) while none of the four shows. It was `:root:not(:has(
+     #status-task:not(.hidden, ...), ...))`, a `:has()` on the root, which the
+     browser re-asks after every element added or removed anywhere on the
+     page: 4 to 6ms of style work each time on a phone (OPEN 813, measured
+     with the rule deleted: 11ms to 6.8ms for one empty div appended). */
+  :root.status-bar-idle {
+    --status-bar-h: 0px;
+  }
+  :root.status-bar-idle #status-bar {
+    visibility: hidden;
+    overflow: hidden;
+    padding-block: 0;
+    border-width: 0;
+  }
+  #top-bar .header-cluster-nav {
+    gap: var(--space-1);
+  }
+  /* **At large text the bar's air gives, not its buttons** (L-ui-modernisation-3100). Padding and gaps grow with
+     the text and the buttons do not need them to: at 200% the row was 437px in a 390 window, which widened the
+     page and carried every floating Create button 47px off its right edge. So they are capped at a share
+     of a button. The switcher shrinks last, to its icon. */
+  header#top-bar {
+    --header-pad-x: min(var(--space-4), calc(var(--target-min) / 4));
+    column-gap: min(var(--space-2), calc(var(--target-min) / 6));
+  }
+  #top-bar .header-controls,
+  #top-bar .header-cluster {
+    column-gap: min(var(--space-1), calc(var(--target-min) / 11));
+  }
+  #top-bar .space-switcher {
+    flex-shrink: 1;
+    min-width: var(--target-min);
+  }
+  #top-bar .space-switcher-btn.ghost {
+    max-width: 100%;
+    overflow: hidden;
+    padding-inline: min(var(--space-5), calc(var(--target-min) * 0.3));
+  }
+  #top-bar :is(.notif-wrap, .menu-wrap) > button.icon-only {
+    padding-inline: 0;
+  }
+  /* The status bar's own item style, at the header's height and the band's
+     floor, so the two moved squares match the bell beside them. */
+  #top-bar .header-cluster-nav > .status-item,
+  #top-bar .ai-status-wrap > .ai-status {
+    width: var(--target-min);
+    height: var(--target-min);
+    min-height: var(--target-min);
+  }
+  /* No ground at rest, like every square beside it. */
+  #top-bar .ai-status-wrap > .ai-status:not(:hover, :focus-visible, [aria-expanded="true"]) {
+    background: none;
+  }
+  /* The AI message hung upward from the dot at the foot of the window; in the
+     header it hangs from the bar's left gutter (L-ui-modernisation-440). */
+  #top-bar .ai-status-wrap {
+    position: static;
+  }
+  #top-bar .ai-status-popup {
+    top: calc(100% + var(--space-2));
+    bottom: auto;
+    left: var(--space-4);
+    right: auto;
+  }
+}
+/* The two header controls that live inside a wrapper (`.notif-wrap` for the
+   bell's unread dot, `.menu-wrap` for the menu above) declare `min-height: 0`
+   in 06-timeline-dialogs.css so the desktop levels them with the tabs, and
+   that declaration outranks the touch band's 44px floor, which the cluster's
+   bare buttons take. Measured at 320: the space switcher 44, the bell 36, the
+   menu 36, three heights on one line. The floor, restated at the wrapper's
+   specificity, in the band where a finger is the pointer. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  #top-bar .header-cluster > .notif-wrap > button,
+  #top-bar .header-cluster > .menu-wrap > button {
+    min-height: var(--target-min);
+  }
+  /* The Timeline table's rows were 41.6px under a finger. */
+  .timeline-row > td {
+    height: var(--target-min);
+  }
+}
+
+/* **A dialog stands on the keyboard, not behind it.** iOS lays a fixed box out
+   against the whole window, so with a 336px keyboard up at 390x844 the new
+   reminder's sheet was drawn at 552 to 844 with 508 of it in view. The class
+   and the length are `initKeyboardInset`'s (phone-shell.js). */
+html.keyboard-open .modal-overlay {
+  padding-bottom: var(--keyboard-inset);
+}
+html.keyboard-open .modal-overlay > .modal-card {
+  max-height: calc(100dvh - var(--keyboard-inset) - var(--space-4) - env(safe-area-inset-top, 0px));
+}
+html.keyboard-open .sheet-overlay > .sheet-card {
+  padding-bottom: var(--space-4);
+}
+/* The document ends on the keys, so its last line can be scrolled into view. */
+html.keyboard-open #tab-documents {
+  padding-bottom: calc(var(--page-bottom) + var(--dock-bottom-inset));
+}
+html.keyboard-open #tab-documents.doc-focus {
+  padding-bottom: var(--keyboard-inset);
+}
+
+/* Ask below 600px (INBOX 1843, L228); its answer head and records row are in ask-compose-lazy.css. */
+@media (max-width: 599.98px) {
+  .ask-composer .ask-controls {
+    flex: 1 1 100%;
+  }
+  .ask-composer .ask-controls .select-shell {
+    flex: 1 1 auto;
+    min-width: 7.5rem;
+  }
+  .ask-composer .ask-controls #ask-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* The native dialogs (recovery key, delete space) are bottom sheets on a phone:
+   a centred 342px box with 24px margins left the primary action mid-screen,
+   out of thumb reach (L454). Anchored to the bottom edge, full width. */
+@media (max-width: 599.98px) {
+  dialog.space-dialog[open] {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Appearing is a fade, not a cut (L-general-78, `scratchpad/ui-sweeps/motionflag.js`): what the sweep found
+   drawn in one frame when a toggle revealed it. Opacity only, `--ui-fast`, the graph hover card's recipe;
+   an element that has been drawn this way is not flagged when it goes either (it "has been animated").
+   What stays instant, on purpose: a list a re-render replaces (`li.rail-subject`, `li.row-enter`, the
+   timeline's `.timeline-bucket` and `.timeline-trow` on a view switch, the chat's subline and chip on
+   New chat), because the new list is already there in the same frame and a fade on either would show two. */
+.dock-arrange,
+#notes-rail,
+#category-list,
+.legend-toggle.legend-off,
+.graph-pane,
+.doc-back-label,
+.doc-ai-label {
+  animation: ui-fade var(--ui-fast) var(--ease-out);
+}
+
+/* Settings, the same fade (L-general-78, motionflag `settings`, 1440 light, SECTIONS 0:6 to 16:21): what a
+   press there reveals. A status line fades as its words arrive (`:not(:empty)`, which starts the animation
+   when they do); an opened section's body fades as it opens (`::details-content`: a child selector `> :not(summary)` sat in the universal bucket, tests/test_css_rule_buckets.py). Left instant on purpose: the side list and the
+   pane's title row when a profile or "Show all" redraws the pane (the new one is there in the same frame),
+   a button's own label while it works (`.ph-text`, the press's answer), and the companion's blink. */
+#settings-modal .settings-reset-section,
+#settings-modal .setting-hint-row,
+#settings-modal .prefs-save-row,
+#settings-modal details[open]::details-content,
+#settings-modal .status:not(:empty),
+#learned-check-result,
+#learned-run-note:not(:empty),
+#learned-list:not(:empty),
+#prefs-unsaved:not(.hidden),
+.task-log-lines,
+.log-error-badge,
+.dash-wordmark {
+  animation: ui-fade var(--ui-fast) var(--ease-out);
+}

@@ -34,7 +34,7 @@ _LEAD_MOST = _LEADS[0]
 _ALERT_MINUTES = 60
 _BULLET = re.compile(r"^\s*(?:>\s*)*(?:#{1,6}\s+|(?:[-*+]|\d{1,3}[.)])\s+(?:\[(?P<box>.)\]\s*)?)?")
 #: What a day leaves hanging on the words before it: "Mum's birthday is", "The deposit is due on".
-_HANGING = re.compile(r"(?:^|[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|[\s,;:(-]+$", re.IGNORECASE)
+_HANGING = re.compile(r"(?:^|(?<![\s,;:(-])[\s,;:(-]+)(?:is|are|on|at|by|the|of|from|for|due|until|till|before|in|this|next)$|(?<![\s,;:(-])[\s,;:(-]+$", re.IGNORECASE)
 #: The day is what the clause is about, not when something happens: "what tomorrow needs", "how Friday went".
 _ASKED = re.compile(r"\b(?:what|how|whether|why|if)\s+$", re.IGNORECASE)
 #: "Passport expires in March" is one phrase to the date reader; its verb is the name's.

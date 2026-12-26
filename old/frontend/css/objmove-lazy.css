@@ -1,0 +1,195 @@
+/* objmove-lazy.css: the drag ghost, the reorder gap, drop outlines and the
+   tray (INBOX 1467). Lazy with obj-ref.js. Motion is on the --ui-* tokens, so
+   the Interface animations switch is the only thing that stills it. */
+
+.obj-ghost {
+  /* It holds the pointer's capture while a card is carried, so this is the cursor over the whole page. */
+  cursor: grabbing;
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(16rem, 60vw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+  pointer-events: none;
+  will-change: transform;
+}
+.obj-ghost span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The slot a dragged card would land in: the card's own size, dashed. */
+.obj-gap {
+  box-sizing: border-box;
+  min-height: var(--space-6);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  list-style: none;
+}
+/* A notes list's own `#entry-list li` rule outranks the class, so the gap there
+   is the same dashed slot as in every other list. */
+#entry-list > li.obj-gap {
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+/* The hold before a drag is over: the card can be taken now. */
+.obj-armed,
+.obj-armed * {
+  cursor: grab;
+}
+/* The grip (obj-drag.js, INBOX 1595; DESIGN.md, "A drag grip on a card"): one
+   handle that floats on the left edge of the card under the pointer or with the
+   keyboard focus, and takes the card at once with no hold. Present and see-through
+   at rest, so the script can measure it; a finger has the hold instead. */
+.obj-grip {
+  position: fixed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--space-8);
+  block-size: var(--space-9);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg-opaque);
+  color: var(--muted);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  transition: opacity var(--ui-fast) var(--ease-out);
+  /* A layer that stays: hidden on each scroll and shown at rest, its fade otherwise made and dropped a layer and
+     repainted the page twice a time (4 of 10 repaints in a Timeline wheel scroll at 4x, L-general-160). */
+  will-change: opacity;
+}
+.obj-grip.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+.obj-grip:hover,
+.obj-grip:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--ghost-btn-border-hover);
+  color: var(--ink);
+}
+html.obj-dragging .obj-grip {
+  display: none;
+}
+@media (hover: none) {
+  .obj-grip {
+    display: none;
+  }
+}
+
+/* The card being moved is hidden by the script (an inline display), so no rule
+   here has to out-shout the list's own. */
+
+/* A card carried out of Find anything has to reach the app behind it (the owner 2026-12-13, "why can I
+   drag files in the find anything but nothing else"): the box lets presses through and thins out while
+   one is carried, so the composer, the board, the tray and the tabs under it can take the drop. */
+html.obj-dragging .finder-overlay {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+html.obj-dragging .finder-overlay .finder-card {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* A place that would take the card being carried. */
+html.obj-dragging .obj-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* A drag in progress: the tray's button is an empty slot to drop into, so it
+   gets the dashed edge (DESIGN.md: a dashed edge is a drop zone) until the
+   pointer is over its reach and the solid outline above takes over. */
+html.obj-dragging #status-tray:not(.obj-target) {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* The tray: a count on the status bar's control, and its panel. */
+#status-tray.has-count {
+  aspect-ratio: auto;
+  /* Its icon and count clear its edges (INBOX 1603: "they are right on the edge"). */
+  padding-inline: var(--space-2);
+}
+#status-tray .status-tray-count {
+  margin-inline-start: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.obj-tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 16rem;
+  max-width: min(24rem, 90vw);
+}
+.obj-tray.hidden {
+  display: none;
+}
+.obj-tray-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-block-size: 20rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.obj-tray-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.obj-tray-use {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.obj-tray-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* The one line over a list in Custom order: how to arrange it. */
+.obj-order-hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+/* A phone's sheet draws the title, so Clear all stands alone over the list, at its end. */
+[data-sheet="obj-tray"] .obj-tray > button {
+  align-self: flex-end;
+}
+/* The row is the target, so its ground is the pointer's. */
+button.ghost.quiet.obj-tray-use:not(:hover, :focus-visible) {
+  background: none;
+}
+/* The row fills the scrolling list, which cut its ring to one edge. */
+.obj-tray-use:focus-visible {
+  outline-offset: -2px;
+}

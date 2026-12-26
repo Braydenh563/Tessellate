@@ -1,0 +1,148 @@
+"""What kind of file a document is.
+
+`normalise` is the whole surface worth testing: everything else in the module
+is data, and the one thing that can go wrong at runtime is a value arriving in
+a spelling nobody anticipated. Its contract is deliberately forgiving, it
+never raises, and it falls back rather than refusing, because the field only
+describes how to *display* a document, and failing a save over it would refuse
+someone's writing on account of its label.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from tessellate.core import filetypes
+from tests._app_js import documents_text
+
+
+@pytest.mark.parametrize(
+    "sent",
+    ["py", ".py", "PY", " .Py ", "script.py", "/tmp/some/script.py"],
+)
+def test_every_spelling_of_a_type_normalises_to_the_same_one(sent):
+    assert filetypes.normalise(sent) == "py"
+
+
+@pytest.mark.parametrize("sent", [None, "", "   ", "wat", ".exe", "no-dot-here"])
+def test_anything_unknown_falls_back_to_markdown(sent):
+    assert filetypes.normalise(sent) == filetypes.DEFAULT_FILE_TYPE
+
+
+@pytest.mark.parametrize(
+    ("alias", "canonical"),
+    [("yml", "yaml"), ("markdown", "md"), ("tsx", "ts"), ("sh", "bash"), ("htm", "html")],
+)
+def test_aliases_collapse_onto_one_entry(alias, canonical):
+    """The picker offers one entry per language, not five spellings of it."""
+    assert filetypes.normalise(alias) == canonical
+
+
+def test_no_alias_shadows_a_real_type():
+    """An alias for something that is also in the table would make the
+    picker's own value normalise to a different one."""
+    real = {ft.ext for ft in filetypes.FILE_TYPES}
+    assert not (set(filetypes.ALIASES) & real)
+
+
+def test_every_alias_points_at_a_type_that_exists():
+    real = {ft.ext for ft in filetypes.FILE_TYPES}
+    assert set(filetypes.ALIASES.values()) <= real
+
+
+def test_get_never_returns_none():
+    assert filetypes.get("nonsense").ext == filetypes.DEFAULT_FILE_TYPE
+
+
+def test_only_markdown_is_previewable():
+    """A Preview button that renders a .py file as a wall of escaped source
+    is a control that lies about what it does."""
+    previewable = [ft.ext for ft in filetypes.FILE_TYPES if ft.previewable]
+    assert previewable == ["md"]
+
+
+def test_every_type_can_be_commented_somehow():
+    """Ctrl+/ has to do something on every type the picker offers. A type
+    with neither form would be a keystroke that silently does nothing."""
+    for ft in filetypes.FILE_TYPES:
+        if ft.ext in {"txt", "diff"}:
+            continue  # plain text and a patch genuinely have no comment syntax
+        assert ft.line_comment or ft.block_comment, ft.ext
+
+
+def test_the_served_table_keeps_the_pickers_order():
+    """The order is a decision, "the ones you will actually pick" is not
+    alphabetical: and sorting it client-side would quietly undo it."""
+    served = [t["ext"] for t in filetypes.as_dicts()]
+    assert served == [ft.ext for ft in filetypes.FILE_TYPES]
+    assert served[0] == "md"
+
+
+def test_the_served_table_is_json_safe():
+    """`block_comment` is a tuple in Python and has to cross the wire as a
+    list; a tuple serialises fine and comes back as one, but the shape the
+    frontend indexes into should be stated here rather than assumed."""
+    by_ext = {t["ext"]: t for t in filetypes.as_dicts()}
+    assert by_ext["html"]["block_comment"] == ["<!-- ", " -->"]
+    assert by_ext["py"]["block_comment"] is None
+
+
+def test_patches_dockerfiles_and_visual_basic_are_types_with_a_mode():
+    """VC7 and section 21 (docs42b): the modes were bundled with the editor
+    already (entry.js), so each type is a row here and a row in
+    `docCmLanguageFor`'s own table of stream modes (one switch case each
+    until 56b514269a), 0 bytes more. A Dockerfile has no extension, so its
+    whole lowercased name is the key."""
+    from pathlib import Path
+
+    assert filetypes.normalise("Dockerfile") == "dockerfile"
+    assert filetypes.normalise("fix.patch") == "diff"
+    assert filetypes.normalise("a.diff") == "diff"
+    assert filetypes.normalise("Module1.vb") == "vb"
+    assert filetypes.normalise("run.vbs") == "vbs"
+    root = Path(__file__).resolve().parents[1]
+    docs = documents_text()
+    body = docs[docs.index("function docCmLanguageFor(") :]
+    body = body[: body.index("\n}\n")]
+    entry = (root / "frontend" / "vendor" / "codemirror" / "entry.js").read_text(encoding="utf-8")
+    table = body[body.index("const DOC_CM_STREAM = {") :].split("};")[0]
+    assert "default: return stream(CM[DOC_CM_STREAM[ext]]);" in body
+    for ext, mode in (("diff", "diff"), ("dockerfile", "dockerFile"), ("vb", "vb"), ("vbs", "vbScript")):
+        assert re.search(rf'^\s*{ext}: "{mode}",$', table, re.M), ext
+        assert f'case "{ext}":' not in body  # a case would answer before the table
+        assert f"export {{ {mode} }}" in entry
+
+
+def test_every_type_is_in_one_group_and_the_groups_are_contiguous():
+    """INBOX 1482: the type picker is a grouped list (Documents, Data, Code),
+    so the group is part of the table and each group's rows sit together,
+    because the picker draws a heading wherever the name changes."""
+    names = [ft.group for ft in filetypes.FILE_TYPES]
+    assert set(names) == {"Documents", "Data", "Code"}
+    order = list(dict.fromkeys(names))
+    assert order == ["Documents", "Data", "Code"]
+    assert names == sorted(names, key=order.index)
+    by_ext = {ft.ext: ft.group for ft in filetypes.FILE_TYPES}
+    assert by_ext["md"] == "Documents" and by_ext["txt"] == "Documents"
+    assert {by_ext[e] for e in ("csv", "json", "yaml", "toml", "ini", "xml")} == {"Data"}
+    assert by_ext["py"] == "Code" and by_ext["bash"] == "Code"
+
+
+def test_every_type_has_a_glyph_the_bundled_icon_font_draws():
+    """Each row of the picker carries its glyph; a name the font lacks draws
+    nothing, silently."""
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "frontend/vendor/phosphor/style.css").read_text(encoding="utf-8")
+    for ft in filetypes.FILE_TYPES:
+        assert ft.icon, ft.ext
+        assert f".ph-{ft.icon}:before" in css, (ft.ext, ft.icon)
+
+
+def test_the_served_table_carries_group_and_icon():
+    by_ext = {t["ext"]: t for t in filetypes.as_dicts()}
+    assert by_ext["py"]["group"] == "Code" and by_ext["py"]["icon"] == "file-py"
+    assert by_ext["csv"]["group"] == "Data"
+    assert by_ext["md"]["group"] == "Documents"

@@ -1,0 +1,846 @@
+// ai-tools.js: the tasks manager, a model per feature, improve writing,
+// tensions, link suggestions, keeping the look. Moved out of app.js on
+// 2026-09-26 as one contiguous range (INBOX 426 cc,
+// docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// app.js's globals, loaded in app.js's old order; nothing in an earlier file
+// calls into it while the page loads (scratchpad/appjs-map.js --check).
+
+// --- Wave N: tasks manager (see and quit background jobs) ---------------------------
+
+//: **The panel reads the jobs stream** (`GET /jobs/stream`), not a poll of
+//: its own: while Settings, Running jobs is open, its `tasks` event repaints
+//: the rows (one recipe, `renderTasks`) when they change, and its `runs`
+//: event moves each running row's lines as the run says them (Brief 9).
+//: Fetch, not EventSource, for the auth header (settings.js
+//: `startLogStream` says why).
+const taskLineStream = { controller: null };
+
+
+
+
+// "45 s", "3 min 05 s", "1 h 12 min".
+function taskElapsed(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+  return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+}
+
+
+// Model pickers (rewritten, Wave O). The old version let the status poll
+// (every ~3s while Settings is open) reset the dropdown to the SAVED
+// model, so a selection would "switch back after a few seconds".
+//
+// New rule, dead simple: the option list is (re)built ONLY when the SET
+// of installed model names actually changes (order-independent: Ollama
+// doesn't return a stable order). The selected value is set once, when
+// the list is first built; after that a poll never touches `.value`, so
+// your choice stays put until you Apply (which re-syncs to the new saved
+// value). No timing-sensitive "userChosen" flag to get wrong.
+function fillModelSelect(select, names, extraFirst, savedValue) {
+  //: `extraFirst` started as one leading option ("Inherited: X"); the model-
+  //: per-feature select needs three (Inherited, Same as chat model, Same as
+  //: utility model, INBOX 430), so it takes an array too now. Every existing
+  //: caller still passes a single object or null, unchanged.
+  const extras = Array.isArray(extraFirst) ? extraFirst.filter(Boolean) : extraFirst ? [extraFirst] : [];
+  const wanted = [...extras.map((e) => e.value), ...names];
+  const signature = [...wanted].sort().join("|");
+  if (select.dataset.sig === signature) return; // same options → leave it alone
+  select.dataset.sig = signature;
+  const previous = select.value; // preserve a live selection across a rebuild
+  select.replaceChildren();
+  for (const extra of extras) select.append(appName.put(new Option("", extra.value), extra.label));
+  for (const name of names) select.append(new Option(name, name));
+  // Prefer the value already showing; else the saved preference.
+  const values = [...select.options].map((o) => o.value);
+  const match =
+    (previous && values.includes(previous) && previous) ||
+    values.find((v) => v === savedValue) ||
+    values.find((v) => v.split(":")[0] === savedValue);
+  if (match !== undefined) select.value = match;
+}
+
+// Nielsen #6, recognition over recall: which model answers was previously
+// knowable only by opening Settings, Models, and only then if the backend
+// is Ollama (the picker above is gated on ollama_running). status.chat_model
+// itself isn't backend-specific, so this reads it straight off the poll
+// loop instead of piggybacking on that gated render.
+function renderChatActiveModelBadge() {
+  const badge = document.getElementById("chat-active-model");
+  if (!badge) return;
+  //: **The Chat tab's own model, which is not always the app's.** Since the
+  //: chat tab is a row in `model_manager.FEATURES` it can be pinned to a
+  //: model of its own, and a pill reading the global `chat_model` would then
+  //: name a model this tab is not using: the one thing this badge exists to
+  //: report, wrong, on the surface it reports for. The row is already
+  //: resolved by the server, so this is a lookup rather than a second rule.
+  const pinned = (modelStatus && modelStatus.feature_models || []).find(
+    (row) => row.key === "chat" && row.overridden
+  );
+  //: `chat_model_effective`, not `chat_model`: on a llama.cpp or LM Studio
+  //: server the configured name is not what answers when that server has a
+  //: different model loaded (owner: the header said llama3.2, which was not
+  //: installed, while another model answered). On Ollama a missing model
+  //: is said to be missing rather than named as if it ran.
+  const name = (pinned && pinned.model)
+    || (modelStatus && (modelStatus.chat_model_effective || modelStatus.chat_model));
+  const missing = !pinned && modelStatus?.chat_model_installed === false
+    && name === modelStatus.chat_model;
+  //: **No model connected, no model named** (the owner: "if an ai model
+  //: isnt connected, it shouldnt show a model being used right??"). The
+  //: header named the configured model in accent, as if it were answering,
+  //: directly above the composer's own "No model is connected". Same signal
+  //: the composer and Ask use (`syncModelGatedControls`), so the three can
+  //: never disagree; pressing it goes straight to connecting one.
+  //:
+  //: **And then said once, not twice** (the owner, 2026-09-24: "No model
+  //: connected" in this badge and again in the composer's notice under it).
+  //: The composer's notice (`#chat-offline`, `renderAiOfflineNotice`) is the
+  //: statement that says what still works and carries the button that
+  //: connects one, so it is the one kept; the badge steps aside while no
+  //: model is running, and names the model again the moment one is.
+  if (modelStatus && modelStatus.ollama_running === false) {
+    badge.hidden = true;
+    badge.classList.add("is-missing");
+    badge.textContent = "";
+    badge.title = "";
+    badge.dataset.offline = "1";
+    return;
+  }
+  delete badge.dataset.offline;
+  if (pinned?.override_kind === "composer") {
+    badge.hidden = false;
+    badge.classList.remove("is-missing");
+    badge.textContent = "Composer";
+    badge.title = "Composed from your notes, with no model";
+    badge.setAttribute("aria-description", "");
+    return;
+  }
+  badge.hidden = !name;
+  badge.classList.toggle("is-missing", Boolean(missing));
+  //: The short form in the badge, the full id in the tooltip below, the
+  //: badge is 22ch wide and a HuggingFace id is routinely longer than that.
+  badge.textContent = missing ? `${shortModelName(name)} (not installed)` : shortModelName(name);
+  // The badge itself ellipsis-truncates a long id (a full HuggingFace path
+  // easily runs past the header), the full name is still one hover away.
+  badge.title = !name
+    ? ""
+    : missing
+      ? `${shortModelName(name)}: not installed`
+      : `${aiNameNow()} answers with ${shortModelName(name)}`;
+  badge.setAttribute("aria-description", !name ? "" : missing
+    ? `${name} is set for chat but is not installed: press to pick a model you have`
+    : `${aiNameNow()} is answering with ${name}: press for what it is and what it can do`);
+}
+
+//: **What this model actually is.** Asked for: "in chat I want more details in
+//: features, including model attributes, token expense distribution, more
+//: features."
+//:
+//: `GET /models/spec` has existed since §11, size, quantisation, family, the
+//: declared window against the one the app will really run it at, and the
+//: tri-state capability flags: and **nothing in the frontend had ever called
+//: it.** A whole endpoint that never ran once, which is this repo's second
+//: recurring failure shape. It answers the first question anyone has when a
+//: model behaves oddly ("can this one even use tools?") and the answer was
+//: only discoverable by trying it and reading the failure.
+//:
+//: Pressing the badge opens this rather than jumping straight to Settings: the
+//: panel is what you wanted nine times in ten, and "change it" is a button
+//: inside it for the tenth.
+//: Places the panel under the badge, in viewport coordinates. It is
+//: `position: fixed` (see the stylesheet's own note on why `absolute` put it
+//: off the bottom of the screen), so nothing positions it but this.
+function placeChatModelPanel() {
+  //: Not `$`: this runs on every scroll, and asking for an id of the unbuilt Chat tab built it (L675, L-world-class-360).
+  const panel = document.getElementById("chat-model-panel");
+  if (!panel || panel.classList.contains("hidden")) return;
+  const badge = $("chat-active-model");
+  if (!badge) return;
+  const margin = 8;
+  panel.style.left = "0px";
+  panel.style.top = "0px";
+  const anchor = badge.getBoundingClientRect();
+  const box = panel.getBoundingClientRect();
+  let left = anchor.left;
+  if (left + box.width > window.innerWidth - margin) {
+    left = window.innerWidth - margin - box.width;
+  }
+  if (left < margin) left = margin;
+  let top = anchor.bottom + margin;
+  if (top + box.height > window.innerHeight - margin) {
+    // Above the badge when there is no room below it, and pinned inside the
+    // window when there is room neither way, never off the edge, which is
+    // the whole bug this is here to end.
+    const above = anchor.top - margin - box.height;
+    top = above >= margin ? above : Math.max(margin, window.innerHeight - margin - box.height);
+  }
+  panel.style.left = `${Math.round(left)}px`;
+  panel.style.top = `${Math.round(top)}px`;
+}
+
+//: The panel fills in asynchronously (`GET /models/spec`), and it grows when
+//: it does: so it is placed again once the content lands, and on any resize
+//: or scroll that moves the badge out from under it.
+onViewportResize({ write: placeChatModelPanel });
+window.addEventListener("scroll", placeChatModelPanel, true);
+
+onSurface("chat", () => $("chat-active-model")?.addEventListener("click", () => {
+  if ($("chat-active-model").dataset.offline) {
+    openSettingsModal("models");
+    return;
+  }
+  const panel = $("chat-model-panel");
+  if (panel && !panel.classList.contains("hidden")) {
+    panel.classList.add("hidden");
+    return;
+  }
+  openChatModelPanel();
+}));
+
+
+
+// --- a model per feature -----------------------------------------------------
+//
+// Asked for directly: *"allow the user to alter the model they use for that
+// specific feature if they wish ... individually altered and reset and for
+// there to be a mass reset."*
+//
+// The rows are drawn from `/models/status`'s `feature_models`, which the
+// server has already resolved: each row carries the model in use, what it
+// inherits, and whether the first of those is this feature's own choice. So
+// this file never has to know which role a feature falls back to, and the next
+// feature appears here by being added to `model_manager.FEATURES`, with no
+// change to any of the code below.
+//
+// The same data drives the inline picker in each surface's own ⋯, so the two
+// places a model can be changed are one list read twice and cannot disagree.
+
+//: The last rows the poll delivered. Read by the inline pickers, which open
+//: from a menu and cannot wait for a round trip before drawing themselves.
+let featureModelRows = [];
+let featureModelNames = [];
+
+//: The installed models that can answer: one that only makes search numbers (the server's `uses`) is offered nowhere a reply or a reading is wanted.
+const answeringNames = (status) => (status?.installed_models || []).filter((m) => m.name && m.uses?.[0] !== "embeddings").map((m) => m.name);
+//: The two sentinel values `/models/feature-model` accepts for "Same as
+//: chat model" / "Same as utility model" (INBOX 430), read from the status
+//: poll rather than hardcoded, so this file never has to carry a string
+//: that only means something because it matches model_manager.py's own
+//: constant.
+const featureModels = {
+  follow: { chat: "", utility: "", composer: "" },
+  //: L-chat-3651: a feature answered in the app's own words until another choice is made.
+  composerLabel: "{name:withoutModel}",
+  //: Every status fills the rows here, for Settings and the pickers alike. Two things are added to what the server
+  //: said. The Ask box keeps its composer choice in its own switch (`ask-answer-from`), so its row shows that; and with
+  //: no server answering, the models it last had stay in the lists, so a choice can still be made.
+  take(status = modelStatus) {
+    this.follow = status.feature_model_follow || this.follow;
+    const composed = prefs.get("ask-answer-from") === "notes" && { overridden: true, override_kind: "composer", override_value: null };
+    featureModelRows = (status.feature_models || []).map((row) => (row.key === "ask" ? { ...row, composer: true, ...composed } : row));
+    featureModelNames = answeringNames(status);
+    const known = prefs.json("models-known", {});
+    if (!featureModelNames.length && status.ollama_running === false && known.at === status.base_url) featureModelNames = known.names;
+    else if (featureModelNames.length && String(known.names) !== String(featureModelNames)) {
+      prefs.set("models-known", JSON.stringify({ at: status.base_url, names: featureModelNames }));
+    }
+  },
+  //: What a row is set to, as its select and `/models/feature-model` say it: "" for the default, a sentinel or a name.
+  chosen(row) {
+    if (!row?.override_kind) return "";
+    return row.override_kind === "model" ? row.override_value : this.follow[row.override_kind];
+  },
+  //: What a surface's own picker shows: the composer, the feature's own model, or "" for as in Settings.
+  shown: (row) => (row.override_kind === "composer" ? featureModels.follow.composer : row.overridden ? row.model : ""),
+  option: () => ({ value: featureModels.follow.composer, label: featureModels.composerLabel }),
+  titleOf(row) {
+    const model = row.overridden ? row.model : row.inherits;
+    if (row.override_kind === "composer") return appName.fill(`${row.label}: ${this.composerLabel}`);
+    if (modelStatus?.ollama_running === false) return `No model is connected. ${row.label} would use ${model}.`;
+    return `${row.label}: ${model}${row.overridden ? "" : ", as in Settings"}`;
+  },
+};
+document.addEventListener("ask-answerer-changed", () => {
+  if (!modelStatus) return;
+  featureModels.take();
+  syncFeatureModelSelects();
+  settingsReadouts.featureRows?.(modelStatus);
+});
+
+function featureModelRow(key) {
+  return featureModelRows.find((row) => row.key === key);
+}
+
+//: The toast names what was actually chosen, never the raw sentinel: "now
+//: uses __follow_chat_model__" would mean nothing to anyone reading it.
+function featureModelChoiceLabel(name) {
+  if (name === featureModels.follow.chat) return "the chat model";
+  if (name === featureModels.follow.utility) return appName.fill("the {name:backgroundModel|low}");
+  if (name === featureModels.follow.composer) return "the composer, which needs no model";
+  return name;
+}
+
+//: A pick is a step (L-ui-modernisation-320): Undo sets the row's choice
+//: before (a model, a follow sentinel, or "" for the default), Redo this one.
+async function applyFeatureModel(key, name, step = true) {
+  const row = featureModelRow(key);
+  const before = featureModels.chosen(row);
+  //: Drawn again whatever the answer: a refused change leaves its select on
+  //: the choice, and the rows are only rebuilt when something moved.
+  $("feature-models-list").dataset.sig = "";
+  const composer = Boolean(name) && name === featureModels.follow.composer;
+  try {
+    if (key !== "ask" || !composer) await api("/models/feature-model", { method: "POST", body: JSON.stringify({ feature: key, name }) });
+    if (key === "ask") {
+      prefs.set("ask-answer-from", composer ? "notes" : "ai");
+      document.dispatchEvent(new Event("ask-answerer-changed"));
+    }
+    const label = row ? row.label : "This feature";
+    const line = name ? `${label} now uses ${featureModelChoiceLabel(name)}.` : `${label} is back on its default model.`;
+    if (step && row && before !== name) offerUndo("Changed a feature's model", line, () => applyFeatureModel(key, before, false), () => applyFeatureModel(key, name, false));
+    else toast(line);
+    refreshModelStatus();
+  } catch (error) {
+    toast(error.message || voiceLine("failed", "set that model"), true);
+    refreshModelStatus();
+  }
+}
+
+//: The menu row every surface uses to reach the picker above. One label, one
+//: place, so the three surfaces cannot drift apart in wording.
+function featureModelMenuItem(key) {
+  return {
+    label: "ph:cube Model for this feature",
+    //: A static title on purpose. These menus are built once and the model
+    //: can change under them, so the state is named by the sheet, which is
+    //: built at the moment it opens, rather than by a row that would go stale.
+    title: "Pick the model this feature runs on",
+    run: () => openFeatureModelSheet(key),
+  };
+}
+
+//: **The model picker inside a surface.** The owner, 2026-09-23: "I want to be
+//: able to change the model I use within the features themselves using a model
+//: dropdown which pairs with the feature-specific model selections in
+//: settings". The sheet above, behind the Chat tab's ⋯, was the only way in
+//: there, and the Ask box had none. A plain `<select>` in the surface's own
+//: composer (DESIGN.md: a dropdown of values is a `<select>`, and
+//: `enhanceSelect` styles it), written through `applyFeatureModel`, the one
+//: call Settings' own list makes, and redrawn from the same rows on every
+//: status poll: changing either moves the other on the next tick, and
+//: neither keeps a copy of its own.
+//:
+//: **It names the model that will run** (INBOX 277: "a role can say one model
+//: and silently run another"). The first option is "As in Settings: <name>", the
+//: name the server resolves through the role, smart routing included, rather
+//: than a bare "Default"; and an override that is not in the installed list
+//: (the model server is down, or the model was removed) is still offered, so
+//: the control never shows one model while the turn runs on another.
+const FEATURE_MODEL_SELECTS = [
+  ["chat-feature-model", "chat"],
+  ["ask-feature-model", "ask"],
+  ["draft-feature-model", "writing"],
+];
+
+function syncFeatureModelSelects() {
+  syncFeatureModelSelects.pills?.();
+  for (const [id, key] of FEATURE_MODEL_SELECTS) {
+    const select = document.getElementById(id);
+    if (!select) continue;
+    const row = featureModelRow(key);
+    //: No rows yet (the first poll has not answered, or the app is locked):
+    //: a control that would write a guess is worse than a disabled one.
+    select.disabled = !row;
+    if (!row) continue;
+    const names = [...featureModelNames];
+    const wanted = featureModels.shown(row);
+    if (wanted === row.model && !names.includes(wanted)) names.unshift(wanted);
+    //: **Never name a model that will not run as if it will** (INBOX 277).
+    //: With no backend connected the inherited name is only the configured
+    //: default: measured, the picker said "Inherited: llama3.2" under a banner
+    //: saying no model is connected.
+    //: Installed by the server's own rule (`_name_matches`: "llama3.2" is an
+    //: installed "llama3.2:latest"), and the server's own verdict on the chat
+    //: model wins over this list: measured, an installed
+    //: `hf.co/...:UD-Q4_K_XL` read "(not installed)" from a literal compare.
+    //: The short name in the label, the full id in the tooltip: the long
+    //: form made the Ask header's picker 1,200px wide.
+    const installedNames = new Set(featureModelNames.flatMap((n) => [n, String(n).split(":")[0]]));
+    const serverSaysInstalled = row.inherits === modelStatus?.chat_model
+      && modelStatus?.chat_model_installed === true;
+    const isInstalled = serverSaysInstalled || installedNames.has(row.inherits)
+      || modelStatus?.chat_model_installed == null;
+    //: No model server answering is its own case, and it comes first: the
+    //: install check reads "unknown" as installed, so a disconnected app still
+    //: said "Inherited: llama3.2" under the no-model banner (the owner: "if an
+    //: ai model isnt connected, it shouldnt show a model being used right??").
+    //: "Model: off": the banner beside it already says why (audit 1030
+    //: Y18), and the word "Model" says what the control is; "Default (off)"
+    //: read as an unnamed setting in the chat strip (the owner, lane CB).
+    const inherited = modelStatus?.ollama_running === false
+      ? "Model: off"
+      : `As in Settings: ${shortModelName(row.inherits)}${isInstalled ? "" : " (not installed)"}`;
+    fillModelSelect(
+      select,
+      names,
+      [{ value: "", label: inherited }, row.composer && featureModels.option()],
+      wanted
+    );
+    //: The inherited name moves when the chat model is changed in Settings,
+    //: and `fillModelSelect` only rebuilds when the *values* change, which
+    //: the first option's never does. Its words are kept current here.
+    const first = select.options[0];
+    if (first && first.value === "" && first.textContent !== inherited) {
+      first.textContent = inherited;
+    }
+    //: Always the stored choice, not whatever the control last showed:
+    //: `fillModelSelect` prefers the live selection so a poll cannot undo a
+    //: pick in flight, which is right for Settings and would leave this one
+    //: stale after the other side changed it.
+    if (select.value !== wanted) select.value = wanted;
+    select.title = featureModels.titleOf(row);
+    select.setAttribute("aria-description", "The same setting as Settings, Models.");
+  }
+}
+
+//: The dock pills (the owner, 2026-11-12: "Yes, a dock pill") are painted and wired by feature-model-sheet.js,
+//: fetched when either surface is built (the pills live in those lazy surfaces).
+for (const surface of ["notes", "documents"]) onSurface(surface, () => ensureModule("featureModelSheet"));
+
+function wireFeatureModelSelects() {
+  for (const [id, key] of FEATURE_MODEL_SELECTS) {
+    const select = document.getElementById(id);
+    if (!select || select.dataset.wired) continue;
+    select.dataset.wired = "1";
+    select.addEventListener("change", () => {
+      if (select.value !== featureModels.chosen(featureModelRow(key))) applyFeatureModel(key, select.value);
+    });
+  }
+}
+
+
+
+//: `renderEmbeddingPicker` lives in settings-models.js (lazy `settingsUi`),
+//: like the model cards: only an open Settings draws it.
+
+//: The installed models are model cards too, drawn by `renderInstalledModels`
+//: in settings-models.js (lazy, INBOX 444 decision 10, op4-1005).
+
+//: The Models screen's suggested downloads are model cards now: `renderSuggested`
+//: lives in settings-models.js (INBOX 444), loaded with the first open of
+//: Settings, and status.js calls it behind a `typeof` guard.
+
+// --- keeping the look across restarts (§35E) --------------------------------
+//
+// Reported as two bugs: *"the theme resets to default on every start"* and
+// *"onboarding shows every time"*. They are one bug. Both were stored in
+// `localStorage` and nowhere else, and the desktop shell does not reliably
+// persist it: pywebview is a different browser with its own profile, and if
+// that profile is not stable across launches then everything kept there is
+// something the app forgets. Two symptoms, one storage, exactly as §35E
+// predicted.
+//
+// The fix is a mirror, not a move. localStorage stays the thing every
+// `appearancePref` read goes through: it is synchronous, it works with the
+// server unreachable, and moving the reads would mean rewriting the whole
+// appearance system to be async. The server keeps a copy, seeded back into
+// localStorage on load when the local one is empty, so a shell that loses it
+// gets it back, and a browser that keeps it never notices.
+
+//: Sizes and places on the screen belong to the device they were chosen on
+//: (INBOX 897: "if I change the size of say the companion and the zoom on my
+//: computer, it shouldnt affect my phone"). Never written to `ui_state`, and a
+//: notebook that still holds them from an older version is not applied:
+//: `mirroredUiKeys()` leaves them out, so the save, the seed and the settings
+//: file all skip them. Colours, themes, fonts and motion still follow the
+//: person. A saved look leaves them out too: a look is colours (`LOOK_KEYS`).
+const DEVICE_ONLY_KEYS = [
+  "zoom",
+  "fontsize",
+  "density",
+  "avatar-buddy-size",
+  "nm-buddy-spots",
+  "chat-composer-height",
+  "wb-panel-pos-board",
+  "wb-panel-pos-library",
+  "wb-panel-pos-tools",
+  "wb-panel-pos-zoom",
+  "panel-pos",
+  "panel-push",
+  "status-autohide",
+];
+
+//: The keys worth surviving a restart. Explicit rather than "everything in
+//: localStorage": this is written to the notebook's own preferences file, and
+//: scroll positions and one-visit UI state have no business in there.
+// The appearance half is `LOOK_KEYS`, the same list a saved custom theme
+// snapshots: rather than a second hand-written copy of it. The first draft
+// *was* a hand-written copy, and it guessed two key names wrong ("bgart",
+// "bgart-motion" for what are really `bgArt`, `bg-style`, `bg-motion` and
+// `bg-intensity`), so the background art would have been the one setting that
+// still did not survive a restart. Deriving it cannot be wrong.
+// Everything not covered by the look: the tour flag, and the few view
+// settings that are properties of how you use the app rather than of one
+// visit.
+const MIRRORED_UI_EXTRAS = [
+  "tabOrder",
+  "bg-turn",
+  "bg-mix",
+  "themePreset",
+  "opening-hue",
+  "motion",
+  "ui-motion",
+  "reply-motion",
+  "custom-css",
+  "onboardingDone",
+  //: Appearance that follows the person to a second browser (WORLD_CLASS 25f).
+  //: Not `perf`: performance mode is a property of the machine.
+  "contrast",
+  "technical-names",
+  "progress-motion",
+  "show-thinking-words",
+  "border-style",
+  "shadow-intensity",
+  "avatar-motion",
+  "avatar-follow",
+  "avatar-buddy",
+  "atlas-style",
+  "assistant-avatar",
+  "atlas-look",
+  "face-look",
+  "dash-mark",
+  // The guided tour's own flag, for the same reason `onboardingDone` is here:
+  // both were reported as "onboarding shows every time" when the desktop
+  // shell lost its profile, and a tour that reintroduces the app to somebody
+  // who has already been through it is the same bug wearing the new feature.
+  "tourDone",
+  "activeTab",
+  "graph-layout",
+  "graph-colour",
+  "graph-view-names",
+  "graph-size",
+  "graph-orbits",
+  "graph-lines",
+  "graph-options-open",
+  "graph-trace-open",
+  // The options panel's folds, keyed `graph-fold-<the section's id>` by
+  // `initGraphOptionFolds` far below. Written out rather than spread from a
+  // constant beside that function: this array is read at module level and the
+  // constant would be declared hundreds of lines later, which is the
+  // temporal-dead-zone blank app the comment above already describes.
+  "graph-fold-graph-physics",
+  "graph-fold-graph-groups-section",
+  "graph-fold-graph-display",
+  "graph-fold-graph-filter-section",
+  "graph-fold-graph-toggle-group",
+  "wb-bg-color",
+  //: The model picker's pins and recent picks (model-menu.js, INBOX 1477).
+  "model-pins",
+  "model-recent",
+];
+
+// A function rather than a `const` array, because `LOOK_KEYS` is declared
+// several hundred lines below this one and a top-level spread of it would be
+// read before its initialiser had run, a temporal-dead-zone error at load,
+// which in a file with no bundler means a blank app.
+function mirroredUiKeys() {
+  return [...LOOK_KEYS, ...MIRRORED_UI_EXTRAS].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
+}
+
+let uiStateSaveTimer = null;
+
+//: Whether the boot restore has had its turn. Until it has, this browser does
+//: not yet know what the server is holding, and a save would be a guess: the
+//: tab restore writes `activeTab` at module level, which schedules a save for
+//: 800 ms later, and on this sandbox that lands *before* the unlock and the
+//: `/preferences` read that follows it have finished. So a cold start wrote a
+//: `ui_state` built from a browser that had not been given its settings back
+//: yet, which is both a wasted PUT (A2) and, on a browser that had lost
+//: `localStorage`, the one write that could make the loss permanent.
+//:
+//: Dropped rather than put off, the same as the `authToken()` guard below and
+//: for the same reason: `watchMirroredUiKeys` sees every later write, so the
+//: next real change saves, and nothing here is the only copy of anything.
+let uiStateSeeded = false;
+
+//: The mirrored state the server is known to be holding, as the same JSON this
+//: file would send. Null until something establishes it: either the boot seed
+//: below (the server told us) or a save that came back (we told the server).
+//:
+//: **Why it exists** (WORLD_CLASS_PLAN A2). `seedUiStateFromServer` writes the
+//: server's copy into `localStorage`, and `watchMirroredUiKeys` has patched
+//: `setItem` to schedule a save on exactly those keys, so every cold start
+//: ended with a PUT of the document it had just been given. One of the four
+//: `/preferences` requests a boot was making was this round trip, and the same
+//: shape fires again whenever a control is set to the value it already had.
+let uiStateOnServer = null;
+
+//: The payload, built from `localStorage`, in `mirroredUiKeys()` order so two
+//: of these are comparable as strings.
+function uiStatePayload() {
+  const state = {};
+  for (const key of mirroredUiKeys()) {
+    const value = prefs.get(key, null);
+    if (value != null) state[key] = String(value).slice(0, 400);
+  }
+  return state;
+}
+
+//: The same shape, built from a server document, so the comparison is between
+//: like and like: the server's `ui_state` can carry keys this build no longer
+//: mirrors (an old key, a key from a newer version), and those must not read as
+//: a difference worth a write.
+function uiStateFingerprint(state) {
+  const out = {};
+  for (const key of mirroredUiKeys()) {
+    if (state[key] != null) out[key] = String(state[key]).slice(0, 400);
+  }
+  return JSON.stringify(out);
+}
+
+// Write the mirrored keys to the server, coalesced. Debounced because the
+// appearance panel fires a change per slider tick, and a preferences write per
+// tick would be a write per pixel of a corner-radius drag.
+//: The backup copy is held for 15 s and written once, or at once when the page is hidden: a walk of the
+//: tabs wrote it 14 times in 60 s, each a round trip and a database write (L-general-164).
+//: A look goes sooner: the notice with its Undo is raised by this very write (settings-data.js), so a background picked
+//: in Settings was named up to 15 s after the press (owner, 2026-12-24).
+function saveUiState(key) {
+  if (LOOK_KEYS.includes(key)) saveUiState.soon = true;
+  clearTimeout(uiStateSaveTimer);
+  uiStateSaveTimer = setTimeout(flushUiState, saveUiState.soon ? 400 : 15000);
+}
+function flushUiState() {
+  uiStateSaveTimer = null;
+  saveUiState.soon = false;
+  // Not before the unlock. The tab restore writes `activeTab` at module
+  // level, which schedules a save that would land while the lock screen is
+  // still up: a guaranteed 401 on every cold load, visible in the browser's
+  // network log and in the server's, where it reads as an auth failure worth
+  // investigating. §35E-bis found exactly this in the reminder poll; the
+  // guard is the same one, for the same reason.
+  if (!authToken()) return;
+  if (!uiStateSeeded) return;
+  //: What the splash and the loading window colour themselves from next time (core/opening.py).
+  const hue = getComputedStyle(document.documentElement).getPropertyValue("--opening-hue").trim();
+  if (hue !== prefs.get("opening-hue", "")) prefs.set("opening-hue", hue);
+  const state = uiStatePayload();
+  const sending = JSON.stringify(state);
+  //: Nothing has changed since the server and this browser last agreed, so
+  //: there is nothing to back up. Local still wins when they differ: this
+  //: only skips the write, it never skips a difference.
+  if (sending === uiStateOnServer) return;
+  // Silent and best-effort. This is a backup of something that already
+  // worked locally; a toast about it would be noise about a copy.
+  apiJson("/preferences", {
+    method: "PUT",
+    body: JSON.stringify({ ui_state: state }),
+    silent: true,
+    keepalive: true, // the last one leaves as the window closes
+  })
+    .then(() => {
+      uiStateOnServer = sending;
+      uiStateRememberSynced(state);
+    })
+    .catch(() => {});
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && uiStateSaveTimer) {
+    clearTimeout(uiStateSaveTimer);
+    flushUiState();
+  }
+});
+
+// Mirror every write to a watched key, from one place.
+//
+// There are twenty-odd sites that write these, a theme toggle, eight
+// appearance controls, the graph's pickers, onboarding. Adding a `saveUiState()`
+// call to each would work today and rot the moment somebody adds the
+// twenty-third and forgets: the setting would keep working in a browser and
+// quietly stop surviving a desktop restart, which is a bug nobody would
+// connect to the commit that caused it.
+//
+// So the *store* is watched instead of its callers. Adding a key to
+// MIRRORED_UI_KEYS is then the whole of making a new setting persistent, which
+// is the property worth having. Only the listed keys trigger a save; every
+// other `localStorage` write in the app is untouched and unwatched.
+function watchMirroredUiKeys() {
+  const mirrored = new Set(mirroredUiKeys());
+  const store = window.localStorage;
+  const setItem = store.setItem.bind(store);
+  const removeItem = store.removeItem.bind(store);
+  // Own properties shadowing Storage.prototype, the storage itself is
+  // untouched, so anything else reading it (including these two) is unaffected.
+  store.setItem = (key, value) => {
+    setItem(key, value);
+    if (mirrored.has(String(key))) saveUiState(String(key));
+  };
+  store.removeItem = (key) => {
+    removeItem(key);
+    // A removal is a change too: clearing an explicit theme to fall back to
+    // the system one has to survive a restart just as setting one does.
+    if (mirrored.has(String(key))) saveUiState(String(key));
+  };
+}
+
+// Seed localStorage from the server's copy. Called once, before the look is
+// applied, so the app paints in the remembered theme rather than flashing the
+// default and correcting itself.
+//
+// **The notebook's copy wins unless this browser has a change it has not yet
+// sent.** A key is taken from the server when this browser has none, or when
+// its value is still the one the two last agreed on (`ui-synced`): then the
+// difference is another browser's newer change, which is how a theme set on
+// one computer reaches the next. A value that differs from what was agreed is
+// this browser's own unsent change (a reload inside the 800 ms save delay, a
+// server that was down) and keeps winning, so two windows never overwrite
+// each other's last word with an old copy. A browser with no mark at all has
+// agreed on nothing yet, so the notebook wins every key there.
+function seedUiStateFromServer(state) {
+  if (!state || typeof state !== "object") return false;
+  const synced = prefs.json("ui-synced", {});
+  //: A browser that has never agreed with the notebook (the first load after
+  //: the upgrade that added the mark, or a cleared profile) has no way to tell
+  //: its own unsent change from an old copy. Its differing values are almost
+  //: always the old copy: an unsent change lives for 800 ms. So the notebook
+  //: wins there, rather than a stale second browser pushing its look over a
+  //: newer one once.
+  const marked = prefs.has("ui-synced");
+  let restored = 0;
+  for (const key of mirroredUiKeys()) {
+    if (state[key] == null) continue;
+    const remote = String(state[key]);
+    const local = prefs.has(key) ? prefs.get(key, "") : null;
+    if (local === remote) continue;
+    if (local == null || !marked || local === synced[key]) {
+      prefs.set(key, remote);
+      restored += 1;
+    }
+  }
+  //: What the server is holding, recorded so the saves those `setItem` calls
+  //: just scheduled can tell "this browser had lost its settings and has now
+  //: been given them back" from "the person changed something" (A2). Set after
+  //: the loop and before the 800 ms debounce fires, so the first save of the
+  //: session compares against it. A browser that kept a key the server does not
+  //: have still differs here, and still writes.
+  uiStateOnServer = uiStateFingerprint(state);
+  uiStateRememberSynced(state);
+  //: A notebook written by an older version still holds this device's sizes.
+  //: They are ignored above; one save replaces the map without them, so the
+  //: copy does not carry a stale zoom for a phone to be tempted by.
+  if (DEVICE_ONLY_KEYS.some((key) => state[key] != null)) {
+    uiStateOnServer = null;
+    saveUiState();
+  }
+  return restored > 0;
+}
+
+//: The values this browser and the notebook last agreed on, kept beside the
+//: settings (not in the mirrored list, so writing it saves nothing).
+function uiStateRememberSynced(state) {
+  const agreed = {};
+  for (const key of mirroredUiKeys()) if (state[key] != null) agreed[key] = String(state[key]);
+  prefs.setJSON("ui-synced", agreed);
+}
+
+//: Repaint after the look in localStorage changed underneath the page (the
+//: notebook's copy was taken at boot, or another window changed it). The same
+//: three calls the theme picker makes, in the same order: the root attributes,
+//: then the light/dark choice and the palette, neither of which re-records
+//: itself as a manual override.
+function applyRestoredLook() {
+  tabBarOrder.apply();
+  applyAppearance();
+  applyThemeChoice(appearancePref("theme"), false);
+  applyPalette(appearancePref("palette"), false);
+  renderBrandLogo();
+  if (bgArtOn()) startBgArt();
+}
+
+//: **Live sync between two open windows** (OPEN ledger 286). A change in one
+//: window used to show in the other only after a reload. Two cases:
+//: - the same browser profile: `storage` fires in the other windows, so they
+//:   repaint from their own localStorage at once;
+//: - another browser or computer: the window asks the notebook for its copy
+//:   when it regains focus or becomes visible, at most every 5 seconds, and
+//:   repaints only when `seedUiStateFromServer` took a key. An unsent change
+//:   of its own still wins, as at boot.
+const lookPull = {
+  at: 0,
+  busy: false,
+  echoTimer: 0,
+};
+async function pullLookFromNotebook() {
+  //: A change not yet sent (the 15 s hold of `saveUiState`) is this browser's last word, a reset's removed keys included:
+  //: a removed key reads as "this browser has none" to the seed, which then took the notebook's older theme back (L-documents-267).
+  if (!uiStateSeeded || lookPull.busy || document.hidden || !authToken() || uiStateSaveTimer) return;
+  if (Date.now() - lookPull.at < 5000) return;
+  lookPull.busy = true;
+  lookPull.at = Date.now();
+  try {
+    const fresh = await apiJson("/preferences", { silent: true });
+    if (fresh && seedUiStateFromServer(fresh.ui_state)) applyRestoredLook();
+  } catch {
+    // A missed pull is retried the next time the window is looked at.
+  } finally {
+    lookPull.busy = false;
+  }
+}
+function lookFromOtherWindow(event) {
+  if (event.storageArea !== localStorage || !event.key || !uiStateSeeded) return;
+  if (!mirroredUiKeys().includes(event.key)) return;
+  clearTimeout(lookPull.echoTimer);
+  lookPull.echoTimer = setTimeout(applyRestoredLook, 120);
+}
+window.addEventListener("focus", pullLookFromNotebook);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) pullLookFromNotebook();
+});
+window.addEventListener("storage", lookFromOtherWindow);
+
+// Which manual overrides are currently sitting on top of the theme. Shown in
+// the UI so "why isn't the theme's colour showing?" has a visible answer.
+const OVERRIDABLE_KEYS = [
+  "theme", "palette", "accent", "accent-custom", "accent-tabs", "page-bg", "font", "fontsize",
+  "density", "radius", "glass", "glass-blur", "glass-opacity", "glass-sheen", "glass-controls", "page-wash",
+  "glass-sheen-strength", "bg-style", "bg-motion", "bg-intensity", "bg-hour", "bg-pace", "bg-colours", "bg-sky", "bg-year", "bg-face", "zoom",
+  "read-leading", "read-measure", "note-font", "code-font",
+];
+
+// LOOK_KEYS stays here, not in settings.js with the rest of "your own saved
+// themes" (§88.3 item 4): mirroredUiKeys() above spreads it into its own
+// list from a bare top-level call in this file's own wiring
+// (`watchMirroredUiKeys();`), which runs before settings.js has loaded, so
+// it has to already exist here. OVERRIDABLE_KEYS above is kept for the same
+// reason (LOOK_KEYS is built from it). settings.js's saveCurrentLook() and
+// friends read both across the file boundary, which is safe: they only ever
+// run from a user's own click, long after every script has loaded.
+const LOOK_KEYS = [...OVERRIDABLE_KEYS, "bgArt"].filter((key) => !DEVICE_ONLY_KEYS.includes(key));
+
+function applyPalette(id, remember = true) {
+  const root = document.documentElement;
+  // "default" means "no palette overrides", leave the attribute off rather
+  // than shipping a block that restates the base :root values.
+  if (id && id !== "default") root.dataset.palette = id;
+  else delete root.dataset.palette;
+  if (remember) prefs.set("palette", id || "default");
+  // The generative background paints from the accent, so it has to be rebuilt, 
+  // and so does the dashboard constellation, for the same reason.
+  if (bgArtOn()) startBgArt();
+  // Not `typeof`-guarded (88bfe5341 removed it). `refreshArtForTheme` lives in
+  // dashboard.js, which loads after this file, so a call made before
+  // dashboard.js has run would throw ReferenceError. That no longer happens:
+  // the one early path, `applyAppearance()` -> `applyPalette()`, now runs from
+  // settings.js's tail, after dashboard.js, and every other caller (theme
+  // toggle, accent/theme pickers, the OS dark-mode listener) fires from user
+  // interaction. A new caller that runs at parse time here must not reach
+  // this line. At startup the art widget has not mounted a canvas
+  // (`artHolder` is null), so the call returns at once anyway.
+  refreshArtForTheme();
+}
+
+//: Last in the file: onSurface runs its hook at once when the surface is built, and the hook reads this file's own
+//: consts (FEATURE_MODEL_SELECTS, LOOK_KEYS); above their declarations that threw before initialisation (phoneshare).
+onSurface("chat", () => { renderChatActiveModelBadge(); syncFeatureModelSelects(); wireFeatureModelSelects(); });
+onSurface("notes", () => { syncFeatureModelSelects(); wireFeatureModelSelects(); });

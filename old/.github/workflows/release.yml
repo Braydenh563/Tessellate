@@ -1,0 +1,395 @@
+# Release: creates a GitHub Release and attaches the Windows installer and
+# Linux package whenever a version tag (v*) is pushed — or when run manually
+# from the Actions tab, for an environment that can't push a tag directly
+# (a fine-grained credential without tag-ref permission, a tag protection
+# rule, etc.): `gh release create --target` creates the tag itself as part
+# of creating the release, so a git push of the
+# tag was never actually required, only convenient.
+#
+# Not on PyPI, deliberately: this app ships as an installed Windows app via
+# GitHub Releases (see BACKLOG.md §7), not as something `pip install`s, so a
+# PyPI step would just be one more credential to manage and one more
+# irreversible-publish footgun for a feature nobody downstream uses. If that
+# ever changes, `pypa/gh-action-pypi-publish` is the action to reach for —
+# see this file's git history for the job this replaced.
+#
+# Prerequisites, tag-push route:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Prerequisites, manual route: Actions tab -> Release -> Run workflow ->
+# enter "0.1.0" (no leading v) in the version box.
+# Either way, before releasing: rename CHANGELOG.md's "## [Unreleased]"
+# header to the version you're releasing (e.g. "## [0.1.0] - 2026-08-18")
+# — the changelog-extraction step below matches on that exact number, and
+# an empty match falls back to GitHub's auto-generated notes instead.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 0.1.0 (no leading v)"
+        required: true
+
+# Read only by default; the three jobs that create or upload to the release
+# ask for write themselves (zizmor excessive-permissions).
+permissions:
+  contents: read
+
+jobs:
+  resolve-version:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Resolve from the tag push or the manual input
+        id: resolve
+        # The typed version reaches the script as an environment variable,
+        # never spliced into its text: `${{ inputs.version }}` inside `run:`
+        # is substituted before bash parses it, so a value with a quote and
+        # a command in it would run (GitHub's script-injection guidance).
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          # A version the app cannot read is skipped by every install
+          # (`VERSION_RE` in core/update_verify.py, this same pattern), and the
+          # signing step below refuses it, but only once the release is public.
+          SHAPE='^[0-9]{1,9}\.[0-9]{1,9}\.[0-9]{1,9}(-[0-9A-Za-z]{1,20}(\.[0-9A-Za-z]{1,20})*)?$'
+          if [[ ! "$VERSION" =~ $SHAPE ]]; then
+            echo "::error::release version $VERSION is not one the updater reads, such as 0.9.0 or 0.9.0-beta.1"
+            exit 1
+          fi
+          # The tag must say what the code says: the app reports
+          # src/tessellate/__init__.py's __version__ (About, /health, the
+          # updater's comparison), and installer.iss stamps the installer
+          # with it. A tag that disagrees stops the release here, before
+          # anything is built or published, rather than shipping v0.4.0
+          # that calls itself 0.3.32 and offers itself as an update forever.
+          CODE=$(sed -nE 's/^__version__ = "([^"]+)"/\1/p' src/tessellate/__init__.py)
+          if [ "$VERSION" != "$CODE" ]; then
+            echo "::error::release version $VERSION does not match __version__ $CODE in src/tessellate/__init__.py"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+  github-release:
+    name: Create GitHub Release
+    needs: resolve-version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Extract changelog entry for this version
+        id: changelog
+        # Through env, never spliced into the script (template injection).
+        env:
+          VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          # The section under this version's header, up to the next one. Not
+          # an awk range (`/^## x/,/^## /`): its end pattern matches the
+          # start line itself, so the range was that one line and the notes
+          # were always empty. The header is matched as text, so the dots
+          # in a version are not regex wildcards. An older month's releases
+          # are in docs/changelog (scripts/by_month.py), so those are read on.
+          NOTES=$(awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 || index($0, "## " v) == 1 {on = 1; next} on && /^##? / {exit} on' < <(cat CHANGELOG.md docs/changelog/*.md 2>/dev/null))
+          # A release body is capped at 125,000 characters and the API
+          # refuses a longer one, failing the release (0.4.0's section is
+          # about 278,000). Cut at a line end under the cap, in bytes, which
+          # are never fewer than characters, and point at the full file.
+          if [ "$(printf %s "$NOTES" | wc -c)" -gt 120000 ]; then
+            NOTES="$(printf %s "$NOTES" | head -c 120000 | sed '$d')
+
+          The full list is in [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/v${VERSION}/CHANGELOG.md)."
+          fi
+          # A file, not a step output: the release step reads it with
+          # --notes-file, so no notes text is expanded into a script.
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/notes.md"
+
+      # The runner's own gh, not a third-party action (zizmor
+      # superfluous-actions). On the manual-dispatch route the tag is not a
+      # ref yet, so it is cut from this run's commit (--target); on the
+      # tag-push route --target is a no-op. A rerun finds the release made
+      # and leaves it.
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 && exit 0
+          if [ -s "$RUNNER_TEMP/notes.md" ] && grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" --target "$SHA" --title "$TAG" --generate-notes
+          fi
+
+  build-windows-installer:
+    name: Build Windows installer
+    # After github-release, not in parallel with it: this job uploads an
+    # asset to the release that job creates (`gh release upload`), which
+    # needs the release to exist by the time this runs.
+    needs: [resolve-version, github-release]
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install build dependencies
+        # The base app's own deps, then search by meaning from its lock: it
+        # comes with the app (packaging/bundled_engine.py), so it works
+        # offline from the first launch. Dictation and the rest are still
+        # installed from Settings > Packages.
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
+            requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
+            python-multipart defusedxml tzdata pywebview pystray Pillow pyinstaller \
+            python-dateutil holidays inflect rapidfuzz
+          pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+          # Reading text in pictures (RapidOCR), which the Windows build carries.
+          pip install --require-hashes --no-deps -r requirements/extras/rapidocr.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
+
+      - name: Build the frozen app (PyInstaller)
+        shell: bash
+        run: |
+          pyinstaller packaging/windows/tessellate.spec --distpath dist --workpath build --noconfirm
+          # The folder alone has what search by meaning and reading a picture need.
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
+
+      # The frozen app has no console (`console=False` in the spec), and the
+      # 0.2.x build died at launch because uvicorn's log formatter asked
+      # `sys.stderr.isatty()` on None: nothing in this workflow ever ran what
+      # it had built. This runs it: the binary must serve its page from a
+      # fresh data dir inside a minute, or the release does not happen.
+      - name: Smoke test the frozen app
+        shell: bash
+        env:
+          TESSELLATE_DATA_DIR: ${{ runner.temp }}/mm-smoke
+          TESSELLATE_PORT: "8765"
+        # The same smoke package-check.yml runs (packaging/frozen_smoke.py):
+        # every asset, the lazy bundles included, and the API on a fresh
+        # data dir. A release that cannot serve one of them does not happen.
+        run: |
+          "dist/Tessellate/Tessellate.exe" &
+          pid=$!
+          failed=0
+          python packaging/frozen_smoke.py --base http://127.0.0.1:8765 \
+            --data-dir "$TESSELLATE_DATA_DIR" --log "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" || failed=1
+          kill $pid || true
+          exit $failed
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the .exe installer (Inno Setup)
+        shell: pwsh
+        env:
+          TESSELLATE_VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          $version = (Select-String -Path src\tessellate\__init__.py -Pattern '^__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          if (-not $version) { throw "no __version__ line in src\tessellate\__init__.py" }
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$version" packaging\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC exited $LASTEXITCODE" }
+
+      # The app pins the owner's public key (core/update_verify.py), so an
+      # update without a `.sig` that verifies is refused by every install that
+      # has it. A release with no `UPDATE_SIGNING_KEY` secret stops here
+      # rather than shipping an update those installs cannot take (INBOX 1500).
+      # The secret reaches the script as an environment variable, never as an
+      # argument, so it is not in a process list or this log. It writes two files
+      # beside the installer: `.manifest`, which signs the version, the file name
+      # and the hash (L-general-3820), and `.sig`, the hash alone, which is all
+      # that 0.7.0 and 0.8.0 know to ask for. The second line then checks both the
+      # way the app does, against the key it pins, before anything is uploaded.
+      - name: Sign the installer for the updater
+        shell: bash
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          python packaging/sign_release.py --version "$VERSION" dist/installer/Tessellate-Setup-*.exe
+          python packaging/sign_release.py --check --version "$VERSION" dist/installer/Tessellate-Setup-*.exe
+
+      # The MSI ships alongside the .exe, not instead of it (the owner's
+      # explicit call): the .exe stays the simplest no-terminal path, the
+      # MSI is for `msiexec /quiet`, Group Policy deployment and Windows
+      # Installer's own repair/rollback. Unsigned for now, same as the
+      # .exe — see installer.wxs's own header for why that is fine to ship.
+      #
+      # **Off for now** (2026-09-21): WiX Toolset v7's CLI now refuses to
+      # build at all without accepting the Open Source Maintenance Fee EULA
+      # (WIX7015, https://wixtoolset.org/osmf/), which stopped this release
+      # cold and, worse, took the .exe upload down with it below, since a
+      # failed step ends the job before "Upload installers" ever runs. The
+      # owner: comment the MSI out so the .exe still ships. Both WiX steps
+      # run only when the repository variable TESSELLATE_MSI is `on` (unset:
+      # off; a constant `if: false` fails actionlint), rather than deleting
+      # them, since the fix is either
+      # accepting the EULA (a decision, not a workaround) or pinning an
+      # older WiX release that predates it, and the commands are exactly
+      # what a future session needs to re-enable one of those.
+      - name: Install WiX
+        if: vars.TESSELLATE_MSI == 'on'
+        run: dotnet tool install --global wix
+
+      - name: Build the .msi installer (WiX)
+        if: vars.TESSELLATE_MSI == 'on'
+        shell: pwsh
+        env:
+          TESSELLATE_VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          wix build packaging\windows\installer.wxs -arch x64 `
+            -d Version=$env:TESSELLATE_VERSION `
+            -d DistDir="dist\Tessellate" `
+            -o "dist\installer\Tessellate-$env:TESSELLATE_VERSION-windows-x86_64.msi"
+
+      - name: Upload installers to the release
+        # The .msi line is out with the steps above; the .exe alone is a
+        # complete, working release either way. --clobber: a rerun replaces.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+        run: gh release upload "$TAG" dist/installer/Tessellate-Setup-*.exe dist/installer/Tessellate-Setup-*.exe.sig dist/installer/Tessellate-Setup-*.exe.manifest --clobber
+
+  build-linux-package:
+    name: Build Linux package
+    # Same reasoning as build-windows-installer: uploads to the release
+    # github-release just created, so it has to exist first.
+    needs: [resolve-version, github-release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # pywebview's Linux backend needs GTK/WebKit as system packages —
+      # pip alone can't provide them.
+      - name: Install GTK/WebKit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1
+
+      - name: Install build dependencies
+        # The same set as the Windows job, without pystray: this
+        # build ships without a system tray, see packaging/linux/
+        # tessellate.spec's own comment for why.
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi "uvicorn[standard]" SQLAlchemy alembic python-dotenv \
+            requests "certifi>=2026.11.20" numpy "fsspec[http]" bcrypt cryptography \
+            python-multipart defusedxml tzdata pywebview pyinstaller \
+            python-dateutil holidays inflect rapidfuzz
+          pip install -e . --no-deps
+          # Search by meaning, at the versions and hashes the app itself pins.
+          pip install --require-hashes --no-deps -r requirements/extras/semantic.txt
+
+      - name: Fetch the bundled models (pinned commit, checked sha256)
+        shell: bash
+        run: python packaging/fetch_bundled.py
+
+      - name: Build the frozen app (PyInstaller)
+        run: |
+          pyinstaller packaging/linux/tessellate.spec --distpath dist --workpath build --noconfirm
+          python packaging/frozen_smoke.py --bundle dist/Tessellate
+
+      # The frozen app has no console (`console=False` in the spec), and the
+      # 0.2.x build died at launch because uvicorn's log formatter asked
+      # `sys.stderr.isatty()` on None: nothing in this workflow ever ran what
+      # it had built. This runs it: the binary must serve its page from a
+      # fresh data dir inside a minute, or the release does not happen.
+      - name: Smoke test the frozen app
+        shell: bash
+        env:
+          TESSELLATE_DATA_DIR: ${{ runner.temp }}/mm-smoke
+          TESSELLATE_PORT: "8765"
+        # In a network namespace with only loopback: the download has to answer,
+        # and search by meaning has to work, on a computer with no network.
+        run: |
+          sudo env "PATH=$PATH" "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}" \
+            "TESSELLATE_DATA_DIR=$TESSELLATE_DATA_DIR" "TESSELLATE_PORT=$TESSELLATE_PORT" \
+            unshare --net -- bash -c '
+              ip link set lo up
+              "dist/Tessellate/Tessellate" &
+              pid=$!
+              failed=0
+              python packaging/frozen_smoke.py --base "http://127.0.0.1:$TESSELLATE_PORT" \
+                --data-dir "$TESSELLATE_DATA_DIR" --log "$TESSELLATE_DATA_DIR/logs/desktop-stdio.log" || failed=1
+              kill "$pid" || true
+              exit "$failed"' || exit 1
+
+      - name: Pack the build
+        env:
+          VERSION: ${{ needs.resolve-version.outputs.version }}
+        # **A tarball, and it is the one to download.** A zip does not
+        # reliably carry the executable bit on Linux: `unzip(1)` restores it
+        # from Info-ZIP's extra field, and Python's `zipfile` and several
+        # desktop archive managers do not. Measured on a 755 file: `unzip`
+        # gives 755, `zipfile.extractall` gives 644, and `tar` gives 755
+        # either way. A 644 launcher is a download that cannot be started,
+        # with nothing on screen to say why, which is exactly the class of
+        # small broken thing that costs a project its credibility.
+        #
+        # The zip stays beside it for anyone whose habit it already is, and
+        # because a zip is the shape Windows users recognise if they land
+        # here by mistake.
+        run: |
+          cd dist
+          tar -czf "../Tessellate-${VERSION}-linux-x86_64.tar.gz" "Tessellate"
+          zip -qr "../Tessellate-${VERSION}-linux-x86_64.zip" "Tessellate"
+
+      - name: Upload package to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+        run: gh release upload "$TAG" Tessellate-*-linux-x86_64.tar.gz Tessellate-*-linux-x86_64.zip --clobber

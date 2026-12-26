@@ -1,0 +1,134 @@
+"""Moving everything that is not a note into another space (L-general-4617).
+
+`moving.to_space` moves notes and what hangs off them. This is the same act for a
+document, a picture or file, a recording, a saved link, a reminder, a contact
+and a chat: one map of kinds, one move, one answer for Undo. What a thing takes
+with it is in `_with_it`; how it is sealed or opened at a private space's door is
+`private_space`'s, the code that seals a whole space.
+"""
+
+from __future__ import annotations
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from tessellate.core import media_gc
+from tessellate.core.database import (
+    Attachment, Bookmark, Category, Contact, Conversation, Document, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
+)
+from tessellate.entry import manager, moving, private_space
+
+KINDS = {
+    "document": Document, "media": MediaUpload, "attachment": Attachment, "recording": Recording,
+    "bookmark": Bookmark, "reminder": Reminder, "contact": Contact, "chat": Conversation,
+}
+
+
+def _seen(session: Session, kind: str, ids: list[int]) -> list:
+    """The rows of these ids the request can see, less those a note or a document holds: its file or reminder goes where it goes."""
+    model = KINDS[kind]
+    rows = session.scalars(select(model).where(model.id.in_(list(dict.fromkeys(ids)))))
+    return [row for row in rows if (kind not in ("attachment", "reminder") or row.entry_id is None) and (kind != "reminder" or row.document_id is None)]
+
+
+def _pages_under(session: Session, documents: list[Document]) -> list[Document]:
+    """The pages kept under these documents, however deep, that are in the same space as the page above them."""
+    found, above = [], {d.id: d.workspace_id for d in documents}
+    known = set(above)
+    while above:
+        rows = session.scalars(select(Document).where(Document.parent_id.in_(above), Document.id.not_in(known))).all()
+        rows = [row for row in rows if row.workspace_id == above[row.parent_id]]
+        found += rows
+        above = {row.id: row.workspace_id for row in rows}
+        known |= set(above)
+    return found
+
+
+def _pictures_of(session: Session, documents: list[Document]) -> list[MediaUpload]:
+    """The uploads only these documents show. One something else uses too stays where it is."""
+    ids = {d.id for d in documents}
+    used, _ = media_gc.usage_map(session)
+    names = [name for name, uses in used.items() if uses and all(u["kind"] == "document" and u["id"] in ids for u in uses)]
+    return list(session.scalars(select(MediaUpload).where(MediaUpload.filename.in_(names)))) if names else []
+
+
+def _with_it(session: Session, kind: str, rows: list) -> list:
+    """The rows and what goes with them: a document's pages, its own pictures and its reminders."""
+    if kind != "document" or not rows:
+        return rows
+    with impersonate_workspace(session, "all"):
+        documents = rows + _pages_under(session, rows)
+        due = session.scalars(select(Reminder).where(Reminder.document_id.in_([d.id for d in documents])))
+        return [*documents, *_pictures_of(session, documents), *due]
+
+
+def _names(session: Session, rows: list) -> dict[int, str]:
+    ids = {row.category_id for row in rows if getattr(row, "category_id", None) is not None}
+    if not ids:
+        return {}
+    with impersonate_workspace(session, "all"):
+        return dict(session.execute(select(Category.id, Category.name).where(Category.id.in_(ids))).all())
+
+
+def _put(session: Session, rows: list, space_id: str) -> None:
+    """The rows in the space; a category goes by its name, made there when the space has none of it."""
+    names = _names(session, rows)
+    with impersonate_workspace(session, space_id):
+        for row in rows:
+            name = names.get(getattr(row, "category_id", None))
+            if name:
+                row.category_id = manager.get_or_create_category(session, name, space_id).id
+            row.workspace_id = space_id
+        session.flush()
+
+
+def _through_the_door(session: Session, rows: list, left_private: set[int], into_private: bool, keep_private: bool) -> None:
+    """Sealed on the way into a private space, and opened on the way out of one. A file, a link or a chat has no privacy
+    of its own, so out of a private space it is an ordinary one; a document or a contact stays private when asked."""
+    owned = [row for row in rows if not isinstance(row, Document)]
+    if into_private:
+        private_space.seal_rows(session, owned)  # a document is sealed by the commit hook that seals whatever joins the space
+        return
+    leaving = [row for row in rows if id(row) in left_private]
+    for row in leaving:
+        if isinstance(row, Document):
+            private_space.leave_private_space(session, row, keep_private=keep_private)
+        elif isinstance(row, Contact) and keep_private:
+            row.is_private = True
+    session.flush()
+    private_space.unseal_rows(session, [row for row in leaving if not isinstance(row, Document)])
+
+
+def _home(row) -> str:  # noqa: ANN001
+    return row.workspace_id or "default"
+
+
+def _where_they_were(rows: list) -> dict[str, dict[str, str]]:
+    """`{kind: {id: space}}`, which is what Undo sends back."""
+    kinds = {model: name for name, model in KINDS.items()}
+    before: dict[str, dict[str, str]] = {}
+    for row in rows:
+        before.setdefault(kinds[type(row)], {})[str(row.id)] = _home(row)
+    return before
+
+
+def to_space(session: Session, space_id: str, kind: str, ids: list[int], *, keep_private: bool = True) -> dict:
+    """Move these into one space. Answers `{"moved": n, "from": {kind: {id: old space}}, "held": n}`: `from` names
+    everything that went, which is what Undo sends back, and `held` how many stayed because a note or a document holds them."""
+    if session.get(Space, space_id) is None:
+        raise LookupError("That space could not be found.")
+    seen = _seen(session, kind, ids)
+    asked = [row for row in seen if _home(row) != space_id]
+    held = len(set(ids)) - len(seen)
+    if not asked:
+        return {"moved": 0, "from": {}, "held": held}
+    rows = [row for row in _with_it(session, kind, asked) if _home(row) != space_id]
+    private = private_space.private_space_ids(session)
+    left_private = {id(row) for row in rows if row.workspace_id in private}
+    before = _where_they_were(rows)
+    _put(session, rows, space_id)
+    with impersonate_workspace(session, ""):
+        _through_the_door(session, rows, left_private, space_id in private, keep_private)
+        moving.log_placed(session, f"{len(asked)} {kind}(s) to the space {space_id}", document=[r.id for r in rows if isinstance(r, Document)])
+        session.commit()
+    return {"moved": len(asked), "from": before, "held": held}

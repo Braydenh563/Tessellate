@@ -203,7 +203,7 @@ def test_an_item_with_its_own_address_opens_as_itself():
         function("capture-ask-more.js", "flashReminder.one"), function("things-open.js", "inList"), function("things-open.js", "OPENERS"),
     ])
     stands = """
-    const did = []; let routerReplacing = false;
+    const did = [], OVERLAY_TABS = ["Manual", "Statistics"]; let routerReplacing = false;
     const document = { activeElement: null, body: { dataset: { tab: "notes" } },
       querySelector: (s) => ({ scrollIntoView: () => did.push(s), classList: { remove() {}, add() {} } }) };
     const ensureModule = async () => {}, setTimeout = (fn) => fn();

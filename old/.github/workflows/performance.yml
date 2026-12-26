@@ -1,0 +1,56 @@
+name: Performance
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 17 * * 0"
+  push:
+    branches: [main]
+    paths: ["frontend/**", "tests-e2e/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frames:
+    name: Frame time and idle redraws
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests-e2e/package-lock.json
+      - name: Install Playwright and browser
+        working-directory: tests-e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Run the frame checks alone
+        working-directory: tests-e2e
+        env:
+          TESSELLATE_E2E_FRAMES: "1"
+          TESSELLATE_E2E_FRAMES_STRICT: "0"
+        run: npx playwright test specs/frames.spec.js --project=notebook --workers=1
+      - name: Upload the numbers
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frames-report
+          path: tests-e2e/frames-report.json
+          retention-days: 30

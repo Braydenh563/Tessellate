@@ -1,0 +1,71 @@
+/* The Appearance quick panel (INBOX 1435, DESIGN.md recipe `appearancePanel`). Loaded with
+   js/appearance-panel.js. The Settings rows inside it are styled by
+   appearance-panel-lazy.css (generated). Non-modal: no scrim, the app stays usable behind it.
+   Its layer is the floating panels' (02-chat-graph.css, `.chat-model-panel`). */
+.appearance-panel {
+  position: fixed;
+  top: calc(var(--space-9) * 2);
+  right: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(33rem, calc(100vw - 2 * var(--space-6)));
+  max-height: calc(100dvh - var(--space-9) * 3 - var(--space-6));
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.appearance-panel[hidden] {
+  display: none;
+}
+@media (max-width: 599.98px) {
+  /* A sheet at the foot, as every panel is on a phone. */
+  .appearance-panel {
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+    max-height: 70dvh;
+  }
+}
+.appearance-panel > .dialog-head {
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+}
+/* The page's own row of section tabs, outside the scroller, so it is always in view. Its fades, arrows and marking are
+   the row's (`paneTabsStrip`, `ensurePaneTabs`). */
+.appearance-panel > .pane-tabs-bar {
+  flex: none;
+  padding-inline: var(--space-2);
+}
+.appearance-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-6);
+}
+/* Peek: the ground goes to a token mix and nothing else fades, so the controls stay sharp
+   (Settings' Peek in 06-timeline-dialogs.css does the same with the same mix). */
+.appearance-panel.peeking {
+  background: color-mix(in srgb, var(--card) 14%, transparent);
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.appearance-panel.peeking > .dialog-head {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border-radius: var(--radius-md);
+}
+.appearance-panel [data-fold-key] {
+  scroll-margin-top: var(--space-2);
+}
+/* On the Settings page, where the controls went. */
+.appearance-popped {
+  padding: var(--space-4) 0;
+}
+.appearance-popped-out .settings-fold-all {
+  display: none;
+}

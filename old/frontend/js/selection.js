@@ -1,0 +1,267 @@
+// selection.js: selection to note, the pick dialogs, the selection popup. A classic script sharing
+// app.js's globals, loaded in app.js's old order; nothing in an earlier file
+// calls into it while the page loads (scratchpad/appjs-map.js --check).
+
+// Where the selected passage came from, when the app knows: only the web
+// reader (`webReaderPage` holds the page's url and title; BACKLOG.md §65).
+// Elsewhere `null` says there is no external source rather than inventing one.
+function selectionSource(node) {
+  const el = node && (node.nodeType === 1 ? node : node.parentElement);
+  if (!el || !el.closest("#web-reader")) return null;
+  if (!webReaderPage?.url) return null;
+  return { url: webReaderPage.url, title: webReaderPage.title || webReaderPage.domain || "" };
+}
+
+//: **A dialog's head** built in script (DESIGN.md, "A dialog's head"): the
+//: title at a dialog's size, then the icon X last, which calls `close`.
+function dialogHead(title, close) {
+  const head = document.createElement("div");
+  head.className = "dialog-head";
+  const heading = document.createElement("h2");
+  heading.className = "dialog-head-title";
+  heading.textContent = title;
+  const actions = document.createElement("span");
+  actions.className = "dialog-head-actions";
+  const x = smallButton("ph:x", "Close", close);
+  x.classList.add("icon-only", "dialog-head-btn");
+  x.setAttribute("aria-label", "Close");
+  actions.appendChild(x);
+  head.append(heading, actions);
+  return head;
+}
+
+// The field a selection came from (what an edit action writes back into), or
+// null in rendered content.
+let selectionPopupField = null;
+
+// A selection inside a text field, or null: `window.getSelection()` does not
+// see inside a <textarea>, which keeps its own
+// `selectionStart`/`selectionEnd`.
+function fieldSelection() {
+  const el = document.activeElement;
+  if (!el || (el.tagName !== "TEXTAREA" && el.tagName !== "INPUT")) return null;
+  // `selectionStart` is null on input types that do not support it (number,
+  // email, colour…), which is exactly the set we should not offer this on.
+  if (el.selectionStart == null || el.selectionStart === el.selectionEnd) return null;
+  //: A one-line field with all of its text selected is a name waiting to be
+  //: replaced (a new document's "Untitled document N", a board's rename), not
+  //: a passage: the popup used to open over it (INBOX 904 B17, B24).
+  if (el.tagName === "INPUT" && el.selectionStart === 0 && el.selectionEnd === el.value.length) return null;
+  //: A search box's selected query is not writing (the Finder and the
+  //: palette open with their query selected so typing replaces it), and a
+  //: field inside an overlay belongs to that overlay: the popup drew its
+  //: menu over the Finder's own results. Writing fields only.
+  //: UX-09: `data-no-selection-popup` marks a query box that is not type=search
+  //: (the Ask box among them: an answer selects its question so typing
+  //: replaces it, and that selection drew the menu over the sources).
+  if (el.type === "search" || el.closest("[data-no-selection-popup], .lock-overlay, .modal-overlay, #sketch-overlay, .command-palette, [role='combobox']")) {
+    return null;
+  }
+  const text = el.value.slice(el.selectionStart, el.selectionEnd);
+  return text.trim() ? { el, start: el.selectionStart, end: el.selectionEnd, text } : null;
+}
+
+
+function selectionPopup() {
+  if (selectionPopupEl) return selectionPopupEl;
+  const box = document.createElement("div");
+  box.className = "selection-popup hidden";
+  document.body.appendChild(box);
+  selectionPopupEl = box;
+  return box;
+}
+
+function hideSelectionPopup() {
+  selectionPopupEl?.classList.add("hidden");
+  selectionPopupText = "";
+  selectionPopupSource = null;
+}
+
+
+// Whether this popup should offer to act on a selection. Both ends are
+// checked: a drag from prose into a textarea is one selection with two homes.
+function selectionIsActionable(selection) {
+  const ends = [selection.anchorNode, selection.focusNode];
+  for (const node of ends) {
+    const el = node && (node.nodeType === 1 ? node : node.parentElement);
+    if (!el || el.closest(SELECTION_POPUP_EXCLUDED)) return false;
+  }
+  return true;
+}
+
+// Where the pointer was when the selection finished, or null: the kebab sits
+// off the cursor, not the range's corner. A keyboard or touch selection has no
+// point and keeps the range anchoring; cleared on keydown.
+let selectionPointerPoint = null;
+
+function syncSelectionPopup() {
+  //: Focus inside a panel first, before any selection getter: those lay the page
+  //: out for a selection in a field, and the popup never shows inside these anyway
+  //: (`fieldSelection`, `SELECTION_POPUP_EXCLUDED`). Opening the OCR workspace paid
+  //: 350 to 419 ms of forced layout here (4x CPU; the owner's lag log 2026-11-22).
+  if (document.activeElement?.closest?.(".lock-overlay, .modal-overlay, #sketch-overlay, .command-palette")) {
+    if (!selectionPopupEl?.querySelector(".action-menu:not(.hidden)")) hideSelectionPopup();
+    return;
+  }
+  // Text fields first. Asked for twice ("the ellipse button doesnt appear
+  // when I highlight text in textboxes"), the editor is a <textarea>, whose
+  // selection lives on the element rather than in the DOM selection, so the
+  // rendered-content path below can never see it.
+  const field = fieldSelection();
+  if (field) {
+    selectionPopupField = field;
+    // A textarea has no range rectangle to anchor to, the browser exposes no
+    // geometry for a selection inside one, so the pointer is the anchor when
+    // there is one, and the field's own box is the fallback for a keyboard
+    // selection. Passing the field rect as `rect` keeps showSelectionPopupAt's
+    // existing "top-right of the selection" logic working unchanged.
+    showSelectionPopupAt(
+      field.el.getBoundingClientRect(),
+      field.text,
+      null,
+      selectionPointerPoint
+    );
+    return;
+  }
+
+  const selection = window.getSelection();
+  //: Collapsed first: `toString()` lays the page out to produce the text, so a
+  //: caret (every focus change, every key on the body) paid a forced layout to
+  //: learn there was nothing selected (INBOX 1657: 706 ms of one 22-key run at 4x).
+  const text = selection && !selection.isCollapsed ? selection.toString().trim() : "";
+  if (!text || selection.isCollapsed || !selectionIsActionable(selection)) {
+    // Don't yank the popup away while its own menu is open, the selection is
+    // often cleared as a side effect of interacting with the menu.
+    if (!selectionPopupEl?.querySelector(".action-menu:not(.hidden)")) hideSelectionPopup();
+    return;
+  }
+  selectionPopupField = null;
+  showSelectionPopupAt(
+    selection.getRangeAt(0).getBoundingClientRect(),
+    text,
+    selectionSource(selection.anchorNode),
+    selectionPointerPoint
+  );
+}
+
+function initSelectionPopup() {
+  // **Three ways in, because there used to be one.** `mouseup` alone meant the
+  // popup did not exist for anyone selecting by touch (a long-press drag on a
+  // phone dispatches `selectionchange`, not a useful `mouseup`) or by keyboard
+  // (Shift+Arrow dispatches neither): so the app's richest capture surface
+  // was mouse-only, on an app that ships a PWA manifest and a mobile layout.
+  //
+  // `selectionchange` fires continuously *during* a drag, so it is debounced:
+  // repositioning the popup on every intermediate range is both wasteful and
+  // visually noisy. `mouseup` stays as the immediate path so a mouse selection
+  // still feels instant rather than delayed by the debounce.
+  document.addEventListener("mouseup", (event) => {
+    if (event.target.closest(".selection-popup")) return;
+    //: Letting go of the companion (pointer-captured, so it is the target)
+    //: selects nothing, and the read below forced a layout of 15 to 30ms in
+    //: the frame its throw was planned.
+    if (event.target.closest("#nm-buddy")) return;
+    //: Letting go over a button, tab or link selects nothing, and the selection read below forced a
+    //: style and layout pass of 8 to 60 ms (4x) after every such press (L-general-519). A popup that is
+    //: open still goes through, so a press elsewhere still takes it down.
+    if (event.target.closest("button, summary, a[href], select, [role=tab], [role=button], [role=menuitem]") && selectionPopupEl?.classList.contains("hidden") !== false) return;
+    selectionPointerPoint = { x: event.clientX, y: event.clientY };
+    syncSelectionPopup();
+  });
+  // Touch releases carry coordinates too, on the changedTouches list rather
+  // than the event itself, a long-press drag should anchor to the finger for
+  // the same reason a mouse selection anchors to the cursor.
+  document.addEventListener("touchend", (event) => {
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (touch) selectionPointerPoint = { x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+  // A keyboard selection has no pointer, so fall back to the range rectangle
+  // rather than anchoring to wherever the mouse happened to be last.
+  document.addEventListener("keydown", (event) => {
+    if (event.shiftKey || event.key === "Escape") selectionPointerPoint = null;
+  });
+
+  let selectionSettleTimer;
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selectionSettleTimer);
+    selectionSettleTimer = setTimeout(syncSelectionPopup, 200);
+  });
+
+  document.addEventListener("mousedown", (event) => {
+    if (!event.target.closest(".selection-popup")) hideSelectionPopup();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideSelectionPopup();
+  });
+  window.addEventListener("scroll", hideSelectionPopup, true);
+  onViewportResize({ write: hideSelectionPopup });
+  document.addEventListener("contextmenu", selectionRestoreOnContextMenu);
+}
+
+//: **A selection popup that has gone can be brought back: right-click the
+//: selection** (the owner, 2026-10-11). Escape, a scroll and a click outside
+//: all dismiss the bubble, and until now the only way back was to select again.
+//: One helper for every selection bubble (the editor's format bar in
+//: editor.js, the kebab above): it answers only while the right-click lands on
+//: a non-empty selection inside a surface that owns a bubble, and otherwise
+//: leaves the browser's menu alone. A menu another handler already opened
+//: (`defaultPrevented`: a flagged word, a link, a row) wins. Touch is left to
+//: the system's own selection menu. DESIGN.md recipe "Selection bubble",
+//: `tests/test_ui_recipes.py` keeps the surfaces to this one listener.
+function selectionPointInRange(x, y) {
+  const selection = window.getSelection();
+  if (!selection || !selection.rangeCount || selection.isCollapsed) return null;
+  const rects = [...selection.getRangeAt(0).getClientRects()];
+  if (!rects.length) return null;
+  const slack = 4;
+  return rects.some((r) => x >= r.left - slack && x <= r.right + slack && y >= r.top - slack && y <= r.bottom + slack);
+}
+
+function selectionRestoreOnContextMenu(event) {
+  if (event.defaultPrevented || event.pointerType === "touch") return false;
+  const x = event.clientX;
+  const y = event.clientY;
+  const host = document.activeElement;
+  const inHost = Boolean(host && (host.contains(event.target) || host.closest?.(".cm-editor")?.contains(event.target)));
+  //: A textarea's selection has no geometry, so being inside the field is the
+  //: test; a rendered or CodeMirror selection must be under the pointer.
+  const hit = host?.tagName === "TEXTAREA" || host?.tagName === "INPUT" ? inHost : inHost && selectionPointInRange(x, y);
+  let shown = false;
+  if (inHost && hit) {
+    const surface = typeof editorSurfaceFor === "function" ? editorSurfaceFor(host) : null;
+    if (surface && isEditorSurface(surface) && surface.selectionStart !== surface.selectionEnd && inlineAiState.phase === "idle") {
+      shown = selectionBarShow(surface) !== false;
+    }
+  }
+  const field = fieldSelection();
+  const domHit = !field && selectionPointInRange(x, y) && !event.target.closest?.(".selection-popup, #selection-bar");
+  if ((field && inHost) || domHit) {
+    selectionPointerPoint = { x, y };
+    syncSelectionPopup();
+    shown = shown || Boolean(selectionPopupText);
+  }
+  if (shown) event.preventDefault();
+  return shown;
+}
+
+//: **The first drag-selection after boot scrolls at the edge too.** The edge
+//: scroll is drag-edge.js, a lazy bundle app.js preloads three seconds after
+//: boot; a press in a list before it arrives fetches it now and leaves the
+//: pressed element here for its top level to pick up while the button is
+//: still down, with where the pointer is now, since a hand already resting at
+//: the edge sends no further move (qa-1005: the first drag scrolled 0px).
+//: drag-edge.js sets `ready` once it can scroll on its own.
+const EDGE_SCROLL_HELD = { press: null, ready: false };
+document.addEventListener("mousedown", (event) => {
+  if (EDGE_SCROLL_HELD.ready || event.button !== 0) return;
+  if (!event.target.closest?.("#entry-list, .library-view-section")) return;
+  EDGE_SCROLL_HELD.press = { target: event.target, x: event.clientX, y: event.clientY };
+  ensureModule("dragEdge");
+}, true);
+document.addEventListener("mousemove", (event) => {
+  if (EDGE_SCROLL_HELD.press) Object.assign(EDGE_SCROLL_HELD.press, { x: event.clientX, y: event.clientY });
+}, true);
+document.addEventListener("mouseup", () => {
+  EDGE_SCROLL_HELD.press = null;
+}, true);

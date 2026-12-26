@@ -1,0 +1,1722 @@
+// phone-shell.js: the emblem, the first wiring, the notification controls, the
+// header tokens, every phone band control, the arrange zone. Moved out of
+// app.js on 2026-09-26 as one contiguous range (INBOX 426 cc,
+// docs/roadmap/agent-remaining/appjs-split.md). A classic script sharing
+// app.js's globals, loaded in app.js's old order; nothing in an earlier file
+// calls into it while the page loads (scratchpad/appjs-map.js --check).
+
+// --- The app's mark: three cells of a tessellation, the last one settling --
+
+const emblemInstances = new Map(); // holder -> { remove }
+const emblemObservers = new Map(); // holder -> IntersectionObserver
+
+//: **A mark nobody can see does not move.** Most slots sit in panels that are
+//: `display: none` most of the time; an `IntersectionObserver` pauses a
+//: mark's animations while it is off screen, with no polling.
+function watchEmblemVisibility(holder, art) {
+  if (typeof IntersectionObserver === "undefined") return;
+  emblemObservers.get(holder)?.disconnect();
+  // Off screen, its motion is held rather than left to the compositor.
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) art.classList.toggle("is-paused", !entry.isIntersecting);
+  });
+  observer.observe(holder);
+  emblemObservers.set(holder, observer);
+}
+
+
+//: **The mark's colours** (the owner's pick, "C1, Pearl, lifted"), favicon.svg's:
+//: the tile's three stops, the lifted cell's pearl and its shadow. The cells
+//: are `#emblem-template` in index.html, favicon.svg's points; the
+//: tile's sheen and stops are drawn here. tests/test_brand_mark.py holds
+//: every copy to the one geometry.
+const EMBLEM_COLOURS = { stops: ["#5b7cff", "#4f6df5", "#a927d8"], pearl: "#c9b8ff", shadow: "#1a1060" };
+
+//: A colour's [hue, saturation, lightness]; #rgb or #rrggbb, else indigo's.
+function emblemHsl(colour) {
+  const [r, g, b] = (hexRgb(String(colour || "").trim().slice(0, 7)) || hexRgb("#4664f0")).map((v) => v / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  const l = (max + min) / 2;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+
+//: **The mark wears the page's accent.** Within 12 degrees of indigo (both
+//: Quiet defaults, Classic's) it keeps favicon.svg's colours exactly; other
+//: accents turn every colour by the hue difference, and a grey accent
+//: (saturation under a half) greys them as far.
+function emblemPalette(accentHex) {
+  const [baseHue] = emblemHsl("#4664f0");
+  const [hue, sat] = emblemHsl(accentHex);
+  const turn = ((hue - baseHue + 540) % 360) - 180;
+  const grey = Math.min(1, sat / 0.5);
+  const own = EMBLEM_COLOURS;
+  if (Math.abs(turn) < 12 && grey === 1) return own;
+  const shift = (colour) => {
+    const [h, s, l] = emblemHsl(colour);
+    return `hsl(${((h + turn + 360) % 360).toFixed(1)}, ${(s * grey * 100).toFixed(1)}%, ${(l * 100).toFixed(1)}%)`;
+  };
+  return { stops: own.stops.map(shift), pearl: shift(own.pearl), shadow: shift(own.shadow) };
+}
+
+const emblemState = {
+  //: renderEmblemWhenShown's one IntersectionObserver, made on first need.
+  lazyObserver: null,
+  pearlIds: 0,
+  busy: false,
+  //: One object per named slot, so `emblemArrived` outlives a rebuilt holder.
+  places: {},
+};
+const emblemArrived = new WeakSet();
+
+//: **The mark as layers the compositor can move.** The tile is the box's
+//: background; each cell, and the shadow, is a tile-sized box holding its
+//: own 100x100 drawing, and every motion is a CSS animation of `transform`
+//: or `opacity` on one box (`.emblem-art`), so no frame repaints or runs
+//: script (`scratchpad/ui-sweeps/emblemcost.js`). `arrive` plays the
+//: landing, `still` draws the final frame, `head` (a reply head) skips the
+//: lift.
+function emblemArt(size, { arrive = false, still = false, head = false, brand = false } = {}) {
+  //: The accent worn, which a look's palette sets too; `--accent` before
+  //: settings.js runs (test_emblem_boot.py).
+  const accentHex = brand ? "#4664f0" : typeof currentAccentHex === "function"
+    ? currentAccentHex()
+    : getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() ||
+      prefs.get("accent-custom", null) ||
+      "#4664f0";
+  const colours = emblemPalette(accentHex);
+  const art = $("emblem-template").content.firstElementChild.cloneNode(true);
+  const [shadow, top] = art.querySelectorAll(".emblem-shadow polygon, .emblem-lift polygon");
+  for (const name of ["fill", "stroke"]) shadow.setAttribute(name, colours.shadow);
+  //: The favicon's feDropShadow blur (2.5 of 100), on a still box: painted once.
+  shadow.closest("svg").style.filter = `blur(${(size / 40).toFixed(2)}px)`;
+  //: A gradient per mark: url(#id) finds the first in the page.
+  const pearl = `emblem-pearl-${++emblemState.pearlIds}`;
+  art.querySelector("linearGradient").id = pearl;
+  art.querySelector("stop:last-child").setAttribute("stop-color", colours.pearl);
+  for (const name of ["fill", "stroke"]) top.setAttribute(name, `url(#${pearl})`);
+  art.classList.toggle("is-arriving", arrive && !still);
+  art.classList.toggle("is-still", still);
+  art.classList.toggle("is-head", head);
+  art.classList.toggle("is-busy", !head && emblemState.busy);
+  art.style.width = art.style.height = `${size}px`;
+  //: favicon.svg's tile and its sheen: 135deg on a square runs corner to corner.
+  const [a, b, c] = colours.stops;
+  art.style.backgroundImage =
+    `linear-gradient(to bottom, rgb(255 255 255 / 22%), transparent 60%), ` +
+    `linear-gradient(135deg, ${a} 0%, ${b} 55%, ${c} 100%)`;
+  return art;
+}
+
+//: **While the AI works the cells lift in turn**: a chat turn in flight
+//: (`chatController`) or an agent run running (`agentRuns`, jobs included).
+//: Called where either changes.
+
+function syncEmblemBusy() {
+  const busy = Boolean(chatController) || chatQueue.live.size > 0 || (typeof agentRuns !== "undefined" && agentRuns.some((run) => run.state === "running"));
+  if (busy === emblemState.busy) return;
+  emblemState.busy = busy;
+  for (const art of document.querySelectorAll(".emblem-art:not(.is-head)")) emblemSetBusy(art, busy);
+}
+
+//: **Off at the end of a round, never mid-lift**: each cell lifts in its own
+//: third of the 2.4s round, so all rest where cell a's round restarts. The
+//: timer stands in when nothing animates (motion off, paused).
+function emblemSetBusy(art, busy) {
+  const token = (art.emblemBusyToken = (art.emblemBusyToken || 0) + 1);
+  if (busy) {
+    art.classList.add("is-busy");
+    return;
+  }
+  if (!art.classList.contains("is-busy")) return;
+  const settle = () => {
+    if (art.emblemBusyToken === token && !emblemState.busy) art.classList.remove("is-busy");
+  };
+  art.querySelector(".emblem-cell-a")?.addEventListener("animationiteration", settle, { once: true });
+  setTimeout(settle, 2600);
+}
+
+// --- generated faces: moved to avatars.js (2026-09-24) ---
+
+//: A sketch and its observer go together: the observer holds the instance
+//: it was told to pause, so left behind it would call `loop()` on a removed
+//: sketch the next time its holder came into view.
+function releaseEmblem(holder) {
+  const instance = emblemInstances.get(holder);
+  if (!instance) return;
+  instance.remove();
+  emblemInstances.delete(holder);
+  emblemObservers.get(holder)?.disconnect();
+  emblemObservers.delete(holder);
+}
+
+//: **Holders that left the page take their sketch with them.** A p5 instance
+//: puts its own listeners on `window` (resize, the keyboard, the pointer),
+//: and `emblemInstances` keys on the holder, so an emblem whose holder was
+//: thrown away with its subtree (the chat welcome's, rebuilt on every new
+//: chat) kept its instance, and the instance kept the subtree: +23 listeners
+//: and a detached welcome per new chat, measured by listenerrounds.js, for
+//: the life of the page. Swept on every render rather than watched: the
+//: page has a handful of emblems, and any render releases every stray one.
+function releaseDetachedEmblems() {
+  for (const holder of [...emblemInstances.keys()]) {
+    if (!holder.isConnected) releaseEmblem(holder);
+  }
+}
+
+function renderEmblem(holder, size = 34, { animate = false } = {}) {
+  if (!holder) return;
+  releaseDetachedEmblems();
+  releaseEmblem(holder);
+  //: **It settles in once per place, when first shown**: a colour change
+  //: redraws every emblem and must not replay it, and a new chat builds its
+  //: welcome again, so the place is the holder's id where it has one.
+  const place = holder.id ? (emblemState.places[holder.id] ??= {}) : holder;
+  //: The lock screen's is the mark the opening has shown since the splash: its own colours, no second entrance.
+  const opening = holder.id === "lock-emblem";
+  const arrive = animate && !opening && !emblemArrived.has(place);
+  const art = emblemArt(size, { arrive, still: !animate, brand: opening });
+  holder.appendChild(art);
+  if (arrive) {
+    emblemArrived.add(place);
+    //: Off once landed: a CSS animation restarts on every reshow.
+    art.addEventListener("animationend", (event) => {
+      if (event.animationName === "emblem-arrive") art.classList.remove("is-arriving");
+    });
+    //: Reduced motion runs no animation, so `animationend` never comes.
+    setTimeout(() => art.classList.remove("is-arriving"), 4000);
+  }
+  emblemInstances.set(holder, { remove: () => art.remove() });
+  if (animate) watchEmblemVisibility(holder, art);
+}
+
+// Every emblem on the page, by element id and size. Every slot animates (the
+// owner: "make sure it is never static"); still is the person's own choice,
+// Reduced motion or Interface animations off, which hold the final frame.
+const EMBLEM_SLOTS = [
+  // Not the top bar any more: that is the favicon now, so the app's icon in
+  // the tab strip and the mark above it are the same thing. The generated
+  // emblem is the dashboard's hero, and a small animated marker on the tabs
+  // where the AI is doing something, asked for as "kinda like an ai symbol".
+  ["ai-mark", 24, true],
+  ["lock-emblem", 64, true],
+  ["chat-empty-emblem", 52, true],
+  ["graph-empty-emblem", 52, true],
+  ["about-emblem", 64, true],
+];
+
+function renderBrandLogo() {
+  //: Until the page has loaded the calls become one, after it: drawing needs
+  //: to know which slots have a box, which lays the whole page out in the
+  //: middle of the scripts (INBOX 1419: 58 and 80ms at 4x CPU).
+  if (document.readyState !== "complete") {
+    if (!renderBrandLogo.waits) {
+      renderBrandLogo.waits = 1;
+      window.addEventListener("load", () => setTimeout(renderBrandLogo, 0), { once: true });
+    }
+    return;
+  }
+  //: After the frame that shows the change that asked: each slot is asked
+  //: whether it has a box, and asked inside the click it paid for the style the
+  //: click had just written (89ms of a motion choice at 4x, INBOX 1534). Calls
+  //: in one frame are one draw.
+  if (renderBrandLogo.queued) return;
+  renderBrandLogo.queued = 1;
+  afterFrames(() => setTimeout(() => {
+    renderBrandLogo.queued = 0;
+    for (const [id, size, animate] of EMBLEM_SLOTS) {
+      const holder = document.getElementById(id);
+      if (holder) renderEmblemWhenShown(holder, size, animate);
+    }
+    //: The assistant heads that wear the emblem take the new colour or motion.
+    repaintAssistantAvatars(true);
+    //: The dashboard hero's mark is no slot above (it is sized by the density
+    //: and may be a face), so it was drawn once and kept its old colours until a
+    //: reload (B63).
+    if (typeof dashEmblemDrawn !== "undefined" && dashEmblemDrawn) paintDashEmblem();
+  }), 1);
+}
+
+//: **An emblem nobody can see is drawn when it can be** (2026-09-27): a slot
+//: with no box waits for its first intersection, and a colour change marks
+//: the hidden ones to repaint when shown, so none shows an old colour.
+const emblemPending = new Map();
+
+function renderEmblemWhenShown(holder, size, animate) {
+  if (holder.getClientRects().length) {
+    emblemPending.delete(holder);
+    emblemState.lazyObserver?.unobserve(holder);
+    setTimeout(renderEmblem, 0, holder, size, { animate });
+    return;
+  }
+  if (!emblemState.lazyObserver) {
+    emblemState.lazyObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const want = emblemPending.get(entry.target);
+        emblemState.lazyObserver.unobserve(entry.target);
+        emblemPending.delete(entry.target);
+        if (want && entry.target.isConnected) {
+          const { size, animate } = want;
+          renderEmblem(entry.target, size, { animate });
+        }
+      }
+    });
+  }
+  emblemPending.set(holder, { size, animate });
+  emblemState.lazyObserver.observe(holder);
+}
+
+// --- wiring --------------------------------------------------------------------
+
+// --- the notifications centre's controls (§36E) -----------------------------
+$("notif-btn").addEventListener("click", () => {
+  const open = $("notif-panel").classList.contains("hidden");
+  $("notif-btn").setAttribute("aria-expanded", String(open));
+  if (open) openNotifications();
+  else closeNotifications();
+});
+$("notif-close").addEventListener("click", () => {
+  closeNotifications();
+  $("notif-btn").setAttribute("aria-expanded", "false");
+});
+$("notif-clear").addEventListener("click", clearNotifications);
+// Asked for directly: the mute toggle reachable from the panel it affects,
+// not only three screens away in Settings, and the bell itself says
+// whether it's on, so muting isn't a setting you have to remember you set.
+$("notif-mute-toggle").addEventListener("click", () => {
+  toggleNotificationMute().catch((e) => toast(e.message, true));
+});
+// Click-away and Escape, the same two gestures every other popup here honours.
+document.addEventListener("click", (event) => {
+  const panel = $("notif-panel");
+  if (panel.classList.contains("hidden")) return;
+  //: **A menu this panel owns counts as inside it.** INBOX 70: "the 'AI
+  //: activity' combobox doesn't open, and the feature doesn't work". It
+  //: opened: `enhanceSelect` replaces the `<select>` with an
+  //: `.action-menu.select-menu`, which is reparented to `<body>` while open,
+  //: so a click on one of its options is not a descendant of `.notif-wrap`,
+  //: this guard read it as a click away, and the panel closed under the menu
+  //: before the option's own handler could run. The choice never landed, and
+  //: the control read as dead.
+  //:
+  //: `.action-menu` rather than `.select-menu` alone: every escaped menu in
+  //: this app carries it, so a panel that grows a second kind of menu later
+  //: does not have to rediscover this.
+  //: **Asked of the path taken at dispatch, not of the target now** (L-ui-modernisation-437):
+  //: the bell's own click handler repaints its glyph, which detaches the
+  //: clicked node before this listener runs, so `closest` on it found no
+  //: `.notif-wrap` and the panel the bell had just opened was hidden again.
+  if (event.composedPath().some((node) => node.matches?.(".notif-wrap, .action-menu"))) return;
+  closeNotifications();
+  $("notif-btn").setAttribute("aria-expanded", "false");
+});
+renderNotificationBadge();
+
+// Watch the settings worth surviving a restart *before* anything can write
+// one (§35E). Installed here rather than inside startApp because the tab
+// restore below writes `activeTab`, and a write that happens before the watch
+// is a write the server never hears about.
+watchMirroredUiKeys();
+
+// applyAppearance()/startBgArt() moved to settings.js's own tail (§88.3 item
+// 4): both are defined there now, and calling them from a bare line here, 
+// before settings.js has loaded, threw ReferenceError. See settings.js's
+// own file header for the full hazard and why running them slightly later
+// (after every split file has loaded, still well before first paint) changes
+// nothing visible. watchMirroredUiKeys() above still runs from here.
+
+// Tabs (Wave A): switch pages, restore the last one used.
+for (const button of document.querySelectorAll("#tab-bar button")) {
+  button.addEventListener("click", (event) => {
+    //: Library pressed inside an open board or map goes back to the Library (INBOX 516): the board is drawn in that tab.
+    const inBoard = button.dataset.tab === "library" && button.classList.contains("active")
+      && $("wb-canvas-view") && !$("wb-canvas-view").classList.contains("hidden");
+    if (inBoard && typeof wbShowBoardsLanding === "function") {
+      wbShowBoardsLanding();
+      return;
+    }
+    //: Library pressed after leaving an open document returns to it (L-documents-184); pressed again, the Library's list.
+    if (button.dataset.tab === "library" && window.docParked && !button.classList.contains("active")) {
+      switchTab("documents");
+      return;
+    }
+    //: The tab you are on, pressed again, goes to the top of its page (INBOX 1314).
+    const again = button.classList.contains("active") && matchMedia(PHONE_TABS).matches;
+    //: Notes paints first; a list gone stale is drawn in the next task (INBOX 1516).
+    if (button.dataset.tab === "notes" && ($("entry-list").dataset.stale || window.notesSidebarOwed)) {
+      $("entry-list").dataset.stale = "";
+      //: Owed again at the draw: `renderEntries` draws the sidebar's rows and carets only for a stale list (owner 2026-12-05).
+      afterFrames(() => setTimeout(() => {
+        $("entry-list").dataset.stale = "1";
+        renderEntries();
+      }));
+    }
+    switchTab(button.dataset.tab);
+    if (again) tabPageScroller(button.dataset.tab)?.scrollTo({ top: 0, behavior: reducedMotionWanted() ? "auto" : "smooth" });
+    if (event.detail > 0) focusTabPage(button);
+  });
+  //: Double-click: back to the first sub-tab (INBOX 659).
+  button.addEventListener("dblclick", () => {
+    const first = $(`${button.dataset.tab}-subtabs`)?.querySelector('[role="tab"]:not([hidden])');
+    if (first && first.getAttribute("aria-selected") !== "true") first.click();
+  });
+}
+
+//: **A tab chosen with the pointer hands the reading keys to its page**
+//: (INBOX 426 u, "a lot of pages keep auto scrolling or jumping"). The click
+//: left the focus on the tab button, so the keys a person then pressed to
+//: read the page went to the tab strip: measured on the dashboard, ArrowDown,
+//: PageDown and Space moved nothing, and Home and End (the keys for the top
+//: and the bottom of a page) switched to the first and last tab. The page's
+//: own scroller takes the focus instead, without scrolling, and only when
+//: the switch left it on the button: a tab that focuses its own field on
+//: arrival (Chat's composer) keeps that. From the keyboard (`detail` 0) the
+//: focus stays in the strip, where its arrows are expected.
+//: Found two frames on (INBOX 1446): `switchTab` reveals after an await.
+//: **On a page a frame has drawn** (INBOX 1667: `phone-shell.js:399` 116ms of forced layout at 4x on
+//: Graph): the walk reads `scrollHeight` of the page's elements, and the second frame's callback runs
+//: before that frame's own layout; one timer on (`nmb.afterClean`) the page is clean.
+function focusTabPage(button) {
+  afterFrames(() => {
+    const focus = () => {
+      if (document.activeElement !== button) return;
+      const target = tabPageScroller(button.dataset.tab);
+      if (!target) return;
+      if (target.tabIndex < 0) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    };
+    if (typeof nmb === "object") nmb.afterClean(focus);
+    else focus();
+  });
+}
+
+//: The region that scrolls a tab's page: the page itself, or the biggest
+//: scrolling region inside it (Notes and the Library scroll a list).
+function tabPageScroller(tab) {
+  const page = $(`tab-${tab}`);
+  if (!page?.getClientRects().length) return null;
+  //: The size test first: a hidden or short box fails it without a style lookup.
+  const scrolls = (el) => el.scrollHeight > el.clientHeight + 1 &&
+    nearestScrollParent.scrolls(el);
+  let target = page;
+  if (!scrolls(page)) {
+    //: The page's biggest scrolling region: a tab whose own box does not
+    //: scroll (Notes, the Library) scrolls a list inside it. Every one is
+    //: within three levels (`.layout > .tab-main`, a Library section, the
+    //: Timeline's feed), so the walk stops there: it read `scrollHeight` of
+    //: every element on the page (Library 6,122, 14 to 140ms at 4x).
+    let best = 0;
+    const walk = (parent, depth) => {
+      for (const el of parent.children) {
+        const area = scrolls(el) ? el.clientWidth * el.clientHeight : 0;
+        if (area > best) {
+          best = area;
+          target = el;
+        }
+        if (depth < 4) walk(el, depth + 1);
+      }
+    };
+    walk(page, 1);
+  }
+  return target;
+}
+// Arrow keys walk the tablist; Home/End jump to the ends (Wave L).
+//
+// Read from the bar itself rather than from TABS. Since the Library absorbed
+// the Documents tab (§36F) the two lists are no longer the same: `documents`
+// is still a page you can switch to, it is the editor the Library opens, but
+// it has no button, so walking TABS would land on a tab that does not exist
+// and `.focus()` on the null it returned would throw on an arrow key.
+$("tab-bar").addEventListener("keydown", (e) => {
+  const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 0, End: 0 };
+  // Alt+arrow is the app-wide Back/Forward shortcut. Without this check,
+  // a bare arrow here always won, a tab button is exactly where focus
+  // sits right after clicking a tab, so this ARIA-tablist roving-focus
+  // handler (an ancestor of the focused button, so it sees the keydown
+  // before the document-level shortcut listener does) hijacked Alt+Left/
+  // Right into "move to the adjacent tab button" every time, with its own
+  // preventDefault() leaving nothing clean for the real shortcut to act
+  // on. Bare Left/Right/Home/End still cycle tabs exactly as before.
+  if (!(e.key in keys) || e.altKey) return;
+  e.preventDefault();
+  const buttons = [...document.querySelectorAll("#tab-bar button")];
+  if (!buttons.length) return;
+  const names = buttons.map((b) => b.dataset.tab);
+  const index = Math.max(0, names.indexOf(prefs.get("activeTab", null) || "notes"));
+  const next = e.key === "Home" ? 0 : e.key === "End" ? names.length - 1 : (index + keys[e.key] + names.length) % names.length;
+  switchTab(names[next]);
+  buttons[next].focus();
+});
+// Every other tablist gets the same keys. Reported directly: "I cant
+// navigate things like subtabs with arrow keys." Only the top bar and the
+// Notes strip had roving focus; the Library strip, the document sidebar
+// tabs, the note picker's sources and every strip added since were mouse
+// only, which is exactly the kind of small thing that makes an app feel
+// unfinished. One document-level handler covers all of them and any strip
+// added later, so long as it is marked role="tablist" with role="tab"
+// children. Strips with their own handler call preventDefault first and are
+// left alone; a click() on the target tab reuses each strip's own click
+// wiring rather than duplicating its section logic here.
+document.addEventListener("keydown", (e) => {
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 0, End: 0 };
+  if (!(e.key in keys)) return;
+  const tab = e.target.closest?.('[role="tab"]');
+  const list = tab?.closest('[role="tablist"]');
+  if (!list || list.id === "tab-bar") return;
+  const tabs = [...list.querySelectorAll('[role="tab"]')].filter((t) => !t.disabled && !t.hidden && t.offsetParent);
+  if (tabs.length < 2) return;
+  e.preventDefault();
+  const index = tabs.indexOf(tab);
+  const target = tabs[e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (index + keys[e.key] + tabs.length) % tabs.length];
+  target.click();
+  target.focus();
+});
+// Skip link (Wave L): jump keyboard focus straight into the open panel.
+//: Tab's starting point stays where a removed splash or lock screen sat, so
+//: the first Tab skipped "Skip to content" (INBOX 1326): focusing the body
+//: puts it back at the top, unless something real already has focus.
+//: After the frame, checked then (a field focused meanwhile keeps it): focus() here forced the layout, 38 to 47ms.
+function tabFromTop() {
+  afterFrames(() => setTimeout(() => {
+    const b = document.body, a = document.activeElement;
+    //: A focus inside an open lock screen stays (sweep 1028b W9).
+    if (a && a !== b && !($("lock-overlay").contains(a) && $("lock-overlay").classList.contains("hidden"))) return;
+    b.tabIndex = -1;
+    b.focus({ preventScroll: true });
+    b.removeAttribute("tabindex");
+  }), 1);
+}
+
+new MutationObserver((_, seen) => {
+  if ($("boot-splash") || document.readyState === "loading") return; // afterFrames (dashboard.js) loads later
+  seen.disconnect();
+  tabFromTop();
+}).observe(document.body, { childList: true });
+new MutationObserver(() => {
+  document.dispatchEvent(new Event("lockscreen")); // shown or gone, for whoever would watch it too (held-files.js)
+  if ($("lock-overlay").classList.contains("hidden")) tabFromTop();
+}).observe($("lock-overlay"), { attributes: true, attributeFilter: ["class"] });
+$("skip-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  // A surface opened from a menu (Settings, boards) has no tab panel of its own.
+  ($(`tab-${prefs.get("activeTab", null) || "notes"}`) || $("tab-notes")).focus();
+});
+//: Past the sidebar, the dock and the composer to the first row of the page's
+//: list (UX1: 51 Tabs from the composer to the first note).
+function focusPageList(how) {
+  const page = $(`tab-${prefs.get("activeTab", null) || "notes"}`);
+  const rows = page?.querySelectorAll("#entry-list > li, .library-card .card-open, li[tabindex], tbody tr[tabindex]") || [];
+  //: An open dialog holds the page still, so the focus stays in it.
+  const dialog = how && [...document.querySelectorAll('[aria-modal="true"]:not(.hidden, .hidden *)')].findLast((el) => el.checkVisibility());
+  if (dialog) return void dialog.querySelector("button, input, [tabindex]")?.focus(how);
+  const first = [...rows].find((el) => el.tabIndex >= 0 && !el.closest("#sidebar") && el.checkVisibility?.() !== false);
+  //: The tab panel is the fallback: a heading is not focusable, so on chat, graph, timeline and reminders the link did nothing (audit 2026-12-21).
+  (first || page || $(`tab-btn-${prefs.get("activeTab", null) || "notes"}`))?.focus?.(how);
+}
+$("skip-to-list").addEventListener("click", (e) => {
+  e.preventDefault();
+  focusPageList();
+});
+initSelectionPopup();
+onSurface("notes", initEntryListKeyboardNav);
+scrollTopUpdate = initScrollTopButton();
+// Reminder watching moved into startApp() (below `_active_tokens` note in
+// api()'s own comment): this used to run unconditionally here, before
+// initAuth() has resolved whether a token even exists. A cold load: 
+// lock screen up, nothing unlocked yet, fired /reminders anyway, one 401
+// with an empty X-Auth-Token header, joining the exact same pile as the
+// dashboard's below. See revealTab("dashboard")'s comment for the full
+// picture; both were part of one bug.
+initResizableSidebars();
+
+// --- the top bar's real height, as a token ------------------------------------
+// UI_MODERNISATION_PLAN.md Phase 9.
+//
+// `--header-h` is a constant in the stylesheet: `calc(3.7rem + 1px)`, with a
+// second value of 7.5rem below the phone breakpoint. Two things read it, and
+// both were wrong at ordinary widths. `--page-viewport` is how tall a sticky
+// sidebar may be, and the sheet added in band 3 is positioned from the top of
+// the header downward.
+//
+// The bar's height is not a constant. `syncTabOverflowFade` gives the tab
+// strip a row of its own (`.tabs-wrapped`) whenever the seven tabs cannot fit
+// beside the wordmark and the buttons, which depends on the space switcher's
+// current text as much as on the window. Measured at 768: the token said
+// 60.2px and the bar was 120px, so the sidebar sheet started 60px too high
+// and ran under the header, and every sticky sidebar in the app was told it
+// had 60px more room than it has.
+//
+// A ResizeObserver writes the measured height back into the same token, so
+// everything that already reads it gets the truth with no new property to
+// learn. Through the CSSOM rather than a style attribute, which this app's
+// own CSP refuses. No feedback loop: the bar's height comes from its content,
+// and nothing in it is sized from this token.
+function initHeaderHeightToken() {
+  const bar = $("top-bar");
+  if (!bar || typeof ResizeObserver === "undefined") return;
+  const root = document.documentElement;
+  //: Written in rem, not px (INBOX 1508): a px value had to be rewritten on
+  //: every Ctrl +/- step, and a custom property changed on <html> restyles
+  //: the whole document a second time (661 elements, 90 to 125ms at 4x, half
+  //: of the zoom frame). In rem the zoom carries it, so a step whose measured
+  //: height is the same bar within a pixel writes nothing.
+  let written = 0;
+  //: Read with every resize job's reads, written with their writes (prefs.js `observeSize`, L-ui-modernisation-396).
+  const read = () => [Math.round(bar.getBoundingClientRect().height), prefs.rootPx()];
+  const write = ([h, em]) => {
+    // Zero while the bar is display:none (the lock screen) would collapse
+    // every sticky sidebar to the full window height and hand the sheet a
+    // top of 0. Leave the stylesheet's value standing until there is a real
+    // one to replace it with.
+    if (!(h > 0)) return;
+    if (written && Math.abs(h - written * em) <= 1) return;
+    written = h / em;
+    root.style.setProperty("--header-h", `${Math.round(written * 1000) / 1000}rem`);
+  };
+  //: No first call of its own (INBOX 1667, `write` 132ms of forced layout at boot): an observer reports a new
+  //: target at once, after the frame's layout, where the read is free; a direct call here was the page's first layout.
+  observeSize(bar, { read, write });
+}
+
+initHeaderHeightToken();
+
+//: **The note editor's formatting bar slid under the Notes sub-tab strip**
+//: ("only the bottom of the formatting bar sticks"). Both are sticky at top 0
+//: in one scroller, so the strip (z 20) painted over two thirds of the bar
+//: (`edittoolbar.js`). The bar must stop below the strip, whose height moves
+//: with Large text and density, so it is measured into a token on `#tab-notes`
+//: (only this tab has the strip), the shape of `initHeaderHeightToken`.
+function initNotesSubtabHeightToken() {
+  const strip = $("notes-subtabs");
+  const page = $("tab-notes");
+  if (!strip || !page || typeof ResizeObserver === "undefined" || strip.dataset.sized) return;
+  strip.dataset.sized = "1";
+  const read = () => [strip.getBoundingClientRect().height, parseFloat(getComputedStyle(strip).marginBottom) || 0];
+  const write = ([box, gap]) => {
+    //: The strip's own bottom margin counts: it is the gap the strip keeps
+    //: below itself, and a bar that stopped at the strip's edge would touch it.
+    //: Zero while the tab is hidden (the strip has no box at all then) would
+    //: put the bar back under the strip the moment Notes was opened. Leave the
+    //: last real value standing. The test is the box, not the sum with the
+    //: margin: a hidden strip still reads its 10px margin, so the sum wrote
+    //: `10px` on every hide and `46px` on every show, and a custom property
+    //: changed on the page restyles the whole page (1,794 elements, 100 to
+    //: 230ms at 4x on the Notes tab).
+    if (!(box > 0)) return;
+    const h = `${Math.round(box + gap)}px`;
+    //: Written after this frame, for the next one to restyle: written here, in the
+    //: observer's report, it restyled the page again in this frame and the
+    //: next reader (`fitDock`) paid for it (47 to 99ms of a Notes press at 4x,
+    //: INBOX 1534).
+    //: Into a rule on the four bars that read it, not onto the page (L603): the token is
+    //: inherited, so a write on `#tab-notes` restyled every row of a 5,000-note list on the
+    //: first Notes press (3,467 elements, 83 to 117ms at 1x on a loaded host).
+    const sheet = (initNotesSubtabHeightToken.sheet ||= new CSSStyleSheet());
+    if (!document.adoptedStyleSheets.includes(sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    if (initNotesSubtabHeightToken.h !== h) setTimeout(() => sheet.replaceSync(`#tab-notes :is(.dock, .doc-toolbar, .question-group, .selectbar) { --notes-sticky-top: ${(initNotesSubtabHeightToken.h = h)} }`));
+  };
+  //: No first call of its own: an observer reports a new target at once, and
+  //: there the layout is clean (a direct read forced the page's first layout).
+  observeSize(strip, { read, write });
+}
+
+//: **Not at boot** (INBOX 1741: the hidden strip's first report cost 35 to 40ms at 4x on the
+//: Dashboard): the Notes tab's reveal starts it (`revealTab`), and a start on Notes starts it here.
+if (!$("tab-notes")?.classList.contains("hidden")) initNotesSubtabHeightToken();
+
+// --- the tab bar docks to the bottom on a phone -------------------------------
+// UI_MODERNISATION_PLAN.md Phase 9, band 4.
+//
+// The stylesheet does the whole of the bottom bar's appearance. This function
+// exists for one reason, and it is a reason that cost a measurement to find:
+// **`position: fixed` does not reach the viewport from inside the header.**
+// `header#top-bar` carries `backdrop-filter`, and a filtered element becomes
+// the containing block for every fixed descendant, so the bar pinned itself
+// to the bottom of the *header* instead. Measured at 390: `position: fixed`,
+// `bottom: 0` applied, and the bar sitting at y=51 on an 844px screen.
+//
+// So the node moves. Out of the header and onto the body while the phone band
+// holds, and back into the header on the way out, in its original place. The
+// same element throughout, so every listener, the roving tabindex and the ids
+// survive; this is the move `foldDockArrange` makes for the same reason.
+//
+// `.tabs-wrapped` comes off with it. `syncTabOverflowFade` gives the strip a
+// row of its own inside the header when the seven tabs will not fit beside
+// the wordmark, and with the strip no longer in the header that class was
+// still on, holding the top bar at two rows: 110px at 390 against 58px at
+// 599, for a header with identical contents.
+const PHONE_TABS = "(max-width: 599.98px)";
+
+//: The phone's own row gestures and note page (phone-gestures.js, lazy): fetched in the phone band only, so a
+//: desktop never pays for them. Its listeners check the band again when they fire, as they always did.
+{
+  const phoneBand = window.matchMedia(PHONE_TABS);
+  if (phoneBand.matches) ensureModule("phoneGestures");
+  phoneBand.addEventListener("change", (event) => event.matches && ensureModule("phoneGestures"));
+}
+
+//: The Settings jump list (phone-settings-jump.js, lazy): the select is shown below 820 px (07-whiteboard-misc.css), so a wider window never fetches it.
+{
+  const jumpBand = window.matchMedia("(max-width: 819.98px)");
+  if (jumpBand.matches) ensureModule("phoneSettingsJump");
+  jumpBand.addEventListener("change", (event) => event.matches && ensureModule("phoneSettingsJump"));
+}
+
+function dockTabBar(toBottom) {
+  const bar = $("tab-bar");
+  const header = $("top-bar");
+  if (!bar || !header) return;
+  // The strip's host on a phone is `#phone-tab-dock`, not the body itself:
+  // the bar has a fifth column that is not a tab (More), and `#tab-bar` is a
+  // `role="tablist"` that may not hold one. The box is the bar; the strip is
+  // its first child. Falling back to the body keeps this working against a
+  // page that predates the box rather than leaving the strip in the header.
+  const dock = $("phone-tab-dock") || document.body;
+  if (toBottom) {
+    if (bar.parentElement === dock) return;
+    // Where to put it back. The header's children are fixed markup, so the
+    // next sibling is a stable anchor.
+    bar.dataset.homeNext = bar.nextElementSibling?.className || "";
+    header.classList.remove("tabs-wrapped");
+    dock.prepend(bar);
+  } else {
+    if (bar.parentElement === header) return;
+    const anchor = bar.dataset.homeNext
+      ? header.querySelector(`:scope > .${CSS.escape(bar.dataset.homeNext.split(" ")[0])}`)
+      : null;
+    if (anchor) header.insertBefore(bar, anchor);
+    else header.appendChild(bar);
+    delete bar.dataset.homeNext;
+  }
+  // The fade is about a strip that scrolls inside the header; recompute it
+  // for wherever the strip now lives.
+  syncTabOverflowFade();
+}
+
+function initBottomTabBar() {
+  const query = window.matchMedia(PHONE_TABS);
+  dockTabBar(query.matches);
+  query.addEventListener("change", (event) => dockTabBar(event.matches));
+}
+
+initBottomTabBar();
+
+// --- the phone top bar: one menu where the desktop has four squares ----------
+// UI_MODERNISATION_PLAN Phase 11 item 1. At 320 the bar held six 44px squares
+// and scrolled sideways by the width of Quit (`phonehead.js`). Below 600 the
+// CSS hides theme, settings, lock and quit and shows this one `kebabMenu`
+// holding the same four verbs, built once at boot and shown by the
+// stylesheet: no listener, no second media query in JS.
+// **The status bar's rows** (INBOX 392, UI_MODERNISATION_PLAN Phase 11 item
+// 12). Below 600 the status bar is no longer a second bar stacked on the tab
+// bar: measured at 390, the two together were 95px of the 844 on every tab,
+// the bar's AI dot was 28x28 and its reminders count 82x28, and three of its
+// controls were scrolled off the end of a bar that scrolls sideways.
+// `dockPhoneStatus` moves the three a phone reaches for without looking (the
+// AI dot, Back and Undo) into this header, and every other control the bar
+// holds is a row here that presses the bar's own button, so the handler, the
+// disabled state and the switched-off slot all stay where they are (the
+// pattern `mountPhoneSidebarOpeners` uses). A row whose button is switched
+// off in Settings or hidden right now is hidden; one whose button is disabled
+// is shown muted, the way the menu marks any row that cannot run.
+//
+// Three of the bar's controls are not rows here because the tab bar's More
+// sheet already has each (`openPhoneMoreSheet`): Reminders, Ask the agent and
+// Guide. A second copy in a second menu is two answers to "where is it".
+const PHONE_STATUS_ROWS = [
+  { id: "status-forward", label: "ph:caret-right Forward" },
+  { id: "status-nav-history", label: "ph:clock-counter-clockwise Recent places" },
+  { id: "status-redo", label: "ph:arrow-clockwise Redo" },
+  { id: "status-task", label: "ph:gear Background tasks" },
+  { id: "status-find", label: "ph:magnifying-glass Find" },
+  //: INBOX 896: the bar's button opens a sheet itself when it has no box.
+  { id: "status-lan", label: "ph:wifi-high Other devices" },
+  { id: "status-tray", label: "ph:tray Tray" },
+  //: `live`: the row's words are the control's own as the menu opens (the
+  //: Local chip's verdict, row 1641).
+  { id: "privacy-chip", label: "ph:shield-check Privacy record", live: true },
+];
+
+function initPhoneHeaderMore() {
+  const home = document.querySelector("#top-bar .header-cluster-end");
+  if (!home) return;
+  const menu = kebabMenu(
+    [
+      ...PHONE_STATUS_ROWS.map((row) => ({
+        label: row.label,
+        title: row.label.replace(/^ph:\S+\s*/, ""),
+        run: () => $(row.id)?.click(),
+        group: "status",
+      })),
+      {
+        label: "ph:circle-half Light or dark",
+        title: "Toggle light or dark theme",
+        run: () => toggleTheme(),
+        group: "app",
+      },
+      { label: "ph:gear Settings", title: "Settings", run: () => openSettingsModal(), group: "app" },
+      { label: "ph:lock Lock", title: "Lock the app", run: () => lockNow(), group: "app" },
+      { label: "ph:moon-stars Start screensaver", title: "Start the screensaver", run: () => screensaverDo("start"), group: "app" },
+      {
+        label: "ph:power Quit Tessellate",
+        title: "Quit Tessellate and its server",
+        description: "Quit Tessellate: stops the app and its server",
+        run: () => quitApp(),
+        danger: true,
+        group: "app",
+      },
+    ],
+    //: Not "More": the tab bar's last column is More, and two buttons with
+    //: one name on one screen is two answers to "where is it" (INBOX 1314).
+    "App menu"
+  );
+  menu.id = "header-more";
+  // Lock is only offered once a password exists, which is what shows the
+  // desktop's `#lock-btn`; the row follows that button's own state each time
+  // the menu opens rather than freezing it at boot, when no session exists.
+  // The status rows follow their buttons the same way.
+  const rows = [...menu.querySelectorAll(".menu-item")];
+  const lockRow = rows[PHONE_STATUS_ROWS.length + 2];
+  menu.addEventListener(
+    "click",
+    () => {
+      if (lockRow) lockRow.hidden = $("lock-btn")?.classList.contains("hidden") ?? true;
+      PHONE_STATUS_ROWS.forEach((spec, index) => {
+        const source = $(spec.id);
+        const row = rows[index];
+        if (!row) return;
+        row.hidden =
+          !source ||
+          source.classList.contains("hidden") ||
+          source.classList.contains("status-slot-off");
+        if (spec.live && source?.dataset.menuLabel) setLabel(row, source.dataset.menuLabel);
+        const unavailable = Boolean(source?.disabled);
+        row.classList.toggle("menu-item-unavailable", unavailable);
+        if (unavailable) row.setAttribute("aria-disabled", "true");
+        else row.removeAttribute("aria-disabled");
+      });
+    },
+    true
+  );
+  home.appendChild(menu);
+}
+
+initPhoneHeaderMore();
+
+//: The phone's status bar gives its height back while none of its four
+//: transient items shows (10-responsive.css, `:root.status-bar-idle`). Their
+//: own class changes are watched: a `:has()` on the root asked it after every
+//: element added anywhere, 4 to 6ms each time (OPEN 813).
+function watchStatusBarIdle() {
+  const bar = $("status-bar");
+  const live = ":is(#status-task,#status-timer,#offline-indicator,#power-saver-indicator):not(.hidden,.status-slot-off)";
+  const sync = () => document.documentElement.classList.toggle("status-bar-idle", !bar.querySelector(live));
+  new MutationObserver(sync).observe(bar, { subtree: true, attributeFilter: ["class"] });
+  sync();
+}
+
+watchStatusBarIdle();
+
+// The three status-bar controls that move into the phone header, and back
+// above 600. Moved, never copied: a marker holds each one's place in the bar,
+// as `floatPrimaryActions` does for the floating +. Back and Undo sit after
+// the space switcher, where a phone keeps its back chevron (the HIG's
+// navigation-bar order); the AI dot sits before the bell, since both say
+// what the app is doing rather than go anywhere.
+const PHONE_STATUS = `${PHONE_TABS}, ${PHONE_SIDE.media}`;
+
+function dockPhoneStatus(phone) {
+  const bar = $("top-bar");
+  const switcher = bar?.querySelector(".space-switcher");
+  const bellCluster = bar?.querySelector(".header-controls > .header-cluster:not(.header-cluster-end)");
+  if (!bar || !switcher || !bellCluster) return;
+  let nav = bar.querySelector(".header-cluster-nav");
+  if (phone && !nav) {
+    nav = document.createElement("span");
+    nav.className = "header-cluster header-cluster-nav";
+    switcher.after(nav);
+  }
+  const moves = [
+    { el: $("status-back"), into: nav, first: false },
+    { el: $("status-undo"), into: nav, first: false },
+    { el: $("ai-status")?.closest(".ai-status-wrap"), into: bellCluster, first: true },
+  ];
+  for (const { el, into, first } of moves) {
+    if (!el) continue;
+    const key = el.id || "ai-status-wrap";
+    if (phone) {
+      if (el.closest("#top-bar")) continue;
+      const slot = document.createElement("span");
+      slot.className = "status-home-slot";
+      slot.dataset.statusFor = key;
+      slot.hidden = true;
+      el.replaceWith(slot);
+      if (first) into.prepend(el);
+      else into.append(el);
+    } else {
+      const slot = document.querySelector(`.status-home-slot[data-status-for="${CSS.escape(key)}"]`);
+      if (slot) slot.replaceWith(el);
+    }
+  }
+  if (!phone) nav?.remove();
+}
+
+function initPhoneStatus() {
+  const query = window.matchMedia(PHONE_STATUS);
+  dockPhoneStatus(query.matches);
+  query.addEventListener("change", (event) => dockPhoneStatus(event.matches));
+}
+
+initPhoneStatus();
+
+// --- the phone's sidebar opener: a button in the head, not a rail ------------
+// UI_MODERNISATION_PLAN Phase 11 item 2 ("the list as full-width rows") and
+// item 3 ("the sidebar as a sheet from the left edge"). Below 820 each
+// sidebar is already an edge sheet, opened by its own collapse toggle riding
+// a 52px rail that stays on screen, and every page beside a sidebar pads
+// itself by that rail. Measured at 390 on Notes: the list started at x=82
+// in a 390 window (13px page gutter, the 52px rail, 16px card padding), so
+// rows ran 262px wide for one 44px button that sat at the top of the strip
+// and nothing else the whole way down. On a tablet the rail is 6% of the
+// width and reads as a hinge; on a phone it is 13% of it and reads as a
+// margin nobody asked for.
+//
+// So below 600 the rail goes and the opener moves to where a phone keeps
+// it: the leading edge of the head bar, before the title (the HIG's
+// navigation-bar order, and where Slack, Notion and Mail put theirs). One
+// function mounts one `.dock-nav` opener per sidebar in that sidebar's own
+// dock, and pressing it presses the sidebar's existing toggle, so the sheet
+// logic (`applySidebarSheetMode`, the dismissal, `aria-expanded`) stays in
+// one place. The rail and the toggle come back above 600 by CSS alone.
+const PHONE_SIDEBAR_OPENERS = [
+  { aside: "sidebar", dock: '[data-dock-name="notes"]', label: "Categories" },
+  { aside: "chat-sidebar", dock: '[data-dock-name="chat"]', label: "Conversations" },
+  { aside: "doc-sidebar", dock: ".doc-dock", label: "Documents list" },
+  { aside: "skills-sidebar", dock: '[data-dock-name="library-skills"]', label: "Skill logs" },
+];
+
+function mountPhoneSidebarOpeners() {
+  for (const { aside: asideId, dock: dockSel, label } of PHONE_SIDEBAR_OPENERS) {
+    const aside = document.getElementById(asideId);
+    const dock = document.querySelector(dockSel);
+    if (!aside || !dock || dock.querySelector(":scope > .dock-nav")) continue;
+    const nav = document.createElement("span");
+    nav.className = "dock-nav";
+    const opener = smallButton("ph:sidebar-simple", label, () => {
+      const toggle = aside.querySelector(".sidebar-collapse-toggle");
+      if (toggle) toggle.click();
+      opener.setAttribute("aria-expanded", String(aside.classList.contains("sidebar-sheet-open")));
+    });
+    opener.classList.add("icon-only", "phone-sidebar-opener");
+    opener.setAttribute("aria-expanded", "false");
+    opener.setAttribute("aria-controls", asideId);
+    nav.appendChild(opener);
+    dock.prepend(nav);
+  }
+}
+
+//: Each opener's dock lives in a surface built on first open, not at boot
+//: (chat's toolbar was not in the page, so a phone's chat had no way to its
+//: conversations and the tour dropped that card: 4 planned, 3 shown at
+//: 390x844). The mount skips a dock that has its opener, so it runs again for
+//: every surface that holds one.
+mountPhoneSidebarOpeners();
+//: Each dock lives in a lazy surface, built on first use: a mount that ran only
+//: at load found no Notes or Chat dock and never came back, leaving a phone with
+//: no rail and no opener. The function skips a dock that already has its opener.
+onSurface("notes", mountPhoneSidebarOpeners);
+onSurface("chat", mountPhoneSidebarOpeners);
+onSurface("documents", mountPhoneSidebarOpeners);
+onSurface("library", mountPhoneSidebarOpeners);
+
+//: Choosing a category or a chat on a phone closes the drawer, so what it chose is what shows; a row's ⋯ stops
+//: its own click before this. Chat's + too: it left Conversations over the new chat (chatpass blind test, 390).
+//: `pick` says whether a click chose something (a chat row's ⋯, fork mark or folder head does not, nor the Notes rows that
+//: only show more rows: Tags and the empty categories).
+//: A property of the mount, not a function of its own (no new global); the ids it is handed are the surface's, read at click time.
+mountPhoneSidebarOpeners.closeOnChoose = (asideId, ids, pick = (at) => !at.closest('[data-row="tags"], .category-empty-toggle')) => {
+  for (const id of ids) {
+    $(id)?.addEventListener("click", (event) => {
+      if (!pick(event.target)) return;
+      const aside = $(asideId);
+      if (!window.matchMedia(PHONE_TABS).matches || !aside?.classList.contains("sidebar-sheet-open")) return;
+      setSidebarSheet(aside, false);
+      aside.querySelector(".sidebar-collapse-toggle")?.setAttribute("aria-expanded", "false");
+      const opener = document.querySelector(`.phone-sidebar-opener[aria-controls="${asideId}"]`);
+      opener?.setAttribute("aria-expanded", "false");
+      if (asideId === "sidebar") opener?.focus();
+    });
+  }
+};
+onSurface("notes", () => mountPhoneSidebarOpeners.closeOnChoose("sidebar", ["category-list"]));
+onSurface("chat", () =>
+  mountPhoneSidebarOpeners.closeOnChoose("chat-sidebar", ["conversation-list", "chat-new"], (el) =>
+    el instanceof Element && (el.closest("#chat-new") || (el.closest("li[data-conv-id]") && !el.closest(".entry-actions, .conv-fork-mark"))),
+  ),
+);
+
+// --- the note page: a note opened on a phone is a page, not a longer card ----
+// UI_MODERNISATION_PLAN Phase 11 item 2: "the note view as a page with a
+// back button, its actions in a bottom bar". On a desktop a row opens out
+// in place; on a phone that meant a card growing inside a list you were
+// scrolling, with its actions wherever its bottom edge landed. A tap on a
+// row (not on one of its controls, and not the end of a swipe) opens the
+// note as a full-height sheet: the sheet recipe's `page` variant, whose
+// close is a back chevron, holding the same card the list renders
+// (`entryItem`, unclamped) with that card's own actions row moved into a
+// `.thumb-bar` at the foot, where a thumb is. Same card, same actions, one
+// place: nothing is rendered twice. Bin or Archive from the page reloads
+// the list, and the page closes itself when its note is no longer in it.
+let notePageOpenId = null;
+let notePageClose = null;
+
+function closeNotePageIfGone() {
+  window.openBeside?.sync?.();
+  if (notePageOpenId === null || !notePageClose) return;
+  if (!allEntries.some((e) => e.id === notePageOpenId)) notePageClose();
+}
+
+// --- the Library reader as the page ------------------------------------------
+// UI_MODERNISATION_PLAN Phase 11 item 5, "the reader full-screen with a bottom
+// bar". The reader itself is library.js's (`openOcrWorkspace`); what lives
+// here is the one thing that may not live there, stamping the sheet recipe's
+// `page` variant onto a surface. `tests/test_ui_recipes.py` holds that line,
+// and its reason is the loophole it closes: a variant class painted onto a
+// div by any file inherits none of the scrim, the tier, the head with its way
+// out, Escape or the backdrop press. The reader does inherit all five, because
+// it is already the app's `.modal-overlay` + `.card.modal-card` dialog; this
+// changes its size and where its actions sit, nothing else.
+//
+// Measured at 390x844 before: a 342x776 card inset 24px from each edge, with
+// controls down to 13x25. The panes (the picture over the text) are laid out
+// by ocr-lazy.css's phone block.
+//
+// The actions move rather than being redrawn, the way `openNotePage` moves a
+// row's own actions: same buttons, same ids, same handlers, and the code that
+// shows, orders and fills them (`ocrStageRead`) finds them where they stand.
+const OCR_PHONE_BAR_ID = "ocr-phone-bar";
+
+function ocrPhonePage(phone) {
+  const overlay = $("ocr-workspace");
+  const card = overlay?.querySelector(".ocr-card");
+  const close = $("ocr-close");
+  if (!card || !close) return;
+  overlay.classList.toggle("sheet-overlay", phone);
+  card.classList.toggle("sheet-card", phone);
+  card.classList.toggle("sheet-card-page", phone);
+  const bar = $(OCR_PHONE_BAR_ID);
+  if (phone && !bar) {
+    const made = document.createElement("div");
+    made.id = OCR_PHONE_BAR_ID;
+    made.className = "thumb-bar ocr-phone-bar";
+    made.setAttribute("role", "toolbar");
+    made.setAttribute("aria-label", "This page");
+    card.appendChild(made);
+  }
+  //: Back in the tool row before the bar goes, or they would go with it.
+  if (!phone && bar) $("ocr-dock").querySelector(".dock-actions").append(...bar.childNodes);
+  if (!phone) bar?.remove();
+  ocrArrangeActions();
+  // The way out of a page is Back, not an X: an X says "this was over what
+  // you were doing", and on a phone the reader is the screen.
+  setLabel(close, phone ? "ph:arrow-left" : "ph:x");
+  close.setAttribute("aria-label", phone ? "Back" : "Close");
+  close.title = phone ? "Back (Escape)" : "Close (Esc)";
+}
+
+function initOcrPhonePage() {
+  // Only while it is open: a band crossed with the reader shut has nothing to
+  // move, and stamping a variant on a hidden dialog leaves state behind that
+  // the next open would have to undo.
+  window.matchMedia(PHONE_TABS).addEventListener("change", (event) => {
+    const overlay = $("ocr-workspace");
+    if (overlay && !overlay.classList.contains("hidden")) ocrPhonePage(event.matches);
+  });
+}
+
+initOcrPhonePage();
+
+//: The dialogs a phone shows as bottom sheets (UI_MODERNISATION 13c, OPEN row
+//: 567): each fits two thirds of a 390 window (97 to 294 px measured), so a
+//: centred card only floated it away from the thumb. The recipe's two classes
+//: on the dialog it already is; the larger ones stay pages, confirm a dialog.
+const PHONE_SHEET_DIALOGS = ["extract-panel", "history-overlay", "connections-overlay", "binned-overlay",
+  "skill-run-overlay", "wb-help-overlay", "meeting-overlay", "features-overlay"];
+
+//: Also called by `surfaceBuild` (settings-body.js): the meeting dialog's card
+//: arrives after boot, so the boot pass found nothing to stamp.
+function phoneSheetDialogs(phone = window.matchMedia(PHONE_TABS).matches) {
+  //: Safari ignores `reading-flow` (07-whiteboard-misc.css), so VoiceOver read a phone's dock as written: its actions
+  //: are drawn beside the title, so they are moved before the search there, and back after (L-ui-modernisation-3258).
+  for (const dock of document.querySelectorAll('.dock:not([data-dock-name="dashboard"])')) {
+    const actions = dock.querySelector(":scope > .dock-actions");
+    const find = dock.querySelector(":scope > .dock-find");
+    if (!actions || !find) continue;
+    if (phone) find.before(actions);
+    else if (actions.nextElementSibling === find) dock.append(actions);
+  }
+  for (const id of PHONE_SHEET_DIALOGS) {
+    const overlay = $(id);
+    overlay?.classList.toggle("sheet-overlay", phone);
+    overlay?.querySelector(":scope > .modal-card")?.classList.toggle("sheet-card", phone);
+  }
+}
+
+phoneSheetDialogs(window.matchMedia(PHONE_TABS).matches);
+window.matchMedia(PHONE_TABS).addEventListener("change", (event) => phoneSheetDialogs(event.matches));
+
+// **The row under the box is one row that fits** (INBOX 392). Measured at 390
+// with every tool in it: 767px of controls in a 312px strip that scrolled
+// sideways, with nothing saying what was off screen. What a phone sends a
+// message with is an attachment and the mode; what Atlas may use and who
+// answers are settings of the conversation, and the gear beside them already
+// opens "How it answers". So below 600 those groups move into that panel (a
+// sheet at that width, `openChatDockMore`), beside the model that lives there
+// at every width. Moved with a marker each, back above 600, the same elements
+// and handlers.
+function dockChatTools(phone) {
+  const panel = $("chat-dock-more-panel");
+  if (!panel) return;
+  const movers = [$("chat-voice-slot"), $("web-search-toggle")?.closest(".chat-tool-group")];
+  let group = panel.querySelector(":scope > .chat-dock-more-tools");
+  if (phone) {
+    // A labelled row for the persona and length pill, and one wrapping row
+    // for the toggles.
+    if (!group) {
+      group = document.createElement("div");
+      group.className = "chat-dock-more-tools";
+      const toggles = document.createElement("div");
+      toggles.className = "chat-dock-more-toggles";
+      const voiceRow = document.createElement("div");
+      voiceRow.className = "chat-dock-more-row chat-dock-more-voice";
+      const voiceWord = document.createElement("span");
+      voiceWord.className = "muted";
+      voiceWord.textContent = "Answers";
+      voiceRow.appendChild(voiceWord);
+      group.append(toggles, voiceRow);
+      panel.prepend(group);
+    }
+    const [toggles, voice] = group.children;
+    movers.forEach((el, index) => {
+      if (!el || panel.contains(el)) return;
+      const slot = document.createElement("span");
+      slot.className = "chat-tool-home-slot";
+      slot.hidden = true;
+      el.replaceWith(slot);
+      el._chatToolHome = slot;
+      (index ? toggles : voice).appendChild(el);
+    });
+  } else {
+    for (const el of movers) {
+      if (!el?._chatToolHome) continue;
+      el._chatToolHome.replaceWith(el);
+      delete el._chatToolHome;
+    }
+    group?.remove();
+  }
+}
+
+//: A window 520px high or less (a laptop at 200% zoom, a phone on its side) takes the phone's short bar too, beside the
+//: box instead of under it: the thread had 134 of 450px.
+function initPhoneChatRow() {
+  const query = window.matchMedia(`${PHONE_TABS}, (max-height: 520px)`);
+  dockChatTools(query.matches);
+  query.addEventListener("change", (event) => dockChatTools(event.matches));
+}
+
+onSurface("chat", initPhoneChatRow);
+
+function sheetOverOpener(overlay, returnFocus) {
+  //: **Above whatever it was opened from.** A sheet is a `.modal-overlay`
+  //: (1010), and a surface drawn higher than that opened its sheet behind
+  //: itself: the lightbox (1020) on a phone, whose ⋯ "does nothing (no
+  //: popup)" (INBOX 430, measured with `lightboxphone.js`: the sheet was
+  //: open, and the point at its first row was the lightbox's). The opener's
+  //: highest layer is read off its ancestors and the sheet takes the next
+  //: one up, through the CSSOM, which the CSP allows.
+  let layer = 0;
+  for (let el = returnFocus; el instanceof Element && el !== document.body; el = el.parentElement) {
+    const z = +getComputedStyle(el).zIndex; // "auto" is NaN, never greater
+    if (z > layer) layer = z;
+  }
+  //: The dialogs sit one above `--layer-sheet`, a base step (a plain integer
+  //: once read), so the number is read from the token and never written here
+  //: (docs/DESIGN.md, Layers).
+  const modalLayer = (+getComputedStyle(document.documentElement).getPropertyValue("--layer-sheet") || 52) + 1;
+  if (layer >= modalLayer) overlay.style.zIndex = layer + 1;
+}
+
+// --- a sheet, the phone's own dialog ------------------------------------------
+// DESIGN.md's recipe index, "A sheet". UI_MODERNISATION_PLAN.md Phase 11.
+//
+// The app had two sheets before this one and no recipe for either: the three
+// sidebars become edge sheets below 600 (`.sidebar-sheet-open`) and the graph's
+// dock becomes `.graph-popup-sheet`, each with its own closing behaviour, its
+// own idea of what the scrim is and its own bottom inset. A third built the
+// same way is how the first two came to disagree, so this is the shared one and
+// the lint in `tests/test_ui_recipes.py` says a fourth may not be hand-built.
+//
+// It is the `.modal-overlay` + `.card.modal-card` dialog the whole app already
+// uses, with one class added on each: a dialog that comes from the bottom edge
+// rather than the middle of the window is the same object at a different size,
+// and building it as one keeps the scrim, the z-index tier, the backdrop press
+// and the Escape handling identical to every other dialog here. What the sheet
+// classes add is where it sits, how wide it is and the safe-area inset under
+// its last row.
+//
+// `build` fills the card; the caller gets the `close` it can call from a row.
+// Focus goes to the first thing in the sheet on open and back to whatever had
+// it on close, which for the More sheet is the button that opened it.
+//: `variant` is one word, added as `sheet-<variant>` to both the overlay and
+//: the card, for a sheet that has to sit somewhere other than across the foot
+//: of the window. One user so far, Atlas (INBOX 224), which is a chat and
+//: therefore a column: the full-width sheet gave it 1356px lines at 1440. It
+//: is a class rather than a second recipe so everything else about a sheet,
+//: the scrim, the tier, the head with its X, Escape and the backdrop press,
+//: stays the one thing it already is.
+function openSheet({ label, sub = "", name, build, variant = "", modal = true, returnFocus = document.activeElement, onClose = null, onGone = null, hasWork = null, headless = false }) {
+  const overlay = document.createElement("div");
+  overlay.className = `modal-overlay sheet-overlay${variant ? ` sheet-${variant}` : ""}`;
+  overlay.dataset.sheet = name || ""; if (name && !document.getElementById(`sheet-${name}`)) overlay.id = `sheet-${name}`; // the opener's aria-controls (L-general-655)
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-label", label);
+  //: **Modeless above 600** (`modal: false`, the Guide; guideia): no scrim,
+  //: and presses pass through to the app, because the Guide's own answer is
+  //: "Open the Reminders tab" and a dimmed app cannot be read against it.
+  //: Escape still closes it, from inside it only. Below 600 the sheet is the
+  //: window, so it stays modal there.
+  //: Re-read when the window crosses 600 while it is open (sm-1111 row 24):
+  //: opened wide and shrunk, it kept no scrim at phone width.
+  const wide = matchMedia("(min-width: 600px)");
+  let modeless = false;
+  const applyModeless = () => {
+    modeless = modal === false && wide.matches;
+    overlay.classList.toggle("sheet-modeless", modeless);
+    if (modeless) overlay.removeAttribute("aria-modal");
+    else overlay.setAttribute("aria-modal", "true");
+  };
+  applyModeless();
+  if (modal === false) wide.addEventListener("change", applyModeless);
+  sheetOverOpener(overlay, returnFocus);
+
+  const card = document.createElement("div");
+  card.className = `card modal-card sheet-card${variant ? ` sheet-card-${variant}` : ""}`;
+  //: The title row carries the one way out that is visible: Escape and a
+  //: press on the scrim both close a sheet, and neither is discoverable
+  //: from inside it (INBOX 204: "can you add an exit or x button to the top
+  //: right of the guide ai panel"). In the recipe, so every sheet has it.
+  const head = document.createElement("div");
+  head.className = "sheet-head dialog-head";
+  const title = document.createElement("h2");
+  title.className = "sheet-title dialog-head-title";
+  title.textContent = label;
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "icon-only ghost small dialog-head-btn sheet-close";
+  closeButton.setAttribute("aria-label", "Close");
+  closeButton.title = "Close (Escape)";
+  setLabel(closeButton, "ph:x");
+  head.append(title, closeButton);
+  //: A `<sheet-host>` brings its own `.dialog-head`, so its sheet draws none.
+  if (!headless) card.appendChild(head);
+  //: One line of state under the title (the model picker's "Its own model:
+  //: granite4.1:3b"): part of the head, in the recipe, so a sheet that needs
+  //: it does not hand-build a paragraph with its own margins.
+  if (sub) {
+    const subLine = document.createElement("p");
+    subLine.className = "muted sheet-sub";
+    subLine.append(sub); // words, or a node holding links
+    card.appendChild(subLine);
+  }
+
+  let settled = false;
+  let inner = [];
+  const close = () => {
+    if (settled) return;
+    settled = true;
+    document.removeEventListener("keydown", onKey, true);
+    wide.removeEventListener("change", applyModeless);
+    inner.forEach((e) => e.setAttribute("role", "dialog"));
+    onClose?.();
+    returnFocus?.focus?.();
+    //: **The way out** (OPEN.md, after the menus got theirs): a sheet used to
+    //: vanish in one frame on Escape, a press outside or a row, though a ⋯
+    //: menu on a desktop fades over --motion-fast. `.sheet-leaving` fades the
+    //: scrim and drops the card (10-responsive.css), the overlay is removed
+    //: when that is over, and `onGone` runs then (the ⋯ sheet sends its menu
+    //: home there, so the card is not empty while it leaves). No exit under
+    //: Interface animations "reduced" or the OS hint, where the transition
+    //: is 0s: removed at once, as before. `data-sheet` goes now, so a lookup
+    //: by name (a second Guide, a reveal) never finds a sheet that is leaving.
+    overlay.removeAttribute("data-sheet");
+    overlay.classList.add("sheet-leaving");
+    const seconds = Math.max(0, ...getComputedStyle(overlay).transitionDuration.split(",").map(parseFloat).filter(Number.isFinite));
+    const gone = () => {
+      overlay.remove();
+      onGone?.();
+    };
+    if (seconds > 0.001) setTimeout(gone, Math.round(seconds * 1000) + 40);
+    else gone();
+  };
+  //: Captured, so a keyboard shortcut bound further down the page cannot take
+  //: the Escape that is meant to close this. The same shape `confirmDialog`
+  //: uses, for the same reason.
+  const onKey = (event) => {
+    if (openSheet.walkRows(event, card)) return;
+    if (event.key !== "Escape") return;
+    //: A modeless sheet leaves an Escape pressed in the app to the app.
+    if (modeless && !card.contains(document.activeElement)) return;
+    //: **One Escape, one sheet.** A sheet can open over a sheet (a ⋯ action
+    //: sheet over the note page, INBOX 392), and every sheet's listener is
+    //: on the document, so one Escape closed both. Only the topmost answers.
+    const sheets = document.querySelectorAll(".sheet-overlay:not(.sheet-leaving)");
+    if ((sheets.length && sheets[sheets.length - 1] !== overlay) || [...document.querySelectorAll(".confirm-overlay, .icon-picker")].some((o) => overlay.compareDocumentPosition(o) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
+    //: A dialog over this sheet (Connect to… over the Blocks list) takes the Escape too.
+    //: A ⋯ menu open over the sheet takes its own Escape (an entity page's).
+    //: Not the menu this sheet *is* (`openKebabSheet` moves a ⋯ menu in,
+    //: unhidden): counting that one let every phone action sheet ignore
+    //: Escape, which then reached the page and closed what was under it,
+    //: Settings included (measured at 390 on Settings, Packages: the sheet
+    //: stayed up and the Settings window closed, INBOX 595's sweep).
+    const menus = document.querySelectorAll(".action-menu:not(.hidden)");
+    if ([...menus].some((menu) => !card.contains(menu) || menu.closest(".menu-wrap"))) return;
+    //: A math field in LaTeX mode takes its own Escape, back to the formula (maths1527: the sheet closed first).
+    const field = document.activeElement?.closest?.("math-field");
+    if (field && card.contains(field) && field.mode === "latex") return;
+    event.stopPropagation();
+    //: An open '?' popover takes the first Escape, the sheet the next.
+    if (openHelpPopovers.size) {
+      closeHelpPopovers();
+      return;
+    }
+    close();
+  };
+
+  closeButton.addEventListener("click", close);
+  build(card, close);
+  //: A panel moved in gives up its own dialog role: the sheet is the dialog (L-chat-881).
+  (inner = card.querySelectorAll('[role="dialog"]')).forEach((e) => e.removeAttribute("role"));
+
+  overlay.appendChild(card);
+  //: A stray press on the scrim does not throw away work the sheet holds (`hasWork`); Escape and the X still close it.
+  wireBackdropClose(overlay, () => hasWork?.() || close());
+  document.addEventListener("keydown", onKey, true);
+  window.uiSettlingUntil = performance.now() + 400; // arriving: the companion's looks wait it out, as they do a tab's and Settings'
+  document.body.appendChild(overlay);
+  //: A '?' a sheet builds is wired here, once, for every sheet: the
+  //: boot-time pass over the page ran before it existed, and the Suggestions
+  //: sheet's '?' did nothing for that reason (chrome2, OPEN.md). After the
+  //: append, because the pass finds each panel by id in the document. A
+  //: second pass over a wired pair is a no-op (`wireHelpPopover`'s guard).
+  initHelpToggles(card);
+  //: Focus starts in a field, else on the current row, else the first row: on
+  //: the X, Enter closed a fresh chooser.
+  //: **Never a `select`, where there is no hover** (INBOX 885, the owner:
+  //: "clicking the graph settings button on my phone auto opens the graph
+  //: layout dropdown menu"). The map-controls sheet's first field is the
+  //: Layout select, and a script focus on a select under a finger opens the
+  //: picker (measured: `document.activeElement` was `#graph-layout` 100ms
+  //: after the tap). A tap that opened a sheet asked for the sheet, not for
+  //: its first choice (nor a slider or a tickbox, which a script focus helps
+  //: nobody with); the pointer and the keyboard keep the old landing.
+  //: After the first paint, not in the press that opened it: the focus settled the
+  //: whole page's style and layout, and its focus events (a movable panel adopting
+  //: the sheet) read more (203ms of the Guide button's press at 4x, INBOX 1534). Not
+  //: if the sheet has gone, or focus has gone into it by itself.
+  afterFrames(() => setTimeout(() => {
+    if (!card.isConnected) return;
+    //: Focus already inside still re-measures below: it came in before the
+    //: movable panel re-centred the card, so the focusin check saw Import where it
+    //: was not (E2E import, 2026-11-02: the card itself intercepted the first press).
+    if (!card.contains(document.activeElement)) {
+      const touchOnly = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      const field = touchOnly
+        ? [...card.querySelectorAll("input:not([type=hidden], [type=range], [type=checkbox], [type=radio]), textarea")].find(
+            (el) => el.offsetParent !== null
+          )
+        : card.querySelector("input:not([type=hidden]), select, textarea");
+      //: The first of these that actually takes focus: a field inside a closed
+      //: fold is `offsetParent`-visible to nobody and refuses the call, and
+      //: leaving the focus on the opener behind the sheet is the other failure.
+      if (!card.hasAttribute("tabindex")) card.tabIndex = -1;
+      for (const target of [
+        field,
+        card.querySelector('.sheet-row[aria-current="true"]'), card.querySelector(".sheet-row"), card.querySelector('[role="treeitem"][tabindex="0"]'), // a tree's roving stop (L-chat-1654)
+        //: An action menu in a sheet lands on its chosen row, else its first: not the header's Close (L-chat-787).
+        card.querySelector('.menu-item[aria-checked="true"]'), card.querySelector(".menu-item"),
+        card.querySelector("button, [href]"),
+        card,
+      ]) {
+        target?.focus?.();
+        if (target && document.activeElement === target) break;
+      }
+    }
+    //: Again once focus has settled the card (a movable panel adopts it and it
+    //: re-centres): the focusin check measured Import where it was (E2E import, 2026-11-02).
+    toastYield();
+  }), 1);
+  //: The preview fills in after the sheet opens, so Import moves after every
+  //: check above: CI's probe (5325529) found the yield right when measured just
+  //: before the press, and stale without it. Each change of the card's size re-measures.
+  const toastRefit = new ResizeObserver(() => (card.isConnected ? afterFrames(() => toastYield()) : toastRefit.disconnect()));
+  toastRefit.observe(card);
+  return close;
+}
+//: Arrows, Home and End walk a sheet's rows (WCAG 2.1.1). Says whether the key was one of them.
+openSheet.walkRows = (event, card) => {
+  const step = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity }[event.key];
+  const from = event.target?.closest?.(".sheet-row");
+  if (!step || !from || !card.contains(from)) return false;
+  const rows = [...card.querySelectorAll(".sheet-row")].filter((r) => !r.disabled && r.offsetParent);
+  const next = rows[Math.min(Math.max(rows.indexOf(from) + step, 0), rows.length - 1)];
+  if (next) {
+    event.preventDefault();
+    event.stopPropagation();
+    next.focus();
+  }
+  return true;
+};
+
+//: A form, picker or setting popup is a sheet (WORLD_CLASS_PLAN 27.2; L-world-class-131): its
+//: markup stays a `<sheet-host>` in the page, and `showModal()` lifts it into `openSheet`, so the
+//: scrim, Escape and the fade are the recipe's. It keeps the dialog's `open`, `showModal`, `close`
+//: and `close` event, so no caller changed; `data-sheet-kind="panel"` is a history.
+customElements.define("sheet-host", class extends HTMLElement {
+  get open() {
+    return !!this._close;
+  }
+  showModal() {
+    if (this._close) return;
+    const panel = this.dataset.sheetKind === "panel";
+    this._home ??= this.parentNode;
+    //: Closed and opened again inside the exit fade: the old sheet's `onGone` must not hide or send home the host
+    //: the new sheet now holds (L-ui-modernisation-272: the quick note opened blank, display none, when reopened at once).
+    const mine = (this._sheet = {});
+    this._close = openSheet({
+      label: this.querySelector(".dialog-head-title")?.textContent.trim() || "Dialog",
+      name: this.id,
+      headless: true,
+      variant: panel ? "panel" : "hosted",
+      modal: !panel,
+      build: (card) => {
+        this.hidden = false;
+        card.appendChild(this);
+      },
+      onClose: () => {
+        this._close = null;
+        this.removeAttribute("open");
+        this.dispatchEvent(new Event("close"));
+      },
+      onGone: () => {
+        if (this._sheet !== mine) return;
+        this.hidden = true;
+        this._home.append(this);
+      },
+    });
+    //: The attribute too, as a dialog sets it: `[open]` selectors read it (L529).
+    this.toggleAttribute("open", true);
+  }
+  close() {
+    this._close?.();
+  }
+});
+
+// --- More: the tabs the phone's five-item bar does not show -----------------
+// UI_MODERNISATION_PLAN.md Phase 11, item 1; INBOX 1314. The bar holds the
+// first four tabs in the person's order and More the rest (tab-order.js). The
+// sheet itself is built in phone-more.js (lazy, `LAZY_MODULES.phoneMore`).
+
+$("phone-more-btn")?.addEventListener("click", () => openPhoneMoreSheet());
+
+//: The status bar's run count, for More: running runs, else every run this
+//: session, the same number `renderActivityStatusItem` paints.
+function phoneMoreRunCount() {
+  const asked = typeof agentRuns === "undefined" ? [] : agentRuns.filter((run) => !run.quiet);
+  return asked.filter((run) => run.state === "running").length || asked.length;
+}
+
+//: **The agent's runs, folded into More on a phone** (INBOX 430). The status
+//: bar's activity item stays hidden below 600 (10-responsive.css), so its
+//: count rides on More as the badge a tab's count already is, and the runs
+//: are a row in More's sheet. Called whenever the status item repaints.
+function syncPhoneMoreRuns() {
+  const more = $("phone-more-btn");
+  if (!more) return;
+  const runs = phoneMoreRunCount();
+  //: Reminders due ride on More too (audit 1018, item 8): at 390 the
+  //: Reminders tab is behind it, so its own badge was out of sight. Due
+  //: reminders win the badge; the run count shows when none are due.
+  const due = phoneMoreDueCount();
+  const shown = due || runs;
+  let badge = more.querySelector(".tab-badge");
+  if (!shown) {
+    badge?.remove();
+    return;
+  }
+  if (!badge) {
+    badge = document.createElement("span");
+    badge.className = "tab-badge";
+    more.appendChild(badge);
+  }
+  badge.textContent = ` ${shown}`;
+  const words = due ? `${nounCount(due, "reminder")} due` : `${runs} agent run${runs === 1 ? "" : "s"}`;
+  badge.title = words;
+  more.setAttribute("aria-label", `More: ${words}`);
+}
+
+//: Due-or-overdue reminders, as `updateReminderBadge` last counted them.
+function phoneMoreDueCount() {
+  return reminderCounts.due || 0;
+}
+
+// The bar has to say where you are on all seven tabs, not on the four it
+// shows. While one of the three behind More is the tab in hand, More is the lit
+// column: without this the bottom of a phone says nothing at all about where
+// you are on three of the seven, which is the defect the caption work fixed for
+// the other four.
+function syncPhoneMoreButton(activeTabName) {
+  const more = $("phone-more-btn");
+  if (!more) return;
+  const behindMore = tabBarOrder.behind().includes(activeTabName);
+  more.classList.toggle("active", behindMore);
+  //: `aria-current`, not `aria-selected`: this is a button that opens a sheet,
+  //: not a tab in the tablist, and the two must not be confused by anything
+  //: reading the page aloud.
+  if (behindMore) more.setAttribute("aria-current", "page");
+  else more.removeAttribute("aria-current");
+}
+
+// --- how much of the window the on-screen keyboard is covering ----------------
+// UI_MODERNISATION_PLAN.md Phase 9, band 4.
+//
+// The two strips you type at, the chat composer and the documents formatting
+// bar, sit at the bottom of their card. On a phone the on-screen keyboard
+// comes up over the bottom of the window and takes both with it, so the
+// buttons that act on what you are typing are under the keys you are typing
+// with.
+//
+// `window.innerHeight` does not change when a keyboard opens; the *visual*
+// viewport does. The difference between the two is the covered strip, and
+// writing it into `--keyboard-inset` lets the stylesheet handle the rest:
+// both docks already add the token to their bottom padding (07-whiteboard-
+// misc.css), so nothing here needs to know which elements exist.
+//
+// Through the CSSOM, because this app's own CSP refuses a style attribute,
+// and rounded because a fractional value here becomes a fractional padding
+// on every keystroke of a resize.
+//
+// **Not verifiable in this sandbox.** Chromium headless has no on-screen
+// keyboard, so what is tested here is that the property is written, that it
+// is 0 with no keyboard, and that the two docks read it. The behaviour with
+// a real keyboard on a real phone is reasoned, not observed.
+// `scratchpad/ui-sweeps/iphone1011.js` stubs the visual viewport's height and
+// measures the composer's bottom against the visible bottom.
+function initKeyboardInset() {
+  const viewport = window.visualViewport;
+  if (!viewport) return;
+  const root = document.documentElement;
+  const write = () => {
+    // A pinch zoom shrinks the visual viewport exactly as a keyboard does
+    // (height is innerHeight over the scale), so a zoomed page is not a
+    // covered one: only a page at rest scale can have a keyboard on it.
+    const zoomed = (viewport.scale || 1) > 1.05;
+    const covered = zoomed ? 0 : window.innerHeight - viewport.height - viewport.offsetTop;
+    // Clamped at zero: `offsetTop` is negative while a page is rubber-banding
+    // on iOS, which would otherwise write a negative padding.
+    const inset = Math.max(0, Math.round(covered));
+    //: The same value restyles the whole document too, and a window resize lands here with 0 each time.
+    if (root.style.getPropertyValue("--keyboard-inset") !== `${inset}px`) root.style.setProperty("--keyboard-inset", `${inset}px`);
+    // The class is what a bulky strip keys off to step aside (the no-model
+    // notice above the composer, 10-responsive.css): a threshold, because a
+    // few pixels of covered strip is a toolbar settling, not a keyboard.
+    root.classList.toggle("keyboard-open", inset > 120);
+  };
+  //: Not written at init: the stylesheet's own `0px` is the answer until the viewport moves, and reading `innerHeight` here forced the first layout of the whole page (INBOX 1465).
+  viewport.addEventListener("resize", write);
+  viewport.addEventListener("scroll", write);
+  // iOS animates the keyboard in over about a quarter of a second and does
+  // not always fire a resize at the end of it, so the covered strip written
+  // at the start can be stale for the whole time the person is typing (the
+  // owner: "opening up the phone keyboard actually covers the text box").
+  // Reading again as a field takes focus, and a few times while the
+  // animation settles, closes that; and when the field is left, the page is
+  // put back to the top, because iOS scrolls the document to show a focused
+  // field and leaves it scrolled.
+  const fieldSelector = "input, textarea, select, [contenteditable]";
+  //: Only where a keyboard can come up over the page: a mouse-and-keyboard window
+  //: has none, and four `innerHeight` reads a focus were a forced layout of the
+  //: whole page each (1.2 s at 4x with the companion out, audit 1031 PF1).
+  const touchy = window.matchMedia("(any-pointer: coarse)");
+  const settle = () => touchy.matches && [0, 120, 320, 700].forEach((delay) => setTimeout(write, delay));
+  document.addEventListener("focusin", (event) => {
+    if (event.target.closest?.(fieldSelector)) settle();
+  });
+  //: Touch only, like `settle`: the `window.scrollY` read below is a layout
+  //: read, and every tab switch that took Chat's composer off the page paid
+  //: it 350ms later at desktop width too (INBOX 1508: 10ms at 4x, 74 objects).
+  document.addEventListener("focusout", (event) => {
+    if (!touchy.matches || !event.target.closest?.(fieldSelector)) return;
+    settle();
+    setTimeout(() => {
+      if (!document.activeElement?.closest?.(fieldSelector) && window.scrollY) window.scrollTo(0, 0);
+    }, 350);
+  });
+}
+
+initKeyboardInset();
+
+// --- the floating primary action ----------------------------------------------
+// UI_MODERNISATION_PLAN.md Phase 9, band 4.
+//
+// Three docks have a single filled action and the phone band floats it
+// bottom-right, in the thumb's arc above the tab bar. The stylesheet does the
+// whole appearance; this exists for the same reason `dockTabBar` does, and it
+// was found the same way.
+//
+// **`position: fixed` does not reach the viewport from inside a card.** Every
+// `.card` in this app carries `backdrop-filter` (that is what makes it glass),
+// and a filtered element is the containing block for its fixed descendants. So
+// the button pinned itself to the bottom right of the *card* it lives in,
+// which on Library is the card holding the dock, at the top of the page.
+// `touch.js` caught it as two controls that cannot be tapped: `#library-refresh`
+// and the dock's overflow menu, both covered by "New document" sitting on top
+// of them at y=201.
+//
+// The button moves to its own `.tab-page`, which has no filter and is a direct
+// child of the body, so `fixed` means the window again. That element is also
+// the one that gets hidden when its tab is not showing, which is what keeps a
+// floating action from appearing over a tab it has nothing to do with; parking
+// it on the body would have needed a second mechanism to answer that.
+//: Not below 421px tall (WCAG 2.4.11): at 400% zoom it covered focused rows.
+const PHONE_FAB = "(max-width: 599.98px) and (min-height: 421px)";
+//: The Library's sub-tabs each float their own, into their own section (`.library-view-section`), so it hides with it.
+const FAB_IDS = [
+  "graph-add-node",
+  "library-new-doc",
+  "library-docs-new",
+  "wb-boards-new",
+  "library-images-upload",
+  "recordings-record",
+  "skills-add-new",
+  "bookmark-add",
+  "contacts-new",
+  "timeline-add",
+  "notes-new-note",
+  "reminders-new",
+];
+
+function floatPrimaryActions(floating) {
+  for (const id of FAB_IDS) {
+    const named = document.getElementById(id);
+    const button = named?.closest(".split-button") || named; // a split button floats whole, caret and all
+    if (!button) continue;
+    const page = button.closest(".library-view-section, .tab-page");
+    if (!page) continue;
+    if (floating) {
+      if (button.parentElement === page) continue;
+      // A marker in its place, so it goes back where it was rather than at
+      // the end of whatever zone it belonged to.
+      const slot = document.createElement("span");
+      slot.className = "dock-fab-slot";
+      slot.dataset.fabFor = id;
+      slot.hidden = true;
+      button.replaceWith(slot);
+      button.classList.add("dock-fab");
+      page.appendChild(button);
+    } else {
+      if (button.parentElement !== page) continue;
+      const slot = page.querySelector(`.dock-fab-slot[data-fab-for="${CSS.escape(id)}"]`);
+      button.classList.remove("dock-fab");
+      if (slot) slot.replaceWith(button);
+    }
+  }
+}
+
+function initPrimaryFab() {
+  const query = window.matchMedia(PHONE_FAB);
+  floatPrimaryActions(query.matches);
+  query.addEventListener("change", (event) => floatPrimaryActions(event.matches));
+  for (const name of ["notes", "notesTasks", "notesPromises", "library", "reminders", "timeline", "graph"]) onSurface(name, () => floatPrimaryActions(query.matches));
+}
+
+initPrimaryFab();
+
+initDockFolding();
+watchOverlays(); // page behind a dialog must not scroll
+initAutoGrow(); // capture + magic-add boxes follow their content
+onSurface("chat", initAutoGrow);
+// Used to reopen on whichever tab was last active, with only the very
+// first-ever visit defaulting to Dashboard. Changed on direct request: every
+// load should open on Dashboard, not just the first one, closing the app on
+// Chat and coming back to Chat wasn't "picking up where you left off" in the
+// way that was wanted. `activeTab` is still tracked (`switchTab` still
+// writes it) for the things that read the *current* tab during a session, 
+// the scroll-to-top button, keyboard tab-cycling, just not to decide where
+// a fresh load starts.
+//
+// revealTab, not switchTab: this runs before initAuth() has asked the server
+// whether a token is even needed yet, so switchTab("dashboard")'s dashboard
+// branch: renderDashboard(), which fetches stats/greeting/heatmap/tag-cloud/
+// on-this-day/entries/chat/recent/most-accessed: used to fire here every
+// cold load, token or not. With one already unlocked (stale-but-present, or
+// simply not yet re-checked this tab) that's one harmless early 401 caught by
+// api()'s isLockout path; with none at all, the common case, lock screen
+// still up: it was ~20 requests a load, every one with an empty
+// X-Auth-Token header, logged as browser console errors and, for the
+// non-silent calls among them, into Settings, Logs. None of it painted
+// anything (the lock overlay covers the tab), and startApp() already reloads
+// the real data once a session exists (`entriesReady.then(refreshActiveTab)`
+// above): so the early fetch was pure waste, not a second source of truth.
+// The visual reveal still has to happen now, unconditionally: the tab-pages
+// default to `hidden` in the markup, and the lock overlay is the only thing
+// standing between a bare `hidden` class and a blank white app once it's
+// dismissed.
+revealTab("dashboard");
+
+$("quit-btn")?.addEventListener("click", quitApp);
+//: When the chat surface is built, not at load: at load it is still a template, the query found no
+//: button, and Ask could not be chosen (the owner, 2026-11-22: "clicking it does nothing").
+onSurface("chat", () => {
+  for (const button of document.querySelectorAll("#chat-mode-seg button")) {
+    button.addEventListener("click", () => setChatMode(button.dataset.chatMode));
+  }
+});
+
+onSurface("notes", () => {
+  $("semantic-search-toggle")?.addEventListener("change", () => {
+    // `loadEntries` re-runs the list with the toggle's new state (it once
+    // called an undefined name; tests/test_frontend_symbols.py found it).
+    if (noteSearch) loadEntries();
+    //: Audit 1028 S83: the closed menu says the filter is on.
+    const on = $("semantic-search-toggle").checked;
+    const summary = $("notes-filter-menu")?.firstElementChild;
+    summary?.classList.toggle("is-on", on);
+    summary?.setAttribute("aria-pressed", String(on));
+    //: Turning it on with no engine would otherwise change nothing and say nothing (N25).
+    if (on && meaningEngineMissing()) toast(MEANING_ENGINE_WORDS, "info");
+  });
+
+  // There is no Tags / Recycle bin / Activity shortcut in the notes sidebar, and
+  // `openLibraryOn` went with them. The buttons were dropped once with their
+  // handlers left behind (which is how `test_frontend_ids` found three ids that
+  // nothing defined), briefly restored during the §40 audit on the assumption
+  // the removal had been accidental, and then removed again, deliberately this
+  // time, because the owner asked for it.
+  //
+  // The reasoning is the Library's own (§36G): the bin, the activity log and the
+  // tag list are all "show me the things of this sort", which is what the
+  // Library is, and it reaches each of them through its own filter chips. A
+  // second door in a sidebar that is meant to be a category list is exactly the
+  // "too much in one place, clashing with the text beside it" this app has been
+  // asked to stop doing.
+  $("entry-template")?.addEventListener("click", () => openNoteTemplateDialog());
+});
+
+// Chat tab (Wave C).
+onSurface("chat", () => $("chat-send").addEventListener("click", () => sendChatMessage()));

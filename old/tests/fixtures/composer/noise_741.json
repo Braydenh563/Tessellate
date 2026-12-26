@@ -1,0 +1,807 @@
+{
+ "questions": [
+  {
+   "question": "whenis the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "wh en is the dentist check up",
+   "expect": "when"
+  },
+  {
+   "question": "howmany beta testers r active",
+   "expect": "count"
+  },
+  {
+   "question": "how manny testers are active",
+   "expect": "count"
+  },
+  {
+   "question": "hoe many testers are active",
+   "expect": "count"
+  },
+  {
+   "question": "WHEN IS THE DENTIST",
+   "expect": "when"
+  },
+  {
+   "question": "WHY DID THE LIST FEEL SLOW",
+   "expect": "explain"
+  },
+  {
+   "question": "when is the dentist 🦷",
+   "expect": "when"
+  },
+  {
+   "question": "how many beta testers 🤔",
+   "expect": "count"
+  },
+  {
+   "question": "where is the spare key 🔑🔑",
+   "expect": "where"
+  },
+  {
+   "question": "wehn is the launch",
+   "expect": "when"
+  },
+  {
+   "question": "whne is the boiler service due",
+   "expect": "when"
+  },
+  {
+   "question": "wjen is the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "qhen is the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "whrre is the spare key",
+   "expect": "where"
+  },
+  {
+   "question": "whre should we stay in lisbon",
+   "expect": "where"
+  },
+  {
+   "question": "waht is the harbor launch plan",
+   "expect": "what"
+  },
+  {
+   "question": "whta should i pack for portugal",
+   "expect": "what"
+  },
+  {
+   "question": "hwy did the list feel slow",
+   "expect": "explain"
+  },
+  {
+   "question": "wy did the list feel slow",
+   "expect": "explain"
+  },
+  {
+   "question": "y tho is the list slow",
+   "expect": "explain"
+  },
+  {
+   "question": "hw do i sharpen my knife",
+   "expect": "explain"
+  },
+  {
+   "question": "how doi sharpen my knife",
+   "expect": "explain"
+  },
+  {
+   "question": "hwo asked for a public api",
+   "expect": "who"
+  },
+  {
+   "question": "whoo asked for a public api",
+   "expect": "who"
+  },
+  {
+   "question": "wat r the launch risks",
+   "expect": "list"
+  },
+  {
+   "question": "what r my launch risks",
+   "expect": "list"
+  },
+  {
+   "question": "wats the lattest on the sync rewrite",
+   "expect": "status"
+  },
+  {
+   "question": "any updates on the sync rewrite rn",
+   "expect": "status"
+  },
+  {
+   "question": "hows it going with the half marathon",
+   "expect": "status"
+  },
+  {
+   "question": "compair lisbon and porto",
+   "expect": "compare"
+  },
+  {
+   "question": "lisbon vs porto pls",
+   "expect": "compare"
+  },
+  {
+   "question": "diffrence btwn lisbon and porto",
+   "expect": "compare"
+  },
+  {
+   "question": "is ur pricing page signed off yet",
+   "expect": "yesno"
+  },
+  {
+   "question": "did i pay the trip budget lol",
+   "expect": "yesno"
+  },
+  {
+   "question": "wym the store listing",
+   "expect": "what"
+  },
+  {
+   "question": "idk when the dentist is",
+   "expect": "when"
+  },
+  {
+   "question": "tbh how long is the train to porto",
+   "expect": "count"
+  },
+  {
+   "question": "pls tell me when the dentist is",
+   "expect": "when"
+  },
+  {
+   "question": "plz remind me abt the photo spots",
+   "expect": "what"
+  },
+  {
+   "question": "ty can u tell me when the boiler service is",
+   "expect": "when"
+  },
+  {
+   "question": "lol wat did i write abt sourdough",
+   "expect": "what"
+  },
+  {
+   "question": "hey wats up with the support backlog",
+   "expect": "what"
+  },
+  {
+   "question": "yo whens bin day",
+   "expect": "when"
+  },
+  {
+   "question": "u kno when the dentist is",
+   "expect": "when"
+  },
+  {
+   "question": "do u know who asked for an api",
+   "expect": "who"
+  },
+  {
+   "question": "cn u tell me how many tickets r open",
+   "expect": "count"
+  },
+  {
+   "question": "gimme the launch risks",
+   "expect": "what"
+  },
+  {
+   "question": "lemme know when train tickets open",
+   "expect": "when"
+  },
+  {
+   "question": "wanna know how much the trip costs",
+   "expect": "count"
+  },
+  {
+   "question": "how much is it gonna cost for the trip",
+   "expect": "count"
+  },
+  {
+   "question": "whats the reason the list was slow",
+   "expect": "what"
+  },
+  {
+   "question": "reason the list was slow",
+   "expect": "explain"
+  },
+  {
+   "question": "dentist date?",
+   "expect": "when"
+  },
+  {
+   "question": "dentist when",
+   "expect": "when"
+  },
+  {
+   "question": "spare key where",
+   "expect": "where"
+  },
+  {
+   "question": "address of the lisbon hotel",
+   "expect": "where"
+  },
+  {
+   "question": "progress on the onboarding rewrite",
+   "expect": "status"
+  },
+  {
+   "question": "steps to sharpen my knife",
+   "expect": "explain"
+  },
+  {
+   "question": "number of screenshots for the store listing",
+   "expect": "count"
+  },
+  {
+   "question": "price of the trip",
+   "expect": "count"
+  },
+  {
+   "question": "explian y the list was slow",
+   "expect": "explain"
+  },
+  {
+   "question": "summrise my notes on lisbon",
+   "expect": "what"
+  },
+  {
+   "question": "whn r train tickets released",
+   "expect": "when"
+  },
+  {
+   "question": "hw oftn do i feed the starter",
+   "expect": "count"
+  },
+  {
+   "question": "how ofen do i feed the starter",
+   "expect": "count"
+  },
+  {
+   "question": "who's the designer we r hiring",
+   "expect": "who"
+  },
+  {
+   "question": "whos hiring the designer",
+   "expect": "who"
+  },
+  {
+   "question": "what's the latest w/ harbor",
+   "expect": "status"
+  },
+  {
+   "question": "when's the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "where'd i put the spare key",
+   "expect": "where"
+  },
+  {
+   "question": "WHAT IS THE LATEST ON THE SYNC REWRITE",
+   "expect": "status"
+  },
+  {
+   "question": "How Many Beta Testers Are Active",
+   "expect": "count"
+  },
+  {
+   "question": "wHeN iS tHe DeNtIsT",
+   "expect": "when"
+  },
+  {
+   "question": "when is the dentist???",
+   "expect": "when"
+  },
+  {
+   "question": "when is the dentist!!",
+   "expect": "when"
+  },
+  {
+   "question": "...when is the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "when is the dentist, ty",
+   "expect": "when"
+  },
+  {
+   "question": "ok so when is the dentist",
+   "expect": "when"
+  },
+  {
+   "question": "um how many beta testers r active",
+   "expect": "count"
+  },
+  {
+   "question": "hwo is the half marathon going",
+   "expect": "status"
+  },
+  {
+   "question": "hwo is the designer we are hiring",
+   "expect": "who"
+  },
+  {
+   "question": "hwo is the sync rewrite going",
+   "expect": "status"
+  },
+  {
+   "question": "whn did i bok the trains",
+   "expect": "when"
+  },
+  {
+   "question": "wat did i say abt the sourdogh",
+   "expect": "what"
+  },
+  {
+   "question": "wehn is my pasport due",
+   "expect": "when"
+  },
+  {
+   "question": "wen does the boiler get serviced",
+   "expect": "when"
+  },
+  {
+   "question": "whn r the trains booked for",
+   "expect": "when"
+  },
+  {
+   "question": "when's da dentist tho",
+   "expect": "when"
+  },
+  {
+   "question": "yo when is the gym thing",
+   "expect": "when"
+  },
+  {
+   "question": "pls tell me when my lease ends",
+   "expect": "when"
+  },
+  {
+   "question": "wen is sams party",
+   "expect": "when"
+  },
+  {
+   "question": "hw many testers signed up",
+   "expect": "count"
+  },
+  {
+   "question": "howmuch is the trip budget",
+   "expect": "count"
+  },
+  {
+   "question": "how mch did the boiler cost",
+   "expect": "count"
+  },
+  {
+   "question": "hw many tims have i fed the starter",
+   "expect": "count"
+  },
+  {
+   "question": "whrere is the spare key",
+   "expect": "where"
+  },
+  {
+   "question": "wher is the lisbon hotel",
+   "expect": "where"
+  },
+  {
+   "question": "yo where's the spare key at",
+   "expect": "where"
+  },
+  {
+   "question": "where did i park lol",
+   "expect": "where"
+  },
+  {
+   "question": "hu asked for the api",
+   "expect": "who"
+  },
+  {
+   "question": "whos the dentist",
+   "expect": "who"
+  },
+  {
+   "question": "who tf asked for the public api",
+   "expect": "who"
+  },
+  {
+   "question": "whats the latest on harbour",
+   "expect": "status"
+  },
+  {
+   "question": "hows the sync rewrite goin",
+   "expect": "status"
+  },
+  {
+   "question": "any news on the lease",
+   "expect": "status"
+  },
+  {
+   "question": "y is the list so slow",
+   "expect": "explain"
+  },
+  {
+   "question": "wy was the build broken",
+   "expect": "explain"
+  },
+  {
+   "question": "whyyy is the list slow",
+   "expect": "explain"
+  },
+  {
+   "question": "how come the list is slow",
+   "expect": "explain"
+  },
+  {
+   "question": "why did the sync break lol",
+   "expect": "explain"
+  },
+  {
+   "question": "wat is the harbor launch plan",
+   "expect": "what"
+  },
+  {
+   "question": "whut did i say about sourdough",
+   "expect": "what"
+  },
+  {
+   "question": "tell me abt the sourdough starter",
+   "expect": "what"
+  },
+  {
+   "question": "remind me what the boiler guy said",
+   "expect": "what"
+  },
+  {
+   "question": "lisbon vs porto which is cheaper",
+   "expect": "compare"
+  },
+  {
+   "question": "difference b/w the two plans",
+   "expect": "compare"
+  },
+  {
+   "question": "is the dentist on thursday",
+   "expect": "yesno"
+  },
+  {
+   "question": "did i book the trains",
+   "expect": "yesno"
+  }
+ ],
+ "social": [
+  "ty",
+  "thx",
+  "lol",
+  "lmao",
+  "hahaha",
+  "ok thx",
+  "ty for the help",
+  "👍",
+  ":)",
+  "gn",
+  "brb",
+  "np",
+  "kk",
+  "omg lol",
+  "tysm"
+ ],
+ "conversation": [
+  {
+   "message": "k",
+   "expect": "ack"
+  },
+  {
+   "message": "kk",
+   "expect": "ack"
+  },
+  {
+   "message": "ok",
+   "expect": "ack"
+  },
+  {
+   "message": "okay",
+   "expect": "ack"
+  },
+  {
+   "message": "okey",
+   "expect": "ack"
+  },
+  {
+   "message": "right ok",
+   "expect": "ack"
+  },
+  {
+   "message": "alright.",
+   "expect": "ack"
+  },
+  {
+   "message": "aight",
+   "expect": "ack"
+  },
+  {
+   "message": "got it",
+   "expect": "ack"
+  },
+  {
+   "message": "cool",
+   "expect": "ack"
+  },
+  {
+   "message": "nice",
+   "expect": "ack"
+  },
+  {
+   "message": "sure",
+   "expect": "ack"
+  },
+  {
+   "message": "yep",
+   "expect": "ack"
+  },
+  {
+   "message": "yeah",
+   "expect": "ack"
+  },
+  {
+   "message": "nah",
+   "expect": "ack"
+  },
+  {
+   "message": "fair",
+   "expect": "ack"
+  },
+  {
+   "message": "makes sense",
+   "expect": "ack"
+  },
+  {
+   "message": "gotcha",
+   "expect": "ack"
+  },
+  {
+   "message": "word",
+   "expect": "ack"
+  },
+  {
+   "message": "bet",
+   "expect": "ack"
+  },
+  {
+   "message": "ok cool",
+   "expect": "ack"
+  },
+  {
+   "message": "sounds good",
+   "expect": "ack"
+  },
+  {
+   "message": "fair enough",
+   "expect": "ack"
+  },
+  {
+   "message": "noted",
+   "expect": "ack"
+  },
+  {
+   "message": "perfect",
+   "expect": "ack"
+  },
+  {
+   "message": "ty",
+   "expect": "thanks"
+  },
+  {
+   "message": "thx",
+   "expect": "thanks"
+  },
+  {
+   "message": "thanks",
+   "expect": "thanks"
+  },
+  {
+   "message": "cheers",
+   "expect": "thanks"
+  },
+  {
+   "message": "appreciate it",
+   "expect": "thanks"
+  },
+  {
+   "message": "thank you so much",
+   "expect": "thanks"
+  },
+  {
+   "message": "tysm",
+   "expect": "thanks"
+  },
+  {
+   "message": "ok thx",
+   "expect": "thanks"
+  },
+  {
+   "message": "hi",
+   "expect": "greeting"
+  },
+  {
+   "message": "hey",
+   "expect": "greeting"
+  },
+  {
+   "message": "yo",
+   "expect": "greeting"
+  },
+  {
+   "message": "sup",
+   "expect": "greeting"
+  },
+  {
+   "message": "hello there",
+   "expect": "greeting"
+  },
+  {
+   "message": "morning",
+   "expect": "morning"
+  },
+  {
+   "message": "good morning",
+   "expect": "morning"
+  },
+  {
+   "message": "gn",
+   "expect": "bye"
+  },
+  {
+   "message": "bye",
+   "expect": "bye"
+  },
+  {
+   "message": "cya",
+   "expect": "bye"
+  },
+  {
+   "message": "ttyl",
+   "expect": "bye"
+  },
+  {
+   "message": "see you",
+   "expect": "bye"
+  },
+  {
+   "message": "lol",
+   "expect": "laugh"
+  },
+  {
+   "message": "lmao",
+   "expect": "laugh"
+  },
+  {
+   "message": "haha",
+   "expect": "laugh"
+  },
+  {
+   "message": "hahahaha",
+   "expect": "laugh"
+  },
+  {
+   "message": "omg",
+   "expect": "reaction"
+  },
+  {
+   "message": "wow",
+   "expect": "reaction"
+  },
+  {
+   "message": "damn",
+   "expect": "reaction"
+  },
+  {
+   "message": "oof",
+   "expect": "reaction"
+  },
+  {
+   "message": "rip",
+   "expect": "reaction"
+  },
+  {
+   "message": "😂",
+   "expect": "reaction"
+  },
+  {
+   "message": "👍",
+   "expect": "ack"
+  },
+  {
+   "message": "no way",
+   "expect": "reaction"
+  },
+  {
+   "message": "how r u",
+   "expect": "how"
+  },
+  {
+   "message": "how are you",
+   "expect": "how"
+  },
+  {
+   "message": "wyd",
+   "expect": "how"
+  },
+  {
+   "message": "whats up",
+   "expect": "how"
+  },
+  {
+   "message": "hows it going",
+   "expect": "how"
+  },
+  {
+   "message": "sorry",
+   "expect": "sorry"
+  },
+  {
+   "message": "my bad",
+   "expect": "sorry"
+  },
+  {
+   "message": "oops",
+   "expect": "sorry"
+  },
+  {
+   "message": "huh",
+   "expect": "confused"
+  },
+  {
+   "message": "wym",
+   "expect": "confused"
+  },
+  {
+   "message": "?",
+   "expect": "confused"
+  },
+  {
+   "message": "wait what",
+   "expect": "confused"
+  },
+  {
+   "message": "i dont get it",
+   "expect": "confused"
+  },
+  {
+   "message": "what do you mean",
+   "expect": "confused"
+  },
+  {
+   "message": "ok and what about the trip budget",
+   "expect": "question:what"
+  },
+  {
+   "message": "ok so when is the dentist",
+   "expect": "question:when"
+  },
+  {
+   "message": "thanks, and how many beta testers are active",
+   "expect": "question:count"
+  },
+  {
+   "message": "lol ok where is the spare key",
+   "expect": "question:where"
+  },
+  {
+   "message": "cool cool, whats the latest on the sync rewrite",
+   "expect": "question:status"
+  },
+  {
+   "message": "right, why was the list slow",
+   "expect": "question:explain"
+  }
+ ]
+}

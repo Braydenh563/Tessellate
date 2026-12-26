@@ -1,0 +1,91 @@
+{
+ "format": "memorymap-library-index",
+ "version": 1,
+ "sets": [
+  {
+   "key": "templates",
+   "name": "Templates",
+   "count": 38
+  },
+  {
+   "key": "maps",
+   "name": "Mind map templates",
+   "count": 27
+  },
+  {
+   "key": "drawio-templates",
+   "name": "Templates from draw.io",
+   "count": 40
+  },
+  {
+   "key": "general",
+   "name": "General",
+   "count": 19
+  },
+  {
+   "key": "shapes-js",
+   "name": "Drawn shapes",
+   "count": 40
+  },
+  {
+   "key": "callouts",
+   "name": "Callouts and notes",
+   "count": 16
+  },
+  {
+   "key": "flowchart",
+   "name": "Flowchart",
+   "count": 16
+  },
+  {
+   "key": "uml",
+   "name": "UML",
+   "count": 23
+  },
+  {
+   "key": "erd",
+   "name": "Entity relationship",
+   "count": 14
+  },
+  {
+   "key": "wireframe",
+   "name": "Wireframe",
+   "count": 19
+  },
+  {
+   "key": "bpmn",
+   "name": "BPMN",
+   "count": 15
+  },
+  {
+   "key": "c4",
+   "name": "C4 and architecture",
+   "count": 8
+  },
+  {
+   "key": "arrows",
+   "name": "Arrows",
+   "count": 8
+  },
+  {
+   "key": "frames",
+   "name": "Frames",
+   "count": 9
+  },
+  {
+   "key": "cloud-network",
+   "name": "Cloud and network",
+   "count": 24
+  },
+  {
+   "key": "devices-people",
+   "name": "Devices and people",
+   "count": 16
+  },
+  {
+   "key": "icons",
+   "name": "Icons",
+   "count": 1530
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+/* The frame while the AI drives the screen (L-chat-990, screen-driver.js;
+   DESIGN.md recipe "The frame while the AI drives the screen"). Above every
+   menu and dialog so it is seen wherever the walk goes, under the lock. The
+   frame takes no press; the bar's Stop does. */
+.drive-frame {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-menu) + 1);
+  pointer-events: none;
+  box-shadow: 0 0 0 3px var(--accent) inset;
+}
+
+.drive-bar {
+  position: fixed;
+  top: var(--space-3);
+  left: 50%;
+  translate: -50% 0;
+  z-index: calc(var(--layer-menu) + 2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - var(--space-5) * 2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-shadow);
+  font-size: var(--text-md);
+}
+
+.drive-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,369 @@
+/* answer-foot-lazy.css: an answer's foot (CHAT_PLAN B2, DESIGN.md "An
+   answer's foot"), loaded by answer-kit.js itself (every answer bundle
+   brings it) on Ask, Chat and the popup agent.
+
+   **One row of chips, each opening its part below it.** `answerFootGather`
+   (answer-kit.js) puts the row above the parts the surface drew (sources,
+   grounding, evidence, From your notes, patterns, related, why), hides each
+   part until its chip is pressed, and moves the stats line to the row's end.
+   The row is the control group's gap; an open part sits one group gap under
+   it. */
+/* **One row while it fits; the time is never cut** (the review of B2 measured
+   it wrapping at 1440 with four chips; the owner then saw "Mon 4:52 p" clipped
+   at a Windows 1440 window, INBOX 1733: the stats line was cut to nothing at
+   900 to 1100). The chips keep their words and never shrink; when the stats
+   line no longer fits beside them it drops to a second line at the end, whole,
+   and never widens the answer. The row stays a scroller so a focused chip's
+   ring shows whole: a scroller
+   clips what is drawn outside it, so the row is padded by the focus ring's
+   width (2px out, 2px off) and given that back in its margins: the chips sit
+   where they did and a focused chip's ring shows whole (0px of it showed). */
+.answer-foot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-1);
+  margin: calc(var(--space-4) - var(--space-1)) calc(var(--space-1) * -1) calc(var(--space-1) * -1);
+  /* `.msg > *` caps a bubble's children at 100%, which the margins outgrow. */
+  max-width: none;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+/* Ask's column has no padding of its own, so the bleed's right half was 4px of
+   scrollable overflow there (client 451, scroll 455 at 1280x720; 726 and 730
+   at 1920, wrapzoom-chat ask-answer). Only the left bleed stays, which is what
+   lines the chips up with the text; the right padding still holds the ring. */
+.chat-half > .answer-foot-bar {
+  margin-right: 0;
+}
+.answer-foot-bar > .answer-foot-chip {
+  flex: none;
+}
+
+/* **The answer's own controls are quiet text buttons** (`button.ghost.quiet`,
+   DESIGN.md), not the filled pills Ask next's suggestions are (INBOX 1706, the
+   owner: "no visual difference to the next options"). Measured at 1920 dark
+   before: both were rgba(120,168,255,.16) with no edge. The pressed one takes
+   the ghost tint and the ink, so it reads as open without a second fill. */
+.answer-foot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* One dense control height with the message actions and the Next chips
+     (29, 28 and 24px before, chatpass 1440). */
+  min-height: var(--control-h-dense);
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+/* A bar under the answer, beside the filled Next chips: no fill here, so the words keep the accent. */
+button.answer-foot-chip.quiet:not(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: none;
+  color: var(--accent-text);
+}
+/* A finger's quiet chip is `--target-min` tall (28.6 px at 390 before, audit chatfoot L5). */
+@media (pointer: coarse) {
+  .answer-foot-chip {
+    min-height: var(--target-min);
+  }
+}
+.answer-foot-chip[aria-expanded="true"] {
+  background: var(--ghost-btn-bg);
+  color: var(--ink);
+}
+
+/* The chip is the part's summary now, so the part's own is not drawn twice. */
+.answer-foot-part > summary,
+.ev-foot:has(> .answer-foot-part),
+.answer-foot-part[hidden] {
+  display: none;
+}
+/* Among several in one chip (the Evidence group, decision 22) each fold keeps
+   its own head, so the reader can tell the parts apart and open one. */
+.answer-foot-part.answer-foot-many > summary {
+  display: flex;
+}
+
+/* An open part, or the evidence view its chip pressed, one group gap under
+   the row on every surface. Measured at 1440 before this rule: 4px under
+   Sources and Why (`.msg.assistant details`), 23 to 28 under Cites and the
+   patterns (their holder's margin, padding and divider added on). Three
+   classes, to beat that `details` rule; the holders draw nothing. */
+.answer-foot-bar ~ * :is(.answer-foot-part:not([hidden])),
+.answer-foot-bar ~ * :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])),
+.answer-foot-bar ~ :is(.answer-foot-part:not([hidden])),
+.answer-foot-bar ~ :where(.answer-evidence):is(.answer-evidence, .answer-foot-part:not([hidden])) {
+  margin-top: var(--space-4);
+}
+.answer-foot-bar ~ :where(.answer-grounding):is(.answer-grounding, #ask-notes):has(.answer-foot-part),
+.answer-foot-bar ~ :where(.why-trail):is(.why-trail, #ask-notes):has(.answer-foot-part),
+.answer-foot-bar ~ #ask-notes:has(.answer-foot-part),
+#ask-answer-foot > :has(.answer-foot-part) {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The stats line is the row's last item, at its end, without the model the
+   head's byline already names (nothing said twice). */
+.answer-foot-bar > .msg-meta {
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  flex-wrap: nowrap;
+}
+.answer-foot-bar > .msg-meta > * {
+  flex: none;
+  white-space: nowrap;
+}
+.msg:has(> .msg-role .reply-by) > .answer-foot-bar .msg-meta-model {
+  display: none;
+}
+/* **At rest an answer says when it was written**; what it cost arrives with the pointer or the keyboard, in the room kept
+   for it. A window over 80% full (`.msg-meta-tight`) and a stopped answer are news, so they stay. */
+@media (hover: hover) {
+  .msg.assistant:not(:hover, :focus-within) > .answer-foot-bar > .msg-meta:not(.msg-meta-tight) > :is(span, button, i, a):not(.msg-meta-when, .msg-meta-stopped) {
+    opacity: 0;
+  }
+  .answer-foot-bar > .msg-meta > * {
+    transition: opacity var(--ui-fast) var(--ease-out);
+  }
+}
+
+/* **An answer's actions in its head row** (B2: "actions in the head"), in
+   Chat and the popup agent as in Ask's column head: the surface puts the row
+   in the name row (`.msg-role`), at its end and in its flow, so it has room
+   of its own. Floated over the head's corner instead, it covered the byline
+   and the first line at 390 with touch on (the review of B2), and hung
+   under the bubble it was the owner's "clash with the message bubble"
+   (2026-10-06). Still shown on hover, always on touch (02-chat-graph.css);
+   the head row's caps and accent are not the buttons'. */
+.msg-role > .msg-actions {
+  position: static;
+  order: 1;
+  /* Inside the bubble: six 44px touch targets are 284px, wider than a 390
+     phone's bubble (259), and ran 11px past its edge; they wrap there. */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: auto;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.msg-role > .msg-actions::before {
+  content: none;
+}
+.msg-role:has(> .msg-actions) {
+  flex-wrap: wrap;
+}
+
+/* **A chip that opens a part reads as a disclosure** (INBOX 1696 o, the owner:
+   "their visual style of the buttons doesn indicate that they are a dropdown
+   and different from the ask next stuff"): the folds' own caret
+   (`.fold-summary::after` in 01-forms-settings.css) at the chip's end, turned
+   down while its part is open. Ask next's chips ask a question and carry none. */
+.answer-foot-chip::after {
+  content: "\e136"; content: "\e136" / ""; /* ph-caret-down, as `.fold-summary::after` */
+  /* In the flow at the label's end: the `.chip-interactive::after` hit-target
+     overhang this replaced was absolute, so the caret sat on the icon at the
+     button's top edge (INBOX 1706). */
+  position: static;
+  inset: auto;
+  display: inline-block;
+  flex: none;
+  margin-inline-start: var(--space-1);
+  font-family: Phosphor, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  font-size: var(--text-base);
+  line-height: 1;
+  transform: rotate(-90deg);
+  transition: transform var(--ui-base) var(--ease-out);
+}
+.answer-foot-chip[aria-expanded="true"]::after {
+  transform: none;
+}
+:where(:root[data-motion="reduced"]) .answer-foot-chip::after {
+  transition: none;
+}
+
+/* Opened by its chip, which is pressed and turns its caret, the list starts at the answer's own edge. */
+.answer-foot-part > .chat-sources-body {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* "Only 2 of 8 sentences are from your notes": the notice's words and icon on the box's second ground, no line. */
+.answer-support {
+  border-color: transparent;
+  background: var(--card);
+}
+
+/* A chat answer's version pager (L165) and a skill run's budget line: drawn only in a chat answer, so they ride this sheet, not boot. */
+.answer-version-pager {
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.skill-budget {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* The agent asking before a change (L-world-class-181, tool-consent.js): drawn only in a chat
+   turn, so it rides this sheet. The suggested edit is `docRenderDiff`'s; the few rules the
+   library sheet gives it elsewhere are repeated here under the card, which loads no library. */
+/* An address or a search on the card is what would be sent, so it wraps and is read whole: a long one ran 1,130px
+   past a 342px card. */
+.tool-consent > p {
+  overflow-wrap: anywhere;
+}
+.tool-consent-why,
+.tool-consent-newer {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+.tool-consent-head {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+.tool-consent-diff {
+  max-height: min(16rem, 50vh);
+  overflow-y: auto;
+  margin-bottom: var(--space-2);
+}
+.tool-consent .doc-diff .diff-removed {
+  margin-bottom: 0;
+  background: var(--error-soft);
+  text-decoration: none;
+}
+.tool-consent .doc-diff .diff-added {
+  background: var(--ok-soft);
+}
+.tool-consent .doc-diff-hunk-head:first-child {
+  margin-top: 0;
+  border-top: none;
+}
+.tool-consent .doc-diff-line.is-skipped {
+  opacity: 0.45;
+}
+.tool-consent-actions {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.tool-consent-instead {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.tool-consent-instead input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* **On a phone the foot is one line** (L-chat-542): the chips and the stats line wrapped to two rows (77px under a
+   one-line answer at 390). The chips say a count in place of their words (`.answer-foot-short`) and shrink to fit; the stats line keeps its time and "Stopped", and the
+   rest of it (mode, clock) is in its title and in the Why trail. */
+@media (max-width: 599.98px) {
+  .answer-foot-bar {
+    flex-wrap: nowrap;
+  }
+  .answer-foot-bar > .answer-foot-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .answer-foot-bar > .answer-foot-chip > .ph-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .answer-foot-bar > .msg-meta > :not(.msg-meta-time, .msg-meta-stopped) {
+    display: none;
+  }
+  .answer-foot-bar > .answer-foot-chip[data-short] > .ph-text {
+    display: none;
+  }
+  .answer-foot-chip > .answer-foot-short {
+    display: inline;
+  }
+}
+.answer-foot-short {
+  display: none;
+}
+/* And its head (the name, who answered, the actions) is one line: the chip gives way, with an ellipsis, and the
+   actions stay whole (a 44px target does not shrink). */
+@media (max-width: 599.98px) {
+  .msg-role:has(> .msg-actions) {
+    flex-wrap: nowrap;
+  }
+  .msg-role:has(> .msg-actions) > .answer-model {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .msg-role > .msg-actions {
+    flex: none;
+    flex-wrap: nowrap;
+  }
+  /* Where the reply came from outranks the name the picture already gives: with both, 360px read "Composer, from yo...".
+     The name stays for a screen reader. */
+  .msg-role:has(> .reply-by):has(> .msg-actions) {
+    column-gap: var(--space-1);
+  }
+  .msg-role:has(> .reply-by):has(> .msg-actions) > .msg-role-name {
+    position: absolute;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+  .msg-role:has(> .msg-actions) > .reply-by {
+    margin-inline-start: 0;
+    max-width: 16rem;
+  }
+}
+
+/* **A phone's question and a one-line answer fit the pane** (L-chat-563). At 390x844 with the Next strip they spanned
+   475px against a 381px pane: the strip wrapped to four rows (145px) and the gap between messages (38px) lay on top of
+   the room the question's own action row already keeps (`margin-bottom` in 02-chat-graph.css). The strip is one
+   scroll row (every chip stays, a swipe reaches the rest) and, on a finger, the gap is one group gap; padding holds
+   the focus ring the scroller would clip, given back in the margins. */
+@media (max-width: 599.98px) {
+  .chat-followups {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: var(--space-1);
+    margin: calc(var(--space-2) - var(--space-1)) calc(var(--space-1) * -1) calc(var(--space-1) * -1);
+    max-width: none;
+  }
+  .chat-followups > * {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 599.98px) and (pointer: coarse) {
+  #chat-messages {
+    gap: var(--space-4);
+  }
+  /* What came with a question gives back the list's gap (02-chat-graph.css); with this one it slid under the bubble. */
+  #chat-messages > .msg-attachments {
+    margin-block-end: 0;
+  }
+}
+
+/* The end of the pane fades while there is more below it: a line cut through its middle read as a broken answer (the
+   owner's picture of a long week, 2026-12-25). Only while the reader has scrolled back; at the end nothing is under it. */
+.chat-transcript.has-jump-gap > #chat-messages[data-stuck="0"] {
+  mask-image: linear-gradient(to bottom, var(--ink) calc(100% - var(--space-7)), transparent);
+}

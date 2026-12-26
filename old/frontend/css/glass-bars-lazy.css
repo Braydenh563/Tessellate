@@ -1,0 +1,221 @@
+/* The bars and side panels that floated as solid slabs on a glass app (the owner, 2026-12-24: "loses glass on scroll",
+   "the formatting toolbar doesn't get any glass look either"). Loaded with glass on (settings.js); with it off, or in
+   high contrast, each keeps the opaque ground its own sheet gives it.
+   One ground and one blur for all of them. The ground follows the Opacity dial, never under 45%, and the blur never
+   under 10px: page words pass right behind these words, so they have to stay a smear (`tests/test_glass_bars.py`). */
+:root:not([data-glass="off"]):not([data-contrast="on"]) {
+  --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.45) * 100%), transparent);
+  --bar-blur: blur(max(var(--glass-blur), 10px)) saturate(140%);
+
+  /* The last is a folded sidebar opened by hover or focus: it floats over the page, so it is a pane too. */
+  #tab-notes .notes-subtabs[data-scrolled="1"],
+  .note-composer > .note-toolbar,
+  #tab-documents.doc-focus #doc-toolbar,
+  .graph-overlay .graph-options,
+  .graph-overlay .graph-trace,
+  .graph-overlay .graph-topic,
+  .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:hover,
+  .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
+    background: var(--bar-ground);
+    backdrop-filter: var(--bar-blur);
+  }
+
+  /* **The map's dock is the head of the map's card**, as the Library's is of its own (the owner, 2026-12-26: "the glass in
+     the graph top dock doesnt look right"). It floated 8px inside the card with a border, a shadow and a rim of its own,
+     and at the Opacity dial's full its ground was solid: in Classic dark rgb(24 27 37) on a card painted near
+     rgb(54 58 78), a black box in a frame, its wells near black on it. Now one surface: the card's corners, one
+     hairline under it and the card's own tint, so its wells read as the Library's do; the blur smears a map panned
+     under it, and the tint never falls under four fifths of itself, for the words. The key at the foot takes the same. */
+  #graph-card {
+    --graph-chrome-top: calc(var(--space-3) + var(--graph-dock-h));
+  }
+  .graph-overlay .dock[data-dock-name="graph"],
+  .graph-legend-row {
+    background: color(from var(--card) srgb r g b / calc(max(var(--glass-opacity), 0.8) * 0.55));
+    backdrop-filter: var(--bar-blur);
+  }
+  .graph-overlay .dock[data-dock-name="graph"] {
+    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+    padding-inline: calc(var(--space-3) + var(--space-4));
+    border-color: transparent transparent var(--border);
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+    box-shadow: none;
+  }
+
+  /* The document's formatting strip stands above the box that scrolls: nothing passes behind it, so it is the card's own
+     glass and no darker slab across it (the owner, 2026-12-25: "formatting bars don't have glass look"). */
+  #tab-documents:not(.doc-focus) #doc-toolbar {
+    background: transparent;
+  }
+
+  /* **A window is a pane as well** (the owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like
+     the settings"): dialogs and the panel beside the page, on a screen wide enough for one to float. Settings and the
+     Appearance panel follow the dials further down than this (settings-controls-lazy.css). A window holds whole pages of
+     words over a dimmed page: more ground than a bar, and more again in the light, where the dimming showed through as
+     grey under grey words. */
+  @media (min-width: 600px) {
+    :where(.card.modal-card):not(.appearance-panel),
+    :where(.card.space-dialog):not(.appearance-panel) {
+      background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.82) * 100%), transparent);
+      backdrop-filter: var(--bar-blur);
+    }
+    &[data-mode="dark"] :where(.card.modal-card):not(.appearance-panel),
+    &[data-mode="dark"] :where(.card.space-dialog):not(.appearance-panel) {
+      background: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.55) * 100%), transparent);
+    }
+  }
+
+  /* **A bar keeps its look as the page scrolls** (the owner, 2026-12-25: "they lose the rounded edges and change in
+     background"). The Library's strip stands above the box that scrolls, so nothing passes behind it: it stays bare. The
+     Notes strip has the list go under it, so it is the rounded top of the one pane it makes with the dock. */
+  #tab-library .library-subtabs[data-scrolled="1"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  #tab-notes .notes-subtabs[data-scrolled="1"] {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The card holding a bar that sticks: its glass is a layer behind its content, not its own. A blur inside a blurred
+     box cannot smear what scrolls between the two, so the words lay sharp behind the bar (settings-controls-lazy.css
+     does the same for its window). A full-screen map with no background scene stands on the page colour: nothing to blur. */
+  :where(#tab-notes #browse),
+  :where(#tab-library .library-view-section > .card),
+  :where(#graph-card),
+  :where(#tab-timeline > .card) {
+    position: relative;
+  }
+  #tab-notes #browse,
+  #tab-library .library-view-section > .card,
+  #tab-library .library-controls,
+  #graph-card:not(:root:not([data-bg-art="on"]) .graph-fullscreen),
+  #tab-timeline > .card {
+    isolation: isolate;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  #tab-notes #browse::before,
+  #tab-library .library-view-section > .card::before,
+  #tab-library .library-controls::before,
+  #graph-card:not(:root:not([data-bg-art="on"]) .graph-fullscreen)::before,
+  #tab-timeline > .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--card);
+    backdrop-filter: var(--glass-filter);
+    pointer-events: none;
+  }
+
+  /* A dock stuck under its tab strip: one pane from the strip down to the dock's foot, on the layer that filled the gap
+     between the two, so rows blur in the gap as well. The dock itself has no blur: that would make it the backdrop its
+     own layer sees, which is nothing. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"],
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"] {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::before,
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
+    inset-block: calc(-1 * (var(--space-4) + 1px)) -1px;
+    z-index: -1;
+    height: auto;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--bar-ground);
+    box-shadow: var(--scroll-edge);
+    backdrop-filter: var(--bar-blur);
+  }
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
+    content: none;
+  }
+  /* The Notes dock keeps the outline it has as its card's head. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    inset: -1px;
+    z-index: -1;
+    height: auto;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: none;
+  }
+  /* In the Library the pane is the card's own head: its four corners and its hairline, from the edge the rows go by. */
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
+    inset-block-start: calc(var(--ring-room) - var(--selectbar-top) - 1px);
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+  /* The room kept there for a focus ring showed a sliver of the rows above the pane. */
+  #tab-library .library-view-section:has(> .card > .dock[data-scrolled="1"]) {
+    clip-path: inset(var(--ring-room) 0 0);
+  }
+}
+
+/* A heading that sticks as its list goes by (07-whiteboard-misc.css gives the layer and says when). */
+@supports (container-type: scroll-state) {
+  @container scroll-state(stuck: top) or scroll-state(stuck: bottom) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) {
+      .timeline-bucket-head::before,
+      .contents-heading::before,
+      .dash-editbar::before,
+      .note-edit-foot::before,
+      .timeline-table thead th::before {
+        background-color: var(--bar-ground);
+        backdrop-filter: var(--bar-blur);
+      }
+    }
+  }
+}
+
+/* A window's heading is bare on its glass until its card's words pass under it. */
+@supports (container-type: scroll-state) {
+  @media (min-width: 600px) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) .modal-card > .dialog-head {
+      container-type: scroll-state;
+      background: transparent;
+    }
+    @container scroll-state(stuck: top) {
+      :root:not([data-glass="off"]):not([data-contrast="on"]) .modal-card > .dialog-head::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--bar-ground);
+        backdrop-filter: var(--bar-blur);
+      }
+    }
+  }
+}
+
+/* The Notes sidebar scrolls its own card, so nothing behind the list can smear it. Its rows fade as they pass under the
+   heading instead, and the heading needs no ground at all: it was a black slab across the pane (the owner, 2026-12-24).
+   The inset is the heading's height. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 820px) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) #sidebar {
+      & > .sidebar-search,
+      & > ul > li,
+      & > div > h2,
+      & > div > ul > li {
+        animation: sidebar-row-under linear both;
+        animation-timeline: view(block calc(var(--card-pad-y) + var(--sidebar-toggle-size) + var(--space-3)) 0px);
+        animation-range: exit 0% exit 70%;
+      }
+      & > .sidebar-head::before {
+        content: none;
+      }
+    }
+  }
+}
+@keyframes sidebar-row-under {
+  to {
+    opacity: 0;
+  }
+}

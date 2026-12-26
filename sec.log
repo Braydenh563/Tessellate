@@ -1,0 +1,28 @@
+privacy route 422 {"detail":"The private is missing.","code":"invalid","hint":null,"fields":[{"field":"private","message":"The private is 
+is_private what was going on when we moved house? => I couldn't find anything on moved house. Could you put it another way?
+is_private when did we move house? => Your notes don't mention move house. Do you remember roughly when you wrote it?
+is_deleted what was going on when we moved house? => I couldn't find anything on moved house. Could you put it another way?
+is_deleted when did we move house? => Your notes don't mention move house. Do you remember roughly when you wrote it?
+is_draft what was going on when we moved house? => On 3 June, you moved house.
+is_draft when did we move house? => On 3 June, about seven months ago, you moved house.
+archived what was going on when we moved house? => On 3 June, you moved house.
+archived when did we move house? => On 3 June, about seven months ago, you moved house.
+.default: [We moved house today](#/notes/4) was 3 June.
+
+- [The day after](#/notes/2): Felt odd and tired. Worried about money.
+- [Two days after](#/notes/5): We moved house. Sort of Zebra.
+- [Six days after](#
+other: {"detail":"That space does not exist. Pick one from the space menu.","code":"unknown_space","hint":null}
+.REGEX [(0.010734438998042606, 'dots', 'what was going on when we moved house?'), (0.009397756999533158, 'dots', 'what was going on when we moved house?'), (0.008048019000852946, 'rains', 'what was going on when we moved house?'), (0.007627796003362164, 'stars', 'what was going on when we moved house?'), (0.0075299370000720955, 'stars', 'what was going on when we moved house?'), (0.005309929998475127, 'plain', 'how long after we moved house did Mum die?')]
+Q [(0.000919427999178879, 'how long between and and '), (0.0009099529997911304, 'how long after did did di'), (0.000374092000129167, 'when we moved we moved we'), (0.0003396180036361329, 'what was going on when a '), (0.00021822699636686593, 'around around around arou')]
+.BIG what was going on when we moved house? [0.039, 0.033, 0.037]
+BIG how did I feel after my surgery? [0.024, 0.025, 0.026]
+BIG what was I doing while I was in Lisbon? [0.084, 0.087, 0.084]
+BIG how long after we moved house did Mum die? [0.033, 0.038, 0.038]
+BIG what was going on when we got a dog? [0.015, 0.015, 0.014]
+BIG where was I when I passed my driving test? [0.014, 0.014, 0.014]
+ROUTE what was going on when we moved house? 0.21
+ROUTE how did I feel after my surgery? 0.92
+ROUTE what was I doing while I was in Lisbon? 0.38
+.
+4 passed in 10.62s

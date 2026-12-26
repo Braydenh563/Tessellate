@@ -1,0 +1,3846 @@
+/* --- Timeline: the feed (TIMELINE_PLAN.md Phase 1) ---------------------------
+   A `<section>` per bucket with a sticky header, and a row per entry inside it.
+   What this replaced: a grid of bands against buckets (8,800px wide against a
+   1,358px viewport, 79% of its cells empty) and an SVG line chart with no
+   titles and no keyboard stops. Both are gone, and so is the hand-placed popup
+   that was the only way to read a note.
+   Everything here is the app's own vocabulary: the row sits on `--row-h` and
+   `--row-gap` (00-tokens-shell.css, the list-row step DESIGN.md section 9
+   names), its chips are `chip()`, its spine and headers are CSS rather than
+   drawing instructions, and no colour in the tab is picked by hand. */
+.timeline-more {
+  block-size: 1px;
+}
+
+.timeline-feed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-2) var(--space-8);
+}
+.timeline-bucket {
+  /* The spine is drawn on the row list below, which needs this to be the
+     positioned ancestor of nothing in particular: the section exists to give
+     its header something to stick inside. A sticky header is sticky *within
+     its own scroll container up to the end of its containing block*, which is
+     exactly the behaviour a journal wants: the day you are reading stays at
+     the top until its last row has gone by, then the next day takes over. */
+  min-width: 0;
+  /* The feed's gap sat outside the bucket, so a sticky head was pushed out a gap before the next bucket's
+     head reached the top (up to 24px with no head pinned, 19 of 196 offsets at 1024). The gap is the bucket's
+     own tail now: its ::after is inside the head's containing block and the negative margin cancels the
+     feed's gap, so the total height is unchanged (L-ui-modernisation-1365). */
+  margin-bottom: calc(var(--space-6) * -1);
+}
+.timeline-bucket::after {
+  content: "";
+  display: block;
+  height: var(--space-6);
+}
+/* The date, written the way a person says it. Scoped through `.timeline-feed`
+   to out-specify `.card h3` (01-forms-settings.css), which is the app's
+   *eyebrow*: uppercase, tracked and muted, because it labels a section of
+   controls. A day is a name, not a label for controls, and DESIGN.md's copy
+   rule is sentence case. */
+.timeline-feed .timeline-bucket-head {
+  font-size: var(--text-md);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  /* Beats `.card h3`'s margins (0,1,1): none below, so a sticky head leaves the moment the next one arrives. */
+  margin: 0;
+}
+.timeline-bucket-head {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-stuck);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  /* Bare until it sticks (INBOX 1489); the stuck ground is in 07-whiteboard-misc.css. */
+  /* An accent underline rather than a grey rule: the headers are a scale, and
+     a 2px grey border under each one reads as a spreadsheet. */
+  border-bottom: 2px solid var(--accent-soft);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.timeline-feed .timeline-bucket-head + :is(.timeline-rows, .timeline-bucket-empty) {
+  margin-top: var(--row-gap);
+}
+/* Today's note button sits at the day head's end, like the other days' counts. */
+.timeline-bucket-head > .timeline-today-action {
+  margin-inline-start: auto;
+  /* Into half of the head's own padding: today's head is 3px taller than another day's, not a row (INBOX 437 (4)), and
+     the button and its focus ring stand 4px off the scroll's edge and the rule (L-general-4812: 0.6px at 32px tall). */
+  margin-block: calc(-0.5 * var(--space-1));
+  height: var(--target-min);
+  min-height: 0;
+}
+/* Today, with nothing in it yet (TIMELINE_PLAN.md Phase 4). The section is
+   drawn so the journal always has a today to write into; the line says which
+   of "nothing happened" and "nothing loaded" this is, because an empty section
+   under a date reads as a fault otherwise. */
+.timeline-bucket-empty {
+  margin: 0 0 var(--space-4);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+/* A week or more with nothing (L-timeline-1): one quiet line between two
+   sections, its button beside the words, so the gap reads as a gap and not
+   as a fault in the feed. */
+.timeline-gap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 2px dashed var(--border);
+  font-size: var(--text-sm);
+}
+.timeline-bucket-count {
+  margin-left: auto;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-rows {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--row-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The spine: one hairline through the kind markers, which is what makes a
+   column of rows read as a timeline rather than as a list. It is a pseudo
+   element on the list, so it spans exactly the rows of one bucket and needs no
+   element of its own. Its left edge is the row's padding, its 1px border and
+   half a marker, less half its own width, so its centre is the centre of every
+   mark whatever the radius setting is (measured 1px off before, 0 after,
+   `tests/test_timeline_rail_centre.py`). */
+.timeline-rows::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-3) + 1px + (var(--timeline-mark) / 2) - 0.5px);
+  width: 1px;
+  background: var(--divider);
+}
+/* **An off-shoot** (L-world-class-176): a row that continues a loaded note
+   steps right by one --space-5 and an elbow runs from the spine to its mark,
+   so a thread reads as a branching line. The elbow starts on the spine's
+   centre and ends at the mark's left edge, both from the same calc. */
+.timeline-feed .timeline-row[data-branch="1"] {
+  margin-left: var(--space-5);
+}
+.timeline-feed .timeline-row[data-branch="1"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--space-3) + 1px + (var(--timeline-mark) / 2) - 0.5px - var(--space-5));
+  width: calc(var(--space-5) + 0.5px - (var(--timeline-mark) / 2));
+  height: 50%;
+  border-left: 1px solid var(--divider);
+  border-bottom: 1px solid var(--divider);
+  border-bottom-left-radius: var(--radius-sm);
+  pointer-events: none;
+}
+/* The row, in both views: one list-row step (`--row-h`, DESIGN.md's recipe
+   index) and one thing to press. A table row wears this class too, because the
+   keyboard, the tab order and "open in place" are the same behaviour in both
+   and they find their rows by it. */
+.timeline-row {
+  min-height: var(--row-h);
+  cursor: pointer;
+}
+/* **The layout is the feed's alone.** `display: grid` on a `<tr>` takes it out
+   of the table's own layout entirely, which is what it did while this rule was
+   unscoped: measured as a 128px row of stacked 47px cells beside a correctly
+   laid out 1,358px header. */
+.timeline-feed .timeline-row {
+  position: relative;
+  display: grid;
+  /* Mark, date, title, facts: the columns are below, by width. */
+  align-items: center;
+  gap: var(--space-3);
+  /* **The inset a row needs is the one it needs while it is open.** Reported
+     (INBOX 146): "when i expand timeline items, the top text and stuff gets
+     pushed up slightly". Measured: nothing moves, the title sits 7.4px below
+     the row's top edge in both states. What arrives is the *edge*: an open row
+     paints a surface, and 6.4px of it above the title against 14px below the
+     snippet reads as text shoved into a corner. The same inset in both states
+     is what keeps the header still when a row opens (the sweep asserts the two
+     paddings are equal), so the room is added to both: 3.2px per row, and a
+     row that has opened looks like a card rather than like a leak. */
+  padding: var(--space-4) var(--space-3);
+  /* A transparent border rather than none: a row that gains a border on hover
+     would move every row below it by a pixel. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+/* The hover fade stands down while the feed scrolls (timeline-scrubber.js): rows sliding under a
+   resting pointer each eased their ground over ten frames, a style recalc and a page repaint every frame of a
+   wheel scroll (L-general-160). The built rows only, never `li`: the feed's row shells are `li`s too. A name of its
+   own: Blink keys invalidation by attribute name, and the page's `data-scrolling` rules name `li`. */
+.timeline-scroll[data-feed-scrolling] .timeline-row {
+  transition: none;
+}
+/* Nor does the hover ground show while it scrolls: each row sliding under a resting pointer took it and gave it
+   back, a page repaint per wheel tick (15 of 23 in 15 ticks at 4x, L-general-160). The row under the pointer
+   takes it when the scroll stops. */
+.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:is(:focus-visible, :has(:focus-visible)),
+.timeline-scroll:not([data-feed-scrolling]) .timeline-feed .timeline-row:hover {
+  background: var(--surface-2);
+  border-color: var(--divider);
+}
+/* The same ring the Notes list's rows use for the same keyboard navigation. */
+.timeline-feed .timeline-row:has(> .timeline-row-main > .timeline-row-open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* The row's Tab stop is its title, a button that reads as the title it was (L-ui-modernisation-498): the ring
+   above stays on the whole row. */
+.timeline-feed .timeline-row-open {
+  appearance: none;
+  display: block;
+  max-width: 100%;
+  min-height: 0;
+  /* The title line is 17px tall: the 24px floor (WCAG 2.5.8, tests/test_target_size_lint_c559.py) comes from
+     padding the button 4px above and below and pulling the margin back, so the row keeps its height. */
+  margin: calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-family: inherit;
+  text-align: start;
+  cursor: inherit;
+}
+.timeline-feed .timeline-row-open:focus-visible {
+  outline: none;
+}
+.timeline-feed .timeline-row[data-open] {
+  background: var(--surface-2);
+  border-color: var(--divider);
+}
+.timeline-row-mark {
+  display: grid;
+  place-items: center;
+  width: var(--timeline-mark);
+  height: var(--timeline-mark);
+  border-radius: var(--radius-pill);
+  background: var(--modal-bg-opaque);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+/* The glyph in its circle, centred by ink (INBOX 503: "the timeline icons on
+   the left arent centred in the circles"). Measured on the painted ring at 1x
+   (`badgealign.js`): the rail's glyphs sat 0.5 to 1px high, each by its own
+   amount, because a circle of 18.4px and a glyph box of 12.88px leave a
+   fractional 2.76px between them and the two round on their own. An even
+   circle and an even glyph box leave a whole pixel on each side, so the
+   rounding cannot differ between them: now 0 to 0.5px at 1x and 2x. At 3x a
+   glyph still paints on a whole CSS pixel while the circle paints on the
+   device's, so up to a pixel of per-row jitter stays, which no rule here can
+   remove. Where `round()` is not supported the sizes above stand. */
+@supports (width: round(1px, 2px)) {
+  :root {
+    --timeline-mark: round(1.15rem, 2px);
+  }
+  .timeline-row-mark > .ph {
+    font-size: round(calc(var(--text-sm) * 1.15), 2px);
+  }
+}
+/* A note sitting on a date it only *talks about* is a different fact from one
+   sitting on the day it was typed, and the old view said so in a tooltip. */
+.timeline-row[data-placed="mentioned"] .timeline-row-mark {
+  color: var(--accent-text);
+  background: var(--accent-soft);
+}
+.timeline-row[data-kind="board"] .timeline-row-mark {
+  color: var(--accent-text);
+}
+.timeline-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.timeline-row-title {
+  font-size: var(--text-lg);
+  color: var(--ink);
+  /* One line. A note whose first line is a paragraph is not a title, and
+     letting it wrap is how every card in the old grid became the same
+     height and the same shape. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- the timeline, de-vibecoded ---------------------------------------------
+   A day of the timeline is a list of a hundred rows, and every title was
+   600 with a bold accent "Uncategorised" pill at its end: a column of
+   identical badges down the right edge, each as loud as the title it
+   describes. Titles step to 500 (a list reads by its rows, not by shouting
+   every one); the category is the same quiet fact the notes' meta line
+   makes it, muted text with no fill. */
+.timeline-row-title {
+  font-weight: 500;
+}
+
+.timeline-feed .timeline-row-title {
+  line-height: 1.3;
+}
+.timeline-row-snippet {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-row-thread {
+  align-self: flex-start;
+  max-width: 100%;
+}
+/* **The facts stand near the title, in a column of their own.** At the row's far end they were 877px from it (the
+   median of 25 rows at 1440), too far to read across; the title's column stops at a reading measure instead. */
+@media (min-width: 600px) {
+  .timeline-feed .timeline-row {
+    grid-template-columns: auto 5rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+  /* An event's times take two lines here ("9:00 AM to" over "11:00 AM"): on one they ran under its title. */
+  .timeline-feed:not([data-density="compact"]) .timeline-row-when {
+    white-space: normal;
+  }
+  .timeline-feed[data-density="compact"] .timeline-row {
+    grid-template-columns: auto 6rem minmax(0, 40rem) minmax(max-content, 1fr);
+  }
+}
+.timeline-row-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.timeline-row-when {
+  align-self: start;
+  font-size: var(--text-sm);
+  line-height: var(--timeline-title-line);
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-row-when.is-today {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* A week prints each day once, on its first row (an opened row says its own); the words stay for a screen reader. */
+@media (min-width: 600px) {
+  .timeline-row:not([data-open]) > .timeline-row-when.is-repeat {
+    opacity: 0;
+  }
+  /* The first row in view says its day even when a row above, scrolled off, said it first (`leadDay`, timeline-rows.js). */
+  .timeline-feed .timeline-row > .timeline-row-when.is-lead {
+    opacity: 1;
+  }
+}
+.timeline-feed[data-density="compact"] .timeline-rows {
+  gap: 0;
+}
+/* One line a row: the inset for a snippet's second line made a 48px row of a 17px title. */
+.timeline-feed[data-density="compact"] .timeline-row {
+  padding-block: var(--space-3);
+}
+/* Opened in place (decision 8). **It starts in the title's column, not at the
+   row's left edge**, which is the other half of INBOX 146: "the vertical line
+   ... clashes with the other text and elements". The spine is a hairline
+   through the kind markers at 21px from the list's edge, and a detail spanning
+   from column 1 put the note's heading, its body and its Open in editor button
+   on top of it (measured: the spine ended at 65.6px, the detail started at
+   56.4px). Starting at column 2 lines the note up under its own title and
+   leaves the spine running down beside it, which is what a spine is for. */
+.timeline-row-detail {
+  grid-column: 3 / -1;
+  /* Its words and tables take the row's width, never set it: the last column grows to its content (a row's facts),
+     so one long paragraph or an unwrapped table made the row 3,819px wide (the owner, 2026-12-23). */
+  contain: inline-size;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--divider);
+  cursor: auto;
+}
+.timeline-row-body {
+  /* Tall enough for a note, short enough that the rows after it are still on
+     screen: opening one in place should not push the feed out from under the
+     reader. */
+  max-height: 18rem;
+  overflow-y: auto;
+  font-size: var(--text-md);
+}
+.timeline-row-media {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.timeline-row-thumb {
+  max-height: 8rem;
+  max-width: 100%;
+  border-radius: var(--radius-inner);
+  cursor: zoom-in;
+}
+/* A quiet button's word starts under the note's words, not its own padding in; every wrapped line of them does. */
+.timeline-row-actions {
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+  margin-inline-start: calc(-1 * var(--space-5));
+}
+/* Density follows the bucket (decision 4). A day's rows carry their snippet; a
+   week's drop it (the renderer does not build one); a month's and a year's are
+   a title and a date, which at two columns above 1024 puts a year of writing
+   on a screen and a half instead of six. */
+@media (min-width: 64rem) {
+  .timeline-feed[data-density="dense"] .timeline-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-8);
+  }
+  /* The spine belongs to a single column of rows. Two columns would need two,
+     and a line down the middle of the second column would read as a divider
+     rather than as time. */
+  .timeline-feed[data-density="dense"] .timeline-rows::before {
+    display: none;
+  }
+  /* An opened row takes the full width, or the note reads in a half-width
+     column while the other half sits empty. */
+  .timeline-feed[data-density="dense"] .timeline-feed .timeline-row[data-open] {
+    grid-column: 1 / -1;
+  }
+}
+/* On a phone the third column has nowhere to go: the facts move under the
+   title instead of squeezing it to nothing. Measured at 390: the title keeps
+   246px of a 358px row rather than 96px. */
+@media (max-width: 599.98px) {
+  .timeline-feed .timeline-row {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+  .timeline-row-main {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+  .timeline-row-when {
+    grid-column: 2;
+  }
+  .timeline-row-meta {
+    grid-column: 3;
+    flex-wrap: wrap;
+  }
+  .timeline-row-detail {
+    grid-column: 2 / -1;
+  }
+}
+
+/* --- Timeline rows with a snippet: mark and time on the title's line --- */
+/* A row with a second line (a file's first line of code, a note's snippet)
+   centred its kind mark and its time against both lines, so each sat 10px
+   below the title it labels, between the two lines and against neither.
+   They belong to the title: start aligned, centred on its line box. A one
+   line row is unchanged, since there the title's line is the row. */
+.timeline-feed .timeline-row {
+  --timeline-title-line: calc(var(--text-md) * 1.25);
+  align-content: center;
+}
+/* --- Timeline: the density strip (TIMELINE_PLAN.md Phase 3) -----------------
+   The feed and the strip share the card's remaining height; the feed takes the
+   width, the strip takes 40px of it. */
+.timeline-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--space-2);
+  /* The scroller's ring room, so its bleed is inside this box and not 4px of scrollable overflow
+     (wrapzoom-notes, timeline/feed: scroll 1211 in 1207 at 1280x720; L-world-class-871). */
+  padding-inline: var(--ring-room);
+  margin-inline: calc(-1 * var(--ring-room));
+}
+
+/* --- empty states that sit where they should ------------------------------------
+   1. Timeline: the empty state came after `.timeline-body`, which grows to
+      fill the card even with nothing in it, so "Nothing here yet" sat at
+      the card's foot under 421px of blank. With the empty state showing, the
+      body takes no room and the empty state centres in what is left.
+   2. Graph: the empty state's action stretched across the whole map (790px
+      of button for "Capture a note"); it is its own width, like every other
+      empty state's action. */
+.timeline-body.is-empty {
+  flex: 0 0 auto;
+}
+/* No rows to jump through: with the feed gone the strip stood at the card's left edge. */
+.timeline-body.is-empty > .timeline-scrubber {
+  display: none;
+}
+.timeline-scrubber {
+  position: relative;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  align-self: stretch;
+  cursor: pointer;
+  /* A drag down the strip is a jump through the range, not a text selection or
+     a page scroll on a touch screen. */
+  touch-action: none;
+  user-select: none;
+}
+.timeline-scrubber-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.timeline-density-path {
+  fill: var(--accent);
+  opacity: 0.55;
+}
+/* Where the reader is: a layer of its own, placed by `transform` (drawTimelineWindow), so a move is the
+   compositor's and repaints nothing. As an SVG rect each move repainted the strip and the page, 15 of a
+   15-tick wheel scroll's frames (L-general-160). */
+.timeline-scrubber-window {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  /* A thumb on the rail and a wash across the shape: a square block at one strength sat on it like a patch. The
+     layer is stretched by scaleY, so nothing here has a corner or a line across it for that to bend. */
+  border-inline-end: 3px solid var(--accent);
+  background: linear-gradient(to left, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+/* The span a Shift and drag marks (L-timeline-2), read on release. */
+.timeline-scrubber-brush {
+  fill: var(--accent);
+  opacity: 0.32;
+}
+/* The brushed span's sheet: the review, and the notes it names beside it,
+   one column on a narrow window. */
+.timeline-span-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+@media (max-width: 599.98px) {
+  .timeline-span-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.timeline-span-notes {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* On a phone the strip is 10% of the width, and a 390px screen has no width to
+   give to an overview. The feed's own headers are the map there. */
+@media (max-width: 599.98px) {
+  .timeline-scrubber {
+    display: none;
+  }
+}
+/* --- Timeline: the table view (TIMELINE_PLAN.md Phase 2) --------------------
+   The same rows the feed draws, in the shape for "which of these" rather than
+   "what happened then". A real table, so the head is a head: sticky inside the
+   feed's own scrolling box, sortable from the column labels, and announced as
+   a header row rather than as eight more pieces of text. */
+/* **`table-layout: fixed`, and every column but the title has a width.**
+   Measured the other way round first: with the browser's own auto layout and a
+   `max-width: 0` on each cell (the usual ellipsis trick, which needs fixed
+   layout to mean anything), Chromium collapsed eight of the nine columns to
+   nothing and drew one readable column at 1440. Fixed layout is also what
+   makes the head's widths agree with the body's while the body scrolls under
+   it. The title is the one column with no width: it takes whatever is left. */
+.timeline-table {
+  width: 100%;
+  table-layout: fixed;
+  /* Separate with no spacing, not collapse: a collapsed table ignores
+     `border-radius` on its cells, so a hovered row's ground had square ends.
+     The cells carry only a bottom border, so the look is the same. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-md);
+}
+.timeline-table th,
+.timeline-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--divider);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline-table th:nth-child(2) {
+  width: 8rem;
+}
+.timeline-table th:nth-child(4) {
+  /* Kind: "Document" and "Reminder" in full (L-ui-modernisation-493: "Docum..." while Title had slack). */
+  width: 7rem;
+}
+.timeline-table.timeline-this-year th:nth-child(2) {
+  width: 6rem;
+}
+/* Category and tags as wide as their usual words: at 1024 they held 320px
+   while the title had 170 and cut "Pick up the parcel" short. */
+.timeline-table th:nth-child(5) {
+  width: 8rem;
+}
+.timeline-table th:nth-child(6) {
+  width: 8rem;
+}
+.timeline-table th:nth-child(7) {
+  width: 9rem;
+}
+.timeline-table th:nth-child(8),
+.timeline-table th:nth-child(9) {
+  width: 5rem;
+}
+.timeline-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-stuck);
+  /* Bare at rest: the card's own wash shows through. The opaque ground
+     while rows pass under it is the stuck-ground recipe in
+     07-whiteboard-misc.css (INBOX 1489, L-ui-modernisation-28). */
+  background: none;
+  border-bottom: 2px solid var(--accent-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 0;
+}
+/* The sort control *is* the column label: a separate arrow button beside the
+   word would be a second thing to hit, and the label is where a person aims. */
+.timeline-sort {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+  /* **Both, because a button in this app is a flex container.** `text-align`
+     alone changed nothing visible: measured as `text-align: left` on a button
+     whose label still drew in the middle of a 542px column, which is the same
+     centred-child trap this file's old note cards hit. `justify-content` is
+     what a flex box actually reads. */
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.timeline-sort:hover,
+.timeline-sort:is(:focus-visible, :has(:focus-visible)) {
+  /* The row recipe's veil, not the ink alone (INBOX 789): a column head was
+     the one button whose hover was its glyph. */
+  background: var(--hover-veil);
+  color: var(--ink);
+}
+.timeline-sort.is-on {
+  color: var(--ink);
+}
+/* Which way round it is, drawn from the `aria-sort` the head already carries,
+   so the mark and the announcement can never disagree. */
+.timeline-table th[aria-sort="ascending"] .timeline-sort::after {
+  content: "\e08e"; content: "\e08e" / ""; /* ph-arrow-up */
+  margin-left: .35em;
+  font-family: Phosphor, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+}
+.timeline-table th[aria-sort="descending"] .timeline-sort::after {
+  content: "\e03e"; content: "\e03e" / ""; /* ph-arrow-down */
+  margin-left: .35em;
+  font-family: Phosphor, sans-serif;
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+}
+.timeline-table tbody tr {
+  cursor: pointer;
+}
+/* A table row is `.timeline-row`'s step too: `min-height` does nothing on a
+   `<tr>`, so the cells carry it (a cell's `height` is a floor). Measured 34px
+   at 390 before. */
+.timeline-row > td {
+  height: var(--row-h);
+}
+/* The row is a tab stop of its own (`.timeline-trow`), so its focused twin
+   is the row itself: no `:has()` before a bare `td`. */
+.timeline-table tbody tr:hover td,
+.timeline-table tbody tr:focus-visible td {
+  background: var(--surface-2);
+}
+/* The ends of a hovered or selected row follow the radius every row ground has. */
+.timeline-table tbody tr:is(:hover, :focus-visible, [aria-selected="true"]) td:first-child {
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+}
+.timeline-table tbody tr:is(:hover, :focus-visible, [aria-selected="true"]) td:last-child {
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+}
+/* The keyboard's veil is on the row, which the transparent cells show: a
+   `:has(:focus-visible)` before a bare `td` is an unkeyed rule
+   (tests/test_has_invalidation.py). */
+.timeline-table tbody tr:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--surface-2);
+}
+.timeline-trow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.timeline-trow[aria-selected="true"] td {
+  background: var(--accent-soft);
+}
+.timeline-col-title {
+  font-weight: 600;
+  color: var(--ink);
+}
+/* The feed's kind mark, in front of the title: a meeting, a map and a reminder
+   read as what they are at any width, including the phone where the Kind
+   column is gone (INBOX 341, LEDGER L485). */
+.timeline-col-title > .timeline-row-mark {
+  display: inline-grid;
+  margin-right: var(--space-3);
+  vertical-align: middle;
+}
+/* Numbers line up on the right, which is the only way a column of them can be
+   compared at a glance. Written at the same weight as the rule above it
+   (`.timeline-table th, .timeline-table td`), which sets every cell to the
+   left and would otherwise win: measured as a Words column of left-ragged
+   figures. */
+.timeline-table th.timeline-col-number,
+.timeline-table td.timeline-col-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-col-number .timeline-sort {
+  text-align: right;
+  justify-content: flex-end;
+}
+.timeline-col-select {
+  width: var(--control-h);
+}
+/* The 28px tick in the 32px column: the cells' own side padding cut 4px off every box. */
+.timeline-table td.timeline-col-select {
+  padding-inline: 0;
+  text-align: center;
+}
+/* The detail row: one cell across every column, holding what the feed's own
+   detail box holds. */
+.timeline-detail-row > td {
+  max-width: none;
+  white-space: normal;
+  background: var(--surface-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.timeline-detail-row .timeline-row-detail {
+  margin-top: 0;
+  border-top: 0;
+}
+/* The feed's hang (`.timeline-row-actions`) is wider than this cell's padding: the first button's hover fill ran under
+   the table's edge and was cut there. In the table it starts on the note's own edge. */
+.timeline-detail-row .timeline-row-actions {
+  margin-inline-start: 0;
+}
+/* One space in the whole list: a column repeating its name says nothing. */
+.timeline-one-space .timeline-col-space {
+  display: none;
+}
+/* **Below 600px the table is two columns** (decision 6). Eight columns on a
+   phone is either a horizontal scrollbar or eight unreadable slivers; date and
+   title are the two that answer "which note is this". */
+@media (max-width: 599.98px) {
+  .timeline-table .timeline-col-wide {
+    display: none;
+  }
+  /* The Date column is only as wide as its words: "Nov 21" when every row is
+     this year (`paintTimelineTable` says so), "Nov 21, 2025" when one is not
+     (unslop 1103, 23). The title takes the rest. */
+  .timeline-table th:nth-child(2) {
+    width: 6.5rem;
+  }
+  .timeline-table.timeline-this-year th:nth-child(2) {
+    width: 5rem;
+  }
+}
+/* **Between 600px and 1024px, three columns give way** (TIMELINE_PLAN section
+   7's second measurement, taken 2026-09-20 with
+   `scratchpad/ui-sweeps/timelinetable820.js` over a 2,000-note seed). The
+   table is `table-layout: fixed` and every column but the title has a width in
+   rems, so the title takes what is left, and between those two widths there is
+   nothing left: measured at 820, the seven fixed columns want 816px of a 704px
+   box, the title column came out **0px wide and drew no title at all**, and
+   the table scrolled sideways by 112px (222px at 700). At 1024 the title was
+   87px and every one of the 300 titles on screen was cut off. A table of
+   dates, kinds and word counts with no title in it is a table nobody can read
+   a row out of, so this is a bug the measurement found rather than a
+   preference.
+   Which columns give way: the space (one space in most notebooks, and the
+   switcher in the header already says which), and the two numbers, which are
+   the columns you sort by rather than read. Below 820, the app's own band
+   edge, the tags go too, because 528px of fixed columns in a 594px box leaves
+   the title 66px, which is the same failure one column further along. Date,
+   title, kind and category are what is left, and the title is never one of the
+   ones that leaves. Measured after: the title is 375px at 1024, 176px at 820
+   and 242px at 700, with no horizontal scroll at any width. */
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .timeline-table .timeline-col-space,
+  .timeline-table .timeline-col-number {
+    display: none;
+  }
+}
+@media (min-width: 600px) and (max-width: 819.98px) {
+  .timeline-table .timeline-col-tags {
+    display: none;
+  }
+}
+/* The notes a document draws on, beside its outline. The row is the note plus
+   a detach button, so the two can't run into each other on a long preview. */
+/* The chat box grows with the question (capped by AUTOGROW_MAX_PX in JS).
+   It replaced an <input>, so it has to keep an input's shape: one line to
+   start with, and no manual resize handle fighting the auto-grow. */
+.chat-input {
+  resize: none;
+  margin-bottom: 0;
+  line-height: 1.4;
+}
+/* A long note is clamped rather than cut: the fade says there is more, and
+   the button is the way to it. Sized in lines so it scales with the reading
+   size setting, and by density through `--note-preview-lines` (4 default, 3
+   compact, 5 spacious; 01-forms-settings.css). Raised from 2 on a phone's 1
+   (INBOX 473: "increase the amount of lines or characters ... before it gets
+   cut off"); the blank lines between paragraphs are folded while clamped
+   (note-cards.js fillContent, INBOX 458), so every counted line is text.
+   `LONG_NOTE_LINES` (note-cards.js) is the same idea in the JS. */
+.entry-content.entry-clamped,
+.msg.user .msg-body.entry-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--note-preview-lines);
+  line-clamp: var(--note-preview-lines);
+  overflow: hidden;
+}
+/* A chip's reach past its line reads as a longer question to the fold above. */
+.msg.user .msg-body .wiki-link::after {
+  content: none;
+}
+.entry-more {
+  background: none;
+  border: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  padding: 0.1rem 0;
+  margin-top: calc(-1 * var(--space-1));
+  cursor: pointer;
+  position: relative;
+}
+.entry-more:is(:hover, :focus-visible),
+.entry-more:is(:focus-visible, :has(:focus-visible)) {
+  text-decoration: underline;
+}
+/* ---------------------------------------------------------------------------
+   Rules that used to be inline style="" attributes.
+   They moved here so the Content-Security-Policy the server sends can refuse
+   inline styles outright (`style-src 'self'`) rather than allow them
+   everywhere. A policy carrying 'unsafe-inline' still blocks a remote
+   stylesheet, but it does nothing about a style attribute injected into the
+   page: which is the half that matters here, because note text is rendered
+   into this DOM. Eight declarations were worth that.
+--------------------------------------------------------------------------- */
+#pref-display-name {
+  width: 12rem;
+}
+#pref-bin-days {
+  width: 5rem;
+}
+
+#log-source {
+  max-width: 11rem;
+}
+/* A heading that sits in a row beside a button supplies its own spacing.
+   `h3` alone for as long as this rule has existed, which made `flush` a class
+   that silently did nothing on any other level. Measured on Settings then
+   Help: `<h4 class="flush">Ask the guide</h4>` kept the whole
+   `#settings-modal .settings-group h4` margin and sat off the centre line of
+   the button beside it. The class names an intention ("this heading is in a
+   row"), and the intention has no opinion about the level. */
+.row :is(h2, h3, h4).flush {
+  margin: 0;
+}
+
+.heat-legend > span:not(.heat-cell) {
+  margin-inline: var(--space-1);
+}
+/* The "N earlier records dropped" line above the log list. Styled as a
+   caution rather than an error: the log is working, it is just not the whole
+   story, and a red banner would read as a fault in the app being diagnosed. */
+.log-dropped {
+  margin: 0 0 var(--space-4); /* the toolbar over it brings its own */
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  /* Was var(--text-muted, inherit): a token that is declared nowhere, so
+     this silently inherited instead of going muted. The real one is
+     --muted; the name would also now collide with the --text-* type
+     scale, which is a second reason not to resurrect it. */
+  color: var(--muted);
+  font-size: var(--text-base);
+}
+/* A Physics control under a layout it has nothing to act on (Link force and
+   the toggles under Tree, Radial and Arc; every slider under the rest).
+   Dimmed rather than hidden: a control that vanishes reads as a bug, while
+   one that is visibly unavailable teaches what it belongs to. The labels are
+   dimmed with it: greying the slider alone leaves the words looking live. */
+.graph-physics.is-disabled,
+.graph-physics.is-partial .graph-toggle-grid,
+.graph-physics .graph-option-row:has(> input:disabled) {
+  opacity: 0.45;
+}
+.graph-physics.is-disabled label,
+.graph-physics.is-disabled input {
+  cursor: not-allowed;
+}
+/* Timeline's Bucket-by row. The dimmed `.is-disabled` state went with the line
+   view: there is one view now and the bucket always applies to it, so there is
+   no state in which this control does nothing. */
+.timeline-scale-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* --- the log console (§1) ------------------------------------------------ */
+/* **The one dock that lives in a 578px column.** Every other dock spans a tab,
+   so `.dock .dock-find`'s 14rem basis (07-whiteboard-misc.css) is a floor it never
+   has to argue with; a settings screen is 599.6px wide whatever the window is,
+   578.4px inside the dock's own padding, and 470.4px at an 820px window. The
+   zones around find need 94px of identity, 77px of view segment, 221px of
+   actions and 28.8px of gaps, so a 224px basis breaks the row onto two lines
+   at every width. 8rem is the search box's own `min-width`, which is what this
+   dock can promise it: the zone still grows into whatever is spare (169px at
+   1440, 136px at 820), and there is nothing else in the zone to crush.
+   Measured: two lines at 1440 and 820 before, one at all three widths after. */
+.dock[data-dock-name="settings-logs"] .dock-find {
+  flex-basis: 8rem;
+}
+/* The head is a `.dock` now, and the dock recipe owns every rule this file
+   used to state for it: the wrap and the two gaps, one control height, the
+   `<select>` floor and ceiling (`.dock select`, 9rem to 14rem, which is the
+   same floor the three rules removed from here had found by hand), and the
+   filter growing into what is left of the row (`.dock-find input[type=
+   "search"]`). Keeping local copies would be two answers to one question, and
+   the one here would be the one nobody thought to update. */
+/* The live pill. Colour carries the state, but so does the text, a pill that
+   only differed by colour would say nothing to anyone who cannot separate
+   them, and nothing at all in a screenshot pasted into a bug report. */
+.log-live {
+  font-size: var(--text-sm);
+  padding: 0.15rem var(--space-2);
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.log-live[data-state="live"] {
+  color: var(--ok);
+}
+.log-live[data-state="connecting"],
+.log-live[data-state="offline"] {
+  color: var(--warn);
+}
+.log-live[data-state="paused"] {
+  opacity: 0.6;
+}
+/* The badge is the menu's opener: it answers the pointer and the keyboard as the other dock menus do. */
+.log-live-btn {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+.log-live-btn::-webkit-details-marker {
+  display: none;
+}
+.log-live-btn:hover > .log-live,
+.log-live-btn:focus-visible > .log-live,
+.log-live-menu[open] .log-live {
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.log-live-note {
+  max-width: 16rem;
+  white-space: normal;
+}
+/* Follow is on but paused because the reader scrolled up. Saying so beats
+   silently stopping, which is the same shape as the app having frozen. */
+#log-follow-label.is-paused::after {
+  content: " (paused)";
+  opacity: 0.7;
+}
+.log-list .log-error {
+  border-left: 3px solid var(--error);
+}
+.log-list .log-warn {
+  border-left: 3px solid var(--warn);
+}
+.log-line {
+  display: inline;
+}
+.log-source-tag {
+  display: inline-block;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.log-source-browser {
+  color: var(--accent-text);
+}
+/* A traceback is many lines, so it folds. Real newlines are safe here, this
+   is a block, not a row, so it cannot forge a record the way a message could. */
+.log-trace {
+  margin: var(--space-1) 0 0 0;
+}
+.log-trace summary {
+  cursor: pointer;
+  font-size: var(--text-sm);
+  opacity: 0.75;
+}
+.log-trace pre {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  max-height: 16rem;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-size: var(--text-sm);
+  white-space: pre;
+}
+/* Errors that landed while you were on another screen. */
+.log-error-badge {
+  display: inline-block;
+  margin-left: var(--space-2);
+  min-width: 1.1rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--error);
+  color: var(--on-error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+}
+/* Per-record copy. Present but quiet until the row is hovered or the button
+   is focused: visible on focus matters as much as on hover, or the control
+   is unreachable by keyboard in practice. */
+/* The row is a single-line flex, so anything appended to it becomes another
+   column. That is right for the copy button and wrong for the traceback: as a
+   column it was squeezed into a few characters against the right edge. Let the
+   row wrap, give the message the spare space, and make the fold claim a full
+   line of its own underneath. */
+/* A grid, not a wrapping flex row: time and level hold their columns, so a
+   long message wraps inside its own column (under where the message starts,
+   as the terminal view does) instead of dropping under the time, and the copy
+   button no longer lands on a row of its own (owner, 2026-10-12). */
+.log-list li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: start;
+}
+.log-list .log-line {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.log-list .log-line > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.log-list .log-source-tag {
+  flex: 0 0 auto;
+  margin-right: 0;
+  align-self: start;
+}
+.log-list .log-trace {
+  grid-column: 1 / -1;
+}
+/* On a phone the time, the level and the 44 px copy button left the message
+   71 px of a 282 px row: a one-line record stood 1,100 px tall and a list of
+   52 records was 62,000 px to lay out (HR23). The time and the level share
+   the first line with the copy button; the message takes the row's width
+   beneath them. */
+@media (max-width: 599.98px) {
+  .log-list li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .log-list .log-line {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .log-list .log-copy {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+.log-copy {
+  opacity: 0;
+  flex: 0 0 auto;
+  padding: 0 var(--space-1);
+  line-height: 1.4;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+.log-list li:hover .log-copy,
+.log-list li:focus-within .log-copy,
+.log-copy:focus-visible {
+  opacity: 1;
+}
+/* Touch has no hover, so waiting for one hides the control forever. */
+@media (hover: none) {
+  .log-copy {
+    opacity: 0.7;
+  }
+}
+.log-trace button {
+  margin-top: var(--space-1);
+}
+.log-error-badge {
+  cursor: pointer;
+}
+/* Terminal view: the same filtered records List draws, styled to look like a
+   real console rather than the app's own theme. Fixed dark colours on
+   purpose, not theme tokens, the point is "what would have printed to a
+   terminal window", and a terminal doesn't switch to light mode along with
+   the rest of the app just because Settings, Appearance does. Doubles as
+   the answer to User view hiding the console entirely: this is where that
+   output goes instead. Its inks are in 05-sidebars-themes.css (fixed colours,
+   L-ui-modernisation-260). */
+.log-terminal {
+  margin: 0;
+  padding: var(--space-5) var(--space-6);
+  max-height: 32rem;
+  overflow-y: auto;
+  border-radius: var(--radius-md);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: var(--text-base);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.log-term-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  padding: 0.05rem 0;
+}
+.log-term-head {
+  white-space: pre;
+}
+.log-term-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Indented under the line that raised it, same idea as List's fold: just
+   never folded, because a real console never folds one either. */
+.log-term-trace {
+  margin: 0 0 0 var(--space-7);
+  padding-bottom: var(--space-1);
+  white-space: pre-wrap;
+}
+/* The last-resort copy dialog: the text is on screen and already selected. */
+.copy-fallback-card {
+  max-width: min(46rem, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.copy-fallback-text {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--text-base);
+  white-space: pre;
+  overflow: auto;
+}
+/* The active model's specification, under the chat-model picker. A definition
+   list rather than a table: it is label/value pairs, it has to wrap sensibly
+   on a narrow screen, and half the rows are absent on a backend that doesn't
+   report them. */
+.model-spec {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem var(--space-5);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+.model-spec dt {
+  color: var(--muted);
+}
+.model-spec dd {
+  margin: 0;
+}
+.model-spec.hidden {
+  display: none;
+}
+/* The agent stopped to ask something: the confirm card, but a question is not a
+   risk, so its icon is not in the warning colour. */
+.agent-ask > p:nth-child(1) > .ph-lead {
+  color: var(--accent-text);
+}
+.agent-ask-options {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.agent-ask .muted {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+/* The card's own answer field and its send (INBOX 169): one row under the
+   options, the field taking the room at the small buttons' height. */
+.agent-ask-other {
+  margin-top: var(--space-2);
+  gap: var(--space-2);
+  align-items: center;
+}
+.agent-ask-other-input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  height: var(--control-h-dense);
+  padding-block: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.agent-ask-options button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+/* "Peek": let go of the settings panel so a colour change can be judged on the
+   page behind it (INBOX 780, the owner: improve the opacity of Peek). It was a
+   25% ground with a 6px blur and everything on it at full strength, so the app
+   behind read as frosted glass under a busy page of controls. Now the ground is
+   14% with no blur, and the body of the panel (its sections, its controls) goes
+   to 32% opacity, eased (22% and 8% read slightly too see-through, the owner
+   2026-10-11); the head keeps its full strength, because Peek, the
+   title and the way out live there and must stay findable. */
+/* Won by the id, not by `!important`: `#settings-modal > .modal-card` gives
+   the card its opaque ground at (1,1,0), and the one overlay that peeks is
+   the settings modal (`setSettingsPeek`), so these name it. */
+#settings-modal.peeking {
+  background: transparent;
+}
+#settings-modal.peeking .modal-card {
+  opacity: 1;
+  background: color-mix(in srgb, var(--card) 14%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-width: 1px;
+  border-style: solid;
+  box-shadow: none;
+}
+#settings-modal .modal-card > .modal-body {
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+.modal-overlay.peeking .modal-card > .modal-body {
+  opacity: 0.32;
+}
+.modal-overlay.peeking .modal-card > .dialog-head {
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  border-radius: var(--radius-md);
+}
+
+#settings-modal > .modal-card {
+  background: var(--modal-bg-opaque);
+}
+/* A saved look: its name applies it, the ✕ deletes it. One chip rather than a
+   row per theme, because the list is meant to stay glanceable, twenty saved
+   looks should still fit above the fold. */
+/* The Chat / Agent pair in the chat toolbar. Same segmented control the
+   settings screens use, sized down to sit beside the persona dropdown. */
+.seg-compact button {
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--text-base);
+}
+/* --- a segmented choice inside a dialog -----------------------------------
+   Reported: "also redesign that whiteboard and mindmap toggle in the popup,
+   its ugly", with a screenshot of the New board dialog showing a full-width
+   pill whose right half was empty.
+   `.seg` is `display: inline-flex`, which is right where it sits in a row
+   beside other controls. `.prompt-card` is a flex column with the default
+   `align-items: stretch`, and stretch beats inline: the *track* took the
+   card's whole width while the two buttons kept their content width, so the
+   control was a wide bar with two words shoved into its left end. Making the
+   buttons share the track is the fix rather than shrinking the track, because
+   two equal halves is what a two-option segmented control looks like
+   everywhere else in the app and it gives each option a target the width of
+   half the dialog.
+   `min-width: 0` on the buttons so a long option label (a translation, Large
+   text) shortens rather than pushing the track wider than the card. */
+.confirm-seg-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.confirm-seg-label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+/* (`.chat-skill-hint` lived here: the sentence of description that used to sit
+   beside the skill picker. It was the widest thing in the dock and was clipped
+   to one line anyway, so it says the same thing better as the select's own
+   tooltip: which `skillSummary` already fills with the description, the steps
+   and the tools.) */
+/* A background job that ended badly. Colour is not the only signal, the row
+   carries ⚠️ and the reason in words, because a red line nobody can read the
+   cause of is just alarming. */
+.task-failed {
+  color: var(--error);
+}
+.task-detail {
+  margin: 0.15rem 0 0;
+  font-size: var(--text-base);
+}
+/* INBOX 696: how long a job has run, beside its name, and a bulk action's
+   packages one line each (Background tasks and the Packages bundle rows). */
+.task-elapsed {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.task-steps {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-base);
+}
+.task-step {
+  color: var(--muted);
+}
+.task-step.is-running {
+  color: var(--text);
+}
+.task-step.is-completed {
+  color: var(--ok);
+}
+.task-step.is-failed {
+  color: var(--error);
+}
+/* Pull a model by name (INBOX 700): the field takes the row, Pull beside it. */
+.embed-pull {
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.embed-pull > .search-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.task-step-bar.task-progress {
+  max-width: 12rem;
+  margin: var(--space-1) 0 0;
+}
+/* --- the in-app confirm dialog (§35F) --------------------------------------
+   Replaces window.confirm, which pywebview's backends do not all implement, 
+   one that doesn't returns undefined, and every `if (!confirm(...)) return;`
+   in app.js reads that as "no", so the button silently does nothing.
+   It reuses .modal-overlay and .modal-card rather than inventing a parallel
+   set of styles, so it inherits the blur, the z-index and the dark-mode
+   treatment every other overlay here already has. Only the narrower width and
+   the button row are its own. */
+.confirm-card {
+  width: min(30rem, 92vw);
+  max-height: none;
+  gap: var(--space-6);
+  padding: var(--space-7);
+}
+.confirm-text {
+  margin: 0;
+  line-height: 1.5;
+  /* A long unbroken filename (underscores, no spaces) has no wrap point,
+     so it overflowed the card's fixed width instead of wrapping - reported
+     directly with a media-delete confirmation. */
+  overflow-wrap: anywhere;
+}
+.confirm-actions {
+  justify-content: flex-end;
+  align-items: center;
+  /* Wraps: a dialog with several choices (editorChoiceDialog) drew them in one row that ran off the card's left edge
+     with the Cancel (L-ui-modernisation-316). */
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+}
+/* editConflictPrompt (app.js, WORLD_CLASS_PLAN 22.1 item 5): confirmDialog's
+   card, wider because Compare opens the two versions inside it and four
+   actions share its row; the row wraps rather than squeezing a label. */
+.confirm-card.edit-conflict-card {
+  width: min(44rem, 94vw);
+}
+.edit-conflict-compare {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.edit-conflict-compare > * {
+  margin: 0;
+}
+.edit-conflict-compare .diff-viewer {
+  max-height: 40vh;
+}
+
+.confirm-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  gap: var(--space-2);
+}
+/* The destructive choice is coloured as destructive. It is also NOT the
+   focused button: cancel takes focus, so a stray Enter arriving with the
+   dialog can't be the thing that empties the recycle bin. */
+/* `button.danger` (type + 2 classes) so this beats `button.ghost.danger`
+   (also type + 2 classes) on specificity via source order rather than
+   losing to it: reported directly, with a screenshot: unreadable text,
+   because the graph link panel's "Remove link" button carries both
+   `ghost` and `danger` (`openGraphLinkPanel` in app.js), and
+   `button.ghost.danger`'s `color: var(--error)` was winning over this
+   rule's own `color: #fff`, painting the text the exact same red as the
+   background it was sitting on. */
+.confirm-actions button.danger {
+  background: var(--error);
+  border-color: var(--error);
+  color: var(--on-error);
+}
+.confirm-actions button.danger:hover,
+.confirm-actions button.danger:is(:focus-visible, :has(:focus-visible)) {
+  background: color-mix(in oklab, var(--error) 86%, black);
+  border-color: color-mix(in oklab, var(--error) 86%, black);
+}
+
+/* --- the Ask box explaining itself (§35A) ----------------------------------
+   Shown when someone types a greeting into a box that searches notes. It is
+   styled as a prompt, NOT as an answer or an error: the first version put a
+   paragraph of instructions where the answer goes, beside a results panel
+   reading "No matching records", and it read as the app having broken. */
+.ask-hint {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-6);
+  background: var(--accent-soft);
+}
+.ask-hint-text {
+  margin: 0 0 var(--space-5);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.ask-hint-examples {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+}
+/* --- radio groups as choices, not as a list of dots (§35L) -----------------
+   Reported: "a lot of the radio buttons are ugly". They were the browser's
+   defaults on a bare flex row, so a group of them read as loose furniture
+   rather than as one control with one answer.
+   Each option is now a hit area with a hover and a selected state, which is
+   what makes a group scannable, you can see which one is chosen without
+   hunting for a filled dot. `:has()` does the selected state in CSS, so
+   nothing in app.js has to track it. */
+.check-row {
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  /* Contains the radio-hiding rule's own `position: absolute` below, so
+     that 1px box stays inside this row instead of positioning against
+     whatever ancestor happens to be positioned. */
+  position: relative;
+}
+.check-row input {
+  margin-top: 0.15rem;
+}
+/* Asked for directly, as the next step past the fix above: a radio group
+   (unlike a checkbox, still `.check-row` too) reads as one control with one
+   answer, not a set of independent switches - so its own circle is dropped
+   entirely and the row's existing hover/`:has(:checked)` background above
+   *is* the toggle, the same way `.segmented-control` already hides its own
+   radio circle for graph-layout/graph-colour. Scoped to `[type="radio"]`
+   only: a checkbox `.check-row` (autonomous tasks, battery mode) is a real
+   independent on/off switch and keeps its own visible control. The row
+   stays keyboard- and screen-reader-operable either way - this only ever
+   changes what's painted, `<label>` still toggles the (now invisible)
+   input on click same as before. */
+.check-row input[type="radio"] {
+  /* Same recipe as `.visually-hidden` (clipped, not display:none - that
+     would drop it from the accessibility tree and, worse, out of the
+     radio group's own native arrow-key navigation between options). */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* **Hover and checked must not be the same colour, and they were.** Both
+   resolved to `--accent-soft`, so an *unchecked* option under the pointer was
+   pixel-identical to a *chosen* one, measured on the About tab, where an
+   option reading `checked: false` returned the same
+   `rgba(79, 109, 245, 0.14)` as the checked one beside it. In a group of
+   radio options that is worse than cosmetic: the pointer is on the option you
+   are considering, which is exactly the one you must be able to tell apart
+   from the option already selected.
+   Hover is now a neutral lift, "you are pointing at this", and the accent
+   is reserved for what it should always have meant on its own: this one is
+   chosen. The accent edge makes that readable without relying on a 14% wash
+   being noticed at all. */
+@media (hover: hover) {
+  .check-row:hover,
+  .check-row:is(:focus-visible, :has(:focus-visible)) {
+    background: var(--row-hover-bg);
+  }
+}
+.check-row:has(input:checked) {
+  /* Fill only; the accent edge went with the border budget (surface tiers,
+     00-tokens-shell.css) -- same reasoning as .setting-check. */
+  background: var(--accent-soft);
+}
+@media (hover: hover) {
+  /* The chosen row answers the pointer with an edge rather than a deeper
+     fill: at 20% accent its muted hint fell to 4.12:1 (rowhover.js). */
+  .check-row:has(input:checked):hover,
+  .check-row:has(input:checked):is(:focus-visible, :has(:focus-visible)) {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+}
+/* The whole option is clickable, so its text must not be selectable-dragged
+   into a selection every time someone clicks it. */
+.check-row span {
+  user-select: none;
+}
+/* Consecutive options are one group: collapse the gap between them so they
+   read as a set rather than as separate settings that happen to be adjacent. */
+.check-row+.check-row {
+  margin-top: calc(var(--space-1) * -1);
+}
+/* --- the chat page fills its height (§36A) ----------------------------------
+   Asked for: "I want the chat headers in the chat page to stay at the top of
+   the screen when scrolling down a chat."
+   They scrolled away because nothing gave the chat column a definite height.
+   #chat-messages already had `overflow-y: auto`, but a later rule removed its
+   `max-height`, so the card grew with the conversation and it was the *page*
+   that scrolled, carrying the toolbar off the top with it.
+   No percentage heights here on purpose: `height: 100%` on #chat-main could
+   not resolve, because .layout's own height was content-based. A flex chain
+   from the page down to the message list gives every link a definite size
+   without any of them having to ask a parent for one. */
+#tab-chat {
+  display: flex;
+  flex-direction: column;
+}
+#tab-chat>.layout {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Sticky as well as flexed. The flex chain keeps the toolbar in place on a
+   wide window; on a narrow one the grid collapses to a single column and the
+   page scrolls again, and sticky is what keeps the header where it belongs
+   there too. Opaque, or the messages scroll visibly through it. */
+.chat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-stuck);
+}
+/* The changelog inside Settings, About (§36E). Capped and scrollable: it is
+   the whole project history, and letting it push the rest of the About panel
+   off the screen would make the version number harder to find, not easier. */
+.changelog-body {
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: var(--ring-room) var(--space-3) var(--space-3) var(--ring-room);
+  margin-inline-start: calc(-1 * var(--ring-room));
+  font-size: var(--text-md);
+}
+.changelog-body h2 {
+  font-size: var(--text-lg);
+  margin-top: var(--space-6);
+}
+.changelog-body h3 {
+  font-size: var(--text-md);
+}
+/* --- finding a setting (§36B) -----------------------------------------------
+   Fourteen sections in three groups. The filter searches each section's
+   rendered contents, not just its title, so "corner" finds Appearance and
+   "backup" finds Import & export: which is the question people actually
+   have. It sits at the top of the nav because that is where the eye starts. */
+/* The box was the full width of a nav that scrolls, so the scrollbar sat on
+   top of it: the placeholder read "Find a s" after its magnifier glyph with a scrollbar where the
+   rest of the sentence should be, and the box's right-hand corners were cut
+   off by it. Reported: "the settings search bar could be improved visually."
+   `scrollbar-gutter` on the nav is the fix rather than a margin here, because
+   the same overlap was happening to every button in the list; the margin would
+   have moved one of them out from under it. It reserves the space whether or
+   not the nav is currently scrolling, so nothing shifts sideways as sections
+   are filtered in and out. */
+.modal-nav {
+  scrollbar-gutter: stable;
+  padding-right: var(--space-2);
+}
+.settings-search-count {
+  margin: calc(var(--space-3) * -1) 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+/* A group heading with everything under it filtered out is a heading for an
+   empty list, so it hides with its group. */
+#settings-nav .nav-group-label.hidden {
+  display: none;
+}
+/* **A group heading is a label, not a row** (INBOX 697, the owner: "I was
+   clicking on the header thinking it was the help page"). In the Quiet look it
+   was ink at 12px and 600, the loudest text in the list and set level with the
+   rows' own text; now it is the small muted section label, a step under a row's
+   size, with no hover and no pointer. A press on it still opens its group's
+   first page (settings.js), so the click is never dead. */
+#settings-nav .nav-group-label {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: default;
+  user-select: none;
+}
+/* --- the chat toolbar, grouped (§36B) ---------------------------------------
+   Eight controls used to sit as peers in one row despite answering four
+   different questions: what the AI may touch, how it should sound, how hard
+   it should work, and what to do with this conversation. Reading the row meant
+   reading all eight and sorting them yourself.
+   Grouping is done with proximity and a hairline, not with boxes: a toolbar of
+   bordered panels is heavier than the row it replaces, and the point is to
+   make it quicker to scan, not more decorated. */
+.chat-tool-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* No rules between the strip's groups: one stood alone when the strip wrapped. */
+/* Conversation-level actions sit at the far end: they are the only two that
+   are not about the *next* message. */
+.chat-tool-group-end {
+  margin-left: auto;
+}
+/* --- the note card's metadata, ordered (§36B) -------------------------------
+   Screenshotted: a note with six chips in a row, category, four tags, an AI
+   confidence badge and a date, all the same size and shape, with the *green*
+   one catching the eye first. So the loudest thing on the card was the AI's
+   confidence score, which is diagnostic, while the category, the filing
+   decision, the single most useful fact about a note, looked like a tag.
+   Three levels now, and the size stays constant: hierarchy is carried by
+   weight and colour, per docs/DESIGN.md. Making the category bigger would just
+   start a second type scale inside the card. */
+/* 1. Category. The bare `.chip` with no variant is the category, it earns the
+      accent because it is the answer to "where does this note live?". */
+.entry-meta>.chip.category {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* 2. Tags stay as they are: muted, regular weight, clearly secondary. */
+/* 3. Diagnostics. A high confidence score is reassurance nobody asked for, 
+      it should be legible when you look for it and invisible when you are not.
+      The LOW-confidence badge stays loud, because that one is a request to
+      check something, and it is the whole reason the badge exists. */
+.chip.confidence {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+.entry-meta .chip.review {
+  font-weight: 600;
+}
+
+/* Chips sit on one optical line. Padding alone does not do it, a chip with a
+   descender and one without were a pixel out, which is the kind of thing that
+   reads as "nothing quite lines up" without ever being noticeable on its own. */
+.entry-meta>.chip,
+.entry-meta>.entry-date {
+  display: inline-flex;
+  align-items: center;
+  /* 1.5rem, not the 1.45rem this used to be, and the 0.8px matters: this rule
+     is more specific than `.chip-interactive`'s own `min-height: 1.5rem`, so a
+     *clickable* tag chip inside `.entry-meta` was being pulled back to 23.2px
+     - one pixel under WCAG 2.5.8's 24px minimum target size, measured live
+     rather than inferred. The optical-alignment intent this rule exists for is
+     unaffected; every chip still shares one min-height. */
+  min-height: 1.5rem;
+  line-height: 1.3;
+}
+/* Before the "· edited" suffix, whose own leading space collapses in a flex box. */
+.entry-meta > .entry-date {
+  gap: var(--space-1);
+}
+
+/* The map chip's height was its words' line box (`line-height: 24px`), not a
+   floor: the same 24px, as a floor. (The 11px labels do the same in their own
+   rule below.) */
+.chip.map-chip {
+  min-height: 1.5rem;
+}
+/* The timestamp is metadata, not a column: it was right-aligned with a
+   min-width, which pushed it onto its own line whenever the chips wrapped and
+   left a gap the width of "23 September" on every card that didn't. */
+.entry-date {
+  min-width: 0;
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+/* Links to other notes are the least important thing on the card and were the
+   widest: full sentences of the linked note's text. Capped, so a card is a
+   card and not a paragraph of somewhere else. */
+.entry-meta .chip.link {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* --- note card density (§36B) -------------------------------------------------
+   Reported: "a massive gap between the lines… I don't want notes to look too
+   cluttered."
+   The gap had one cause. `.entry-meta-end` carried `margin-left: auto`, so the
+   moment the chips filled a line it wrapped, and, being auto-margined, landed
+   *alone* on the next one, hard right. A card with five tags therefore grew a
+   whole empty band containing nothing but a timestamp and four icon buttons.
+   Two changes. The actions leave the flow entirely, to the card's top-right
+   corner where they were already hover-revealed, so they cost no vertical
+   space at all. And the timestamp rejoins the chip run instead of being pushed
+   away from it, which is where it belongs: it is metadata like the rest. */
+/* Scoped to the notes list by id, not to `.entry-list`, that class is shared
+   by the recycle bin, the tag list, chat search results and the reminders,
+   whose actions are labelled text buttons that belong in the flow. Corner-
+   positioning them would hide "Done" and "Snooze" behind a hover. */
+#entry-list>li {
+  position: relative;
+}
+#entry-list>li .entry-actions {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  /* Above the card's own text, and not overlapping the first line: the card
+     has top padding, so this sits inside it. */
+  z-index: 1;
+  background: var(--inner);
+  border-radius: var(--radius-md);
+}
+/* **On a touch screen the actions are always visible, so they must not sit
+   on the text.** Measured (MODERNISATION_AUDIT.md B2, scratchpad/audit/
+   overlap.js) at 390×844 with a touch context: the four action buttons had
+   `opacity: 1` and covered the card's own first line by 650/650/650/464
+   px², and `elementFromPoint` in the overlap returned the button, a tap on
+   the note's text pressed Favourite. With a mouse the strip is hidden until
+   hover, so a desktop screenshot never showed it. The card keeps a lane for
+   it above the text: 07-whiteboard-misc.css, `(hover: none) and
+   (min-width: 600px)`, and under 600 the strip is in the details line. */
+/* The strip whose ⋯ menu is open, lifted above the other notes' strips.
+   Positioning this strip made it a stacking context, so the menu inside it
+   could never rise past a sibling strip on the same z-index that happened to
+   come later in the document, which is every note below this one. See
+   `openActionMenu` in menus.js for what that cost. */
+#entry-list>li .entry-actions.menu-open {
+  /* 45, not 5: this strip is the menu's stacking context, so its own tier is
+     the menu's ceiling, and 5 left an open menu under the fixed back-to-top
+     button (40; INBOX 583, measured with menuovertop.js). */
+  z-index: calc(var(--layer-bar) - 1);
+}
+/* And the Library's cards, for the same reason with a different cause: each
+   card carries `backdrop-filter`, which creates a stacking context of its own,
+   so a menu inside one can never rise above the card that comes after it. */
+.library-card.menu-open {
+  z-index: calc(var(--layer-bar) - 1);
+}
+#entry-list>li:hover .entry-actions,
+#entry-list>li:focus-within .entry-actions {
+  opacity: 1;
+}
+/* Touch has no hover, so there is nothing to reveal them, they stay visible.
+   The same rule the chat message actions already use. */
+@media (hover: none) {
+  .entry-list li .entry-actions {
+    opacity: 1;
+  }
+}
+/* The bin shares .entry-list but not the corner treatment, so it needs no
+   opt-out any more: the rules above never reach it. */
+/* Tighter rows now that nothing wraps to an empty band. The chips carry their
+   own vertical rhythm, so the gap between them is the gap between lines. */
+.entry-meta {
+  row-gap: var(--space-2);
+}
+/* The bin's Restore button is a labelled text button with no hover affordance,
+   so it stays visible. It never needed the corner treatment, scoping that to
+   #entry-list handles the position; this handles the fade. */
+/* --- the orphan-row pattern, everywhere else it appears (§36B) ----------------
+   `margin-left: auto` inside a *wrapping* flex row is the bug that put an empty
+   band on every note card: the moment the row fills, the auto-margined item
+   wraps and lands alone on the next line, hard right, with nothing beside it.
+   The note card fixed it by taking the item out of the flow. The two toolbars
+   below cannot: their items are real controls that need to stay clickable and
+   in order: so they reset the auto margin at the width where wrapping starts
+   to happen, which turns an empty band into an ordinary continued row.
+   The graph toolbar no longer appears here: a breakpoint fitted to a row's
+   contents goes stale the moment a control is added to that row, which is
+   exactly what happened when the Colour picker landed, the reset was at
+   1080px and the row had started wrapping at 1700px. It packs left at every
+   width now. This one is kept because the chat strip's contents are fixed. */
+@media (max-width: 1080px) {
+  .chat-tool-group-end {
+    margin-left: 0;
+  }
+}
+/* --- the notifications centre (§36E) ----------------------------------------
+   A popup anchored to its own button rather than a modal: this is something
+   you glance at, and a full-screen overlay for a three-line list is the kind
+   of ceremony that makes people stop glancing. */
+.notif-wrap {
+  position: relative;
+  display: inline-flex;
+}
+/* The count, as a dot on the bell. Drawn from a data attribute so the number
+   and the button's own label stay one element, a separate badge span would
+   need its own position, and would be the thing that drifts when the header's
+   control height changes. */
+#notif-btn.has-unread::after {
+  content: attr(data-count);
+  position: absolute;
+  top: -0.15rem;
+  right: -0.15rem;
+  min-width: 0.95rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--card);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 0.95rem;
+  text-align: center;
+}
+.notif-panel {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: var(--layer-panel);
+  max-height: 60vh;
+  overflow-y: auto;
+  /* **Reported as hard to read, and the cause was a missing blur rather than a
+     thin colour.** `--card` is 55% opaque *and assumes the frosting that
+     `.card` applies over it*: every other glass surface in the app pairs the
+     two. This panel took the colour without the filter, so it was 45% plain
+     transparent: the "Ask" sub-tab button and a chat message showed straight
+     through the word "Notifications".
+     `--modal-bg` is the token for a surface that floats over arbitrary content
+     and has to be legible against all of it (0.96 light / 0.97 dark). The blur
+     stays as well, so the panel still reads as part of the same material as
+     the header it hangs from rather than as a flat card pasted on top. */
+  /* **Inherited from `.header-controls`, which sets `nowrap` so "⚙ Settings"
+     cannot break in two and make the whole bar taller.** That is right for the
+     buttons and wrong for a panel of prose hanging off one: every reminder
+     title ran off the right edge on one unwrappable line and was clipped
+     mid-word. Seen in a screenshot; the measurement said the panel was on
+     screen, because it was, the *text* was not. */
+  white-space: normal;
+}
+.notif-panel.hidden {
+  display: none;
+}
+/* The list scrolls; the head and the footer stay put. Reported: "I have to
+   scroll all the way to the bottom of the notifications panel to access
+   the other features." */
+.notif-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.notif-panel .notif-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.notif-panel .notif-tools {
+  flex: 0 0 auto;
+}
+.notif-head {
+  /* Two icon-only buttons beside a title now, where five controls of three
+     different widths used to fight for one row, so this no longer needs to
+     wrap to stay on the panel. Reported as Clear and Close landing on a
+     second line under a `select` wider than both; measured before the change
+     at y=88 for the title and y=134 for those two buttons, a genuine second
+     row 46px down. */
+  margin-bottom: var(--space-3);
+  align-items: center;
+  gap: var(--space-3);
+}
+.notif-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* The unread count, in the panel as well as on the bell. The bell says
+   "something happened"; this says how much, next to the word it qualifies. */
+.notif-unread-chip {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--card);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+.notif-head-actions {
+  flex: 0 0 auto;
+  gap: var(--space-1);
+}
+/* Muted is a state worth seeing at a glance, not just reading in a label, 
+   the same reasoning the battery/power-saver indicator already follows. */
+#notif-mute-toggle.active {
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+/* The bar under the list: the activity preference, then what acts on the
+   whole list, in words, at the panel's right edge (the owner: "align the mark
+   as read and clear all notifcations button to the right"). */
+.notif-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+.notif-tools-acts {
+  display: flex;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+.notif-tools .notif-activity-mode {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+/* A phone: the preference on one line, its value at the edge, the list's two
+   actions on the next. */
+@media (max-width: 599.98px) {
+  .notif-tools-label {
+    flex: 1;
+  }
+  .notif-tools-acts {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+.notif-tools-label {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* The empty state: a glyph, a line, and the explanation small underneath, 
+   the shape every other empty surface in this app uses. It replaced three
+   lines of muted prose that filled the panel and read as an error. */
+.notif-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+}
+.notif-empty-icon {
+  font-size: var(--text-h2);
+  color: var(--muted);
+  opacity: 0.55;
+}
+.notif-empty-title {
+  margin: 0;
+  font-weight: 600;
+}
+.notif-empty-sub {
+  margin: 0;
+  max-width: 18rem;
+}
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* One notification row (INBOX 585, the owner: "the elements in
+   notifications are clashing, misaligned, and/or poorly spaced"; then INBOX
+   811: the Undo a grey block on its own line, the first row's time swapped
+   for its controls so the times did not line up, a disabled Undo beside
+   "Expired"). Two columns: the icon, on the title's line, with the unread
+   dot in the row's leading gutter so read and unread rows put their icons
+   on one edge; then one block of the message, its detail, and the meta line
+   (`.notif-foot`): the time first, so every row's time starts on one x and
+   the row's action as quiet text at the end. The two controls (read state,
+   remove) are a third column at the row's right edge, centred on the row
+   (INBOX 874, the owner: "should the x and tick buttons ... be at the
+   bottom of the notification?? I thought they were in the middle or top
+   right??"): always drawn, so the column is a designed edge rather than the
+   invisible gap INBOX 523 removed. */
+.notif-row {
+  --notif-dot: 0.5rem;
+  --notif-line: 1.5rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--notif-line) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--space-3);
+  padding: var(--space-3);
+  padding-inline-start: calc(var(--space-3) + var(--notif-dot) + var(--space-2));
+  border-top: 1px solid var(--border);
+}
+.notif-dot {
+  position: absolute;
+  inset-inline-start: var(--space-3);
+  top: var(--space-3);
+  display: flex;
+  align-items: center;
+  height: var(--notif-line);
+}
+.notif-dot::before {
+  content: "";
+  width: var(--notif-dot);
+  height: var(--notif-dot);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  visibility: hidden;
+}
+.notif-unread .notif-dot::before {
+  visibility: visible;
+}
+.notif-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--notif-line);
+}
+/* The row's action is a quiet button at the time line's end, never a block heavier
+   than the message. Its target has room of its own: taken back in margins it lay
+   over the detail above and the next row below, and its ring was cut. */
+.notif-foot:has(> .notif-cta) {
+  margin-block-start: var(--space-1);
+}
+#notif-panel .notif-row .notif-cta {
+  height: var(--target-min);
+  min-height: var(--target-min);
+  position: relative;
+  margin: 0 0 0 auto;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+.notif-cta + .notif-cta {
+  margin-inline-start: 0;
+}
+.notif-cta-state {
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.notif-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.notif-time {
+  flex: 0 0 auto;
+  font-size: var(--text-sm);
+  line-height: var(--notif-line);
+  white-space: nowrap;
+}
+/* The read toggle is a small circle, not a full toolbar button: it marks
+   state, it is not the row's main action. */
+#notif-panel .notif-row .notif-read-toggle {
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  min-width: var(--target-min);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  align-self: center;
+}
+#notif-panel .notif-row .notif-read-toggle:hover,
+#notif-panel .notif-row .notif-read-toggle:focus-visible {
+  color: var(--ink);
+}
+/* The row's two controls, read state then remove (INBOX 508), as the row's
+   third column, centred on the row (INBOX 874). Remove is the same quiet
+   circle as the toggle, both in the muted ink until aimed at. */
+.notif-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  /* Two targets, partly in the row's own padding: the words keep the width, and Remove's ring its room. */
+  margin-inline-end: calc(var(--ring-room) - var(--space-3));
+  align-self: center;
+  grid-column: 3;
+  grid-row: 1;
+}
+#notif-panel .notif-row .notif-dismiss {
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+  min-width: var(--target-min);
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+#notif-panel .notif-row .notif-dismiss:hover,
+#notif-panel .notif-row .notif-dismiss:focus-visible {
+  color: var(--text);
+}
+.notif-list>li:first-child {
+  border-top: none;
+}
+.notif-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--notif-line);
+}
+.notif-body {
+  min-width: 0;
+}
+.notif-title {
+  font-size: var(--text-md);
+  line-height: var(--notif-line);
+  overflow-wrap: anywhere;
+  /* Two lines at most; a long title is a title, not the story. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* The meeting-prep brief under a fired reminder (L-general-11). */
+.notif-brief {
+  margin-top: var(--space-1);
+}
+.notif-meta {
+  font-size: var(--text-sm);
+  /* A saved file's path has no break in it, and ran under the time. */
+  overflow-wrap: anywhere;
+}
+/* Unread, by weight and the dot rather than by colour alone. */
+.notif-unread .notif-title {
+  font-weight: 600;
+}
+.notif-actionable {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+/* The list clips at its own edges, which cut 4px of a ring drawn outside the row: it goes inside. */
+.notif-actionable:focus-visible {
+  outline-offset: -2px;
+}
+.notif-actionable:hover,
+.notif-actionable:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--chip-bg);
+}
+/* **The header's icon buttons, on the header's own ground** (the owner, twice
+   over the same row of controls: first "is there a better way to modernise
+   and improve the ui for these buttons in the top bar", answered with one
+   tinted shell per group and a hairline between the items, and then, once the
+   wand and the '?' had left for the status bar with INBOX 207, "it feels out
+   of place").
+   Both readings are about the same thing: a segmented well says its items are
+   one control in several positions, which is true of the chat dock's modes
+   and the answer block's bar and is not true of a bell, a theme toggle and
+   Settings. With five items in it the shell at least grouped them; with three
+   it drew a box around three unrelated buttons, in the one strip of the app
+   that should read as a surface rather than as a row of widgets.
+   So: no shell, no seams, no outlined squares. Plain icon-only ghost buttons
+   on the header, one spacing step apart, at the height of a tab button, which
+   is the other thing the strip carries and the height the eye lines them up
+   against. The grouping the shell used to carry is now what it was before it:
+   distance, `.header-cluster-end`'s own margin plus `.header-divider`, which
+   is what separates Quit from the everyday toggles. */
+.header-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+}
+/* **The seam is drawn, not implied** (the owner, of this row: "clean up the
+   styling, spacing and alignment etc of the top bar"). `.header-divider`, the
+   line this note above relies on, left the markup, and what stayed was
+   16px between Settings and Lock against 6.4px between every other pair:
+   Lock and Quit read as two buttons that had drifted, not as a group. Now
+   the status bar's own seam (`.status-zone[data-status-zone="control"]`):
+   a hairline with the same room either side, 8px and 8px. */
+.header-cluster-end {
+  margin-left: 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+.header-cluster > button,
+.header-cluster > .notif-wrap > button,
+.header-cluster > .menu-wrap > button {
+  border: 0;
+  /* The button's corner: `--radius-inner` was the concentric corner for
+     the shell these sat in, which is gone, and came out at 2px. */
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: none;
+  /* The tab strip's own height token, so the two sets of controls in the
+     header sit on one line rather than nearly on one. */
+  height: var(--header-control-h);
+  min-height: 0;
+}
+.header-cluster > button:hover,
+.header-cluster > button:focus-visible,
+.header-cluster > .notif-wrap > button:hover,
+.header-cluster > .notif-wrap > button:focus-visible,
+.header-cluster > .menu-wrap > button:hover,
+.header-cluster > .menu-wrap > button:focus-visible {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+/* **The Local chip** (row 1641, DESIGN.md "The notebook's privacy verdict in
+   the top bar"): the header's one worded control, a quiet icon and word at
+   the bar's height, muted like a status word rather than a command; the
+   icon takes `--warn` once something reached the internet. The word goes
+   below 1100px, where the tab strip needs the room, and the icon carries it
+   (its name is on `aria-label` and `title`). */
+#top-bar .header-cluster > .privacy-chip {
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding-inline: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 500;
+  white-space: nowrap;
+}
+#top-bar .privacy-chip.is-online > .ph {
+  color: var(--warn);
+}
+@media (max-width: 1099.98px) {
+  #top-bar .privacy-chip-word {
+    display: none;
+  }
+  #top-bar .header-cluster > .privacy-chip {
+    width: max(var(--header-control-h), var(--target-min));
+    min-width: var(--target-min);
+    min-height: var(--target-min);
+    padding-inline: 0;
+    justify-content: center;
+  }
+  #top-bar .privacy-chip > .ph-lead {
+    margin: 0;
+  }
+}
+/* The phone's one menu (`initPhoneHeaderMore`, app.js) is in the markup at
+   every width and shown by 10-responsive.css below 600 only, where the four
+   buttons it stands in for are hidden. Kept out of the flow here so the
+   desktop bar is exactly what it was. */
+#header-more {
+  display: none;
+}
+#quit-btn:hover,
+#quit-btn:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--error);
+  color: var(--error);
+}
+/* Power at full strength like its neighbours (the owner, 2026-10-06: "the
+   quit button looks dimmed??"; INBOX 618's 0.72 read as disabled). Its red
+   under the pointer is what sets it apart. */
+/* --- one switch, everywhere a checkbox means "on or off" ---------------------
+   Asked for: *"I want to ditch the radio buttons mostly application wide …
+   the ui needs to match and be the same style, shape size and alignment."*
+   A native checkbox is the operating system's control, and this app draws
+   everything else itself: so a settings screen full of them read as a form
+   embedded in an application rather than part of it, and the three sizes they
+   came in (1rem here, 1.05rem there, the browser default in the Library) never
+   lined up with the text beside them.
+   Switches, because that is what these *are*: every one of them is a thing
+   that is on or off right now, which is exactly what a switch says and what a
+   tick does not. Radios keep `accent-color` and stay as they are, a radio is
+   one-of-several rather than on-or-off, and drawing it as a switch would be
+   the same category error in the other direction.
+   Deliberately **not** applied to every checkbox in the app. A checkbox in a
+   list, the note picker's rows, the Library's card selection, means "this
+   one is chosen", which is a tick, and a column of switches down the side of a
+   list would read as a column of settings. Those keep the native control.
+   Built from the input itself rather than a wrapper span: no markup changes,
+   so it reaches the controls built at runtime too, and the browser keeps
+   ownership of focus, keyboard and the accessibility tree.
+   **`#tool-list`, by id, not `.tool-row` by class.** Settings → "Tools it
+   can use" looks exactly like the tick-list case above, fifty-one rows in
+   a list: and reads the opposite way: each checkbox means "is this tool
+   currently on", the same on/off fact every other switch here states, not
+   "is this row selected". It needs the switch, but `#tool-list` also carries
+   `class="entry-list"` for its layout (row spacing, hover, the rest), and
+   `.entry-list input[type="checkbox"]:not(.sr-only)` below (07-whiteboard-
+   misc.css) is the generic version of the tick rule this comment just
+   described: same specificity family as a bare `.tool-row input` would
+   have been, later in file order, so it silently won and the switch style
+   above never painted. Reported directly, with a screenshot: "the toggles
+   in the settings 'tools it can use' page are visually broken." The id
+   selector is what settles it, no amount of reordering either rule can
+   flip this back by accident the way the class version already had. */
+.settings-section label>input[type="checkbox"],
+.setting-check input[type="checkbox"],
+.tools-toggle input[type="checkbox"],
+#tool-list input[type="checkbox"],
+.library-toolbar label>input[type="checkbox"],
+.check-row input[type="checkbox"],
+.semantic-toggle input[type="checkbox"],
+.library-sort-check input[type="checkbox"],
+/* The Skills page's background-worker switches ("Run in the background", "Tag
+   notes", "Link related notes"). `workerToggle` in library.js builds them as
+   `.checkbox-label` and its comment says "the app's own pill toggle", but
+   that class was never on this list, so they fell through to the platform
+   checkbox at the 28px accessibility floor and were reported with a
+   screenshot as broken. They are genuine independent on/off settings, which
+   is what this recipe is for; the selection ticks in
+   07-whiteboard-misc.css are the other answer, for choosing rows rather than
+   switching something on. `.sr-only` stays excluded: that is the variant
+   whose visible control is drawn by a sibling. */
+.checkbox-label>input[type="checkbox"]:not(.sr-only),
+.wb-snap-label input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  /* A control's own size: not a spacing token, and it must not move with the
+     density setting, for the reason `--control-h` gives in the chat dock. */
+  width: 2rem;
+  height: 1.15rem;
+  /* **Restated as a floor as well as a height, and that is load-bearing.**
+     A global `input[type="checkbox"] { min-height: var(--target-min) }` was
+     added to lift the 13x13 native checkboxes elsewhere in the app to WCAG
+     2.2 AA's 24px: and `min-height` beats `height`, so it silently inflated
+     every switch here from 32x18 into a 32x28 slab with its knob adrift.
+     Reported with a screenshot within the hour: "should the toggle switches
+     be looking like that??"
+     Declaring the floor here, in the rule that already owns these selectors,
+     is what keeps the two from fighting, and it cannot drift, because
+     anything added to the selector list above gets both values at once. The
+     24px target is not lost: `.checkbox-label`/`.setting-check` wrap these
+     and carry `min-height: 1.5rem`, so the *label* is the hit area, which is
+     what a person aims at anyway. */
+  min-width: 2rem;
+  min-height: 1.15rem;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  border-radius: var(--radius-pill);
+  /* **An off switch has to look like a switch.**
+     Reported twice, and diagnosed by the reporter: "the gap at the start of
+     the semantic button and smart model routing button… is because it is
+     missing a toggle switcher". It was not missing, it computed to the right
+     32x18: it was invisible. The track was `--chip-bg` (7-8% alpha) inside a
+     `--border` outline (10%), which on a card is nothing at all, so an *off*
+     toggle read as blank space with a small dot floating in it. An *on* one
+     was obvious, because it fills with the accent, which is exactly why only
+     the off ones were ever reported.
+     `--muted` is the same colour the knob already uses, so the track now
+     matches the thing sliding in it and the control reads as one object. */
+  border: 1px solid var(--muted);
+  /* An opaque track, not `--chip-bg`.
+     `--chip-bg` is `rgba(31, 36, 48, 0.07)`, 7% of a dark colour. On the pale
+     pill these toggles sit in it is indistinguishable from the pill, so an
+     *off* switch read as blank space with a dot in it, reported twice as "the
+     button is missing its toggle switcher" with a screenshot showing exactly
+     that gap. `color-mix` against a real colour gives a theme-aware fill
+     instead of a wash: 12% of the ink colour is visible on both themes without
+     becoming a second accent.
+     Third round of the same bug (INBOX 46): this used to mix against
+     `--page`, and `--page` is `linear-gradient(...)`, not a `<color>` -- a
+     `color-mix()` whose second argument isn't a colour is invalid at parse
+     time, so the whole `background` declaration was dropped and every off
+     switch app-wide rendered `rgba(0, 0, 0, 0)`, leaving only the `--muted`
+     border and knob (which is why it read as "the switch is just outlined",
+     not "the CSS didn't load"). `--card` is the token DESIGN.md gives for the
+     pane these controls actually sit in (Settings groups, the graph options
+     panel, the chat dock), so it mixes to a colour there instead of a
+     gradient. */
+  background: color-mix(in srgb, var(--ink) 12%, var(--card));
+  box-shadow: none;
+  cursor: pointer;
+  /* **Undo the screen-reader-only clip, or none of the above paints.**
+     This is the whole reason the Semantic and smart-routing toggles showed a
+     gap instead of a switch, reported three times and wrong in a way that
+     reads as impossible: the element measured a correct 32x18 with a 1px
+     solid border, and rendered *nothing*, even with an inline
+     `background: red !important`.
+     `.checkbox-label input[type="checkbox"]` (further down this file) applies
+     the sr-only pattern: `clip: rect(0 0 0 0); clip-path: inset(50%);
+     overflow: hidden`, for labels whose visible control is drawn by a
+     sibling. A label carrying both that class and a switch class gets the
+     switch's size and border from here and the clip from there, because those
+     are different properties and this rule never contested them. A clip of
+     `inset(50%)` removes 100% of the paint while leaving the box exactly
+     where it was, which is precisely a gap the size of a switch.
+     Found with CDP's own `CSS.getMatchedStylesForNode` after computed styles,
+     screenshots and an inline `!important` all failed to explain it. */
+  clip: auto;
+  clip-path: none;
+  overflow: visible;
+  white-space: normal;
+  transition: background-color var(--motion-base) var(--ease-out), border-color var(--motion-base) var(--ease-out);
+  /* Optical: centres a 1.15rem control on a line of body text rather than
+     sitting it on the baseline. */
+  vertical-align: -0.2em;
+}
+.settings-section label>input[type="checkbox"]::after,
+.setting-check input[type="checkbox"]::after,
+.tools-toggle input[type="checkbox"]::after,
+#tool-list input[type="checkbox"]::after,
+.check-row input[type="checkbox"]::after,
+.semantic-toggle input[type="checkbox"]::after,
+.checkbox-label>input[type="checkbox"]:not(.sr-only)::after,
+.wb-snap-label input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  transform: translateY(-50%);
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  /* The knob travels on the spring curve, one small overshoot at the end of
+     the track, the way a physical switch settles; its colour does not. */
+  transition: transform var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
+}
+/* Hover says it is interactive before it is clicked, the other half of
+   "this is a control, not a gap". */
+.settings-section label>input[type="checkbox"]:hover,
+.setting-check input[type="checkbox"]:hover,
+.tools-toggle input[type="checkbox"]:hover,
+#tool-list input[type="checkbox"]:hover,
+.check-row input[type="checkbox"]:hover,
+.semantic-toggle input[type="checkbox"]:hover,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):hover,
+.wb-snap-label input[type="checkbox"]:hover,
+.settings-section label>input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+.setting-check input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+.tools-toggle input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+#tool-list input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+.check-row input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+.semantic-toggle input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)),
+.checkbox-label>input[type="checkbox"]:not(.sr-only):is(:focus-visible, :has(:focus-visible)),
+.wb-snap-label input[type="checkbox"]:is(:focus-visible, :has(:focus-visible)) {
+  border-color: var(--ink);
+}
+.settings-section label>input[type="checkbox"]:checked,
+.setting-check input[type="checkbox"]:checked,
+.tools-toggle input[type="checkbox"]:checked,
+#tool-list input[type="checkbox"]:checked,
+.check-row input[type="checkbox"]:checked,
+.semantic-toggle input[type="checkbox"]:checked,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):checked,
+.wb-snap-label input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.settings-section label>input[type="checkbox"]:checked::after,
+.setting-check input[type="checkbox"]:checked::after,
+.tools-toggle input[type="checkbox"]:checked::after,
+#tool-list input[type="checkbox"]:checked::after,
+.check-row input[type="checkbox"]:checked::after,
+.semantic-toggle input[type="checkbox"]:checked::after,
+.checkbox-label>input[type="checkbox"]:not(.sr-only):checked::after,
+.wb-snap-label input[type="checkbox"]:checked::after {
+  transform: translateY(-50%) translateX(0.85rem);
+}
+
+/*    A switch that leads a help head (its '?' beside it) hangs on the start
+      side only, so it stands on the same edge and its changed bar on the
+      same x as the rows around it (INBOX 1696 c: 9px further in). */
+#settings-modal :is(.settings-group, .settings-fold)
+  .row.help-head > label:is(.check-row, .setting-check):first-child:has(> input[type="checkbox"]) {
+  margin-inline-start: calc(-1 * var(--space-3) - 1px);
+}
+
+/* 3. The hairline between two hung switch rows stops where the head's does
+      (INBOX 464 (13)). Hanging the row (2) took its top border with it, 9px
+      past the head's underline on each side: measured (divider.js, 1440) on
+      67 rows. The line is drawn inset, at the padding, as a background
+      image, so the row's hover and checked fills (`background-color`) keep
+      working under it. After: 0px. */
+#settings-modal :is(.settings-group, .settings-fold)
+  :is(.check-row + .check-row, .setting-check + .setting-check,
+    li:has(> .setting-check) + li > .setting-check, li:has(> .check-row) + li > .check-row,
+    #tool-list > li > .setting-check):is(label):has(> input[type="checkbox"]):not(.row > *, .tool-picker > *) {
+  border-top-color: transparent;
+  background-image: linear-gradient(var(--divider), var(--divider));
+  background-origin: border-box;
+  background-position: top center;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--space-3) - 2px) 1px;
+}
+.checkbox-label>input[type="checkbox"]:not(.sr-only):disabled,
+.wb-snap-label input[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* The label's own alignment has to change with the control: `flex-start` was
+   right for a 1rem tick that needed nudging onto the text's cap height, and
+   puts a 1.15rem switch above the line. */
+.settings-section label:has(> input[type="checkbox"]) {
+  align-items: center;
+}
+/* ======================= WHITEBOARD TAB ======================= */
+#library-view-whiteboard {
+  position: relative;
+  /* One stacking context for the board's chrome (L-ui-modernisation-230): its
+     panels rank against each other inside it, not against the app's dock band,
+     and the board as a whole sits just under the status bar. */
+  z-index: calc(var(--layer-dock) - 2);
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  /* `clip`, not `hidden` (INBOX 421 a): a `hidden` box is still a scroll
+     container, and focusing a map ring's sector (a button the size of the
+     whole ring, so partly past the canvas on a short window) scrolled it by
+     46px at 947x608. The board jumped, and the scroll event that followed a
+     frame later closed the menu More had just opened (every action menu
+     closes on scroll), so Enter on More opened nothing about one run in
+     three. A canvas never scrolls; the board pans. */
+  overflow: clip;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+/* The board gallery is the one part of this view that scrolls: the clip above
+   is for the canvas, and left a gallery taller than the window unreachable (a
+   board past the fold at 390 could not be scrolled to or opened, deepflows
+   2026-11-22). Its own scroller, so the canvas keeps `clip` and `none`. */
+#wb-boards-landing {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+/* Full screen. Mirrors `.graph-fullscreen` deliberately: the graph and the
+   board are the app's two canvases and a user who learns one should not
+   have to learn the other. See `toggleWhiteboardFullscreen` in
+   whiteboard.js for why the class lands on this element and not on
+   `#wb-canvas-view`.
+   The sizing needs no `!important`: id plus class outranks the id-only rule
+   above that sets the width and height. */
+#library-view-whiteboard.wb-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  padding: var(--ring-room);
+  border-radius: 0;
+  background: var(--page);
+}
+/* `#wb-canvas-view`'s own back button, top-centre, since every other
+   corner is already a floating panel (board picker top-left, library
+   top-right, tools bottom-centre, zoom bottom-right)
+   and a plain in-flow button before `.whiteboard-container` (absolutely
+   positioned, ignores flow entirely) rendered exactly under the board
+   picker panel, which then ate every click meant for it. */
+#wb-back-to-boards {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  /* **It floats directly on the board, so it cannot borrow the app's
+     background.** As a bare `.ghost` button its label was `--ink` over
+     whatever colour the board's own picker is set to, on a light board
+     (screenshot-verified with the shipped `#fff8d0`) near-white text on
+     cream, i.e. the only way back to the board list, invisible. Same root
+     cause as `.wb-card`'s own comment: a value that is fine where it is set
+     and wrong where it is used. An opaque chip fixes it for every board
+     colour at once, rather than trying to invert the label per background. */
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+.whiteboard-container {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: grab;
+  /* Asked for directly: the board should follow Appearance's own corner-
+     rounding slider like every other card/panel in the app does, not sit
+     as the one hard-edged rectangle. `--radius` is already the global
+     token `applyAppearance()` writes from that slider, `overflow: hidden`
+     above is what actually clips the grid/background/cards to it. */
+  border-radius: var(--radius);
+  background: var(--wb-board-bg);
+  /* The grid and any background image are painted as layers on the
+     container itself rather than as extra DOM, so they cost nothing to
+     draw and can't be dragged/erased/selected like real board items.
+     `handleWbZoom` rewrites --wb-grid-size / --wb-grid-offset-* from the
+     live d3 transform, which is what makes the grid pan and zoom *with*
+     the board instead of sitting still behind it. `--wb-grid-layer` is
+     `none` until a grid type is chosen (see the [data-wb-grid] rules). */
+  background-image: var(--wb-grid-layer), var(--wb-bg-image);
+  background-size:
+    var(--wb-grid-size) var(--wb-grid-size),
+    cover;
+  background-position:
+    var(--wb-grid-offset-x) var(--wb-grid-offset-y),
+    center;
+  background-repeat: repeat, no-repeat;
+  /* Without this, a touch drag pans the *page* (or triggers pull-to-refresh)
+     before D3's zoom or the pen/eraser pointer handlers ever see the
+     gesture: the same reason the drag-handle grips below need it. */
+  touch-action: none;
+}
+/* The canvas is a Tab stop (INBOX 445), so arriving on it by keyboard has to
+   show. Inset, because the container clips anything drawn outside it; and
+   `:focus-visible`, so a click on the board draws no ring. */
+.whiteboard-container {
+  outline: none;
+}
+.whiteboard-container:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* No `:active { cursor: grabbing }` here: the cursor is inherited by every
+   topic on the board, so that rule restyled all of them on each press and
+   release. The grabbing cursor is the pan shield's (07-whiteboard-misc.css,
+   MINDMAP_PLAN 13a-view). */
+/* Grid types. Asked for directly ("adding the grid", "grid lines (varying
+   types)"), scoped to the three every comparable tool offers: draw.io and
+   Microsoft Whiteboard both ship lines and dots, and isometric is the one
+   genuinely different ruling worth having for sketching in 3D. The colour
+   is a tint of the board's own ink so it reads on a light *or* dark board
+   without a second setting to keep in step. */
+:root {
+  --wb-grid-ink: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.whiteboard-container[data-wb-grid="lines"] {
+  --wb-grid-layer:
+    linear-gradient(to right, var(--wb-grid-ink) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--wb-grid-ink) 1px, transparent 1px);
+  background-image: var(--wb-grid-layer), var(--wb-bg-image);
+  background-size:
+    var(--wb-grid-size) var(--wb-grid-size),
+    var(--wb-grid-size) var(--wb-grid-size),
+    cover;
+  background-position:
+    var(--wb-grid-offset-x) var(--wb-grid-offset-y),
+    var(--wb-grid-offset-x) var(--wb-grid-offset-y),
+    center;
+  background-repeat: repeat, repeat, no-repeat;
+}
+.whiteboard-container[data-wb-grid="dots"] {
+  --wb-grid-layer: radial-gradient(circle, var(--wb-grid-ink) 1.5px, transparent 1.5px);
+}
+.whiteboard-container[data-wb-grid="iso"] {
+  --wb-grid-layer:
+    linear-gradient(60deg, var(--wb-grid-ink) 1px, transparent 1px),
+    linear-gradient(-60deg, var(--wb-grid-ink) 1px, transparent 1px);
+  background-image: var(--wb-grid-layer), var(--wb-bg-image);
+  background-size:
+    var(--wb-grid-size) var(--wb-grid-size),
+    var(--wb-grid-size) var(--wb-grid-size),
+    cover;
+  background-position:
+    var(--wb-grid-offset-x) var(--wb-grid-offset-y),
+    var(--wb-grid-offset-x) var(--wb-grid-offset-y),
+    center;
+  background-repeat: repeat, repeat, no-repeat;
+}
+/* An empty board explaining itself, asked for as part of the wider
+   usability pass. `pointer-events: none` so it never intercepts a click
+   meant for the canvas underneath, including the moment the first thing
+   lands on it, when this is still fading/being hidden. */
+/* Reported live, with a screenshot: the hint's own text sat under the
+   top-right floating panel, cut off by it. `top: 50%` centred the hint in
+   the *whole* canvas, which is exactly wrong when the top-left/top-right
+   panels already claim the first ~4rem of it, a truly centred box and an
+   occupied top strip only don't collide by luck of viewport height. Padding
+   on a full-inset flex box (rather than a transform-centred one) reserves
+   that strip unconditionally: the content centres in whatever's left, and
+   `overflow-y: auto` is the fallback for a viewport too short even for
+   that. `max-width` is capped well inside the side panels' own columns
+   too, not just the top ones. */
+.wb-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* The top bar is 42px and the dock 46px now; the old 5rem/6rem reserve
+     was sized for the two-row corner panels and left a 46rem help card
+     scrolling inside a 1280x800 window (measured: scrollHeight >
+     clientHeight). One bar plus one gap each side. */
+  padding: calc(var(--wb-h-topbar) + var(--space-3) + var(--space-2)) var(--space-8) calc(var(--wb-h-tools) + var(--space-3) + var(--space-2));
+  z-index: 1;
+  pointer-events: none;
+}
+/* The padding above reserves the top/bottom panels' strips *most* of the
+   time, but it's a guess at their height, not a measurement of it, the
+   tools panel grows when a shape submenu opens, and a short window has less
+   room to begin with. Previously the text itself sat directly in the padded
+   box with `overflow-y: auto` there, which should have let it scroll past
+   either case: except that box is `pointer-events: none` (deliberately, so
+   an empty canvas stays click-through-able to start drawing), which also
+   blocks the wheel/drag a scroll needs. Reported directly: the text and
+   button overflowing, covered by the tool UI, with no way to reach them.
+   This inner box is the fix, it's the only part that's actually
+   `pointer-events: auto`, so scrolling and clicking both work, and its own
+   `max-height` + `overflow-y` mean content that doesn't fit scrolls inside
+   it rather than spilling into the reserved strip. */
+.wb-empty-hint-inner {
+  pointer-events: auto;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.whiteboard-floating-panel {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  align-items: center;
+  border-radius: var(--radius);
+  /* --modal-bg, not --card-bg: this floats over the board's own art/cards
+     and has to stay legible against all of it, same as every other popup
+     in DESIGN.md's glass tier. Was the page-card tier (55% opaque) with no
+     blur at all, so it read visibly thinner than every sibling panel. */
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+/* Reported directly, with a screenshot: the colour swatch and the
+   stroke-width slider read as touching, and the slider ran up against the
+   zoom cluster's own grip handle at the row's end: the panel's own
+   `gap` gives even spacing between simple icon buttons, but a slider is
+   wide enough that the same gap reads as none at all next to it. A little
+   extra room on both sides of the one control that isn't icon-sized. */
+#wb-stroke-width {
+  margin-inline: var(--space-2);
+}
+.wb-snap-label {
+  display: inline-flex;
+  align-items: center;
+  /* The switch inside is 32x18 by design; the label is the hit area, held to
+     the 24 px target (WCAG 2.5.8, L-whiteboard-1585). */
+  min-height: var(--target-min);
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.whiteboard-floating-panel.top-left {
+  top: 1rem;
+  left: 1rem;
+}
+/* Bottom-left by default (asked for directly): the class name predates the
+   move and is left as-is since it's also the drag/reset storage key
+   (`wb-panel-pos-tools`) and the [data-dock="side"] override below. */
+.whiteboard-floating-panel.bottom-center {
+  border-radius: var(--radius-pill);
+  /* Measured across eight viewports: this row is ~900px of tools and the zoom
+     cluster is bottom-right on the same edge, so from about 1180px down they
+     overlap, and by 900px the tools row runs off the screen entirely, the
+     controls at its right-hand end simply unreachable. That is the reported
+     "cut off in different window resolutions and sizes", on the whiteboard.
+     `flex-wrap` is the fix; the max-width is what makes it fire. Without a
+     width to push against, a nowrap flex row just grows, and with
+     `calc(100vw - 2rem)` it would grow straight under the zoom cluster
+     instead. 18rem is that cluster (~15rem) plus its 1rem margin and a gap,
+     so the two share the bottom edge instead of fighting for it.
+     `100%`, not `100vw`: these panels are absolutely positioned inside
+     `#wb-canvas-view`, which is narrower than the window by whatever rail sits
+     beside it: 960px inside a 1024px viewport when this was measured. Sizing
+     against the viewport left the row 56px too wide and it still reached under
+     the zoom cluster, which is what a first attempt did.
+     Nothing changes on a wide screen: the reserve is far more than the row
+     needs, so it stays one line and stays a pill.
+     **The 18rem this reserved was still too small, and by a measured
+     amount.** At 1280x800 the zoom cluster renders 339px wide; 18rem is
+     288px, so the tool row was licensed to grow 51px *underneath* it, and
+     did: the two overlapped by 33px at every width tested (1280, 900 and
+     760). That is the same class of bug as the properties panel's own magic
+     `top`: a constant standing in for a sibling's real size. `--wb-w-zoom`
+     is that cluster's measured width (whiteboard.js), so the reserve is now
+     exactly the cluster plus its margin and a gap, whatever it grows to.
+     The two `1rem`s are the two panels' own insets from this file: this
+     row's own `left` and the zoom cluster's `right`. Subtracting only one
+     of them left a measured 8px overlap. */
+  flex-wrap: wrap;
+}
+/* **The zoom cluster is the same shape as the tools row, and was drawn as a
+   different one** (INBOX 43's second half). Both are a single line of
+   icon-only ghost buttons floating on the board's bottom edge, a few
+   centimetres apart; measured with a board open
+   (`scratchpad/ui-sweeps/wbrail.js`): the tools row at a 999px radius with
+   4px/6.4px of inset, the zoom cluster at 14px with 4px all round. Two
+   surfaces doing the same job in the same place have to be the same object,
+   and the rule that decides which shape is written directly below this: a
+   pill is a single row of controls. The zoom cluster is three buttons and
+   cannot become anything else, so it needs no wrapped case of its own. */
+.whiteboard-floating-panel.whiteboard-floating-panel.bottom-right {
+  border-radius: var(--radius-pill);
+  /* Three classes, and the panel's own repeated rather than `.card` added.
+     The inset this replaces is set at (0,2,0), so a two-class selector here
+     ties with it and loses on file order (measured: the radius took and the
+     padding did not). `.card` would have won it too, and would have enrolled
+     this pill in the card family whose radii `tests/test_ui_signatures.py`
+     counts, which is that lint finding something real rather than getting in
+     the way: a pill is not a fifth card radius. Repeating the class buys the
+     specificity and claims no family. */
+  padding: var(--space-1) var(--space-2);
+}
+/* **The zoom pill's buttons are round inside it** (INBOX 683 sweep): three
+   `.ghost.small.icon-only` buttons kept the button corner, so their hover
+   fill and focus ring were rounded squares in a capsule. */
+.whiteboard-floating-panel.whiteboard-floating-panel.bottom-right > button {
+  border-radius: var(--radius-in-pill);
+}
+/* A pill is a single row of controls. Once it has wrapped it is a block of
+   them, and the fully-rounded ends read as a mistake rather than a shape.
+   The wrap is marked by the row's size observer (whiteboard-pan.js): a
+   `:has()` on a second child also matched the phone's hidden Tools opener, so
+   the row drew this radius on one line at every width (L-world-class-413). */
+.whiteboard-floating-panel.bottom-center.wb-rail-wrapped {
+  border-radius: var(--radius);
+}
+/* Below this there is not enough width left to share the edge at all, the
+   tools row would be squeezed to a few icons per line. The zoom cluster moves
+   up out of the way instead and the tools take the full width. */
+@media (max-width: 819.98px) {
+  .whiteboard-floating-panel.bottom-center {
+    max-width: calc(100% - 2rem);
+    /* Bounded, because the zoom cluster above has to clear it and CSS cannot
+       measure a sibling. Wrapped at this width the row is two or three lines
+       deep and how many depends on the exact viewport, so instead of guessing
+       the clearance, the height is capped and the clearance is derived from
+       the same number. A cap this generous only bites on a very narrow window,
+       where scrolling a toolbar is a better outcome than a control hidden
+       under another panel. */
+  }
+  /* Was `calc(30vh + 2rem)`, derived from the `max-height: 30vh` cap above
+     rather than from the tool row's actual height, which its own comment
+     admitted was guessing the clearance. `--wb-h-tools` is the measured
+     height (whiteboard.js), so this now sits exactly one gap above whatever
+     the row really is, at every width and wrap count. */
+}
+/* `.mid-right` was the properties drawer's own placement, measured against
+   the library panel above it and the tool row below. WHITEBOARD_PLAN Phase 2
+   replaced that drawer with the context bar, which floats over the selection
+   and holds no column of the board open, so the class has no element and its
+   three blocks (here, and two in 07-whiteboard-misc.css) are gone with it.
+   Their measurements are in HISTORY.md with the phase. */
+.wb-tool-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* --- the tools panel, sorted into what each group of icons does -----------
+   Asked for directly: "finish the whiteboard panels and tools interface
+   complete redesign and restructure." Measured before touching anything:
+   this row held 42 controls in one flat `.wb-tool-group` with zero labels: 
+   the only unsorted control panel left in the whiteboard, next to the board
+   panel's own `.wb-panel-group` pattern (07-whiteboard-misc.css) which has
+   used labelled groups the whole time. Same idea, applied here: a label says
+   what a group *of tools* is, which an icon row alone cannot.
+   `.wb-tool-section` wraps a label and its `.wb-tool-section-row` of
+   buttons; both stay flex children of `#wb-tool-group`, whose click listener
+   is delegated on that element, see index.html's own comment on the same
+   markup for why every `[data-tool]` button still works unchanged. */
+.wb-tool-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  /* A section is one unit, "Shapes" wrapping its label onto the next line
+     while its icons stayed behind would read as two unrelated pieces. */
+  flex-shrink: 0;
+}
+/* **The section with the pickers gives way before the shelf wraps** (wrapzoom
+   2026-11-11). A map's Layout section is two selects and Tidy, 370px, and at
+   1280 it sent Edit to a second row of the shelf. In the bottom shelf it asks
+   for 12rem, grows back to its own width when the row has room, and its
+   pickers shorten with an ellipsis (`.select-value`; the select's title and
+   label name the choice) before the shelf takes a row. */
+.whiteboard-floating-panel:not([data-dock="side"]) .wb-tool-section:has(.select-shell) {
+  flex: 1 1 12rem;
+  max-width: max-content;
+  min-width: 0;
+}
+.whiteboard-floating-panel:not([data-dock="side"]) .wb-tool-section:has(.select-shell) > .wb-tool-section-row {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+.whiteboard-floating-panel:not([data-dock="side"]) .wb-tool-section-row > .select-shell {
+  flex: 0 1 auto;
+  min-width: 4.5rem;
+}
+.wb-tool-section-label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: var(--label-track);
+  text-transform: var(--label-case);
+  color: var(--muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+.wb-tool-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+/* One rule for the gap between sections, not eight separate dividers: the
+   `.header-divider` spans this replaced were hand-placed between whichever
+   controls happened to be adjacent, which is how a fill tool and a link tool
+   ended up sharing one divider and delete/undo/redo shared none. */
+/* --divider, not --border: a separator between two groups of icons inside
+   one bar, which is what the token is for (DESIGN.md, "Surface tiers"). With
+   the resting fill off every button (07-whiteboard-misc.css), --border was
+   the heaviest line in a bar whose whole complaint was that its parts looked
+   separate (INBOX 52). */
+.wb-tool-section + .wb-tool-section {
+  border-left: 1px solid var(--divider);
+  padding-left: var(--space-2);
+  margin-left: var(--space-1);
+}
+/* The row itself may now need to wrap onto a second line, seven labelled
+   sections take more width than 42 bare icons did, and a section that broke
+   mid-group would be worse than the row wrapping between groups instead. */
+.wb-tool-group {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}
+/* Every control inside a whiteboard toolbar panel shares one height, asked
+   for directly, with a screenshot: a text+icon button (Library) stood
+   visibly taller than its round colour-swatch neighbour, and a `<select>`
+   taller again, each sized by its own natural content/padding. Scoped to
+   the whiteboard's own floating panels rather than every button/select in
+   the app, which already have their own established sizing elsewhere. */
+.whiteboard-floating-panel button,
+.whiteboard-floating-panel select,
+.whiteboard-floating-panel .wb-snap-label {
+  height: var(--control-h-body);
+  /* The base `select` rule (01-forms-settings.css) carries a stacked-form
+     margin-bottom meant for a column of fields, not a toolbar row, left in
+     place here it pulled #wb-board-select a few pixels above its own
+     row-mates under align-items:center, reported as the board picker not
+     lining up with the buttons beside it despite sharing their height. */
+  margin: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+/* A defensive floor, not a measured fix for one font: the browser sizes a
+   `<select>` from its own font metrics, and a custom/fallback font's
+   metrics don't always agree with what it actually paints (reported live: 
+   cut-off text in the grid and board pickers). A fixed minimum stops the
+   box from ever being sized tighter than its longest real option, in any
+   font. */
+#wb-grid-select {
+  min-width: 9rem;
+}
+/* Reported directly, with a screenshot: "No grid" rendered as "No arid", 
+   the "g"'s descender was being clipped. The base select/input rule's own
+   vertical padding (var(--space-4) each side) plus one line of text
+   overflowed the panel's fixed 2.25rem control height above, so the box's
+   own bottom edge cut off exactly the letters with a tail (g/y/p/q).
+   Smaller vertical padding leaves room for the full glyph without
+   changing the box height every other control in the row shares. */
+.whiteboard-floating-panel select {
+  padding-block: var(--space-2);
+  line-height: 1.3;
+}
+#wb-board-select {
+  min-width: 8rem;
+  max-width: 14rem;
+  text-overflow: ellipsis;
+}
+.whiteboard-floating-panel select {
+  justify-content: flex-start;
+}
+.whiteboard-floating-panel input[type="color"].wb-color-picker {
+  padding: 2px;
+  box-sizing: border-box;
+}
+/* The properties panel's fill swatch stayed full-strength regardless of the
+   Filled toggle next to it, so toggling it looked like it did nothing, 
+   reported directly. Dimming it when disabled (JS sets `disabled` to match
+   the toggle) gives the same at-a-glance on/off read the toggle itself has. */
+.whiteboard-floating-panel input[type="color"].wb-color-picker:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The six shape tools' dropdown: asked for directly ("the tool bar is
+   getting quite long... make them like a selectable dropdown"). */
+.wb-shape-picker {
+  position: relative;
+}
+.wb-shape-menu {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+  min-width: max-content;
+}
+/* Two groups, asked for directly ("line and arrow should be one group, and
+   the other shapes should be another"), matches the divider convention
+   the main toolbar row already uses (`.header-divider`) rather than a new
+   pattern. */
+.wb-shape-menu-group {
+  display: flex;
+  gap: var(--space-1);
+}
+.wb-shape-menu-divider {
+  height: 1px;
+}
+/* Dockable as a sidebar instead of only a bottom bar, asked for directly.
+   `data-dock` is set/persisted in app.js; "side" pins the panel to the left
+   edge and turns its own tool row vertical, same controls, just laid out
+   as a column. The shape dropdown opens to the right instead of upward so
+   it never opens off-screen against the same edge the panel is docked to.
+   Written as `.bottom-center[data-dock="side"]` (matching specificity
+   (0,3,0), not (0,2,0)) rather than the attribute alone, a later,
+   unrelated `.bottom-center` rule further down this file
+   (`bottom: var(--space-3)`) would otherwise still win the cascade by
+   source order alone and silently pin the "sidebar" to the bottom edge. */
+.whiteboard-floating-panel.bottom-center[data-dock="side"] {
+  /* Where it sits (from the top, under the top bar, and how tall it may be)
+     is the later rule of the same name in 07-whiteboard-misc.css, which
+     overrode every one of the placement values this rule used to set. */
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow-y: auto;
+}
+/* The stroke-width slider is a plain <input type="range"> with no width of
+   its own, so it took the browser default (~150px): far wider than the
+   36px tool buttons around it, which is what actually forced the docked
+   sidebar "very wide" (reported directly). `writing-mode: vertical-lr` turns
+   it into a vertical slider matching the column it now sits in, the same
+   trick used to build a vertical range input without a custom control. */
+.whiteboard-floating-panel[data-dock="side"] #wb-stroke-width {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 28px;
+  height: 5.5rem;
+  margin: var(--space-2) auto;
+}
+.whiteboard-floating-panel[data-dock="side"] .wb-tool-group {
+  flex-direction: column;
+  align-items: stretch;
+  /* The column's full width, not its widest row's: the rows are a grid
+     spread across it (07-whiteboard-misc.css, INBOX 596). */
+  align-self: stretch;
+}
+/* Sections stack top-to-bottom in the sidebar instead of sitting side by
+   side, and the divider between them moves from the left edge to the top, 
+   a vertical rule down a 100px-wide column would run through the icons
+   themselves rather than between groups. */
+.whiteboard-floating-panel[data-dock="side"] .wb-tool-section {
+  width: 100%;
+}
+.whiteboard-floating-panel[data-dock="side"] .wb-tool-section + .wb-tool-section {
+  border-left: none;
+  border-top: 1px solid var(--border);
+  padding-left: 0;
+  margin-left: 0;
+  padding-top: var(--space-2);
+  margin-top: var(--space-1);
+}
+.whiteboard-floating-panel[data-dock="side"] .wb-shape-menu {
+  bottom: auto;
+  left: calc(100% + 0.5rem);
+  top: 0;
+  transform: none;
+}
+/* The properties drawer's own layout rules lived here until Phase 2 of
+   WHITEBOARD_PLAN replaced that drawer with the context bar: the panel header,
+   the label-and-control row grid, the arrange toolbar's three named rows and
+   the six-align grid, and the wrapping rule the Fill row needed inside a
+   200px column. None of those classes is in the markup any more; the bar's
+   own groups are in 07-whiteboard-misc.css under `.wb-context`. Their reasons
+   are in HISTORY.md with the INBOX items that asked for them (52, 64, 65). */
+.wb-tool-group button {
+  width: var(--control-h-body);
+  height: var(--control-h-body);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+}
+.wb-stroke-width-badge {
+  position: fixed;
+  z-index: calc(var(--layer-bar) + 1);
+  transform: translate(-50%, -100%);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--modal-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.wb-stroke-width-badge.hidden {
+  display: none;
+}
+/* **A swatch has to show its colour, including when that colour is white.**
+   The board-background picker sits on a white floating panel and its value is
+   usually `#ffffff`, so a white circle inside a 10%-alpha hairline was, in
+   the running app, an empty hole, indistinguishable from a control that had
+   failed to render. `--muted` gives it a ring that survives any value it can
+   hold, and the inset shadow keeps a light swatch from dissolving into the
+   panel behind it.
+   The size is stated as `min-*` as well, because the declared 28px was being
+   overridden to 36px by the app-wide hit-target floor: the stylesheet said
+   one thing and the browser did another, which is worse than either size on
+   its own. Matching `--target-min` here means the two agree. */
+#wb-color-picker,
+#wb-bg-color-picker {
+  width: var(--target-min);
+  height: var(--target-min);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--field-inset);
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin: 0 var(--space-1);
+}
+#wb-color-picker:hover,
+#wb-bg-color-picker:hover,
+#wb-color-picker:focus-visible,
+#wb-bg-color-picker:focus-visible {
+  border-color: var(--ghost-btn-border-hover);
+}
+#wb-color-picker::-webkit-color-swatch-wrapper,
+#wb-bg-color-picker::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+#wb-color-picker::-webkit-color-swatch,
+#wb-bg-color-picker::-webkit-color-swatch {
+  border: none;
+  border-radius: 50%;
+}
+.wb-library-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  /* Fix flex overflow */
+}
+/* A sketch, or a note with an attached/pasted image, used to render as an
+   empty-looking card: the whiteboard card never read entry.thumb_attachment_id
+   /entry.thumb_url/entry.attachments at all: libraryCard() (library.js) and
+   entryItem() (note-cards.js) both already show a thumbnail from the same fields,
+   this just closes the same gap here. Sits above .wb-card-content as a flex
+   sibling, inheriting .wb-card's own padding rather than bleeding to the
+   card's edge: simplest fix, and consistent with how the card's text
+   content is already inset the same way. */
+/* Reported: an attached note showed "a cut-off version" with no way to see
+   the rest. The card now renders the whole note (see renderWhiteboard in
+   app.js) and only clamps past a height cap, with a Show more/less toggle
+   below to get past it, this rule used to apply unconditionally at 3 lines
+   with nothing pointing at what was missing. Line-count rather than a pixel
+   max-height for the same reason `.entry-clamped` uses it: it scales with
+   the reading-size setting instead of pinning a font-independent height. */
+aside[data-resizable="1"] {
+  position: relative;
+}
+/* ---- WCAG 2.5.8 target size ------------------------------------------------
+   A `<label>` wrapping a checkbox makes the *label* the click target, not the
+   box: which is why these pass on width and failed on height: measured live,
+   `#semantic-search-toggle`'s label was 124x20 and `#library-show-binned`'s
+   113x20, both a comfortable width and four pixels short vertically. Setting a
+   floor on the label is the whole fix; the toggle inside keeps its own size.
+   Recorded because the roadmap's own finding here was half wrong and cost time
+   to re-derive: it named these as "13x13 unstyled native checkboxes", which
+   describes the input rather than the target, and listed three `#skills-auto-*`
+   controls that a live sweep across every tab found already passing. */
+.checkbox-label {
+  min-height: 1.5rem;
+}
+/* Same toggle-button treatment as every radio group already got ("change
+   all radio buttons to the toggle buttons") - reported again pointing at
+   one specific instance (Ask history's "Pinned only"), but this is the one
+   `.checkbox-label` class behind all four of these inline toolbar toggles
+   (Pinned only, the two Semantic search checkboxes, Smart Model Routing),
+   every one of them still a bare unstyled native checkbox next to text. A
+   chip, not a `.check-row` card: these sit inline in a toolbar next to a
+   search box and buttons, not stacked as their own list. */
+.checkbox-label {
+  position: relative;
+  /* **The component lays itself out now, instead of relying on a second class
+     to do it.** Most `.checkbox-label`s in the markup also carry `row
+     align-center`, which is where their flex row and their gap came from, so
+     the one place that used the class on its own (the Skills page's background
+     workers, built by `workerToggle`) rendered its switch jammed against its
+     text with no space between them at all. Reported with a screenshot.
+     A control that needs a second class to sit correctly is a control that
+     will be built wrong again. `inline-flex` rather than `flex` keeps it
+     shrink-to-fit, which is what every existing caller already got from
+     `.row`. */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  /* **No resting chip border** (INBOX 1600, the owner on "Pinned only"): the
+     pill switch's own track is the control's boundary now, and a switch inside
+     a bordered pill read as two containers. One look with the Ask bar's AI
+     switch; the hover and focus fill still shows the whole target. */
+  border: 1px solid transparent;
+  transition: background var(--ui-base) var(--ease-out), color var(--ui-base) var(--ease-out),
+    border-color var(--ui-base) var(--ease-out);
+}
+.checkbox-label:hover,
+.checkbox-label:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--chip-bg);
+}
+/* A saved look, shown as the look. It was a text pill and a ✕, which told you
+   a look called "Sea of Prosperity" existed and nothing about what it was, so
+   choosing between five of them meant applying each and undoing it. The
+   preview is built from the values the look actually stores, so it is the real
+   thing rather than an illustration. */
+/* `.saved-look`, not `.theme-card`, that name is already taken by the 18
+   built-in preset cards above, and reusing it would have restyled every one of
+   them. Caught by counting `.theme-card` in the live page and finding 18 where
+   there should have been 2. */
+/* One card, reported twice with a screenshot: *"you didnt make the custom
+   theme with the title, graphic and delete button one whole card."* Correct: 
+   the border was on the *preview* alone, so the graphic read as a card and the
+   name sat loose underneath it with a delete button hanging off the side.
+   Three parts, one of them boxed, is three things; the chrome belongs on the
+   wrapper and the preview becomes what it always was, the picture inside. */
+.saved-look {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  background: var(--inner);
+  transition: transform var(--ui-base) var(--ease-out),
+    border-color var(--ui-base) var(--ease-out);
+}
+.saved-look:hover,
+/* The lift follows the *card*, whichever of its two buttons has focus, a
+   card that rises for the preview and sits still for the delete button
+   would read as two controls again. */
+.saved-look:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--edge-hover);
+}
+.saved-look-preview {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  height: 3.25rem;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.saved-look-preview:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* A miniature of how the app is actually composed: a card on the page colour,
+   a line of ink on it, and the accent as the one saturated element. */
+.saved-look-mini {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.saved-look-line {
+  flex: 1 1 auto;
+  height: 0.25rem;
+  border-radius: var(--radius-pill);
+  opacity: 0.55;
+}
+.saved-look-dot {
+  flex: 0 0 auto;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: var(--radius-pill);
+}
+.saved-look-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.saved-look-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+}
+/* Revealed on hover/focus, like the Library's own image-tile actions: a grid
+   of saved looks should not be a grid of delete buttons. Sized down to sit
+   inside the card's footer rather than beside it, at the default icon-button
+   size it was taller than the name row it shares and pushed out of the card,
+   which is what the screenshot showed. */
+.saved-look-delete {
+  flex: 0 0 auto;
+  width: 1.6rem;
+  height: 1.6rem;
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+.saved-look:hover .saved-look-delete,
+.saved-look-delete:focus-visible,
+.saved-look:is(:focus-visible, :has(:focus-visible)) .saved-look-delete {
+  opacity: 1;
+}
+@media (hover: none) {
+  .saved-look-delete {
+    opacity: 1;
+  }
+}
+/* INBOX 425 (l), with a screenshot: "Sea of P..." and a delete button
+   crowding it. The cards shared the 104px track of the built-in presets, a
+   width sized for a swatch, not for a name a person typed; and the delete
+   button took a third of the footer, so the name got what was left. A saved
+   look gets a track a name fits in, the name wraps to two lines before it
+   truncates, and delete becomes a badge on the card's own corner, where it
+   covers neither the name nor the preview's accent dot (it sat on the dot
+   when it was inside the preview). */
+#custom-themes:not(.theme-presets-empty) {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+.saved-look-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.dash-tension-explain {
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 var(--space-3);
+}
+/* The per-row read/unread toggle. Asked for directly: "also allow marking
+   notifications as unread as well." It sits in the row's right-edge column
+   (`.notif-row-actions`), where the "new" state is already being read. */
+.notif-read-toggle {
+  flex: 0 0 auto;
+  align-self: center;
+}
+/* An unread row keeps its marker visible without hovering: the dot *is* the
+   "new" flag, and hiding the thing that says a row is new until you point at
+   it would be hiding the state itself. */
+.notif-row.notif-unread .notif-read-toggle {
+  color: var(--accent-text);
+}
+
+/* Every row is inset from the panel's edges on both sides (INBOX 451, the
+   owner: the unread dot and the read toggle "arent properly padded from
+   the edges"). Measured: the dot at 0px from the row's left and the toggle
+   at 0px from its right, inside a hover fill that reaches both edges. The
+   padding itself is the row recipe's (06-timeline-dialogs.css, INBOX 585);
+   the unread dot is its own column in every look now, not a flat-look
+   `::before` with its own padding. */
+.notif-row {
+  border-radius: var(--radius-md);
+}
+/* The question a confirm asks, as its title (confirmDialog): a step up from
+   the consequence under it, with the gap a heading has. */
+.confirm-text > .confirm-title {
+  display: inline-block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.confirm-card .confirm-title {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+/* --- A notification's two controls are a column of their own (INBOX 874) ---
+   They were hidden until the row was pointed at and then drawn on the meta
+   line beside the time (INBOX 523, 811), which put them at the bottom of a
+   multi-line row. The owner expected them "in the middle or top right": they
+   are the row's right-edge column, centred on the row, drawn at rest so the
+   column is a designed edge and not a gap that appears on hover. */
+/* The calendar strip under the Timeline's dock (WORLD_CLASS_PLAN D6; INBOX
+   543). One header row: the month between its two arrows (one group, so
+   the arrows sit by what they move), then the seven days as one well
+   spanning the rest: the `.seg` well (`--chip-bg`, `--radius-choice`) with
+   flat segments. It was a 28rem column of seven bordered boxes, the arrows
+   230px from the month and 950px of empty row at 1440. No card around it.
+   Below the well's 34rem the days stack (weekday over number), so a day
+   keeps 44px at 390. Today's number is filled; a dot means a page. */
+/* The calendar (timeline-calendar.js) is its own navigation: the day strip,
+   the recall chips and the density strip belong to the feed. */
+#tab-timeline.is-calendar .timeline-daystrip,
+#tab-timeline.is-calendar .timeline-recall,
+#tab-timeline.is-calendar .timeline-scrubber {
+  display: none;
+}
+/* A phone holds the recall row's one-chip slot while the chips are asked for,
+   so they do not push the list down (LEDGER L479). */
+/* The chip strip of the Library, Reminders, the Graph and the Timeline's recall row: here, not in library-lazy.css, or the
+   chips of the other three stand edge to edge until the Library has been opened (gaps.js on CI, 0px at 1440 and 390).
+   It keeps its height in a column rather than shrinking to nothing under a list (Brief 85). */
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+.timeline-recall.is-held {
+  min-height: calc(max(var(--control-h), var(--target-min)) + 2 * var(--ring-room));
+}
+.timeline-daystrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-4);
+}
+.timeline-daystrip-name {
+  margin-inline-end: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.timeline-daystrip-head {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* A fixed width: walking from "September 2026" to "Sep to Oct 2026" never
+   moves the later arrow from under the pointer. */
+.timeline-daystrip-label.ghost.small {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 9.5rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+/* Quiet at rest, so it reads as the row's heading; the ground on hover and
+   while its calendar is open, as the days' own segments do. */
+.timeline-daystrip-label.ghost.small:hover,
+.timeline-daystrip-label.ghost.small[aria-expanded="true"],
+.timeline-daystrip-label.ghost.small:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+}
+.timeline-daystrip-label .ph {
+  color: var(--muted);
+}
+/* The year menu (INBOX 842): a quiet select beside the month, in the head's
+   own run, so the years take no row of their own. A strip is a bar, so it is the bar's select (07-whiteboard-misc.css). */
+.timeline-daystrip-head .select-shell > .select-opener {
+  min-height: max(var(--control-h), var(--target-min));
+  padding-block: 0;
+  font-size: var(--text-md);
+}
+.timeline-days {
+  container-type: inline-size;
+  container-name: timeline-days;
+  display: grid;
+  flex: 1 1 26rem;
+  min-width: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  padding: var(--space-1);
+  border-radius: var(--radius-choice);
+  background: var(--chip-bg);
+}
+/* The well keeps its days' height before they are drawn (INBOX 580): the
+   timeline's first draw wrote them after its fetch, and the well grew from
+   its padding to 44px under the page (layout shift 0.014 on the first
+   visit, `scratchpad/ui-sweeps/smooth1005-tabs.js`). */
+.timeline-days:empty {
+  min-block-size: 2.75rem;
+}
+.timeline-days .timeline-day.ghost.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: auto;
+  min-height: max(var(--control-h-body), var(--target-min));
+  padding: var(--space-1);
+  border-color: transparent;
+  border-radius: var(--radius-in-choice);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+.timeline-days .timeline-day.ghost.small:hover,
+.timeline-days .timeline-day.ghost.small:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--ghost-btn-bg);
+}
+.timeline-day-name {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.timeline-day-num {
+  /* A minimum width lets a tight row squeeze the circle under its number (3px over at 1024 in a wide system font). */
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--space-8);
+  height: var(--space-8);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.timeline-day-dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.timeline-day.is-written .timeline-day-dot {
+  background: var(--accent);
+}
+.timeline-day.is-today .timeline-day-name {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.timeline-day.is-today .timeline-day-num {
+  background: var(--accent-surface);
+  color: var(--on-accent);
+}
+@container timeline-days (max-width: 34rem) {
+  .timeline-days .timeline-day.ghost.small {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) 0 var(--space-1);
+  }
+  .timeline-day-name {
+    font-size: var(--text-sm);
+  }
+}
+
+/* 5. **The day strip's well asks for less under 1100.** `flex: 1 1 26rem` is
+      the row break: at 720 the arrows, the month (a fixed 9.5rem) and the year
+      select take 330px, so 416px more sent the seven days under them. Seven
+      44px days need 308px (they stack weekday over number below 34rem). */
+@media (max-width: 1099.98px) {
+  .timeline-days {
+    flex-basis: 19rem;
+  }
+}
+/* The Timeline's dock on a phone is two rows (DESIGN.md, "Page anatomy"): the title with its `?`, the feed, table and
+   calendar switch (L-general-4722: Calendar was inside Options); then the search, Kinds and Options, their icons
+   alone, and Today. */
+@media (max-width: 599.98px) {
+  .dock[data-dock-name="timeline"] .dock-find,
+  .dock[data-dock-name="timeline"] .dock-arrange,
+  .dock[data-dock-name="timeline"] .dock-actions {
+    display: contents;
+  }
+  .dock[data-dock-name="timeline"] #timeline-count span {
+    display: none;
+  }
+  /* The switch beside it leaves 81px: "346 items" at the title's size is 88. */
+  .dock[data-dock-name="timeline"] #timeline-count > strong {
+    font-size: var(--text-lg);
+  }
+  .dock[data-dock-name="timeline"] .dock-find > .dock-search {
+    order: 1;
+    flex: 1 1 9rem;
+    max-width: none;
+  }
+  .dock[data-dock-name="timeline"] :where(.dock-menu):is(.dock-menu, #timeline-filter-clear),
+  .dock[data-dock-name="timeline"] #timeline-filter-clear {
+    order: 1;
+  }
+  .dock[data-dock-name="timeline"] #timeline-jump-today {
+    order: 2;
+  }
+  /* A row is a finger's height, the switch's with the rest. */
+  .dock[data-dock-name="timeline"] .timeline-view-seg {
+    padding-block: 0;
+  }
+  .dock[data-dock-name="timeline"] #timeline-kinds-label {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .dock[data-dock-name="timeline"] :is(.timeline-options-word, .dock-menu > summary > .dock-menu-caret) {
+    display: none;
+  }
+  .dock[data-dock-name="timeline"] > * > .dock-menu > summary {
+    min-width: var(--target-min);
+    justify-content: center;
+  }
+}
+/* On a phone the arrows take the row's two ends and the month the middle. And
+   the strip's own spacing steps down a token (the head to the days, the strip
+   to the list): the list began at y=340 of 844, 2.4px past the first-screen
+   rule (40%, `phonechrome.js`), and 4.8px less puts it at 335. */
+@media (max-width: 599.98px) {
+  .timeline-daystrip {
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+  .timeline-daystrip-name {
+    display: none;
+  }
+  /* Room to scroll the last row clear of the floating Today button. */
+  #timeline-scroll {
+    padding-bottom: calc(var(--target-min) + var(--space-5));
+  }
+  .timeline-daystrip-head {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  /* Four items in 330px: the month gives up some of its fixed width (the
+     later arrow still stays put while it changes) so the year menu stays in
+     the run instead of wrapping to a row of its own. Its caret went with the
+     minimum: with it "November 2026" is 156px and the four items 358, so the
+     year menu took a row of its own and the list began at y=385 of 844
+     (phonechrome.js, first-screen rule 338); without it, 119px and 323. The
+     month still opens its calendar (`aria-haspopup`). */
+  .timeline-daystrip-label.ghost.small {
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+  .timeline-daystrip-label .ph {
+    display: none;
+  }
+  /* The streak badge takes 26px of the same run: the year menu gives up the padding it has to spare (L-world-class-874). */
+  .timeline-daystrip-head .select-shell > .select-opener {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+  .timeline-daystrip-label.ghost.small {
+    font-size: var(--text-sm);
+  }
+}
+/* Below 380, Peek keeps its eye and gives up its word (the word stays the
+   button's name), so Appearance's head is one row at 360 and 320 too. */
+@media (max-width: 379.98px) {
+  #settings-peek {
+    width: var(--target-min);
+    padding: 0;
+    font-size: 0;
+  }
+  #settings-peek > .ph {
+    margin: 0;
+    font-size: var(--text-body);
+  }
+  /* The Timeline's title row has 306px here, and the word Calendar put the switch under it. */
+  .dock .timeline-view-seg > #timeline-view-calendar::after {
+    content: none;
+  }
+  /* The timeline's day strip (INBOX 1314, measured at 360x740): the head's
+     fixed-width month and the year menu made it 322px in a 300px card, and
+     seven days in 300px were 41.8px targets. The year menu wraps under the
+     month, and the well takes the card's inner padding, so each day is
+     44.5px. At 390 both fit as they are (330px of card). */
+  .timeline-daystrip-head {
+    flex-wrap: wrap;
+  }
+  .timeline-days {
+    margin-inline: calc(-1 * var(--space-4));
+  }
+}
+/* A daily note's head: the day before and the day after, under its title
+   (timeline.js `dailyNotePair`, called from note-cards.js). Ghost buttons on the card's own surface. */
+.entry-daypair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+/* The month popover (timeline.js `renderTimelineMonthPop`). The shell, caret,
+   tier and placement are the help popover's; only the width is its own, wide
+   enough that a day is 44px under a touch screen at 390 (the popover's own
+   padding and a gap of --space-1 between seven columns). */
+.timeline-monthpop.help-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(22rem, calc(100vw - var(--space-6)));
+}
+.timeline-monthpop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.timeline-monthpop-title {
+  font-weight: 600;
+  font-size: var(--text-md);
+}
+.timeline-monthpop-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.timeline-monthpop-dow {
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.timeline-monthpop-grid .timeline-monthday.ghost.small {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  /* Room for the dot under the number: 2.5rem on a mouse, the touch floor
+     (44px) where there is a finger. */
+  min-height: max(var(--target-min), 2.5rem);
+  padding: 0 0 var(--space-2);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* A day waits on the calendar's own ground: a fill here is a day chosen or shown. */
+.timeline-monthpop-grid .timeline-monthday.ghost.small:where(:not(:hover, :focus-visible, [aria-pressed="true"], .is-in-strip)) {
+  background: none;
+}
+/* A dot under the number for a day with a page, as the strip's days have. */
+.timeline-monthday.is-written::after {
+  content: "";
+  position: absolute;
+  bottom: var(--space-1);
+  left: 50%;
+  width: var(--space-2);
+  height: var(--space-2);
+  margin-left: calc(var(--space-2) / -2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+.timeline-monthpop-grid .timeline-monthday.is-today.ghost.small {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+/* The seven days the strip is showing now. */
+.timeline-monthday.is-in-strip,
+.timeline-monthpop-grid .timeline-monthday.is-in-strip:is(:hover, :focus-visible) {
+  background: var(--accent-soft);
+}
+.timeline-monthday:disabled {
+  opacity: 0.35;
+}
+
+/* The journal streak (L495): quiet text at the end of the strip's head. Its flame and number are for the phone only. */
+.timeline-streak {
+  margin-inline-start: var(--space-2);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.timeline-streak-icon,
+.timeline-streak-n {
+  display: none;
+}
+/* On a phone the head's arrows, month and year already filled the 330px strip; the streak is a small badge (a flame and the
+   number, the words kept for a reader) so the head stays one row and the content starts at the 40% line.
+   Owner decided 2026-11-30, L-world-class-874. */
+@media (max-width: 599.98px) {
+  .timeline-streak {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: 0;
+  }
+  .timeline-streak-icon,
+  .timeline-streak-n {
+    display: inline;
+  }
+  .timeline-streak-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

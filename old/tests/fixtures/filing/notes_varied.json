@@ -1,0 +1,660 @@
+[
+ {
+  "topic": "harbor",
+  "category": "Work",
+  "tags": [
+   "work",
+   "harbor"
+  ],
+  "content": "# Harbor launch plan\n- [ ] freeze the booking flow\n- [ ] load test the ferry API\n- [ ] write the launch email",
+  "also": [
+   "launch"
+  ]
+ },
+ {
+  "topic": "harbor",
+  "category": "Work",
+  "tags": [
+   "work",
+   "harbor"
+  ],
+  "content": "Harbor standup: Maya finished the booking flow, Tom is stuck on the ferry API rate limits.",
+  "also": [
+   "meetings"
+  ]
+ },
+ {
+  "topic": "harbor",
+  "category": "Work",
+  "tags": [
+   "work",
+   "harbor"
+  ],
+  "content": "Decision: Harbor will use Stripe, not Adyen. Lower fees and better test tooling.",
+  "also": []
+ },
+ {
+  "topic": "harbor",
+  "category": "Work",
+  "tags": [
+   "harbor"
+  ],
+  "content": "Harbor budget: 18,500 spent of 40,000, the ferry API contract is the biggest line.",
+  "also": [
+   "budget",
+   "money",
+   "work"
+  ]
+ },
+ {
+  "topic": "harbor",
+  "category": "Work",
+  "tags": [
+   "work",
+   "meetings"
+  ],
+  "content": "Meeting notes 9 Dec: Harbor launch moves to 14 January, booking flow freeze stays.",
+  "also": [
+   "harbor"
+  ]
+ },
+ {
+  "topic": "work-support",
+  "category": "Work",
+  "tags": [
+   "work",
+   "support"
+  ],
+  "content": "Support backlog triage: close tickets older than 90 days, open a bug for the export crash.",
+  "also": []
+ },
+ {
+  "topic": "work-support",
+  "category": "Work",
+  "tags": [
+   "work",
+   "support"
+  ],
+  "content": "Support rota for January: Priya week one, Tom week two. Tickets answered within a day.",
+  "also": []
+ },
+ {
+  "topic": "work-perf",
+  "category": "Work",
+  "tags": [
+   "work"
+  ],
+  "content": "Performance review prep: list three wins, ask Maya for feedback on the onboarding work.",
+  "also": [
+   "career"
+  ]
+ },
+ {
+  "topic": "work-planning",
+  "category": "Work",
+  "tags": [
+   "work",
+   "planning"
+  ],
+  "content": "Quarterly planning: hire a second designer, retire the old reports page.",
+  "also": []
+ },
+ {
+  "topic": "running",
+  "category": "Health",
+  "tags": [
+   "running"
+  ],
+  "content": "Long run Sunday: 14 km along the canal, easy pace, left knee fine.",
+  "also": []
+ },
+ {
+  "topic": "running",
+  "category": "Health",
+  "tags": [
+   "running"
+  ],
+  "content": "Half marathon training week 6: tempo run 8 km, intervals on Thursday, rest Friday.",
+  "also": []
+ },
+ {
+  "topic": "running",
+  "category": "Health",
+  "tags": [
+   "running"
+  ],
+  "content": "New running shoes: Brooks Ghost, half a size up. Retire the old pair at 800 km.",
+  "also": []
+ },
+ {
+  "topic": "running",
+  "category": "Health",
+  "tags": [
+   "running"
+  ],
+  "content": "Parkrun 24:51, a new personal best. Went out too fast on the first km.",
+  "also": [
+   "fitness"
+  ]
+ },
+ {
+  "topic": "health-gp",
+  "category": "Health",
+  "tags": [
+   "health"
+  ],
+  "content": "Dentist check-up: one filling needed, back in six months for the hygienist.",
+  "also": []
+ },
+ {
+  "topic": "health-gp",
+  "category": "Health",
+  "tags": [
+   "health"
+  ],
+  "content": "GP says iron is low. Take the tablets with orange juice, not tea.",
+  "also": []
+ },
+ {
+  "topic": "lisbon",
+  "category": "Travel",
+  "tags": [
+   "travel",
+   "portugal"
+  ],
+  "content": "Lisbon flights booked: TAP TP1351, out on 3 May, seats 14A and 14B.",
+  "also": []
+ },
+ {
+  "topic": "lisbon",
+  "category": "Travel",
+  "tags": [
+   "travel",
+   "portugal"
+  ],
+  "content": "Ten days in May: four in Lisbon, three in Porto, three in the Douro valley.",
+  "also": []
+ },
+ {
+  "topic": "lisbon",
+  "category": "Travel",
+  "tags": [
+   "portugal"
+  ],
+  "content": "Porto: the Dom Luis bridge at sunset, port tasting in Gaia, francesinha for lunch.",
+  "also": [
+   "travel"
+  ]
+ },
+ {
+  "topic": "lisbon",
+  "category": "Travel",
+  "tags": [
+   "travel",
+   "portugal"
+  ],
+  "content": "Lisbon packing list: walking shoes, sun cream, plug adapter, paper copy of the tickets.",
+  "also": []
+ },
+ {
+  "topic": "japan",
+  "category": "Travel",
+  "tags": [
+   "travel",
+   "japan"
+  ],
+  "content": "Japan trip ideas: Kyoto temples in the morning, Osaka street food, the Hakone loop.",
+  "also": [
+   "ideas"
+  ]
+ },
+ {
+  "topic": "japan",
+  "category": "Travel",
+  "tags": [
+   "japan"
+  ],
+  "content": "A 14 day JR pass costs 80,000 yen now, single tickets are cheaper unless we go to Hiroshima.",
+  "also": []
+ },
+ {
+  "topic": "cabin",
+  "category": "Travel",
+  "tags": [
+   "cabin"
+  ],
+  "content": "The wifi password for the cabin is on the fridge, under the magnet.",
+  "also": []
+ },
+ {
+  "topic": "cabin",
+  "category": "Travel",
+  "tags": [
+   "cabin"
+  ],
+  "content": "Cabin weekend: bring firewood, the boiler takes an hour, last shop shuts at six.",
+  "also": []
+ },
+ {
+  "topic": "sourdough",
+  "category": "Cooking",
+  "tags": [
+   "cooking",
+   "sourdough"
+  ],
+  "content": "# Sourdough log\nLoaf 6: 78% hydration, bulk 5 hours, crumb much better. Flour from the mill.",
+  "also": []
+ },
+ {
+  "topic": "sourdough",
+  "category": "Cooking",
+  "tags": [
+   "sourdough"
+  ],
+  "content": "Loaf 7: 75% hydration, overnight in the fridge, oven at 250C with steam. Best crust yet.",
+  "also": []
+ },
+ {
+  "topic": "sourdough",
+  "category": "Cooking",
+  "tags": [
+   "sourdough"
+  ],
+  "content": "Feed the starter twice a day before baking: equal flour and water, wait for the bubbles.",
+  "also": []
+ },
+ {
+  "topic": "recipes",
+  "category": "Cooking",
+  "tags": [
+   "cooking",
+   "recipe"
+  ],
+  "content": "Tomato soup: roast tomatoes with garlic, blend, simmer with stock and basil for 20 minutes.",
+  "also": []
+ },
+ {
+  "topic": "recipes",
+  "category": "Cooking",
+  "tags": [
+   "cooking",
+   "recipe"
+  ],
+  "content": "Chilli: brown the mince, add cumin, tinned tomatoes and two squares of dark chocolate.",
+  "also": []
+ },
+ {
+  "topic": "recipes",
+  "category": "Cooking",
+  "tags": [
+   "cooking"
+  ],
+  "content": "Spice drawer: out of cumin and smoked paprika, two jars of turmeric.",
+  "also": []
+ },
+ {
+  "topic": "garden",
+  "category": "Garden",
+  "tags": [
+   "garden"
+  ],
+  "content": "Planted garlic in bed 2 and broad beans in bed 3. Netting over both.",
+  "also": [
+   "plants"
+  ]
+ },
+ {
+  "topic": "garden",
+  "category": "Garden",
+  "tags": [
+   "garden"
+  ],
+  "content": "Garden plan: tomatoes along the south wall, courgettes by the compost, square metre beds.",
+  "also": [
+   "plants"
+  ]
+ },
+ {
+  "topic": "garden",
+  "category": "Garden",
+  "tags": [
+   "garden",
+   "plants"
+  ],
+  "content": "Pruned the apple tree and the roses. Burn the blackspot leaves, do not compost them.",
+  "also": []
+ },
+ {
+  "topic": "garden",
+  "category": "Garden",
+  "tags": [
+   "plants"
+  ],
+  "content": "Repot the monstera in spring, it dries out between waterings now.",
+  "also": []
+ },
+ {
+  "topic": "books",
+  "category": "Reading",
+  "tags": [
+   "reading",
+   "books"
+  ],
+  "content": "Finished Piranesi. Strange, short and lovely; lend it to Sam.",
+  "also": []
+ },
+ {
+  "topic": "books",
+  "category": "Reading",
+  "tags": [
+   "reading",
+   "books"
+  ],
+  "content": "Reading list 2027: Middlemarch, Salt Fat Acid Heat, Thinking in Systems, The Overstory.",
+  "also": []
+ },
+ {
+  "topic": "systems",
+  "category": "Reading",
+  "tags": [
+   "reading"
+  ],
+  "content": "Thinking in Systems, chapter 2: stocks and flows, a stock changes slowly even when flows change fast.",
+  "also": [
+   "books"
+  ]
+ },
+ {
+  "topic": "systems",
+  "category": "Reading",
+  "tags": [
+   "reading"
+  ],
+  "content": "Notes on feedback loops: a balancing loop steers a stock to a goal, a reinforcing loop runs away.",
+  "also": []
+ },
+ {
+  "topic": "stats",
+  "category": "University",
+  "tags": [
+   "statistics",
+   "uni"
+  ],
+  "content": "STAT 201 lecture 8: the central limit theorem, sample means of size n are roughly normal.",
+  "also": [
+   "education"
+  ]
+ },
+ {
+  "topic": "stats",
+  "category": "University",
+  "tags": [
+   "statistics",
+   "uni"
+  ],
+  "content": "STAT 201 lecture 9: confidence intervals. 95% is about the method, not one interval.",
+  "also": [
+   "education"
+  ]
+ },
+ {
+  "topic": "stats",
+  "category": "University",
+  "tags": [
+   "statistics"
+  ],
+  "content": "Hypothesis tests: a small p value is not the chance the null is true. See lecture 10.",
+  "also": [
+   "uni"
+  ]
+ },
+ {
+  "topic": "essay",
+  "category": "University",
+  "tags": [
+   "uni",
+   "essay"
+  ],
+  "content": "Essay draft for ethics due 22 January, 2,500 words, needs two more sources.",
+  "also": []
+ },
+ {
+  "topic": "money-tax",
+  "category": "Money",
+  "tags": [
+   "money",
+   "tax"
+  ],
+  "content": "Tax: self assessment is due 31 January, download the P60 and the interest certificates.",
+  "also": []
+ },
+ {
+  "topic": "money-tax",
+  "category": "Money",
+  "tags": [
+   "money"
+  ],
+  "content": "Home insurance renewal: 312 a year, up from 270. Get two other quotes before the 20th.",
+  "also": [
+   "home",
+   "insurance"
+  ]
+ },
+ {
+  "topic": "money-subs",
+  "category": "Money",
+  "tags": [
+   "money"
+  ],
+  "content": "Netflix 10.99, Spotify 11.99, iCloud 2.99 a month. Cancel one of them.",
+  "also": [
+   "entertainment"
+  ]
+ },
+ {
+  "topic": "money-subs",
+  "category": "Money",
+  "tags": [
+   "money",
+   "budget"
+  ],
+  "content": "January budget: rent 1,150, food 380, transport 120, savings 400.",
+  "also": []
+ },
+ {
+  "topic": "kitchen",
+  "category": "Home",
+  "tags": [
+   "home",
+   "kitchen"
+  ],
+  "content": "Kitchen renovation: quote from Ali 18,500, still to choose tiles, tap and lighting.",
+  "also": []
+ },
+ {
+  "topic": "kitchen",
+  "category": "Home",
+  "tags": [
+   "home",
+   "kitchen"
+  ],
+  "content": "Kitchen tiles: the green zellige at 74 a square metre, samples arrive Tuesday.",
+  "also": [
+   "tiles"
+  ]
+ },
+ {
+  "topic": "bins",
+  "category": "Home",
+  "tags": [
+   "home"
+  ],
+  "content": "Bin days: recycling and paper alternate Tuesdays, general waste every other week.",
+  "also": [
+   "recycling"
+  ]
+ },
+ {
+  "topic": "boiler",
+  "category": "Home",
+  "tags": [
+   "home"
+  ],
+  "content": "Boiler service booked with Vaillant engineer, serial 21-19-04 on the front panel.",
+  "also": []
+ },
+ {
+  "topic": "car",
+  "category": "Car",
+  "tags": [
+   "car"
+  ],
+  "content": "Car service: brake pads at 30%, new wipers fitted, next MOT in August.",
+  "also": [
+   "vehicle-maintenance"
+  ]
+ },
+ {
+  "topic": "car",
+  "category": "Car",
+  "tags": [
+   "car"
+  ],
+  "content": "Tyres: 225/45 R17, 34 psi front and 36 psi rear when loaded.",
+  "also": []
+ },
+ {
+  "topic": "mum",
+  "category": "Family",
+  "tags": [
+   "family"
+  ],
+  "content": "Mum's birthday is on 3 January. She wants the blue teapot, not flowers.",
+  "also": [
+   "relationships"
+  ]
+ },
+ {
+  "topic": "mum",
+  "category": "Family",
+  "tags": [
+   "family"
+  ],
+  "content": "Ring Mum about the train on Saturday, and take the photo albums back.",
+  "also": []
+ },
+ {
+  "topic": "sam",
+  "category": "Family",
+  "tags": [
+   "family",
+   "friends"
+  ],
+  "content": "Told Sam I'd send the photos from the wedding by the weekend.",
+  "also": []
+ },
+ {
+  "topic": "app-idea",
+  "category": "Ideas",
+  "tags": [
+   "ideas"
+  ],
+  "content": "App idea: a shared shopping list that sorts itself by aisle.",
+  "also": []
+ },
+ {
+  "topic": "app-idea-2",
+  "category": "Ideas",
+  "tags": [
+   "ideas"
+  ],
+  "content": "App idea: birdsong recorder that names the bird and keeps a year list.",
+  "also": []
+ },
+ {
+  "topic": "app-idea-3",
+  "category": "Ideas",
+  "tags": [
+   "ideas"
+  ],
+  "content": "App idea: a kettle timer that learns how you take your tea.",
+  "also": []
+ },
+ {
+  "topic": "quote",
+  "category": "Ideas",
+  "tags": [
+   "quotes"
+  ],
+  "content": "Quote: We are what we repeatedly do. Excellence is not an act but a habit.",
+  "also": []
+ },
+ {
+  "topic": "spanish",
+  "category": "Learning",
+  "tags": [
+   "spanish"
+  ],
+  "content": "Spanish learning: ten verbs a day, ser and estar again, watch one episode without subtitles.",
+  "also": []
+ },
+ {
+  "topic": "spanish",
+  "category": "Learning",
+  "tags": [
+   "spanish"
+  ],
+  "content": "Spanish subjunctive: use it after quiero que and espero que. Practise with Marta.",
+  "also": []
+ },
+ {
+  "topic": "guitar",
+  "category": "Learning",
+  "tags": [
+   "guitar",
+   "music"
+  ],
+  "content": "Guitar practice: F barre chord changes, metronome at 70, Blackbird first eight bars.",
+  "also": []
+ },
+ {
+  "topic": "guitar",
+  "category": "Learning",
+  "tags": [
+   "guitar"
+  ],
+  "content": "New strings for the guitar: light gauge, change them before the open mic.",
+  "also": [
+   "music"
+  ]
+ },
+ {
+  "topic": "bike",
+  "category": "Health",
+  "tags": [
+   "cycling"
+  ],
+  "content": "Bike service: new chain and cassette, gears skipping in the lowest three, pick up Friday.",
+  "also": []
+ },
+ {
+  "topic": "passport",
+  "category": "Travel",
+  "tags": [
+   "documents"
+  ],
+  "content": "Passport expires 8 August 2027, renew before the summer.",
+  "also": [
+   "travel"
+  ]
+ },
+ {
+  "topic": "light",
+  "category": "Home",
+  "tags": [
+   "home"
+  ],
+  "content": "Light bulbs for the hall: B22 fittings, warm white, four of them.",
+  "also": []
+ }
+]

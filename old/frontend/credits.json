@@ -1,0 +1,399 @@
+{
+ "groups": [
+  {
+   "title": "In the server",
+   "rows": [
+    {
+     "name": "VADER sentiment",
+     "licence": "MIT",
+     "source": "https://github.com/cjhutto/vaderSentiment"
+    },
+    {
+     "name": "FlashText",
+     "licence": "MIT",
+     "source": "https://github.com/vi3k6i5/flashtext"
+    }
+   ]
+  },
+  {
+   "title": "In the server, installed with pip",
+   "rows": [
+    {
+     "name": "holidays",
+     "licence": "MIT",
+     "source": "https://github.com/vacanza/holidays"
+    },
+    {
+     "name": "python-dateutil",
+     "licence": "Apache-2.0 or BSD-3-Clause",
+     "source": "https://github.com/dateutil/dateutil"
+    },
+    {
+     "name": "Unicode CLDR windowsZones",
+     "licence": "Unicode License v3",
+     "source": "https://github.com/unicode-org/cldr"
+    },
+    {
+     "name": "inflect",
+     "licence": "MIT",
+     "source": "https://github.com/jaraco/inflect"
+    },
+    {
+     "name": "rapidfuzz",
+     "licence": "MIT",
+     "source": "https://github.com/rapidfuzz/RapidFuzz"
+    }
+   ]
+  },
+  {
+   "title": "In the app",
+   "rows": [
+    {
+     "name": "CodeMirror 6",
+     "licence": "MIT",
+     "source": "https://codemirror.net"
+    },
+    {
+     "name": "Emmet",
+     "licence": "MIT",
+     "source": "https://github.com/emmetio/emmet"
+    },
+    {
+     "name": "js-beautify",
+     "licence": "MIT",
+     "source": "https://github.com/beautifier/js-beautify"
+    },
+    {
+     "name": "sucrase",
+     "licence": "MIT",
+     "source": "https://github.com/alangpierce/sucrase"
+    },
+    {
+     "name": "JS-Interpreter",
+     "licence": "Apache-2.0, Acorn MIT",
+     "source": "https://github.com/NeilFraser/JS-Interpreter"
+    },
+    {
+     "name": "sql.js",
+     "licence": "MIT",
+     "source": "https://github.com/sql-js/sql.js"
+    },
+    {
+     "name": "Harper",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/Automattic/harper"
+    },
+    {
+     "name": "D3",
+     "licence": "ISC",
+     "source": "https://d3js.org"
+    },
+    {
+     "name": "p5.js",
+     "licence": "LGPL-2.1",
+     "source": "https://p5js.org"
+    },
+    {
+     "name": "Atkinson Hyperlegible",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/atkinson-hyperlegible"
+    },
+    {
+     "name": "Lexend",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/lexend"
+    },
+    {
+     "name": "Literata",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/googlefonts/literata"
+    },
+    {
+     "name": "OpenDyslexic",
+     "licence": "SIL OFL 1.1",
+     "source": "https://github.com/antijingoist/opendyslexic"
+    },
+    {
+     "name": "Patrick Hand",
+     "licence": "SIL OFL 1.1",
+     "source": "https://fonts.google.com/specimen/Patrick+Hand"
+    },
+    {
+     "name": "Emoji data",
+     "licence": "MIT",
+     "source": "https://github.com/milesj/emojibase"
+    },
+    {
+     "name": "Phosphor Icons",
+     "licence": "MIT",
+     "source": "https://phosphoricons.com"
+    },
+    {
+     "name": "Mermaid",
+     "licence": "MIT",
+     "source": "https://mermaid.js.org"
+    },
+    {
+     "name": "MathLive",
+     "licence": "MIT",
+     "source": "https://github.com/arnog/mathlive"
+    },
+    {
+     "name": "perfect-freehand",
+     "licence": "MIT",
+     "source": "https://github.com/steveruizok/perfect-freehand"
+    },
+    {
+     "name": "noble-ciphers",
+     "licence": "MIT",
+     "source": "https://github.com/paulmillr/noble-ciphers"
+    },
+    {
+     "name": "Mammoth",
+     "licence": "BSD-2-Clause",
+     "source": "https://github.com/mwilliamson/mammoth.js"
+    },
+    {
+     "name": "docx",
+     "licence": "MIT",
+     "source": "https://github.com/dolanmiu/docx"
+    },
+    {
+     "name": "Spelling second opinion",
+     "licence": "nspell MIT, dictionaries and lists SCOWL",
+     "source": "https://github.com/wooorm/nspell"
+    },
+    {
+     "name": "English word list",
+     "licence": "the English Speller Database licence",
+     "source": "https://wordlist.aspell.net"
+    },
+    {
+     "name": "Python standard library table",
+     "licence": "PSF License Agreement",
+     "source": "https://docs.python.org/3/license.html"
+    }
+   ]
+  },
+  {
+   "title": "Comes with the installed app",
+   "rows": [
+    {
+     "name": "BGE Small (English), ONNX build",
+     "licence": "MIT",
+     "source": "https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q"
+    },
+    {
+     "name": "Silero VAD",
+     "licence": "MIT",
+     "source": "https://github.com/snakers4/silero-vad"
+    },
+    {
+     "name": "ONNX Runtime",
+     "licence": "MIT",
+     "source": "https://github.com/microsoft/onnxruntime"
+    },
+    {
+     "name": "fastembed",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/qdrant/fastembed"
+    },
+    {
+     "name": "tokenizers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/tokenizers"
+    },
+    {
+     "name": "huggingface_hub and hf-xet",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/huggingface/huggingface_hub"
+    },
+    {
+     "name": "Loguru",
+     "licence": "MIT",
+     "source": "https://github.com/Delgan/loguru"
+    },
+    {
+     "name": "mmh3",
+     "licence": "MIT",
+     "source": "https://github.com/hajimes/mmh3"
+    },
+    {
+     "name": "py-rust-stemmers",
+     "licence": "MIT",
+     "source": "https://github.com/qdrant/py-rust-stemmers"
+    },
+    {
+     "name": "FlatBuffers",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/google/flatbuffers"
+    },
+    {
+     "name": "Protocol Buffers",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/protocolbuffers/protobuf"
+    },
+    {
+     "name": "tqdm",
+     "licence": "MPL-2.0 and MIT",
+     "source": "https://github.com/tqdm/tqdm"
+    },
+    {
+     "name": "PP-OCRv6 tiny, finds text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx"
+    },
+    {
+     "name": "PP-OCRv6 tiny, reads text",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx"
+    },
+    {
+     "name": "RapidOCR",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/RapidAI/RapidOCR"
+    },
+    {
+     "name": "OpenCV",
+     "licence": "Apache-2.0, with the third-party texts in cv2/LICENSE-3RD-PARTY.txt",
+     "source": "https://github.com/opencv/opencv-python"
+    },
+    {
+     "name": "Shapely, with GEOS",
+     "licence": "BSD-3-Clause; GEOS is LGPL-2.1, a separate library in shapely.libs",
+     "source": "https://github.com/shapely/shapely"
+    },
+    {
+     "name": "pyclipper",
+     "licence": "MIT",
+     "source": "https://github.com/fonttools/pyclipper"
+    },
+    {
+     "name": "OmegaConf",
+     "licence": "BSD-3-Clause",
+     "source": "https://github.com/omry/omegaconf"
+    },
+    {
+     "name": "colorlog, six",
+     "licence": "MIT",
+     "source": "https://github.com/borntyping/python-colorlog, https://github.com/benjaminp/six"
+    }
+   ]
+  },
+  {
+   "title": "Optional downloads",
+   "rows": [
+    {
+     "name": "Bergamot translator",
+     "licence": "MPL-2.0",
+     "source": "https://github.com/browsermt/bergamot-translator"
+    },
+    {
+     "name": "Firefox Translations models, English to and from Spanish, French, German, Italian and Portuguese",
+     "licence": "MPL-2.0",
+     "source": "https://github.com/mozilla/translations"
+    },
+    {
+     "name": "pyannote segmentation 3.0 (sherpa-onnx export)",
+     "licence": "MIT",
+     "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models"
+    },
+    {
+     "name": "WeSpeaker ResNet34 (English, VoxCeleb), sherpa-onnx export",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models"
+    },
+    {
+     "name": "Live captions model, whisper.cpp tiny.en (q5_1)",
+     "licence": "MIT",
+     "source": "https://huggingface.co/ggerganov/whisper.cpp"
+    },
+    {
+     "name": "LanguageTool",
+     "licence": "LGPL-2.1",
+     "source": "https://languagetool.org"
+    },
+    {
+     "name": "French Hunspell dictionary",
+     "licence": "MPL-2.0",
+     "source": "https://github.com/wooorm/dictionaries"
+    },
+    {
+     "name": "German Hunspell dictionary",
+     "licence": "GPL-2.0 or GPL-3.0",
+     "source": "https://github.com/wooorm/dictionaries"
+    },
+    {
+     "name": "Spanish Hunspell dictionary",
+     "licence": "GPL-3.0, LGPL-3.0 or MPL-1.1",
+     "source": "https://github.com/wooorm/dictionaries"
+    },
+    {
+     "name": "Pyodide (core)",
+     "licence": "MPL-2.0, CPython's standard library under the PSF licence",
+     "source": "https://github.com/pyodide/pyodide"
+    },
+    {
+     "name": "Ruff (wasm)",
+     "licence": "MIT",
+     "source": "https://github.com/astral-sh/ruff"
+    },
+    {
+     "name": "needle",
+     "licence": "Apache-2.0",
+     "source": "https://huggingface.co/Cactus-Compute/cactus, https://huggingface.co/Cactus-Compute/needle3"
+    },
+    {
+     "name": "marian-nmt (inside the Bergamot WASM)",
+     "licence": "MIT",
+     "source": "https://github.com/browsermt/marian-dev"
+    },
+    {
+     "name": "intgemm (inside the Bergamot WASM)",
+     "licence": "MIT",
+     "source": "https://github.com/kpu/intgemm"
+    },
+    {
+     "name": "SentencePiece (inside the Bergamot WASM)",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/google/sentencepiece"
+    },
+    {
+     "name": "ruy (inside the Bergamot WASM)",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/google/ruy"
+    },
+    {
+     "name": "ssplit-cpp (inside the Bergamot WASM)",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/browsermt/ssplit-cpp"
+    }
+   ]
+  },
+  {
+   "title": "The whiteboard's shapes",
+   "rows": [
+    {
+     "name": "draw.io stencils",
+     "licence": "Apache-2.0",
+     "source": "https://github.com/jgraph/drawio"
+    },
+    {
+     "name": "Phosphor Icons",
+     "licence": "MIT",
+     "source": "https://phosphoricons.com"
+    }
+   ]
+  },
+  {
+   "title": "Data",
+   "rows": [
+    {
+     "name": "Wikipedia's lists of common misspellings",
+     "licence": "CC BY-SA 4.0",
+     "source": "https://en.wikipedia.org/wiki/Wikipedia:Lists_of_common_misspellings"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+/* usage-lazy.css: the chat context pill's popover (usage-ledger.js
+   `renderChatContextPop`, on the help popover's shell), loaded by that file
+   (its `lazyScript` call) rather than at boot, for the boot CSS budget.
+   The popover is wired by that bundle, so it cannot open before this loads. */
+
+.chat-context-pop.help-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(20rem, calc(100vw - var(--space-6)));
+}
+
+.chat-context-pop p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.chat-context-pop-bar {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--chip-bg);
+}
+
+.chat-context-pop-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.chat-context-pop-rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+.chat-context-pop-rows > dd {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-context-pop-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chat-context-pop-acts > button {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* Settings, General, What you use: each list is its name over its tiles or chips. */
+.usage-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.usage-list > p {
+  margin: 0;
+}

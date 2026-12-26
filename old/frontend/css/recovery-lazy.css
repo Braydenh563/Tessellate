@@ -1,0 +1,130 @@
+/* recovery-lazy.css: "Forgot your password?" and the recovery key (INBOX 663),
+   loaded with account-recovery.js (lazy-entries.js `LAZY_MODULES.accountRecovery`)
+   rather than at boot, for the gzip budget (tests/test_boot_budget.py). The
+   card sits where the lock card was, on the same overlay; the dialog is a
+   `.space-dialog` with the shared head. Only what those two draw is here. */
+
+/* The card: the lock card's width and the overlay's centring, with prose and
+   fields left-aligned, since it is a form with paragraphs rather than one
+   field under a promise. */
+.lock-forgot-card {
+  width: min(460px, 100%);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+  text-align: left;
+}
+
+.lock-overlay:has(.lock-forgot-card:not(.hidden)) {
+  padding: var(--space-4);
+}
+
+.lock-forgot-card .dialog-head {
+  margin-bottom: var(--space-2);
+}
+
+.lock-forgot-card .dialog-head-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-h3);
+}
+
+/* Another device: where to go instead, as steps, and the way back. */
+.lock-forgot-remote p {
+  margin: 0 0 var(--space-3);
+}
+
+.lock-forgot-remote ol {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  padding-inline-start: 1.5em;
+}
+
+/* The two paths fill the width, each as wide as its own words: equal halves
+   broke "I have my recovery key" over two lines at 390 (2026-12-22). */
+.lock-forgot-kinds {
+  margin-bottom: var(--space-3);
+}
+
+/* Both paths in view at 320: the second was cut 19 px short. */
+@media (max-width: 599.98px) {
+  .lock-forgot-kinds button {
+    padding-inline: var(--space-2);
+  }
+}
+
+.lock-forgot-pane input {
+  width: 100%;
+}
+
+/* A finger's floor under a touch pointer (`--target-min`, 44px there): the
+   inputs and the two actions measured 42 and 38 at 390 (forgotpw.js). */
+.lock-forgot-card :where(input):is(input, .lock-forgot-action),
+.lock-forgot-card .lock-forgot-action {
+  min-height: var(--target-min);
+}
+
+.lock-forgot-pane > .muted {
+  margin: 0 0 var(--space-2);
+}
+
+/* The one action of each path spans the field, the way the lock card's
+   Unlock does. */
+.lock-forgot-card .lock-forgot-action {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+/* The command and its Copy share a row; the command wraps rather than
+   pushing the card wider than a phone. One height for both (INBOX 703:
+   the button sat shorter than the box beside it): the row stretches them. */
+.lock-forgot-command {
+  align-items: stretch;
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.lock-forgot-command .code-block {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lock-forgot-command > button {
+  flex: none;
+}
+
+#lock-forgot-error:empty {
+  display: none;
+}
+
+/* The key: monospace, large enough to copy by hand without misreading,
+   wrapping between its groups (the dashes) rather than inside one. */
+.recovery-key-value {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: var(--text-lg);
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.recovery-key-tools {
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+#recovery-key-error:empty {
+  display: none;
+}

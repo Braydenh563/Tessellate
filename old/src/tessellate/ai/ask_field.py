@@ -1,0 +1,152 @@
+"""What or who a note's own label names: "Contractor: Delgado & Sons", "Team: Priya (PM), Maya (design)", "Serves 4".
+
+"Who is the kitchen contractor" was answered with the first name the note held, "who owns Orion" with whoever
+"will own" a part of it, "how many does the soup serve" with the roasting: the line that answers states its value
+beside the very word asked. Here the question is read into the label it asks for and the thing it is about; a
+note about the thing (its title, tags or words hold the rest of the question) with that label, that role in
+brackets after a name, or that verb beside a figure, gives the answer, quoted.
+
+None when no note labels it, or two notes give different values: the turn goes on to the readers as before.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from dataclasses import dataclass
+from datetime import datetime
+
+from sqlalchemy.orm import Session
+
+from tessellate.core import first_line
+from tessellate.ai import ask_claim, ask_focus
+from tessellate.core.request_words import ASK_LEAD
+
+_WHO_ON = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?:working\s+|involved\s+)?(?:on|in)\s+(?P<rest>.+?)[?.!\s]*$", re.I)
+_WHO_IS = re.compile(rf"{ASK_LEAD}who(?:['’]s| is| are| was| were)\s+(?P<rest>(?:the|my|our)\s+.+?)[?.!\s]*$", re.I)
+_WHO_DOES = re.compile(rf"{ASK_LEAD}who\s+(?P<verb>(?!is\b|was\b|does\b|has\b)[a-z]{{3,}}s)\s+(?P<rest>(?!to\b|me\b).+?)[?.!\s]*$", re.I)
+_HOW_MANY = re.compile(rf"{ASK_LEAD}how many\s+(?:(?:people|guests)\s+)?(?:does|do|did|can|will)\s+(?P<rest>.+?)\s+(?P<verb>[a-z]{{3,}})[?.!\s]*$", re.I)
+#: The labels a group's people sit under, for "who is on the panel" and "who is working on Harbor".
+_GROUP = frozenset("team panel crew staff people member members attendee attendees present committee cast".split())
+_LABEL = re.compile(r"(?:^|(?<=[.!?]\s))[-*\s]*(?:\*\*)?(?P<label>[A-Z][\w &/'’-]{0,40}?)(?:\*\*)?:(?:\*\*)?\s+(?P<value>\S.*?)(?=(?<!\bDr)(?<!\bMr)(?<!\bMs)(?<!\bMrs)(?<!\bProf)(?<!\bSt)[.!?](?:\s|$)|$)", re.M)
+_ROLE = re.compile(r"(?P<name>[A-Z][\w'’-]+(?:\s[A-Z][\w'’-]+){0,2})\s\((?P<role>[^()\n]{2,40})\)")
+#: Who a value opens with: a person or a firm ("Delgado & Sons", "Dr. Imani Hughes").
+_NAMED = re.compile(r"^(?:(?:Dr|Mr|Mrs|Ms|Prof)\.?\s)?[A-Z][\w'’-]*(?:\s(?:(?:&|and|de|van|von)\s)?[A-Z][\w'’-]*)*")
+
+
+@dataclass(frozen=True)
+class Asked:
+    """What a question asks a label for: its shape ("who", "does", "on", "many"), the word asked by, and the stems it holds."""
+
+    shape: str
+    verb: str
+    held: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Fact:
+    """The value a note gives, the words it is quoted from, and how much of the question its note is titled for."""
+
+    value: str
+    quote: str
+    rank: int
+    note_id: int
+    content: str
+
+
+def read(question: str, words: ask_claim.Words) -> Asked | None:
+    """The label a question asks for; None for any other sentence."""
+    said = " ".join((question or "").split())
+    for shape, pattern in (("on", _WHO_ON), ("who", _WHO_IS), ("does", _WHO_DOES), ("many", _HOW_MANY)):
+        if m := pattern.match(said):
+            held = tuple(words(m["rest"]))
+            return Asked(shape, m.groupdict().get("verb", "").lower(), held) if held else None
+    return None
+
+
+def _doer(verb: str, label: str) -> bool:
+    """The label that names who does the verb: "owns" is the Owner, "leads" the Lead or Leader, "manages" the Manager."""
+    stem = re.sub(r"(?:es|s)$", "", verb) if not verb.endswith("ss") else verb
+    return any(re.fullmatch(rf"{re.escape(s)}(?:e?rs?|ors?)?", label) for s in {stem, stem.removesuffix("e"), verb.removesuffix("s")} if len(s) > 2)
+
+
+def _all_held(asked: tuple[str, ...], said: set[str]) -> bool:
+    return all(ask_claim.same(w, said) for w in asked)
+
+
+def _fields(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
+    """(the value, the words quoted) of each label in the note that is the one asked for."""
+    for m in _LABEL.finditer(content):
+        label = m["label"].strip()
+        stems = set(words(label))
+        quote = f"{label}: {m['value']}"
+        if asked.shape == "does":
+            if any(_doer(asked.verb, w) for w in label.lower().split()[:1]) and _all_held(asked.held, about | stems):
+                yield m["value"], quote
+        elif asked.shape == "on":
+            if set(re.findall(r"[a-z]+", label.lower())) & _GROUP and _all_held(asked.held, about | stems):
+                yield m["value"], quote
+        elif stems and stems <= set(asked.held) and _all_held(asked.held, about | stems):
+            yield m["value"], quote
+
+
+def _roles(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
+    """"Priya (PM)" for "who is the PM"."""
+    if asked.shape != "who":
+        return
+    for m in _ROLE.finditer(content):
+        role = set(words(m["role"])) or {m["role"].lower()}
+        if role <= set(asked.held) and _all_held(asked.held, about | role):
+            yield m["name"], m.group()
+
+
+#: A dish feeds, serves or makes for the same number of people.
+_SERVES = {"serve", "feed", "make"}
+
+
+def _counts(words: ask_claim.Words, asked: Asked, content: str, about: set[str]) -> Iterator[tuple[str, str]]:
+    """"Serves 4" for "how many does the soup serve"."""
+    if asked.shape != "many" or not _all_held(asked.held, about):
+        return
+    verbs = _SERVES if asked.verb.rstrip("s") in _SERVES else {asked.verb}
+    verbs = {w for v in verbs for w in words(v) or [v]}
+    for sentence in ask_focus._sentences(content):  # noqa: SLF001
+        m = re.search(r"\b(?P<verb>[A-Za-z]+)\s+(?:about\s+|up to\s+|around\s+)?(?P<n>\d+(?:\s?(?:-|–|to)\s?\d+)?)\b", sentence)
+        if m and any(ask_claim.same(v, set(words(m["verb"])) | {m["verb"].lower().removesuffix("s")}) for v in verbs):
+            yield m["n"], sentence
+
+
+def _shown(asked: Asked, value: str) -> str:
+    """The value the answer leads with; "" when a who question's label names nobody."""
+    if asked.shape == "many":
+        return value
+    if asked.shape == "on":
+        return value if re.search(r"\b[A-Z][a-z]", value) else ""
+    named = _NAMED.match(value)
+    return named.group() if named else ""
+
+
+def _facts(session: Session, words: ask_claim.Words, asked: Asked) -> Iterator[Fact]:
+    from tessellate.repo import visible_notes
+
+    for row in visible_notes.all_rows(session, boards=False):
+        content = row.content or ""
+        heading = first_line.of(content)
+        title = set(words(heading)) | set(words(row.tags or ""))
+        about = title | set(words(content))
+        for reader in (_fields, _roles, _counts):
+            for value, quote in reader(words, asked, content, about):
+                if shown := _shown(asked, value):
+                    yield Fact(shown, quote, sum(ask_claim.same(w, title) for w in asked.held), row.id, content)
+
+
+def said(session: Session, question: str, now: datetime, words: ask_claim.Words) -> tuple[str, int, str] | None:
+    """(the answer, the note it quotes, what was asked about) when one note labels the value asked for."""
+    asked = read(question, words)
+    if asked is None:
+        return None
+    facts = sorted(_facts(session, words, asked), key=lambda f: -f.rank)
+    if not facts or len({f.value for f in facts if f.rank == facts[0].rank}) > 1:
+        return None
+    best = facts[0]
+    return f"{best.value}: {ask_focus.quoted(best.quote)}, {ask_focus._cited(best.note_id, best.content)}.", best.note_id, " ".join(asked.held)  # noqa: SLF001

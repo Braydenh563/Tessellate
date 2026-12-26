@@ -1,0 +1,227 @@
+/* icon-picker.css: the one icon and emoji picker (icon-picker.js; MINDMAP_PLAN
+   decision 43, INBOX 642). Loaded with the picker (app.js
+   `LAZY_MODULES.iconPicker`), never at boot: the boot stylesheets are held
+   under a gzipped budget and the panel is only ever on screen once asked for.
+
+   The shell is the help popover's (`.help-popover`: the surface, the tier,
+   the caret, the arrival), so this file only lays out what is inside it.
+
+   Its height is set, not left to its tiles: they arrive after it is placed, so
+   a panel opened upwards grew past the foot of the window (measured: placed at
+   266px, 512 once the emoji came, 48 under the edge; the owner, 2026-12-22). */
+
+.icon-picker.help-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(24rem, calc(100vw - var(--space-6)));
+  height: min(32rem, calc(100vh - var(--space-8)));
+}
+
+/* The middle of the window: opened with nothing to hang from (a command), and
+   the base every stored place is measured from (panel-movable.js
+   `panelRebase`). Centred by auto margins, never by a `translate`: a panel's
+   drag writes `translate` inline, and a centring one was dropped by the first
+   drag (measured: it jumped half the panel's width, 192px). No caret and no
+   grow: it is not at its opener, so it fades in where it stands (INBOX 1542). */
+.help-popover.popover-centred {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  top: var(--space-9);
+  animation-name: ui-fade;
+}
+.help-popover.popover-centred::before,
+.help-popover.popover-centred::after {
+  display: none;
+}
+
+/* The kind strip spans the panel under its head (INBOX 715). */
+.icon-picker-modes {
+  align-self: stretch;
+}
+
+.icon-picker-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-inner);
+}
+
+.icon-picker-list:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A group's name, pinned while its tiles scroll, as the rich picker's are. */
+.icon-picker-group {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-stuck) - 1);
+  padding: var(--space-2) 0 var(--space-1);
+  background: var(--modal-bg-opaque);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.icon-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
+  gap: var(--space-1);
+}
+
+.icon-picker-tile {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: var(--radius-inner);
+  color: var(--text);
+  font-size: var(--text-lg);
+  cursor: grab;
+  transition: background-color var(--ui-fast) var(--ease-out);
+}
+
+.icon-picker-tile:hover,
+.icon-picker-tile:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--row-hover-bg);
+}
+.icon-picker-tile.active {
+  background: var(--accent-soft);
+}
+
+.icon-picker-list:focus-visible .icon-picker-tile.active {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Emoji in the system's colour face, whatever the app's own font is. */
+.icon-picker-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--ui-font);
+  line-height: 1;
+}
+
+/* A Japanese emoticon (INBOX 904 B81) is a face of several characters: a wide
+   tile of four cells, one line in the interface font (the system's emoji
+   fonts have no kana), clipped by the tile rather than overflowing it. */
+.icon-picker-tile-wide {
+  grid-column: span 4;
+  aspect-ratio: auto;
+  min-height: var(--control-h);
+  padding-inline: var(--space-1);
+  overflow: hidden;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.icon-picker-emoji.icon-picker-kaomoji {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--ui-font), "Noto Sans CJK JP", "Yu Gothic", "Hiragino Sans", "MS Gothic", sans-serif;
+  text-overflow: ellipsis;
+}
+
+.icon-picker-more {
+  margin: var(--space-1) var(--ring-room) var(--ring-room);
+}
+
+.icon-picker-hint,
+.icon-picker-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.icon-picker-hint {
+  min-height: 1.4em;
+}
+
+/* Skin tone (L-ui-modernisation-1376): six swatches in a row under the search,
+   a radio group; the chosen one carries the accent ring. Square at the tile's
+   target size so a thumb hits each at 390. */
+.icon-picker-tones {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.icon-picker-tones[hidden] {
+  display: none;
+}
+
+.icon-picker-tone {
+  display: grid;
+  place-items: center;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
+  background: none;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-picker-tone:hover {
+  background: var(--row-hover-bg);
+}
+
+.icon-picker-tone[aria-checked="true"] {
+  border-color: var(--accent);
+}
+
+.icon-picker-tone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* On a phone the panel is a sheet: the foot of the window upright, its end on
+   its side, clear of the home indicator, the notch and the keyboard. Hung from
+   its button at 390x844 it ran from 115 to 620, over the text the emoji was
+   for. The height is set for the reason the first rule gives. */
+.icon-picker.icon-picker-foot {
+  inset: auto 0 var(--keyboard-inset);
+  width: auto;
+  height: min(62dvh, calc(100dvh - var(--keyboard-inset) - var(--space-9)));
+  max-height: none;
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px));
+  border-width: 1px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+:root[data-phone-side] .icon-picker.icon-picker-foot {
+  inset: 0 0 0 auto;
+  width: calc(24rem + env(safe-area-inset-right, 0px));
+  height: auto;
+  padding-top: max(var(--space-3), env(safe-area-inset-top, 0px));
+  padding-right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom, 0px), var(--keyboard-inset));
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+.icon-picker-foot::before,
+.icon-picker-foot::after {
+  display: none;
+}
+.icon-picker-foot:focus {
+  outline: none;
+}
+.icon-picker-foot .icon-picker-grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--target-min), 1fr));
+}
+.icon-picker-foot .icon-picker-tile:not(.icon-picker-tile-wide) {
+  font-size: var(--text-h2);
+}
+.icon-picker-foot .icon-picker-tones {
+  justify-content: space-between;
+}
+.icon-picker-foot .icon-picker-tone {
+  width: var(--target-min);
+  height: var(--target-min);
+}
+/* The line is about keys and the tile walked to; a finger has neither. */
+@media (pointer: coarse) {
+  .icon-picker .icon-picker-hint {
+    display: none;
+  }
+}

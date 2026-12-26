@@ -1,0 +1,8 @@
+{
+  "name": "tessellate-js-properties",
+  "private": true,
+  "description": "fast-check property tests for the app's pure JS helpers (L-general-558); run by tests/test_js_properties_l558.py",
+  "devDependencies": {
+    "fast-check": "5.0.1"
+  }
+}

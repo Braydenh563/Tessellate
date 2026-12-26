@@ -1,0 +1,77 @@
+{
+  "format": 1,
+  "models": [
+    {
+      "id": "bge-small",
+      "label": "BGE Small (English)",
+      "folder": "meaning",
+      "host": "huggingface",
+      "source": "Qdrant/bge-small-en-v1.5-onnx-Q",
+      "made_by": "BAAI/bge-small-en-v1.5",
+      "revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+      "version": "v1.5",
+      "licence": "MIT",
+      "pinned_on": "2026-12-22",
+      "successors_seen": [],
+      "files": [
+        {"name": "model_optimized.onnx", "path": "model_optimized.onnx", "size": 66465124, "sha256": "51f1bd0addd6e859e42c2c8021a5e5461385bb676a649f4b269aa445449f2431"},
+        {"name": "config.json", "path": "config.json", "size": 706, "sha256": "13582bcf2effc85b7bf3d3f5532e686bc1c9ce86bb009d10f0ec33cbe92299dd"},
+        {"name": "tokenizer.json", "path": "tokenizer.json", "size": 711396, "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"},
+        {"name": "tokenizer_config.json", "path": "tokenizer_config.json", "size": 1242, "sha256": "0b29c7bfc889e53b36d9dd3e686dd4300f6525110eaa98c76a5dafceb2029f53"},
+        {"name": "special_tokens_map.json", "path": "special_tokens_map.json", "size": 695, "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a"}
+      ]
+    },
+    {
+      "id": "silero-vad",
+      "label": "Silero VAD",
+      "folder": "speech",
+      "host": "github",
+      "source": "snakers4/silero-vad",
+      "made_by": "snakers4/silero-vad",
+      "revision": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+      "version": "v6.3",
+      "licence": "MIT",
+      "pinned_on": "2026-12-22",
+      "successors_seen": [],
+      "files": [
+        {"name": "silero_vad.onnx", "path": "src/silero_vad/data/silero_vad.onnx", "size": 2204103, "sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"}
+      ]
+    },
+    {
+      "id": "ocr-lines",
+      "label": "PP-OCRv6 tiny, finds text",
+      "folder": "ocr-lines",
+      "only": "windows",
+      "host": "huggingface",
+      "source": "PaddlePaddle/PP-OCRv6_tiny_det_onnx",
+      "made_by": "PaddlePaddle/PP-OCRv6_tiny_det_onnx",
+      "revision": "2ba1506c0380b8f0b03dd142459aac66d4421f6c",
+      "version": "v6",
+      "licence": "Apache-2.0",
+      "pinned_on": "2026-12-22",
+      "successors_seen": [],
+      "files": [
+        {"name": "lines.onnx", "path": "inference.onnx", "size": 1780590, "sha256": "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8"}
+      ]
+    },
+    {
+      "id": "ocr-text",
+      "label": "PP-OCRv6 tiny, reads text",
+      "folder": "ocr-text",
+      "only": "windows",
+      "host": "huggingface",
+      "source": "PaddlePaddle/PP-OCRv6_tiny_rec_onnx",
+      "made_by": "PaddlePaddle/PP-OCRv6_tiny_rec_onnx",
+      "revision": "2612ab37152ae0a677521bae4e1e3d4fb4cf7c30",
+      "version": "v6",
+      "licence": "Apache-2.0",
+      "pinned_on": "2026-12-22",
+      "successors_seen": [],
+      "files": [
+        {"name": "text.onnx", "path": "inference.onnx", "size": 4462639, "sha256": "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"},
+        {"name": "text.yml", "path": "inference.yml", "size": 55571, "sha256": "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1"}
+      ]
+    }
+  ],
+  "runtime": {"onnxruntime": "1.32.0", "fastembed": "0.10.0", "rapidocr": "3.10.0", "licence": "MIT (ONNX Runtime), Apache-2.0 (fastembed, tokenizers, RapidOCR)", "pinned_on": "2026-12-22"}
+}

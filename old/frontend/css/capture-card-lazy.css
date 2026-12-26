@@ -1,0 +1,219 @@
+/* The Notes tab's capture card (INBOX 1479), fetched with capture-card.js on
+   the capture bar's first focus. One writing surface on `.note-composer`'s
+   own recipe (07-whiteboard-misc.css): the title and the body give up their
+   edges to it, so the card reads as one thing you write into. */
+.capture-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  position: absolute;
+  top: var(--space-4);
+  inset-inline: 0;
+  z-index: 2;
+  padding: var(--space-3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--modal-bg-opaque);
+  box-shadow: var(--glass-shadow);
+}
+.capture-card[hidden] {
+  display: none;
+}
+.capture-card .note-composer {
+  margin-bottom: 0;
+}
+/* The title and the bell share a row, so the title is not the surface's own
+   child: it gives up its edge here, as the direct children do. */
+.capture-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-right: var(--space-3);
+}
+.note-composer > .capture-card-head .capture-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.note-composer > .capture-card-head .capture-card-title:focus-visible {
+  outline: none;
+}
+.capture-card-bell,
+.capture-card-bell .menu-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.note-composer > .capture-card-tags {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--divider);
+}
+/* The tags field is a touch target too (L-ui-modernisation-326): 41px at 390. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  .note-composer > .capture-card-tags,
+  .note-composer > .select-shell > .select-opener {
+    min-height: var(--target-min);
+  }
+}
+.capture-card-colours:empty {
+  display: none;
+}
+.note-composer > .capture-card-head .capture-card-title {
+  padding: var(--space-4) var(--space-2) var(--space-2) var(--space-4);
+  font-size: var(--text-h3);
+  font-weight: 600;
+}
+/* One row under the card: the eight swatches and None. It scrolls inside itself when the card is narrower than the row and never wraps, so None is never alone on a line (INBOX 1592; None took `grid-column: 1 / -1` in a grid). The padding is room for the focus ring, which the scroller would clip: a dot's ring stands `--space-1` + 4px off it and is 2px wide (04-chat-dock-appearance.css), so 10px at 1x, and the pad was 6.4px (3.6px of the first dots' rings cut, clip685.js). */
+.capture-card-colours .swatch-picker {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  /* overflow-x: auto clips both axes, so the padding holds the whole focus
+     ring: outline-offset (--space-1 + 4px) plus its 2px width, 6px past
+     --space-1 at any density. */
+  padding: calc(var(--space-1) + var(--ring-room) * 1.5);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+/* 24px dots (the WCAG 2.2 floor, 2.5.8) so the nine fit the dashboard's 306px card without scrolling. */
+.capture-card-colours .swatch-option:not(.swatch-auto) {
+  flex: 0 0 auto;
+  width: var(--control-h-hit);
+  height: var(--control-h-hit);
+}
+/* In the dashboard's Quick capture card the composer is the card's content: no second frame, and in the card's flow.
+   The desktop companion's Quick note panel (desk-companion.js) takes the same card the same way (INBOX 1688). */
+.desk-panel .capture-card,
+.dash-widget .capture-card {
+  position: static;
+  z-index: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.capture-card-due {
+  white-space: nowrap;
+}
+/* The body grows with the words up to a cap, then scrolls inside itself, so
+   the foot with Save is never pushed off the screen (INBOX 1357). */
+.capture-card-body {
+  min-height: calc(var(--control-h-lg) * 2);
+  max-height: 40vh;
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  overflow-y: auto;
+  resize: none;
+  field-sizing: content;
+}
+/* In the foot, between the kind and Close: it takes the spare width, so a message needs no row of its own. */
+.capture-card-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.capture-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.capture-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+}
+.capture-card-items[hidden],
+.capture-card-body[hidden] {
+  display: none;
+}
+.capture-card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.capture-card-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.capture-card-item.is-dragging {
+  background: var(--accent-surface);
+  border-radius: var(--radius-md);
+}
+.capture-card-grip {
+  cursor: grab;
+  touch-action: none;
+}
+/* A row's field gives up its edge to the card, like the title and body. */
+.note-composer > .capture-card-items .capture-card-item-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.capture-card-add {
+  align-self: flex-start;
+}
+.note-composer > .capture-card-items .capture-card-item-text:focus-visible {
+  outline: none;
+}
+.note-composer:has(.capture-card-item-text:focus-visible, .capture-card-title:focus-visible) {
+  border-color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-text);
+}
+/* The mode switch sits at the foot's left, where the reference has it. */
+.capture-card-modes {
+  margin-bottom: 0;
+  flex: 0 0 auto;
+}
+
+/* The pictures on the note being written: small squares, each with its own
+   remove button over its corner. */
+.capture-card-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.capture-card-thumbs[hidden] {
+  display: none;
+}
+.capture-card-thumb {
+  position: relative;
+  display: inline-block;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+}
+.capture-card-thumb img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.capture-card-thumb button {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
+}
+/* The category picker is drawn as the composer's next line: its opener, not a box of its own. */
+.note-composer > .select-shell > .select-opener {
+  inline-size: 100%;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--divider);
+  border-radius: 0;
+  background: transparent;
+}

@@ -1,0 +1,30 @@
+/* reveal-lazy.css: the highlight tints, loaded with the first range they paint
+   (lazy-entries.js `LAZY_MODULES.highlightTints`), not at boot (the gzip budget)
+   and not with every reveal: a rule keyed on no class restyles every element
+   on the page when its sheet lands (tests/test_finder_open_restyle.py). */
+
+/* The span a source was quoted for, marked in the note it opens (CHAT_PLAN 8
+   row 7, `markNotePassage`): a highlight range, so the card's markup is
+   untouched. The tint of the source card's own passage mark
+   (`.chat-source-passage mark`, 02-chat-graph.css). */
+::highlight(source-quote) {
+  background-color: var(--accent-soft);
+}
+
+/* The Library reader's find (library-links.js): every match of the words in
+   the open text. Here, not in library-lazy.css, for the same reason. */
+::highlight(reading-find) {
+  background-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* The OCR workspace (library-ocr-link.js `paint`). */
+/* Unsure words are underlined, not coloured alone: the line is what says it to
+   someone who cannot tell the two colours apart. */
+::highlight(ocr-unsure) {
+  text-decoration: underline 2px var(--warn);
+}
+
+::highlight(ocr-word) {
+  background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}

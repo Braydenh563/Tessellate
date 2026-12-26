@@ -1,0 +1,1647 @@
+/* =============================================================================
+   The documents editor: layout around the engine (DOCUMENTS_PLAN Phase 2)
+   =============================================================================
+
+   **What belongs here and what does not.** This file lays out the *space* the
+   editor occupies: the host the CodeMirror view mounts into, the fallback
+   textarea beside it, and the find panel's chrome. CodeMirror's own internals
+   (the content column, the gutter, the selection, the cursor) are styled from
+   the theme object in documents.js, built out of the same tokens, and the
+   reason is mechanical rather than stylistic: the library styles itself
+   through constructed stylesheets on `document.adoptedStyleSheets`, and
+   adopted sheets sort *after* every document stylesheet. A rule written here
+   would lose to CodeMirror's own base rule at equal specificity, silently, in
+   exactly the way this project's notes on "a policy refusing the work" keep
+   describing. So: layout here, ink in the theme.
+
+   Linked after 07-whiteboard-misc.css so it is the last word on the panes it lays
+   out, and version-stamped like every other local stylesheet
+   (tests/test_asset_cache_busting.py). */
+
+/* The host, empty until a document is opened for the first time. `flex: 1`
+   rather than a height: it shares `.doc-source-wrap`'s column with the
+   fallback textarea, and only one of the two is ever on screen. */
+.doc-editor {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The view fills the host, and carries the reading measure the textarea used
+   to carry. `.cm-editor` is CodeMirror's outer element; giving it a height
+   here rather than in the theme is the one exception to the rule above, and
+   it is safe because the library sets no height of its own.
+
+   **The cap is on the editor, not on `.cm-content`, and that is measured
+   rather than preferred.** `.cm-scroller` is a flex row and `.cm-content` is
+   a `flex-grow` item inside it, so a `max-width` there clamps the column but
+   the leftover space stays on one side: measured at 1440, an 1,082px pane
+   with a 794px column left 0px to its left and 288px to its right, which
+   reads as the writing having drifted rather than as a measure. Capping the
+   whole editor centres the column *and* keeps the line-number gutter beside
+   the text it numbers, which is what the textarea and its gutter did.
+
+   78ch rather than the preview's 72: markdown adds syntax characters that are
+   not prose, so the same prose measure needs slightly more room when the
+   marks are visible. `.doc-wide` on the tab is the opt-out
+   (see `applyDocWidth`). */
+.doc-editor .cm-editor {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  max-width: 78ch;
+  margin-inline: auto;
+}
+
+/* **A hairline accent edge on the focused page** (L-world-class-897, the owner, and
+   L-documents-2045 for a code file): the theme draws no ring on a focused editor
+   (`&.cm-focused` is outline none, documents-cm-theme.js), so a page read as a blank
+   sheet whether or not it was taking keys. The edge is the page's top one, the line
+   it already has under the dock, in `--accent`: drawn as a box round the text column
+   it was a blue frame in the middle of the pane the whole time you wrote, and in a
+   code file it started after the gutter. */
+.doc-dock:has(~ .doc-panes .doc-editor:focus-within) {
+  border-bottom-color: var(--accent);
+}
+/* High contrast draws every border in one colour, so the box stays there. */
+@media (forced-colors: active) {
+  .doc-editor .cm-editor.cm-focused {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+/* **The gutter is opaque** (L-documents-2051): it is sticky over a scrolling line, and
+   transparent it let a 600-character line draw under its numbers. The pane's own ground. */
+.doc-editor .cm-editor.doc-content-code .cm-gutters {
+  background-color: var(--card);
+}
+
+/* **A code selection is a tint you can see** (L-documents-2044: `--accent-soft`
+   over the editor ground measured 1.1:1). Out-ranks the theme's focused rule. */
+.doc-editor .cm-editor.doc-content-code .cm-selectionBackground,
+.doc-editor .cm-editor.doc-content-code.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.doc-editor .cm-editor.doc-content-code .cm-content ::selection {
+  background-color: color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+/* **A code file uses the pane's width** (INBOX 788; measured by the docsui
+   agent and again by `codedocs.js`: a .py at 1440 drew 724px of a 1,090px
+   pane, centred). Code has no reading measure: a line is as long as it is,
+   and its gutter belongs at the pane's edge as VS Code puts it. The cap only
+   stops a line running across an ultrawide window; prose keeps its measure
+   (the rules below are `:not(.doc-content-code)`). */
+.doc-editor .cm-editor.doc-content-code {
+  max-width: min(100%, 100rem);
+  margin-inline: 0;
+}
+
+/* **A document is a page** (DOCUMENTS_PLAN 17a). Prose gets a margin either
+   side of its text and a measure counted in characters; a code file keeps the
+   narrow inset (and has the pane's width, above), because its line numbers sit against the
+   text they count and a 2rem gap between a number and its line reads as two
+   columns rather than one.
+
+   Measured before (`scratchpad/ui-sweeps/docpage17.js`): the content padding
+   was `--space-4` (9.6px) on each side of a 78ch column, so the text sat ten
+   pixels from the editor's own edge and 93 characters ran on a line. The
+   editor's cap is the measure plus both margins, so the *text* is the thing
+   capped and the margin is added around it rather than taken out of it.
+
+   The selector outranks the theme's own `.cm-content` rule (an adopted sheet,
+   which wins at equal specificity: see the note at the top of this file) by
+   specificity rather than by `!important`. Above 600 only: the phone's
+   editor is UI_MODERNISATION_PLAN Phase 11's, not this plan's. */
+@media (min-width: 600px) {
+  .doc-editor .cm-editor:not(.doc-content-code) {
+    max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
+  }
+
+  .doc-source-wrap .doc-editor .cm-editor:not(.doc-content-code) .cm-content {
+    padding-inline: var(--doc-gutter);
+  }
+}
+
+/* Asked for directly: "the plain text view should be more like a vs code
+   editor with a plain black or white background." Plain is Source with the
+   language compartment emptied (documents.js), and the CM6 theme's own `&`
+   rule leaves `.cm-editor` transparent in every view (docCmTheme), so
+   painting the ground on `.doc-editor` behind it never fights the library's
+   own adopted stylesheet the way a rule on `.cm-editor` itself would. The
+   fallback textarea (`#doc-content`, no CM6 bundle) gets the same ground.
+   That rule, white or black by mode, is in 05-sidebars-themes.css's fixed
+   colours (L-ui-modernisation-259). */
+
+/* =============================================================================
+   The properties panel (DOCUMENTS_PLAN Phase 3 item 4)
+   =============================================================================
+
+   The panel is built in script (documents.js, `renderDocProperties`) and
+   inserted as the first child of `.doc-editor`, which is a flex column, so it
+   sits above the CodeMirror view and shares its column. It cannot be a widget
+   inside the view: a replace decoration from a plugin may not contain a line
+   break and frontmatter is three lines at the very least.
+
+   The same rows are drawn read-only into the preview (`.doc-props-read`), so
+   Live and Read agree about what a property looks like.
+
+   The measure matches `.doc-editor .cm-editor` above, or the fields would run
+   the full width of the pane while the writing under them stops at 78ch, which
+   reads as two unrelated surfaces stacked on top of each other. */
+.doc-props {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  max-width: 78ch;
+  margin-inline: auto;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+
+  /* Eight properties is a tall block above someone's writing, so the panel
+     scrolls rather than pushing the first line of the document off screen.
+     The cap is a line-height multiple rather than a round number: it is
+     "about five rows", which is what a document's properties usually are. */
+  max-height: 10lh;
+  overflow-y: auto;
+  flex: 0 0 auto;
+}
+
+/* The same page as the text under it (17a): the fields start where the
+   writing starts, on the margin `--doc-gutter` draws, rather than on the
+   older inset the text has left. */
+@media (min-width: 600px) {
+  .doc-props {
+    max-width: calc(var(--doc-measure) + 2 * var(--doc-gutter));
+    padding-inline: var(--doc-gutter);
+  }
+}
+
+/* **Live and Read share one type set** (audit 1102 DX25). Measured at 1440 with
+   a heading in each: the text column was 594 px in Live and 686 in Read, the
+   leading 23.55 against 22.08, and a heading kept 32 above and 8 below in Live
+   but 29 and 29 in Read (the browser's own `1.33em` margin, so a Read heading
+   sat as far from its text as from the text before it). The numbers are
+   Live's (`.cm-md-gap-*` and the scroller's leading in documents-cm.js, which says so too):
+   1.6 leading, `--space-9` before an h1 or h2, `--space-8` before the lower levels,
+   `--space-4` after, about a third of the lowest before. A new token would have
+   gone over the token budget, so they are the existing spacing steps. The measure
+   (`--doc-measure` plus the gutters is 50em = 736 px, Read's own width since 04-chat-dock-appearance.css
+   and the owner's two "so thin" reports) is Live's now too (it was 64ch = 658; `em`, since `ch` differs by face). The pane
+   is the measure plus the gutter either side, as the editor's content is. */
+#doc-preview {
+  line-height: 1.6;
+}
+
+/* A paragraph saved as `<p align="left">` (documents-md-actions.js): drawn, printed and exported as written. */
+#doc-preview p[align="left"] {
+  text-align: left;
+}
+#doc-preview p[align="center"] {
+  text-align: center;
+}
+#doc-preview p[align="right"] {
+  text-align: right;
+}
+#doc-preview p[align="justify"] {
+  text-align: justify;
+}
+/* Settings, Line spacing: 0.9 and 1.15 of the 1.6 (1.72 in serif). */
+:root[data-read-leading="tight"] #doc-preview {
+  line-height: 1.44;
+}
+:root[data-read-leading="roomy"] #doc-preview {
+  line-height: 1.84;
+}
+#doc-preview .md-h1,
+#doc-preview .md-h2 {
+  margin-block: var(--space-9) var(--space-4);
+}
+#doc-preview .md-h3,
+#doc-preview .md-h4,
+#doc-preview .md-h5,
+#doc-preview .md-h6 {
+  margin-block: var(--space-8) var(--space-4);
+}
+#doc-preview :is(.md-h1, .md-h2, .md-h3, .md-h4, .md-h5, .md-h6) + * {
+  margin-top: 0;
+}
+
+/* **A table in the Read view is set like the prose around it** (audit 1102
+   DX12). It was a grey code card (border, tint, a monospace "TABLE" bar) that
+   shrank to its content: 86 px in a 736 px pane, where Live draws the same
+   table as a plain grid across the page. Now: the page's font, no card, and
+   from three columns the full measure. The bar (Copy, the wrap switch, the
+   ⋯ menu of Markdown, CSV and Full view; `buildTableBlock`, table-block.js)
+   is kept, as the Live view's block bar is: it sits on the table's bottom edge, at the right (the
+   block bar of `docBlockBarShow` has the top one), and shows while the pointer or the focus is in the block. Where there is
+   no hover it stays in the flow above the table. Full view moves the block to
+   the body, out of this selector, and keeps its own panel look. Notes and chat
+   answers use the same renderer and keep the card: this is the preview's. */
+#doc-preview .md-table-block {
+  position: relative;
+  margin: var(--space-6) 0;
+  padding: 0;
+  font: inherit;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+#doc-preview .md-table-block .md-table {
+  font: inherit;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+#doc-preview .md-table-block .md-table:has(thead th:nth-child(3)) {
+  width: 100%;
+}
+/* **The bar has its own strip under the table** (wrapzoom 2026-11-11). Half
+   over the table's bottom edge, it covered the last row's last cell ("2,100"
+   at 1440) whenever the table filled the measure, and took its clicks. The
+   block keeps the bar's 2.5rem below the table on a screen that hovers, so
+   the bar shows in room of its own and nothing moves when it does. */
+@media (hover: hover) {
+  #doc-preview .md-table-block {
+    margin-block-end: var(--space-3);
+    padding-block-end: 2.5rem;
+  }
+}
+#doc-preview .md-table-block > .code-bar {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ui-fast) var(--ease-out);
+}
+#doc-preview .md-table-block:is(:hover, :focus-within) > .code-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+#doc-preview .md-table-block > .code-bar .code-lang {
+  display: none;
+}
+#doc-preview .md-table-block > .code-bar .code-actions {
+  background: var(--card);
+  box-shadow: var(--shadow-sm);
+}
+@media (hover: none) {
+  #doc-preview .md-table-block > .code-bar {
+    position: static;
+    justify-content: flex-end;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* **A quotation in the rendered view** (DOCUMENTS_PLAN 17c). The document's
+   preview had no rule for `blockquote` at all, so a quotation was the
+   browser's default: a 40px indent, the body ink, no bar, and nothing to say
+   it was somebody else's words. It now wears what the live view draws on the
+   same lines (`.cm-md-quote` in documents.js), so the two views of one
+   document agree. A callout is a `.callout`, not a bare `blockquote`, and
+   keeps its own rule. A note card's quote wears it too (audit 1031 N26). */
+#doc-preview blockquote,
+#entry-list blockquote {
+  margin: var(--space-4) 0;
+  padding: 0 0 0 var(--space-5);
+  border-left: var(--quote-bar);
+  color: var(--muted);
+}
+
+/* A finished task in the rendered view, struck through in the muted ink the
+   live view gives it (`.cm-md-task-done`), so the two views agree about
+   which items are done. `:has` on the box the renderer writes first. */
+#doc-preview .md-task:has(> input:first-child:checked, > .cm-md-task-hit:first-child > input:checked) {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+/* What stands under a finished task is not finished by it: an inline-block takes no line-through from above. */
+#doc-preview .md-task > ul, #doc-preview .md-task > ol {
+  display: inline-block;
+  inline-size: calc(100% + 1.6em);
+  color: var(--ink);
+}
+
+.doc-props.hidden {
+  display: none;
+}
+
+/* =============================================================================
+   Columns and image options (DOCUMENTS_PLAN Phase 3 item 5)
+   =============================================================================
+
+   These classes are the one exception to this file's "layout here, ink in the
+   theme" rule, and the reason is the rule's own: CodeMirror styles itself
+   through adopted stylesheets that sort after every document stylesheet, so a
+   rule here loses to one of CodeMirror's *at equal specificity*. CodeMirror has
+   no rule for `.doc-cols` or `.cm-md-figure`, and one copy of these serves both
+   places they appear: the block widget inside the editor and the same markup
+   in the preview. Two copies, one per surface, is how Live and Read start
+   disagreeing about what a column looks like. */
+.doc-cols {
+  /* Declared here and overwritten per block from script (`--doc-cols`), rather
+     than used as `var(--doc-cols, 2)`: a fallback on a token nothing declares
+     is what `tests/test_style_scale.py` fails on, and it is right to, a
+     fallback is how a rename stops applying without anything breaking. */
+  --doc-cols: 2;
+  display: grid;
+  /* The count comes from the block: `:::columns` with two breaks is three
+     columns, and the fence's own optional number is deliberately ignored (see
+     documents.js). `minmax(0, 1fr)` for the reason the table grid gives: a
+     column's implicit minimum is its content's min-content width, so one long
+     unbroken word would push the block wider than the page. */
+  grid-template-columns: repeat(var(--doc-cols), minmax(0, 1fr));
+  gap: var(--space-7);
+  align-items: start;
+  margin-block: var(--space-4);
+}
+
+.doc-col {
+  min-width: 0;
+}
+
+/* The first and last thing in a column carry the block's own spacing, not
+   their own, or the two columns start at different heights whenever one opens
+   with a heading and the other with a paragraph. */
+.doc-col > :first-child {
+  margin-top: 0;
+}
+
+.doc-col > :last-child {
+  margin-bottom: 0;
+}
+
+/* A ⋯ menu as an action sheet below 600 (`openKebabSheet`, app.js): the menu
+   is moved into the sheet's card and sheds the popover it is elsewhere; its
+   rows take the card's width at the band's 44px floor, and its hairlines
+   between groups stay. */
+.action-menu-card > .action-menu {
+  position: static;
+  inset: auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  overflow-y: auto;
+  transform: none;
+  animation: none;
+}
+
+/* Two classes: `.card h2` (a class and a tag) out-ranked a bare
+   `.sheet-title` and kept its 9.6px bottom margin, so every sheet's title
+   sat 4.8px above its X (sheetheads.js: New reminder, a category split). */
+.sheet-head > .sheet-title,
+.sheet-title {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+/* **Above a phone a sheet is a dialog like any other** (2026-12-23): in the middle of the window at a reading width,
+   four corners, the dialog's own room round it. It rose from the bottom edge at every width, so at 1440x900 a
+   two-line question sat at y 766 to 900 while every other dialog was centred. A panel read beside the page
+   (`panel`) stays low, off the edge; the corner and page variants keep their own geometry. */
+@media (min-width: 600px) {
+  .sheet-overlay:not(.sheet-corner, .sheet-page) {
+    align-items: center;
+    padding: var(--space-8);
+  }
+  .sheet-card:not(.sheet-card-corner, .sheet-card-page) {
+    max-width: 34rem;
+    max-height: 80dvh;
+    margin-inline: auto;
+    border-radius: var(--radius);
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: var(--card-pad-y);
+  }
+}
+
+/* **A popup that is a form, a picker or a setting** (`<sheet-host>`, phone-shell.js;
+   WORLD_CLASS_PLAN 27.2). The host keeps the markup the `<dialog>` had and sits inside
+   the sheet's card, so the card is the box and the host only lays its content out:
+   no second background, margin or inset from the window. The card takes the width the
+   host names (`width: min(44rem, ...)` on its own class) and no more than the window;
+   below 600 the sheet is the window's width and the host's width gives way to it. */
+sheet-host {
+  display: block;
+}
+
+sheet-host[hidden] {
+  display: none;
+}
+
+.sheet-card.sheet-card-hosted,
+.sheet-card.sheet-card-panel {
+  width: fit-content;
+  max-width: 100%;
+  /* A form or a picker, not a glance: its Save is at the foot, so it gets the modal
+     card's own height (measured: 66dvh scrolled six of the thirteen at 390). */
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+
+.sheet-overlay.sheet-hosted,
+.sheet-overlay.sheet-panel {
+  justify-content: center;
+}
+
+/* Above a phone a panel read beside the page stands low, clear of the status bar. */
+@media (min-width: 600px) {
+  .sheet-overlay.sheet-panel {
+    align-items: flex-end;
+    padding-bottom: calc(var(--status-bar-h) + var(--space-4));
+  }
+}
+
+.sheet-card > sheet-host.space-dialog {
+  min-width: min(26rem, 100%);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: none;
+}
+
+@media (max-width: 599.98px) {
+  .sheet-card.sheet-card-hosted,
+  .sheet-card.sheet-card-panel {
+    width: 100%;
+  }
+  .sheet-card > sheet-host.space-dialog {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* **An extras row stacks on a phone.** `.extras-row .entry-meta` is
+   `flex-wrap: nowrap` so the buttons never drop below the title (INBOX 107c,
+   measured at 1440 and 820), and that is right at those widths. At 390 it is
+   not: the buttons are 220px of a 268px row, they do not shrink, and the
+   title column is left with 48px, which measured as a 40px column 207px tall
+   with the model's name wrapping to roughly a character a line.
+   Below 600px the row wraps instead, so the name takes the width and the
+   buttons take the line under it. The same width band the rest of this file
+   already treats as the phone. */
+@media (max-width: 599.98px) {
+  .extras-row .entry-meta {
+    flex-wrap: wrap;
+  }
+  /* With the row wrapped, the title no longer has to be the shrinking column:
+     it takes the full width and the buttons sit under it, left-aligned with
+     everything else on the screen rather than pushed to an edge the eye is
+     not reading from on a narrow page. */
+  .extras-row .entry-title {
+    flex: 1 1 10rem;
+  }
+  .extras-row .entry-actions {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+}
+
+/* The description and facts of an extras row fold under "Details" below 600 (L-ui-modernisation-372:
+   29 rows of 300px were 12,557px of Settings); above it the fold is open and its label is not drawn. */
+.extras-more {
+  flex: 1 1 100%;
+}
+@media (max-width: 599.98px) {
+  .extras-row {
+    padding: var(--space-3) 0;
+    gap: 0 var(--space-3);
+  }
+}
+.extras-more > summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+@media (min-width: 600px) {
+  .extras-more > summary {
+    display: none;
+  }
+}
+
+/* A ⋯ menu as an action sheet below 600 (`openKebabSheet`, app.js): the menu
+   is moved into the sheet's card and sheds the popover it is elsewhere; its
+   rows take the card's width at the band's 44px floor, and its hairlines
+   between groups stay. */
+
+.cm-md-figure-left,
+.cm-md-figure-center,
+.cm-md-figure-right {
+  display: block;
+}
+
+.cm-md-figure-center {
+  text-align: center;
+}
+
+.cm-md-figure-right {
+  text-align: right;
+}
+
+/* A phone is one column wide, whatever the document says. Two 170px columns
+   of prose are not two columns, they are two ragged strips. */
+@media (max-width: 599.98px) {
+  .doc-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+/* =============================================================================
+   A diff of two versions of the same text (DOCUMENTS_PLAN Phase 5 items 2, 3)
+   =============================================================================
+
+   Drawn by `docRenderDiff` in documents.js and by nothing else
+   (tests/test_document_diff.py). The container reuses `.diff-viewer`'s box,
+   the one the chat's before/after card already uses, so a diff is one kind of
+   object in this app; what is added here is the part that box never had, a
+   row per line with a marker column, the unchanged runs counted rather than
+   printed, and a head per change for the panel that accepts them one at a
+   time. The ink is `.diff-added` / `.diff-removed`, which carry `--ok` and
+   `--error`: same colours, same meaning, wherever a change is shown. */
+.doc-diff {
+  max-height: min(22rem, 50vh);
+  padding: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+/* The marker column holds +/- at a fixed width so the text of every line
+   starts on one edge; a diff whose lines start at two different x positions
+   reads as two lists rather than one before and after. */
+.doc-diff-line {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.doc-diff-mark {
+  flex: 0 0 1ch;
+  user-select: none;
+  opacity: 0.7;
+}
+
+.doc-diff-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* What is between two changes, said rather than shown. */
+.doc-diff-gap {
+  padding: var(--space-1) var(--space-2);
+  color: var(--muted);
+  font-family: var(--ui-font, inherit);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+/* One change, with the control that keeps or skips it. Sticky so the control
+   for the change you are reading stays reachable in a long proposal. */
+.doc-diff-hunk-head {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--layer-stuck) - 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--glass-border);
+  background: var(--inner);
+  font-family: var(--ui-font, inherit);
+  font-size: var(--text-sm);
+}
+
+.doc-diff-empty {
+  margin: 0;
+}
+
+/* The diff inside a history row: it opens in the row's own text column, so the
+   row keeps its shape and the icon and the actions stay where they were. */
+.doc-history-diff {
+  margin-top: var(--space-2);
+}
+
+.doc-diff-head {
+  margin: 0 0 var(--space-1);
+}
+
+.doc-history-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* The AI panel's diff, above the answer it explains. Shorter than the history's
+   (the panel is a dialog with a textarea and two buttons under it, and the diff
+   may not push them off the bottom), and the answer stays the taller of the
+   two: what is being accepted is the text. */
+
+/* A serif for the rendered page only, and a little more leading with it: a
+   serif at the app's own line height reads tighter than the same size of
+   sans, which is the whole reason the option exists. The stack names faces
+   that exist on each platform and ends at the generic, because this app
+   ships no fonts. */
+.doc-serif #doc-preview {
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, "Times New Roman", serif;
+  line-height: 1.72;
+}
+:root[data-read-leading="tight"] .doc-serif #doc-preview {
+  line-height: 1.55;
+}
+:root[data-read-leading="roomy"] .doc-serif #doc-preview {
+  line-height: 1.98;
+}
+
+/* **And its own measure, for the same reason it has its own leading.** A
+   reading column is capped in pixels (`#doc-panes.reading > .doc-preview`,
+   04-chat-dock-appearance.css: 46rem, which is 76 characters of the app's
+   sans). A narrower face holds more characters in the same pixels: measured
+   at 1440 with `scratchpad/ui-sweeps/docreadprint.js`, the serif option put
+   93 characters on a line, past the 45 to 90 every reference gives, while
+   nothing about the column had changed.
+
+   `ch` is the width of the face's own zero, so a cap written in it means a
+   number of characters rather than a number of pixels, and it moves when the
+   face does. Only the serif is capped this way: the default column is a width
+   the owner has commented on twice and is not being narrowed here.
+
+   Specificity: `#doc-panes.reading > .doc-preview` is (1,2,0), so a class and
+   an id are what it takes to win, honestly, without an `!important`. */
+.doc-serif #doc-panes.reading > #doc-preview,
+.doc-serif #doc-preview {
+  max-width: 82ch;
+}
+
+/* The radio is visually hidden for the native arrow-key walk, so without this
+   there is no visible focus anywhere in the group for a keyboard. */
+
+/* =============================================================================
+   The thumb bar (DESIGN.md's recipe index: a bar of actions above the
+   on-screen keyboard), first used by the documents editor below 600px
+   =============================================================================
+
+   DOCUMENTS_PLAN Phase 6 item 1. The formatting toolbar is a 25-control strip
+   at the top of the pane; at 390px it wraps and it sits at the end of the
+   screen a thumb cannot reach. This is the six actions a phone actually uses,
+   in the corner a thumb owns, and it rides above the keyboard rather than
+   under it.
+
+   **It reads `--keyboard-inset` and never measures the keyboard itself.**
+   phone-shell.js's `initKeyboardInset` writes the covered strip from `visualViewport`
+   once, for every surface that needs it (the two bottom docks were the first);
+   a second listener for the same number is how two bars end up disagreeing
+   about where the keyboard is by a few pixels on every resize.
+   `env(keyboard-inset-height)` is the platform's own answer where it exists
+   and is preferred in the `max()` so a browser that knows wins over the
+   measurement. `tests/test_ui_recipes.py` holds both halves. */
+.thumb-bar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--layer-panel);
+  /* No gap and no side padding: eight 44px targets are 352px, and the old
+     4px gaps plus 6px sides made the bar 393, so at 360 "Insert something"
+     ended 26px past the edge (doctoolbarfit.js). `space-around` spreads what
+     is left, so a wider phone looks as it did. */
+  gap: 0;
+  justify-content: space-around;
+  align-items: center;
+  padding: var(--space-1) 0;
+  padding-bottom: max(
+    var(--space-1),
+    env(keyboard-inset-height, 0px),
+    var(--keyboard-inset),
+    env(safe-area-inset-bottom, 0px)
+  );
+  background: var(--card);
+  border-top: 1px solid var(--border);
+}
+
+.thumb-bar > button {
+  /* The band's own target rule (DOCUMENTS_PLAN Phase 6: the layout's targets
+     are 44px on a phone, DESIGN.md's global floor stays 28px). The bar is
+     drawn below 600 only, where `--target-min` is already 44 or more
+     (L-ui-modernisation-15). */
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  flex: 0 1 auto;
+  margin-bottom: 0;
+}
+
+@media (max-width: 599.98px) {
+  .thumb-bar {
+    display: flex;
+  }
+
+  /* The documents page keeps its foot clear of the bar in 10-responsive.css,
+     beside the rule that lifts the bar above the tab bar: the two are one
+     pair and were once apart (a 56px pad here on the editor, written while
+     the bar sat on the window's edge, left the status line under the bar
+     once the bar moved up). */
+}
+
+/* =============================================================================
+   The note surface (DOCUMENTS_PLAN Phase 8): one editor everywhere
+   =============================================================================
+
+   The engine mounted beside a note textarea. Three sizes and nothing else
+   differs: `inline` for a card's edit box, `box` for capture and the popups,
+   `page` for the document, which keeps its own layout above.
+
+   **The textarea is still here, laid over the view at zero opacity.** It is
+   the form's value carrier and the fallback, and every popup that positions
+   itself from its rectangle (app.js's `[[` suggest) needs that rectangle to
+   be the editor's. `display: none` would take both away, silently, which is
+   this project's own "a policy refusing the work" shape. */
+.note-surface {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.note-surface:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* **Three rules that have to out-specify the library, and one that has to
+   out-specify the document's own theme.** CodeMirror styles itself from
+   constructed stylesheets that sort after every document stylesheet (the note
+   at the top of this file), so order cannot win here and specificity has to:
+   the theme's rules are one class on the editor plus one on the part, and
+   these are two plus one.
+
+   What they undo is the document editor's own shape, which is wrong for a box
+   in a form. Measured on the capture box, before: the view took `height: 100%`
+   and the content carried `40vh` of "scroll past the end" padding, so three
+   short lines rendered 446px of content in what had been a 176px box and the
+   composer grew from 290px to 562px. */
+.note-surface .cm-editor {
+  height: auto;
+}
+
+.note-surface .cm-editor .cm-content {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+/* The numbers are 0.8em of the column: Capture's words are the body size, so
+   the column is too, or the numbers sit 1.6px off their lines' baselines. */
+#capture .note-surface .cm-editor .cm-gutters {
+  font-size: var(--text-body);
+}
+
+.chat-dock-more-model > .select-shell > .select-opener {
+  max-width: 100%;
+}
+
+.sheet-card-page > .note-page-list .entry-content {
+  max-height: none;
+}
+
+@media (max-width: 599.98px) {
+  /* A phone has no side to dock to (INBOX 596): docked at the side, the
+     collapsed picker stood at the top left, where the open sidebar's sheet
+     is drawn over the board, and the sheet covered it (7,554px² at 390,
+     `elementFromPoint` at its centre hit the Library). Below 600 the dock is
+     the bottom strip whichever way it is docked, and the switch goes. */
+  .whiteboard-floating-panel.bottom-center[data-dock="side"] {
+    inset: auto 0 0;
+    width: auto;
+    max-height: none;
+    flex-direction: row;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+
+  .modal-overlay:not(.sheet-overlay) > .modal-card {
+    max-height: min(96dvh, 100%);
+  }
+}
+
+/* --- INBOX 1717: browser zoom (the window at 125 to 200 %) ------------------
+   Zoom renders as a narrower CSS viewport, so the same markup meets the 720 to
+   1100 band at a desktop's size. `scratchpad/ui-sweeps/zoom1717.js` measures
+   every surface at 125/150/175/200 and lists each row whose children sit on
+   more than one line, each element wider than its box and each label that
+   wraps; the rules below are the ones that list asked for, each pinned by
+   `tests/test_zoom_wrap_1717.py`. */
+/* 1. **The Dashboard's doorway may shrink.** The find zone's `min-content`
+      floor (the band above, for a `.seg` well that cannot wrap) counted the
+      doorway's whole nowrap prompt, 650px, so at 720 wide the actions zone
+      fell to a second row under a full-width search. The prompt already
+      ellipsises (`.dash-find-text`), so the zone is told it can be narrower
+      than the prompt, the way the phone band already tells it. */
+.dock[data-dock-name="dashboard"] > .dock-find {
+  min-width: 0;
+  flex-basis: 12rem;
+}
+
+/* 4. **A count line may be cut before the row is.** The Timeline's "11 items
+      (6 notes, 2 maps, 3 documents) · 1 day" is 275px, and its identity zone
+      is `flex: 0 0 auto` (08), so at 720 the dock's actions fell to a second
+      row (108px). Under 1100 the zone takes a small basis and grows to its
+      content, so the chip ellipsises (it already can) only when the row has
+      no room, and its text is its title (`setTimelineCount`). */
+@media (max-width: 1099.98px) {
+  .dock > .dock-identity:has(> .dock-chip) {
+    flex: 1 1 8rem;
+    max-width: max-content;
+    min-width: 0;
+  }
+}
+
+/* 7. **The map's tool dock shares the bottom edge with the zoom pill, so it
+       gives up only as much of the pill's side as it needs.** Both sides were
+       kept clear (07-whiteboard-misc.css: `100% - 2 * (zoom + 1.5rem)`,
+       "symmetric so centring can never put the dock under it"), which needs
+       1284px for the dock's one 834px row: at 1280 it was 27px short and
+       wrapped to two rows (86px), at 960 (a 1920 window at 200 %) to three
+       (114px of a 270px canvas). The `right` inset is how far the centre has to
+       slide left for a row of 53rem (the dock's natural width, 834px, and a
+       little over) to clear the pill: nothing from 1284 up, the whole
+       reserve at 1059 and below, a straight line between, so the dock never
+       jumps as the window is resized. The `max-width` is the old cap plus
+       what it slid, so a longer row (a translation) still wraps rather than
+       going under the pill. Below 820 it is the edge-to-edge strip. */
+@media (min-width: 820px) {
+  .whiteboard-floating-panel.bottom-center:not([data-dock="side"]) {
+    right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 53rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
+    max-width: calc(
+      100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 53rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
+        2 * (var(--wb-w-zoom) + 1.5rem)
+    );
+  }
+}
+/* A finger's row is wider: at 1366 (a touch laptop) it was 16px short and dropped its last button to a second row. */
+@media (min-width: 820px) and (pointer: coarse) {
+  .whiteboard-floating-panel.bottom-center:not([data-dock="side"]) {
+    right: clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem));
+    max-width: calc(
+      100% + clamp(0px, calc(2 * (var(--wb-w-zoom) + 1.5rem) + 56rem - 100%), calc(var(--wb-w-zoom) + 1.5rem)) -
+        2 * (var(--wb-w-zoom) + 1.5rem)
+    );
+  }
+}
+
+/* --- Phase 11 item 12: a dock's head is one row on a phone --------------------
+   A phone's navigation bar is one row: the way back or the drawer at the
+   leading edge, the title, and at most three icons at the trailing edge,
+   with the search field under it (the HIG's navigation bar, and what Mail,
+   Notes and Files draw). The docks here drew three rows (Notes, measured at
+   390: 166px for an opener, a title, a search box and three icons), because
+   the actions zone was sent to a row of its own and its hairline divider
+   was drawn at the start of every row it wrapped to. Now the actions share
+   the title's row and the find zone takes the second. No zone draws a
+   divider at any width now (INBOX 621); on a phone, where the zones stack,
+   the gap between them is the tighter `--space-4` the phone docks were
+   measured at. */
+@media (max-width: 599.98px) {
+  .dock {
+    column-gap: var(--space-4);
+  }
+  /* Never wider than the dock: a zone of many actions (the Writing room's,
+     515px of them) takes a row of its own and wraps inside it, right
+     aligned, rather than running off the window (errors.js at 390). */
+  .dock > .dock-actions {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+  .dock > .dock-find {
+    order: 1;
+  }
+  /* Chat's title is the conversation's name over the model it runs on, the
+     way a phone's navigation bar puts a subtitle under its title, so the two
+     share the width the three actions leave rather than each wanting it. */
+  .chat-toolbar .chat-headline {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    row-gap: 0;
+  }
+  .chat-toolbar .chat-headline > :first-child,
+  .chat-toolbar #chat-title {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .chat-toolbar .chat-subline {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    /* The title's own inset, so the two lines start on one edge. */
+    padding-inline-start: var(--space-1);
+    font-size: var(--text-sm);
+    overflow: hidden;
+  }
+  /* The model and the exchanges leave the head: the model is named and chosen in the "How it
+     answers" sheet a phone opens from the gear (`dockChatTools`). Stacked under
+     the title its button made the head 86px for a 24px title. */
+  .chat-toolbar #chat-active-model,
+  .chat-toolbar #chat-turns {
+    display: none;
+  }
+  .chat-toolbar #chat-context::before {
+    content: none;
+  }
+  /* The page's own help is for an empty chat: with one open, the name of the chat has its 48px (142 of 364 before). */
+  #tab-chat:has(#chat-messages > .msg) #chat-help-toggle {
+    display: none;
+  }
+  /* The lane the toolbar kept for the sidebar's own toggle: below 600 that
+     toggle is not on the page (the opener in the head stands for it), so the
+     lane was 42px of nothing before the opener. */
+  #tab-chat .chat-toolbar {
+    padding-left: var(--space-3);
+  }
+}
+
+/* One row for both of a phone's menus: the More sheet's (`.sheet-row`), and taller than other sheets before it scrolls. */
+.action-menu-card {
+  max-height: 80dvh;
+}
+.action-menu-card .action-menu .menu-item {
+  width: 100%;
+  min-height: var(--target-min);
+  gap: var(--space-4);
+  font-size: var(--text-body);
+}
+
+/* A sheet has the height a popover does not: a long row wraps instead of ending in an ellipsis (the board's "More
+   board commands" had ten rows cut at 304px of a 356px sheet; menus.js, L-general-71). */
+.action-menu-card .action-menu .menu-item .ph-text {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Laid over the view rather than hidden: same box, no ink, no pointer, out of
+   the tab order (the mount sets `tabindex="-1"` as well, because a stylesheet
+   cannot). */
+.note-surface > textarea.note-surface-mirror {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  resize: none;
+}
+
+@media (max-width: 599.98px) {
+  /* **The first line under the chrome** (UI_MODERNISATION_PLAN Phase 11
+     item 12: chrome at most 25% of the height, 211px here). Measured at
+     390x844 in Read, the phone's default view: the first line at y=255,
+     under the top bar (0 to 58), the dock's two rows (80 to 174), the
+     pane's 24px pad and the document's name again as a heading (207 to
+     248), which the head row already shows. On a phone the head row is the
+     name and the pane pads as the card does: the line is at 199. */
+  #doc-panes.reading > #doc-preview {
+    padding: var(--space-3);
+  }
+}
+
+/* **The block bar's gutter** (the owner, 2026-11-11: the hover toolbar "covers the content in the top
+   corner of that row"). The rendered view keeps the room the bar stands in, one button wide, on the
+   right of its blocks (`docBlockBarShow`, documents-callouts.js), on a device that can hover (the bar
+   is hover-only). Last in the cascade so Read view's own padding (`#doc-panes.reading > #doc-preview`)
+   does not take it back. */
+@media (hover: hover) {
+  #doc-panes #doc-preview,
+  #doc-panes.reading > #doc-preview {
+    padding-right: calc(var(--target-min) + 2 * var(--space-1) + 2px + var(--space-2));
+  }
+}
+
+/* --- the formatting strip says what the caret is already in -----------------
+
+   DOCUMENTS_PLAN Phase 2's third deliberate omission, built 2026-09-20:
+   `renderDocToolbarState` in documents.js walks the syntax tree at the caret
+   and sets `aria-pressed` on the buttons that have a state to be in. This is
+   the sighted half of that statement, and the same pair the chat dock's tool
+   toggles make (`.chat-dock-controls>.chat-tool-group>button[aria-pressed]`
+   in 04-chat-dock-appearance.css): without it, Bold reads identically inside
+   and outside a bold word unless you notice the markers.
+
+   The accent's soft fill rather than its surface, because these are small
+   dense buttons in a wrapping strip and the filled variant at this size reads
+   as a row of chips rather than as one button in a state. It is the same pair
+   of declarations `.doc-toolbar-toggle.is-active` already uses one bar over,
+   so the strip's two kinds of "on" look like one idea. */
+.doc-toolbar button[data-md][aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* --- the block bar (INBOX 421 b) ----------------------------------------------
+   A rendered block's own actions, at its top right while the pointer is on it
+   (`docBlockBarShow`, documents.js): the kind, Edit, Copy, Delete. Fixed and a
+   child of body (`docPlaceFixed` corrects its frame), solid rather than
+   blurred so it is not one more surface for the glass-off list, and the
+   height of one small button so it sits on the block's edge without covering
+   its first line. **A column in the preview's right gutter** (2026-11-11, the
+   owner: it "covers the content in the top corner of that row"): centred on
+   the block's top edge it lay over the line above and the words below, so it
+   now stands up the block's right side in the room
+   `#doc-preview` keeps for it on a device that can hover (the bar is hover-only). */
+
+/* The margin reader (WORLD_CLASS_PLAN I2, margin-reader.js): a column to the
+   right of the editor, inside `.doc-source-wrap`'s flex row, holding at most
+   three cards pinned level with the paragraph they are about (the stack's
+   top margin is set from the paragraph's position). Each card is a quiet
+   `--surface-2` group with no border: it is a reading beside the text, never
+   a panel that competes with it. Below 60rem the column goes under the
+   editor and the offset is dropped. */
+.doc-margin {
+  flex: 0 0 16rem;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
+  border-left: 1px solid var(--divider);
+}
+
+.doc-margin.hidden {
+  display: none;
+}
+
+/* Three switches of one width over two rows of one shape (label, then its menu): they were 84, 79 and 78px wide, and
+   the two menus 164 and 224. */
+.chat-dock-more-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.chat-dock-more-toggles > .chat-tool-group,
+.chat-dock-more-toggles > .chat-tool-group > .menu-wrap {
+  display: contents;
+}
+.chat-dock-more-toggles button {
+  justify-content: center;
+}
+/* Its button is no box of its own here, so the Skills panel hung from the page's top edge, 185px out of sight. */
+/* A phone's no-model notice is 91px of the composer: it says its piece over the empty chat and goes once an
+   answer is on screen (L-general-3102). A short window (a 200% zoom) has as little to spare (L-general-3132). */
+@media (max-width: 599.98px), (max-height: 499.98px) {
+  #tab-chat:has(#chat-messages > .msg.assistant) #chat-offline {
+    display: none;
+  }
+}
+/* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
+   its own button's left edge it ran 49px off a 390 screen. */
+/* By the box's own width, not the window's: beside an open panel it is as narrow as a phone's, and Plan and the gear
+   dropped to a second line (the owner, 2026-12-25). */
+@container chat-dock (width < 30rem) {
+  /* One row at 360 with Skills in it: the gear wrapped under Ask and Agent. */
+  .chat-dock .chat-dock-bar,
+  .chat-dock .chat-tool-group {
+    column-gap: var(--space-1);
+  }
+  /* Its empty spacer and markers take no gap. */
+  .chat-dock .chat-dock-controls {
+    column-gap: 0;
+  }
+  .chat-dock .chat-tool-group-skills {
+    flex: none;
+    margin-inline-end: var(--space-1);
+  }
+  /* The persona's face is the whole button here; a group that still has no room goes down as one. */
+  .chat-dock .chat-voice-pill > .ph {
+    display: none;
+  }
+  .chat-dock .chat-tool-group {
+    flex-wrap: nowrap;
+  }
+  .chat-dock .chat-dock-controls {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 599.98px) {
+  .chat-dock .chat-tool-group-skills {
+    position: static;
+  }
+  .chat-dock .chat-skills-panel {
+    inset-inline: 0;
+    width: auto;
+    /* The rem grows with the text: at 200% it left the panel 76px (L-ui-modernisation-3100). There it has
+       what is over the tall box, and scrolls whole. */
+    max-height: max(calc(100dvh - 24rem), 28dvh);
+    overflow-y: auto;
+  }
+  .chat-dock .chat-skill-list {
+    min-height: calc(var(--target-min) * 3);
+  }
+}
+.chat-dock-more-voice > .chat-voice-slot,
+.chat-dock-more-tools ~ .chat-dock-more-model > .select-shell {
+  flex: 0 1 14rem;
+}
+.chat-dock-more-voice .menu-wrap,
+.chat-dock-more-voice .chat-voice-pill {
+  width: 100%;
+}
+.chat-dock-more-voice .chat-voice-pill {
+  background: var(--input-bg);
+}
+
+@media (max-width: 599.98px) {
+  [data-dock-name="writing-room"] .dock-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1099.98px) {
+  
+  .doc-margin {
+    flex: 1 1 100%;
+    max-height: 14rem;
+    border-left: 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  .doc-margin-cards {
+    margin-top: 0;
+  }
+}
+
+/* ==========================================================================
+   LAST OF THE COMPONENT FILES: RESPONSIVE RULES THAT MUST LOAD AFTER ALL OF THEM
+   ==========================================================================
+   What was left of 10-responsive.css's component rules when
+   UI_MODERNISATION_PLAN decision 19 moved phone and band rules beside their
+   component (phase 13b). These name no component in 00-09 (the Liquid Glass
+   tokens, the menu-grow keyframes) or override a rule in a later component
+   file, so they stay after all of them, in their old order. 10-responsive.css
+   keeps only the shell bands. A new rule goes beside its component. */
+
+/* --- Phase 10, INBOX 101: concentric corners -----------------------------
+   DESIGN.md rule 3, from the HIG's "rounded shapes that are concentric to
+   their containers": a shape inside a rounded container looks wrong at the
+   container's own radius and wrong at a hand-picked one. The right value is
+   the outer radius minus the padding between the two, which is what makes
+   the two arcs share a centre.
+   `--space-3` is that padding: it is the inset a `.card` puts between its
+   edge and its contents, so one token expresses the whole relationship and
+   the pair still moves with the radius slider in Settings.
+   `max()` with a floor of zero, and this is not defensive dressing: at the
+   square end of the slider `--radius` is 2px and the subtraction is negative.
+   A negative `border-radius` is invalid, the declaration is dropped, and the
+   element quietly falls back to whatever it inherited, which is the
+   APPEARANCE_DEFAULTS shape from CLAUDE.md: a value that is invalid where it
+   is used does its damage nowhere near the code that set it. */
+:root {
+  --radius-inner: max(0px, calc(var(--radius) - var(--space-3)));
+}
+
+/* The edge appears at once: a shadow's size is never animated (the motion
+   pass, 2026-10-05; `tests/test_cheap_animations.py`). */
+/* --- motion: a menu or popover grows from what opened it (INBOX 103, 2026-10-05)
+   DESIGN.md rule 12, from the HIG: controls "fluidly morph into menus and
+   popovers"; an action sheet "originates from the element that initiates
+   the action". A menu, a dock menu and a help popover fade in and grow from
+   0.96 to full size out of the corner nearest their opener over `--ui-base`;
+   a menu closes back the same way, faster, over `--ui-fast` on `--ease-in`.
+   **Opacity and scale, and the scale starts 1ms late, which is the point.**
+   `openActionMenu` and its siblings (menus.js) measure the menu in the same
+   turn they show it, to flip it, escape a clipping box or place it on
+   `<body>`, and a transform is part of that measure: a menu measured at 96%
+   would be placed 4% wrong, for good (why this was a `clip-path` circle
+   before). A 1ms delay with no backwards fill leaves the box at full size
+   for every measure taken before the first frame, while the fade, which
+   moves nothing, already has it at 0 opacity; the grow then runs from the
+   second frame. */
+@keyframes ui-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-grow {
+  from {
+    scale: 0.94;
+  }
+}
+
+/* A menu's rows arrive one after another (INBOX 1506 B): up to eight, half a
+   step (`--ui-step`) apart, each sliding in a space-1 from the left. Half, not
+   a whole one (the owner 2026-11-03, "that dropdown looks quite tall and
+   empty"): at a full step the box had grown to its height with rows five to
+   eight still clear for up to 390ms; now the last row is in by 285ms. */
+@keyframes ui-row {
+  from {
+    opacity: 0;
+    translate: calc(var(--space-1) * -1) 0;
+  }
+}
+
+/* A label that fits inside its own shape sits on it, so it needs to read
+   against a filled block rather than against the paper.
+   The two inks are picked in `mapPreviewOnColour` (note-cards.js) from the branch
+   colour's own luminance, and they are *classes* rather than a `fill`
+   attribute because `.board-minimap-label` declares `fill` in the stylesheet
+   and a CSS declaration beats a presentation attribute. Measured with
+   `scratchpad/ui-sweeps/preview.js`: the app's ink on a mid-tone branch blue
+   is 3.82:1, under the 4.5 the rest of the app is held to, and the attribute
+   version changed that number by nothing at all. Fixed values, not tokens:
+   this is the ink for *that node's colour*, which does not change with the
+   theme, and `--ink` inverting under dark would take white text onto a pale
+   branch. */
+/* The one hidden element `mapPreviewTextWidth` measures a preview label in.
+   Off screen rather than `display: none`, because a box with no layout has no
+   text metrics either and `getComputedTextLength` would return 0. A class,
+   not an inline `style=`, which the app's CSP refuses. */
+.map-preview-measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.board-minimap-label-inside {
+  opacity: 0.95;
+}
+
+.board-minimap-label-light {
+  opacity: 1;
+}
+
+.board-minimap-label-dark {
+  opacity: 1;
+}
+
+/* One line under the title that says the current state (the model picker's
+   "Its own model: granite4.1:3b"). It belongs to the head, so it sits under
+   the title at the head's own step rather than a paragraph's margin below
+   it, which read as a second, unrelated block (INBOX 425, the owner:
+   "redesign the top of this popup"). Its top margin was minus a step, to
+   pull it up under the title's own 9.6px bottom margin; with that margin
+   gone (the title now sits on its X's centre line) it takes the card's gap
+   as it is, where it would otherwise have been 1px under the head. */
+.sheet-sub {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.sheet-close {
+  flex: 0 0 auto;
+}
+
+/* --- band 4: the settings sheet's head may wrap, but not be squashed ------
+   `touch.js` at 320x844, the only finding left in the band after the bar:
+   `#settings-nav-back` and `#settings-close` both land on `#settings-search`
+   at y=86, so the two controls that leave a settings section were unreachable
+   on the narrowest phone the shell holds. Clean at 360 and 390.
+   Measured: at 320 the head row (`.row.space-between`: the title, then Back,
+   Forward, the history button and Close) wraps onto two lines, and the title
+   takes 24px of them while the control row takes 44. Its box stays 36px tall.
+   It is a flex item in the card's own column with the card capped at 88vh, so
+   the head shrinks to make room for the body below it, and the 44px control
+   row hangs 27px past the bottom of a 36px box, over the search field that
+   starts at y=81.5. Both controls are the right size and are drawn where you
+   see them; the field is simply painted after them.
+   `flex: 0 0 auto`, which is a head's own height rather than what is left
+   over. Only in this band: the same squash happens at every width (the
+   control row is 44px in a 36px head at 390 too) and is invisible above 360
+   because the head does not wrap, so the general fix belongs with whoever
+   owns the settings surface rather than in a responsive file. */
+@media (max-width: 599.98px) {
+  #settings-modal > .modal-card > .row.space-between {
+    flex: 0 0 auto;
+  }
+  /* INBOX 464: the head wrapped at 390 as well once the profile button
+     joined it (title y=31, Close y=64, a 78px head; the Close was no longer
+     in the corner, where every dialog keeps it). On a phone the section
+     picker is a select whose first entry is Profile, so the face in the
+     head is a second door to the same room; it goes, and the head is one
+     row again. Back and Forward go too: 105px of history in a 308px head
+     (278 at 360), beside a select that reaches every section in one step;
+     with them the head still wrapped at 360 everywhere and at 390 on
+     Appearance, where Peek joins it (measured: Close at y=64 both times). */
+  #settings-profile-btn,
+  #settings-modal-nav {
+    display: none;
+  }
+}
+
+/* The below-360 half of this fix (the bar's padding and gaps step down, the
+   targets never do) lives in 07-whiteboard-misc.css's one `max-width: 359.98px`
+   query: test_breakpoints.py allows exactly one of that width. */
+/* --- Phase 11 item 12: the status bar on a tablet is a touch bar ------------
+   From 600 to 819 the pointer is a finger (this file's band 2 rule), and the
+   status bar was the one strip in it still drawn for a mouse. Measured at
+   768x1024 (phonechrome.js): every item 28px tall, and the bar ran to 812 in
+   a 768 window, so the whole page scrolled sideways by the width of Redo.
+   A tablet keeps the bar (it has the height to spare, and a bottom toolbar is
+   where a tablet app keeps these), but as a touch bar: items at the band's
+   44px floor, the three doorways as icons (their words are on hover, which a
+   finger does not have, and in their titles), and the notebook count and the
+   palette's keyboard hint gone, as they already are below 600. At 768 that
+   is about 520px of controls in 742. */
+@media (max-width: 819.98px), (pointer: coarse) {
+  :root {
+    --status-bar-h: 3.25rem;
+  }
+}
+
+/* --- Phase 11 item 12: one bar at the foot of a phone, not two ---------------
+   Measured at 390x844 (scratchpad/ui-sweeps/phonechrome.js, INBOX 392): the
+   status bar sat on the tab bar on every tab, 37px over 58, with its AI dot
+   at 28x28 and its reminders count at 82x28, and three of its controls
+   scrolled off the end of a strip that scrolls sideways. Below 600 the three
+   controls a phone reaches for without looking move into the header
+   (`dockPhoneStatus`, app.js: Back and Undo after the space switcher, the AI
+   dot before the bell) and the rest are rows of the header's own menu. The
+   bar keeps its place in the flow at 0px, because its bottom margin is what
+   reserves the tab bar's height, and it comes back as a bar only while it
+   has something transient to say: a running job, an activity, offline, or
+   power saver, which are things a person has to see without asking. */
+/* When it does come back it says only the transient thing, at the band's
+   floor (`--status-bar-h` above, now one rule for the phone and the band). */
+
+/* --- Phase 11 items 2 and 3: no rail on a phone, an opener in the head ------
+   See `mountPhoneSidebarOpeners` (phone-shell.js) for the measurement. Below 600 the
+   sidebar sheet parks fully off screen, the page beside it takes back the
+   52px the rail reserved, the sheet's own toggle shows only while the sheet
+   is open (it is the closer then, pinned to the sheet's edge), and the
+   `.dock-nav` opener in each dock's head appears. Above 600 the block is
+   inert and the tablet keeps its hinge. */
+.dock-nav {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  .dock-nav {
+    display: inline-flex;
+    align-items: center;
+  }
+  @media (hover: hover) {
+    #sidebar ul#category-list > li:hover,
+    #sidebar ul#category-list > li:is(:focus-visible, :has(:focus-visible)) {
+      background: var(--row-hover-bg);
+    }
+  }
+}
+
+@media (max-width: 599.98px) {
+  .dock-nav > button {
+    min-height: var(--target-min);
+    min-width: var(--target-min);
+  }
+}
+
+/* --- Phase 11 item 2: the note page, the sheet recipe's `page` variant -------
+   A full-height sheet with no cap and no rounded top: it is the screen.
+   The card inside is the list's own card, so the list's rules draw it; the
+   actions row it came with sits in a thumb bar at the foot (09-editor.css's
+   recipe, shown here because the page only exists below 600). */
+.sheet-card-page {
+  max-height: 100dvh;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  padding-bottom: calc(var(--space-5) + var(--target-min) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+}
+
+.sheet-card-page > .note-page-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.sheet-card-page > .note-page-list > li {
+  border: 0;
+  padding-inline: 0;
+}
+
+.sheet-card-page > .note-page-bar {
+  display: flex;
+}
+
+/* A row in the sheet is a row a thumb lands on. The menus' own rows and the
+   panel's buttons are 36px at every other width, which is the desktop's
+   floor; `--target-min` is this band's. Tick boxes and radios keep their own
+   size, for the reason the dock's height rule gives: a stretched tick box is
+   an oval, and its label is the target.
+   `:is(...)` rather than a list of descendant selectors, and that is
+   arithmetic rather than taste: 07-whiteboard-misc.css gives every menu row
+   `min-height: var(--control-h-lg)` at (0,2,0), so a plain
+   `.graph-controls-body button` at (0,1,1) loses and the rows measured 36px
+   inside the sheet. `:is()` takes the weight of its heaviest argument, which
+   puts this at (0,2,0) too, and this file is the last one in, which is the
+   tie-break the whole band relies on. */
+@media (max-width: 599.98px) {
+  .graph-controls-body :is(button, summary, .select-opener, .doc-dock-menu-item) {
+    min-height: var(--target-min);
+  }
+}
+
+/* --- Phase 11 item 7: the whiteboard and the mind map on a phone -----------
+   835px of tools scrolled through a 358px window at 390. The bar keeps the
+   `data-wb-quick` tools (board-lazy.css) and `#wb-tools-opener` opens the
+   sheet that `wbOpenToolsSheet` fills with the rail's own `#wb-tool-group`:
+   it goes in and comes back, so a tool added to the rail needs no second
+   edit here. */
+/* By id: the opener is also `.ghost.small`, whose `display: inline-flex`
+   comes later in the cascade and won, so above 600 the phone's opener sat
+   under the full rail as a second row ("Select (V)"), measured at 947x608
+   (the desktop window at 125%): the rail 86 to 126px tall instead of 46. */
+#wb-tools-opener {
+  display: none;
+}
+
+/* On its side too, where the full rail took two rows, 99px of a 308px board. */
+@media (max-width: 599.98px), (min-width: 600px) and (max-height: 520px) and (pointer: coarse) {
+  #wb-tools-opener {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    min-width: var(--target-min);
+  }
+}
+@media (max-width: 599.98px) {
+  /* The whole row: the switch alone went and left its name behind. */
+  .wb-menu-row:has(> #wb-dock-toggle) {
+    display: none;
+  }
+  /* A phone's formatting is the bar at the thumb (below), always there in
+     Edit, so the dock's way back to the desktop strip (INBOX 574) would be a
+     second row of chrome for nothing. */
+  #doc-format-show {
+    display: none;
+  }
+}
+
+/* **A very short window scrolls its strips away** (WCAG 1.4.10, INBOX 433:
+   zoom.js at 400%, 320 by 256). A sticky sub-tab strip kept 52px of a
+   170px list for itself, and a control the keyboard reached could only sit
+   under it. Below 420px tall the strips scroll with the page like
+   everything else; the floating New note stays in its dock at this height
+   too (phone-shell.js `PHONE_FAB`). */
+@media (max-height: 420px) {
+  .notes-subtabs,
+  .library-subtabs {
+    position: static;
+  }
+  /* The Timeline's feed keeps its own scroll (it loads more from it), but
+     not at the dock's leftovers: at 400% (320 by 256) the dock took 158px of
+     a 144px page and the feed got 0px, every row unreachable but by Tab. With
+     a floor of its own the card grows past the page, the page scrolls the
+     dock away, and the feed has most of the window. */
+  #tab-timeline .timeline-scroll {
+    min-height: min(16rem, 70dvh);
+  }
+  /* The map is a surface you look at, so it keeps a usable height and the
+     page scrolls to it, rather than shrinking to what the chrome leaves: at
+     200% (640 by 400) the card was 218px, the zoom strip (178px of touch
+     buttons) rose under the wrapped dock, and the minimap sat on the legend.
+     26rem holds the dock, the strip and the legend apart; the minimap, an
+     overview of a map that is itself smaller than a phone's, goes. */
+  #graph-card {
+    min-height: 26rem;
+  }
+  #graph-minimap {
+    display: none;
+  }
+}
+@media (max-width: 819.98px) and (max-height: 420px) {
+  /* **And Chat stops being a fixed-height pane** (INBOX 433, zoom.js at 200%,
+     640 by 400). The card is the page's height and the dock alone is taller
+     than what is left, so the message list was squeezed to its 6rem floor
+     with its welcome scrolled under the sticky head and the dock: the "Try
+     asking" chips and Ask Atlas took the keyboard's focus out of sight.
+     Below 420px tall the card flows like any page, the list at its own
+     height and the head scrolling away with it, and the tab scrolls. From
+     820px wide it stays a pane: the dock is one row there (58px) and the list
+     has its own column, which as a block filled a sideways phone's screen. */
+  #tab-chat,
+  #tab-chat > .layout {
+    display: block;
+  }
+  #chat-main {
+    height: auto;
+  }
+  #tab-chat #chat-messages {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow-y: visible;
+  }
+  #tab-chat .chat-toolbar {
+    position: static;
+  }
+}
+
+@media (max-width: 599.98px) {
+  /* The doorway has 93px of a 368px row once the menu's four icons are in it,
+     so "Search your notes, documents, files and the app" was cut to "Search
+     your..." (unslop 1103, 4). The scope after the verb is the part that
+     goes; the button's title still names it. */
+  .dash-find-scope {
+    display: none;
+  }
+}
+
+/* --- The iPhone (phone-1011) ----------------------------------------------
+   `scratchpad/ui-sweeps/iphone1011.js`: 390x844 and 430x932 with an iPhone's
+   user agent and touch, the notch and the home indicator set through
+   DevTools (index.html's `viewport-fit=cover` is what lets iOS report them).
+   1. **Field text is 16px under a finger.** iOS Safari zooms the page into
+      a field whose text is smaller when it takes focus, and does not zoom
+      back out. Measured 13.6px on sixteen fields (Settings search, every
+      sheet's filter, the Guide's box, the prompt dialog, the reminder form)
+      and 12px on the Attach search. The 16px rule in 02-chat-graph.css is an
+      element selector, so every field rule that names a token beat it. The
+      fields take their size from the text tokens, so the tokens are the
+      body size on the field itself: a field that asks for more keeps it, and
+      nothing that is not a field moves. */
+@media (pointer: coarse) {
+  :is(input, textarea, select) {
+    --text-sm: var(--text-body);
+    --text-base: var(--text-body);
+    --text-md: var(--text-body);
+  }
+}
+
+/* 3. **The note page's head is below the notch.** The `page` variant is the
+      whole screen, so its head sat at y 13 with Back in the notch. */
+.sheet-card-page {
+  padding-top: calc(var(--card-pad-y) + env(safe-area-inset-top, 0px));
+}
+
+@media (max-width: 819.98px), (pointer: coarse) {
+  .entry-meta.note-meta:not(.is-measuring) > .chip-interactive.is-icon {
+    aspect-ratio: auto;
+    min-width: var(--target-min);
+  }
+
+/* The "+N" is the same: a 24px chip's finger overhang ran 10px past its box
+     sideways (overlap.js, 390, L-world-class-36); the floor puts the target in
+     the box, as for the icons above. */
+  .entry-meta.note-meta > .note-meta-more {
+    min-width: var(--target-min);
+  }
+}
+
+/* 7. **The diagram foot's two buttons share the pane.** Add block and Connect
+      are 115 and 105px and the narrow pane at 125 and 150 % is 209px, so
+      Connect dropped under Add block. Their sides close in two steps (194px
+      together) and they split the row, so a pane that holds both keeps them
+      on one line. */
+.dgm-foot {
+  column-gap: var(--space-1);
+}
+
+@media (max-width: 599.98px) and (pointer: coarse) {
+  #wb-gestures {
+    display: none;
+  }
+}
+
+.chat-dock-more-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

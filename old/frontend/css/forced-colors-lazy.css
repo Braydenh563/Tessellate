@@ -1,0 +1,55 @@
+/* Windows High Contrast (forced colours), audit 1028 S15. The browser repaints
+   every background and drops every shadow, so what the app says with a fill is
+   lost. Measured with Chromium's forced-colors emulation on Notes and
+   Settings, Appearance: the open tab, the chosen category, the pressed theme
+   card and every filled button (New note, Send, Add) carried no mark, and the
+   theme and accent swatches were blank. This sheet is loaded by app.js only
+   while `(forced-colors: active)` matches, so no other user pays for it. The
+   system colours are the only ones used. */
+@media (forced-colors: active) {
+  /* A chosen thing is outlined: the fill that said so is gone. */
+  :where([aria-selected="true"]):is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
+  :where([aria-pressed="true"]):is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+  :where([aria-checked="true"]):is([aria-checked="true"], [aria-current]:not([aria-current="false"])),
+  :is([aria-current]:not([aria-current="false"])),
+  :where(button.active):is(button.active, [aria-current]:not([aria-current="false"])),
+  :where(li.active):is(li.active, [aria-current]:not([aria-current="false"])),
+  .chip.active,
+  .is-today,
+  .is-selected,
+  :is(.seg > .active) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  /* A filled button has no border to stand on once its fill is gone. */
+  :where(button.small):is(button.small, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
+  :where(button.accent):is(button.accent, #chat-send):not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
+  #chat-send:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
+  #reminder-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]),
+  #reminder-magic-add:not(.ghost, .icon-only, .linklike, .menu-item, .doc-dock-menu-item, [role="tab"], [aria-pressed]) {
+    border: 1px solid ButtonText;
+  }
+  /* Colour is the content in these: kept, and ringed so the edge reads. */
+  .theme-swatch,
+  .theme-preview,
+  .accent-swatch {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  /* Focus is outlined: the search fields, the chat input and the Library card
+     titles drew their ring with box-shadow, which this mode drops (forcedzoom.js). */
+  :is(input, textarea, select, [contenteditable="true"], a, button, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  /* A field whose box is its wrapper rings the wrapper (the chat composer, a search field). */
+  :is(.search-field, .chat-composer):focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  button:disabled, input:disabled, select:disabled, textarea:disabled, option:disabled, optgroup:disabled, fieldset:disabled,
+  [aria-disabled="true"] {
+    color: GrayText;
+  }
+}

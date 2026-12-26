@@ -1,0 +1,140 @@
+// reminder-month.js: the month under the add form on the Reminders tab (DESIGN.md, "A page that adds one kind of
+// thing to a list it shows"), from 1100, where the form is a rail. A dot on each day that has an open reminder; a
+// day pressed is listed under the grid, with Add for that day. Only the open reminders already read
+// (`appState`'s slice) are drawn: it asks the server for nothing. Lazy (`LAZY_MODULES.reminderMonth`), after the page.
+
+(() => {
+  const box = document.getElementById("reminder-month");
+  if (!box) return;
+  const dayKey = dateFieldWire.key;
+  const wide = matchMedia("(min-width: 1100px)");
+  const state = { month: "", picked: dayKey(new Date()), today: dayKey(new Date()), drawn: "" };
+  state.month = `${state.picked.slice(0, 7)}-01`;
+
+  const dayName = (key, options) => new Date(`${key}T00:00:00`).toLocaleDateString(undefined, options);
+  const openRows = () => (appState.get("reminders") || []).filter((r) => !r.done && r.due_at);
+
+  function byDay(rows) {
+    const days = new Map();
+    for (const row of rows) {
+      const key = dayKey(new Date(row.due_at));
+      days.set(key, [...(days.get(key) || []), row]);
+    }
+    return days;
+  }
+
+  //: What a day with nothing on it says. Today also answers the next question, whether anything is coming.
+  function quietWords(rows) {
+    if (state.picked < state.today) return "Nothing left open.";
+    if (state.picked > state.today) return "Nothing due.";
+    const now = Date.now();
+    const soon = rows.some((r) => { const due = Date.parse(r.due_at); return due >= now && due <= now + 7 * 86400000; });
+    return soon ? "Nothing due today." : "Nothing due in the next seven days.";
+  }
+
+  function dayRow(reminder) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "ghost small reminder-day-row";
+    row.dataset.reminder = reminder.id;
+    row.title = "Show in the list";
+    const due = new Date(reminder.due_at);
+    row.classList.toggle("is-late", reminderDueText.over(reminder) < new Date());
+    const time = document.createElement("span");
+    time.className = "reminder-day-time";
+    const whole = reminder.kind === "event" && reminder.end_at && reminderDueText.whole(due, new Date(reminder.end_at));
+    time.textContent = whole ? "All day" : due.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", ...clockOptions() });
+    const words = document.createElement("span");
+    words.className = "reminder-day-words";
+    words.textContent = reminder.text;
+    row.append(time, words);
+    row.addEventListener("click", () => {
+      const listed = document.querySelector(`#reminder-groups li[data-id="${reminder.id}"]`);
+      //: A search that hides it steps aside: the row was asked for by name.
+      if (!listed) $("reminder-search").value = "";
+      flashReminder(reminder.id, Boolean(listed));
+    });
+    return row;
+  }
+
+  //: More options opens with the day in it; the time stays the person's to settle.
+  function addFor(key) {
+    revealReminderMore();
+    setDue(key === state.today ? defaultDueValue() : `${key}T${presetDate.time()}`);
+    $("reminder-compose").dataset.dueByHand = "1";
+    $("reminder-text").focus();
+  }
+
+  function dayPanel(rows, mine) {
+    const panel = document.createElement("div");
+    panel.className = "reminder-day";
+    const name = document.createElement("h3");
+    name.textContent = state.picked === state.today ? "Today" : dayName(state.picked, { weekday: "long", day: "numeric", month: "long" });
+    panel.append(name);
+    if (mine.length) panel.append(...mine.map(dayRow));
+    else panel.append(Object.assign(document.createElement("p"), { className: "muted", textContent: quietWords(rows) }));
+    if (state.picked >= state.today) {
+      const add = document.createElement("button");
+      add.type = "button";
+      add.className = "ghost small reminder-day-add";
+      setLabel(add, `ph:plus Add for ${state.picked === state.today ? "today" : dayName(state.picked, { weekday: "short", day: "numeric", month: "short" })}`);
+      add.addEventListener("click", () => addFor(state.picked));
+      panel.append(add);
+    }
+    return panel;
+  }
+
+  //: Where the focus is, as a selector the redrawn card can answer.
+  function heldFocus() {
+    const at = document.activeElement;
+    if (!box.contains(at)) return "";
+    if (at.dataset.key) return `[data-key="${at.dataset.key}"]`;
+    if (at.dataset.reminder) return `[data-reminder="${at.dataset.reminder}"]`;
+    return at.title ? `[title="${at.title}"]` : ".reminder-day-add";
+  }
+
+  function draw(focusKey = null) {
+    if (!wide.matches) return;
+    const now = dayKey(new Date());
+    //: Past midnight "today" moves on, unless another day was picked.
+    if (now !== state.today) {
+      if (state.picked === state.today) Object.assign(state, { picked: now, month: `${now.slice(0, 7)}-01` });
+      state.today = now;
+    }
+    const rows = openRows();
+    const late = rows.filter((r) => new Date(r.due_at) < new Date()).length;
+    const sig = JSON.stringify([state.month, state.picked, state.today, late, rows.map((r) => [r.id, r.due_at, r.text])]);
+    if (sig === state.drawn && !focusKey) return;
+    state.drawn = sig;
+    const held = focusKey ? `[data-key="${focusKey}"]` : heldFocus();
+    const days = byDay(rows);
+    const parts = dateFieldWire.month(state.month, {
+      focusKey,
+      picked: state.picked,
+      onDay: (key) => { state.picked = key; draw(key); },
+      onMonth: (month) => { state.month = month; draw(); },
+      mark: (day, key) => {
+        const mine = days.get(key);
+        if (!mine) return;
+        day.classList.add("is-written");
+        const over = mine.filter((r) => new Date(r.due_at) < new Date()).length;
+        day.classList.toggle("is-late", over > 0);
+        day.setAttribute("aria-label", `${day.getAttribute("aria-label")}, ${nounCount(mine.length, "reminder")}${over ? `, ${over} overdue` : ""}`);
+      },
+    });
+    box.replaceChildren(...parts, dayPanel(rows, days.get(state.picked) || []));
+    box.classList.remove("hidden");
+    if (held) box.querySelector(held)?.focus({ preventScroll: true });
+  }
+
+  box.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") return;
+    dateFieldWire.keydown(event, box, null, false, (month, key) => { state.month = month; draw(key); });
+  });
+  //: The time in the form's head is the way to the Clock (TIMELINE_PLAN decision 31).
+  const openClock = () => ensureModule("utilities").then((ok) => (ok === false ? lazyLoadFailed("The clock") : openClockPanel("timer")));
+  onSurface("reminders", () => ["reminder-clock", "reminders-open-clock"].forEach((id) => $(id).addEventListener("click", openClock)));
+  appState.subscribe("reminders", () => draw());
+  wide.addEventListener("change", () => draw());
+  draw();
+})();

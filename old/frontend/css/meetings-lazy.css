@@ -1,0 +1,605 @@
+/* meetings-lazy.css: the meetings bundle's own stylesheet: the recorder's voice-note mode, the Library's
+   Recordings shelf and the trim sheet (WORLD_CLASS_PLAN 28.5 rows 3 and 6,
+   meetings.js), loaded with the meetings bundle (app.js
+   `LAZY_MODULES.meetings`) rather than at boot. */
+
+/* A voice note (WORLD_CLASS_PLAN 28.5 row 3, `openVoiceNote`): the meeting
+   recorder named for what it makes, its transcript saved as a plain note.
+   Here rather than beside `.meeting-into` (02-chat-graph.css) for the boot
+   budget: the recorder opens only after this bundle has loaded. */
+#meeting-overlay.voice-note .meeting-kind-meeting,
+#meeting-overlay.voice-note .meeting-save-new,
+#meeting-overlay:not(.voice-note) .meeting-kind-voice,
+#meeting-overlay:not(.voice-note) .meeting-save-voice {
+  display: none;
+}
+
+/* A recording is one short row (DESIGN.md "A row in a Library list"): play, its name over its facts, the ⋯. Its page (the
+   waveform, the marks, the words) is beside the list in a wide window and under the row, across it, in a narrow one. */
+.recordings-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recording-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--divider);
+}
+
+button.recording-play {
+  flex: none;
+  inline-size: max(var(--control-h-touch), var(--target-min));
+  block-size: max(var(--control-h-touch), var(--target-min));
+  padding: 0;
+  border-radius: var(--radius-md);
+  --button-ground: var(--accent-soft);
+  box-shadow: none;
+  color: var(--accent-text);
+}
+
+button.recording-play:is(:hover, :focus-visible) {
+  --button-ground: var(--accent-surface);
+  color: var(--on-accent);
+}
+
+.recording-row > .recording-play {
+  grid-row: 1 / 3;
+}
+
+/* The name opens the page; it is text, so it has no face of its own. */
+.recording-row > button.recording-title {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Wraps rather than being cut off: the note it is in is part of the line, and a way there. */
+.recording-facts {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.recording-row > .recording-facts {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.recording-more {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+.recording-row > .recording-match {
+  grid-column: 2 / -1;
+  margin-block-start: var(--space-1);
+}
+.recording-row > .recording-page {
+  grid-column: 1 / -1;
+  margin-block: var(--space-3) var(--space-2);
+}
+/* Opened under its row it has the row's play above it. */
+.recording-row .recording-page .recording-play {
+  display: none;
+}
+
+.recording-page > section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.recording-page > section > ol {
+  justify-self: stretch;
+}
+.recording-marks:not(:empty) + .recording-none {
+  display: none;
+}
+
+/* The line a library search found, under the head: its time, then its words. */
+.recording-match {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The track (the owner, 2026-10-11: "can this audio track have curved
+   corners??"). Measured before: `--radius-sm` drew 2.4px on a 40px track,
+   and its `--inner` fill (247,246,244) sat on the card's own tint
+   (rgba(31,36,48,0.04) on white), so the shape never showed and the bars'
+   square extent was all the eye had. Now the recorder's own line's corner
+   (`.meeting-wave`, `--radius-md`) and the track tint (`--chip-bg`, DESIGN.md
+   "A field and a track"); `recordingPaint` keeps the bars inside the corners. */
+.recording-wave {
+  display: block;
+  width: 100%;
+  /* A seek control that is also the picture of the take. */
+  height: calc(var(--control-h-touch) * 1.5);
+  border-radius: var(--radius-md);
+  background: var(--chip-bg);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.recording-time {
+  margin-inline-end: auto;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recording-marks {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recording-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.recording-mark-go {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.recording-mark-go:hover,
+.recording-mark-go:focus-visible {
+  background: var(--hover-veil);
+}
+
+.recording-mark-at {
+  flex: none;
+  min-width: 5ch;
+  color: var(--accent-text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.recording-mark .row-actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.recording-mark-note {
+  min-width: 0;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The transcript (28.5 row 7): a line per segment, each a button that
+   plays from its moment; the line being spoken is marked. */
+.recording-transcript {
+  display: grid;
+  gap: var(--space-1);
+  /* Its lines' words start on the page's own edge. */
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0;
+  list-style: none;
+}
+/* Under a row, about seven lines, then it scrolls inside it; beside the list the page itself scrolls. */
+.recording-row .recording-transcript {
+  max-height: calc(var(--control-h-touch) * 7);
+  overflow-y: auto;
+}
+
+.recording-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  font-weight: 400;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.recording-line:hover,
+.recording-line:is(:focus-visible, :has(:focus-visible)) {
+  background: var(--inner);
+}
+
+.recording-line.is-now {
+  background: var(--accent-soft);
+}
+
+/* Copying lines (INBOX 1300 C40): a row holds the line and its copy button,
+   shown on hover and focus; picked lines wear the accent edge. */
+.recording-transcript-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}
+
+.recording-line-row {
+  position: relative;
+}
+
+.recording-line-row .recording-line {
+  padding-inline-end: calc(var(--target-min) + var(--space-2));
+}
+
+.recording-line-copy {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-1);
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+.recording-line-row:is(:hover, :focus-within) .recording-line-copy,
+.recording-line-copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .recording-line-copy {
+    opacity: 1;
+  }
+}
+
+.recording-line.is-picked {
+  background: var(--accent-soft);
+}
+
+.recording-line-at {
+  flex: none;
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.recording-line-who {
+  flex: none;
+  font-weight: 600;
+}
+
+.recording-act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The speed is a word that opens a list, not a second box in the row; its opener takes the kebab's height
+   (the owner, 2026-10-11: "the audio speed dropdown doesnt fit the height of the button next to it"). */
+.recording-act .select-shell > .select-opener {
+  height: var(--target-min);
+  min-height: var(--target-min);
+  padding-block: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.recording-row audio {
+  display: none;
+}
+
+/* The empty state recipe (`.empty-state`, 02-chat-graph.css) on the list's
+   own item: the list owns the whole sub-tab, so the full block, not a line. */
+.recordings-empty {
+  list-style: none;
+}
+
+.recording-trim .prop-row {
+  align-items: center;
+}
+
+.recording-trim input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.recording-trim-at {
+  min-width: 4ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* A recording outlives its dialog (UI_MODERNISATION V1): the captions dock's
+   recipe floated over every surface while recording with the dialog
+   closed, one filled Stop. */
+/* Its place and layer are the captions dock's (captions-lazy.css); here
+   only what differs: narrower, and tighter round its three buttons. */
+.recording-dock {
+  max-width: 36rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+/* (0,3,0), past the phone band's `.dock:not(:has(.dock-find)) .dock-identity`. */
+.dock.recording-dock .dock-identity {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.recording-dock h2 {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The clock never gives way: it is the one fact the dock is for. */
+#recording-dock-time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The one sign it is listening: a dot in the error ink that breathes, still
+   when paused or when motion is reduced. */
+.recording-dock-dot {
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--error);
+  animation: recording-dot 1.6s ease-in-out infinite;
+}
+
+.recording-dock.is-paused .recording-dock-dot {
+  background: var(--muted);
+  animation: none;
+}
+
+@keyframes recording-dot {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+:where(:root[data-motion="reduced"]) .recording-dock-dot {
+  animation: none;
+}
+
+/* A background transcription on its card: the bar and a quiet Stop. */
+.recording-run {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.recording-run-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (max-width: 599.98px) {
+  /* Two rows on a phone: what is recording and for how long, then the
+     three controls at the trailing edge. */
+  .dock.recording-dock {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .dock.recording-dock .dock-identity {
+    flex-basis: 100%;
+  }
+
+  .recording-dock .dock-actions {
+    margin-left: auto;
+  }
+}
+
+/* Stop transcribing sits under the bar at its own width (V1). */
+#meeting-stop-transcribe {
+  align-self: flex-start;
+}
+
+/* The microphone's controls (V2), in the recorder's fold and in Settings:
+   the device select, three switches, then Test beside the live level (the
+   evidence track's recipe: a 4px track on --border, an --accent fill whose
+   width is set from the analyser). */
+.mic-controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.mic-controls .setting-row {
+  gap: var(--space-3);
+}
+
+/* Settings' switch rows bleed 9px past their box (a negative margin-inline for the hover pad, 07-whiteboard-misc.css); in
+   this grid the bleed made the host's scrollWidth 329 over a clientWidth of 320 at 390 (audit H-3). Flush here, text kept
+   where the Microphone label is. The selector matches that rule's specificity so it wins. */
+#settings-modal .settings-group .mic-controls label.setting-check:has(> input[type="checkbox"]) {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+
+.mic-controls .setting-row select {
+  min-width: 0;
+  max-width: min(22rem, 100%);
+}
+
+/* The device row is a grid, not a flex row: the label keeps its width and the select shrinks into what is left, its
+   value ellipsized. As flex items the pair were 14 px wider than the 360 px sheet and Settings scrolled sideways
+   (W20 C21, measured at 360: 234 px row, 83 label + 180 select; 0 after). */
+.mic-controls .setting-row:has(> .select-shell) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.mic-controls .setting-row > .select-shell {
+  justify-self: end;
+  max-width: 100%;
+}
+
+.mic-test {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mic-level {
+  flex: 1 1 auto;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+
+.mic-level-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+.mic-test-status {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* **The device as a chip** (V7): the microphone in use, pressed to fold
+   out its controls, rather than a line of grey text. By id: the fold
+   recipe's own summary rule (a component file (08-consistency.css until UI plan 13b)) is three classes deep. */
+#meeting-mic > summary {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+/* The words as they are spoken (V5): the last lines, held to three so the
+   dialog does not grow while you talk. */
+.meeting-live {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
+  line-height: 1.5;
+  max-height: 4.5em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* **One large control** (V7): Record, then Stop, the size of the moment it
+   is for, with the clock large beside it; Pause, Marker and Discard stay
+   ghost buttons at the dialog's control height. */
+#meeting-controls {
+  align-items: center;
+  gap: var(--space-3);
+}
+#meeting-controls > #meeting-record {
+  height: calc(var(--control-h-lg) * 1.4);
+  min-width: calc(var(--control-h-lg) * 3);
+  padding-inline: var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lg);
+}
+#meeting-overlay .meeting-timer {
+  font-size: var(--text-h2);
+  font-weight: 600;
+  margin-left: 0;
+}
+#meeting-controls > .meeting-discard {
+  margin-left: auto;
+}
+
+/* After saving (V7): the first lines on the card tier, then Open. */
+.meeting-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.meeting-done-lines {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+  line-height: 1.5;
+}
+#meeting-done button {
+  height: var(--control-h-lg);
+  padding-block: 0;
+}
+
+/* No caption engine installed: the doors to Live captions are not drawn
+   (its own class, because the dialog toggles `hidden` by state). */
+button.captions-off {
+  display: none;
+}
+
+/* The meeting sheet's wrap-up (meetings-wrap.js): each list ends in the fields its next lines are typed into, one under
+   another, and the next date is a property row whose two offers sit beside the field. */
+.meeting-wrap-lines {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.meeting-wrap-lines > input {
+  width: 100%;
+  min-height: var(--target-min);
+  margin: 0;
+}
+
+.meeting-view .meeting-decisions:empty,
+.meeting-view .meeting-actions-list:empty {
+  display: none;
+}
+
+.meeting-view .meeting-wrap-remind {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+}
+
+.meeting-wrap-next {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.meeting-wrap-next > .prop-value {
+  flex: 1 1 12rem;
+}

@@ -1,0 +1,3472 @@
+@layer tokens, base, components, surfaces, overrides;
+/* Tessellate: glassmorphism aesthetic, still deliberately simple.
+   Cards are translucent and blur whatever is behind them; a fixed
+   gradient + two soft colour blobs behind the page give the glass
+   something to refract.
+   Theming: light is the default; dark kicks in either from the OS
+   preference or from the manual toggle (data-theme on <html>). */
+/* Native form-control chrome (a <select>'s popped-open option list, in
+   particular) is drawn by the OS/browser, not this stylesheet, without
+   `color-scheme` telling it which palette to use, it defaults to light
+   regardless of the app's own dark theme, so a dark-themed <select>'s pale
+   text landed on that light popup with almost no contrast. Reported
+   directly ("combo boxes... bad colour contrast").
+   Keyed off `data-mode`, not `data-theme`: `data-mode` is what app.js
+   actually sets on <html> (`resolvedTheme()`, always "light" or "dark",
+   already resolved from the OS under "System") and what the palette
+   variables below key off unconditionally, `data-theme` only ever holds
+   the user's raw *choice* ("light"/"dark"/absent-for-system), which is
+   why a first version of this fix keyed off it and did nothing under the
+   default "System" setting. `color-scheme` alone also wasn't enough on
+   its own here: Chromium still drew the popup with this app's own
+   (light, inherited-from-`select`) text colour, so `option`/`optgroup`
+   get their background/text set directly below too, belt and suspenders. */
+/* The tokens are a cascade layer (L-ui-modernisation-1): an unlayered rule
+   that sets one wins by being unlayered, not by specificity. Custom
+   properties and `color-scheme` only (`tests/test_css_token_layer_ui1.py`). */
+@layer tokens;
+/* **The board's grid tokens do not inherit** (INBOX 392 and 312: "really
+   slow to pan and move around", on maps and plain boards alike). They are
+   rewritten on `#whiteboard-container` on every pan and zoom frame, and an
+   ordinary custom property inherits, so each write re-styled every element
+   on the board: traced on a 60-topic map, a wheel pan spent 2,439ms in
+   style recalculation over 50 steps (1,713 elements per frame) against 67ms
+   of script. Registered as non-inheriting, a write re-styles the container
+   alone (3 elements per frame, 16ms over the same gesture). Only the
+   container reads them, for its own background. `--wb-inv-zoom` has to
+   inherit (the grips read it), so it is written only when the zoom level
+   changes, never on a pan (`wbSyncGridToTransform`). */
+@property --wb-grid-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 24px;
+}
+@property --wb-grid-offset-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wb-grid-offset-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer tokens {
+:root {
+  color-scheme: light;
+}
+/* Settings, Line width: the document's measure (Live and Read) at 0.85 and 1.2 of
+   its 50em. No new custom property: the count only falls (test_style_scale). */
+:root[data-read-measure="narrow"] { --doc-measure: calc(42.5em - 2 * var(--doc-gutter)); }
+:root[data-read-measure="wide"] { --doc-measure: calc(60em - 2 * var(--doc-gutter)); }
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+/* **`--accent-text`: the accent, when it is words** (INBOX 426, round 4;
+   the decision: links and accent-coloured text use a text-safe token, the
+   accent itself stays for fills). An accent is chosen for how it looks as
+   a fill, and as text it can fail: "rose" (#ec4899) on the paper palette's
+   ground was 3.35:1 for "Get it from ollama.com", measured by
+   `contrast.js`, and a custom accent can be any colour at all.
+   So the text colour is derived from whatever `--accent` is at the root,
+   palette, preset or picked, keeping its hue and holding its lightness and
+   chroma: at most OKLCH L 0.45 and C 0.16 in a light mode (darkening), at
+   least L 0.8 and at most C 0.12 in a dark one (lightening). The chroma cap
+   is what makes one lightness hold for every hue: a pure red or cyan at
+   full chroma is out of gamut and is clipped, and the clip moves its
+   luminance. Measured by `scratchpad/ui-sweeps/accenttext.js` over every
+   palette, accent preset and mode (348 combinations with nine extreme
+   picked colours): raw `--accent` is under 4.5:1 on 228 of them, this
+   token on none, lowest 4.71:1 (pure cyan picked, light, on a settings
+   group's 224 grey). An accent already on the safe side keeps its
+   lightness; only a very vivid one loses some chroma.
+   The fallback is the accent itself, for an engine without relative colour
+   syntax: a `var()` of a colour it could not parse would be invalid where
+   it is used and paint nothing at all (CLAUDE.md section 5's trap). */
+:root {
+  --accent-text: var(--accent);
+}
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --accent-text: oklch(from var(--accent) min(l, 0.45) min(c, 0.16) h);
+  }
+  :root[data-mode="dark"] {
+    --accent-text: oklch(from var(--accent) max(l, 0.8) min(c, 0.12) h);
+  }
+}
+}
+select option,
+select optgroup {
+  background-color: var(--modal-bg);
+  color: var(--ink);
+}
+@layer tokens {
+:root {
+  /* --- the spacing scale (§35L) --------------------------------------------
+     Extracted, not invented. This file had 667 margin/padding/gap
+     declarations across more than twenty-five distinct values, seven of them
+     between 0.3rem and 0.6rem, all meaning "a small gap". That is the
+     measurable form of the reported problem: "the way spacing, alignment and
+     margins of all the ui features in each tab aren't consistent and it
+     changes each tab".
+     The steps below are the modes of that distribution, so adopting them
+     moved every off-scale value by at most 0.1rem, invisible on its own, and
+     collectively the difference between elements that line up and elements
+     that nearly do.
+     Use these for new work. A raw rem in a margin, padding or gap is now the
+     exception that should be explaining itself in a comment. */
+  /* Density is one multiplier over the whole scale, not a set of overrides.
+     It used to be nine rules in two places, each re-stating literal paddings
+     for the four components somebody remembered, .card, .layout, .dash-hero
+     and .entry-list li: so "compact" tightened those and left every dialog,
+     chip row, toolbar and settings pane at comfortable. Multiplying the scale
+     means the setting reaches everything spaced by a token, which is now
+     everything. */
+  --density: 1;
+  /* §37E: the interface-wide zoom, a percentage/100 set from JS. Multiplies
+     the root font-size below rather than using CSS `zoom` or `transform:
+     scale`, the app's control heights, icons and gaps are already in rem
+     (§35L), so they follow a root-font-size change for free, and this avoids
+     `zoom`'s known bad interactions with the `100dvh`/`100vw` measurements
+     `--page-viewport`/`--page-sticky-h` (§36) lean on. */
+  --zoom: 1;
+  /* The whiteboard's own background (asked for directly: the ambient
+     generative-art canvas showed straight through it, since the container
+     had no background of its own). `--modal-bg` rather than `--card`: the
+     card token is deliberately translucent for stacked glass panels, and a
+     translucent board would still let the art bleed through underneath it.
+     User-overridable per board via the colour picker in the top-right
+     panel, mirrored to `localStorage`/`ui_state` the same way the stroke
+     colour and panel positions below are. */
+  --wb-board-bg: var(--modal-bg);
+  /* The whiteboard's grid and optional background image, declared here with
+     their "off" defaults rather than written as `var(--x, fallback)` at each
+     use: an undeclared token with a fallback is what
+     `test_no_token_is_used_with_a_dead_fallback` exists to catch, and the
+     declaration is also the one place that says what "no grid" means.
+     `--wb-grid-layer` is swapped per grid type by the [data-wb-grid] rules;
+     the size/offset pair is rewritten from the live d3 zoom transform by
+     `wbSyncGridToTransform`, which is what makes the ruling pan and zoom
+     with the board. */
+  --wb-grid-layer: none;
+  /* The board's zoom, and its inverse. Both are rewritten per zoom frame by
+     `wbSyncGridToTransform` on `#whiteboard-container`; declared here at the
+     identity values so the grid and the grips render correctly on the first
+     paint, before any zoom has happened, and so a rule that reads one is
+     reading a token that exists. */
+  --wb-inv-zoom: 1;
+  --wb-grid-size: 24px;
+  --wb-grid-offset-x: 0;
+  --wb-grid-offset-y: 0;
+  --wb-bg-image: none;
+  --border-style: solid;
+  --shadow-intensity: 0.05;
+  /* **What the shadow slider means** (DESIGN.md, "Elevation", op4-1005):
+     strength from none (0%) through the look as it ships (5%, the default)
+     to the strongest each theme's ink usefully draws (50%), every 5% step
+     moving every layer and none of them clamping before the top. Two
+     halves, each 0 to 1: `--shadow-low` from 0% to the default, `--shadow-t`
+     from the default to 50%. A layer is `base * low + (ceiling - base) * t`,
+     so at the default it is exactly the value it always had. Before this,
+     dark's layers were 7 to 11 times the slider and went opaque at 9 to 14%
+     (light's `--shadow-lg` at 35%), so most of the slider did nothing. */
+  --shadow-low: calc(min(var(--shadow-intensity), 0.05) / 0.05);
+  --shadow-t: calc(max(0, var(--shadow-intensity) - 0.05) / 0.45);
+  /* Motion scale: extracted the same way the spacing/type scales were
+     (ROADMAP §35L): ten distinct transition durations (80ms-250ms, plus a
+     stray 120ms written in ms instead of s) collapsed to the three that were
+     actually the modes of that distribution. Nothing here is animated by a
+     gesture yet (drag/resize move the DOM directly, no spring), so a fixed
+     duration is the right tool yet a wrong one to speed-write per component. */
+  --motion-fast: 0.12s;   /* hover/press feedback, checkbox/toggle state */
+  --motion-base: 0.18s;   /* the default: a chevron's turn, a menu, colour, opacity */
+  --motion-slow: 0.24s;   /* a bigger move: dialog, panel/sidebar open, card lift */
+  /* **The interface's own motion has its own switch** (the owner,
+     2026-10-05: "make them happen even with reduced motion but with a
+     separate toggle in the appearance settings with it automatically on").
+     The polish set (a press, a menu or dialog opening and closing, a tab's
+     indicator and panel, a list settling, a toast, a focus ring, a hover)
+     reads these, never the `--motion-*` scale directly, and they resolve
+     against `data-ui-motion` on the root (Appearance, Interface
+     animations; theme-boot.js and settings.js), not against
+     `prefers-reduced-motion`: on, they play whatever the system says; off,
+     they are zero and the polish is instant. The large decorative motion
+     (Atlas, the background art, the graph, the whiteboard) keeps the
+     reduced-motion switches. `tests/test_motion_tokens.py` holds it. */
+  --ui-fast: var(--motion-fast);
+  --ui-base: var(--motion-base);
+  --ui-slow: var(--motion-slow);
+  /* Exit and stagger have no reduced-motion reader of their own, so their
+     values are here and nowhere else (L-ui-modernisation-262: two root-only
+     names merged, the room for the menu and lock layers). */
+  --ui-step: 30ms;   /* one step of a list's first-render stagger */
+  /* The curves (INBOX 399 (4)). `ease` was the curve of 125 of the app's
+     transitions and `ease-out` or a hand-written cubic-bezier of the rest,
+     five curves for one kind of motion. A control that answers the pointer
+     should arrive at once and settle, which is what `--ease-out` does: most
+     of the change in the first third. `--ease-in-out` is for a thing that
+     travels between two resting places; `--ease-spring` is the one gentle
+     overshoot (1.3, it was 1.56: INBOX 1506 B), for a knob, a pop, a menu
+     opening from its trigger and a plus turning to a minus.
+     **The interface has two curves** (the owner, 2026-12-21: "every animation
+     done right, professionally and in a modern way"): `--ease-out` for
+     everything that arrives, changes state or travels (a menu, a dialog, a
+     hover, the tab indicator), `--ease-in` for everything that leaves (it
+     gathers speed on the way out, so an exit never lingers). `--ease-in-out`
+     and `--ease-spring` stay for the companion and the decorative set only
+     (`tests/test_ui_recipes.py`, the motion lint). */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  /* The spinner recipe (DESIGN.md, "Something is working on it"; INBOX 441
+     (2)): one stroke, one turn, one pulse for every "working" ring in the app.
+     Not on the motion scale above: a transition settles, a spinner repeats,
+     and a repeat is read as a rate (a full turn in 0.9s is the platform
+     spinners' range) rather than as a duration. */
+  --spinner-stroke: 2px;
+  --spinner-turn: 0.9s;
+  --spinner-pulse: 1.8s;
+  --space-1: calc(0.25rem * var(--density));
+  --space-2: calc(0.4rem * var(--density));
+  --space-3: calc(0.5rem * var(--density));
+  --space-4: calc(0.6rem * var(--density));
+  --space-5: calc(0.8rem * var(--density));
+  --space-6: calc(1rem * var(--density));
+  --space-7: calc(1.25rem * var(--density));
+  --space-8: calc(1.5rem * var(--density));
+  --space-9: calc(2rem * var(--density));
+  /* Panel inset (UI plan Phase 12 decision 1): 12px, between --space-5 and --space-6. */
+  --panel-pad: calc(0.75rem * var(--density));
+  /* A changed Settings row's bar, from the row's text edge (INBOX 1696 c):
+     inside the group, never on its edge (two gutters put it on the border). */
+  --setting-bar-inset: var(--space-3);
+  /* Height of the top bar. No longer used for sticky offsets, since §36A the
+     page is its own scroll container and the header sits outside it, so
+     nothing inside a page has to clear it. Kept because the media query below
+     still tracks the bar's height on narrow windows, and because anything
+     positioned against the *window* (a future bottom bar, §36D) needs it. */
+  /* --header-h: 4.4rem; */
+  --header-h: calc(3.7rem + 1px);
+  --page: linear-gradient(135deg, #e9edfb 0%, #f6f2ec 45%, #e6f1f2 100%);
+  /* Deeper than before (0.20 / 0.14). A frosted pane over a featureless
+     field is a flat tinted rectangle, and that is what both modes read as in
+     a screenshot: there was nothing behind the glass for the blur to show.
+     The blobs are the only texture the page has, so they carry it. */
+  --blob-a: rgba(79, 109, 245, 0.30);
+  /* The dim behind every modal that floats over the app (dialogs, sheets, the
+     palettes: INBOX 456 found four values of it), as opposed to
+     .lock-overlay, which replaces the app entirely. */
+  --scrim: rgba(17, 20, 32, 0.45);
+  --blob-b: rgba(157, 88, 245, 0.22);
+  --card: color-mix(in srgb, rgba(255, 255, 255, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.45) calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, rgba(255, 255, 255, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  /* The lit top rim of a glass pane, see `.glass` in
+     03-dashboard-widgets.css. Brighter on light, where the surface sits
+     under more ambient light; a whisper on dark, where a strong white line
+     would read as a border rather than as a highlight. */
+  --glass-highlight: rgba(255, 255, 255, 0.75);
+  --modal-bg: rgba(252, 253, 255, 0.96);
+  /* Fully opaque (alpha 1, not 0.96), for a floating surface read over dense
+     text, not just glanced at. Verified by sampling raw screenshot pixels,
+     not by eye: `--modal-bg`'s own 4% see-through reads as near-nothing in a
+     flat colour swatch, but over a busy form (many small labels/placeholders
+     close together) it was enough for their edges to survive as a faint,
+     legible "ghost", reported repeatedly as the nav-history popup being
+     "completely broken" / "garbled overlapping text", and reproduced
+     exactly. `--modal-bg` itself is left alone since most of its callers
+     (Settings, the command palette) float over a much emptier backdrop. */
+  --modal-bg-opaque: rgb(252, 253, 255);
+  /* How much of its colour a filled map topic takes (`.wb-map-filled`). More in
+     dark, where 24% of a palette colour barely lifts off the surface; 32% of
+     pure white on the dark surface still leaves dark-theme ink over 5:1. */
+  --wb-fill-strength: 24%;
+  /* ============ THE GLASS RECIPE, as tokens =================================
+     Every glass surface (.card, .glass, the modal, the popovers) reads these
+     four and nothing else, which is what "make all the ui elements consistent"
+     needs to be true by construction rather than by review. Each token is one
+     of the four things that make a pane read as glass instead of tinted paint:
+     --glass-filter   what happens to the page behind it. Blur plus a little
+                      saturation so what shows through stays colourful.
+                      `brightness` was here too and is gone on dark: it lifted
+                      every surface towards grey.
+     --glass-rim      the edge, as inset shadows: lit along the top, a fainter
+                      light down the left, shade along the bottom. Real glass
+                      is recognised by its edges catching light from one
+                      direction, so the three sides are deliberately unequal.
+     --glass-shadow   two layers: a tight contact shadow that seats the pane on
+                      the page, and a wide soft ambient one that lifts it. One
+                      big blur alone floats; one tight edge alone looks cut out.
+     --glass-catch    the specular. Reported on the first shape: "just a faded
+                      light circular dot in the top left" -- a 220px spot reads
+                      as a dot. Light on a pane lies *along the edge* it enters
+                      from, so this is a wide, shallow ellipse whose centre sits
+                      above the top edge: 70% of the width, 90px tall, fading
+                      by 65%. It reads as the top edge glowing, not as a spot,
+                      and its height is fixed so a tall panel is not washed. */
+  --glass-filter: blur(var(--glass-blur)) saturate(150%) brightness(1.02);
+  /* The clear variant (DESIGN.md, Glass & materials, rule 1): blur only. */
+  --glass-filter-clear: blur(var(--glass-blur));
+  --glass-edge: rgba(255, 255, 255, 0.34);
+  /* The bottom rim is much weaker than the highlight on purpose: a rim light comes
+     from somewhere, and two edges of equal strength read as a border instead. */
+  --glass-rim:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 1px 0 0 var(--glass-edge),
+    inset 0 -1px 0 light-dark(color-mix(in srgb, var(--ink) 7%, transparent), rgba(0, 0, 0, 0.28));
+  --glass-shadow:
+    0 1px 2px rgba(31, 36, 48, calc(0.06 * var(--shadow-low) + 0.44 * var(--shadow-t))),
+    0 12px 32px rgba(31, 36, 48, var(--shadow-intensity));
+  /* INBOX 89: "sheen strength ... doesn't do anything" -- true. The comment
+     on the sheen's own `.card` rule (further down this file) already
+     claimed "both rgba stops below are scaled by --glass-sheen-strength
+     through the same color-mix-with-transparent trick --glass-opacity
+     already uses", but nothing here ever did that: `--glass-sheen-strength`
+     was declared above and written by the slider (settings.js), read by
+     nothing. `color-mix()`, same trick as `--glass-opacity`'s own card
+     definitions: mixing towards transparent can only dial the 0.30 down,
+     never past it, so the strength slider's 100% is this literal value,
+     unchanged from before. */
+  --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.30) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+  --ink: #1f2430;
+  /* Darker than it was: the old value sat under 4.5:1 on the glass
+     backgrounds (was a later override in 02, folded in, L-ui-modernisation-256). */
+  --muted: #4c5563;
+  /* The theme's own quiet text, for a part that wears a deeper one (bg-art-scenes.js, quietText). */
+  --muted-theme: var(--muted);
+  /* #4664f0, not the #4f6df5 the palette was born with: measured with
+     scratchpad/ui-sweeps/contrast.js, white on the old indigo was 4.34:1 and
+     the indigo as text on a card 4.26:1, both under AA's 4.5. Four percent
+     darker clears both (4.84 and 4.73) and no eye can tell the two apart. The
+     Settings swatch, the custom-accent default and the splash use the same
+     value so the "default" a person sees is one colour everywhere. */
+  --accent: #4664f0;
+  --accent-soft: rgba(79, 109, 245, 0.14);
+  /* Syntax highlighting in the file viewer (REDESIGN.md §R7.1 item 3). Its
+     own token rather than `--accent`, and that is not a style preference: the
+     accent is *user-chosen* (Settings, Appearance writes any hex onto
+     `--accent`), so a keyword painted with it can be set to a colour with no
+     contrast against the code behind it. Measured on a profile whose accent
+     was `#cdd5e0`, which is what caught this. Strings, numbers and comments
+     reuse `--ok`, `--warn` and `--muted`, none of which the user can change. */
+  --syntax-keyword: #7c3aed;
+  /* #9a5b04 was 4.48:1 on its own `--warn-soft` chip ("confirms first" in
+     Settings, Tools; contrast.js), a hair under AA. One step darker is 4.85.
+     And #935603 was 4.45:1 as a skill row's "Changes notes" on the row's
+     grey in the flat looks (contrast.js, Settings, Skills, round 2): one
+     more step, #8a5003, is 4.9 there. */
+  --warn: #8a5003;
+  --warn-soft: rgba(245, 189, 79, 0.25);
+  --ok: #10653c;
+  --ok-soft: rgba(52, 199, 123, 0.20);
+  /* #b91c1c was 4.34:1 as "Forget everything learned" (a ghost danger
+     button: --error on --error-soft) over a settings group's grey
+     (contrast.js, Settings, What it learned, round 2); #b01a1a is 4.67. */
+  --error: #b01a1a;
+  /* Text on a filled --error ground: white on the light theme's deep red,
+     dark ink on the dark theme's light red (white there measured 2.2:1). */
+  --on-error: #ffffff;
+  /* Added with the AI status dot, which needs a soft ground the way ok and
+     warn already had one. */
+  --error-soft: rgba(220, 38, 38, 0.18);
+  --border: rgba(31, 36, 48, 0.10);
+  --chip-bg: rgba(31, 36, 48, 0.07);
+  /* `.ghost` buttons' own surface: not --chip-bg/--glass-border, which a
+     plain tag chip also uses at 7-10% opacity and which read as no surface
+     at all on a button (see the comment on button.ghost in
+     01-forms-settings.css). Roughly double the presence, still short of a
+     filled control. The *border* tokens are now only read by high-contrast
+     mode: the tonal tier of the button ramp (DESIGN.md) carries a button on
+     its fill alone, and the fill went up a step (0.11→0.12 light,
+     0.14→0.16 dark) to pay for the edge it no longer draws. */
+  /* A worded button's ground at rest in a card or a page's body: seen on every ground, under the hover's tint
+     (DESIGN.md, One main action per view). A share of the look's ink, so every look and both modes have theirs. */
+  --btn-fill: color-mix(in srgb, var(--ink) 8%, transparent);
+  --ghost-btn-bg: color-mix(in srgb, var(--ink) 12%, transparent);
+  --ghost-btn-bg-hover: color-mix(in srgb, var(--ink) 18%, transparent);
+  /* A hovered row (a settings switch row, a radio option): "you are
+     pointing at this", lighter than a pressed button, because a row
+     carries muted hint text and the pressed tone (0.18) put that hint at
+     3.85:1 (rowhover.js). At 0.07 the hint holds 4.5:1 on the grey well. */
+  --row-hover-bg: color-mix(in srgb, var(--ink) 7%, transparent);
+  /* The edge of a card under the pointer: its `--border`, one step darker. Never
+     the accent, which is what the chosen one wears (DESIGN.md, Colour). */
+  --edge-hover: color-mix(in srgb, var(--ink) 32%, transparent);
+  /* **The quiet button's edge is the whole of its affordance, so it is
+     measured, not tasted** (the owner, 2026-09-27, five screenshots of "grey,
+     bordered, raised boxes": redesign the default buttons to the Documents
+     assistant's look, "more modern, professional and fit the app"). The grey
+     fill went (`button.ghost` rests on `--surface-2`); what is left to say
+     "press me" is this hairline, so it clears WCAG 1.4.11's 3:1 against the
+     ground it stands on: 3.2:1 on a light card, 3.0:1 on the grey well of a
+     settings group or the reminder form (btnshots.js). */
+  --ghost-btn-border: color-mix(in srgb, var(--ink) 52%, transparent);
+  /* **The edge of anything you aim at, at 3:1** (WCAG 1.4.11; INBOX 464, "there
+     is still some colour contrast issues"; scratchpad/ui-sweeps/contrastui.js).
+     One name for the quiet button's measured hairline, so a text field, a
+     selected segment and an interactive chip draw the same edge instead of
+     three near-misses: fields used `--border` mixed 25% with ink and measured
+     1.4 to 2.3:1 on a card, a selected segment drew an 8% ring at 1.25:1.
+     Light is 0.58, a step darker than the quiet button's 0.52: a field sits
+     on a settings group's grey well as often as on a card, and 0.52 measured
+     2.91:1 there in the Paper look. Dark restates the button's own 0.40. */
+  --control-edge: rgba(31, 36, 48, 0.58);
+  /* The flat looks' one chosen state (tabs, segments, chips): the tint the
+     sidebars and menus use, and a ring that measures 3.3:1 on it in light and
+     3.7:1 in dark (the tint alone is under 1.3:1). DESIGN.md, "The edge of
+     anything you aim at". */
+  --pick-ring: inset 0 0 0 1px color-mix(in srgb, var(--accent-text) 70%, transparent);
+  /* Where a quiet button rests: near-white with a breath of the accent.
+     Plain white (0.72) was the field's own face, and the owner's screenshot
+     of the reminder form showed why that fails: "Add" beside the magic-add
+     box read as a second input of the same height. The tint says "control"
+     where the field says "type here", without turning grey or filled. */
+  --btn-quiet-bg: color-mix(in srgb, var(--accent) 8%, rgba(255, 255, 255, 0.8));
+  --ghost-btn-border-hover: color-mix(in srgb, var(--ink) 68%, transparent);
+  /* A select's chevron: a stroked "v" in the muted ink, as an image because
+     a select has no pseudo-elements to draw one in. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%235b6472' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* The inner top edge that makes a text field read as recessed, against a
+     button's raised --shadow-sm. Deliberately lighter than it would be on
+     an opaque field: --input-bg is translucent and sits over a busy
+     gradient, so a heavier inset reads as dirt on the glass.
+     **Deeper than a track, in both themes** (DESIGN.md, "A field and a
+     track", op4-1005): light had it at 0.07, the same tone as `--chip-bg`,
+     which is the `.seg` track, so a search field and the segment beside it
+     in a dock read as one material; dark draws them as two (a field recessed
+     in black, a track raised in white). 0.10 is the light `--border`'s
+     weight: one step deeper than every light palette's chip tint (0.05 to
+     0.08), still a tint and not an edge. */
+  --field-inset: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* ============ SURFACE TIERS, and the border budget ========================
+     Three depths, and a rule about which of them may draw a line. Measured
+     before this existed (Settings, Tools it can use): the modal drew a
+     hairline, the group inside it drew a hairline, and all 54 rows inside
+     the group drew one more -- three nested boxes, each saying "this is a
+     thing" with the same 1px line, so none of them said anything. Every
+     mature system (Apple HIG grouped lists, Material's tonal surfaces,
+     Linear) does the opposite: **a line on the outermost surface only, and
+     everything inside grouped by tone and whitespace.**
+     --card       the pane: .card, the modal, a popover. Glass, and the one
+                  tier that may carry a hairline/rim.
+     --surface-2  a group inside a pane: a settings group, a list row. A
+                  faint ink tint, no border. Tinted with ink rather than white
+                  so it reads on the near-white modal, where a white tint
+                  (--inner) is invisible.
+     --surface-3  a row inside a group, or a hover: one step deeper.
+     --divider    the line *between* two rows in a list, lighter than
+                  --border -- a separator, not an edge. */
+  --surface-2: color-mix(in srgb, var(--ink) 4%, transparent);
+  --surface-3: color-mix(in srgb, var(--ink) 8%, transparent);
+  --divider: color-mix(in srgb, var(--ink) 8%, transparent);
+  /* The one bar beside quoted words: neutral, so the accent stays for what acts. */
+  --quote-bar: 3px solid color-mix(in srgb, var(--muted) 70%, transparent);
+  /* The specular top edge that reads as light catching the lip of a glass
+     panel. Kept low in the light theme for the reason the sheen gradient
+     below already records: white on near-white adds nothing. */
+  /* User-tunable in Settings, Appearance (set inline on <html> by JS). */
+  /* --- the type scale (§35L) ------------------------------------------------
+     Nine steps, extracted the same way the spacing scale was. This file had
+     thirty-seven distinct font sizes, nine of them between 0.74rem and
+     0.85rem: text that is *almost* the same size in adjacent components is
+     precisely the texture the report called "a bunch of ai generated slop
+     features joined together", because nothing quite lines up and no size
+     means anything.
+     Snapping moved nothing by more than 0.05rem, except 1.6→1.7rem. Sizes
+     above 2.2rem are single hero elements and are left alone. */
+  /* facts, counts, badges, group labels */
+  --text-sm: 0.75rem;
+  --text-base: 0.8rem;
+  /* secondary UI text */
+  --text-md: 0.85rem;
+  /* the workhorse: chips, list rows, controls */
+  --text-lg: 0.92rem;
+  /* labels and settings copy */
+  --text-body: 1rem;
+  /* prose */
+  --text-h3: 1.15rem;
+  --text-h2: 1.3rem;
+  --text-h1: 1.5rem;
+  /* 24px, was 1.7rem (27.2px) before INBOX 446 (5): the dashboard greeting
+     and its clock, the only users, were the largest type in the app and the
+     first "demo" tell the owner named. Still a full step over --text-h2. */
+  --text-display: 2.2rem;
+  /* A group label's case and tracking: capitals in Classic and its colour looks, sentence case in the default look
+     (its rule is above the dark palette). A rule reads these; none writes `uppercase` itself. */
+  --label-case: uppercase;
+  --label-track: 0.04em;
+  /* How tall the scrolling page area is, the viewport minus the top bar.
+     Sidebars need this as a *definite* length: they are sticky, and a sticky
+     box only scrolls internally if it has a height that does not depend on its
+     own content. `max-height: 100%` cannot do it, because inside a grid whose
+     row is sized by its content, 100% *is* the content height, which is why
+     the Notes sidebar stopped scrolling independently when it was tried. */
+  /* How tall a page's own box is. Subtracts the status bar as well as the
+     header: it did not, and the chat sidebar was the one element in the app
+     still running 17px underneath the bar (measured across all seven tabs).
+     One token, three users: the chat sidebar, the document sidebar and the
+     graph's box, all of which would have needed the same correction by hand.
+     Anything sized against the window has to come through here for exactly
+     that reason. */
+  --page-viewport: calc(100dvh - var(--header-h) - var(--status-bar-h));
+  /* The page shell. One inset for every tab, see .tab-page. */
+  /* The sidebar collapse toggle's own size, and the lane a heading row must
+     leave clear for it: the toggle plus its inset plus a gap. Declared here so
+     the reserve and the thing being reserved for cannot drift apart, they
+     did, by ~6px, and that was the misaligned sidebar headers. Not spacing
+     tokens: a hit target is a control's size and must not shift with the
+     density setting. */
+  /* Was 28px: the one square in the shell outside the control-height
+     family, and the reason the sidebar head row (28px) never matched the
+     Library head (38px) or the Reminders head (40px): each row was as tall as
+     its own control. All three now sit on `--control-h`, and this toggle is
+     the same size as the icon buttons in the top bar beside it. */
+  --sidebar-toggle-size: var(--control-h-lg);
+  /* Where the toggle sits inside its card. A token because the heading row
+     beside it is aligned to it by arithmetic (see .sidebar-head): as a
+     literal in one rule and a guess in the other, the two drifted apart by
+     exactly this much, which is the reported misalignment. */
+  --sidebar-toggle-inset: 0.5rem;
+  /* Its top, and the head row's: half the difference between this square and a
+     dock's controls higher, so a panel's title is level with the page's. */
+  --sidebar-toggle-top: calc(var(--sidebar-toggle-inset) - (max(var(--sidebar-toggle-size), var(--target-min)) - max(var(--control-h-dense), var(--target-min))) / 2);
+  /* The lane a heading row keeps clear on its right for the collapse toggle.
+     It was toggle + 1rem + a gap, which over-reserved: the toggle overhangs
+     the card's content box by only a few pixels, so the extra 1rem left the
+     "New" button stranded a full toggle's width short of it, reading as a
+     control floating in the middle of the header rather than one grouped with
+     the toggle. Toggle plus one small gap is the whole reserve (space-3:
+     space-2 left New chat 3.2px off it). */
+  --sidebar-toggle-lane: calc(var(--sidebar-toggle-size) + var(--space-3));
+  /* **Fluid, not stepped.** Reported directly: "the margins around edges of
+     the ui on the pages and the floating panels currently lose a lot of
+     space… the ui needs to seemlessly adapt and perfect itself on any
+     resolution and not just be squashed but still fit somehow."
+     Measured before this: the gutter was a flat 32px at 1024, 1280, 1440
+     *and* 1920, then dropped to 12.8px below one breakpoint. That is a step
+     function, and it is exactly what "altered to try and fit" looks like
+     from the inside: a 1024px laptop paid the same 64px of side margin as
+     a 1920px monitor, out of a third of the horizontal room.
+     `clamp` makes it continuous: it tracks the viewport between a floor
+     that keeps content off the edge on a phone and the same 2rem ceiling on
+     a wide screen, so nothing about the roomy case changes and every narrow
+     one gains. `--density` still multiplies it, so the Appearance setting
+     keeps working. */
+  /* **The floor under every hit target**, distinct from `--control-h`.
+     `--control-h` is a *strip's* declared height and is scoped per toolbar
+     (see DESIGN.md); this is a global minimum that applies to a control
+     wherever it sits, including the many that belong to no strip at all.
+     Measured across six screens: `button.small`, the most-used control
+     class in the app, rendered at 19, 24, 25, 26 and 30px depending only
+     on whether it happened to hold an icon, a word, or both, because
+     `button.small` set padding and font-size and never a height. Five
+     heights for one class is the "assembled rather than designed" failure
+     DESIGN.md's control-height section is about, at a larger scale than the
+     four pixels that prompted it.
+     1.75rem is 28px at the default root size, clearing WCAG 2.2 AA's 24px
+     minimum target with room for a border. A `min-height`, not a `height`,
+     so a strip that declares a taller `--control-h` still wins and a
+     two-line control still grows. Not a spacing token, for the reason
+     DESIGN.md already gives: a hit target must not move with density. */
+  --target-min: 1.75rem;
+  /* How far the base focus ring reaches past a control's box: its 2px line
+     and its 2px offset (the base `:focus-visible`, 02-chat-graph.css). A
+     container that clips (`overflow` other than visible, `contain: paint`)
+     and holds a control flush to its edge must leave this much room, by
+     padding or `overflow-clip-margin`, or draw the ring inside the control.
+     07-whiteboard-misc.css "Ring room" lists the containers;
+     `tests/test_ring_room.py` holds the list. A fixed length, not a spacing
+     token: the ring does not grow with density (INBOX 685). */
+  --ring-room: 4px;
+  /* A standing button's floor, 32px; `button.small` takes the larger of
+     this and `--target-min` (44 under touch). */
+  --button-min-h: 2rem;
+  /* The comfortable control height, as opposed to `--target-min`'s floor.
+     This is what a text input, a button and a dropdown opener standing side
+     by side on one row all take, so that a row of mixed control *types* is
+     one row and not a staircase, reported as "ui elements are different
+     heights" with a screenshot of an input at 45px beside a button at 28px.
+     It was `--header-control-h`, but that lived on the header element, so
+     every use of it outside the header silently resolved to nothing and the
+     `min-height` that read it was dropped as invalid, measured that way
+     once, on this very row, before it moved here. A shared measurement
+     belongs at the root; the header now reads this token too. */
+  /* 2rem (32px), was 2.25rem (INBOX 446 (5)): the owner, repeatedly, "the ui
+     takes up excessive space ... feels very demo". Measured at 1440x900, 36px
+     was the commonest control height on every tab, against 28 to 32px in
+     Apple Notes, Things, Linear and Obsidian. 32px still clears WCAG 2.2's
+     24px target floor with room; under a coarse pointer the 44px floor
+     (`--target-min`) still governs. */
+  --control-h-lg: 2rem;
+  /* Phase 12 decision 1: docks, toolbars and sub-menu bars are dense, a finger gets 40. */
+  --control-h-dense: 1.75rem;
+  --control-h-touch: 2.5rem;
+  /* The small hit square: a close, a menu dot, a calendar head, a swatch. */
+  --control-h-hit: 1.5rem;
+  --topbar-h: 2.75rem;
+  /* The composers' own control height, one step above the strips (INBOX
+     446 (5)): Capture, Write with AI, Ask, the note composer, a document's
+     AI card and the reminder list bar act on what you write, and DESIGN.md
+     gives them a taller row than the toolbars around them. It was a literal
+     2.5rem (40px) in seven rules; 36px keeps the step at the new scale. */
+  --control-h-body: 2.25rem;
+  /* The shared control height, at the root (2026-09-24 polish pass). It was
+     declared only on four containers (.library-controls, .library-head,
+     .library-toolbar, .dock), and 70 rules read it, so everywhere outside
+     those four a `height: var(--control-h)` was invalid at use and simply
+     dropped: the Reminders filter chips measured 22px against the Library's
+     36px, and the Write with AI popup's buttons came out at 20px. The four
+     containers still set their own value; everything else gets this one. */
+  --control-h: var(--control-h-lg);
+  /* The settings sheet's own row height. It is `--control-h-lg` everywhere a
+     pointer is a mouse, and it exists as a token of its own for one reason:
+     below 820 it steps to `--target-min` (01-forms-settings.css, "the
+     settings sheet takes the touch floor") while the header, whose controls
+     sit in a bar the phone lays out differently, does not. Stepping
+     `--control-h-lg` itself would have moved both, which is a second
+     decision wearing the first one's clothes. */
+  --settings-control-h: var(--control-h-lg);
+  /* **The list-row step.** DESIGN.md section 9 ("Lists breathe", from the HIG:
+     "organizational components like lists, tables, and forms have a larger row
+     height") names `--row-h` as this app's row height, and nothing declared
+     it: the Timeline's feed is the first surface built on it
+     (TIMELINE_PLAN.md §6 asks for the rows to sit on the list-row tokens), and
+     the next list that needs a row height reads it here rather than picking
+     one.
+     Taller than `--control-h-lg` because a row is not a control: at full
+     density it holds a title over a snippet. It deliberately does **not**
+     multiply by `--density`, for the reason the hit-target floor does not: a
+     row is something you press, and a press target that shrinks with a
+     spacing setting is the bug that rule exists to prevent. The *gap* between
+     rows is spacing and does scale. */
+  --row-h: 2.6rem;
+  --row-gap: var(--space-2);
+  /* The dot on a feed's spine. One token because two things have to agree
+     about it: the marker's own box, and where the spine is drawn so that it
+     passes through the middle of every one. */
+  --timeline-mark: 1.15rem;
+  /* Reported: "there is too large of a gap ... around the outside of the
+     page, it takes up so much space, this is on majority of the pages."
+     Measured at 1440px the gutter resolved to 31.7px a side, the 2.2vw
+     term, capped by --space-9, so ~64px of every window was inset before
+     any content. Both ends of the clamp come in one step: the page keeps a
+     comfortable margin at small widths and stops spending a fifth of a
+     laptop screen on emptiness at large ones. */
+  /* **Tightened, on report.** "I feel like the distance that panels float away
+     from the edges of the screen and each other take up a lot of usable room
+     and space." The ceiling was `--space-8` (24px before density), which at
+     1440px is what every edge and every gap between panels resolved to --
+     three of them across a window is most of a sidebar's width spent on
+     nothing. `--space-6` keeps the shell readable as a shell without paying
+     for it twice on every boundary. */
+  /* 8px at every width (Phase 12 decision 1, the VS Code reference: "the
+     sidebar is still floating but its more subtle"); was 16px at 1440. */
+  --page-gutter: var(--space-3);
+  /* **A document's page** (DOCUMENTS_PLAN 17a): the measure its prose is set
+     in and the margin either side of it. The measure is in `ch` so it counts
+     characters of whatever face the editor is drawing in: measured with
+     `scratchpad/ui-sweeps/docpage17.js`, the old 78ch cap put 93 characters
+     of a mixed-alphabet paragraph on a line, past the 60 to 90 the plan's
+     gate allows, and 64ch puts 77. The margin is fluid between a comfortable
+     minimum and 2rem, so the text is never ten pixels from its pane's edge
+     again, which is what 17a measured it at. */
+  /* The text column is 50em less the two margins, so the page (column plus
+     margins, which is what the editor and Read both cap) is 736 px at the body
+     size, Read's width since the owner's "so thin" reports; Live was 658
+     (audit 1102 DX25). `em`, not `ch`: the two views draw in different faces,
+     so one `ch` count came to 658 px in one and 669 in the other. */
+  --doc-measure: calc(50em - 2 * var(--doc-gutter));
+  --doc-gutter: clamp(var(--space-6), 2.5vw, var(--space-9));
+  /* 2rem, the inset five rules had by hand */
+  /* Equal to the side gutter -- see `.layout`'s gap for the measurement. */
+  --page-top: var(--page-gutter);
+  /* The same as the other three edges (INBOX 425, the owner: "there is a lot
+     of space lost because of these margins and floating panels"). Measured
+     at 1440: 16px of gutter at the sides and the top and 24px at the bottom,
+     plus the last card's own padding, so every page ended in a 40px band of
+     nothing above the status bar. One number on all four edges. */
+  --page-bottom: var(--page-gutter);
+  /* How tall the status bar is (§36D). Declared here rather than left to the
+     bar's own content, because two kinds of thing need to agree with it and
+     neither is inside it: the bar itself, and every `position: fixed` control
+     measured from the bottom of the window, the back-to-top button and the
+     toast stack, both of which sat *on top of* the bar until this existed.
+     Reported as exactly that.
+     Not a spacing token: it is a component's size, the role --header-control-h
+     and --control-h play for the header and the chat dock. */
+  --status-bar-h: 2.3rem;
+  /* How much room a scrolling list has to leave at its own bottom so its
+     last row's own controls are not silently unclickable under
+     `.scroll-top` (the fixed back-to-top button, bottom-right on every
+     scrolling tab). Reproduced live, not reasoned: scrolled to the very
+     end of a long Notes list, a real click on the last note's own ⋯ never
+     opened it, `document.elementFromPoint` at that exact spot returned
+     `#scroll-top`, not the kebab underneath it. `.entry-list`/
+     `.library-view-section` had no bottom padding at all, so the list's
+     own `scrollHeight` let a row scroll to flush against the container's
+     edge, directly under the button sitting on top of it, geometry a
+     screenshot does not show because the button is *supposed* to float
+     there.
+     **INBOX 33 shrank this and made it conditional.** The original formula
+     added `.scroll-top`'s full viewport-relative offset (`--status-bar-h`
+     plus a gap) on top of its own height and a second gap: correct for how
+     far the button's *top edge* sits from the very bottom of the window,
+     wrong for how much a scroll container needs to reserve at its *own*
+     bottom edge, which already stops above the status bar (a separate fixed
+     footer, not part of the scrolling area) and already has `.tab-page`'s
+     own page gutter under it. The two stacked, plus the fixed rule below
+     applied even when the button was nowhere near visible: measured, an
+     empty Notes > Ask sub-tab scrolled ~190px of nothing at its own bottom.
+     Now just the button's own height plus one gap, and (04-chat-dock-
+     appearance.css, 07-whiteboard-misc.css) applied only while
+     `body.scroll-top-visible` says the button is actually on screen to
+     clear (navigation.js's `initScrollTopButton`). */
+  --scroll-top-clearance: calc(2.75rem + var(--space-4));
+  /* How much of the window the on-screen keyboard is currently covering
+     (UI_MODERNISATION_PLAN.md Phase 9). Zero here and written by app.js from
+     `visualViewport` while a keyboard is open, the two bottom docks you
+     type at (the chat composer and the documents formatting bar) add it to
+     their own bottom padding so they rise with it instead of sitting under
+     it. Declared here, and read plainly with no `var(…, 0px)` fallback:
+     `test_style_scale.py` refuses a fallback on a declared token, and it is
+     right to: the fallback looks like a safety net and is really a way for
+     a rename to stop applying silently. Zero at the root is what makes a
+     rule that reads it before app.js has ever run resolve to a real length
+     rather than an invalid one, which is the APPEARANCE_DEFAULTS shape in
+     CLAUDE.md: a value that is invalid where it is *used*, not where it is
+     set, does its damage nowhere near the code that caused it. */
+  --keyboard-inset: 0px;
+  /* Everything that can sit under a strip at the bottom of a card, as one
+     length: the keyboard above, and the home indicator. Named because it was
+     spelled out three times and the third spelling was the one that lost.
+     So each rule now states its own base term and adds this, and a fourth
+     bottom dock is one `calc` rather than a fourth chance to get the sum
+     wrong. `env(safe-area-inset-bottom, 0px)` keeps its fallback because it
+     is the platform's property, not a token this stylesheet declares, and
+     `test_style_scale.py`'s no-fallback rule is about the latter. */
+  /* Less what already lies under the card: the page's own
+     foot, the status bar, the phone's tab bar and the home indicator they
+     carry. Added on top of those, a 336px keyboard pushed the chat composer
+     449px up a 390x844 window, 113 of it an empty band over the keys. */
+  --dock-bottom-inset: max(
+    0px,
+    var(--keyboard-inset) - var(--page-bottom) - var(--status-bar-h) - var(--bottom-tabs-h) - env(safe-area-inset-bottom, 0px)
+  );
+  /* The phone's tab bar, which only the phone band has (07-whiteboard-misc.css). */
+  --bottom-tabs-h: 0px;
+  --radius: 14px;
+  /* --- the corner scale (§35L) ---------------------------------------------
+     Three tiers derived from --radius, which is the slider in Settings →
+     Appearance. Everything rounded used to be one of twelve hard-coded pixel
+     values, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, none of which moved when
+     that slider did. So choosing square corners squared the cards and left
+     every chip, popup and button rounded, and adjacent surfaces at 8px and
+     10px read as belonging to different applications.
+     The multipliers are picked so that at the default 14px each tier lands
+     within a pixel of the value it replaced (4.2, 8.4, 11.2): so this
+     changes almost nothing today and makes the whole interface respond to
+     the setting from now on. */
+  --radius-sm: calc(var(--radius) * 0.3);
+  /* chips, inputs, small controls */
+  --radius-md: calc(var(--radius) * 0.6);
+  /* buttons, inner panels */
+  --radius-lg: calc(var(--radius) * 0.8);
+  /* cards, dialogs */
+  --radius-pill: 999px;
+  /* The segmented-control table (DESIGN.md, "Segmented controls"): a choice
+     control's track, and a sub-tab strip's. Named because five track radii
+     had grown with none written down; `tests/test_ui_recipes.py` holds every
+     track to these two, the pill in the chat dock, the bar's own corner in a
+     `.dock`, and 0 for the one full-bleed strip. */
+  /* Never tighter than a segment's corner plus the padding round it: at 200% text the padding doubles and the corners were 8.8 round 4.8 with 8 between. */
+  --radius-choice: max(calc(var(--radius) * 0.5 + var(--radius-md)), calc(var(--radius-md) + var(--space-1)));
+  --radius-strip: var(--radius-lg);
+  /* A control inside a fully round container (a pill, a round well): fully
+     round too, so its hover fill, pressed fill and focus ring sit inside the
+     end caps (concentric: the container's corner minus its padding is still
+     the whole short side). The concentric token for a card's inner surface,
+     `--radius-inner`, is 0 at a small corner setting and a few pixels at the
+     default, a square drawn inside a capsule (INBOX 683). */
+  --radius-in-pill: var(--radius-pill);
+  /* A control inside a choice-control track (`--radius-choice`, padded by one
+     `--space-1`): the track's corner minus that padding, never less than the
+     button corner, so a day's hover fill in the timeline's week well is
+     concentric with the well rather than 2px tighter (INBOX 683 sweep). */
+  /* A control inside a button-cornered container (`--radius-md`) padded by one
+     `--space-1`: the container's corner minus that padding, floored at the chip
+     corner so a small corner setting does not square it (the graph's zoom
+     strip, INBOX 683 sweep). */
+  --radius-in-md: max(var(--radius-sm), calc(var(--radius-md) - var(--space-1)));
+  --radius-in-choice: max(var(--radius-md), calc(var(--radius-choice) - var(--space-1)));
+  /* --- aliases for a second set of token names (audit of §40) ---------------
+     Twenty-three declarations across the newer components reached for names
+     from a different vocabulary, `--card-bg`, `--glass-bg`, `--text`, `--bg`,
+     `--panel`, `--shadow-sm/md`, `--font-sans`, `--border-light`, `--sw-*`.
+     None of them were ever declared, so every one of those declarations was
+     invalid at computed-value time and dropped: backgrounds that painted
+     nothing, borders that drew nothing, shadows that cast nothing. Nothing
+     complained, because a stylesheet has no way to say "I meant a token that
+     exists", hence the new lint in test_style_scale.
+     Aliased at first; the token pass of 1111 (OPEN F6, the budget) rewrote
+     the sites of `--panel`, `--card-bg`, `--card-bg-hover` and `--border-light`
+     to the tokens they named (all four are declared on the root only, so the
+     value is the same everywhere); L-ui-modernisation-266 did the same for
+     `--bg` (now `--page`) and `--font-sans` (now `--ui-font`). `--text` stays:
+     `.md-base` and `.md-sections` set `--ink` again, so its sites would
+     change there, and a script reads it. */
+  --text: var(--ink);
+  /* **Light's shadows are cast in the app's own ink** (`--ink`, 31 36 48).
+     They were `rgba(31, 38, 135, ...)`, the blue-violet that glassmorphism
+     generators print by default, one of the recognisable tells of a
+     generated interface (the devibe pass, devibe.js: every floating action
+     button carried it at a 40px blur). A shadow is the absence of light on
+     this paper, not a colour. Dark's were already black. */
+  --shadow-sm: 0 2px 8px rgba(31, 36, 48, var(--shadow-intensity));
+  --shadow-md: var(--glass-shadow);
+  /* The third, missing tier: a "lifted off the surface" shadow for a
+     dragged card or an active/raised control, stronger than --shadow-md's
+     resting-panel weight, distinct from it in more than just size so the two
+     read as different depths, not the same shadow scaled up. Twelve
+     one-off box-shadow values (0.05-0.5 opacity, six different blur radii,
+     both the purple-tinted and flat-black families) existed before this,
+     none dark-mode-aware unless they happened to reuse --glass-shadow. */
+  --shadow-lg: 0 16px 40px rgba(31, 36, 48, calc(0.15 * var(--shadow-low) + 0.6 * var(--shadow-t)));
+  /* Three flat hairlines under a chat bubble, its action row and a tick, and the
+     accent glow under a filled primary: the drop shadows that repeat, so a
+     fourth hand-written one fails `test_a_drop_shadow_is_an_elevation_token`. */
+  --shadow-hair: 0 1px 2px rgba(0, 0, 0, 0.14);
+  --shadow-accent-glow: 0 2px 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  /* Layers (docs/DESIGN.md, Layers). One scale, declared only here: a component
+     reads `var(--layer-*)` or `calc(var(--layer-*) +/- 1|2)`, never a number above 2.
+     Stage B1 folded the root stacking context's old values (30 up to 1042) onto
+     five bases in one strictly increasing map, so every pair keeps its order and
+     equal values stay equal. The board's own layers (1 to raised + 2) rank inside
+     the board view's one stacking context (`#library-view-whiteboard`, dock - 2),
+     so they no longer interleave with the root band; the dock list and sub-tabs
+     are `raised` + 1 and + 2 (`LOCAL_LAYERS`, `B2_PENDING`). Each base
+     serves a window of up to five old values (offsets stay within +/- 2):
+       dock 31: 30 status bar (-1), 35 phone sidebars, 40 top bar (+1)
+       bar 36: 44 companion (-2), 45 tab bar and menus (-1), 46 chat-dock lift, 50 lock and badge (+1), 51 top bar with a menu open (+2)
+       panel 42: 55 block bar (-2), 59 selection bar (-1), 60 panels and menus, 61 inline AI (+1), 90 history menu (+2)
+       sheet 52: 100 skip link (-2), 200 board menu (-1), 1000 full-screen surfaces, 1010 dialogs (+1), 1020 lightbox and escaped menus (+2)
+       over-modal 62: find bar, clock and tour (-2), tour spot (-1), tour card;
+         palette and finder (+1), confirm and password prompt (+2)
+       menu 68: help popover and caret menus (-2), escaped menus (-1), pointer menu
+         host and HUD, toast (+2)
+       lock 80: chord guide and drag grip (-2), drag ghost (-1), boot splash (+1)
+     Stage B2 (L-ui-modernisation-262) set the last three: every menu over every
+     dialog, the toast over every menu, the splash over everything.
+     `tests/_layers.py` resolves these for the order tests. */
+  --layer-raised: 2;
+  /* A bar or heading that sticks in a scroll area (3 to 6, -1 to +2 on it): over a
+     companion riding the area's content at `raised` (L-general-173). */
+  --layer-stuck: calc(var(--layer-raised) + 2);
+  --layer-dock: 31;
+  --layer-bar: 36;
+  --layer-panel: 42;
+  --layer-sheet: 52;
+  --layer-over-modal: 62;
+  --layer-menu: 68;
+  --layer-lock: 80;
+  /* The width a collapsed sidebar springs back to when you hover it. JS
+     overrides this per-sidebar (`applySidebarWidth` sets it on the element
+     from the saved width), but the default belongs here: written only as a
+     `var(--saved-width, 280px)` fallback, the 280 was what actually rendered
+     for every sidebar the user had never dragged, and nothing in the
+     stylesheet said so. */
+  --saved-width: 280px;
+  /* The label column of a settings row (`.setting-label`, and the wider
+     variant Search relevance needs for "Minimum similarity"). Named so every
+     row in a group lines its control up on the same edge -- measured before
+     this, label widths across Settings were whatever each label's text
+     happened to be (36, 59, 71, 180, 246px...), so controls in adjacent rows
+     started at different x positions. */
+  --form-label-col: 9rem;
+  /* pills and round buttons.
+     14px, not 18px. Blur radius is the exponential term in a
+     backdrop-filter's cost, and the published band worth staying inside is
+     8-15px; this app renders 15-35 blurred layers on a tab (measured, see
+     `.glass` in 03-dashboard-widgets.css), so the radius is the one number
+     that multiplies across all of them. The look is carried by the lit rim
+     and the tint instead, which draw for free. */
+  --glass-blur: 14px;
+  /* How much of each palette's own base alpha survives, 1 means unchanged.
+     Reported: "the ratio of transparency and frosted glass amount... has
+     become more opaque", and the two are genuinely separate dials in real
+     glassmorphism (how *clear* vs. how *frosted*), but only frosted (blur)
+     ever had a control. Alpha was fixed at whatever a palette happened to
+     bake into `--card`/`--inner`/`--input-bg` (0.42–0.66 depending which
+     one), with no way to make a card more see-through than that. Applied via
+     `color-mix()` at each definition site below rather than by rewriting the
+     hundred-plus places that read the tokens, so 100% (the default) renders
+     byte-identical to before this existed. */
+  --glass-opacity: 1;
+  /* The sheen's own intensity (its own `.card` rule, further down this file)
+     - 1 means the sheen's original fixed look, 0 means invisible. Asked for
+     directly ("can you make the sheen strength adjustable??"), the same day
+     the sheen itself shipped. */
+  --glass-sheen-strength: 1;
+  /* Fallback mode when glass is turned off. Overrides the semi-transparent
+     backgrounds and borders with solid colours so contrast holds up without
+     the blur behind it. */
+}
+}
+/* Interface animations off: the polish is instant (the tokens above). */
+@layer tokens {
+:root[data-ui-motion="off"] {
+  --ui-fast: 0s;
+  --ui-base: 0s;
+  --ui-slow: 0s;
+  --ui-step: 0s;
+}
+}
+/* Base application of Appearance settings.
+   **`file` and `hidden` are excluded, and this rule is why a borderless
+   control can grow a 3px border out of nowhere.** `border: none`, whether
+   the app writes it or the browser's own stylesheet does, which it does for
+   `input[type="file"]`, sets the *style* to none and leaves the *width* at
+   its initial `medium`. A computed width of 0 is a consequence of the style,
+   not a stored value. Force the style back to `solid` here, as this rule
+   does, and `medium` reappears: 3px, in whatever colour `border-color`
+   happens to inherit, on an element every stylesheet involved believes has
+   no border.
+   Reported as the popup agent's input looking wrong; measured there as
+   `3px solid rgb(205, 213, 224)` while its own rule said `border: none`. A
+   sweep of the seven tabs, the palette and five Settings sections for the
+   3px fingerprint found fifteen elements carrying it, the palette's
+   textarea and the file pickers on the Data settings page being the ones a
+   person can actually see.
+   `hidden` never renders, so it is excluded for tidiness rather than effect;
+   `file` is the one that mattered. The list is otherwise unchanged: an
+   element that *does* draw a border still tracks the Appearance setting,
+   which is the whole point of the rule. `.command-palette-input` also stopped
+   saying `border: none`, see 07-whiteboard-misc.css, because a rule that
+   depends on this exclusion list staying correct is a rule waiting to break
+   again. */
+.card,
+input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+textarea,
+select,
+.modal,
+.composer,
+.doc-main,
+.sidebar {
+  border-style: var(--border-style) !important;
+}
+@layer tokens {
+/* The default look's group labels are sentence case. Here and not in its palette, whose colours are pinned. */
+:root[data-palette="utilitarian"] {
+  --label-case: none;
+  --label-track: 0;
+}
+/* Dark palette. */
+:root[data-mode="dark"] {
+  --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
+  --blob-a: rgba(123, 144, 247, 0.24);
+  --scrim: rgba(5, 7, 14, 0.60);
+  --blob-b: rgba(88, 235, 245, 0.13);
+  --card: color-mix(in srgb, rgba(29, 33, 46, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --inner: color-mix(in srgb, rgba(255, 255, 255, 0.05) calc(var(--glass-opacity) * 100%), transparent);
+  --input-bg: color-mix(in srgb, rgba(14, 16, 23, 0.55) calc(var(--glass-opacity) * 100%), transparent);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-highlight: rgba(255, 255, 255, 0.11);
+  --glass-edge: rgba(255, 255, 255, 0.05);
+  --glass-filter: blur(var(--glass-blur)) saturate(140%);
+  /* **Dark's shadows answer the same slider light's do, and there are three
+     of them, not two.** Reported as "glass looks better on light mode and not
+     dark but idk if thats an actual thing or if the values are different".
+     Measured (`scratchpad/ui-sweeps/shadowpref.js`), and two of the values
+     really are different in ways nothing intended:
+       - `--shadow-sm` had **no dark value at all**. It is declared once, in
+         the alias block, as `rgba(31, 38, 135, ...)`, a blue-violet ink that
+         reads on white paper and is invisible on a #0e1017 page, so the whole
+         small-raised tier (buttons, chips, selects, the toolbar strips) lost
+         its depth in dark while `--shadow-md` and `--shadow-lg` kept theirs.
+       - The Appearance shadow-strength slider moved nothing in dark. Measured
+         at 5% and at 40%: light's `--shadow-md` went 0.05 to 0.4 and its
+         `--shadow-lg` with it; dark's were byte-identical at both settings,
+         because these were literals rather than multiples of the token the
+         slider writes.
+     The literals are kept exactly, as multiples of `--shadow-intensity` that
+     land on them at its 5% default (7x, 8.4x, 11x), so nothing about the
+     default look changes and the control now reaches both modes. The inks
+     stay black rather than being mirrored from light: an alpha over a dark
+     ground and an alpha over a light one are not comparable numbers, which is
+     the reasoning already written out for the rim in 10-responsive.css. */
+  --glass-shadow:
+    0 1px 2px rgba(0, 0, 0, calc(0.35 * var(--shadow-low) + 0.55 * var(--shadow-t))),
+    0 12px 32px rgba(0, 0, 0, calc(0.42 * var(--shadow-low) + 0.48 * var(--shadow-t)));
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, calc(0.35 * var(--shadow-low) + 0.55 * var(--shadow-t)));
+  /* Same fix as the light value above: color-mix so --glass-sheen-strength (unwired here before) actually scales it. */
+  --glass-catch: radial-gradient(70% 90px at 22% -30px, color-mix(in srgb, rgba(255, 255, 255, 0.075) calc(var(--glass-sheen-strength) * 100%), transparent), transparent 65%);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, calc(0.55 * var(--shadow-low) + 0.35 * var(--shadow-t)));
+  --modal-bg: rgba(24, 27, 37, 0.97);
+  --modal-bg-opaque: rgb(24, 27, 37);
+  --wb-fill-strength: 32%;
+  --ink: #e7e9ee;
+  --muted: #a8b0bd;
+  --accent: #8b9df8;
+  --accent-soft: rgba(123, 144, 247, 0.20);
+  /* See the light value: a token of its own because `--accent` is
+     user-chosen and a keyword must stay readable whatever they pick. */
+  --syntax-keyword: #c4a5ff;
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.15);
+  /* #f87171 read 4.21:1 as a danger button's label on its own --error-soft
+     ground (Settings, Learned: "Forget everything learned"; contrast.js). */
+  --error: #fa8585;
+  --on-error: #2a0b0b;
+  --error-soft: rgba(248, 113, 113, 0.16);
+  --border: rgba(255, 255, 255, 0.10);
+  --chip-bg: rgba(255, 255, 255, 0.08);
+  --ghost-btn-bg: rgba(255, 255, 255, 0.16);
+  --ghost-btn-border: rgba(255, 255, 255, 0.4);
+  --control-edge: rgba(255, 255, 255, 0.4);
+  --btn-quiet-bg: color-mix(in srgb, var(--accent) 6%, rgba(255, 255, 255, 0.045));
+  --ghost-btn-bg-hover: rgba(255, 255, 255, 0.24);
+  --row-hover-bg: rgba(255, 255, 255, 0.08);
+  --ghost-btn-border-hover: rgba(255, 255, 255, 0.56);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%239aa1ad' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --field-inset: rgba(0, 0, 0, 0.28);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --surface-3: rgba(255, 255, 255, 0.09);
+  --divider: rgba(255, 255, 255, 0.08);
+}
+/* Before a script has said which mode it is (origin-bridge.html, which loads none): the splash's own colours in the
+   system's dark. Every other page sets data-mode in theme-boot.js, so this list stays short. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    color-scheme: dark;
+    --page: linear-gradient(135deg, #0e1017 0%, #171a26 45%, #0f1720 100%);
+    --blob-a: rgba(123, 144, 247, 0.24);
+    --blob-b: rgba(88, 235, 245, 0.13);
+    --ink: #e7e9ee;
+    --muted: #a8b0bd;
+    --accent: #8b9df8;
+    --accent-soft: rgba(123, 144, 247, 0.20);
+    --warn: #fbbf24;
+    --border: rgba(255, 255, 255, 0.10);
+    --surface-3: rgba(255, 255, 255, 0.09);
+  }
+}
+}
+/* `* { box-sizing: border-box }` is the first declaration of the one bare `*` rule
+   in 07-whiteboard-misc.css: two bare rules were two matches per element on
+   every style recalc (L-ui-modernisation-466). */
+/* The glass backdrop lives on <html>, not <body>, so the optional
+   generative-art canvas (a fixed, z-index:-1 child of <body>) can sit
+   between the gradient and the app content (Wave J). */
+html {
+  min-height: 100%;
+  /* Inherited: every native radio, checkbox, slider and bar draws in the accent, never the browser's blue. */
+  accent-color: var(--accent);
+  /* Pre-paint fallback for the WebView shell (pywebview/WebView2): before
+     CSS variables resolve and before the gradient layers paint, the canvas
+     is whatever `background-color` says. Without this it is transparent,
+     which the shell renders as black, visible as a brief black flash on
+     space-switch (window.location.reload()) and on first load.
+     The dark fallback matches the darker of the two modes so the flash is
+     never jarring on a dark desktop; light-mode users see it for <50 ms. */
+  background-color: #0f1219;
+  background:
+    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
+    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
+    var(--page);
+  background-attachment: fixed;
+}
+/* --- the scroll container (§36A) --------------------------------------------
+   The window used to be the scrolling element, and the header sat on top of it
+   with `position: sticky`. So the page scrollbar ran the full height of the
+   viewport, starting at pixel zero, behind the top bar, and the two visibly
+   collided (screenshotted).
+   The fix is structural rather than cosmetic: the window does not scroll at
+   all now. `body` is exactly one viewport tall and lays its children out in a
+   column; the header takes the height it needs and the visible page takes the
+   rest, with its own scrollbar. The scrollbar therefore begins where the
+   content begins, below the header, which is what was asked for.
+   This is also the prerequisite for anything sticky *inside* a page (§36A's
+   chat headers): sticky positioning resolves against the nearest scrolling
+   ancestor, and while that was the window, a header inside a page could not
+   stick to the top of the page.
+   Safe because every other direct child of <body>, the lock screen, all seven
+   modal overlays, the toast box, the skip link, is `position: fixed`, so none
+   of them is in this flex column. */
+/* **A two-finger swipe must not navigate away from the app.**
+   Reported, with a screenshot of the boot splash stuck at "Starting…": *"I
+   accidentally swiped to the right on my trackpad with a couple fingers, then
+   horizontal arrows appeared and it went back to the loading screen and got
+   stuck there, I think it is a web browser feature thing."* It is: Chromium's
+   overscroll history navigation, the same gesture that goes Back on a web
+   page. It is a fine default for a page you are *reading*; on an offline
+   notebook it throws away the whole session, and the arrows that appear are
+   the browser's, not this app's, so there is nothing in here to make them
+   behave.
+   `overscroll-behavior-x: none` is the declaration that turns that gesture off
+   - it has to be on the root as well as the body, because the propagation the
+   gesture rides is from the viewport. Vertical overscroll is left alone: pull-
+   to-refresh is not bound here and rubber-banding costs nothing. This app has
+   its own Back and Forward (the status bar's pair, and Alt+Left), so nothing
+   is taken away. */
+html {
+  overscroll-behavior-x: none;
+}
+body {
+  overscroll-behavior-x: none;
+  margin: 0;
+  font-family: var(--ui-font, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--ink);
+  /* The interface's own reading size (INBOX 446 (5)). Nothing set it, so
+     every element without a size of its own (tab labels, empty states,
+     sidebar rows, the sub-tab strips, prose that inherits) drew at the
+     browser's 16px default, the largest text on most screens and the one
+     size no native notes app uses for chrome. `--text-lg` is 14.7px at the
+     default root; rem-based sizes and the zoom setting are untouched. */
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  height: 100vh;
+  /* dvh where it exists: on mobile 100vh is the *largest* viewport, so the
+     bottom of the page sits under the browser chrome until you scroll. */
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* **A link is the accent, everywhere, unless something says otherwise.**
+   There was no base rule, so every plain `<a>` (Settings' "Get it from
+   ollama.com", help text, rendered answers without their own class) drew in
+   the browser's own #00e blue and visited purple, in both themes. `:where`
+   keeps it at zero specificity, so every link that already has a style of
+   its own keeps it. */
+:where(a) {
+  color: var(--accent-text);
+  text-underline-offset: 0.15em;
+}
+:where(a):hover,
+:where(a):is(:focus-visible, :has(:focus-visible)) {
+  text-decoration-thickness: 2px;
+}
+/* Appearance, Font, Readable (row 1595): Atkinson Hyperlegible, SIL OFL 1.1,
+   vendored with its licence (frontend/vendor/atkinson/LICENSE), so it works
+   offline. Latin only, regular and bold with their italics; a face is
+   fetched only once something is drawn in it, so the other fonts cost
+   nothing. `swap` so a slow first load shows the system face, not nothing. */
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/atkinson/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/atkinson/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../vendor/atkinson/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../vendor/atkinson/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2");
+}
+/* The hand face of a board text box and of {{font=hand|words}}: fetched only once something is drawn in it. */
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/patrickhand/patrick-hand-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20, U+A0, U+100-130, U+132-151, U+154-17F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1F0, U+1FA-1FF, U+218-21B, U+237, U+2BC, U+2C7, U+2DD, U+2F3, U+300-301, U+303, U+309, U+323, U+1E00-1E01, U+1E3E-1E3F, U+1E80-1E85, U+1EF2-1EF9, U+2020, U+20A3-20A4, U+20A7, U+20AB;
+}
+@font-face {
+  font-family: "Patrick Hand";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../vendor/patrickhand/patrick-hand-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0, U+D, U+20-7E, U+A0-B4, U+B6-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+309, U+323, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@layer tokens {
+:root[data-font="readable"] {
+  --ui-font: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+}
+/* Appearance, Note text and Code (L-ui-modernisation-507): a note's face and
+   code's face apart from the app's. "app" and "mono" set nothing, so a note
+   keeps the app's face and code each rule's own `--mono` fallback; Courier
+   New is written to `--mono` by applyAppearance (settings.js), which every
+   code rule already reads, so no token is added (test_style_scale's budget). */
+:root[data-note-font="serif"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+:root[data-note-font="readable"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+:root[data-note-font="mono"] :is(.note-composer :is(.note-surface, #entry-content), #entry-list .entry-content, #quick-note-text) {
+  font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
+/* Appearance → Font. Default (system) leaves --ui-font unset → the fallback. */
+@layer tokens {
+:root[data-font="serif"] {
+  --ui-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+}
+/* `monospace` (the final fallback) resolves to whatever the OS/browser
+   picks when none of the named fonts above it are installed, in one
+   sandbox this project has tested in, that resolution visually glitched a
+   handful of glyphs (see HANDOVER.md) despite `getComputedStyle` reporting
+   the same value as a font that rendered correctly. Two more broadly
+   pre-installed fonts, ahead of the bare generic keyword, give the browser
+   an earlier real match instead of falling all the way through to that
+   platform guess on more systems. */
+@layer tokens {
+:root[data-font="mono"] {
+  --ui-font: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+}
+}
+@layer tokens {
+:root[data-font="arial"] {
+  --ui-font: Arial, Helvetica, sans-serif;
+}
+}
+@layer tokens {
+:root[data-font="georgia"] {
+  --ui-font: Georgia, serif;
+}
+}
+@layer tokens {
+:root[data-font="times"] {
+  --ui-font: "Times New Roman", Times, serif;
+}
+}
+@layer tokens {
+:root[data-font="verdana"] {
+  --ui-font: Verdana, Geneva, sans-serif;
+}
+}
+@layer tokens {
+:root[data-font="tahoma"] {
+  --ui-font: Tahoma, Geneva, sans-serif;
+}
+}
+@layer tokens {
+:root[data-font="trebuchet"] {
+  --ui-font: "Trebuchet MS", Helvetica, sans-serif;
+}
+}
+@layer tokens {
+:root[data-font="helvetica"] {
+  --ui-font: Helvetica, Arial, sans-serif;
+}
+}
+/* --- Sans-serif system font override (macOS fix) --- */
+/* Force a sans-serif font on the entire page to fix the “italic bug” on macOS */
+@layer tokens {
+:root {
+  --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+}
+/* Ambient background art: behind everything, ignores clicks (Wave J). */
+.bg-art-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  width: 100vw;
+  height: 100vh;
+}
+/* Wave L rework: one compact, sticky top bar, brand · tabs · controls.
+   The old two-row header + tab strip spent ~120px before any content. */
+header#top-bar {
+  /* **One height for everything in the bar** (INBOX 465): 36px squares and
+     the tab strip's 36px well, in a 44px bar (Phase 12 decision 1, the owner
+     2026-10-10: "the topbar is a little large"; measured 64 before, with 44px
+     squares and a 44px strip). Not a spacing token: a hit target does not
+     move with density. */
+  --header-control-h: var(--control-h-body);
+  /* Kept `sticky` rather than made `static`: it costs nothing in a
+     non-scrolling flex parent, and it means the bar still behaves if this
+     layout is ever loaded somewhere the body does scroll. */
+  position: sticky;
+  top: 0;
+  flex: 0 0 auto;
+  z-index: calc(var(--layer-dock) + 1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-7);
+  /* One row, always: below the mobile breakpoint this is a single bar and it
+     must stay one. It used to wrap, and because .header-controls carries
+     margin-left:auto the controls dropped to a second row pinned right, which
+     is the misaligned header that was reported. It happened at every width
+     from 720px to about 1400px, i.e. most laptop windows, because the pill
+     slot reserved a fixed 17.5rem that nothing was allowed to reclaim.
+     Now the pill shrinks first and the tabs scroll, so nothing wraps. */
+  flex-wrap: nowrap;
+  /* The page gutter, not a value of its own. Measured at 1440 before this:
+     the logo began at x=24 and the first card at x=16, the top bar was the
+     one strip in the shell with its own inset, so nothing in it lined up
+     with the content under it. One token, and the logo, the sidebar edge,
+     the first card and the status bar's first item share an x. */
+  /* Named, because two other rules have to agree with these numbers and
+     could not while they were spelled out here: the phone band tightens the
+     bar (05-sidebars-themes.css) and the safe-area rule adds the notch inset
+     to it (07-whiteboard-misc.css). A longhand `padding-top` in a later file
+     beats this shorthand for that side only, so with the value written
+     inline the two bands disagreed about the *bottom*, 0.6rem above the
+     logo and 0.4rem below it, on a phone, from two rules that each looked
+     right on its own. */
+  /* Phase 12: the bar is 44 (`--topbar-h`, was 64); the padding is what is left. */
+  --header-pad-y: max(2px, calc((var(--topbar-h) - var(--header-control-h) - 1px) / 2));
+  --header-pad-x: var(--page-gutter);
+  padding: var(--header-pad-y) var(--header-pad-x);
+  background: var(--card);
+  border-bottom: 1px solid var(--glass-border);
+  /* INBOX 89: "blur ... doesn't do anything." A hand-picked 18px here,
+     matching --glass-blur's own default so closely that only moving the
+     slider ever exposed it: the top bar never read the token at all. */
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+}
+/* The wordmark is the first thing that may go: it is decoration next to the
+   tabs, and reclaiming it buys a whole tab's worth of room. */
+header#top-bar h1 {
+  margin: 0;
+  font-size: var(--text-h3);
+  letter-spacing: .01em;
+  white-space: nowrap;
+  /* Never shrinks. `flex: 0 1 auto` with `min-width: 0` let the box get
+     narrower than the text while `white-space: nowrap` kept the text at full
+     width: so the name overflowed its own box and printed straight over
+     "Dashboard". That is the reported clash between the wordmark and the tab
+     bar, and it is why hiding the wordmark early looked like the fix.
+     The tab strip is what gives up space now (it scrolls); the name is short,
+     fixed, and either fully readable or, below the mobile breakpoint, gone. */
+  flex: 0 0 auto;
+}
+/* The header gives up space in a deliberate order as the window narrows:
+   the wordmark first (decoration), then the status pill (its text is
+   duplicated in Settings), then tab padding, and only then do tabs scroll.
+   Each step buys roughly a tab's worth of room. */
+@media (max-width: 1200px) {
+  header#top-bar {
+    gap: var(--space-6);
+    /* The side padding stays `--page-gutter` here: the bar's container queries read
+       the content box, so one padding across 820 to 1500 keeps them one number each. */
+  }
+}
+/* The wordmark stays until the layout stacks. 1390 was tried, then 1080; both
+   were still hiding the app's own name on ordinary windows, which was
+   reported twice. It is not decoration, it is what tells you which app this
+   is: so it now survives to the mobile breakpoint, where the header becomes
+   a different shape anyway.
+   This is only safe because the tab strip can shrink (see the base `#tab-bar`
+   rule). Before that, keeping the wordmark meant the header overflowed itself
+   by up to 215px and pushed the controls out of the window; now the tabs
+   scroll a little with a fade instead, which is a far smaller loss than a
+   missing name. */
+@media (max-width: 1080px) {
+  #tab-bar button {
+    padding-inline: var(--space-5);
+  }
+}
+@media (max-width: 940px) {
+  /* **A sideways phone keeps one row** (L-ui-modernisation-37): the band
+     below 820 already spaces the bar at `--space-2`. At `--space-4` a phone
+     at 844x390 needed 824.2px of 820, so the tabs wrapped and the header was
+     108 of 390 tall; at `--space-2` it is 56. A step closer, `--space-1`,
+     keeps one row at 820 to 845 too (lane WL, 2026-12-13). */
+  header#top-bar {
+    gap: var(--space-1);
+  }
+  #tab-bar button {
+    font-size: var(--text-lg);
+  }
+  /* **One row to 823 (175 % zoom, INBOX 1717).** The strip takes a row of its
+     own once measured not to fit (`syncTabOverflowFade`), which at 823 doubled
+     the bar to 100px: the switcher still carried its name (63px as its icon
+     alone, 134 with it) and the tabs their larger padding. Together these buy
+     the 111px it was short. The name now hides from 1100 down (lane WL), so
+     this band only tightens the gap above. */
+}
+@media (max-width: 599.98px) {
+  header#top-bar h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* The wordmark gives way before the tabs do (INBOX 465): with every control
+   at the bar's one 44px height the strip wrapped to a second row at 1280.
+   The logo stays, so the bar still says whose it is; the name is in the
+   window title and the logo's own label. */
+/* **The bar's own width, not the window's** (L-ui-modernisation-2030). The bar is a
+   container from 820 up (below that its phone band fixes `#tab-bar` to the window,
+   and a container is a containing block for fixed boxes). Its inline padding is one
+   value at every width the container answers (8px, `--page-gutter`), so a threshold
+   here is the window minus 16px: 1424 for the old 1440 (the 1100 floor stays a window width, a Phase 9 breakpoint). */
+@media (min-width: 820px) {
+  header#top-bar {
+    container: topbar / inline-size;
+  }
+}
+@media (min-width: 1100px) {
+  @container topbar (max-width: 1423.98px) {
+    /* (The wordmark's clip below 1500 is in 07-whiteboard-misc.css; this block
+       used to repeat it.) And the tabs' sides close in by a step (16px to 12px a side, the 36px
+       height and 16px labels kept): 1280 was still 56px short of one row. */
+    header#top-bar #tab-bar button {
+      padding-inline: var(--space-5);
+    }
+  }
+}
+/* When the tabs really do scroll, say so with a fade at the edge instead of
+   letting a label look chopped off.
+   This used to live in a `max-width: 820px` media query that also tried to
+   set `flex: 0 1 auto`. The flex never applied: the base `#tab-bar` rule
+   below declares `flex` too and sits ~70 lines LATER at equal specificity,
+   so it won on source order. The tab bar stayed a rigid 579px at every
+   width, the header overflowed its own box by up to 215px, and
+   `.header-controls` was crushed to 76px around 201px of buttons, which is
+   the desktop window's controls sitting over the wordmark that was reported.
+   The shrink now lives on the base rule, where nothing overrides it.
+   The fade is driven by a class rather than a width range, because a width
+   range is the wrong test: whether the tabs scroll depends on the pill's
+   current text and the wordmark as much as on the window, so any fixed
+   breakpoint both faded a tab bar that fitted and left a scrolling one
+   looking chopped off. syncTabOverflowFade measures it instead.
+   **Reported, and it was two mistakes in one rule:** "the reminders tab in
+   the top bar is partially faded out on the right." Reminders is the last
+   tab, so it wore the whole of both.
+   1. The fade said "the bar scrolls", not "there is more that way". Once you
+      had scrolled to the end, or when the overflow was a handful of pixels , 
+      the last tab was dimmed with nothing hidden behind it, which reads as a
+      disabled control rather than as a hint. It is now per *edge*, painted
+      only on a side that has content beyond it, and remeasured on scroll.
+   2. 12% of the bar is ~70px at a usual width: a whole tab, not an edge.
+      A ramp in px fades the same amount whatever the bar's width, which is
+      what an edge hint means. */
+#tab-bar {
+  /* Wide enough to read as a soft edge, narrow enough that no label is
+     unreadable behind it. */
+  --tab-fade: 1.5rem;
+}
+/* When the seven tabs cannot fit beside the wordmark and the header buttons,
+   they take a row of their own rather than scrolling out of reach. Photographed
+   on a real window: "Dashboard" clipped to "oard" against the left edge.
+   Fading that edge says the tab is there; it does not make it readable, and a
+   nav you have to drag sideways is a nav people stop using.
+   **This is not the wrap that was reported broken.** The header used to wrap
+   *itself*, and because `.header-controls` carries `margin-left: auto` the
+   controls were what dropped, to a second row, pinned right, at almost every
+   laptop width. Here it is the tab strip that moves, by force of a 100% basis
+   and an explicit order, and only when it has been measured not to fit
+   (`syncTabOverflowFade`). The controls stay exactly where they are, on row
+   one, with the wordmark. */
+header#top-bar.tabs-wrapped {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+/* **The row is broken by an empty line, so the well can hug its tabs**
+   (INBOX 479). The strip used to take the row by being 100% wide, which drew
+   its inset well across the whole window: at 820, 788px of well round 430px
+   of tabs. A well is drawn round what it holds everywhere else (the sub-tab
+   strips, every segment). A zero-height full-width item forces the break
+   instead, and the strip sits centred at its own width, 0.5rem below. */
+header#top-bar.tabs-wrapped::after {
+  content: "";
+  order: 2;
+  flex-basis: 100%;
+  height: 0;
+}
+header#top-bar.tabs-wrapped #tab-bar {
+  order: 3;
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  margin-top: var(--space-3);
+}
+/* Generic version of the same edge-fade `#tab-bar` uses, for every other
+   horizontally-scrolling tab strip (Notes sub-tabs, Library sub-tabs, the
+   document sidebar's tabs): same reasoning: a tab a phone/tablet width
+   scrolls out of reach should look scrollable, not just cut off. Asked for
+   directly after the small-screen audit found the Notes strip clips at
+   390px with no affordance at all (`scrollbar-width: none` hides the one
+   native hint browsers give). JS (`syncEdgeFade`, app.js) toggles the same
+   `fade-start`/`fade-end` classes `#tab-bar` already defines. */
+.edge-fade {
+  --tab-fade: 1.5rem;
+}
+#tab-bar.fade-end,
+.edge-fade.fade-end {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--tab-fade)), transparent 100%);
+}
+#tab-bar.fade-start,
+.edge-fade.fade-start {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade));
+}
+#tab-bar.fade-start.fade-end,
+.edge-fade.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
+      #000 calc(100% - var(--tab-fade)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--tab-fade),
+      #000 calc(100% - var(--tab-fade)), transparent 100%);
+}
+/* **One recipe for a row of chips or tiles that scrolls sideways** (INBOX
+   1578: Find anything's kind row had no scrollbar and ran under Sort). A
+   `.scroll-row` is an `.edge-fade` row that also says how much is behind the
+   edge: a thin visible scrollbar on a pointer device, and an arrow at each end
+   that has more behind it (`scrollRowArrows`, shell-reminders.js). A touch
+   screen keeps the swipe and no bar. The row's own rules never hide the bar. */
+.scroll-row {
+  scrollbar-width: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-row {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+}
+/* Where the arrow shows, the words end before it: a translucent card under glass let the word it covers read through
+   the chevron (the Notes strip at 390). */
+@media (hover: hover) {
+  .scroll-row.fade-end {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+    mask-image: linear-gradient(to right, #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+  }
+  .scroll-row.fade-start {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+    mask-image: linear-gradient(to left, #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+  }
+  .scroll-row.fade-start.fade-end {
+    -webkit-mask-image: linear-gradient(to right, transparent var(--control-h-dense), #000 calc(2 * var(--control-h-dense)),
+        #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+    mask-image: linear-gradient(to right, transparent var(--control-h-dense), #000 calc(2 * var(--control-h-dense)),
+        #000 calc(100% - 2 * var(--control-h-dense)), transparent calc(100% - var(--control-h-dense)));
+  }
+}
+.scroll-row-host {
+  position: relative;
+}
+/* A ghost button over a card-coloured backing (the pseudo-element), so the
+   one hover is the ghost's own and the chips never show through it. */
+button.scroll-row-arrow {
+  position: absolute;
+  z-index: 1;
+  isolation: isolate;
+  transform: translateY(-50%);
+  width: var(--control-h-dense);
+  height: var(--control-h-dense);
+  padding: 0;
+}
+.scroll-row-arrow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+button.scroll-row-arrow[data-side="end"] {
+  transform: translate(-100%, -50%);
+}
+/* The end arrow sits on its scroller's edge, which clipped 3.6px of an
+   outside ring at 390 (DESIGN.md: the ring goes inside). */
+button.scroll-row-arrow:focus-visible {
+  outline-offset: -2px;
+}
+button.scroll-row-arrow[hidden] {
+  display: none;
+}
+
+/* On touch the swipe is the control and the fade says there is more: an arrow there sat over
+   the last chip that shows, covering its middle at 390 (L-world-class-35). Two classes: `button.icon-only`'s flex comes later. */
+@media (hover: none) {
+  button.scroll-row-arrow.icon-only {
+    display: none;
+  }
+}
+.header-controls {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  /* "⚙ Settings" broke across two lines once the row got tight, which made
+     the whole bar taller and put the buttons out of line with the tabs. */
+  white-space: nowrap;
+  /* The controls stay on one line. When this wrapped, a longer status message
+     could drop a button to a second row and change the header's height: 
+     which is the flicker along the bottom edge of the top bar that was
+     reported. The pill shrinks instead; the buttons never move. */
+  flex-wrap: nowrap;
+  margin-left: auto;
+  /* Rigid. This used to shrink so the status pill inside it could collapse, 
+     the pill was the second rung of the degradation ladder. The pill is now a
+     fixed-size dot, so nothing in here can yield, and letting the group shrink
+     anyway just crushed it around content that couldn't: 155px of box holding
+     226px of buttons, pushing the theme toggle out of the window.
+     The tab strip is what gives up space now, by scrolling. */
+  flex: 0 0 auto;
+}
+/* The buttons keep their size; only the pill beside them collapses. And they
+   are the same height as the tabs, which is the whole point of
+   `--header-control-h`, see the note on it above. */
+.header-controls>button {
+  flex: 0 0 auto;
+  height: var(--header-control-h);
+  padding-block: 0;
+  margin: 0;
+}
+/* Live "what is the AI doing?" indicator.
+   Its text changes as status polls land ("checking…" → "word search on · AI
+   search unavailable"), and every change used to re-lay-out the header: the
+   pill grew, `margin-left: auto` slid the buttons, and everything below
+   twitched with it, for the second or two it takes the polls to settle.
+   Reserving a stable box means the text can change without moving anything. */
+/* --- the AI status dot ------------------------------------------------------
+   Was a pill spelling the state out in words, in a slot reserving 17.5rem of
+   header for a message that reads "AI ready" almost all the time. That slot
+   was most of what squeezed the tabs and the wordmark. It is now a dot: a
+   colour AND a glyph, with the sentence on hover, focus or click.
+   The glyph is not decoration. Colour alone fails for anyone with a colour
+   vision deficiency and in high-contrast mode, so ✓ / ! / ✕ carries the same
+   meaning the green / amber / red does. */
+.ai-status-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.ai-status {
+  /* Square by construction. `aspect-ratio` alongside the explicit height means
+     the circle survives anything that changes one dimension without the other
+     - which is exactly how it became an oval the first time. */
+  width: 1.75rem;
+  height: 1.75rem;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: var(--chip-bg);
+  color: var(--muted);
+  cursor: pointer;
+  /* line-height 1 and a centred grid: the glyphs have different heights above
+     the baseline (… sits low, ✓ and ✕ sit high), and text centring alone would
+     put each one in a slightly different place. */
+  line-height: 1;
+  box-shadow: none;
+}
+.ai-status-dot {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1;
+  display: block;
+  text-align: center;
+  /* Optical centring, measured rather than guessed. The grid centres the
+     glyph's *line box*; the ink inside it is not centred in that box, because
+     ✓ ! and ✕ all sit in the cap-height band above the baseline. Rendering
+     each one at 6x and measuring its ink put all three exactly 2.17px high on
+     a 28px dot: 0.17em at this font size. */
+  /* transform: translateY(0.17em); */
+}
+/* The "checking" state's three dots (status.js), drawn rather than typed so
+   they sit in the exact middle of the dot (INBOX 435). The ellipsis this
+   replaced rode the baseline and was lifted by a font-tuned translate that
+   left it off-centre on the owner's Windows fonts. */
+.ai-status[data-level="idle"] .ai-status-dot {
+  width: 1em;
+  height: 0.25em;
+  background: radial-gradient(circle, currentColor 0.11em, transparent 0.13em) 0 50% / 0.34em 100% repeat-x;
+}
+.ai-status[data-level="idle"] {
+  background: var(--chip-bg);
+  color: var(--muted);
+}
+/* No model connected (INBOX 472): the supported way to run, so neutral. The
+   glyph is the AI sparkle with a slash (INBOX 656, `aiOffGlyph` in
+   status.js), a block so the grid centres its box exactly. */
+.ai-status[data-level="off"] {
+  background: var(--chip-bg);
+  color: var(--muted);
+}
+.ai-off-glyph {
+  display: block;
+}
+.ai-status[data-level="ok"] {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ai-status[data-level="warn"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ai-status[data-level="error"] {
+  background: var(--error-soft);
+  color: var(--error);
+}
+.ai-status:hover,
+.ai-status:focus-visible {
+  border-color: currentColor;
+  background-image: linear-gradient(var(--hover-veil), var(--hover-veil));
+}
+/* The message. It now hangs *upward* from the dot, because the dot moved to
+   the status bar at the foot of the window (§36D): anchored below, it would
+   open off the bottom of the screen every time.
+   Left-aligned to the dot for the same reason it used to be right-aligned to
+   it: the dot sits at the left-hand end of the bar now, and a popup anchored
+   to the far side runs off the other edge. */
+.ai-status-popup {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  z-index: var(--layer-panel);
+  width: max-content;
+  max-width: min(22rem, 80vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-base);
+  font-weight: 400;
+  text-align: left;
+  /* visibility, not display: it keeps the box measurable and lets the fade
+     run. `hidden` would also fight the hover rule below. */
+  visibility: hidden;
+  opacity: 0;
+  /* Not a target while it fades out (INBOX 433, zoom.js at 400%): the fade
+     keeps it `visible` for --motion-fast after the dot loses focus, and in
+     the header on a phone it hangs over the tab's own head, so the next
+     control Tab reached sat under an invisible popup that took its clicks. */
+  pointer-events: none;
+  transition: opacity var(--ui-fast) var(--ease-out), visibility var(--ui-fast) var(--ease-out);
+}
+.ai-status-wrap:hover .ai-status-popup,
+.ai-status:focus-visible+.ai-status-popup,
+.ai-status-popup.pinned,
+.ai-status-wrap:is(:focus-visible, :has(:focus-visible)) .ai-status-popup {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.ai-status-wrap.dismissed .ai-status-popup {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.ai-status-popup strong {
+  color: var(--ink);
+}
+.ai-status-detail {
+  color: var(--muted);
+  /* The embedding error is a real multi-line message. */
+  white-space: pre-line;
+  line-height: 1.5;
+}
+/* --- optional extras (Settings) ---------------------------------------------- */
+.extras-list {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+}
+.extras-row {
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--divider);
+}
+.extras-row:first-child {
+  border-top: none;
+}
+.extras-enables {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-md);
+}
+.extras-meta {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  font-family: var(--mono, ui-monospace, monospace);
+}
+/* A paragraph in the shell's own panes takes a scale step, not the browser's
+   1em (13.6 and 14.7px, deaf to density): about 60 in Settings measured so
+   (UI pass 2026-12-21). `:where` keeps it at (0,0,1), so any class still wins. */
+:where(#settings-modal, #tab-library, #tab-dashboard, #tab-reminders, #tab-timeline, #lock-overlay, #onboarding-overlay) p {
+  margin-block: var(--space-3);
+}
+/* The one prose measure applies to block prose, not to inline `.muted` spans. */
+p.muted,
+p.status {
+  max-inline-size: 72ch; /* comfortable reading is 45 to 80 characters (L-ui-modernisation-606); one literal, the token count only falls */
+}
+.extras-caveat {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--warn);
+}
+/* The action column sits at the row's right edge instead of trailing the
+   title, so every row's buttons share one left edge however long its name is
+   -- the badges no longer have to act as the spacer between the two. */
+.extras-row .entry-meta {
+  gap: var(--space-3);
+  /* **The buttons never leave the title's line** (INBOX 107c, "the packages
+     row: headers, badges and buttons displaced onto separate rows").
+     Measured in an 880px settings modal at 1440: the head is 566px, a long
+     name with two badges filled it, and Reinstall/Remove (192px) dropped to
+     a second line; at 820 the "Search by meaning" row ran to three lines,
+     name, badges, buttons. The head no longer wraps: the title is the
+     shrinking column (its own name and chips wrap inside it) and the
+     actions keep their width at the right edge, so every row's buttons sit
+     on its first line whatever the name's length. */
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+/* (The first `.extras-row .entry-title` and `.entry-actions` rules that
+   stood here were folded into the two below, which overrode every value
+   they set but `margin: 0` and `flex: 0 0 auto`: same result, fewer bytes
+   in the boot stylesheet, INBOX 595.) */
+/* The name and its "Installed"/"Not ready yet" chip are one flex item, not
+   two. Reported: "there are also still wrapping issues in the packages tab
+   with the buttons, titles, and badges" -- measured on the Tesseract row
+   ("Search inside images (Tesseract OCR)", the longest label here) at
+   1440px in a fresh settings modal: title and chip on the first line,
+   Reinstall/Remove dropped correctly to a right-aligned second line -- but
+   with the title, chip and actions as three independent flex children of
+   `.entry-meta`, a narrower modal or a longer label can just as easily
+   fragment them across three unrelated lines, the same shape
+   `.answer-title` (01-forms-settings.css, the chat answer header) fixes for
+   the same reason. Grouped here, the title wraps or does not as a unit
+   instead of losing its chip to whichever line has room. */
+.extras-row .entry-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex: 1 1 auto;
+  /* **Wrap allowed here after all, for the row this was written against.**
+     The comment above kept the title and its chip on one flex line so a
+     narrow modal could not separate them onto two unrelated ones. Reported
+     again with a screenshot on "Search by meaning (sentence-transformers)":
+     that title plus the "Installed" chip is long enough that keeping them
+     rigidly on one line left no room for Reinstall/Remove beside it, so
+     `.entry-actions` (itself `flex: 0 0 auto`, never shrinking) was the one
+     forced to wrap, landing right-aligned on its own line under an empty
+     gap. `wrap` here lets the chip drop under the name instead, which is
+     the outcome the original fix wanted in the first place, only one flex
+     item too conservative about which piece was allowed to give. */
+  flex-wrap: wrap;
+  margin: 0;
+  /* The name line as tall as the buttons beside it (INBOX 22, re-measured
+     2026-10-05): a one-line name sat 5px above the centre of Install. */
+  min-height: var(--control-h-lg);
+}
+.extras-row .entry-actions {
+  align-items: center;
+  /* INBOX 273: `flex: 0 0 auto` (07-whiteboard-misc.css) never shrinks this column, and a row
+     whose title has shrunk to its own minimum (a long name plus the
+     "Installed" chip) can still leave a two-button Reinstall/Remove pair
+     with nowhere to go but past the frame's right edge -- measured on the
+     embedding-models row at 820px, `min-width: 0` lets the flex algorithm
+     shrink this item at all rather than holding it to its buttons' natural
+     width, and `wrap` gives the two buttons a second line instead of an
+     overflow when there truly is no room, the same trade `.entry-meta`
+     itself already makes at this width. */
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* The install-in-progress state: a step description over a progress bar,
+   right-aligned like every other row action. Its own class rather than
+   inline styles: the CSP's `style-src: 'self'` (no unsafe-inline) blocks
+   the style attribute regardless of whether it's written in markup or set
+   through the CSSOM (`el.style.x = ...`), the same class of bug the eight
+   inline `style=""` attributes in index.html were moved out for. */
+.extras-install-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+.extras-install-progress-text {
+  font-size: var(--text-base);
+  max-width: 15rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.extras-install-progress-bar {
+  width: 10rem;
+  margin: 0;
+}
+/* An extra the app cannot use yet reads as unavailable by its dashed edge
+   and its "Soon" control, not by opacity: dimming the text put the Packages
+   cards at 2.44 to 2.56:1 against AA's 4.5 (L-ui-modernisation-362). */
+.extras-row:has(.extras-soon) {
+  border-top-style: dashed;
+  background: var(--hover-veil);
+}
+.extras-soon {
+  cursor: default;
+}
+/* Tick and name, one group: the name wraps beside its tick (INBOX 595). */
+.extras-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+}
+.extras-name > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* **Every Library sub-tab's header row is one height now.** Reported: "the
+   button elements in the top row of each library subtab are all different
+   sizes and proportions between tabs?? it needs to remain consistent."
+   Measured across all seven, and it was worse than tab-to-tab drift: the
+   Documents, Skills, Contents and All headers rendered their controls at 28px,
+   Boards and the Documents list at 32px, and the media headers had **both
+   heights in the same row**. The cause is that nothing normalised them, a
+   button's height fell out of whichever class it happened to carry, so
+   `button.small` gave 28 (the `--target-min` floor) and a plain `button` gave
+   32, in the same strip.
+   `--control-h` is borrowed from `.library-toolbar` deliberately rather than
+   picking a third number: the toolbar sits directly beneath this row inside
+   the same card, and a header at one height above a toolbar at another is the
+   same complaint one line further down. One card, one control height. */
+.library-head {
+  /* `--control-h-lg`, the top bar's control size, rather than the 2.375rem
+     this and `.library-toolbar` used to share: head rows measured 28/38/40px
+     across the tabs (sidebar/library/reminders), each as tall as whatever
+     control it happened to hold. Every head row is now one height, 
+     `--control-h-lg`, and its controls with it. */
+  --control-h: var(--control-h-lg);
+  margin-bottom: var(--space-5);
+  /* **One title block height, whatever is beside the title.**
+     Reported: the vertical gaps under the sub-tab titles differ from tab to
+     tab. Measured across all six: the heading sat at y=156 on five and y=154
+     on Links, because this row is as tall as its tallest child and Links is
+     the one sub-tab whose header carries no full-height control, so its title
+     floated 2–3px higher and everything under it followed. A floor equal to
+     the controls' own height makes the block the same on a tab with three
+     buttons and on a tab with none. */
+  min-height: var(--control-h);
+  align-items: center;
+}
+
+/* --- the strips that appear only when they apply ---------------------------- */
+.library-contextbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block: var(--space-4) var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  font-size: var(--text-md);
+}
+.library-contextbar.hidden {
+  display: none;
+}
+/* --- `.selectbar`: the bar stays with you while the selection does ----------
+   INBOX 165, verbatim: "I want the selected bars to be sticky to the top of
+   the screen when scrolling". Reported against the Library's own "1 selected,
+   Open, Delete, Done" bar, and it is the same fault on all seven of them: the
+   bar sits above the list it governs, so the moment you scroll far enough to
+   tick a second item the actions for the first are off the screen. Measured
+   before, with `scratchpad/ui-sweeps/selstick.js`: the Notes bar started at
+   y=212 and was at y=-465 with the list scrolled to its end, 677px of scroll
+   putting the whole bar out of reach.
+   One class for every one of them, and it is the whole recipe (DESIGN.md,
+   "A bar of actions for the things you have selected"): the Library's five
+   bars, the Notes list's `#batch-bar` and the timeline table's own, which
+   were a bare `.row` and now wear the same accent-bordered strip as the
+   rest. A selection is a selection wherever you make it.
+   **The ground is stacked, not tinted, and that is the bug this recipe has
+   already been through once.** `--accent-soft` is a 14% wash (20% in dark):
+   at rest it sits on a card and reads as a tint, but a sticky bar has the
+   list's own text moving under it, and a 14% wash over moving text is a
+   window. `.doc-toolbar` (07-whiteboard-misc.css) was reported for exactly
+   this, "the bar is clear so it is hard to see", and its answer is the one
+   taken here: the tint stacked over an opaque base, so the resting tone is
+   unchanged and the strip is never see-through.
+   **`top` is a token, because two sticky things in one scroller park in the
+   same band.** Commit 27167e3 records the cost of missing it: the note
+   editor's formatting bar and the Notes sub-tab strip both took `top: 0` in
+   the same scroller and the strip, twenty layers higher, painted over two
+   thirds of the bar. `--selectbar-top` defaults to zero, which is right for
+   every bar whose scroller starts below its sub-tab strip (measured: the
+   Library's sections are their own scrollers, the strip is a sibling above
+   them, so nothing is above the section's own top edge), and `#tab-notes`
+   sets it to the strip height `initNotesSubtabHeightToken` already measures.
+   The z-index is one below the sub-tab strips' 20 for the same reason the
+   formatting bar is: the strip is navigation and belongs on top. */
+@layer tokens {
+:root {
+  /* Zero is right for every scroller whose own top edge is already below its
+     sub-tab strip, which is all of them except Notes: the Library's sections
+     are each their own scroller and the strip is a sibling above them. */
+  --selectbar-top: 0px;
+}
+}
+.selectbar {
+  position: sticky;
+  top: var(--selectbar-top);
+  z-index: calc(var(--layer-stuck) + 1);
+  background:
+    linear-gradient(var(--accent-soft), var(--accent-soft)),
+    var(--modal-bg-opaque);
+}
+/* The Library's sections are their own scrollers and carry
+   `scroll-padding-block: var(--ring-room)` (08-consistency.css), which
+   Chromium also takes off a sticky box's inset: `top: 0` parked the bar 4px
+   low with the list showing in the gap above it (selstick.js, L-world-class-401,
+   y 109.6 against a scroller edge at 105.6). The bar takes the room back. */
+.library-view-section .selectbar {
+  top: calc(var(--selectbar-top) - var(--ring-room));
+}
+/* The bar that stops below the Notes sub-tab strip. `--notes-sticky-top` is
+   written onto this page by `initNotesSubtabHeightToken` (phone-shell.js) and carries
+   the strip's measured height plus its bottom margin; the `0px` that stylesheet
+   declares for the token is what applies for the frame before that lands. */
+
+/* The bar that stops below the Notes sub-tab strip. `--notes-sticky-top` is
+   written onto the bars that read it by `initNotesSubtabHeightToken` (phone-shell.js) and carries
+   the strip's measured height plus its bottom margin; the `0px` that stylesheet
+   declares for the token is what applies for the frame before that lands. */
+#tab-notes .selectbar {
+  --selectbar-top: var(--notes-sticky-top);
+}
+
+.library-contextbar-end {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.library-contextbar button {
+  height: var(--control-h);
+  margin: 0;
+  padding-block: 0;
+}
+.library-selected-count {
+  font-weight: 600;
+}
+.library-view button {
+  height: var(--control-h);
+  margin: 0;
+  padding-block: 0;
+}
+
+.library-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0 var(--space-5);
+  margin: 0;
+  /* **The interactive filter chip** (UI_MODERNISATION_PLAN Phase 2): a
+     `--chip-bg` tint with a transparent edge, the same recipe as the chat
+     composer's Skills/Web/Plan toggles. It was an outlined pill, eleven
+     hairlines in a row under a bordered search field inside a bordered
+     card. The edge is transparent rather than absent so the height is
+     unchanged and `[data-contrast="on"]` can colour it back. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--chip-bg);
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .library-chip:hover,
+  .library-chip:is(:focus-visible, :has(:focus-visible)) {
+    background: var(--ghost-btn-bg);
+    color: var(--ink);
+  }
+}
+.library-chip.active {
+  background: var(--accent-surface);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.library-chip-count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  /* Quieter than the chip's name by colour, not opacity: at 0.75 over the
+     chip it read 3.21:1 in light (axe, WCAG 1.4.3, INBOX 433). An active
+     chip's count keeps the chip's own on-accent colour. */
+  color: var(--muted);
+}
+.library-chip.active .library-chip-count {
+  color: inherit;
+}
+/* `.library-grid` and the kind spines: library-lazy.css (L459). */
+/* Rows instead of cards (`.library-list`): library-lazy.css (L767, room under the boot cap). */
+
+/* And the card keeps those layers to itself, so an overlay at 1 and a tick
+   at 2 can never rise over a sticky bar the grid scrolls under. */
+.library-card,
+.doc-list-item {
+  isolation: isolate;
+}
+
+.library-card:has(.card-open:focus-visible),
+.doc-list-item:has(.card-open:focus-visible) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.library-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-6);
+}
+/* No box and no blur: the picture is the tile, its name stands under it on the page (DESIGN.md, "A picture in a gallery"). */
+.library-image-tile {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+.library-image-menu-list {
+  /* **Fixed, not absolute**: see the long note above `placeMenu` in
+     library.js. Two ancestors of this menu clip horizontally
+     (`#library-view-media`, `#tab-library`), and an absolutely-positioned
+     child cannot escape an ancestor's overflow no matter where it is
+     measured to. Positioned entirely from JS against the viewport now, so
+     `top`/`right` here would only fight it. */
+  position: fixed;
+  z-index: calc(var(--layer-sheet) + 2);
+  min-width: 13rem;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--space-2);
+  gap: 1px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--modal-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) brightness(1.04);
+  box-shadow: var(--glass-shadow);
+}
+.library-image-tile img {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  object-fit: cover;
+  cursor: zoom-in;
+  border-radius: var(--radius-lg);
+}
+/* The "Attach from Library" picker (app.js's attachFromLibrary) reuses this
+   same tile/grid shape rather than a third gallery layout, the button
+   itself just resets the browser's own button chrome so the image/icon
+   inside reads as a picked tile, not a control. */
+.library-attach-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: var(--space-2);
+}
+.library-attach-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.library-attach-pick .ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 9rem;
+  font-size: 2.6rem;
+  color: var(--muted);
+  background: var(--inner);
+}
+.library-image-tile figcaption {
+  padding: var(--space-2) 0;
+  font-size: var(--text-lg);
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library-image-tile figcaption:hover,
+.library-image-tile figcaption:is(:focus-visible, :has(:focus-visible)) {
+  text-decoration: underline;
+}
+
+/* The rows' hover transitions stand down while a page scrolls (app.js sets
+   `data-scrolling` on <html> for the length of a scroll gesture; the trace
+   is written there). The rows themselves only: a descendant selector here
+   would restyle every node of every list twice per gesture. */
+:root[data-scrolling] :is(#entry-list > li),
+:root[data-scrolling] :where(.library-card):is(.library-card, #entry-list > li),
+:root[data-scrolling] :where(.doc-list-item):is(.doc-list-item, #entry-list > li),
+:root[data-scrolling] :where(.bookmark-row):is(.bookmark-row, #entry-list > li),
+:root[data-scrolling] :where(.library-image-tile):is(.library-image-tile, #entry-list > li),
+:root[data-scrolling] :where(.skill-card):is(.skill-card, #entry-list > li) {
+  transition: none;
+}
+
+/* --- the status bar (§36D) ---------------------------------------------------
+   A real flex row at the foot of the body, not a fixed overlay. The body is
+   already `display: flex; flex-direction: column; overflow: hidden` with
+   `.tab-page` as the scrolling middle child, so a row here is simply the last
+   child: nothing overlaps the page, no tab needs padding reserved for it, and
+   a change to the bar's height cannot desynchronise from a padding constant
+   somewhere else. A fixed bar would need all three. */
+/* A status-bar slot the user has switched off (Settings, Appearance →
+   Status bar). Its own class rather than `.hidden`, because one of these
+   slots (`#status-task`) is already shown and hidden by `.hidden` from a
+   different code path: sharing the class would mean a running job could
+   un-hide a slot somebody had turned off. */
+[data-status-slot].status-slot-off {
+  display: none;
+}
+/* **Behind the ⋯ until it has news** (L-ui-modernisation-6975, status-bar.js). A control that only opens something is a
+   row of the ⋯; it is drawn here while its owner says so (`data-live`: a run, a question, a device), while the tray holds
+   cards, and while its own panel is open, which hangs from it. */
+#status-bar [data-tuck]:not([data-live], .has-count, .status-reveal, [aria-haspopup="dialog"][aria-expanded="true"]) {
+  display: none;
+}
+:root.obj-dragging #status-tray:not(.status-slot-off) {
+  display: inline-flex;
+}
+/* The checkboxes that drive it: the same pill toggle as everywhere else,
+   wrapped so a narrow settings panel wraps between them. */
+.status-bar-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* **Two utility classes that were used twenty times and never existed.**
+   Found while measuring the AI Skills cards: `class="muted text-sm"` appears
+   throughout app.js, library.js and index.html, and there was no `.text-sm`
+   rule anywhere in this stylesheet, only the `--text-sm` *token*, which a
+   class name does not reach. So every one of those elements has been
+   rendering at the default body size since the day it was written, and the
+   author of each one had no way to notice: the markup reads as correct and
+   the intent is obvious.
+   Declared here, next to the tokens they name. Two rules, and they make
+   twenty existing elements finally do what they say. */
+.text-sm {
+  font-size: var(--text-sm);
+}
+.text-xs {
+  font-size: var(--text-sm);
+}
+#status-bar {
+  /* One height for the strip and everything in it, DESIGN.md's control-height
+     rule, the same reason `--header-control-h` exists. Not a spacing token: a
+     hit target is a control's own size and must not move with density. */
+  --status-h: 1.75rem;
+  flex: 0 0 auto;
+  /* At the window's foot from the first frame (INBOX 577). Before any tab
+     page is shown the body's column has nothing to grow, and the bar was
+     laid out under the header (y 64) and then thrown to the bottom (y 863)
+     when the first page arrived: the boot's largest layout shift, 0.046. */
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  /* Between the zones: state, find, history. A step of space is the seam, not a drawn line. */
+  gap: var(--space-6);
+  /* Exactly --status-bar-h, border included, so the offsets the fixed controls
+     compute from it are right rather than nearly right. */
+  height: var(--status-bar-h);
+  box-sizing: border-box;
+  /* Same reason as header#top-bar: the bar's inset is the page gutter, so
+     its first item starts where the content above it starts. */
+  padding: 0 var(--page-gutter);
+  /* **Opaque, not glass.** Reported: the notes sidebar and its buttons showing
+     through the bar, and it is the same fault the notifications panel had, 
+     `--card` is 55% and assumes the frosting `.card` puts over it, so a
+     surface that takes the colour and adds only a blur is half see-through.
+     A status bar is the one surface in the app that must never be ambiguous
+     about what is furniture and what is content: it is always there, at the
+     edge, with a scrolling page ending against it. */
+  background: var(--modal-bg);
+  border-top: 1px solid var(--glass-border);
+  /* No blur: the bar is static at the foot of the page, nothing ever scrolls
+     under it, and at 97% opaque a blur behind it was invisible and still
+     cost a filter pass 1366px wide on every frame (INBOX 49). */
+  /* Above the page, below the header's popups and every modal. */
+  z-index: calc(var(--layer-dock) - 1);
+  font-size: var(--text-sm);
+  /* The bar is one line and stays one line: a wrapped status bar is a status
+     bar that changes the height of the window's furniture as its own text
+     changes, which is exactly what the header was rebuilt to stop doing. */
+  white-space: nowrap;
+}
+/* --- the bar's three zones ---------------------------------------------------
+   INBOX 307, the owner: "I feel like the navigation and undo/redo buttons keep
+   getting pushed further and further to the left on the bottom bar, is there a
+   better way to restructure the right side of the bottom bar??"
+   He is right, and it is drift rather than a placement mistake: the run after
+   the spacer was one flat list, so each control added to the bar was appended
+   at its right end and moved the pair before it along. Measured at 1440 before
+   this, reading right to left in the order they were added: Find (2026-09-20),
+   Guide, Ask the agent, Command palette, then redo 391px from the right edge
+   of the bar and the navigation group 467px.
+   Moving them back would last until the next feature, so the bar has zones
+   with one order and one owner for its right end (index.html carries the same
+   note, `tests/test_status_bar_grammar.py` holds it):
+     state    what the app is holding or doing. Takes the left end and is the
+              only zone that shrinks, because none of it is a control.
+     tools    the doorways. The only zone that grows.
+     control  back, forward, history, undo, redo. Fixed membership, and it
+              ends the bar.
+   A zone is the same flex run the bar itself was, with the bar's own gap, so
+   the spacing between two controls is the same whether or not a zone boundary
+   falls between them. */
+.status-zone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The state zone is the one that gives way: a long background-job label is the
+   server's text and can be any length, and shortening it costs nothing, while
+   a control that shrinks out of reach costs the press. */
+.status-zone[data-status-zone="state"] {
+  flex: 0 1 auto;
+  /* **It gives way, but not past what it is showing.** Measured at 390: this
+     zone reported 0.0px wide while the status dot inside it still drew at
+     28x28 and was hit-testable, because the zone shrank to nothing and its
+     children, which do not shrink, spilled out of it. They stayed on screen
+     only because the bar around them does not clip on that axis, so the
+     layout was one `overflow` change away from hiding the only thing in this
+     app that says what the local model is doing.
+     A zone whose reported box does not contain what it draws is also why an
+     earlier reading called the dot invisible on a phone: the number said 0
+     and the pixels said otherwise. `min-content` keeps the two honest.
+     **It did not let a job's label shorten, though it said so** (libtl-0926).
+     A `nowrap` label's min-content is its whole width, so a running job at
+     1024 ("Re-indexing notes for search", 208px) pushed Redo to 1075.6 and
+     the page scrolled sideways by 52px on every tab until the job ended:
+     errors.js's seven-tab finding at 1024, which was the first seven tabs
+     it visited on a server that had just started its jobs. So the job slot
+     is sized from nothing (`width: 0`, which is also its min-content) and
+     grows into the room the zone has, up to its whole label, and the zone
+     grows to offer it the room the spacer would otherwise hold. Items to
+     the left, the controls to the right, exactly as before when no job is
+     running. The zone outgrows the spacer by far, rather than splitting the
+     room with it, or a label that fits would be cut at half the room. */
+  min-width: min-content;
+  flex-grow: 1000;
+}
+#status-bar #status-task {
+  flex: 1 1 auto;
+  width: 0;
+  /* The gear at least: a job the bar has no room to name still shows that
+     one is running, and its title and a press name it. */
+  min-width: calc(var(--status-h) + var(--space-3));
+  max-width: max-content;
+}
+#status-bar #status-task > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-zone[data-status-zone="tools"],
+.status-zone[data-status-zone="control"] {
+  flex: 0 0 auto;
+}/* **The state zone has three states, not nine items** (UI_MODERNISATION
+   13.2 Shell, L-ui-modernisation-295). Rest: the AI dot
+   and the open reminders. Busy (a job or a timer runs): the dot and what
+   runs. Attention (reminders due, offline, battery saver): the dot and what
+   needs you. Outside rest the open count gives way, so the zone says one thing
+   at a time; a count of none is not drawn (renderStatusBar). */
+#status-bar:has(#status-task:not(.hidden), #status-timer:not(.hidden), #status-reminders.status-due, #offline-indicator:not(.hidden), #power-saver-indicator:not(.hidden)) #status-reminders:not(.status-due) {
+  display: none;
+}
+
+/* Below 400 the bar scrolls sideways rather than dropping a control (the block
+   further down this file), and on a scrolling bar "the right end" is not a
+   place anybody can see: it is the part you have to drag the bar to reach. So
+   on a phone the order flips and the controls come first, which keeps undo,
+   redo and Back visible without a drag, exactly the three that block says a
+   phone has no other route to. */
+@media (max-width: 400px) {
+  .status-zone[data-status-zone="control"] {
+    order: -1;
+  }
+}
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  height: var(--status-h);
+  /* Padding horizontal only, margin zeroed: a row of controls neutralises the
+     spacing its controls arrive with and lets the declared height decide. */
+  padding: 0 var(--space-3);
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  /* An item that shrinks before it wraps: the notebook count and the reminder
+     count are short and fixed, but a background job's label is the server's
+     text and can be long. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status-item:hover,
+.status-item:focus-visible {
+  background: var(--chip-bg);
+  color: var(--ink);
+}
+/* Undo/Redo (status-undo/status-redo): empty-stack is the default state on
+   every fresh load, so it has to read as "nothing to do here" rather than a
+   broken button: dimmed and inert, same shape as a disabled toolbar icon
+   anywhere else in the app. */
+.status-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+  pointer-events: none;
+}
+/* **The counts are quiet** (INBOX 618): the number in the item's own muted
+   ink and the body weight, not a 600 in full ink. They are glanced at, not
+   read, and two bold numbers were the loudest things in the bar. */
+.status-item b {
+  color: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* **Agent, Guide and Find are icons at every width** (INBOX 618), as they
+   already were below 1024: Commands stays the one worded doorway. The word
+   stays in the accessibility tree (the visually-hidden recipe, never
+   `display: none`), the button's aria-label is that word, and its title
+   says what it does and its keys. */
+#status-bar :is(#status-agent, #status-guide, #status-find) > span,
+.doc-status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* Something is waiting on you. Warn rather than error: a due reminder is the
+   app working, not the app broken, the same distinction the AI status dot
+   draws between "no AI at all" (amber) and "the model failed to load" (red). */
+.status-item.status-due,
+.status-item.status-due b {
+  color: var(--warn);
+}
+#status-agent[data-live="waiting"] {
+  color: var(--warn);
+}
+.status-task {
+  color: var(--accent-text);
+}
+.status-task b {
+  color: var(--accent-text);
+}
+/* In the bar the dot is one item among several rather than the only round
+   thing in a row of squares, so it comes down to the strip's own height. */
+#status-bar .ai-status {
+  width: var(--status-h);
+  height: var(--status-h);
+  background: none;
+}
+#status-bar .emblem-mark {
+  height: var(--status-h);
+  align-items: center;
+}
+/* One ink at rest: working, off and checking are told by the glyph; amber and red stay for what needs you. */
+#status-bar .emblem-mark:is(.emblem-mark),
+#status-bar .ai-status[data-level="ok"] {
+  color: var(--muted);
+}
+/* Below 1024 a background task (the filing model warming up adds a spinner and
+   turns "1 run" into "1 running", 62px) had pushed the last zone 34px past the
+   window, so the whole page scrolled sideways (errors.js, 2026-10-03).
+   Reminders and the running count keep their icon and number, and their word
+   ("open", "running") goes to the accessibility tree alone. */
+@media (max-width: 1023.98px) {
+  #status-reminders > span:nth-child(n + 2),
+  #status-activity > span:nth-child(n + 2) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 599.98px) {
+  #status-bar {
+    padding-inline: var(--space-5);
+    gap: var(--space-2);
+  }
+}
+/* --- the status bar on a small phone --------------------------------------
+   Measured at 320x844, after the header was made to fit: the page still
+   scrolled sideways, 355 in 320, and the bar was the cause. Its six surviving
+   items need 355px (the AI dot 28, reminders 18, the three-button nav group
+   147, undo 44, redo 44, the agent dot 18, plus gaps), and the bar is
+   deliberately `nowrap`, because a wrapped status bar changes the height of
+   the window's furniture as its own text changes, which is the fault the
+   header was rebuilt to stop.
+   So the bar scrolls rather than the page, with the edge fade every other
+   strip that can overflow already uses. Nothing is hidden: at this width the
+   alternative is dropping a control, and undo, redo and Back are exactly the
+   controls a phone has no other route to. 360 and up are unaffected, they
+   fit.
+   UI_MODERNISATION_PLAN Phase 11 replaces this properly: one action and a
+   sheet, the same answer it gives the top bar. */
+@media (max-width: 400px) {
+  #status-bar {
+    overflow-x: auto;
+    /* The bar is one line inside a declared height; a horizontal scrollbar
+       would eat a third of it and a vertical one would appear from nothing. */
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  #status-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The status bar is the top bar's twin at the other edge, and with glass on
+   it was the one opaque strip of chrome (96% ground, no blur) under a glass
+   top bar: the same recipe now, keyed on glass being on, so glass off and
+   Performance mode keep the solid bar. */
+:root:not([data-glass="off"]) #status-bar {
+  background: var(--card);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+
+/* **A bar's popup stands above the companion** (INBOX 435, the owner's
+   screenshot: Atlas, perched on the status bar, drawn over the AI status
+   popup). A popup inside the status bar (z 30) or the header (z 40) can
+   rise no higher than its bar, and the companion's band is z 50. While one
+   is open, the bar it belongs to steps above the band; closed, everything
+   is as it was, so a perch on the bar still stands in front of it. */
+#status-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-popup.pinned, [aria-expanded="true"]),
+header#top-bar:has(.ai-status-wrap:hover, .ai-status:focus-visible, .ai-status-popup.pinned, [aria-expanded="true"], .space-menu:not(.hidden)) {
+  z-index: calc(var(--layer-bar) + 2);
+}
+/* --- tab navigation (Wave A; pill style inside the top bar in Wave L) ------- */
+#tab-bar {
+  display: flex;
+  gap: var(--space-1);
+  padding: 2px;
+  border-radius: var(--radius-lg);
+  /* No ground and no edge of its own (DESIGN.md, "Page anatomy" 8: the frame is quieter than the page). It was a well,
+     and a boxed track with an outlined tab in it was as loud as the page's title. */
+  /* Scroll rather than wrap when the window is genuinely too narrow.
+     min-width:0 is what actually lets a flex item shrink below its content.
+     The tabs are still the LAST thing to give up space, everything beside
+     them shrinks first, because the flex basis is `auto` and the wordmark,
+     the pill and the tab padding all collapse at their own breakpoints
+     before there is any pressure here. But `flex-shrink: 0` made that a rule
+     rather than an ordering, and something has to yield: with the tabs rigid
+     at 579px the header simply overflowed itself, by up to 215px, and the
+     controls went out of the window. `flex-shrink: 1` is self-regulating: 
+     at a comfortable width there is room, so nothing shrinks and nothing
+     scrolls; only when there is genuinely no room do the tabs scroll, which
+     is a far smaller loss than losing Settings off the right-hand edge. */
+  flex: 0 1 auto;
+  min-width: 0;
+  /* the half of "can shrink" that flex-shrink alone doesn't buy */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#tab-bar::-webkit-scrollbar {
+  display: none;
+}
+#tab-bar button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font-weight: 500;
+  /* Height declared, padding only horizontal, the control-strip rule from
+     DESIGN.md, applied to the one strip in the app that had never had it.
+     Measured before: the bar held five different control heights (wordmark
+     27.6, tab strip 44.8, tabs 36.8, buttons 32, status 28, emblem 24), every
+     one of them centred on the same line and none of them agreeing with
+     another. That is exactly the "nothing lines up" complaint, in the most
+     looked-at strip in the app. */
+  /* **Back to their first size** (INBOX 449, the owner: "the tabs in the
+     topbar are too small and should probably be back to their original
+     size"). The density pass (446 (5)) had taken them to the hit-target
+     floor with 13.6px labels in a 2.4px well; the main way around the app
+     is the one strip that should not be dense. Phase 12 keeps the 16px
+     labels and takes the tabs to 32 in a 2px well, so the strip is the bar's
+     36 (decision 1). */
+  height: var(--control-h-lg);
+  padding: 0 var(--space-6);
+  font-size: var(--text-body);
+  box-shadow: none;
+  /* The bar clips to its padding box (it scrolls), so the 2px ring a 2px
+     offset draws was cut flat top and bottom (INBOX 776); at 0 it ends on the
+     clip edge. The phone dock sits on the screen's edge: inset there. */
+  outline-offset: 0;
+}
+
+#tab-bar button.active {
+  background: var(--accent-surface);
+  color: var(--on-accent);
+}
+/* Bold is wider, so a bold selected tab moved every tab after it with the
+   selection (INBOX 464 (9): "Notes" at x=549 on Dashboard, 543 on Notes).
+   The selected label keeps the resting weight; its fill says it is the one
+   you are on. It was also drawn heavier with a stroke, which no longer is
+   (INBOX 618: "the active tab without extra bold"): the filled pill and a
+   heavier label said the same thing twice. */
+/* The tabs you are not on answer the pointer (INBOX 405): full ink and the
+   veil, where they used to get only `button:hover`'s 7% brightness, which on
+   muted text on a light bar made the label paler, not stronger. */
+#tab-bar button:not(.active):hover,
+#tab-bar button:not(.active):is(:focus-visible, :has(:focus-visible)) {
+  color: var(--ink);
+  background: var(--hover-veil);
+}
+
+#tab-bar {
+  --glide-radius: var(--radius-md);
+}
+
+/* The phone's bottom dock marks its tab by colour alone, as before. */
+#phone-tab-dock > #tab-bar::before {
+  content: none;
+}
+/* --- the page shell (§35L) --------------------------------------------------
+   Every tab used to draw its own outer gutter, and no two agreed. The side
+   inset was 2rem in five different rules, but the space above the first
+   element was 1rem on Notes and Chat (.layout), 0 on Documents (.doc-layout),
+   and 0.8rem on the Dashboard, Reminders and Graph, each of them *on top of*
+   .tab-page's own 0.8rem. So content began 1.8rem down one tab and 0.8rem
+   down the next, which is the page-level form of the reported problem:
+   "spacing, alignment and margins… changes each tab".
+   One shell owns the inset now. A page's own container contributes only its
+   internal gap, never its distance from the window. */
+/* --- what a wide screen is for -------------------------------------------
+   Asked for directly: "make sure the interface is responsive and properly
+   adjusted and changed to do all screen resolutions, don't just squish
+   elements onto the page, actually make it professionally designed for every
+   resolution."
+   The failure at the wide end was the opposite of squishing, and it was
+   measured rather than guessed. At 2560x1440 the Reminders form's
+   "Remind me to..." field stretched to roughly 1450px, a single-line text
+   input a metre wide, and a reminder row put its title and its date about
+   1700px apart, too far to read as one row. Nothing overflowed; everything
+   simply grew, which is what a layout does when nobody has decided how wide
+   it should be.
+   DESIGN.md's own alignment test says the same thing in a number. Distinct
+   left edges of elements wider than 120px, measured at 2560x1440 before this:
+   Dashboard **54**, Graph **64**, Library **46**, against the 37/35/25 that
+   file records at 1440x900. The app was getting *less* aligned the more room
+   it was given.
+   So the content column has a maximum and centres past it. This is what every
+   comparable app does (Notion, Linear, Obsidian) for the same reason: past
+   about 1500px a reading-and-forms layout gains nothing from more width and
+   loses the ability to relate the left of a row to its right.
+   `.tab-page` itself stays full width because it is the scrolling element, 
+   capping it would strand the scrollbar in the middle of the window. The cap
+   goes on its children instead. Canvas pages opt out below: a graph, a
+   timeline and a whiteboard are the one kind of surface that genuinely uses
+   every pixel it is given. */
+.tab-page {
+  /* **Raised from 1500px, measured.** Reported: "the floating margins around
+     the entire application screen edges and the main content and the gaps
+     between panels and bars seems a bit too large or excessive at times, the
+     ui has had a lot of issues with features being squished to overly and
+     unusable sizes and proportions."
+     Those are one problem, not two: space spent on outer chrome is space
+     denied to the panels inside it. Measured on the Notes tab at 1600px, the
+     window gave 50px of margin on *each* side, 18px of real gutter plus 32px
+     of leftover from this cap, and the note list ended up with 74% of the
+     window. At 1920 the leftover alone would have been 210px a side.
+     1800px keeps a ceiling, because this app does put prose in the middle
+     column and an unbounded line length is its own unreadability, but it stops
+     a wide monitor paying a wide margin for the privilege. The real gutter
+     (`--page-gutter`) is untouched: 18px of breathing room at the window edge
+     is doing a job, and taking it away is how content ends up against the
+     glass. */
+  --content-max: 1800px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--page-top) var(--page-gutter) var(--page-bottom);
+  /* Custom margins (below) override the side halves with longhands rather
+     than a four-value shorthand, so the one declaration the shell test
+     pins stays the only place the page inset is set for everyone else. */
+  padding-left: var(--page-gutter);
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
+  /* The page is the scrolling element, not the window (§36A). `min-height: 0`
+     is what lets a flex item shrink below its content and therefore scroll at
+     all: without it the item grows to fit and the overflow never engages. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* The content column. `width: 100%` alongside the cap so a child that would
+   otherwise size to its content still fills the column, and `margin-inline:
+   auto` centres it once the window is wider than the cap. */
+.tab-page > * {
+  max-width: var(--content-max);
+  width: 100%;
+  /* `align-self`, not `margin-inline: auto`. `.tab-page` is a **column** flex
+     container, so the horizontal axis is its cross axis, and the sibling
+     `.tab-page > .card` rules below set `margin`, which overwrites an auto
+     inline margin declared here regardless of source order within the
+     shorthand. Measured: with `margin-inline: auto` the capped cards sat at
+     `left: 24px` with a thousand pixels of empty space to their right.
+     Cross-axis alignment is the property that actually owns this. */
+  align-self: center;
+}
+/* A canvas uses every pixel: more width there is more information, not a longer
+   line to read. The Timeline is rows to read, feed and table alike (at 2560
+   they ran 40 to 2510), so it keeps the page's one width. */
+#tab-graph {
+  --content-max: none;
+}
+/* Direct children of a page are already inside the gutter, so they carry only
+   the rhythm between them. */
+.tab-page>.card,
+.tab-page>.card.placeholder {
+  margin: 0;
+}
+/* **One frame** (DESIGN.md, "Page anatomy" 3; L-ui-modernisation-6953). Every page's card stands on the same four
+   edges, whatever is in it. Measured with real scrollbars at 1440: three right edges (1418, 1422, 1432) and feet from
+   310 to 855. What scrolls, the page or its part under the sub-tabs, reaches the window's edge and keeps the room of
+   its bar, which stands in the gutter; the card fills what is left. */
+#tab-notes,
+#tab-library {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section,
+#wb-boards-landing {
+  margin-right: calc(-1 * var(--page-gutter));
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: stable;
+}
+/* `--ring-room` on the other sides: the scroller clips a focus ring that stands on its edge. */
+#tab-notes .layout > .tab-main,
+.tab-page > .library-view-section {
+  margin-left: calc(-1 * var(--ring-room));
+  padding-left: var(--ring-room);
+}
+.tab-page > .library-view-section,
+.tab-page > #library-view-whiteboard:not(.wb-fullscreen) {
+  width: calc(100% + var(--ring-room) + var(--page-gutter));
+  max-width: calc(var(--content-max) + var(--ring-room) + var(--page-gutter));
+  margin-block: calc(-1 * var(--ring-room));
+  padding-block: var(--ring-room);
+}
+/* The board's own canvas does not scroll; its gallery does. */
+#library-view-whiteboard {
+  padding-right: var(--page-gutter);
+  scrollbar-gutter: auto;
+}
+#tab-notes .layout > .tab-main {
+  display: flex;
+  flex-direction: column;
+}
+#tab-notes .layout > .tab-main > .card {
+  flex: 1 0 auto;
+}
+#tab-notes .layout > .tab-main > .card,
+.library-view-section > .card,
+#wb-boards-landing > .card {
+  margin-bottom: 0;
+}
+@supports selector(::-webkit-scrollbar) {
+  @media (hover: hover) and (pointer: fine) {
+    .tab-page,
+    #tab-notes .layout > .tab-main,
+    .tab-page > .library-view-section,
+    #wb-boards-landing {
+      /* The bar stands in the gutter, so the padding is what it leaves. */
+      padding-right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: min(var(--space-3), var(--page-gutter));
+      }
+      &::-webkit-scrollbar-thumb {
+        border-width: 1px;
+      }
+    }
+    .tab-page:not(#tab-notes, #tab-library) > .tab-placeholder:first-child {
+      right: max(0px, calc(var(--page-gutter) - var(--space-3)));
+    }
+  }
+}
+.layout {
+  display: grid;
+  flex: 1 0 auto;
+  /* A starting point only, each sidebar remembers its own width, set on the
+     grid by initResizableSidebars. 230px left about four characters of a chat
+     title visible, which is no title at all. */
+  /* minmax(0, …) rather than a bare `1fr`: an auto-minimum track refuses to
+     shrink below its content's min-content width, so a single wide code
+     block or table in a chat answer widened the track, the page, and every
+     paragraph beside it: a long horizontal scrollbar and text that looked
+     scaled up. The content column must be allowed to be narrower than its
+     widest child so `overflow-x: auto` on that child can do its job. */
+  /* The starting track, and only that. **A resizable sidebar writes its
+     width as an inline `grid-template-columns` on this element**
+     (`applySidebarWidth`, app.js), and an inline style beats every rule
+     here: so this value is what a layout *without* a resizable sidebar
+     gets, and what every layout shows for the frame before that code runs.
+     The responsive cap that stops a sidebar taking a third of a narrow
+     window lives in that function, next to the number it adjusts; see its
+     comment for the measurements. Written as a clamp anyway so the two
+     agree on the frame before JS has run, rather than starting at 260px
+     and visibly jumping. */
+  grid-template-columns: clamp(11rem, 17vw, 16rem) minmax(0, 1fr);
+  /* The same gutter as the page edge. Measured at 1440px before this: 18px
+     from the window to a card, 12px under the top bar, 10px between the
+     sidebar and the content -- three shell gaps, three sizes. One token,
+     one gap, which is what makes a shell read as designed rather than
+     assembled. The column gap is the 8px step since UI plan Phase 12
+     decision 1 (2026-10-10, L450): "the sidebar gutter 8px". */
+  gap: var(--space-3);
+  /* The gutter belongs to .tab-page now; this is only the column gap. */
+  padding: 0;
+  /* stretch, not start: with `start` the sidebar shrank to its content and sat
+     visibly shorter than the panel beside it, which reads as a broken layout
+     rather than a deliberate one. */
+  align-items: stretch;
+}
+/* Grid *items* have the same auto-minimum, so the floor has to be repeated
+   here or the track's minmax(0, …) is undone by the item inside it. */
+.layout>* {
+  min-width: 0;
+}
+/* Stack the sidebar on small screens. minmax(0,…) + min-width let the
+   column actually shrink below its content's natural width.
+   **720 became 820** (UI_MODERNISATION_PLAN.md Phase 9, band 3): an iPad in
+   portrait is 768 or 810 CSS px, and at 721-819 this app was giving a tablet
+   a desktop two-column layout with a 197px sidebar against a 600px content
+   column. `STACKED_LAYOUT` in sheets-selects.js carries the same number and has to move
+   with it: `applySidebarWidth` writes an inline `grid-template-columns` while
+   the layout is not stacked, and an inline style beats this rule whatever its
+   media query says. Below 820 the sidebar is a sheet (07-whiteboard-misc.css)
+   rather than a stacked row, so the row naming below only has to hand the
+   height to the one child left in flow. */
+@media (max-width: 819.98px) {
+  /* The shell tightens once, for every tab, instead of each page shrinking its
+     own gutter to a different number (§35L). */
+  :root {
+    /* The gutter is fluid now (see `--page-gutter` above) and has already
+       tightened itself well before this breakpoint, so it is deliberately
+       *not* re-declared here: a second, stepped value would put the jump
+       back that the clamp exists to remove. Only the vertical insets,
+       which are not viewport-relative, still step. */
+    --page-top: var(--space-3);
+    --page-bottom: var(--space-3);
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    /* **One row, not two.** This used to say `auto minmax(0, 1fr)`, and the
+       comment it carried is still the reason the rows are named at all: the
+       grid is a `flex: 1 0 auto` child of the page, so it is taller than its
+       rows, and a grid hands the spare height to *every* `auto` row equally.
+       Measured at 390px before that fix, the Notes category strip (30px of
+       chips) sat in a 211px card with 180px of empty band under it and the
+       first note began at y=509.
+       Two rows were right while the sidebar stacked above the content. In
+       this band it is `position: fixed` (07-whiteboard-misc.css) and a fixed
+       child is not a grid item at all, so a second row would be empty and
+       would take half the spare height again, which is the same 180px band
+       arriving from a different direction. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+  /* `.layout>*`'s `min-width: 0` is the rule above this block's, at every width. */
+}
+/* --- the glass card -------------------------------------------------------- */
+/* Frosted cards over the animated background only: see the note inside
+   `.card` below. `data-bg-art` is set by applyAppearance() (settings.js). */
+:root[data-bg-art="on"]:not([data-glass="off"]) .card {
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+/* A dialog floats over arbitrary content, so it keeps the full glass recipe
+   (DESIGN.md, Glass & materials); it is open for seconds, not at rest. */
+.card.modal-card,
+.card.space-dialog {
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+.card {
+  background: var(--card);
+  /* No blur on a content panel. Measured at 1366x768 (weight.js, INBOX 49):
+     the blurred area at rest was 32% of the viewport on the dashboard and
+     over 80% on the notes, chat and graph tabs, and a backdrop-filter that
+     size is a full repaint on every scroll for an integrated GPU. What a
+     content card blurs is only the page art behind it, which is already a
+     soft gradient, so the blur bought nothing visible for the most expensive
+     paint in the app. Glass now lives where something scrolls *under* the
+     surface or where it floats over content: `header#top-bar`, the sticky
+     sub-tab strips, `.card.glass` (the command palette, the whiteboard's
+     floating panels), the dialogs, popovers, docks and `.scroll-top`. The
+     rim, the border and the 55% fill stay, so a card still reads as a pane.
+     `:root[data-perf="on"]` (Performance mode) and `[data-glass="off"]`
+     take the remaining blur off too.
+     The one exception is the rule right below: with the animated background
+     on, the card blur comes back. The owner's words: "with the glass, I
+     still want to be able to see background animations if I have them on,
+     that's partly why I wanted the glass aesthetic in the first place." A
+     card over moving art is exactly where a blur produces something visible
+     (frosted motion behind the pane), and the GPU is already compositing
+     that animation under the card every frame; over a still page the same
+     blur was invisible and only cost. So: art on, glass on, not Performance
+     mode: frosted cards. Anything else: none. */
+  border: 1px solid var(--glass-border);
+  /* `--radius`, the user's own corner setting -- not the 0.8 step below it.
+     Measured: dashboard widgets, the modal and the graph box were 14px and
+     every other card 11.2px: two corner sizes on surfaces of the same rank,
+     one tab apart. */
+  border-radius: var(--radius);
+  /* Outer depth plus a one-pixel specular lip along the top edge. The lip is
+     the cheap half of the "liquid glass" technique going round (an SVG
+     feTurbulence/feDisplacementMap referenced from `backdrop-filter`): the
+     displacement half is what costs GPU on every glass surface and smears
+     the text behind it, while this line is what actually reads as *glass*
+     rather than as a tinted rectangle. Verified in this runtime that
+     `backdrop-filter: url(#filter)` does parse and compute here, so the
+     fuller effect remains available as an opt-in later, it is deliberately
+     not on by default. */
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+  /* **Two card sizes, as tokens, and nothing else.** UI_MODERNISATION_PLAN
+     Phase 1: a panel that fills the content column and a widget in a
+     sidebar were both 16/20px, which is dense for an 1100px panel and right
+     for a 260px column. The size is a pair of custom properties so the two
+     recipes below (`.card` panel, `.card.compact` widget/sidebar) change
+     one thing, and so anything that has to *cancel* the padding to bleed
+     to the card edge, the sidebar's head row, a full-width strip, can
+     reference the real value instead of guessing which step it was. */
+  /* 16/20, was 20/24 (INBOX 446 (5)): a panel's inset is the frame, not the
+     content, and the bigger pair cost every tab 8px of height and 8px a side
+     for nothing a reader could name. */
+  /* 12 both ways since UI plan Phase 12 decision 1 (2026-10-10, L450):
+     "panel padding 12px", one inset for a panel and a widget alike. */
+  --card-pad-y: var(--panel-pad);
+  --card-pad-x: var(--panel-pad);
+  padding: var(--card-pad-y) var(--card-pad-x);
+  margin-bottom: var(--space-6);
+  /* Cards are flex/grid items nearly everywhere they appear, and a flex item's
+     automatic minimum is its content, so a card holding one wide code block
+     grew past the column that was supposed to contain it, taking the page
+     with it. Fixing the `.layout` track alone was not enough: the item inside
+     the track carries the same auto-minimum and has to be floored too. */
+  min-width: 0;
+}
+/* The compact card: widgets, sidebars, anything in a column under ~20rem.
+   Dense inside, because the column is the constraint. */
+.card.compact,
+.sidebar-panel,
+.dash-widget {
+  --card-pad-y: var(--panel-pad);
+  --card-pad-x: var(--panel-pad);
+}
+/* **A card inside a card is a tone, never a second bordered pane.** The
+   border budget (DESIGN.md → Surface tiers): one hairline on the outermost
+   pane; groups inside it are `--surface-2`. A nested `.card` used to draw
+   the full recipe, blur, edge, shadow, rim, inside a surface that already
+   had all four, which is the "borders inside borders" that reads as
+   assembled. */
+.card .card {
+  background: var(--surface-2);
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* The sheen is what reads as *glass* rather than *tinted paint*, over the
+   page's own gradient (no texture of its own beyond two soft blobs), a plain
+   `var(--card)` fill blurs whatever's behind it into another smooth
+   gradient, visually almost indistinguishable from a flat opaque panel
+   regardless of the blur slider's value. Reported as "the ratio of
+   transparency and frosted glass amount... has become more opaque", the
+   alpha itself never changed (confirmed live: `--card`'s rgba is identical
+   at every blur setting), but nothing was carrying the *glass* read on its
+   own once there was little contrast behind a card to blur.
+   A separate, own opt-in rather than baked into `.card` unconditionally
+   (asked for directly, after the first pass did exactly that): off when
+   glass itself is off, `[data-glass="off"]`'s own fallback rule already
+   overrides `.card`'s background/box-shadow wholesale, and this must never
+   fight that back on, and off by default even while glass is on, toggled
+   separately in Settings, Appearance (`#glass-sheen-toggle`), auto-enabled
+   the moment glass itself is switched on from off, so turning glassmorphism
+   on gets the full look without a second trip to a checkbox, while still
+   leaving that checkbox able to turn just the sheen back off on its own.
+   Both rgba stops below are scaled by `--glass-sheen-strength` (0–1) through
+   the same color-mix-with-transparent trick `--glass-opacity` already uses: 
+   mixing a colour with transparent can only ever dial its own alpha down,
+   never past it, so the fixed 0.16/0.25 here are the strength slider's own
+   100% ceiling, not a baseline it adds to. */
+:root[data-glass-sheen="on"]:not([data-glass="off"]) .card {
+  /* **`background-image`, not the `background` shorthand: and that is a
+     correctness fix, not a tidy-up.**
+     Reported: the sheen "screws with contrast and makes popup windows like
+     the settings modal really hard to read on light mode".
+     The shorthand set both layers *and* the colour, re-declaring the fill as
+     `var(--card)`. This selector is (0,4,0); `.modal-card`, which sets
+     `background: var(--modal-bg)` and says in its own comment "nearly opaque:
+     unlike page cards, a settings dialog floats over busy content, full glass
+     here makes it unreadable", is (0,1,0). So turning the sheen on silently
+     reverted every dialog in the app to full page-card glass, and the page's
+     own gradient blobs came through the text. Worst in light mode, where the
+     ink is dark and the thing bleeding through is bright.
+     `background-image` layers the sheen over whatever fill the element
+     already chose, so a card keeps `--card`, a modal keeps `--modal-bg`, and
+     the whiteboard panels keep theirs. */
+  /* **A specular highlight has a size; it does not have a percentage.**
+     Reported: "fix the glass sheen and stop it from overpowering large panels
+     like the your notes main panel". The stops used to be `0%` to `45%`, so
+     the wash scaled with the element -- on a 200px chip that is a highlight
+     along one corner, and on a 1200x800 panel it is a white gradient across
+     half the screen. That is not what light does: the band a light source
+     lays on a pane is the same size whether the pane is a coaster or a
+     window, so the stop is an absolute length and every surface gets the
+     same highlight regardless of how big it is. */
+  /* **Second pass, after "I still think it is a bit much and over done".**
+     Three changes, each from the same published guidance:
+     - The peak drops from 0.16 to 0.10. The advice on transparency is that
+       the difference between readable and washed-out is a few points of
+       alpha, not a redesign -- "use small opacity tweaks".
+     - The band shortens from 260px to 160px, so it reads as light catching
+       one corner rather than as a wash over the top of the panel. Gradients
+       are called out as the wrong tool over cluttered content, and the
+       largest surfaces here are the most cluttered ones.
+     The stop stays an explicit alpha rather than being derived from
+     `--glass-highlight`: that token is 0.75 on light and 0.06 on dark,
+     because a 1px rim needs to be near-opaque to register at all, and reusing
+     it here multiplied the light theme's sheen by nine. Same colour, two very
+     different jobs. */
+  /* The catch comes from the token, so this rule cannot drift from the rest
+     of the recipe. */
+  background-image: var(--glass-catch);
+  background-repeat: no-repeat;
+  /* A 1px inner top-edge highlight, the other half of the same "this
+     catches light, it doesn't just sit there tinted" read, independent of
+     `--card`'s alpha. The shadowed bottom rim rides along, or this rule
+     would drop the one `.glass` sets (see 03-dashboard-widgets.css) for
+     every card that has the sheen on. */
+  box-shadow: var(--glass-shadow), var(--glass-rim);
+}
+/* A white sheen on a dark surface reads as light catching glass. On a light
+   surface it is white on near-white: it adds nothing to the glass read and
+   only flattens the fill it is sitting on. Halved rather than removed, so the
+   strength slider still does something in both themes and the two do not look
+   like different components.
+   **`data-mode`, not `data-theme`.** `data-theme` is only stamped when
+   somebody picks Light or Dark by hand; under "System" -- the default -- it is
+   absent entirely, so `:not([data-theme="dark"])` matched a dark desktop too
+   and every such profile got the light theme's halved sheen. `data-mode` is
+   the resolved value and is always present (theme-boot.js says so in its own
+   comment), which is what this selector actually wants to ask. */
+/* **Words on glass this clear keep a soft edge** in the panel's own solid colour, so they stay readable on whatever the
+   picture does behind them (Opacity at 30% or less, `applyAppearance`). Inherited, and a button's own words reset it.
+   The quiet words move most of the way to the ink: made for a solid card, they fell to 2.8:1 on a clear light one. */
+:root[data-glass-clear="on"] body {
+  --muted: color-mix(in srgb, var(--ink) 82%, var(--modal-bg-opaque));
+  text-shadow: 0 0 1px var(--modal-bg-opaque), 0 0 6px var(--modal-bg-opaque);
+}
+:root:not([data-mode="dark"])[data-glass-sheen="on"]:not([data-glass="off"]) .card {
+  /* Nothing to halve any more: the catch token already carries a per-mode
+     alpha (0.42 light, 0.10 dark), so both modes read the same rule. */
+  background-image: var(--glass-catch);
+}
+/* Center icon-only buttons by squaring their padding.
+   `summary` alongside `button`: the Documents dock's "⋯" menu and the Image
+   Gallery's kebab (library.js) both carry `icon-button` on a `<summary>`
+   (the `<details>` disclosure pattern this app uses for a menu-that-opens-
+   on-click, not a real `<button>`), reported directly, with a screenshot,
+   as the Documents dock one sitting off-centre. `button.icon-button` simply
+   never matched either of them, so neither ever got this rule at all;
+   whatever position the icon glyph landed at was the browser's own default
+   `<summary>` layout, not a measurement worth chasing. */
+button.icon-only,
+button.icon-button,
+summary.icon-only,
+summary.icon-button {
+  aspect-ratio: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Not ovalled by the row (the comment below): both axes self-centred, no flex growth. */
+  align-self: center;
+  justify-self: center;
+  flex: 0 0 auto;
+}
+/* **A button holding one icon is square, whether or not anyone remembered
+   the class.** Reported directly, as part of why controls "feel like just
+   shapes with text in them": "some single icon or character buttons are
+   rectangular and not square". Measured across seven tabs plus Settings,
+   twenty-one of them were, the whole header set (notifications, theme,
+   settings, lock, quit) at **44x32**, the status bar's history and undo
+   controls at 32x28, the chat composer's at 52x44.
+   The cause is that `.icon-only` above has to be remembered per button, and
+   for most of these it never was: they are `class="ghost small"` around a
+   lone `<i class="ph …">`, so they inherit `button.small`'s text padding
+   (`0 0.8rem`) and come out wider than they are tall. Matching on the
+   *content* instead of on a class fixes every one of them at once and keeps
+   the next one honest without anybody having to remember.
+   `align-self: center` is load-bearing, not tidiness: `aspect-ratio` only
+   decides a dimension nothing else has decided, so an icon button in a
+   stretching flex row has BOTH width and height imposed from outside and
+   ovals anyway: measured at 28x51 on a button that already carried
+   `.icon-only`, which is why adding the class everywhere would not have
+   been enough on its own. */
+/* **An icon-only button must not be ovalled by the row it sits in.**
+   `aspect-ratio` above only sizes an axis nothing else has decided, so a
+   button stretched by `align-items: stretch` (flex) or the default
+   `stretch` (grid) has *both* dimensions imposed from outside and comes out
+   rectangular regardless: measured at 28x51 on a button that already
+   carried `.icon-only`, which is why the class alone was never enough.
+   **Do not try to do this by matching content instead of the class.** A
+   `button:has(> i.ph:only-child)` rule looks like it would catch every
+   icon-only button in the app at once, and it was tried: `:only-child`
+   counts *element* siblings only, so it matches an icon that is followed by
+   a text label too. Every icon+label button in the app squared itself to
+   the width of its own words, `chat-compress` came out 91x91, measured.
+   CSS cannot see text, so the class stays the source of truth. */
+/* **A glyph that is the whole control is centred by layout, not by baseline.**
+   Reported: "the icons the arrow buttons and in some ellipse kebab buttons are
+   not centred". Measured on the status bar's own back/forward/undo/redo: the
+   icon's box sat 1.36px above the button's centre, and the caret-up one 2.42px
+   to the left of it, small enough to look like bad drawing rather than a bug,
+   which is why it survived.
+   Two independent causes, both of them rules that are *right* for the case
+   they were written for:
+   - `.ph { vertical-align: -0.12em }` optically drops a glyph onto the text
+     baseline beside a label. When the icon is the control's only content it
+     has no label to align with, and where a helper wraps it in a `<span>`
+     (`paintStatusItem` does, so the four arrows in the status bar all have
+     one) that span is an inline box, so the shift is applied inside it and the
+     flex centring above never sees it.
+   - `.ph-lead { margin-inline-end: 0.35em }` is the gap before a label. On an
+     icon with no label after it, that margin is 0.35em of dead space on one
+     side only: which is exactly half of the 2.42px measured offset, doubled.
+   So: neutralise both inside an icon-only control, and make any wrapper span
+   centre its child rather than baseline-align it. */
+.icon-only .ph,
+.icon-button .ph {
+  vertical-align: 0;
+  margin-inline-end: 0;
+}
+/* **A lone glyph's box is wider than the glyph** (the owner: "the icons are cut
+   off", the Timeline view switch, Windows). It was exactly 1em, 15.625px. Not
+   reproduced on Linux (tests/test_icon_glyph_room.py), so this gives any clip
+   room. The negative margins keep the footprint at 1em. (0,2,1) beats
+   `.status-item > .ph-lead` (07), which zeroes the end margin. */
+:is(.icon-only, .icon-button) > i.ph {
+  margin-inline: -0.1em;
+  padding-inline: 0.1em;
+}
+.icon-only > span,
+.icon-button > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+/* Reported live, with a screenshot: the Settings modal's back/forward
+   nav arrows sit noticeably larger and boxier than "Close" right beside
+   them (43px square against Close's 30px). `.small`'s own `padding:
+   0.25rem 0.8rem` (01-forms-settings.css, a later file) was clobbering
+   `.icon-only`'s `padding-inline` above for its horizontal component, 
+   both set the same physical left/right padding, so whichever file
+   happens to load second wins, not whichever rule was actually meant for
+   an icon-only button. `aspect-ratio: 1` then squared that oversized
+   width into an oversized height too, which is the part that actually
+   read as "too large" rather than merely "a bit wide". A compound
+   selector (three classes) beats either single-class rule on specificity
+   alone, so this fix holds regardless of file order, and it's general
+   rather than scoped to the two nav buttons, since every `.small.icon-
+   only` control in the app (several: search, sort, filter icon buttons)
+   inherited the same oversized square from the same cascade fight. */
+button.small.icon-only,
+button.small.icon-button,
+summary.small.icon-only,
+summary.small.icon-button {
+  padding-inline: 0.3em;
+}
+/* --- back / forward through pages --------------------------------------------
+   In the status bar, immediately before undo/redo. Asked for specifically to
+   be distinguishable from that pair, so as well as a different icon shape
+   (carets vs. u-turn arrows) they get a divider marking them off: these move
+   you between pages, undo/redo change your notes, and two adjacent pairs of
+   arrows with no seam invite exactly that confusion. */
+/* **One group with undo and redo** (INBOX 618: "history arrows grouped with
+   undo/redo"): the drawn divider went, and the two pairs are told apart by a
+   step of space and by their shapes, carets against u-turn arrows. */
+.status-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: var(--space-2);
+}
+/* A disabled arrow stays, dimmed as Undo and Redo are (`.status-item:disabled`): one that vanished would shift everything
+   beside it as you navigate. */
+/* --- boot splash ------------------------------------------------------------
+   The pre-paint theme script above stamps colour/palette before first paint
+   so the app never flashes the wrong theme; this closes the same gap for
+   the app's own decision of WHAT to show, the lock screen or the app
+   itself: which initAuth() (app.js) can only make after an awaited
+   /auth/status round trip. Belongs in this file specifically: it is the
+   first stylesheet in index.html's <link> order, so this is correct before
+   the browser's first paint, same as the file's own :root block has to be.
+   The highest layer in the app on purpose (lock + 1): it only exists for
+   the few hundred ms before initAuth() resolves, before any dialog, menu or
+   toast could plausibly be open. */
+/* The opening's ground and words (src/tessellate/core/opening.py): one hue at
+   a fixed lightness, so the launcher's splash, the desktop loading window,
+   this splash and the lock screen are one neutral ground; the accent is only the bar and the button. The
+   numbers are `RECIPE` there and tests/test_opening.py holds the two equal.
+   `--opening-hue` is the accent; the default look, which is grey, wears the
+   mark's own indigo (05-sidebars-themes.css). The page's own tokens are set
+   again here rather than new ones added, so what stands on the ground reads
+   it without knowing; a browser without relative colours keeps the page's. */
+@layer tokens {
+  :root {
+    --opening-hue: var(--accent);
+  }
+}
+.boot-splash,
+#lock-overlay:not([data-mode="prompt"]) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  /* The notebook's own two soft lights, in the looks that have them (the quiet one's are clear). */
+  background:
+    radial-gradient(600px 400px at 15% 8%, var(--blob-a), transparent 70%),
+    radial-gradient(700px 500px at 85% 90%, var(--blob-b), transparent 70%),
+    var(--page);
+  color: var(--ink);
+}
+@supports (color: light-dark(oklch(from red 0.5 min(c, 0.1) h), red)) {
+  .boot-splash,
+  #lock-overlay:not([data-mode="prompt"]) {
+    --page: light-dark(oklch(from var(--opening-hue) 0.965 min(c, 0.002) h), oklch(from var(--opening-hue) 0.22 min(c, 0.002) h));
+    --ink: light-dark(oklch(from var(--opening-hue) 0.25 min(c, 0.01) h), oklch(from var(--opening-hue) 0.965 min(c, 0.005) h));
+    --muted: light-dark(oklch(from var(--opening-hue) 0.44 min(c, 0.015) h), oklch(from var(--opening-hue) 0.8 min(c, 0.01) h));
+    --card: light-dark(oklch(from var(--opening-hue) 0.99 min(c, 0.001) h), oklch(from var(--opening-hue) 0.262 min(c, 0.002) h));
+    --input-bg: color-mix(in oklab, var(--page), light-dark(white, black) 40%);
+  }
+  .boot-splash {
+    --surface-3: light-dark(oklch(from var(--opening-hue) 0.86 min(c, 0.008) h), oklch(from var(--opening-hue) 0.4 min(c, 0.01) h));
+    --accent: light-dark(oklch(from var(--opening-hue) 0.5 min(c, 0.17) h), oklch(from var(--opening-hue) 0.76 min(c, 0.13) h));
+  }
+  :root[data-contrast="on"] .boot-splash,
+  :root[data-contrast="on"] #lock-overlay:not([data-mode="prompt"]) {
+    --muted: var(--ink);
+  }
+}
+/* The mark's top edge stands 196px over the middle of the window, where the
+   splash and the loading window draw it; the space above gives way first when
+   what follows is tall. The lock screen keeps the same line. */
+.boot-splash::before,
+#lock-overlay:not([data-mode="prompt"])::before {
+  content: "";
+  flex: 0 1 calc(50% - 196px);
+  min-height: var(--space-4);
+}
+.boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-lock) + 1);
+  display: flex;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  text-align: center;
+  /* Opacity, not display:none, so the fade in hideBootSplash() (app.js) has
+     something to transition: the element is removed from the DOM entirely
+     once that transition ends, so nothing sits behind it accepting clicks
+     after this. Opacity starts at its default, 1. */
+  transition: opacity var(--motion-slow) var(--ease-out);
+}
+/* Its own leaving class, not `.hidden`: that one is `display: none
+   !important` (02-chat-graph.css), which beat the opacity here, so the fade
+   never ran and the splash cut out (INBOX 577). */
+.boot-splash.boot-splash-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.boot-splash-mark {
+  flex: none;
+  width: 64px;
+  height: 70px; /* 64 and the 6 under it, in one: a gap here would follow the density */
+  object-fit: contain;
+  object-position: top;
+}
+.boot-splash-name {
+  color: var(--ink);
+  font-size: var(--text-h1);
+  font-weight: 600;
+  line-height: 34px;
+}
+/* The tagline's line, and the line over the bar the page has nothing to say on. */
+.boot-splash-name + span {
+  height: 62px;
+}
+/* Desktop hand-off (theme-boot.js): the loading window has just filled this
+   same bar in this same place, so it stays full and says nothing new.
+   boot-guard.js drops the flag on a failure. */
+[data-boot] .boot-splash-tip {
+  visibility: hidden;
+}
+[data-boot] .boot-splash-progress-fill {
+  animation: none;
+  transform: none;
+}
+/* Reported: the splash "doesn't actually progress", it never had a real
+   progress bar, only the dots above. `/auth/status` is one round trip, so
+   there is no real multi-step progress to report honestly; this animates
+   toward (not to) 90% on a fixed timer, which reads as active work rather
+   than a stall, and hideBootSplash() (app.js) snaps it to 100% only once
+   the real request actually resolves, so it never finishes before the
+   work it represents does, on a fast connection or a slow one. */
+.boot-splash-progress {
+  flex: none;
+  width: min(440px, 100vw - 48px);
+  height: 4px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+/* Full width, scaled down, rather than a growing width (INBOX 308): a width
+   animation lays out on every frame of the crawl (121 layouts against a floor
+   of 3, scratchpad/ui-sweeps/animcost.js); `transform` is composited. */
+.boot-splash-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--motion-slow) var(--ease-out);
+  animation: boot-splash-progress-crawl 2.4s ease-out forwards;
+}
+@keyframes boot-splash-progress-crawl {
+  0% { transform: scaleX(0.08); }
+  50% { transform: scaleX(0.55); }
+  100% { transform: scaleX(0.9); }
+}
+.boot-splash-progress-fill.done {
+  animation: none;
+  transform: scaleX(1);
+}
+:where(:root[data-motion="reduced"]) .boot-splash {
+  transition: none;
+}
+:where(:root[data-motion="reduced"]) .boot-splash-progress-fill {
+  animation: none;
+  transform: scaleX(0.9);
+  transition: none;
+}
+/* The one tip line. Muted and small: it is there for the second or two of
+   a cold start, and it must never compete with the progress bar above it
+   or the failure line below. */
+.boot-splash-tip {
+  max-width: 24rem;
+  margin: var(--space-5) var(--space-6) 0;
+}
+/* The splash's own failure line. Only ever created by the watchdog in
+   index.html: a boot that works removes the splash before this can exist. */
+.boot-splash[data-failed] .boot-splash-progress,
+.boot-splash[data-failed] .boot-splash-tip {
+  display: none;
+}
+
+.boot-splash-error {
+  max-width: 28rem;
+  margin: var(--space-6) var(--space-6) 0;
+  color: var(--ink);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+/* The way out. Styled by hand rather than with the app's own button classes:
+   this may be on screen because a stylesheet or a script never arrived, so it
+   must look like a button using only what is already in this file. */
+.boot-splash-reload {
+  margin-top: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+.boot-splash-reload:hover,
+.boot-splash-reload:focus-visible {
+  border-color: var(--ink);
+}
+/* --- one ⋯ button, everywhere (INBOX 722) ---------------------------------------
+   This block used to give the Library's tiles, cards and lines an opaque chip
+   (`--modal-bg-opaque`, a 1px border, `--shadow-sm`) so a ⋯ could be seen over
+   a pale photograph. The fill and the edge were already overridden by the
+   app's ghost icon-only rule (01-forms-settings.css), which left only the
+   shadow, a faint ring on a card, a dark one in dark: the owner's "meatball
+   buttons have a visible outline, is that consistent with the rest of the
+   app??". Every `kebabMenu` opener is a plain ghost icon now, styled once in
+   07-whiteboard-misc.css under `.kebab-opener`; nothing here dresses it. */
+/* **The content column scrolls down, never sideways.**
+   Reported: "there's a horizontal scrollbar on the notes tab capture
+   subtab". Measured at 1440, 1280 and 1100px: `main` reported scrollWidth
+   exactly 9px over clientWidth at every one of them -- the same 9px, which
+   is this build's scrollbar width, not any real content. That is the classic
+   pair: the column takes `overflow: auto` on both axes, its vertical
+   scrollbar appears and takes 9px out of `clientWidth`, and a child already
+   laid out to the pre-scrollbar width is then 9px too wide on the axis that
+   is also set to `auto` -- so a second, horizontal scrollbar appears to
+   scroll nine pixels of nothing.
+   `clip` rather than `hidden`: both stop the scrollbar, but `hidden` makes
+   the box a scroll container programmatically (scrollLeft still works, and
+   focusing something inside can scroll it sideways with no way back), while
+   `clip` simply does not scroll on that axis. Anything that genuinely needs
+   horizontal room -- a wide table, a code block, the graph legend -- carries
+   its own `overflow-x: auto` and is unaffected. */
+.layout > .tab-main {
+  overflow-x: clip;
+}
+/* The kind chips above the boards grid: their gap to the first row of cards
+   is set in 07-whiteboard-misc.css, beside the ring-room rule that was
+   overriding it from here (INBOX 726). */

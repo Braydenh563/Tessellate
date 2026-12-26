@@ -1,0 +1,421 @@
+/* tidy-lazy.css: Tidy's sheet (INBOX 691, tidy.js), loaded with it (app.js
+   `LAZY_MODULES.tidy`) rather than at boot, for the gzip budget. The sheet is
+   the suggestions inbox's (`.inbox-card`, its select and one-line description,
+   03-dashboard-widgets.css) and its rows are the Attach picker's checkable rows
+   (`.note-picker-row`, 04-chat-dock-appearance.css); this is only what Tidy
+   adds: the tool row, the third line of a row (what Apply would do), the foot
+   with the one filled button, and Recent runs. */
+
+/* **One spacing token between every block of the sheet** (INBOX 718: "no
+   vertical spacing between elements"): the card's flex gap, and nothing else.
+   The inbox recipe's own margins under its select and its description
+   (03-dashboard-widgets.css) are zeroed here, so a block's distance from its
+   neighbour is never the gap plus a margin, and a block that is hidden or
+   empty (Recent runs before a first run) takes no gap with it. */
+.sheet-card.tidy-card {
+  gap: var(--space-5);
+  /* The shared sheet stops at 66dvh; eleven overview rows need about 700px,
+     so at 900 high the list scrolled (L-world-class-872). */
+  max-height: 80dvh;
+}
+
+.tidy-card .inbox-desc,
+.tidy-card .tidy-tools {
+  margin: 0;
+}
+
+/* One review is a column of the same blocks on the same gap, and the sheet's
+   one scroller (its rows) takes what is left. `hidden` is honoured here
+   because the display below would otherwise win over the attribute. */
+.tidy-review {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.tidy-review[hidden],
+.tidy-overview[hidden] {
+  display: none;
+}
+
+/* T1: the back is a quiet link over the review's name, which is the
+   heading of the pane, not a small title beside a bordered button. */
+.tidy-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+button.ghost.quiet.tidy-back-link {
+  margin-inline-start: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  color: var(--muted);
+}
+
+.tidy-foot[hidden] {
+  display: none;
+}
+
+/* Two classes: `.card h3` (the eyebrow, --text-sm) outranked one, which is
+   why the review's name read as a small caption. */
+.tidy-nav .tidy-title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+}
+
+/* The overview: nine rows, each a button, on the picker's row. The picker's
+   row is a label, so the button face is taken off (the app dresses a bare
+   button with a fill and a centred label). Nothing to tidy is quiet. */
+.tidy-overview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tidy-overview-row.note-picker-row {
+  /* Two lines and a tight pad, so all nine rows are in view on a laptop
+     window without a scroll (the owner asked to see every issue). */
+  padding-block: var(--space-1);
+  width: 100%;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+}
+
+.tidy-overview-icon {
+  flex: none;
+  width: 1.25rem;
+  text-align: center;
+  font-size: var(--text-lg);
+  color: var(--accent-text);
+}
+
+.tidy-overview-count {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-text);
+}
+
+.tidy-overview-caret {
+  flex: none;
+  color: var(--muted);
+}
+
+.tidy-overview-row.is-empty .tidy-overview-icon,
+.tidy-overview-row.is-empty .note-picker-text,
+.tidy-overview-row.is-empty .tidy-overview-count {
+  color: var(--muted);
+}
+
+.tidy-overview-row.is-empty .tidy-overview-count {
+  font-weight: 400;
+}
+
+.tidy-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.tidy-tools:empty {
+  display: none;
+}
+
+.tidy-tools > .setting-check {
+  margin: 0;
+}
+
+/* The Apply automatically switch is the app's one switch (32 by 18.4, the
+   same pill as Settings: 06-timeline-dialogs.css) and nothing else: the
+   `.setting-check` row fills with the accent while its switch is on and with
+   a neutral lift under the pointer, which in a sheet read as a chip behind
+   it (INBOX 718: "overly thin ... inside a filled chip"). Settings rows are
+   rows of a group and keep their fill; this is one switch in a tool row, so
+   every state of the row is bare and the switch stands on the text edge of
+   the blocks above and below it. */
+.tidy-card .setting-check.tidy-auto,
+.tidy-card .setting-check.tidy-auto:hover,
+.tidy-card .setting-check.tidy-auto:has(input:checked),
+.tidy-card .setting-check.tidy-auto:has(input:checked):hover,
+.tidy-card .setting-check.tidy-auto:is(:focus-visible, :has(:focus-visible)),
+.tidy-card .setting-check.tidy-auto:has(input:checked):is(:focus-visible, :has(:focus-visible)) {
+  background: transparent;
+  padding-inline: 0;
+}
+
+.tidy-door {
+  margin-inline-start: auto;
+}
+
+/* "Sort into categories" (tidy-shelves.js): one block per proposed group. Its
+   head is the tick, the name and the count; under it the titles, pressed to
+   show each note with why it is there. */
+.shelves-list > .shelf {
+  padding-block: var(--space-3);
+}
+
+.shelves-list > .shelf + .shelf {
+  border-top: 1px solid var(--divider);
+}
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The group's check, in line with its notes' checks, on a full-size target. */
+.shelf-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: max(var(--control-h), var(--target-min));
+  min-height: max(var(--control-h), var(--target-min));
+  margin: 0;
+  cursor: pointer;
+}
+
+.shelf-tick:has(.note-picker-box:is(:checked, :indeterminate)) .note-picker-check {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.shelf-tick:has(.note-picker-box:focus-visible) .note-picker-check {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.shelf-head > .shelf-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-weight: 600;
+}
+
+.shelf-count {
+  flex: none;
+  font-size: var(--text-sm);
+}
+
+button.ghost.disclosure-row.shelf-peek {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin-top: var(--space-1);
+  text-align: start;
+}
+
+.shelf-titles {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shelf-peek[aria-expanded="false"] .contents-caret {
+  transform: rotate(-90deg);
+}
+
+.shelf-notes[hidden] {
+  display: none;
+}
+
+.shelf-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf.is-off .shelf-titles {
+  opacity: 0.7;
+}
+
+/* The list is the sheet's one scroller (the managed-list recipe's rule). */
+.tidy-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.tidy-row {
+  align-items: flex-start;
+}
+
+.tidy-row .note-picker-check {
+  margin-top: var(--space-1);
+}
+
+/* What Apply would do to this row: the third line, in the accent's ink. */
+.tidy-change {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--accent-text);
+}
+
+/* A row the rule found but cannot change (no clear category): listed, so
+   the count is honest, and not tickable. */
+.tidy-row.is-off {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.tidy-row.is-off .note-picker-check {
+  visibility: hidden;
+}
+
+.tidy-empty {
+  padding: var(--space-3) 0;
+}
+
+.tidy-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+}
+
+.tidy-count {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tidy-foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Recent runs (T2, INBOX 830): a quiet disclosure row and the list it
+   opens, no box round them; the card's gap keeps it off the rows above. */
+.tidy-history:empty {
+  display: none;
+}
+
+.tidy-history {
+  flex: 0 0 auto;
+}
+
+button.ghost.disclosure-row.tidy-history-head {
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.tidy-history-list[hidden] {
+  display: none;
+}
+
+/* The one disclosure caret (DESIGN.md): a quarter turn while closed. */
+.tidy-history .contents-caret {
+  transition: rotate var(--ui-base) var(--ease-out);
+}
+
+.tidy-history-head[aria-expanded="false"] .contents-caret {
+  rotate: -90deg;
+}
+
+:where(:root[data-motion="reduced"]) .tidy-history .contents-caret {
+  transition: none;
+}
+
+.tidy-history-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tidy-history-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.tidy-history-row + .tidy-history-row {
+  border-top: 1px solid var(--divider);
+}
+
+.tidy-history-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 599.98px) {
+  .tidy-door {
+    margin-inline-start: 0;
+  }
+
+  .tidy-foot-end {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* A row and the cross that dismisses it for good (INBOX 783), beside the label
+   rather than inside it. Quiet at rest, full on the row's hover and focus and
+   always full under a finger. */
+.tidy-row-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.tidy-row-item > label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tidy-dismiss {
+  flex: 0 0 auto;
+  margin-top: var(--space-1);
+  color: var(--muted);
+  opacity: 0.6;
+  transition: opacity var(--ui-base) var(--ease-out);
+}
+
+.tidy-row-item:is(:hover, :focus-within) > .tidy-dismiss {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tidy-dismiss {
+    opacity: 1;
+  }
+}
