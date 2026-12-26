@@ -168,7 +168,7 @@ def table_events(session: Session, question: str, history: list[dict] | None, no
         #: A day, a price or a choice a later note changed, before a reader that would find the first one written or its reminder.
         if not note_open and (stands := chat_moved.events(session, question, now)) is not None:
             return stands
-        if not for_model and (share := _share_events(session, question, now)) is not None:
+        if not for_model and not _of_the_days(question) and (share := _share_events(session, question, now)) is not None:
             return share
         return _read_off_the_tables(session, question, _asked_before(history), now, for_model=for_model, model_up=model_up, note_open=note_open, ask=ask)
     except Exception:  # noqa: BLE001  # the older readers answer
@@ -193,6 +193,13 @@ def _read_off_the_tables(session: Session, question: str, earlier: list[str], no
 
 #: The questions the counts by day answer better than a table does.
 _SHARE = re.compile(r"\b(?:share|percent(?:age)?|proportion|fraction|compared (?:to|with)|versus|vs|than)\b|%", re.I)
+
+
+def _of_the_days(question: str) -> bool:
+    """A share of the days written on, which the table reader counts; the counts by day give only a total."""
+    from tessellate.ai import query_read
+
+    return " share days " in f" {query_read.plain(question)} "
 
 
 def record_events(session: Session, question: str, *, now: datetime, bare: str = "", ask: bool = False, for_model: bool = False,
@@ -354,10 +361,29 @@ def _early_events(session: Session, typed: str, history: list[dict], now: dateti
     return notebook_events(session, typed, now=now)
 
 
+def aged_reply(session: Session, question: str, history: list[dict], now: datetime, linked: bool = True) -> str | None:
+    """The oldest or newest of what is still to do (`ai/aged_tasks`), less what a later note records as done."""
+    from tessellate.ai import aged_tasks, composer_plan
+
+    want = aged_tasks.of_the_talk(question, [str(turn.get("question") or "") for turn in (history or [])[-6:]])
+    if want is None:
+        return None
+
+    def keep(items: list) -> list:
+        ctx = Ctx(question=question, notes=_notes(session), now=now)
+        boxes = [(item.title, {"id": item.id}) for item in items if item.kind == "note"]
+        left = {(note["id"], task) for task, note in composer_plan._not_done_later(ctx, boxes)}  # noqa: SLF001
+        return [item for item in items if item.kind != "note" or (item.id, item.title) in left]
+
+    return aged_tasks.answer(want, session, now, linked, keep)
+
+
 def events(session: Session, question: str, history: list[dict], *, now: datetime, seed: str, open_ids: list[int],
            follow_kind: str = "", said: str = "", asked: str = "", ask: bool = False, voice: str = "natural", bare: str = "", as_of: bool = False) -> list[dict] | None:
     """The answer events for a question this module reads, else None. A
     failure is logged and leaves the question to the older readers."""
+    if said_first := aged_reply(session, asked or question, history, now):
+        return [{"type": "answer", "delta": said_first}]
     if (early := _early_events(session, asked or question, history, now, note_open=bool(open_ids), voice=voice, bare=bare, ask=ask, as_of=as_of)) is not None:
         return early
     parsed, opened = _to_open(session, asked or question)

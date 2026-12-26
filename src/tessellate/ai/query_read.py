@@ -138,7 +138,8 @@ _TIMES = rf"(?P<n>once|twice|{_NUM} times?)"
 _TIMES_BOUND = rf"(?:(?P<least>at least|no (?:less|fewer) than|a minimum of)|(?P<most>at most|no more than|up to)|(?P<over>{_OVER})|(?P<under>{_UNDER}))"
 _BOUND_SAID = {"least": "at least", "most": "at most", "over": "more than", "under": "fewer than"}
 #: "how many days", "the number of days", "count the days": a count of days, never of days until or since (L-chat-7411).
-_DAYS_ASKED = (r"(?:on )?(?:how many|(?:the )?number of|count(?: up)?(?: the)?) (?:different |separate |distinct )?days"
+#: "How many days did I not write", read as "missed days" by then, and the days that are listed, all of them or a share.
+_DAYS_ASKED = (r"(?:on )?(?:how many|(?:the )?number of|count(?: up)?(?: the)?) (?:different |separate |distinct )?(?:(?P<which>missed|listed|whole|share) )?days"
                r"(?! (?:since|until|till|left|ago|to|between|away|is|was|of))(?: (?:did|have|do))?(?: i)?(?: have)?")
 _HOLDING = r"(?:have|with|add(?:ed)?|make|made)"
 _GRAINS = {"day of the week": "weekday", "day of week": "weekday", "weekday": "weekday", "weekdays": "weekday", "month": "month", "months": "month", "monthly": "month", "year": "year", "years": "year", "yearly": "year", "week": "week", "weeks": "week", "weekly": "week", "day": "day", "days": "day", "daily": "day"}
@@ -202,13 +203,37 @@ def _any_of(words: Iterable[str]) -> str:
     return "(?:" + "|".join(sorted((re.escape(w).replace(r"\ ", " ") for w in words), key=len, reverse=True)) + ")"
 
 
+#: The ways of asking for days written on, each said as "how many [missed|listed|whole|share] days did i write".
+_WROTE = (r"(?:write|wrote|written|writing|journal(?:ed|led|ing|ling)?|(?:take|took|taken|taking|make|made|making|add|added|adding|log|logged|jot down|jotted down)"
+          r"(?: down)? (?:a note|notes?|anything|something)(?: down)?)(?: (?:a note|notes|anything|something))?(?: on)?")
+_DAYS_HEADS = tuple((re.compile(pattern), said) for pattern, said in (
+    (r"^(?:can you |please )?(?:(?:tell|show) me )?(?:(?:the )?number of|count(?: up)?(?: the)?) (?:different )?days\b", "how many days"),
+    (r"^days (?=(?:that )?i )", "how many days "),
+    (r"^(?:and )?(?:which|what) days(?: (?:were|are) (?:those|they)| was that)?$", "and how many listed days did i write"),
+    (r"^(?:on )?(?:which|what) days (?=(?:did|have|was) i\b)", "how many listed days "),
+    (r"\bdays ((?:did|have) i) not\b", r"missed days \1"),
+    (rf"^(?:did|have) i {_WROTE} (?P<when>.*?)\b(?:every|each)(?: single)? day\b", r"how many whole days did i write \g<when>"),
+    (r"^(?:what |how much of )?(?:the )?(?:percentage|percent|share|proportion|fraction) of (?:the )?days\b", "how many share days"),
+))
+
+
+def _days_written(text: str) -> str:
+    """ "Count the days I wrote in May", "which days did I journal": in the one way the reader knows."""
+    for pattern, said in _DAYS_HEADS:
+        text = pattern.sub(said, text)
+    if re.match(r"(?:on )?how many (?:\w+ )?days\b", text):
+        text = re.sub(rf"\b(?:(?:did|have|was) i|i (?:have |was )?)(?: {_WROTE})\b", "did i write", text)
+    return " ".join(text.split())
+
+
 def plain(question: str) -> str:
     """The question in the words the reader knows: lower case, contractions written out, no closing marks."""
     text = " ".join((question or "").lower().split())
     for pattern, said in _SAME:
         text = re.sub(pattern, said, text)
     text = re.sub(r"[?!;]+", " ", text)
-    return " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    text = " ".join(re.sub(r"(?<![.,])[.,]+(?=\s|$)", " ,", text).strip(" ,.").split())
+    return _days_written(text) if "day" in text else text
 
 
 @dataclass
@@ -872,10 +897,12 @@ class _Reading:
     def _figures(self) -> None:
         """What the figure is: rows counted, a measure added up or averaged, or one kept from the noun ("how long")."""
         plan = self.plan
-        if re.search(rf"\b(?:{_VERBS['created_at']}|{_HOLDING} (?:a )?notes?)\b", self.asked) and self.words.take(_DAYS_ASKED):
+        writing = re.search(rf"\b(?:{_VERBS['created_at']}|{_HOLDING} (?:a )?notes?)\b", self.asked)
+        if writing and (days := self.words.take(_DAYS_ASKED)):
             #: "... days have notes", "... did i add a note": the notes the days are of, not words of their own.
             self.words.take(rf"{_HOLDING}(?: a)?(?: notes?)?|(?:a )?(?:notes?|something|anything)")
-            self.plan = replace(plan, agg="days")
+            which = days["which"]
+            self.plan = replace(plan, agg="days", tells=(which,) if which else ())
             return
         if plan.agg in ("average", "median"):
             one = self._measured()
