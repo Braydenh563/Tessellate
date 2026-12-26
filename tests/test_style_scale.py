@@ -902,6 +902,8 @@ LITERAL_HEIGHTS = {
     # 2026-12-22: the OCR workspace has its own sheet (library 29 to 24, ocr 0 to 2).
     "library-lazy.css": 23, "image-edit-lazy.css": 1, "ocr-lazy.css": 2, "agent-runs-lazy.css": 1, "nav-history-lazy.css": 1,
     "inbox-lazy.css": 1, "chord-guide-lazy.css": 3, "characters-lazy.css": 19,
+    # 2026-12-26, the blend design: its control heights read the tokens; these are layout (rules, a logo, a chart, row text).
+    "blend.css": 22,
 }
 LITERAL_HEIGHT = re.compile(r"(?<![-\w])(?:min-|max-)?height:\s*[0-9.]+(?:rem|px)\s*[;}]")
 
@@ -1053,7 +1055,9 @@ def test_colour_literals_live_in_the_two_colour_files():
 #: `--page` and `--ui-font`, gave their sites to the tokens they named.
 #: 405 (L-general-173): `--layer-stuck` came in, and the three `--sw-*` defaults no preview ever read went.
 #: 404 (L-ui-modernisation-3060): `--quote-bar` came in; a second chat hairline and the tour's glow went.
-TOKEN_BUDGET = 404
+#: 418 (2026-12-26, the blend design, its own sheet): its own grounds, lines, rail and two row heights, each read
+#: twice or more or an override of one of the app's.
+TOKEN_BUDGET = 418
 
 
 def test_the_token_count_only_falls():

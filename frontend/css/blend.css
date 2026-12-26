@@ -5,7 +5,6 @@
 :root[data-design="blend"] {
   --rail: 5.75rem;
   --ground: #ffffff;
-  --on-ink: var(--ground);
   --page: var(--ground) !important;
   --line: color-mix(in srgb, var(--ink) 13%, transparent);
   --own-words: "Literata", Georgia, serif;
@@ -22,6 +21,9 @@
   --target-min: 2rem;
   --control-h-dense: 2rem;
   --control-h-hit: 2rem;
+  /* The blend's two row heights: a rail or page-bar control, and a list head or full-width row. Neither grows for touch. */
+  --control-h-rail: 2.25rem;
+  --control-h-row: 2.75rem;
 }
 :root[data-design="blend"][data-palette="utilitarian"] {
   --ground: #ffffff;
@@ -199,7 +201,7 @@
   }
   :root[data-design="blend"] #top-bar #tab-bar > button[role="tab"].active {
     background: var(--ink) !important;
-    color: var(--on-ink) !important;
+    color: var(--ground) !important;
     font-weight: 600;
   }
   /* The foot: three words. Everything else the bars held is in More, each by its name. */
@@ -245,14 +247,14 @@
     display: block;
     width: 100%;
     height: auto;
-    min-height: 2.25rem;
+    min-height: var(--control-h-rail);
     padding: 0.25rem;
     overflow: hidden;
     background: none;
     border: 0;
     color: var(--ink);
     font-size: var(--text-sm);
-    line-height: 1.2;
+    line-height: 1.3;
     text-overflow: ellipsis;
   }
   :root[data-design="blend"] .blend-busy > .hidden {
@@ -276,8 +278,8 @@
     align-items: center;
     gap: 0.6rem;
     width: 15rem;
-    height: 2.25rem;
-    min-height: 2.25rem;
+    height: var(--control-h-rail);
+    min-height: var(--control-h-rail);
     padding: 0 0.6rem;
     background: color-mix(in srgb, var(--ink) 7%, transparent);
     border: 0;
@@ -323,8 +325,8 @@
   :root[data-design="blend"] .blend-main button:not([role]) {
     justify-content: center;
     width: 100%;
-    height: 2.25rem;
-    min-height: 2.25rem;
+    height: var(--control-h-rail);
+    min-height: var(--control-h-rail);
     margin: 0;
     background: var(--accent);
     border: 0;
@@ -381,8 +383,8 @@
     display: none;
   }
   :root[data-design="blend"] #notes-subtabs > button {
-    height: 2.25rem;
-    min-height: 2.25rem;
+    height: var(--control-h-rail);
+    min-height: var(--control-h-rail);
     margin: 0;
     padding: 0 0.6rem;
     background: none;
@@ -424,7 +426,7 @@
     justify-content: flex-start;
     gap: 0.7rem;
     width: 100%;
-    min-height: 2.25rem;
+    min-height: var(--control-h-rail);
     margin: 0;
     padding: 0 0.6rem;
     background: none;
@@ -454,7 +456,7 @@
 }
 .blend-key {
   position: fixed;
-  z-index: 100000;
+  z-index: calc(var(--layer-lock) + 2);
   min-width: 1.4rem;
   padding: 0 0.3rem;
   background: var(--ink);
@@ -563,6 +565,7 @@
   position: absolute;
   inset: 0;
   opacity: 1;
+  transition: opacity var(--ui-fast) var(--ease-out);
 }
 :root[data-design="blend"] .dash-hero-menu > button {
   width: 100%;
@@ -578,7 +581,7 @@
   color: var(--muted);
   font-size: var(--text-sm);
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 :root[data-design="blend"] .dash-dock {
   flex: 0 0 auto;
@@ -658,7 +661,7 @@
 }
 :root[data-design="blend"] .blend-box-foot > button,
 :root[data-design="blend"] .blend-box-foot .menu-wrap > button {
-  min-height: 2.25rem;
+  min-height: var(--control-h-rail);
   margin: 0;
   padding: 0 0.7rem;
   background: none;
@@ -687,9 +690,8 @@
   font-weight: 600;
 }
 :root[data-design="blend"] .blend-box-foot > .blend-box-go:hover {
-  background: var(--accent);
+  background: color-mix(in srgb, var(--accent), white 8%);
   color: var(--on-accent, #fff);
-  filter: brightness(1.08);
 }
 :root[data-design="blend"] .blend-box-foot > .blend-box-go:disabled {
   background: none;
@@ -711,13 +713,13 @@
   font-family: var(--ui-font);
 }
 .blend-cell { fill: none; stroke: color-mix(in srgb, var(--ink) 7%, transparent); }
-.blend-tile { cursor: pointer; transition: opacity 160ms; }
+.blend-tile { cursor: pointer; transition: opacity var(--ui-base) var(--ease-out); }
 .is-picking .blend-tile:not(.is-lit) { opacity: 0.28; }
 .is-picking .blend-patch-name { opacity: 0; }
 .blend-tile.is-picked { stroke: var(--ink); stroke-width: 3; }
-.blend-tile.is-new { animation: blend-lay 420ms cubic-bezier(0.2, 0.9, 0.3, 1) both; transform-box: fill-box; transform-origin: center; }
+.blend-tile.is-new { animation: blend-lay var(--ui-slow) var(--ease-out) both; transform-box: fill-box; transform-origin: center; }
 @keyframes blend-lay { from { transform: scale(0.2); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .blend-tile.is-new { animation: none; } }
+:where(:root[data-motion="reduced"]) .blend-tile.is-new { animation: none; }
 .blend-joins { fill: none; stroke: var(--ink); stroke-width: 1.75; pointer-events: none; }
 .blend-due-dot { fill: #fff; pointer-events: none; }
 .blend-patch-name {
@@ -893,7 +895,7 @@
   :root[data-design="blend"] #browse > .dock {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: calc(var(--layer-stuck) + 1);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -910,7 +912,7 @@
   }
   :root[data-design="blend"] .blend-subjects {
     max-width: 100%;
-    min-height: 2rem;
+    min-height: var(--control-h-lg);
     padding: 0 0.4rem;
     margin: 0 0 0 -0.4rem;
     background: none;
@@ -930,7 +932,7 @@
   }
   :root[data-design="blend"] #browse #entries-heading {
     font-size: var(--text-h3);
-    font-weight: 700;
+    font-weight: 600;
   }
   :root[data-design="blend"] #browse > .dock .dock-actions {
     order: 2;
@@ -987,14 +989,14 @@
   flex: 1 1 auto;
 }
 :root[data-design="blend"] .blend-where {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding: 0;
   margin: 0 0.75rem 0 0;
   background: none;
   border: 0;
   box-shadow: none;
   color: var(--subject-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 :root[data-design="blend"] .blend-page > .blend-page-list {
   display: block;
@@ -1035,7 +1037,7 @@
   gap: 0.25rem 1rem;
 }
 :root[data-design="blend"] .blend-page-list .entry-meta .chip {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding: 0;
   background: none;
   border: 0;
@@ -1086,8 +1088,8 @@
 :root[data-design="blend"] .blend-page-bar > button.icon-only,
 :root[data-design="blend"] .blend-page-bar .menu-wrap > button {
   width: 2rem;
-  height: 2rem;
-  min-height: 2rem;
+  height: var(--control-h-lg);
+  min-height: var(--control-h-lg);
   background: none;
   border: 0;
   box-shadow: none;
@@ -1097,13 +1099,13 @@
   background: color-mix(in srgb, var(--ink) 9%, transparent);
 }
 :root[data-design="blend"] .blend-edit {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding: 0 0.8rem;
   background: none;
   border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
   box-shadow: none;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* While a note is being written its form is the page: the name and the Edit it stands for go. */
@@ -1152,7 +1154,7 @@
   margin: 0;
   overflow: hidden;
   font-size: var(--text-base);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1305,7 +1307,7 @@
   padding: 0.1rem 0 0.15rem;
   border-bottom: 2px solid var(--ink);
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* --- phone ---------------------------------------------------------------------------------------------------------- */
@@ -1335,7 +1337,7 @@
     overflow-x: auto;
   }
   :root[data-design="blend"] #dash-quicklinks .quick-link {
-    min-height: 2.75rem;
+    min-height: var(--control-h-row);
   }
   :root[data-design="blend"] #dash-quicklinks .launch-head {
     display: none;
@@ -1414,13 +1416,13 @@
   flex: 0 0 1.4rem;
 }
 :root[data-design="blend"] .blend-more {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -1514,7 +1516,7 @@
 }
 :root[data-design="blend"] #conversation-list .conv-name {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 /* What you asked is your words, set as the head of what follows; the answer is the app's, in the app's face. */
 :root[data-design="blend"] .msg.user {
@@ -1603,11 +1605,11 @@
 }
 :root[data-design="blend"] .answer-citation-link.is-cited {
   background: var(--ink);
-  color: var(--on-ink) !important;
+  color: var(--ground) !important;
 }
 :root[data-design="blend"] .blend-source {
   width: 100%;
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   text-align: left;
   background: none;
   border: 0;
@@ -1713,7 +1715,7 @@
 :root[data-design="blend"] #chat-offline .ai-offline-connect {
   padding: 0 0.25rem;
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -1728,7 +1730,7 @@
   flex-wrap: nowrap;
 }
 :root[data-design="blend"] .chat-dock-bar button:not(#chat-send) {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding-inline: 0.55rem;
   background: none;
   border: 0;
@@ -1783,7 +1785,7 @@
 }
 :root[data-design="blend"] .timeline-day.is-today .timeline-day-num {
   background: var(--ink);
-  color: var(--on-ink) !important;
+  color: var(--ground) !important;
   border-radius: var(--radius);
 }
 :root[data-design="blend"] #timeline-feed {
@@ -1800,7 +1802,7 @@
   padding: 0;
 }
 :root[data-design="blend"] #timeline-feed .timeline-bucket-head {
-  height: 2.75rem;
+  height: var(--control-h-row);
   margin: 0;
   padding: 0 0.5rem 0 calc(var(--lanes-wide) + 1.25rem);
   background: var(--ground);
@@ -1931,7 +1933,7 @@
   font-weight: 400;
 }
 :root[data-design="blend"] #conversation-list > li:is(.active, .is-active, [aria-current="true"]) .conv-name {
-  font-weight: 700;
+  font-weight: 600;
 }
 :root[data-design="blend"] .conv-browse-all {
   background: none;
@@ -1956,7 +1958,7 @@
   display: none;
 }
 :root[data-design="blend"] :is(.reply-item-foot > .reply-item-open, .answer-foot-chip, .chat-followups button, .chat-followup) {
-  min-height: 2rem;
+  min-height: var(--control-h-lg);
   padding: 0;
   background: none;
   border: 0;
@@ -1984,7 +1986,7 @@
   :root[data-design="blend"] #graph-card .graph-overlay > .dock {
     position: sticky;
     top: 0;
-    z-index: 5;
+    z-index: calc(var(--layer-stuck) + 1);
     flex-wrap: nowrap;
     align-items: center;
     gap: 1rem;
@@ -2139,7 +2141,7 @@
   align-items: center;
   gap: 0.6rem;
   width: 100%;
-  min-height: 2.25rem;
+  min-height: var(--control-h-rail);
   margin: 0;
   padding: 0 0.65rem;
   background: none;
@@ -2243,7 +2245,7 @@
   margin: 0;
 }
 :root[data-design="blend"] .chat-empty #chat-suggest > .chip {
-  min-height: 2.75rem;
+  min-height: var(--control-h-row);
   padding: 0.35rem 0;
   background: none;
   border: 0;
@@ -2278,7 +2280,7 @@
   align-items: center;
   gap: 1rem;
   width: 100%;
-  min-height: 2.5rem;
+  min-height: var(--control-h-touch);
   padding: 0;
   background: none;
   border: 0;
@@ -2318,7 +2320,7 @@
   :root[data-design="blend"] .blend-starts > button {
     grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: 0.75rem;
-    min-height: 2.75rem;
+    min-height: var(--control-h-row);
   }
   :root[data-design="blend"] .blend-starts > button:nth-child(n + 7) {
     display: none;
@@ -2416,7 +2418,7 @@
   :root[data-design="blend"] .blend-side {
     position: fixed;
     inset: 0 auto 0 var(--rail);
-    z-index: 6;
+    z-index: calc(var(--layer-stuck) + 2);
     width: var(--side);
     padding: 0.75rem 0.5rem;
     overflow-y: auto;
@@ -2543,7 +2545,7 @@
   }
   :root[data-design="blend"] #tab-library > .blend-side button {
     width: auto;
-    min-height: 2.75rem;
+    min-height: var(--control-h-row);
     white-space: nowrap;
   }
 }
@@ -2599,7 +2601,7 @@
     display: grid;
     place-items: center;
     width: 2.75rem;
-    height: 2.75rem;
+    height: var(--control-h-row);
     padding: 0;
     background: none;
     border: 0;
@@ -2737,7 +2739,7 @@
     color: var(--ground);
   }
   :root[data-design="blend"] #settings-modal .settings-section > .dock {
-    min-height: 2.5rem;
+    min-height: var(--control-h-touch);
     margin: 0;
     padding: 0;
     background: var(--ground);
@@ -2749,7 +2751,7 @@
     margin: 0;
     padding: 0;
     outline: none;
-    font-size: var(--text-2xl);
+    font-size: inherit;
     letter-spacing: -0.015em;
   }
 }
@@ -2795,7 +2797,7 @@
   :root[data-design="blend"] #settings-modal > .modal-card:not(.panel-sized-w) .pane-tabs > button:not([hidden]) {
     flex: none;
     justify-content: flex-start;
-    height: 2rem;
+    height: var(--control-h-lg);
     padding: 0 0.5rem;
     background: none;
     border: 0;
@@ -3008,20 +3010,18 @@
   }
 }
 /* --- it answers on the press ---------------------------------------------------------------------------------------- */
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-design="blend"]:not([data-motion="reduced"]) :is(.blend-main button, .blend-find, #tab-bar > button, .blend-foot > button, .blend-box-go, .seg > button, .blend-side button, .modal-nav button):active {
-    scale: 0.97;
-    transition: scale var(--ui-fast) var(--ease-out);
-  }
+:root[data-design="blend"]:not([data-motion="reduced"]) :is(.blend-main button, .blend-find, #tab-bar > button, .blend-foot > button, .blend-box-go, .seg > button, .blend-side button, .modal-nav button):active {
+  scale: 0.97;
+  transition: scale var(--ui-fast) var(--ease-out);
 }
 /* A menu grows from the button that opened it, and leaves faster than it came. */
-@media (prefers-reduced-motion: no-preference) {
+:root:not([data-motion="reduced"]) .blend-more-menu {
+  transition: opacity var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
+}
+@starting-style {
   :root:not([data-motion="reduced"]) .blend-more-menu {
-    transition: opacity var(--ui-fast) var(--ease-out), scale var(--ui-fast) var(--ease-out);
-    @starting-style {
-      opacity: 0;
-      scale: 0.96;
-    }
+    opacity: 0;
+    scale: 0.96;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
