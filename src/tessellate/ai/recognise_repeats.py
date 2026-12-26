@@ -214,8 +214,14 @@ _FOR_SO_LONG = lazy_compile(
 _SO_MANY = lazy_compile(r"^,?\s(?:for\s)?(?:(?:\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twelve)\s(?:times|sessions|occurrences|goes)|x\s?\d{1,3}|\d{1,3}x)\b(?!\s(?:a|per|each|every)\b)")
 
 
+#: One of these is in any words that leave days out: without it the two patterns are not run.
+_LEAVING = ("except", "excl", "apart", "other", "not", "bar", "skip")
+
+
 def _days_left_out(low: str, repeat: tuple[int, int]) -> re.Match | None:
     """"not in august" or "except bank holidays", said outside the repeat's own words."""
+    if not any(word in low for word in _LEAVING):
+        return None
     for pattern in (EXCEPT_MONTHS, EXCEPT_HOLIDAYS):
         if (found := pattern.search(low)) and (found.end() <= repeat[0] or found.start() >= repeat[1]):
             return found

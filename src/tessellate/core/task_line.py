@@ -21,7 +21,7 @@ _AFTER = r"(?=[ \t\r]|$)"
 
 def head(mark: str = EITHER) -> str:
     """The pattern up to the closing bracket; group 1 is the mark. Compile with `re.M`."""
-    return rf"^[ \t]*{BULLET}[ \t]+\[({mark})\]{_AFTER}"
+    return rf"^[ \t]*(?=[-*+0-9a-z]){BULLET}[ \t]+\[({mark})\]{_AFTER}"
 
 
 def named(mark: str = EITHER) -> str:

@@ -63,8 +63,11 @@ def next_occurrence(rule: str, after: datetime, day_of_month: int | None = None)
     allows (`Reminder.repeat_day`)."""
     parts = _rule_parts(rule)
     at = _step(parts, after, day_of_month)
+    if "BYMONTH" not in parts and "HOLIDAYS" not in parts:
+        return at
+    left = _left(parts)
     for _ in range(1000):  # past the days left out; bounded, for a rule that leaves every one out
-        if not skipped(at.date(), _left(parts)):
+        if not skipped(at.date(), left):
             break
         at = _step(parts, at, day_of_month)
     return at
