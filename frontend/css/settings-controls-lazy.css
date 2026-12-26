@@ -1964,8 +1964,7 @@ summary .fold-now {
   }
   #settings-modal #palette-grid .theme-preview.look-mini {
     width: 100%;
-    aspect-ratio: auto;
-    min-height: 2.75rem;
+    aspect-ratio: 3;
   }
   #palette-grid .theme-eye {
     top: var(--space-2);
@@ -1992,12 +1991,6 @@ summary .fold-now {
   }
   #settings-modal .mic-controls .setting-row > .select-shell {
     justify-self: stretch;
-  }
-  /* A button wrapped onto its own line hangs like the first of a row. */
-  #settings-modal #settings-appearance #custom-theme-save,
-  #settings-modal #settings-appearance #theme-clear-overrides,
-  #settings-modal #settings-appearance #harmony-apply {
-    margin-inline-start: calc(-1 * var(--space-3));
   }
 }
 
@@ -2109,7 +2102,7 @@ summary .fold-now {
 #settings-appearance .settings-group[open]::details-content {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
-  overflow-clip-margin: var(--space-5);
+  overflow-clip-margin: var(--ring-room);
 }
 #settings-appearance .settings-group > p:nth-child(2),
 #settings-appearance .settings-group > summary + .setting-label,

@@ -64,7 +64,7 @@
     //: Only what a rule sets `--accent` from: the palette, the mode and the theme. Any other
     //: attribute (`data-motion`, density, font) made a new key, and so a lift, a read and a
     //: restore: 31ms of a motion choice at 4x (INBOX 1534).
-    const key = ["data-palette", "data-mode", "data-theme"].map((n) => root.getAttribute(n)).join("|") + prefs.get("custom-css", "");
+    const key = ["data-palette", "data-mode", "data-theme"].map((n) => root.getAttribute(n)).join("|") + LOOK.turn + prefs.get("custom-css", "");
     if (themeDefaultAccent.kept?.key === key) return themeDefaultAccent.kept.value;
     const chosen = root.dataset.accent;
     const inline = root.style.getPropertyValue("--accent");
@@ -145,6 +145,8 @@
     mini.innerHTML = extra === "is-large" ? LARGE_PAGE : '<i class="lm-side"></i><span class="lm-card"><b>Aa</b><i class="lm-lines"></i></span>';
     return mini;
   }
+
+  Object.assign(settingsLook, { miniPage, miniTokens: MINI_TOKENS });
 
   //: Chosen is a tick as well as a ground: never colour alone.
   function chosenMark() {
@@ -232,6 +234,14 @@
 
   settingsLook.chooseTheme = chooseTheme;
 
+  //: Opens the row that makes a palette from words, a colour or a picture, at its first field.
+  function makeALook() {
+    $("own-row").closest("details").open = true;
+    $("own-words").focus({ preventScroll: true });
+    //: After the fold has its height: its grids are drawn as it opens, and the row was left under the edge.
+    afterFrames(() => $("own-row").scrollIntoView({ block: "start" }), 3);
+  }
+
   //: Opens the themes and brings the one in use into view.
   function showAllLooks() {
     const fold = document.querySelector('[data-fold-key="appearance-themes"]');
@@ -261,6 +271,7 @@
       const all = box.querySelector("[data-look-all]");
       all.textContent = `All ${Object.keys(THEME_PRESETS).length} looks`;
       all.addEventListener("click", showAllLooks);
+      box.querySelector("[data-look-make]").addEventListener("click", makeALook);
     }
     const active = activeThemePreset();
     for (const card of row.children) card.setAttribute("aria-pressed", String(card.dataset.suggest === active));
@@ -562,6 +573,8 @@
       });
     }
   }
+  //: A look whose rules came after the press: the page's cards and swatches are read again.
+  LOOK.drawn = renderAppearance;
   //: Also how your own palette is worn (own-palette.js).
   LOOK.choose = (id) => {
     prefs.remove("accent-custom");

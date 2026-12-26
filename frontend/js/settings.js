@@ -630,6 +630,7 @@ currentAccentHex.worn = (...more) => {
     ...["--accent", ...more].map((one) => root.style.getPropertyValue(one)),
     prefs.get("custom-css", ""),
     currentAccentHex.system.matches,
+    LOOK.turn,
   ].join("|");
 };
 function currentAccentHex() {
@@ -700,7 +701,7 @@ const APPEARANCE_DEFAULTS = {
   fontsize: "normal",
   font: "system", // system | serif | mono
   density: "comfortable", // comfortable | compact | spacious
-  "palette-own": "", // "#rrggbb/kind": the colour your own palette is made from (own-palette.js)
+  "palette-own": "", // "#rrggbb/kind[/depth]": the colour your own palette is made from (own-palette.js)
   "note-font": "app", // app | serif | literata | readable | lexend | opendyslexic | mono: a note's own face (L-ui-modernisation-507)
   "code-font": "mono", // mono | courier: code's face, through `--mono`
   "read-leading": "normal", // tight | normal | roomy: a note's and a document's line height

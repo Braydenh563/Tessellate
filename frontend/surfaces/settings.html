@@ -1892,7 +1892,10 @@
                 <div class="look-now-picks">
                   <p class="muted">One press changes the whole app. Undo puts yours back.</p>
                   <div class="look-suggest" data-look-suggest role="group" aria-label="Suggested looks"></div>
-                  <button type="button" class="ghost small" data-look-all>All looks</button>
+                  <div class="row">
+                    <button type="button" class="ghost small" data-look-all>All looks</button>
+                    <button type="button" class="ghost small" data-look-make>Make your own</button>
+                  </div>
                 </div>
                 <div class="setting-row">
                   <div class="setting-label" data-synonyms="dark light theme night">
@@ -2066,13 +2069,15 @@
                    the part people give up on, so the relationships are done
                    arithmetically rather than by eye. -->
               <div class="setting-row setting-row-stack" id="own-row">
-                <div class="setting-label" data-synonyms="own palette yours picture photo image make custom">
+                <div class="setting-label" data-synonyms="own palette yours picture photo image make custom words describe say depth">
                   <span>Build a scheme from one colour</span>
                   <small class="muted">
-                    A whole palette, light and dark, from a colour you choose or one in a picture. It is kept as Yours.
+                    A whole palette, light and dark, from words, a colour or a picture. It is kept as Yours.
                   </small>
                 </div>
                 <div class="custom-themes-block accent-custom-block">
+                  <input id="own-words" type="text" maxlength="80" autocomplete="off" placeholder="Say it: rainy library, autumn forest"
+                    aria-label="Say the palette in words" aria-describedby="harmony-note">
                   <div class="row setting-control">
                     <input id="harmony-base" type="color" value="#4f6df5"
                       aria-label="Colour to build the scheme from">
@@ -2082,11 +2087,14 @@
                       <option value="complementary">Complementary: opposite hue</option>
                       <option value="triadic">Triadic: three even hues</option>
                     </select>
-                    <div class="row">
-                      <button id="harmony-apply" class="ghost small">Apply</button>
-                      <button id="own-picture" class="ghost small"
-                        aria-description="Or drop or paste a picture on this row. It stays on this computer">From a picture…</button>
-                    </div>
+                    <select id="own-depth" class="small-select" aria-label="How much colour the page carries">
+                      <option value="hint">A hint of colour</option>
+                      <option value="tinted">Tinted</option>
+                      <option value="deep">Deep</option>
+                    </select>
+                    <button id="harmony-apply" class="ghost small">Apply</button>
+                    <button id="own-picture" class="ghost small"
+                      aria-description="Or drop or paste a picture on this row. It stays on this computer">From a picture…</button>
                     <input id="own-picture-file" type="file" accept="image/*" class="hidden" aria-label="A picture to take colours from">
                   </div>
                   <div class="row" id="own-swatches" role="group" aria-label="Colours in the picture"></div>

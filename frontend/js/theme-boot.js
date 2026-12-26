@@ -104,7 +104,8 @@ const LOOK = {
     else delete root.palette;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
-    LOOK.sheet.replaceSync(css);
+    //: `turn` is in the key of every colour kept from the page (`currentAccentHex.worn`): your own palette changes under one name.
+    if (LOOK.css !== css) LOOK.sheet.replaceSync((LOOK.css = css)), (LOOK.turn = (LOOK.turn || 0) + 1);
   },
   //: The mark in a lazy look (phone-shell.js `emblemArt`): every tone is the accent's own chroma at a mid lightness
   //: near its own, since a turned hue at indigo's saturation read as neon on the greens.
@@ -122,7 +123,7 @@ const LOOK = {
   //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
   async show(id) {
     LOOK.id = id;
-    const kept = prefs.get("lookCss", "");
+    const kept = (id === "own" && LOOK.own?.css(appearancePref("palette-own"))) || prefs.get("lookCss", "");
     if (!LOOK.lazy.test(id)) return LOOK.wear(id, kept);
     if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
     let css = "";
@@ -139,8 +140,9 @@ const LOOK = {
       return;
     }
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
+    if (css === kept) return;
     LOOK.wear(id, css);
-    if (bgArtOn()) startBgArt();
+    scheduleThemeArt(), renderBrandLogo(), LOOK.drawn?.();
   },
 };
 

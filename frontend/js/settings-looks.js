@@ -60,7 +60,7 @@
     return {
       theme: oneOf(["light", "dark", "system"]),
       palette: oneOf([...PALETTES.map((p) => p.id), "own"]),
-      "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)$/.test(v) ? v : null),
+      "palette-own": (v) => (typeof v === "string" && /^#[0-9a-f]{6}\/(monochromatic|analogous|complementary|triadic)(\/(tinted|deep))?$/.test(v) ? v : null),
       accent: oneOf(ACCENTS.map((a) => a.name)),
       "accent-custom": (v) => (typeof v === "string" && hexRgb.six(v) ? v.toLowerCase() : null),
       //: Kept as JSON text: a tab's name to its own accent.
