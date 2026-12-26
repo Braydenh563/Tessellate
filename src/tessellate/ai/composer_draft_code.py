@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from tessellate.core.calendar_words import DAYS_IN
+from tessellate.ai import composer_code_said
 from tessellate.ai.composer_draft_letters import Ask
 from tessellate.ai.composer_draft_verse import tables
 
@@ -85,8 +86,9 @@ def _lately(ask: Ask) -> str | None:
 
 
 def code(ask: Ask) -> str | None:
-    """The piece asked for: a query for the table and figure that were said, else the table's own example."""
-    return (_lately(ask) or _filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
+    """The piece asked for: built from the columns, files or look that were said, a query for the table and figure said, else the
+    table's own example."""
+    return composer_code_said.code(ask) or (_lately(ask) or _filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
 
 
 _COUNTED = {"two": 2, "three": 3, "six": 6}

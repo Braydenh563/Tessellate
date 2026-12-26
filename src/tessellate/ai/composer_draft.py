@@ -10,7 +10,7 @@ import datetime
 import difflib
 import re
 
-from tessellate.ai import composer_draft_code, composer_draft_letters, composer_draft_plans, composer_draft_verse
+from tessellate.ai import composer_code_said, composer_draft_code, composer_draft_letters, composer_draft_plans, composer_draft_verse
 from tessellate.ai.composer_draft_letters import Ask, article, proper, upper_first
 from tessellate.ai.composer_draft_verse import shuffled, tables
 from tessellate.ai.composer_request import Request
@@ -407,6 +407,12 @@ def snippet(request: Request) -> str | None:
     text = _mended(_source(request.raw))
     ask = Ask(text=text, low=text.lower(), seed=request.seed)
     return composer_draft_code.code(ask) if composer_draft_code.language(ask) else None
+
+
+def spelled_out(request: Request) -> str | None:
+    """A formula, command or style whose every part the ask names, whatever verb it opens with."""
+    text = _source(request.raw)  # as typed: "refunded" is a cell's own word, not a slip
+    return composer_code_said.code(Ask(text=text, low=text.lower(), seed=request.seed))
 
 
 def draft(request: Request, today: datetime.date) -> str | None:

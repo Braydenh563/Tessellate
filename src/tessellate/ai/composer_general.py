@@ -585,6 +585,8 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return _one(request, today)
     if (made := _several(question, today, seed)) is not None:
         return made
+    if not _HELD.search(request.low) and (made := composer_draft.spelled_out(request)) is not None:
+        return General(made, "draft")
     if (made := vague(request)) is not None:
         return made
     if (made := composer_story_sums.answer(request)) is not None:  # "I earn 25 an hour" holds every figure it needs
@@ -717,9 +719,14 @@ def about_the_app(question: str) -> tuple[dict, str] | None:
     return (reply, composer_app.subject(question)) if reply is not None and not has_card(question) else None
 
 
+#: "should i bake banana bread", "the gist of the launch", "anything about Christmas": the words round the subject, which no note holds.
+_ROUND_A_SUBJECT = re.compile(r"^(?:(?:should|do|can|could|must) (?:i|we|you) (?:need to |have to )?|(?:is there |got |have i got )?(?:anything|something) (?:about|on|to do with) |(?:the )?(?:gist|upshot|short version|key points?|main points?) (?:of|from|in) )")
+
+
 def subject_words(general: General) -> list[list[str]]:
     """The words a note about it would hold: one list for each side of a comparison."""
     said = re.sub(r"\b(?:work|works|form|happen|mean|made of|made|formula)$", "", general.subject.lower()).strip(" ?.!")
+    said = _ROUND_A_SUBJECT.sub("", said)
     if general.kind == "advice":  # their own "Banana bread" note is how they make banana bread
         said = re.sub(r"^(?:make|cook|bake|prepare|brew) (?=\w)", "", said)
     weighed = re.match(r"pros (?:and|vs|or) cons (?:of|for|to) (.+)", said)  # one subject, not a pair called "pros" and "cons"

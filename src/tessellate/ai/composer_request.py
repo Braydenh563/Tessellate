@@ -40,7 +40,7 @@ _WRAP = re.compile(
     r"|(?:can|could|would|will) (?:you|u|ya) (?:please |pls |plz |just |maybe |kindly |possibly )*(?=\w)"
     r"|(?:i want|i'd like|id like|i would like|i need|i want u|i need u) (?:you |u )?to (?=\w)"
     r"|(?:do you |do u |i )?(?:wanna|want to|would like to) (?:hear|see|know) (?=(?:a|an|some|how|what|why)\b)|(?:do you know|do u know|can i ask|i was wondering|i wonder|tell me|let me know|show me)(?=\s+(?:what|who|when|where|which|why|how)\b)\s+)", re.I)
-_TAIL = re.compile(r"(?:[\s,]+(?:please|pls|plz|thanks|thank you|thx|for me|asap|atlas))+[\s.!?]*$", re.I)
+_TAIL = re.compile(r"(?:[\s,]+(?:please|pls|plz|thanks|thank you|thx|for me|asap)|,\s*atlas|(?:(?<=thanks)|(?<=please)) atlas)+[\s.!?]*$", re.I)
 _LEVEL = re.compile(r"[\s,]*\b(?:(?:to me )?(?:like|as if) (?:i'?m|i am|im) (?:a |an )?(?:\d+|five|ten|kid|child|beginner|dummy)(?: years? old| yo)?|(?:to|(?<=explained )for) (?:a |an |my )?(?:\d+|five|six|seven|eight|nine|ten|twelve)[ -]years?[ -]old(?: (?:kid|child|boy|girl))?|to (?:a |my |an? absolute )?(?:kids?|child(?:ren)?|beginners?|toddler|grandma|dummy)|in simple (?:terms|words)|simply|in plain english|for (?:dummies|beginners|kids)|eli5)\b", re.I)
 _BRIEF = re.compile(r"[\s,]*\b(?:in (?:one|a|1|2|two|three|3) (?:sentences?|lines?|words?)|briefly|quickly|in short|short version)\b", re.I)
 _SHAPE = re.compile(r"\b(?:as|in|into|with) (?:a |an )?(?P<form>table|bullet points|bullets|list|numbered list|steps|paragraph)\b", re.I)
