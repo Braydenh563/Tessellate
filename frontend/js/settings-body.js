@@ -156,6 +156,9 @@ const SURFACES = Object.assign(new Map(), {
     return SURFACES.fragment(name, entry)?.getElementById(id) ?? null;
   },
 
+  //: What was read ahead and is not in the page yet, the rest of a page being put in piece by piece included.
+  unplaced: () => [...SURFACES.values()].flatMap((entry) => [entry.frag, ...(entry.slice ?? []).map((one) => one.rest)]).filter(Boolean),
+
   //: **Parse ahead, in idle time.** Keeping a surface as text moved its parse from the boot to its first open: at 4x
   //: CPU the Settings gear took 428 ms to paint, and 567 ms once the body was text. So one surface at a time is
   //: parsed (not put in the page) in an idle slot a few seconds after load, Settings first, and a later open

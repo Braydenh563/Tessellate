@@ -112,7 +112,7 @@ def test_the_page_and_the_server_say_the_same_in_both_states():
     said = _node("""
       const all = () => Object.keys(appName.TABLE).map((key) => [key, appName(key), appName.low(key), appName.other(key), appName.fill(`{name:${key}|low}.`)]);
       const plain = all(); store["technical-names"] = "on";
-      globalThis.SURFACES = new Map(); globalThis.CustomEvent = class {}; globalThis.document = { querySelectorAll: () => [], dispatchEvent() {} };
+      globalThis.SURFACES = { unplaced: () => [] }; globalThis.CustomEvent = class {}; globalThis.document = { querySelectorAll: () => [], dispatchEvent() {} };
       appName.refresh(); console.log(JSON.stringify({ plain, technical: all() }));
     """)
     for state in ("plain", "technical"):

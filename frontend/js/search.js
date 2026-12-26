@@ -659,6 +659,10 @@ function wireFinder() {
     document.getElementById("finder-sort")?.addEventListener("change", finderRender);
     document.getElementById("finder-save")?.addEventListener("click", saveFinderSearch);
     document.getElementById("finder-close")?.addEventListener("click", closeFinder);
+    //: Its actions are ranked by the meaning tables: the first search for "insurance" kept a row found by "instance".
+    document.addEventListener("meaning-ready", () => {
+      if (!overlay.classList.contains("hidden") && finderHits.some((hit) => hit.kind === "action")) finderSearch();
+    });
   });
   wireBackdropClose(overlay, () => closeFinder());
   document.addEventListener("keydown", (event) => {

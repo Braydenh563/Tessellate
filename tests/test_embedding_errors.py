@@ -11,6 +11,7 @@ from __future__ import annotations
 import pytest
 import requests
 
+from tessellate.core import names
 from tessellate.ai import ollama_client
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
@@ -45,7 +46,9 @@ def test_embed_with_chat_model_gives_actionable_error(monkeypatch, status):
 
     message = str(excinfo.value)
     assert "nomic-embed-text" in message
-    assert "embedding model" in message
+    assert names.say("searchModels").lower() in message
+    with names.scope(True), pytest.raises(OllamaError, match="embedding models"):
+        client.embed("some-chat-model", "hello")
 
 
 def test_embed_does_not_support_body_gives_actionable_error(monkeypatch):

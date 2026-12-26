@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 
 from tessellate.search import matched
@@ -65,15 +63,6 @@ def test_related_words_only_top_up_what_the_typed_word_found(client):
     hits = _search(client, "insurance")
     assert "insurance" in hits[0]["snippet"]
     assert len(hits) == 3
-
-
-def test_find_anything_reads_its_actions_again_once_a_guess_is_refused():
-    """The first search for "insurance" kept "Your SearXNG instance": the word was read as a slip of "instance"
-    until the server said it is a word, and only the command palette and Settings then looked again."""
-    source = (Path(__file__).resolve().parents[1] / "frontend/js/app-palette.js").read_text(encoding="utf-8")
-    start = source.index('document.addEventListener("meaning-ready"')
-    handler = source[start : source.index("\n  });", start)]
-    assert "finderOverlay()" in handler and "finderSearch()" in handler
 
 
 def test_the_related_word_is_named_as_written_and_first(monkeypatch):

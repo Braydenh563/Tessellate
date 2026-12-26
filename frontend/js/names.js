@@ -210,8 +210,7 @@
       shown = read();
       if (was === shown) return;
       appName.dress();
-      //: The surfaces read ahead and not in the page yet, the rest of one being put in piece by piece included.
-      for (const entry of SURFACES.values()) for (const part of [entry.frag, ...(entry.slice ?? []).map((one) => one.rest)]) if (part) appName.dress(part);
+      SURFACES.unplaced().forEach((part) => appName.dress(part));
       document.querySelectorAll("[data-names]").forEach((panel) => panel.querySelector(".help-also") && appName.helpLine(panel));
       document.dispatchEvent(new CustomEvent("names-changed"));
     },

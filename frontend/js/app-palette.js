@@ -432,8 +432,6 @@
   document.addEventListener("meaning-ready", () => {
     paletteGen.memo.q = "";
     paletteRefresh();
-    //: Find anything ranks its actions the same way: the first search for "insurance" kept a row found by "instance".
-    if (!finderOverlay()?.classList.contains("hidden") && finderHits.some((hit) => hit.kind === "action")) finderSearch();
   });
 
   //: Re-draw an open palette when a generated set arrives after the first draw.
