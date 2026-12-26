@@ -124,6 +124,10 @@
     expandedNotes.add(entry.id);
     notePageOpenId = entry.id;
     const title = entry.title || noteNamePlain(entry.content, 80) || "Note";
+    //: It covers the window, so it goes with the tab it stands over: "Show in graph" from its menu opened the graph under it.
+    const under = document.querySelector(".tab-page:not(.hidden)");
+    const left = new MutationObserver(() => under.classList.contains("hidden") && notePageClose?.());
+    if (under) left.observe(under, { attributeFilter: ["class"] });
     notePageClose = openSheet({
       label: title,
       name: "note",
@@ -132,6 +136,7 @@
       onClose: () => {
         notePageOpenId = null;
         notePageClose = null;
+        left.disconnect();
       },
       build: (card) => {
         const list = document.createElement("ul");

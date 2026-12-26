@@ -150,3 +150,10 @@ def test_finds_foot_names_both_keys_from_the_shortcuts():
     foot = re.search(r'<div class="muted text-sm finder-foot">(.*?)</div>', INDEX_HTML.read_text(encoding="utf-8")).group(1)
     assert '<kbd data-keys="palette"></kbd>' in foot and '<kbd data-keys="findAnything"></kbd>' in foot
     assert "Ctrl" not in foot
+
+
+def test_a_phones_note_page_goes_with_the_tab_it_stands_over():
+    """"Show in graph" from its menu opened the graph under a page that covers the window."""
+    page = frontend_text().split("function openNotePage(")[1].split("build: (card)")[0]
+    assert 'left.observe(under, { attributeFilter: ["class"] })' in page and "notePageClose?.()" in page
+    assert "left.disconnect()" in page, "a closed page stops watching"
