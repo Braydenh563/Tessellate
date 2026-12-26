@@ -240,6 +240,8 @@ const INSTALL = ([joinedList, rowList]) => {
             if (-dy < 0.3 * tall) continue;
             if (stuck(a.el, el) !== stuck(b.el, el)) continue;
             if (b.left >= a.left ? a.cuts.r || b.cuts.l : b.cuts.r || a.cuts.l) continue;
+            //: A splitter's box fills the gap up to what it resizes; lying over it still counts.
+            if (dx > -EPS && [a.el, b.el].some((e) => e.nodeType === 1 && e.matches('[role="separator"]'))) continue;
             if (inSentence(a.el, b.el) || (a.kind === 'text' && b.kind === 'text' && a.el.parentNode === b.el.parentNode && [a.el, b.el].every((e) => e.nodeType === 3 || inline(e)))) continue;
             add('touching', 'h', dx, a.el, b.el, el);
           }
