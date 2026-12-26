@@ -132,11 +132,16 @@
     head.append(number, title);
     const body = document.createElement("span");
     body.className = "citation-peek-body";
-    const { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
+    let { before, passage, after } = citationPeekText(content, source.start, source.end, title.textContent);
+    //: A note with no words of its own (a sketch, a recording) says what it holds, under its first picture.
+    const note = (source.what ?? "note") === "note" ? entry : null;
+    if (note?.holds && !noteSays(content, title.textContent)) [before, passage, after] = ["", "", note.holds];
+    const picture = source.thumb ? null : note && noteThumb(note);
+    if (picture) picture.className = "citation-peek-thumb";
     const mark = document.createElement("mark");
     mark.textContent = passage;
     body.append(before, ...(passage ? [mark] : []), after, ...checkLines(source.checks));
-    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : []), body);
+    preview.append(head, ...(source.thumb ? [Object.assign(document.createElement("img"), { className: "citation-peek-thumb", src: mediaSrc(source.thumb), alt: "", loading: "lazy" })] : picture ? [picture] : []), body);
     //: The words the mark matched on (INBOX 76), so a number on the wrong
     //: note reads as the wrong words rather than looking as right as any other.
     if (Array.isArray(source.terms) && source.terms.length) {

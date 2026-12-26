@@ -160,7 +160,7 @@ MID_TOPICS: list[dict] = [
         ),
         "body": (
             "Link one note to another by typing [[ and picking its title (goals, meetings and files too).\n"
-            "## Make and use links\n- Hover or focus a [[link]] to preview its note.\n"
+            "## Make and use links\n- Hover or focus a [[link]] to preview its note.\n- A preview of a note with no words says what it holds, such as A sketch.\n"
             "- The link shows on both notes, with a menu to add a reason, open or remove it.\n"
             "- Atlas suggests links as you write. A note's menu has Link to, like its popup on the Graph.\n"
             "- Its menu has Copy wiki link (a [[link]] for another note) and Copy app link (opens the note).\n"

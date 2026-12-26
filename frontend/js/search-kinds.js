@@ -97,7 +97,10 @@
   function snippetLine(hit) {
     let own = hit.snippet || "";
     while (hit.title && own.startsWith(hit.title)) own = own.slice(hit.title.length).replace(/^[\s.:\-\u2013\u2014]+/, "");
-    if (!own || hit.snippet === hit.title) return null;
+    //: A note with no words of its own says what it holds (`holds`, on the list's row).
+    const held = ["note", "meeting"].includes(hit.kind) && !noteSays(own, hit.title || "") && allEntries.find((e) => e.id === hit.id)?.holds;
+    if (held) own = held;
+    else if (!own || hit.snippet === hit.title) return null;
     const snippet = document.createElement("span");
     snippet.className = "finder-row-snippet muted";
     //: **Rendered, not printed** (reported: "in the universal search, inline md isnt rendered or handled"): `textContent`

@@ -145,9 +145,11 @@ function timelineRow(entry) {
   //: text, so both rows repeated their title underneath it, the board's with
   //: the markdown hash still on it (measured: "R board" over "# R board").
   const other = stripMarkdownPreview(entry.preview || "").replace(/\s+/g, " ").trim();
-  const snippet = entry.kind === "note" || !entry.kind
+  const said = entry.kind === "note" || !entry.kind
     ? rest
     : other && other.replace(/^#+\s*/, "") !== title ? other : "";
+  //: A note of a sketch or a recording alone has no words to show: it says what it holds.
+  const snippet = entry.holds && !noteSays(entry.preview, title) ? entry.holds : said;
   return {
     id: entry.id,
     //: Identity across kinds: note 3 and document 3 are two different things,

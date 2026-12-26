@@ -98,7 +98,7 @@ function dashDayBars(rows, one, says) {
 // swaps every image for its alt text, right for a label-sized chip, but a
 // dashboard row has room for the real picture, so this widget-only path
 // pulls the first one out for a thumbnail instead.
-const FIRST_MD_IMAGE = /!\[([^\]\n]{0,200})\]\(([^)\n]{1,500})\)/;
+const FIRST_MD_IMAGE = /!\[([^\]\n]{0,200})\]\(([^)\s\n]{1,500})(?:\s[^)\n]{0,300})?\)/;
 function firstNoteImage(content) {
   const m = FIRST_MD_IMAGE.exec(content || "");
   if (!m) return null;
@@ -121,7 +121,25 @@ function noteRowImage(entry) {
   //: A picture at another address is never requested (audit 1029 N7), here as in the card.
   if (embedded && !isRemoteImage(embedded.url)) return embedded;
   const attached = (entry.attachments || []).find((file) => file.is_image);
-  return attached ? { alt: attached.filename || "", url: `/files/${attached.id}` } : null;
+  return attached ? { alt: attached.filename || "", url: `/files/${attached.id}`, file: attached } : null;
+}
+
+//: That picture as an `<img>`, or null: the link picker's pane and the peek. An attached one is fetched with the
+//: token (`attachmentObjectUrl`); one past a clipped row's text is read from the whole note.
+function noteThumb(entry) {
+  const shown = noteRowImage(entry);
+  //: `holds` says whether there is a picture to go and read: no note is fetched to learn it has none.
+  if (!shown && !(entry.content_truncated && /sketch|picture/.test(entry.holds))) return null;
+  const img = document.createElement("img");
+  img.alt = "";
+  const draw = (found) => {
+    if (!found) return img.remove();
+    if (!found.file) return void (img.src = mediaSrc(found.url));
+    attachmentObjectUrl(found.file).then((url) => (img.src = url)).catch(() => img.remove());
+  };
+  if (shown) draw(shown);
+  else fullEntry(entry.id).then((whole) => draw(noteRowImage(whole)), () => img.remove());
+  return img;
 }
 
 // The non-image half of `noteRowImage`, a note's attached PDF, spreadsheet
@@ -189,7 +207,9 @@ function miniEntryList(body, entries, emptyText, emptyAction = null, whenOf = nu
     const split = flat.indexOf("\n");
     const heading = (split === -1 ? flat : flat.slice(0, split)).trim().replace(/ ·$/, "")
       || ((FIRST_MD_IMAGE.exec(entry.content || "") || [])[1] || "").split("|")[0]; // only a picture: its own name
-    const rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
+    let rest = split === -1 ? "" : flat.slice(split + 1).replace(/\s+/g, " ").trim();
+    //: No words of its own: the row says what the note holds, unless the file chip below already does.
+    if (entry.holds && !(file && entry.holds === "1 file") && !noteSays(entry.content, heading)) rest = entry.holds;
 
     if (heading) {
       const title = document.createElement("span");
