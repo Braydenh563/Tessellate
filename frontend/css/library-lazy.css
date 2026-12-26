@@ -7891,8 +7891,8 @@ Every other embed in this editor draws an *object* through the renderer
   -webkit-line-clamp: 5;
   overflow: hidden;
 }
-.doc-margin-glyph {
-  margin-inline-end: var(--space-1);
+.doc-margin-open > .doc-margin-glyph {
+  margin-inline-end: var(--space-2);
 }
 .doc-margin.is-beside .doc-margin-glyph {
   display: none;
@@ -7935,7 +7935,7 @@ Every other embed in this editor draws an *object* through the renderer
 .doc-statusbar:has(> .doc-margin.is-line:not(.hidden)) > .doc-statusbar-spacer {
   display: none;
 }
-.doc-statusbar.is-whispering > :not(.doc-margin) {
+.doc-statusbar.is-whispering > :not(.doc-margin, #doc-type-slot, #doc-read-stop) {
   display: none;
 }
 /* A note's foot with no room beside its buttons keeps a line for it: the word count at rest. */

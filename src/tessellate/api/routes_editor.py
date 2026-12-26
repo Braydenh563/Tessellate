@@ -44,18 +44,20 @@ def read(body: ReadBody, session: Session = Depends(get_session)) -> dict:
     config = deps.get_config()
     if not facts.enabled(config, "margin_reader"):
         return {"cards": [], "judged": False, "off": True}
-    provider, model = None, ""
-    if body.judge and not _writing_private(session, body):
+    provider, model, embeddings = None, "", None
+    private = _writing_private(session, body)
+    if body.judge and not private:
         try:
             candidate = deps.get_ollama()
             if candidate.is_running():
                 provider, model = candidate, deps.get_model_manager().utility_model()
         except Exception:  # noqa: BLE001  # no model is the fast path, not an error
             provider = None
-    try:
-        embeddings = deps.get_embeddings()
-    except Exception:  # noqa: BLE001
-        embeddings = None
+    if not private:
+        try:
+            embeddings = deps.get_embeddings()
+        except Exception:  # noqa: BLE001  # words alone answer
+            embeddings = None
     result = margin.read(
         session,
         body.paragraph,

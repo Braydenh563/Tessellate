@@ -117,6 +117,23 @@ def test_a_private_document_being_written_is_never_shown_to_a_model(ai_client, f
     assert body["cards"] and body["judged"] is False
 
 
+@pytest.mark.usefixtures("open_vault")
+def test_a_private_page_being_written_reaches_no_meaning_model_either(client, monkeypatch):
+    from tessellate.ai import margin
+
+    seen = []
+    real = margin.read
+    monkeypatch.setattr(margin, "read", lambda *a, embeddings=None, **k: seen.append(embeddings) or real(*a, embeddings=embeddings, **k))
+    monkeypatch.setattr("tessellate.core.deps.get_embeddings", lambda: "the meaning model")
+    mine = _note(client, "Mine: the raised bed and the lettuce.")
+    done = client.post(f"/entries/{mine}/privacy", json={"private": True})
+    assert done.status_code == 200
+    monkeypatch.setattr(margin, "_candidates", lambda *_a: {})
+    _read(client, PARAGRAPH)
+    _read(client, PARAGRAPH, entry_id=mine)
+    assert seen == ["the meaning model", None]
+
+
 # --- the page -------------------------------------------------------------------
 
 
@@ -175,3 +192,10 @@ def test_a_key_reaches_it_and_the_key_is_in_the_one_table():
     wiring = (ROOT / "frontend" / "js" / "settings-wiring.js").read_text(encoding="utf-8")
     run = (ROOT / "frontend" / "js" / "shortcut-run.js").read_text(encoding="utf-8")
     assert re.search(r'marginNote: \{ keys: "Alt\+M"', wiring) and "marginGo" in run and "window.marginGo" in READER
+
+
+def test_the_reader_keeps_to_the_page_it_is_on():
+    assert "marginState.note?.surface?.offsetParent" in _function("marginNote"), "a form left open on another tab waits"
+    assert "marginClear()" in _function("marginAsk").split("marginLoadPlace")[0], "back from a blank line, the notes come back"
+    assert "place !== marginState.place" in _function("marginCard"), "Undo puts it back on the page it was hidden from"
+    assert "card.paragraph" in _function("marginRemind"), "a date keeps the words it was read in"

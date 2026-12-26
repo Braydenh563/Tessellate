@@ -42,7 +42,7 @@
   //: (`note-margin-mount`); null means the document editor is the one read.
   //: `asked` is the paragraph last read, `judged` the one the model has seen,
   //: `drawn` what is on screen, so an unchanged reading leaves the page alone.
-  const marginState = { on: false, timer: null, judgeTimer: null, inFlight: false, paragraph: "", asked: "", judged: "", drawn: "", from: 0, cards: [], held: null, follows: null, place: "", note: null };
+  const marginState = { on: false, timer: null, judgeTimer: null, inFlight: false, asked: "", judged: "", drawn: "", from: 0, cards: [], held: null, follows: null, place: "", note: null };
   //: What was hidden beside the document or note being written: source ids and,
   //: for a date card, `date:<when>` keys (see `marginCardKey`). Kept per place.
   const marginDismissed = new Set();
@@ -62,12 +62,11 @@
     window.lagNoteError?.(`Margin reader: ${error?.message || error}`, error?.stack);
   }
 
-  //: The note form's textarea, while it is still on the page.
+  //: The note form being written in: one left open on another tab waits there, and the document is what is read.
   function marginNote() {
     const note = marginState.note;
-    if (note && note.textarea.isConnected) return note;
-    marginState.note = null;
-    return null;
+    if (note && !note.textarea.isConnected) marginState.note = null;
+    return marginState.note?.surface?.offsetParent ? note : null;
   }
 
   function marginHost() {
@@ -141,7 +140,7 @@
   async function marginRemind(card, button) {
     button.disabled = true;
     try {
-      const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text: marginState.paragraph.slice(0, 200), due_at: card.when }) });
+      const made = await apiJson("/reminders", { method: "POST", body: JSON.stringify({ text: card.paragraph.slice(0, 200), due_at: card.when }) });
       reminderMadeUndo(made);
       toast(`Reminder set for ${card.phrase}.`);
       marginDrop(card);
@@ -215,6 +214,7 @@
     if (card.source_title) button("quotes", "Cite it here", () => marginCite(card));
     button("x", "Not this", () => {
       const key = marginCardKey(card);
+      const place = marginState.place;
       if (key) marginDismissed.add(key);
       marginSavePlace();
       const held = box.contains(document.activeElement);
@@ -222,6 +222,12 @@
       if (held) marginFocus() || marginBack();
       toast("Hidden here from now on.", false, {
         action: ["Undo", () => {
+          //: Another page opened since: the note comes back on the page it was hidden from.
+          if (place !== marginState.place) {
+            const kept = prefs.json(MARGIN_HIDDEN_KEY, {});
+            prefs.setJSON(MARGIN_HIDDEN_KEY, { ...kept, [place]: (kept[place] || []).filter((one) => one !== key) });
+            return;
+          }
           marginDismissed.delete(key);
           marginSavePlace();
           marginRender([card, ...marginState.cards]);
@@ -252,6 +258,7 @@
     const note = marginNote();
     const host = marginHost();
     if (!note && !marginDocView()) return;
+    $("doc-statusbar")?.classList.remove("is-whispering");
     const room = marginRoom(note);
     const beside = room.width >= MARGIN_ROOM.least;
     host.classList.toggle("is-line", !beside);
@@ -302,8 +309,7 @@
     }
     [...host.querySelectorAll(".doc-margin-card")].forEach((card, i) => { card.hidden = i > 0; });
     if (note) return;
-    //: A bar with no room for a readable line gives it the whole of itself, but for the file type.
-    foot.classList.remove("is-whispering");
+    //: A bar with no room for a readable line gives it the whole of itself, but for the file type and Stop reading.
     foot.classList.toggle("is-whispering", host.offsetWidth < 280);
   }
 
@@ -375,7 +381,7 @@
   async function marginAsk(judge) {
     const at = marginParagraphAtCaret();
     if (!at || at.text.length < 12) {
-      if (marginState.cards.length) marginRender([]);
+      if (marginState.cards.length) marginClear();
       return;
     }
     marginLoadPlace();
@@ -385,7 +391,6 @@
       return;
     }
     marginState.inFlight = true;
-    marginState.paragraph = at.text;
     const note = marginNote();
     const place = marginState.place;
     const body = {
@@ -411,6 +416,7 @@
       marginState.from = now.from;
       //: A note being written has its own "Remind me" offer (quickadd.js), so a date is said once.
       const cards = (reply.cards || []).filter((c) => !marginDismissed.has(marginCardKey(c)) && !(note && c.kind === "date"));
+      for (const card of cards) card.paragraph = at.text;
       marginRender(cards.sort((a, b) => (a.kind === "date") - (b.kind === "date")));
       const judgeable = cards.some((c) => c.kind === "related" || c.kind === "repeats");
       if (!judge && judgeable) marginState.judgeTimer = setTimeout(() => marginAsk(true), MARGIN_JUDGE_MS);
