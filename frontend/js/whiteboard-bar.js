@@ -478,20 +478,26 @@
       const b = el?.getBoundingClientRect();
       if (b?.width) blocks.push({ x0: b.left - hostRect.left - margin, x1: b.right - hostRect.left + margin, y0: b.top - hostRect.top - margin, y1: b.bottom - hostRect.top + margin });
     };
-    add(node && wbInstances.query(`.wb-map-edges .wb-map-edge-handle[data-child="${node.id}"]`), 6);
-    for (const el of wbInstances.container().querySelectorAll(".wb-object.wb-map-node:not(.wb-culled)")) add(el, 0);
-    const blocker = (x, top) => blocks.find((b) => x < b.x1 && x + w > b.x0 && top < b.y1 && top + h > b.y0);
-    if (!blocker(left, y)) return [left, y];
+    add(node && wbInstances.query(`.wb-map-edge-handle[data-child="${node.id}"]`), 6);
+    const own = node && wbInstances.query(`.wb-object[data-id="${node.id}"]`);
+    add(own, 0);
+    const kept = blocks.length;
+    for (const el of wbInstances.container().querySelectorAll(".wb-object.wb-map-node:not(.wb-culled)")) if (el !== own) add(el, 0);
     const maxX = hostRect.width - w - 8;
     const under = Math.min(Math.max(bottom + gapBelow, minY), maxY);
-    const candidates = [[left, under]];
-    for (const top of [y, under]) {
-      for (const b of blocks.filter((k) => top < k.y1 && top + h > k.y0)) candidates.push([b.x0 - w, top], [b.x1, top]);
-    }
-    //: Nearest the topic's centre first.
-    candidates.sort((a, b) => Math.abs(a[0] - left) + Math.abs(a[1] - y) - Math.abs(b[0] - left) - Math.abs(b[1] - y));
-    for (const [x, top] of candidates) {
-      if (x >= 8 && x <= maxX && top >= minY - 1 && top <= maxY && !blocker(x, top)) return [x, top];
+    //: Clear of every topic if a place is; else at least of this topic and its grip.
+    for (const set of [blocks, blocks.slice(0, kept)]) {
+      const blocker = (x, top) => set.some((b) => x < b.x1 && x + w > b.x0 && top < b.y1 && top + h > b.y0);
+      if (!blocker(left, y)) return [left, y];
+      const candidates = [[left, under]];
+      for (const top of [y, under]) {
+        for (const b of set.filter((k) => top < k.y1 && top + h > k.y0)) candidates.push([b.x0 - w, top], [b.x1, top]);
+      }
+      //: Nearest the topic's centre first.
+      candidates.sort((a, b) => Math.abs(a[0] - left) + Math.abs(a[1] - y) - Math.abs(b[0] - left) - Math.abs(b[1] - y));
+      for (const [x, top] of candidates) {
+        if (x >= 8 && x <= maxX && top >= minY - 1 && top <= maxY && !blocker(x, top)) return [x, top];
+      }
     }
     return [left, y];
   }
