@@ -5396,8 +5396,11 @@ select {
    so the rule's weight does not change. A menu row is not a strip control
    either: pinned here, the Logs menu's buttons stood at 32px beside its
    switch rows at 34.9 (world-class menus.js at 1440); excluded, they take the
-   menu row recipe (08-consistency.css) like every other menu's. */
-#settings-modal .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row, .doc-dock-menu-item):not([class*="swatch"]):not([class*="preview"]):not(.icon-only):not(.icon-button):not([class*="help"]):not([class*="hint"]):not(.linklike),
+   menu row recipe (08-consistency.css) like every other menu's.
+   Two `:not()`, not one: the pin has to outweigh a dialog's touch floor
+   (07-whiteboard-misc.css), or a row's 24px key chip stands at 44. */
+#settings-modal .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], [class*="help"], [class*="hint"],
+  .tour-row, .doc-dock-menu-item, .icon-only, .icon-button):not(.linklike),
 #settings-modal .settings-section select,
 #settings-modal .settings-section .select-opener,
 #settings-modal .settings-section summary,
@@ -5420,7 +5423,7 @@ select {
    rows wrap, so a wider button moves to the next line instead of pushing
    anything off screen, and a two-line label in a control strip was never the
    intended look. */
-#settings-modal .settings-section button:not([class*="card"]):not([class*="tile"], .tour-row):not([class*="swatch"]):not([class*="preview"]):not(.linklike),
+#settings-modal .settings-section button:not([class*="card"], [class*="tile"], [class*="swatch"], [class*="preview"], .tour-row):not(.linklike),
 #settings-modal .settings-section summary {
   white-space: nowrap;
 }

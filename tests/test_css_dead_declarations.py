@@ -94,3 +94,19 @@ def test_a_new_kind_of_icon_button_is_added_to_no_list():
         if re.search(r"\.icon-(only|button)", sel) and kinds.search(sel)
     ]
     assert listed == []
+
+
+def test_no_button_rule_is_a_button_less_four_other_things():
+    """98 rules said what a button is by what it is not, one `:not()` a kind. Six named kinds are gone from the icon
+    buttons (above) and the Settings lists are said once. The two in glass-controls-lazy.css stay: they name states,
+    chained because the glass lint splits a selector on commas."""
+    long = []
+    for p in CSS_FILES:
+        if p.name == "glass-controls-lazy.css":
+            continue
+        css = re.sub(r"/\*.*?\*/", "", p.read_text(encoding="utf-8"), flags=re.S)
+        for sel in re.findall(r"[^{};]+(?=\{)", css):
+            for one in re.findall(r"(?:^|[\s>+~(,])(button\b[^\s>+~]*(?:\([^()]*\)[^\s>+~]*)*)", sel):
+                if one.count(":not(") >= 4:
+                    long.append(f"{p.name}: {one[:120]}")
+    assert long == []
