@@ -164,7 +164,7 @@
   //: the rows it opened with, in their order, until the page is next opened; only what is new to the page is added.
   //: Answers `{ open, promises, done }`, each `[{ key, item, done }]`.
   function entityLayout(page) {
-    const parts = { open: entityOpenItems(page), promises: page.parts.promises.items, done: page.done_lately || [] };
+    const parts = { open: page.open_items || [], promises: page.parts.promises.items, done: page.done_lately || [] };
     const now = Object.fromEntries(Object.entries(parts).map(([part, items]) => [part, new Map(items.map((item) => [entityKey(part, item), item]))]));
     const seen = (entityRoom.seen ||= { open: new Map(), promises: new Map(), done: new Map() });
     for (const [part, items] of Object.entries(now)) {
@@ -430,16 +430,6 @@
       row.append(meta);
     }
     return row;
-  }
-
-  //: The tasks in its notes, the reminders on them, and every other reminder that says its name: soonest first, then the
-  //: ones with no day. A finished one is not something open.
-  function entityOpenItems(page) {
-    const items = page.open_items || [];
-    const have = new Set(items.map((item) => item.reminder_id ?? (item.kind === "reminder" ? item.id : null)));
-    const named = page.parts.reminders.items.filter((r) => !r.done && !have.has(r.id)).map((r) => ({ kind: "reminder", id: r.id, text: r.title, due_at: r.at }));
-    const day = (item) => (item.due_at ? parseServerTime(item.due_at).getTime() : Infinity);
-    return [...items, ...named].sort((a, b) => day(a) - day(b));
   }
 
   //: Ticked here as it is on Tasks and Reminders, by the same two calls, so its Undo is the same too.

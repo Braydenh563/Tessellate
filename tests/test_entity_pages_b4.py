@@ -114,9 +114,9 @@ def test_the_page_draws_open_items_timeline_and_links_and_connections_open_it():
 
 def test_the_page_draws_every_part_and_can_be_reached_from_a_name():
     js = app_js_text()
-    page = js[js.index("function entityDrawRoom(") :]
+    page = js[js.index("function entityLayout(") :]
     page = page[: page.index("function entitySection(")]
     for part in ("promises", "questions", "documents", "boards", "recordings"):
         assert f"parts.{part}" in page, part
-    assert "entityNew(page)" in page and "entityOpenRows(page)" in page
+    assert "entityNew(page)" in page and "open: page.open_items" in page
     assert "?look=true`" in js and "openRoom(text)" in js and "openRoom(name, close)" in js
