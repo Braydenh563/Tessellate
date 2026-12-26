@@ -575,8 +575,33 @@ def splash_process(status: Path) -> subprocess.Popen:
     return subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, "-StatusFile", str(status)])
 
 
+def press(hwnd: int, name: str) -> None:
+    """The button of this name in a WinForms window, pressed: a real click where it is drawn."""
+    import ctypes
+    from ctypes import wintypes
+
+    u = user32()
+    held: list[int] = []
+
+    def each(child, _):  # noqa: ANN001
+        text = ctypes.create_unicode_buffer(64)
+        u.GetWindowTextW(child, text, 64)
+        if text.value == name and u.IsWindowVisible(child):
+            held.append(child)
+        return True
+
+    proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    u.EnumChildWindows(hwnd, proto(each), 0)
+    need(len(held) == 1, f"{len(held)} buttons say {name!r}")
+    left, top, right, bottom = rect_of(held[0])
+    u.SetForegroundWindow(hwnd)
+    u.SetCursorPos((left + right) // 2, (top + bottom) // 2)
+    u.mouse_event(0x0002, 0, 0, 0, 0)
+    u.mouse_event(0x0004, 0, 0, 0, 0)
+
+
 def check_splash() -> str:
-    """scripts/splash.ps1: it draws, keeps one size, shows a failure, minimises, and leaves on __done__."""
+    """scripts/splash.ps1: it draws, keeps one size, shows a failure, its Minimise and Close work, and it leaves on __done__."""
     status = Path(tempfile.mkdtemp()) / "status.txt"
     status.write_text("1|5|Checking Python|3.13|active\n", encoding="utf-8")
     proc = splash_process(status)
@@ -601,14 +626,18 @@ def check_splash() -> str:
         failed = splash()[0]
         shot(f"splash-failed-{system_dpi()}", failed[3])
         u = user32()
-        u.ShowWindow(failed[0], 6)
+        press(failed[0], "\u2013")
         time.sleep(1)
-        need(u.IsIconic(failed[0]), "the splash did not minimise")
+        need(u.IsIconic(failed[0]), "the splash's Minimise did not minimise it")
+        u.ShowWindow(failed[0], 9)
+        time.sleep(1)
+        press(failed[0], "\u00d7")
+        wait_for(lambda: proc.poll() is not None, 20, "the splash leaving on its Close button")
         sizes = {(w[3][2] - w[3][0], w[3][3] - w[3][1]) for w in (first, second, failed)}
         need(len(sizes) == 1, f"the splash changed size: {sizes}")
         wide = round(520 * system_dpi() / 96)
         need(abs(next(iter(sizes))[0] - wide) <= 2, f"at {system_dpi()} dpi the splash is {sizes}, not {wide} wide")
-        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure, minimised, closed on __done__"
+        return f"at {system_dpi()} dpi drew at {sizes.pop()}, one size through a step and a failure; Minimise and Close pressed, left on __done__"
     finally:
         if proc.poll() is None:
             kill_tree(proc)
