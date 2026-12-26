@@ -992,11 +992,13 @@ async function loadReminders() {
   //: done list pages on the server, so it asks with `q` and its total counts the matches.
   const q = ($("reminder-search")?.value || "").trim();
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
-  const [openRows, donePage] = await Promise.all([
+  const [openRows, donePage, briefs] = await Promise.all([
     openReminders(0).then((rows) => (q ? rows.filter((r) => loadReminders.matches(r, q)) : rows)).catch(() => null),
     api(`/reminders?only_done=true&limit=${wantDone ? remindersDone.page : `${REMINDERS_SHORT}&newest=true`}${remindersDone.q}`)
       .then(async (r) => ({ rows: await r.json(), total: Number(r.headers.get("X-Total-Count")) || 0, cursor: r.headers.get("X-Next-Cursor") }))
       .catch(() => null),
+    //: What the notes hold on whoever each names. An extra: without it the list is whole.
+    apiJson("/reminders/briefs", { silent: true }).catch(() => null),
   ]);
   if (token !== remindersDone.token) return;
   clearSkeletons($("reminder-groups"));
@@ -1012,7 +1014,7 @@ async function loadReminders() {
   const held = reminderFocusHeld(groupsBox);
   reminderRows.begin(`${reminderFilter}|${q}`, groupsBox);
   groupsBox.replaceChildren();
-  const reminders = [...(reminderFilter === "done" ? [] : openRows), ...(wantDone ? donePage.rows : [])];
+  const reminders = [...(reminderFilter === "done" ? [] : loadReminders.briefed(openRows, briefs)), ...(wantDone ? donePage.rows : [])];
   const everything = openRows.length + donePage.total;
   $("reminders-empty").classList.toggle("hidden", everything > 0 || !!q);
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
@@ -1036,6 +1038,9 @@ async function loadReminders() {
   reminderRows.end(groupsBox);
   reminderFocusBack(groupsBox, held);
 }
+//: Each open row with what the notes hold on whoever it names, so that is part of its signature; copies, as the
+//: open list is kept between loads.
+loadReminders.briefed = (rows, briefs) => rows.map((r) => (briefs?.[r.id] ? { ...r, brief: briefs[r.id] } : r));
 //: Split out of `loadReminders` by job (complexity ratchet, 25), kept on it so the split adds no shared name.
 //: Each reminder's group: done, past due, or by how many calendar days off it is (TIMELINE_PLAN decision 29;
 //: one "Upcoming" held everything after today). Counted day by day, so a clock change moves nothing.
@@ -1320,6 +1325,15 @@ reminderItem.facts = (reminder, text, target, edit, label) => {
     const noteChip = chip(`${target.icon} ${reminder.target_title || reminder.entry_preview}`, "link", target.open);
     noteChip.title = target.label.replace(/^ph:\S+ /, "");
     facts.appendChild(noteChip);
+  }
+  //: Read up before it is due, not only from the toast when it is: "2 notes about Tom Bright" opens the same sheet.
+  if (!reminder.done && reminder.brief) {
+    const { names, notes } = reminder.brief;
+    const who = names.length > 2 ? `${names[0]} and ${names.length - 1} more` : names.join(" and ");
+    const read = () => lazyScript("/js/reminder-notify.js").then((ok) => (ok ? announceReminders.brief(reminder) : lazyLoadFailed("The notes")));
+    const known = chip(`ph:notebook ${nounCount(notes, "note")} about ${who}`, "link", read);
+    known.title = `Read what your notes say about ${names.join(", ")}`;
+    facts.appendChild(known);
   }
   if (!reminder.done && loadReminders.assumed(reminder)) facts.appendChild(chip("ph:clock Time assumed · change", "link", () => edit()));
   return facts;

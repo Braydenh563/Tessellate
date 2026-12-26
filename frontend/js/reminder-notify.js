@@ -325,6 +325,11 @@
 
   //: The file's whole surface: what other files and the stand-ins call (ranked row 37a).
   announceReminders.notice = syncNotice;
+  //: From the Reminders list, before it is due (shell-reminders.js).
+  announceReminders.brief = async (reminder) => {
+    const brief = await reminderBrief(reminder.id);
+    return brief ? reminderBriefSheet(reminder, brief) : toast("Those notes could not be read. Try again.", true);
+  };
   offerStartWith.change = changeStartWith;
   Object.assign(window, { announceReminders, offerStartWith });
 })();

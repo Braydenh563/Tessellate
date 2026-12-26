@@ -225,8 +225,25 @@ def _clear_dangling_similar() -> None:
         logger.info("cleared %s near-duplicate marks that named a deleted note", cleared)
 
 
+def join_contacts_to_notes() -> int:
+    """Match the contacts no note is a mention of yet to the notes that say their name: the ones made before a contact
+    was matched as it is made, and any a job was stopped for. How many mentions it made."""
+    from tessellate.core import deps
+    from tessellate.entry import name_matching
+
+    with deps.get_db().session() as session:
+        waiting = name_matching.unmatched_contacts(session)
+    return name_matching.match_all(waiting)
+
+
+def _join_contacts() -> None:
+    joined = join_contacts_to_notes()
+    if joined:
+        logger.info("joined %s notes to the contacts they name", joined)
+
+
 #: Housekeeping's steps, in order; Stop is honoured between them.
-MAINTENANCE_STEPS: tuple[Callable[[], None], ...] = (_purge_bin, _compact_history, _clear_dangling_similar)
+MAINTENANCE_STEPS: tuple[Callable[[], None], ...] = (_purge_bin, _compact_history, _clear_dangling_similar, _join_contacts)
 
 
 def _maintenance() -> None:
@@ -234,7 +251,7 @@ def _maintenance() -> None:
 
     with jobruns.job_run("maintenance") as run:
         done = 0
-        names = ("Clear expired notes from the bin", "Tidy the edit history", "Clear near-duplicate marks to deleted notes")
+        names = ("Clear expired notes from the bin", "Tidy the edit history", "Clear near-duplicate marks to deleted notes", "Join contacts to the notes that name them")
         run.plan(list(names[: len(MAINTENANCE_STEPS)]))
         for step in MAINTENANCE_STEPS:
             if stop_requested("maintenance"):
@@ -245,7 +262,7 @@ def _maintenance() -> None:
             step()
             done += 1
             run.step(done)
-        run.result = "bin cleared of expired notes, edit history tidied, stale near-duplicate marks cleared"
+        run.result = "bin cleared of expired notes, edit history tidied, stale near-duplicate marks cleared, contacts joined to their notes"
 
 
 #: kind -> the function a Run now queues. A dict so a test can stand in.

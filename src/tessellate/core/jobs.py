@@ -139,7 +139,7 @@ KIND_LANES: dict[str, str] = {
     "tidy-link-reasons": "batch",
     #: The dates in notes saved before `timewords` read written-out ones (`entry/redate.py`).
     "redate": "batch",
-    "names": "batch",  # notes already written, matched to an other name just given (`entry/name_matching.py`)
+    "names": "batch",  # notes already written, matched to a contact or an other name just given (`entry/name_matching.py`)
     #: The reminder notifier's loop (`core/reminder_notifier.py`).
     "reminder-notifier": "notify",
     #: Brief 9: a model download, and an autonomous pass (see the lanes).
@@ -218,7 +218,7 @@ LABELS: dict[str, str] = {
     "pass": "Running a scheduled pass",
     "tidy-link-reasons": "Naming link reasons",
     "redate": "Reading dates in notes",
-    "names": "Finding a person's other names",
+    "names": "Finding people in your notes",
     "clear-copies": "Clearing old copies of private text",
     "pull": "Downloading a model",
     "autonomous": "Autonomous pass",

@@ -41,6 +41,7 @@ from tessellate.core.database import (
 from tessellate.core import backup_tidy, birthday as dates, database
 from tessellate.entry import people_names as said
 from tessellate.entry import private_space
+from tessellate.entry.name_matching import let_go_of_matches
 from tessellate.repo import Conflict, Invalid, NotFound, content, other_names
 from tessellate.repo.other_names import LOCKED
 
@@ -144,6 +145,12 @@ def _vault_open() -> bool:
 # ---- the entity a contact is the record of ------------------------------------------------------------------
 
 
+def _match(session: Session, contact: Contact, entity: Entity) -> None:
+    """The notes that say the contact's name become mentions of its person, model or none; never for a private one."""
+    if not contact.is_private and not _space_private(session, contact.workspace_id):
+        other_names.match_soon(session, entity)
+
+
 def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
     """Point the contact at the entity asked for."""
     contact.made_entity_id = None
@@ -156,6 +163,7 @@ def _link_to(session: Session, contact: Contact, entity_id: int) -> None:
     contact.entity_id = entity.id
     if entity.kind is None:
         entity.kind = "person"
+    _match(session, contact, entity)
 
 
 def _relink(session: Session, contact: Contact, entity_id: int | None) -> None:
@@ -173,12 +181,14 @@ def link_by_name(session: Session, contact: Contact) -> None:
     entity = said.holder(session, contact.name)
     if entity is not None and entity.id not in for_entity_ids(session, [entity.id]):
         contact.entity_id = entity.id
+        _match(session, contact, entity)
         return
     if entity is None and not contact.is_private and not _space_private(session, contact.workspace_id):
         made = Entity(name=contact.name, kind="person", model="local")
         session.add(made)
         session.flush()
         contact.entity_id = contact.made_entity_id = made.id
+        _match(session, contact, made)
 
 
 def relink_own_entity(session: Session, contact: Contact) -> None:
@@ -529,6 +539,7 @@ def keep_names(session: Session, contact: Contact, old: str) -> None:
     new = [name for name in (old, contact.name) if name.casefold() not in held and (name == old or said.holder(session, name) is None)]
     if new:
         entity.aliases = [*(entity.aliases or []), *new]
+        _match(session, contact, entity)
     session.flush()
 
 
@@ -601,6 +612,8 @@ def remove(session: Session, contact: Contact, action: str = "deleted", unmade: 
         session.execute(sa_delete(ContactInteraction).where(ContactInteraction.id.in_(ids)))
     _log(session, action, contact)
     entity = session.get(Entity, contact.entity_id) if contact.entity_id is not None else None
+    if unmade and entity is not None and contact.made_entity_id == entity.id:
+        let_go_of_matches(session, entity, contact)
     session.delete(contact)
     session.flush()
     #: Undone, the person it made and no note names goes too, so a contact made by mistake leaves nothing.

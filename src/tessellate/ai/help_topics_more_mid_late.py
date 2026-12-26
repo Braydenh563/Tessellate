@@ -247,10 +247,11 @@ MID_LATE_TOPICS.extend(
                 "## Mentions\n- Contacts come first, then people in your notes, and New contact makes one with Undo.\n"
                 "- A mention opens the contact and shows who on hover. Renaming offers to change its mentions.\n"
                 "- In Chat and Ask, a question with @Name in it reads the notes that name them.\n"
+                "- Notes that say a contact's name join it by themselves, old ones too: see Connections, or a reminder that names them.\n"
                 "## Nicknames\n- On a contact, Also called keeps other names. Add a name, or × to remove.\n"
                 "- Notes, search, Tasks, dates and Ask count them, including notes already written.\n"
                 "- An ordinary word like Rose counts only with a capital. Somebody else's name asks first.\n"
-                "- A name your notes give, like Gen, is offered there.\n"
+                "- A name your notes use, like Gen or a first name alone, is offered there.\n"
                 "- In Chat, call Genevieve Gen or stop calling Genevieve Gen does the same after you confirm it."
             ),
             "badge": {"label": "Library", "tab": "library"},

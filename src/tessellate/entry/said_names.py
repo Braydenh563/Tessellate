@@ -81,22 +81,51 @@ def read(text: str | None, names: list[str], others: Iterable[str] = ()) -> list
     return [hit for key, hit in found.items() if key not in have]
 
 
+#: A first word that is how somebody is addressed, not what they are called.
+_TITLES = frozenset("dr mr mrs ms miss mx prof professor sir dame lord lady rev father sister st".split())
+
+
+def _first_name(name: str, others: Iterable[str]) -> str:
+    """The first name of a full one, "" where it could not be told to be theirs: a title, "Mum", or somebody else's too."""
+    words = people_names.clean(name).split()
+    key = people_names.folded(words[0]) if words else ""
+    if len(words) < 2 or len(key) < people_names.NAME_MIN or key.strip(".") in _TITLES or people_names.kind_of(words[0]) == "family":
+        return ""
+    return "" if any(people_names.folded(other).split()[:1] == [key] for other in others) else words[0]
+
+
+def _others(session: Session, entity: Entity) -> list[str]:
+    """Every name of the other people."""
+    people = session.scalars(select(Entity).where(Entity.kind == "person", Entity.id != entity.id))
+    return [name for other in people for name in people_names.names_of(other)]
+
+
+def _by_first_name(text: str, first: str) -> list[Said]:
+    """The sentence that says the first name on its own: "Priya Shah" is another Priya, and "Priya Nair" the whole name."""
+    for line in text.splitlines() if first else ():
+        for start, end in people_names.spans(line, first):
+            if line[start].isupper() and not re.match(r"[ \t]+[A-Z][\w'’-]", line[end:]):
+                return [Said(first, _sentence(line, start))]
+    return []
+
+
 def offered(session: Session, entity: Entity | None, known: Iterable[str], taken: Callable[[str], bool]) -> list[dict]:
     """`[{name, note_id, said}]`: what the person's open notes also call them, less the names they have (`known` too)
     and any `taken` says is somebody else's."""
     if entity is None or entity.kind not in (None, "person"):
         return []
     names = people_names.names_of(entity)
+    others = _others(session, entity)
+    first = _first_name(entity.name, others)
     #: By their words, not their mention rows: with no model a name nobody has added to has none yet.
-    saying = or_(*(Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in names))
+    saying = or_(*(Entry.content.ilike(f"%{like_escape(name)}%", escape=LIKE_ESCAPE) for name in filter(None, (*names, first))))
     rows = session.execute(
         select(Entry.id, Entry.content).where(saying, Entry.is_private.is_(False), Entry.is_deleted.is_(False), Entry.archived_at.is_(None))
         .order_by(Entry.id.desc()).limit(NOTES)
     ).all()
-    others = [n for other in session.scalars(select(Entity).where(Entity.kind == "person", Entity.id != entity.id)) for n in people_names.names_of(other)] if rows else []
     have, out = {people_names.folded(n) for n in (*names, *known)}, []
     for note_id, content in rows:
-        for hit in read(content, names, others) if len(out) < OFFERS else ():
+        for hit in [*read(content, names, others), *_by_first_name(content or "", first)] if len(out) < OFFERS else ():
             key = people_names.folded(hit.name)
             if key not in have and not taken(hit.name):
                 have.add(key)

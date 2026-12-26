@@ -106,6 +106,20 @@ def mention_names(session: Session) -> list[tuple[str, int]]:
     ]
 
 
+def notes_naming_each(session: Session, entity_ids: set[int]) -> dict[int, dict[int, str]]:
+    """`{entity id: {note id: its space}}` over the visible notes that name each, for a list that counts them."""
+    out: dict[int, dict[int, str]] = {}
+    if entity_ids:
+        rows = session.execute(
+            select(EntityMention.entity_id, Entry.id, Entry.workspace_id)
+            .join(Entry, Entry.id == EntityMention.entry_id)
+            .where(EntityMention.entity_id.in_(entity_ids), Entry.is_deleted.is_(False), Entry.is_private.is_(False))
+        )
+        for entity_id, note_id, space in rows:
+            out.setdefault(entity_id, {})[note_id] = space
+    return out
+
+
 def newest_notes_naming(
     session: Session, entity_ids: list[int], workspace_id: str, skip: int | None, limit: int
 ) -> list[tuple[Entry, list[int]]]:

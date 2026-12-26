@@ -30,7 +30,7 @@ from tessellate.core.database import LIKE_ESCAPE, Contact, Entity, EntityMention
 from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import people_names as said
 from tessellate.entry import said_names
-from tessellate.entry.name_matching import match_notes, mention
+from tessellate.entry.name_matching import let_go_of_matches, match_all, mention
 from tessellate.repo import Conflict, Invalid, NotFound
 
 logger = logging.getLogger("tessellate.other_names")
@@ -272,7 +272,7 @@ def _give(session: Session, entity: Entity, name: str, *, gone: Entity | None = 
     entity.aliases = aliases
     mention(session, entity.id, mentions or [])
     session.flush()
-    _match_soon(session, entity)
+    match_soon(session, entity)
 
 
 def _keep_undo(session: Session, op: str, entity: Entity, name: str, state: dict) -> int:
@@ -454,12 +454,13 @@ def _forget_log(session: Session, entity_id: int) -> None:
 
 def _only_theirs(session: Session, contact: Contact, entity: Entity) -> bool:
     """Whether the entity is nothing but this contact's name, so sealing may take it from the plain table: made by
-    this contact, untouched since (same name, still a person, nothing merged either way), named by no note and held
-    by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
+    this contact, untouched since (same name, still a person, nothing merged either way), named by no note but
+    those matched to it and held by no other contact in any space. Anything else is somebody's work, or was there before: it stays."""
     if contact.made_entity_id != entity.id or entity.model != "local" or entity.kind not in (None, "person") or said.folded(entity.name) != said.folded(contact.name):
         return False
     if merged_into(session, [entity.id]).keys() - {entity.id}:
         return False
+    let_go_of_matches(session, entity, contact)
     if session.scalar(select(EntityMention.id).where(EntityMention.entity_id == entity.id).limit(1)) is not None:
         return False
     with database.impersonate_workspace(session, ""):
@@ -509,7 +510,8 @@ def refuse_sealed_merge(session: Session, *entities: Entity) -> None:
 # ---- the match, once kept ----------------------------------------------------------------------------------------
 
 
-def _match_soon(session: Session, entity: Entity) -> None:
+def match_soon(session: Session, entity: Entity) -> None:
+    """The notes already written are matched to this person once the save that asked is kept."""
     session.info.setdefault(_TO_MATCH, set()).add(entity.id)
 
 
@@ -521,11 +523,10 @@ def _match_after_commit(session: Session) -> None:
         return
     from tessellate.core import jobs
 
-    for entity_id in sorted(ids):
-        try:
-            jobs.enqueue("names", match_notes, entity_id, name="finding a person's other names in notes")
-        except Exception:  # noqa: BLE001 - the name is kept: a match that cannot start is not a failed request
-            logger.warning("the notes were not matched to an other name", exc_info=True)
+    try:
+        jobs.enqueue("names", match_all, sorted(ids), name="finding people in your notes")
+    except Exception:  # noqa: BLE001 - the name is kept: a match that cannot start is not a failed request
+        logger.warning("the notes were not matched to a name", exc_info=True)
 
 
 @event.listens_for(Session, "after_rollback")

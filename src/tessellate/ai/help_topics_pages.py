@@ -720,7 +720,7 @@ PAGE_TOPICS: list[dict] = [
             "What happens after a reminder falls due, and how to use other calendars.\n"
             "## Late and done\n- Overdue has Sort out: keep, drop or reschedule each or all, and Undo restores.\n"
             "- Ticking off a reminder from a note asks how it went and adds that line. Skip adds nothing.\n"
-            "- A reminder naming a person or topic your notes know offers Brief: promises, then their last notes.\n"
+            "- A reminder naming a person or topic your notes know says how many notes name them: press it to read up. When it is due, Brief adds what is promised.\n"
             "## Other calendars\n- Add all to calendar (.ics) in the More menu saves every upcoming one, each with its due or early alert.\n"
             "- Add to Google Calendar and Add to Outlook open that service's page, only when you press them.\n"
             "- Import a calendar (.ics) reads a file as reminders or events, and names any it skipped."
