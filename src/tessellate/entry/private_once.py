@@ -22,7 +22,7 @@ MARK = ("backfilled", "private_sealed_4")
 #: The names sealed contacts left in the plain tables, the ones in the bin too.
 NAMES_MARK = ("names_sealed", "contact_names")
 #: The reminders of private goals' steps, written in plain words before they followed their goal.
-STEPS_MARK = ("backfilled", "step_reminders_sealed")
+STEPS_MARK = ("steps_sealed", "step_reminders_sealed")
 _SAME_MOMENT = timedelta(seconds=1)
 
 
