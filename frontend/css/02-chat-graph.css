@@ -723,7 +723,7 @@ details.tool-chip[open] > .tool-chip-body {
 .tool-confirm > p:first-child {
   font-weight: 600;
 }
-.tool-confirm > p:first-child > .ph-lead {
+.tool-confirm > p:nth-child(1) > .ph-lead {
   color: var(--warn);
 }
 .tool-confirm p {

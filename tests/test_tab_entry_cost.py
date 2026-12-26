@@ -296,3 +296,11 @@ def test_pictures_are_looked_for_after_the_frame():
     rule = _body(frontend_text("navigation-tabs.js"), "function pageArrives(")
     assert "pictures" not in rule.split("const drawn = ", 1)[1].split("\n", 1)[0]
     assert "afterFrames(() => setTimeout(() => (drawn() && pictured() ? whole() : a.look())), 1)" in rule
+
+
+def test_a_first_visits_late_readers_wait_for_its_frame():
+    """The row window settled beside the writes of a first Notes (57 ms, 45 of them layout, at 4x CPU) and the chat composer
+    was fitted in the suggestions' answer (42 ms, 9 after a frame): each reads what the frame has laid out now."""
+    assert "timer = setTimeout(() => afterFrames(settle, 1), 300);" in frontend_text("row-window.js")
+    fit = _body(frontend_text("sheets-selects.js"), "async function loadChatSuggestions(")
+    assert "if (pageArrives.over(box)) afterFrames(() => setTimeout(refitComposer), 1);" in fit and "else refitComposer();" in fit

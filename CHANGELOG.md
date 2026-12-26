@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Tabs: the loading outline comes and goes without redrawing the page under it: 7 parts restyled each way on Notes and Reminders (1,082 and 730 before; 62 and 35ms at 4x CPU), and every other thing put into a page is as much lighter. Two buttons under an empty page stand centred when the first is hidden.
+- Spaces: a switch never shows a nearly empty window between the two pages (17 to 50ms before), and with motion off it swaps at once.
 - Tabs: the first press on a tab does less at once. On a slow computer (4x CPU, 1920 wide, 250 notes) the longest piece of work on a first visit went from 208 to about 140ms on Notes and 255 to about 175 on the Library, and no script runs past 121ms (214 before); going back to a tab stays under 135. Contacts' empty state no longer grows as it comes back, nor a phone's open formatting strip as Capture opens.
 - Tabs: Capture's save row, the Notes connections column, the note toolbar on a phone, an empty Files page and Settings, Tools no longer shift after they are shown (83, 334, 145 and 142px jumps before, none after); leaving the Notes list takes its connections column with it.
 - Tabs: a page and a sub-tab arrive finished. The Notes list no longer opens wide and then narrows for its connections column, headings and cards no longer grow as they appear, and card chips and the Tidy count come with the page (73 boxes moved on the first Notes press at 1920 before, none after; Skills, Recordings, Contacts and the Library list likewise).

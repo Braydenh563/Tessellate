@@ -2296,7 +2296,7 @@ header#top-bar select,
   max-width: 100%;
 }
 
-.chat-trail-list > li + li::before {
+.chat-trail-list > li:nth-child(n + 2)::before {
   content: "\e13a"; /* ph-caret-right */
   flex: none;
   font-family: Phosphor, sans-serif;
@@ -3649,7 +3649,7 @@ button.answer-figure-open {
 .segmented-control.seg-fill > label > .ph {
   color: var(--muted);
 }
-.segmented-control.seg-fill > label > input:checked + .ph {
+.segmented-control.seg-fill > label > [type="radio"]:checked + .ph {
   color: inherit;
 }
 
@@ -3999,7 +3999,7 @@ button.answer-figure-open {
   margin-bottom: var(--space-1);
 }
 
-.graph-options .graph-options-fold > :not(summary) + :not(summary) {
+.graph-options .graph-options-fold > :nth-child(n + 3) {
   margin-top: var(--space-1);
 }
 
@@ -4859,7 +4859,7 @@ button.answer-figure-open {
 }
 
 /* Statistics and Save as PNG sit together at the end, not split by the free room. */
-.ask-chart-head > button + button {
+.ask-chart-head > :nth-child(n + 2 of button) {
   margin-left: 0;
 }
 

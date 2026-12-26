@@ -468,3 +468,20 @@ def test_a_phones_open_capture_strip_is_one_row_from_its_first_frame() -> None:
     rule = css.split("#note-toolbar:not(.is-collapsed, :has(> .doc-toolbar-tools)) {", 1)
     assert "flex-wrap: nowrap" in rule[1].split("}", 1)[0]
     assert rule[0].rindex("max-width") > rule[0].rindex("\n}\n"), "a phone's rule: a wide strip wraps to what it keeps"
+
+
+def test_a_space_switch_with_motion_off_has_no_fade_of_its_own() -> None:
+    """The browser's cross-fade stands on the root, where the blanket's `*` never reached: 180 ms of two half-drawn pages, up
+    to 50 ms of them nearly blank (pagearrive.js REDUCED=1, L-general-4761)."""
+    still = re.sub(r"/\*.*?\*/", "", frontend_text("css/motion-still.css"), flags=re.S)
+    rule = re.search(r'((?::root\[data-motion="reduced"\]::view-transition-(?:group|old|new)\(\*\),?\s*){3})\{([^}]*)\}', still)
+    assert rule and "animation: none;" in rule[2]
+
+
+def test_a_space_switch_fades_the_new_page_in_over_the_old_one() -> None:
+    """Both pictures fading at once were each at half for a moment: 17 to 50 ms with under 8% of a thin page's detail to be
+    seen in four runs of five (pagearrive.js, Library, back to the first space), none in five since."""
+    css = re.sub(r"/\*.*?\*/", "", frontend_text("css/07-whiteboard-misc.css"), flags=re.S)
+    old = css.split("::view-transition-old(root) {", 1)[1].split("}", 1)[0]
+    new = css.split("::view-transition-new(root) {", 1)[1].split("}", 1)[0]
+    assert "animation: none;" in old and "animation: section-in var(--ui-base) var(--ease-out);" in new

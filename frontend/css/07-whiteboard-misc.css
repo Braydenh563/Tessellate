@@ -2218,11 +2218,10 @@ dialog[data-panel-moved]::backdrop {
    heads that is a circle rather than a control-height button, and this rule
    set its height alone, which drew it as an oval (INBOX 179, reported
    twice). Its own size lives with the recipe in 07-whiteboard-misc.css. */
-/* After the heading by sibling rather than `.row:has(> h2) button`: that
-   `:has()` with a classless rightmost compound restyled the whole page on
-   every DOM insertion anywhere (audit FEAT-02). */
-:is(#capture, #writing-room, #ask) > .row > h2 ~ button:not(.graph-help-toggle),
-:is(#capture, #writing-room, #ask) > .row > h2 ~ * button:not(.graph-help-toggle) {
+/* By the row's own classes, neither `.row:has(> h2) button` (audit FEAT-02) nor
+   `h2 ~ button`: each made every insertion anywhere restyle the page after it
+   (tests/test_sibling_rules.py). */
+:is(#capture, #ask) > .row.space-between > .row button:not(.graph-help-toggle) {
   height: var(--control-h-lg);
   padding-block: 0;
   margin: 0;
@@ -5373,7 +5372,7 @@ rect.board-minimap-card,
   #tab-documents.doc-focus > .doc-focus-bar #doc-focus-words {
     display: none;
   }
-  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span + span:not(:empty)::before {
+  #tab-documents.doc-focus > .doc-focus-bar .doc-focus-facts > span:nth-child(n + 2):not(:empty)::before {
     content: none;
   }
 }
@@ -6779,7 +6778,7 @@ header#top-bar > #tab-bar {
   margin-top: var(--space-4);
 }
 /* Two actions (Goals: New goal, New list) sit side by side with the token gap, measured 1px apart without it. */
-.empty-state > button + button {
+.empty-state > :nth-child(n + 2 of button:not(.hidden)) {
   margin-inline-start: var(--space-2);
 }
 /* --- the switch's hit target (MODERNISATION_AUDIT.md Brief 8) --------------
@@ -6922,7 +6921,7 @@ input[type="file"] {
   background: var(--surface-2);
 }
 
-.help-accordion > details + details {
+.help-accordion > :nth-child(n + 2 of details) {
   border-top: 1px solid var(--divider);
 }
 
@@ -8873,8 +8872,8 @@ aside[data-resizable].sidebar-collapsed > :not(.sidebar-collapse-toggle):not(.si
    the row's own `--dock-gap`, so the icons stand `--space-1` apart whatever
    the row's gap is: a tight dock sets the property, never `gap` (at 390 the
    graph's two icons sat at 0px). */
-.dock-actions > :is(.icon-only, .dock-more, [class*="help"])
-  + :is(.icon-only, .dock-more, [class*="help"]) {
+.dock-actions > :is(.icon-only, .dock-more, .help-body)
+  + :is(.icon-only, .dock-more, .help-body) {
   margin-left: calc(var(--space-1) - var(--dock-gap));
 }
 
@@ -11076,7 +11075,7 @@ body .chip.item-label,
   flex: none;
 }
 
-.notice > :not(button) + button {
+.notice > button:first-of-type:not(:first-child) {
   margin-inline-start: auto;
 }
 
@@ -14451,15 +14450,19 @@ input[type="file"]:active::file-selector-button {
   }
 }
 
-/* A space switch: the old page's last picture over the new one, faded (space-swap.js, `spaceHeld`); it takes no press. */
+/* A space switch: the new page comes in over the old one's last picture (space-swap.js, `spaceHeld`), by the fade every section
+   has; the picture takes no press. It stays whole underneath: with both fading, two thin pages were halfway for 50ms at once. */
 ::view-transition {
   pointer-events: none;
 }
 
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: none;
+}
+
 ::view-transition-new(root) {
-  animation-duration: var(--ui-base);
-  animation-timing-function: var(--ease-out);
+  animation: section-in var(--ui-base) var(--ease-out);
+  mix-blend-mode: normal;
 }
 
 /* A section of a page (a sub-tab, the board list) by its opacity alone: the strip over it stays where it is. */

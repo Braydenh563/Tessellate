@@ -9331,7 +9331,7 @@ def test_the_goals_empty_state_carries_its_own_new_goal_and_new_list_actions() -
     js = (ROOT / "frontend" / "js" / "goals-view.js").read_text(encoding="utf-8")
     assert 'add.dataset.emptyAction = `new-${kind}`' in js and 'makeOne(kind)' in js
     css = (ROOT / "frontend" / "css" / "07-whiteboard-misc.css").read_text(encoding="utf-8")
-    assert ".empty-state > button + button {\n  margin-inline-start: var(--space-2);" in css
+    assert ".empty-state > :nth-child(n + 2 of button:not(.hidden)) {\n  margin-inline-start: var(--space-2);" in css
 
 
 def test_the_ask_records_column_never_hides_for_a_message_that_searched_nothing() -> None:
