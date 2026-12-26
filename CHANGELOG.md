@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Fixed: if the server dropped while part of the app was loading, the screen stayed half working until a reload. It now says it cannot reach Tessellate and loads what is missing when the server is back.
 - Documents have a Cite button in the bar over the page, Find anything finds citing by "reference" or "bibliography" (and with no document open), and the open document is no longer offered as its own source.
 - Fixed: a minimised window's pill covered buttons (Add for today on Reminders, the graph's legend, the chat list's Browse all). It sits in the bottom bar now.
 - Fixed: the Guide's own picture opens the large view when pressed; the window's head used to take the press.

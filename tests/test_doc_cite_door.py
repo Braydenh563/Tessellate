@@ -1,7 +1,5 @@
-"""Citing has a visible door (L-documents-9604).
-
-Source text: the button, its wiring and the picker's exclusion are markup and a
-few lines inside browser-only scripts; no node region holds them.
+"""Source text: the button, its wiring and the picker's exclusion are markup and a
+few lines inside browser-only scripts; no node region holds them. Citing has a visible door (L-documents-9604).
 """
 
 from pathlib import Path

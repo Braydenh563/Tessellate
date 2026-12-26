@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 30 | 0 | 0 | 23 | 30 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 7 | 3 | 0 | 19 | 10 |
-| general | 0 | 58 | 6 | 0 | 21 | 64 |
-| all | 0 | 148 | 15 | 1 | 107 | 163 |
+| general | 0 | 57 | 6 | 0 | 21 | 63 |
+| all | 0 | 147 | 15 | 1 | 107 | 162 |
 
 ## Dispatch
 
@@ -220,7 +220,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-9200** `general` open, S: Tasks and meeting wrap: an Undo pressed after the note was edited again writes over that edit. From w-roam-opus3-1226, 2026-12-26. Evidence: POST /note-tasks/{id}/tick answers before_hash and content_hash; meetings-before.js put sends them as base_hash and is refused (409) after a later edit; tasks-view.js send and addLines, row-select.js actTasks, quickadd-lines.js keepUndated and meetings-wrap.js turn PUT the whole text with none
 - [ ] **L-general-8548** `general` open, S: tests/test_companion_rests_3388.py::test_a_resting_companion_looks_at_an_untouched_page_once_a_minute_at_most is intermittently red. From w-linuxdesk2 2026-12-26. Evidence: Fails on base 2eaa9e0a5 too, intermittently, [default] and [off]: assert 4 <= 3, line 64.
 - [ ] **L-general-9600** `general` open, S: Graph labels looked doubled just after the tab opens. From free roam opus5, 2026-12-26. Evidence: seen once in a screenshot 1.5 s after opening the Graph tab; not reproduced or measured
-- [ ] **L-general-8515** `general` open, S: A server drop while a code bundle loads leaves the screen half working until a reload: the next open should load what is missing. From Sonnet free roam, 2026-12-26 21:48Z. Evidence: Aborting one of the documents bundle's file requests: docListen is not defined, setDocView is not defined until the page is reloaded; lazyScript and ensureModule, frontend/js/app.js
 
 ## Owner calls
 
