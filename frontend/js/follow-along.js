@@ -263,15 +263,19 @@
 
   //: The steps on the page, or done a moment ago with "Go back" on offer: a private space that locks takes both.
   let live = null;
+  //: How often the lock has been raised: a note still on its way when it was is not shown over the lock screen.
+  let locks = 0;
   //: The app's own lock empties the card too (`purgeLockedContent`): the sheet closes, with its chime and its lit screen.
   for (const lock of ["private-spaces-closed", "notebook-purged"]) {
     document.addEventListener(lock, () => {
+      locks++;
       live?.close();
       live = null;
     });
   }
 
   async function openFollowAlong(kind, id) {
+    const before = locks;
     if (!id) {
       const without = { has: (entryId) => !noteIsMeeting.steps(allEntries.find((entry) => entry.id === entryId)) };
       const picked = await pickEntryDialog("Follow which note?", without);
@@ -281,7 +285,7 @@
     const thing = await (kind === "note" ? fullEntry(id) : apiJson(`/documents/${id}`)).catch((error) => {
       toast(error.message || voiceLine("failed", "open those steps"), true);
     });
-    if (!thing) return;
+    if (!thing || locks !== before) return;
     const plan = read(thing.content);
     if (!plan.steps.length) {
       toast("There are no steps to follow here yet. Number its lines (1. 2. 3.) or make them a checklist.", "info");
@@ -439,6 +443,7 @@
   //: The chime again, every ten seconds for a minute, until the button that says so is pressed.
   function ringAgain(key) {
     for (const clock of rungOf(key)) {
+      if (Date.now() - clock.ended > RING_FOR * 1000) continue; // it ran out before the page was open
       clock.rang = (clock.rang || 0) + 1;
       if (clock.rang <= RING_FOR && clock.rang % RING_AGAIN === 0 && utilityOps.soundOn()) window.focusChime?.();
     }
@@ -449,10 +454,11 @@
   //: A time in the step's words, as a button: it starts a timer on the Clock, then shows what is left of it.
   function timerButton({ key, state, ui, timerName }, seconds) {
     const label = timeWords(seconds);
-    const from = `${key}#${state.at}`;
+    //: The step and the length it was asked for, both in `from`: "1 min more" changes the clock's own length.
+    const from = `${key}#${state.at}#${seconds}`;
     const name = timerName(state.at + 1);
-    const running = () => timersOf(key).find((clock) => clock.from === from && clock.len === seconds * 1000);
-    const rung = () => rungOf(key).filter((clock) => clock.from === from && clock.len === seconds * 1000);
+    const running = () => timersOf(key).find((clock) => clock.from === from);
+    const rung = () => rungOf(key).filter((clock) => clock.from === from);
     const button = smallButton(`Start ${label}`, "", () => {
       const clock = running();
       const over = rung();
@@ -479,7 +485,7 @@
   //: The timers of other steps, at the foot: a press goes back to the step that started it. Rewritten only when a
   //: timer starts or ends, so the one the keyboard is on keeps it through each second.
   function drawOtherTimers({ key, state, steps, ui, go }) {
-    const at = (clock) => Number(clock.from.slice(key.length + 1));
+    const at = (clock) => parseInt(clock.from.slice(key.length + 1), 10);
     const rung = rungOf(key);
     const clocks = [...rung, ...timersOf(key)].filter((clock) => at(clock) !== state.at && at(clock) < steps.length);
     const ids = clocks.map((clock) => clock.id).join();
@@ -523,6 +529,7 @@
   function drawPage(page) {
     const { steps, state, ui, first } = page;
     const start = state.at < 0;
+    const held = ui.card.contains(document.activeElement);
     ui.paints = [];
     ui.card.classList.toggle("is-start", start);
     ui.step.classList.toggle("hidden", start);
@@ -534,6 +541,8 @@
     ui.say.classList.toggle("hidden", start);
     ui.main.scrollTop = 0;
     drawOtherTimers(page);
+    //: Back at the first page, or a foot chip or a timer that went with its step: the keyboard moves to Next.
+    if (held && (!ui.card.contains(document.activeElement) || document.activeElement.disabled)) ui.next.focus();
   }
 
   //: A key held down, or a finger drawn across, stops at the last step: only the button finishes.
