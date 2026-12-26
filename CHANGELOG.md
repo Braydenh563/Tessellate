@@ -21,6 +21,24 @@ below). Versioning is `0.x` while the app stabilises.
 
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
+- Reminders: one that names somebody says how many notes you have about them ("2 notes about Tom Bright"); press it to read them before it is due. The words on a
+  reminder's note link no longer lose the tails of their letters.
+- Contacts: with no model, notes that say a contact's name are joined to it, the ones already written included, so the note's
+  Connections names them and a reminder to call them brings those notes. A first name your notes use alone is offered as another name.
+- Contacts: making one private, or moving it into a private space, takes its name off the notes it was joined to and leaves no readable copy; made ordinary,
+  it is joined again. A private space's contact is outside it in no birthday, export, map or reminder. Importing 500 contacts takes about 3 seconds, not 14.
+- Private: while private spaces are closed, other names and merges are kept to people with an ordinary contact, and the answer is the same for everybody else,
+  so it says nothing about who has a private contact. The activity log keeps no line about a contact made private.
+- Private: while private spaces are closed, the @ list and reminder briefs name only people with an ordinary contact and no contacts are offered, so a
+  name missing from them says nothing about a private contact.
+- Contacts: a name two contacts share is joined to neither one's notes, and is the other's again when one goes, is made private or is renamed. Undoing a
+  join takes back the mention the join made of a name both go by.
+- Contacts: what a model found in your notes, and what another contact brought, stays when a contact is deleted, renamed, joined or made private. Undo puts
+- Private: unlocking in the first moment after the app starts no longer skips the one pass that seals what an older version left readable.
+- Private: moving a document, contact, file or anything else into a private space clears its old words from the database file and its log at once.
+  back exactly what was there. A name is found with either apostrophe, its accents typed either way, part of it in bold, and in Chinese or Thai.
+- Speed: after you unlock, the notes that filing compares with are read ahead of the other start-up work, and contacts from before are joined to their notes
+  right after, not minutes later. A note saved in the first seconds still waits for the rest of that reading.
 - Chat no longer takes a question about your own things ("do I know a Sam", "which notes are linked", "which comes first") for one about the app, and "what can you do for me" gets the full answer whenever it is asked. The quiet grey text on the light theme is dark enough to read.
 - The ring on a quiet button that is working is the accent colour again (it had gone grey with its icon), and a new device waiting to be allowed is told so in the server's own words.
 - **Fixed: on a light theme the quiet text (tab names, dates, card lines) could stay the pale grey of the dark one** after a switch, with a page background on. It follows the theme by itself now (1.47:1 before, 7.7:1 after).

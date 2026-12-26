@@ -15,11 +15,42 @@ from tessellate.entry import meeting_reminder, people_names
 from tessellate.entry.manager_text import extract_title, plain_label, readable_content
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.repo import promises as promise_rows
+from tessellate.repo import reminders as reminder_repo
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
 
 #: How many notes a brief lists: a glance before a meeting, not a search.
 BRIEF_NOTES = 5
+#: How many open reminders, soonest first, the list is told about: the ones a person reads down to.
+BRIEFED = 200
+
+
+@router.get("/briefs")
+def reminder_briefs(session: Session = Depends(get_session)) -> dict[int, dict]:
+    """`{reminder id: {names, notes}}`: who each open reminder names and how many notes name them, for the Reminders
+    list to offer before the reminder is due. The same rules as `reminder_brief`; one with no notes is left out."""
+    from tessellate.repo import entities as entities_repo
+
+    rows, _ = reminder_repo.page(session, limit=BRIEFED, offset=0, include_done=False)
+    rows = [r for r in rows if _notice(session, r) is None]
+    #: Everybody any of them names, found in one reading of all the words, before each is read by itself.
+    anywhere = _holding("\n".join(r.text for r in rows).casefold(), entities_repo.sayable(session)) if rows else []
+    named = {r.id: _named_in(r.text, anywhere) for r in rows} if anywhere else {}
+    naming = entities_repo.notes_naming_each(session, {e.id for found in named.values() for e in found})
+    counted = {r.id: _counted(r, named.get(r.id, []), naming) for r in rows}
+    return {i: brief for i, brief in counted.items() if brief["notes"]}
+
+
+def _counted(reminder, named: list, naming: dict[int, dict[int, str]]) -> dict:  # noqa: ANN001
+    """Who a reminder names and how many notes of its own space name them, less the note it is about."""
+    notes: set[int] = set()
+    names = []
+    for entity in named:
+        here = {n for n, space in naming.get(entity.id, {}).items() if space == reminder.workspace_id and n != reminder.entry_id}
+        if here:
+            names.append(entity.name)
+            notes |= here
+    return {"names": names, "notes": len(notes)}
 
 
 @router.get("/{reminder_id}/brief")
@@ -36,14 +67,14 @@ def reminder_brief(reminder_id: int, session: Session = Depends(get_session)) ->
     from tessellate.repo import entities as entities_repo
 
     words = meeting_reminder.about(session, reminder)
-    named = _named_in(words, entities_repo.unmerged(session), promise_rows.people(session))
+    named = _named_in(words, entities_repo.sayable(session))
     found = entities_repo.newest_notes_naming(
         session, [e.id for e in named], reminder.workspace_id, reminder.entry_id, BRIEF_NOTES
     )
     out = []
     for entry, _ in found:
         text = strip_properties(readable_content(entry))
-        out.append({"id": entry.id, "title": extract_title(text) or plain_label(text, 60), "updated_at": entry.updated_at.isoformat()})
+        out.append({"id": entry.id, "title": _title(text), "updated_at": entry.updated_at.isoformat()})
     #: Only names a listed note names: one whose notes are all hidden is not said.
     shown = {entity_id for _, ids in found for entity_id in ids}
     return {"names": [entity.name for entity in named if entity.id in shown], "notes": out}
@@ -66,11 +97,12 @@ def reminder_promises(reminder_id: int, session: Session = Depends(get_session))
     }
 
 
-def _alone(text: str, entities: list, people: list[str]) -> set[int]:
-    """The people the words call by a first name nobody else has: "Call Priya", with one Priya in the notebook."""
+def _alone(text: str, entities: list) -> set[int]:
+    """The people the words call by a first name nobody else has: "Call Priya", with one Priya in the notebook. Counted
+    among `entities` alone, the people a brief may name: a second Priya who is private must not change the answer."""
     said = set(re.findall(r"[^\W_]+", text.casefold()))
     full: dict[str, set[str]] = {}
-    for name in people:
+    for name in (name for e in entities if e.kind in (None, "person") for name in people_names.names_of(e)):
         first, _, rest = people_names.folded(name).partition(" ")
         if rest and first in said and not people_names.is_ordinary(first):
             full.setdefault(first, set()).add(people_names.folded(name))
@@ -78,15 +110,26 @@ def _alone(text: str, entities: list, people: list[str]) -> set[int]:
     return {entity.id for entity in entities if people_names.folded(entity.name) in only} if only else set()
 
 
-def _named_in(text: str, entities: list, people: list[str]) -> list:
+def _title(text: str) -> str:
+    """The note's title; one cut out of a longer sentence says so."""
+    title = extract_title(text) or plain_label(text, 60)
+    said = plain_label(text, 400)
+    return f"{title}…" if said.startswith(title) and said[len(title):len(title) + 1] == " " and "\n" not in text.strip()[: len(title) + 1] else title
+
+
+def _holding(words: str, entities: list) -> list:
+    return [e for e in entities if any(name.casefold() in words for name in people_names.names_of(e))]
+
+
+def _named_in(text: str, entities: list) -> list:
     """The entities a reminder's words name. A cheap substring test first: the name's rule is read only for
     names the words already hold, so thousands of entities cost one scan each."""
-    words = text.casefold()
-    alone = _alone(text, entities, people)
+    alone = _alone(text, entities)
+    held = {entity.id for entity in _holding(text.casefold(), entities)}
     return [
         entity
         for entity in entities
         if entity.id in alone
-        or any(name.casefold() in words for name in people_names.names_of(entity))
+        or entity.id in held
         and people_names.Names(people_names.names_of(entity), person=entity.kind in (None, "person")).first(text)
     ]

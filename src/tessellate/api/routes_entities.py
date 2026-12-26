@@ -412,6 +412,7 @@ def merge_into(entity_id: int, body: MergeInto, session: Session = Depends(get_s
 def undo_merge_route(undo_id: int, session: Session = Depends(get_session)) -> dict:
     """Split a merge back as it was (INBOX 553(a)): both names, their
     aliases and kinds, and every mention on the side it came from."""
+    other_names.refuse_shut_merge_undo(session, undo_id)
     try:
         back = undo_merge(session, undo_id)
     except MergeUndoError as exc:
