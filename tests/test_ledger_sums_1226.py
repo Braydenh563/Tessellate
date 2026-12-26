@@ -163,3 +163,48 @@ def test_a_story_sum_is_worked(ask, patterns):
 def test_a_statement_or_an_unsure_sum_is_left_alone(ask):
     made = said(ask)
     assert not made, (ask, made)
+
+
+#: Units, areas, ages, fuel and choices told with facts (the second set of unseen asks).
+MORE = [
+    ("How many tablespoons are there in 3/4 of a cup?", r"\b12\b"),
+    ("How many seconds are there in a week?", r"604,800"),
+    ("how many minutes are there in a day", r"1,440"),
+    ("how many ml in a pint of beer in the uk", r"568"),
+    ("How many miles is a 10k run?", r"6\.21"),
+    ("recipe says 250ml of milk and i only have a cup measure, how many cups is that", r"1\.06 US cups"),
+    ("How many square feet are in a room of 4 m by 3.5 m?", r"150\.7"),
+    ("someone born on 12 August 1987, how old are they on 1 May 2025?", r"\*\*37\*\*"),
+    ("A car uses 6.5 litres per 100km. How many litres for a 340 km trip, and what does it cost at 1.80 per litre?", r"22\.1 litres, costing 39\.78"),
+    ("trip is 420 miles, car gets 35 mpg, how many gallons", r"\*\*12 UK gallons"),
+    ("petrol is 1.50 a litre and i need 40 litres, whats that", r"\*\*60\.00\*\*"),
+    ("job A pays 38000 with a 1 hour commute each way, job B pays 35000 and is a 10 min walk. help me choose", r"Take B"),
+    ("a pizza is cut into 8 slices and 3 people eat 2 each, how many are left", r"\*\*2 left\*\*"),
+    ("how much is 3/4 cup of butter in grams", r"170\.25"),
+    ("how many tablespoons in a stick of butter", r"\*\*8 tablespoons"),
+    ("Which is the smallest planet in our solar system, and which is the biggest?", r"Mercury.*Jupiter"),
+    ("Should I rent or buy if I'll only be in this city for two years?", r"^\*\*Rent\."),
+    ("Should I repair or replace my washing machine? it's 9 years old and the repair is £180", r"^\*\*I'd replace it"),
+    ("should i lease or buy a car, i only drive 4000 miles a year and keep cars for ten years", r"^\*\*Buy\."),
+    ("laptop or desktop for a student who has to carry it to lectures every day", r"^\*\*Get a laptop"),
+    ("gas or induction hob? i have a toddler", r"^\*\*Go for induction"),
+    ("train or drive to Edinburgh, i want to get work done on the way", r"^\*\*Take the train"),
+    ("did my team win last night", r"match results"),
+]
+
+
+@pytest.mark.parametrize("ask,want", MORE, ids=[ask for ask, _ in MORE])
+def test_a_part_read_from_anywhere_in_the_ask(ask: str, want: str) -> None:
+    made = composer_general.answer(ask, DAY)
+    assert made is not None and re.search(want, made.text, re.S), made and made.text
+
+
+@pytest.mark.parametrize("ask", [
+    "job A pays 38000 and job B pays 35000, help me choose",  # no journey said
+    "my car does 45 mpg, how much for 180 miles with 2 stops",  # a figure with no place
+    "gas or induction hob?",  # no fact of theirs
+    "born 3 march 1990, how old was my dad then at 60",
+])
+def test_no_pick_and_no_number_without_the_parts(ask: str) -> None:
+    made = composer_general.answer(ask, DAY)
+    assert made is None or not re.search(r"^\*\*(?:Take|Go|Get|Rent|Buy)|UK gallons|^\*\*\d+\*\* on", made.text), made.text

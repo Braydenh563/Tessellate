@@ -192,7 +192,8 @@ def _size(amount: float, unit: str) -> tuple[str, float]:
 def _unit_price(low: str) -> str | None:
     """"price per 100g if 750g costs 3"."""
     per = _PER.search(low)
-    if not per or not re.search(r"\b(?:price|cost\w*|how much|what)\b|[$£€]", low):
+    stated = per and re.search(r"\d ?(?:p|c)? ?$", low[:per.start()])  # "1.50 a litre" is the price, not the thing asked for
+    if not per or stated or not re.search(r"\b(?:price|cost\w*|how much|what)\b|[$£€]", low):
         return None
     rest = low[:per.start()] + " | " + low[per.end():]
     pack = re.search(rf"\b{N} ?{_MEASURE}\b", rest)
