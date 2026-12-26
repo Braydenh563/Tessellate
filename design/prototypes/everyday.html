@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Write and rooms</title>
+<style>
+:root{--grout:#d5d6d0;--ink:#171b19;--mut:#454d49;--sheet:#fff;--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--grout:#1a1d1c;--ink:#eceeea;--mut:#b6bdb8;--sheet:#242927}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--grout);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:3px;background:var(--sheet);padding:9px 14px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:3px;padding:10px}button[aria-current=true]{background:var(--ink);color:var(--grout)}
+main{max-width:1100px;margin:0 auto;padding:4px 10px 40px}
+.grid{display:grid;gap:3px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.sheet{background:var(--sheet);border-radius:3px;padding:20px 24px}
+h1{font:600 34px/1.15 var(--serif);margin:0 0 10px}h2{font:600 18px var(--serif);margin:0 0 8px}.mut{color:var(--mut)}
+textarea{width:100%;height:60vh;border:0;border-left:3px solid transparent;padding-left:12px;background:none;resize:none;font:20px/1.7 var(--serif)}textarea:focus-visible{outline:0;border-left-color:var(--ink)}
+.tile{color:#fff;background:var(--g);border-radius:3px;padding:12px 14px;margin-bottom:3px;box-shadow:inset 0 1px 0 #ffffff38,inset 0 -2px 0 #00000040}
+.tile b{font:600 17px var(--serif);display:block}.tile button{margin:8px 6px 0 0;padding:5px 11px;background:#fff;color:#171b19}.tile :focus-visible{outline-color:#fff}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:3px}.rooms button{color:#fff;background:var(--g);text-align:left;font:600 19px var(--serif);min-height:64px}
+.rooms button[aria-current=true]{color:var(--ink);background:var(--sheet);box-shadow:inset 0 -8px 0 var(--g)}
+.cols{display:grid;gap:3px;grid-template-columns:1fr 1.3fr 1fr;align-items:start}
+label{display:flex;gap:10px;padding:6px 0}label input{width:20px;height:20px;accent-color:var(--ink)}label.done span{text-decoration:line-through;color:var(--mut)}
+.add{width:100%;margin-top:8px;padding:8px;background:var(--grout);border:0;border-radius:3px}
+@media (max-width:800px){.grid,.cols{grid-template-columns:1fr}textarea{height:36vh}h1{font-size:27px}.rooms button{font-size:15px;padding:8px}}
+</style>
+<header><button id="tw">Write</button><button id="tr">Rooms</button></header>
+<main>
+<section id="write" class="grid"><div class="sheet"><textarea id="pad" aria-label="Your note" placeholder="Write. Try: copper tape for the slugs before spring planting"></textarea></div>
+<aside aria-label="You also wrote"><div class="sheet" style="margin-bottom:3px"><h2 id="st" role="status"></h2><div class="mut">Alt 1 to 3 quotes. Add Shift to link.</div></div><div id="hits"></div></aside></section>
+<section id="rooms" hidden></section>
+</main>
+<script>
+/* Invented notes and names. */
+const R=[{n:"Garden",g:"#1f5c46",tasks:["Copper tape on the raised bed","Order seed potatoes","Stake the pear"],notes:[["Slugs ate half the lettuce","Copper tape round the raised bed this weekend, and water in the morning."],["Soil test","pH 6.4. Potassium low. Wood ash in autumn."],["Spring planting","Tomatoes on the south wall, beans along the fence."]],people:["Tam, has a spare post"]},
+{n:"Seed library",g:"#8a3b1c",tasks:["Send rota draft to Priya","Finish the grant narrative","Ask two referees"],notes:[["Grant budget","Total 1,060. Deadline 13 January, one page, two referees."],["A seed swap box","A drawer cabinet by the door, labelled by month."],["Germination test","Ten seeds on damp paper, a week on the radiator shelf."]],people:["Priya, head librarian","Nell, volunteers"]},
+{n:"Orkney",g:"#14586b",tasks:["Renew the ferry booking","Book the window seat north"],notes:[["Orkney in May","Ferry from Scrabster, three nights in Stromness, one on Westray."],["Puffins","Noup Head. Ask Nell about tide times."]],people:["Nell, knows the tides"]}];
+const $=id=>document.getElementById(id),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const STOP=new Set("the and for with from that this have before about into then them they what when will just your one two week".split(" "));
+const words=s=>(s.toLowerCase().match(/\p{L}{3,}/gu)||[]).filter(w=>!STOP.has(w)).map(w=>w.length>3?w.replace(/s$/,""):w);
+const all=()=>R.flatMap(r=>r.notes.map(([t,b])=>({t,b,r,w:new Set(words(t+" "+b))})));
+let hits=[],room=0,timer;const pad=$("pad");
+function whisper(){const q=[...new Set(words(pad.value.slice(Math.max(0,pad.selectionStart-220),pad.selectionStart)))],N=all(),df=w=>N.filter(n=>n.w.has(w)).length;
+ hits=N.map(n=>{const s=q.filter(w=>n.w.has(w));return{n,s,v:s.reduce((a,w)=>a+1/df(w),0)}}).filter(h=>h.v>=.5).sort((a,b)=>b.v-a.v).slice(0,3);
+ const t=hits.length?"You also wrote":"Nothing related yet";if($("st").textContent!==t)$("st").textContent=t;
+ $("hits").replaceChildren(...hits.map(({n,s},i)=>{const d=el("article",{className:"tile"},el("b",{textContent:n.t}),el("div",{textContent:n.b}),el("small",{textContent:n.r.n+". Both mention "+s.slice(0,3).join(", ")}),el("br"),el("button",{textContent:"Quote "+(i+1),onclick:()=>use(i)}),el("button",{textContent:"Link",onclick:()=>use(i,true)}),el("button",{textContent:"Open its room",onclick:()=>{room=R.indexOf(n.r);tab("rooms");$("rooms").querySelector("[aria-current=true]").focus()}}));d.style.setProperty("--g",n.r.g);return d}))}
+function use(i,link){const h=hits[i];if(!h)return;pad.setRangeText(link?"[["+h.n.t+"]]":"\n> "+h.n.b+" ([["+h.n.t+"]])\n",pad.selectionStart,pad.selectionEnd,"end");pad.focus();whisper()}
+function rooms(focus){const r=R[room];
+ const bar=el("div",{className:"rooms"},...R.map((x,i)=>{const b=el("button",{textContent:x.n,id:"r"+i,onclick:()=>{room=i;rooms("r"+i)}});b.style.setProperty("--g",x.g);b.ariaCurrent=i===room;return b}));
+ r.done??=new Set;const left=r.tasks.length-r.done.size;
+ const tasks=r.tasks.map((t,i)=>{const c=el("input",{type:"checkbox",id:"c"+i,checked:r.done.has(t),onchange:()=>{c.checked?r.done.add(t):r.done.delete(t);rooms("c"+i)}});return el("label",{className:r.done.has(t)?"done":""},c,el("span",{textContent:t}))});
+ const add=el("input",{className:"add",id:"add",placeholder:"Add a task, press Enter",ariaLabel:"Add a task",onkeydown:e=>{const v=add.value.trim();if(e.key==="Enter"&&v&&!r.tasks.includes(v)){r.tasks.push(v);rooms("add")}}});
+ const notes=r.notes.map(([t,b])=>{const d=el("article",{className:"tile"},el("b",{textContent:t}),el("div",{textContent:b}));d.style.setProperty("--g",r.g);return d});
+ const w=el("button",{textContent:"Write in this room",id:"wr",onclick:()=>{pad.value=r.notes[0][0]+": ";tab("write");pad.focus();pad.setSelectionRange(pad.value.length,pad.value.length);whisper()}});
+ $("rooms").replaceChildren(bar,el("div",{className:"cols"},el("div",{className:"sheet"},el("h2",{textContent:left+" to do"}),...tasks,add),el("div",{},...notes),el("div",{className:"sheet"},el("h2",{textContent:"People"}),...r.people.map(p=>el("p",{textContent:p})),w)));
+ if(focus)$(focus).focus()}
+function tab(v){$("write").hidden=v!=="write";$("rooms").hidden=v!=="rooms";$("tw").ariaCurrent=v==="write";$("tr").ariaCurrent=v==="rooms";if(v==="rooms")rooms()}
+$("tw").onclick=()=>tab("write");$("tr").onclick=()=>tab("rooms");
+pad.oninput=()=>{clearTimeout(timer);timer=setTimeout(whisper,300)};
+addEventListener("keydown",e=>{const m=/^Digit([1-3])$/.exec(e.code);if(e.altKey&&m&&!$("write").hidden){e.preventDefault();use(m[1]-1,e.shiftKey)}});
+tab("write");whisper();
+</script></html>
