@@ -1815,6 +1815,7 @@ from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun
 from tessellate.core.database_models_promises import PromiseMark  # noqa: E402
 from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402
 from tessellate.core.database_models_review import ReviewCard  # noqa: E402
+from tessellate.core.database_models_styles import CitationStyle  # noqa: E402
 from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     AuditLog,
     BinnedReading,
@@ -1836,7 +1837,7 @@ from tessellate.core.database_contacts import Contact, ContactInteraction, Conta
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "ContactRelation", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
-           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "ReviewCard",
+           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "CitationStyle", "ReviewCard",
            "UNCATEGORISED", "UNCOUNTED", "WRITTEN_MODELS", "logged_thread", "writes", "writes_total"]  # fmt: skip
 
 
