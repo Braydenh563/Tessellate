@@ -749,7 +749,7 @@ function showEntrySkeletons() {
 //: request). `aria-busy` tells a screen reader the list is on its way.
 //: K1: a skeleton stands for what the last render drew in this container: a placeholder in each box a row or a card had
 //: (kept per list and way of being drawn, `skeletonRemember`), so the swap moves nothing and a new design is followed
-//: after one look at it. `count` is only the first-visit guess.
+//: after one look at it. Before that look, `skeletonGuess` (page-outline.js) stands the list's usual row where it goes.
 //: `work`, the load itself where the caller holds it: its end takes the placeholders out, whatever that end was. A caller
 //: that awaits clears on every path (tests/test_skeletons_end_1222.py), and none outlives `showSkeletons.most`.
 showSkeletons.most = 20_000;
@@ -762,7 +762,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   container.setAttribute("aria-busy", "true");
   work?.then(end, end);
   if (seen?.[3] === activeSpaceId()) return; //: empty last time: its empty state comes with the answer
-  const boxes = seen?.[1]?.length ? seen[1] : null;
+  const boxes = seen?.[1]?.length ? seen[1] : window.skeletonGuess?.(container, count);
   for (let i = 0; i < (boxes?.length || count); i++) {
     const el = document.createElement(tag);
     el.className = "skeleton";
@@ -781,7 +781,7 @@ function showSkeletons(container, count = 3, tag = "div", work = null) {
   }
   const first = container.children[0];
   //: Lower by what is not above the list yet (read in the next frame, not in the press).
-  if (boxes && seen[2]) {
+  if (boxes && seen?.[2]) {
     resizeNextFrame({
       read: () => (first.isConnected ? seen[2] - skeletonPlace.lead(container) : 0),
       write(by) {
