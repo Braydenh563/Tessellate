@@ -4855,7 +4855,8 @@ i.category-mark:not([data-emoji=""])::before {
    second border round them. */
 .chat-dock:focus-within {
   border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  /* The border and the inset line make a 2px ring at 3:1, as `.note-composer`'s; the soft halo alone was not one. */
+  box-shadow: inset 0 0 0 1px var(--accent-text), 0 0 0 3px var(--accent-soft);
 }
 
 /* **Not while the focus is the app's own.** Reported as "chat panel shadow",

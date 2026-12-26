@@ -40,3 +40,8 @@ def test_narrow_dashboard_words_are_a_full_target_on_touch():
     css = re.sub(r"/\*.*?\*/", "", css_text(), flags=re.S)
     block = re.search(r"\.focus-presets-seg button,\s*\.dash-pace-caption > \.link-button \{\s*min-width: var\(--target-min\);", css)
     assert block and "@media (pointer: coarse)" in css[: block.start()][-200:]
+
+
+def test_the_chat_composer_wears_a_two_pixel_ring():
+    shadows = [body for sel, body in _rules(css_text()) if sel == ".chat-dock:focus-within"]
+    assert any("inset 0 0 0 1px var(--accent-text)" in body and "border-color: var(--accent-text)" in body for body in shadows)
