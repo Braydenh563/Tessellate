@@ -1219,8 +1219,7 @@ def driven(data: Path, port: int, how: str = "plain"):  # noqa: ANN201
             wait_for(lambda: health(port), 60, "the server answering /health")
             ask = signed_in(port)
             with sync_playwright() as play:
-                browser = wait_for(lambda: attached(play, cdp), 60, "the web view's debugging port")
-                page = wait_for(lambda: app_page(browser, port), 60, "the app's page")
+                page = web_page(play, cdp, port)
                 sign_in(page)
                 yield window, page, ask
         finally:
@@ -1236,23 +1235,33 @@ def sign_in(page) -> None:  # noqa: ANN001
     time.sleep(4)
 
 
-def attached(play, cdp: int):  # noqa: ANN001, ANN201
-    try:
-        return play.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp}")
-    except Exception:  # noqa: BLE001 - not listening yet
-        return None
+def web_page(play, cdp: int, port: int):  # noqa: ANN001, ANN201
+    """The window's page once it has left the loading page. Attached afresh each try: a page that moved to another
+    process while attached is not told to the old connection. A failure says what each try saw."""
+    seen: dict[str, None] = {}
 
-
-def app_page(browser, port: int):  # noqa: ANN001, ANN201
-    """The window's page once it has left the loading page. Asked in the page: a page's address is only told while one is waited on."""
-    for page in [p for c in browser.contexts for p in c.pages]:
+    def found():  # noqa: ANN202
         try:
-            page.wait_for_timeout(200)
-            if page.evaluate("() => location.port") == str(port):
-                return page
-        except Exception:  # noqa: BLE001 - it moved on while it was asked
-            continue
-    return None
+            with urllib.request.urlopen(f"http://127.0.0.1:{cdp}/json", timeout=3) as r:
+                listed = [(row.get("type"), row.get("url", "")[:80]) for row in json.load(r)]
+            seen[f"lists {listed}"] = None
+            if not any(kind == "page" and f":{port}" in url for kind, url in listed):
+                return None
+            browser = play.chromium.connect_over_cdp(f"http://127.0.0.1:{cdp}", timeout=15_000)
+        except Exception as error:  # noqa: BLE001 - not listening yet
+            seen[f"attach: {str(error)[:200]}"] = None
+            return None
+        pages = [p for c in browser.contexts for p in c.pages]
+        seen[f"attached: {[p.url[:80] for p in pages]}"] = None
+        page = next((p for p in pages if f":{port}" in p.url), None)
+        if page is None:
+            browser.close()
+        return page
+
+    try:
+        return wait_for(found, 90, "the app's page")
+    except AssertionError as error:
+        raise AssertionError(f"{error}; {' | '.join(seen)}") from None
 
 
 def open_card(page) -> None:  # noqa: ANN001

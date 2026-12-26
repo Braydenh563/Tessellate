@@ -43,7 +43,7 @@ jobs:
         part: ${{ fromJSON(inputs.windows && '["picked"]' || '["screen", "start"]') }}
     env:
       SCREEN: splash hotkey parse-memory overlay overlay-looks overlay-repaint overlay-feet-hang overlay-bubble fullscreen bat-marks scale-150 splash fullscreen overlay-looks overlay-bubble scale-175 splash fullscreen
-      START: launchers start-and-restart start-desktop desktop-restart desktop-console desktop-ways companion-card webview-paste webview-touch second-device first-draws companion-one companion-late reminder-toast
+      START: launchers llama-server start-and-restart start-desktop desktop-restart desktop-console desktop-ways companion-card webview-paste webview-touch second-device first-draws companion-one companion-late reminder-toast
       PICKED: ${{ inputs.windows }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -175,7 +175,7 @@ jobs:
       - name: Checks
         run: |
           pip install Pillow
-          python packaging/device_check.py --out out launchers start-and-restart
+          python packaging/device_check.py --out out launchers start-and-restart llama-server
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -203,7 +203,7 @@ jobs:
           pip install -r requirements.txt playwright
           pip install -e . --no-deps
           python -m playwright install --with-deps chromium
-          python packaging/device_check.py --out out searxng-install
+          python packaging/device_check.py --out out searxng-install llama-server
       - name: Wayland, headless
         if: always()
         run: |

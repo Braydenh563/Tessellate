@@ -1,0 +1,54 @@
+{
+  "source": "ggml-org/llama.cpp",
+  "licence": "MIT",
+  "assets": {
+    "windows-x86_64": {
+      "version": "b13721",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13721/llama-b13721-bin-win-vulkan-x64.zip",
+      "sha256": "3f70ff3e095674ff18579206c09eaf1a19f662b59fdea535fca6d7a589bdc2f5",
+      "size": 31191694,
+      "unpack": "zip",
+      "binary": "llama-server.exe"
+    },
+    "windows-arm64": {
+      "version": "b13721",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13721/llama-b13721-bin-win-cpu-arm64.zip",
+      "sha256": "16a0886ed9e4dfbff2ac236d766022a35cab255cb20c805239d1523c9157723e",
+      "size": 15611283,
+      "unpack": "zip",
+      "binary": "llama-server.exe"
+    },
+    "macos-arm64": {
+      "version": "b13721",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13721/llama-b13721-bin-macos-arm64.tar.gz",
+      "sha256": "0eda63d9a9d1753cde83c7441f32f4dab3d63b7834a1c58cfa5655a7eebfeb3b",
+      "size": 17924526,
+      "unpack": "tar",
+      "binary": "llama-server"
+    },
+    "macos-x86_64": {
+      "version": "b13171",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-macos-x64.tar.gz",
+      "sha256": "bae9cd399cb4d676a85c736edbc7c0ef4e186a5be615efd0b8d17bdaaff04b86",
+      "size": 12864698,
+      "unpack": "tar",
+      "binary": "llama-server"
+    },
+    "linux-x86_64": {
+      "version": "b13721",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13721/llama-b13721-bin-ubuntu-vulkan-x64.tar.gz",
+      "sha256": "ccf4c5691d82352832cb7db4f019e2dac875ad92654ce5b706ad89db42bb3e01",
+      "size": 29524397,
+      "unpack": "tar",
+      "binary": "llama-server"
+    },
+    "linux-aarch64": {
+      "version": "b13721",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13721/llama-b13721-bin-ubuntu-arm64.tar.gz",
+      "sha256": "9d7982929cde4d9c021c6792e5a0cee1716bb1ca6a0d4653776595e248de7e91",
+      "size": 20265667,
+      "unpack": "tar",
+      "binary": "llama-server"
+    }
+  }
+}

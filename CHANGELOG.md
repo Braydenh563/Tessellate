@@ -16,6 +16,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Windows, from source: the terminal window closes itself when the app is closed, quit or restarted; it used to wait at "Press any key", one more window after each Restart. After an error it still waits.
 - Windows: the tray's "Show console" switch could close the app and open nothing; the new copy now waits for the old one.
 - Desktop app: a reminder due as the app starts is announced at once. The first check always failed, and the next came half a minute later; the notebook is also no longer opened on the window's own thread.
+- Settings can now download the llama.cpp engine on Windows, macOS and Linux: each file's address, size and hash is pinned, and the Windows one was fetched, started and asked on a real runner.
 - Windows: Done and Snooze on a reminder's notification still work from the notification centre after its banner has faded, for ten minutes; they did nothing once it had gone.
 - Desktop companion: once a day it says one line from your notes in a bubble beside it, never from a private or binned note; clicks pass through it.
 - Windows Setup: Needle, the small model that runs the app's tools without Ollama, is a third unticked choice (about 36 MB, no Python needed).
