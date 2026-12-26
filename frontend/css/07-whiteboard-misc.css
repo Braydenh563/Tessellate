@@ -16127,9 +16127,9 @@ header#top-bar[data-scrolled="1"],
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  #entry-title,
-  #entry-content,
-  #entry-read {
+  /* Every child, not a list of ids: the editor wraps the textarea in
+     `.gutter-wrap`, which a list missed (the box came out 260px wide). */
+  .note-composer:has(> .note-toolbar.is-collapsed) > * {
     grid-column: 1 / -1;
   }
   .note-composer:has(> .note-toolbar.is-collapsed) > .note-composer-foot {
