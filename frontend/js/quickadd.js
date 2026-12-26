@@ -785,6 +785,7 @@
       const select = state.opts.category;
       const result = await apiJson("/read/offers", {
         method: "POST",
+        readOnly: true,
         body: JSON.stringify({
           content: noteOfferWindow(state.field, text),
           entry_id: state.opts.entryId || null,

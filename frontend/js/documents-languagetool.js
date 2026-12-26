@@ -60,7 +60,7 @@
       if (!line.textContent && !line.classList.contains("error")) line.textContent = STARTING;
     }, STARTING_AFTER_MS);
     try {
-      body = await apiJson("/grammar/languagetool", { method: "POST", body: JSON.stringify({ text, language }), silent: true });
+      body = await apiJson("/grammar/languagetool", { method: "POST", body: JSON.stringify({ text, language }), silent: true, readOnly: true });
     } catch (error) {
       //: A refusal (4xx) will be the same next time: stop asking this session.
       if (error && error.status >= 400 && error.status < 500) state.off = true;

@@ -151,6 +151,8 @@ blend.shell = () => {
   blend.shell.place = () => {
     const tab = document.body.dataset.tab;
     title.textContent = document.querySelector("#tab-bar > .active .tab-label")?.textContent || "Settings";
+    //: An open board is the whole page: its own bar is the line, and "Boards" on it is the way back.
+    document.documentElement.toggleAttribute("data-board", tab === "library" && ["library-view-whiteboard", "wb-canvas-view"].every((id) => $(id) && !$(id).classList.contains("hidden")));
     if (!blend.wide.matches) return;
     const part = tab === "library" ? document.querySelector("#library-subtabs > .active")?.id : tab === "notes" && document.querySelector("#notes-subtabs > .active")?.getAttribute("aria-controls");
     main.classList.toggle("is-quiet", BLEND_OWN.includes(part));
@@ -184,10 +186,11 @@ blend.shell = () => {
   blend.shell.fit();
   const parted = new MutationObserver(() => blend.shell.place());
   for (const id of ["library-subtabs", "notes-subtabs"]) parted.observe($(id), { subtree: true, attributes: true, attributeFilter: ["class"] });
+  for (const id of ["library-view-whiteboard", "wb-canvas-view"]) $(id) && parted.observe($(id), { attributes: true, attributeFilter: ["class"] });
   //: A frame later, once the app's own watchers of the same width have moved what is theirs.
   for (const query of [blend.wide, blend.two]) query.addEventListener("change", () => requestAnimationFrame(blend.shell.fit));
 };
-const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
+const BLEND_MAIN = { notes: "#notes-new-note", library: "#library-new-doc", reminders: "#reminders-new", timeline: "#timeline-add", graph: "#graph-add-node", chat: "#chat-new", ...{ "library-subtab-docs": "#library-docs-new", "library-subtab-boards": "#wb-boards-new", "library-subtab-images": "#library-images-upload", "library-subtab-files": "#library-images-upload", "library-subtab-recordings": "#recordings-record", "library-subtab-links": "#bookmark-add", "library-subtab-contacts": "#contacts-new", "library-subtab-skills": "#skills-add-new", goals: "#goals-new-goal", tasks: "#tasks-new-task" } };
 //: These have a main button of their own beside what they make, so the line's stands back.
 const BLEND_OWN = ["capture", "writing-room", "ask"];
 //: Library's two rows of choices are one column: what kind of thing, with how many. A kind that only filters All is a press
@@ -249,7 +252,7 @@ blend.more = (opener) => blend.menu(opener, (put, rule) => {
   rule();
   row("sun", "Theme", "theme-btn");
   row("arrows-out-simple", "Full screen", "fullscreen-btn");
-  row("alarm", $("status-reminders").textContent.trim() + " open reminders", "status-reminders");
+  row("alarm", ($("status-reminders").title || "Reminders"), "status-reminders");
   row("command", "Commands", "status-command");
   row("tray", "Tray", "status-tray");
   row("robot", "Ask an agent", "status-agent");
@@ -575,9 +578,16 @@ blend.dashboard = async () => {
 //: **A note is a page**, drawn by the app's own card (`entryItem`, as the phone's note page is), so a tick, a tag and the
 //: menu work here as they do in the list. Beside it, what is already known: each linked note in its own words with the
 //: reason it is linked, the notes that point here, and what is due.
-blend.note = async (id, { focus = false } = {}) => {
+blend.note = async (id, { focus = false, quiet = false } = {}) => {
   const page = blend.note.page();
   if (!page) return;
+  //: Another note is being written in on this page: it is saved, dropped or stayed with, as the app asks everywhere else.
+  const writing = appState.get("note");
+  if (writing !== null && writing !== id && page.querySelector(".note-edit-box")) {
+    if (!(await noteFormMayClose({ opening: true }))) return;
+    blend.note.id = null;
+    await closeNoteForm();
+  }
   blend.note.id = id;
   for (const li of $("entry-list").querySelectorAll("li.is-open-note")) li.classList.remove("is-open-note");
   noteRowFor(id)?.classList.add("is-open-note");
@@ -585,13 +595,18 @@ blend.note = async (id, { focus = false } = {}) => {
   const entry = await fullEntry(id).catch(() => null);
   if (blend.note.id !== id) return;
   if (!entry) return page.replaceChildren(), (blend.note.id = null);
+  //: A write elsewhere asks for this page again: the same words are left alone, where they are scrolled and selected.
+  const drawn = JSON.stringify(entry);
+  const same = quiet && page.dataset.drawn === drawn;
+  page.dataset.drawn = drawn;
+  if (same) return blend.note.aside(entry, page.querySelector(".blend-page"), page.querySelector(".blend-beside"));
   const title = blend.name(entry);
   const article = blend.el("article", "blend-page");
   const list = blend.el("ul", "entry-list blend-page-list");
   //: Drawn open, as the phone's page is: a folded card runs its paragraphs together and its tick boxes are a picture.
   const wasOpen = expandedNotes.has(id);
   expandedNotes.add(id);
-  const item = entryItem(entry, { actions: true, host: article });
+  const item = entryItem(entry, { actions: writing !== id, host: article });
   if (!wasOpen) expandedNotes.delete(id);
   item.querySelector(".entry-content")?.classList.remove("entry-clamped");
   item.querySelector(":scope > .entry-more")?.remove();
@@ -618,13 +633,41 @@ blend.note = async (id, { focus = false } = {}) => {
   article.append(bar, list);
   const beside = blend.el("aside", "blend-beside");
   beside.setAttribute("aria-label", "What you already know");
+  const held = page.contains(document.activeElement);
+  const kept = page.dataset.note === String(id) ? page.scrollTop : 0;
+  page.dataset.note = id;
   page.replaceChildren(article, beside);
-  page.scrollTop = 0;
+  page.scrollTop = kept;
+  if (held) edit.focus({ preventScroll: true });
   if (focus) article.tabIndex = -1, article.focus({ preventScroll: true });
-  const [data, back] = await Promise.all([blend.read(), apiJson(`/entries/${id}/backlinks`, { silent: true }).catch(() => null)]);
-  if (blend.note.id !== id) return;
+  blend.note.form();
+  return blend.note.aside(entry, article, beside);
+};
+blend.note.aside = async (entry, article, beside) => {
+  const [data, back] = await Promise.all([blend.read(), apiJson(`/entries/${entry.id}/backlinks`, { silent: true }).catch(() => null)]);
+  if (blend.note.id !== entry.id || !beside?.isConnected) return;
   beside.replaceChildren(...blend.beside(entry, data, back));
-  blend.level(article, beside, title);
+  blend.level(article, beside, blend.name(entry));
+};
+//: **The note is written where it is read.** The app draws its form in the list's row; the form itself (its caret, its
+//: half-written words, its editor) moves to the page and a plain row takes its place. A second one, drawn because the list
+//: was drawn again meanwhile, is dropped for the one being written in.
+blend.note.form = () => {
+  const open = $("blend-note")?.querySelector(".blend-page-list > li");
+  const asked = $("entry-list").querySelector(":scope > li:has(.note-edit-box)");
+  const id = appState.get("note");
+  if (!asked) return Boolean(open?.querySelector(".note-edit-box")) && id === null && blend.note(blend.note.id).then(() => $("blend-note").querySelector(".blend-edit")?.focus({ preventScroll: true }));
+  const entry = allEntries.find((e) => e.id === id);
+  if (!entry || !blend.two.matches) return;
+  if (blend.note.id !== id) return blend.note(id);
+  const held = document.activeElement;
+  const keep = asked.contains(held) && held;
+  asked.replaceWith(entryItem(entry, { host: $("entry-list") }));
+  noteRowFor(id)?.classList.add("is-open-note");
+  if (open.querySelector(".note-edit-box")) return (entryItem.live = open), (renderEditForm.bodyKeys = blend.note.keys);
+  blend.note.keys = renderEditForm.bodyKeys;
+  open.replaceWith(asked);
+  (keep || asked.querySelector(".note-edit-box")).focus({ preventScroll: true });
 };
 //: **A past note stands level with the line it bears on.** By rule: the words of its title and of the reason it is linked,
 //: less the ones this note's own title already says, looked for in the page. The words found are underlined where they
@@ -837,7 +880,14 @@ blend.note.page = () => {
     if (typeof lastOpenedEntryId === "number" && lastOpenedEntryId !== jumped) return blend.note((jumped = lastOpenedEntryId));
     const li = blend.note.id && noteRowFor(blend.note.id);
     if (li) li.classList.add("is-open-note");
-    if (!blend.note.id) blend.notes();
+    if (!blend.note.id) return blend.notes();
+    blend.note.form();
+    //: What the menu asks for ("Remind me", "Add to thread") the app draws in the list's row; here it belongs under the note.
+    const open = page.querySelector(".blend-page-list > li:not(:has(.note-edit-box))");
+    const had = open?.querySelector(":scope > .inline-action");
+    const asked = li?.querySelector(".inline-action");
+    if (asked && open) had?.remove(), open.append(asked);
+    else if (had) blend.note(blend.note.id);
   }).observe(list, { childList: true });
   return page;
 };
@@ -1005,7 +1055,7 @@ document.addEventListener("click", (e) => (blend.note.tapped = e.target.closest?
 document.addEventListener("notebook-written", () => {
   blend.data = null;
   clearTimeout(blend.again);
-  blend.again = setTimeout(() => (document.body.dataset.tab === "notes" && blend.note.id ? blend.note(blend.note.id) : blend.arrive()), 400);
+  blend.again = setTimeout(() => (document.body.dataset.tab === "notes" && blend.note.id ? appState.get("note") === null && blend.note(blend.note.id, { quiet: true }) : blend.arrive()), 400);
 });
 blend.arrive = () => {
   const name = document.body.dataset.tab;

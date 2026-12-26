@@ -156,8 +156,7 @@
     }
 
     if (inlineAction.kind === "remind") {
-      const shown = stripFrontmatter(entry.content).trim();
-      const preview = shown.length > 40 ? shown.slice(0, 39) + "…" : shown;
+      const preview = entry.title || noteNamePlain(stripFrontmatter(entry.content), 40);
       const textInput = document.createElement("input");
       textInput.type = "text";
       textInput.value = `Follow up: ${preview}`;

@@ -471,7 +471,7 @@
   --page-gutter: 2rem;
   padding-top: 0;
 }
-:root[data-design="blend"] .tab-page :is(.card, .dash-widget, .dash-hero, .composer):not(.modal-card, .sheet-card, .sheet-card *) {
+:root[data-design="blend"] .tab-page :is(.card, .dash-widget, .dash-hero, .composer):not(.modal-card, .sheet-card, .sheet-card *, #wb-canvas-view *) {
   background: none;
   border: 0;
   box-shadow: none;
@@ -1426,6 +1426,7 @@
 }
 :root[data-design="blend"] .blend-page-list .suggested-tag {
   border: 0;
+  outline: 0;
 }
 
 /* === chat ============================================================================================================ */
@@ -3540,7 +3541,7 @@
   margin: 0;
 }
 /* The words you type are yours in the live editor too. */
-:root[data-design="blend"] #capture .note-surface :is(.cm-editor, .cm-content, .cm-line) {
+:root[data-design="blend"] #capture .note-surface :is(.cm-editor, .cm-content) {
   background: none;
   border: 0;
   outline: 0;
@@ -3549,7 +3550,7 @@
   font-size: 1.125rem;
   line-height: 1.65;
 }
-:root[data-design="blend"] #capture .note-surface :is(.cm-content, .cm-line) {
+:root[data-design="blend"] #capture .note-surface :is(.cm-content, .cm-line:not([class*="cm-md-"])) {
   padding: 0;
 }
 :root[data-design="blend"] #capture .capture-tools-sep,
@@ -3672,6 +3673,7 @@
 }
 :root[data-design="blend"] #dash-submessage .dash-pattern-words {
   gap: 0;
+  padding-left: 0;
 }
 @media (max-width: 599.98px) {
   /* Back stands before the name of the place it leaves. */
@@ -3722,4 +3724,109 @@
   :root[data-design="blend"] .notif-panel .notif-tools {
     flex-wrap: wrap;
   }
+}
+
+/* === an open board or map ============================================================================================= */
+/* The board has the page: its own bar is the line, the rail stays. What floats over it is solid, so nothing shows through. */
+@media (min-width: 600px) {
+  :root[data-design="blend"][data-board] body > :is(.blend-line, .blend-side) {
+    display: none;
+  }
+  :root[data-design="blend"][data-board] #tab-library > #library-view-whiteboard:not(.wb-fullscreen) {
+    margin: 0;
+    padding: 0;
+  }
+}
+:root[data-design="blend"] #wb-canvas-view > .card,
+:root[data-design="blend"] .whiteboard-floating-panel {
+  background: var(--modal-bg-opaque);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* === the editor ======================================================================================================= */
+/* Editing changes what you can do, not where the words are: same face, same size, same place, no box round them. */
+:root[data-design="blend"] .note-edit-surface.note-edit-surface {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  outline: 0;
+}
+:root[data-design="blend"] .note-edit-surface > .note-edit-title {
+  height: auto;
+  padding: 0 0 0.5rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  font: 600 1.75rem / 1.3 var(--own-words);
+}
+:root[data-design="blend"] .note-edit-surface > .note-edit-meta {
+  padding: 0;
+}
+:root[data-design="blend"] .note-edit-surface :is(.cm-content, .cm-line:not([class*="cm-md-"])) {
+  padding-inline: 0;
+}
+:root[data-design="blend"] .note-edit-surface :is(.cm-editor, .cm-content, textarea) {
+  background: none;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  font-family: var(--own-words);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+:root[data-design="blend"] .note-edit-surface > .note-edit-toolbar {
+  margin: 1rem 0 0;
+  padding: 0.25rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .blend-page-list .note-edit-foot {
+  border-top: 1px solid var(--line);
+}
+:root[data-design="blend"] .inline-action {
+  margin-top: 1.5rem;
+  padding: 1rem 0 0;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+:root[data-design="blend"] .blend-page-list .inline-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+:root[data-design="blend"] .blend-page-list .inline-action > * {
+  flex: 1 1 100%;
+  margin: 0;
+}
+:root[data-design="blend"] .blend-page-list .inline-action > :is(.date-field, .date-field + .row) {
+  flex: 0 0 auto;
+}
+/* An empty kind of thing begins where its first one would, and the line already holds the button that makes it. */
+:root[data-design="blend"] .tab-page .empty-state {
+  min-height: 0;
+  margin-block: 1.5rem;
+  padding-block: 0;
+}
+:root[data-design="blend"] #tab-library .library-view-section.library-view-section > section.card > .empty-state,
+:root[data-design="blend"] #tab-library .library-view-section.library-view-section > section.card :is(.recordings-empty, .contacts-empty) {
+  margin-block: 1.5rem;
+}
+@media (min-width: 600px) {
+  :root[data-design="blend"] #tab-library .empty-state button:not(.ghost) {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    border: 0;
+  }
+}
+:root[data-design="blend"] #entry-list .entry-edited {
+  display: none;
 }
