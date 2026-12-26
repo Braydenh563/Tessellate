@@ -133,7 +133,7 @@ def names(ask: Ask) -> str | None:
 
 def _about(ask: Ask) -> str:
     found = ask.find(r"\b(?:about|for|on|of) (?:(?:my|a|an|the|our) )?(.{2,60}?)$")
-    return re.sub(r"(?i)^(?:photo|picture|pic) of (?:(?:my|a|an|the) )?|\s+(?:photo|picture|pic|post)$", "", found)
+    return re.sub(r"(?i)^(?:photo|picture|pic) of (?:me |us )?(?:(?:my|a|an|the) )?|\s+(?:photo|picture|pic|post)$", "", found)
 
 
 def captions(ask: Ask) -> str:

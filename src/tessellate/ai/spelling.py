@@ -213,9 +213,17 @@ def _dictionary() -> dict[str, float]:
 #: Joined words people write in a reminder that no list holds: never split in two (L-general-3281).
 _JOINED = frozenset("standup signup catchup washup checkin dropoff writeup stocktake tidyup".split())
 
+#: Short everyday words the English lists leave out: "under the blue pot" lost its "pot" as a nickname (L-chat-8402).
+_SHORT = frozenset(
+    "ace ale ant apt ark ash awe aye bat bay beg bet bib bid boa bob bog boo bra bud bum bun bye cab cam cob cod cog cop cot cry cub cup dad dal dam den dew dip dub dud dug duo dye eel ego elk elm emu eve "
+    "ewe fad fax fed fee fin flu fog fox fry fur gag gel gig gin god gum gun gut ham hen hob hoe hog hum hut ice icy ill inn ion ivy jab jet jog jug keg kin lad lap lax lip mad mat men mob mop mow mud nag "
+    "nan nap net nip nun oak oar oat orb ore owl pal pat paw pea pig pit pod pot pub pug pun pup rag rap rat ray rib rid rip rob rug rum rut rye sap sea sew sip sir ski sob soy spa sue tar toe ton tub tug "
+    "van vet vow war wax wet wig wok yak zoo wellbeing hairdryer passcode dhal garam raita passata ebook ebooks traybake traybakes parkrun bodyweight chainring".split()
+)
+
 #: Names of things people ask about, in no English list: "linkedin" was split and "usb" put right as another word.
 NAMED = frozenset(
-    "mac macs pc pcs linkedin whatsapp ios usb vba sql xlsx docx csv jpg png mp3 mp4 ssd hdd gpu cpu vpn isp dns url bluetooth airpods airdrop icloud onedrive dropbox ebay etsy paypal netflix spotify snapchat reddit wikipedia chatgpt "
+    "mac macs pc pcs mot isa isas linkedin whatsapp ios usb vba sql xlsx docx csv jpg png mp3 mp4 ssd hdd gpu cpu vpn isp dns url bluetooth airpods airdrop icloud onedrive dropbox ebay etsy paypal netflix spotify snapchat reddit wikipedia chatgpt "
     "photoshop powerpoint onenote ikea uber airbnb nhs gcse gcses ibuprofen paracetamol acetaminophen hiit carbonara tiramisu hummus sriracha kimchi quinoa pokemon minecraft fortnite roblox".split()
 )
 
@@ -226,7 +234,7 @@ def _recognised() -> frozenset:
     documentation's words besides."""
     from tessellate.ai.common_words_more import MORE
 
-    return frozenset(_dictionary()) | MORE | english() | _JOINED | NAMED
+    return frozenset(_dictionary()) | MORE | english() | _JOINED | _SHORT | NAMED
 
 
 def _mask(word: str) -> int:

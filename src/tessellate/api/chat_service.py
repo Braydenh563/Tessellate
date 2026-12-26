@@ -19,7 +19,7 @@ from itertools import chain
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
+from tessellate.ai import agent_policy, verdicts, vocative, composer_ack, composer_ask, composer_intent, composer_digest  # noqa: F401  (tests patch composer_digest through this module)
 from tessellate.ai import card_amend, cite_marks, answer_brevity, composer_story, consent, memory, recognise, timetravel, why
 from tessellate.ai import (
     acts,
@@ -106,10 +106,18 @@ def _prepare(
     return {**chat_people.with_told(session, question, _chat_payload(session, found, notes, config, as_of)), "recalled": memory.recalled_for(session, question)}  # the recall tier (L-chat-845)
 
 
+def _begun(body: ChatRequest, session: Session):  # noqa: ANN202
+    """The typed line put right, and "did I write down X anywhere" read as the X it asks for, before anything reads the turn."""
+    reading = typed_line.begin(body, session)
+    if (kept := composer_ask.plainly_kept(body.question)) != body.question:
+        body.question, body.raw_question = kept, body.raw_question or body.question
+    return reading
+
+
 def blocking_turn(body: ChatRequest, session: Session) -> ChatResponse:
     _check_refs(session, body)
     chat_turn.keep_composer_choice(body)
-    reading = typed_line.begin(body, session)
+    reading = _begun(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: Held directives ("talk like a pirate" until stopped, `api/chat_held.py`): the stream's hook, in one piece (L-chat-407).
@@ -601,7 +609,7 @@ def stream_lines(body: ChatRequest, session: Session) -> AsyncIterator[str]:
     chat_turn.keep_composer_choice(body)
     if body.peek:
         body.answer_from = "notes"
-    reading = typed_line.begin(body, session)
+    reading = _begun(body, session)
     chat_service_scope.apply(session, body)
     _apply_open(session, body)
     #: A bare "keep it short" asks the turn before again (L-chat-420), so it is read before a held directive could take it.

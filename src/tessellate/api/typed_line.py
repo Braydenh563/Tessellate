@@ -29,6 +29,8 @@ from tessellate.search import own_vocabulary, query, search_manager
 #: Whether a whole line is given as it is: the general answerer (`chat_service_any`) puts its reader here as it loads,
 #: so this file, which the acts read, need not import what the acts are read by.
 AS_TYPED = [lambda text: False]
+#: The words the general answers are written with, put here the same way: "isa" is no slip.
+AS_SPELT = [frozenset]
 #: Words in quotes, a link's or in code are given letter by letter.
 _GIVEN = re.compile(r"“[^“”]*”|\"[^\"]*\"|\[\[[^\[\]]*\]\]")
 #: A name being given to something: "add the tag blindtest" makes that tag, not the word it is one letter from.
@@ -64,12 +66,13 @@ def _plain(text: str) -> bool:
 
 
 def _as_written(session: Session, text: str) -> set[str]:
-    """The words that stand as they are: those in quotation marks, and those the notebook itself spells so."""
+    """The words that stand as they are: those in quotation marks, those the built-in reference uses ("isa", "mac"), and those the notebook itself spells so."""
     given = {w.lower() for quoted in _GIVEN.findall(text) for w in re.findall(r"[^\W\d_]+", quoted)}
     given |= {w for m in _NAMED.finditer(text) for w in [(m["made"] or m["given"]).lower()] if w not in _JOINS}
     slang = (question_noise.SLANG, question_noise.SOCIAL)
     unread = {w for w in re.findall(r"[^\W\d_]{2,}", text.lower()) if not (any(w in table for table in slang) or spelling.is_word(w))}
-    return given | own_vocabulary.spelt_so(session, unread)
+    given |= spelling.NAMED & set(re.findall(r"[a-z]{3,}", text.lower()))  # "a mac" is no slip for the map in a title
+    return given | (unread & AS_SPELT[0]()) | own_vocabulary.spelt_so(session, unread)
 
 
 def _context(session: Session, text: str, before: str = "") -> typo_context.Context:

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import re
+
 from collections.abc import Callable
 
 from tessellate.ai import ask_nearest, grounding, personal
 from tessellate.api.chat_request import _StreamRequest
 from tessellate.core import deps
+from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.core.config import user_now
 
 #: `composer._words`, handed in (`tests/test_composer_boundary.py`).
@@ -80,3 +83,30 @@ def outside_the_window(req: _StreamRequest, planned, words: Words) -> list[dict]
         return None
     found = ask_nearest.said(req.session, req.question or "", words, within=planned.window_phrase)
     return _events(found) if found else None
+
+
+_NOTES_ABOUT = re.compile(r"^(?:You have|I found|There are) (?P<n>\w+) notes (?:about|on) (?P<on>[\w' -]{4,60}?)(?:; \w+ (?:is|are) filed under it)?\.")
+
+
+def names_what_is_missing(session, text: str, words_of: Words) -> str:  # noqa: ANN001
+    """"You have six notes about kitchen renovation", when no note at all says "renovation", names the word nobody wrote and
+    what the notes do hold: a note on one word of a subject is not a note on the subject."""
+    found = _NOTES_ABOUT.match(text)
+    words = words_of(found["on"]) if found else []
+    missing = [w for w in words if not _said_somewhere(session, w[: max(4, len(w) - 2)])]
+    held = [w for w in words if w not in missing]
+    if not missing or len(words) > 4:
+        return text
+    rest = f"{found['n'].capitalize()} mention {_quoted(held)}." if held else f"These {found['n']} come closest."
+    return f"None of your notes mention {_quoted(missing)}. {rest}{text[found.end():]}"
+
+
+def _said_somewhere(session, stem: str) -> bool:  # noqa: ANN001
+    """A note says a word that starts so: "expensive" does not say "pension"."""
+    starts = re.compile(rf"\b{re.escape(stem)}", re.I)
+    return any(starts.search(note.content or "") for note in chat_pool_repo.containing_text(session, stem, 50))
+
+
+def _quoted(words: list[str]) -> str:
+    """The words in quotation marks, "or" between them."""
+    return " or ".join(f"“{w}”" for w in words)

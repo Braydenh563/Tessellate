@@ -718,9 +718,15 @@ def essay(ask: Ask, today: datetime.date) -> str | None:
 
 def opening(ask: Ask, today: datetime.date) -> str | None:
     """An introduction or a thesis: known facts first, then the claim, which is the writer's to make."""
-    topic = re.sub(r"^(?:my|a|an|the) ", "", ask.find(r"\b(?:introduction|intro|opening|conclusion|thesis)(?: (?:paragraph|statement|sentence|line))?s? (?:about|on|for|to|of)(?: (?:my|an?|the) essay (?:about|on))? (.+)")).strip(" ?.!")
+    topic = re.sub(r"^(?:my|a|an|the) ", "", ask.find(r"\b(?:introduction|intro|opening|conclusion|thesis)(?: (?:paragraph|statement|sentence|line))?s? (?:about|on|for|to|of|arguing|saying)(?: (?:my|an?|the) essay (?:about|on))? (.+)")).strip(" ?.!")
     if not topic:
         return None
+    if (claim := re.match(r"(?i)(?:why |that )(?P<on>.{3,40}?) (?P<says>(?:should|shouldn't|must|mustn't|need|needs|ought) .+)$", topic)) and not ask.has(r"\bthesis\b"):
+        on, says = claim["on"], f"{claim['on']} {claim['says']}"
+        if ask.has(r"\bconclusion\b"):
+            return f"In short, {says}. [The two reasons that carried it.] The strongest point on the other side, [name it], does not outweigh them, because [why]. What matters now is [what should happen next].\n\nThe gaps hold what only you can say."
+        return (f"{upper_first(on)} [a fact, a figure or a short scene that shows them today]. Those in favour say that [their best point]. This essay argues that {says}, because [first reason] and [second reason].\n\n"
+                "The gaps hold what only you can say. Naming the other side's best point early makes your own case stronger.")
     if ask.has(r"\bthesis\b"):
         return (f"A thesis takes a side and says why. Three shapes for {topic}:\n\n- **Cause:** {upper_first(topic)} [has changed / has harmed / has helped] [whom] because [first reason] and [second reason].\n"
                 f"- **Weighing up:** Although [the strongest point against], {topic} [your view], since [reason].\n- **Call:** [Who] should [do what] about {topic}, because [reason].\n\nTest it: if nobody could disagree, sharpen it. Paste yours here and I'll tidy the wording.")
@@ -738,10 +744,10 @@ def opening(ask: Ask, today: datetime.date) -> str | None:
 PLANS = (
     (r"\b(?:essay )?(?:introduction|intro|opening|conclusion)(?: paragraph)? (?:about|on|for|to)\b|\b(?:introduction|introductory|opening|conclusion) paragraph\b|\bthesis(?: statement)?\b", opening),
     (r"pack(?:ing)?(?: list)?\b|what (?:should i|to) pack", packing),
-    (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in [a-z]", trip),
+    (r"itinerary|trip plan|plan (?:a|my|the|our) (?:[\w-]+ ){0,3}(?:trip|holiday)|\bdays? in (?!(?:bash|python|javascript|js|sql|excel|css|html|regex)\b)[a-z]", trip),
     (r"workout|exercise (?:plan|routine)|gym|running plan|training plan|fitness", workout),
     (r"(?:study|revision) (?:timetable|plan|schedule)|revise for|study for", study),
-    (r"meal plan|meals? for the week|dinner plan|weekly meals", meals),
+    (r"meal plan|(?:meal|dinner|lunch|tea)s? for (?:the|a|this|next) week|dinner plan|weekly meals|week(?:'?s worth)? of (?:[a-z]+ ){0,2}(?:meals|dinners|lunches|teas)", meals),
     (r"to[- ]?do list for moving|moving (?:house|checklist)|move house|moving out", moving),
     (r"cleaning (?:plan|schedule|checklist|list|routine)", cleaning),
     (r"chore", chores),

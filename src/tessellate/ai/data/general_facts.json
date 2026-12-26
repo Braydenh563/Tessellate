@@ -930,5 +930,13 @@
 {"ask":["how much does the human heart weigh","size of a human heart"],"keys":[],"answer":"**About 250 to 350 g**, roughly the size of your clenched fist."},
 {"ask":["how many hairs do we lose a day","is it normal to shed hair"],"keys":[],"answer":"**About 50 to 100 a day** is normal. See a doctor for sudden or patchy loss."},
 {"ask":["how much protein is in an egg","grams of protein in one egg"],"keys":[],"answer":"**About 6 g** in a large egg."},
-{"ask":["how much protein is in chicken breast","protein per 100g chicken"],"keys":[],"answer":"**About 30 g per 100 g** of cooked chicken breast."}
+{"ask":["how much protein is in chicken breast","protein per 100g chicken"],"keys":[],"answer":"**About 30 g per 100 g** of cooked chicken breast."},
+{"ask":["how big is the sun","diameter of the sun","how wide is the sun"],"keys":[],"answer":"**About 1.39 million km across**, roughly 109 times the width of the Earth."},
+{"ask":["how big is the moon","diameter of the moon","how wide is the moon"],"keys":[],"answer":"**About 3,474 km across**, a little over a quarter of the width of the Earth."},
+{"ask":["how heavy is the moon","mass of the moon","how much does the moon weigh"],"keys":[],"answer":"**About 7.35 × 10²² kg**, roughly 1/81 of the mass of the Earth."},
+{"ask":["how heavy is the earth","mass of the earth","how much does the earth weigh"],"keys":[],"answer":"**About 5.97 × 10²⁴ kg**, or roughly 6 million billion billion kilograms."},
+{"ask":["how big is the sahara","how big is the sahara desert","area of the sahara"],"keys":[],"answer":"**About 9.2 million square km**, close to the size of China or the United States."},
+{"ask":["how deep is the ocean","average depth of the ocean","how deep is the sea"],"keys":[],"answer":"**About 3,700 m on average**. The deepest known point, in the Mariana Trench, is about 11,000 m down."},
+{"ask":["how old is stonehenge","when was stonehenge built"],"keys":[],"answer":"**About 5,000 years.** The first ditch and bank date from around 3000 BC, and the great stones went up around 2500 BC."},
+{"ask":["how big is the milky way","how wide is the milky way"],"keys":[],"answer":"**About 100,000 light years across**, holding somewhere between 100 and 400 billion stars."}
 ]}

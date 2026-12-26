@@ -35,7 +35,7 @@ def language(ask: Ask) -> str:
 #: Words of an ask that say nothing of which piece it wants.
 _NOT_TELLING = frozenset("a an the to of in on for from with my me i we that this it is are be and or how do does can could you please write make give show need want using code function script snippet "
                          "program formula query command method one line some all every each each then into by so when which what if python javascript js sql bash html css excel git regex sheet sheets cell cells "
-                         "simple quick small there way get have has list table file string number value values text called named".split())
+                         "simple quick small there way get have has list table file string number value values text called named than older old day days week weeks month months year years".split())
 
 
 def _telling(low: str) -> list[str]:
@@ -88,11 +88,16 @@ def code(ask: Ask) -> str | None:
     return (_lately(ask) or _filtered(ask) if language(ask) == "sql" else None) or _stock(ask)
 
 
+_COUNTED = {"two": 2, "three": 3, "six": 6}
+_DAYS_IN = {"day": 1, "week": 7, "month": 30, "year": 365}
+
+
 def _as_said(ask: Ask, source: str) -> str:
     """The example's own figure or file ending, put to the one that was said, where the piece holds just one of its kind."""
-    days = re.search(r"\b(\d{1,4}) days?\b", ask.low)
-    if days and len(set(re.findall(r"\b(?:30|7|14|60|90)\b", source))) == 1:
-        source = re.sub(r"\b(?:30|7|14|60|90)\b", days[1], source)
+    span = re.search(r"\b(\d{1,4}|an?|one|two|three|six) (day|week|month|year)s?\b", ask.low)
+    if span and len(set(re.findall(r"\b(?:30|7|14|60|90)\b", source))) == 1:
+        days = (int(span[1]) if span[1].isdigit() else _COUNTED.get(span[1], 1)) * _DAYS_IN[span[2]]
+        source = re.sub(r"\b(?:30|7|14|60|90)\b", str(days), source)
     ending = re.search(r"(?<![\w])\.([a-z]{2,4})\b", ask.low)
     if ending and len(endings := set(re.findall(r"\*\.([a-z]{2,4})\b", source))) == 1:
         source = source.replace(f"*.{endings.pop()}", f"*.{ending[1]}")

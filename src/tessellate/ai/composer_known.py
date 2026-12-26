@@ -25,8 +25,12 @@ _SAME = {"biggest": "largest", "greatest": "largest", "tallest": "highest", "sho
 _TRAILS = re.compile(r"\s+(?:works?|form(?:ed|s)?|happens?|occurs?|made|exists?|functions?|operates?|means?|come from|comes from)$")
 
 
+#: One of them ends in "ie", not "y".
+_IN_IE = frozenset("movies cookies brownies selfies zombies calories hoodies smoothies rookies genies veggies newbies goalies birdies series species".split())
+
+
 def _singular(word: str) -> str:
-    if len(word) > 4 and word.endswith("ies"):
+    if len(word) > 4 and word.endswith("ies") and word not in _IN_IE:
         return word[:-3] + "y"
     return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")) else word
 
@@ -99,6 +103,7 @@ def find(name: str, *asked: str, over: int = 1) -> dict | None:
 def _worded(text: str) -> tuple[str, ...]:
     """The words of an asking, with the small ones that change nothing left out."""
     low = re.sub(r"^(?:what(?:'?s| is| are)|please) ", "", text.lower().replace("\u2019", "'").strip())
+    low = re.sub(r"^how (?:do|can|should|would|could) (?:i|you|we) ", "how to ", low)
     return tuple(w for w in re.findall(r"[a-z0-9']+", low) if w not in ("a", "an", "the", "my", "i", "is"))
 
 
@@ -115,6 +120,12 @@ def _written(name: str) -> dict[tuple[str, ...], dict]:
         for asking in card.get("ask", ()):
             table.setdefault(_worded(asking), card)
     return table
+
+
+@functools.lru_cache(maxsize=1)
+def prose() -> frozenset[str]:
+    """Every word the cards' answers use: written with care, so one of them typed in a question is no slip."""
+    return frozenset(w for name in ("advice", "explain") for card in cards(name) for w in re.findall(r"[^\W\d_]{3,}", card["answer"].lower()))
 
 
 def naming(name: str, thing: str) -> list[dict]:
@@ -253,11 +264,13 @@ def _ranked(question: str, names: tuple[str, ...]) -> list[tuple[float, float, b
 
 def nearest(question: str, *names: str) -> tuple[dict, bool] | None:
     """The card that holds most of what a question says, and whether its askings hold all of it; two cards about as near are no
-    answer. Measured by hiding each of 1,800 askings in turn: the hidden asking's own card was found for a third of them, and
+    answer unless they hold the same words, and one less like it has to be well ahead of the next. Measured by hiding each of 1,800 askings in turn: the hidden asking's own card was found for a third of them, and
     two in three of the cards found were its own (2026-12-26)."""
     fits = _ranked(question, names)
-    ahead = fits[0][0] - (fits[1][0] if len(fits) > 1 else 0) if fits else 0
-    if not fits or not (fits[0][0] >= 1.2 and fits[0][0] - fits[0][1] >= 0.5 and fits[0][1] >= 0.6 and ahead >= 0.08 or fits[0][0] >= 0.95 and fits[0][1] >= 0.5 and ahead >= 0.25):
+    if not fits:
+        return None
+    like, covered, ahead = *fits[0][:2], fits[0][0] - (fits[1][0] if len(fits) > 1 else 0)
+    if not (like >= 1.2 and like - covered >= 0.5 and covered >= 0.6 and (ahead >= 0.08 or len(fits) > 1 and fits[1][1] == covered and len(_telling(question)) > 1) or like >= 0.95 and covered >= 0.5 and ahead >= 0.25):
         return None
     return _weighed(names)[0][fits[0][3]][0], fits[0][2]
 
@@ -266,6 +279,30 @@ def titled(ask: str) -> str:
     """An asking as a line to press: a capital first, and "I" where it is one."""
     said = re.sub(r"\bi\b", "I", ask)
     return said[:1].upper() + said[1:]
+
+
+def clearly(question: str, *names: str) -> tuple[dict, bool] | None:
+    """The card that holds nearly all a question says and stands well clear of every other, and whether it holds all of it."""
+    fits = _ranked(question, names)
+    if not fits or fits[0][0] < 1.5 or fits[0][1] < 0.8 or len(_telling(question)) < 2 or len(fits) > 1 and fits[0][0] - fits[1][0] < 0.25:
+        return None
+    return _weighed(names)[0][fits[0][3]][0], fits[0][2]
+
+
+def _stems(text: str) -> frozenset[str]:
+    return frozenset(map(_stem, re.findall(r"[a-z]+", text.lower())))
+
+
+def dish_from(items: list[str]) -> tuple[dict, int] | None:
+    """The recipe that uses most of what there is in the kitchen, and how many of the things it uses."""
+    wanted = [_stems(item) for item in items]
+    fits = []
+    for card in (c for c in cards("advice") if c["ask"][0].startswith(("how to make ", "how to cook "))):
+        name, method = _stems(card["ask"][0]), _stems(card["answer"])
+        if used := sum(any(w in method for w in item) for item in wanted):
+            fits.append((used, sum(any(w in name for w in item) for item in wanted), card))
+    best = max(fits, key=lambda fit: fit[:2], default=None)
+    return (best[2], best[0]) if best and best[0] > 1 and best[1] and best[0] * 2 >= len(items) else None
 
 
 def nearby(question: str, *names: str) -> list[dict]:

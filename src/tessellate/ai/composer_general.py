@@ -66,6 +66,8 @@ def of_the_notebook(request: Request) -> bool:
     """The person's own record, or a question whose subject is in the talk before it."""
     if request.act == "write" and request.opener not in ("give me", "i need"):
         return False  # the drafter knows which writing is the notebook's
+    if _IN_CODE.search(request.low) and not re.search(r"\b(?:notes?|notebook|my doc\w*)\b", request.low):
+        return False  # "delete log files older than a week in bash"
     if request.act == "write" and re.match(r"^(?:give me|i need) (?:an? |some |\d+ )?(?:\w+ )?(?:titles?|names?|captions?|slogans?|headlines?) (?:for|about) ", request.low) and not re.search(r"\b(?:notes?|notebook)\b", request.low):
         return False  # a title is wanted for "my essay", not looked for in it
     if _HELD.search(request.low) or _STANDING.match(request.low):
@@ -133,13 +135,14 @@ def _reworded(request: Request, today: datetime.date) -> General | None:
     return General(made, "reword") if made else None
 
 
-_ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|python|javascript|excel|git)\b.* (?:for|to|that)\b|^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$|^(?:ask|tell|text|email|message) (?:my|our|the) \w+ (?:for|about|that|if|to|i'?m|i|we)\b|^(?:thesis|introduction|intro|conclusion)\b.* (?:about|on|for)\b", re.I)
+_ASKS_A_DRAFT = re.compile(r"^(?:regexp?|regular expression|sql|css|html|bash|python|javascript|excel|git)\b.* (?:for|to|that)\b|^(?:baby|girls?'?|boys?'?|cat|dog|pet|unisex) names?\b|^(?:sing|i need|i want|can you|could you|need|want|please|a |an |\d+ )|^(?:\w+ ){0,3}(?:poem|haiku|limerick|story|checklist|outline|agenda|template)\b|^(?:\w+ ){0,3}(?:email|letter|speech|caption|message) (?:to|for|about|asking|saying|on)\b|^(?:short|quick|formal|polite|sick|resignation|thank|cover)\b.*\b(?:email|letter|speech|note)$|^(?:ask|tell|text|email|message) (?:my|our|the) \w+ (?:for|about|that|if|to|i'?m|i|we)\b|^(?:thesis|introduction|intro|conclusion)\b.* (?:about|on|for)\b|^(?:delete|remove|find|list|count|rename|move|copy|sort|reverse|read|write|loop|convert|replace|check|get|sum|merge|split|print|download)\b(?!.*\bnotes?\b).* (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex)$", re.I)
 
 
 #: "what should i get my mum for christmas": a note of present ideas for them is the better answer.
 _PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give) (?:my |our )?(?P<who>[\w' ]{2,30}?) for \w+", re.I)
 
 
+_IN_CODE = re.compile(r" (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex)$")
 _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|message) ", re.I)
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
@@ -147,7 +150,7 @@ _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draf
 def _drafted(request: Request, today: datetime.date) -> General | None:
     if not request.act and not _ASKS_A_DRAFT.search(request.low):
         return None
-    if request.act == "advise" and not _WORDS_WANTED.search(request.low):  # "how do i read my email" wants no email written
+    if request.act == "advise" and not _WORDS_WANTED.search(request.low) and not _IN_CODE.search(request.low):  # "how do i read my email" wants no email written
         return None
     made = composer_draft.draft(request, today)
     if made and _TO_SEND.match(request.raw.strip()):
@@ -256,6 +259,8 @@ def _carried(part: str, before: list[str], done: list[General]) -> str:
             part = re.sub(pattern, sum_, part, flags=re.I)
         return re.sub(r"\b(?:the (?:answer|result)|it|that)\b", value, part)
     subject = read(before[-1]).object if before else ""
+    if subject and re.search(r"\bhave one$", part) and (thing := re.search(r"\b(an? [a-z]+(?: [a-z]+)?|[a-z]+ years?)$", before[-1], re.I)):
+        return re.sub(r"\bone$", re.sub(r"^(?!an? )(.+?)s$", r"a \1", thing[1]), part)
     if subject and re.search(r"\bone$", part) and (thing := re.search(r"\b(?:buy|get|make|cook|find) (?:some |an? )?([a-z]+)\b", before[-1])):
         return re.sub(r"\bone$", thing[1], part)
     return re.sub(r"\b(?:it|that|them|this)$", subject, part) if subject else part
@@ -312,7 +317,7 @@ def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[s
 
 # --- what no rule can do ----------------------------------------------------------------------
 
-_LIVE = "I have no live feed, since nothing leaves this computer"
+_LIVE = "I answer from your notes and what is built into the app, with no live feed"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
     (r"\b(?:weather|forecast|raining|will it rain|temperature (?:today|outside|now))\b", f"{_LIVE}, so I can't see the weather. Turn on {{web}} and I'll look it up when you ask, or open your phone's weather app for the next few hours.", ("How do clouds form",)),
@@ -407,6 +412,24 @@ _OTHER_AI = re.compile(r"^(?:so |wait )?(?:are|r) (?:you|u) (?:really |actually 
 _BETTER_THAN = re.compile(r"^(?:are|r) (?:you|u) (?:any )?(?:smarter|better|faster|cleverer|as (?:good|smart|clever)|more \w+) (?:than|as) (?:chat ?gpt|gpt|claude|gemini|copilot|siri|alexa|google|other ais?|a human|me|humans?)\b[\s?!.]*$|^how (?:do you compare|are you different) (?:to|from|with) .{3,30}$", re.I)
 
 
+#: "i have rice, two eggs and soy sauce what can i make": things to hand, then what to do with them.
+_TO_HAND = re.compile(r"^(?:(?:i|we)(?:'?ve)? (?:only )?(?:have|got|have got)|with|using) (?P<items>.+?)[,.;:]? (?:and )?(?:so )?(?:what|any(?:thing)?|give me)\b.*\b(?:make|cook|bake|eat|dinner|lunch|tea|recipes?|do with (?:it|them|that))\b", re.I)
+_HOW_MUCH = re.compile(r"^(?:(?:about|some|a few|a bit of|a|an|the|half|two|three|four|five|six|\d+\w*|tins?|cans?|bags?|packs?|packets?|leftover|jars?|bunch|of|my|and)\s+)+", re.I)
+
+
+def _to_hand(request: Request) -> General | None:
+    """A dish from what is in the kitchen: the recipe here that uses most of it, and which things it leaves."""
+    if not (found := _TO_HAND.match(request.low)):
+        return None
+    items = [name for part in re.split(r",| and | plus ", found["items"]) if (name := _HOW_MUCH.sub("", part.strip() + " ").strip())]
+    if len(items) < 2 or not (dish := composer_known.dish_from(items)):
+        return None
+    card, used = dish
+    name = re.sub(r"^how to (?:make|cook) |\brecipe\b", "", card["ask"][0]).strip()
+    lead = f"{name[:1].upper()}{name[1:]} uses {'all of it' if used == len(items) else f'{used} of the {len(items)} things you have'}."
+    return General(f"{lead}\n\n{_credited(card['answer'])}", "maths", name, asks=[f"What can I make with {items[0]}"])
+
+
 def _which_ai(request: Request) -> General | None:
     if _BETTER_THAN.match(request.low):
         return General("At open conversation, no: a big online model has read far more than I have. What I have over it is your notes, answers you can check against the note they came from, and that nothing you ask leaves this computer. "
@@ -438,7 +461,7 @@ def urgent(question: str) -> General | None:
 
 
 #: "why is my bread not rising", "what do i need for a road trip": said of one's own, true for anyone. A record ("when did i", "what is my") is not here.
-_ANYONES = re.compile(r"^(?:why (?:is|are|does|do|won'?t|isn'?t|doesn'?t|can'?t) (?:my|our)|how (?:do|can|should|to) (?:i |we )?|what (?:should|can|could) (?:i|we)|what do (?:i|we) (?:need|do|say)|what to do|is it (?:ok|okay|safe|bad|normal)|should (?:i|we)|(?:i |we )?(?:need|want) (?:tips|advice|help))\b", re.I)
+_ANYONES = re.compile(r"^(?:why (?:is|are|does|do|won'?t|isn'?t|doesn'?t|can'?t) (?:my|our)|how (?:do|can|should|to) (?:i |we )?|what (?:should|can|could) (?:i|we)|what do (?:i|we) (?:need|do|say)|what to do|is it (?:ok|okay|safe|bad|normal)|should (?:i|we)|(?:i |we )?(?:need|want) (?:tips|advice|help)|(?:i|we) have .+ (?:how|what) (?:should|can|do) (?:i|we))\b", re.I)
 
 
 def _for_anyone(request: Request, today: datetime.date) -> General | None:
@@ -467,7 +490,13 @@ _OWN_RECORD = re.compile(r"\b(?:did|have|had|was|were) (?:i|we)\b|\bi'?ve\b|\b(?
 def answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     first = _answer(question, today, seed)
-    if _HELD.search(question) or _settled(first):
+    if _HELD.search(question) and first is None:
+        return None
+    if (card := _named_card(read(question, seed), first)) is not None:
+        return card
+    if (first is None or first.loose) and (card := next(filter(None, (composer_known.written("advice", said) for said in plainer(question))), None)):
+        return General(_credited(card["answer"]), "advice", read(question, seed).object, loose=True)
+    if _settled(first):
         return first
     for said in plainer(question):
         made = _answer(said, today, seed)
@@ -477,12 +506,38 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     return first or _by_its_words(read(question, seed))
 
 
+#: Answers made for any subject at all: a card that is plainly on this one says more.
+_FOR_ANYTHING = frozenset({"sides", "cannot", "article", "vague"})
+
+
+def _named_card(request: Request, first: General | None) -> General | None:
+    """The card asked for word for word, or one that plainly holds the whole question, in place of a way to answer anything."""
+    if request.given or not (for_any := first is not None and (first.kind in _FOR_ANYTHING and not composer_advise.weighed(request) or first.kind == "draft" and request.act == "advise")) and _settled(first):
+        return None
+    if (card := composer_known.written("advice", request.low)) is not None:
+        return General(_credited(card["answer"]), "advice", request.object, loose=True)
+    if not for_any or _theirs(request):
+        return None
+    if (found := composer_known.clearly(request.low, "advice", "explain")) is None:
+        return None
+    return _carded(*found, request, "advice")
+
+
+def _carded(card: dict, whole: bool, request: Request, kind: str) -> General:
+    """The card's answer, led by what it is on when its askings do not hold every word asked."""
+    lead = "" if whole else f"{_NEAREST} *{card['ask'][0]}*.\n\n"
+    return General(lead + _credited(card["answer"]), kind, request.object, loose=True)
+
+
+def _theirs(request: Request) -> bool:
+    """Whether only the person's own record can say it."""
+    mine = _MINE_TO_KNOW.search(request.text) or _OWN_RECORD.search(request.text)
+    return bool(mine and not _ANYONES.match(request.text)) or of_the_notebook(request)
+
+
 def _by_its_words(request: Request) -> General | None:
     """The card written in these very words, else the one nearest to them; nothing for what only their notes can say."""
-    mine = _MINE_TO_KNOW.search(request.text) or _OWN_RECORD.search(request.text)
-    if not mine and (card := composer_known.written("advice", request.low)) is not None:
-        return General(_credited(card["answer"]), "advice", request.object, loose=True)
-    if mine and not _ANYONES.match(request.text) or of_the_notebook(request):
+    if _theirs(request):
         return None
     return _closest(request, any_words=True)
 
@@ -495,7 +550,7 @@ def _settled(made: General | None) -> bool:
 def _answer(question: str, today: datetime.date, seed: str = "") -> General | None:
     if (first := urgent(question)) is not None:
         return first
-    if re.search(r"\d.*\bagain\W*$", question):  # "whats 45 times 19 again" asks for the sum
+    if re.search(r"\d.*\bagain\W*$|^(?:what|who|when|where|why|how)\b(?!.*\b(?:i|we|my|our|that|it|this|he|she|they)\b).*\bagain\W*$", question, re.I):  # "whats 45 times 19 again" asks for the sum
         question = re.sub(r"\s+again\W*$", "", question)
     request = read(question, seed)
     if (made := _felt(request, today)) is not None and not request.given:
@@ -510,7 +565,7 @@ def _answer(question: str, today: datetime.date, seed: str = "") -> General | No
         return made
     if (made := composer_story_sums.answer(request)) is not None:  # "I earn 25 an hour" holds every figure it needs
         return General(made, "maths")
-    if (made := _which_ai(request) or _plight(request, today)) is not None:
+    if (made := _which_ai(request) or _to_hand(request) or _plight(request, today)) is not None:
         return made
     return _last_of(request, today)
 
@@ -539,9 +594,7 @@ def _closest(request: Request, any_words: bool = False) -> General | None:
         return None
     if not (any_words or asked(request.text)) or not (found := composer_known.nearest(request.low, "advice", "explain")):
         return None
-    card, whole = found
-    lead = "" if whole else f"{_NEAREST} *{card['ask'][0]}*.\n\n"
-    return General(lead + _credited(card["answer"]), "near", request.object, loose=True)
+    return _carded(*found, request, "near")
 
 
 def has_card(question: str) -> bool:
@@ -570,16 +623,22 @@ def asked(question: str) -> bool:
     return request.act in ("teach", "define", "solve", "advise", "compare") or bool(_OF_THE_WORLD.match(request.low))
 
 
+#: "what day does the bin lorry come": the one that comes to them. "The best way", "the difference" are no such thing.
+_THE_ONE = re.compile(r"^(?:what|when|where|which|who)\b.* (?:does|did|do|is|was|will) the (?!difference|best|easiest|quickest|right|correct|proper|meaning|point|most|first|fastest|cheapest|main|biggest|smallest|largest|average|capital|command|shortcut|formula|word|rule|law|chance|odds|purpose|cause)\w+", re.I)
+
+
 def looked_for(question: str) -> list[str]:
     """The words a note must hold to be about a general question, or none when the question is not one. "how long do i roast a
     chicken" is not answered by a note that says "chicken"."""
     request = read(question)
     if not asked(question) or request.given or request.act == "solve" or re.search(r"\b(?:the|this|that|these|those|my|our|they|them|it|he|she)\b", request.object, re.I) or re.search(r"\d{4}|(?<!^)(?<![.!?] )\b[A-Z][a-z]", request.text) or _summed(request.text):
         return []
-    return [w for w in note_words(request.object or request.low) if w not in composer_known.ASKING]
+    if _THE_ONE.search(request.low):
+        return []
+    return [w for w in note_words(request.object or request.low) if w not in composer_known.ASKING and w not in ("everything", "everyone", "anything", "something")]
 
 
-def _unknown(request: Request) -> str:
+def not_held(request: Request) -> str:
     """The honest line for a general question nothing here covers, with the two ways on."""
     about = re.sub(r"(?<=\w) (?:work|works|happen|happens|mean|form|made of|made)$", "", request.object.strip(" ?.!"))
     named = f"“{about}”" if 0 < len(about.split()) < 9 else "that"
@@ -590,8 +649,12 @@ def _unknown(request: Request) -> str:
 NEAREST_BELOW = " The nearest things I can answer are below."
 
 
+def one_of_theirs(question: str) -> bool:
+    return bool(_THE_ONE.search(read(question).low))
+
+
 def unknown(question: str, seed: str = "") -> str:
-    return _unknown(read(question, seed)) + (NEAREST_BELOW if near_asks(question) else "")
+    return not_held(read(question, seed)) + (NEAREST_BELOW if near_asks(question) else "")
 
 
 def near_asks(question: str) -> list[str]:

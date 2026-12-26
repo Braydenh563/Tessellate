@@ -11,7 +11,7 @@ import re
 
 from tessellate.ai.composer_request import Request
 from tessellate.ai.realise import join_items
-from tessellate.core.calendar_words import WEEKDAY_ALT_LOWER
+from tessellate.core.calendar_words import WEEKDAY_ALT, WEEKDAY_ALT_LOWER
 
 _S = r"(?:^|(?<=[.!?\n]\s)|(?<=[.!?\n]))"
 
@@ -413,6 +413,10 @@ _AT_WORK = tuple((re.compile(p, re.I), r) for p, r in (
     (r"\b(?:messed|screwed) up\b", "made a mistake"), (r"\bis(?:n'?t| not) done yet\b", "is not finished yet"), (r"\bsend (it|this|that|them) (?=(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)", r"send \1 on "), (r"^(hey|hi|hello),? so,? ", r"\1, "), (r",\s+(?:i'?ll |will )send\b", ". I will send"), (r"\basap\b", "as soon as possible"), (r"\bchecking in on\b", "following up on")))
 
 
+#: Two whole sentences held by a comma ("I cannot come in, I am sick"); "if it rains, I will drive" is one.
+_SPLICE = re.compile(r"(?P<one>(?:^|(?<=[.!?] ))(?:Hello, )?(?!(?:if|when|while|because|as|since|after|before|once|unless|although|though|until|whenever|even|whether|given|to|for|in|on|at|by|with)\b)(?:i|we|you|he|she|it|they|the|my|our|this|that)\b [^,.!?]{3,}), (?P<who>I|we|he|she|it|they)(?:(?='s\b)| (?=(?:am|is|are|was|were|will|would|have|has|had|can|cannot|could|do|did|should|may|need|think|\w+ed)\b))", re.I)
+
+
 def formal(text: str) -> str:
     """The desk's formal pass, then the openers and questions a letter needs: "hey can u" is "Hello, could you"."""
     from tessellate.ai import composer_tidy
@@ -425,6 +429,8 @@ def formal(text: str) -> str:
     made = re.sub(r"^(hello|hi)[,.]? (?=\w)", "Hello, ", made, flags=re.I)
     made = re.sub(r",?\s+(thank you)[.]?$", r". Thank you.", made, flags=re.I)
     made = re.sub(r"^((?:Hello, )?)[Cc]an you\b", r"\1could you", made)
+    made = re.sub(rf"\bback (?=(?:{WEEKDAY_ALT})\b)", "back on ", made)
+    made = _SPLICE.sub(lambda m: f"{m['one']}. {m['who'].capitalize()} ", _SPLICE.sub(lambda m: f"{m['one']}. {m['who'].capitalize()} ", made))
     said = [f"{p.rstrip('.')}?" if _ASKS_IT.match(p) else p for p in re.split(r"(?<=[.!?])\s+", made)]
     return _stop(_cap(" ".join(said)))
 

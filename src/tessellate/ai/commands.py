@@ -1250,12 +1250,16 @@ def _new_list_offer(session: Session, parsed: dict) -> dict | None:
     listed = _LIST_NAME.match((parsed.get("about") or "").strip())
     if not listed or _notes_about(session, parsed["about"], False):
         return None
+    from tessellate.ai import realise
+
     title = _cap(listed.group("name").strip())
     item = _cap(str(parsed.get("content") or "").strip())
     if not item:
         return None
-    label = f"Make a note “{title}” with “{item}” on it"
-    return {"line": f"You have no {title.lower()} note yet. {_confirm(label)}", "card": _card(label, [{"name": "create_note", "arguments": {"content": f"# {title}\n\n- [ ] {item}"}}])}
+    items = task_acts._checklist_items(item)
+    label = f"Make a note “{title}” with {realise.join_items([f'“{i}”' for i in items])} on it"
+    lines = "\n".join(f"- [ ] {i}" for i in items)
+    return {"line": f"You have no {title.lower()} note yet. {_confirm(label)}", "card": _card(label, [{"name": "create_note", "arguments": {"content": f"# {title}\n\n{lines}"}}])}
 
 
 def _item(entry) -> str:  # noqa: ANN001

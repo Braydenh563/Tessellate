@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- With no model: every notebook reader now goes before the app's own general answers, so a checklist, a comparison or a count of yours is never beaten by a general tip. A question whose words no note holds says which word is missing ("None of your notes mention “renovation”"), "did I write down the wifi password anywhere" asks for the password, a formal rewrite splits run-on sentences, "in bash" asks give the command with your own figures, and how big, deep, heavy or old something is only takes a sentence that says so.
 - With no model: your own notes are read before the app's nearest card again, so "how often do I run" and "what do I know about the boiler" come from your notes. A question nothing covers now offers the three nearest things it can answer. "Can you see my screen" and other questions about the app and privacy are answered from the Guide.
 - Chat with no model: about 540 more everyday answers, 175 more pieces of code and what 470 common sayings mean; a request is read a second time without the talk around it ("forgot my iphone passcode help", "ram vs storage whats the difference").
 - Chat with no model: eulogies, toasts, standup agendas, children's parties to a budget, revision plans from subjects typed with no commas, cups to grams, split bills with a tip; rewriting keeps the sense when made professional, softer, warmer or persuasive, and the grammar check puts counted things in the plural.

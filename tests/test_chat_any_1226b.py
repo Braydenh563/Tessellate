@@ -365,3 +365,53 @@ def test_a_question_nothing_answers_offers_the_nearest_cards():
     asks = composer_general.near_asks("did the washing machine flood the kitchen floor again")
     assert len(asks) <= 3 and all(a[:1].isupper() for a in asks)
     assert composer_general.near_asks("jet lag tips flying east")
+
+
+@pytest.mark.parametrize(("question", "holds"), [
+    ("i have rice, half an onion, two eggs and soy sauce what can i make", "3 of the 4 things you have"),
+    ("help me with my essay intro on why school uniforms should be scrapped", "School uniforms"),
+    ("how do i make a budget when my income changes every month", "lowest usual month"),
+    ("is it better to pay off the credit card or build savings first", "small cushion"),
+    ("what do you think is the best season and why", "Autumn"),
+    ("is 2028 a leap year", "**Yes**, 2028"),
+    ("why do we get leap years and why did 1900 not have one", "1900"),
+    ("whats another word for happy thats a bit less childish", "content"),
+    ("delete log files older than a week in bash", "-mtime +7"),
+    ("how do i delete files older than 2 months in bash", "-mtime +60"),
+    ("formal version of: i cant come in today, im sick, ill be back monday", "I cannot come in today. I am sick. I will be back on Monday."),
+    ("make this formal: if it rains, i will drive", "If it rains, I will drive."),
+    ("how old is the sun", "4.6 billion"),
+    ("how deep is the ocean", "3,700 m"),
+])
+def test_what_was_left_over_is_answered(question, holds):
+    assert holds in said(question), said(question)
+
+
+@pytest.mark.parametrize("question", ["how tall is stonehenge", "how heavy is the ocean"])
+def test_a_figure_of_another_kind_is_not_the_measure_asked(question):
+    """"Eight miles north of Salisbury" does not say how tall it is: the entry says so instead."""
+    assert "does not say" in said(question) or not said(question), said(question)
+
+
+def test_the_one_sun_is_not_somebodys():
+    assert not composer_general.answer("how old is the sun", TODAY).loose
+    assert composer_general.answer("how much is the holiday", TODAY) is None
+
+
+def test_a_subject_no_note_names_is_said_first(client):
+    client.post("/entries", json={"content": "# Kitchen scraps\n\nThe kitchen scraps go in the compost."})
+    client.post("/entries", json={"content": "# Knife care\n\nSharpen the kitchen knives every two months."})
+    made = _reply(client, "what do my notes say about the kitchen renovation")[0]
+    assert "renovation" in made and re.search(r"(?:None|Nothing|no mention|not? |can't find)", made), made
+    assert not re.search(r"notes (?:about|on) kitchen renovation", made), made
+
+
+@pytest.mark.parametrize("question", ["did i write down the wifi password anywhere", "have i noted down the wifi password"])
+def test_written_down_anywhere_asks_for_the_thing(client, question):
+    client.post("/entries", json={"content": "# Router\n\nThe wifi password is bluefinch42."})
+    assert "bluefinch42" in _reply(client, question)[0]
+
+
+def test_a_new_list_holds_each_thing_said(client):
+    made = _reply(client, "make a shopping list called weekend with oat milk and bin bags")[0].lower()
+    assert "oat milk" in made and "bin bags" in made and "oat milk and bin bags" not in made, made

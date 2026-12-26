@@ -14,6 +14,7 @@ from tessellate.api.chat_cited import _closing_name
 from tessellate.repo import chat_pool as chat_pool_repo
 
 typed_line.AS_TYPED[0] = composer_general.complete_as_typed
+typed_line.AS_SPELT[0] = composer_general.composer_known.prose
 #: Kinds a note could answer better; a sum, a rewrite or a letter is the same whatever the notes hold.
 _NOTES_COULD = frozenset({"teach", "advice", "article", "sides", "near"})
 #: Kinds that hold whatever is attached or open: help in an emergency, a feeling, work on text that came with the ask.
@@ -46,9 +47,14 @@ def _each_a_note(sides: list[list[str]], held: list) -> bool:
     return len(sides) > 1 and all(len(side) > 1 and any(set(side) <= name for name in names) for side in sides)
 
 
+def _saying(session, word: str, limit: int) -> list:  # noqa: ANN001
+    """Notes with the word's letters in them; "berry" stands for "berries" too."""
+    return chat_pool_repo.containing_text(session, word[:-1] if len(word) > 4 and word.endswith("y") else word, limit)
+
+
 def _holding(session, words: list[str]) -> list:  # noqa: ANN001
     """Notes with every one of the words, whole: "tie" is not in "tiers"."""
-    rows = chat_pool_repo.containing_text(session, max(words, key=len), 30)
+    rows = _saying(session, max(words, key=len), 30)
     return [row for row in rows if set(words) <= set(composer_general.note_words(row.content or ""))]
 
 
@@ -135,26 +141,36 @@ def _to_make(general: composer_general.General, question: str) -> bool:
 
 #: "what temperature", "how much flour" after an answer: a detail of what was just said, not a lesson on temperature.
 _BARE_SLOT = re.compile(r"^(?:and |so )?(?:what|which|how much|how many|how long|how hot) ?(?!is|are|does|do|was|were|about)\w*(?: \w+)?\W*$", re.I)
-_NOTHING = composer_general.General(composer_general.WEB, "unknown")  # the web, when it is on, looks it up instead
-
-
 _COUNTED = re.compile(r"^(?:how (?:many|much|far|often)|which|what happens)\b", re.I)
+#: The answers that are a sentence or two lifted from a note. A count, a checklist, a comparison or a plan is worked out, so its notes need not say the words.
+_LIFTED = frozenset({"yesno", "explain", "open", "digest:fact", "fact", "topic", "why", "how"})
 
 
-def _only_mentioned(session, question: str, seed: str, near: composer_general.General | None = None) -> list[dict] | None:  # noqa: ANN001
-    """A general question with no answer here, when no note holds most of what it names: said plainly, with a press that
-    searches the notes, in place of a note that only shares a word ("chicken"). `near`: the closest card there is, said instead."""
+#: Two things compared that no note names.
+_NEITHER = re.compile(r"No notes mention .+ and no mention ")
+
+
+def beside_the_point(req, result: dict, missed: bool, today, seed: str) -> list[dict] | None:  # noqa: ANN001
+    """A general question the notes were read for and do not hold: said plainly, or the nearest card there is, with a press that
+    searches the notes, in place of a note that only shares a word ("chicken"). Read after the notebook's own readers, never before."""
+    question = req.body.question or req.question or ""
     words = composer_general.looked_for(question)
-    if len(words) < 2:
+    if len(words) < 2 or _attached(req.body) or _COUNTED.match(question):
         return None
-    held = [set(composer_general.note_words(row.content or "")) for word in set(words) for row in chat_pool_repo.containing_text(session, word, 40)]
-    if held and _COUNTED.match(question):  # "how many nights in Kyoto": a note that names Kyoto may hold the figure in other words
+    held = {w for w in words if _saying(req.session, w, 1)}
+    if not (missed or _only_shares_a_word(result, words, held)):
         return None
-    chief = max(words, key=len)  # the word that says most: a note with only "first" and "time" is not on moving out for the first time
-    if any(chief in note and sum(w in note for w in set(words)) * 2 > len(set(words)) for note in held):
-        return None
-    asks = [f"What do my notes say about {chief}"] if held else []
-    return _said(near.text if near else composer_general.unknown(question, seed), asks if near else [*asks, *composer_general.near_asks(question)])
+    asks = [f"What do my notes say about {max(held, key=len)}"] if held else []
+    near = composer_general.answer(question, today, seed)
+    if near is not None and near.kind == "near":
+        return _said(near.text, asks)
+    return _said(composer_general.unknown(question, seed), [*asks, *composer_general.near_asks(question)])
+
+
+def _only_shares_a_word(result: dict, words: list[str], held: set[str]) -> bool:
+    """A sentence lifted from a note when no note says the word that says most: one with only "first" and "time" is not on
+    moving out for the first time."""
+    return bool(_NEITHER.match(result.get("text") or "")) or result.get("shape") in _LIFTED and max(words, key=len) not in held
 
 
 def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once: bool = False) -> list[dict] | None:  # noqa: ANN001
@@ -163,8 +179,8 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
         return app
     question, held = _with_its_day(req.session, req.body.question or req.question or "", now.date())
     general = composer_general.answer(question, now.date(), seed)
-    if general is None or general.kind == "near":  # a guess at what was meant: their notes are read first
-        return None if at_once or _elsewhere(req, _NOTHING, follow, web) else _only_mentioned(req.session, question, seed, general)
+    if general is None or general.kind == "near":  # a guess at what was meant: their notes are read first (`beside_the_point`)
+        return None
     if at_once and general.kind in _LATER or _elsewhere(req, general, follow, web) or _to_make(general, question):
         return None
     return _unless_theirs(req, general, question, held)
@@ -174,8 +190,37 @@ def events(req, now, seed: str = "", *, follow=None, web: bool = False, at_once:
 _A_QUOTE = re.compile(r"\b(?:a|another|one) quote\W*$", re.I)
 
 
+#: "what do I need for the guitar", "tell me about chores", "any news on sourdough": one named thing, which a note of that name is on.
+_POINTED = re.compile(r"\b(?:the|my|our) (?P<x>[a-z]+(?: [a-z]+)?)\W*$|^(?:tell me about|(?:is there )?any news (?:on|about|of)|what'?s new with|(?:the )?latest (?:on|about)) (?P<y>[a-z]+(?: [a-z]+)?)\W*$", re.I)
+#: "what should I watch": what the notes that keep such a list are called.
+_SHELVES = {"watch": ("movies", "films", "film", "movie", "watchlist", "shows", "tv"), "read": ("books", "reading", "book"), "listen": ("music", "albums", "podcasts"), "play": ("games", "game")}
+_FROM_A_SHELF = re.compile(r"^what (?:should|can|could|shall|do) (?:i|we) (?P<verb>watch|read|listen|play)(?: to)?(?: next| tonight| now)*\W*$", re.I)
+_INTERESTING = re.compile(r"^(?:tell|show|give) me (?:something|anything) interesting\W*$", re.I)
+
+
+def _named_after(session, words: list[str]) -> bool:  # noqa: ANN001
+    """A note whose own name holds every one of the words."""
+    return bool(words) and any(set(words) <= set(composer_general.note_words(_closing_name(row.content or ""))) for row in _holding(session, words))
+
+
+def _on_their_own(session, question: str, kind: str) -> bool:  # noqa: ANN001
+    """Whether the words point at a thing of theirs that a note is named after, or at a list they keep."""
+    if kind == "teach":
+        return False
+    if (shelf := _FROM_A_SHELF.match(question)) is not None:
+        return any(_named_after(session, composer_general.note_words(name)) for name in _SHELVES[shelf["verb"].lower()])
+    if kind == "draft" and re.match(r"how (?:do|did|can|should) (?:i|we)\b", question, re.I):  # a note on the very thing, before a piece of code for anyone
+        words = composer_general.looked_for(question)
+        rows = _holding(session, [max(words, key=len)]) if len(words) > 1 else []
+        return any(sum(w in composer_general.note_words(row.content or "") for w in words) * 2 > len(words) for row in rows)
+    found = _POINTED.search(question)
+    return bool(found) and _named_after(session, composer_general.note_words(found["x"] or found["y"]))
+
+
 def _unless_theirs(req, general: composer_general.General, question: str, held: str) -> list[dict] | None:  # noqa: ANN001
     """The general answer, or None when a note of theirs answers it better."""
+    if _INTERESTING.match(question) and chat_pool_repo.containing_text(req.session, "", 1) or _on_their_own(req.session, question, general.kind):
+        return None
     about, mentioned = _own_notes(req.session, general)
     if about or general.kind == "advice" and _own_choice(req.session, question) or _A_QUOTE.search(question) and any(chat_pool_repo.category_note_ids(req.session, name, 1) for name in ("quote", "quotes")):
         return None

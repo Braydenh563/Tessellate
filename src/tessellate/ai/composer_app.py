@@ -72,7 +72,8 @@ def answer(question: str) -> dict | None:
         return None
     if not words or not any(w in _names() for w in words):
         return None
-    if not any(all(re.search(rf"\b{re.escape(w)}", held) for w in words) for held in map(_held, help_chat.topics_for(question))):
+    topics = help_chat.topics_for(question)
+    if not topics or not all(re.search(rf"\b{re.escape(w)}", _held(topics[0])) for w in words):
         return None
     return _said(help_chat.offline_answer(question), needs=bool(re.search(r"\bneeds?\b", question, re.I)))
 

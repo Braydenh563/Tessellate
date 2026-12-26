@@ -258,6 +258,9 @@ def _article(request: Request) -> str | None:
     article = reference.article(rest) if rest and len(rest.split()) <= 7 else None
     if article is None:
         return None
+    common = re.search(rf"\b{re.escape(article.title.lower())}\b", article.text)  # "the Sahara" is one place, "the holiday" somebody's
+    if rest.startswith("the ") and common and kind.startswith("how") and not verb and not _fitting(sentences(article.text), kind, verb):
+        return None  # "how much is the holiday": one holiday, theirs, and no entry on holidays has its price
     if verb or kind in ("why", "when") or kind.startswith("how"):
         return _asked_of(request, article, kind, verb)
     return f"{_shaped(request, article.text)}\n\n{article.credit}"
@@ -268,7 +271,17 @@ def _wanted(kind: str, verb: str) -> re.Pattern:
     if verb:
         base = re.sub(r"(?<=die)[ds]$|(?<=end)ed$|(?<=start)ed$", "", verb)
         return re.compile(_ENDINGS.get(base, rf"\b{re.escape(verb[:5])}"), re.I)
-    return re.compile(r"\bbecause\b|\bcaused?\b|\bdue to\b" if kind == "why" else r"\d", re.I)
+    return re.compile(r"\bbecause\b|\bcaused?\b|\bdue to\b" if kind == "why" else _MEASURED.get(kind, r"\d"), re.I)
+
+
+#: What a sentence says beside its figure when it answers the measure asked: "eight miles north" is not how old a place is.
+_MEASURED = {
+    "how old": r"\b(?:years? (?:old|ago)|billion years|million years|built|founded|formed|BC|BCE|century|dates? (?:from|back))\b",
+    "how tall": r"\d.*\b(?:tall|high|height|elevation|above sea)\b|\b(?:tall|high|height|elevation)\b.*\d", "how high": r"\d.*\b(?:tall|high|height|elevation|above sea)\b|\b(?:tall|high|height|elevation)\b.*\d",
+    "how deep": r"\d.*\b(?:deep|depth|below)\b|\b(?:depth|deepest)\b.*\d", "how heavy": r"\d.*\b(?:kg|kilograms?|tonnes?|tons?|pounds?|lbs?|grams?)\b|\b(?:mass|weighs?)\b.*\d",
+    "how fast": r"\d.*\b(?:per hour|per second|km/h|mph|m/s|kph)\b", "how far": r"\d.*\b(?:km|kilomet\w+|miles?|light.years?|m|met(?:re|er)s?)\b.*\b(?:from|away|apart|between)\b|\b(?:from|distance|away)\b.*\d",
+    "how big": r"\d.*\b(?:square|km2|km²|acres?|hectares?|across|wide|diameter|radius|area|long|large)\b|\b(?:area|diameter|size)\b.*\d", "how long": r"\d.*\b(?:long|length|km|kilomet\w+|miles?|years?|days?|hours?|minutes?|weeks?|months?)\b",
+}
 
 
 def _fitting(parts: list[str], kind: str, verb: str) -> list[str]:
@@ -300,7 +313,7 @@ _TO_DO = re.compile(r"^(?:find|work out|calculate|do|use|solve|get|make)\s+", re
 
 def _card(request: Request) -> str | None:
     """A lesson, an explanation or a fact written for the app."""
-    for name in ("facts", "maths", "explain"):
+    for name in ("explain", "facts", "maths") if composer_known.written("explain", request.low) else ("facts", "maths", "explain"):
         if card := composer_known.find(name, request.low, request.object, _TO_DO.sub("", request.object)):
             text = card.get("simple") or _plainer(card["answer"]) if request.simple else card["answer"]
             if card.get("changes"):
@@ -380,6 +393,8 @@ def about(request: Request) -> str:
 def loose(request: Request) -> bool:
     """Whether any note naming the subject answers better: one word asked of openly ("tell me about Tom", "who is Doug",
     "when is the exam") is likely someone's own; "what is", "explain" and "define" ask what the world means by it."""
+    if composer_known.written("facts", request.low) is not None:  # "how old is the sun" is asked of the one sun, whatever the garden notes say of it
+        return False
     return not re.match(r"(?:what(?:'?s| is| are| was| were| does| do)|define|definition|meaning|explain|teach|describe|how (?:do|does|did|is|are)|why|help me understand)\b", request.low) and len(composer_known.plain(request.object).split()) < 2
 
 

@@ -61,7 +61,7 @@ def sides(request: Request) -> tuple[str, str] | None:
         low = low[which.end():]  # "which should i learn first guitar or piano"
     body = re.sub(r"^.*?\b(?:differences? between|compare|comparison (?:of|between)|comparing|should i|do i|better)\b[,:]?\s*", "", low) or low
     body = _BETTER.sub("", body, count=1).strip(" ?.!,")
-    found = _PAIR.match(body)
+    found = _PAIR.match(re.sub(r",? which(?: one)?$", "", body))
     if not found:
         return None
     a, b = found["a"].strip(), found["b"].strip()
@@ -116,6 +116,11 @@ def _two_meanings(a: str, b: str) -> str | None:
     if all(r for _k, r in rows) and rows[0][0] != rows[1][0]:
         return "\n".join(f"- **{key}** ({senses[0][0]}): {senses[0][1]}." for key, senses in rows) + f"\n\n{reference.WORD_CREDIT}"
     return None
+
+
+def weighed(request: Request) -> bool:
+    """Whether the two things asked about are set side by side here, so that no other card is wanted."""
+    return opinion(request) is not None or (pair := sides(request)) is not None and compared(*pair) is not None
 
 
 # --- for and against -------------------------------------------------------------------

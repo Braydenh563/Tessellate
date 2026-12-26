@@ -92,6 +92,8 @@ def _split_bill(low: str) -> str | None:
     whole = bill * (1 + rate / 100)
     sign = next((s for s in "$£€" if s in low), "")
     working = f"{_say(bill)} plus {_say(rate)}% is {whole:,.2f}, and " if rate else ""
+    if not (sign or rate):  # 90 between 4 may be sweets: 22.5, not 22.50
+        return f"**{_say(whole / ways)} each**. {_say(whole)} ÷ {_say(ways)} = {_say(whole / ways)}."
     return f"**{sign}{whole / ways:,.2f} each**. {working}{whole:,.2f} ÷ {_say(ways)} = {whole / ways:,.2f}."
 
 

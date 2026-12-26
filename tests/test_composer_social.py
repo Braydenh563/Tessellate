@@ -129,7 +129,7 @@ def test_a_model_question_says_what_a_model_adds(client):
     out = _ask(client, "can you translate?", notes_only=True, use_tools=False)
     #: Common phrases are translated with no model since 2026-12-26, so it leads with that and says what needs more.
     assert out["text"].startswith("Common phrases, yes.") and "a model from" in out["text"]
-    assert "Settings, Models" in out["text"]
+    assert "Settings, [Models](#/settings/models)" in out["text"]
 
 
 @pytest.mark.parametrize("surface", [{"use_tools": True}, {"use_tools": False}, {"notes_only": True, "use_tools": False}])

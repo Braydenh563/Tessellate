@@ -14,7 +14,7 @@ from tessellate.ai import app_howto, ask_chips, composer_dialogue, feature_link,
 from tessellate.ai import (
     validate,
 )
-from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_walk, chat_web
+from tessellate.api import chat_by_name, chat_chips, chat_items, chat_nearest, chat_people, chat_recent, chat_pick, chat_service_any, chat_service_walk, chat_web
 from tessellate.api.chat_meta import lean_row, meta_event
 from tessellate.core import deps
 from tessellate.entry import task_lines
@@ -246,6 +246,13 @@ def _with_left_out(text: str, prepared: dict, missed: bool) -> str:
     return text
 
 
+def _beside_the_point(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
+    """What a general question gets when the notes only share a word with it, with no model and no web to ask instead."""
+    if follow or req.ollama.is_running() or _web_allowed(req) or _web_pref_on() or _framed(req):
+        return None
+    return chat_service_any.beside_the_point(req, result, missed, user_now(deps.get_config()).date(), _reply_seed(req)[1])
+
+
 def _instead_of_a_miss(req: _StreamRequest, result: dict, follow, missed: bool) -> list | None:  # noqa: ANN001
     """The nearest note, else the reminder, contact or file of that name, when no note answers."""
     nearest = chat_nearest.instead_of_a_miss(req, result, follow, missed, composer._words)
@@ -271,6 +278,8 @@ def _composed_events(req: _StreamRequest, prepared: dict, ollama_running: bool) 
     said_none, missed = _said_none_or_missed(result)
     if (instead := _instead_of_a_miss(req, result, follow, missed)) is not None:
         return instead
+    if plain := _beside_the_point(req, result, follow, missed):
+        return [*chat_web.nothing_found_meta(prepared), *plain]
     if missed:
         redirected = _missed_events(req, follow, ollama_running, result)
         if redirected is not None:
@@ -461,10 +470,22 @@ def _about_the_world(question: str) -> bool:
 
 def _world_reply(req: _StreamRequest, result: dict, *, missed: bool, follow) -> str:  # noqa: ANN001
     """"what's the capital of France" found nothing: the world, said so, not "nothing about capital". "What is this" is the open note (audit 1031 C11); a help answer is the app's own (L-chat-182)."""
-    #: "which came first" under three words after a framed answer leans on it, never the world (L-chat-479).
-    framed = len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
-    world = missed and not follow and not framed and result.get("shape") != "help" and _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or "")
-    return _of_the_world(req) if world else ""
+    if not missed or follow or _framed(req) or result.get("shape") == "help":
+        return ""
+    if _about_the_world(req.question or "") and not composer_digest_sentences.about_this(req.question or ""):
+        return _of_the_world(req)
+    return "" if req.ollama.is_running() else _near_card(req)
+
+
+def _framed(req: _StreamRequest) -> bool:
+    """"which came first" under three words after a framed answer leans on it, never the world (L-chat-479)."""
+    return len((req.question or "").split()) < 4 and any(isinstance((t or {}).get("frame"), dict) for t in (req.history or [])[-2:])
+
+
+def _near_card(req: _StreamRequest) -> str:
+    """The app's own card nearest a question that no note answers, before "nothing in your notes"; "" when it has none."""
+    near = composer_general.answer(req.question or "", user_now(deps.get_config()).date(), _reply_seed(req)[1])
+    return near.text if near is not None and near.kind == "near" else ""
 
 
 def _of_the_world(req: _StreamRequest) -> str:
@@ -472,9 +493,9 @@ def _of_the_world(req: _StreamRequest) -> str:
     allowed, pref, question = _web_allowed(req), _web_pref_on(), req.question or ""
     if (own := personal.unsaid_reply(question, allowed, web_pref=pref)) or allowed or pref or req.ollama.is_running():
         return own or personal.general_reply(allowed, web_pref=pref, by_choice=req.body.answer_from == "notes" and req.ollama.is_running())
-    seed = _reply_seed(req)[1]
-    near = composer_general.answer(question, user_now(deps.get_config()).date(), seed)
-    return near.text if near is not None and near.kind == "near" else composer_general.unknown(question, seed)
+    if composer_general.one_of_theirs(question):  # "what day does the bin lorry come"
+        return "None of your notes has that yet. Keep it in one and I can tell you whenever you ask."
+    return _near_card(req) or composer_general.not_held(composer_general.read(question, _reply_seed(req)[1]))
 
 
 def _once_per_chat(footer: str, history: list | None) -> str:
@@ -488,7 +509,7 @@ def _composed_text(req: _StreamRequest, prepared: dict, result: dict, follow, *,
     text = result["text"]
     asks: list[str] = []
     world = _world_reply(req, result, missed=missed and not result.get("held"), follow=follow)
-    text = world or text
+    text = world or chat_nearest.names_what_is_missing(req.session, text, composer_general.note_words)
     if world and world.endswith(composer_general.NEAREST_BELOW):
         asks = composer_general.near_asks(req.question or "")
     #: Said once per conversation, and never under a question about the world (L-chat-488).

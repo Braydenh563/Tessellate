@@ -276,6 +276,21 @@ def _without_trailer(text: str) -> str:
     return _TRAILERS.sub(r"\1", text)
 
 
+#: "did I write down the wifi password anywhere" asks for the password; "anything in my notes about the car" for what they say.
+_KEPT_ASK = (
+    (re.compile(r"^(?:the |my |a |an )?(?P<x>(?:recipe|instructions|steps|list|details|ideas?|plan|directions) (?:for|of|on|about|to) .+?) (?:in|from) my notes\??$", re.I), r"what do my notes say about the \g<x>"),
+    (re.compile(r"^(?:did|have) (?:i|we) (?:ever )?(?:write|written|note|noted|jot|jotted|put) down (?:what |where )?(?P<x>.+?)(?: (?:anywhere|somewhere|at all|in my notes|yet))*\??$", re.I), r"what is \g<x>"),
+    (re.compile(r"^(?:is there |do i have |have i got |i have )?(?:anything|something) (?:written |saved |noted )?(?:down )?(?:in|among) (?:my|the) notes (?:about|on) (?P<x>.+?)\??$", re.I), r"what do my notes say about \g<x>"),
+    (re.compile(r"^(?:is there |do i have |have i got )?(?:anything|something) (?:written |saved |noted )?(?:down )?(?:about|on) (?P<x>.+?) in (?:my|the) notes\??$", re.I), r"what do my notes say about \g<x>"),
+)
+
+
+def plainly_kept(question: str) -> str:
+    """What is asked of the notes when the words ask whether it was written down."""
+    said = " ".join((question or "").split())
+    return next((pattern.sub(plain, said) for pattern, plain in _KEPT_ASK if pattern.match(said)), question)
+
+
 def rephrase(question: str) -> str:
     """The question with its casual wrapper off: "hey, can you remind me
     when the dentist is please?" reads as "when the dentist is?". Text-speak

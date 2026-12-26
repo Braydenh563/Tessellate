@@ -129,12 +129,12 @@ _SHORT = {"whats": "what is", "wats": "what is", "what's": "what is", "whens": "
           "n": "and", "w": "with", "w/": "with", "u": "you", "ur": "your", "r": "are", "diff": "difference", "cuz": "because", "bc": "because", "abt": "about", "btwn": "between", "wont": "won't", "cant": "can't", "dont": "don't", "doesnt": "doesn't", "isnt": "isn't", "arent": "aren't",
           "didnt": "didn't", "hasnt": "hasn't", "havent": "haven't", "thats": "that's", "im": "i'm", "ive": "i've", "vs.": "vs", "pic": "photo", "insta": "instagram"}
 #: Said around a question by people, not about its subject.
-_PADDING = re.compile(r"\b(?:really|actually|again|lately|basically|honestly|literally|properly|at all|for some reason|kind of|sort of|kinda|sorta|quite|absolutely|just|even|always|ever|right|correctly|these days|at the moment|right now)\b ?(?!\d)", re.I)
+_PADDING = re.compile(r"\b(?:do (?:you|u) (?:think|reckon)|in your opinion|really|actually|again|lately|basically|honestly|literally|properly|at all|for some reason|kind of|sort of|kinda|sorta|quite|absolutely|just|even|always|ever|right|correctly|these days|at the moment|right now)\b ?(?!\d)", re.I)
 #: What follows the question and only says why it was asked, or how much of an answer is wanted.
 _AFTER = re.compile(
     r"[\s,.;?!-]+(?:(?:because |since |but |and |as |cos )?(?:i|we) (?:keep|always|never|don'?t|can'?t|cannot|think|just|get|got|need|want|have|had|am|was|might|forgot|tried|heard|read|saw)\b[^?]*"
     r"|(?:and |also |plus )?(?:please )?(?:give|show|list|include|with|using|plus) (?:me )?(?:an? |some |a few |the )?(?:examples?|answers?|steps|reasons|details|working)(?: (?:of|for) (?:each|both|it|them))?"
-    r"|(?:and |or )?(?:is|are) (?:it|they|that) (?:worth it|any good|good|ok|okay|safe|true|normal|better|bad)|(?:and |but )?(?:i )?(?:don'?t|dont) know why|and why(?: not)?|or not|or what|that (?:is|'s|sounds) (?:more|less|a bit) \w+|or is (?:it|that) (?:a )?(?:myth|not|wrong)|if (?:possible|that helps|so)|what (?:is|does) that(?: even)?(?: mean)?|help(?: me)?)[\s?!.]*$", re.I)
+    r"|(?:and |or )?(?:is|are) (?:it|they|that) (?:worth it|any good|good|ok|okay|safe|true|normal|better|bad)|(?:and |but )?(?:i )?(?:don'?t|dont) know why|and why(?: not)?|again|or not|or what|(?:that (?:is|'s|sounds)|thats|that's) (?:(?:a )?(?:bit|little) |slightly )?(?:(?:more|less|not (?:so|too|as)) )?\w+|or is (?:it|that) (?:a )?(?:myth|not|wrong)|if (?:possible|that helps|so)|what (?:is|does) that(?: even)?(?: mean)?|help(?: me)?)[\s?!.]*$", re.I)
 _BEFORE = re.compile(r"^(?:(?:help me (?:to )?(?:understand|learn|with)|i (?:keep forgetting|can'?t remember|never know|don'?t (?:know|understand|get)|need to know|want to know|have to know)|remind me|any idea|what about|got a question about|question about|(?:please )?recommend me|recommend)\b[ ,:]*|(?:my (?:teacher|mum|mom|dad|friend|boss|partner|wife|husband|kid|son|daughter) (?:says|said|thinks|wants to know|asked)(?: that| me)? ))", re.I)
 #: "python how do i reverse a string": the subject first, then the question about it.
 _SUBJECT_FIRST = re.compile(r"^(?P<on>(?:in |on |for )?(?:python|javascript|js|sql|bash|excel|google sheets|css|html|git|word|iphone|android|mac|windows|spanish|french|german))[\s,:-]+(?P<ask>(?:how|what|why|when|where|which) .+)$", re.I)
@@ -187,6 +187,8 @@ def _turned(last: str) -> list[str]:
     if found := _SUBJECT_FIRST.match(last):
         joined = "" if re.match("(?:in|on|for) ", found["on"], re.I) else "on " if found["on"].lower() in ("iphone", "android", "mac", "windows") else "in "
         return [f"{found['ask'].strip(' ?.!')} {joined}{found['on']}"]
+    if found := re.match(r"(?i)^(?:my |an? |the )?(?:essay |report )?(?P<part>intro(?:duction)?|conclusion|opening) (?:on|about|for|to|arguing|saying) (?P<of>.+)$", last):
+        return [f"write an {found['part']} about {found['of']}".replace("an conclusion", "a conclusion")]
     if found := _TWO_THINGS.match(last):
         return [f"difference between {found['a']} and {found['b']}"]
     if found := _THEN_MAKE.match(last):
