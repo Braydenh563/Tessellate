@@ -49,7 +49,7 @@ from tessellate.core.config import ConfigManager
 from tessellate.core.deps import brief_session, get_config, get_session, register_cache_reset
 from tessellate.core.database import User
 from tessellate.entry.manager import log_action
-from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, this_computer_only
+from tessellate.api.this_computer import REFUSAL, device_label, is_another_device, is_docker_host, this_computer_only
 from tessellate.repo import auth as auth_repo
 
 # The wrong-password line says the way out (audit H-6); settings-wiring.js says the same words.
@@ -261,7 +261,12 @@ def _from_this_computer(request: Request) -> bool:
       (evil.example re-pointed at 127.0.0.1) reaches this server from
       loopback and is same-origin with itself, so the Origin check in
       core/security.py passes it; the Host it sends is still its own name.
+
+    In the Docker setup the host's browser is let in by `is_docker_host`,
+    which holds the last two as well.
     """
+    if is_docker_host(request):
+        return True
     client = request.client.host if request.client else ""
     if not netbind.is_loopback(client or ""):
         return False

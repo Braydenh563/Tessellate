@@ -15,10 +15,13 @@ a backup. Those wait for someone at this computer.
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
+import socket
 import sys
 from pathlib import Path
 from typing import TypeVar
+from urllib.parse import urlsplit
 
 from fastapi import HTTPException, Request
 
@@ -33,6 +36,54 @@ Said = TypeVar("Said")
 REFUSAL = "Not available on this device. Do it on the computer Tessellate runs on."
 
 
+#: Set by the shipped compose.yaml, whose port is published on the host's loopback only (docs/DOCKER.md).
+PUBLISHED_ENV = "TESSELLATE_PUBLISHED_ON_LOOPBACK"
+_HOST_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def read_gateway(table: Path) -> str:
+    """The IPv4 default gateway in a Linux route table, "" when there is none."""
+    try:
+        for line in table.read_text(encoding="ascii").splitlines()[1:]:
+            fields = line.split()
+            if len(fields) > 2 and fields[1] == "00000000":
+                return socket.inet_ntoa(int(fields[2], 16).to_bytes(4, "little"))
+    except (OSError, ValueError, OverflowError):
+        pass
+    return ""
+
+
+def default_gateway() -> str:
+    return read_gateway(Path("/proc/net/route"))
+
+
+def in_a_container() -> bool:
+    return Path("/.dockerenv").exists() or Path("/run/.containerenv").exists()
+
+
+def _named(url: str) -> str:
+    """The host a `Host` or `Origin` value names, without its port."""
+    try:
+        return urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
+
+
+def _is_docker_host(request: Request, peer: str) -> bool:
+    """In the Docker setup the host's own browser arrives from the container's gateway, not from loopback
+    (L-general-7807). Only that one address, only for a port published on the host's loopback, and only when
+    the browser named this computer: a page re-pointed at it, or the port republished to the network, is not
+    let in by its `Host`. Outside a container the gateway is the router, and a named proxy brings other
+    people's requests through this address, so both turn the trust off. What is left: forging `Host` after a
+    republish on 0.0.0.0, or through a proxy on the host that names nothing (docs/DOCKER.md)."""
+    if os.environ.get(PUBLISHED_ENV) != "1" or netbind.extra_allowed_hosts() or not in_a_container() or not peer or peer != default_gateway():
+        return False
+    origin = request.headers.get("origin")
+    if origin is not None and _named(origin) not in _HOST_NAMES:
+        return False
+    return _named("//" + request.headers.get("host", "")) in _HOST_NAMES
+
+
 def is_another_device(request: Request) -> bool:
     """A connection from anywhere but this machine. A real socket always has
     an IP; a test transport's placeholder name ("testclient") is local."""
@@ -43,7 +94,14 @@ def is_another_device(request: Request) -> bool:
         ipaddress.ip_address(host)
     except ValueError:
         return False
-    return not netbind.is_loopback(host)
+    return not netbind.is_loopback(host) and not _is_docker_host(request, host)
+
+
+def is_docker_host(request: Request) -> bool:
+    """`_is_docker_host` for the guards that are stricter than `is_another_device`."""
+    if any(name in request.headers for name in netbind.FORWARDING_HEADERS):
+        return False
+    return _is_docker_host(request, request.client.host if request.client else "")
 
 
 def this_computer_only(request: Request) -> None:

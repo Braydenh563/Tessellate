@@ -1,5 +1,5 @@
 """Runs the endpoint and reads the route table: a tool-server token is minted and restored from this computer only (L-general-640),
-or in Docker from the host through the loopback-published port (L-general-7805)."""
+and in Docker the host counts as this computer (L-general-7805, L-general-7807)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
-from tessellate.api import routes_mcp
+from tessellate.api import routes_mcp, this_computer
 from tessellate.api.this_computer import this_computer_only
 
 
@@ -19,7 +19,7 @@ def _guards(path):
 
 @pytest.mark.parametrize("path", ["/mcp-clients", "/mcp-clients/{client_id}/restore"])
 def test_minting_and_restoring_carry_the_guard(path):
-    assert "_this_computer_or_published_port" in _guards(path)
+    assert "this_computer_only" in _guards(path)
 
 
 def test_the_guard_refuses_a_device_on_the_network():
@@ -37,25 +37,27 @@ def test_this_computer_still_mints_and_restores(client):
 
 
 def _request(host, **headers):
-    raw = [(k.replace("_", "-").encode(), v.encode()) for k, v in headers.items()]
+    raw = [(k.replace("_", "-").encode(), v.encode()) for k, v in {"host": "localhost:8000", **headers}.items()]
     return Request({"type": "http", "method": "POST", "path": "/", "headers": raw, "client": (host, 50000)})
 
 
 def _refused(request) -> bool:
     try:
-        routes_mcp._this_computer_or_published_port(request)
+        this_computer_only(request)
     except HTTPException as exc:
         return exc.status_code == 403
     return False
 
 
 def test_docker_host_may_mint_through_the_published_port(monkeypatch):
-    monkeypatch.setenv(routes_mcp.PUBLISHED_ENV, "1")
+    monkeypatch.setenv(this_computer.PUBLISHED_ENV, "1")
+    monkeypatch.setattr(this_computer, "default_gateway", lambda: "172.18.0.1")
+    monkeypatch.setattr(this_computer, "in_a_container", lambda: True)
     assert not _refused(_request("172.18.0.1"))
     assert _refused(_request("203.0.113.9"))
     assert _refused(_request("172.18.0.1", x_forwarded_for="192.168.1.20"))
 
 
 def test_without_the_marker_a_private_address_is_still_another_device(monkeypatch):
-    monkeypatch.delenv(routes_mcp.PUBLISHED_ENV, raising=False)
+    monkeypatch.delenv(this_computer.PUBLISHED_ENV, raising=False)
     assert _refused(_request("172.18.0.1"))

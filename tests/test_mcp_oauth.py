@@ -283,13 +283,16 @@ def test_the_grant_count_is_shared_with_the_tokens(client, monkeypatch):
 
 def test_the_docker_bridge_counts_as_this_computer_only_when_compose_says_so(client, monkeypatch):
     """compose.yaml publishes on the host's loopback and sets the switch:
-    the host then arrives from the bridge's private address. A public address
+    the host then arrives from the bridge's gateway address. Another address
     is never trusted that way, and without the switch the bridge is another device."""
     from tessellate.api.app import create_app
-    from tessellate.api.routes_mcp import PUBLISHED_ENV
+    from tessellate.api import this_computer
+    from tessellate.api.this_computer import PUBLISHED_ENV
 
-    bridge = TestClient(create_app(), client=("172.17.0.1", 51000))
-    public = TestClient(create_app(), client=("8.8.8.8", 51000))
+    monkeypatch.setattr(this_computer, "default_gateway", lambda: "172.17.0.1")
+    monkeypatch.setattr(this_computer, "in_a_container", lambda: True)
+    bridge = TestClient(create_app(), client=("172.17.0.1", 51000), base_url="http://localhost")
+    public = TestClient(create_app(), client=("8.8.8.8", 51000), base_url="http://localhost")
     path = "/.well-known/oauth-authorization-server"
     without = bridge.get(path)
     monkeypatch.setenv(PUBLISHED_ENV, "1")
