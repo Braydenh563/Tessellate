@@ -141,7 +141,7 @@ def test_no_kind_reaches_far_outside_the_box(kinds) -> None:
 def test_the_shine_follows_a_head_of_its_own_shape() -> None:
     """The round head's shine was drawn on every kind, so on a narrow head (duck, seal, turtle, snake) it hung beside it."""
     source = (JS / "avatars-kinds.js").read_text(encoding="utf-8")
-    sheen = source[source.index("const nmSheen") : source.index("Object.assign(K, { nmOutline")]
+    sheen = source[source.index("const nmSheen") : source.index("Object.assign(K, { nmCoat")]
     assert "d: bodyPath" in sheen
     body = (JS / "avatars-draw-body.js").read_text(encoding="utf-8")
     assert "K.nmSheen(ctx, torso)" in body and "M12 14 Q16 6 25 4" not in body
@@ -228,4 +228,4 @@ def test_a_face_on_a_dark_mask_or_a_screen_is_inked_in_light() -> None:
     wear = (JS / "avatars-wear.js").read_text(encoding="utf-8")
     assert "beast?.patches || beast?.bandit || creature?.glow" in wear
     face = (JS / "avatars-draw-face.js").read_text(encoding="utf-8")
-    assert "const lidInk = K.nmFaceInk(ctx);" in face and "const lip = K.nmLipInk(creature);" in face
+    assert "const lidInk = K.nmFaceInk(ctx);" in face and "const lip = K.nmLipInk(creature, style);" in face

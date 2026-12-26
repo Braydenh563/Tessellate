@@ -25,6 +25,9 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
     assert len(rows) > 100 and "SettingsControlsKit" in makers
     bundles = {bundle: set(re.findall(r'"/js/([^"]+)"', row)) for bundle, row in rows}
     asks = {b: {n for n, text in source.items() if f'ensureModule("{b}")' in text} for b in bundles}
+    #: These wait for the characters bundle whoever asks (`CHARACTER_DEPENDENTS`), so what it makes is there first.
+    after_characters = re.findall(r'"(\w+)"', re.search(r"CHARACTER_DEPENDENTS = \[(.*?)\]", lazy_modules_source()).group(1))
+    assert "companionSettings" in after_characters
     early = []
     for bundle, row in rows:
         files = re.findall(r'"/js/([^"]+)"', row)
@@ -35,6 +38,7 @@ def test_a_bundle_loads_a_kit_before_the_files_that_need_it() -> None:
                 #: there before the ask (graph3d, asked for by the graph's own drawing file).
                 holders = [has for has in bundles.values() if has & asks[bundle]]
                 asked_after = holders and all(made & has for has in holders) and asks[bundle] <= set().union(*holders)
-                if not made & set(files[: at + 1]) and not asked_after:
+                before = set(files[: at + 1]) | (bundles["characters"] if bundle in after_characters else set())
+                if not made & before and not asked_after:
                     early.append(f"{bundle}: {name} reads {kit} before it exists")
     assert not early, early
