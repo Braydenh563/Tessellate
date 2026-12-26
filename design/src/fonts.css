@@ -1,0 +1,19 @@
+@font-face{font-family:Newsreader;src:url(f/newsreader-latin-opsz-normal.woff2);font-weight:200 800}
+@font-face{font-family:Newsreader;src:url(f/newsreader-latin-opsz-italic.woff2);font-weight:200 800;font-style:italic}
+@font-face{font-family:Schibsted;src:url(f/schibsted-grotesk-latin-wght-normal.woff2);font-weight:400 900}
+@font-face{font-family:Familjen;src:url(f/familjen-grotesk-latin-wght-normal.woff2);font-weight:400 700}
+@font-face{font-family:Archivo;src:url(f/archivo-latin-wdth-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Bricolage;src:url(f/bricolage-grotesque-latin-opsz-normal.woff2);font-weight:200 800}
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-400-normal.woff2)}
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Plex;src:url(f/ibm-plex-sans-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:PlexMono;src:url(f/ibm-plex-mono-latin-400-normal.woff2)}
+@font-face{font-family:PlexMono;src:url(f/ibm-plex-mono-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Alegreya;src:url(f/alegreya-sans-latin-400-normal.woff2)}
+@font-face{font-family:Alegreya;src:url(f/alegreya-sans-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Alegreya;src:url(f/alegreya-sans-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Alegreya;src:url(f/alegreya-sans-latin-400-italic.woff2);font-style:italic}
+@font-face{font-family:Hand;src:url(f/patrick-hand-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+.caret{display:inline-block;width:2px;height:1.1em;vertical-align:-.18em;background:currentColor;margin-left:1px}

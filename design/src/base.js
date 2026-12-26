@@ -1,0 +1,12 @@
+const [SCREEN,THEME]=location.hash.slice(1).split('.');
+const PH=innerWidth<600;document.documentElement.dataset.theme=THEME||'light';document.documentElement.dataset.screen=SCREEN;if(PH)document.documentElement.classList.add('ph');
+const NOW=new Date('2026-12-26T15:20');
+const NT=N.filter(n=>n.c);const byT=Object.fromEntries(N.map(n=>[n.t,n]));const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+const CATS=['Work','Travel','Reading','Cooking','Health','Home','Ideas'];
+const days=d=>Math.round((new Date(d.slice(0,10)+'T00:00')-new Date('2026-12-26T00:00'))/864e5);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dm=d=>{const x=new Date(d);return x.getDate()+' '+MON[x.getMonth()].slice(0,3)};
+const hm=d=>d.slice(11,16);
+const linksOf=n=>L.filter(l=>l[0]==n.id||l[1]==n.id).map(l=>({n:byId[l[0]==n.id?l[1]:l[0]],r:l[2],out:l[0]==n.id}));
+const $=(s)=>document.querySelector(s);const out=h=>{document.body.innerHTML=h};

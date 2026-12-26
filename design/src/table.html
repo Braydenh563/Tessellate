@@ -1,0 +1,80 @@
+<!doctype html><meta charset=utf-8><!-- shots: home note ask library phone home.dark phone-note pulling -->
+<link rel=stylesheet href=fonts.css><script src=data.js></script>
+<style>
+:root{--t:#4d6257;--t2:#5b7265;--on:#fff;--ons:#e3ebe6;--ink:#1d2320;--soft:#535b56;--Work:#fdfdfb;--Travel:#d5e4ec;--Reading:#dbe6cd;--Cooking:#efe3c4;--Health:#f3d8d3;--Home:#dcd8d0;--Ideas:#f6ee9f;--sh:0 1px 1px #0003,0 6px 14px -4px #0006;--edge:#2f3d36;--red:#a52a1c}
+[data-theme=dark]{--t:#1f2723;--t2:#2a342f;--Work:#d9d8d2;--Travel:#adc0ca;--Reading:#b7c4a6;--Cooking:#cfc19d;--Health:#d1b0aa;--Home:#b5b1a8;--Ideas:#d3ca78;--edge:#121715;--soft:#424a45;--red:#8a1d10;--sh:0 1px 2px #0008,0 8px 18px -4px #000b}
+body{background:var(--t);color:var(--ink);font:15px/1.42 Familjen;overflow:hidden}
+.o{position:absolute;background:var(--Work);box-shadow:var(--sh);padding:16px 18px;transform-origin:50% 50%}
+.o h3{font-size:17px;font-weight:700;line-height:1.2;margin-bottom:6px}.o p{margin-bottom:6px}
+.card{border-radius:3px}.ruled{background-image:linear-gradient(transparent 38px,#b0483a88 38px,#b0483a88 39px,transparent 39px)}
+.ruled h3{margin-bottom:12px}
+.st{font-family:Hand;font-size:18px;line-height:1.25}.st h3{font:400 21px/1.15 Hand}
+.ph0{background:#fff;padding:9px 9px 32px}.ph0 img{display:block;width:100%}.ph0 span{position:absolute;left:12px;bottom:6px;font:17px Hand;color:#333}
+[data-theme=dark] .ph0{background:#cfcec8}[data-theme=dark] .ph0 img{filter:brightness(.8)}
+.doc{box-shadow:3px 3px 0 -1px #f1f1ec,4px 4px 0 -1px #0003,7px 7px 0 -2px #f6f6f2,8px 8px 0 -2px #0003,0 10px 18px -2px #0006}
+[data-theme=dark] .doc{box-shadow:3px 3px 0 -1px #bdbcb6,7px 7px 0 -2px #aeada7,0 10px 18px #000a}
+.tk{background:var(--Travel);padding:10px 16px 10px 30px;border-left:0;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) }
+.lab{position:absolute;color:var(--on);font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.05;white-space:nowrap}.lab small{display:block;font-size:15px;font-weight:400;color:var(--ons);margin-top:4px;letter-spacing:0}
+.edge{position:absolute;left:0;right:0;bottom:0;height:58px;background:var(--edge);color:var(--on);display:flex;align-items:center;padding:0 24px;gap:28px;z-index:20;font-size:16px;white-space:nowrap}
+.edge .in{flex:1;font-size:18px}.edge span.s{color:var(--ons)}.edge b{font-weight:700}
+.tab{position:absolute;bottom:58px;background:var(--Work);padding:8px 13px 7px;box-shadow:0 -1px 5px #0004;z-index:19;font-size:14.5px;line-height:1.25;border-radius:3px 3px 0 0;color:var(--ink)}.tab b{display:block;font-weight:700}
+.tab.hi b{color:var(--red)}
+svg.w{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mini{width:112px;height:42px;position:relative;background:var(--t);overflow:hidden;flex:none}.mini i{position:absolute;width:5px;height:4px;background:var(--Work)}.mini u{position:absolute;border:1.5px solid #fff}
+.big{font-size:20px;line-height:1.55;padding:44px 56px}.big h3{font-size:34px;margin-bottom:18px}.big p{margin-bottom:16px}
+.q{background:#f7d9a8;box-shadow:0 0 0 2px #f7d9a8}
+.o mark{background:#ffdf9c;color:inherit;padding:1px 2px}
+.why{position:absolute;color:var(--on);font-size:15px;line-height:1.3;width:180px}
+.ts{font-size:13.5px;color:var(--soft)}
+.dim{filter:brightness(.72)}
+</style><body><script src=base.js></script><script>
+const ob=(cls,x,y,w,r,h,c='Work',st='')=>`<div class="o ${cls}" style="left:${x}px;top:${y}px;width:${w}px;background-color:var(--${c});transform:rotate(${r}deg);${st}">${h}</div>`;
+const body=n=>n.b.split('\n').filter(Boolean).map(x=>`<p>${x.replace(/- \[x\] /,'&#9745; ').replace(/- \[ \] /,'&#9744; ')}</p>`).join('');
+const nt=(t,x,y,w,r,cls='card',st='')=>ob(cls,x,y,w,r,`<h3>${t}</h3>${body(byT[t])}`,byT[t].c,st);
+const pic=(f,cap,x,y,w,r,st='')=>`<div class="o ph0" style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${r}deg);${st}"><img src=${f}.webp><span>${cap}</span></div>`;
+const mini=(v)=>{let h='';NT.forEach((n,i)=>{const p=pos(n);h+=`<i style="left:${56+p.x*.028}px;top:${21+p.y*.026}px;background:var(--${n.c})"></i>`});return `<div class=mini>${h}<u style="left:${v[0]}px;top:${v[1]}px;width:${v[2]}px;height:${v[3]}px"></u></div>`};
+// direction is the subject, distance is how long since you touched it
+const ANG={Work:-95,Travel:-28,Reading:20,Ideas:64,Cooking:116,Home:165,Health:208};
+const pos=n=>{const g=NT.filter(m=>m.c==n.c);const i=g.indexOf(n);const a=(ANG[n.c]+((i*37)%43-21)*(n.c=='Work'?1.15:.9))*Math.PI/180;const r=250+Math.pow(-days(n.d)/47,.8)*1080;return{x:Math.cos(a)*r*1.5,y:Math.sin(a)*r*.86,r:((n.id*53)%9)-4}};
+const edge=(where,ph,v)=>`<div class=edge><span class=s>${where}</span><span class=in>${ph}</span>${PH?'':`<span class=s>Nothing has left this table</span>${mini(v)}`}</div>`;
+const tabs=(rs,x0,w)=>{let x=x0;return rs.map(([d,t,hi,ww])=>{const h=`<div class="tab ${hi?'hi':''}" style="left:${x}px;width:${ww}px"><b>${d}</b>${t}</div>`;x+=ww+8;return h}).join('')};
+const DUE=[['Tomorrow 8:00','Feed the starter',0,140],['Tomorrow noon','Alfa Pendular tickets',1,168],['Tomorrow 18:00','Long run, 14 km',0,140],['Tomorrow 21:00','Launch email to the team',1,186],['Monday 10:00','Portfolio review',0,140],['Tuesday 19:00','Insurance quotes',0,140],['Sunday 3 Jan','Harbor, go or no-go',1,160],['14 January','Fly to Lisbon',1,130]];
+const S={};
+const homeObjs=()=>`${pic('porto','Porto, the bridge',1010,-64,270,4)}${nt('Trains',1096,148,248,-3)}${pic('lisbon','Lisbon',1230,318,240,6)}
+${ob('doc',664,-150,330,2,`<div style="height:128px"></div><h3>Harbor launch brief</h3><p>Harbor is a notes app that sorts itself and works with no connection.</p>`)}
+${nt('Launch email draft',62,-28,262,-3)}${nt('Harbor launch plan',330,40,290,-1.5)}
+${nt('Roast tomato soup',262,520,256,3,'card ruled')}${nt('Weeknight dinners',520,498,266,-2,'card ruled')}${nt('Pizza night',392,618,250,1.5,'card ruled')}
+${nt('Wi-fi in the back room',-34,330,240,2)}${nt('Knife sharpening',72,506,220,-5,'card ruled')}${nt('Week 4',-120,150,240,4)}
+${nt('The Design of Everyday Things',1008,470,272,2)}${ob('st',840,520,178,-3,'<h3>Offline as the headline</h3><p>What if that is the first thing the store page says?</p>','Ideas')}
+${ob('card',498,196,440,0,`<h3 style="font-size:25px;margin-bottom:10px">Launch risks</h3><p>1. The store review takes longer than a week.</p><p>2. Sync conflicts surface under real load.</p><p>3. The pricing page is not signed off in time.</p><p style="margin-top:12px">If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync: last-writer-wins drops edits without a word, and forty-one testers is not real load<i class=caret></i></p>`,'Work','font-size:16.5px;padding:24px 28px;box-shadow:0 2px 3px #0003,0 18px 34px -8px #0008')}
+<div class=lab style="left:28px;top:200px;display:none"></div>`;
+S.home=()=>homeObjs()+tabs(DUE,24)+edge('<b>The middle</b>, this week','Write, find or ask',[44,13,24,15]);
+S.pulling=()=>{document.body.style.setProperty('--z',1);return `<div style="position:absolute;inset:0;transform:scale(.62) translate(0,40px)">${homeObjs()}</div>`+[['Work','north, 17',560,14],['Travel','east, 12',1200,190],['Reading','11',1170,470],['Cooking','south, 10',560,640],['Home','9',90,430],['Health','9',70,250]].map(([a,b,x,y])=>`<div class=lab style="left:${x}px;top:${y}px">${a}<small>${b}</small></div>`).join('')+edge('<b>The last fortnight</b>','Write, find or ask',[34,8,44,26])};
+S.note=()=>`<svg class=w><path d="M190 160 C 260 180 280 190 330 200 M190 420 C 250 420 280 400 330 395 M1036 250 C 1090 230 1110 210 1160 190 M1036 420 C 1090 440 1120 460 1170 470" fill=none stroke=#fff stroke-width=2 /></svg>
+<div>${nt('Harbor launch plan',-90,60,300,-2)}${nt('Pricing page',-100,366,300,2)}${nt('Sync rewrite, first notes',1150,70,300,2)}
+${ob('card',1164,384,290,-2,`<h3>Designing Data-Intensive Applications</h3><p>Chapter 5 on replication is the one to reread before the sync rewrite.</p>`,'Reading')}</div>
+<div class=why style="left:226px;top:52px;width:104px">could move the date</div><div class=why style="left:224px;top:330px;width:100px">third gate</div><div class=why style="left:1046px;top:128px;width:100px">what breaks under load</div><div class=why style="left:1046px;top:476px;width:112px">Lying close by. Pull it in to link it</div>
+${ob('card big',326,-20,714,0,`<p class=ts style="margin:22px 0 10px">Work, harbor, risks</p><h3>Launch risks</h3><p>1. The store review takes longer than a week.<br>2. Sync conflicts surface under real load.<br>3. The pricing page is not signed off in time.</p><p>If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync: last-writer-wins drops edits without a word, and forty-one testers is not real load<i class=caret></i></p>`,'Work','height:860px;box-shadow:0 2px 4px #0003,0 24px 50px -8px #000a')}
+${edge('<b>Launch risks</b>, one sheet','/ for a heading, list, picture or sketch. Esc steps back',[52,17,8,6])}`;
+S.ask=()=>`<svg class=w><path d="M250 120 C 330 150 350 170 408 190 M236 330 C 320 320 350 300 408 290 M250 560 C 330 520 350 460 408 420 M960 200 C 1010 190 1030 170 1078 150 M960 400 C 1010 410 1030 420 1078 420" fill=none stroke=#fff stroke-width=2 /></svg>
+${ob('card',24,36,262,-2,`<h3>Launch risks</h3><p><mark>The store review takes longer than a week.</mark></p><p class=ts>this morning</p>`)}
+${ob('doc',18,226,262,1.5,`<h3>Harbor launch brief</h3><p>The store review could take longer than a week, so <mark>the date has one week of slack in it.</mark></p><p class=ts>document</p>`)}
+${ob('card',30,470,256,-1.5,`<h3>Harbor launch plan</h3><p>Three gates before then: <mark>beta feedback closed, the onboarding rewrite merged, and the pricing page signed off.</mark></p>`)}
+${ob('card',1070,56,268,2,`<h3>Pricing page</h3><p>One free tier and one paid.</p><p class=ts>not signed off yet</p>`)}
+${ob('card',1066,300,280,-2,`<h3>Sync rewrite, first notes</h3><p>The conflict rule is <mark>last-writer-wins today, which silently drops edits.</mark> Proposal: keep both versions and ask.</p><p class=ts>19 November</p>`)}
+${ob('card big',402,34,560,0,`<p class=ts style="margin-bottom:8px">Atlas put these five sheets out and wrote this</p><h3 style="font-size:29px">Could the launch date slip?</h3><p>Yes, three ways. The store review may run past a week, though the brief keeps a week of slack for that.</p><p>The pricing page is the third gate and is not signed off. The launch email waits on it.</p><p>Sync has no cushion. The conflict rule drops edits silently, and nothing in the plan covers it.</p><p>Go or no-go is Sunday 3 January at eleven.</p>`,'Reading','padding:34px 42px;font-size:19px')}
+<div style="position:absolute;left:402px;width:560px;top:642px;color:var(--on);display:flex;gap:26px;font-size:16px;font-weight:700"><span>Keep this sheet</span><span>Put everything back</span><span style="font-weight:400;color:var(--ons);margin-left:auto">Esc puts everything back</span></div>
+${edge('<b>A clear patch</b>','Ask on, or name another sheet to bring out',[46,14,20,13])}`;
+S.library=()=>{const K=.47,cx=683,cy=372;const sz=68;
+const arcs=[[250+Math.pow(7/47,.8)*1080,'a week ago'],[250+Math.pow(30/47,.8)*1080,'a month ago']].map(([r,t])=>`<ellipse cx=${cx} cy=${cy} rx=${r*1.5*K} ry=${r*.86*K} fill=none stroke="var(--t2)" stroke-width=1.5 />`).join('');
+const pl=[];const sheets=NT.slice().reverse().map(n=>{const p=pos(n);let x=cx+p.x*K,y=cy+p.y*K;for(let k=0;k<60;k++){const c=pl.find(q=>Math.abs(q[0]-x)<94&&Math.abs(q[1]-y)<46);if(!c)break;const dx=(x-c[0])||1,dy=(y-c[1])||1;x+=Math.sign(dx)*9;y+=Math.sign(dy)*7}
+x=Math.max(56,Math.min(1310,x));y=Math.max(34,Math.min(700,y));pl.push([x,y]);const hub=linksOf(n).length>=6;const w=hub?122:98;return `<div class="o ${n.c=='Ideas'?'st':''}" style="left:${x-w/2}px;top:${y-24}px;width:${w}px;min-height:${hub?58:48}px;padding:6px 8px;background:var(--${n.c});transform:rotate(${p.r*.8}deg);font-size:${hub?14.5:12.5}px;line-height:1.15;font-weight:${hub?700:500};box-shadow:0 1px 1px #0003,0 3px 6px -1px #0005">${n.t.length>30?n.t.slice(0,n.t.lastIndexOf(' ',30)):n.t}</div>`}).join('');
+return `<svg class=w>${arcs}</svg>`+sheets+edge('<b>The whole table</b>','Find a sheet, or point the way: work, travel, cooking',[1,1,109,39])};
+S.phone=()=>`${pic('porto','Porto',250,54,190,5)}${nt('Harbor launch plan',-60,40,280,-3)}${nt('Trains',236,232,240,-4)}
+${nt('Weeknight dinners',-46,508,250,3,'card ruled')}${nt('Pizza night',176,560,240,-2,'card ruled')}
+${ob('card',26,196,318,0,`<h3 style="font-size:24px;margin-bottom:10px">Launch risks</h3><p>1. The store review takes longer than a week.</p><p>2. Sync conflicts surface under real load.</p><p>3. The pricing page is not signed off in time.</p><p style="margin-top:10px">If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync<i class=caret></i></p>`,'Work','font-size:16.5px;padding:22px 24px;box-shadow:0 2px 3px #0003,0 18px 34px -8px #0008')}
+${tabs([['Tomorrow 8:00','Feed the starter',0,136],['Tomorrow noon','Alfa Pendular',1,130],['Tomorrow 18:00','Long run',0,140]],12)}${edge('','Write, find or ask',[])}`;
+S['phone-note']=()=>`${ob('card big',10,46,370,0,`<p class=ts style="margin-bottom:8px">Work, harbor, risks</p><h3 style="font-size:28px">Launch risks</h3><p>1. The store review takes longer than a week.<br>2. Sync conflicts surface under real load.<br>3. The pricing page is not signed off in time.</p><p>If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync: last-writer-wins drops edits without a word<i class=caret></i></p>`,'Work','height:590px;padding:26px 26px;font-size:18px')}
+${nt('Harbor launch plan',-20,668,190,-3)}${nt('Pricing page',142,690,170,2)}${nt('Sync rewrite, first notes',290,664,190,-2)}${edge('','/ for a list, picture or sketch',[])}`;
+out(S[SCREEN]());
+</script>

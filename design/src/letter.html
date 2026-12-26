@@ -1,0 +1,67 @@
+<!doctype html><meta charset=utf-8><!-- shots: home note ask library phone home.dark unfold phone-note -->
+<link rel=stylesheet href=fonts.css><script src=data.js></script>
+<style>
+:root{--bg:#e6ecea;--ink:#17272a;--soft:#4a5c5e;--link:#0a5a62;--rule:#9fb0af;--mark:#cfe3dc;--field:#f4f7f6}
+[data-theme=dark]{--bg:#131b1c;--ink:#dbe5e2;--soft:#9db0ae;--link:#8fd3cf;--rule:#40514f;--mark:#21403d;--field:#1b2627}
+body{background:var(--bg);color:var(--ink);font:400 24px/1.62 Alegreya}
+.sheet{position:absolute;left:236px;width:760px;top:92px;bottom:96px}
+p{margin-bottom:26px;text-wrap:pretty}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--link) 45%,transparent)}
+a.pl{text-decoration-style:dotted;text-decoration-thickness:2px}
+a.on{background:var(--mark);box-shadow:0 0 0 5px var(--mark);text-decoration:none}
+.when{color:var(--soft);font-size:19px;margin-bottom:30px}
+.line{position:absolute;left:236px;width:760px;bottom:34px;border-top:1.5px solid var(--ink);padding-top:12px;font-size:21px;display:flex;justify-content:space-between;color:var(--soft)}
+.line .k{font-size:17px}
+.typed{color:var(--ink)}
+.small{font-size:19px;line-height:1.6;color:var(--soft)}
+h1{font:500 40px/1.2 Alegreya;margin:4px 0 22px}
+ol{padding-left:0;list-style:none;counter-reset:a;margin-bottom:24px}ol li{counter-increment:a;padding-left:34px;position:relative}ol li:before{content:counter(a);position:absolute;left:0;color:var(--soft)}
+.un{border-left:3px solid var(--link);padding:2px 0 2px 26px;margin:-6px 0 26px;font-size:21px}
+.un p{margin-bottom:10px}.un .small{margin:0}
+.un mark{background:var(--mark);color:inherit;padding:2px 0}
+.menu{position:absolute;background:var(--field);border:1.5px solid var(--ink);padding:14px 22px;font-size:21px;line-height:1.7;z-index:3}
+.menu b{font-weight:700}.menu span{color:var(--soft);font-size:18px;padding-left:14px;float:right}
+.flow{font-size:19.5px;line-height:1.62}.flow p{margin-bottom:14px;padding-left:118px;position:relative}.flow b{position:absolute;left:0;font-weight:500;color:var(--soft)}
+.flow a{color:var(--ink);text-decoration:none}.flow a.hub{color:var(--link);font-weight:700}
+.wide .sheet,.wide .line{left:112px;width:1140px}
+.ph body{font-size:20.5px;line-height:1.56}.ph .sheet{left:24px;width:342px;top:62px}.ph .line{left:24px;width:342px;bottom:30px;font-size:19px}.ph p{margin-bottom:19px}.ph .when{font-size:17px;margin-bottom:20px}.ph h1{font-size:32px;margin-bottom:14px}.ph .small{font-size:17px}
+</style><body><script src=base.js></script><script>
+const a=(t,c='')=>`<a class="${c}">${t}</a>`;
+const line=(t,k='')=>`<div class=line><span>${t}</span><span class=k>${k}</span></div>`;
+const idle=line('Write, ask or find<i class=caret></i>',PH?'':'Any letter starts here');
+const places=`<p class=small>Or go to ${a('your notes','pl')}, ${a('the library','pl')}, ${a('what is due','pl')}, ${a('the years so far','pl')}, ${a('the map of links','pl')}, ${a('Atlas','pl')} or ${a('settings','pl')}. Nothing has left this computer.</p>`;
+const S={};
+S.home=()=>`<div class=sheet><p class=when>Saturday 26 December, twenty past three</p>
+<p>Maya, you have written one thing today, ${a('Launch risks')}, and stopped in the middle of a sentence. ${a('Carry on','')}.</p>
+<p>Nothing is due until tomorrow. Then ${a('the starter wants feeding')} at eight, ${a('the Alfa Pendular tickets')} go on sale at noon, there are ${a('14 km to run')} by six, and ${a('the launch email')} goes to the team at nine.</p>
+<p>It was a week of ${a('cooking','pl')}, five notes of it, and last night you fixed ${a('the wi-fi in the back room')}.</p>${places}</div>${idle}`;
+S.phone=()=>`<div class=sheet><p class=when>Saturday 26 December, twenty past three</p>
+<p>Maya, you have written one thing today, ${a('Launch risks')}, and stopped in the middle of a sentence. ${a('Carry on')}.</p>
+<p>Nothing is due until tomorrow. Then ${a('the starter wants feeding')} at eight, ${a('the Alfa Pendular tickets')} go on sale at noon, there are ${a('14 km to run')} by six, and ${a('the launch email')} goes to the team at nine.</p>
+<p>It was a week of ${a('cooking','pl')}, and last night you fixed ${a('the wi-fi in the back room')}.</p>${places}</div>${idle}`;
+S.unfold=()=>`<div class=sheet><p class=when>Saturday 26 December, twenty past three</p>
+<p>Maya, you have written one thing today, ${a('Launch risks')}, and stopped in the middle of a sentence. ${a('Carry on')}.</p>
+<p>Nothing is due until tomorrow. Then ${a('the starter wants feeding')} at eight, ${a('the Alfa Pendular tickets','on')} go on sale at noon,</p>
+<div class=un><p>Lisbon to Porto on the Alfa Pendular, 2h50. Tickets open 60 days ahead and are half price if booked early.</p><p class=small>Remind me ${a('tomorrow at noon')}, once. ${a('Done')}, ${a('put it off')} or ${a('open the note')}.</p></div>
+<p>there are ${a('14 km to run')} by six, and ${a('the launch email')} goes to the team at nine.</p>
+<p>It was a week of ${a('cooking','pl')}, five notes of it, and last night you fixed ${a('the wi-fi in the back room')}.</p></div>${line('Write, ask or find','Esc folds it away')}`;
+S.note=()=>`<div class=sheet style="top:62px"><p class=small style="margin-bottom:22px">A note about ${a('work','pl')}, begun this morning, tagged ${a('harbor','pl')} and ${a('risks','pl')}. Kept as you type.</p>
+<h1>Launch risks</h1><ol><li>The store review takes longer than a week.<li>Sync conflicts surface under real load.<li>The pricing page is not signed off in time.</ol>
+<p>If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync: last-writer-wins drops edits without a word, and forty-one testers is not real load<i class=caret></i></p>
+<p class=small>It touches ${a('Harbor launch plan')}, because these are what could move the date; ${a('Pricing page')}, the third risk; and ${a('Sync rewrite, first notes')}. ${a('Chapter 5 on replication')} may belong here too. ${a('Link it')} or ${a('leave it')}.</p></div>${line('Type / for headings, lists, pictures and the rest','Esc goes back to the letter')}`;
+S['phone-note']=()=>`<div class=sheet style="top:56px"><p class=small>A note about ${a('work','pl')}, begun this morning, tagged ${a('harbor','pl')} and ${a('risks','pl')}.</p>
+<h1>Launch risks</h1><ol><li>The store review takes longer than a week.<li>Sync conflicts surface under real load.<li>The pricing page is not signed off in time.</ol>
+<p>If the review slips there is still a week of slack in the date. The one I would lose sleep over is sync: last-writer-wins drops edits without a word<i class=caret></i></p>
+<p class=small>It touches ${a('Harbor launch plan')}, ${a('Pricing page')} and ${a('Sync rewrite, first notes')}.</p></div>${line('/ for headings, lists, pictures','Back')}`;
+S.ask=()=>`<div class=sheet style="top:62px"><p class=when style="margin-bottom:18px">You asked</p><h1>Could the launch date slip?</h1>
+<p>Yes, and you have written down three ways it could. The store review may run past a week, though ${a('the launch brief')} keeps a week of slack for that. ${a('The pricing page')} is not signed off, and the launch email waits on it. Sync is the one with no cushion: ${a('the conflict rule','on')} drops edits silently.</p>
+<div class=un><p>The conflict rule is <mark>last-writer-wins today, which silently drops edits</mark>. Proposal: keep both versions and ask, the way a document merge does.</p><p class=small>From ${a('Sync rewrite, first notes')}, ${a('November','pl')}.</p></div>
+<p>You decide on ${a('Sunday 3 January at eleven')}.</p>
+<p class=small>Atlas read ${a('five notes','pl')} for this, here on this computer. ${a('Keep the answer')} as a note.</p></div>${line('Ask something else','Esc goes back to the letter')}`;
+S.library=()=>{document.documentElement.classList.add('wide');const g=[['This week',n=>days(n.d)>=-5],['Last week',n=>days(n.d)<-5&&days(n.d)>=-12],['December',n=>days(n.d)<-12&&n.d>='2026-12'],['November',n=>n.d<'2026-12']];
+return `<div class=sheet style="top:48px"><p style="margin-bottom:26px;font-size:27px">Show me ${a('every note','pl')} about ${a('anything','on')}, ${a('newest first','pl')}, as ${a('running titles','pl')}.</p>
+<div class=un style="margin:-10px 0 28px;font-size:22px">${a('anything','on')} ${CATS.map(c=>', '+a(c.toLowerCase(),'pl')+` <span style="color:var(--soft);font-size:17px">${NT.filter(n=>n.c==c).length}</span>`).join('')}, or type a tag, a person, a place</div>
+<div class=flow>${g.map(([t,f])=>`<p><b>${t}</b>${NT.filter(f).map(n=>a(n.t.replace(/, /g,' '),linksOf(n).length>=6?'hub':'')).join(', ')}.</p>`).join('')}
+<p style="color:var(--soft)"><b></b>Titles in green are the ones the others lean on. Also here: ${a('3 documents')}, ${a('2 boards')}, ${a('5 pictures')}, ${a('4 talks with Atlas')}.</p></div></div>${line('Write, ask or find','Arrows change the word')}`};
+out(S[SCREEN]());
+</script>
