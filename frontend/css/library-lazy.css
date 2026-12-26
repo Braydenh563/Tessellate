@@ -11697,13 +11697,11 @@ sheet-host.doc-history-dialog {
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
-.outline-row {
-  --tree-depth: 0;
-  padding-left: calc(var(--tree-depth) * 0.8rem); /* the outline's even step (05-sidebars-themes.css, depth is what moves an entry) */
-}
-.outline-h2 { --tree-depth: 1; }
-.outline-h3 { --tree-depth: 2; }
-.outline-h4 { --tree-depth: 3; }
+/* The outline's even step: depth is what moves an entry (05-sidebars-themes.css). */
+.outline-row { padding-left: 0; }
+.outline-h2 { padding-left: var(--space-5); }
+.outline-h3 { padding-left: calc(var(--space-5) * 2); }
+.outline-h4 { padding-left: calc(var(--space-5) * 3); }
 /* A row's count is its own column: one width, the numbers right-aligned, so
    "1/4" and "0/1" end on one edge down the whole list. */
 .outline-link .outline-tasks {

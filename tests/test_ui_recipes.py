@@ -3988,7 +3988,7 @@ def test_dialogs_and_panels_share_one_radius_token() -> None:
 def test_the_panel_tier_is_padded_by_one_token() -> None:
     """The floating panels (notifications, agent activity, the node popup, the
     tour's card, the board overview) are padded `--panel-pad`; they were
-    9.6, 12.8, 16 and 8px."""
+    9.6, 12.8, 16 and 8px. Source text: one token by name is the point, and the pixels are the same either way."""
     consistency = sheets("07-whiteboard-misc.css")
     assert "--panel-pad: var(--space-5)" in consistency
     rule = next(body for sel, body in _rules(consistency) if ".card.agent-monitor" in sel and ".notif-panel" in sel)

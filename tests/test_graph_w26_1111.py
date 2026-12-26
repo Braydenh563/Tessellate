@@ -69,6 +69,7 @@ def test_minimap_children_makes_exactly_the_count_asked_for() -> None:
 LIGHT = r"""
 const GC_LIGHT_ITEMS = %s;
 const gcTickSnaps = () => true;
+const gcElsewhere = (s) => Boolean(s.ctx && s.canvas) && s.ctx.canvas !== s.canvas;
 const graphTrace = null;
 let graphHighlightIds = null;
 const gcEl = () => ({ value: "" });

@@ -133,6 +133,7 @@ console.log(JSON.stringify({ ms, blocks: tree.matrix.blocks.length, last: tree.m
 
 
 def test_the_picker_the_help_the_bundle_and_the_guide_know_the_matrix():
+    """Source text: the picker's option, the lazy bundle and the Guide's list are three files that must name the one layout."""
     html = index_html_text()
     assert '<option value="matrix">Matrix</option>' in html
     assert "Matrix lists" in page("graph-lines")

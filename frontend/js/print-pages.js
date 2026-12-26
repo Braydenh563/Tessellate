@@ -277,6 +277,7 @@
     const across = columnsOf(setup, columns);
     if (across > 1) inColumns(flow, across, lead, onFirst && !setup.cover && !contents);
     flow.prepend(...lead);
+    for (const head of flow.querySelectorAll("h1, h2, h3, h4, h5, h6")) head.classList.add("print-heading"); // what follows one is set by it (print-lazy.css)
     return { flow, name, onFirst, contents };
   }
 

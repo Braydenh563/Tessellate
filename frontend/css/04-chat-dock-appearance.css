@@ -4765,7 +4765,7 @@ i.category-mark:not([data-emoji=""])::before {
 
 /* A unit after a field ("days") is part of the label's sentence, so it takes
    the label's size: it was the body's 16px beside 14.7px labels. */
-#settings-modal .settings-group .row > input + span.muted {
+#settings-modal .settings-group .row > input:where([type]) + span.muted {
   font-size: var(--text-lg);
 }
 
