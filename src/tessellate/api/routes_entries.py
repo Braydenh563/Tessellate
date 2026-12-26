@@ -21,14 +21,8 @@ from tessellate.api import bounds, chat_pinned, paging
 from tessellate.api.downloads import attachment_headers
 from tessellate.core.safe_filename import safe_filename
 from tessellate.api.private_refusals import refuse_private_split, refuse_private_write
-from tessellate.api.edit_conflicts import (
-    content_hash,
-    entity_tag,
-    refuse_if_stale,
-    one_save_at_a_time,
-    refuse_if_tags_stale,
-    refuse_unless_match,
-)
+from tessellate.api.edit_conflicts import content_hash, entity_tag, refuse_if_stale, refuse_if_tags_stale, refuse_unless_match
+from tessellate.core.save_lock import one_save_at_a_time
 from tessellate.api import entry_out
 from tessellate.api.routes_entries_list import _list_view, _semantic_rows
 from tessellate.api.routes_entries_refs import _reference_rows_batch

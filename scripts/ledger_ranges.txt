@@ -6,3 +6,4 @@ claude/hub-b-1226 8400
 hub13-w-skel 6500
 hub13-34 6550
 hub13-w-look 6400
+claude/w-layers-1226 7875
