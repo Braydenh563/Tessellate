@@ -342,7 +342,7 @@ async function loadSemanticEntries(asked, generation) {
   //: The notebook's size before the list became the engine's answer, for "N of M".
   if (!noteSemanticLoaded()) noteEngine.fullTotal = allEntries.length;
   const order = (found.hits || []).map((hit) => hit.id);
-  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300`) : [];
+  const rows = order.length ? await apiJson(`/entries?ids=${order.join(",")}&preview=300${NOTE_CARD_WHOLE}`) : [];
   if (generation !== _entriesLoadGeneration) return; // a newer load took over
   const byId = new Map(rows.map((row) => [row.id, row]));
   const results = order.filter((id) => byId.has(id)).map((id) => byId.get(id));

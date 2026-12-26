@@ -56,6 +56,7 @@ below). Versioning is `0.x` while the app stabilises.
 - Shorter words: the empty saved-themes line, and the two "Open Settings, Models" tooltips.
 
 - Fixed: a tick or button held while the notes list redrew lost the press; a tick made while the last one was still saving is no longer refused, and Undo waits for the card to show it.
+- Fixed: nothing in the notes list moves under a press after it is drawn: a new note's card is built with the list, a card that fits is not read again and shrunk, a phone's suggestions are folded from the start, and the offer to sort unfiled notes waits until the list is off screen.
 - Starting up no longer re-checks the whole search index before the app is ready: on 2,000 notes the database opens in about 55 ms instead of 550, and the check (now about 140 ms) runs behind the lock screen. The route modules no longer nest the app's start-up 146 deep (under 1 ms back).
 - Reminders: one that names somebody says how many notes you have about them ("2 notes about Tom Bright"); press it to read them before it is due. The words on a
   reminder's note link no longer lose the tails of their letters.

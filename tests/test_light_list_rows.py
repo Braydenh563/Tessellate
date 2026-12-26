@@ -178,7 +178,7 @@ return { ...after, asked: asked.length, links: rows[0].links.length };
 def test_the_first_page_is_whole_and_the_pages_behind_it_are_light():
     load = (JS / "notes-list-load.js").read_text(encoding="utf-8")
     loop = load[load.index("  while (offset < total) {") :]
-    assert '&preview=300${light}`' in loop and 'let light = "";' in load
+    assert '&preview=300${light}' in loop and 'let light = "";' in load
     assert 'first = false;\n    light = "&light=1";' in loop
     card = (JS / "entry-card.js").read_text(encoding="utf-8")
     assert "if (entry.trimmed) answerFilingOffer.rest(entry," in card

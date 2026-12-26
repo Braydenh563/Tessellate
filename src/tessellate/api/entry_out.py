@@ -282,12 +282,14 @@ def _cut_at_a_word(cut: str) -> str:
     return (head if len(cut) - len(head) <= _HALF_WORD else cut).rstrip()
 
 
-def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
+def previewed(rows: list[EntryOut], preview: int, whole_upto: int = 0) -> list[EntryOut]:
     """`rows` with each note's text cut to `preview` characters (0 keeps it
     whole), at the last space before the cut when that drops only a half word, and
     `content_truncated` set so a caller knows it holds a part. `content_hash`
     stays the whole text's, so a save is still checked against the note as it
-    is. A list that draws a row's first lines never needs the rest (BK10)."""
+    is. A list that draws a row's first lines never needs the rest (BK10). A
+    note of at most `whole_upto` characters is not cut: a card with room for it
+    would read it at once and change height under the pointer (L-general-6362)."""
     if not preview:
         return rows
     for row in rows:
@@ -303,7 +305,7 @@ def previewed(rows: list[EntryOut], preview: int) -> list[EntryOut]:
         #: a private note: the index never reads one, so the list's filter box matches it on the text the list holds
         #: (INBOX 1525 review). Locked, its text is the short placeholder anyway.
         whole = row.is_private or "meeting" in {v.lower() for v in row.properties.get("type", [])}
-        if len(row.content) > preview and not whole:
+        if len(row.content) > max(preview, whole_upto) and not whole:
             row.content = _cut_at_a_word(row.content[:preview])
             row.content_truncated = True
     return rows
