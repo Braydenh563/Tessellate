@@ -307,7 +307,14 @@
     //: the area's own content (`nameMarkBuddyLodge`).
     const band = document.createElement("div");
     band.id = "nm-buddy-band";
+    //: What a move throws off (the poof's stars, puffs, rings) goes in a holder of its own, there before any of it: put
+    //: straight in the band, each took the figure's place as its last child, and that alone restyled its whole drawing,
+    //: 931 parts each time one came or went (L-general-3601); in here, 7.
+    const fx = document.createElement("span");
+    fx.className = "nmb-fx";
+    fx.setAttribute("aria-hidden", "true");
     band.appendChild(buddy);
+    band.appendChild(fx);
     document.documentElement.appendChild(band);
     nmb.band = band;
     nameMarkBuddyLockSync();

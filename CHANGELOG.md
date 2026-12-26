@@ -23,6 +23,8 @@ below). Versioning is `0.x` while the app stabilises.
 - Microbes: they use the whole page, and no line is drawn across it when one leaves by a side.
 - Graph: a link with a reason has a small diamond at its middle, in every colour, and the key says so.
 - Backgrounds: a place behind the app (Lake, Companion home, Watercolour and the rest) is drawn apart from the page, so picking one no longer stops the app for a moment, and one that moves no longer takes time from typing and scrolling.
+- Companion: a far move (a blink, a portal, a puff of smoke) no longer restyles its whole drawing on the way out and back. The sparks and rings stand in a holder of their own, and a figure out of sight for under two seconds keeps its loops: five restyles of about 940 parts in a blink are none.
+- Companion: Atlas goes to rest and wakes just after a drawn frame, so closing a dialog or coming back to the window no longer waits on it (80 to 260 ms at a quarter speed, now under 3).
 - Screensaver settings: the preview rests when it is not on screen, which cost up to 440 ms of every second.
 - A tab pressed while the app is still starting stays: on a slow start, the page a reload was on no longer opens over it a second later.
 - Words typed into a document just before a reload come back into it with their Undo, also on a slow start.
