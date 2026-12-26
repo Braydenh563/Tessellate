@@ -88,6 +88,9 @@ with its owner named in the entry.
     worker is archived once its report is in and nothing is unpushed, before its merge; three closed at once).
     **The owner, ~12:02Z:** "I see a free roam sonnet agent running but not an opus one?" (Opus finished its first leg, contacts in
     notes, now in review; both roam again once the open rows are closed).
+    **The owner, ~12:05Z:** "also ensure nothing is left half finished or not done. everything needs to be done properly to ensure
+    there arent more bugs that cost usage later" (the rule "Nothing half finished" in `agent_common.md`; every worker branch is
+    checked as landed or dropped with a reason before PR 399 merges).
 1998. **The owner's order for the end of the work** (2026-12-26 ~09:48Z, then "take these words to heart"), word for word:
     "make sure nothing Ive said has been missed. after everything is closed. I want the absolute ultimate improvement and cleanup,
     and refinement, and optimisation and polish of the app that it has ever seen. I need you to go full sicko mode. Impress me. even
