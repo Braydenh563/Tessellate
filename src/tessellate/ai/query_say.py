@@ -149,6 +149,17 @@ class _Teller:
         out = " ".join([*first, self.noun(n, plan), realise.join_items(after) if len(after) > 2 else " and ".join(after)]).strip()
         return re.sub(r"\bthat (mention|start|end|do|repeat)\b", lambda m: f"that {'does' if m[1] == 'do' else m[1] + 's'}", out).replace("after they were due", "after it was due").replace("nothing in them", "nothing in it") if n == 1 else out
 
+    def written(self) -> str:
+        """The stretch of days, where that is all a question asks of notes: "You wrote 4 notes this week"."""
+        after = [c for c in self.plan.conds if not c.first]
+        dated = self.plan.kind == "note" and len(after) == 1 and after[0].key == "created_at" and after[0].op in ("within", "hours") and after[0].said.startswith("made ")
+        return after[0].said if dated else ""
+
+    def have(self, n: float, said: str = "") -> str:
+        """ "You have 7 open reminders", "You wrote 4 notes this week"."""
+        scope, when = self.scope(n), self.written()
+        return f"You wrote {said or _number(n)} {scope.replace(when, when[5:], 1)}" if when else f"You have {said or _number(n)} {scope}"
+
     # -- answers
     def say(self) -> tuple[str, float | None]:
         plan = self.plan
@@ -173,14 +184,17 @@ class _Teller:
         n, plan, rows = int(self.found.value or 0), self.plan, self.found.rows
         if plan.kind == "document" and (split := self.code_apart(n)):
             return split
-        lead = f"You have {_number(n)} {self.scope(n)}."
+        lead = f"{self.have(n)}."
         if plan.kind in ("reminder", "goal") and (opened := self.how_many_open(n)) is not None:
             return f"{lead}{opened}"
-        if plan.kind != "reminder" and plan.conds and n:
-            those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if plan.kind == "note" else "Among them are")
-            return f"{lead} {those} {realise.join_items([self.name(r) for r in rows[:3]])}."
+        if plan.kind != "reminder" and plan.conds and n and not self.written():
+            return f"{lead} {self.a_few(n)}"
         maps = 0 if plan.part else sum(bool(r.get("map")) for r in rows)  # only a board has one
         return f"{lead} {_number(maps)} of them {'is a mind map' if maps == 1 else 'are mind maps'}." if 0 < maps < n else lead
+
+    def a_few(self, n: int) -> str:
+        those = {1: "It is", 2: "They are", 3: "They are"}.get(n, "The newest are" if self.plan.kind == "note" else "Among them are")
+        return f"{those} {realise.join_items([self.name(r) for r in self.found.rows[:3]])}."
 
     def how_many_open(self, n: int) -> str | None:
         """How many of them are done with, None where the question has already said which it wants."""
@@ -260,7 +274,7 @@ class _Teller:
         if plan.limit and len(rows) < total:
             lead = f"Your {realise.count_word(len(rows))} {_ENDS.get(plan.sort, ('top', 'bottom'))[0 if plan.down else 1]} {self.scope(len(rows))}"
         else:
-            lead = f"You have {_number(total)} {self.scope(total)}{order if total > 1 else ''}"
+            lead = f"{self.have(total)}{order if total > 1 else ''}"
             if total > len(rows):
                 lead += f". Here are the first {len(rows)}"
         if plan.asks_any and not (plan.sort or plan.limit):
@@ -268,7 +282,7 @@ class _Teller:
             if total == 1:
                 return f"Yes, one: {self.line(rows[0])}."
         if total == 1:
-            return f"You have one {self.scope(1)}: {self.line(rows[0])}."
+            return f"{self.have(1, 'one')}: {self.line(rows[0])}."
         return f"{lead}:\n\n" + "\n".join(f"- {self.line(r)}" for r in rows)
 
     def order(self) -> str:
@@ -419,7 +433,8 @@ class _Teller:
         rest = replace(plan, conds=tuple(c for c in plan.conds if c not in nots))
         if len(nots) == 1 and (n := len(kept(rest, self.book))) > 1:
             return f"None. All your {self.scope(n, rest)} are {nots[0].said.removeprefix('not ')}."
-        return f"No, you have no {self.scope(0)}." if plan.asks_any else f"You have no {self.scope(0)}."
+        none = self.have(0, "no")
+        return f"No, {none[:1].lower()}{none[1:]}." if plan.asks_any else f"{none}."
 
     def only_finished(self) -> str:
         """None that are open, and the finished ones there are."""

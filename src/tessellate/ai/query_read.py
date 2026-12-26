@@ -916,6 +916,9 @@ def _enough(one: _Reading, text: str, said: bool) -> bool:
         return False
     if said:
         return plan != Plan(plan.kind) or bool(re.search(r"\b(?:list|show|what|which|all|my|every|see|give|who|where|how long|how big)\b", text)) or len(text.split()) <= 3
+    #: "What do I need to read" names no bookmark: "unread" does.
+    if any(c.key == "is_read" for c in plan.conds) and not re.search(r"\bunread\b|\bread (?:already|yet)\b|\bnot (?:yet )?(?:been )?(?:read|opened)\b", text):
+        return False
     return any(c.op in ("lacks", "late", "true", "false") for c in plan.conds) and len(text.split()) <= 10 or bool(plan.measure and plan.agg)
 
 
@@ -942,7 +945,8 @@ def _still_to_do(kind: str, plan: Plan, text: str) -> bool:
         return False
     if plan.agg and (not plan.group or _COUNT.search(text)):
         #: The reminders a person has this week are those still to do; "were due" and "did I have" are of them all.
-        dated = kind == "reminder" and (plan.agg, plan.group) == ("count", "") and {"within", "due_at"} <= said
+        #: "How many reminders do I have" is of what the list of them shows.
+        dated = kind == "reminder" and (plan.agg, plan.group) == ("count", "") and (not plan.conds or {"within", "due_at"} <= said)
         return dated and bool(re.search(r"\b(?:do i have|have i got|are there)\b", text))
     return plan.sort != "created_at" and not re.search(r"\b(?:every|ever|all (?:of )?(?:the )?(?:reminders|goals) (?:i|there))\b", text)
 

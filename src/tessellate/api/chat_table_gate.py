@@ -57,6 +57,12 @@ def _all_that_is_open(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "reminder" and not shaped and all(c.key == "done" and c.op == "false" for c in plan.conds)
 
 
+def _any_today(said: query_say.Said, _question: str) -> bool:
+    """ "Do I have any reminders today": the composer tells the late ones with today's."""
+    plan = said.plan
+    return plan.kind == "reminder" and plan.asks_any and {c.said for c in plan.conds} == {"open", "due today"}
+
+
 def _none_kept_as_one(said: query_say.Said, _question: str) -> bool:
     """No goal and no meeting is kept as one, and the notes may hold them."""
     plan = said.plan
@@ -104,7 +110,7 @@ def _notes_with_a_picture(said: query_say.Said, _question: str) -> bool:
     return plan.kind == "note" and [(c.key, c.op) for c in plan.conds] == [("images", "has")] and not (plan.agg or plan.sort or plan.group or plan.limit) and all(r["images"] and "/media/" in r["content"] for r in said.found.rows)
 
 
-_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
+_BETTER_TOLD = (_notes_with_a_picture, _whats_due, _all_that_is_open, _any_today, _none_kept_as_one, _an_empty_sum, _newest_on_a_subject)
 
 
 def handed_to_the_model(said: query_say.Said) -> bool:

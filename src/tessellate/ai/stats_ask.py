@@ -10,6 +10,7 @@ ledger. A question about one note by its place ("my third note") is `note_order`
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -68,6 +69,20 @@ def _placed(question: str, session: Session, now: datetime) -> Counted | None:
     return Counted("note-order" if place.n > 1 else "latest-note" if place.newest else "first-note", text)
 
 
+def _top_tag(said: query_say.Said) -> dict | None:
+    """ "Which tag has the most notes": the tag and how many, which opens those notes."""
+    rows = said.found.rows if said.found else []
+    if said.plan.kind != "tag" or said.plan.sort != "notes" or len(rows) != 1:
+        return None
+    return {"label": rows[0]["_title"], "count": len(rows[0]["notes"]), "opens": opens("notes", None, Narrow(tag=rows[0]["_title"]))}
+
+
+def _the_one(said: query_say.Said) -> dict | None:
+    """The one thing an answer is of, which it opens."""
+    rows = said.found.rows if said.found and not said.plan.agg else []
+    return {"kind": said.plan.kind, "id": rows[0]["id"]} if len(rows) == 1 and "id" in rows[0] else None
+
+
 def _tabled(asked: str, session: Session, now: datetime, before: str, by_day: bool) -> tuple[Counted | None, Counted | None]:
     """(the answer from the notebook's own tables, what stopped it): the reader Chat asks too (`query_answer`)."""
     said, book = query_answer.answer(asked, session, now, [before] if before else ()), query_answer.query_kinds.book(session, now)
@@ -78,10 +93,11 @@ def _tabled(asked: str, session: Session, now: datetime, before: str, by_day: bo
         return None, Counted("none", query_say.miss(said, book), next=[f"List my {query_answer.query_kinds.KINDS[said.plan.kind if said.plan else 'note'].many}"])
     if said is None:
         return None, None
-    found = said.found
     things = [{**thing, "opens": opens("notes", None, Narrow(tag=thing["title"]))} if thing["kind"] == "tag" else thing for thing in query_say.things(said, book)]
-    one = {"kind": said.plan.kind, "id": found.rows[0]["id"]} if found and len(found.rows) == 1 and "id" in found.rows[0] and not said.plan.agg else None
-    return Counted("table", said.plain, said.facts, value=int(said.value) if said.value is not None else None, opens=one, chart=_drawn(said), next=said.next, asked=query_say.question(said.plan, book), things=things), None
+    one, facts = _the_one(said), said.facts
+    if top := _top_tag(said):
+        one, facts = top["opens"], [top]
+    return Counted("table", said.plain, facts, value=int(said.value) if said.value is not None else None, opens=one, chart=_drawn(said), next=said.next, asked=query_say.question(said.plan, book), things=things), None
 
 
 _OF_TIME = re.compile(r"\b(?:today|yesterday|before|earlier|usual|last|20\d\d|jan\w*|feb\w*|mar(?:ch)?|apr\w*|may|june?|july?|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*|days?|weeks?|months?|years?|hours?|weekdays?|when|time|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|mornings?|evenings?|nights?)\b", re.I)
@@ -109,6 +125,21 @@ def _drawn(said: query_say.Said) -> dict | None:
             "rows": [{"label": name or "None", "value": round(n, 1), "opens": opens("notes", None, Narrow(**{at: name})) if opened and name else None} for name, n, _ in groups]}
 
 
+def _opened(tabled: Counted, said: Counted | None) -> Counted:
+    """The table's answer with the counts' own lists behind its numbers, where the two count the same things."""
+    if said is None:
+        return tabled
+    lists = {(str(f["label"]).casefold(), f["count"]): f["opens"] for f in said.facts if f.get("opens")}
+
+    def behind(rows: list[dict], n: str) -> list[dict]:
+        return [{**row, "opens": row["opens"] or lists.get((str(row["label"]).casefold(), row[n]))} for row in rows]
+
+    tabled = replace(tabled, facts=behind(tabled.facts, "count"), chart=tabled.chart and {**tabled.chart, "rows": behind(tabled.chart["rows"], "value")})
+    if tabled.value is None or tabled.value != said.value:
+        return tabled
+    return replace(tabled, facts=tabled.facts or said.facts, opens=tabled.opens or said.opens)
+
+
 def ask(question: str, session: Session, now: datetime, usage_summary: dict, first_day: int = 0, before: str = "") -> Counted:
     """The answer to one question about the page's figures, going on from the question `before` it where it does. Never
     raises for a question it cannot count: it says what it can."""
@@ -116,7 +147,9 @@ def ask(question: str, session: Session, now: datetime, usage_summary: dict, fir
     read, said = stats_say.reply(asked, session, now, first_day, before)
     tabled, missed = _tabled(asked, session, now, before, charted(read, asked))
     if tabled:
-        return tabled
+        #: A question that stands on its own is repeated as it was typed; one that goes on from another is said in full.
+        alone = _tabled(asked, session, now, "", False)[0] if before else tabled
+        return _opened(replace(tabled, asked=asked) if alone and alone.asked == tabled.asked else tabled, said)
     if isinstance(read, Ask):
         return said or (_usage(usage_summary) if read.op == "usage" else _unused(usage_summary))
     if placed := _placed(asked, session, now) or missed:
