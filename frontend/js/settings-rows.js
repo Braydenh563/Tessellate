@@ -616,12 +616,6 @@
       modal?.addEventListener("click", (event) => {
         if (event.target.closest?.(".seg button")) repaint();
       });
-      wireSettingsFile();
-      SURFACES.wire("sync-now", "click", syncNow);
-      SURFACES.wire("sync-pair", "click", syncPair);
-      SURFACES.wire("sync-unpair", "click", syncUnpair);
-      SURFACES.wire("sync-reset", "click", syncReset);
-      SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
       // The folder's sheet says when it has run: the one last-synced line follows (decision 14).
       document.addEventListener("sync-folder-done", () => paintSync(() => apiJson("/sync/status")));
     }
@@ -831,6 +825,14 @@
     hide.checked = prefs.get("status-autohide", "off") === "on";
     hide.addEventListener("change", () => { prefs.set("status-autohide", hide.checked ? "on" : "off"); syncStatusHide(); });
   });
+
+  //: At load, not at the first section shown: a press held for this file (`data-late`, settings-controls.js) is let go as it arrives.
+  wireSettingsFile();
+  SURFACES.wire("sync-now", "click", syncNow);
+  SURFACES.wire("sync-pair", "click", syncPair);
+  SURFACES.wire("sync-unpair", "click", syncUnpair);
+  SURFACES.wire("sync-reset", "click", syncReset);
+  SURFACES.wire("sync-folder-open", "click", () => openFolderSync());
 
   Object.assign(window, { paintSettingRow, settingDefaults, settingRowsIn, settingRowsWatch });
   //: Read by scratchpad/ui-sweeps/settingsrows.js; a property, not a name in the shared scope.

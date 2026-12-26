@@ -51,4 +51,6 @@ def test_a_place_is_not_answered_as_a_person(ask):
 
 
 def test_a_person_keeps_the_who_shape(ask):
-    assert "Sara comes up" in ask("tell me about Sara")
+    #: A person is told by what the notes say of them; "comes up in" was a stock line (L-chat-8503).
+    said = ask("tell me about Sara")
+    assert "Lisbon flat is booked" in said and "You called Sara" in said, said

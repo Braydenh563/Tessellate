@@ -35,8 +35,9 @@ from datetime import date, datetime, time, timedelta
 
 from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
+from tessellate.core.bare_hours import half_here, heard_in, hour24, still_to_come
 from tessellate.ai.recognise_repeats import repeat_cands
 from tessellate.ai.recognise_windows import (
     NUMBER_WORD_PATTERN,
@@ -666,7 +667,7 @@ def _part_hour(clock: tuple, part: str | None) -> int:
     hour, _minute, meridiem = clock
     if meridiem is None and (part == "morning" and hour < 12 or _small_hours(part, hour)):
         return hour
-    return _hour24(hour, meridiem, part in ("evening", "night", "tonight"))
+    return hour24(hour, meridiem, part in ("evening", "night", "tonight"))
 
 
 def _small_hours(part: str | None, hour: int) -> bool:
@@ -684,7 +685,8 @@ def _early_clock(day: date | None, clock: tuple, part: str | None, text: str, no
     if day is None and meridiem is None and 0 < hour < 12:
         # "at 9" with no day: the next 9 o'clock, morning or evening.
         #: "every morning at 7" is seven in the morning, never 19:00.
-        for candidate in (hour,) if part == "morning" or _small_hours(part, hour) else (hour, hour + 12):
+        half = half_here(hour)
+        for candidate in (hour,) if part == "morning" or half == "am" or _small_hours(part, hour) else (hour + 12,) if half else (hour, hour + 12):
             at = datetime.combine(now.date(), time(candidate, minute), now.tzinfo)
             if at > now:
                 return at
@@ -705,6 +707,8 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     #: The day named is the one the night starts on; said in the small hours, "tonight" is the hours now running.
     if day is not None and clock is not None and _small_hours(part, hour) and not (day == now.date() and now.hour < 5):
         at += timedelta(days=1)
+    if clock is not None and clock[2] is None:
+        at = still_to_come(text, at, now)
     if at <= now and day is None:
         at += timedelta(days=1)
     elif at <= now and day == now.date() and _WEEKDAY.search(text):
@@ -712,9 +716,21 @@ def _settled(day: date | None, clock: tuple | None, part: str | None, text: str,
     return at
 
 
-def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
-    """The instant `phrase` means, on `now`'s clock, or None. `locale` orders
-    a numeric date ("2/11"): day first unless it is a month-first locale."""
+def spans_to_come(spans: list, now: datetime) -> list:
+    """The spans of a line about time to come, a day and clock of today that has gone moved as `resolve` moves it, so
+    what a field shows is what it saves: this evening for a bare hour, else that weekday next week."""
+    def moved(s: Span) -> Span:
+        if s.kind != "datetime" or s.value.tzinfo is None and now.tzinfo is not None:
+            return s
+        at = still_to_come(s.text, s.value, now)
+        if at <= now and at.date() == now.date() and _WEEKDAY.search(s.text.lower()):
+            at += timedelta(days=7)
+        return s if at == s.value else replace(s, value=at, read_as=_read_as("datetime", at, ""))
+    return [moved(s) for s in spans]
+
+
+def _resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
+    """`resolve`, inside the sentence it is said in."""
     text = dotted_clocks(" ".join(_without_no_date(str(phrase or "")).lower().replace(",", " ").split()).strip(" ."))
     if not text:
         return None
@@ -730,6 +746,13 @@ def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetim
     if early is not None:
         return early
     return small_hours(_settled(day, clock, part, text, now), part, text, day, now)
+
+
+def resolve(phrase: str, now: datetime, *, locale: str | None = None) -> datetime | None:
+    """The instant `phrase` means, on `now`'s clock, or None: a bare hour in it by what the phrase is about
+    ("dinner at 7"). `locale` orders a numeric date ("2/11"): day first unless it is a month-first locale."""
+    with heard_in(str(phrase or "")):
+        return _resolve(phrase, now, locale=locale)
 
 
 def _with_clock(target: datetime, said: str, text: str, now: datetime, day_sized: bool) -> datetime:
@@ -956,7 +979,7 @@ _SOURCES: dict[str, object] = {
     "this_part": r"\bthis (morning|afternoon|evening)\b",
     "part_said": r"^ (?:in the (morning|afternoon|evening)|at (night))\b",
     "clock": r"\b(noon|midday|midnight)\b|(?<![\d:.])\b(\d{1,2}):(\d{2})(?:\s?(am|pm|a\.m\.|p\.m\.))?(?:-?ish)?(?![\w:])|"
-             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?:-?ish)?(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d)",
+             r"(?<![\d:.])\b(\d{1,2})\s?(am|pm|a\.m\.|p\.m\.)(?:-?ish)?(?!\w)|\b(?:at|by|around|about)\s(\d{1,2})\b(?![:.,]\d|\s?(?:am|pm|a\.m\.|p\.m\.)(?!\w))",
     #: "to" takes a word for its minutes ("the 5 to 7 train" is not a time) and
     #: never follows "from" or "between" ("open from ten to five" is a range).
     "spoken_clock": lambda: (
@@ -1014,7 +1037,7 @@ _NAME_STOP = frozenset(
 def _hour_from(hour: int, minute: int, meridiem: str | None, evening: bool = False) -> time | None:
     if hour > 23 or minute > 59 or (meridiem and not 1 <= hour <= 12):
         return None
-    return time(_hour24(hour, meridiem, evening) % 24, minute)
+    return time(hour24(hour, meridiem, evening) % 24, minute)
 
 
 def _clock_match(found: re.Match, evening: bool = False, *, bare_ok: bool = False) -> time | None:
@@ -1051,6 +1074,11 @@ def _reads_month_first(locale: str | None) -> bool:
     if _DATE_ORDER["setting"] != "auto":
         return _DATE_ORDER["setting"] == "month"
     return (locale or _CALL_LOCALE.get() or _HEMISPHERE["reported"] or "").lower() in _MONTH_FIRST
+
+
+def locale_reads(locale: str) -> dict:
+    """What "From my language and region" comes to for this browser, for Settings to name (`locale_reads`)."""
+    return {"month_first": locale.lower() in _MONTH_FIRST, "south": hemisphere_of(locale) == "south"}
 
 
 #: Every sentence that says a day asks here for its order (L-general-5503).
@@ -1750,7 +1778,7 @@ def recognise(
     season is read in; none means day first, Celsius and the reported locale."""
     said = str(text or "")
     read = _without_no_date(said)
-    with _in_locale(locale):
+    with _in_locale(locale), heard_in(said):
         spans = _recognise(read, now=now, locale=locale, tense=tense, known=known, bare_hours=bare_hours, counts=counts)
     return spans if read == said else [replace(s, text=said[s.start:s.end]) for s in spans]
 

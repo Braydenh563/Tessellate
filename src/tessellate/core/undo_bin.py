@@ -34,13 +34,13 @@ from typing import Any
 
 from fastapi import HTTPException
 
-from tessellate.core import clock, paths
+from tessellate.core import clock, limits, paths
 
 FOLDER = "undo-bin"
 #: How long a deleted thing can still be brought back. Long enough for a
 #: session kept open over a weekend, short enough that the bin never becomes a
 #: second copy of the notebook.
-KEEP_DAYS = 14
+KEEP_DAYS = limits.UNDO_KEEP_DAYS
 _TOKEN = re.compile(r"^[0-9a-f]{32}$")
 #: The kinds listed in the Library's bin, which keeps them (`core/file_bin.py`).
 FILE_KINDS = ("media", "attachment")
