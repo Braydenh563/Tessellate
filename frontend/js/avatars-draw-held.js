@@ -37,7 +37,7 @@
       const claw = beast?.claws;
       for (const side of ["l", "r"]) {
         const [d, width] = K.nmArmPath(ctx.creature, side);
-        const arm = outlined(d, armColour, width, body, { class: `nmb-arm nmb-arm-${side}`, "data-pivot": side === "l" ? "13.5 56" : "50.5 56" });
+        const arm = outlined(d, armColour, width, body, { class: `nmb-arm nmb-arm-${side}${ctx.creature?.arm?.big ? " nmc-bigclaw" : ""}`, "data-pivot": ctx.creature?.arm?.big?.[side] || (side === "l" ? "13.5 56" : "50.5 56") });
         if (!ctx.creature?.arm) K.nmSleeve(ctx, arm, side, "rest");
         K.nmHandArt(ctx, arm, side);
         if (cuff && !ctx.creature?.arm) {

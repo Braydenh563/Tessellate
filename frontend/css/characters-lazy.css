@@ -346,6 +346,12 @@
 .nm-figure .nmb-arm-r.nmc-raised { rotate: -115deg; }
 /* A plain drawing (the builder's pictures) has no composed parts, so the shoulder is given here. */
 svg.nm-figure .nmb-arm-r { transform-box: view-box; transform-origin: 50.5px 56px; }
+/* A claw bigger than its arm turns about itself (the crab's `arm.big`): swung from the shoulder it covered the face. */
+svg.nm-figure .nmb-arm-l.nmc-bigclaw { transform-origin: 0 52px; }
+svg.nm-figure .nmb-arm-r.nmc-bigclaw { transform-origin: 64px 52px; }
+/* A fifth of the shoulder angle where an act raises both arms: the whole of it laid the claws over the face. */
+#nm-buddy:not([data-atlas-figure]):is(.nmb-act-balance, .nmb-act-dance, .nmb-act-skyfloat) .nm-figure :is(.nmb-arm-l, .nmb-arm-r).nmc-bigclaw.nmk { transform: rotate(calc(var(--nmd-a, 0deg) * 0.2)); }
+#nm-buddy:not([data-atlas-figure]).nmb-act-dance .nm-figure :is(.nmb-arm-l, .nmb-arm-r).nmc-bigclaw.nmk { animation: none; }
 
 /* INBOX 591: under the system's reduced-motion hint the large view holds
    still but for its blink (the face's own reduce rules keep that), and the
