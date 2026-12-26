@@ -28,6 +28,7 @@ let notesViewMode = ["rows", "gallery"].includes(prefs.get("notesViewMode", null
 function applyNotesViewMode() {
   const list = $("entry-list");
   if (list) list.classList.toggle("is-rows", notesViewMode === "rows");
+  list?.classList.toggle("is-gallery", notesViewMode === "gallery");
   for (const button of document.querySelectorAll(".notes-view-toggle > button[id^='notes-view-']")) {
     button.classList.toggle("active", button.id === `notes-view-${notesViewMode}`);
     button.setAttribute("aria-pressed", button.id === `notes-view-${notesViewMode}`);

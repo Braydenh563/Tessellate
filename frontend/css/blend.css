@@ -1109,7 +1109,8 @@
 }
 
 /* While a note is being written its form is the page: the name and the Edit it stands for go. */
-:root[data-design="blend"] .blend-page:has(textarea) :is(.blend-edit, .blend-page-list > li > .entry-title[role="heading"]) {
+:root[data-design="blend"] .blend-page:has(textarea) .blend-page-bar > .blend-edit,
+:root[data-design="blend"] .blend-page:has(textarea) .blend-page-list > li > .entry-title[role="heading"] {
   display: none;
 }
 :root[data-design="blend"] .blend-page-list .entry-meta .chip:not(:first-child):is(.when, .tag-add) {
@@ -1124,7 +1125,9 @@
   margin: 0;
   padding: 0;
 }
-:root[data-design="blend"] #tab-notes > .layout:not(:has(#notes-view-gallery.active)) #entry-list > li[data-id]:not(:has(textarea)) {
+/* A row being written in wears `is-editing` or `is-writing`; the gallery's list wears `is-gallery`. The element and the id
+   inside `:not` never match: they keep these rules' weight where it was. */
+:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) {
   position: relative;
   display: grid;
   grid-template: auto auto / minmax(0, 1fr) auto;
@@ -1140,16 +1143,16 @@
   cursor: pointer;
   transform: none;
 }
-:root[data-design="blend"] #tab-notes > .layout:not(:has(#notes-view-gallery.active)) #entry-list > li[data-id]:hover {
+:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:hover {
   background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
-:root[data-design="blend"] #tab-notes > .layout:not(:has(#notes-view-gallery.active)) #entry-list > li[data-id].is-open-note {
+:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id].is-open-note {
   background: color-mix(in srgb, var(--ink) 11%, transparent);
 }
-:root[data-design="blend"] #tab-notes > .layout:not(:has(#notes-view-gallery.active)) #entry-list > li[data-id]:not(:has(textarea)) > :is(.row-expand, .entry-more, .entry-links, .entry-media, .entry-attachments) {
+:root[data-design="blend"] #tab-notes > .layout #entry-list:not(.is-gallery, #notes-view-gallery.active) > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > :is(.row-expand, .entry-more, .entry-links, .entry-media, .entry-attachments) {
   display: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-title {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-title {
   grid-area: 1 / 1;
   margin: 0;
   overflow: hidden;
@@ -1159,7 +1162,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-content {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content {
   grid-area: 2 / 1;
   display: block;
   height: 1.4rem;
@@ -1173,7 +1176,7 @@
   white-space: nowrap;
   mask: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-content :is(span, p, ul, ol, li, h1, h2, h3, blockquote) {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :is(span, p, ul, ol, li, h1, h2, h3, blockquote) {
   display: inline;
   margin: 0;
   padding: 0;
@@ -1181,10 +1184,10 @@
   font: inherit;
   color: inherit;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-content :is(input, img, br, button) {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-content :is(input, img, br, button) {
   display: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
   grid-area: 1 / 2 / 3 / 3;
   position: static;
   display: flex;
@@ -1198,10 +1201,10 @@
   padding: 0;
   border: 0;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta > :not(.entry-date, .category) {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > :not(.entry-date, .category) {
   display: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) .entry-date {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .entry-date {
   display: block;
   text-align: right;
   line-height: 1.4rem;
@@ -1214,7 +1217,7 @@
 }
 /* Whose note it is: the subject's own name in its own colour, under the date. A stripe down the row's side would say it
    to nobody who does not know the colours by heart. */
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) .chip.category {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) .chip.category {
   display: block;
   width: 100%;
   min-height: 0;
@@ -1409,10 +1412,10 @@
 :root[data-design="blend"] .note-page-list > li > .entry-meta .chip.category {
   background: none;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta {
   gap: 0;
 }
-:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(:has(textarea)) > .entry-meta > * {
+:root[data-design="blend"] #tab-notes #entry-list > li[data-id]:not(textarea, :where(.is-editing, .is-writing)) > .entry-meta > * {
   flex: 0 0 1.4rem;
 }
 :root[data-design="blend"] .blend-more {

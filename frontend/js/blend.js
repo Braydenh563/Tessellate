@@ -404,6 +404,51 @@ blend.floor = (host, { notes, due, byId }) => {
   if (!W || !H) return;
   //: What the words under the tiles take: no tile and no name stands behind them.
   const room = H - (W < 500 ? 112 : 88);
+  const { shown, r, cells, seeds, tiles } = blend.floor.lay(notes, W, H, room);
+  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
+  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
+  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
+  ground.setAttribute("aria-hidden", "true");
+  const now = Date.now();
+  const at = new Map();
+  for (const t of tiles) {
+    const days = (now - t.note.at) / 86400000;
+    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
+    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
+    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
+    at.set(t.note.id, t);
+  }
+  for (const d of due) {
+    const t = at.get(d.note);
+    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
+  }
+  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  blend.floor.names(svg, seeds);
+  const says = blend.el("div", "blend-floor-says");
+  const words = blend.el("p", "");
+  says.append(words);
+  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
+  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
+  let picked = null;
+  const pick = (t) => {
+    if (t === picked) return;
+    for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
+    picked = t;
+    host.classList.toggle("is-picking", Boolean(t));
+    if (!t) return joins.setAttribute("d", ""), rest();
+    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
+    t.shape.classList.add("is-picked", "is-lit");
+    for (const n of near) n.shape.classList.add("is-lit");
+    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
+    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
+  };
+  blend.floor.hands(svg, { tiles, r, pick, picked: () => picked });
+  rest();
+  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
+  blend.floor.fresh = null;
+};
+//: Where each note's tile stands: a patch for each subject, grown cell by cell from its seed.
+blend.floor.lay = (notes, W, H, room) => {
   const shown = notes.slice(-600);
   const groups = new Map();
   for (const n of shown) groups.set(n.subject, [...(groups.get(n.subject) || []), n]);
@@ -438,24 +483,10 @@ blend.floor = (host, { notes, due, byId }) => {
     s.own.push(tile);
     tiles.push(tile);
   }
-  const points = (x, y, size) => [0, 1, 2, 3, 4, 5].map((i) => `${(x + size * Math.sin((i * Math.PI) / 3)).toFixed(1)},${(y - size * Math.cos((i * Math.PI) / 3)).toFixed(1)}`).join(" ");
-  const svg = blend.svg("svg", { viewBox: `0 0 ${W} ${H}`, tabindex: 0, role: "application", "aria-label": `${shown.length} notes as tiles. Arrow keys move, Enter opens.` });
-  const ground = blend.svg("path", { class: "blend-cell", d: cells.map((c) => `M${points(c.x, c.y, r).replaceAll(" ", "L")}Z`).join("") }, svg);
-  ground.setAttribute("aria-hidden", "true");
-  const now = Date.now();
-  const at = new Map();
-  for (const t of tiles) {
-    const days = (now - t.note.at) / 86400000;
-    const lit = 0.74 - 0.31 * Math.min(1, Math.sqrt(Math.max(0, days) / 45));
-    t.shape = blend.svg("polygon", { points: points(t.x, t.y, r - 1.25), class: `blend-tile${t.note.id === blend.floor.fresh ? " is-new" : ""}` }, svg);
-    t.shape.style.fill = `oklch(from ${categoryDotColour(t.note.subject)} ${lit.toFixed(3)} ${(0.055 + (lit - 0.43) * 0.2).toFixed(3)} h)`;
-    at.set(t.note.id, t);
-  }
-  for (const d of due) {
-    const t = at.get(d.note);
-    if (t && !t.due) t.due = d, blend.svg("circle", { cx: t.x, cy: t.y + r * 0.52, r: Math.max(2.5, r * 0.15), class: "blend-due-dot" }, svg);
-  }
-  const joins = blend.svg("path", { class: "blend-joins" }, svg);
+  return { shown, r, cells, seeds, tiles };
+};
+//: Each patch's name, on its heart.
+blend.floor.names = (svg, seeds) => {
   const named = [];
   for (const s of seeds) {
     //: The name stands on the patch's heart, its oldest and darkest tiles.
@@ -469,24 +500,9 @@ blend.floor = (host, { notes, due, byId }) => {
     word.textContent = s.name;
     word.addEventListener("click", () => blend.subject(s.name));
   }
-  const says = blend.el("div", "blend-floor-says");
-  const words = blend.el("p", "");
-  says.append(words);
-  if (document.querySelector('#dash-grid > [data-widget="art"]')) says.append(blend.floor.views());
-  const rest = () => words.replaceChildren(blend.el("b", "", `${notes.length} notes`), blend.el("span", "", due.length ? "Bright is new. A dot is due." : "Bright is new."));
-  let picked = null;
-  const pick = (t) => {
-    if (t === picked) return;
-    for (const x of tiles) x.shape.classList.remove("is-picked", "is-lit");
-    picked = t;
-    host.classList.toggle("is-picking", Boolean(t));
-    if (!t) return joins.setAttribute("d", ""), rest();
-    const near = [...new Set([...t.note.to, ...notes.filter((n) => n.to.includes(t.note.id)).map((n) => n.id)])].map((id) => at.get(id)).filter(Boolean);
-    t.shape.classList.add("is-picked", "is-lit");
-    for (const n of near) n.shape.classList.add("is-lit");
-    joins.setAttribute("d", near.map((n) => `M${t.x},${t.y}L${n.x},${n.y}`).join(""));
-    words.replaceChildren(blend.el("b", "", t.note.name), blend.el("span", "", [t.note.subject, blend.when(t.note.at), t.due && `due ${blend.when(t.due.at)}`, near.length && `joined to ${near.length}`].filter(Boolean).join(", ")));
-  };
+};
+//: The pointer and the keys on the floor: `pick` lights a tile, `picked` says which is lit.
+blend.floor.hands = (svg, { tiles, r, pick, picked }) => {
   const under = (e) => {
     const box = svg.getBoundingClientRect();
     const x = e.clientX - box.x;
@@ -501,19 +517,17 @@ blend.floor = (host, { notes, due, byId }) => {
     const t = under(e);
     if (t) blend.open(t.note);
   });
-  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
+  svg.addEventListener("focus", () => svg.matches(":focus-visible") && !picked() && pick(tiles.reduce((a, b) => (b.note.at > a.note.at ? b : a), tiles[0])));
   svg.addEventListener("blur", () => pick(null));
   svg.addEventListener("keydown", (e) => {
     const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
-    if (e.key === "Enter" && picked) return e.preventDefault(), blend.open(picked.note);
-    if (!way || !picked) return;
+    const on = picked();
+    if (e.key === "Enter" && on) return e.preventDefault(), blend.open(on.note);
+    if (!way || !on) return;
     e.preventDefault();
-    const ahead = tiles.map((t) => ({ t, along: (t.x - picked.x) * way[0] + (t.y - picked.y) * way[1], off: Math.abs((t.x - picked.x) * way[1]) + Math.abs((t.y - picked.y) * way[0]) })).filter((o) => o.along > 2);
+    const ahead = tiles.map((t) => ({ t, along: (t.x - on.x) * way[0] + (t.y - on.y) * way[1], off: Math.abs((t.x - on.x) * way[1]) + Math.abs((t.y - on.y) * way[0]) })).filter((o) => o.along > 2);
     if (ahead.length) pick(ahead.reduce((a, b) => (b.along + b.off * 2 < a.along + a.off * 2 ? b : a)).t);
   });
-  rest();
-  host.replaceChildren(...host.querySelectorAll(":scope > .dash-body"), svg, says);
-  blend.floor.fresh = null;
 };
 //: Two pictures of the same notes in one place: the floor, and the constellation, which is the app's own widget stood there.
 blend.floor.views = () => {
