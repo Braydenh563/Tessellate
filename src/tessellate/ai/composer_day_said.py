@@ -144,8 +144,30 @@ _PIN = lazy_compile(
     r"\b(?P<at>(?:later|earlier|early|late) )?(?P<pre>(?:before|by|until|in|from) )?(?:the (?P<nth>\d{1,2})(?:st|nd|rd|th) of )?(?P<which>next|this|last) (?P<unit>week|month|weekend|year)\b(?! of\b)",
     re.I,
 )
-#: "the last week of term", "the next month of training": a span of something else, not a day to pin (L-chat-331).
-_OF_SOMETHING = lazy_compile(r"^\s+of\b", re.I)
+
+
+def _year_said(as_said: str, pre: str, year: int, step: int, today: date) -> str:
+    if not step and year == today.year:
+        return as_said
+    return f"{pre if pre.strip().lower() in ('before', 'by', 'until', 'from') else 'in '}{year}"
+
+
+def _month_said(pre: str, nth: str | None, index: int, year: int, today: date) -> str:
+    year, month = year + index // 12, index % 12 + 1
+    name = MONTHS[month - 1] + (f" {year}" if year != today.year else "")
+    if nth:
+        return f"{pre}{int(nth)} {name}"
+    return f"{pre if pre.strip().lower() != 'in' else ''}in {name}"
+
+
+def _week_start(which: str, written: date, step: int) -> date:
+    if first := _week_first():
+        #: The person's own first day of the week (Settings, or the
+        #: browser's locale): "last week" in a note of Sunday 26 July is
+        #: the week of 19 July where weeks start on a Sunday (INBOX 1461).
+        return written - timedelta(days=(written.weekday() - first) % 7) + timedelta(days=7 * step)
+    found = when_words.span(f"{which} week", written, "future")
+    return found[0] if found else written + timedelta(days=7 * step)
 
 
 def _pin(text: str, written: date) -> str:
@@ -161,29 +183,16 @@ def _pin(text: str, written: date) -> str:
         if m.group("at"):
             pre = f"{m.group('at')}in "
         if unit == "year":
-            year = written.year + step
-            return m.group(0) if not step and year == today.year else f"{pre if pre.strip().lower() in ('before', 'by', 'until', 'from') else 'in '}{year}"
+            return _year_said(m.group(0), pre, written.year + step, step, today)
         if unit == "month":
-            index = written.month - 1 + step
-            year, month = written.year + index // 12, index % 12 + 1
-            name = MONTHS[month - 1] + (f" {year}" if year != today.year else "")
-            if m.group("nth"):
-                return f"{pre}{int(m.group('nth'))} {name}"
-            return f"{pre if pre.strip().lower() != 'in' else ''}in {name}"
+            return _month_said(pre, m.group("nth"), written.month - 1 + step, written.year, today)
         if unit == "weekend":
             saturday = written + timedelta(days=(5 - written.weekday()) % 7 + 7 * step)
             return f"{pre}the weekend of {_day(saturday, today)}"
         #: The week the app's one resolver means (`when.span`, Monday first,
         #: as the Mentions chip draws it); "before next week" is before its
         #: Monday, a day the person can check (the owner, 2026-10-11).
-        found = when_words.span(f"{m.group('which').lower()} week", written, "future")
-        monday = found[0] if found else written + timedelta(days=7 * step)
-        first = _week_first()
-        if first:
-            #: The person's own first day of the week (Settings, or the
-            #: browser's locale): "last week" in a note of Sunday 26 July is
-            #: the week of 19 July where weeks start on a Sunday (INBOX 1461).
-            monday = written - timedelta(days=(written.weekday() - first) % 7) + timedelta(days=7 * step)
+        monday = _week_start(m.group("which").lower(), written, step)
         if pre.strip().lower() in ("before", "by", "until"):
             return f"{pre}{_day(monday, today)}"
         if not pre and monday + timedelta(days=7) <= today:
@@ -215,6 +224,15 @@ _WEEK_SAID = lazy_compile(r"\s*,?\s*(?:(?:in )?the week of|back in|[\w-]+ (?:wee
 _TAKES_ON = lazy_compile(r"(?<!\bon)(?<!\bby)(?<!\bto)(?<!\bof)(?<!\bin)(?<!\bat)(?<!\bfor)(?<!\bthe)(?<!\band)(?<!\bor)(?<!\bis)(?<!\bwas)(?<!\bfrom)(?<!\btill)(?<!\bthis)(?<!\bnext)(?<!\blast)(?<!\buntil)(?<!\bsince)(?<!\bafter)(?<!\bbefore)(?<!\bevery)(?<!\bbeen)(?<=\w) $", re.I)
 
 
+def _day_told_already(text: str, found, gone: list[str]) -> bool:  # noqa: ANN001
+    #: "Thursday next week", "Friday 11 September": its week or date is said already.
+    if _WEEK_SAID.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
+        return True
+    #: "On Tuesday", said by `_when_gone` for a "today" of this week, is
+    #: the note's day already, never read again as another week's.
+    return any(found.text.lower() in g.lower() for g in gone)
+
+
 def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str:
     """"Group project meeting moved to Friday", written Thursday 10
     September, is "moved to Friday 11 September": pinned to the note's own
@@ -228,12 +246,7 @@ def _pin_weekdays(text: str, written: date, today: date, gone: list[str]) -> str
     tense = "past" if recognise_questions.told_as_past(text) else None
     for found in reversed(_spans(text, written, tense)):
         alone = weekday_alone(found)
-        #: "Thursday next week", "Friday 11 September": its week or date is said already.
-        if not alone or _WEEK_SAID.match(text[found.end:]) or not when_words.tells_the_day(text, found.start, found.end):
-            continue
-        #: "On Tuesday", said by `_when_gone` for a "today" of this week, is
-        #: the note's day already, never read again as another week's.
-        if any(found.text.lower() in g.lower() for g in gone):
+        if not alone or _day_told_already(text, found, gone):
             continue
         day = found.value.date() if isinstance(found.value, datetime) else found.value
         said = f"{'the ' + alone['part'].lower() + ' of ' if alone['part'] else ''}{alone['day'].capitalize()} {_day(day, today)}{alone['at'] or ''}"

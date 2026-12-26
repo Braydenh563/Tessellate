@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import datetime
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
-from tessellate.ai import composer_general, intent, utilities
+from tessellate.ai import intent, utilities
 
 _LEAD = re.compile(r"^(?:(?:and|also|ok|okay|so|now|then|but|well|hm+|cool|nice|thanks|haha|lol|what about|how about|wbu|same (?:for|with)|do|try)\b[ ,]*)+", re.I)
 _MAKE_IT = re.compile(r"^(?:make|do|write|say) (?:it|that|this|one) (?=(?:about|for|in|to|with|on)\b)", re.I)
@@ -33,14 +33,17 @@ _TRIED = 6
 #: A follow-on is a few words; anything longer stands by itself.
 _FEW = 8
 
+#: The answerer the follow-on goes back to (`composer_general.answer`), handed in: it reads this module.
+General = Callable[[str, datetime.date], object]
 
-def answered(question: str, today: datetime.date) -> str:
+
+def answered(question: str, today: datetime.date, general: General) -> str:
     """The kind of answer the app gives `question` with no note, or "" when it is the notebook's."""
     if intent.classify(question) == intent.SMALLTALK:
         return "joke" if re.search(r"\bjokes?\b", question, re.I) else ""
     if (kind := utilities.kind_of(question)) and kind != "generate":
         return "" if kind in ("web", "until_note") else kind
-    found = composer_general.answer(question, today)
+    found = general(question, today)
     return "" if found is None or found.kind in ("near", "cannot", "vague", "feeling", "urgent") or found.text.startswith("I can't") else found.kind
 
 
@@ -48,33 +51,43 @@ def _bare(text: str) -> str:
     return _TAIL.sub("", " ".join(text.split()))
 
 
+def _named_for_it(said: str, base: str) -> Iterator[str]:
+    owned = re.search(r"\b(?:its|their|his|her) \w", said, re.I)
+    for thing in _things(base):
+        yield re.sub(r"\b(?:its|their|his|her) (?P<x>[\w ]+)$", rf"\g<x> of {thing}", said, flags=re.I) if owned else _IT.sub(thing, said, count=1)
+
+
+def _with_figure(base: str, figure: str, after: str) -> Iterator[str]:
+    """ "What about 5 metres", "now 20%": the figure, with the unit it had when it names one."""
+    for held in _FIGURE.finditer(base):
+        rest = base[held.end():]
+        if after and not re.match(rf"\W*{re.escape(after.split()[0])}", rest, re.I):
+            rest = re.sub(r"^\s*[a-z%]+", " " + after, rest, count=1, flags=re.I)
+        yield base[: held.start()] + figure + rest
+
+
+def _put_in_place(base: str, word: str, named: str) -> Iterator[str]:
+    if word == "for" and len(base.split()) > 2:  # "5 dog names", "and for cats"
+        before, _of, last = base.rsplit(" ", 2)
+        yield f"{before} {re.sub(r'(?<=[a-z]{2})(?<!s)s$', '', named)} {last}"
+    for place in reversed(list(re.finditer(rf"\b(?:{_SAME_PLACE.get(word, word)}) (?=\S)", base, re.I))):
+        yield base[: place.end()] + named
+
+
 def _readings(said: str, base: str) -> Iterator[str]:
     """The whole questions `said` could stand for after `base`, the likeliest first."""
     if _IT.search(said):
-        for thing in _things(base):
-            yield re.sub(r"\b(?:its|their|his|her) (?P<x>[\w ]+)$", rf"\g<x> of {thing}", said, flags=re.I) if re.search(r"\b(?:its|their|his|her) \w", said, re.I) else _IT.sub(thing, said, count=1)
+        yield from _named_for_it(said, base)
         return
     if re.match(r"(?:plus|minus|times|divided by|add|take away|[-+*/x]) ?\d", said, re.I):
         return  # "and plus 4" goes on from the figure said (`utilities`)
     if figure := _FIGURE.search(said):
-        for held in _FIGURE.finditer(base):
-            after = said[figure.end():].strip()
-            rest = base[held.end():]
-            #: "What about 5 metres", "now 20%": the figure, with the unit it had when it names one.
-            if after and not re.match(rf"\W*{re.escape(after.split()[0])}", rest, re.I):
-                rest = re.sub(r"^\s*[a-z%]+", " " + after, rest, count=1, flags=re.I)
-            yield base[: held.start()] + figure[0] + rest
+        yield from _with_figure(base, figure[0], said[figure.end():].strip())
     if one := re.match(r"an? (?P<x>.+)$", said, re.I):  # "is a tomato a fruit", "and a cucumber"
         yield from (base[: m.start()] + said + base[m.end():] for m in re.finditer(r"\ban? \w+", base, re.I))
         said = one["x"]
     if placed := _PLACED.match(said):
-        word = placed["p"].lower()
-        if word == "for" and len(base.split()) > 2:  # "5 dog names", "and for cats"
-            before, _of, last = base.rsplit(" ", 2)
-            yield f"{before} {re.sub(r'(?<=[a-z]{2})(?<!s)s$', '', placed['x'])} {last}"
-        places = list(re.finditer(rf"\b(?:{_SAME_PLACE.get(word, word)}) (?=\S)", base, re.I))
-        for place in reversed(places):
-            yield base[: place.end()] + placed["x"]
+        yield from _put_in_place(base, placed["p"].lower(), placed["x"])
         yield f"{base} {said}"
         said = placed["x"]
     said = _LED.sub("", said)
@@ -107,14 +120,14 @@ def _things(base: str) -> list[str]:
     return list(dict.fromkeys([*(base[s:] for s in reversed(starts) if base[s:]), *after_two]))[:3]
 
 
-def stands_for(question: str, asked: list[str], today: datetime.date) -> tuple[str, int]:
+def stands_for(question: str, asked: list[str], today: datetime.date, general: General) -> tuple[str, int]:
     """(the question a follow-on stands for, how many times it was asked before), or ("", 0). `asked` are the questions of
     the talk so far, oldest first: "and Italy" after "what about France" is still the capital."""
     if not asked or not _short(question):
         return "", 0
     base, times = "", 0
     for said in [*asked[-6:], question]:
-        whole, again = _whole(said, base, today) if base else ("", False)
+        whole, again = _whole(said, base, today, general) if base else ("", False)
         base, times = (whole, times + 1 if again else 0) if whole else (_bare(said) if said is not question else "", 0)
     return base, times
 
@@ -129,26 +142,28 @@ def _short(said: str) -> str:
     return short if leans else ""
 
 
-def _whole(said: str, base: str, today: datetime.date) -> tuple[str, bool]:
+def _restyled(base: str, how: str) -> str:
+    made = _MADE.match(base)
+    return f"{re.sub(r'an $', 'a ', made['lead'])}{_MANNER[how]} {made['rest']}" if made else ""
+
+
+def _whole(said: str, base: str, today: datetime.date, general: General) -> tuple[str, bool]:
     """`said` as the whole question it stands for after `base`, and whether that is `base` once more."""
     bare, short = _bare(said), _short(said)
-    if not short:
-        return "", False
-    kind = answered(base, today)
+    kind = answered(base, today, general) if short else ""
     if not kind:
         return "", False
     if again := _AGAIN.match(short):
         return (re.sub(r"\b\d+\b", again["n"], base, count=1) if again["n"] else base), True
     if kind == "draft" and (styled := _RESTYLED.match(short)):
-        made = _MADE.match(base)
-        return (f"{re.sub(r'an $', 'a ', made['lead'])}{_MANNER[styled['how'].lower()]} {made['rest']}", False) if made else ("", False)
-    if short == bare and answered(bare, today):
+        return _restyled(base, styled["how"].lower()), False
+    if short == bare and answered(bare, today, general):
         return "", False  # it stands by itself: "how tall is it" does not, "in what year did ww2 end" does
     read = list(dict.fromkeys(_readings(short, base)))[:_TRIED]
-    if held := next((whole for whole in read if _alike(kind, answered(whole, today))), ""):
-        return held, False
-    #: Nothing here answers it either way: "recipe for waffles" is said to be missing as itself, not as "waffles".
-    return (read[0] if read and _ASIDE.match(bare) and _NAMED.match(short) else ""), False
+    held = next((whole for whole in read if _alike(kind, answered(whole, today, general))), "")
+    if not held and read and _ASIDE.match(bare) and _NAMED.match(short):
+        held = read[0]  # nothing here answers it either way: "recipe for waffles" is said to be missing as itself, not as "waffles"
+    return held, False
 
 
 #: Kinds that answer a question of fact one way or another.

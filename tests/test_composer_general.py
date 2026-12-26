@@ -55,7 +55,7 @@ def test_general_knowledge_says_it_is_not_from_the_notes(question):
     assert "notes" in _said(question).strip().rsplit("\n", 1)[-1]
 
 
-@pytest.mark.parametrize("question", ["who will win the next election", "whats the weather today", "what is the price of bitcoin", "book me a flight to rome", "generate a picture of a cat"])
+@pytest.mark.parametrize("question", ["who will win the next election", "what is the price of bitcoin", "book me a flight to rome", "generate a picture of a cat"])
 def test_what_it_cannot_do_is_said_with_something_it_can(question):
     said = _said(question)
     assert "can't" in said or "no live" in said

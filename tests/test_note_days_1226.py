@@ -124,3 +124,9 @@ def test_a_year_away_names_the_month():
     from tessellate.ai import day_pinned
 
     assert day_pinned.pinned("next one due in a year", date(2026, 11, 10), date(2026, 12, 20))[0] == "next one due in November 2027"
+
+
+@pytest.mark.parametrize("text", ["I go to gym at 9pm on Tuesday for legs", "I swim at 7 on Friday with Ade", "We meet noon Thursday at the cafe"])
+def test_an_hour_before_a_weekday_leaves_it_the_weekday_it_is(text):
+    """The habit's weekday is `_pin_weekdays`' to read, and stays one."""
+    assert realise.pinned(text, WRITTEN, date(2027, 2, 1)) == (text, False)

@@ -254,6 +254,11 @@ def _index() -> dict[int, list[tuple[str, int]]]:
     return by_len
 
 
+def _no_plural(core: str, ending: str) -> bool:
+    """ "venuss" is no plural of "venus", nor "cates" of "cat"."""
+    return ending == "es" and not core.endswith(("s", "x", "z", "ch", "sh", "o")) or ending == "s" and core.endswith("s")
+
+
 def _stems(word: str):
     """(prefix, stem, ending, how) readings of a word: the stem is a candidate
     base. `how` says what was done to the stem, so the ending can be put back
@@ -262,12 +267,10 @@ def _stems(word: str):
     for ending, backs in _ENDINGS:
         if word.endswith(ending) and len(word) - len(ending) >= 3:
             core = word[: -len(ending)]
+            if _no_plural(core, ending):
+                continue
             #: "generateing" is not "generate" + ing: a stem in a lone "e"
             #: drops it before an ending that starts with a vowel.
-            if ending == "es" and not core.endswith(("s", "x", "z", "ch", "sh", "o")):
-                continue
-            if ending == "s" and core.endswith("s"):  # "venuss" is no plural of "venus"
-                continue
             dropped_e = ending[:1] in ("i", "e") and ending not in ("es", "ies", "ied") and core.endswith("e") and not core.endswith("ee")
             for back in backs:
                 if back == "" and dropped_e:

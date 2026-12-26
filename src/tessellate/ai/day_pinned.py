@@ -15,11 +15,11 @@ from datetime import date, datetime, time
 
 from tessellate.ai import day_sense
 from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTH_ALT, MONTHS, WEEKDAY_ALT, day_said
+from tessellate.core.calendar_words import MONTH_ALT, WEEKDAY_ALT, day_said, month_said
 from tessellate.core.lazyre import lazy_compile
 
 #: A date said in full stands on any day: a month's name, a year, figures with a stroke, a weekday (`_pin_weekdays`).
-_STANDS = lazy_compile(rf"\b(?:{MONTH_ALT})\b|\d{{4}}|\d[/.-]\d|^(?:(?:on|this|next|last|by) )*(?:{WEEKDAY_ALT})\b", re.I)
+_STANDS = lazy_compile(rf"\b(?:{MONTH_ALT})\b|\d{{4}}|\d[/.-]\d|^(?:at )?(?:(?:\d{{1,2}}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight) )?(?:(?:on|this|next|last|by) )*(?:{WEEKDAY_ALT})\b", re.I)
 _PART = lazy_compile(r"\b(?P<part>morning|afternoon|evening|night|tonight)\b", re.I)
 _CLOCK = lazy_compile(r"\s(?:at .+|\d{1,2}(?:[:.]\d\d)?\s?(?:[ap]m)?|noon|midday|midnight)$", re.I)
 #: Words that take the day bare: "until 20 December", never "until on 20 December".
@@ -74,7 +74,7 @@ def _named(found, today: date) -> str:  # noqa: ANN001
     """The day as it is said after "on": "17 December at 3pm", "the morning of 17 December", "January 2027"."""
     day = day_of(found)
     if _IN_MONTHS.search(found.text):
-        return f"{MONTHS[day.month - 1]}{f' {day.year}' if day.year != today.year else ''}"
+        return month_said(day, today)
     clock = _clock(found)
     part = None if clock else _PART.search(found.text)
     return f"{'the ' + part['part'].lower().removeprefix('to') + ' of ' if part else ''}{day_said(day, today)}{clock}"
@@ -94,22 +94,32 @@ def pinned(text: str, written: date, today: date, say: Say | None = None, gone: 
         elif _LEADS.search(before):
             text = f"{before}{named}{after}"
             continue
-        if day_sense.still_stands(text, found.start, found.end):
-            said = f"as of {named}"
-        elif _IN_MONTHS.search(found.text):
-            said = f"in {named}"
-        elif _ABOUT.search(found.text):
-            said = f"around {named}"
-        else:
-            said = f"on {named}"
-            if not before.strip() and _IS_THE_SUBJECT.match(after):
-                said = named
-            elif day < today and (day <= written or _TOLD_AHEAD.match(found.text)):
+        said = _undated(text, found, named)
+        if not said:
+            said, ahead = f"on {named}", bool(_TOLD_AHEAD.match(found.text))
+            if day < today and (day <= written or ahead):
                 said = _gone(say(said, day, today), said, found) if say else said
                 (gone if gone is not None else []).append(said)
-                planned = planned or bool(_TOLD_AHEAD.match(found.text))
-        text = f"{before.rstrip()} {said}{after}" if before.strip() else f"{said[0].upper() if found.text[:1].isupper() else said[0]}{said[1:]}{after}"
+                planned = planned or ahead
+        text = _put(before, said, after, found.text[:1].isupper())
     return text, planned
+
+
+def _undated(text: str, found, named: str) -> str:  # noqa: ANN001
+    """A day that is not when something happened: what still stands, a month, about then, or the day the line is of; empty for a plain day."""
+    if day_sense.still_stands(text, found.start, found.end):
+        return f"as of {named}"
+    if _IN_MONTHS.search(found.text):
+        return f"in {named}"
+    if _ABOUT.search(found.text):
+        return f"around {named}"
+    return named if not text[: found.start].strip() and _IS_THE_SUBJECT.match(text[found.end:]) else ""
+
+
+def _put(before: str, said: str, after: str, capital: bool) -> str:
+    if before.strip():
+        return f"{before.rstrip()} {said}{after}"
+    return f"{said[0].upper() if capital else said[0]}{said[1:]}{after}"
 
 
 def _gone(worded: str, on: str, found) -> str:  # noqa: ANN001

@@ -121,6 +121,8 @@ def shifted_failure(part: tuple, content: str, on: date, written: date | None = 
         from tessellate.ai.composer_digest_sentences import _pin_weekdays
 
         forms |= {f[:1].lower() + f[1:] for f in [_pin_weekdays(x, written, on, []) for x in list(forms)]}
+        #: 2026-12-26 (L-chat-8402): so does a day told only from the note's own ("still the 23rd" is "on 23 October").
+        forms |= {f[:1].lower() + f[1:] for f in [realise.pinned(x, written, on)[0] for x in list(forms)]}
     if not _in_note(original, content):
         return f"shifted: its original is not in note {part[2]}: {original!r}"
     if text[:1].lower() + text[1:] not in forms:

@@ -19,7 +19,7 @@ from tessellate.ai import composer_verb_forms as forms
 #: Longer than this is a page pasted in, and shorter has no room for both.
 _MOST, _FEWEST = 900, 5
 #: A stop, a dash, or a joiner before an ask word ("the house is a mess so when is ...").
-_CUT = re.compile(r"(?<=[.!?;:,])\s+|\s+[-–—]+\s+|\s+(?=(?:so|but|and|anyway),? (?:what|when|where|who|which|how|why|can you|could you|do you|did i|do i|have i|show me|tell me)\b)", re.I)
+_CUT = re.compile(r"(?<=[.!?;:,])\s+|\s+[-\u2013\u2014]+\s+|\s+(?=(?:so|but|and|anyway),? (?:what|when|where|who|which|how|why|can you|could you|do you|did i|do i|have i|show me|tell me)\b)", re.I)
 #: Said before getting to it, and no part of the ask.
 _LEAD = re.compile(
     r"^(?:(?:so|and|but|anyway|anyways|well|ok|okay|right|hey|hi|hello|yo|also|now|oh|ah|um+|er+|hmm+|btw|by the way|quick question|quick one|random question|silly question|question|actually|basically|sorry|please|"
@@ -93,6 +93,11 @@ def _is_past(word: str) -> bool:
     return word.endswith("ed") and len(word) > 4 or word in _pasts()
 
 
+#: "Which is longer, running log or baking": what follows the comma is what the question chooses between.
+_CHOOSES = re.compile(r"\b(?:which|who|whose|what|where|when)\b.*,$", re.I)
+_CHOICE = re.compile(r"^(?!.*\b(?:i|we|he|she|they)\b).+ or \S", re.I)
+
+
 def _speaks_again(piece: str) -> bool:
     """After the ask somebody goes on telling: "my wife keeps asking", "trying to get organised", "saw it in a book"."""
     said = _bare(piece)
@@ -119,6 +124,7 @@ def _orders(said: str) -> bool:
 def _pieces(said: str) -> list[_Piece]:
     found = [_Piece(p, _kind(p)) for p in _CUT.split(said) if p.strip()]
     #: "Tom, who is a doctor, told me to walk": said of Tom, and asks nothing.
+    found = [_Piece(p.text, "phrase") if i and found[i - 1].kind == "ask" and _CHOOSES.search(found[i - 1].text) and _CHOICE.match(p.text) else p for i, p in enumerate(found)]
     return [_Piece(p.text, "tell") if _ASIDE.match(p.text) and p.text.endswith(",") and i and i + 1 < len(found) and found[i + 1].kind == "tell" else p for i, p in enumerate(found)]
 
 
@@ -168,11 +174,18 @@ def asked_of(message: str) -> str:
         return message
     start, end = edges
     before, after = pieces[:start], pieces[end:]
-    if not before and not after or before and not _told_whole(before) or after and after[0].text and pieces[end - 1].text.endswith(":"):
+    if not _told_around(before, after, pieces[end - 1].text):
         return message
     ask = _bare(" ".join(p.text for p in pieces[start:end])).strip(" ,;:-")
     told = " ".join(p.text for p in (*before, *after))
     return ask if _stands_alone(ask, told) and composer_advise.urgent(said) is None else message
+
+
+def _told_around(before: list[_Piece], after: list[_Piece], last: str) -> bool:
+    """Something is told on one side or the other, whole, and what follows is not the text the ask hands over ("...:")."""
+    if before and not _told_whole(before):
+        return False
+    return bool(before or after) and not (after and after[0].text and last.endswith(":"))
 
 
 def _told_whole(before: list[_Piece]) -> bool:

@@ -20,6 +20,7 @@ from tessellate.ai import (
     composer_details,
     composer_draft,
     composer_figures_said,
+    composer_follow_general,
     composer_known,
     composer_ledger_sums,
     composer_maths,
@@ -1056,9 +1057,7 @@ warm = composer_known.likeness.warm
 
 def stands_for(question: str, before: list[str], today: datetime.date) -> tuple[str, int]:
     """(the whole question a follow-on to a general answer stands for, how many times it was asked before)."""
-    from tessellate.ai import composer_follow_general  # it reads this answerer
-
-    return composer_follow_general.stands_for(question, before, today)
+    return composer_follow_general.stands_for(question, before, today, answer)
 
 
 def meant(question: str, today: datetime.date, seed: str = "") -> General | None:

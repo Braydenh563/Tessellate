@@ -75,17 +75,20 @@ def _as_written(session: Session, text: str) -> set[str]:
     return given | (unread & AS_SPELT[0]()) | own_vocabulary.spelt_so(session, unread)
 
 
+def _of_the_world(odd: Iterator[str]) -> list[str]:
+    """ "Captial of frnace": near nothing written here, a word is read as one the general answers use, France and not fence."""
+    return [w for typed in odd for w in question_noise.one_slip_from(typed, AS_SPELT[0]())[:1]]
+
+
 def _context(session: Session, text: str, before: str = "") -> typo_context.Context:
     """The notebook as the speller weighs it, and the words of the line that are its own. A note's words are asked of
     the search index, for the words of this line only: a notebook of any size costs the same."""
     titles, beside = own_vocabulary.written(session)
     said = dict.fromkeys(_WORD.findall(text.lower()))
-    own = dict.fromkeys(titles, _TITLE)
     odd = [w for w in said if w not in titles and not variants.is_english(w) and w not in spelling.NAMED]
     near = search_manager.nearest_words(session, odd) if odd else {}
-    own.update((w, _BODY) for w in near.values() if w not in own)
-    #: "Captial of frnace": near nothing written here, it is read as a word the general answers use, France and not fence.
-    own.update((w, _GENERAL) for typed in odd if typed not in near for w in question_noise.one_slip_from(typed, AS_SPELT[0]())[:1] if w not in own)
+    #: The word nearest to them wins: a title's over a note's text, and that over one the general answers use.
+    own = dict.fromkeys(_of_the_world(w for w in odd if w not in near), _GENERAL) | dict.fromkeys(near.values(), _BODY) | dict.fromkeys(titles, _TITLE)
     kept = {w for w, found in near.items() if w == found} | {w for w in said if w in titles} | _as_written(session, text)
     return typo_context.Context(own, frozenset(_WORD.findall(before.lower())), beside, frozenset(kept))
 

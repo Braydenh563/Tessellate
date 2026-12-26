@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from tessellate.ai import composer_follow_general as follow_general
+from tessellate.ai import composer_general
 
 TODAY = datetime.date(2026, 12, 26)
 LETTER = "write an email to my landlord about a leaking tap"
@@ -40,7 +40,7 @@ LETTER = "write an email to my landlord about a leaking tap"
     (["write a poem about the sea"], "make it funny", "write a funny poem about the sea"),
 ])
 def test_it_stands_for_the_whole_question(before, said, whole):
-    assert follow_general.stands_for(said, before, TODAY) == (whole, 0)
+    assert composer_general.stands_for(said, before, TODAY) == (whole, 0)
 
 
 @pytest.mark.parametrize(("before", "said"), [
@@ -55,12 +55,12 @@ def test_it_stands_for_the_whole_question(before, said, whole):
     ([], "another one"),
 ])
 def test_what_is_the_notebooks_or_stands_alone_is_left(before, said):
-    assert follow_general.stands_for(said, before, TODAY) == ("", 0)
+    assert composer_general.stands_for(said, before, TODAY) == ("", 0)
 
 
 def test_the_same_again_is_counted():
-    assert follow_general.stands_for("another one", ["tell me a joke", "another"], TODAY) == ("tell me a joke", 2)
-    assert follow_general.stands_for("give me 3 more", ["give me 5 dog names"], TODAY) == ("give me 3 dog names", 1)
+    assert composer_general.stands_for("another one", ["tell me a joke", "another"], TODAY) == ("tell me a joke", 2)
+    assert composer_general.stands_for("give me 3 more", ["give me 5 dog names"], TODAY) == ("give me 3 dog names", 1)
 
 
 @pytest.fixture

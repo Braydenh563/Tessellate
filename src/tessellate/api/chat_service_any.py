@@ -371,13 +371,15 @@ def _unless_theirs(req, general: composer_general.General, question: str, held: 
     return _said(whose + general.text + held + _mentions(mentioned), asks)
 
 
+def _of_their_notes(body, last: dict) -> bool:  # noqa: ANN001
+    return bool(body.skill or body.note_ids or body.document_ids or (last.get("frame") or {}).get("note_ids"))
+
+
 def carry_on(body, today, by_model: bool) -> None:  # noqa: ANN001
     """"And Italy", "another one", "more formal" after an answer that came from no note, put as the whole question it stands
     for (`ai/composer_follow_general.py`). After one from their notes it is the notebook's own follow-on (`composer_dialogue`)."""
     turns = [turn.model_dump() for turn in body.history or []]
-    if not turns or body.skill or body.note_ids or body.document_ids or by_model and not body.composer_only:
-        return
-    if (turns[-1].get("frame") or {}).get("note_ids"):
+    if not turns or by_model and not body.composer_only or _of_their_notes(body, turns[-1]):
         return
     whole, times = composer_general.stands_for(body.question or "", [str(t.get("question") or "") for t in turns], today)
     if whole:

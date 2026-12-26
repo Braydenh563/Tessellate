@@ -202,10 +202,18 @@ def bigger(request: Request) -> str | None:
         return None
     first, second, how = _bare(found["a"] or found["a2"]), _bare(found["b"] or found["b2"]), found["how"] or found["how2"]
     if first in _ACROSS and second in _ACROSS:
-        big, small = sorted((first, second), key=_ACROSS.get, reverse=True)
-        times = _ACROSS[big] / _ACROSS[small]
-        size = f"{_ACROSS[big]:,} km across against {_ACROSS[small]:,} km, about {times:,.0f} times as wide" if times >= 1.5 else f"{_ACROSS[big]:,} km across against {_ACROSS[small]:,} km"
-        return _verdict(how, bool(found["a2"]), first, _titled(big), _titled(small), size)
+        return _wider(first, second, how, bool(found["a2"]))
+    return _more_people(first, second, how, bool(found["a2"]))
+
+
+def _wider(first: str, second: str, how: str, which: bool) -> str:
+    big, small = sorted((first, second), key=_ACROSS.get, reverse=True)
+    times = _ACROSS[big] / _ACROSS[small]
+    size = f"{_ACROSS[big]:,} km across against {_ACROSS[small]:,} km, about {times:,.0f} times as wide" if times >= 1.5 else f"{_ACROSS[big]:,} km across against {_ACROSS[small]:,} km"
+    return _verdict(how, which, first, _titled(big), _titled(small), size)
+
+
+def _more_people(first: str, second: str, how: str, which: bool) -> str | None:
     one, two = reference.country(first), reference.country(second)
     if not one or not two or not (one[1].get("population") and two[1].get("population")):
         return None
@@ -213,7 +221,7 @@ def bigger(request: Request) -> str | None:
     size = f"about {_round(big[1]['population'])} people against {_round(small[1]['population'])}"
     close = " The two are close, and counts from different years can swap them." if small[1]["population"] / big[1]["population"] > 0.93 else ""
     area = "" if "people" in how or "popul" in how else " That is by population; I don't hold land areas."
-    return _verdict(how, bool(found["a2"]), one[0], big[0], small[0], size) + close + area
+    return _verdict(how, which, one[0], big[0], small[0], size) + close + area
 
 
 def _titled(name: str) -> str:
