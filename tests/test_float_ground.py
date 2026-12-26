@@ -17,7 +17,7 @@ def test_settings_card_dock_and_panel_floor():
     """The ground scales with the slider but never below 8%, behind the blur slider, 6px at least (the owner, 2026-12-23: the clearest
     setting hid the background)."""
     css = (CSS / "settings-controls-lazy.css").read_text(encoding="utf-8")
-    ground = re.search(r"\{\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-clear\);\n\}\n([^{}]*)\{\n  --glass-filter-clear: blur\(max\(var\(--glass-blur\), 6px\)\);\n\}", css)
+    ground = re.search(r"\{\n  background: ([^;]*);\n  backdrop-filter: var\(--glass-filter-float\);\n\}\n([^{}]*)\{\n  --glass-filter-float: blur\(max\(var\(--glass-blur\), 6px\)\);\n\}", css)
     assert ground and "max(var(--glass-opacity), 0.08)" in ground.group(1)
     head = css[: ground.start()]
     for name in (LAYER, STUCK[0], STUCK[1], ".appearance-panel:not(.peeking)"):
@@ -37,7 +37,7 @@ def test_what_scrolls_under_settings_heading_and_tabs_is_smeared():
             assert "backdrop-filter" not in body.replace("backdrop-filter: none", "")
     for name in STUCK:
         last = [body for names, body in re.findall(r"(?:(?<=[{}])|\A)([^{}]*)\{([^{}]*)\}", css) if GUARD + name in names][-1]
-        assert "--glass-filter-clear: blur(max(var(--glass-blur), 16px))" in last
+        assert "--glass-filter-float: blur(max(var(--glass-blur), 16px))" in last
 
 
 def test_glass_off_list_carries_both_surfaces():

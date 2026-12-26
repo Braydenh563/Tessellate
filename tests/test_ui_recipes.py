@@ -4869,14 +4869,14 @@ def test_the_top_bar_well_never_grows_to_fill_the_gap() -> None:
 # ---------------------------------------------------------------------------
 # One see-through recipe (UI_MODERNISATION_PLAN 102, DESIGN "Glass & materials"
 # rule 1: "two variants, never a third"). The regular variant is
-# `--glass-filter`; the clear one (blur only) is `--glass-filter-clear`. A
+# `--glass-filter` (panes); menus and windows that float take `--glass-filter-float`. A
 # surface takes one of the two by token. The literals below are the ones that
 # existed when the ratchet was written, with their counts; the counts may only
 # shrink, and a value not in this table fails.
 # ---------------------------------------------------------------------------
 #: `--bar-blur` (2026-12-24): the same dials with a floor, for a bar whose words have page words passing right behind them
 #: (DESIGN.md, Glass; glass-bars-lazy.css, the one file that may use it: tests/test_glass_bars.py).
-GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--glass-filter-clear)", "var(--bar-blur)", "none", "none !important"}
+GLASS_TOKENS = {"var(--glass-filter)", "var(--glass-filter-float)", "var(--bar-blur)", "none", "none !important"}
 LITERAL_BACKDROPS = {
     "blur(6px) saturate(150%) !important": 1,
     "blur(16px)": 1,
@@ -4894,11 +4894,11 @@ def _backdrop_values() -> list[str]:
     return values
 
 
-def test_the_clear_glass_variant_is_one_token() -> None:
+def test_the_float_tier_is_one_token() -> None:
     tokens = (ROOT / "frontend" / "css" / "00-tokens-shell.css").read_text(encoding="utf-8")
-    assert re.search(r"--glass-filter-clear:\s*blur\(var\(--glass-blur\)\);", tokens)
-    # Blur only, written out, is the token's job now.
-    assert "blur(var(--glass-blur))" not in _backdrop_values()
+    assert re.search(r"--glass-filter-float:\s*blur\(var\(--glass-blur\)\) saturate", tokens)
+    # Written out, it is the token's job now.
+    assert not [v for v in _backdrop_values() if v.startswith("blur(var(--glass-blur))")]
 
 
 def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
@@ -4909,7 +4909,7 @@ def test_no_third_glass_variant_and_the_literals_only_shrink() -> None:
     unknown = {v: n for v, n in counts.items() if v not in LITERAL_BACKDROPS}
     grown = {v: n for v, n in counts.items() if n > LITERAL_BACKDROPS.get(v, 0)}
     assert not unknown and not grown, (
-        "a backdrop-filter that is neither --glass-filter nor --glass-filter-clear "
+        "a backdrop-filter that is none of the tier tokens "
         f"(DESIGN.md, Glass & materials, rule 1): {unknown or grown}"
     )
 

@@ -103,17 +103,8 @@
   //: `.dependent-off` stays usable, and using it turns its parent on
   //: (`glassWake`, settings-controls.js). Only Performance mode, which says
   //: why, still holds the glass rows down (`.disabled-row`).
-  //: `GLASS_LOOKS` are the ready-made ones: a look is an opacity and a blur, and the pressed one is whichever the two
-  //: dials now say, so moving a dial off a look leaves none pressed. Clear is of no use over a faint picture, so it
-  //: also raises the background to `ground` when the person has it lower (settings-controls-appearance.js). Each is a
-  //: clear step in opacity from the next: Thick and Frosted were both solid, and told apart by blur alone they looked
-  //: the same (the owner, 2026-12-23). Thick is the glass the app starts with.
-  const GLASS_LOOKS = {
-    thick: { "glass-opacity": APPEARANCE_DEFAULTS["glass-opacity"], "glass-blur": APPEARANCE_DEFAULTS["glass-blur"] },
-    frosted: { "glass-opacity": "70", "glass-blur": "24", ground: 40 },
-    light: { "glass-opacity": "35", "glass-blur": "8", ground: 60 },
-    clear: { "glass-opacity": "5", "glass-blur": "0", ground: 100 },
-  };
+  //: The ready-made glasses are `GLASS_LOOKS` (glass-material.js): the pressed one is whichever the two dials match, so
+  //: moving a dial leaves none pressed. No key of their own, so there is nothing else to store, export or reset.
 
   //: The look the dials make, or "" for a mix of the person's own.
   function glassLookNow() {

@@ -861,7 +861,7 @@ button.map-chip:focus-visible {
   border-radius: var(--radius);
   background: var(--modal-bg, var(--card));
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
   overflow: hidden;
   /* A fade only, each time `.hidden` lifts: it sits at the caret and moves with it. */
   animation: ui-fade var(--ui-fast) var(--ease-out);

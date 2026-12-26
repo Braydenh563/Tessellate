@@ -43,7 +43,7 @@ def test_the_copies_are_tokens():
     ]
     assert loose == [], loose
     shell = CSS["00-tokens-shell.css"]
-    for token in ("--glass-filter:", "--glass-filter-float:", "--glass-filter-clear:"):
+    for token in ("--glass-filter:", "--glass-filter-float:"):
         assert token in shell
 
 
@@ -53,7 +53,7 @@ def test_an_open_dialog_stops_the_panes_below():
     head, body = block.split("{", 1)
     assert "main" in head and "header#top-bar" in head and "#status-bar" in head
     body = body.split("}", 1)[0]
-    assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--glass-filter-clear", "--bar-blur"))
+    assert all(f"{t}: none;" in body for t in ("--glass-filter", "--glass-filter-float", "--bar-blur"))
     nav = Path("frontend/js/navigation-scroll.js").read_text(encoding="utf-8")
     assert "#palette-overlay" in re.search(r"const OVERLAY_SELECTOR = [^;]+;", nav).group(0)
 
@@ -63,3 +63,12 @@ def test_page_cards_blur_only_over_moving_art():
     for pane in ("section.card.glass", "#browse::before", ".library-view-section > .card::before", "#tab-timeline > .card::before"):
         rule = [r for r in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if pane in r]
         assert rule and ':not([data-bg-art="on"])' in rule[0], pane
+
+
+def test_with_the_art_on_the_side_columns_and_widgets_give_their_blur_up():
+    """With the art on every card blurred: 7 layers on the dashboard and Notes, and the chat's dock inside a blurred
+    card. Now six or fewer and none nested (glass-9051 sweep, seven tabs)."""
+    material = CSS["glass-material-lazy.css"]
+    dashboard = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#tab-dashboard .card" in b]
+    sides = [b for b in re.findall(r"([^{}]+)\{[^{}]*backdrop-filter: none;[^{}]*\}", material) if "#chat-main" in b]
+    assert dashboard and sides and "#sidebar" in sides[0] and "#notes-rail" in sides[0]

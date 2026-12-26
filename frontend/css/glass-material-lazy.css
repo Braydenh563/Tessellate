@@ -24,3 +24,104 @@
 :where(:root:not([data-glass="off"]):not([data-contrast="on"])) #palette-card {
   backdrop-filter: var(--glass-filter-float);
 }
+
+/* With the art on, a screen still keeps six blurred layers or fewer, none inside another. The dashboard's widgets, the
+   side columns and the chat's own card give theirs up: nothing scrolls behind them, the art there is a soft wash a blur
+   hardly changes, and the chat's dock inside that card does need one. Their tint and rim stay. */
+:root:not([data-glass="off"]):not([data-contrast="on"]) #tab-dashboard .card {
+  backdrop-filter: none;
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) :is(#sidebar, #notes-rail, #chat-sidebar, #chat-main) {
+  backdrop-filter: none;
+}
+
+/* ---- One material, four kinds -------------------------------------------------------------------------------------
+   Every pane reads the same tokens (`--card`, `--glass-border`, `--glass-rim`, `--glass-filter`), so a kind is a set
+   of values for them and nothing else. `data-glass-kind` is the kind the person's dials are nearest to
+   (glass-material.js); the dials still scale each kind. A higher tier is brighter, more opaque and casts further:
+   pane, bar (`--bar-ground`, glass-bars-lazy.css), float (`--glass-filter-float`, menus and the palette).
+   `--pane-fill` is mixed on the root from the palette's own card and handed down on <body>, since a custom property
+   cannot be made from itself. */
+:root:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, white) calc(44% * var(--glass-opacity)), var(--card));
+
+  /* Thick (the default): a milky slab, the look's own tint in it, light pooled broad along the top and shade under
+     the lower edge. */
+  --glass-rim:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 30px 34px -30px light-dark(rgba(255, 255, 255, 0.95), rgba(216, 224, 255, 0.2)),
+    inset 0 -2px 0 light-dark(color-mix(in srgb, var(--ink) 16%, transparent), rgba(0, 0, 0, 0.5));
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) body {
+  --card: var(--pane-fill);
+}
+:root[data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, color-mix(in srgb, var(--accent) 45%, #b4bede) calc(20% * var(--glass-opacity)), var(--card));
+  --glass-border: rgba(255, 255, 255, 0.13);
+  --glass-highlight: rgba(255, 255, 255, 0.2);
+}
+
+/* Frosted: sandblasted. The widest blur, a still grain (one tile, rasterised once), a matt rim and no sheen. */
+:root[data-glass-kind="frosted"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, rgb(255, 255, 255) calc(30% * var(--glass-opacity)), var(--card));
+  --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(112%);
+  --glass-filter-float: blur(calc(var(--glass-blur) * 1.6)) saturate(120%) brightness(1.04);
+  --glass-border: color-mix(in srgb, var(--ink) 11%, transparent);
+  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
+}
+:root[data-glass-kind="frosted"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, rgb(150, 160, 184) calc(15% * var(--glass-opacity)), var(--card));
+  --glass-filter: blur(calc(var(--glass-blur) * 1.6)) saturate(105%);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --glass-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Light: a thin sheet. Little tint, one crisp bright hairline, and the colour behind it a touch richer. */
+:root[data-glass-kind="light"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, var(--card) 70%, transparent);
+  --glass-filter: blur(var(--glass-blur)) saturate(190%) brightness(1.04);
+  --glass-filter-float: blur(var(--glass-blur)) saturate(200%) brightness(1.07);
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 1px 2px rgba(31, 36, 48, 0.08), 0 6px 18px rgba(31, 36, 48, 0.07);
+}
+:root[data-glass-kind="light"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --glass-filter: blur(var(--glass-blur)) saturate(185%);
+  --glass-border: rgba(255, 255, 255, 0.34);
+  --glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* Clear: no frost at all. A lens rim, lit from the upper left and shaded to the lower right; the words stand on a
+   thin plate and the halo the clear dial already gives them (`data-glass-clear`, 00-tokens-shell.css). */
+:root[data-glass-kind="clear"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 16%, var(--card));
+  --glass-filter: none;
+  --glass-filter-float: blur(6px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-rim:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset -2px -2px 0 color-mix(in srgb, var(--ink) 34%, transparent),
+    inset 8px 8px 16px -10px rgba(255, 255, 255, 0.95);
+}
+:root[data-glass-kind="clear"][data-mode="dark"]:not([data-glass="off"]):not([data-contrast="on"]) {
+  --pane-fill: color-mix(in srgb, var(--modal-bg-opaque) 22%, var(--card));
+  --glass-filter: none;
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-rim:
+    inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.5),
+    inset -1.5px -1.5px 0 rgba(0, 0, 0, 0.75),
+    inset 6px 6px 14px -10px rgba(255, 255, 255, 0.35);
+}
+
+/* The panes a kind is seen on: the grain over their fill, and the rim on the two bars that have none of their own. */
+:root[data-glass-kind="frosted"]:not([data-glass="off"]):not([data-contrast="on"])
+  :is(.card:not(.card .card), .glass, header#top-bar, #status-bar, #tab-notes #browse::before, .library-view-section > .card::before, #tab-timeline > .card::before) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) header#top-bar {
+  box-shadow: var(--glass-rim);
+}
+:root:not([data-glass="off"]):not([data-contrast="on"]) #status-bar {
+  box-shadow: var(--glass-rim);
+}

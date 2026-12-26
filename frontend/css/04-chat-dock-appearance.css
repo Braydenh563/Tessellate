@@ -1036,8 +1036,8 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
-  -webkit-backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
+  -webkit-backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-skills-panel.hidden {
@@ -1158,7 +1158,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .chat-dock-more-panel.hidden {
@@ -1620,7 +1620,7 @@ body.scroll-top-visible #tab-notes .layout > .tab-main {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 /* A long note makes this tall; it scrolls itself rather than overflowing the
@@ -2638,7 +2638,7 @@ i.category-mark:not([data-emoji=""])::before {
   border: 1px solid var(--glass-border);
   background: var(--modal-bg);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter-clear);
+  backdrop-filter: var(--glass-filter-float);
 }
 
 .note-picker-panel.hidden {
