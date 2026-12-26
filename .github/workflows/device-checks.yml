@@ -121,7 +121,7 @@ jobs:
           export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg" && mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
           weston --backend=headless-backend.so --socket=wl-check > out/weston.log 2>&1 &
           sleep 5
-          env -u DISPLAY WAYLAND_DISPLAY=wl-check python packaging/device_check.py --out out wayland-hotkey
+          env -u DISPLAY WAYLAND_DISPLAY=wl-check python packaging/device_check.py --out out wayland-hotkey wayland-row
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

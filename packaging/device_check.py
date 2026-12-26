@@ -650,6 +650,43 @@ def check_wayland_hotkey() -> str:
     return f"headless weston (not a real screen): {state.reason}"
 
 
+def check_wayland_row() -> str:
+    """The same session's app: Settings, Keyboard shortcuts, the hotkey row, opened in the page and read."""
+    from playwright.sync_api import sync_playwright
+
+    need(os.environ.get("WAYLAND_DISPLAY") and not os.environ.get("DISPLAY"), "not a Wayland-only session")
+    env = dict(os.environ, TESSELLATE_DATA_DIR=tempfile.mkdtemp(), PYTHONPATH=str(ROOT / "src"), TESSELLATE_LAUNCHED="1", BROWSER="true")
+    cmd = [sys.executable, "-m", "tessellate"]
+    with (OUT / "wayland-server.log").open("w") as log:
+        proc = subprocess.Popen(cmd, env=dict(env, TESSELLATE_PORT="8776"), cwd=ROOT, stdout=log, stderr=log, stdin=subprocess.DEVNULL)
+        try:
+            wait_for(lambda: health(8776), 90, "the server answering /health")
+            set_password(8776)
+            with sync_playwright() as play:
+                browser = play.chromium.launch()
+                try:
+                    page = browser.new_page(viewport={"width": 1440, "height": 900})
+                    page.goto("http://127.0.0.1:8776", wait_until="domcontentloaded")
+                    page.fill("#lock-password", PASSWORD)
+                    page.click("#lock-submit")
+                    page.wait_for_timeout(3000)
+                    page.evaluate("openSettingsModal('shortcuts')")
+                    line = page.locator("#capture-hotkey-status")
+                    wait_for(lambda: line.inner_text().strip(), 30, "the hotkey row's line")
+                    line.scroll_into_view_if_needed()
+                    said = line.inner_text().strip()
+                    off = page.locator("#pref-capture-hotkey").is_disabled() and page.locator("#pref-capture-hotkey-on").is_disabled()
+                    status = page.evaluate("apiJson('/hotkey/status')")
+                    page.screenshot(path=str(OUT / "wayland-hotkey-row.png"))
+                finally:
+                    browser.close()
+        finally:
+            kill_tree(proc)
+    need(line and not status["supported"], f"the app says the key is supported: {status}")
+    need(said == status["reason"] and off, f"the row reads {said!r} (status says {status['reason']!r}), controls disabled: {off}")
+    return f"headless weston: the row reads {said!r}, both controls disabled"
+
+
 def check_overlay() -> str:
     """The desk companion's real window: it starts, finds windows to stand on, and survives twenty toggles."""
     import logging
