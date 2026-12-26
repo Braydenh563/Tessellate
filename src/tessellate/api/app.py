@@ -30,30 +30,15 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 from starlette.responses import FileResponse
 from starlette.routing import BaseRoute, Match, NoMatchFound, get_route_path
+from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from tessellate import __version__
-from tessellate.ai import autonomous, briefing, embeddings, wiring
-from tessellate.api import (
-    asset_strip,
-    locale_scope,
-    paging,
-    routes_auth,
-    routes_diag,
-    routes_update,
-    shortcut_scope,
-    vault_scope,
-    versioning,
-)
-from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
-    RequestPulse,
-    SpaceGuard,
-    _register_error_handlers,
-    storable_text,
-)
-from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
+from tessellate.ai import autonomous, briefing, embeddings
+from tessellate.search import searxng_manager
+from tessellate.api import versioning
+from tessellate.api import asset_strip, locale_scope, paging, routes_auth, routes_diag, routes_update, shortcut_scope, vault_scope
 from tessellate.api.routes_auth import require_unlock
 from tessellate.api.this_computer import is_another_device
 from tessellate.core import (
@@ -72,16 +57,23 @@ from tessellate.core import (
     jobs,
     logbuffer,
     netbind,
-    passes,
     paths,
+    passes,
     security,
     startup_status,
     stream_steps,
     wal_flush,
 )
+from tessellate.ai import wiring
 from tessellate.core.deps import init_app_state
 from tessellate.entry import manager_purge
-from tessellate.search import searxng_manager
+from tessellate.api.app_rows import LOCKED, MEDIA, OPEN, ROUTER_ROWS, Row  # noqa: F401  (the table lives in app_rows; the tests patch it here)
+from tessellate.api.app_guards import (  # noqa: F401  (re-exported: callers and tests read them here)
+    RequestPulse,
+    SpaceGuard,
+    _register_error_handlers,
+    storable_text,
+)
 
 wiring.register()
 
@@ -788,8 +780,8 @@ def _read_note_dates() -> None:
 def _seed_companion_milestone() -> None:
     """The notes already here are the desk companion's baseline, so a restart at 100 notes does not cheer the 100 again
     (`core/companion_events.seed`)."""
-    from tessellate.core import companion_events
     from tessellate.entry.capture import note_total
+    from tessellate.core import companion_events
 
     session = deps.get_db().session()
     try:
@@ -1455,13 +1447,7 @@ def _add_system_routes(app: FastAPI, locked: list) -> None:
 
     @app.get("/health", tags=["system"])
     async def health(request: Request) -> dict[str, str | bool]:
-        from tessellate.core import (
-            build_stamp,
-            database_manager,
-            instance_lock,
-            reminder_notifier,
-            security,
-        )
+        from tessellate.core import build_stamp, database_manager, instance_lock, reminder_notifier, security
         from tessellate.core.config import resolved_data_dir
 
         #: The desktop shell and its notifier belong to this computer. A phone

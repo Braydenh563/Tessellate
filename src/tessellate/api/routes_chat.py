@@ -29,8 +29,8 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from tessellate.api import chat_cited, chat_command, chat_form, chat_slots, once_routes
-from tessellate.api.chat_request import ChatRequest, ChatResponse
 from tessellate.core.deps import get_session
+from tessellate.api.chat_request import ChatRequest, ChatResponse
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 router.include_router(chat_form.router)

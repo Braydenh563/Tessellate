@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 
-from tessellate.ai import clock_words, composer_records, note_recency, realise, toolwords
+from tessellate.ai import clock_words, composer_records, toolwords, note_recency, realise
 from tessellate.ai.composer_records import Fetch, Query, Source, Where
 
 #: A list answer names at most this many rows; the sentence says how many there were.

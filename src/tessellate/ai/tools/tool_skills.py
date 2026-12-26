@@ -6,11 +6,10 @@ down the layer list in its docstring, never back to it.
 
 from __future__ import annotations
 
-from sqlalchemy.orm import Session
-
-from tessellate.ai import skills
 from tessellate.ai.tools._common import ToolError, _clip, _limit_arg, mark_outside
+from sqlalchemy.orm import Session
 from tessellate.core import deps
+from tessellate.ai import skills
 
 # --- documents, past chats, and skills ------------------------------------------
 # Documents are deliberately kept out of retrieval: a note is a captured

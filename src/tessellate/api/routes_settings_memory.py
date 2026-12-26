@@ -6,12 +6,14 @@ Moved out of `routes_settings.py` whole (L-world-class-914, a pure move); mounte
 
 from __future__ import annotations
 
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+
+from tessellate.api import paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_writing, chat_directives, memory
-from tessellate.api import paging
 from tessellate.core import deps
 from tessellate.core.deps import get_session
 from tessellate.repo import preferences as preferences_repo

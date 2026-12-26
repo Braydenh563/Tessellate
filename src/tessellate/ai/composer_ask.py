@@ -13,22 +13,22 @@ import contextlib
 import contextvars
 import functools
 import re
-from datetime import date, datetime
 
 from tessellate import data
-from tessellate.ai import common_words, composer_sides, composer_tables, question_noise
-from tessellate.ai import recognise as rec
+from tessellate.core import text_memo
+from tessellate.core.lazyre import lazy_compile
+from datetime import date, datetime
+
+from tessellate.ai import common_words, composer_sides, composer_tables, question_noise, recognise as rec
 from tessellate.ai.composer_stem import (  # noqa: F401
-    _NOT_PLURAL,
     IRREGULAR_PAST,
+    _NOT_PLURAL,
     _stem,
     _stem_plain,
     _unaccented,
 )
-from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTH_ALT_LOWER
-from tessellate.core.lazyre import lazy_compile
 from tessellate.search import query as query_understanding
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 
 def user_now() -> datetime:

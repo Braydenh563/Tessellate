@@ -11,15 +11,7 @@ from __future__ import annotations
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    Attachment,
-    Entry,
-    EntryLink,
-    NoteScore,
-    Reminder,
-    Space,
-    impersonate_workspace,
-)
+from tessellate.core.database import Attachment, Entry, EntryLink, NoteScore, Reminder, Space, impersonate_workspace
 from tessellate.entry import manager
 
 

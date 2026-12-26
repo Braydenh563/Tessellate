@@ -21,8 +21,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import arithmetic, realise
-from tessellate.ai.composer_frame import note_title
 from tessellate.core import cjk
+from tessellate.ai.composer_frame import note_title
 
 #: How many rows a command shows; the sentence says how many there are.
 SHOWN = 8
@@ -375,11 +375,13 @@ def _made(session: Session, arg: str, now: datetime) -> str:
         .order_by(entry.created_at.desc(), entry.id.desc())
     ))
     if not rows:
-        from tessellate.ai import composer, composer_empty
+        from tessellate.ai import composer
+        from tessellate.ai import composer_empty
 
         first, last = session.execute(select(func.min(entry.created_at), func.max(entry.created_at)).where(*visible)).one()
         return composer_empty.empty_window(phrase, first.date() if first else None, last.date() if last else None, seed=arg, today=now.date())
-    from tessellate.ai import composer, composer_empty
+    from tessellate.ai import composer
+    from tessellate.ai import composer_empty
 
     lead = f"You wrote {realise.count_noun(len(rows), 'note')} {composer.window_said(phrase)}:"
     return f"{lead}\n\n{_rows(session, rows)}{_more(len(rows))}"

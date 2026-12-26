@@ -10,8 +10,8 @@ from datetime import timedelta
 
 from tessellate.ai import composer_day_part, realise
 from tessellate.ai import composer_plan as plan
-from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.ai.recognise_questions import day_part
+from tessellate.ai.composer_study import Ctx, Reply
 from tessellate.core import request_words
 from tessellate.core.lazyre import lazy_compile
 

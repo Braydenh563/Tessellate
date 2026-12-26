@@ -26,13 +26,14 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
 
-from tessellate.ai import act_registry, event_span, recognise_reminders, screensaver_asks
+from tessellate.ai import act_registry, event_span
 from tessellate.ai import recognise as rec
-from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
+from tessellate.ai import recognise_reminders, screensaver_asks
+from tessellate.core.request_words import PLACES
 from tessellate.core.database import UNCATEGORISED
 from tessellate.core.listing import listed
-from tessellate.core.request_words import PLACES
+from tessellate.core import text_memo
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, localised_days
 
 #: The bands of decision 48, highest first: a reading is in the first band
 #: whose floor its confidence reaches. Set 2026-10-10 by the eval

@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import composer_remark, sentiment
 from tessellate.ai.spelling import KEY_ROWS
 from tessellate.core import clock
+from tessellate.ai import composer_remark, sentiment
 
 SMALLTALK = "smalltalk"
 ABOUT_APP = "about_app"

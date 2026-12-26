@@ -36,9 +36,10 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import facts, presets
-from tessellate.ai.fence import FENCE_RULE, fence
 from tessellate.core import clock, first_line, text_memo
+from tessellate.ai import facts
+from tessellate.ai import presets
+from tessellate.ai.fence import FENCE_RULE, fence
 from tessellate.core.database import DerivedFact, Entry
 from tessellate.core.logbuffer import safe_value
 

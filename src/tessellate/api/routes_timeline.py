@@ -31,20 +31,23 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import Select, and_, func, or_
 from sqlalchemy.orm import Session
 
-from tessellate.api import reminder_events, timeline_photos, timeline_repeats
-from tessellate.api.timeline_bands import _bands, _clip
-from tessellate.api.timeline_span import SPAN_DIGEST_MAX_DAYS, SPAN_NOTES_MAX, _span_said_in_time
+from tessellate.api import reminder_events
 from tessellate.core import cjk, clock
 from tessellate.core.database import Entry, EntryDate, utcnow
-from tessellate.core.deps import get_session
-from tessellate.entry import manager, manager_text
-from tessellate.entry import properties as note_properties
+from tessellate.repo import properties as properties_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import goals as goals_repo
-from tessellate.repo import properties as properties_repo
+from tessellate.api import timeline_photos, timeline_repeats
 from tessellate.repo import reminders as reminder_repo
 from tessellate.repo import timeline as timeline_repo
 from tessellate.repo.documents import Document
+from tessellate.core.deps import get_session
+from tessellate.entry import manager
+from tessellate.entry import manager_text
+from tessellate.entry import properties as note_properties
+
+from tessellate.api.timeline_bands import _bands, _clip
+from tessellate.api.timeline_span import SPAN_DIGEST_MAX_DAYS, SPAN_NOTES_MAX, _span_said_in_time
 
 router = APIRouter(prefix="/timeline", tags=["timeline"])
 
@@ -833,8 +836,7 @@ def _density(session: Session, ranged: Select, mention_at) -> dict[str, int]:
 def holiday_regions(locale: str = "") -> dict:
     """The locale's country's states and regions for Settings, General, State or region (L-timeline-20); none for a
     country the `holidays` library keeps no subdivisions for."""
-    from tessellate.ai.recognise_holidays import country_of
-    from tessellate.ai.recognise_holidays import holiday_regions as regions
+    from tessellate.ai.recognise_holidays import country_of, holiday_regions as regions
 
     country = country_of(locale)
     try:
@@ -851,8 +853,7 @@ def public_holidays(start: str, end: str, locale: str = "") -> dict:
     state's when the saved State or region is one of that country's (L-timeline-20)."""
     from datetime import date
 
-    from tessellate.ai.recognise_holidays import country_of, region_subdiv
-    from tessellate.ai.recognise_holidays import public_holidays as in_range
+    from tessellate.ai.recognise_holidays import country_of, public_holidays as in_range, region_subdiv
     from tessellate.core import deps
 
     try:

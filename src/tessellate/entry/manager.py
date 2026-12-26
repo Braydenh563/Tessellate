@@ -7,6 +7,8 @@ keeps capture working even when every AI piece is down (plan §4).
 
 from __future__ import annotations
 
+from tessellate.entry.manager_text import content_for_entry, readable, readable_content
+
 import importlib
 import json
 import logging
@@ -17,28 +19,22 @@ from sqlalchemy import delete, func, or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tessellate.core import events
+
 from tessellate.core.database import (
     UNCATEGORISED,
     Category,
-    DocumentLink,
     Entry,
+    DocumentLink,
     EntryDate,
     EntryLink,
     EntryProperty,
     EntryRevision,
     utcnow,
 )
+from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
-from tessellate.entry.filing_check import (
-    EDITED_AWAY_CONFIDENCE,
-    REVIEW_CONFIDENCE,
-    WORDS_FILED,
-    needs_check,
-    unsure_filing,
-)
-from tessellate.entry.manager_text import content_for_entry, readable, readable_content
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing
 from tessellate.entry.tagnames import follow_edit, normalise_tags
 
 

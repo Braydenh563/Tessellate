@@ -14,17 +14,9 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session
 
 from tessellate.core import event_words
-from tessellate.core.database import (
-    Bookmark,
-    Category,
-    Conversation,
-    Entry,
-    NoteGroup,
-    Recording,
-    Reminder,
-)
-from tessellate.core.database_models_more import AuditLog
 from tessellate.entry import private_map
+from tessellate.core.database import Bookmark, Category, Conversation, Entry, NoteGroup, Recording, Reminder
+from tessellate.core.database_models_more import AuditLog
 
 #: What a space owns that the log names by its words: class -> the log's entity type.
 #: A contact is logged by id only, an upload not at all, a document and a board by their own sealing.

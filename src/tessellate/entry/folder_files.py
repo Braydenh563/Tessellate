@@ -28,13 +28,7 @@ from typing import NamedTuple
 from sqlalchemy import func, select
 
 from tessellate.core import database, deps, file_drop, picture_kinds, sealed_files, vault, zipread
-from tessellate.core.database import (
-    Bookmark,
-    DocumentBookmark,
-    EntryBookmark,
-    MediaUpload,
-    Recording,
-)
+from tessellate.core.database import Bookmark, DocumentBookmark, EntryBookmark, MediaUpload, Recording
 from tessellate.entry import manager_text
 from tessellate.entry.bin import including_binned
 from tessellate.entry.import_spaces import place_in

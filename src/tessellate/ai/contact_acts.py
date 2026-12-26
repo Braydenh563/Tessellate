@@ -10,9 +10,9 @@ import re
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import nickname_words
 from tessellate.core.request_words import ACT_LEAD
 from tessellate.repo.contacts import DETAIL_KINDS
+from tessellate.ai import nickname_words
 
 INTENTS = frozenset({"contact_add", "contact_log", "contact_nickname", "contact_unnickname"})
 

@@ -13,7 +13,6 @@ from fastapi import HTTPException
 from pydantic import BaseModel, BeforeValidator, Field, StringConstraints, field_validator
 from starlette.formparsers import MultiPartParser
 
-
 class NulFree(BaseModel):
     """A body whose `title` and `content` hold no NUL: one stored there truncates exports and search at that
     byte (audit 2026-12-21)."""

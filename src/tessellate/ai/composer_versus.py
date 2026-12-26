@@ -16,13 +16,14 @@ rank by. Nothing here imports the composer at load (it imports this).
 from __future__ import annotations
 
 import re
+
+from tessellate.ai.composer_plan_tense import MONTH_NAMED
+from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass
 from datetime import date
 
 from tessellate.ai import when
-from tessellate.ai.composer_plan_tense import MONTH_NAMED
 from tessellate.core.calendar_words import day_said, month_said
-from tessellate.core.lazyre import lazy_compile
 
 #: What each comparison word ranks by (`by`), which end wins (`low`: the least
 #: is first), and the template key that says it. "age" ranks by the day a note

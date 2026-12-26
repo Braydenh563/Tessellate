@@ -44,9 +44,9 @@ import requests
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
+from tessellate.core import egress, fetch_deadline, update_verify
 from tessellate import __version__
 from tessellate.api.this_computer import is_another_device, this_computer_only
-from tessellate.core import egress, fetch_deadline, update_verify
 
 router = APIRouter(prefix="/update", tags=["system"])
 logger = logging.getLogger("tessellate.update")

@@ -17,9 +17,9 @@ from __future__ import annotations
 
 import re
 
+from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.ai import act_registry, personal, realise, recognise
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Verbs a phone assistant runs and this app has no act for (the registry's

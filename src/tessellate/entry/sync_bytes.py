@@ -22,15 +22,7 @@ from typing import Any, NamedTuple
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import (
-    file_hash,
-    paths,
-    picture_kinds,
-    recordings,
-    sealed_files,
-    sync_state,
-    vault,
-)
+from tessellate.core import file_hash, paths, picture_kinds, recordings, sealed_files, sync_state, vault
 from tessellate.entry import private_files, sync_kinds, sync_rows
 
 #: One question's answer: small enough for the 30 seconds a slow home network gets.

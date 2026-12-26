@@ -10,6 +10,7 @@ import os
 
 from tessellate.core import launch_status, opening
 
+
 # Shown in the desktop window the instant it opens, before the server is
 # reachable: replaces what used to be a black/blank window for however long
 # _wait_for_server() took, which on a cold start (embeddings warmup, a slow

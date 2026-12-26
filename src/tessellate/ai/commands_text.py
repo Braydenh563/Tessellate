@@ -6,9 +6,9 @@ Moved out of `commands.py` whole (L-world-class-914, a pure move); `commands` im
 from __future__ import annotations
 
 import re
-
 from tessellate.ai.common_words import WORDS
 from tessellate.core.lazyre import lazy_compile
+
 
 _MAX_TEXT = 300
 

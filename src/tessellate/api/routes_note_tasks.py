@@ -13,6 +13,7 @@ when the reminder is completed.
 
 from __future__ import annotations
 
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session

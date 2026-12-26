@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Float, Integer, String, Text
+from sqlalchemy import Float, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from tessellate.core.database_base import Base, DateTime, SealedJSON, SealedTitle, stamp

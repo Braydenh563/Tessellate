@@ -49,22 +49,13 @@ import threading
 from pathlib import Path
 from types import SimpleNamespace
 
-from sqlalchemy import event, select, text
-from sqlalchemy import inspect as sa_inspect
+from sqlalchemy import event, inspect as sa_inspect, select, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from tessellate.core import crypto, jobs, paths, question_seal, sealed_files, sync_state, vault
 from tessellate.core.database import (
-    Attachment,
-    Contact,
-    Entry,
-    MediaUpload,
-    Space,
-    WhiteboardObject,
-    impersonate_workspace,
-    seal_row,
-    unseal_row,
+    Attachment, Contact, Entry, MediaUpload, Space, WhiteboardObject, impersonate_workspace, seal_row, unseal_row,
 )
 from tessellate.core.database_base import note_private
 from tessellate.entry.manager_text import MEDIA_NAME_RE, readable_content

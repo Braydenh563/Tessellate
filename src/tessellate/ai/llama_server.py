@@ -25,8 +25,8 @@ from contextlib import closing
 from pathlib import Path
 
 from tessellate.core import egress
-from tessellate.core.extra_downloads import _open_url, platform_key, url_allowed
 from tessellate.core.subproc import NO_WINDOW
+from tessellate.core.extra_downloads import _open_url, platform_key, url_allowed
 
 MAX_BYTES = 800 * 1024 * 1024
 TEMPLATE = {

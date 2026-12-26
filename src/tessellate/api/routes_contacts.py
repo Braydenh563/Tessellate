@@ -6,6 +6,7 @@ tab and the contact sheet (`contacts.js`) read and write these rows; the entity 
 from __future__ import annotations
 
 from datetime import date, datetime
+
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
@@ -17,8 +18,9 @@ from tessellate.api.downloads import attachment_headers
 from tessellate.api.schemas import WikiRenameIn
 from tessellate.core import textdecode, vcard
 from tessellate.core.deps import get_session
-from tessellate.entry import kept_bin, manager_private, people
+from tessellate.entry import manager_private, people
 from tessellate.entry.people_names import NAME_MAX
+from tessellate.entry import kept_bin
 from tessellate.repo import address_book, contact_join, contacts, other_names
 
 #: One page of the contacts list; the app's own list reads further pages until `X-Total-Count` is met.

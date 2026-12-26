@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import re
 from datetime import date
-
-from tessellate.ai import composer, composer_stale
-from tessellate.ai.composer_digest_lines import _LATEST_ASK, _lines, _row
-from tessellate.ai.composer_digest_sentences import Fact, _Out, _second_person
-from tessellate.ai.composer_digest_tense import said_then
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import composer
+from tessellate.ai.composer_digest_sentences import Fact, _Out, _second_person
+from tessellate.ai import composer_stale
+from tessellate.ai.composer_digest_lines import _LATEST_ASK, _lines, _row
+from tessellate.ai.composer_digest_tense import said_then
 
 _LATEST_ON = lazy_compile(r"\b(?:latest|newest|update) (?:on|about|with|for)\s+(?:my |the )?(?P<x>.+?)\W*$", re.I)
 

@@ -17,21 +17,22 @@ from __future__ import annotations
 import json
 import re
 import time
-from collections.abc import Iterator
 
-from tessellate.ai import cloud_models, ollama_pull, sampling
+from collections.abc import Iterator
 
 # `requests` with redirects held to the configured address (§12, S6).
 from tessellate.ai import provider_http as requests
+
+from tessellate.ai import cloud_models, ollama_pull, sampling
 from tessellate.ai.provider import (
-    NO_TOOLS_PHRASE,
-    UNREADABLE_CALL_PHRASE,
     Provider,
     ProviderError,
+    NO_TOOLS_PHRASE,
+    UNREADABLE_CALL_PHRASE,
     ToolsUnsupportedError,
-    _ns_to_ms,
     _ThinkTagSplitter,
     _ToolTextGate,
+    _ns_to_ms,
     drop_tool_call_blocks,
     extract_text_tool_calls,
     is_transient_server_error,

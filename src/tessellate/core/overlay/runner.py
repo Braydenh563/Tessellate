@@ -41,20 +41,17 @@ from pathlib import Path
 from typing import Any, Callable
 
 from tessellate.core import companion_events, jobs
-from tessellate.core.overlay import engine as eng
-from tessellate.core.overlay import (
-    faces,
-    pacing,
-    perches,
-    preload,
-    props,
-    screenwatch,
-    sizing,
-    sprites,
-    tween,
-    win32,
-)
+from tessellate.core.overlay import engine as eng, preload
 from tessellate.core.overlay import host as host_mod
+from tessellate.core.overlay import pacing
+from tessellate.core.overlay import faces
+from tessellate.core.overlay import perches
+from tessellate.core.overlay import props
+from tessellate.core.overlay import screenwatch
+from tessellate.core.overlay import sizing
+from tessellate.core.overlay import sprites
+from tessellate.core.overlay import tween
+from tessellate.core.overlay import win32
 
 logger = logging.getLogger(__name__)
 

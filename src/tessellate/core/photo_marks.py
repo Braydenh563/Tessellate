@@ -6,10 +6,8 @@ One mixin on both upload tables (`MediaUpload`, `Attachment`), so the Library's 
 from __future__ import annotations
 
 from datetime import datetime
-
 from sqlalchemy import Boolean, Float, Integer
 from sqlalchemy.orm import Mapped, mapped_column
-
 from tessellate.core.database_base import DateTime
 
 

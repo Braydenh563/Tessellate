@@ -10,8 +10,8 @@ from datetime import datetime, time, timedelta
 from tessellate.ai import composer_plan as plan
 from tessellate.ai import recognise_questions
 from tessellate.ai.composer_study import Ctx
-from tessellate.core.calendar_words import localised_days
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import localised_days
 
 _NOISE = lazy_compile(r"^(?:remind me|set a reminder|a reminder)\s*(?:to |about |for |of )?|['’]s\b|[^\w\s]", re.I)
 _ENDS_ON_ITS_VERB = lazy_compile(r"\b(?:expires?|ends?|starts?|begins?|opens?|closes?|leaves?|arrives?|lands?|finish(?:es)?|runs? out)$", re.I)

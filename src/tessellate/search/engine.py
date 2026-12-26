@@ -40,48 +40,38 @@ from __future__ import annotations
 
 import collections
 import functools
+
 import importlib
 import itertools
 import logging
 import sys
 import threading
-from collections.abc import Callable
 from dataclasses import dataclass, field
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from sqlalchemy import event, or_, select, text
 from sqlalchemy.orm import Session
 
+from tessellate.core.picture_kinds import PICTURES
 from tessellate.ai import variants
 from tessellate.core import cjk
 from tessellate.core.database import Attachment, EmbeddingRecord, Entry, EntryLink, Reminder
-from tessellate.core.picture_kinds import PICTURES
 from tessellate.entry.highlights import has_highlight
+from tessellate.entry.task_lines import has_task
 from tessellate.entry.manager_text import strip_bidi
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.entry.task_lines import has_task
-from tessellate.repo import memberships
-from tessellate.search import chunks as search_chunks
-from tessellate.search import (
-    date_words,
-    derived_is,
-    document_rows,
-    document_vectors,
-    filed_rows,
-    matrix_hooks,
-    name_terms,
-    query_habits,
-    related_pass,
-    rerank,
-    search_manager,
-    title_rank,
-)
+from tessellate.search import chunks as search_chunks, date_words, derived_is, document_rows, document_vectors, filed_rows
+from tessellate.search import matrix_hooks, name_terms
 from tessellate.search import index as search_index
-from tessellate.search import query as query_understanding
 from tessellate.search.explain_words import explain_words as _explain_words
+from tessellate.search import query as query_understanding
+from tessellate.search import query_habits
+from tessellate.search import related_pass, rerank, search_manager, title_rank
 from tessellate.search.index_store import ENTRY_KINDS
 from tessellate.search.query import HAS_VALUES
 from tessellate.search.scored import WEIGHTS, Scored, score_for
+from tessellate.repo import memberships
 from tessellate.search.snippet import clip_words, code_line, window_words
 
 if TYPE_CHECKING:

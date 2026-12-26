@@ -12,15 +12,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import (
-    composer_frame,
-    composer_subject,
-    composer_verbuse,
-    factgraph,
-    realise,
-    recognise,
-    study,
-)
+from tessellate.ai import composer_frame, composer_subject, composer_verbuse, factgraph, realise, recognise, study
 from tessellate.ai.common_words import WORDS
 from tessellate.ai.composer_ask import _stem
 from tessellate.ai.composer_digest_words import _verb_led

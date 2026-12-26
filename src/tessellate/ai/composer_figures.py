@@ -17,11 +17,11 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import composer_aliases, composer_frame, realise, recognise
 from tessellate.core import first_line
-from tessellate.core.calendar_words import MONTHS_LOWER
+from tessellate.ai import composer_aliases, composer_frame, realise, recognise
 from tessellate.core.database import Entry
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 FRAME_TURNS = 4
 

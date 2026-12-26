@@ -16,20 +16,22 @@ they are one answer to "what has this app decided about my notes".
 
 from __future__ import annotations
 
-import json
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+import json
+
 from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+
+from tessellate.api import paging
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, facts, learning
-from tessellate.api import paging
 from tessellate.core import deps, undo_bin
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
-from tessellate.repo import audit as audit_repo
 from tessellate.repo import visible_notes
+from tessellate.repo import audit as audit_repo
 
 router = APIRouter(prefix="/learned", tags=["learned"])
 

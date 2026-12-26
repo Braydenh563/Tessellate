@@ -15,21 +15,12 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import deps, events
 from tessellate.core.database import Entry
-from tessellate.entry import manager, manager_text
+from tessellate.entry import manager
+from tessellate.entry import manager_text
 from tessellate.entry.properties import strip as strip_properties
 
-from ._common import (
-    DEFAULT_LIST_LIMIT,
-    PREVIEW_CHARS,
-    ToolError,
-    _clip,
-    _limit_arg,
-    _require_note,
-    board_top_z,
-    mark_outside,
-)
 from .undo_inverses import board_card_removed, board_note_binned
-
+from ._common import DEFAULT_LIST_LIMIT, PREVIEW_CHARS, ToolError, _clip, _limit_arg, _require_note, board_top_z, mark_outside
 
 def _whiteboard_board_filter(model, board_id: int | None):
     """Same rule `routes_whiteboard.py`'s own `_board_filter` uses: `== None`

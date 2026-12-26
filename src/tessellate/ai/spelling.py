@@ -33,6 +33,7 @@ from tessellate.ai import own_words, variants
 from tessellate.ai.key_distance import KEY_ROWS, _within, distance
 from tessellate.core.lazyre import lazy_compile
 
+
 #: Abbreviations typed as they are: never read as a typo of a small word.
 KNOWN_SHORT = frozenset(
     "ai ui ux pc tv ok os js id ip ocr pdf url api app css html gps sms qr usb vpn wifi lan pin gb mb kb ms tag faq pr ci "

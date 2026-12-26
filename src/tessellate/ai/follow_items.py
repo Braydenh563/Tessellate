@@ -22,8 +22,8 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import follow_dates, task_acts
 from tessellate.core.listing import listed
+from tessellate.ai import follow_dates, task_acts
 
 #: The reading of a turn: what to say instead of the question, and/or what to ask.
 Reading = tuple[str | None, str | None]

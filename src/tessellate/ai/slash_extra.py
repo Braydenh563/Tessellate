@@ -21,19 +21,7 @@ from sqlalchemy import extract, func
 from sqlalchemy.orm import Session
 
 from tessellate.ai import realise, slash_list, slash_make
-from tessellate.ai.slash_more import (
-    SHOWN,
-    _day,
-    _made,
-    _more,
-    _newest,
-    _notes,
-    _pinned,
-    _rows,
-    _when_said,
-    _window,
-    note_title,
-)
+from tessellate.ai.slash_more import SHOWN, _day, _made, _more, _newest, _notes, _pinned, _rows, _when_said, _window, note_title
 
 #: The kinds `/list` names, and the words the composer's own lists answer to (`slash_list`).
 LIST_KINDS = slash_list.KINDS

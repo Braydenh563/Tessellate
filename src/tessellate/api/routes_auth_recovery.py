@@ -8,11 +8,26 @@ from __future__ import annotations
 import logging
 import os
 from pathlib import Path
-
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-
+from tessellate.core import (
+    mcp_clients,
+    crypto,
+    desktop_dialog,
+    hellostore,
+    password_reset,
+    reset_code,
+    pinstore,
+    sealed_rekey,
+    sync_state,
+    vault,
+)
+from tessellate.core.config import ConfigManager
+from tessellate.core.deps import get_config, get_session
+from tessellate.entry import manager_private
+from tessellate.api.this_computer import this_computer_only
+from tessellate.repo import auth as auth_repo
 from tessellate.api import routes_auth as _base  # patched on the original by tests: read late
 from tessellate.api.routes_auth import (
     MAX_PASSWORD_CHARS,
@@ -37,23 +52,6 @@ from tessellate.api.routes_auth import (
     password_warning,
     require_unlock,
 )
-from tessellate.api.this_computer import this_computer_only
-from tessellate.core import (
-    crypto,
-    desktop_dialog,
-    hellostore,
-    mcp_clients,
-    password_reset,
-    pinstore,
-    reset_code,
-    sealed_rekey,
-    sync_state,
-    vault,
-)
-from tessellate.core.config import ConfigManager
-from tessellate.core.deps import get_config, get_session
-from tessellate.entry import manager_private
-from tessellate.repo import auth as auth_repo
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

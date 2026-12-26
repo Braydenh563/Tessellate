@@ -12,8 +12,8 @@ from __future__ import annotations
 import logging
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from pydantic import BaseModel, Field
 
 from tessellate.api import routes_diag
 from tessellate.api.this_computer import this_computer_only

@@ -29,20 +29,15 @@ row keeps the note's own words (`original`), so a shifted sentence is checked ag
 from __future__ import annotations
 
 import re
+
+from tessellate.core.listing import listed, numbered
+from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
 from tessellate.ai import day_sense, quote_marks
 from tessellate.ai.recognise_holidays import NOTE_DEICTIC, deictic_day
-from tessellate.core.calendar_words import (
-    MONTHS,
-    WEEKDAYS,
-    day_said,
-    localised_days,
-    month_first_days,
-)
-from tessellate.core.lazyre import lazy_compile
-from tessellate.core.listing import listed, numbered
 from tessellate.search.snippet import clip_words
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said, localised_days, month_first_days
 
 #: Number words for counts a reader takes in at a glance; past twelve the digits read better.
 NUMBERS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")

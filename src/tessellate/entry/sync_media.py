@@ -16,17 +16,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core import (
-    clock,
-    events,
-    file_drop,
-    media_gc,
-    reading_bin,
-    recordings,
-    sync_state,
-    transcript,
-    vault,
-)
+from tessellate.core import clock, events, file_drop, media_gc, reading_bin, recordings, sync_state, transcript, vault
 from tessellate.core.database import Category, Entry, MediaUpload, Recording
 from tessellate.entry import manager, private_files
 from tessellate.entry.folder_files import STORED_NAME

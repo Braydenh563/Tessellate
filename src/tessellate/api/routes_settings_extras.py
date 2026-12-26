@@ -8,17 +8,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from tessellate.core import bundled, bundled_extras, bundled_updates, deps, egress, embedmodels, extras
 from tessellate.api import settings_apply
 from tessellate.api.this_computer import this_computer_only, without_folders
-from tessellate.core import (
-    bundled,
-    bundled_extras,
-    bundled_updates,
-    deps,
-    egress,
-    embedmodels,
-    extras,
-)
 
 router = APIRouter(tags=["settings"])
 
@@ -236,7 +228,9 @@ def use_embedding_model(body: EmbeddingChoiceBody) -> dict:
     """Switch search to one catalogue entry, in the background. An entry
     whose licence or loading rules forbid one press is refused here too,
     not only by its missing button."""
-    from tessellate.core import embedfind, embedswitch
+    from tessellate.core import embedswitch
+
+    from tessellate.core import embedfind
 
     if body.id.startswith("found"):
         resolved = embedfind.resolve(body.id, deps.get_ollama())

@@ -35,12 +35,13 @@ from rapidfuzz import fuzz
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
-from tessellate.core import clock, deps
+from tessellate.core import clock
+from tessellate.core import deps
 from tessellate.core.database import Category, Entry, utcnow
 from tessellate.core.deps import get_session
-from tessellate.entry import manager
 from tessellate.repo import categories as categories_repo
 from tessellate.repo import vision as vision_repo
+from tessellate.entry import manager
 
 router = APIRouter(tags=["vision"])
 

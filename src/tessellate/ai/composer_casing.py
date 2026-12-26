@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 
+
 _SMALL = frozenset("a an and as at by for from in of on or the to with".split())
 
 

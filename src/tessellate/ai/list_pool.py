@@ -13,15 +13,8 @@ import itertools
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    composer,
-    composer_lists,
-    composer_small,
-    composer_versus,
-    filed_name,
-    resurface,
-)
 from tessellate.core import first_line
+from tessellate.ai import composer, composer_lists, composer_small, composer_versus, filed_name, resurface
 from tessellate.core.database import LIKE_ESCAPE, Category, Entry, like_escape
 
 #: Notes read for one computed answer: the list's count and the mentions are

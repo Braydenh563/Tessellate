@@ -15,8 +15,8 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import ask_claim, ask_compare, ask_focus, study
 from tessellate.core.request_words import ASK_LEAD
+from tessellate.ai import ask_claim, ask_compare, ask_focus, study
 
 _END = r"[?.!\s]*$"
 _LEFT = re.compile(rf"{ASK_LEAD}(?:how much(?: money)?|what)(?:(?:'s| is| do (?:i|we) have| have (?:i|we) got)(?: still)?)? (?:left|remaining)\b(?: (?:in|of|on|from|for))? (?P<of>.+?){_END}", re.I)

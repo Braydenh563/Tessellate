@@ -21,19 +21,19 @@ from datetime import date, datetime, time, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity_goals, composer_plan, question_noise, realise
-from tessellate.ai import when as when_words
-from tessellate.ai.activity_recap import as_recap, length_wish
 from tessellate.ai.realise import NUMBERS
-from tessellate.ai.stat_answer import StatAnswer
-from tessellate.ai.thing_links import link as _link
-from tessellate.ai.thing_links import thing_address, thing_link
-from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.core import clock
-from tessellate.core.calendar_words import MONTHS_LOWER, day_said, month_said
+from tessellate.ai import question_noise, realise
+from tessellate.ai.stat_answer import StatAnswer
+from tessellate.ai import activity_goals, composer_plan
+from tessellate.ai import when as when_words
+from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.core.listing import listed
 from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.ai.activity_recap import as_recap, length_wish
+from tessellate.ai.thing_links import link as _link, thing_address, thing_link
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said, month_said
 
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
@@ -290,11 +290,7 @@ def _board_edit_events(session: Session, lo: datetime, hi: datetime, inside) -> 
     """A board or mind map edited: a card, shape or sketch put on it, once a day, never on the day it was made
     (L-chat-383: a board's cards were the one edit the recap could not see)."""
     from tessellate.core.database import Entry
-    from tessellate.core.database_models_more import (
-        WhiteboardNode,
-        WhiteboardObject,
-        WhiteboardSketch,
-    )
+    from tessellate.core.database_models_more import WhiteboardNode, WhiteboardObject, WhiteboardSketch
 
     days: dict[tuple[int, date], datetime] = {}
     for model in (WhiteboardNode, WhiteboardObject, WhiteboardSketch):
@@ -749,9 +745,7 @@ def answer(question: str, session: Session, now: datetime) -> StatAnswer | None:
     #: Only a "what did I do" (every kind of change) is said as what the notes hold.
     glosses = _glosses(session, rows) if asked.verb == "all" else None
     themed = _themed(session, rows, asked)
-    from tessellate.ai import (
-        composer_extra,  # the composer's front door (tests/test_composer_boundary.py)
-    )
+    from tessellate.ai import composer_extra  # the composer's front door (tests/test_composer_boundary.py)
 
     lines = [*composer_extra.composer_happened.recap_lead(session, rows, _window_said(asked), bool(themed)), f"{_head(asked, today)} you {_summary(rows)}:", *(themed or _recap_lines(rows, asked, today, glosses))]
     if named:

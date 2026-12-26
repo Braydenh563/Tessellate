@@ -7,7 +7,6 @@ Nothing here commits: the route does. Rows about a private note are left out of 
 from __future__ import annotations
 
 import importlib
-
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
@@ -44,7 +43,7 @@ def _put_back(model, snaps: list[dict]):  # noqa: ANN001, ANN202
 
 def _rows(session: Session, kinds: tuple[str, ...], *, moved: bool = False) -> list[AuditLog]:
     """Correction rows of these kinds, newest first, without the ones about a private note."""
-    from tessellate.core.database import LIKE_ESCAPE, like_escape
+    from tessellate.core.database import like_escape, LIKE_ESCAPE
 
     parts = [AuditLog.detail.like(f"{like_escape(k)}:%", escape=LIKE_ESCAPE) for k in kinds]
     if moved:

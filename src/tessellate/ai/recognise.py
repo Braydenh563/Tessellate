@@ -27,44 +27,20 @@ unit pattern, except `entry/timewords.py`, which reads a saved note's own words.
 from __future__ import annotations
 
 import re
+
+from tessellate.core.clock import on_users_zone
+from tessellate.core.lazyre import lazy_compile
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 
+from tessellate.ai.recognise_units import COUNT_NUMBER_WORDS, GLUED_ONLY, NOT_IN_TEXT, SUM_OF_MONEY, bare_prices, sum_of, counted_noun, SPACED_CAPITALS, CURRENCY_NAMES, UNITS, WRITTEN_SHAPES
 from tessellate.ai.recognise_around import only_window_leftover
-from tessellate.ai.recognise_days import (
-    _SPOKEN_HOURS,
-    _WORD_MINUTES,
-    _hour24,
-    _spoken_clock,
-    _word_clock,
-    _word_clock_ok,
-    ahead,
-    counted_days,
-    dotted_clocks,
-    in_part,
-    parts_alone,
-    said_half,
-    small_hours,
-    window_opens,
-)
+from tessellate.ai.recognise_days import _SPOKEN_HOURS, _WORD_MINUTES, _hour24, _spoken_clock, _word_clock, _word_clock_ok, ahead, counted_days, dotted_clocks, in_part, parts_alone, said_half, small_hours, window_opens
 from tessellate.ai.recognise_holidays import with_holiday_year
 from tessellate.ai.recognise_repeats import repeat_cands
-from tessellate.ai.recognise_units import (
-    COUNT_NUMBER_WORDS,
-    CURRENCY_NAMES,
-    GLUED_ONLY,
-    NOT_IN_TEXT,
-    SPACED_CAPITALS,
-    SUM_OF_MONEY,
-    UNITS,
-    WRITTEN_SHAPES,
-    bare_prices,
-    counted_noun,
-    sum_of,
-)
-
-#: Names other modules read from here; they live in `recognise_windows` now.
 from tessellate.ai.recognise_windows import (
+    NUMBER_WORD_PATTERN,
+    spoken_counts,
     _ANCHORED,
     _CALL_LOCALE,
     _CLOCK,
@@ -72,23 +48,15 @@ from tessellate.ai.recognise_windows import (
     _DATE_ORDER,
     _DAY_MONTH,
     _HEMISPHERE,
+    _MONTHS,
     _MONTH_DAY,
     _MONTH_RE,
-    _MONTHS,
     _NTH_IN_MONTH,
     _NUMBERS,
     _PARTS,
     _SEASON_START,
     _WEEKDAY,
     _YEAR_AFTER_MONTH,
-    AHEAD_DAY_WORDS,
-    LATELY_DAYS,
-    MONTH_NAMES,
-    NUMBER_WORD_PATTERN,
-    PHRASE_FILLER,
-    SPAN_MINUTES,
-    WEEKDAY_NAMES,
-    WEEKDAY_WORD,
     _amount,
     _in_locale,
     _month_end,
@@ -97,13 +65,25 @@ from tessellate.ai.recognise_windows import (
     _nth_in_month,
     _shift_months,
     _valid_day,
+    find,
+    span,
+)
+
+#: Names other modules read from here; they live in `recognise_windows` now.
+from tessellate.ai.recognise_windows import (
+    AHEAD_DAY_WORDS,
+    LATELY_DAYS,
+    MONTH_NAMES,
+    PHRASE_FILLER,
+    SPAN_MINUTES,
+    WEEKDAY_NAMES,
+    WEEKDAY_WORD,
     a_topic_phrase,
     adverbial,
     ahead_window,
     configure_date_order,
     configure_hemisphere,
     count_of,
-    find,
     hemisphere_of,
     looks_dated,
     mid_sentence,
@@ -111,28 +91,11 @@ from tessellate.ai.recognise_windows import (
     note_locale,
     proper_days,
     says_a_recent_day,
-    span,
-    spoken_counts,
     window,
     without_ahead_words,
     without_windows,
 )
-from tessellate.core.calendar_words import (
-    ISO_DATE,
-    MONTH_ALT_LOWER,
-    MONTHS,
-    ORDINALS,
-    WEEKDAY_ALT,
-    WEEKDAY_ALT_LOWER,
-    WEEKDAY_NUMBERS,
-    WEEKDAYS,
-    day_said,
-    localised_days,
-    reads_month_first,
-    usual_clock,
-)
-from tessellate.core.clock import on_users_zone
-from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import ISO_DATE, MONTHS, MONTH_ALT_LOWER, ORDINALS, WEEKDAYS, WEEKDAY_ALT, WEEKDAY_ALT_LOWER, WEEKDAY_NUMBERS, day_said, usual_clock, localised_days, reads_month_first
 
 #: Re-exported for callers that read these as `recognise.NAME`.
 __all__ = [

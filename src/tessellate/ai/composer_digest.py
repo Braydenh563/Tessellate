@@ -34,115 +34,30 @@ import re
 import zlib
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import (
-    composer,
-    composer_ages,
-    composer_ahead,
-    composer_aliases,
-    composer_answer,
-    composer_ask,
-    composer_assign,
-    composer_carry,
-    composer_casing,
-    composer_close,
-    composer_credit,
-    composer_digest_chips,
-    composer_digest_cues,
-    composer_digest_members,
-    composer_doings,
-    composer_done,
-    composer_each,
-    composer_empty_gap,
-    composer_entity,
-    composer_event_verdict,
-    composer_firstline,
-    composer_frame,
-    composer_jokes,
-    composer_label,
-    composer_lists,
-    composer_money,
-    composer_money_kind,
-    composer_most_named,
-    composer_naming,
-    composer_notime,
-    composer_nth,
-    composer_oneword,
-    composer_overview,
-    composer_property,
-    composer_reading,
-    composer_refer,
-    composer_reminder_rank,
-    composer_select,
-    composer_slots,
-    composer_small,
-    composer_span,
-    composer_stale,
-    composer_sum,
-    composer_tabular,
-    composer_tally,
-    composer_when_lead,
-    factgraph,
-    glossary,
-    question_noise,
-    realise,
-    recognise_questions,
+from tessellate.ai.composer_small import MY_LIST, list_title
+from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import composer, composer_casing, composer_doings, composer_done, composer_frame, composer_lists, composer_money, composer_slots, composer_sum, glossary, question_noise, realise
+from tessellate.ai import composer_ages, composer_answer, composer_firstline, composer_nth, composer_most_named, composer_oneword, composer_property, composer_small
+from tessellate.ai import composer_ahead, composer_ask, composer_digest_members, composer_notime, composer_event_verdict, composer_when_lead, factgraph
+from tessellate.ai import composer_aliases, composer_assign, composer_tabular, composer_overview, composer_close, composer_entity, composer_jokes, composer_select
+from tessellate.ai import composer_credit, composer_each, composer_label, composer_reminder_rank, composer_stale, composer_money_kind, composer_naming, composer_reading, composer_refer, composer_span, composer_tally
+from tessellate.ai import composer_carry, composer_digest_chips, composer_digest_cues, composer_empty_gap, recognise as recogniser, recognise_questions
+from tessellate.ai.composer_lists import clean
+from tessellate.ai.composer_digest_sentences import (
+    CAPITAL_ONLY, CONTEXT_TAGS, Fact, LINES, PHRASES, VOICES, _ASKED_AS, _ASKS, _ASKS_WORDS, _BAD, _CUES,
+    _FEELING_ASK, _GAPS, _GOOD, _KNOWN, _NAMES, _Out, _RATING,
+    _SEED, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY,
+    _TURN, _VIEWS, _VOICE, _WHEN_ASK, _WORK, _capitalised_inside, _day, _feeling,
+    _fragment, _from_source, _isolated, _lead_day, _note_called, _said_day, _says_day,
+    _second_person, _set_timing, _span, _spans, _title_only, _vary, _when_gone,
+    _your_note, about_this, kind_of, named_category,
 )
-from tessellate.ai import recognise as recogniser
-from tessellate.ai.composer_as_then import (
-    _label_asked,
-    _same_label_asked,
-    latest_on,
-    named_views,
-    then_said,
-)
-from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _one_word_result,
-    _plain_result,
-    _result,
-)
-from tessellate.ai.composer_digest_cues import IMPERATIVE_LEAD as _IMPERATIVE_LEAD
-from tessellate.ai.composer_digest_cues import WhenCue as _WhenCue
-from tessellate.ai.composer_digest_cues import _week_written
-from tessellate.ai.composer_digest_gist import a_list, asks_its_items
-from tessellate.ai.composer_digest_insight import INSIGHT_LEVELS, _confirmed_first, _volunteer
 from tessellate.ai.composer_digest_lines import (
-    _AM_DOING,
-    _DID,
-    _HEARD,
-    _LAST_ONE,
-    _LATEST_ASK,
-    _NAMES_A_THING,
-    _PLANNED,
-    _WHEN_LAST,
-    _WHEN_NOW,
-    MORE_LINES,
-    _ahead_if,
-    _ask_stems,
-    _behind_if,
-    _context_note,
-    _count,
-    _fact_words,
-    _facts,
-    _kind_of_note,
-    _label_names,
-    _lines,
-    _names_it,
-    _narrate,
-    _opening,
-    _overview,
-    _predicate_stems,
-    _prose,
-    _row,
-    _says_now,
-    _says_the_ask,
-    _sentence_day,
-    _subject_facts,
-    _tidy,
-    _title_is_subject,
-    _titled_for_yes_no,
-    _topic,
-    _unfilled,
-    _yes_no,
+    MORE_LINES, _kind_of_note, _AM_DOING, _DID, _HEARD, _LAST_ONE, _LATEST_ASK, _NAMES_A_THING,
+    _PLANNED, _WHEN_LAST, _WHEN_NOW, _ahead_if, _ask_stems, _behind_if, _context_note, _count,
+    _fact_words, _facts, _label_names, _lines, _names_it, _narrate, _opening, _overview,
+    _predicate_stems, _prose, _row, _says_now, _says_the_ask, _sentence_day, _subject_facts,
+    _tidy, _title_is_subject, _titled_for_yes_no, _topic, _unfilled, _yes_no,
 )
 from tessellate.ai.composer_digest_members import (
     _WHEN_DID,
@@ -152,9 +67,12 @@ from tessellate.ai.composer_digest_members import (
     _offer,
     _pool,
     _subject,
-    is_the_only_one,
-    only_one_line,
+    is_the_only_one, only_one_line,
 )
+from tessellate.ai.composer_digest_cues import IMPERATIVE_LEAD as _IMPERATIVE_LEAD, WhenCue as _WhenCue, _week_written
+from tessellate.ai.composer_digest_gist import a_list, asks_its_items
+from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
+from tessellate.ai.composer_as_then import _label_asked, _same_label_asked, latest_on, named_views, then_said
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _TO_TRY,
     _kind_offer,
@@ -162,62 +80,13 @@ from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: 
     _note_offer,
     _reviewed_word,
 )
-from tessellate.ai.composer_digest_sentences import (
-    _ASKED_AS,
-    _ASKS,
-    _ASKS_WORDS,
-    _BAD,
-    _CUES,
-    _FEELING_ASK,
-    _GAPS,
-    _GOOD,
-    _KNOWN,
-    _NAMES,
-    _RATING,
-    _SEED,
-    _SUBJECT_STEMS,
-    _TIME_LABEL,
-    _TIMED,
-    _TODAY,
-    _TURN,
-    _VIEWS,
-    _VOICE,
-    _WHEN_ASK,
-    _WORK,
-    CAPITAL_ONLY,
-    CONTEXT_TAGS,
-    LINES,
-    PHRASES,
-    VOICES,
-    Fact,
-    _capitalised_inside,
-    _day,
-    _feeling,
-    _fragment,
-    _from_source,
-    _isolated,
-    _lead_day,
-    _note_called,
-    _Out,
-    _said_day,
-    _says_day,
-    _second_person,
-    _set_timing,
-    _span,
-    _spans,
-    _title_only,
-    _vary,
-    _when_gone,
-    _your_note,
-    about_this,
-    kind_of,
-    named_category,
+from tessellate.ai.composer_digest_chips import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _one_word_result,
+    _plain_result,
+    _result,
 )
-from tessellate.ai.composer_digest_tense import _said_in_a_frame, said_then
-from tessellate.ai.composer_lists import clean
-from tessellate.ai.composer_small import MY_LIST, list_title
+from tessellate.ai.composer_digest_insight import INSIGHT_LEVELS, _confirmed_first, _volunteer
 from tessellate.core.calendar_words import WEEKDAYS
-from tessellate.core.lazyre import lazy_compile
 
 
 def insight_level(value: str) -> str:

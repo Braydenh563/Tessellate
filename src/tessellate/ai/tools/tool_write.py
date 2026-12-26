@@ -9,30 +9,18 @@ from __future__ import annotations
 
 import logging
 
-from sqlalchemy import func, select
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, ToolError, _clip, _limit_arg, _note_summary, _refresh_embedding, _require_note, _undo_edit, outside_agent, outside_reminder_clauses
+from tessellate.core.database import Entry, Reminder
 from sqlalchemy.orm import Session
-
+from tessellate.core import deps
+from sqlalchemy import func, select
+from tessellate.entry import manager, private_space, tagnames
+from tessellate.entry import manager_links
+from tessellate.repo import relation_types
 from tessellate.ai import reminder_detail
 from tessellate.ai.recognise_repeats import rule_words
-from tessellate.ai.tools._common import (
-    DEFAULT_LIST_LIMIT,
-    ToolError,
-    _clip,
-    _limit_arg,
-    _note_summary,
-    _refresh_embedding,
-    _require_note,
-    _undo_edit,
-    outside_agent,
-    outside_reminder_clauses,
-)
 from tessellate.ai.tools.reminder_rules import held_reminder, when_and_repeat
 from tessellate.ai.tools.tool_read import _named
-from tessellate.core import deps
-from tessellate.core.database import Entry, Reminder
-from tessellate.entry import manager, manager_links, private_space, tagnames
-from tessellate.repo import relation_types
-
 
 def _create_note(session: Session, args: dict) -> dict:
     content = str(args["content"]).strip()

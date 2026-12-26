@@ -26,32 +26,25 @@ import json
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from tessellate.api import bounds, library_found, study_sets
-from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.api.library_found import PER_KIND_LIMIT
-from tessellate.core import (
-    cjk,
-    deps,
-    docexport,
-    file_bin,
-    filetypes,
-    question_seal,
-    reading_bin,
-    recordings,
-)
+from tessellate.core import cjk, docexport, filetypes, question_seal
 from tessellate.core.database import (
     UNCATEGORISED,
     Conversation,
     Entry,
     like_escape,
 )
+from tessellate.core import deps, file_bin, reading_bin, recordings
 from tessellate.core.deps import get_session
 from tessellate.entry import highlights as note_highlights
-from tessellate.entry import kept_bin, meetings
+from tessellate.entry import meetings
 from tessellate.entry.manager import shown_tags
 from tessellate.entry.manager_text import display_title, extract_title, remove_title
+from tessellate.api import bounds, library_found, study_sets
+from tessellate.api.library_clip import PREVIEW_CHARS, _clip, _clip_plain, _first_inline_image_url
 from tessellate.repo import content as content_repo
 from tessellate.repo import documents as documents_repo
+from tessellate.entry import kept_bin
 from tessellate.repo import library as library_repo
 from tessellate.repo import tags as tags_repo
 

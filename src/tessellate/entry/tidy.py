@@ -46,17 +46,9 @@ from sqlalchemy import func, or_, select
 
 from tessellate.core import events, sealed_tags
 from tessellate.core.database import Entry, EntryLink, Reminder, plain_reason, utcnow, writes
-from tessellate.core.database_models_more import AuditLog
 from tessellate.core.read_scope import scope
-from tessellate.entry import (
-    link_facts,
-    link_wording,
-    manager,
-    manager_categories,
-    manager_links,
-    move_lessons,
-    saved_words,
-)
+from tessellate.core.database_models_more import AuditLog
+from tessellate.entry import link_facts, link_wording, manager, manager_categories, manager_links, move_lessons, saved_words
 from tessellate.repo import library_meta
 from tessellate.repo import tags as tags_repo
 
@@ -1325,8 +1317,10 @@ def respecify_all(workspace_id: str = "default", chunk: int = 200) -> dict:
     """Name every generic link reason the notes can name, in chunks, one
     undoable run. Idempotent (a named link no longer matches), so a resumed
     job repeats nothing. Returns {"named", "stopped", "undo_id"}."""
-    from tessellate.core import deps, jobruns
+    from tessellate.core import deps
     from tessellate.core.database import impersonate_workspace
+
+    from tessellate.core import jobruns
 
     _running.set()
     named: list[dict] = []

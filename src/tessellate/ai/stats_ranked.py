@@ -6,8 +6,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.stat_answer import _plural, _tags_of, _visible
-from tessellate.core.database import Category, Entry
 from tessellate.core.listing import listed
+from tessellate.core.database import Category, Entry
 
 
 def ranked(session: Session, by: str, counts: list[tuple[str, int]], total: int) -> list[dict]:

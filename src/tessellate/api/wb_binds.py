@@ -12,18 +12,19 @@ import json
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import ValidationError
+from tessellate.repo import whiteboard as whiteboard_repo
 from sqlalchemy.orm import Session
 
-from tessellate.api.wb_model import FrameBinds
 from tessellate.core import events
 from tessellate.core.database import WhiteboardNode, WhiteboardObject
 from tessellate.core.deps import get_session
 from tessellate.core.events import node_state
 from tessellate.entry import manager, manager_text
 from tessellate.entry import properties as note_properties
-from tessellate.repo import whiteboard as whiteboard_repo
 from tessellate.repo.content import BOARDS
+from pydantic import ValidationError
+
+from tessellate.api.wb_model import FrameBinds
 
 router = APIRouter()
 log = logging.getLogger(__name__)

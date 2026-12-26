@@ -29,9 +29,9 @@ import re
 from collections import Counter
 
 from tessellate.ai import common_words, realise
-from tessellate.core.calendar_words import MONTH_ALT, MONTHS
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import NOT_ABBREVIATED, SENTENCE_END
+from tessellate.core.calendar_words import MONTHS, MONTH_ALT
 
 # --- link reasons -------------------------------------------------------------
 

@@ -22,8 +22,8 @@ import re
 from collections.abc import Iterable
 
 from tessellate.ai import persona_build as pb
-from tessellate.ai import persona_voices as pv
 from tessellate.ai import phrasing
+from tessellate.ai import persona_voices as pv
 from tessellate.ai.greeting_voice import Voice
 
 #: How each voice opens an answer from the notes, alone (a blend draws from `pv.lines`).

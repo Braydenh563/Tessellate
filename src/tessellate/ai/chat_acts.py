@@ -96,12 +96,7 @@ def _where(parsed: dict) -> str:
 
 def plan(session: Session, parsed: dict, c: dict) -> dict:
     """The line and card for one of `INTENTS`. `c` is `commands`' lending (`commands._parity_helpers`)."""
-    from tessellate.ai.tools.tool_chats import (
-        _GROUP_WORDS,
-        _SORT_WORDS,
-        _no_single_chat,
-        match_chats,
-    )
+    from tessellate.ai.tools.tool_chats import _GROUP_WORDS, _SORT_WORDS, _no_single_chat, match_chats
 
     intent = parsed["intent"]
     if intent == "chat_sort":

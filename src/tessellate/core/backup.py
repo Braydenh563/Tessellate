@@ -9,9 +9,9 @@ ones are pruned so the folder can't grow forever.
 from __future__ import annotations
 
 import contextlib
-import json
 import logging
 import math
+import json
 import os
 import sqlite3
 import threading
@@ -20,10 +20,11 @@ from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck, paths
+from tessellate.core import backup_age, backup_turn, clock, database_ids, filecheck
 from tessellate.core import backup_files as kept_files
+from tessellate.core import paths
 from tessellate.core.aside import set_aside_database
-from tessellate.core.backup_read import _DAMAGED_READ, compress_file, open_file, readable
+from tessellate.core.filecheck import optimize_fts
 from tessellate.core.backup_records import (
     ORIGINS,
     age_hours,
@@ -37,7 +38,7 @@ from tessellate.core.backup_records import (
     record_path,
     write_record,
 )
-from tessellate.core.filecheck import optimize_fts
+from tessellate.core.backup_read import _DAMAGED_READ, compress_file, open_file, readable
 from tessellate.core.logbuffer import safe_value
 
 KEEP_BACKUPS = 10

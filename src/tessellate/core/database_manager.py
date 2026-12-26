@@ -16,14 +16,13 @@ import zlib
 from contextlib import closing
 from functools import partial
 from pathlib import Path
-
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
-
 from tessellate.core import concurrency, database_ids, database_url, txguard, wal_flush
+from tessellate.core.database_indexes import IndexesMixin
 from tessellate.core.database import Base, Space
 from tessellate.core.database_base import opened
-from tessellate.core.database_indexes import IndexesMixin
+
 
 _logger = logging.getLogger("tessellate.database")
 

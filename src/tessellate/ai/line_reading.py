@@ -24,8 +24,8 @@ from functools import lru_cache
 from types import MappingProxyType
 from typing import NamedTuple
 
-from tessellate.ai import own_words, spelling, typo_context, variants
 from tessellate.ai.key_distance import _sub_cost
+from tessellate.ai import own_words, spelling, typo_context, variants
 from tessellate.core.calendar_words import MONTHS_LOWER, WEEKDAYS_LOWER
 from tessellate.data import table
 

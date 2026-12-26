@@ -3,8 +3,8 @@ is not answered with a number, because a count that ignored a word is a count of
 
 from __future__ import annotations
 
-from tessellate.core.calendar_words import DAY_PARTS as _MINUTES
-from tessellate.core.calendar_words import MONTH_ALT_LOWER
+
+from tessellate.core.calendar_words import DAY_PARTS as _MINUTES, MONTH_ALT_LOWER
 from tessellate.core.lazyre import lazy_compile
 
 #: Slips the spelling pass cannot put right, for each is a word of its own or too far from the one meant.

@@ -33,18 +33,11 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    fence,
-    filing_certainty,
-    learning,
-    lexical_filing,
-    librarian,
-    model_category,
-)
+from tessellate.ai import model_category, fence, filing_certainty, learning, lexical_filing, librarian
 from tessellate.ai.embeddings import EmbeddingService
 from tessellate.ai.embeddings_pairs import cosine_similarity
-from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set  # noqa: F401
 from tessellate.ai.model_manager import ModelManager
+from tessellate.ai.filing_pace import _stall_set, _stalled, _took_set  # noqa: F401
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 
 # **No `TYPE_CHECKING: import numpy as np` here.** CodeQL flagged it as
@@ -459,9 +452,9 @@ def _labelled_vectors(
     Only vectors of the current backend count (the matrix is per backend),
     never Uncategorised (filing must not gravitate into the junk drawer).
     """
-    import numpy as np
-
     from tessellate.search import engine as search_engine
+
+    import numpy as np
 
     query = (
         select(Entry.id, Category.name, Entry.is_private)

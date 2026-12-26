@@ -14,17 +14,8 @@ from datetime import date, datetime, time, timedelta, timezone
 
 from tessellate.ai.recognise_around import same_day_months_on
 from tessellate.ai.recognise_units import UNITS
-from tessellate.ai.recognise_windows import (
-    _MONTHS,
-    _PARTS,
-    _WEEKDAY_CODES,
-    _amount,
-    _month_end,
-    _valid_day,
-    find,
-    span,
-)
-from tessellate.core.calendar_words import ORDINALS, WEEKDAY_ALT_LOWER, WEEKDAYS, localised_days
+from tessellate.ai.recognise_windows import _MONTHS, _PARTS, _WEEKDAY_CODES, _amount, _month_end, _valid_day, find, span
+from tessellate.core.calendar_words import ORDINALS, WEEKDAYS, WEEKDAY_ALT_LOWER, localised_days
 from tessellate.core.lazyre import lazy_compile
 
 _NAMES = WEEKDAY_ALT_LOWER + "|mon|tues|tue|weds|wed|thurs|thur|thu|fri|sat|sun"

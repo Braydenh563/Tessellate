@@ -18,18 +18,7 @@ from tessellate.ai.stat_answer import StatAnswer
 from tessellate.ai.stats_book import THINGS, Book, Item, Narrow
 from tessellate.ai.stats_group import Bar
 from tessellate.ai.stats_period import Period
-from tessellate.ai.stats_phrase import (
-    UNIT_SAID,
-    Desk,
-    amount,
-    filled,
-    hours_said,
-    kept_to,
-    opens,
-    question,
-    sentence,
-    size,
-)
+from tessellate.ai.stats_phrase import UNIT_SAID, Desk, amount, filled, hours_said, kept_to, opens, question, sentence, size
 from tessellate.ai.stats_phrase import rows as phrase_rows
 from tessellate.ai.stats_read import Ask, Miss
 from tessellate.core import clock

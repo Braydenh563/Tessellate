@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import logging
 
-from sqlalchemy.orm import Session
-
 import tessellate.ai.tools._common as _common
+from sqlalchemy.orm import Session
 from tessellate.core.logbuffer import safe_value
 
 

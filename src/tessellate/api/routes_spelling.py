@@ -15,10 +15,10 @@ private note.
 
 from __future__ import annotations
 
-from typing import Annotated
-
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
+from typing import Annotated
+
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 

@@ -23,8 +23,9 @@ from __future__ import annotations
 import hashlib
 import re
 
-from tessellate.ai import recognise_questions
 from tessellate.core.lazyre import lazy_compile
+
+from tessellate.ai import recognise_questions
 
 PHRASES: dict[str, str] = {
     "open_left_a1": "Still open here: ",

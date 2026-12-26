@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import re
+
 from collections import defaultdict
 
 from tessellate.entry.manager_text import unpictured
+
 
 #: A row's title is the first line of this, and the row's own CSS ellipsis is
 #: what should cut it, at the row's edge. At 120 the cut came first: at 1440 a

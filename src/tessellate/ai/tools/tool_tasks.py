@@ -11,8 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai.tools._common import ToolError, ToolSpec, _readable, _require_note
-from tessellate.ai.tools.tool_read import _named
 from tessellate.core import first_line
+from tessellate.ai.tools.tool_read import _named
 from tessellate.core.database import Entry
 from tessellate.entry import manager, manager_text, task_lines
 from tessellate.repo import reminders as reminder_repo

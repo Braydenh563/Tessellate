@@ -10,13 +10,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import reminder_parser
 from tessellate.ai import when as when_words
-from tessellate.ai.recognise_reminders import (
-    asked,
-    kept_repeat,
-    on_its_repeat,
-    repeat_in,
-    stored_repeat,
-)
+from tessellate.ai.recognise_reminders import asked, kept_repeat, on_its_repeat, repeat_in, stored_repeat
 from tessellate.ai.task_times import own_wall
 from tessellate.ai.tools._common import ToolError
 from tessellate.core.database import Reminder

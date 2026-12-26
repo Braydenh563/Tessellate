@@ -33,7 +33,6 @@ from ._common import (
     mark_outside_documents,
 )
 
-
 def _text_filter(session: Session, term: str):  # noqa: ANN202
     """The phrase, or every word anywhere in any order ("signup flow" finds "flow for sign up"): per-word, as search_files reads a query.
     Words that match no document are read by meaning: "new users registering" is the Signup flow (L-chat-464)."""

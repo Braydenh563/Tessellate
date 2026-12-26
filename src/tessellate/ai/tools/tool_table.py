@@ -9,119 +9,42 @@ from __future__ import annotations
 
 import json
 
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, MAX_LIST_LIMIT, ONLINE_TOOLS, ToolError, ToolSpec, _clip
+from tessellate.core.database import LINK_TYPES
+from tessellate.ai.tools.whiteboard import MAX_DIAGRAM_NODES, _add_map_node, _add_whiteboard_card, _add_whiteboard_link, _create_mindmap, _generate_diagram, _link_map_nodes, _map_from_note, _read_mindmap, _read_whiteboard, _search_whiteboard
 from sqlalchemy.orm import Session
-
-from tessellate.ai import skills
-from tessellate.ai.tools._common import (
-    DEFAULT_LIST_LIMIT,
-    MAX_LIST_LIMIT,
-    ONLINE_TOOLS,
-    ToolError,
-    ToolSpec,
-    _clip,
-)
-from tessellate.ai.tools.action_specs import ACTION_SPECS
+from tessellate.ai.tools.board_edit import _add_board_shape, _delete_board_item, _edit_board_item, _list_library, _move_board_item, _place_library_item, _restore_board_item
+from tessellate.ai.tools.categories import _create_category, _delete_category, _merge_categories, _rename_category
+from tessellate.ai.tools.documents import _create_document, _delete_document, EDIT_DOCUMENT_SPEC, _get_document, _list_documents
 from tessellate.ai.tools.archiving import ARCHIVE_SPEC
-from tessellate.ai.tools.board_edit import (
-    _add_board_shape,
-    _delete_board_item,
-    _edit_board_item,
-    _list_library,
-    _move_board_item,
-    _place_library_item,
-    _restore_board_item,
-)
-from tessellate.ai.tools.categories import (
-    _create_category,
-    _delete_category,
-    _merge_categories,
-    _rename_category,
-)
-from tessellate.ai.tools.chats import _search_chat_history
-from tessellate.ai.tools.documents import (
-    EDIT_DOCUMENT_SPEC,
-    _create_document,
-    _delete_document,
-    _get_document,
-    _list_documents,
-)
-from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
-from tessellate.ai.tools.files import _read_file, _search_files
-from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
-from tessellate.ai.tools.mermaid_tool import RENDER_MERMAID_SPEC
-from tessellate.ai.tools.moving import _move_notes
 from tessellate.ai.tools.reminder_bin import DELETE_REMINDER_SPEC
-from tessellate.ai.tools.screen_tool import SCREEN_SPECS
+from tessellate.ai.tools.mermaid_tool import RENDER_MERMAID_SPEC
+from tessellate.ai.tools.looking_back import LOOKBACK_SPECS
+from tessellate.ai.tools.action_specs import ACTION_SPECS
+from tessellate.ai.tools.everything_specs import EVERYTHING_SPECS
+from tessellate.ai.tools.tool_records import RECORDS_SPECS
+from tessellate.ai.tools.moving import _move_notes
+from tessellate.ai.tools.files import _read_file, _search_files
+from tessellate.core import deps
+from tessellate.ai import skills
+from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, WRITE_TOOLS, tool_enabled
+from tessellate.ai.tools.tool_turn import _ask_user, _compress_chat, _make_plan, _run_skill
+from tessellate.ai.tools.tool_learn import RESTORE_LINK_REASONS, _audit_link_reasons, _check_learned, _find_contradictions, _save_user_preference
+from tessellate.ai.tools.tool_path import _path_between
+from tessellate.ai.tools.tool_read import _calculate, _check_answer, _count_notes, _find_similar_notes, _get_current_time, _get_note_tool, _list_categories, _list_notes, _list_tags, _notebook_overview, _notebook_structure, _propose_act, _read_text, _related_notes, _search_help, _search_notes, _summarize_notes
 from tessellate.ai.tools.tag_write import _delete_tag, _rename_tag
-from tessellate.ai.tools.tool_browser import BROWSER_SPECS
+from tessellate.ai.tools.tool_write import _complete_reminder, _create_note, _delete_note, _edit_note, _link_notes, _list_reminders, _pin_note, _restore_note, _set_reminder, _tag_note, _unlink_notes, link_type_description
+from tessellate.ai.tools.chats import _search_chat_history
 from tessellate.ai.tools.tool_chats import EDIT_CHATS
 from tessellate.ai.tools.tool_contacts import EDIT_CONTACTS
+from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
+from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
+from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
+from tessellate.ai.tools.tool_browser import BROWSER_SPECS
 from tessellate.ai.tools.tool_entities import ENTITY_SPECS
 from tessellate.ai.tools.tool_events import EVENT_SPECS
-from tessellate.ai.tools.tool_goals import EDIT_GOALS, LIST_GOALS
-from tessellate.ai.tools.tool_learn import (
-    RESTORE_LINK_REASONS,
-    _audit_link_reasons,
-    _check_learned,
-    _find_contradictions,
-    _save_user_preference,
-)
-from tessellate.ai.tools.tool_path import _path_between
-from tessellate.ai.tools.tool_read import (
-    _calculate,
-    _check_answer,
-    _count_notes,
-    _find_similar_notes,
-    _get_current_time,
-    _get_note_tool,
-    _list_categories,
-    _list_notes,
-    _list_tags,
-    _notebook_overview,
-    _notebook_structure,
-    _propose_act,
-    _read_text,
-    _related_notes,
-    _search_help,
-    _search_notes,
-    _summarize_notes,
-)
-from tessellate.ai.tools.tool_records import RECORDS_SPECS
-from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, WRITE_TOOLS, tool_enabled
-from tessellate.ai.tools.tool_skills import _delete_skill, _verify_block
-from tessellate.ai.tools.tool_tasks import EDIT_TASKS_SPEC, LIST_TASKS_SPEC
-from tessellate.ai.tools.tool_turn import _ask_user, _compress_chat, _make_plan, _run_skill
+from tessellate.ai.tools.screen_tool import SCREEN_SPECS
 from tessellate.ai.tools.tool_web import _read_url, _web_search
-from tessellate.ai.tools.tool_write import (
-    _complete_reminder,
-    _create_note,
-    _delete_note,
-    _edit_note,
-    _link_notes,
-    _list_reminders,
-    _pin_note,
-    _restore_note,
-    _set_reminder,
-    _tag_note,
-    _unlink_notes,
-    link_type_description,
-)
-from tessellate.ai.tools.whiteboard import (
-    MAX_DIAGRAM_NODES,
-    _add_map_node,
-    _add_whiteboard_card,
-    _add_whiteboard_link,
-    _create_mindmap,
-    _generate_diagram,
-    _link_map_nodes,
-    _map_from_note,
-    _read_mindmap,
-    _read_whiteboard,
-    _search_whiteboard,
-)
-from tessellate.core import deps
-from tessellate.core.database import LINK_TYPES
-
 
 def _tool_group(name: str) -> str:
     """What a tool does to the notebook, as Settings, Tools groups it."""

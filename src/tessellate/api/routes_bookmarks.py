@@ -12,11 +12,13 @@ from typing import Annotated
 from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+
+from tessellate.api import library_offers, paging
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from tessellate.api import library_offers, paging
-from tessellate.core import activity, deps, jobs, webclip, webimage
+from tessellate.core import activity
+from tessellate.core import deps, jobs, webclip, webimage
 from tessellate.core.deps import get_session
 from tessellate.entry import by_address, kept_bin
 from tessellate.repo import bookmarks, bookmarks_html, bookmarks_named

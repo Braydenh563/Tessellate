@@ -27,10 +27,10 @@ from __future__ import annotations
 import ipaddress
 import os
 import re
+from pathlib import Path
 import socket
 import struct
 import sys
-from pathlib import Path
 
 from tessellate.core import lantrust
 from tessellate.core.config import ConfigManager

@@ -20,8 +20,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import act_registry, screensaver_asks, setting_asks
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.request_words import ACT_LEAD
+from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"board_rename", "board_copy", "note_export", "notes_export", "set_setting", "study_open", "seed_examples", "update_rates"})
 OWN_STEPS = frozenset({"rename_board", "copy_board", "export_note", "export_notes", "set_setting", "open_study", "seed_examples", "unseed_examples", "update_rates", "restore_rates"})
@@ -460,8 +460,8 @@ def _export_note(session: Session, args: dict) -> dict:
 
 def _export_notes(session: Session, args: dict) -> dict:
     """The agent's own zip step, so a typed sentence and the model write the same file (L-chat-1647)."""
-    from tessellate.ai.tools._common import ToolError
     from tessellate.ai.tools.notebook_actions import _export_notes as zip_notes
+    from tessellate.ai.tools._common import ToolError
 
     try:
         done = zip_notes(session, {k: args[k] for k in ("tag", "category", "topic") if args.get(k)})

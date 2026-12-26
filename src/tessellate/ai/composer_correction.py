@@ -9,8 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import repair_turn
-from tessellate.ai import when as when_words
+from tessellate.ai import repair_turn, when as when_words
 from tessellate.ai.composer_ask import _stem, _words, subject_terms
 from tessellate.ai.composer_body import _asked_span
 from tessellate.core.lazyre import lazy_compile

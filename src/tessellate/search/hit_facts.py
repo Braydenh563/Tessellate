@@ -97,13 +97,7 @@ class _Page:
     """The rows a page of hits points at, each fetched once: a page is one query per table."""
 
     def __init__(self, session: Session, hits: list[dict]) -> None:
-        from tessellate.core.database import (
-            Attachment,
-            BoardLibraryItem,
-            Document,
-            MediaUpload,
-            Recording,
-        )
+        from tessellate.core.database import Attachment, BoardLibraryItem, Document, MediaUpload, Recording
 
         by_source: dict[str, set[int]] = {}
         for hit in hits:

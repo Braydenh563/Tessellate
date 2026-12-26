@@ -37,7 +37,9 @@ from tessellate.core.database import UNCATEGORISED
 from tessellate.core.deps import get_session
 from tessellate.core.emoji import icon_or_none
 from tessellate.core.validation_copy import Said
-from tessellate.entry import category_icons, manager, manager_categories, manager_text, moving
+from tessellate.entry import category_icons, manager, moving
+from tessellate.entry import manager_categories
+from tessellate.entry import manager_text
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import categories as categories_repo
 

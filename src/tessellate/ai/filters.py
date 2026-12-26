@@ -23,8 +23,9 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import meaning, recognise, recognise_questions
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS
+from tessellate.ai import meaning, recognise
+from tessellate.ai import recognise_questions
 
 #: `read` folds whitespace to one space before these run, so they say " " and never
 #: `\s+` (a lazy group before `\s+` is polynomial on a run of tabs; CodeQL).

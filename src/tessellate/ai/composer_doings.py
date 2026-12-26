@@ -16,17 +16,11 @@ import re
 from dataclasses import dataclass
 from datetime import date
 
-from tessellate.ai import (
-    composer,
-    composer_lists,
-    composer_named_days,
-    factgraph,
-    realise,
-    recognise,
-    recognise_questions,
-)
+from tessellate.ai import composer, composer_lists, factgraph, realise, recognise
+from tessellate.ai import recognise_questions
+from tessellate.ai import composer_named_days
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, MONTH_ALT_LOWER
 from tessellate.ai.realise import numbered
-from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER, MONTHS_SHORT_LOWER
 
 _SELF = r"(?:do|did|have|has|does) i"
 _ASKS = (

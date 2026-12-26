@@ -13,11 +13,12 @@ import re
 import sys
 from datetime import date, datetime
 
-from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, question_noise, realise, study
-from tessellate.ai import when as when_words
-from tessellate.ai.composer_study import Ctx, Reply, pick, topic_notes
+from tessellate.ai import question_noise, realise, study
 from tessellate.core import cjk
+from tessellate.ai import when as when_words
+from tessellate.ai import composer_compose as compose
+from tessellate.ai import composer_frame
+from tessellate.ai.composer_study import Ctx, Reply, pick, topic_notes
 
 MAX_LISTED = 8
 MAX_OUTLINE = 40

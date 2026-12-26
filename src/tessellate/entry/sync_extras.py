@@ -29,6 +29,7 @@ from sqlalchemy import Text, select, type_coerce
 from sqlalchemy.orm import Session
 
 from tessellate.core import file_hash, sealed_files, sync_state
+from tessellate.core.database_base import note_private
 from tessellate.core.database import (
     Attachment,
     Bookmark,
@@ -40,18 +41,8 @@ from tessellate.core.database import (
     WhiteboardSketch,
     impersonate_workspace,
 )
-from tessellate.core.database_base import note_private
 from tessellate.entry import (
-    export_folder,
-    import_spaces,
-    private_board,
-    private_space,
-    sync_bytes,
-    sync_facts,
-    sync_kinds,
-    sync_links,
-    sync_refs,
-    sync_rows,
+    export_folder, import_spaces, private_board, private_space, sync_bytes, sync_facts, sync_kinds, sync_links, sync_refs, sync_rows,
     sync_spaces,
 )
 from tessellate.entry.bin import including_binned

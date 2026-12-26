@@ -12,7 +12,9 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
+
 from pydantic import BaseModel, Field, field_validator
+
 from sqlalchemy.orm import Session
 
 from tessellate import __version__
@@ -26,13 +28,13 @@ from tessellate.api.settings_apply import (  # the write path lives there
     _wake_autonomous,
     register_validator,
 )
-from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
 from tessellate.core import backup_bundle, deps, desktop_entry, hotkey, opening, ring_times
 from tessellate.core.config import default_preferences
 from tessellate.core.database import utcnow
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import websearch
+from tessellate.api.this_computer import REFUSAL, is_another_device, this_computer_only
 
 router = APIRouter(tags=["settings"])
 
@@ -1486,7 +1488,9 @@ def list_skills() -> dict:
     the web-search providers are: the interface cannot then offer something
     the API would reject.
     """
-    from tessellate.ai import skill_folder, tools
+    from tessellate.ai import tools
+
+    from tessellate.ai import skill_folder
     from tessellate.api.routes_debug import shown_path
 
     config = deps.get_config()

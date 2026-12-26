@@ -12,13 +12,16 @@ composer's own replies stand. The model is told the same in one line
 from __future__ import annotations
 
 import re
+
 from functools import cache
 
-from tessellate.ai import address, phrasing
+from tessellate.ai import address
 from tessellate.ai import greeting_compose as gc
 from tessellate.ai import greeting_voice_tables as tables
 from tessellate.ai import persona_build as pb
+
 from tessellate.ai import persona_voices as pv
+from tessellate.ai import phrasing
 
 #: The social kinds (`composer_smalltalk.social_kind`) a persona answers itself.
 KINDS = ("greeting", "morning", "thanks", "how", "bye")

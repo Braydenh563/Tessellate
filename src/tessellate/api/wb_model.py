@@ -11,25 +11,14 @@ from __future__ import annotations
 import json
 import math
 import re
+
 from typing import Annotated, Literal
-
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StringConstraints, field_serializer, field_validator, model_serializer
 from fastapi import HTTPException
-from pydantic import (
-    BaseModel,
-    BeforeValidator,
-    ConfigDict,
-    Field,
-    StrictInt,
-    StringConstraints,
-    field_serializer,
-    field_validator,
-    model_serializer,
-)
-
-from tessellate.core.database import WhiteboardObject
-from tessellate.core.emoji import is_one_emoji
 from tessellate.core.picture_kinds import DRAWN
+from tessellate.core.emoji import is_one_emoji
 from tessellate.core.validation_copy import Said
+from tessellate.core.database import WhiteboardObject
 
 #: An image object's `data.url`, as an allowlist rather than a prefix check.
 #:

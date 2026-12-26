@@ -15,46 +15,28 @@ import logging
 import re
 from collections.abc import Iterator
 from datetime import datetime
-
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    acts,
-    capability,
-    composer,
-    composer_aware,
-    composer_dialogue,
-    composer_digest_sentences,
-    composer_jokebook,
-    composer_lists,
-    composer_open,
-    composer_plan,
-    composer_read,
-    composer_smalltalk,
-    composer_social,
-    composer_talk,
-    fact_check,
-    filed_name,
-    intent,
-    phrasing,
-    reading,
-    realise,
-    task_acts,
-)
+from tessellate.ai import capability, composer, composer_aware, composer_lists, composer_open, composer_plan, composer_social, fact_check, filed_name, intent, phrasing, realise
+from tessellate.ai import composer_digest_sentences
+from tessellate.ai import acts, composer_dialogue, task_acts
+from tessellate.ai import composer_read, reading
+from tessellate.ai import composer_jokebook, composer_smalltalk, composer_talk
 from tessellate.ai.ollama_client import OllamaError
+from tessellate.api.chat_ranking import STATS_BY
+from tessellate.entry import manager
 from tessellate.api import chat_extra, chat_items, chat_pool_linked, chat_recent
 from tessellate.api.chat_cited import _closing_name
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _composed, _meta_event
 from tessellate.api.chat_meta import meta_event
-from tessellate.api.chat_ranking import STATS_BY
-from tessellate.api.chat_request import ChatRequest, _composed, _meta_event, _StreamRequest, _Turn
 from tessellate.core import clock, deps, private_turn, question_seal, run_chat, text_memo
 from tessellate.core.config import user_now
 from tessellate.core.database import AskTurn
-from tessellate.core.logbuffer import safe_value
-from tessellate.entry import manager
 from tessellate.repo import chat_pool as chat_pool_repo
 from tessellate.repo import documents as documents_repo
 from tessellate.repo import visible_notes
+from tessellate.core.logbuffer import safe_value
+
 
 # **"Nothing in your notes" should not be the end of the answer.**
 #

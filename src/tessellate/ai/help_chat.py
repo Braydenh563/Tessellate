@@ -48,39 +48,20 @@ import math
 import re
 from collections import Counter
 from collections.abc import Iterator
-from typing import TYPE_CHECKING
 
+from tessellate.core import clock
 from tessellate import SUPPORT_EMAIL
-from tessellate.ai import (
-    AI_NAME,
-    act_registry,
-    directive_scope,
-    guide_labels,
-    guide_lead,
-    guide_outside,
-    guide_table,
-    guide_titles,
-    guide_ways,
-    help_page,
-    help_title_keywords,
-    help_words,
-    presets,
-    variants,
-)
+from tessellate.ai.provider import ProviderError
+from tessellate.ai import AI_NAME, act_registry, directive_scope, guide_labels, guide_lead, guide_outside, guide_table, guide_titles, guide_ways, help_page, help_title_keywords, help_words, presets, variants
 from tessellate.ai.ask_chips import with_asks  # the chips under an answer
-from tessellate.ai.guide_lead import (
-    help_sentences,  # the sentence cutter, a leaf with the lead rules (G5)
-)
+from tessellate.ai.guide_lead import help_sentences  # the sentence cutter, a leaf with the lead rules (G5)
+from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
+from tessellate.ai.help_words import normalise_keys as _normalise_keys  # a leaf: chords in one spelling
 from tessellate.ai.help_images import image_for  # the manual's few pictures (L-world-class-785)
 from tessellate.ai.help_leads import TOPIC_LEADS
-from tessellate.ai.help_topics_core import HELP_TOPICS  # the table, moved out whole (AI23)
 from tessellate.ai.help_topics_more import HELP_GROUPS, TOPIC_META
-from tessellate.ai.help_words import (
-    normalise_keys as _normalise_keys,  # a leaf: chords in one spelling
-)
-from tessellate.ai.provider import ProviderError
-from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:  # annotations only: the speller reads this module's topics,
     # and importing the model manager drew in SQLAlchemy for a typed question.

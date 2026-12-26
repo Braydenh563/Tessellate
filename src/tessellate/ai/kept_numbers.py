@@ -21,14 +21,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from statistics import median
 
-from tessellate.ai import (
-    kept_numbers_words,
-    realise,
-    recognise,
-    recognise_figure_days,
-    recognise_units,
-    recognise_windows,
-)
+from tessellate.ai import kept_numbers_words, realise, recognise, recognise_figure_days, recognise_units, recognise_windows
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
 from tessellate.core.sentence_end import SENTENCE_END

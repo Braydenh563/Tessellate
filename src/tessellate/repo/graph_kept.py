@@ -13,15 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
-    Bookmark,
-    DocumentBookmark,
-    EntryBookmark,
-    Goal,
-    GoalItem,
-    GoalLink,
-    GoalNote,
-    Recording,
-    Reminder,
+    Bookmark, DocumentBookmark, EntryBookmark, Goal, GoalItem, GoalLink, GoalNote, Recording, Reminder,
 )
 from tessellate.entry import by_address, media_names
 from tessellate.repo import documents as documents_repo

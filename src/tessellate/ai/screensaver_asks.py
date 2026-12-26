@@ -15,7 +15,6 @@ from tessellate.ai import recognise as rec
 from tessellate.core import paths
 from tessellate.core.lazyre import lazy_compile
 
-
 def _listed() -> list[dict]:
     """The scenes, from the page's own list of them (frontend/js/screensaver-list.js, JSON between its brackets)."""
     try:

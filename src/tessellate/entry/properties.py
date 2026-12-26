@@ -25,8 +25,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import first_line
 from tessellate.core.database import NoteType
-from tessellate.core.docmeta import block_end
-from tessellate.core.docmeta import properties as read_block
+from tessellate.core.docmeta import block_end, properties as read_block
 
 _NEEDS_QUOTES = re.compile(r"""^[\s"'\[{>|*&!%@`-]|:\s|\s#|[,\]]|\s$""")
 

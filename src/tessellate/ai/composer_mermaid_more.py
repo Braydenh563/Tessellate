@@ -24,8 +24,8 @@ from datetime import date, datetime, timedelta
 
 from tessellate.ai import composer_mermaid as cm
 from tessellate.ai import composer_mermaid_more_kinds as kinds
-from tessellate.core.calendar_words import MONTHS_SHORT
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS_SHORT
 
 _LEAD = r"^\W*(?:(?:please|pls|can you|could you|would you|will you|hey|ok|okay|so|now|and|just)[, ]+)*"
 _VERB = r"(?:make|draw|create|build|generate|give|show|render|sketch|put|turn|convert|plot|map out|lay out|set up|do)"

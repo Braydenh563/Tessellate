@@ -43,13 +43,14 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import Callable
 
+from tessellate.ai import presets
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import presets
 from tessellate.ai.fence import fence
 from tessellate.ai.grounding import CITED
-from tessellate.core.database import UNCATEGORISED, Category, Entry
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.core.logbuffer import safe_value
 
 logger = logging.getLogger("tessellate.ai.bench")

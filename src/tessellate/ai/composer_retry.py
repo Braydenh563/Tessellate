@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+
 #: A question with one right answer: its note said it, so a retry says it again in other words. "When is the
 #: Harbor launch?" said 14 March 2027, then on every retry a line of another note (audit 2026-12-22 a1 harness).
 _ONE_ANSWER = {"when", "who", "where", "yesno", "count", "fact"}

@@ -17,41 +17,18 @@ from collections.abc import Callable
 from datetime import date
 from typing import NamedTuple
 
-from tessellate.ai import (
-    composer,
-    composer_ask,
-    composer_body,
-    composer_digest_words,
-    composer_doings,
-    composer_how_often,
-    composer_lists,
-    composer_named_days,
-    composer_notime,
-    composer_side_by_side,
-    composer_slot_words,
-    composer_subject,
-    composer_table_rows,
-    realise,
-    recognise,
-    recognise_reminders,
-)
+from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import composer, composer_digest_words, composer_doings, composer_lists, composer_notime, composer_subject, realise, recognise
+from tessellate.ai import composer_ask, composer_how_often, composer_table_rows, recognise_reminders
+from tessellate.ai import composer_body, composer_side_by_side
+from tessellate.ai import composer_named_days, composer_slot_words
+from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.ai import when as when_words
 from tessellate.ai.composer_done import (  # noqa: F401  (moved; re-exported)
-    _DOING_END,
-    _FILLER,
-    _UNDONE,
-    _asked_thing,
-    _done_later,
-    _holds,
-    _says_verb,
-    _stems,
-    _verb_forms,
-    planned,
+    _DOING_END, _FILLER, _UNDONE, _asked_thing, _done_later, _holds, _says_verb, _stems, _verb_forms, planned,
     recorded_later,
 )
-from tessellate.ai.composer_span import pair_subject as _pair_subject
 from tessellate.core.calendar_words import MONTHS, WEEKDAYS_LOWER
-from tessellate.core.lazyre import lazy_compile
 
 _DID = re.compile(r"^(?:did|have|has)\s+(?:i|we)\s+(?:already\s+|yet\s+|ever\s+)?(.+)$", re.I)
 #: "Do I need to renew my passport": a yes when a note says to (R9-7).

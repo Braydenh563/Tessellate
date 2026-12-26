@@ -10,10 +10,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import UNCATEGORISED, Category, Entry
+from tessellate.core.database import Category, Entry, UNCATEGORISED
 from tessellate.entry.filing_check import unsure_filing
-from tessellate.search import filed_rows
-from tessellate.search import query as query_understanding
+from tessellate.search import filed_rows, query as query_understanding
 from tessellate.search.index_store import ENTRY_KINDS
 
 

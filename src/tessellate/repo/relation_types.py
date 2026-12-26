@@ -13,8 +13,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from sqlalchemy import select
-from sqlalchemy import update as sa_update
+from sqlalchemy import select, update as sa_update
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import LINK_TYPE_INVERSES, LINK_TYPES, EntryLink, RelationType

@@ -14,16 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    adapt_feeds,
-    backend_hint,
-    learning,
-    librarian,
-    links,
-    model_errors,
-    ollama_client,
-    relations,
-)
+from tessellate.ai import adapt_feeds, backend_hint, learning, librarian, links, model_errors, ollama_client, relations
 from tessellate.ai import tensions as tensions_module
 from tessellate.api.entry_out import to_out
 from tessellate.api.routes_entries import _existing_entry
@@ -33,7 +24,9 @@ from tessellate.api.schemas import (
 from tessellate.core import deps, jobruns
 from tessellate.core.deps import get_session
 from tessellate.core.read_scope import scope
-from tessellate.entry import duplicates, link_facts, manager, manager_links, manager_text
+from tessellate.entry import duplicates, link_facts, manager
+from tessellate.entry import manager_links
+from tessellate.entry import manager_text
 from tessellate.repo import audit as audit_repo
 from tessellate.repo import bookmarks as bookmark_repo
 from tessellate.repo import entities as entities_repo

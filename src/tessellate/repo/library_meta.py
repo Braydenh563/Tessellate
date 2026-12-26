@@ -15,14 +15,7 @@ from collections import Counter
 from sqlalchemy import null, select, type_coerce, union_all
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    Attachment,
-    Bookmark,
-    Category,
-    Document,
-    MediaUpload,
-    Recording,
-)
+from tessellate.core.database import Attachment, Bookmark, Category, Document, MediaUpload, Recording
 from tessellate.entry.manager import category_label, get_or_create_category, tags_from_json
 from tessellate.entry.tagnames import normalise_tags, renamed
 from tessellate.repo import Invalid

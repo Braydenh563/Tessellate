@@ -8,12 +8,9 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 from __future__ import annotations
 
 import logging
-
 from sqlalchemy.orm import Session
-
 from tessellate.ai.tools._common import ToolError, _clip
 from tessellate.core import deps, jobs
-
 
 def _web_search(session: Session, args: dict) -> dict:
     """Only offered to the model when the user has opted in (the agent

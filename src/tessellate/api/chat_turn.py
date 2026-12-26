@@ -14,59 +14,25 @@ import logging
 import re
 import time
 from collections.abc import Iterator
-
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    cite_marks,
-    composer_dialogue,
-    composer_digest,
-    composer_digest_sentences,
-    composer_lists,
-    composer_slots,
-    composer_talk,
-    context,
-    drafting,
-    fact_check,
-    fence,
-    intent,
-    librarian,
-    memory,
-    persona_vary,
-    question_noise,
-    realise,
-    task_routing,
-    verdicts,
-    why,
-)
+from tessellate.core import clock
+from tessellate.ai import composer_digest, composer_lists, composer_slots, composer_talk, context, fence, intent, librarian, memory, question_noise, verdicts, why
+from tessellate.ai import cite_marks, composer_digest_sentences, drafting, fact_check
+from tessellate.ai import composer_dialogue, persona_vary, realise, task_routing
 from tessellate.ai.answer_trim import fix_weekdays, to_last_sentence, trim_assistant_padding
-from tessellate.ai.grounding import SentenceGrounder, composed_support
-from tessellate.ai.grounding import support as grounding_support
+from tessellate.ai.grounding import SentenceGrounder, composed_support, support as grounding_support
 from tessellate.ai.ollama_client import OllamaError
 from tessellate.ai.tools._common import ONLINE_TOOLS
-from tessellate.api import (
-    chat_carry,
-    chat_degrade,
-    chat_named_links,
-    chat_pool_linked,
-    chat_ranking,
-    chat_recent,
-)
+from tessellate.api import chat_carry, chat_degrade, chat_named_links, chat_pool_linked, chat_ranking, chat_recent
 from tessellate.api.chat_agent import _starter_read
-from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
 from tessellate.api.chat_meta import lean_row
 from tessellate.api.chat_pool import _Found
-from tessellate.api.chat_request import (
-    ChatRequest,
-    _event,
-    _in_full,
-    _meta_event,
-    _StreamRequest,
-    _Turn,
-)
-from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
 from tessellate.api.chat_turn_change import _asks_change
-from tessellate.core import clock, deps, private_turn, read_counts
+from tessellate.api.chat_request import ChatRequest, _StreamRequest, _Turn, _event, _in_full, _meta_event
+from tessellate.api.chat_cited import _cited_titles, _first_cited_has_list
+from tessellate.api.chat_said import _app_answers, _asks_capability, _in_notes
+from tessellate.core import deps, private_turn, read_counts
 from tessellate.core.config import user_now
 from tessellate.entry import manager
 from tessellate.search import chunks as search_chunks

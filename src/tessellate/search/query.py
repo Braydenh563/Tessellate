@@ -32,7 +32,8 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from tessellate.ai import recognise, recognise_questions
+from tessellate.ai import recognise
+from tessellate.ai import recognise_questions
 from tessellate.core import clock
 from tessellate.core.lazyre import lazy_compile
 from tessellate.search.query_habits import IS_DERIVED, names_a_number, private_notice, read_shouted

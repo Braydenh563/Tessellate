@@ -16,6 +16,7 @@ from tessellate.ai.composer_ask import _holds, _stem, asked_whole
 from tessellate.ai.composer_read import NoteView, Sentence
 from tessellate.ai.composer_select import _Meaning
 
+
 #: Two notes this close in score, on different topics, both named for what
 #: was asked, and a question this short: it could mean either.
 CLARIFY_RATIO = 0.85

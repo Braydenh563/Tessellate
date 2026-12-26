@@ -15,9 +15,9 @@ Microsoft's documentation; not run on Windows (the sandbox has none).
 from __future__ import annotations
 
 import ctypes
-import ctypes.wintypes
 import logging
 import sys
+import ctypes.wintypes
 from collections import Counter
 from typing import Any, NamedTuple
 

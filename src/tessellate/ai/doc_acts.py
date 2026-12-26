@@ -13,8 +13,8 @@ import re
 
 from sqlalchemy import select
 
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
+from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"doc_append", "doc_replace"})
 

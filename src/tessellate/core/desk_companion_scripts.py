@@ -4,6 +4,7 @@ writes of the app's own prefs. Plain strings; `desk_companion` re-exports them."
 
 from __future__ import annotations
 
+
 #: What a click on a reminder's card runs in the app window: the Reminders tab, behind
 #: the same lock guard as the tray's items and a notification's own click.
 REMINDERS_SCRIPT = (

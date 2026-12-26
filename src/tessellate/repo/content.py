@@ -31,16 +31,7 @@ from typing import Protocol, runtime_checkable
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    Attachment,
-    Bookmark,
-    Contact,
-    Document,
-    Entry,
-    Goal,
-    Recording,
-    Reminder,
-)
+from tessellate.core.database import Attachment, Bookmark, Contact, Document, Entry, Goal, Recording, Reminder
 from tessellate.repo import Conflict, NotFound
 
 #: One sentence per noun, so the answer reads the same from every route.

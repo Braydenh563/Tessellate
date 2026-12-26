@@ -6,9 +6,7 @@ only `engine_consts` and the sibling behaviour modules; the time-keeping that re
 from __future__ import annotations
 
 import math
-
-from . import behaviour as bh
-from . import standing, wisps
+from . import behaviour as bh, standing, wisps
 from .engine_consts import (
     BLINK_PHASES,
     CARD_SWAP,

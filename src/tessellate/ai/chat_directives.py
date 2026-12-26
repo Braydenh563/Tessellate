@@ -34,10 +34,10 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+from tessellate.core.listing import listed
 from tessellate.ai import answer_brevity, directive_scope, meaning, style_asks, variants
 from tessellate.ai.chat_directives_render import clock_pairs, local, short, whole
 from tessellate.core.lazyre import lazy_compile
-from tessellate.core.listing import listed
 
 log = logging.getLogger(__name__)
 
@@ -286,9 +286,10 @@ def _replayed(held, question: str):  # noqa: ANN001, ANN202
 def _saved(session) -> list[tuple[object, list[str]]]:  # noqa: ANN001
     """The saved preferences that read as directives, with their keys. Nothing
     in a private chat, which reads nothing it was taught (INBOX 1481)."""
-    from tessellate.ai import adapt
     from tessellate.core import private_turn
     from tessellate.repo import preferences
+
+    from tessellate.ai import adapt
 
     if session is None or private_turn.active() or adapt.ignoring():
         return []
@@ -625,7 +626,7 @@ def begin(question: str, history, session=None, *, private: bool = False, acts: 
             break
     if learns:
         _learn(turn, r)
-    from tessellate.ai import adapt, adapt_answers_use
+    from tessellate.ai import adapt_answers_use, adapt
 
     learned = [] if private or adapt.ignoring() else adapt_answers_use.learned_keys()
     held = effective(turn.held, [*learned, *r.saved_keys])

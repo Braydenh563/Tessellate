@@ -35,7 +35,6 @@ from tessellate.ai import realise, slash_extra, slash_more, slash_repair, tool_h
 from tessellate.ai.slash_more import _made, _more, _notes, _rows, _tags_of, _window
 from tessellate.ai.slash_table import TABLE
 
-
 @dataclass(frozen=True)
 class Command:
     name: str

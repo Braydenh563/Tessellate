@@ -8,7 +8,6 @@ so the registry, the help and the Undo stay one. The card lists every thing it w
 from __future__ import annotations
 
 import re
-
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise, task_acts, task_times

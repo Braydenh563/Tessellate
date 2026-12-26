@@ -10,8 +10,9 @@ import os
 import sys
 import time
 from pathlib import Path
-
 from tessellate.core import launch_status
+
+
 
 logger = logging.getLogger("tessellate.launcher")
 
@@ -450,9 +451,8 @@ def _export_markdown(destination: str, leave_private: bool = False) -> int:
 def _password_exists(db) -> bool:  # noqa: ANN001  # a DatabaseManager
     """Whether the notebook has a password (a user row). Read at launch so
     LAN mode never binds beyond loopback without one (SEC-01)."""
-    from sqlalchemy import select
-
     from tessellate.core.database import User
+    from sqlalchemy import select
 
     try:
         with db.session() as session:
@@ -480,10 +480,9 @@ def _reset_password() -> int:
       they cannot be decrypted by anyone, including this command. Clearing the
       credential leaves them sealed for good.
     """
-    from sqlalchemy import select
-
     from tessellate.core import deps, password_reset
     from tessellate.core.database import User
+    from sqlalchemy import select
 
     config = deps.get_config()
     db = deps.get_db()

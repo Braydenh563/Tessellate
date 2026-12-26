@@ -17,11 +17,12 @@ verdicts written into them (`for_model`), as context, never as the reply
 
 from __future__ import annotations
 
+from tessellate.ai import realise
+
 import json
 from dataclasses import dataclass, field
 from datetime import date
 
-from tessellate.ai import realise
 from tessellate.core import clock
 
 WRONG = "wrong"

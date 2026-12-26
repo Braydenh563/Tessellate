@@ -2,49 +2,29 @@
 
 from __future__ import annotations
 
-import re
 from collections import Counter
-from collections.abc import Iterable
 
-from tessellate.ai import (
-    composer,
-    composer_account,
-    composer_chip_subject,
-    composer_clean,
-    composer_dialogue,
-    composer_jokes,
-    composer_label_once,
-    composer_oneword,
-    composer_said_twice,
-    composer_threads,
-    composer_tidy,
-    question_noise,
-    realise,
-)
+import re
+from collections.abc import Iterable
+from tessellate.core.lazyre import lazy_compile
+from tessellate.ai import composer, composer_dialogue, composer_threads, question_noise, realise
+from tessellate.ai import composer_oneword
+from tessellate.ai import composer_account, composer_clean, composer_label_once, composer_said_twice, composer_tidy
+from tessellate.ai import composer_chip_subject, composer_jokes
+from tessellate.search import query as query_understanding
 from tessellate.ai.composer_clause import trailing_clause
-from tessellate.ai.composer_digest_lines import (
-    _CJK_ENDS,
-    _CJK_STOP,
-    _topic,
+from tessellate.ai.composer_digest_sentences import (
+    PHRASES, Fact, _ASKED_AS, _NAMES, _Out, _REMINDABLE, _VIEWS, _spans, _unlinked,
 )
+from tessellate.ai.composer_digest_words import _dictionary
+from tessellate.ai.composer_digest_lines import (
+    _CJK_ENDS, _CJK_STOP, _topic,
+)
+from tessellate.ai.composer_digest_tense import _DAY_NAME, _WEEKDAYS, _WEEKDAY_WORDS
 from tessellate.ai.composer_digest_offers import (  # noqa: F401  (re-exported: callers and tests read them here)
     _more,
 )
-from tessellate.ai.composer_digest_sentences import (
-    _ASKED_AS,
-    _NAMES,
-    _REMINDABLE,
-    _VIEWS,
-    PHRASES,
-    Fact,
-    _Out,
-    _spans,
-    _unlinked,
-)
-from tessellate.ai.composer_digest_tense import _DAY_NAME, _WEEKDAY_WORDS, _WEEKDAYS
-from tessellate.ai.composer_digest_words import _dictionary
-from tessellate.core.lazyre import lazy_compile
-from tessellate.search import query as query_understanding
+
 
 
 def _lead_figure(line: str) -> str | None:

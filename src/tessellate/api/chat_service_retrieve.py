@@ -11,50 +11,26 @@ from datetime import date
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from tessellate.ai import attached_ask, composer, composer_ask, composer_digest_sentences, glossary, list_pool, note_rank, note_recency
+from tessellate.ai import composer_intent, composer_links
 from tessellate.ai import (
-    attached_ask,
-    composer,
-    composer_ask,
-    composer_digest_sentences,
-    composer_intent,
-    composer_links,
-    glossary,
     intent,
-    list_pool,
-    note_rank,
-    note_recency,
     notebook_stats,
     skills,
     tools,
 )
-from tessellate.api import chat_pinned, chat_turn
-from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
-from tessellate.api.chat_pool import (
-    _composer_reads,
-    _document_row,
-    _Found,
-    _glossary,
-    _holds_read_text,
-    _in_window,
-    _keep_window,
-    _note_content,
-    _NoteCtx,
-    _records_beside,
-    _slips_put_right,
-    _whole_pool,
-    _widened,
-    _with_each_side,
-    _with_holders,
-    _with_neighbours,
-    _with_records,
-)
-from tessellate.api.chat_request import ChatRequest
-from tessellate.api.chat_turn import _meaning_loading, _social_line
 from tessellate.core import clock, deps
 from tessellate.core.config import user_now, week_first_day
 from tessellate.entry import manager, private_space
-from tessellate.repo import memberships
 from tessellate.search import search_manager
+from tessellate.repo import memberships
+from tessellate.api.chat_attach import _MEDIA_REF, _files_on, _note_dates, _time_words
+from tessellate.api.chat_request import ChatRequest
+from tessellate.api.chat_pool import _Found, _NoteCtx, _composer_reads, _document_row, _glossary, _holds_read_text, _in_window, _keep_window, _note_content, _records_beside, _slips_put_right, _whole_pool, _widened, _with_each_side, _with_holders, _with_neighbours, _with_records
+from tessellate.api import chat_pinned, chat_turn
+from tessellate.api.chat_turn import _meaning_loading, _social_line
+
+
 
 
 def _cs():  # noqa: ANN202
@@ -133,9 +109,11 @@ def _runs(session: Session, question: str):
     """**The runs in the notes as rows of a table** (L-chat-629, `ai/run_query`):
     a list, a table, a count, the fastest, a total, read the same with a model
     up (it is handed the rows as facts) or down."""
-    from tessellate.ai import composer_extra, run_query
+    from tessellate.ai import run_query
     from tessellate.ai.stat_answer import StatAnswer
     from tessellate.repo import visible_notes
+
+    from tessellate.ai import composer_extra
 
     if not run_query.asks_runs(question) or composer_extra.more_asks(question):
         return None  # "chart my runs by week" is drawn (L-chat-414), not said as rows

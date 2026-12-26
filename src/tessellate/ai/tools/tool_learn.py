@@ -7,13 +7,12 @@ down the layer list in `__init__.py`'s docstring, never back to `__init__`.
 
 from __future__ import annotations
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
-
 import tessellate.ai.tools._common as _common
-from tessellate.ai import memory
 from tessellate.core import deps, private_turn
+from tessellate.ai import memory
 from tessellate.repo import preferences
+from sqlalchemy import select
 
 #: The longest standing preference the model may write, and the most it may
 #: keep. Both are caps on *the system prompt*, not on storage: every active

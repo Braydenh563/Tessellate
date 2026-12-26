@@ -4,6 +4,7 @@ nor the documents' router grows for what both share (entry/wiki_names.py)."""
 
 from __future__ import annotations
 
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 

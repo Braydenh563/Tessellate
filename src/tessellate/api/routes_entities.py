@@ -21,8 +21,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai.entities import MergeUndoError, merge_with_undo, undo_merge
-from tessellate.api import bounds
 from tessellate.core.database import ENTITY_KINDS, Entity, Entry
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import names_let_go, people, people_names
 from tessellate.entry.manager import log_action

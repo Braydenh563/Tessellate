@@ -17,9 +17,10 @@ import re
 from collections.abc import Callable
 from datetime import date, datetime
 
-from tessellate.ai import clock_words, phrasing, realise, recognise, recognise_questions
 from tessellate.core import ring_times
 from tessellate.core.calendar_words import MONTHS, day_said
+from tessellate.ai import clock_words, phrasing, realise, recognise
+from tessellate.ai import recognise_questions
 
 Reading = tuple[str | None, str | None]
 Moves = Callable[[str, list[dict], date], bool]

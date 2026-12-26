@@ -17,35 +17,17 @@ from datetime import date
 
 from tessellate.ai import composer_frame, composer_tables
 from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_ask import (
-    _holds,
-    _overview,
-    _stem,
-    _words,
-    asks_time,
-    compare_sides,
-    rephrase,
-    subject_terms,
-)
+from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, asks_time, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _overview_line
-from tessellate.ai.composer_dialogue import NEXT_MAX_CHARS, Dialogue
+from tessellate.ai.composer_dialogue import Dialogue, NEXT_MAX_CHARS
 from tessellate.ai.composer_empty import _as_typed, window_said
 from tessellate.ai.composer_help import _in_window, _result
 from tessellate.ai.composer_intent import AROUND_DAYS, Plan, plan
 from tessellate.ai.composer_phrases import PHRASES
-from tessellate.ai.composer_read import (
-    _ITEM,
-    NoteView,
-    Sentence,
-    _distinct_ids,
-    _heading_text,
-    _title,
-    _unit,
-    as_written,
-    read_note,
-)
-from tessellate.core.calendar_words import MONTHS
+from tessellate.ai.composer_read import NoteView, Sentence, _ITEM, _distinct_ids, _heading_text, _title, _unit, as_written, read_note
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS
+
 
 #: A recall by time lists at most this many notes; the count says how many.
 RECALL_NOTES = 8

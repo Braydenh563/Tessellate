@@ -43,17 +43,15 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tessellate.core.actor import ACTOR_USER, actor as _actor, current_actor
 from tessellate.core import event_words, private_turn, question_seal, sealed_tags
-from tessellate.core.actor import ACTOR_USER, current_actor
-from tessellate.core.actor import actor as _actor
 from tessellate.core.database import (
     Entry,
     EntryRevision,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
-    logged_thread,
-    utcnow,
+    logged_thread, utcnow,
 )
 from tessellate.core.database_models_more import AuditLog
 from tessellate.repo import memberships

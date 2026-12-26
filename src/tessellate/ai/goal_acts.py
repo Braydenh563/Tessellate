@@ -17,8 +17,8 @@ import difflib
 import re
 
 from tessellate.ai import goal_asks
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.request_words import ACT_LEAD, QUOTE_CLOSE, QUOTE_OPEN
+from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"goal_link", "goal_set", "make_goal", "goal_step", "goal_tick", "goal_finish", "goal_delete", "goal_progress"})
 
@@ -272,8 +272,8 @@ def step_anywhere(session, parsed: dict, c: dict) -> dict | None:  # noqa: ANN00
     or two goals share it, so the task reader's own line stands."""
     from sqlalchemy import select
 
-    from tessellate.core.database import Goal
     from tessellate.repo import goals
+    from tessellate.core.database import Goal
 
     want = " ".join(str(parsed.get("about") or "").lower().split()).strip(" .")
     if not want or parsed.get("kind") == "reminder":

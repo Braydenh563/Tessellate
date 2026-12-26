@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_frame, timetravel
 from tessellate.ai.tools._common import _visible
-from tessellate.core.database import LIKE_ESCAPE, Entry, EntryRevision, like_escape
+from tessellate.core.database import Entry, EntryRevision, like_escape, LIKE_ESCAPE
 
 _SUBJECT = re.compile(r"\b(?:say|said|write|wrote|written|note|noted|think|thought|know)\b.*?\b(?:about|on|of)\s+(?:the\s+|my\s+)?(?P<name>.+?)(?=\s+(?:then and now|now and then|before and after)\b)", re.I)
 

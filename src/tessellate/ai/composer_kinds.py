@@ -22,17 +22,8 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    act_registry,
-    activity,
-    composer_items,
-    composer_kind_asks,
-    composer_records,
-    composer_show,
-    composer_study_base,
-    realise,
-)
-from tessellate.core import clock, shortcut_keys
+from tessellate.ai import act_registry, activity, composer_items, composer_kind_asks, composer_records, composer_show, composer_study_base, realise
+from tessellate.core import shortcut_keys, clock
 from tessellate.core.calendar_words import day_said, localised_days
 
 log = logging.getLogger(__name__)

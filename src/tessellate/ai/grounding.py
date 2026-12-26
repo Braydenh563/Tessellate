@@ -30,13 +30,12 @@ import math
 import re
 from collections import Counter
 
-from tessellate.core.lazyre import lazy_compile
-from tessellate.core.sentence_end import SENTENCE_END
-
 #: `search_manager._meaningful_terms` is this function by another name;
 #: imported from `query` so this module does not pull the search manager,
 #: and with it SQLAlchemy and the embeddings, into a no-model answer.
 from tessellate.search.query import search_terms as _meaningful_terms
+from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import SENTENCE_END
 
 # Below this fraction of a sentence's own meaningful words being found in a
 # note, the "match" is coincidence (shared stopword-adjacent filler) rather

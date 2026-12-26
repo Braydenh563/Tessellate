@@ -37,8 +37,11 @@ imported note is text from outside for the agent's injection guard.
 
 from __future__ import annotations
 
-import hashlib
 import importlib
+from tessellate.core import clock
+from tessellate.entry import folder_files, import_files, provenance
+from tessellate.entry.import_folders import folders_of, kept_folder
+import hashlib
 import io
 import logging
 import posixpath
@@ -48,14 +51,11 @@ import zipfile
 from datetime import datetime, time
 from typing import BinaryIO, Callable
 from urllib.parse import unquote
-
-from tessellate.core import clock, deps, zipread
-from tessellate.entry import folder_files, import_files, provenance
-from tessellate.entry.import_folders import folders_of, kept_folder
+from tessellate.core import deps, zipread
 from tessellate.entry.import_types import Imported, ReadResult, _text  # noqa: F401  (the readers and the importers name them here)
+from tessellate.entry.tagnames import inline_tags, normalise_tags
 from tessellate.entry.importer import NOTE_SUFFIXES
 from tessellate.entry.provenance import APP_LABELS
-from tessellate.entry.tagnames import inline_tags, normalise_tags
 
 SOURCES = ("notion", "obsidian", "evernote", "apple", "memorymap", "readwise", "kindle", "tasks")
 

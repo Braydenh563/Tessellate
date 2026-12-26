@@ -10,11 +10,10 @@ import re
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
-from tessellate.ai.tools._common import ToolError, _clip, _readable, _require_note
-from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS, _named
 from tessellate.core import mcp_scope
 from tessellate.core.database import Entry
+from tessellate.ai.tools._common import ToolError, _clip, _readable, _require_note
+from tessellate.ai.tools.tool_read import GRAPH_PREVIEW_CHARS, _named
 from tessellate.entry import manager, paths
 from tessellate.entry.properties import strip as strip_properties
 

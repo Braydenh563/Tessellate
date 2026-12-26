@@ -12,24 +12,15 @@ import logging
 import re
 
 from sqlalchemy.orm import Session
-
+from tessellate.repo import relation_types
 from tessellate.ai import toolrank, toolwords
-from tessellate.ai.tools.plain_words import PLAIN_WORDS
-from tessellate.ai.tools.tool_focus import focus_detail
+from tessellate.ai.tools.tool_sets import CHANGE_TOOLS, CORE_TOOLS, ONLINE_TOOLS, TOOL_GROUPS, WRITE_TOOLS, tool_enabled
 from tessellate.ai.tools.tool_read import CHARS_PER_TOKEN
-from tessellate.ai.tools.tool_sets import (
-    CHANGE_TOOLS,
-    CORE_TOOLS,
-    ONLINE_TOOLS,
-    TOOL_GROUPS,
-    WRITE_TOOLS,
-    tool_enabled,
-)
+from tessellate.ai.tools.plain_words import PLAIN_WORDS
 from tessellate.ai.tools.tool_table import TOOLS
+from tessellate.ai.tools.tool_focus import focus_detail
 from tessellate.ai.tools.tool_write import link_type_description
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.repo import relation_types
-
 
 def ollama_tools(allowed: list[str] | None = None, session: Session | None = None) -> list[dict]:
     """The registry in the shape Ollama's /api/chat 'tools' field wants,

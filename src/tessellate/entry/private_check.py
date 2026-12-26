@@ -16,15 +16,7 @@ from sqlalchemy import Text, and_, case, func, or_, select, type_coerce
 from sqlalchemy.orm import Session
 
 from tessellate.core import backup, backup_read, crypto, first_line, vault
-from tessellate.core.database import (
-    Attachment,
-    Document,
-    DocumentRevision,
-    Entry,
-    EntryRevision,
-    MediaUpload,
-    impersonate_workspace,
-)
+from tessellate.core.database import Attachment, Document, DocumentRevision, Entry, EntryRevision, MediaUpload, impersonate_workspace
 from tessellate.core.database_base import _SEALED_COLUMNS
 from tessellate.entry import private_files
 

@@ -9,12 +9,7 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import (
-    composer_decisions,
-    composer_frame,
-    composer_money_records,
-    composer_reminder_records,
-)
+from tessellate.ai import composer_decisions, composer_frame, composer_money_records, composer_reminder_records
 from tessellate.ai.composer_records import Column, Fetch, Source
 
 C = Column

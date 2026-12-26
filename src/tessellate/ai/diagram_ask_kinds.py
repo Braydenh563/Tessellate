@@ -19,19 +19,7 @@ from __future__ import annotations
 import copy
 import re
 
-from tessellate.ai.diagram_ask import (
-    _CLAUSES,
-    _LEAD,
-    ASK_CHARS,
-    DESCRIBED_CHARS,
-    MAX_BLOCKS,
-    MAX_OPS,
-    TEXT_CHARS,
-    _clean,
-    _one_spaced,
-    fold,
-    read_reply,
-)
+from tessellate.ai.diagram_ask import ASK_CHARS, DESCRIBED_CHARS, MAX_BLOCKS, MAX_OPS, TEXT_CHARS, _clean, _CLAUSES, _LEAD, _one_spaced, fold, read_reply
 
 __all__ = ["ASK_CHARS", "MAX_BLOCKS", "MAX_OPS", "TEXT_CHARS", "DESCRIBED_CHARS", "KINDS", "by_rule", "checked", "described", "prompt", "with_model"]
 

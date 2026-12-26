@@ -9,12 +9,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.entry.manager_text import (
-    join_blocks,
-    readable_embeds,
-    strip_inline_markdown,
-    unpictured,
-)
+from tessellate.entry.manager_text import join_blocks, readable_embeds, strip_inline_markdown, unpictured
 from tessellate.entry.properties import strip as strip_properties
 
 #: Enough of a thing to recognise it, not enough to render a card that scrolls.

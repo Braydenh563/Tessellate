@@ -14,8 +14,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core.lazyre import lazy_compile
 from tessellate.entry import timewords
+from tessellate.core.lazyre import lazy_compile
 
 #: `timewords` knows "a", "an", "a couple of" and "few" as counts of a time
 #: phrase; here they are ordinary words, so only its plain numbers are kept.

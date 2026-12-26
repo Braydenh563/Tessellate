@@ -8,10 +8,11 @@ own quoted words are never touched."""
 
 from __future__ import annotations
 
+from tessellate.ai import realise
+
 import re
 from datetime import date
 
-from tessellate.ai import realise
 from tessellate.ai.recognise_questions import AT_THE_TIME_WORD as _AT_THE_TIME
 from tessellate.ai.recognise_questions import DROPPED_NOW_WORD as _DROPPED
 from tessellate.ai.recognise_questions import STALE_TIME_WORD as _STALE

@@ -16,64 +16,33 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from fastapi import (
-    APIRouter,
-    BackgroundTasks,
-    Depends,
-    Form,
-    HTTPException,
-    Query,
-    Response,
-    UploadFile,
-)
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Query, Response, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
+
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from tessellate.core import clock
 from tessellate import __version__
+from tessellate.core import activity, backup_bundle, deps, jobruns, jobs, logbuffer, parse_guard, paths
+from tessellate.core.database import impersonate_workspace, utcnow
+from tessellate.core.deps import get_session
+from tessellate.repo import memberships, promises
+from tessellate.repo import notes as notes_repo
+from tessellate.entry import app_import, folder_files, importer, manager
+from tessellate.entry import frontmatter_keys, manager_text, manager_wiki, note_file, people
+from tessellate.repo import relation_types
 from tessellate.api import picture_kinds
 from tessellate.api.export_rows import export_rows
 from tessellate.api.routes_settings_audit import _csv_safe
-from tessellate.api.this_computer import this_computer_only
-from tessellate.core import (
-    activity,
-    backup_bundle,
-    clock,
-    deps,
-    jobruns,
-    jobs,
-    logbuffer,
-    parse_guard,
-    paths,
-)
-from tessellate.core.database import impersonate_workspace, utcnow
-from tessellate.core.deps import get_session
-from tessellate.entry import (
-    app_import,
-    folder_files,
-    frontmatter_keys,
-    importer,
-    manager,
-    manager_text,
-    manager_wiki,
-    note_file,
-    people,
-)
 from tessellate.entry.cleantext import import_path
-from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
-    _already_imported,
-    _already_in,
-    _bin_again,
-    _directory_import_detail,
-    _import_root_for,
-    _inside,
-    _text_hash,
-    _until_stopped,
-)
 from tessellate.entry.import_folders import kept_folder
 from tessellate.entry.tagnames import inline_tags, normalise_tags
-from tessellate.repo import memberships, promises, relation_types
-from tessellate.repo import notes as notes_repo
+from tessellate.entry.dir_import_parts import (  # noqa: F401  # the folder import's parts, by their old names
+    _import_root_for, _inside, _text_hash, _already_imported, _directory_import_detail, _until_stopped,
+    _already_in, _bin_again,
+)
+from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
 

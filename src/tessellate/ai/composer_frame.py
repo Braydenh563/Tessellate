@@ -22,12 +22,13 @@ digest hands in what it needs, so this module joins no import cycle.
 from __future__ import annotations
 
 import re
+
+from tessellate.core import first_line
+from tessellate.core.lazyre import lazy_compile
 from collections import Counter
 from dataclasses import dataclass, field
 
 from tessellate.ai import composer_casing, composer_note_words_cache, composer_threads, realise
-from tessellate.core import first_line
-from tessellate.core.lazyre import lazy_compile
 from tessellate.entry import manager_text
 
 #: A group leads as "the closest" only when its notes score this far above

@@ -30,17 +30,18 @@ from sqlalchemy.orm import Session
 from tessellate.core import chat_view, deps
 from tessellate.core.database import (
     Conversation,
-    Document,
-    Entry,
-    EntryLink,
     Goal,
     GoalItem,
+    Document,
+    Entry,
     Reminder,
+    EntryLink,
     WhiteboardNode,
     WhiteboardObject,
     WhiteboardSketch,
 )
 from tessellate.core.database_models_more import AuditLog
+
 from tessellate.entry.manager_text import extract_title
 
 from .contracts import CONTRACTS, _loggable, postcondition

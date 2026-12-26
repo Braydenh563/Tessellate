@@ -16,35 +16,26 @@ from dataclasses import dataclass, field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    context,
-    fence,
-    followup_context,
-    librarian,
-    memory,
-    tools,
-    toolwords,
-    turn_claims,
-)
+from tessellate.core import first_line
+from tessellate.ai import context, fence, followup_context, librarian, memory, tools, toolwords, turn_claims
 from tessellate.ai.agent_card import _TurnCard
 from tessellate.ai.agent_policy import (
+    SETTLE_NUDGE,
+    TURN_ROW_WRAP_UP,
+    WRAP_UP_NUDGE,
+    _check_sources,
     _WRITE_TOOLS,
     AGENT_GROUNDING,
     FOCUS_NOTE,
-    SETTLE_NUDGE,
     SMALL_WINDOW_TOKENS,
-    TURN_ROW_WRAP_UP,
-    WRAP_UP_NUDGE,
     SizeTier,
-    _check_sources,
     claims_a_write,
     size_tier,
-    tools_guide,
     unsupported_claims,
+    tools_guide,
 )
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError, ToolsUnsupportedError
-from tessellate.core import first_line
 
 
 def _now_hint() -> str:

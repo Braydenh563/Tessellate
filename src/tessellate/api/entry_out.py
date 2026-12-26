@@ -13,6 +13,7 @@ import re
 from sqlalchemy.orm import Session
 
 from tessellate.ai import adapt_feeds, composer_gist, filing_certainty
+from tessellate.core import cjk
 from tessellate.api.edit_conflicts import content_hash
 from tessellate.api.schemas import (
     AttachmentOut,
@@ -22,17 +23,7 @@ from tessellate.api.schemas import (
     LinkOut,
     SimilarOut,
 )
-from tessellate.core import cjk
-from tessellate.entry import (
-    filing_offer,
-    manager,
-    manager_links,
-    manager_purge,
-    manager_text,
-    provenance,
-    tag_reasons,
-    tag_suggestions,
-)
+from tessellate.entry import filing_offer, manager, manager_links, manager_purge, manager_text, provenance, tag_reasons, tag_suggestions
 from tessellate.entry import properties as note_properties
 from tessellate.entry import service as entry_service
 from tessellate.repo import memberships, relation_types

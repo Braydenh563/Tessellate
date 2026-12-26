@@ -16,8 +16,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import recognise
-from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER, month_said
 from tessellate.core.request_words import ACT_LEAD
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER, month_said
 
 INTENTS = frozenset({"archive", "unarchive", "tag_many", "make_board"})
 
@@ -214,9 +214,8 @@ def plan(session: Session, parsed: dict, note_ids: list[int] | None, c: dict) ->
 def board_readback(session: Session, board_id: int | None) -> str:
     """The board a run made, read back from the notebook as the answer (L-chat-49): its name, what kind, how
     many cards and shapes it holds. "" when it cannot be read, so the run says only what it did."""
-    from sqlalchemy import func
-
     from tessellate.core.database import Entry, WhiteboardNode, WhiteboardObject
+    from sqlalchemy import func
 
     board = session.get(Entry, int(board_id)) if board_id else None
     if board is None or not board.is_board:

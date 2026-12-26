@@ -11,10 +11,8 @@ reads. Both lists are sealed with their row, as a private note's tags are.
 
 from __future__ import annotations
 
-from sqlalchemy import ForeignKey
-from sqlalchemy import text as sql_text
+from sqlalchemy import ForeignKey, text as sql_text
 from sqlalchemy.orm import Mapped, declared_attr, mapped_column
-
 from tessellate.core.database_base import SealedText
 
 #: The columns that say something, so are sealed with a private row (`_SEALED_COLUMNS`).

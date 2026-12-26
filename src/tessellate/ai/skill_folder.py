@@ -53,6 +53,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
+
 logger = logging.getLogger("tessellate.skills")
 
 FOLDER_NAME = "skills"

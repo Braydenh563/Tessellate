@@ -29,92 +29,24 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import deque
 from dataclasses import dataclass, field
+from collections import deque
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    act_registry,
-    act_steps,
-    act_synonyms,
-    address,
-    anchor_acts,
-    app_acts,
-    background_asks,
-    board_acts,
-    capture_said,
-    chat_acts,
-    commands_targets,
-    composer_calendar,
-    consent_store,
-    contact_acts,
-    doc_acts,
-    every_bare,
-    fact_acts,
-    goal_acts,
-    library_acts,
-    object_acts,
-    open_acts,
-    parity_acts,
-    place_acts,
-    recognise,
-    reminder_detail,
-    rename_acts,
-    screensaver_asks,
-    set_acts,
-    surface_acts,
-    task_acts,
-    task_times,
-    template_acts,
-    topic_acts,
-    when,
-)
-from tessellate.ai.act_registry import CONFIRM_INTENTS
-from tessellate.ai.commands_notes import (
-    _clock_ask,
-    _delete,
-    _existing_category,
-    _find,
-    _meeting,
-    _navigate,
-    _new_note,
-    _note_arguments,
-    _pin,
-    _plan_navigate,
-)
-from tessellate.ai.commands_reminders import (
-    _move_or_reschedule,
-    _note_then_tags,
-    _reminder,
-    _tag,
-    both_planned,
-    set_step,
-)
-from tessellate.ai.commands_text import (
-    _a_thing,
-    _append_or_tag,
-    _bare_target,
-    _cap,
-    _content_words,
-    _drop_article,
-    _fold_urgent,
-    _names_a_tag,
-    _one_target,
-    _put_back,
-    _respellings,
-    _split_last,
-    _tags,
-    _target,
-    _untagged,
-    _without_chatter,
-    casual_lead,
-)
-from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
+from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
+from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
+from tessellate.ai import capture_said, composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
+from tessellate.ai.act_registry import CONFIRM_INTENTS
+from tessellate.ai.commands_when import _ahead, _clock, _how_soon, _when_words, reminder_when  # noqa: F401
 from tessellate.core.lazyre import lazy_compile
+from tessellate.ai.commands_text import (_put_back, _untagged, _respellings, casual_lead, _bare_target, _cap, _content_words, _drop_article, _fold_urgent, _one_target, _without_chatter, _names_a_tag, _append_or_tag, _split_last, _tags, _target, _a_thing)
+from tessellate.ai.commands_reminders import (_move_or_reschedule, _note_then_tags, _reminder, _tag, both_planned, set_step)
+from tessellate.ai.commands_notes import (_clock_ask, _delete, _existing_category, _find, _meeting, _navigate, _new_note, _note_arguments, _pin,
+                                          _plan_navigate)
 
 #: The verbs of the grammar (decision 38), as said in `Command.verb`.
 VERBS = ("remind", "complete", "cancel", "snooze", "tag", "untag", "file", "rename", "restore", "pin", "unpin", "link", "unlink", "delete", "create", "add", "summarise", "find", "open")
@@ -1384,7 +1316,8 @@ def _filed_notes(session: Session, filed: str) -> tuple | None:
 
 def _plan_read(session: Session, parsed: dict) -> dict:
     """Find or open: run the agent's own search and hand back its tool event."""
-    from tessellate.ai import agent_policy, cards, tool_say, tools
+    from tessellate.ai import cards, tool_say, tools
+    from tessellate.ai import agent_policy
 
     if parsed["intent"] == "similar":
         return _plan_similar(session, parsed)

@@ -14,16 +14,8 @@ from sqlalchemy import select as sa_select
 from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    Base,
-    Category,
-    Document,
-    Entry,
-    NoteGroup,
-    Space,
-    impersonate_workspace,
-    workspace_scoped_models,
-)
+from tessellate.core.database import Base, Category, Document, Entry, NoteGroup, Space, workspace_scoped_models
+from tessellate.core.database import impersonate_workspace
 from tessellate.core.filed import Filed
 
 
@@ -120,20 +112,8 @@ def purge_side_tables(session: Session, ids: dict[str, list]) -> None:
     foreign key into a row that is about to go. Each is the table a plain
     DELETE of its parent tripped over (real FKs, enforced)."""
     from tessellate.core.database import (
-        DocumentAiEdit,
-        DocumentAskTurn,
-        DocumentBookmark,
-        DocumentLink,
-        DocumentRevision,
-        DocumentVector,
-        EmbeddingRecord,
-        EntityMention,
-        EntryBookmark,
-        EntryDate,
-        EntryOpen,
-        EntryProperty,
-        EntryRevision,
-        PageRead,
+        DocumentAiEdit, DocumentAskTurn, DocumentBookmark, DocumentLink, DocumentRevision, DocumentVector, EmbeddingRecord,
+        EntityMention, EntryBookmark, EntryDate, EntryOpen, EntryProperty, EntryRevision, PageRead,
     )
 
     for model, column in (
@@ -180,17 +160,8 @@ def purge_rows(session: Session, space_id: str, category_ids: list) -> None:
     row about to go is cleared first: a nullable pointer is emptied, a
     required one takes its row with it."""
     from tessellate.core.database import (
-        AskTurn,
-        Attachment,
-        Bookmark,
-        Conversation,
-        Document,
-        EntryLink,
-        MediaUpload,
-        Reminder,
-        WhiteboardNode,
-        WhiteboardObject,
-        WhiteboardSketch,
+        Attachment, AskTurn, Bookmark, Conversation, Document, EntryLink, MediaUpload,
+        Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch,
     )
 
     if category_ids:
@@ -243,7 +214,7 @@ def purge_sources(session: Session, space_id: str, config) -> tuple[list[Path], 
     """The files on disk a purge of the space unlinks, and the ids of every
     kind it takes. Read with the space's bin included by the caller."""
     from tessellate.core import board_thumbs
-    from tessellate.core.database import Attachment, Bookmark, Document, MediaUpload, Reminder
+    from tessellate.core.database import Bookmark, Document, MediaUpload, Reminder, Attachment
 
     def ids_of(model):  # noqa: ANN001
         return [row.id for row in space_rows(session, model, space_id).all()]

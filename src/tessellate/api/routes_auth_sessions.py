@@ -9,7 +9,9 @@ import hashlib
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
-
+from tessellate.core import vault
+from tessellate.core.config import ConfigManager
+from tessellate.core.deps import get_config
 from tessellate.api.routes_auth import (
     _SESSION_IDLE_TTL,
     _SESSION_MAX_AGE,
@@ -20,9 +22,6 @@ from tessellate.api.routes_auth import (
     _token_lock,
     require_unlock,
 )
-from tessellate.core import vault
-from tessellate.core.config import ConfigManager
-from tessellate.core.deps import get_config
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

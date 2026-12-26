@@ -12,8 +12,8 @@ import re
 
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _holds, _stem, user_today
-from tessellate.ai.composer_intent import _ACT_VERBS, _RECALL_VERBS
 from tessellate.ai.composer_read import NoteView
+from tessellate.ai.composer_intent import _ACT_VERBS, _RECALL_VERBS
 from tessellate.ai.composer_unfound import _is_unfound, _seen, topic_word
 from tessellate.core.lazyre import lazy_compile
 
@@ -39,9 +39,10 @@ def _content_words(question: str, terms: list[str]) -> list[tuple[str, str]]:
     """(stem, word) of the terms retrieval kept, then the question's other content
     words ("board" is dropped from the terms as a whiteboard word), typos repaired
     and greetings and filler left out."""
-    from tessellate.ai import question_noise as noise
     from tessellate.ai.composer_compose import _STOP as compose_stop
     from tessellate.ai.composer_frame import _STOP as frame_stop
+
+    from tessellate.ai import question_noise as noise
 
     #: Read as meant, not as typed: "hey wat did i write abt the garden" asks only about the garden.
     typed = noise.repair(noise.tidy(question or "")).lower()

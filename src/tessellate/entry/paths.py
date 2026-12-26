@@ -57,9 +57,9 @@ from sqlalchemy.orm import Session
 from tessellate.core.database import (
     Document,
     DocumentLink,
-    EntityMention,
     Entry,
     EntryLink,
+    EntityMention,
     link_strength,
 )
 

@@ -14,17 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core import media_gc
 from tessellate.core.database import (
-    Attachment,
-    Bookmark,
-    Category,
-    Contact,
-    Conversation,
-    Document,
-    MediaUpload,
-    Recording,
-    Reminder,
-    Space,
-    impersonate_workspace,
+    Attachment, Bookmark, Category, Contact, Conversation, Document, MediaUpload, Recording, Reminder, Space, impersonate_workspace,
 )
 from tessellate.entry import manager, moving, private_space
 

@@ -14,40 +14,17 @@ import contextvars
 import re
 from datetime import date
 
-from tessellate.ai import (
-    composer_frame,
-    composer_rank,
-    composer_sides,
-    composer_study_ask,
-    composer_versus,
-    factgraph,
-    question_noise,
-    utilities,
-)
-from tessellate.ai import when as when_words
+from tessellate.ai.composer_sides import heading_name
+from tessellate.ai import composer_frame, composer_rank, composer_sides, composer_study_ask, factgraph, composer_versus, question_noise, utilities, when as when_words
+from tessellate.ai.composer_named_days import _days_named
 from tessellate.ai.composer_answer import _RETRY, _Answer
 from tessellate.ai.composer_ask import _holds, _overview, _stem, _words, subject_terms
-from tessellate.ai.composer_named_days import _days_named
-from tessellate.ai.composer_quote import (
-    ENDS,
-    _joined,
-    _list_block,
-    _list_lead,
-    _list_sentence,
-    _lowered,
-    _pick,
-    _quotes,
-    _said_before,
-    _sentence_case,
-    _unlike_before,
-    _with_context,
-    decap,
-)
-from tessellate.ai.composer_read import _NUMBER_CUE, NoteView, Sentence, _cue
+from tessellate.ai.composer_quote import ENDS, _joined, _list_block, _list_lead, _list_sentence, _lowered, _pick, _quotes, _said_before, _sentence_case, _unlike_before, _with_context, decap
+from tessellate.ai.composer_read import NoteView, Sentence, _NUMBER_CUE, _cue
 from tessellate.ai.composer_select import _Meaning, _was_said, centrality, disagree, select
-from tessellate.ai.composer_sides import heading_name
 from tessellate.ai.composer_unfound import _says_every
 from tessellate.core.lazyre import lazy_compile
+
 
 #: What the person said of insights (decision 60, `insights.Memory`), set by
 #: `compose` for one answer: dismissed ones are not said, confirmed ones are
@@ -1131,9 +1108,7 @@ def _until_note(out: _Answer, question: str, views: list[NoteView], today: date)
     wanted = {_stem(w) for w in _words(asked[1]) if len(w) > 2} - {_stem(w) for w in _NOTE_NOUNS}
     #: The note titled as the subject first (note_rank's order), so "the
     #: dentist" is the Dentist note and not a to-do that says "call the dentist".
-    from tessellate.ai import (
-        note_rank,  # at the call: note_rank reads the composer, so a module import closes a cycle
-    )
+    from tessellate.ai import note_rank  # at the call: note_rank reads the composer, so a module import closes a cycle
 
     for view in note_rank.lead_by(sorted(views, key=lambda v: v.rank), asked[1], lambda v: v.note):
         if not wanted or not wanted & {_stem(w) for w in _words(str(view.note.get("content") or ""))}:

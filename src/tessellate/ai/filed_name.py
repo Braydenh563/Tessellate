@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 
+
 #: "list my work notes", "show me all my baking notes", "notes in Work",
 #: "my notes tagged harbor": a listing narrowed to one category or tag
 #: (ledger row 442). The name is checked against the notebook by the route.

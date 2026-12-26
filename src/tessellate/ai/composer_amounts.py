@@ -12,8 +12,8 @@ import re
 
 from tessellate.ai import composer_frame, composer_study, study
 from tessellate.ai.composer_study import Ctx, Reply
-from tessellate.core.calendar_words import MONTH_ALT_LOWER
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTH_ALT_LOWER
 
 #: "Rent 650", "- Groceries: $140.50", "Eating out 90".
 _LINE = re.compile(r"^\s*(?:[-*]\s*)?(?P<label>[A-Za-z][A-Za-z '&/-]{0,40}?)\s*[:=]?\s*[$£€]?\s*(?P<n>\d[\d,]*(?:\.\d+)?)\s*$")

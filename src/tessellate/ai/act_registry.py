@@ -9,6 +9,7 @@ neither has to import the runner (an import cycle the lints refused).
 from __future__ import annotations
 
 import re
+
 from dataclasses import dataclass
 
 from tessellate.ai import act_synonyms, composer_calendar
@@ -739,8 +740,6 @@ ASK_WHAT_AND_WHEN = "What should I remind you about, and when? To set a reminder
 
 def names_a_nickname(text: str) -> bool:
     """"call Genevieve Gen" gives a nickname (`nickname_words`), though it opens on a phone assistant's verb."""
-    from tessellate.ai import (
-        nickname_words,  # it reads the notebook's tables: not part of the composer's cold import
-    )
+    from tessellate.ai import nickname_words  # it reads the notebook's tables: not part of the composer's cold import
 
     return nickname_words.read(text) is not None

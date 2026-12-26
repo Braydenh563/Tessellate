@@ -17,9 +17,9 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import activity, realise
 from tessellate.core import clock
-from tessellate.core.calendar_words import MONTH_ALT_LOWER, MONTHS_LOWER
+from tessellate.ai import activity, realise
+from tessellate.core.calendar_words import MONTHS_LOWER, MONTH_ALT_LOWER
 
 _STALE = re.compile(
     r"\b(?:neglect\w*|haven'?t (?:i )?(?:touched|looked at|opened|edited|visited|revisited)|have(?:n'?t| not) (?:been )?(?:touched|looked at)|"

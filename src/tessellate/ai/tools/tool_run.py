@@ -10,21 +10,18 @@ from __future__ import annotations
 import json
 import logging
 import re
-
-from sqlalchemy.orm import Session
-
 import tessellate.ai.tools._common as _common
 import tessellate.ai.tools.contracts as contracts
 import tessellate.ai.tools.tool_audit as tool_audit
 import tessellate.ai.tools.verify as verify
 from tessellate.ai.tools.tool_coerce import _coerce, _describe_param
-from tessellate.ai.tools.tool_failure import handler_failure
-from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
-from tessellate.ai.tools.tool_table import TOOLS
+from sqlalchemy.orm import Session
 from tessellate.core import activity, ai_reads, deps, events
-from tessellate.core.logbuffer import safe_value
 from tessellate.entry import manager
-
+from tessellate.core.logbuffer import safe_value
+from tessellate.ai.tools.tool_table import TOOLS
+from tessellate.ai.tools.tool_sets import WRITE_TOOLS, tool_enabled
+from tessellate.ai.tools.tool_failure import handler_failure
 
 def _ai_actor(name: str, model: str | None) -> str:
     """`ai:<tool>@<model>`: the note's History says which model made a change

@@ -89,6 +89,7 @@ def vocabulary() -> frozenset[str]:
     """Every word a slip may be folded onto: the cue words and the groups."""
     from tessellate.ai import greeting_voice_tables as tables
     from tessellate.ai import persona_frames as frames
+
     from tessellate.ai import persona_voices as pv
 
     words: set[str] = {CUE_WORD.get(n, n) for n in pv.NAMES}

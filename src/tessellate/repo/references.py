@@ -11,18 +11,7 @@ import json
 from sqlalchemy import String, case, cast, func, or_, select, text
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    LIKE_ESCAPE,
-    Entry,
-    EntryLink,
-    Goal,
-    GoalItem,
-    Reminder,
-    WhiteboardNode,
-    WhiteboardObject,
-    WhiteboardSketch,
-    like_escape,
-)
+from tessellate.core.database import LIKE_ESCAPE, Entry, EntryLink, Goal, GoalItem, Reminder, WhiteboardNode, WhiteboardObject, WhiteboardSketch, like_escape
 
 
 def like_part(name: str) -> str:

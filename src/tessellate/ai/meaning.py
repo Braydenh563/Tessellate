@@ -26,7 +26,8 @@ from __future__ import annotations
 import re
 import time
 
-from tessellate.ai import embeddings_pairs, own_words, question_noise, variants
+from tessellate.ai import own_words, question_noise, variants
+from tessellate.ai import embeddings_pairs
 from tessellate.core.lazyre import lazy_compile
 
 GROUPS: tuple[tuple[str, ...], ...] = (

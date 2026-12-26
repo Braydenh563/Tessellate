@@ -5,35 +5,26 @@ from __future__ import annotations
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import NamedTuple
-
+from tessellate.core.lazyre import lazy_compile
 from tessellate.ai import (
     composer,
-    composer_brief,
     composer_casing,
     composer_jokes,
-    composer_read,
-    realise,
+    composer_brief,
+    composer_read, realise,
 )
+from typing import NamedTuple
+from tessellate.ai.composer_jokes import context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _NAMES,
-    _PREFIX,
-    _SUBJECT_STEMS,
-    _TIME_LABEL,
-    _WORK,
-    PHRASES,
-    Fact,
-    _fragment,
-    _note_called,
-    _your_note,
+    Fact, PHRASES, _NAMES, _PREFIX, _SUBJECT_STEMS, _TIME_LABEL, _WORK,
+    _fragment, _note_called, _your_note,
 )
+from tessellate.ai.composer_digest_words import _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
     _pick,
 )
-from tessellate.ai.composer_digest_words import _verb_led
-from tessellate.ai.composer_jokes import context_note as _context_note
-from tessellate.core.lazyre import lazy_compile
+
 
 
 class _Split(NamedTuple):

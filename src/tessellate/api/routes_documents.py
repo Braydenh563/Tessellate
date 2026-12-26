@@ -18,53 +18,39 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import StreamingResponse
+
+from tessellate.api import document_files, paging
+from tessellate.api.chat_agent import stop_when_gone
+from tessellate.api.downloads import attachment_headers, safe_filename
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
-from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
-from tessellate.api import bounds, document_files, paging
-from tessellate.api.chat_agent import stop_when_gone
-from tessellate.api.downloads import attachment_headers, safe_filename
 from tessellate.api.edit_conflicts import content_hash, one_save_at_a_time, refuse_if_stale
-from tessellate.core import (
-    activity,
-    cjk,
-    deps,
-    docexport,
-    docmeta,
-    docthreads,
-    docview,
-    filetypes,
-    syntaxcheck,
-)
+from tessellate.ai import drafter, utilities, vision_ocr, writing_guides
+from tessellate.core import activity, cjk, deps, docexport, docmeta, docthreads, docview, filetypes, syntaxcheck
 from tessellate.core.config import user_now
 from tessellate.core.database import (
-    like_escape,
     utcnow,
+    like_escape,
 )
+from tessellate.api import bounds
 from tessellate.core.deps import get_session
 from tessellate.entry import by_address, link_offers, manager_text, private_space
-from tessellate.entry.manager import (
-    entries_for_document,
-    get_entry,
-    link_document,
-    log_action,
-    unlink_document,
-)
-from tessellate.entry.manager_text import join_blocks, readable_embeds, strip_inline_markdown
+from tessellate.repo import content as content_repo
+from tessellate.repo.content import DOCUMENTS, unshelved
+from tessellate.repo import bookmarks as bookmark_repo
+from tessellate.repo import goal_links, visible_notes
+from tessellate.repo import documents as document_repo, library_meta
+from tessellate.repo.documents import Document
 from tessellate.entry.mentions import (
     BACKLINK_ROWS_MAX,
     BACKLINK_SOURCES_MAX,
+    backlink_rows as _backlink_rows,
+    backlink_spans as _backlink_spans,
 )
-from tessellate.entry.mentions import backlink_rows as _backlink_rows
-from tessellate.entry.mentions import backlink_spans as _backlink_spans
+from tessellate.entry.manager import entries_for_document, get_entry, link_document, log_action, unlink_document
+from tessellate.entry.manager_text import join_blocks, readable_embeds, strip_inline_markdown
 from tessellate.entry.properties import strip as strip_properties
-from tessellate.repo import bookmarks as bookmark_repo
-from tessellate.repo import content as content_repo
-from tessellate.repo import documents as document_repo
-from tessellate.repo import goal_links, library_meta, visible_notes
-from tessellate.repo.content import DOCUMENTS, unshelved
-from tessellate.repo.documents import Document
 
 logger = logging.getLogger(__name__)
 

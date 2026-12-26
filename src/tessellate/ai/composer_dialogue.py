@@ -16,49 +16,19 @@ from dataclasses import dataclass, field
 from datetime import date as date_type
 from typing import TYPE_CHECKING, Any
 
-from tessellate.ai import (
-    composer_carry,
-    composer_chip_subject,
-    composer_correction,
-    composer_follow_rank,
-    composer_shift,
-    composer_stands_alone,
-    composer_swap,
-    composer_tables,
-    question_noise,
-    realise,
-    repair_turn,
-)
-from tessellate.ai import recognise as rec
-from tessellate.ai import when as when_words
-from tessellate.ai.composer_ask import (
-    _stem,
-    _words,
-    classify,
-    compare_sides,
-    rephrase,
-    subject_terms,
-)
+from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
+from tessellate.ai import composer_carry, composer_chip_subject, composer_correction, composer_stands_alone, composer_follow_rank, composer_swap, composer_tables, composer_shift, question_noise, realise, recognise as rec, repair_turn, when as when_words
+from tessellate.ai.composer_ask import _stem, _words, classify, compare_sides, rephrase, subject_terms
 from tessellate.ai.composer_body import _BRIEF, _FULL, _NOTE_NOUNS, _asked_span
 from tessellate.ai.composer_phrases import PHRASES
 from tessellate.ai.composer_quote import _pick
 from tessellate.ai.composer_read import NoteView
-from tessellate.ai.composer_shown import _ITEM_NTH, _ITEMS_LEFT, _ITEMS_WHICH, SHOWN_LIST_NAME
 from tessellate.core import clock, first_line, request_words
-from tessellate.core.lazyre import lazy_compile
 from tessellate.search import query as query_understanding
-
+from tessellate.core.lazyre import lazy_compile
 if TYPE_CHECKING:
     from tessellate.ai.composer_answer import _Answer
-from tessellate.ai.composer_turn_frame import (
-    _frame_days,
-    _noun_span,
-    asked_person,
-    frame_thing,
-    judged_frame,
-    turn_frame,
-)
-
+from tessellate.ai.composer_turn_frame import _frame_days, _noun_span, asked_person, frame_thing, judged_frame, turn_frame
 __all__ = ["_frame_days", "judged_frame", "turn_frame"]  # the chat routes' front door to the turn frame (tests/test_composer_boundary.py)
 
 

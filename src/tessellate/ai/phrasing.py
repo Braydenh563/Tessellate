@@ -15,9 +15,8 @@ gold eval floors (`tests/test_reply_variety.py`).
 from __future__ import annotations
 
 import hashlib
-import re
 from collections.abc import Sequence
-
+import re
 from tessellate.core.lazyre import lazy_compile
 
 #: How many earlier replies a pick must not echo.

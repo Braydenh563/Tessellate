@@ -20,9 +20,10 @@ import requests
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from tessellate.ai import bench, facts
+from tessellate.core import clock
 from tessellate.api.this_computer import this_computer_only
-from tessellate.core import activity, clock, deps, jobruns, jobs
+from tessellate.ai import bench, facts
+from tessellate.core import activity, deps, jobruns, jobs
 from tessellate.core.atomic_io import atomic_write_text
 
 logger = logging.getLogger("tessellate.api.bench")

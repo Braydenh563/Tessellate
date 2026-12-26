@@ -75,13 +75,7 @@ from tessellate.search.index_core import (  # noqa: F401  # re-exported: callers
     register,
     sealed_sql,
 )
-from tessellate.search.index_kinds import (
-    _attachment_row,
-    _document_row,
-    _media_row,
-    goals_touched_by_items,
-    register_kinds,
-)
+from tessellate.search.index_kinds import _attachment_row, _document_row, _media_row, goals_touched_by_items, register_kinds
 
 #: Loaded for its session hooks alone (what a saved document is owed): no name in it is used here.
 importlib.import_module("tessellate.search.document_rows")

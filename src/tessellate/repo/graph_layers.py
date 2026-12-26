@@ -12,16 +12,17 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import (
     Attachment,
-    Bookmark,
     EmbeddingRecord,
     Entity,
     EntityMention,
     Entry,
+    Bookmark,
     EntryBookmark,
     NoteType,
     WhiteboardObject,
 )
-from tessellate.entry import manager, private_board
+from tessellate.entry import manager
+from tessellate.entry import private_board
 from tessellate.repo import properties as properties_repo
 
 

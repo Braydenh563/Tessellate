@@ -15,7 +15,8 @@ import json
 import re
 from pathlib import Path
 
-from tessellate.core import clock, paths
+from tessellate.core import clock
+from tessellate.core import paths
 
 KEEP = 20
 #: A report lists every skip; this only stops a pathological export from

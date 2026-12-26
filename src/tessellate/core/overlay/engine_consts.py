@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
+
 #: Seconds.
 MAX_DT = 0.1
 #: One ambient moment (a blink, now and then a look) this far apart, like the in-app companion's blinks

@@ -13,8 +13,7 @@ from dataclasses import replace
 from itertools import zip_longest
 
 from tessellate.ai import composer_compose as compose
-from tessellate.ai import composer_frame, study
-from tessellate.ai import composer_quiz_set as quiz_set
+from tessellate.ai import composer_frame, composer_quiz_set as quiz_set, study
 from tessellate.ai.composer_study_base import (
     _FILLER,
     _THIS,
@@ -27,12 +26,12 @@ from tessellate.ai.composer_study_base import (
     _bare,
     _link,
     _newest_with_cards,
-    _nothing_askable,
     _nothing_named,
     _target,
     _titled_as,
     _which_note,
     _which_source,
+    _nothing_askable,
     askable,
     category_notes,
     match,

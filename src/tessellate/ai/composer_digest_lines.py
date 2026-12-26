@@ -4,96 +4,36 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timedelta
-
+from tessellate.core.lazyre import lazy_compile
+from tessellate.core.sentence_end import NOT_ABBREVIATED
 from tessellate.ai import (
-    composer,
-    composer_account,
+    composer, composer_account,
     composer_aliases,
-    composer_ask,
-    composer_digest_cues,
-    composer_frame,
-    composer_naming,
-    composer_note_time,
-    composer_overview,
-    composer_quote,
-    composer_rank,
-    composer_read,
-    composer_stale,
+    composer_ask, composer_digest_cues,
+    composer_frame, composer_naming, composer_note_time,
+    composer_overview, composer_quote, composer_rank,
+    composer_read, composer_stale,
     composer_story,
     composer_threads,
     realise,
     recognise_questions,
+    when as when_words,
 )
-from tessellate.ai import when as when_words
-from tessellate.ai.composer_digest_entries import _one_item
-from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _CLAUSE_HEAD,
-    _gists,
-    _own_subject,
-    _Split,
-    _split_label,
-    of_the_subject,
-)
+from tessellate.ai.composer_lists import clean
 from tessellate.ai.composer_digest_measures import _gone_quiet, _progress
-from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported: callers and tests read them here)
-    _count,
-    _named_category,
-    _subject,
-    _topic,
-    asks_for_a_topic,
-    count_of,
-    kind_of,
-    linked,
-    untold,
-    with_antecedent,
-)
+from tessellate.ai.composer_jokes import context_facts as _context_facts, context_note as _context_note
 from tessellate.ai.composer_digest_sentences import (
-    _ACTION,
-    _ASKS_WORDS,
-    _BASE,
-    _CUES,
-    _CURRENT,
-    _DAYS_PLURAL,
-    _FRAME_WORDS,
-    _GAPS,
-    _KNOWN,
-    _NAMES,
-    _REGISTER,
-    _RELATIVE,
-    _SEED,
-    _STILL_TO,
-    _STRONG_CUES,
-    _SUBJECT_STEMS,
-    _TIME_LABEL,
-    _TIMED,
-    _TODAY,
-    _TURN,
-    _VOICE,
-    LINES,
-    PHRASES,
-    VOICES,
-    Fact,
-    _bare_gap,
-    _Capitals,
-    _clause_list,
-    _day,
-    _did,
-    _fragment,
-    _gap,
-    _lead_day,
-    _note_called,
-    _Out,
-    _pin,
-    _second_person,
-    _span,
-    _spans,
-    _starts_a_title,
-    _title_only,
-    _unlinked,
-    _vary,
-    _your_note,
-    asked_part,
+    _starts_a_title, asked_part,
+    Fact, LINES, PHRASES, VOICES, _ACTION, _ASKS_WORDS, _BASE,
+    _CUES, _CURRENT, _Capitals, _DAYS_PLURAL, _FRAME_WORDS, _GAPS,
+    _KNOWN, _NAMES, _Out, _REGISTER, _RELATIVE, _SEED, _STILL_TO,
+    _STRONG_CUES, _SUBJECT_STEMS, _TIMED, _TIME_LABEL, _TODAY, _TURN, _VOICE, _bare_gap, _clause_list, _day, _did, _fragment, _gap, _lead_day,
+    _note_called, _pin, _second_person, _span, _spans, _title_only,
+    _unlinked, _vary, _your_note,
 )
+from tessellate.ai.composer_digest_members import _subject
+from tessellate.ai.composer_digest_entries import _one_item
+from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
 from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: callers and tests read them here)
     _FINITE,
     _REPORTS,
@@ -107,17 +47,22 @@ from tessellate.ai.composer_digest_tense import (  # noqa: F401  (re-exported: c
     _past_verb,
     _pick,
     _reported,
-    _wrote,
-    said_as_then,
+    _wrote, said_as_then,
 )
-from tessellate.ai.composer_digest_words import FUNCTION_WORDS, _a_name, _dictionary, _verb_led
-from tessellate.ai.composer_jokes import context_facts as _context_facts
-from tessellate.ai.composer_jokes import context_note as _context_note
-from tessellate.ai.composer_lists import clean
-from tessellate.core.calendar_words import MONTH_ALT, MONTHS, MONTHS_LOWER, WEEKDAY_ANY, WEEKDAYS
-from tessellate.core.lazyre import lazy_compile
-from tessellate.core.sentence_end import NOT_ABBREVIATED
-
+from tessellate.ai.composer_digest_gist import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _CLAUSE_HEAD,
+    _Split,
+    _gists,
+    of_the_subject,
+    _own_subject,
+    _split_label,
+)
+from tessellate.ai.composer_digest_members import (  # noqa: F401  (re-exported: callers and tests read them here)
+    _count, asks_for_a_topic, count_of, kind_of, linked, untold, with_antecedent,
+    _named_category,
+    _topic,
+)
+from tessellate.core.calendar_words import MONTHS, MONTHS_LOWER, MONTH_ALT, WEEKDAYS, WEEKDAY_ANY
 __all__ = ["_DID", "_count", "asks_for_a_topic", "_CJK_ENDS", "_CJK_STOP", "_LATEST_ASK", "_NAMES_A_THING", "_WHEN_NOW", "_WHEN_LAST", "_AM_DOING", "_LAST_ONE"]  # read by the digest halves that import them
 
 _PINNED = lazy_compile(r" \(you pinned this as true, [^)]+\)")

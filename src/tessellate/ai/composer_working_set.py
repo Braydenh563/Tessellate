@@ -10,8 +10,8 @@ from datetime import date
 from tessellate.ai import composer_shown, composer_working_table, fact_check
 from tessellate.ai.composer_study_base import Ctx, Reply
 from tessellate.core import request_words
-from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import MONTHS_SHORT_LOWER
 
 _MONTHS = {name: n for n, name in enumerate(MONTHS_SHORT_LOWER, 1)}
 _DAY_FIRST = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)

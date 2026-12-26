@@ -7,14 +7,13 @@ only: nothing is written to disk, in keeping with the privacy posture.
 
 from __future__ import annotations
 
+from tessellate.core import clock
 import itertools
 import logging
 import re
 import threading
-from collections import deque
 from urllib.parse import unquote_plus
-
-from tessellate.core import clock
+from collections import deque
 
 MAX_RECORDS = 500
 

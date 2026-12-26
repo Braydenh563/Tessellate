@@ -15,6 +15,7 @@ from tessellate.ai import factgraph, variants
 from tessellate.ai.composer_ask import _words
 from tessellate.core.lazyre import lazy_compile
 
+
 #: How a day is said ("29 October"): the digest's own, bound by
 #: `composer_lists.bind` when the digest loads (as `composer_lists._day`).
 _day = None

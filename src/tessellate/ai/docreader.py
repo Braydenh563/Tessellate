@@ -26,8 +26,8 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
-from tessellate.core import jobs, paths, sealed_files, spacelock, vault
 from tessellate.core.picture_kinds import PICTURES
+from tessellate.core import jobs, paths, sealed_files, spacelock, vault
 
 logger = logging.getLogger("tessellate.docreader")
 

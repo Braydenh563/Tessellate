@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import phrasing
 from tessellate.core.listing import listed
+from tessellate.ai import phrasing
 
 _WHO = re.compile(
     r"\b(?:who\s+(?:are|r)\s+(?:you|u)|who\s+am\s+i\s+(?:talking|speaking|chatting)\s+(?:to|with)|who(?:'s|\s+is)\s+this"

@@ -16,16 +16,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.core.database import Goal, GoalItem, utcnow
 from tessellate.entry.manager import log_action
-from tessellate.repo import (  # noqa: F401  # goal_reminders: its Reminder.done listener
-    Conflict,
-    Invalid,
-    NotFound,
-    content,
-    goal_links,
-    goal_notes,
-    goal_reminders,
-    goal_repeat,
-)
+from tessellate.repo import Conflict, Invalid, NotFound, content, goal_links, goal_notes, goal_repeat, goal_reminders  # noqa: F401  # goal_reminders: its Reminder.done listener
 
 # Imported for its side effect (the Reminder.done listener), so it is named here as kept.
 __all__ = ["goal_reminders"]

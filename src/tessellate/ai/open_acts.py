@@ -138,9 +138,7 @@ def _board_rows(session: Session) -> list[dict]:
 
 
 def _note_rows(session: Session, board_ids: set[int]) -> list[dict]:
-    from tessellate.ai import (
-        study,  # the one reader of a note's name (composer_frame.note_title's own)
-    )
+    from tessellate.ai import study  # the one reader of a note's name (composer_frame.note_title's own)
     from tessellate.core.database import Entry
 
     entries = session.scalars(select(Entry).where(Entry.is_private.is_(False), Entry.is_deleted.is_(False)).order_by(Entry.id.desc()).limit(2000))

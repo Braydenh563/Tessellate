@@ -17,9 +17,9 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tessellate.core.calendar_words import localised_days
 from tessellate.core.database import Reminder
 from tessellate.core.sentence_end import SENTENCE_END
+from tessellate.core.calendar_words import localised_days
 
 _WORD = re.compile(r"[a-z]{4,}")
 _DIGIT = re.compile(r"\d")

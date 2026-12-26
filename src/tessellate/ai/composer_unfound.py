@@ -12,13 +12,13 @@ from __future__ import annotations
 import functools
 import re
 
-from tessellate.ai import composer_frame, composer_tables
-from tessellate.ai import recognise as rec
+from tessellate.ai import composer_frame, composer_tables, recognise as rec
 from tessellate.ai.composer_answer import _Answer
 from tessellate.ai.composer_ask import _alternatives, _holds, _stem, _stem_plain
 from tessellate.ai.composer_read import NoteView
 from tessellate.core import text_memo
 from tessellate.core.lazyre import lazy_compile
+
 
 #: Words too short or too common to report as missing: a two-letter word
 #: missing from a note says nothing about the note.

@@ -9,13 +9,12 @@ import sys
 from contextvars import ContextVar
 from datetime import date, datetime, time, timedelta
 
-from tessellate.ai import factgraph, realise, recognise_questions
-from tessellate.ai import recognise as recogniser
-from tessellate.ai import when as when_words
+from tessellate.ai import factgraph, realise, recognise as recogniser, recognise_questions, when as when_words
 from tessellate.ai.composer_digest_words import weekday_alone
 from tessellate.core import text_memo
-from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS, WEEKDAYS, day_said
+
 
 #: **How a day a note named is said back** (the owner, 2026-10-31, INBOX
 #: 1461: "both", the date and how far back, and "changed in how they are

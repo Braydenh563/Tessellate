@@ -20,9 +20,9 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from types import SimpleNamespace
 
+from tessellate.core.calendar_words import day_said, month_said
 from tessellate.ai import recognise, run_records
 from tessellate.ai.run_records import Run, all_runs, pace_words, time_words
-from tessellate.core.calendar_words import day_said, month_said
 
 #: The question is about runs: "runs", "ran", "a 5k run", "did I run", "parkrun", "PB".
 _ABOUT = re.compile(

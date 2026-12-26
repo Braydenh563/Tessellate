@@ -14,8 +14,8 @@ import time
 from collections.abc import Iterator
 
 from tessellate.ai import provider_http as requests
-from tessellate.ai.provider import ProviderError as OllamaError
 from tessellate.core import egress, jobs
+from tessellate.ai.provider import ProviderError as OllamaError
 
 #: How often a download that has gone quiet wakes its reader.
 PULL_BEAT = 1.0

@@ -9,10 +9,10 @@ what `POST /tags/restore` takes to undo it in one transaction too."""
 from __future__ import annotations
 
 from collections import Counter
-from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
+from typing import Literal
 from sqlalchemy.orm import Session
 
 from tessellate.api import bounds

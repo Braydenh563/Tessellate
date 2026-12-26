@@ -39,33 +39,25 @@ import sysconfig
 import tempfile
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import dataclass, field
+from collections.abc import Callable
 from pathlib import Path
 
-from tessellate.core import (
-    bundled,
-    bundled_extras,
-    egress,
-    extra_downloads,
-    jobs,
-    ocr,
-    ocr_packs,
-    parse_guard,
-)
-from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
-from tessellate.core.extras_pip import _pip_reason
-from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
-    EXTRAS,
-    Extra,
-)
 from tessellate.core.extras_translate_data import (
     _TRANSLATE_BASE,
     _TRANSLATE_LANGUAGES,
     _TRANSLATE_PAIRS,
     TRANSLATE_PAIR_EXTRA,  # noqa: F401 (re-exported)
 )
+
+from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
+from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
+from tessellate.core.extras_pip import _pip_reason
 from tessellate.core.subproc import NO_WINDOW
+from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
+    EXTRAS,
+    Extra,
+)
 
 #: Reported: a failed install showed "pip exited with code 1. The log above
 #: says why." in the Background tasks "Recently finished" history card, with

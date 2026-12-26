@@ -49,7 +49,9 @@ from tessellate.ai.embeddings_pairs import cosine_similarity
 from tessellate.ai.links import _clean_reason, _is_vague_reason
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
-from tessellate.entry import manager, manager_links, manager_text
+from tessellate.entry import manager
+from tessellate.entry import manager_links
+from tessellate.entry import manager_text
 from tessellate.entry.properties import strip as strip_properties
 from tessellate.search import search_manager
 

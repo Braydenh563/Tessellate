@@ -16,11 +16,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from tessellate.ai import backend_hint
-from tessellate.api.this_computer import this_computer_only
 from tessellate.core import deps, egress
 from tessellate.core.deps import get_session
 from tessellate.entry import manager
 from tessellate.search import web_expand, websearch
+from tessellate.api.this_computer import this_computer_only
 
 router = APIRouter(tags=["settings"])
 

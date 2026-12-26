@@ -6,14 +6,7 @@ from __future__ import annotations
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from tessellate.core.database import (
-    LIKE_ESCAPE,
-    Entity,
-    EntityMention,
-    Entry,
-    impersonate_workspace,
-    like_escape,
-)
+from tessellate.core.database import LIKE_ESCAPE, Entity, EntityMention, Entry, impersonate_workspace, like_escape
 from tessellate.entry import people_names as said
 
 CHUNK = 200

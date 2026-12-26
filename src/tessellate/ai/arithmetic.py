@@ -16,10 +16,9 @@ answer over `MAX_MAGNITUDE` is refused rather than computed.
 from __future__ import annotations
 
 import ast
+from decimal import Decimal
 import operator
 import re
-from decimal import Decimal
-
 from tessellate.core.lazyre import lazy_compile
 
 MAX_EXPONENT = 100

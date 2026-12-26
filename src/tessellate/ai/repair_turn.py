@@ -12,7 +12,6 @@ typo repair against a closed vocabulary, so a new phrasing needs no new row.
 from __future__ import annotations
 
 import difflib
-
 from tessellate.core.lazyre import lazy_compile
 
 #: The words a correction is made of; any other word makes the message not one.

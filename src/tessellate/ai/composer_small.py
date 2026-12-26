@@ -20,8 +20,8 @@ from tessellate.ai.composer_ask import _holds, _stem, _words, subject_terms, use
 from tessellate.ai.composer_help import _result
 from tessellate.ai.composer_read import NoteView, read_note
 from tessellate.core import note_marks
-from tessellate.core.calendar_words import MONTHS_LOWER
 from tessellate.core.lazyre import lazy_compile
+from tessellate.core.calendar_words import MONTHS_LOWER
 
 # --- U16: a what-if has no fact to answer from ----------------------------------------
 

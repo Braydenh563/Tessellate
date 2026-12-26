@@ -24,20 +24,12 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    act_registry,
-    commands,
-    consent_store,
-    quote_marks,
-    recognise,
-    task_acts,
-    validate,
-)
+from tessellate.ai import act_registry, commands, consent_store, quote_marks, recognise, task_acts, validate
 from tessellate.ai.act_registry import (
-    _ACTS,
     ACTS,
     CONFIRM_INTENTS,
     Act,
+    _ACTS,
     ask_line,
     capability_line,
     guide_topic,

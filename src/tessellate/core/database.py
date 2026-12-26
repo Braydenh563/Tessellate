@@ -19,11 +19,13 @@ from contextlib import contextmanager
 from datetime import datetime
 
 from sqlalchemy import (
-    JSON,
     Boolean,
-    Float,
+    or_,
+    true,
     ForeignKey,
     Integer,
+    JSON,
+    Float,
     LargeBinary,
     String,
     Text,
@@ -31,11 +33,9 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
     func,
-    or_,
+    inspect as sa_inspect,
     select,
-    true,
 )
-from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import (
     Mapped,
     Session,
@@ -47,34 +47,27 @@ from sqlalchemy.orm import (
 from sqlalchemy.orm.attributes import flag_modified
 
 from tessellate.core import changed
-from tessellate.core.database_base import (  # callers and tests read them here
-    _OWN_PRIVATE,
-    _SEALED_BY_OWNER,
-    _SEALED_COLUMNS,
-    _SPACE_SEALED,
-    Base,
-    DateTime,
-    EventFields,
-    LinkReason,
-    PackedText,
-    PermanentIds,
-    SealedText,
-    SealedTitle,
-    WorkspaceMixin,
-    logged_thread,
-    note_private,
-    plain_reason,
-    readable_name,
-    seal_mark,
-    stamp,
-    unopenable,
-    utcnow,
-)
-from tessellate.core.filed import SEALED as FILED
-from tessellate.core.filed import Filed
+from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
 from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total
+from tessellate.core.database_base import (  # callers and tests read them here
+    Base,
+    DateTime,
+    LinkReason,
+    PackedText,
+    SealedText,
+    SealedTitle, readable_name,
+    PermanentIds, EventFields,
+    WorkspaceMixin,
+    _OWN_PRIVATE, _SEALED_BY_OWNER, _SEALED_COLUMNS, _SPACE_SEALED, unopenable,
+    logged_thread, note_private,
+    seal_mark,
+    plain_reason,
+    stamp,
+    utcnow,
+)
+
 
 
 @contextmanager
@@ -1808,18 +1801,17 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
-from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402  (L-general-747; exported below)
-from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402
 from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun, JobRunLog  # noqa: E402
+from tessellate.core.database_models_promises import PromiseMark  # noqa: E402
+from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402
+from tessellate.core.database_models_review import ReviewCard  # noqa: E402
 from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     AuditLog,
     BinnedReading,
     Document,
-    DocumentAiEdit,
-    DocumentAskTurn,
+    DocumentAiEdit, DocumentAskTurn,
     DocumentLink,
-    DocumentRevision,
-    DocumentVector,
+    DocumentRevision, DocumentVector,
     MediaUpload,
     PageRead,
     Recording,
@@ -1828,8 +1820,7 @@ from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     WhiteboardObject,
     WhiteboardSketch,
 )
-from tessellate.core.database_models_promises import PromiseMark  # noqa: E402
-from tessellate.core.database_models_review import ReviewCard  # noqa: E402
+from tessellate.core.database_contacts import Contact, ContactInteraction, ContactNote  # noqa: E402  (L-general-747; exported below)
 
 # The model names the rest of the code imports from here (the models facade); plain_reason comes from database_base.
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",

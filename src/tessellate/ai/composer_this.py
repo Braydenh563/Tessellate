@@ -14,8 +14,8 @@ from __future__ import annotations
 import re
 from datetime import date, datetime
 
-from tessellate.ai import composer_frame, realise, study
 from tessellate.core import clock
+from tessellate.ai import composer_frame, realise, study
 from tessellate.core.calendar_words import day_said
 
 #: A question about the note itself, not a subject in it: the asking words,

@@ -40,9 +40,10 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import close_names
 from tessellate.core.database import Category, Conversation, Entry, EntryLink, Reminder
-from tessellate.entry import manager, manager_categories
-from tessellate.entry.tagnames import normalise_tags
+from tessellate.entry import manager
+from tessellate.entry import manager_categories
 from tessellate.repo import tags as tags_repo
+from tessellate.entry.tagnames import normalise_tags
 
 _log = logging.getLogger("tessellate.tools")
 

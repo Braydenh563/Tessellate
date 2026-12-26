@@ -17,9 +17,10 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from tessellate.ai import presets, recognise, recognise_reminders
-from tessellate.ai.recognise_days import ahead
 from tessellate.core.calendar_words import WEEKDAYS_LOWER
+from tessellate.ai import presets
+from tessellate.ai import recognise, recognise_reminders
+from tessellate.ai.recognise_days import ahead
 
 PRIORITIES = ("low", "normal", "high")
 

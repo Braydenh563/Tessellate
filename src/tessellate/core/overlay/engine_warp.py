@@ -3,19 +3,11 @@
 from __future__ import annotations
 
 import math
-
 from . import behaviour as bh
 from . import extras
 from . import travel as tv
 from .engine_consts import (
-    DASH_OVER,
-    HOME_INSET,
-    PLAIN_THENS,
-    RELOCATE_AFTER,
-    RUN_MIN,
-    SPELL_ROOM,
-    STEP_UNDER,
-    WARP_MIN,
+    DASH_OVER, HOME_INSET, PLAIN_THENS, RELOCATE_AFTER, RUN_MIN, SPELL_ROOM, STEP_UNDER, WARP_MIN,
 )
 
 

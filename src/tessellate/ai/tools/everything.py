@@ -23,29 +23,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 import tessellate.ai.tools.windows as windows
-from tessellate.ai.tools._common import (
-    DEFAULT_LIST_LIMIT,
-    WRITTEN_OR_EDITED,
-    ToolError,
-    _clip,
-    _day_said,
-    _limit_arg,
-    _readable,
-    _visible,
-    graph_view_names,
-    mark_outside_documents,
-    outside_reminder_clauses,
-)
-from tessellate.core import clock, deps, filetypes, mcp_scope
-from tessellate.core import config as cfg
-from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
-from tessellate.core.database_models_more import (
-    Document,
-    Recording,
-    WhiteboardNode,
-    WhiteboardObject,
-)
+from tessellate.ai.tools._common import DEFAULT_LIST_LIMIT, outside_reminder_clauses, WRITTEN_OR_EDITED, ToolError, _clip, _day_said, _limit_arg, _readable, mark_outside_documents, _visible, graph_view_names
+from tessellate.core import config as cfg, clock
 from tessellate.core.listing import listed
+from tessellate.core import deps, filetypes, mcp_scope
+from tessellate.core.database import Attachment, Entry, MediaUpload, Reminder
+from tessellate.core.database_models_more import Document, Recording, WhiteboardNode, WhiteboardObject
 from tessellate.entry.manager_text import extract_title
 
 #: The kinds a row can be, in the order a summary lists them.
@@ -129,7 +112,8 @@ def _scope(model_id) -> tuple:  # noqa: ANN001
 def _notes(session: Session, since, until, kinds: set[str]) -> list[_Item]:  # noqa: ANN001
     if not kinds & {"note", "meeting"}:
         return []
-    from tessellate.entry import manager, meetings
+    from tessellate.entry import meetings
+    from tessellate.entry import manager
 
     window = windows.clause(since, until, WRITTEN_OR_EDITED)
     query = select(Entry).where(*_visible(Entry.archived_at.is_(None)), *([] if window is None else [window]))

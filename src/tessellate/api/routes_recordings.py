@@ -19,48 +19,28 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
 
-from fastapi import (
-    APIRouter,
-    Depends,
-    Form,
-    Header,
-    HTTPException,
-    Query,
-    Request,
-    Response,
-    UploadFile,
-)
+from fastapi import APIRouter, Depends, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
 from tessellate.ai import diarize, speakers, voice
-from tessellate.api import bounds, paging
+from tessellate.api import paging
 from tessellate.api.downloads import attachment_headers, sealed_aware, sealed_http
 from tessellate.api.routes_voice import model_for
-from tessellate.core import (
-    activity,
-    deps,
-    event_words,
-    jobs,
-    recordings,
-    sealed_files,
-    spacelock,
-    transcript,
-    vault,
-)
+from tessellate.core import activity, deps, event_words, jobs, recordings, sealed_files, spacelock, transcript, vault
 from tessellate.core import recording_trim as trim_audio
 from tessellate.core.database import Recording, utcnow
 from tessellate.core.database_base import SealedWriteRefused
-from tessellate.core.deps import get_session
 from tessellate.core.validation_copy import Said
+from tessellate.api import bounds
+from tessellate.core.deps import get_session
 from tessellate.entry import bin as other_bin
 from tessellate.entry import manager_text
 from tessellate.entry import meetings as meeting_shape
 from tessellate.entry.manager import log_action
 from tessellate.repo import content as content_repo
-from tessellate.repo import library_meta
-from tessellate.repo import notes as notes_repo
 from tessellate.repo import recordings as recordings_repo
+from tessellate.repo import library_meta, notes as notes_repo
 
 router = APIRouter(tags=["recordings"])
 #: `<audio src>` sends the media cookie, never the X-Auth-Token header, so

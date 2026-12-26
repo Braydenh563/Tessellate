@@ -4,17 +4,16 @@ from __future__ import annotations
 
 import re
 from datetime import date
-
 from tessellate.ai import composer_tables, realise
+from tessellate.ai.composer_digest_sentences import (
+    PHRASES, _KNOWN, _Out,
+)
 from tessellate.ai.composer_digest_lines import (
     _topic,
 )
 from tessellate.ai.composer_digest_members import _subject
-from tessellate.ai.composer_digest_sentences import (
-    _KNOWN,
-    PHRASES,
-    _Out,
-)
+
+
 
 #: Volunteered insight (CHAT_PLAN decision 73): "off", "one" line, or "all"
 #: as found. What it may say: a pattern, a plan gone quiet, a change of mind,

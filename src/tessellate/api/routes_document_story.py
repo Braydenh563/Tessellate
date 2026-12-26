@@ -24,9 +24,9 @@ from sqlalchemy.orm import Session
 from tessellate.api.routes_board_affinity import bounded_chat
 from tessellate.core import deps
 from tessellate.core.deps import get_session
-from tessellate.core.listing import numbered
 from tessellate.entry import private_space
 from tessellate.repo import documents as document_repo
+from tessellate.core.listing import numbered
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 

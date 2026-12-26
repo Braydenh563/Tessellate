@@ -14,8 +14,8 @@ import re
 from sqlalchemy import select
 
 from tessellate.core import first_line
-from tessellate.core.lazyre import lazy_compile
 from tessellate.core.request_words import ACT_LEAD
+from tessellate.core.lazyre import lazy_compile
 
 INTENTS = frozenset({"fact_edit"})
 

@@ -23,7 +23,6 @@ from collections.abc import Iterable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import NamedTuple
-
 from tessellate.core.lazyre import lazy_compile
 
 _WORD = lazy_compile(r"[^\W\d_]{3,}")

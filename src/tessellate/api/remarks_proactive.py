@@ -11,8 +11,7 @@ from datetime import date, datetime
 from sqlalchemy.orm import Session
 
 from tessellate.ai import composer_proactive, composer_voice, resurface
-from tessellate.repo import reminders as reminder_repo
-from tessellate.repo import voice
+from tessellate.repo import reminders as reminder_repo, voice
 
 #: How many recent notes are read for a dated plan, and how many newest ones
 #: can answer a question.

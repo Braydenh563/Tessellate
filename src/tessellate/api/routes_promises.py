@@ -15,9 +15,9 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import promises
 from tessellate.api import paging, routes_note_tasks
+from tessellate.repo import promises as promise_rows
 from tessellate.core.deps import get_session
 from tessellate.entry import manager_text, task_lines
-from tessellate.repo import promises as promise_rows
 
 router = APIRouter(prefix="/promises", tags=["promises"])
 

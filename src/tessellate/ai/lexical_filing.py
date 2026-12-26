@@ -46,23 +46,14 @@ from functools import lru_cache
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tessellate.ai import (
-    filing_errands,
-    filing_evidence,
-    filing_first,
-    filing_noise,
-    name_reading,
-    note_shape,
-    plain_words,
-    sensitive_rules,
-    token_memo,
-)
+from tessellate.ai import filing_errands, filing_evidence, filing_first, filing_noise, name_reading, note_shape, plain_words, token_memo
 from tessellate.ai.filing_decision import Candidate, Decision, Proposal
 from tessellate.ai.lexical_hold import _auto_file_sensitive, is_unsure, sensitive_subject
+from tessellate.ai import sensitive_rules
 from tessellate.ai.sensitive_rules import holds_sensitive  # noqa: F401  # re-exported: callers and tests read it here
+from tessellate.core.listing import listed
 from tessellate.core import text_memo
 from tessellate.core.database import Category, Entry
-from tessellate.core.listing import listed
 from tessellate.entry.manager import UNCATEGORISED
 
 #: Words with no say in where a note belongs (`ai/plain_words.py`, shared with

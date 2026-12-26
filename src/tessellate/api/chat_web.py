@@ -11,19 +11,11 @@ from __future__ import annotations
 
 import logging
 
-from tessellate.ai import (
-    composer,
-    composer_compose,
-    composer_money,
-    composer_unplaced,
-    composer_web,
-    note_rank,
-    personal,
-    toolwords,
-)
+from tessellate.ai import composer, composer_compose, composer_money, composer_unplaced, composer_web, note_rank, personal, toolwords
 from tessellate.api.chat_meta import lean_row, meta_event
-from tessellate.api.chat_request import _composed, _StreamRequest
+from tessellate.api.chat_request import _StreamRequest, _composed
 from tessellate.core import deps
+
 
 #: How many web pages an answer with no model reads, and how much of each:
 #: enough for a sentence that answers, never a crawl (decision 37).
