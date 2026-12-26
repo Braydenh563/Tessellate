@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 
 from tessellate.ai.composer_request import Request
+from tessellate.ai.realise import join_items
 
 _WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())} | {"twenty": "20", "thirty": "30", "fifty": "50", "hundred": "100"}
 _N = r"(?:[$£€]\s?)?(\d[\d,]*(?:\.\d+)?)"
@@ -276,7 +277,7 @@ def _in_ratio(low: str) -> str | None:
         return None
     one = total / sum(parts)
     shares = [_money(low, p * one) for p in parts]
-    return f"**{', '.join(shares[:-1])} and {shares[-1]}**. {' + '.join(map(str, parts))} = {sum(parts)} parts, and {_say(total)} ÷ {sum(parts)} = {_say(one)} for one part."
+    return f"**{join_items(shares)}**. {' + '.join(map(str, parts))} = {sum(parts)} parts, and {_say(total)} ÷ {sum(parts)} = {_say(one)} for one part."
 
 
 def _before(low: str) -> str | None:
