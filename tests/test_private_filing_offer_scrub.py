@@ -11,18 +11,11 @@ import json
 
 import pytest
 
-from tessellate.core import deps, vault
+from tessellate.core import deps
 from tessellate.core.database import Entry
 from tessellate.entry import manager_private
 
-
-@pytest.fixture(autouse=True)
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
+pytestmark = pytest.mark.usefixtures("open_vault")
 
 
 def test_sealing_a_note_clears_its_offer_and_links_to_it(client):

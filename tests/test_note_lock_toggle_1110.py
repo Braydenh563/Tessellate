@@ -6,9 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
 
-from tessellate.core import vault
 from tessellate.core.database import Entry
 from tests._app_js import app_js_text
 
@@ -35,15 +33,6 @@ def test_the_ask_is_null_unless_it_differs_from_the_setting():
     ask = app_js_text().split("\n  ask(button = ", 1)[1][:260]
     assert "if (!button) return {}" in ask
     assert "prefsCache?.new_notes_private" in ask and "{ private: on }" in ask
-
-
-@pytest.fixture
-def open_vault(session):
-    vault.close()
-    vault.create(session, "test-passphrase")
-    session.commit()
-    yield
-    vault.close()
 
 
 def test_a_note_can_be_private_against_either_setting(client, session, open_vault):
