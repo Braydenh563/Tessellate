@@ -65,6 +65,6 @@ def test_fingers_work_on_a_touch_screen_connected_after_the_app_opened():
 
     root = Path(__file__).resolve().parents[1] / "frontend"
     assert '"ontouchstart"in this' in (root / "vendor" / "d3.v7.min.js").read_text(encoding="utf-8")
-    entries = (root / "js" / "lazy-entries.js").read_text(encoding="utf-8")
-    line = 'if (!("ontouchstart" in Element.prototype)) Element.prototype.ontouchstart = null;'
-    assert entries.index(line) < entries.index("/vendor/d3.v7.min.js"), "said before d3 is fetched"
+    for surface in ("graph-canvas-pointer.js", "whiteboard.js"):  # d3 asks as it binds, so once per bundle, at load
+        lines = (root / "js" / surface).read_text(encoding="utf-8").splitlines()
+        assert "Element.prototype.ontouchstart ??= null;" in [line.strip() for line in lines], surface
