@@ -106,7 +106,8 @@ def test_the_open_page_keeps_a_floor_at_very_large_text():
     """L-ui-modernisation-3101: at 200% text the page under the dock was 65px, or nothing at 600 wide."""
     css = (ROOT / "frontend/css/04-chat-dock-appearance.css").read_text(encoding="utf-8")
     assert "min-height: min(9rem, 35vh);" in css.split("\n#doc-panes {")[1].split("\n}")[0]
-    assert "overflow-y: auto;" in css.split("\n.doc-main {")[1].split("\n}")[0]
+    #: The page scrolls down; `hidden auto` is that and no sideways (test_doc_main_no_sideways_8502).
+    assert "overflow: hidden auto;" in css.split("\n.doc-main {")[1].split("\n}")[0]
 
 
 @pytest.mark.parametrize("ident, word", [("wb-copy-style", "Copy"), ("wb-paste-style", "Paste"), ("wb-reset-style", "Reset")])
