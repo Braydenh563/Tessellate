@@ -50,6 +50,9 @@ _SLOTS: dict[str, str] = {
     "pct": r"(\d+(?:\.\d+)?) ?(?:%|percent\b|per cent\b)",
     "group": r"['\"\u2018\u201c]([a-z][\w ]{0,30}?)['\"\u2019\u201d](?: (?:category|department|team|group))?",
     "name": r"\b(?:file|folder|script) (?:called|named) [\"']?([\w.-]+)",
+    "toext": r"\b(?:to|into|as) (?:a )?\*?\.([a-z][a-z0-9]{1,4})\b",
+    "list": r"\[ ?(\d+(?: ?, ?\d+)+) ?\]",
+    "year": r"\b(?:in|for|during) (20\d\d)\b",
 }
 #: Words that stand before "table" and name no table.
 _NOT_A_NAME = frozenset("the a an my this that pivot new another each every one two same whole html data lookup times hash".split())
@@ -140,7 +143,14 @@ def values(low: str) -> dict[str, str]:
     if found := re.search(r"\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th) column\b", low):
         at = ("first", "second", "third", "fourth", "fifth", "1st", "2nd", "3rd", "4th", "5th").index(found[1]) % 5
         said["colindex"], said["colnumber"] = str(at), str(at + 1)
-    return {**said, **_given(low)}
+    if "year" in said:
+        said["nextyear"] = str(int(said["year"]) + 1)
+    said.update(_given(low))
+    for _table, columns in _GIVEN.findall(low):  # the columns they listed say which holds the money and which the day
+        names = [c.strip() for c in columns.split(",")]
+        said.update({slot: name for slot, wanted in (("amount", r"total|amount|price|value|spend"), ("when", r"_at$|date|_on$"))
+                     if (name := next((c for c in names if re.search(wanted, c)), ""))})
+    return said
 
 
 _SLOT = re.compile(r"<<(\w+)(?::(\w+))?\|([^<>]*)>>")

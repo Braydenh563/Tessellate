@@ -138,7 +138,7 @@ _SHORT = {"whats": "what is", "wats": "what is", "what's": "what is", "whens": "
           "n": "and", "w": "with", "w/": "with", "u": "you", "ur": "your", "r": "are", "diff": "difference", "cuz": "because", "bc": "because", "abt": "about", "btwn": "between", "wont": "won't", "cant": "can't", "dont": "don't", "doesnt": "doesn't", "isnt": "isn't", "arent": "aren't",
           "didnt": "didn't", "hasnt": "hasn't", "havent": "haven't", "thats": "that's", "im": "i'm", "ive": "i've", "vs.": "vs", "pic": "photo", "insta": "instagram"}
 #: Said around a question by people, not about its subject.
-_PADDING = re.compile(r"\b(?:do (?:you|u) (?:think|reckon)|in your opinion|really|actually|again|lately|basically|honestly|literally|properly|at all|for some reason|kind of|sort of|kinda|sorta|quite|absolutely|just|even|always|ever|right|correctly|these days|at the moment|right now)\b ?(?!\d)", re.I)
+_PADDING = re.compile(r"\b(?:do (?:you|u) (?:think|reckon)|in your opinion|really|actually|again|lately|basically|honestly|literally|properly|at all|as far as (?:you|u) (?:know|are aware)|for some reason|kind of|sort of|kinda|sorta|quite|absolutely|just|even|always|ever|right|correctly|these days|at the moment|right now)\b ?(?!\d)", re.I)
 #: What follows the question and only says why it was asked, or how much of an answer is wanted.
 _AFTER = re.compile(
     r"[\s,.;?!-]+(?:(?:because |since |but |and |as |cos )?(?:i|we) (?:keep|always|never|don'?t|can'?t|cannot|think|just|get|got|need|want|have|had|am|was|might|forgot|tried|heard|read|saw)\b[^?]*"

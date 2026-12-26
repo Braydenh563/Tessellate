@@ -1143,5 +1143,8 @@
 {"ask":["how long is an olympic swimming pool","length of an olympic pool"],"keys":[],"answer":"**50 metres**."},
 {"ask":["how high is a basketball hoop","height of a basketball ring"],"keys":[],"answer":"**3.05 metres**, or 10 feet."},
 {"ask":["how long is a tennis court","size of a tennis court"],"keys":[],"answer":"**23.77 metres** long; 8.23 m wide for singles and 10.97 m for doubles."},
-{"ask":["how long is a football pitch","size of a soccer field"],"keys":[],"answer":"**100 to 110 metres** long for international matches, and 64 to 75 m wide."}
+{"ask":["how long is a football pitch","size of a soccer field"],"keys":[],"answer":"**100 to 110 metres** long for international matches, and 64 to 75 m wide."},
+{"ask": ["how many bones does an adult have", "how many bones do adults have", "number of bones in an adult", "how many bones does a grown up have"], "keys": [], "answer": "**206**, in a typical adult. Babies start with about 270, and many fuse as they grow."},
+{"ask": ["boiling point of water at the top of everest", "what temperature does water boil on everest", "boiling point of water on mount everest", "what does water boil at on top of everest"], "keys": [], "answer": "**About 70°C** (around 160°F). The air pressure at the summit is about a third of that at sea level, so water boils sooner and cooks food more slowly."},
+{"ask": ["why does water boil at a lower temperature at altitude", "boiling point of water up a mountain", "does water boil faster at high altitude"], "keys": [], "answer": "**The air presses down less up high**, so water needs less heat to turn to vapour. It drops by about 1°C for every 300 m or so, which is why food takes longer to cook in the mountains."}
 ]}

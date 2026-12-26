@@ -30,6 +30,7 @@ from tessellate.ai import (
     composer_story_sums,
     composer_teach,
     composer_told,
+    composer_told_sums,
 )
 from tessellate.ai.composer_draft_plans import day_named
 from tessellate.ai.composer_request import OPENERS, Request, choose, plainer, read
@@ -175,6 +176,8 @@ _PRESENT = re.compile(r"\bwhat (?:should|can|could|do) (?:i|we) (?:get|buy|give)
 
 
 _IN_CODE = re.compile(r" (?:in|with|using) (?:bash|python|javascript|js|sql|excel|css|html|regex|git)$")
+#: "excel formula to add up column C ...": asked for by language and kind, so no note's figures are what is meant.
+_CODE_NAMED = re.compile(r"^(?:an? )?(?:excel|google sheets|sql|python|javascript|bash|regex)\b(?: \w+)? (?:formula|query|question|script|function|one[- ]liner)\b")
 _TO_SEND = re.compile(r"^(?:please |can you |could you )*(?:send|email|text|message) ", re.I)
 _WORDS_WANTED = re.compile(r"\b(?:write|ask|tell|say|word|put|reply|respond|draft|make|plan|cook|get|give|buy|name|call|caption|invite|thank|apologi[sz]e|resign|complain|thing|text|message|introduce|start|end|sign|pack|bring|wear|structure|format)\b")
 
@@ -426,6 +429,7 @@ def with_general(question: str, today: datetime.date, seed: str = "") -> tuple[s
 _LIVE = "I answer from your notes, and nothing leaves this computer"
 #: (what is asked, what can be said of it, chips). Each says what is in the way once, then what there is instead.
 _CANNOT: tuple[tuple[re.Pattern, str, tuple[str, ...]], ...] = tuple((re.compile(p, re.I), line, asks) for p, line, asks in (
+    (r"\bhow much (?:is|are|would|will|does)\b (?:it (?:cost )?(?:for|to get) )?(?:a |an )(?:\w+ )?(?:flights?|train ticket|ticket to|coach ticket|hotel|night in)\b", f"{_LIVE}, so I can't see live prices, and any fare I named would be a guess. A comparison site or the operator's own page will show today's, or turn on {{web}} and I'll look.", ("Remind me to compare prices tomorrow",)),
     (r"\b(?:check|what(?:'?s| is)|show|see|tell me|look ?up|how much(?: money)?(?: is| have i got| do i have)?)\b.{0,30}\b(?:bank balance|(?:in|on) my (?:bank|savings|current) account|balance (?:of|on|in) my (?:\w+ )?account)\b|\bmy (?:bank )?balance\b", "I can't see your bank: nothing here is connected to it. Your banking app or a cash machine will show the balance, and if you tell me the figure I'll help you plan around it.", ("How to make a budget", "Remind me to check my balance on Friday")),
     (r"\b(?:is|are|will) (?:the |my )?(?:trains?|buses|bus|flights?|tube|ferry)\b.{0,25}\b(?:running|on time|delayed|late|cancelled)\b", f"{_LIVE}, so I can't see live travel times. The operator's app or departure board will show delays, and I can remind you to check before you leave.", ("Remind me to leave at 8am",)),
     (r"\bhas (?:my|the) (?:takeaway|food|order) (?:left|been sent|set off|arrived)\b|\bwhere(?:'?s| is| has)? (?:my|the) (?:parcel|package|delivery|order|takeaway)\b|\btrack (?:my|the|a) (?:parcel|package|delivery|order)\b", "I can't track parcels from here, sorry. The tracking link in your dispatch email or the courier's site will say where it is, and if it is late I can write the message asking about it.", ("Write a message about a late parcel", "Remind me to chase my parcel tomorrow")),
@@ -613,12 +617,20 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
     """The finished answer to a general request, or None when it is the notebook's or nothing here can do it."""
     if composer_figures_said.calculators(question) or _THEIR_DAYS.match(question):
         return None
-    question = composer_known.turned(composer_told.recast(question))
+    asked, question = question, composer_known.turned(composer_told.recast(question))
     made = _outright(question, seed) or _asked_piece(question, today, seed) or _spelled_out(read(question, seed)) or _from_code_table(question, seed) or _found(question, today, seed)
     if made is None or made.kind == "near":
         made = _cued_card(question, seed) or _told_card(question, seed) or made
     made = _picked(made, read(question, seed))
-    return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made
+    return None if made is not None and made.kind == "advice" and _DO_IT.match(question) else made and _in_their_capitals(made, asked)
+
+
+def _in_their_capitals(made: General, asked: str) -> General:
+    """Words they quoted, written into code in lower case, get their own capitals back."""
+    text = made.text
+    for quoted in re.findall(r'"([^"\n]{1,60})"', asked) if "```" in text else ():
+        text = text.replace(f'"{quoted.lower()}"', f'"{quoted}"')
+    return replace(made, text=text)
 
 
 def _picked(made: General | None, request: Request) -> General | None:
@@ -638,6 +650,8 @@ _DO_IT = re.compile(r"^(?:(?:please|can you|could you|just|now|ok|then) )*\w+ (?
 #: (what is said, the card's first asking). The words round a hurt are what did it, not what to look after.
 _HURT_PART = r"(?:on )?(?:the (?:tip|back) of )?(?:my|his|her|their) (?:\w+ )?(?:finger|thumb|hand|arm|wrist|leg|foot|feet|toe|knee|ankle|mouth|tongue|lip)s?\b(?! ?nail)"
 _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask) for p, ask in (
+    (r"\b(?:rice|chicken|curry|pasta|meat|takeaway|pizza|soup|stew|leftovers|food)\b.{0,60}\b(?:left (?:out|on the (?:side|counter|hob|table))|sat out|out (?:all night|overnight))", "is cooked rice left out overnight safe to eat"),
+    (r"\boverdrawn\b|\bstick(?:ing)? to (?:a|my|the) budget\b", "how to stick to a budget"),
     (rf"\b(?:burn(?:t|ed)?|scalded) {_HURT_PART}", "how to treat a small burn"),
     (rf"\b(?:cut|sliced|gashed) {_HURT_PART}", "how to treat a cut"),
     (rf"\b(?:sprained|twisted|rolled|went over on) {_HURT_PART}", "how to treat a sprain"),
@@ -655,6 +669,12 @@ _OUTRIGHT: tuple[tuple[re.Pattern, str], ...] = tuple((re.compile(p, re.I), ask)
 ))
 
 
+#: "can you ring the dentist and ...": asked of it, so never a task to add; what can be done is the words to say.
+_RING = re.compile(r"^(?:please |pls |hey |hi )?(?:can|could|will|would) (?:you|u) (?:please )?(?:ring|phone|call) (?:up )?(?P<who>(?:the |my )?(?!me\b|it\b|this\b|a taxi|a cab)[\w']+(?: (?!and\b|to\b|for\b|about\b)[\w']+)?)\b", re.I)
+_NO_CALLS = ("I can't make calls from here, so I can't ring {who}. Here is what you could say:\n\n"
+             "“Hello, I'm calling about my appointment. I need to cancel or change it, please. What else do you have?”\n\nI can also remind you to make the call.")
+
+
 #: "when did he sprain his ankle" is asked of the notes, however plainly it names a hurt.
 _RECALLED = re.compile(r"^(?:when|did|has|have|who|where|what did|how did)\b", re.I)
 
@@ -664,6 +684,8 @@ def _outright(question: str, seed: str) -> General | None:
     request = read(question, seed)
     if request.given or urgent(question):
         return None
+    if found := _RING.match(question.strip()):
+        return General(_NO_CALLS.format(who=re.sub(r"^my\b", "your", found["who"], flags=re.I)), "cannot", asks=["Remind me to make that call at 9am"])
     if _OUT_THERE.search(request.low) and (made := cannot(request)) is not None:
         return made
     hit = next(((said, ask) for said, ask in _OUTRIGHT if said.search(request.low)), None)
@@ -826,7 +848,7 @@ def _settled(made: General | None) -> bool:
 
 def _figured(request: Request, today: datetime.date) -> str | None:
     """A sum whose figures are all in the ask: the reader of each kind of question, then the reader of a story."""
-    return composer_figures_said.answer(request, today) or composer_ledger_sums.answer(request, today)
+    return composer_told_sums.answer(request.raw, today) or composer_figures_said.answer(request, today) or composer_ledger_sums.answer(request, today)
 
 
 def _first_words(request: Request, today: datetime.date) -> General | None:
@@ -892,7 +914,8 @@ _NEAREST = "The closest I have is on this:"
 
 def in_code(question: str) -> bool:
     """"make a new branch in git": the tool it is done with is named, and it is not the app."""
-    return bool(_IN_CODE.search(question.lower()))
+    low = question.lower()
+    return bool(_IN_CODE.search(low) or _CODE_NAMED.search(low))
 
 
 def a_guess(general: General) -> bool:

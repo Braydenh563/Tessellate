@@ -133,7 +133,7 @@
    ]
   },
   {
-   "said": "\\b(?:nobody|no one|no-one|everyone|they all|he|she|they)\\b.*\\b(?:remembered|forgot|forgotten|invited|ignored|left me out|without me|turned up|showed up|came to)\\b|\\b(?:left out|not invited|wasn'?t invited|stood up)\\b",
+   "said": "\\b(?:nobody|no one|no-one|everyone|they all|he|she|they)\\b.*\\b(?:remembered|forgot|forgotten|invited|ignored|left me out|without me|turned up|showed up|came to)\\b|\\b(?:not invited|wasn'?t invited|stood up)\\b|\\b(?:i'?m|i am|i was|i feel|i felt|i got|feeling|felt|being|been) (?:\\w+ )?left out\\b",
    "answers": [
     "That hurts, and I'm sorry. It's a lonely feeling to be the one who was missed.\n\nIt's nearly always forgetfulness and not a verdict on you, but you're allowed to say it: tell one person you trust that you were sad about it. Most people are glad of the chance to put it right. And do one nice thing for yourself today, on purpose.\n\nWho did you most hope to hear from?"
    ]
