@@ -358,7 +358,9 @@
       parallax.aim(event);
       if (Math.abs(parallax.toX - leaned) > 0.01 || (!parallax.toX && leaned)) scene.lean((leaned = parallax.toX));
     };
+    const level = () => { if (leaned) scene?.lean((leaned = 0)); };
     if (!quiet) window.addEventListener("pointermove", aim, { capture: true, passive: true });
+    if (!quiet) parallax.told = level;
     layer.style.opacity = "0";
     const { hour, pace: moves = "calm", colours = "look", sky, year } = ctx.how || {};
     const rec = { scene: id, hour: hourOf(hour, ctx.dark), colours, moves, sky, year, who: "none", time: false };
@@ -385,6 +387,7 @@
         gone = true;
         deaf();
         window.removeEventListener("pointermove", aim, true);
+        if (parallax.told === level) parallax.told = null;
         scene?.stop();
         delete layer.dataset.read;
         if (!document.querySelector(".bg-art-layer[data-read]")) quietText("");

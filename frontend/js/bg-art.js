@@ -1299,7 +1299,9 @@
       if (event.pointerType === "touch") return;
       [this.toX, this.toY] = this.allowed() ? [1 - 2 * event.clientX / window.innerWidth, 1 - 2 * event.clientY / window.innerHeight] : [0, 0];
     },
-    level() { this.toX = this.toY = 0; },
+    //: `told`: a place behind the page leans in its own thread, and hears it from here.
+    told: null,
+    level() { this.toX = this.toY = 0; this.told?.(); },
     step(now) {
       const by = 1 - Math.exp(-Math.min(0.2, (now - this.at) / 1000) * 2.2);
       this.at = now;

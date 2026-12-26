@@ -104,6 +104,8 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
     const box = go?.getBoundingClientRect();
     return !!box && document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === go;
   });
+  //: Out of the way: left open, it was what the next question's test read.
+  await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(page, 1200);
   //: "Clear my changes" under the theme gallery takes several at once, so it asks too.
   await open(page, 'appearance');
   await page.evaluate(() => {
@@ -117,6 +119,28 @@ const value = (page, id) => page.evaluate((id) => { const el = document.getEleme
   await page.keyboard.press('Escape');
   await wait(page, 400);
   out.overridesKept = await page.evaluate(() => prefs.has('accent-custom') && prefs.has('page-bg'));
+  //: Asked for by its own name, not as a reset of the theme, which it keeps; and it can be taken back.
+  const undone = async (press) => {
+    await page.evaluate(() => document.querySelectorAll('.toast').forEach((el) => el.remove()));
+    await press();
+    const gone = await page.evaluate(() => ['themePreset', 'accent-custom', 'page-bg'].filter((key) => !prefs.has(key)));
+    await wait(page, 900);
+    await page.evaluate(() => [...document.querySelectorAll('.toast button')].find((b) => b.textContent === 'Undo')?.click());
+    await wait(page, 700);
+    return { gone, back: await page.evaluate(() => [prefs.get('themePreset', ''), prefs.get('accent-custom', ''), prefs.get('page-bg', '')]) };
+  };
+  await page.evaluate(() => { applyThemePreset('default'); prefs.set('accent-custom', '#aa3355'); prefs.set('page-bg', '#f4efe6'); renderAppearance(); });
+  out.cleared = await undone(async () => {
+    await page.evaluate(() => document.getElementById('theme-clear-overrides').click()); await wait(page, 600);
+    await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(page, 300);
+  });
+  out.themeOnly = await undone(async () => { await page.evaluate(() => document.getElementById('theme-reset').click()); await wait(page, 300); });
+  //: A radius stored at the look's own value is no change while the look is on, and was one once it had gone.
+  await page.evaluate(() => { prefs.set('radius', themeValue('radius')); renderAppearance(); document.getElementById('appearance-reset').click(); });
+  await wait(page, 700);
+  out.wholeReset = { rows: (await read(page)).dialog?.rows };
+  await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(page, 1200);
+  out.wholeReset.left = await page.evaluate(() => [prefs.has('radius'), resetAsk.changes().filter((one) => one.count).map((one) => one.name)]);
   //: One setting with no question still has its Undo: the tab order.
   await open(page, 'general');
   out.tabs = await page.evaluate(async () => {

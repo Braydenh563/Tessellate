@@ -158,7 +158,7 @@ async function choices(page) {
   await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);
-  await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200);
+  await pick('bg-face', 'dots'); await press('bg-reset'); await wait(200); await page.click('.confirm-overlay .confirm-actions button.danger'); await wait(300); // more than one change: it asks
   out.reset = await page.evaluate(() => ['bg-style', 'bg-face', 'bg-mix', 'bg-turn'].filter((key) => prefs.has(key)));
   out.off = await page.evaluate(() => document.getElementById('bg-reset').disabled);
   out.notices = await page.evaluate(() => [...document.querySelectorAll('.toast')].map((one) => one.textContent.trim()));
@@ -233,7 +233,7 @@ async function apart(page) {
   }
   //: The window made smaller is told to the thread, once: counted by thread, as the last place may still be fading out on a busy machine.
   await page.evaluate(() => { const real = Worker.prototype.postMessage; window.toldSizes = []; Worker.prototype.postMessage = function (data, ...rest) { if (data?.act === 'size') window.toldSizes.push([this, data.value]); return real.call(this, data, ...rest); }; });
-  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForFunction(() => window.toldSizes.length, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => [...Map.groupBy(window.toldSizes, ([thread]) => thread).values()].map((told) => told.map(([, size]) => size))); await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1200, height: 800 }); await page.waitForFunction(() => window.toldSizes.length, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(600); out.sizes = await page.evaluate(() => [...Map.groupBy(window.toldSizes, ([thread]) => thread).values()].map((told) => told.map(([, size]) => size))); out.sizedThreads = threads(); await page.setViewportSize({ width: 1440, height: 900 });
   await page.evaluate(() => stopBgArt()); await page.waitForTimeout(800); out.stopped = threads();
   //: A browser that cannot hand a canvas to a thread has it drawn on the page, as before.
   await page.evaluate(() => { delete HTMLCanvasElement.prototype.transferControlToOffscreen; }); await show('meadow');

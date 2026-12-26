@@ -19,7 +19,7 @@
   function pane(roll, w, h, clear) {
     const [cell, long] = [Math.max(2.2, h * 0.0034), Math.max(2.6, h * 0.0044)];
     const [cols, rows] = [Math.ceil(w / cell) + 1, Math.ceil(h / cell) + 1];
-    const taken = new Uint16Array(cols * rows);
+    const taken = new Uint32Array(cols * rows);
     if (clear) {
       const [cx, cy, rx, ry] = clear;
       for (let r = 0; r < rows; r += 1) for (let c = 0; c < cols; c += 1) if (((c * cell - cx) / rx) ** 2 + ((r * cell - cy) / ry) ** 2 < 1) taken[r * cols + c] = BREATH;

@@ -433,6 +433,28 @@
     };
   }
 
+  //: A battery saver is made for the size it starts at: a turned phone or another window gets a new one, once the size has
+  //: settled. It had stayed as it was, its time off the side of a narrower window. `fits`: one that sees to it itself.
+  const SETTLE_MS = 400;
+  function saverStarts(kit, saver) {
+    const { view, run, layer } = kit;
+    const sizeNow = () => `${view.clientWidth} ${view.clientHeight}`;
+    let made = sizeNow();
+    const again = () => {
+      if (!run.on || kit.fits || sizeNow() === made || !view.clientWidth || !view.clientHeight) return;
+      made = sizeNow();
+      run.drop("strength");
+      kit.gone?.();
+      Object.assign(kit, { gone: null, placed: null, fading: null, woke: null });
+      view.replaceChildren();
+      saver(kit);
+    };
+    const sized = new ResizeObserver(() => { if (sizeNow() !== made) run.later("sized", SETTLE_MS, again); });
+    sized.observe(view);
+    const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
+    return handle(kit, begun, () => { sized.disconnect(); kit.gone?.(); });
+  }
+
   function screensaverScene(layer, rec, how = {}) {
     const run = running(how);
     layer.dataset.kind = rec.scene;
@@ -447,8 +469,7 @@
     if (saver) {
       const kit = { layer, view, rec, run, pace: { frames: 0, ms: 0 }, tint: tintFor(rec) };
       screensaverScene.now = kit;
-      const begun = Promise.resolve(saver(kit)).then(() => { layer.dataset.ready = "1"; });
-      return handle(kit, begun, () => kit.gone?.());
+      return saverStarts(kit, saver);
     }
     const canvases = how.canvases || ["back", "front"].map((name) => piece("canvas", name));
     if (!how.canvases) view.append(...canvases);

@@ -67,6 +67,24 @@ async function measure(ids) {
   const { browser, page } = await boot({ viewport: { width: 1920, height: 1080 }, serviceWorkers: 'block' });
   const ids = await page.evaluate(async () => { await screensaverDo('fetch', 'clock'); return screensaverScenes.filter((one) => one.files.includes('quiet') || one.id === 'frost').map((one) => one.id); });
   const out = await page.evaluate(measure, ids);
+  //: Turned while it runs: a saver is made again for the size the window has now, and its time stays in it.
+  out.turned = {};
+  for (const id of ['frost', 'line', 'windows', 'moon', 'still']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(async (scene) => { await screensaverDo('fetch', scene); await screensaverDo('set', { scene, time: true }); await screensaverDo('start'); while (!document.querySelector('body > .screensaver[data-ready]')) await new Promise((r) => setTimeout(r, 50)); }, id);
+    const before = await page.evaluate(() => document.querySelectorAll('body > .screensaver .screensaver-saver').length);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(1500);
+    out.turned[id] = await page.evaluate(() => {
+      const view = document.querySelector('body > .screensaver .screensaver-view');
+      const inside = (el) => { const box = el.getBoundingClientRect(); return box.left >= -1 && box.right <= innerWidth + 1 && box.top >= -1 && box.bottom <= innerHeight + 1; };
+      return {
+        times: view.querySelectorAll('.screensaver-saver').length, inside: [...view.querySelectorAll('.screensaver-saver')].every(inside),
+        shapes: [...view.querySelectorAll('canvas')].map((el) => +((el.width / el.height) / (el.offsetWidth / el.offsetHeight)).toFixed(2)),
+      };
+    });
+    out.turned[id].before = before;
+    await page.evaluate(async () => { screensaverDo('end'); await new Promise((r) => setTimeout(r, 900)); });
+  }
   await browser.close();
   console.log(JSON.stringify(out));
 })().catch((error) => { console.error(error); process.exit(1); });

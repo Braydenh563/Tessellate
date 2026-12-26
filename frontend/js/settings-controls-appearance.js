@@ -715,13 +715,8 @@
   // "reset the theme" below.
   async function clearManualOverrides() {
     const keys = manualOverrides();
-    if (!(await resetAsk.one($("theme-clear-overrides"), keys.length))) return;
-    for (const key of keys) prefs.remove(key);
-    applyCustomAccent(null);
-    applyPageBackground(null);
-    applyThemePreset(activeThemePreset());
-    renderAppearance();
-    toast("Your manual changes are cleared, the theme is showing on its own.");
+    if (!(await resetAsk.one($("theme-clear-overrides"), keys.length, { title: "Clear my changes", name: "Changes on top of the theme" }))) return;
+    resetAsk.drop(keys, "Clear my changes", "Your manual changes are cleared, the theme is showing on its own.");
   }
 
   function applyContrast(on) {
@@ -734,10 +729,7 @@
   // default because I want my own colours instead" does exactly that, rather
   // than wiping the colours too (user request).
   function resetThemeOnly() {
-    prefs.remove("themePreset");
-    applyThemePreset("");
-    renderAppearance();
-    toast("Theme reset to the app default. Your own changes are still applied.");
+    resetAsk.drop(["themePreset"], "Reset theme", "Theme reset to the app default. Your own changes are still applied.");
   }
 
   function nearLogBottom() {

@@ -67,6 +67,7 @@ def test_a_scene_leans_by_its_camera_and_not_for_a_finger(seen: dict) -> None:
     scene = seen["scene"]
     assert scene["right"] > 25 and scene["left"] < -25, scene
     assert scene["touch"] < -25, scene  # the finger at the other side changed nothing
+    assert abs(scene["level"]) < 2, scene  # the switch alone levels it: it had waited for the mouse to move
 
 
 def test_a_long_pause_keeps_the_sheet_in_view_and_not_both(seen: dict) -> None:

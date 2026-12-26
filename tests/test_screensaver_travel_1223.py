@@ -173,6 +173,14 @@ def test_no_ice_comes_under_the_time(seen):
     assert seen["frost"]["iced"] == 0
 
 
+def test_a_battery_saver_follows_the_window_to_another_size(seen):
+    """Made at 1440 wide and shown at 390, Window frost had its time off the side and its picture squashed."""
+    turned = seen["turned"]
+    assert {k: v for k, v in turned.items() if not v["inside"] or v["times"] != v["before"]} == {}
+    assert {k: v for k, v in turned.items() if any(not 0.97 <= shape <= 1.03 for shape in v["shapes"])} == {}
+    assert turned["frost"]["times"] == 1 and turned["frost"]["shapes"] and turned["still"]["shapes"]
+
+
 def test_the_sky_and_the_words_of_the_savers_are_true(seen):
     """The moon against three eclipses, the stars' day against the sun's, and the lit words against the time."""
     sums = seen["sums"]

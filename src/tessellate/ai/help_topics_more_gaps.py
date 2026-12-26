@@ -665,7 +665,7 @@ GAPS_TOPICS.append(
             "- Each start is another place: a wood, a sea floor, what a train passes, a quarter of Atlantis.\n"
             "- In Above the Earth it is day and night where it is now, and the moon has its real shape.\n"
             "## Make it yours\n- Each scene has its own choices: its hour, who is in it, its colours and how much moves.\n"
-            "- Show or hide the time and the app's logo.\n- Shuffle goes through the scenes you tick, another every 5 minutes until it dims. Change scene sets how often, or only at each start.\n"
+            "- Show or hide the time and the app's logo.\n- Shuffle shows the scenes you tick, another every 5 minutes until it dims. Change scene sets how often.\n"
             "- Battery savers are a group of their own. With reduced motion every scene is still, and once it dims nothing moves.\n"
             "## When it starts\n"
             "- Set how long it waits (1 to 60 minutes) and when it dims. Reset to default can be undone.\n"

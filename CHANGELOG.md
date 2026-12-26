@@ -7,6 +7,9 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Battery savers follow the window: turned or resized, each is made again for the new size. The time could be left off the side of a narrower window.
+- Settings, Appearance: Clear my changes says what it clears, and it and Reset theme can both be undone. Resetting the whole page no longer leaves a setting behind that only matched the look it was reset from.
+- Turning off Lean with the mouse levels a scene behind the page at once, not at the mouse's next move.
 - Animated backgrounds have depth: they lean away from the mouse, near things more than far ones. Settings, Appearance, Animated background has a switch for it, and it stays level when motion is reduced.
 - Three new animated backgrounds: Contour lines, a map of hills that slowly move; Raked sand, a stone garden that is always being raked; and Marbled paper, inks on water that are combed and stirred into another sheet each time.
 - A new screensaver, Atlantis: down the streets of a drowned city, another quarter each time, with a shoal round the towers and jellyfish for lanterns. By night the windows remember being lit, in a tide that crosses the city, and now and then the city stands for a moment as it was.

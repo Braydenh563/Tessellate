@@ -424,10 +424,10 @@
   }
 
   //: A reset button that only reaches its own section of a page: asks when it would take more than one change.
-  async function confirmResetOne(el, count) {
+  //: `title` and `name` are for a button that takes something else than its section.
+  async function confirmResetOne(el, count, { title = resetTitle(el), name = settingSectionName(el) } = {}) {
     if (count <= 1) return true;
-    const name = settingSectionName(el);
-    return Boolean((await askResetSections(resetTitle(el), [{ key: name, name, count }]))?.length);
+    return Boolean((await askResetSections(title, [{ key: name, name, count }]))?.length);
   }
   function make(tag, className = "", text = "") {
     const el = document.createElement(tag);
@@ -448,12 +448,30 @@
     syncStatusHide();
     renderBrandLogo();
   }
+  //: These stored keys let go, the page drawn again, and one notice with the way back; its own, so the settings' is not
+  //: raised beside it.
+  function dropLook(keys, words, said) {
+    const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
+    const quiet = () => Object.assign(settingsLook, { quiet: Date.now() + 5000, quietWords: words });
+    const show = () => {
+      paintLook(false);
+      if (bgArtOn()) startBgArt();
+      else stopBgArt();
+      renderAppearance();
+    };
+    quiet();
+    for (const [key] of was) prefs.remove(key);
+    show();
+    toast(said, false, { action: ["Undo", () => { quiet(); for (const [key, value] of was) prefs.set(key, value); show(); }] });
+  }
   async function resetAppearance() {
     const changes = appearanceChanges();
     if (!changes.some((change) => change.count)) return toast("Appearance is already the default.");
     const sections = await askResetSections(resetTitle($("settings-appearance")), changes);
     if (!sections?.length) return;
-    const keys = changes.filter((change) => sections.includes(change.key)).flatMap((change) => change.keys).filter((key) => key !== "screensaver");
+    //: A stored value that is the look's own counts as no change, and is one as soon as the look goes: it goes with it.
+    const goes = (change) => sections.includes(change.key) || (!change.count && sections.includes("themes"));
+    const keys = changes.filter(goes).flatMap((change) => change.keys).filter((key) => key !== "screensaver");
     const was = keys.filter((key) => prefs.has(key)).map((key) => [key, prefs.get(key, "")]);
     for (const [key] of was) prefs.remove(key);
     resetAppearance.quiet();
@@ -811,7 +829,7 @@
     hint.classList.toggle("hidden", !text);
   }
 
-  const resetAsk = { ask: askResetSections, changes: appearanceChanges, one: confirmResetOne, section: settingSectionName, title: resetTitle };
+  const resetAsk = { ask: askResetSections, changes: appearanceChanges, one: confirmResetOne, drop: dropLook, section: settingSectionName, title: resetTitle };
   Object.assign(window, { manualOverrides, renderAppearance, renderBgMotionHint, renderBgStyleGrid, renderGlassRows, renderProgressMotionHint });
   Object.assign(window, { renderThemePresets, resetAppearance, resetAsk, toggleBgArt });
 })();

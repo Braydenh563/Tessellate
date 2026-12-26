@@ -102,7 +102,12 @@ const { boot } = require(process.env.SWEEPS + "/lib.js");
     const left = drawn.at(-1) - kit.cam.x;
     window.dispatchEvent(new PointerEvent("pointermove", { clientX: innerWidth, clientY: 300, pointerType: "touch" }));
     await wait(1500);
-    return { right, left, touch: drawn.at(-1) - kit.cam.x };
+    const touch = drawn.at(-1) - kit.cam.x;
+    //: The switch, with the mouse where it was: the scene hears it too.
+    prefs.set("bg-lean", "off");
+    BgArtKit.parallax.level();
+    await wait(3500);
+    return { right, left, touch, level: drawn.at(-1) - kit.cam.x };
   });
   console.log(`JSON:${JSON.stringify(out)}`);
   await browser.close();

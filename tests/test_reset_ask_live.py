@@ -118,6 +118,22 @@ def test_clearing_manual_changes_asks_first(measured) -> None:
     assert measured["overridesKept"] is True
 
 
+def test_clear_my_changes_and_reset_theme_say_what_goes_and_can_be_undone(measured) -> None:
+    """The first asked to "Reset themes", which it keeps, and neither gave a way back."""
+    dialog = measured["overrides"]["dialog"]
+    assert dialog["title"] == "Clear my changes" and dialog["rows"] == [["Changes on top of the theme", "2 changes"]]
+    was = ["default", "#aa3355", "#f4efe6"]
+    assert measured["cleared"] == {"gone": ["accent-custom", "page-bg"], "back": was}
+    assert measured["themeOnly"] == {"gone": ["themePreset"], "back": was}
+
+
+def test_a_whole_reset_leaves_nothing_changed(measured) -> None:
+    """A radius stored at the look's own value counted as no change, was left out, and was one once the look had gone."""
+    whole = measured["wholeReset"]
+    assert "Text & layout" not in [name for name, _ in whole["rows"]], whole
+    assert whole["left"] == [False, []], whole
+
+
 def test_the_tab_orders_reset_can_be_undone(measured) -> None:
     assert measured["tabs"] == {"offered": True, "reset": True, "back": True}, measured["tabs"]
 
