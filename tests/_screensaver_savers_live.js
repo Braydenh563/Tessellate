@@ -40,6 +40,12 @@ async function measure(ids) {
         if (when > end) break;
         due.delete(name); ahead = when; fn();
         for (const box of view.querySelectorAll('.screensaver-saver')) at.add(box.style.transform);
+        //: How much of the bright flake's way down meets the time.
+        if (id === 'leaf') for (const el of view.querySelectorAll('canvas')) if (el.style.opacity === '1' && el.getAnimations().length) {
+          const box = view.querySelector('.screensaver-saver'); const [x, y] = box.style.transform.match(/-?\d+/g).map(Number); const size = el.offsetWidth;
+          const on = el.getAnimations()[0].effect.getKeyframes().filter((one) => { const [a, b] = (one.transform || '').match(/-?\d+/g)?.map(Number) || [-9999, 0]; return a < x + box.offsetWidth && a + size > x && b < y + box.offsetHeight && b + size > y; });
+          found.met = Math.max(found.met || 0, on.length);
+        }
         if (['frost', 'windows'].includes(id) && name === 'clock') found.iced = Math.max(found.iced || 0, under(view));
       }
       const lit = [...view.querySelectorAll('canvas')].reduce((sum, el) => { const { data } = el.getContext('2d').getImageData(0, 0, el.width, el.height); let s = 0; for (let i = 0; i < data.length; i += 4) s += (data[i] + data[i + 1] + data[i + 2]) / 765 * data[i + 3] / 255; return sum + s * (el.offsetWidth * el.offsetHeight) / (el.width * el.height); }, 0);

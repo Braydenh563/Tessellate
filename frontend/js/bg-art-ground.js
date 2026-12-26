@@ -503,10 +503,11 @@
           if (p.twin) sheets.push(p.twin);
           rand = bgRandom(bgArtGrain(ctx, 31, 59));
           const wide = 16 + rand() * 34, side = rand() < 0.5 ? -1 : 1;
+          const calm = ctx.bare ? 1 : 0.62; // behind words the inks lie nearer each other than on a sheet looked at alone
           inks = (ctx.dark
             ? [[0, 40, 27], [wide * side, 40, 21], [-wide * side, 34, 34], [wide * 0.5, 22, 12], [-72 * side, 30, 36], [0, 30, 16]]
             : [[0, 46, 80], [wide * side, 48, 72], [-wide * side, 42, 87], [wide * 0.5, 20, 95], [-72 * side, 40, 72], [0, 30, 91]]
-          ).map(([h, s, l]) => bgHsla(ctx.baseHue + h, s, l, 1));
+          ).map(([h, s, l], i, all) => bgHsla(ctx.baseHue + h, s * calm, all[5][2] + (l - all[5][2]) * calm, 1));
           tray = bgTray(W, H, rand);
           tray.begin();
           next();

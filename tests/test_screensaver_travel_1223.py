@@ -174,6 +174,10 @@ def test_no_ice_comes_under_the_time(seen):
     assert seen["windows"]["iced"] == 0  # no roof under the time
 
 
+def test_the_bright_flake_never_crosses_the_time(seen):
+    assert seen["leaf"]["met"] == 0
+
+
 def test_a_battery_saver_follows_the_window_to_another_size(seen):
     """Made at 1440 wide and shown at 390, Window frost had its time off the side and its picture squashed."""
     turned = seen["turned"]
