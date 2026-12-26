@@ -23,6 +23,18 @@ const press = async (page, sel) => {
 const appearance = async (page) => { await page.evaluate(async () => { await openSettingsModal("appearance"); }); await W(page, 1400); };
 const stored = (key) => (page) => page.evaluate((k) => localStorage.getItem(k), key);
 
+const board = async (page) => {
+  await page.evaluate(() => switchTab("library")); await W(page, 600);
+  await page.click('#library-subtabs [data-target="library-view-whiteboard"]').catch(() => {}); await W(page, 1000);
+  await page.evaluate(async () => {
+    await initWhiteboard();
+    const boards = await apiJson("/whiteboard/boards");
+    const kept = (boards.boards || boards).find((b) => b.title === "Swept board");
+    await openWhiteboardBoard((kept || (await apiJson("/whiteboard/boards", { method: "POST", body: JSON.stringify({ name: "Swept board" }) }))).id);
+  });
+  await W(page, 2000);
+};
+
 const ASKERS = {
   accent: { run: async (page, hex) => { await appearance(page); await press(page, "#accent-custom"); await pick(page, hex); }, read: stored("accent-custom") },
   "accent-tab": { run: async (page, hex) => { await appearance(page); await press(page, "#accent-tabs input[type=color]"); await pick(page, hex); },
@@ -57,12 +69,54 @@ const ASKERS = {
         window.__doc = doc.id; await switchTab("documents"); await openDocument(doc.id);
       });
       await W(page, 2000);
+      //: A phone opens a document to read it.
+      if (PHONE) { await page.getByRole("button", { name: "Edit the document" }).click(); await W(page, 1200); }
       await page.getByRole("button", { name: "Add cover" }).click(); await W(page, 700);
       await press(page, ".doc-look-colours .swatch-more"); await pick(page, hex); await W(page, 3000);
     }, read: (page) => page.evaluate(async () => {
       const doc = (await apiJson("/documents")).find((d) => d.title === "Swept cover");
       return /cover:\s*"?(#[0-9a-f]{6})/i.exec((await apiJson(`/documents/${doc.id}`)).content)?.[1];
     }) },
+  "code-swatch": { run: async (page, hex) => {
+      await page.evaluate(async () => {
+        const doc = await apiJson("/documents", { method: "POST", body: JSON.stringify({ title: "swept.css", content: "a { color: #112233; }\n", file_type: "css" }) });
+        await switchTab("documents"); await openDocument(doc.id);
+      });
+      await page.locator(".cm-color-swatch").first().click({ timeout: 8000 }); await pick(page, hex); await W(page, 2500);
+    }, read: (page) => page.evaluate(async () => {
+      const doc = (await apiJson("/documents")).find((d) => d.title === "swept.css");
+      return /color: (#[0-9a-f]{6})/i.exec((await apiJson(`/documents/${doc.id}`)).content)?.[1];
+    }) },
+  "board-bg": { run: async (page, hex) => {
+      await board(page);
+      await page.evaluate(() => document.getElementById("wb-bg-color-picker").click()); await pick(page, hex);
+    }, read: async (page) => { await board(page); return page.evaluate(() => wbInstances.container().style.getPropertyValue("--wb-board-bg")); } },
+  "map-guides": { run: async (page, hex) => {
+      await board(page);
+      for (const n of ["edge", "center", "spacing"]) { await page.evaluate((i) => document.getElementById(i).click(), `wb-guide-color-${n}`); await pick(page, hex); }
+    }, read: async (page) => { await board(page); return page.evaluate(() => [...new Set(["edge", "center", "spacing"].map((n) => document.getElementById(`wb-guide-color-${n}`).value))].join(" ")); } },
+  //: Neither keeps anything outside its own editor, so each is read where it lands, without a reload.
+  highlight: { now: true, run: async (page, hex) => {
+      await page.evaluate(() => switchTab("notes")); await W(page, 600);
+      await page.evaluate(() => { const t = document.createElement("textarea"); t.id = "swept-ta"; t.value = "Some words"; t.style.cssText = "position:fixed;left:20px;top:300px;width:320px;height:80px;z-index:5"; document.body.appendChild(t); t.focus(); t.select(); });
+      await W(page, 900);
+      await page.click(".selection-popup [aria-haspopup]", { timeout: 4000 }); await W(page, 400);
+      await page.click("text=Highlight in a colour", { timeout: 4000 }); await W(page, 700);
+      await page.locator(".colour-picker:not(.hidden) .swatch-option").nth(2).click(); await W(page, 500);
+    }, want: "==pink|Some words==", read: (page) => page.evaluate(() => document.getElementById("swept-ta").value) },
+  diagram: { now: true, run: async (page, hex) => {
+      await page.evaluate(async () => { await switchTab("documents"); await openDiagramBuilder({ source: "flowchart TD\n  A[One] --> B[Two]", onDone: (s) => (window.__out = s) }); });
+      await W(page, 2500);
+      await page.getByText("One", { exact: true }).last().click(); await W(page, 500);
+      await page.keyboard.press("k"); await W(page, 900);
+      await press(page, ".swatch-card .swatch-more"); await pick(page, hex);
+      await page.getByRole("button", { name: "Done", exact: true }).click(); await W(page, 800);
+    }, read: (page) => page.evaluate(() => /style A .*stroke:(#[0-9a-f]{6})/.exec(window.__out)?.[1]) },
+};
+
+const reload = async (page) => {
+  await page.reload({ waitUntil: "domcontentloaded" }); await W(page, 2000);
+  if (await page.isVisible("#lock-password")) { await lib.fillLock(page); await W(page, 2500); }
 };
 
 (async () => {
@@ -77,13 +131,14 @@ const ASKERS = {
     try {
       await asker.run(page, hex);
       await W(page, 1800);
-      await page.reload({ waitUntil: "domcontentloaded" }); await W(page, 2000);
-      if (await page.isVisible("#lock-password")) { await lib.fillLock(page); await W(page, 2500); }
+      if (!asker.now) await reload(page);
       got = await asker.read(page);
     } catch (error) { got = "FAIL " + String(error).split("\n")[0].slice(0, 160); }
-    const ok = String(got).toLowerCase() === hex;
+    if (asker.now) await reload(page);
+    const want = asker.want || hex;
+    const ok = String(got).toLowerCase() === want.toLowerCase();
     if (!ok) failed++;
-    console.log(ok ? "ok  " : "BAD ", name, "picked", hex, "read back", got);
+    console.log(ok ? "ok  " : "BAD ", name, "picked", want, "read back", got);
     await page.evaluate(() => { try { closeActionMenus(); } catch {} });
   }
   if (errors.length) console.log("page errors", errors.slice(0, 5));

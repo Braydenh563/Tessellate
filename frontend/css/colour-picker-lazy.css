@@ -195,6 +195,12 @@
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
     align-items: stretch;
   }
+  /* Down over the sheet's own bottom padding, so nothing scrolls past beneath Done. */
+  .colour-foot {
+    bottom: calc(-1 * (var(--space-4) + env(safe-area-inset-bottom)));
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    margin-bottom: calc(-1 * (var(--space-4) + env(safe-area-inset-bottom)));
+  }
   .colour-picker::backdrop {
     display: block;
     background: transparent;

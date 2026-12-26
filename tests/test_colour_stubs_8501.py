@@ -21,7 +21,9 @@ def test_no_settings_control_holds_a_wire_stub_as_if_it_were_the_element():
 
 def test_a_junk_colour_in_the_store_is_dropped_on_load_and_never_painted():
     boot = (JS / "theme-boot.js").read_text(encoding="utf-8")
-    assert '["page-bg", "page-bg-dark", "accent-custom"]' in boot and 'CSS.supports("color", held)' in boot
+    assert 'if (CSS.supports("color", page))' in boot
+    early = (JS / "router-overlays.js").read_text(encoding="utf-8")
+    assert '["page-bg", "page-bg-dark", "accent-custom"]' in early and 'CSS.supports("color", held)) prefs.remove(key)' in early
     assert 'CSS.supports("color", hex)) root.style.setProperty("--page"' in (JS / "settings.js").read_text(encoding="utf-8")
 
 

@@ -95,25 +95,20 @@ const LOOK = {
     const root = document.documentElement.dataset;
     if (flat) root.flat = "";
     else delete root.flat;
+    if (palette !== "default") root.palette = palette;
+    else delete root.palette;
     if (!css || !css.includes(`="${palette}"]`)) return;
     if (!LOOK.sheet) document.adoptedStyleSheets = [...document.adoptedStyleSheets, (LOOK.sheet = new CSSStyleSheet())];
     LOOK.sheet.replaceSync(css);
-  },
-  //: The attribute and the rules together.
-  put(id, css) {
-    const root = document.documentElement.dataset;
-    if (id !== "default") root.palette = id;
-    else delete root.palette;
-    LOOK.wear(id, css);
   },
   //: A look from `applyPalette`: one whose rules are not kept yet leaves the look showing until they are here
   //: (never a frame of `data-palette` with nothing behind it). Then the rules of a palette that is not boot CSS, the
   //: lazy sheet's or your own made from its seed, kept for the next first paint and worn now.
   async show(id) {
-    LOOK.wanted = id;
+    LOOK.id = id;
     const kept = prefs.get("lookCss", "");
-    if (!LOOK.lazy.test(id)) return LOOK.put(id, kept);
-    if (kept.includes(`="${id}"]`)) LOOK.put(id, kept);
+    if (!LOOK.lazy.test(id)) return LOOK.wear(id, kept);
+    if (kept.includes(`="${id}"]`)) LOOK.wear(id, kept);
     let css = "";
     if (id === "own") {
       await ensureModule("ownPalette");
@@ -123,9 +118,9 @@ const LOOK = {
       css = await LOOK.text;
       if (!css) LOOK.text = null;
     }
-    if (!css || LOOK.wanted !== id) return;
+    if (!css || LOOK.id !== id) return;
     if (css !== prefs.get("lookCss", "")) prefs.set("lookCss", css);
-    LOOK.put(id, css);
+    LOOK.wear(id, css);
     if (bgArtOn()) startBgArt();
   },
 };
@@ -163,11 +158,6 @@ const LOOK = {
   // No look chosen means the default look, Quiet utilitarian (settings.js
   // `DEFAULT_THEME_PRESET`); an explicit choice, "default" (Classic)
   // included, is kept.
-  //: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load.
-  for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
-    const held = localStorage.getItem(key);
-    if (held !== null && !CSS.supports("color", held)) localStorage.removeItem(key);
-  }
   const themePreset = localStorage.getItem("themePreset");
   const preset = THEMES[themePreset ?? "utilitarian"] || {};
   const pref = (key, fallback) =>
@@ -189,7 +179,6 @@ const LOOK = {
 
   _r.dataset.pageWash = pref("page-wash", "on");
   const palette = pref("palette", "default");
-  if (palette && palette !== "default") _r.dataset.palette = palette;
   LOOK.wear(palette, pref("lookCss", ""));
   const accent = pref("accent", "indigo");
   if (accent && accent !== "indigo") _r.dataset.accent = accent;
@@ -225,5 +214,5 @@ const LOOK = {
   _r.style.setProperty("--glass-blur", pref("glass-blur", "14") + "px");
   _r.style.setProperty("--bg-art-opacity", Number(pref("bg-intensity", "45")) / 100);
   const page = pref("page-bg", null);
-  if (page) _r.style.setProperty("--page", page);
+  if (CSS.supports("color", page)) _r.style.setProperty("--page", page);
 })();

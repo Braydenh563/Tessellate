@@ -220,3 +220,10 @@ async function overlayGo(entry) {
   paintTabHistory();
   return true;
 }
+
+//: A notebook may hold "undefined" or junk where a colour goes (a picker once stored it): dropped on load, here
+//: because this file arrives right after the start and start-up bytes are capped. Readers check before they paint.
+for (const key of ["page-bg", "page-bg-dark", "accent-custom"]) {
+  const held = prefs.get(key, null);
+  if (held !== null && !CSS.supports("color", held)) prefs.remove(key);
+}
