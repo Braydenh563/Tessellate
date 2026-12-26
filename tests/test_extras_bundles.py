@@ -29,7 +29,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.api import routes_tasks
-from tessellate.core import extras, extras_pip, jobs
+from tessellate.core import extras, extras_pip, jobs, names
 from tests._js_scope import unwrapped
 from tests._app_js import frontend_text
 
@@ -448,3 +448,11 @@ def test_a_bundle_with_nothing_installable_says_why_it_has_no_install():
     bundles = _function(source, "packagesRenderBundles")
     assert "!missing.length && members.some((extra) => extra.unavailable && !extra.installed)" in bundles
     assert ".unavailable}`" in bundles  # the package's own reason, not a pointer to it (L-ui-modernisation-411)
+
+
+def test_a_bundle_is_named_from_the_same_table_as_its_package():
+    """The Tesseract bundle was titled by the program where its one package had a plain name (L-general-6364)."""
+    shown = {bundle["id"]: bundle["label"] for bundle in extras.bundles()}
+    assert shown["tesseract"] == extras.EXTRAS_BY_ID["ocr"].label
+    with names.scope(True):
+        assert extras.bundles()[[b["id"] for b in extras.bundles()].index("tesseract")]["label"].endswith("(Tesseract)")

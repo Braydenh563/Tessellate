@@ -213,7 +213,7 @@ function renderChatModeSeg() {
     agentButton.setAttribute("aria-disabled", gated);
     agentButton.classList.toggle("ai-unavailable", gated);
     agentButton.title = gated
-      ? "Needs a model or the Needle package"
+      ? appName.fill("Needs a model or “{name:pkgTools}”")
       : engine
         ? "Agent: the app's own tools only"
         : agentButton.dataset.enabledTitle;
@@ -529,7 +529,7 @@ onSurface("palette", () => { syncModelGatedControls(); syncAgentPaletteAvailabil
 function syncModelGatedControls(status = modelStatus) {
   const off = aiIsOff(true, status);
   for (const control of document.querySelectorAll("[data-needs-model]")) {
-    const reason = control.dataset.needsModel;
+    const reason = appName.fill(control.dataset.needsModel);
     if (off) {
       closeModelGate(control);
       //: `=== undefined`, not a truthiness test, and the saved copy is dropped

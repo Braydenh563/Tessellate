@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from tessellate.core import names
+
 from tessellate.core import ocr_packs
 from tessellate.core.extras_translate_data import _TRANSLATE_LANGUAGES
 
@@ -22,7 +24,7 @@ class Bundle:
     """
 
     id: str
-    label: str
+    label: str = names.Named()  # type: ignore[assignment]
     #: One sentence, said under the bundle's name.
     about: str
     extras: tuple[str, ...]
@@ -56,8 +58,8 @@ BUNDLES: tuple[Bundle, ...] = (
     ),
     Bundle(
         id="tesseract",
-        label="Tesseract",
-        about="A second reader of pictures, for people who already use it.",
+        label="{name:pkgTextOther}",
+        about="Tesseract, a second reader of pictures, for people who already use it.",
         extras=("ocr",),
     ),
     Bundle(

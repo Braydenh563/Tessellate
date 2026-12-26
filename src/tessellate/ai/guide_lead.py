@@ -289,7 +289,7 @@ def yes_no(question: str) -> tuple[str, list[str]] | None:
     if _NEEDS_MODEL.search(text):
         return (
             "No. With no model, Ask and Chat still answer from your notes; drafting, the skills marked needs a model "
-            "and Agent mode without the Needle package wait for one."
+            "and Agent mode without “{name:pkgTools}” wait for one."
         ), ["models", "troubleshooting"]
     #: "how much space does it use" asks about the disk, not the price (L-chat-38).
     if _COST.search(text) and not _SIZE.search(text):

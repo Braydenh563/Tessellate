@@ -150,6 +150,13 @@ def test_every_package_goes_by_a_plain_name():
             assert extra.label.endswith(")"), extra.id
 
 
+def test_no_package_is_called_by_its_library_in_words_of_its_own():
+    """"the Needle package" and "the local model package" named rows that are on the screen under other names."""
+    made_up = re.compile(r"Needle (?:package|extra)|local model package")
+    said = [f"{path.name}: {found}" for path, text in {**_surfaces(), **_scripts(), **_server()}.items() for found in made_up.findall(_shown(path, text))]
+    assert not said, said
+
+
 def test_the_page_itself_holds_no_name_to_fill():
     """index.html is drawn before any script has run, so a name in it would flash the wrong one at a start."""
     raw = (FRONTEND / "index.html").read_bytes().decode("utf-8")  # as it is sent: `read_text` puts the surfaces back in (conftest)
