@@ -1938,7 +1938,7 @@ TAIL_TOPICS.extend(
                 "- Completed ones page at the foot.\n"
                 "- One that names a person or topic shows its last notes when it fires.\n"
                 "## Calendars\n- A reminder's menu has Add to calendar (.ics).\n"
-                "- Calendar app: Settings, Account & security, Other devices, Calendar link. The calendar's device must trust the app's certificate first. A private note's reminder is left out.\n"
+                "- Calendar app: Settings, Account & security, Other devices, Calendar link. Its device must trust the app's certificate. Private notes' reminders are left out.\n"
                 "- New link, Turn off, a new password or Lock everywhere ends the old address.\n"
                 "- Calendar shows only reminders; drag one to another day.\n"
                 "- Press t then r to jump here from anywhere."

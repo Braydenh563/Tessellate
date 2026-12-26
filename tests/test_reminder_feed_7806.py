@@ -182,11 +182,13 @@ def test_a_private_documents_reminder_stays_out(client, unlocked_vault):
     doc = client.post("/documents", json={"title": "Plan", "content": "x"}).json()
     _remind(client, "Send the wombat plan", document_id=doc["id"])
     path = _link(client)
-    assert "wombat" in client.get(path).text
+    text = client.get(path).text
+    assert "wombat" in text
     with deps.get_db().session() as session:
         session.get(Document, doc["id"]).is_private = True
         session.commit()
-    assert "wombat" not in client.get(path).text
+    text = client.get(path).text
+    assert "wombat" not in text
 
 
 def test_a_space_made_private_loses_its_link_for_good(client, unlocked_vault):
@@ -195,7 +197,8 @@ def test_a_space_made_private_loses_its_link_for_good(client, unlocked_vault):
     space = client.post("/spaces", json={"name": "Allotment"}).json()["id"]
     path = _link(client, headers={"X-Workspace-ID": space})
     assert _status(client, path) == 200
-    assert client.put(f"/spaces/{space}/private", json={"private": True}).status_code == 200
+    hidden = client.put(f"/spaces/{space}/private", json={"private": True})
+    assert hidden.status_code == 200
     assert _status(client, path) == 404
     assert reminder_feed.token_for(deps.get_config(), space) == ""
 
@@ -207,7 +210,8 @@ def test_a_link_ends_with_the_other_lasting_permissions(client, ends):
     _lan(True)
     path = _link(client)
     if ends == "lock everywhere":
-        assert client.post("/auth/lock-all").status_code == 200
+        locked = client.post("/auth/lock-all")
+        assert locked.status_code == 200
     else:
         routes_auth.end_every_session()
     assert _status(client, path) == 404
