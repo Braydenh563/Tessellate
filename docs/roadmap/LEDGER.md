@@ -16,8 +16,8 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | ui-modernisation | 0 | 60 | 0 | 0 | 23 | 60 |
 | timeline | 0 | 0 | 0 | 0 | 4 | 0 |
 | world-class | 0 | 34 | 1 | 0 | 10 | 35 |
-| general | 0 | 94 | 4 | 2 | 18 | 98 |
-| all | 0 | 250 | 7 | 3 | 89 | 257 |
+| general | 0 | 92 | 4 | 2 | 18 | 96 |
+| all | 0 | 248 | 7 | 3 | 89 | 255 |
 
 ## Dispatch
 
@@ -246,8 +246,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-8401** `general` open, S: A document's plain-text export has no way in from the app. From slop audit 2026-12-26 (L-general-6364). Evidence: GET /documents/{id}/export.txt (api/routes_documents.py:1095) is named by its own tests only (tests/test_doc_export_formats_l316.py): no menu item, page script or help line. Give plain text a place in the document's export menu, or ask the owner before removing the route: someone's own tool may call it.
 - [ ] **L-general-7880** `general` open, M: ES modules next: stamp static import specifiers at serve time (app.py, like served_index_html) before a module may import another statically, and order a module with classic files in one bundle; then move the next leaf (semantic-notice.js). From L-general-3708 agent. Evidence: frontend/js/lazy-entries.js lazyScript.modules: 1 of 45+ lazy bundles; static import banned by tests/test_es_modules_3708.py
 - [ ] **L-general-7881** `general` open, S: app.js has about 3 bytes left under APP_JS_CAP: the next change to it must first move something out. From L-general-3708 agent. Evidence: tests/test_static_compression.py APP_JS_CAP = 12_950; app.js served about 12,947 bytes gzipped
-- [ ] **L-general-7876** `general` open, M: core still reaches up into api: the reminder notifier calls the reminders' route (entry/reminders.update is there now), first password and the night pass call routes, a job names a route's function. From w-layers 3734. Evidence: core/reminder_notifier.py:319,328; core/first_password.py:34; core/passes.py:109; core/jobstore.py:95
-- [ ] **L-general-7877** `general` open, S: entry modules log under the api.entries logger name; give each its own __name__ and check nothing filters on the old one. From w-layers 3734. Evidence: entry/capture.py:44 and six more entry modules: logging.getLogger("tessellate.api.entries")
 - [ ] **L-general-6557** `general` open, S: A reminder for 29 February more than a year ahead gets no date. From roam-sonnet 2026-12-26. Evidence: read_by_rule: 'dentist on 29 february' at 2026-06-15 gives no date; at 2027-03-01 gives 2028-02-29
 - [ ] **L-general-6558** `general` open, S: A day of the month said late on that day gets no date instead of the next one or a time today. From roam-sonnet 2026-12-26. Evidence: read_by_rule at 2026-12-31 23:30: 'pay rent on the 31st' and "party new year's eve" give no date; today's 09:00 has passed, nothing rolls to the next one
 - [ ] **L-general-7350** `general` open, S: Back with a question up over the manual or Statistics closes the page, not the question. From roam agent 2026-12-26. Evidence: frontend/js/router-overlays.js routerBackHook returns early when the history entry is Manual or Statistics, so a question dialog open over them stays while Back closes the page (read in code, not reproduced)
