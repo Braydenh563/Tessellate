@@ -9,15 +9,15 @@ Statuses: open, partly (some of it is built: verify in code first), owner-call (
 | Plan | Plan file open | LEDGER open | LEDGER partly | Owner calls | Needs hardware | Total for the session |
 | --- | --- | --- | --- | --- | --- | --- |
 | graph | 0 | 3 | 1 | 0 | 6 | 4 |
-| chat | 0 | 37 | 2 | 1 | 15 | 39 |
+| chat | 0 | 36 | 2 | 1 | 15 | 38 |
 | whiteboard | 0 | 2 | 0 | 1 | 2 | 2 |
 | documents | 0 | 4 | 0 | 0 | 2 | 4 |
 | mindmap | 0 | 8 | 0 | 0 | 4 | 8 |
 | ui-modernisation | 0 | 38 | 0 | 0 | 10 | 38 |
 | timeline | 0 | 4 | 0 | 0 | 1 | 4 |
 | world-class | 0 | 40 | 0 | 0 | 9 | 40 |
-| general | 0 | 91 | 1 | 6 | 17 | 92 |
-| all | 0 | 227 | 4 | 8 | 66 | 231 |
+| general | 0 | 90 | 1 | 6 | 17 | 91 |
+| all | 0 | 225 | 4 | 8 | 66 | 229 |
 
 ## Dispatch
 
@@ -69,7 +69,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-chat-3658** `chat` open, M: Copy or save a whole chat, thinking and sources included (C-H, a feature the owner asked for). From owner, 2026-12-26. Evidence: Chat ⋯ menu, palette and slash; check the existing copy and export first; options: thinking, sources; Markdown and text; Guide topic
 - [ ] **L-chat-3660** `chat` open, L: The composer as a database: any question about the notebook's data, answered exactly (N14). From owner, 2026-12-26. Evidence: "needs to be quereyable like a database so it should be able to tell me absolutely anything in specific detail and specs": count, list, sum, compare, group, filter and sort any object kind by any field; on the Statistics page's ask box too ("any lacking tags?" was refused)
 - [ ] **L-chat-3661** `chat` open, L: The composer rebuilt where it is weak (headline). From owner, 2026-12-26. Evidence: "the composer also still has a lot left to be desired and could be soo much better": a set of a few hundred real phrasings over a seeded notebook, read and scored like a person would, worst classes first, each fixed at its cause, not one phrase at a time
-- [ ] **L-chat-3662** `chat` open, S: Promises: 'call the plumber' becomes a promise by a person called The plumber. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 36: src/tessellate/ai/promises_read.py _ASKS :101, is_person :337; "the <role>" after call, ring or phone is not a person
 - [ ] **L-chat-3663** `chat` open, S: Chat: the New chat button is a flat grey slab. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 45 and 155: 272x33 grey full-width slab, label left; frontend/css/04-chat-dock-appearance.css:482
 - [ ] **L-chat-3664** `chat` open, S: Chat: the new chat page's starter cards wrap unevenly. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 155: three cards of unequal width wrap 2 and 1, then a lone "What can you change?" chip; frontend/js/chat.js:373
 - [ ] **L-chat-3665** `chat` open, M: Proofreading without a model misses irregular verbs and mixes tenses. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 105: "buyed" stays, "has went ... yesterday" becomes "have gone ... yesterday"; src/tessellate/ai/proofread.py:67 and :185; try a set of irregular verbs, not these two
@@ -194,7 +193,6 @@ Open and partly rows by area (counted 2026-12-19): one area is one worker's pack
 - [ ] **L-general-6552** `general` open, L: Reliability round: the app is trusted with a professional's notes. From owner, 2026-12-26. Evidence: Owner, 2026-12-22: 'sooo reliable that I have no issues or qualms using it properly and professionally'. Kill it in the middle of a write, fill the disk, pull the network, run it for a day, open it twice, restore every backup, move an old notebook forward, 20,000 notes; every failure says what happened and loses no words. Each case leaves a test.
 - [ ] **L-general-6553** `general` open, S: The moon screensaver sits at its time cap. From owner's messages of 2026-12-23 to 26, checked by hub 13's agent 2026-12-26. Evidence: test_screensaver_travel_1223 [moon] read 1.04 ms/s against 1 on a loaded machine; find what it draws, the cap stays
 - [ ] **L-general-6554** `general` open, M: Contacts and bookmarks: the side panel is mostly blank. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 33, 47, 119: 1440x900, two contacts, the detail ends near y 560 in a panel that runs to y 840; frontend/css/inbox-lazy.css:505; fill it (mentions, timeline) or size it to its content
-- [ ] **L-general-6555** `general` open, S: Search and Index models: a model reads in use and not downloaded at once. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: message 152: BGE Small says "In use" and "Not downloaded" together; frontend/js/embed-choices.js:119; with no files say "Chosen, not downloaded"
 - [ ] **L-general-6556** `general` open, M: Fifteen or so of the owner's reports rest on notes, not on a run: drive each. From owner's messages of 2026-12-22 to 26, checked by hub 13's agent 2026-12-26. Evidence: messages 114 (foot of the graph note popup), 115 (board View menu over an open sidebar), 153 (skeletons in About), 131, 132, 167 (screensaver motion), 161, 162, 171 to 174, 176 (dot lag): drive each in the running app; a fault becomes a row
 
 ## Owner calls
