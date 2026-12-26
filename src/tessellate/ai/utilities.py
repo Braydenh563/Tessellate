@@ -41,7 +41,7 @@ from typing import NamedTuple
 from tessellate.ai import arithmetic, recognise, recognise_questions, recognise_units, utilities_decline, writing_acts
 from tessellate.ai import when as when_words
 from tessellate.ai.units_said import _number, _one, _said, compound as _compound, pair as _pair_of
-from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, WEEKDAYS, localised_days
+from tessellate.core.calendar_words import MONTHS, MONTHS_SHORT_LOWER, ORDINALS, WEEKDAYS, localised_days
 
 # --- units -----------------------------------------------------------------------
 
@@ -384,6 +384,17 @@ def _word_number(said: str) -> str:
         else:
             part += _WORD_VALUE[word]
     return str(total + part)
+
+
+#: The longer first, or "twenty-first" is read as "first".
+_ORDINAL_WORD = lazy_compile(
+    r"\b(?:" + "|".join(w.replace("-", "[ -]") for w in sorted(ORDINALS, key=len, reverse=True)) + r")\b", re.IGNORECASE)
+
+
+def numbers_in_words(text: str) -> set[str]:
+    """The figures `text` says in words, as digits: "the fourteenth" is 14, "starts at eight" 8 (L-chat-7454)."""
+    places = {str(ORDINALS[m.group(0).lower().replace(" ", "-")]) for m in _ORDINAL_WORD.finditer(text)}
+    return places | {_word_number(m.group(0)) for m in _WORD_NUMBER.finditer(_ORDINAL_WORD.sub(" ", text))}
 
 
 def _in_symbols(text: str) -> str:

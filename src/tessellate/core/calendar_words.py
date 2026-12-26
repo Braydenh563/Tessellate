@@ -43,10 +43,11 @@ WEEKDAY_NUMBERS = {
 }
 #: First and last minute of each part of a day; an evening overlaps the end of the afternoon, as people say it.
 DAY_PARTS = {"morning": (0, 12 * 60 - 1), "afternoon": (12 * 60, 18 * 60 - 1), "evening": (17 * 60, 24 * 60 - 1), "night": (18 * 60, 24 * 60 - 1)}
-#: "the first" to "the tenth": a day of the month, a place in a list.
-ORDINALS = {
-    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10,
-}
+_ONES = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth")
+_TEENS = ("tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth")
+#: "the first" to "the thirty-first": a day of the month, a place in a list.
+ORDINALS = {word: n for n, word in enumerate(
+    (*_ONES, *_TEENS, "twentieth", *(f"twenty-{one}" for one in _ONES), "thirtieth", "thirty-first"), start=1)}
 #: A place in a list, "the last" counted from its end.
 PLACES_IN_LIST = {**ORDINALS, "last": -1}
 #: "2026-03-02" within a text.

@@ -10,6 +10,9 @@ below). Versioning is `0.x` while the app stabilises.
 - Links: where several notes start with the same words, a `[[link]]` is stored for the one a click opens (pinned, then newest), not the oldest.
 ## [Unreleased]
 
+- Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
+- A figure your note writes as a word ("the fourteenth", "starts at eight") no longer draws a heads-up when the answer says 14th or 8; "on the fourteenth" is read as a day like "on the tenth" was.
+- Small talk and general answers from a small model no longer read out the week ahead, and it does not claim a day or weather of its own.
 - "How much did I pay Sam" is answered with the sum in the note, written with a sign or not ("paid Sam the plumber 85").
 - Money that came in ("Sam paid me 50 pounds", "sold the bike") is no longer added to what you spent, and "12 pounds" is money or a weight by its own sentence, not by the rest of the note.
 - An Agent turn in Chat has the run budget from Settings, and Stop is read before each tool call; in the running app a skill run lost its budget and its Stop after its first step.

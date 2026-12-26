@@ -157,6 +157,13 @@ _OPENING = {
         "I answer from your notes, work out sums and dates, and perform small tasks in the app.",
     ),
 }
+#: With a model connected no opening speaks of being without one: "With no model connected I still cover your notes"
+#: stood two lines above "A model is connected" (2026-12-26).
+_OPENING_MODEL = (
+    "I answer from your notes and from general knowledge, work out sums and dates, and act on the app for you.",
+    "Ask me about your notes or about anything else, and I can do jobs in the app too.",
+    "I read your notes, explain and write things, do sums and dates, and carry out tasks in the app.",
+)
 _GROUPS = (
     ("Ask", (
         "what you saved about a topic, what you did on a day, how a habit is going.",
@@ -231,7 +238,7 @@ def overview(
     if _SHORT.search(asked):
         return named + " ".join([pick("short", _SHORT_LINE), model])
     count = 6 if _LONG.search(asked) else 3
-    lines = [named + pick("open", _OPENING["professional" if professional else "natural"])]
+    lines = [named + pick("open", _OPENING_MODEL if model_running else _OPENING["professional" if professional else "natural"])]
     for label, options in _GROUPS[:count]:
         lines.append(f"**{label}:** {pick(label, options)}")
     lines.append(model)

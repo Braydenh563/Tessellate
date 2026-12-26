@@ -145,6 +145,9 @@ EMPTY_ROUND_NUDGE = (
     "or call the one tool that does what I asked."
 )
 
+#: Sent, with the tools now offered, when a small model asked to answer from the prompt's notes found nothing in them (L-chat-7452).
+LOOK_NUDGE = "The notes above were not enough. Look in the notebook with a tool now, then answer from what it finds."
+
 #: Sent after a forced first round (`tool_choice: "required"`) that still came
 #: back as prose. Measured at 3B (H4): the server's grammar did not always
 #: hold, and a reply that neither claimed nor announced an act was taken as

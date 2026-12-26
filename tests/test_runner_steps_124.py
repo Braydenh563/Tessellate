@@ -10,6 +10,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from tessellate.ai import agent, skill_runner
+from tessellate.ai.agent_policy import SIZE_TIERS
 from tessellate.ai.steps import drive
 
 
@@ -52,7 +53,7 @@ def test_every_agent_state_but_done_has_a_function():
 
 def _turn(**loop):
     return agent._Turn(
-        session=None, ollama=None, plan=SimpleNamespace(), state=SimpleNamespace(progressed=True, messages=[], prose=[]),
+        session=None, ollama=None, plan=SimpleNamespace(tier=SIZE_TIERS["large"], permitted=None), state=SimpleNamespace(progressed=True, messages=[], prose=[], waiting_labels=[], asked=""),
         loop=agent._Loop(**{"allowance": 3, "ceiling": 6, **loop}), spend=None,
         card=SimpleNamespace(start_round=lambda called: iter([{"type": "step", "called": called}])),
         question="q", mode=None, history=None, show_plan=True, exhausted_note=None,

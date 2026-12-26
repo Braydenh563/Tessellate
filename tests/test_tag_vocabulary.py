@@ -21,7 +21,7 @@ class _Recorder:
         self.reply = reply
         self.system = None
 
-    def chat(self, _model, messages):
+    def chat(self, _model, messages, mode=None):
         self.system = next(m["content"] for m in messages if m["role"] == "system")
         return {"content": self.reply}
 

@@ -1,0 +1,109 @@
+"""A small model whose prompt already holds the note asked about answers from it, and looks only when it finds nothing
+(L-chat-7452); a figure a note says in a word backs the same figure in an answer (L-chat-7454)."""
+
+from __future__ import annotations
+
+import pytest
+
+from tessellate.ai import agent, capability, librarian
+from tessellate.ai.agent_policy import LOOK_NUDGE
+from tessellate.ai.agent_turn import _in_the_prompt
+from tessellate.ai.source_check import Sources, unbacked_claims
+from tessellate.ai.utilities import numbers_in_words
+
+RUNNING = {"id": 1, "title": "Running", "content": "# Running\n\nTempo run on Tuesday, long run on Sunday."}
+FERN = {"id": 2, "title": "Fern", "content": "# Fern\n\nWater it on Fridays."}
+ASK = "what do my notes say about running"
+
+
+class _Session:
+    def rollback(self):
+        return None
+
+    def commit(self):
+        return None
+
+
+class _Models:
+    def __init__(self, name):
+        self.name = name
+
+    def chat_model(self):
+        return self.name
+
+
+class _Said:
+    """Replies in turn, keeping what each round was offered and sent."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.offered: list[set] = []
+        self.sent: list[str] = []
+
+    def chat_tools_stream(self, model, messages, offered, mode=None, **_):
+        self.offered.append({t["function"]["name"] for t in offered or []})
+        self.sent.append(str(messages[-1].get("content")))
+        yield {"final": {"content": self.replies.pop(0), "tool_calls": []}}
+
+
+def _turn(ask, *replies, notes=(RUNNING, FERN), model="small-2b"):
+    said = _Said(*replies)
+    events = list(agent.run_agent(_Session(), ask, list(notes), _Models(model), said))
+    return said, events
+
+
+def test_a_small_model_answers_from_the_note_it_was_sent(app_state):
+    said, events = _turn(ASK, "Tempo run on Tuesday, long run on Sunday.")
+    assert said.offered == [set()], "round one is the answer, with no tool to read the note again"
+    assert "".join(e.get("delta", "") for e in events if e.get("type") == "answer").startswith("Tempo run")
+
+
+def test_an_answer_that_found_nothing_gets_the_tools(app_state):
+    said, _events = _turn(ASK, "Your notes do not mention running.", "Tempo run on Tuesday.")
+    assert len(said.offered) == 2 and said.offered[0] == set() and "search_notes" in said.offered[1]
+    assert said.sent[1] == LOOK_NUDGE
+
+
+def test_a_large_model_keeps_its_tools(app_state):
+    said, _events = _turn(ASK, "Tempo run on Tuesday.", model="large-70b")
+    assert "search_notes" in said.offered[0]
+
+
+@pytest.mark.parametrize("ask", [
+    "how many notes do I have about running", "what reminders do I have about running", "which tags are on my running note",
+    "what does my running document say", "search the web for running shoes", "add new shoes to my running note", "when is the dentist",
+])
+def test_another_job_keeps_its_tools(ask):
+    assert not _in_the_prompt(ask, [RUNNING, FERN])
+
+
+def test_a_note_sent_clipped_is_still_to_be_read():
+    long = {**RUNNING, "content": "Running. " + "word " * librarian.MAX_NOTE_CHARS}
+    assert not _in_the_prompt(ASK, [long]) and _in_the_prompt(ASK, [RUNNING])
+
+
+def test_a_figure_the_note_says_in_a_word_is_backed_and_an_invented_one_is_not():
+    noted = Sources(["Race day is the fourteenth, carnival starts at eight, back on the twenty-seventh"])
+    assert unbacked_claims("Race day is the 14th and carnival starts at 8 AM.", noted) == []
+    assert unbacked_claims("Back on the 27th.", noted) == []
+    assert unbacked_claims("It is 26 miles.", noted) == ["26"]
+
+
+def test_numbers_in_words_reads_the_whole_word():
+    assert numbers_in_words("the Twenty-first and the thirty first") == {"21", "31"}
+    assert "14" in numbers_in_words("the fourteenth")
+
+
+@pytest.mark.parametrize("ask, kind, week", [
+    ("how are you doing today?", "smalltalk", False), ("teach me the quadratic equation", "general", False),
+    ("what should I cook on friday", "general", True), ("ideas for next week", "general", True),
+])
+def test_the_week_ahead_is_said_only_where_a_day_to_come_is(ask, kind, week):
+    """A 2B model read the seven days out as its small talk, and closed a lesson with "a note on your calendar"."""
+    system = librarian.build_conversational_messages(ask, kind)[0]["content"]
+    assert ("the next seven days are" in system) is week and "The current date and time is" in system
+
+
+def test_with_a_model_the_tour_never_speaks_of_being_without_one():
+    said = {capability.overview("what can you do", model_running=True, voice=voice, seed=str(n)) for n in range(40) for voice in ("natural", "professional")}
+    assert not [text for text in said if "ithout a model" in text or "no model" in text or "On my own" in text]

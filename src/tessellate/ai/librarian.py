@@ -15,6 +15,8 @@ from tessellate.ai import added_up, answer_trim, general_ask, quoted_words, thin
 from tessellate.ai.model_manager import ModelManager
 from tessellate.ai.ollama_client import OllamaClient, OllamaError
 from tessellate.core import deadline
+from tessellate.core.calendar_words import WEEKDAYS
+from tessellate.core.lazyre import lazy_compile
 
 OFFLINE_MESSAGE = (
     "The AI answer isn't available right now (the model doesn't seem to be "
@@ -183,7 +185,8 @@ ASK_OVERVIEW = (
 CONVERSATIONAL = (
     "This message is small talk, not a question about the notebook. Reply the "
     "way a helpful assistant would: one or two short sentences, "
-    "natural. Do NOT list, summarise, or mention the user's notes unless they "
+    "natural. You are software: never claim a day, weather, a body, food or feelings of your own. "
+    "Do NOT list, summarise, or mention the user's notes unless they "
     "ask. Don't offer a menu of features. If a nudge fits, at most one short "
     "question about what they'd like to do."
 )
@@ -555,7 +558,7 @@ def build_conversational_messages(
     messages = [
         {
             "role": "system",
-            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
+            "content": f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint(bool(_NAMES_DAYS.search(question)))}{fence.pinned_block([note_for_prompt(n, can_fetch=False) for n in pinned or []])}",
         }
     ]
     messages.extend(history_messages(history))
@@ -790,12 +793,20 @@ def system_content(
     return f"{persona} {brief} {style_hint}{profile_hint}{length_hint(mode)}{clock_hint()}"
 
 
-def clock_hint() -> str:
-    """The user's weekday, the week ahead and the date and time to the minute,
-    last in a system message so a ticking minute re-reads nothing ahead of it
-    (`tests/test_prompt_prefix_stability.py`). The agent prompt carried this;
-    the plain Ask and Chat prompts did not (owner, 2026-10-17: the AI should
-    know the user's time through the harness context)."""
+#: A small-talk or general turn that names a day to come, so the week ahead is worth its words. Not "today": that is always said.
+_NAMES_DAYS = lazy_compile(rf"\b(?:{'|'.join(WEEKDAYS)}|tomorrow|week(?:end)?s?|days)\b", re.IGNORECASE)
+
+
+def clock_hint(week_ahead: bool = True) -> str:
+    """The user's weekday, the week ahead and the date and time, last in every system message.
+
+    The user's wall clock, never the server's: "remind me in 10 minutes" is read against it. The days are stated because
+    small models count them wrong (the owner's transcript, 2026-09-21: a reminder two hours before midnight came out a
+    day late, and a note's "due Friday" had no date). To the minute and with the minute last, so a ticking clock re-reads
+    nothing ahead of it on the next round (`tests/test_prompt_prefix_stability.py`).
+
+    `week_ahead` is False for small talk and a general question: a 2B model given the seven days read them out as the
+    reply to "how are you doing today?", and closed a maths lesson with "a note on your calendar" (2026-12-26)."""
     from datetime import timedelta
 
     from tessellate.core import deps
@@ -804,9 +815,10 @@ def clock_hint() -> str:
     #: `peek_config`, not `get_config`: building a prompt must not conjure a
     #: data folder (a test that never started the app wrote the repo's).
     local = user_now(deps.peek_config())
+    #: The day number by hand, not `%-d`: that flag is glibc's, and Windows' strftime raises on it.
     week = ", ".join(f"{day:%a} {day.day} {day:%b}" for day in (local + timedelta(days=n) for n in range(1, 8)))
     return (
-        f" Today is {local.strftime('%A')}, and the next seven days are {week}."
+        f" Today is {local.strftime('%A')}{f', and the next seven days are {week}' if week_ahead else ''}."
         f" The current date and time is {local.replace(second=0, microsecond=0).isoformat()}"
         f" ({local.tzname() or 'local time'})."
     )

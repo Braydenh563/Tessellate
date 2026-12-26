@@ -24,7 +24,7 @@ import json
 import re
 from datetime import date
 
-from tessellate.ai import recognise
+from tessellate.ai import recognise, utilities
 from tessellate.ai.recognise_units import without_clock_style
 from tessellate.core.calendar_words import MONTHS_LOWER, MONTHS_SHORT_LOWER, WEEKDAYS_LOWER
 
@@ -100,6 +100,7 @@ class Sources:
             month = _MONTH_ABBR.get(word[:3]) if word in MONTHS_LOWER or word in _MONTH_ABBR else None
             if month:
                 self.numbers.add(str(month))
+        self.numbers |= utilities.numbers_in_words(self.text)
         for text in texts:
             self._list_lengths(text)
         self._day_gaps()

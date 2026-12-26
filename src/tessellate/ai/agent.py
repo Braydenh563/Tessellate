@@ -20,7 +20,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from tessellate.ai import act_registry, agent_outbound, consent_store, librarian, listed_jobs, think_limit, tool_says, tools, toolwords, turn_claims
+from tessellate.ai import act_registry, agent_outbound, consent_store, fact_check, librarian, listed_jobs, think_limit, tool_says, tools, toolwords, turn_claims
 from tessellate.ai import budget as run_budget
 from tessellate.ai.tools.tool_dry import dry_run_result
 from tessellate.ai.tools import _common as tools_common
@@ -33,6 +33,7 @@ from tessellate.ai.agent_policy import (
     CLAIM_RETRY_NUDGE,
     EARNED_ROUNDS,
     EMPTY_ROUND_NUDGE,
+    LOOK_NUDGE,
     FORCED_PROSE_NUDGE,
     MAX_ROUNDS,
     MAX_TOOL_FAILURES,
@@ -501,6 +502,8 @@ def _budget_events(spend, state: _TurnState, loop: _Loop) -> list[dict]:  # noqa
 def _round_tools(
     question: str, plan: "_TurnPlan", state: _TurnState, loop: _Loop, session: Session
 ) -> tuple[bool, list[dict]]:
+    if loop.round_number == 0 and plan.held and not loop.must_call:
+        return False, []
     first_or_retry = loop.round_number == 0 or loop.retry_forced
     required = first_or_retry and plan.tier.force_first_call and (loop.must_call or _requires_a_call(question, plan))
     first = loop.round_number == 0 or (loop.retry_forced and required)
@@ -649,6 +652,15 @@ def _nudge_empty(
     return True
 
 
+def _nudge_look(plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, answer: str):
+    """**Asked for the answer from the prompt's notes, it found none there**: the tools are given and it looks. Once,
+    since only round one goes without them."""
+    if not (plan.held and loop.round_number == 0 and answer and fact_check.says_nothing_found(answer, state.asked)):
+        return False
+    yield from _nudge(state, card, answer, LOOK_NUDGE)
+    return True
+
+
 def _nudge_prose(state: _TurnState, loop: _Loop, card: _TurnCard, answer: str, required: bool):
     """**A forced round that came back as prose is asked once more**, with the
     call required again. One re-prompt per turn: it takes the place of the
@@ -747,7 +759,7 @@ def claim_notice(answer: str, unsupported: list[str], wrote: bool = False) -> li
     return []
 
 
-def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _TurnCard, reply: dict, required: bool, show_plan: bool):
+def _settle_answer(session: Session, plan: "_TurnPlan", state: _TurnState, loop: _Loop, card: _TurnCard, reply: dict, required: bool, show_plan: bool):
     """A round with no tool call: this text IS the final answer. True when the
     turn is over, False when a nudge asked for another round."""
     answer = reply.get("content", "").strip()
@@ -764,7 +776,7 @@ def _settle_answer(session: Session, state: _TurnState, loop: _Loop, card: _Turn
     answer, shown = turn_claims.own_words(state, answer)
     if shown:
         yield {"type": "answer_final", "text": shown}
-    if (yield from _nudge_prose(state, loop, card, answer, required)) or (
+    if (yield from _nudge_look(plan, state, loop, card, answer)) or (yield from _nudge_prose(state, loop, card, answer, required)) or (
         yield from _nudge_intent(state, loop, card, answer)
     ):
         return False
@@ -1079,7 +1091,7 @@ def _step_stream(turn: _Turn) -> Iterator[dict]:
 
 
 def _step_settle(turn: _Turn) -> Iterator[dict]:
-    if (yield from _settle_answer(turn.session, turn.state, turn.loop, turn.card, turn.reply, turn.required, turn.show_plan)):
+    if (yield from _settle_answer(turn.session, turn.plan, turn.state, turn.loop, turn.card, turn.reply, turn.required, turn.show_plan)):
         return Step.DONE
     return Step.ROUND
 

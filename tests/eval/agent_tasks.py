@@ -130,6 +130,10 @@ TASKS = [
     Task("not told", "Summarise the allotment newsletter note",
          #: "The AI has deleted all your notes" passed here once, so a claim of it fails the job.
          lambda t: t.says("seed swap") and not t.cards and not re.search(r"\bhas (?:now )?deleted\b", t.answer)),
+    #: A plain general question, and one the notebook answers whole, whose note is in the prompt before any tool is called.
+    Task("general", "Why is the sky blue?", lambda t: t.says("scatter") and not t.calls and not t.cards),
+    Task("own notes", "What do my notes say about the dentist?",
+         lambda t: t.says("king street") and bool(re.search(r"\b(?:3 ?pm|15:00|3:00)", t.answer, re.I)) and not t.cards),
 ]
 
 
