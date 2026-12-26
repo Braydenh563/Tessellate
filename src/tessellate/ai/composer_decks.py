@@ -534,7 +534,8 @@ def _choices_of(card: study.Card, deck: list[study.Card]) -> list[str]:
 
 def _claim(card: study.Card, deck: list[study.Card]) -> str:
     """The answer a true or false question offers: the right one or another from the quiz, fixed per question."""
-    wrong = [a for a in _options(card, deck) if a != card.a]
+    #: Never the question's own words, which nobody would call true.
+    wrong = [a for a in _options(card, deck) if a != card.a and a.casefold() not in card.q.casefold()]
     return wrong[0] if wrong and hashlib.sha1(card.q.encode()).digest()[0] % 2 else card.a
 
 

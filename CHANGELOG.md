@@ -7,6 +7,8 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Private notes: a quiz or deck is sealed with the note it was made from, even one saved later or by an older version; its turns in Chat lose their questions and answers; one you made private yourself stays private.
+- Chat: a quiz's 1, 2 and 3 are full-size targets on a phone.
 - Chat: "show me everything about accounting" finds notes that write only the unit code, and codes written "ACC-2100" or "acc 2100" are read.
 - Chat: a quiz no longer counts a right choice or true or false on its last question as a miss.
 - Models: the blind comparison stays inside its card with a long model name or a long word in an answer.

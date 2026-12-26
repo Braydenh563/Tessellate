@@ -318,11 +318,12 @@ def _redact_answers_quoting(session: Session, entry_id: int, plaintext: str) -> 
     from tessellate.core.database import AskTurn, Conversation
 
     fragments = _word_runs(plaintext)
+    questions = private_sets.questions_of(plaintext)
     redacted = 0
     for turn in session.scalars(select(AskTurn)):
         redacted += _redact_turn(turn, entry_id, fragments)
     for conversation in session.scalars(select(Conversation)):
-        redacted += _redact_conversation(conversation, entry_id, fragments)
+        redacted += _redact_conversation(conversation, entry_id, fragments, questions)
     return redacted
 
 
@@ -343,35 +344,45 @@ def _redact_turn(turn, entry_id: int, fragments) -> int:  # noqa: ANN001
     return 1
 
 
-def _redact_conversation(conversation, entry_id: int, fragments) -> int:  # noqa: ANN001
-    """How many assistant replies in this conversation were redacted."""
-    redacted = 0
-    messages = _json_list(conversation.messages)
-    changed = False
-    asked_with_it = False
-    for message in messages:
-        if not isinstance(message, dict):
-            continue
+def _names_or_quotes(reply: dict, entry_id: int, fragments) -> bool:  # noqa: ANN001
+    """Whether an assistant reply lists the note among its sources or holds its words."""
+    ids = _ids_in(reply.get("raw_results")) | _ids_in(reply.get("connected_ids")) | _ids_in(reply.get("sentence_grounding"))
+    return entry_id in ids or _quotes(json.dumps(reply, ensure_ascii=False), fragments)
+
+
+def _with_their_runs(replies: list[tuple], questions: list[str]) -> list[dict]:
+    """The note's own replies, and every reply of a run one of them, or one of its set's questions, is in."""
+    tied: set[str] = set()
+    for message, named, runs in replies:
+        if named or any(q in str(message.get("content")) for q in questions):
+            tied |= runs
+    return [message for message, named, runs in replies if named or runs & tied]
+
+
+def _quoting_replies(messages: list, entry_id: int, fragments, questions: list[str]) -> list[dict]:  # noqa: ANN001
+    """The assistant replies that name or quote the note, and every turn of a quiz or a run through cards that does:
+    its later turns name no note, and "The answer was: Paris" is too short to be found as a quote."""
+    replies, asked_with_it = [], False  # (the reply, whether it is the note's, the runs it is a turn of)
+    for message in (m for m in messages if isinstance(m, dict)):
         if message.get("role") == "user":
             asked_with_it = entry_id in _ids_in(message.get("note_ids"))
-            continue
-        if message.get("role") != "assistant" or message.get("redacted"):
-            continue
-        named = asked_with_it or entry_id in (
-            _ids_in(message.get("raw_results"))
-            | _ids_in(message.get("connected_ids"))
-            | _ids_in(message.get("sentence_grounding"))
-        )
-        if not named and not _quotes(json.dumps(message, ensure_ascii=False), fragments):
-            continue
+        elif message.get("role") == "assistant" and not message.get("redacted"):
+            named = asked_with_it or _names_or_quotes(message, entry_id, fragments)
+            replies.append((message, named, private_sets.runs_in(str(message.get("content") or ""))))
+    return _with_their_runs(replies, questions)
+
+
+def _redact_conversation(conversation, entry_id: int, fragments, questions: list[str]) -> int:  # noqa: ANN001
+    """How many assistant replies in this conversation were redacted."""
+    messages = _json_list(conversation.messages)
+    quoting = _quoting_replies(messages, entry_id, fragments, questions)
+    for message in quoting:
         keep = {k: message[k] for k in ("role", "persona", "elapsed_ms", "tokens") if k in message}
         message.clear()
         message.update(keep, content=PRIVATE_ANSWER_REDACTED, redacted=True)
-        changed = True
-        redacted += 1
-    if changed:
+    if quoting:
         conversation.messages = json.dumps(messages)
-    return redacted
+    return len(quoting)
 
 
 def _reindex_reminders(session: Session, entry_id: int, private: bool) -> None:

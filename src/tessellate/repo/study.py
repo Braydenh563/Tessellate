@@ -8,7 +8,7 @@ import json
 import re
 from collections.abc import Callable
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from tessellate.core.database import Document, Entry
@@ -39,6 +39,11 @@ def all_open(session: Session, note_ids: list[int]) -> bool:
     return session.scalar(select(func.count(Entry.id)).where(Entry.id.in_(ids), Entry.is_private.is_(False))) == len(ids)
 
 
+def any_private(session: Session, note_ids: list[int]) -> bool:
+    """Whether one of these notes is private. A note since deleted for good is not: a set it was shut with is sealed already."""
+    return bool(note_ids) and session.scalar(select(Entry.id).where(Entry.id.in_(set(note_ids)), Entry.is_private.is_(True)).limit(1)) is not None
+
+
 def _plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", (text or "").casefold()))
 
@@ -49,6 +54,11 @@ _ASKING_WORDS = frozenset("what when where which does this that with from your h
 
 def _private_count(session: Session) -> int:
     return session.scalar(select(func.count(Entry.id)).where(Entry.is_private.is_(True))) or 0
+
+
+def private_texts(session: Session) -> list[tuple[int, str]]:
+    """Each private note's id and its text as stored (sealed)."""
+    return [tuple(row) for row in session.connection().execute(text("SELECT id, content FROM entries WHERE is_private = 1"))]
 
 
 def _cards(content: str) -> list[tuple[str, str]]:
@@ -73,8 +83,8 @@ def came_from(record: dict, content: str, entry_id: int, text: str | None) -> bo
 
 
 def open_sources(session: Session) -> Callable[[Document], bool]:
-    """A test of whether a saved set may still show its questions (L-chat-3668): every note it was made from is
-    there and not private. A set saved before the note ids were kept has its source found by its cards' words:
+    """A test of whether a saved set may still show its questions (L-chat-3668): no note it was made from
+    is private. A set saved before the note ids were kept has its source found by its cards' words:
     while some note is private (its text is sealed, so it cannot be searched), every card must be in an open note."""
     sealed = _private_count(session)
     texts: list[str] = []
@@ -82,7 +92,7 @@ def open_sources(session: Session) -> Callable[[Document], bool]:
     def shown(doc: Document) -> bool:
         ids = (record_of(doc.properties) or {}).get("notes")
         if ids is not None:
-            return all_open(session, ids)
+            return not (sealed and any_private(session, ids))
         if not sealed:
             return True
         if not texts:

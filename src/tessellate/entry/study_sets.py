@@ -18,6 +18,7 @@ from tessellate.api import study_review
 from tessellate.core import clock
 from tessellate.core.database_base import stamp
 from tessellate.core.database_models_more import Document
+from tessellate.entry import private_sets
 from tessellate.repo import study as repo
 
 KINDS = {"quiz": "Quiz", "deck": "Flashcards"}
@@ -75,6 +76,7 @@ def _save(session: Session, record: dict) -> Document | None:
     doc.properties = json.dumps({**json.loads(doc.properties or "{}"), "study": _moved_on(kept, record)})
     doc.updated_at = stamp()
     session.flush()
+    private_sets.shut_if_private(session, doc)
     return made
 
 
