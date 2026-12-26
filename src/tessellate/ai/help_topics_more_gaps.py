@@ -532,10 +532,11 @@ GAPS_TOPICS.extend([
         "id": "merge-duplicate",
         "keywords": ("merge notes", "combine notes", "duplicate a note"),
         "body": (
-            "There is no button that merges any two notes you pick.\n"
-            "- Notes that say much the same can be merged in Notes, Tidy, Near-duplicate notes.\n"
-            "- Or Settings, Import & export, Tidy up duplicates; tags are kept and the others go to the bin.\n"
-            "- To join two other notes, copy the text of one into the other, then delete it.\n"
+            "Two notes, or up to twenty, become one from the notes list.\n"
+            "## Merge\n- In Notes, choose Select, tick them, then More, Merge into one note. The first one ticked keeps its place.\n"
+            "- Tidy, Near-duplicate notes finds the ones that say much the same. Tags are kept, the others go to the bin, and Undo is offered.\n"
+            "## Compare first\n- Tick two notes and choose More, Compare two notes, or press Compare on a pair in Tidy.\n"
+            "## Copy one\n"
             "- To duplicate a note, open its three-dot menu and choose Duplicate."
         ),
         "badge": {"label": "Notes", "tab": "notes"},

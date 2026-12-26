@@ -1,0 +1,20 @@
+/* compare-lazy.css: two notes side by side (compare-notes.js). The lines and their colours are the documents' own diff
+   (library-lazy.css); this is the sheet's width and the words marked inside a changed line. */
+@media (min-width: 600px) {
+  .sheet-overlay > .sheet-card.compare-card {
+    width: min(64rem, 100%);
+    max-width: 64rem;
+  }
+}
+
+.compare-card .doc-diff-text mark {
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, currentColor 20%, transparent);
+  color: inherit;
+  font-weight: 600;
+}
+
+/* The card's own gap is the space between its lines. */
+.compare-card > p {
+  margin: 0;
+}

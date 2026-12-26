@@ -43,6 +43,12 @@ async function batchMerge() {
   }
 }
 
+function batchCompare() {
+  const ids = batchSelection();
+  if (ids.length !== 2) return ids.length ? toast("Tick two notes to compare.", "info") : undefined;
+  return compareNotes(ids, { merge: batchMerge });
+}
+
 //: Print, or a Word file, of the ticked notes as one (skills.js joins them).
 async function batchOut(how) {
   const ids = batchSelection();
@@ -77,6 +83,7 @@ fillBatchMore.run = (host) => {
         { label: "ph:archive Archive", run: batchArchive, group: "state" },
         { label: "ph:lock Make private", run: batchPrivate, group: "state" },
         { label: "ph:git-merge Merge into one note", title: "Join the ticked notes into one", run: batchMerge, group: "edit" },
+        { label: "ph:columns Compare two notes", title: "Side by side, what differs marked", run: batchCompare, group: "edit" },
         { label: "ph:list-dashes Set a property…", run: () => openBulkProperty(batchSelection()), group: "edit" },
         { label: "ph:file-text Write a document", title: "One document from the selected notes", run: () => (batchSelection().length ? expandNoteIntoDocument(batchSelection()) : toast("Select some notes first.")), group: "move" },
         { label: "ph:stack Move to space…", run: batchMoveToSpace, group: "move" },

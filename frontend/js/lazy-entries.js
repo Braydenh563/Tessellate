@@ -682,6 +682,9 @@ installStandIns({
 //: The calendar, the tasks and the reminders on paper (print-lists.js, L-general-4749): a press, and nobody reads a value.
 LAZY_MODULES.printLists = ["/js/print-lists.js"];
 installStandIns({ printLists: ["printList"] });
+//: Two notes side by side, what differs marked (compare-notes.js).
+LAZY_MODULES.compareNotes = ["/css/compare-lazy.css", "/js/compare-notes.js"];
+installStandIns({ compareNotes: ["compareNotes"] });
 //: Notes as one web page anybody can open (web-copy.js).
 LAZY_MODULES.webCopy = ["/js/web-copy.js"];
 installStandIns({ webCopy: ["saveWebCopy"] });
