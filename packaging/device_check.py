@@ -1623,6 +1623,44 @@ def check_overlay() -> str:
             kill_tree(p)
 
 
+def check_overlay_bubble() -> str:
+    """The companion's remark bubble (L-chat-1382): inside the work area, two lines, clicks pass it, gone after its time."""
+    import ctypes
+    from ctypes import wintypes
+
+    from tessellate.core.overlay import bubble, host, win32
+    from tessellate.core.overlay.runner import OverlayRunner
+
+    w = win32.load()
+    u = user32()
+    u.FindWindowW.restype = ctypes.c_void_p
+    u.WindowFromPoint.restype = ctypes.c_void_p
+    u.WindowFromPoint.argtypes = [wintypes.POINT]
+    line = "Ring the dentist about the crown before the insurance year ends and ask what it costs, due today."
+    runner = OverlayRunner(w=w, on_died=lambda: None, reduced=True)
+    try:
+        need(runner.start(30), "the overlay did not start")
+        runner.show()
+        time.sleep(3)
+        runner.say(line)
+        time.sleep(2)
+        mine = u.FindWindowW(host.CLASS_NAME + "Bubble", None)
+        need(mine and u.IsWindowVisible(ctypes.c_void_p(mine)), "no bubble window")
+        ex = u.GetWindowLongW(ctypes.c_void_p(mine), -20) & 0xFFFFFFFF
+        need(ex & 0x20 and ex & 0x80000 and ex & 0x08000000, f"not click-through, layered and no-activate: {ex:#x}")
+        left, top, right, bottom = rect_of(mine)
+        areas = [m[0] for m in win32.monitors(w)]
+        need(any(a[0] <= left and a[1] <= top and right <= a[2] and bottom <= a[3] for a in areas), f"outside the work area {areas}: {(left, top, right, bottom)}")
+        under = u.WindowFromPoint(wintypes.POINT((left + right) // 2, (top + bottom) // 2))
+        need(under != mine, "a click at its middle would hit the bubble")
+        shot(f"overlay-bubble-{SCALE_DPI}")
+        time.sleep(bubble.seconds(line) + 1)
+        need(not u.IsWindowVisible(ctypes.c_void_p(mine)), "still up after its time")
+        return f"{right - left}x{bottom - top} at {(left, top)}, system dpi {system_dpi()}; clicks pass; gone after {bubble.seconds(line):.0f} s"
+    finally:
+        runner.stop()
+
+
 def check_fullscreen() -> str:
     """Full screen and back on a real WinForms window: a maximised window stays maximised, a small one keeps its place."""
     import webview

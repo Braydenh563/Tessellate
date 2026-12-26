@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 PINS = Path(__file__).resolve().parents[1] / "src" / "tessellate" / "data" / "llama_server.json"
-API = "https://api.github.com/repos/ggml-org/llama.cpp/releases/"
+API = "https://api.github.com/repos/ggml-org/llama.cpp/releases"
 #: platform_key(): the release file's name after `llama-<tag>-bin-`. Vulkan where it is built: it runs on any
 #: maker's graphics card and carries the processor's code too, for a computer without one.
 FILES = {
@@ -37,15 +37,24 @@ def get(url: str):  # noqa: ANN201
     return urllib.request.urlopen(asked, timeout=120)  # noqa: S310 - https, both hosts named above
 
 
+def chosen(releases: list[dict]) -> dict:
+    """The newest release with every platform's file: the one marked latest can hold a pointer to a nightly and no program."""
+    for release in releases:
+        names = {a["name"] for a in release["assets"]}
+        if all(f"llama-{release['tag_name']}-bin-{ending}" in names for ending in FILES.values()):
+            return release
+    seen = "; ".join(f"{r['tag_name']}: {', '.join(sorted(a['name'] for a in r['assets']))}" for r in releases[:3])
+    raise SystemExit(f"None of {len(releases)} releases has every file. {seen}")
+
+
 def pins(tag: str = "") -> dict:
-    with get(API + (f"tags/{tag}" if tag else "latest")) as r:
-        release = json.load(r)
+    with get(API + (f"/tags/{tag}" if tag else "?per_page=40")) as r:
+        found = json.load(r)
+    release = chosen([found] if tag else found)
     tag, files = release["tag_name"], {a["name"]: a for a in release["assets"]}
     assets = {}
     for platform, ending in FILES.items():
         name = f"llama-{tag}-bin-{ending}"
-        if name not in files:
-            raise SystemExit(f"{tag} has no {name}. It has: {', '.join(sorted(files))}")
         digest, size = hashlib.sha256(), 0
         with get(files[name]["browser_download_url"]) as r:
             while chunk := r.read(1 << 20):

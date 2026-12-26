@@ -223,3 +223,20 @@ def test_the_routes_report_and_refuse_plainly(ai_client, served):
     stopped = ai_client.post("/models/llama-server/stop").json()
     assert status["downloaded"] is False and refused.status_code == 409 and "Fill in" in refused.json()["detail"]
     assert stopped["running"] is False
+
+
+def test_the_pinned_release_is_the_newest_that_holds_every_platforms_file() -> None:
+    """The release GitHub calls latest held one text file naming a nightly (2026-12-26): it is passed over."""
+    import runpy
+
+    script = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "pin_llama_server.py"))
+
+    def release(tag: str, endings: list[str]) -> dict:
+        return {"tag_name": tag, "assets": [{"name": f"llama-{tag}-bin-{e}"} for e in endings]}
+
+    every = list(script["FILES"].values())
+    pointer = {"tag_name": "v1.2.0", "assets": [{"name": "nightly-tag.txt"}]}
+    listed = [pointer, release("b3", every[1:]), release("b2", every), release("b1", every)]
+    assert script["chosen"](listed)["tag_name"] == "b2"
+    with pytest.raises(SystemExit, match="v1.2.0: nightly-tag.txt"):
+        script["chosen"]([pointer])
