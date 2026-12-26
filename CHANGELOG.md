@@ -17,6 +17,8 @@ below). Versioning is `0.x` while the app stabilises.
 ## [Unreleased]
 
 - Agent mode with a small model answers from the note already in front of it instead of reading it again with tools: the first word on "what do my notes say about running" came at 24 seconds, from 47.
+- Agent mode with a small model looks for more notes only when there is one it has not read: "when is the dentist" went on for two minutes after its answer, and showed its own reasoning in the reply.
+- "How much did I pay Sam" says who was paid; a reply that denies or talks round a sum your notes hold is replaced by the app's own line.
 - A figure your note writes as a word ("the fourteenth", "starts at eight") no longer draws a heads-up when the answer says 14th or 8; "on the fourteenth" is read as a day like "on the tenth" was.
 - Small talk and general answers from a small model no longer read out the week ahead, and it does not claim a day or weather of its own.
 - "How much did I pay Sam" is answered with the sum in the note, written with a sign or not ("paid Sam the plumber 85").
