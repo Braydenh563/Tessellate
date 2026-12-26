@@ -24,11 +24,22 @@ KINDS = {
 }
 
 
+def _of_a_goal(session: Session, ids: list[int]) -> set[int]:
+    """The reminders of these that are a step of a goal in a space. Such a reminder says the step's words, so it goes
+    where its goal goes and never alone. Off the tables themselves: a locked goal still holds its own."""
+    goals, steps = Goal.__table__, GoalItem.__table__
+    asked = select(steps.c.reminder_id).join(goals, goals.c.id == steps.c.goal_id)
+    return set(session.connection().execute(asked.where(goals.c.workspace_id.is_not(None), steps.c.reminder_id.in_(ids))).scalars())
+
+
 def _seen(session: Session, kind: str, ids: list[int]) -> list:
-    """The rows of these ids the request can see, less those a note or a document holds: its file or reminder goes where it goes."""
+    """The rows of these ids the request can see, less those a note, a document or a goal holds: its file or reminder goes where it goes."""
     model = KINDS[kind]
-    rows = session.scalars(select(model).where(model.id.in_(list(dict.fromkeys(ids)))))
-    return [row for row in rows if (kind not in ("attachment", "reminder") or row.entry_id is None) and (kind != "reminder" or row.document_id is None)]
+    rows = list(session.scalars(select(model).where(model.id.in_(list(dict.fromkeys(ids))))))
+    if kind == "reminder":
+        stepped = _of_a_goal(session, [row.id for row in rows])
+        return [row for row in rows if row.entry_id is None and row.document_id is None and row.id not in stepped]
+    return [row for row in rows if kind != "attachment" or row.entry_id is None]
 
 
 def _pages_under(session: Session, documents: list[Document]) -> list[Document]:
@@ -119,7 +130,7 @@ def _where_they_were(rows: list) -> dict[str, dict[str, str]]:
 
 def to_space(session: Session, space_id: str | None, kind: str, ids: list[int], *, keep_private: bool = True) -> dict:
     """Move these into one space, or (goals only, `space_id` None) out of every space. Answers `{"moved": n, "from": {kind: {id: old space}}, "held": n}`: `from` names
-    everything that went, which is what Undo sends back, and `held` how many stayed because a note or a document holds them."""
+    everything that went, which is what Undo sends back, and `held` how many stayed because a note, a document or a goal holds them."""
     if space_id is not None and session.get(Space, space_id) is None:
         raise LookupError("That space could not be found.")
     seen = _seen(session, kind, ids)

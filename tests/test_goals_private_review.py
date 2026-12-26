@@ -212,3 +212,21 @@ def test_an_id_a_hidden_goal_holds_is_answered_like_a_free_one(signed_in):
     assert with_step.status_code == 201 and with_step.json()["items"][0]["id"] != step, with_step.text
     added = signed_in.post(f"/goals/{open_goal['id']}/items", json={"text": "x", "id": step}, headers=_in("default"))
     assert added.status_code == 201 and added.json()["items"][0]["id"] != step, added.text
+
+
+def test_a_step_reminder_goes_where_its_goal_goes_and_never_alone(signed_in):
+    """Moved by itself out of the private space, it left the step's words in an ordinary one."""
+    space = _space(signed_in)
+    goal = _goal(signed_in, space)
+    rid = _remind(signed_in, goal, space)
+    moved = _ok(signed_in.post("/spaces/default/move", json={"kind": "reminder", "ids": [rid]}, headers=_in(space)))
+    assert (moved["moved"], moved["held"]) == (0, 1)
+    _shut(signed_in)
+    _no_words_when_locked(signed_in)
+
+
+def test_a_step_reminder_of_a_goal_in_no_space_can_still_be_moved(signed_in):
+    goal = _ok(signed_in.post("/goals", json={"title": "Plain aim", "items": [{"text": "Plain step"}], "space": ""}, headers=_in("all")))
+    rid = _remind(signed_in, goal)
+    space = _ok(signed_in.post("/spaces", json={"name": "Allotment"}))["id"]
+    assert _ok(signed_in.post(f"/spaces/{space}/move", json={"kind": "reminder", "ids": [rid]}, headers=_in("all")))["moved"] == 1

@@ -147,7 +147,7 @@
       return null;
     }
     if (!moved.moved) {
-      toast(moved.held ? `${moved.held === 1 ? "It goes" : "They go"} with the note or document that has ${moved.held === 1 ? "it" : "them"}. Move that instead.` : `Already in ${space.name}.`, "info");
+      toast(moved.held ? `${moved.held === 1 ? "It goes" : "They go"} with the note, document or goal that has ${moved.held === 1 ? "it" : "them"}. Move that instead.` : `Already in ${space.name}.`, "info");
       return moved;
     }
     const each = async (one) => {
