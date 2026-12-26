@@ -297,7 +297,7 @@ def sweep(session: Session) -> int:
 
 def shown(session: Session, messages: list[dict]) -> list[dict]:
     """A chat's messages as this request may read them: a held reply whole again when everything it quotes is open
-    here, with `stand_in`, what the next question tells the AI in its place."""
+    here, with `stand_in`, what the next question tells the AI in its place; one still hidden says `shut`."""
     return [_shown_reply(session, m) if isinstance(m, dict) and m.get(SEALED) else m for m in messages]
 
 
@@ -305,7 +305,7 @@ def _shown_reply(session: Session, message: dict) -> dict:
     beside = {k: v for k, v in message.items() if k not in (SEALED, "redacted")}
     was = _readable(session, message[SEALED])
     if was is None:
-        return beside
+        return {**beside, "shut": True}
     return {**beside, **was, "stand_in": HELD} if was else {**beside, "content": PRIVATE_ANSWER_REDACTED}
 
 

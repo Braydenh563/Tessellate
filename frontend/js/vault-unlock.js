@@ -25,6 +25,7 @@
     if (!opened) return false;
     vaultOpen = true;
     toast("Private notes unlocked.");
+    document.dispatchEvent(new CustomEvent("private-notes-open")); // a hidden answer in the open chat (chat-list.js)
     await loadEntries().catch(() => {});
     return true;
   }

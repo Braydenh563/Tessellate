@@ -43,6 +43,7 @@
     vaultOpen = true;
     state.touched = Date.now();
     watch();
+    if (state.said) dismissToast(state.said); // "locked", with an Unlock no longer needed
     toast("Private spaces unlocked.");
     await reread();
     document.dispatchEvent(new CustomEvent("private-spaces-open")); // words sealed under this lock come back (kept-words.js)
@@ -106,7 +107,7 @@
     document.dispatchEvent(new CustomEvent("private-spaces-closed"));
     if (was === false) return;
     await reread();
-    toastAction("Private spaces locked.", "Unlock", unlock);
+    state.said = toastAction("Private spaces locked.", "Unlock", unlock);
   }
 
   //: Two answers and a way out: "Keep it private" is the default and holds
