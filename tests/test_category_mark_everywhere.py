@@ -61,7 +61,6 @@ WORDS_ONLY = {
     "graph-trace.js": "a tooltip's sentence",
     "answer-cite.js": "a title standing in for a note with none: a heading, not a category",
     "gesture-kit.js": "a sentence read aloud",
-    "graph-3d-tour.js": "the map in words, hidden from sight and read aloud",
     "graph-canvas-regions.js": "a sentence about a group of notes",
     "entry-menu.js": "a tooltip's sentence",
     "quickadd.js": "an option in a native list; its menu paints it",
