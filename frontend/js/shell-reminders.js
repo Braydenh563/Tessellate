@@ -841,17 +841,6 @@ const wikiLinks = {
   embed: (line) => /^\s*!\[\[([^[\]]{1,120})\]\]\s*$/.exec(line)?.[1].trim(),
 };
 
-//: A `[[Note#Heading]]`'s heading, brought into view once open. Set here: notes-list.js loads before `wikiLinks`.
-wikiLinks.showHeading = ({ kind, entry, heading }) => {
-  const same = (text) => text.trim().toLowerCase() === heading.toLowerCase();
-  if (kind === "note") return [...document.querySelectorAll(`[data-id="${entry.id}"] :is(h1,h2,h3,h4,h5,h6)`)].find((h) => same(h.textContent))?.scrollIntoView({ block: "center" });
-  const lines = window.docText().split("\n");
-  const at = lines.findIndex((line) => /^#{1,6}\s/.test(line) && same(line.replace(/^#+\s+/, "")));
-  if (at < 0) return;
-  const offset = lines.slice(0, at).join("\n").length + (at ? 1 : 0);
-  window.docSurface().focus(), window.docSurface().setSelectionRange(offset, offset);
-};
-
 function wikiLinkTarget(name) {
   const text = String(name ?? "");
   if (boardEmbedRef(text)) return text;
@@ -993,7 +982,7 @@ async function loadReminders() {
   const typed = ($("reminder-search")?.value || "").trim();
   const open = openReminders(0);
   //: A slip in the box ("pasport") is read as the word an open reminder has.
-  const q = typed && await open.then((rows) => loadReminders.spelled(typed, rows)).catch(() => typed);
+  const q = await loadReminders.spelled(typed, open);
   if (token !== remindersDone.token) return;
   remindersDone.q = q ? `&q=${encodeURIComponent(q)}` : "";
   const [openRows, donePage] = await Promise.all([
@@ -1022,7 +1011,7 @@ async function loadReminders() {
   $("reminder-clear-done").classList.toggle("hidden", !donePage.total || !wantDone); // with the done rows it clears
 
   const groups = loadReminders.group(reminders);
-  if (q !== typed && reminders.length) groupsBox.append(Object.assign(document.createElement("p"), { className: "muted", textContent: `Showing results for “${q}”.` }));
+  loadReminders.say(groupsBox, typed, q, reminders);
 
   // Nothing in this filter, but reminders do exist elsewhere.
   if ((everything || q) && !reminders.length) {
@@ -1119,14 +1108,10 @@ loadReminders.matches = function (r, q) {
   const hay = loadReminders.words(r);
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
 };
-//: `q`, or `q` with its slips put right when it finds nothing as typed and the
-//: corrected words do (meaning.js's one rule for a typo).
-loadReminders.spelled = async function (q, rows) {
-  if (rows.some((r) => loadReminders.matches(r, q)) || !(await lazyScript("/js/meaning.js"))) return q;
-  const vocab = new Set(rows.flatMap((r) => meaningWords(loadReminders.words(r))));
-  const fixed = meaningWords(q).map((word) => meaningFold(word, vocab) || word).join(" ");
-  return rows.some((r) => loadReminders.matches(r, fixed)) ? fixed : q;
-};
+loadReminders.say = (box, typed, q, rows) => window.meaningSay?.(box, q !== typed && rows.length && q);
+//: `typed`, or it with its slips put right when it finds nothing open as typed (meaning.js).
+loadReminders.spelled = async (typed, open) =>
+  (typed && (await lazyScript("/js/meaning.js"), window.meaningSpelled?.(typed, (await open.catch(() => [])).map(loadReminders.words)))) || typed;
 
 // A count of due-or-overdue reminders on the Reminders tab button, so you
 // notice them from any tab.
