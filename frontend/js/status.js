@@ -1320,8 +1320,8 @@ toast.over = (about) => {
 };
 toast.life = (isError, action) => (isError ? 9000 : action ? 8000 : TOAST_LIFE_MS);
 //: A fault leads with its glyph, so it is not told apart by a coloured edge alone, and is said at once as the app's
-//: other failures are (load-failed.js): the nearest live region wins, so #toast-box does not say it twice (L440). The
-//: role is on the words alone, since an alert on the whole card is atomic and reads its buttons too.
+//: other failures are (load-failed.js): the nearest live region wins, so #toast-box does not say it twice (L440). Only
+//: the words take the role: an alert on the card is atomic and reads its buttons too.
 toast.words = (el, message, isError) => {
   if (!isError) return void (el.textContent = message);
   el.setAttribute("role", "alert");
@@ -1364,10 +1364,10 @@ function toastProgress(message) {
     //: Its action is the toast recipe's button and is kept in the bell like
     //: any other (INBOX 584: a bare link here read "this file.Show it").
     done(finalMessage, { isError = false, actionLabel = null, onAction = null, go = null, record = true } = {}) {
-      //: A failure goes in a new element: an alert is heard when it arrives, not when its role is added later.
+      //: A new element for a failure: an alert is heard on arrival, not when added later.
       const words = isError ? text.cloneNode() : text;
       toast.words(words, finalMessage, isError);
-      if (words !== text) text.replaceWith(words);
+      text.replaceWith(words);
       note.classList.toggle("error", Boolean(isError));
       if (actionLabel && onAction) {
         note.appendChild(toastActions(toastActionButton(note, actionLabel, keepToastAction(finalMessage, actionLabel, onAction, { go, record }))));
