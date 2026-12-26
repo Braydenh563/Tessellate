@@ -14,6 +14,7 @@ from __future__ import annotations
 import dataclasses
 import logging
 
+from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -364,6 +365,16 @@ def _hand_on_late(session: Session, entry: Entry, late, category: str, confidenc
     session.commit()
     if getattr(late, "is_deferred", False):
         filing_background.filing_retry.queue()
+
+
+def save(session: Session, body) -> Created:  # noqa: ANN001
+    """A note saved by an act rather than a request: `create` with filing started, a shut vault said as the route says it."""
+    try:
+        made = create(session, body)
+    except private_space.NeedsKey as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    start_background(made)
+    return made
 
 
 def start_background(made: Created) -> None:

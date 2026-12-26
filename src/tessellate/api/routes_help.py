@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from tessellate.ai import chat_directives, help_chat
 from tessellate.ai.provider import ProviderError
-from tessellate.api import chat_held, sample_seed, typed_line
+from tessellate.api import chat_held, typed_line
 from tessellate.api.chat_agent import stop_when_gone
 from tessellate.core import activity, deps, shortcut_keys
 from tessellate.core.deps import get_session
@@ -189,14 +189,14 @@ def sample_notebook_state(session: Session = Depends(get_session)) -> dict:
     """How many sample notes are here, and whether they were ever added."""
     return {
         "live": len(sample_notebook.live_samples(session)),
-        "added": bool(deps.get_config().get_preference(sample_seed.SAMPLE_ADDED_KEY, False)),
+        "added": bool(deps.get_config().get_preference(sample_notebook.SAMPLE_ADDED_KEY, False)),
     }
 
 
 @router.post("/sample-notebook", status_code=201)
 def add_sample_notebook(session: Session = Depends(get_session)) -> dict:
-    """The sample notes (WORLD_CLASS_PLAN 25c); the seeding lives in `sample_seed`, which the chat act shares."""
-    return sample_seed.add_samples(session)
+    """The sample notes (WORLD_CLASS_PLAN 25c); the seeding lives in `entry/sample_notebook`, which the chat act shares."""
+    return sample_notebook.add_samples(session)
 
 
 @router.delete("/sample-notebook")
@@ -206,6 +206,6 @@ def remove_sample_notebook(session: Session = Depends(get_session)) -> dict:
     for entry in samples:
         manager.soft_delete_entry(session, entry)
     config = deps.get_config()
-    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(sample_seed.SAMPLE_CATEGORIES_KEY, []) or [])
-    config.set_preference(sample_seed.SAMPLE_CATEGORIES_KEY, [])
+    dropped = sample_notebook.drop_emptied_categories(session, config.get_preference(sample_notebook.SAMPLE_CATEGORIES_KEY, []) or [])
+    config.set_preference(sample_notebook.SAMPLE_CATEGORIES_KEY, [])
     return {"binned": len(samples), "ids": [entry.id for entry in samples], "categories_removed": dropped}
