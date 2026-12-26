@@ -46,7 +46,6 @@ below). Versioning is `0.x` while the app stabilises.
 - Phone: the "New note" button no longer sits over an open drawer.
 - A part of the app that fails while loading says so and offers Reload.
 - Chat: the /list step panel was covered by the "/" menu and could not be clicked; it now stands alone, lists meetings too and asks which word; /made keeps its one chip strip instead of drawing the panel as well (L-chat-3671).
-- **Fixed: Undo after "Keep mine"** (two windows on one note or file) brings back the other window's words, not the text you opened on; an attached file's editor offers that Undo in its message. The keyboard stays where you were after the question, "Edit" in the first seconds after a start puts the caret in the note, and Undo after "Make a note" from a document selection works on first use.
 - Chat and Ask: the notes an answer used stand beside it with the quoted line each sentence came from; press a sentence to light its line, and the foot says which sentences have none.
 - **Fixed in the installed app: public holidays, live captions, and a second package.** The calendar showed no public holidays and logged an error, because the library's language files were left out of the build. Live captions ran on a Python found on the computer, which has none of the app's code; the app runs them itself now, and a package installed after them no longer fails on a file they held open.
 - Live captions: a few words said and stopped before the model had loaded are kept; they used to come back empty.
