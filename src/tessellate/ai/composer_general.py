@@ -512,7 +512,7 @@ def answer(question: str, today: datetime.date, seed: str = "") -> General | Non
         if _settled(made) and made.kind != "vague":
             return replace(made, loose=True)
         first = first or made
-    return first or _by_its_words(read(question, seed))
+    return first or next(filter(None, (_by_its_words(read(said, seed)) for said in (question, *plainer(question)))), None)
 
 
 #: Answers made for any subject at all: a card that is plainly on this one says more.

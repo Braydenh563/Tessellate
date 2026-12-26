@@ -29,8 +29,11 @@ MAGIC = b"ALIKE1"
 #: Askings looked at word by word, the nearest first.
 _CLOSER_LOOK = 48
 #: Words that say nothing of the subject, and words of asking, which say little.
-_SMALL = frozenset("the a an is are was were be been s of for to do does did done there it its my me i im id ive you your u that this some any please so and just really actually us we our am been being like about if has have had quite very in at by they them their he she him her his with without through going go goes went theres help mostly one ones when can i'm walk talk show teach give take put keep keeps kept because while still also too then than into onto as if just thing things stuff something anything bit lot lots kind sort time times people someone im".split())
+_SMALL = frozenset("the a an is are was were be been s of for to do does did done there it its my me i im id ive you your u that this some any please so and just really actually us we our am been being like about if has have had quite very in at by they them their he she him her his with without through going go goes went theres help mostly one ones when can i'm walk talk show teach give take put keep keeps kept because while still also too then than into onto as if just thing things stuff something anything bit lot lots kind sort time times people someone im hows roughly basically mainly".split())
 _ASKING = frozenset("what whats how why when where which who whos can could should would will tell explain get getting got long much many year mean means way best".split())
+#: Words the table does not hold, or holds for something else, as the everyday word they stand for.
+_ALSO = {"aeroplane": "plane", "aeroplanes": "planes", "airplane": "plane", "airplanes": "planes", "houseplant": "plant", "houseplants": "plants", "nicked": "stolen", "pinched": "stolen", "journalling": "journaling",
+         "quid": "pounds", "loo": "toilet", "telly": "television", "hob": "stove", "cooker": "stove", "tricep": "arm", "hubby": "husband", "grandad": "grandfather", "gran": "grandmother", "nan": "grandmother"}
 #: What a question wants to know: an asking that wants something else is not it, however alike the rest.
 _WANTS = (("when", r"\bwhen\b|\bwhat (?:year|date|day)\b"), ("who", r"\bwho(?:'?s)?\b"), ("number", r"\bhow (?:many|much|long|far|tall|old|big|high|deep|heavy|fast)\b"), ("why", r"\bwhy\b|\bhow come\b"), ("where", r"\bwhere\b"), ("how to", r"\bhow (?:do|can|should|to)(?: (?:i|you|we))?\b|\btips\b"), ("apart", r"\bdifference\b|\bvs\b|\bversus\b|\bor\b"))
 #: Words used alike that mean different things: directions, and any two "-est" words.
@@ -73,7 +76,7 @@ def _row(word: str) -> np.ndarray:
 
 
 def split(text: str) -> tuple[str, ...]:
-    return tuple(re.findall(r"[a-z]+(?:\+\+|#)?|\d+(?:\.\d+)?", text.lower().replace("’", "").replace("'", "")))
+    return tuple(_ALSO.get(w, w) for w in re.findall(r"[a-z]+(?:\+\+|#)?|\d+(?:\.\d+)?", text.lower().replace("’", "").replace("'", "")))
 
 
 @functools.lru_cache(maxsize=1)

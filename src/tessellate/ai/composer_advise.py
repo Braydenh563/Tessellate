@@ -97,6 +97,22 @@ def compared(a: str, b: str) -> str | None:
     return _two_meanings(a, b)
 
 
+_CHOOSING = re.compile(r"\b(?:or|vs\.?|versus|compared|than|whether|between|instead of)\b", re.I)
+
+
+def _both_named(low: str) -> str | None:
+    """The written comparison whose two sides are both in the question, however it goes on: "renting a car vs using trains for a week in Italy"."""
+    if not _CHOOSING.search(low) or _NOT_ADVICE.search(low):
+        return None
+    words = {_stem(w) for w in composer_known.plain(low).split()}
+    best = (0, None)
+    for card in composer_known.cards("compare"):
+        one, two = ([len(n) for name in names if (n := {_stem(w) for w in composer_known.plain(name).split()}) and n <= words] for names in card["sides"])
+        if one and two and (size := max(one) + max(two)) > best[0]:
+            best = size, card
+    return compared(best[1]["sides"][0][0], best[1]["sides"][1][0]) if best[1] else None
+
+
 #: Names a sentence capital would spoil, as people write them.
 _AS_WRITTEN = {"iphone": "iPhone", "sql": "SQL", "nosql": "NoSQL", "dna": "DNA", "rna": "RNA", "ssd": "SSD", "hdd": "HDD", "http": "HTTP", "https": "HTTPS", "github": "GitHub", "javascript": "JavaScript", "wifi": "Wi-Fi", "macos": "macOS"}
 
@@ -120,7 +136,7 @@ def _two_meanings(a: str, b: str) -> str | None:
 
 def weighed(request: Request) -> bool:
     """Whether the two things asked about are set side by side here, so that no other card is wanted."""
-    return opinion(request) is not None or (pair := sides(request)) is not None and compared(*pair) is not None
+    return opinion(request) is not None or (pair := sides(request)) is not None and compared(*pair) is not None or _both_named(request.low) is not None
 
 
 # --- for and against -------------------------------------------------------------------
@@ -234,7 +250,7 @@ def answer(request: Request) -> str | None:
         return made
     if (pair := sides(request)) and (made := compared(*pair)):
         return made
-    if made := opinion(request) or between(request):
+    if made := _both_named(request.low) or opinion(request) or between(request):
         return made
     if request.act == "compare" and request.opener == "should i" and not _NOT_ADVICE.search(request.low):
         return _how_to(request) or _decide(request, request.object.strip(" ?.!"))

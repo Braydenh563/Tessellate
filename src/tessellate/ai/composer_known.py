@@ -220,7 +220,7 @@ _ANSWERS = ("advice", "explain", "facts")
 _THE_SAME = 0.63
 _NEAR = 0.5
 #: The least of a question the nearest card may hold.
-_HELD = 0.6
+_HELD = 0.45
 
 
 @functools.lru_cache(maxsize=1)
@@ -245,6 +245,10 @@ _WHERE_IT_IS = re.compile(r"\b(?:(?:out of|from|off) (?:a |an |the |my |our )?(?
 _HOW_MUCH_OF_IT = re.compile(r"(?<=\w) (?:for )?\d+(?:[.,]\d+)? ?(?:kg|g|lbs?|oz|ml|l|cm|mm|m)\b", re.I)
 
 
+#: When it happens: no card turns on it.
+_WHEN_IT_IS = re.compile(r"\s+(?:(?:by|at|before|after|around) (?:lunch(?:time)?|dinner(?:time)?|bedtime|midday|noon|night|midnight|\d{1,2}(?::\d\d)? ?(?:am|pm)?)|(?:every|all|each) (?:single )?(?:night|day|morning|evening|time|week)|all (?:through|over) the \w+)\b", re.I)
+
+
 def turned(question: str) -> str:
     for said, other in _TURNS:
         question = said.sub(other, question)
@@ -253,7 +257,7 @@ def turned(question: str) -> str:
 
 def _bare(question: str) -> str:
     said = _HOW_MUCH_OF_IT.sub("", question) if re.match(r"how (?:long|to|do|should)\b", question) else question
-    cut = _WHERE_IT_IS.sub("", f"{said} ".replace("  ", " ")).strip()
+    cut = _WHERE_IT_IS.sub("", _WHEN_IT_IS.sub("", said).strip()).strip()
     return cut if len(cut.split()) > 2 else said
 
 
@@ -294,6 +298,9 @@ def nearest(question: str) -> tuple[dict, bool, bool] | None:
     return found
 
 
+_TO_DO = re.compile(r"^(?:how (?:to|do i|do you|can i|can you|should i)|can (?:i|you)) (\w+)", re.I)
+
+
 def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     telling = [w for w in likeness.split(question) if not likeness.is_small(w)]
     #: "I love you", "thanks", "the leak": one word that tells is no question, unless a card is written for it (`written`).
@@ -305,7 +312,13 @@ def _nearest(question: str) -> tuple[dict, bool, bool] | None:
     if found := next(((card, True, not fit.missing) for fit, card in fits[:3] if _the_same(question, fit, card)), None):
         return found
     fit, card = fits[0]
-    return None if any(likeness.is_fixed(w) for w in _left_over(fit, card)) or fit.said < _HELD else (card, False, False)
+    #: What is to be done is the question: roasting a chicken in an air fryer is not cleaning one.
+    if (doing := _TO_DO.match(question)) and doing[1].lower() in fit.missing:
+        return None
+    left = _left_over(fit, card)
+    if max(telling, key=_askings()[1].weight, default="") in left:  # the word the question turns on
+        return None
+    return None if any(likeness.is_fixed(w) for w in left) or fit.said < _HELD else (card, False, False)
 
 
 def clearly(question: str) -> tuple[dict, bool, bool] | None:
