@@ -24,6 +24,8 @@ PEOPLE = [
     {"contact": 3, "entity": None, "name": "Sam Lee", "names": ["Sam Lee"]},
     {"contact": 4, "entity": None, "name": "Sam Lee", "names": ["Sam Lee"]},
     {"contact": None, "entity": 9, "name": "Grace Hopper", "names": ["Grace Hopper"]},
+    {"contact": 5, "entity": None, "name": "May", "names": ["May"]},
+    {"contact": 6, "entity": None, "name": "A", "names": ["A"]},
 ]
 
 
@@ -64,6 +66,53 @@ def test_nothing_is_offered_where_a_name_is_not_meant():
     ]
     assert read(*none) == [None] * len(none)
     assert read("then Will")[0]["link"] == "[[@Will]]"
+
+
+def test_nothing_is_offered_inside_code_or_markup():
+    none = [
+        "```\nAda Lovelace",
+        "~~~py\nx = 1\nAda Lovelace",
+        "````\n```\nAda Lovelace",            # a shorter fence does not close a longer one
+        "text\n\n    Ada Lovelace",             # four spaces after a blank line
+        "\tAda Lovelace",
+        "text\n\n    one\n\n    Ada Lovelace",
+        "- item\n\n```\nAda Lovelace",
+        "<!-- Ada Lovelace",
+        "<!--\nasked\nAda Lovelace",
+        "see [Ada Lovelace",
+        "[words](Ada Lovelace",
+        "<span title=\"Ada Lovelace",
+        "a `code\nover lines Ada Lovelace",
+        "---\ntitle: x\nby: Ada Lovelace",       # front matter
+        "> ```\n> Ada Lovelace",                 # a fence in a quote
+    ]
+    assert read(*none) == [None] * len(none)
+
+
+def test_a_name_after_code_or_markup_is_still_offered():
+    found = [
+        "```\ncode\n```\nAda Lovelace",
+        "<!-- x --> Ada Lovelace",
+        "- one\n    - Ada Lovelace",              # a nested list item
+        "- one\n\n    and Ada Lovelace",           # a list item's second paragraph
+        "a line\n    Ada Lovelace",               # a paragraph's own next line
+        "- [ ] ask Ada Lovelace ",
+        "[a](https://x.test) Ada Lovelace",
+        "`code` Ada Lovelace",
+        "2 < 3 and Ada Lovelace",
+        "---\ntitle: x\n---\nAda Lovelace",
+    ]
+    assert [r and r["words"] for r in read(*found)] == ["Ada Lovelace"] * len(found)
+
+
+def test_an_everyday_word_is_offered_only_where_it_cannot_be_the_word():
+    none = [
+        "Will", "Will ", "Fine. Will ", "- [ ] Will ", "> Will ", "# Will", "May ", "A ", "I saw A", "and then a",
+        "in May", "by May ", "since May", "last May", "early May", "on 3 May", "the Will",
+    ]
+    assert read(*none) == [None] * len(none)
+    found = read("ask Will ", "I told May", "lunch with May,", "then Will")
+    assert [r and r["words"] for r in found] == ["Will", "May", "May", "Will"]
 
 
 def test_the_offer_is_one_press_to_take_and_one_to_stop():

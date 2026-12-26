@@ -108,6 +108,8 @@
     const box = boxOf(surface);
     if (!box?.isConnected || document.activeElement !== box && !box.contains(document.activeElement)) return;
     if (editorMenuState.open || surface.selectionStart !== surface.selectionEnd) return;
+    //: A code file is code all the way down: nothing in it is drawn as a link.
+    if (surface.id === "doc-content" && docFileType().ext !== "md") return;
     const caret = surface.selectionStart;
     const value = surface.value;
     //: Mid-word is still being typed.
