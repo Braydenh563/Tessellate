@@ -392,14 +392,17 @@ def test_the_wider_wardrobe_is_kept_and_only_what_was_picked_comes_back(client):
     new = [name for name in AvatarStyle.model_fields if name not in {"variant", "mood", "hair", "outfit", "hat", "eyewear", "hand", "look", "skin", "hairtone"}]
     assert len(new) == 18
     style = {"variant": 0, **{name: "teal" for name in new}}
-    assert client.put("/preferences", json={"avatar_style": style}).status_code == 200
+    saved = client.put("/preferences", json={"avatar_style": style})
+    assert saved.status_code == 200
     got = client.get("/preferences").json()["avatar_style"]
     assert {name: got[name] for name in style} == style
-    assert client.put("/preferences", json={"avatar_style": {"costume": "thor", "kind": ""}}).status_code == 200
+    saved = client.put("/preferences", json={"avatar_style": {"costume": "thor", "kind": ""}})
+    assert saved.status_code == 200
     got = client.get("/preferences").json()["avatar_style"]
     assert got["costume"] == "thor"
     assert not set(new) - {"costume"} & set(got)
-    assert client.put("/preferences", json={"avatar_style": {"costume": "Thor!"}}).status_code == 422
+    refused = client.put("/preferences", json={"avatar_style": {"costume": "Thor!"}})
+    assert refused.status_code == 422
 
 
 def test_a_retired_avatar_part_is_dropped_on_write_and_on_read(client):

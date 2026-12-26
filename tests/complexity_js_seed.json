@@ -21,7 +21,7 @@
  "atlas.js::atlasDrawFigure#0": 40,
  "avatars-act.js::nameMarkBuddyAct#0": 84,
  "avatars-build.js::release#0": 33,
- "avatars-draw-body.js::drawCharacterBack#0": 82,
+ "avatars-draw-body.js::drawCharacterBack#0": 81,
  "avatars-draw-body.js::drawCharacterBody#0": 85,
  "avatars-draw-face.js::<arrow>#1": 61,
  "avatars-draw-face.js::drawCharacterExtras#0": 29,
