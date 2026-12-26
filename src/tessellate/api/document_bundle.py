@@ -147,7 +147,7 @@ def _as_written(archive: zipfile.ZipFile, files: dict, text: str, fallback: str,
         for name in [title] if title else [read[0], heading_of(plain)]:
             if name and _lf(bundle_markdown(source, name)) == plain:
                 return name, source if plain == text else _lf(source)
-    if sha in {hashlib.sha256(one.encode("utf-8")).hexdigest() for one in (text, plain)}:
+    if 0 <= added <= len(plain) and sha in {hashlib.sha256(one.encode("utf-8")).hexdigest() for one in (text, plain)}:
         return title, plain[added:]
     return read
 
