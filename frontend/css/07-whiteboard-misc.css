@@ -5947,17 +5947,6 @@ rect.board-minimap-card,
   }
 }
 
-.wb-help-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.wb-help-lead {
-  margin: var(--space-1) 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
 /* **The board's help and shortcut sheet** (INBOX 566; UX-03). The dialog
    recipe; what is new is the row. The old card set each row `nowrap` with
    the label and its keys pushed apart by flex, so a long label ran under its

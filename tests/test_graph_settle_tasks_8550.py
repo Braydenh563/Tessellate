@@ -52,7 +52,7 @@ const GC = { gcNamePad: () => 2, gcLabelText: (n) => (cuts += 1, `n${n.id}`), gc
 const gcPhoneMap = () => false, gcDotR = () => 5, gcLabelRooms = () => new Map(), gcLabelAlts = () => [], gcNamedAnyway = () => false;
 const seatable = Array.from({ length: 40 }, (_, i) => ({ id: i, x: i * 100, y: 0 }));
 const f = { s: {}, k: 1 };
-const queued = () => ({ items: [], at: 0, seatable, labelRank: () => 2, forceHits: true, landmarkIds: new Set() });
+const queued = () => ({ items: [], at: 0, stood: new Map(), seatable, labelRank: () => 2, forceHits: true, landmarkIds: new Set() });
 const whole = gcLabelItems(f, seatable, seatable, {}, 12, false, queued());
 const held = queued();
 let goes = 0, items = null, most = 0;
