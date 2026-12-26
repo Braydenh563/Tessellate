@@ -260,7 +260,8 @@ featureCatalog.restItems = () => [
   { name: "Lock", desc: "Password-protect the app on shared devices.", act: () => lockNow() },
   { name: "Start screensaver", desc: "A quiet scene over the whole window now; any key or touch ends it.", act: () => screensaverDo("start"), chord: "screensaver" },
   { name: "View background", desc: "The animated background and the bottom bar, nothing else; Exit or any key brings the app back.", act: () => screensaverDo("view"), chord: "viewBackground" },
-  { name: "Shuffle backgrounds", desc: "Move between the backgrounds you tick, by the quarter hour, the hour or the day; again turns it off.", act: () => shuffleBackground() },
+  { name: "Shuffle background", desc: "Another of the backgrounds you tick, now.", act: () => shuffleBackground() },
+  { name: "Change background by itself", desc: "Every 15 minutes, hour or day, as set in Appearance; again turns it off.", act: () => shuffleBackground("switch") },
   { name: "Screensaver settings", desc: "Which scene, how long it waits, where it may start, and a preview.", reveal: "set-screensaver" },
   ...(window.screensaverScenes || []).map((scene) => ({ name: `Screensaver: ${scene.name}`, desc: scene.about, act: () => screensaverDo("start", scene.id) })),
 ];
@@ -704,7 +705,8 @@ paletteCommands.restRows = function () {
     { label: "ph:lock Lock Tessellate", about: "Close the notebook until the password is typed again.", act: lockNow },
     { label: "ph:moon-stars Start screensaver", quick: "screensaver", was, keywords: "screen saver lock picture companion home clock idle rest night", about: "A quiet scene over the whole window; any key or touch ends it.", chord: "screensaver", act: () => screensaverDo("start") },
     { label: "ph:frame-corners View background", keywords: "animated background art wallpaper alone only without ui interface hide everything clean full screen see zen relax enjoy", about: "The background and the bottom bar, nothing else; Exit or any key brings the app back.", chord: "viewBackground", act: () => screensaverDo("view") },
-    { label: "ph:shuffle Shuffle backgrounds", keywords: "animated background art wallpaper rotate slideshow cycle random change timer next on off", about: "On, the background moves between the ones ticked in Settings; again turns it off.", act: () => shuffleBackground() },
+    { label: "ph:shuffle Shuffle background", keywords: "animated background art wallpaper next another random change different now", about: "Another of the backgrounds ticked in Settings, now.", act: () => shuffleBackground() },
+    { label: "ph:clock-clockwise Change background by itself", keywords: "animated background art wallpaper rotate slideshow cycle shuffle timer on off automatic", about: "On, it moves between the ones ticked in Settings; again keeps the one showing.", act: () => shuffleBackground("switch") },
     { label: "ph:sliders-horizontal Screensaver settings", was, keywords: "screen saver lock picture scene wait idle minutes dim preview", about: "Which scene, how long it waits and where it may start, with a preview.", reveal: "set-screensaver" },
     ...(window.screensaverScenes || []).map((scene) => ({ label: `ph:image Screensaver: ${scene.name}`, keywords: `scene lock picture ${scene.group === "saver" ? "battery saver" : scene.group}`, about: scene.about, act: () => screensaverDo("start", scene.id) })),
   ];

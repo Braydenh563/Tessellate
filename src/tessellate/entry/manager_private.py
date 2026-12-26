@@ -32,7 +32,7 @@ from tessellate.core import events, vault
 from tessellate.entry.manager import log_action, record_dates, reindex_properties
 from tessellate.entry.manager_links import _redact_link_audit, _set_stored_props, _set_stored_reason
 from tessellate.entry import names_let_go, private_board, private_files, private_log, private_tags
-from tessellate.entry.private_files import scrub_private_leftovers  # noqa: F401  (callers read it here)
+from tessellate.entry.private_files import scrub_private_leftovers
 
 
 def _encrypt_history(session: Session, entry: Entry, key: bytes) -> None:
@@ -602,3 +602,7 @@ def seal_board_settings_after_grant(token: str) -> None:
 
 
 vault.granted_hooks.append(seal_board_settings_after_grant)
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["scrub_private_leftovers"]

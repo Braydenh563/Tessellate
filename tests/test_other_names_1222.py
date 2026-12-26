@@ -338,6 +338,7 @@ def test_a_contact_whose_private_space_goes_stays_private_of_its_own(client, ses
     """Sealed on disk but marked ordinary, its next edit and its next name were written in the clear."""
     space, here, contact = _named_in_a_space(client)
     _ok(client.put(f"/spaces/{space}/private", json={"private": True}))
+    restore = None
     if how == "keep it private":
         _ok(client.put(f"/spaces/{space}/private", json={"private": False}))
     else:
@@ -350,7 +351,7 @@ def test_a_contact_whose_private_space_goes_stays_private_of_its_own(client, ses
     session.expire_all()
     text = _database_text()
     assert not [word for word in ("Genevieve", NICK, "Gigi", "quayside") if word in text]
-    if how == "delete the space":
+    if restore:
         _ok(client.post("/spaces/restore", json=restore))
         session.expire_all()
         back = _ok(client.get(f"/contacts/{contact}", headers={"X-Workspace-ID": space}))

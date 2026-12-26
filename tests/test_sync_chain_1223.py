@@ -7,7 +7,6 @@ import json
 
 import pytest
 
-from tests.test_folder_sync_q34 import settle  # noqa: F401
 from tests.test_sync_private_moves_1222 import SECRET, board, lay, shut_away
 from tests.test_sync_segments import Link, Notebook, pair  # noqa: F401
 from tests.test_sync_spaces_1222 import document, note

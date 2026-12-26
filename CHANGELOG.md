@@ -7,6 +7,21 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- The app no longer goes back to its loading screen by itself when an updated background worker takes over.
+- Companions: the desktop companion wears the look you chose (your name's own, a saved one or a persona's) instead of always falling back to Atlas; Atlas's feet show when it stands on the bottom bar.
+- Settings: a press in the quick links goes to its section on the first press and stays there.
+- Glass: the top rows and docks of Library and Notes keep their rounded edge and their glass while scrolled; the documents formatting bar, dialogs and the side panel are glass too, with enough ground to read on. Small menus stay solid.
+- Chat: "how about the day before that?" after "/yesterday" is the day before, "and the day before?" is no longer read as a reminder, and an empty day is said plainly.
+- Chat: Open beside keeps the message box in place; its panel has rounded corners, drags and resizes like the others.
+- Chat: hovering a link to a reminder, a goal, a bookmark or a contact shows its card.
+- Chat: "the last 7 days" says what was written and what was set, its dates in one order, and links each thing once; the thread fades softly above the box instead of cutting a line in half.
+- A link inside bold, italic, struck or highlighted words is a link, in notes and in answers; its brackets and address used to show.
+- Chat: "∋ - what is this symbol?" is answered by the app: its name, what it means and how it is read.
+- Chat: "shuffle the bg pls", "next background" and "change the background every day" do it.
+- Backgrounds: one fades into the next; shuffle never lands on the one already up; Wander no longer darkens in steps.
+- Microbes: they use the whole page, and no line is drawn across it when one leaves by a side.
+- Graph: a link with a reason has a small diamond at its middle, in every colour, and the key says so.
+- Screensaver settings: the preview rests when it is not on screen, which cost up to 440 ms of every second.
 - A tab pressed while the app is still starting stays: on a slow start, the page a reload was on no longer opens over it a second later.
 - Words typed into a document just before a reload come back into it with their Undo, also on a slow start.
 - Ask: pressing Ask in the first second after opening the app waits for the rest of its code instead of staying on Stop with no answer. The same holds for every feature loaded on first use.

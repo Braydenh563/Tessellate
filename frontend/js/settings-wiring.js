@@ -1602,14 +1602,11 @@ onSurface("notes", () => {
 
 // PWA (WORLD_CLASS_PLAN decision 49): sw.js caches stamped files, vendored
 // libraries and icons, and shows offline.html when the server is not
-// running; it never caches the shell or the API. When a new service worker
-// takes over (after an update), reload once so the page never runs new HTML
-// against stale cached CSS/JS (Wave O fix).
+// running; it never caches the shell or the API. **A new worker
+// taking over is no reason to load the page again** (the owner, 2026-12-26: "sometimes the app just randomly goes to a
+// loading screen then goes back to normal"). It used to, against stale cached CSS and JS; the page has not been cached
+// since, and every asset's address holds its own hash, so no worker can hand back an old one.
 if ("serviceWorker" in navigator) {
-  // Only reload when an EXISTING worker is replaced (a real update): not
-  // on the first install, whose clients.claim() also fires controllerchange
-  // and would reload the page mid-setup (Wave O fix).
-  const hadController = Boolean(navigator.serviceWorker.controller);
   // sw.js stays at the root, not in js/: a worker only controls its own path.
   // The app version rides on the URL: the worker names its cache for it, and
   // a release is a new URL, so the browser installs the new worker at once.
@@ -1618,12 +1615,6 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker
     .register(`/sw.js?v=${appVersion}`, { updateViaCache: "none" })
     .catch(() => {});
-  let swReloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || swReloaded) return;
-    swReloaded = true;
-    location.reload();
-  });
 }
 
 // Install as an app (WORLD_CLASS_PLAN 25d): Settings, About. Chromium offers

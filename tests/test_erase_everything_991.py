@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tessellate.api import routes_auth
-from tessellate.core import backup, deps
+from tessellate.core import backup, backup_read, deps
 
 PASSWORD = "testpassword123"
 
@@ -64,7 +64,7 @@ def test_erasing_empties_every_space_and_keeps_a_copy_and_the_account(here):
     assert body["erased"] is True and body["backup"]
     copies = {b["name"]: b for b in backup.list_backups(Path(deps.get_config().data_dir))}
     assert copies[body["backup"]]["origin"] == "erase"
-    assert backup.notebook_counts(Path(deps.get_config().data_dir) / "backups" / body["backup"])["notes"] >= 2
+    assert backup_read.notebook_counts(Path(deps.get_config().data_dir) / "backups" / body["backup"])["notes"] >= 2
 
     assert here.get("/entries").json() == []
     assert here.get("/entries", headers={"X-Workspace-ID": made["space"]}).status_code in (200, 404, 422)

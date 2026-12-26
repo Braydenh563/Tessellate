@@ -37,7 +37,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from tessellate.ai import address, anchor_acts, app_acts, board_acts, chat_acts, contact_acts, doc_acts, fact_acts, goal_acts, library_acts, object_acts, open_acts, parity_acts, rename_acts, set_acts, surface_acts, task_acts, task_times, template_acts, topic_acts, when
-from tessellate.ai import act_registry, act_steps, act_synonyms, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
+from tessellate.ai import act_registry, act_steps, act_synonyms, background_asks, commands_targets, consent_store, every_bare, place_acts, recognise, screensaver_asks
 from tessellate.ai import capture_said, composer_calendar, reminder_detail
 from tessellate.ai.composer_frame import note_title
 from tessellate.ai.act_registry import CONFIRM_INTENTS
@@ -429,6 +429,8 @@ _EVERY_ACT = re.compile(rf"^every\s+(?P<day>{recognise.WEEKDAY_WORD.pattern}|day
 
 
 def _every_act(command: str, now: datetime, locale: str | None) -> dict | None:
+    if background_asks.read(command):
+        return None  # "change the background every day" is the app's own timer, not a chore to be reminded of
     found = (lambda said: _EVERY_ACT.match(said) or every_bare.match(said))(" ".join(command.split()).rstrip(".!?"))
     return _reminder(f"remind me every {found.group('day')} to {found.group('act')}", now, locale) if found else None
 

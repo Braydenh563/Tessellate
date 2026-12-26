@@ -60,7 +60,7 @@ WEEKDAY_PHRASES: dict[int, tuple[str, ...]] = {
     5: ("Happy Saturday", "It is a slow Saturday", "The weekend is for thinking"),
     6: ("Happy Sunday", "It is a quiet Sunday", "Sunday is a good day for thoughts"),
 }
-_WEEKDAY_SLOTS = {
+WEEKDAY_SLOTS = {
     0: {"early morning", "morning", "midday"},
     4: {"afternoon", "evening"},
     5: {"early morning", "morning", "midday", "afternoon"},
@@ -84,7 +84,7 @@ class NotebookFacts:
 #: A phrase that says something about the notebook is only said when it is
 #: true: "The page is fresh today" over a line that counts two notes today, or "Welcome
 #: back" to a notebook with nothing in it, contradicted itself (G6).
-_NEEDS = {
+NEEDS = {
     "The page is fresh today": lambda f: f.today == 0,
     "Welcome back": lambda f: f.total > 0 and (f.days_since_last or 0) >= 1,
     "Hello again": lambda f: f.total > 0 and (f.days_since_last or 0) >= 1,

@@ -43,11 +43,14 @@ class Job:
 
 
 class Printer(Protocol):
-    def printers(self) -> dict: ...
+    def printers(self) -> dict:
+        """What the page may offer: the printers' names and which is the usual one."""
 
-    def pdf(self, target: Path, paper: Paper) -> None: ...
+    def pdf(self, target: Path, paper: Paper) -> None:
+        """Write the page there."""
 
-    def send(self, job: Job, paper: Paper) -> None: ...
+    def send(self, job: Job, paper: Paper) -> None:
+        """Send the page to a named printer."""
 
 
 _printer: Printer | None = None

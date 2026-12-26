@@ -47,3 +47,14 @@ def test_a_link_label_with_markup_draws_inside_the_link():
     assert "appendInlineRun(a, linkText" in block
     # No link in a link, no picture in a link; the label never goes in as HTML.
     assert "autolinkBareUrls: false" in block and "innerHTML" not in block
+
+
+def test_a_link_inside_bold_is_still_a_link():
+    """`**[Read ten books](#/notes/goals/1)**` showed its brackets and its address (a week's answer, 2026-12-26)."""
+    from tests._app_js import app_js_text
+
+    js = app_js_text()
+    body = js[js.index("function appendMarkedWords(") :][:420]
+    assert 'words.includes("](")' in body and "appendInlineRun(node, words" in body
+    run = js[js.index("function appendInlineRun(") :]
+    assert "appendMarkedWords(node, bold || strike || mark || ink || italic" in run[: run.index("\nfunction ")]

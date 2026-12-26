@@ -3,11 +3,14 @@ got the model's right tag card, then the app's own misreading in place of the pi
 
 from __future__ import annotations
 
+import importlib
 import pytest
 
-from tessellate.ai import acts, commands, commands_text, two_acts  # noqa: F401  # acts and commands set the registry's reader
+from tessellate.ai import commands_text, two_acts
 from tessellate.core.database import Entry
 from tests.test_harness_plan_card import _Models, _Scripted
+
+importlib.import_module("tessellate.ai.commands")  # with acts, which it reads: sets the registry's reader
 
 
 def _cards(session, asked: str, calls: list[dict]) -> list[dict]:

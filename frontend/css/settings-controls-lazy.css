@@ -1640,3 +1640,15 @@
 .reset-sections > .checkbox-label > small {
   margin-inline-start: auto;
 }
+
+/* **Only the page scrolls** (the owner, 2026-12-25, with a picture: a press in a page's quick nav slid the Settings head
+   over the search box and showed three scrollbars). `scrollIntoView`, and the browser's own scroll to a focused field, walk
+   every box that can scroll, and the card and its scrim could each by a few pixels (measured at 1280 by 400: 7 and 36, the
+   resize grip and a kept panel height). `clip` is no scroll box, so the page's own pane is the only one that moves. A phone's
+   full-screen sheet keeps its scroll. */
+@media (min-width: 600px) {
+  #settings-modal.modal-overlay,
+  #settings-modal .modal-card {
+    overflow: clip;
+  }
+}

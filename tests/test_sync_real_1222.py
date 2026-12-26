@@ -125,7 +125,7 @@ class Relay:
                     asked.set()
             far.shutdown(socket.SHUT_WR)
         except OSError:
-            pass
+            pass  # the other thread closed the line first: a cut is what is being tested
 
     @staticmethod
     def _down(far: socket.socket, near: socket.socket, asked: threading.Event, cut: bool) -> None:
@@ -145,12 +145,12 @@ class Relay:
                     near.sendall(data)
             near.sendall(reply[: len(reply) // 2])
         except OSError:
-            pass
+            pass  # either end hung up: both are closed below
         for end in (near, far):  # a close alone waits for the other thread's read
             try:
                 end.shutdown(socket.SHUT_RDWR)
             except OSError:
-                pass
+                pass  # already shut from the far side
             end.close()
 
 

@@ -175,7 +175,8 @@ def _work() -> None:
                 run.result = f"{done} document{'' if done == 1 else 's'} ready for search by meaning"
             with _lock:
                 if _asked_at == seen or _worker is not threading.current_thread():
-                    return _retire()
+                    _retire()
+                    return
     except Exception:  # noqa: BLE001  # top of a worker thread; what is owed is in the table, for the next pass
         logger.warning("couldn't embed a saved document", exc_info=True)
     finally:
@@ -192,5 +193,4 @@ def _retire() -> None:
 
 def register() -> None:
     """What `document_rows` asks of this module (`ai/wiring.py` calls it for every entry point)."""
-    #: Looked up when asked, so a stand-in for `nudge` is the one that runs.
-    document_rows.register(nudge=lambda: nudge(), embed_owed=embed_owed)
+    document_rows.register(nudge=nudge, embed_owed=embed_owed)

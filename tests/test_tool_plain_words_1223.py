@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import re
 
-import tessellate.ai.composer  # noqa: F401  (import order: tools reads it)
 from tessellate.ai.tools import TOOLS, tool_catalog
 from tessellate.ai.tools.plain_words import PLAIN_WORDS
 from tests._css_paths import css_text

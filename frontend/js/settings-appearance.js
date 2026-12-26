@@ -692,7 +692,7 @@
     });
     $("bg-view").addEventListener("click", () => screensaverDo("view"));
     $("bg-another").addEventListener("click", () => {
-      if (appearancePref("bg-turn") !== "never") prefs.set("bg-skip", String((Number(prefs.get("bg-skip", "0")) || 0) + 1));
+      if (appearancePref("bg-turn") !== "never") return void shuffleBackground();
       window.BgArtKit.another();
       startBgArt.drawn = null;
       startBgArt();

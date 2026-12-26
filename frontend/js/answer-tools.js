@@ -531,6 +531,8 @@
     else if (PLACES[surface]) PLACES[surface](detail);
     //: A part smaller than a tab ("open backup settings", "go to the bin"): `place_acts` names the feature.
     else if (surface.startsWith("reveal:")) revealFeature(surface.slice(7));
+    //: "Shuffle the background" and its timer (`background_asks`): `next`, or how often.
+    else if (surface.startsWith("background:")) shuffleBackground(surface.slice(11));
     else switchTab(surface);
   }
 

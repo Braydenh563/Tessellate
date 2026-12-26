@@ -1466,7 +1466,6 @@ def test_no_bundle_is_named_twice() -> None:
     """The later of two entries with one name wins, and the files only the
     earlier one listed never load: two branches each gave `contacts` an entry,
     and the merged contact sheet called a function no script had brought."""
-    import re
     from collections import Counter
 
     names: Counter[str] = Counter()

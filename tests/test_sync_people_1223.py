@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
-import pytest
 from sqlalchemy import select
 
 from tessellate.core.database import Contact, ContactInteraction, Conversation, Goal, GoalItem, Reminder
@@ -328,7 +327,7 @@ def test_a_row_that_landed_with_something_missing_is_not_sent_back_as_a_change(p
     change(a, goal, 2)
     with including_binned(a.session):
         items = links[b.dir].fetch
-        links[b.dir].fetch = lambda *args: pytest.fail("not asked") if False else items(*args)
+        links[b.dir].fetch = items
     pull(b)
     pull(a)
     assert [x["entry_id"] for x in goal_notes.links_of(a.session, goal.id)] == [note.id]

@@ -31,9 +31,9 @@ from tessellate.ai.toolwords import _VERB, _VERBS
 from tessellate.core.listing import listed
 from tessellate.core.note_marks import NOTE_TARGET
 from tessellate.core.sentence_end import SENTENCE_END
-from tessellate.ai.activity_recap import as_recap, length_wish  # noqa: F401  # as_recap is read as activity.as_recap (chat_extra)
-from tessellate.ai.thing_links import link as _link, thing_address, thing_link  # noqa: F401  # read as activity.thing_link
-from tessellate.core.calendar_words import MONTHS_LOWER, day_said
+from tessellate.ai.activity_recap import as_recap, length_wish
+from tessellate.ai.thing_links import link as _link, thing_address, thing_link
+from tessellate.core.calendar_words import MONTHS_LOWER, day_said, month_said
 
 #: The person is asking about their own doings.
 _OWN = re.compile(r"\b(?:i|i've|i'd|me|my|we|our)\b", re.I)
@@ -398,7 +398,8 @@ def _nearest(session: Session, start: date, end: date, zone) -> tuple[date | Non
 def _span(start: date, end: date, today: date) -> str:
     """"12 to 18 October", "28 September to 4 October"."""
     if start.month == end.month and start.year == end.year:
-        return f"{start.day} to {_say_day(end, today)}"
+        #: Put in the reader's own order whole: `day_said` has turned its own day round already, which gave "(18 to December 25)".
+        return realise.localised_days(f"{start.day} to {end.day} {month_said(end, today)}")
     return f"{_say_day(start, today)} to {_say_day(end, today)}"
 
 
@@ -497,6 +498,9 @@ def _by_day(rows: list[_Event], glosses: dict[str, str] | None = None) -> dict[d
     by_day: dict[date, list[str]] = {}
     for when_at, doing, kind, said in rows[:_LIMIT]:
         gloss = glosses.get(said) if glosses and doing == "made" and kind == "note" else None
+        #: Beside "made the reminder", a note's words need their verb too; a day of notes alone needs none.
+        if gloss and any(r[2] != "note" or r[1] != "made" for r in rows[:_LIMIT] if r[0].date() == when_at.date()):
+            gloss = f"wrote {gloss}"
         by_day.setdefault(when_at.date(), []).append(gloss.rstrip(".!? ") if gloss else _clause(doing, kind, said))
     return by_day
 
@@ -787,3 +791,7 @@ def boards(question: str, session: Session, now: datetime) -> StatAnswer | None:
         lines.append(f"And {_n(len(rows) - _BOARD_SHOWN)} more in the Library.")
     facts = [{"kind": kind, "id": e.id, "title": _title_of(e.content)} for e in rows[:_BOARD_SHOWN]]
     return StatAnswer(kind="boards", text="\n".join(lines), facts=facts)
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["as_recap", "thing_address", "thing_link"]

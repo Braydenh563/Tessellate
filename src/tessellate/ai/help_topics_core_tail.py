@@ -1473,7 +1473,7 @@ TAIL_TOPICS.extend(
                 "- Private on that form seals the note, and ? says more.\n"
                 "- Hover a note for its dates, links and properties. Move onto the card to use it; Esc hides it.\n"
                 "## Lines and legend\n- Click a line for what it is, its reason, how sure and its two notes.\n"
-                "- A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
+                "- A small diamond on a line means that link has a reason. A link there also has Edit reason, Two-way (no arrow) and Remove. Click a legend colour to hide that category.\n"
                 "- Shift and drag on empty map boxes notes. The selection bar can Pin, Unpin, Tag or Link together.\n"
                 "- It also does Link to one, Unlink (all undoable) and Mind map, built from their links, with Open on the notice.\n"
                 "## Layout and Options\n- Layout, in the bar: Web, Tree, Radial, Arc, Treemap, Tessellation (Cells or Hexes), Matrix, Timeline or Subway.\n"

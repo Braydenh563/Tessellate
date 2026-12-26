@@ -21,7 +21,7 @@ from tessellate.ai.recognise import (
 )
 from tessellate.ai.recognise_days import dotted_clocks, in_part, no_such_day, unread_clock, which_after_next, window_opens
 from tessellate.ai.recognise_repeats import end_said, limit_said, rule_words, says_repeat, second_question, unkept_repeat, weekly_question
-from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end  # noqa: F401
+from tessellate.ai.recognise_rules import _STORED_REPEATS, _add_months, _day_fits, _rule_parts, next_occurrence, past_end
 from tessellate.ai.recognise_windows import HOLIDAY_NAMES
 from tessellate.core.calendar_words import usual_clock, localised_days
 from tessellate.core.clock import on_users_zone
@@ -770,3 +770,7 @@ def clock_only(said: str, now: datetime) -> bool:
 
 def day_only(said: str) -> bool:
     return not _CLOCKED.search(said)
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["past_end"]

@@ -72,6 +72,12 @@ def _element(markup: str, start: re.Match) -> str:
 
 
 @lru_cache(maxsize=1)
+def _rows_only(items: str) -> bool:
+    """A list whose every row opens on its bold name."""
+    rows = [row.strip() for row in items.split("</li>")]
+    return len(rows) > 1 and not rows[-1] and all(re.match(r"<li>\s*<b>", row) for row in rows[:-1])
+
+
 def _static_cards() -> dict[str, dict]:
     """Every `data-help-for` panel written as markup: its sentence, its rows and what is around them."""
     out: dict[str, dict] = {}
@@ -90,7 +96,7 @@ def _static_cards() -> dict[str, dict]:
                 ]
                 for rows in re.findall(r"<ul\b[^>]*>(.*?)</ul>", inner, re.S)
             ]
-            rest = re.sub(r"<ul\b[^>]*>\s*(?:<li>\s*<b>.*?</li>\s*)+</ul>", "", inner, flags=re.S)
+            rest = re.sub(r"<ul\b[^>]*>(.*?)</ul>", lambda m: "" if _rows_only(m[1]) else m[0], inner, flags=re.S)
             #: The browser's own steps for allowing notifications, filled in by reminder-notify.js.
             rest = re.sub(r"<p\b[^>]*>.*?</p>", "", rest, count=1, flags=re.S).replace('<div class="notif-steps"></div>', "")
             first = re.search(r"<p\b[^>]*>(.*?)</p>", inner, re.S)

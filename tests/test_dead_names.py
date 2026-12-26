@@ -20,7 +20,7 @@ _WORD = re.compile(r"\w+")
 #: `module.name`, `"name"`, `'name'`, `"module:name"` (a job's handler).
 _REACHED = re.compile(r"[.\"':](\w+)")
 #: The names of an import, in brackets (a comment inside may hold brackets of its own) or on one line.
-_IMPORTED = re.compile(r"^[ \t]*from [\w.]+ import (\((?:#[^\n]*|[^)#])*\)|[^\n]*)", re.M)
+_IMPORTED = re.compile(r"^[ \t]*from [\w.]+ import (\((?:#[^\n]*\n|[^)#])*\)|[^\n]*)", re.M)
 
 
 def _defined(tree: ast.Module) -> list[tuple[str, int]]:

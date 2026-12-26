@@ -551,10 +551,13 @@ console.log(JSON.stringify(out));
 
 def test_debug_has_the_built_ins_a_run_has():
     """The interpreter is ES5: `"#".repeat` and `new Map()` stopped Debug on an exception that Run never had."""
+    loops = (
+        "const m = new Map([['a', 1], ['b', 2]]);\nlet t = '';\nfor (const [k, v] of m) t += k + v;\nfor (const x of new Set([5, 5, 6])) t += x;\n"
+        "m.forEach((v, k) => { t += k; });\nconsole.log(t, [...m.keys()].join(), [...m.values()].length, m.keys().next().value);\n"
+    )
     out = _node({
         "all": ["session", _BUILTINS, [], [], []],
-        "loops": ["session", "const m = new Map([['a', 1], ['b', 2]]);\nlet t = '';\nfor (const [k, v] of m) t += k + v;\nfor (const x of new Set([5, 5, 6])) t += x;\n"
-                  "m.forEach((v, k) => { t += k; });\nconsole.log(t, [...m.keys()].join(), [...m.values()].length, m.keys().next().value);\n", [], [], []],
+        "loops": ["session", loops, [], [], []],
     })
     logged = json.loads(next(m["text"] for m in out["all"] if m["t"] == "log"))
     assert logged == [

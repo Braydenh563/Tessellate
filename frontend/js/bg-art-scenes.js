@@ -207,6 +207,48 @@
     return turned(countNow(how) + (Number(prefs.get("bg-skip", "0")) || 0), ticked(all));
   }
 
+  //: **"Shuffle" is another one, now** (the owner, 2026-12-25: it was an on and off switch for the timer, so a press could
+  //: land on the background already up, and the next press only stopped it). `how` is `next`, the timer's own value
+  //: (`bg-turn`), or `switch`: the timer on, at the pace it last had, or off.
+  const KEPT = ["bg-turn", "bg-style", "bgArt", "bg-skip"];
+  const nameOf = (id) => document.querySelector(`[data-bg-style="${id}"] .theme-name`)?.textContent || screensaverScenes.find((one) => one.id === id)?.name || id.charAt(0).toUpperCase() + id.slice(1);
+  function shuffle(how) {
+    const was = KEPT.map((key) => prefs.get(key, null));
+    const put = (values) => {
+      //: Said once, here, with its own Undo; the settings' own notice stays out of it.
+      Object.assign(settingsLook, { quiet: Date.now() + 1500, quietWords: "Background" });
+      for (const [key, value] of values) (value === null ? prefs.remove(key) : prefs.set(key, value));
+      applyAppearance();
+      startBgArt();
+      window.renderAppearance?.();
+    };
+    const say = (words) => {
+      toast.over("background");
+      toast(words, false, { about: "background", action: ["Undo", () => put(KEPT.map((key, i) => [key, was[i]]))] });
+    };
+    const [timer, showing] = [appearancePref("bg-turn"), bgArtOn() ? startBgArt.style : ""];
+    if (how === "next") {
+      const among = ticked(BG_ART_STYLES).filter((id) => id !== showing);
+      if (!among.length) return void toast("Only one background is ticked in Settings, Appearance. Tick more to shuffle.");
+      let [skip, on] = [Number(was[3]) || 0, among[Math.floor(Math.random() * among.length)]];
+      if (timer !== "never") {
+        do on = turned(countNow(timer) + (skip += 1), ticked(BG_ART_STYLES)); while (on === showing);
+        put([["bgArt", "on"], ["bg-skip", String(skip)]]);
+      } else put([["bgArt", "on"], ["bg-style", on]]);
+      return void say(`Background: ${nameOf(on)}.`);
+    }
+    const next = how === "switch" ? (timer === "never" || !showing ? "on" : "never") : how;
+    //: Off, the one showing is the one kept, not the one picked before the shuffle began.
+    if (next === "never") {
+      if (timer !== "never") prefs.set("bg-turn-last", timer);
+      put([["bg-turn", "never"], ["bg-style", showing || was[1]]]);
+      return void say("The background stays as it is now.");
+    }
+    const pace = next !== "on" ? next : timer !== "never" ? timer : prefs.get("bg-turn-last", "hour");
+    put([["bgArt", "on"], ["bg-turn", pace]]);
+    say(`The background changes ${{ quarter: "every 15 minutes", hour: "every hour", day: "every day", open: "each time the app opens" }[pace]} now.`);
+  }
+
   function mount(id, layer, ctx, quiet) {
     let scene = null;
     let [gone, awake] = [false, true];
@@ -332,5 +374,5 @@
       preview: (target, o) => preview(id, target, o),
     };
   }
-  Object.assign(window.BgArtKit, { sceneLimit: limit, sceneHour: hourOf, turn, turned, ticked });
+  Object.assign(window.BgArtKit, { sceneLimit: limit, sceneHour: hourOf, turn, turned, ticked, shuffle });
 })();

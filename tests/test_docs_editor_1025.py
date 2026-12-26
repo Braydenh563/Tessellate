@@ -45,15 +45,18 @@ def test_full_screen_popups_stack_above_the_page():
     # layer token directly (L-ui-modernisation-224), and the test compares numbers.
     from tests._layers import resolve_z, z_in
 
-    m = re.search(r"((?::root\[data-fullscreen~=\"documents\"\] [^{}]*?,\n)+:root\[data-fullscreen~=\"documents\"\] [^,{}]+?)\s*\{([^}]*)\}", LAZY_CSS)
-    assert m, "the focus-mode stacking rule is gone"
+    full = ':root[data-fullscreen~="documents"] '
+    rules = [(names.strip(), body) for names, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", LAZY_CSS, flags=re.S))]
+    stacked = [(names, body) for names, body in rules if names.count(full) > 1 and all(line.strip().startswith(full) for line in names.split(",\n"))]
+    assert stacked, "the focus-mode stacking rule is gone"
+    names, body = stacked[0]
     page = FOCUS_CSS[FOCUS_CSS.index("#tab-documents.doc-focus {") :]
     page = page[: page.index("}")]
-    assert z_in(m.group(2)) >= z_in(page)  # equal to the page and later in the DOM
+    assert z_in(body) >= z_in(page)  # equal to the page and later in the DOM
     assert z_in(page) == resolve_z(None, "var(--layer-sheet)")
     # One line each: `:where(name):is(name, #doc-suggest-menu)` is that element itself.
     for name in (".selection-bar", ".editor-menu", ".doc-block-bar"):
-        assert f':root[data-fullscreen~="documents"] :where({name}):is({name}, #doc-suggest-menu)' in m.group(1)
+        assert f':root[data-fullscreen~="documents"] :where({name}):is({name}, #doc-suggest-menu)' in names
 
 
 def test_focus_page_clears_its_floating_bar():

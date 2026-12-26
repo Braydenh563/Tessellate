@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from tessellate.ai.agent_policy import _ROW_ICON, TURN_ROW_RUNNING
+from tessellate.ai.agent_policy import ROW_ICON, TURN_ROW_RUNNING
 
 _ROW_CHARS = 120
 _TITLE_CHARS = 60
@@ -27,7 +27,7 @@ class RoundLog:
         if event.get("type") == "confirm":
             self.waiting.append(str(event.get("label") or "a change"))
         elif event.get("type") == "tool" and event.get("label"):
-            self.rows.append(_ROW_ICON.sub("", str(event["label"])).strip())
+            self.rows.append(ROW_ICON.sub("", str(event["label"])).strip())
             self.worked = self.worked or event.get("ok") is not False
 
     def ending(self) -> tuple[str, str]:

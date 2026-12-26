@@ -5,6 +5,7 @@ read back through `_cs()` at call time so the patch still takes effect.
 """
 from __future__ import annotations
 
+import copy
 import sys
 import logging
 from collections.abc import Iterator
@@ -490,7 +491,18 @@ def _unplaced_events(req: _StreamRequest) -> list[dict]:
     return [{"type": "answer", "delta": said}, {"type": "offer", "offer": {"kind": "ask", "label": "", "asks": asks}}]
 
 
+def _of_the_day_meant(req: _StreamRequest) -> _StreamRequest:
+    """The turn with "how about the day before that?" put as the question it stands for: an empty day is said as one."""
+    follow = composer.follow_on(req.question or "", req.history) if req.history else None
+    if follow is None or follow.kind != "window" or not follow.question:
+        return req
+    meant = copy.copy(req)
+    meant.question = follow.question
+    return meant
+
+
 def _no_notes_events(req: _StreamRequest, ollama_running: bool, prepared: dict) -> list:
+    req = _of_the_day_meant(req)
     # An attached image and "no matching notes" are unrelated: retrieval never
     # sees the image, so an empty search result must not stand in for "there's
     # nothing to look at" (same fix as `librarian.answer`'s own guard).

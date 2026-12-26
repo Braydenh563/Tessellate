@@ -88,5 +88,14 @@ const w4 = world();
 w4.fire("pointerdown", { clientX: 660, clientY: 530 });
 w4.fire("pointermove", { pointerId: 2, clientX: 700, clientY: 600 });
 out.otherPointer = w4.log.faceDown.length;
+// A control under the drawing that holds the press keeps it (a panel dragged by its title); a touch is held by what it
+// landed on without asking, so it is still a grab.
+const held = (pointerType) => {
+  const w = world();
+  w.fire("pointerdown", { clientX: 660, clientY: 530 });
+  w.fire("pointermove", { clientX: 660, clientY: 560, pointerType, target: { hasPointerCapture: () => true } });
+  return w.log.faceDown.length;
+};
+out.held = { mouse: held("mouse"), touch: held("touch") };
 
 console.log(JSON.stringify(out));

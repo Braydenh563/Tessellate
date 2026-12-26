@@ -19,7 +19,7 @@ from tessellate.ai import realise, recognise_questions
 from tessellate.core.lazyre import lazy_compile
 
 _NUMBERS = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4}
-_LEAD = r"^\s*(?:(?:and|but|so|ok)[, ]+)*(?:what about\s+)?"
+_LEAD = r"^\s*(?:(?:and|but|so|ok|okay)[, ]+)*(?:(?:what|how) about\s+)?"
 _SHIFT = lazy_compile(
     _LEAD + r"(?:the\s+)?(?:(?P<n>\d+|a|one|two|three|four)\s+)?(?P<unit>day|week|month)s?\s+(?P<dir>before|after|earlier|later|prior)"
     r"(?:\s+(?:that|it|then))?\s*[?.!]*$",
@@ -39,6 +39,22 @@ _BACK = {"before", "earlier", "prior", "previous", "preceding"}
 #: "what else did I do that week", "notes I made or updated that day" (L-chat-310):
 #: the unit of the window the turn before asked about, said as its days.
 _THAT_UNIT = lazy_compile(r"\b(?:(?:during|in|on|over|for|across|throughout) )?(?:that|the same) (?P<unit>day|week|weekend|fortnight|month)\b", re.I)
+
+
+#: A typed command that lists a day's notes, as the sentence it stands for: "how about the day before that?" after
+#: "/yesterday" moves the day that sentence names (the owner, 2026-12-25: it was answered with an unrelated note).
+_COMMAND = {
+    "today": "what did I write today", "yesterday": "what did I write yesterday", "thisweek": "what did I write this week",
+    "made": "what did I write {}", "edited": "what did I edit {}",
+}
+_TYPED = lazy_compile(r"^\s*/(?P<name>[a-z]+)\b\s*(?P<arg>.*)$", re.I)
+
+
+def asked_plainly(previous: str) -> str:
+    """The turn before in words when it was a command about a day ("/made last week"), else as it was typed."""
+    typed = _TYPED.match(previous)
+    said = _COMMAND.get(typed.group("name").lower()) if typed else None
+    return " ".join(said.format(typed.group("arg")).split()) if said else previous
 
 
 def _said(day: date, today: date) -> str:
@@ -69,6 +85,9 @@ def _shifted(text: str, previous: str, today: date) -> str | None:
     raw = (found.groupdict().get("n") or "1").lower()
     count = int(raw) if raw.isdigit() else _NUMBERS.get(raw, 1)
     unit = found.group("unit").lower()
+    if unit == "day" and first != last:
+        #: "the day before that" after a week is one day at its edge, not the week a day over.
+        first = last = first if found.group("dir").lower() in _BACK else last
     first, last = _moved(first, last, unit, -count if found.group("dir").lower() in _BACK else count)
     base = " ".join(f"{previous[:start]} {previous[end:]}".split()).rstrip(" ?.!")
     return f"{base} on {_said(first, today)}?" if first == last else f"{base} from {_said(first, today)} to {_said(last, today)}?"

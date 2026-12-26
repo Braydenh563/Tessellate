@@ -143,6 +143,28 @@ def test_the_choices_reach_the_picture(live: dict) -> None:
     on, off = seen["shuffle"]
     assert on[:2] == ["hour", True] and off == ["never", True, on[2]], "off, the one showing stays"
     assert seen["quarter"] == "quarter"
+
+
+def test_shuffle_never_lands_on_the_one_already_up(live: dict) -> None:
+    """The owner, 2026-12-25: "it shuffled to the same background??\""""
+    for timer, (kept, shown) in zip(("never", "quarter"), live["choices"]["another_now"], strict=True):
+        assert kept == timer and set(shown) == {"moon", "year", "faces"}
+        assert all(one != after for one, after in zip(shown, shown[1:], strict=False)), shown
+
+
+def test_one_background_fades_into_the_next(live: dict) -> None:
+    """The owner, 2026-12-25: "lagged and didnt smoothly transition. transitions should hide lag.\""""
+    fade = live["choices"]["fade"]
+    assert fade["empty"] == 0 and fade["both"] >= 3 and fade["left"] == 1
+
+
+def test_wander_does_not_darken_in_steps(live: dict) -> None:
+    """The owner, 2026-12-25: "it just gets noticably darker ... it is sudden". A clear of the whole sheet took 9 in a hundred at once."""
+    assert live["choices"]["step"] < 0.04
+
+
+def test_the_choices_that_follow_reach_the_picture(live: dict) -> None:
+    seen = live["choices"]
     assert set(seen["two"][0].split()) == {"moon", "year"} and seen["two"][1] in ("moon", "year")
     assert seen["kept"] == 1 and seen["marked"] == [True]
     assert seen["picked"] == [None, "moon"]  # a style picked by hand stays

@@ -10,7 +10,7 @@ async function styles(page, ids, mode) {
   const out = {};
   for (const id of ids) {
     await page.evaluate((id) => { prefs.set('bg-style', id); startBgArt.drawn = null; startBgArt(); }, id);
-    const up = await page.waitForFunction((id) => { const all = document.querySelectorAll('.bg-art-layer'); return all.length === 1 && all[0].dataset.kind === id && all[0].dataset.read; }, id, { timeout: 20000 }).catch(() => null);
+    const up = await page.waitForFunction((id) => { const all = document.querySelectorAll('.bg-art-layer'); return all.length === 1 && all[0].dataset.kind === id && all[0].dataset.read && !all[0].getAnimations().length; }, id, { timeout: 20000 }).catch(() => null);
     if (!up) { out[id] = null; continue; }
     //: The page as it is seen, with everything but the background gone, and then without that.
     const hide = (layer) => page.evaluate((layer) => {
@@ -101,7 +101,9 @@ async function choices(page) {
   });
   //: The quiet text over one drawn on a plain canvas, and once there is none.
   const words = () => page.evaluate(() => document.body.style.getPropertyValue('--muted'));
-  await card('rain'); await wait(300); out.words = [await words()];
+  await card('rain');
+  await page.waitForFunction(() => document.body.style.getPropertyValue('--muted'), null, { timeout: 8000 }).catch(() => null); // the shade comes with the new picture, once it is built
+  out.words = [await words()];
   await page.evaluate(() => stopBgArt()); out.words.push(await words()); await page.evaluate(() => startBgArt());
   out.rows = {};
   for (const id of ['wander', 'mycelium', 'faces', 'moon', 'year', 'home']) { await card(id); await wait(150); out.rows[id] = await rows(); }
@@ -120,7 +122,39 @@ async function choices(page) {
   out.marked = await page.evaluate(() => [...document.querySelectorAll('.bg-style-card.active')].map((one) => one.dataset.bgStyle === startBgArt.style));
   await page.evaluate(() => { prefs.remove('bg-turn'); prefs.set('bgArt', 'off'); applyAppearance(); });
   out.shuffle = [];
-  for (let i = 0; i < 2; i += 1) { await page.evaluate(() => shuffleBackground()); await wait(300); out.shuffle.push([await pref('bg-turn'), await page.evaluate(() => bgArtOn()), await page.evaluate(() => startBgArt.style)]); }
+  const turn = async (how) => { await page.evaluate((how) => shuffleBackground(how), how); await wait(300); return [await pref('bg-turn'), await page.evaluate(() => bgArtOn()), await page.evaluate(() => startBgArt.style)]; };
+  for (let i = 0; i < 2; i += 1) out.shuffle.push(await turn('switch'));
+  //: And another one now, with the timer off and on: never the one already up, and the timer keeps its pace.
+  out.another_now = [];
+  for (const timer of ['never', 'quarter']) {
+    await page.evaluate((timer) => { prefs.set('bg-turn', timer); prefs.set('bg-mix', 'moon year faces'); startBgArt(); }, timer); await wait(300);
+    const shown = [await page.evaluate(() => startBgArt.style)];
+    for (let i = 0; i < 5; i += 1) shown.push((await turn('next'))[2]);
+    out.another_now.push([await pref('bg-turn'), shown]);
+  }
+  //: One fades into the next: both are up for the while it takes, and only one afterwards.
+  await page.evaluate(() => { prefs.set('bg-turn', 'never'); prefs.set('bg-style', 'waves'); startBgArt(); }); await wait(1500);
+  out.fade = await page.evaluate(async () => {
+    prefs.set('bg-style', 'aurora'); startBgArt();
+    const seen = []; const until = performance.now() + 4000;
+    while (performance.now() < until) { const all = [...document.querySelectorAll('.bg-art-canvas')]; seen.push(all.map((el) => [el.classList.contains('is-leaving'), Number(getComputedStyle(el).opacity)])); await new Promise((go) => setTimeout(go, 40)); if (seen.length > 5 && all.length === 1 && seen.some((one) => one.length === 2)) break; }
+    return { empty: seen.filter((one) => !one.length).length, both: seen.filter((one) => one.length === 2 && one.some(([leaving]) => leaving)).length, left: seen.at(-1).length };
+  });
+  //: The ribbons that write themselves lose their old ink without a step in the light.
+  await page.evaluate(() => { prefs.set('theme', 'dark'); prefs.set('bg-style', 'wander'); applyAppearance(); startBgArt(); }); await wait(1500);
+  out.step = await page.evaluate(async () => {
+    const g = Object.assign(document.createElement('canvas'), { width: 90, height: 60 }).getContext('2d', { willReadFrequently: true });
+    let last = 0; let most = 0;
+    for (let i = 0; i < 50; i += 1) {
+      g.clearRect(0, 0, 90, 60); g.drawImage(document.getElementById('bg-art-canvas'), 0, 0, 90, 60);
+      const dots = g.getImageData(0, 0, 90, 60).data; let light = 0;
+      for (let k = 0; k < dots.length; k += 4) light += (dots[k] + dots[k + 1] + dots[k + 2]) * dots[k + 3];
+      if (last) most = Math.max(most, (last - light) / last);
+      last = light; await new Promise((go) => setTimeout(go, 100));
+    }
+    return most;
+  });
+  await page.evaluate(() => { prefs.remove('bg-mix'); prefs.set('bg-turn', 'never'); startBgArt(); });
   await pick('bg-turn', 'quarter'); await wait(200); out.quarter = await pref('bg-turn');
   await card('moon'); out.picked = [await pref('bg-turn'), await page.evaluate(() => startBgArt.style)];
   await press('bg-as-screensaver'); await wait(400); out.saver = await page.evaluate(async () => (await screensaverDo('read')).scene);

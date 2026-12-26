@@ -879,10 +879,14 @@ _FOLLOW_READERS = (
 )
 
 
+#: "how about the day before that tho?": the word on the end asks nothing.
+_SOFTENER = lazy_compile(r"(?<=\w)[, ]{1,3}(?:tho|though|instead)(?=[?.! ]{0,4}$)", re.I)
+
+
 def _follow_one(question: str, turns: list[dict]) -> FollowOn | None:
     last = turns[-1]
-    previous = str(last.get("question") or "").strip()
-    text = (question or "").strip()
+    previous = composer_shift.asked_plainly(str(last.get("question") or "").strip())
+    text = _SOFTENER.sub("", (question or "").strip())
     if composer_follow_rank.app_verb(text):
         return None
     for reader in _FOLLOW_READERS:

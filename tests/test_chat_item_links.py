@@ -169,3 +169,11 @@ def test_an_at_sign_before_a_linked_name_goes_into_the_link(monkeypatch):
     assert links.link_names(None, "Met @Ada Lovelace twice.") == "Met [@Ada Lovelace](#/library/contacts/1) twice."
     assert links.link_names(None, "Met Ada Lovelace twice.") == "Met [Ada Lovelace](#/library/contacts/1) twice."
     assert links.link_names(None, "Met [[@Ada Lovelace]] twice.") == "Met [[@Ada Lovelace]] twice."
+
+
+def test_an_item_named_on_two_lines_opens_from_both(session, items):
+    """The owner, 2026-12-25: a week told by day named a reminder under two days, and only the first was a link."""
+    name, at = "Ring the plumber about the harbor tap", f"#/reminders/{items['reminder']}"
+    said = chat_named_links.link_names(session, f"Friday: made the reminder {name}, and {name} again.\n\nThursday: finished {name}.")
+    assert said == f"Friday: made the reminder [{name}]({at}), and {name} again.\n\nThursday: finished [{name}]({at})."
+    assert chat_named_links.link_names(session, said) == said

@@ -1426,6 +1426,7 @@ def window(phrase: str, now: datetime) -> tuple[datetime, datetime] | None:
 
 #: Read by `recognise` (imported there); listed so the split's one-way use is explicit.
 __all__ = [
+    "_NUMBERS",
     "AHEAD_DAY_WORDS",
     "PHRASE_FILLER",
     "SPAN_MINUTES",

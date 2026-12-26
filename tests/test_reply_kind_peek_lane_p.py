@@ -83,3 +83,18 @@ def test_the_router_opens_a_library_item_as_its_card_does():
     assert "if (boot) await openCitationPeek.restore(item[1], item[2]);" in ROUTER and "return await routerOpen(entry, true);" in ROUTER
     assert "await openCitationPeek.openAddress(`#/library/${item[1]}/${item[2]}`);" in ROUTER
     assert 'ensureModule("libraryList").then(() => openLibraryItem(item))' in PEEK
+
+
+@pytest.mark.parametrize(("list_", "kind", "glyph"), [
+    ("reminders", "reminder", "ph-alarm"), ("notes/goals", "goal", "ph-target"),
+    ("library/links", "bookmark", "ph-bookmark-simple"), ("library/contacts", "contact", "ph-address-book"),
+])
+def test_a_reminder_goal_bookmark_and_contact_peek_too(list_, kind, glyph):
+    """"hovering over links to reminders in the chat doesnt show a popup" (the owner, 2026-12-25)."""
+    address = re.search(r"const PEEKED = /(.+)/;", PEEK).group(1).replace("\\/", "/")
+    assert re.match(address, f"#/{list_}/12") and not re.match(address, f"#/{list_}")
+    kinds = PEEK[PEEK.index("const ROW_KINDS = {") : PEEK.index("};", PEEK.index("const ROW_KINDS = {"))]
+    assert f'"{kind}"' in kinds and list_ in kinds
+    reads = PEEK[PEEK.index("const ROW_READS = {") : PEEK.index("\n  };", PEEK.index("const ROW_READS = {"))]
+    assert re.search(rf"\b{kind}\b", reads), "each kind says how its row is read"
+    assert re.search(rf"\b{glyph[3:]}\b", THINGS)

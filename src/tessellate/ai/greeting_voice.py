@@ -126,8 +126,8 @@ def _pool(voice: Voice, slot: str, facts: gc.NotebookFacts, now: datetime) -> li
     plain: list[tuple[str, str]] = []
     for name in voice.names:
         if name == "atlas":
-            plain += [(p, ".") for p in gc.PHRASES[slot] if gc._NEEDS.get(p, lambda _f: True)(facts)]
-            if slot in gc._WEEKDAY_SLOTS.get(now.weekday(), set()):
+            plain += [(p, ".") for p in gc.PHRASES[slot] if gc.NEEDS.get(p, lambda _f: True)(facts)]
+            if slot in gc.WEEKDAY_SLOTS.get(now.weekday(), set()):
                 plain += [(p, ".") for p in gc.WEEKDAY_PHRASES[now.weekday()]]
         else:
             plain += [_marked(p) for p in (*tables.SLOTS[name][slot], *tables.ANY.get(name, ()))]

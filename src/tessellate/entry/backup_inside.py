@@ -95,7 +95,7 @@ class Copy:
 
     def __init__(self, session, then, path: Path, plain: Path, data_dir: Path) -> None:  # noqa: ANN001
         self.now, self.then, self.data_dir = session, then, data_dir
-        self.files, _lost = backup_files.sources(path, plain, data_dir)
+        self.files = backup_files.sources(path, plain, data_dir)[0]
         self.shut = self._shut()
         self.private = self.lost = 0
         self.items: list[Item] = []

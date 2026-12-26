@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tessellate.core import backup
+from tessellate.core import backup_read
 
 
 def _save(client, content):
@@ -48,4 +48,4 @@ def test_an_unknown_or_outside_name_is_not_found(client):
 def test_an_unreadable_file_gives_no_counts_rather_than_an_error(tmp_path: Path):
     junk = tmp_path / "junk.db"
     junk.write_bytes(b"not a database")
-    assert backup.notebook_counts(junk) is None
+    assert backup_read.notebook_counts(junk) is None

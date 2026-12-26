@@ -369,6 +369,59 @@
     );
   }
 
+  //: **A small diamond on a line says it has a reason** (the owner, 2026-12-25: "because of the colour on links in the
+  //: graph now, I cant tell if links do or dont have a reason"). Weight alone said it (`GC_EDGE_REASONED`), and a line
+  //: between two categories is thinned and one the app is unsure of thinner still, so a reasoned bridge drew finer
+  //: than a plain link. The mark is the ink on every line, whatever its colour or weight, and dots are round, so it
+  //: is not a note. A line too short on screen to carry it goes without.
+  const GC_REASON_PX = 4.5;
+  const GC_REASON_LINE_PX = 34;
+
+  //: The middle of the line as it is drawn: the bow's own middle, or a computed layout's path measured once.
+  function gcLineMiddle(s, edge, a, b, curved) {
+    if (!s.tree || s.tree.map) {
+      if (!curved) return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      const bow = gcBowPoint(a, b, gcBowScratch, edge._side);
+      return { x: (a.x + b.x) / 4 + bow.x / 2, y: (a.y + b.y) / 4 + bow.y / 2 };
+    }
+    if (edge._midOf !== edge._path2d || !edge._mid) {
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("d", s.tree.path ? s.tree.path(edge) : s.tree.arc ? arcPath(edge) : hierarchyPath(edge, s.tree.radial));
+      edge._mid = line.getPointAtLength(line.getTotalLength() / 2);
+      edge._midOf = edge._path2d;
+    }
+    return edge._mid;
+  }
+
+  function gcMarkReasons(f, lines) {
+    const { s, ctx, k, curvedLinks } = f;
+    if (s.tree?.box) return; // drawn as squares or stacked arcs, not lines with a middle to read
+    const levels = new Map();
+    for (let i = 0; i < lines.length; i += 2) {
+      const edge = lines[i], level = lines[i + 1];
+      const { source: a, target: b } = edge;
+      if (!edge._reasoned || !level || Math.hypot(a.x - b.x, a.y - b.y) * k < GC_REASON_LINE_PX) continue;
+      if (!levels.has(level)) levels.set(level, new Path2D());
+      const { x, y } = gcLineMiddle(s, edge, a, b, curvedLinks);
+      const r = GC_REASON_PX / k;
+      const path = levels.get(level);
+      path.moveTo(x, y - r);
+      path.lineTo(x + r, y);
+      path.lineTo(x, y + r);
+      path.lineTo(x - r, y);
+      path.closePath();
+    }
+    ctx.setLineDash([]);
+    ctx.lineWidth = 2 / k;
+    ctx.strokeStyle = GC.s.gcTokens.card;
+    ctx.fillStyle = GC.s.gcTokens.ink;
+    for (const [level, path] of levels) {
+      ctx.globalAlpha = level / 10;
+      ctx.stroke(path);
+      ctx.fill(path);
+    }
+  }
+
   function gcDrawEdges(f) {
     const { s, ctx, k, over, layer, hl, view, fadeStep, curvedLinks, scoreFor } = f;
     // --- edges -------------------------------------------------------------
@@ -381,6 +434,7 @@
     //: so bucket order alone painted them on top).
     const simBuckets = new Map();
     const blends = [];
+    const reasoned = [];
     s.simScoreLabels = [];
     const arrows = !s.tree && gcArrows(s);
     //: A spark drifts along the pointed-at note's arrowed links, unless motion
@@ -421,6 +475,7 @@
       const level = Math.round(gcSmooth(lit) * 10);
       if (edge._styleEpoch !== s.epoch) gcEdgeLook(edge, a, b, simLo, simHi, s.epoch);
       const similar = edge._similar;
+      reasoned.push(edge, level);
       //: **A line between clusters is quiet until asked about** (INBOX 693,
       //: the owner: cross-cluster links "thin and muted (only highlighted on
       //: hover)"). The clusters are what the map says; the lines between them
@@ -489,6 +544,7 @@
     for (const bucket of simBuckets.values()) strokeBucket(bucket);
     gcStrokeBlends(f, blends, widthScale);
     for (const bucket of buckets.values()) strokeBucket(bucket);
+    gcMarkReasons(f, reasoned);
     ctx.setLineDash([]);
     if (!over && !f.drag) gcDrawLeavingLines(ctx, s, performance.now());
     if (!over) s.sparksDrawn = sparks;

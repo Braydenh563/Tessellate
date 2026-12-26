@@ -8,6 +8,17 @@
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
 }
 
+/* Docked beside the page it is a pane like the ones it stands with; taken off the edge it is a window of its own size.
+   It had the phone page's square corners, and dragged off the edge it filled the whole screen (the owner, 2026-12-25). */
+@media (min-width: 600px) {
+  .sheet-modeless > .sheet-card.beside-card {
+    width: min(26rem, 100vw - 2 * var(--space-5));
+    height: min(34rem, 100dvh - var(--topbar-h) - var(--status-bar-h) - 2 * var(--space-5));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+}
+
 .beside-body {
   flex: 1 1 auto;
   min-height: 0;

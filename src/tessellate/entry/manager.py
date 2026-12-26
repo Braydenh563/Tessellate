@@ -34,7 +34,7 @@ from tessellate.core.database import (
 from tessellate.core import events
 from tessellate.entry import move_lessons, timewords
 from tessellate.entry.cleantext import clean_category_name, name_key
-from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing  # noqa: F401
+from tessellate.entry.filing_check import EDITED_AWAY_CONFIDENCE, REVIEW_CONFIDENCE, WORDS_FILED, needs_check, unsure_filing
 from tessellate.entry.tagnames import follow_edit, normalise_tags
 
 
@@ -1366,3 +1366,7 @@ def revisions_for(session: Session, entry: Entry) -> list:
             .order_by(EntryRevision.id.desc())
         )
     )
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["BOARD_MODES", "BROKEN_BAR", "EDITED_AWAY_CONFIDENCE", "FILING_STOPPED", "MAX_CATEGORY_LENGTH", "PRIVATE_LABEL", "PRIVATE_SPACE_NOTE", "REVIEW_CONFIDENCE", "needs_check"]

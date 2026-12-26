@@ -124,3 +124,19 @@ def test_the_stumped_line_offers_the_previous_subjects_acts(session):
     _seed(session)
     history = [{"question": "statistics", "answer": "You have 9 notes.\n\nOpen Statistics for the full picture?"}]
     assert "Which tags do I use most?" in composer_talk.stumped_asks(session, history, NOW.date())
+
+
+@pytest.mark.parametrize("asked", ["how about the day before that tho?", "how about the day before that?", "and the day before?"])
+def test_the_day_before_that_follows_a_day_command(client, session, asked):
+    """The owner, 2026-12-25: "/yesterday", then "how about the day before that tho?" was answered with an unrelated note."""
+    from datetime import timedelta
+
+    from tessellate.ai import composer_shift
+    from tessellate.core import clock
+
+    _seed(session)
+    first = _ask(client, "/yesterday", history=[])
+    again = _ask(client, asked, history=[{"question": "/yesterday", "answer": first["text"]}])
+    day = composer_shift._said(clock.today() - timedelta(days=2), clock.today())
+    assert day in again["text"], again["text"]
+    assert not again.get("sources")

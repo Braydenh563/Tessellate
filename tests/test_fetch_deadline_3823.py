@@ -51,7 +51,7 @@ def drip():
                     if not stop.is_set():
                         DRIPPED_OUT.set()
                 except OSError:
-                    pass
+                    pass  # the reader gave up and closed, which is what the test wants
 
         def serve():
             while True:

@@ -30,7 +30,7 @@ from collections.abc import Callable
 from functools import lru_cache
 
 from tessellate.ai import own_words, variants
-from tessellate.ai.key_distance import KEY_ROWS, _within, distance  # noqa: F401 - `distance` is what the other readers measure a slip with
+from tessellate.ai.key_distance import KEY_ROWS, _within, distance
 from tessellate.core.lazyre import lazy_compile
 
 
@@ -871,3 +871,7 @@ def _warm() -> None:
         import logging  # only on this failure path: the cold import is budgeted
 
         logging.getLogger(__name__).debug("spelling warm-up failed; the first question builds the lists", exc_info=True)
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["CONTRACTION_STEMS", "KEY_ROWS"]

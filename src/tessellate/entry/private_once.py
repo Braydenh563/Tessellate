@@ -112,6 +112,3 @@ def after_grant(token: str) -> None:
     if deps._db is None:  # a key granted with no notebook open (a script)
         return
     jobs.thread("seal-private-copies", lambda: _sweep(token))
-
-
-vault.granted_hooks.append(after_grant)

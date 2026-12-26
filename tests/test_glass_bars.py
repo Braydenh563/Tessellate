@@ -3,12 +3,13 @@ bars are glass, the floors that keep their words readable, and that glass off or
 owner, 2026-12-24: "loses glass on scroll", "the formatting toolbar doesn't get any glass look either"."""
 
 import re
+from pathlib import Path
 
 import pytest
 
 from tests._app_js import frontend_text
 
-CSS = open("frontend/css/glass-bars-lazy.css", encoding="utf-8").read()
+CSS = Path("frontend/css/glass-bars-lazy.css").read_text(encoding="utf-8")
 RULES = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
 
 
@@ -30,9 +31,8 @@ def test_the_ground_and_the_blur_have_floors():
     "bar",
     [
         '#tab-notes .notes-subtabs[data-scrolled="1"]',
-        '#tab-library .library-subtabs[data-scrolled="1"]',
         ".note-composer > .note-toolbar",
-        "#tab-documents #doc-toolbar",
+        "#tab-documents.doc-focus #doc-toolbar",
         '.graph-overlay .dock[data-dock-name="graph"]',
         ".layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:hover",
         ".layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:is(:focus-visible, :has(:focus-visible))",
@@ -40,6 +40,27 @@ def test_the_ground_and_the_blur_have_floors():
 )
 def test_the_bars_the_owner_named_are_panes(bar):
     assert bar in RULES.split("backdrop-filter: var(--bar-blur)")[0]
+
+
+def _rule(selector):
+    return RULES.split(selector)[1].split("{", 1)[1].split("}")[0]
+
+
+def test_a_strip_with_nothing_behind_it_draws_no_slab():
+    """The owner, 2026-12-25: the top rows "lose the rounded edges and change in background" as the page scrolls, and
+    the "documents tab formatting bars don't have glass look". Neither has words passing behind it: the Library's strip
+    is over its page's own card and the formatting strip is above the box that scrolls (bar bottom 164, text from 169)."""
+    for strip in ('#tab-library .library-subtabs[data-scrolled="1"]', "#tab-documents:not(.doc-focus) #doc-toolbar"):
+        rule = _rule(strip)
+        assert "background: transparent" in rule and "backdrop-filter: var" not in rule, strip
+
+
+def test_dialogs_are_glass_with_more_ground_than_a_bar():
+    """The owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like the settings". At a bar's
+    45% a light window was mid grey under grey words; 82% in the light and 55% in the dark read (Statistics, both themes)."""
+    assert "background: var(--window-ground)" in _rule(":where(.card.modal-card, .card.space-dialog)")
+    floors = re.findall(r"--window-ground:[^;]*max\(var\(--glass-opacity\), ([\d.]+)\)", RULES)
+    assert floors == ["0.82", "0.55"]
 
 
 def test_a_stuck_dock_blurs_from_its_layer_not_itself():

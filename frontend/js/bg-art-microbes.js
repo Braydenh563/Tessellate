@@ -127,7 +127,7 @@
       const CELL = 80;
       let W = 0, H = 0, cap = 0, n = 0, frameNo = 0, owe = 0;
       const species = [];
-      let X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP;
+      let X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HOX, HOY;
       let HX, HY, HN, HH, AQ, FIELDS, grid;
       const AQN = new Int32Array(5 * 5); // bodies per species per opacity quarter
       let nMotes = 0, mx, my, mz, ms, moteFill = "";
@@ -145,6 +145,14 @@
         SEED[i] = p.random(1000); OFF[i] = p.random(Math.PI * 2);
         ORBR[i] = p.random(50, 150); ORBD[i] = p.random() < 0.5 ? -1 : 1;
         HN[i] = 0; HH[i] = 0;
+        settleAt(i, x, y);
+      };
+      // **Every body has a home of its own** (owner, 2026-12-25: "congregate around the middle"). A species used to
+      // circle one point read from `bgFlowFill`, the mean of two noises, which is near a half most of the time: so
+      // near the middle of the page. A home is where the body started; `sp.cx` only sways the species about it.
+      const settleAt = (i, x, y) => {
+        HOX[i] = bgClamp(x, W * 0.04, W * 0.96);
+        HOY[i] = bgClamp(y, H * 0.06, H * 0.94);
       };
       const copySlot = (dst, src) => {
         for (let f = 0; f < FIELDS.length; f++) FIELDS[f][dst] = FIELDS[f][src];
@@ -245,8 +253,8 @@
         bgFlowFill(SCY, SPS, 91, frameNo * 0.0015, species.length);
         for (let si = 0; si < species.length; si++) {
           const sp = species[si];
-          sp.cx = W * (0.12 + 0.76 * SCX[si]);
-          sp.cy = H * (0.12 + 0.76 * SCY[si]);
+          sp.cx = W * 0.3 * (SCX[si] - 0.5);
+          sp.cy = H * 0.3 * (SCY[si] - 0.5);
         }
         bgFlowFill(FH, SEED, 0, frameNo * 0.004, n);
         bgFlowFill(FA, SEED, 0, frameNo * 0.01, n);
@@ -258,6 +266,7 @@
           const sp = species[SP[i]];
           const x = X[i], y = Y[i];
           let dx = 0, dy = 0;
+          const hx = bgClamp(HOX[i] + sp.cx, 0, W), hy = bgClamp(HOY[i] + sp.cy, 0, H);
           let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, mates = 0;
           const c = grid.cell[i];
           const cx = c % cols, cy = (c - cx) / cols;
@@ -291,25 +300,25 @@
                 dx = (aliX / mates) * 0.6 + (cohX / mates - x) * 0.01;
                 dy = (aliY / mates) * 0.6 + (cohY / mates - y) * 0.01;
               }
-              dx += VX[i] * 0.5 + (sp.cx - x) * 0.0004;
-              dy += VY[i] * 0.5 + (sp.cy - y) * 0.0004;
+              dx += VX[i] * 0.5 + (hx - x) * 0.0004;
+              dy += VY[i] * 0.5 + (hy - y) * 0.0004;
               break;
             }
             case "orbit": {
               OFF[i] += sp.speed * 0.006 * ORBD[i];
-              dx = (sp.cx + Math.cos(OFF[i]) * ORBR[i] - x) * 0.03;
-              dy = (sp.cy + Math.sin(OFF[i]) * ORBR[i] - y) * 0.03;
+              dx = (hx + Math.cos(OFF[i]) * ORBR[i] - x) * 0.03;
+              dy = (hy + Math.sin(OFF[i]) * ORBR[i] - y) * 0.03;
               break;
             }
             case "lissajous": {
               const tau = frameNo * 0.004 * sp.speed + OFF[i];
-              dx = (sp.cx + Math.sin(sp.lisA * tau + sp.lisPhase) * W * 0.18 - x) * 0.02;
-              dy = (sp.cy + Math.sin(sp.lisB * tau) * H * 0.18 - y) * 0.02;
+              dx = (hx + Math.sin(sp.lisA * tau + sp.lisPhase) * W * 0.18 - x) * 0.02;
+              dy = (hy + Math.sin(sp.lisB * tau) * H * 0.18 - y) * 0.02;
               break;
             }
             case "colony": {
-              dx = (sp.cx + Math.cos(OFF[i]) * ORBR[i] * 0.5 - x) * 0.004;
-              dy = (sp.cy + Math.sin(OFF[i]) * ORBR[i] * 0.5 - y) * 0.004;
+              dx = (hx + Math.cos(OFF[i]) * ORBR[i] * 0.5 - x) * 0.004;
+              dy = (hy + Math.sin(OFF[i]) * ORBR[i] * 0.5 - y) * 0.004;
               dx += (FA[i] - 0.5) * sp.speed;
               dy += (FB[i] - 0.5) * sp.speed;
               break;
@@ -328,8 +337,12 @@
           VX[i] += (dx - VX[i]) * 0.06;
           VY[i] += (dy - VY[i]) * 0.06;
           let nx = x + VX[i], ny = y + VY[i];
-          if (nx < -30) nx += W + 60; else if (nx > W + 30) nx -= W + 60;
-          if (ny < -30) ny += H + 60; else if (ny > H + 30) ny -= H + 60;
+          const wx = nx < -30 ? W + 60 : nx > W + 30 ? -W - 60 : 0;
+          const wy = ny < -30 ? H + 60 : ny > H + 30 ? -H - 60 : 0;
+          if (wx !== 0 || wy !== 0) {
+            nx += wx; ny += wy;
+            HN[i] = 0; // a wake kept across the jump drew a line over the whole page (owner, 2026-12-25)
+          }
           X[i] = nx; Y[i] = ny;
           // A rod or a flagellate points where it swims; a round or radial body turns slowly on its own.
           if (sp.turns) {
@@ -359,6 +372,8 @@
                 const ax = Math.cos(ANG[i]) * sp.size * 1.1, ay = Math.sin(ANG[i]) * sp.size * 1.1;
                 const kid = n++;
                 place(kid, SP[i], X[i] + ax, Y[i] + ay);
+                // A daughter moves out: homes that stayed together would gather the page into one crowd.
+                settleAt(kid, HOX[i] + p.random(-W, W) * 0.3, HOY[i] + p.random(-H, H) * 0.3);
                 ANG[kid] = ANG[i]; BORN[kid] = 1; VX[kid] = VX[i]; VY[kid] = VY[i];
                 X[i] -= ax; Y[i] -= ay;
               }
@@ -419,7 +434,7 @@
               divideAfter: gene.span(31, 83, 600, 1500),
               lisA, lisB, lisPhase: gene.span(43, 50, 0, Math.PI * 2),
               seed: 100 + i * 37 + (gene.sum % 50),
-              cx: W / 2, cy: H / 2,
+              cx: 0, cy: 0,
               cFill: bgHsla(hue, 62, fillL, 0.28),
               cStroke: bgHsla(hue, 70, ink, 0.8),
               cCore: bgHsla(hue + 12, 72, ink, 0.75),
@@ -441,11 +456,11 @@
           const f = () => new Float32Array(cap);
           X = f(); Y = f(); VX = f(); VY = f(); ANG = f(); SPIN = f(); AGE = f(); NEXT = f();
           LIFE = f(); DIV = f(); BORN = f(); DYING = f(); SEED = f(); OFF = f(); ORBR = f();
-          FH = f(); FA = f(); FB = f();
+          FH = f(); FA = f(); FB = f(); HOX = f(); HOY = f();
           ORBD = new Float32Array(cap); SP = new Uint8Array(cap);
           HN = new Uint8Array(cap); HH = new Uint8Array(cap); AQ = new Uint8Array(cap);
           HX = new Float32Array(cap * HL); HY = new Float32Array(cap * HL);
-          FIELDS = [X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HN, HH];
+          FIELDS = [X, Y, VX, VY, ANG, SPIN, AGE, NEXT, LIFE, DIV, BORN, DYING, SEED, OFF, ORBR, ORBD, SP, HN, HH, HOX, HOY];
           grid = bgGrid(W, H, CELL, cap);
           n = Math.round(cap * 0.7);
           for (let i = 0; i < n; i++) {

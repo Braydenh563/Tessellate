@@ -59,13 +59,17 @@ def _loop(stop: threading.Event) -> None:
             skip = RETRY_TICKS - 1
 
 
+def _running() -> bool:
+    return _stop is not None and not _stop.is_set()
+
+
 def start() -> None:
     """Start the ten-minute check. Idempotent; the start's housekeeping takes the first look itself."""
     global _stop
     from tessellate.core import jobs
 
     with _lock:
-        if _stop is not None and not _stop.is_set():
+        if _running():
             return
         stop = _stop = threading.Event()
         jobs.thread("daily-backup", lambda: _loop(stop), stop=stop.set)

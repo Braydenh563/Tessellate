@@ -254,3 +254,7 @@ def _settings_log(session: Session, board_id: int, key: bytes, *, seal: bool) ->
                     changed[side] = opened
         if changed:
             row.payload = {**payload, **changed}
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["SETTINGS_COLUMN"]

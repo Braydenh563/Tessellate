@@ -212,6 +212,9 @@
     }, true);
     document.addEventListener("pointermove", (event) => {
       if (!arm || event.pointerId !== arm.id || Math.hypot(event.clientX - arm.x, event.clientY - arm.y) < 4) return;
+      //: What is under it has the press already: a panel dragged by its title stopped after 15px and the companion
+      //: standing there was picked up instead. (A touch is always held by what it landed on, so it says nothing there.)
+      if (event.pointerType !== "touch" && event.target.hasPointerCapture?.(event.pointerId)) return void (arm = null);
       const face = document.getElementById("nm-buddy")?.querySelector(".nm-buddy-face");
       const from = arm;
       arm = null;

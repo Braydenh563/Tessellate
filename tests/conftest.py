@@ -20,7 +20,7 @@ from datetime import date
 
 import pytest
 
-from tests import _own_data  # noqa: F401 (first: the app reads its data folder from here on)
+from tests import _own_data
 from fastapi.testclient import TestClient
 
 from tessellate.ai import model_manager, spelling, wiring
@@ -28,6 +28,7 @@ from tessellate.core import crypto, deps, extras, jobs, taskhistory, vault
 from tests import _one_copy, _test_map
 from tests._surface_assets import inline_surfaces
 
+assert os.environ["TESSELLATE_DATA_DIR"] == _own_data.FOLDER, "`_own_data` comes before the app: it reads its data folder at import"
 wiring.register()
 
 #: Loaded for what they register (the typed reader, the help topics), which a
@@ -663,6 +664,16 @@ def _forget_asked_image_readers():
     yield
     if module is not None:
         module._ASKED.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_run_left_open():
+    """The live runs are one list for the whole app. A test that stubs the thread a run is made on leaves its run in it,
+    and a later test that asks for an empty list failed for it on every leg (`main`, 2026-12-25)."""
+    yield
+    module = sys.modules.get("tessellate.core.activity")
+    if module is not None:
+        module.clear()
 
 
 @pytest.fixture(autouse=True)

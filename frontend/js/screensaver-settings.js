@@ -238,11 +238,13 @@
   //: The pictures are drawn while any of the group is in sight, and never wait on the preview.
   new IntersectionObserver(([seen]) => {
     onScreen = seen.isIntersecting;
+    group.classList.toggle("is-resting", !onScreen);
     if (onScreen) pictures();
   }).observe(group);
   //: Settings closed, or the preview scrolled away: it rests.
   new IntersectionObserver(([seen]) => {
     inView = seen.isIntersecting;
+    box.classList.toggle("is-resting", !inView);
     drawn?.wake(inView && !document.hidden);
   }).observe(box);
   document.addEventListener("visibilitychange", () => drawn?.wake(inView && !document.hidden));

@@ -75,7 +75,7 @@ def test_an_undo_that_fails_can_be_tried_again(client, failing):
         refused = client.post("/media/restore", json={"token": token})
         assert refused.status_code >= 500
     except sqlalchemy.exc.OperationalError:
-        pass
+        pass  # the test client hands the failure on instead of answering 500
     mend()
     assert name not in _files("media")
     restored = client.post("/media/restore", json={"token": token})

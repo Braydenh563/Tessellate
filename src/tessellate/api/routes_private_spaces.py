@@ -18,11 +18,13 @@ from tessellate.core import backup_tidy, deps, hellostore, pinstore, spacelock, 
 from tessellate.core.config import ConfigManager
 from tessellate.core.database import Space
 from tessellate.core.deps import get_config, get_session
-from tessellate.entry import private_once  # noqa: F401  # registers its after-grant pass
-from tessellate.entry import manager, private_space
+from tessellate.entry import manager, private_once, private_space
 from tessellate.entry import manager_private
 
 router = APIRouter(tags=["spaces"])
+
+#: The one pass over what was sealed less in an older version, once a session holds the key.
+vault.granted_hooks.append(private_once.after_grant)
 
 #: The refusal when sealing needs the key and this session has none.
 LOCKED_DETAIL = "Unlock your private spaces first."

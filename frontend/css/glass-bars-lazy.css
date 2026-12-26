@@ -5,13 +5,18 @@
    under 10px: page words pass right behind these words, so they have to stay a smear (`tests/test_glass_bars.py`). */
 :root:not([data-glass="off"]):not([data-contrast="on"]) {
   --bar-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.45) * 100%), transparent);
+  /* A window holds whole pages of words over a dimmed page: more ground than a bar, and more again in the light, where
+     the dimming showed through as grey under grey words. */
+  --window-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.82) * 100%), transparent);
+  &[data-mode="dark"] {
+    --window-ground: color-mix(in srgb, var(--modal-bg-opaque) calc(max(var(--glass-opacity), 0.55) * 100%), transparent);
+  }
   --bar-blur: blur(max(var(--glass-blur), 10px)) saturate(140%);
 
   /* The last is a folded sidebar opened by hover or focus: it floats over the page, so it is a pane too. */
   #tab-notes .notes-subtabs[data-scrolled="1"],
-  #tab-library .library-subtabs[data-scrolled="1"],
   .note-composer > .note-toolbar,
-  #tab-documents #doc-toolbar,
+  #tab-documents.doc-focus #doc-toolbar,
   .graph-overlay .dock[data-dock-name="graph"],
   .graph-legend-row,
   .graph-overlay .graph-options,
@@ -21,6 +26,34 @@
   .layout-sidebar-collapsed > .sidebar-collapsed.sidebar-collapsed:is(:focus-visible, :has(:focus-visible)) {
     background: var(--bar-ground);
     backdrop-filter: var(--bar-blur);
+  }
+
+  /* The document's formatting strip stands above the box that scrolls: nothing passes behind it, so it is the card's own
+     glass and no darker slab across it (the owner, 2026-12-25: "formatting bars don't have glass look"). */
+  #tab-documents:not(.doc-focus) #doc-toolbar {
+    background: transparent;
+  }
+
+  /* **A window is a pane as well** (the owner, 2026-12-25: "should other popup panels have a bit of a glass aesthetic like
+     the settings"): dialogs and the panel beside the page, on a screen wide enough for one to float. Settings and the
+     Appearance panel follow the dials further down than this (settings-controls-lazy.css). */
+  @media (min-width: 600px) {
+    :where(.card.modal-card, .card.space-dialog):not(.appearance-panel) {
+      background: var(--window-ground);
+      backdrop-filter: var(--bar-blur);
+    }
+  }
+
+  /* **A bar keeps its look as the page scrolls** (the owner, 2026-12-25: "they lose the rounded edges and change in
+     background"). The Library's strip stands above the box that scrolls, so nothing passes behind it: it stays bare. The
+     Notes strip has the list go under it, so it is the rounded top of the one pane it makes with the dock. */
+  #tab-library .library-subtabs[data-scrolled="1"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  #tab-notes .notes-subtabs[data-scrolled="1"] {
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: none;
   }
 
   /* The card holding a bar that sticks: its glass is a layer behind its content, not its own. A blur inside a blurred
@@ -73,9 +106,30 @@
     box-shadow: var(--scroll-edge);
     backdrop-filter: var(--bar-blur);
   }
-  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after,
   #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::after {
     content: none;
+  }
+  /* The Notes dock keeps the outline it has as its card's head. */
+  #tab-notes .dock[data-dock-name="notes"][data-scrolled="1"]::after {
+    inset: -1px;
+    z-index: -1;
+    height: auto;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: none;
+  }
+  /* In the Library the pane is the card's own head: its four corners and its hairline, from the edge the rows go by. */
+  #tab-library .library-view-section .dock[data-dock-name^="library"][data-scrolled="1"]::before {
+    inset-block-start: calc(var(--ring-room) - var(--selectbar-top) - 1px);
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+  }
+  /* The room kept there for a focus ring showed a sliver of the rows above the pane. */
+  #tab-library .library-view-section:has(> .card > .dock[data-scrolled="1"]) {
+    clip-path: inset(var(--ring-room) 0 0);
   }
 }
 
@@ -89,6 +143,26 @@
       .note-edit-foot::before,
       .timeline-table thead th::before {
         background-color: var(--bar-ground);
+        backdrop-filter: var(--bar-blur);
+      }
+    }
+  }
+}
+
+/* A window's heading is bare on its glass until its card's words pass under it. */
+@supports (container-type: scroll-state) {
+  @media (min-width: 600px) {
+    :root:not([data-glass="off"]):not([data-contrast="on"]) .modal-card > .dialog-head {
+      container-type: scroll-state;
+      background: transparent;
+    }
+    @container scroll-state(stuck: top) {
+      :root:not([data-glass="off"]):not([data-contrast="on"]) .modal-card > .dialog-head::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--bar-ground);
         backdrop-filter: var(--bar-blur);
       }
     }

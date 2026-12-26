@@ -1108,10 +1108,12 @@ sheet-host[hidden] {
 }
 /* Skills stays in the composer on a phone (L-ui-modernisation-3105); its list takes the composer's width, as at
    its own button's left edge it ran 49px off a 390 screen. */
-@media (max-width: 599.98px) {
+/* By the box's own width, not the window's: beside an open panel it is as narrow as a phone's, and Plan and the gear
+   dropped to a second line (the owner, 2026-12-25). */
+@container chat-dock (width < 30rem) {
   /* One row at 360 with Skills in it: the gear wrapped under Ask and Agent. */
   .chat-dock .chat-dock-bar,
-  .chat-dock .chat-tool-group-mode {
+  .chat-dock .chat-tool-group {
     column-gap: var(--space-1);
   }
   /* Its empty spacer and markers take no gap. */
@@ -1119,9 +1121,23 @@ sheet-host[hidden] {
     column-gap: 0;
   }
   .chat-dock .chat-tool-group-skills {
-    position: static;
     flex: none;
     margin-inline-end: var(--space-1);
+  }
+  /* The persona's face is the whole button here; a group that still has no room goes down as one. */
+  .chat-dock .chat-voice-pill > .ph {
+    display: none;
+  }
+  .chat-dock .chat-tool-group {
+    flex-wrap: nowrap;
+  }
+  .chat-dock .chat-dock-controls {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 599.98px) {
+  .chat-dock .chat-tool-group-skills {
+    position: static;
   }
   .chat-dock .chat-skills-panel {
     inset-inline: 0;

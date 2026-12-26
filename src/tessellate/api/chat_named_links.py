@@ -69,32 +69,39 @@ def _candidates(session: Session, text: str) -> list[tuple[str, str, bool]]:
     return out
 
 
-def _spot(text: str, name: str, exact: bool, taken: list) -> tuple[int, int] | None:
-    """Where `name` first stands as a name, clear of the spans in `taken`."""
+def _line(text: str, at: int) -> int:
+    """The start of the line `at` is on."""
+    return text.rfind("\n", 0, at) + 1
+
+
+def _spots(text: str, name: str, exact: bool, taken: list, lines: set[int]) -> list[tuple[int, int]]:
+    """Where `name` first stands as a name on each line, clear of the spans in `taken` and of the `lines` that link it."""
+    spots = []
     for match in re.finditer(rf"(?<![\w-]){re.escape(name)}(?![\w-])", text, re.I):
         start, end = match.span()
-        if any(start < b and a < end for a, b in taken):
+        if (line := _line(text, start)) in lines or any(start < b and a < end for a, b in taken):
             continue
         if exact or _named_anywhere(name) or (_BEFORE.search(text, max(0, start - 12), start) and _AFTER.match(text, end)):
-            return start, end
-    return None
+            lines.add(line)
+            spots.append((start, end))
+    return spots
 
 
 def link_names(session: Session, text: str) -> str:
-    """`text` with the first unlinked mention of each stored item's name made a link to it."""
+    """`text` with each stored item's name made a link to it, once a line: a week told by day names a reminder under
+    the day it was made and the day it was done, and both open it (owner, 2026-12-25)."""
     if not (text or "").strip():
         return text
     taken = [m.span() for m in _KEPT.finditer(text)]
-    linked = {m.group(1) + m.group(2) for m in _ADDRESS.finditer(text)}
+    linked: dict[str, set[int]] = {}
+    for m in _ADDRESS.finditer(text):
+        linked.setdefault(m.group(1) + m.group(2), set()).add(_line(text, m.start()))
     found: list[tuple[int, int, str]] = []
     for name, address, exact in _candidates(session, text):
-        if address in linked or (spot := _spot(text, name, exact, taken)) is None:
-            continue
-        taken.append(spot)
-        linked.add(address)
-        start, end = spot
+        spots = _spots(text, name, exact, taken, linked.setdefault(address, set()))
+        taken += spots
         #: "@Ada Lovelace" is one link, not an "@" beside one.
-        found.append((start - (text[max(0, start - 1) : start] == "@"), end, address))
+        found += [(start - (text[max(0, start - 1) : start] == "@"), end, address) for start, end in spots]
     for start, end, address in sorted(found, reverse=True):
         text = f"{text[:start]}[{text[start:end]}]({address}){text[end:]}"
     return text

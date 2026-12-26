@@ -3,11 +3,13 @@ the notes give one while the note reads "It costs 320" (L-chat-3402)."""
 
 from __future__ import annotations
 
+import importlib
 import pytest
 
-from tessellate.ai import composer  # noqa: F401  (the digest is read through the composer)
 from tessellate.ai import composer_digest_cues as cues
 from tests import _typo_lines as lines
+
+importlib.import_module("tessellate.ai.composer")  # the digest is read through the composer
 
 
 @pytest.fixture(scope="module")

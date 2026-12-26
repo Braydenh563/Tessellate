@@ -62,13 +62,17 @@ def _end(stop: threading.Event) -> None:
     _committed.set()
 
 
+def _running() -> bool:
+    return _stop is not None and not _stop.is_set()
+
+
 def start(notebook: Callable[[], Path | None]) -> None:
     """Start the thread once; the app calls it as it begins to serve. `notebook` names the open file."""
     global _stop
     from tessellate.core import jobs
 
     with _lock:
-        if _stop is not None and not _stop.is_set():
+        if _running():
             return
         stop = _stop = threading.Event()
     logging.getLogger(__name__).debug("saves are flushed %s s after they commit", WAIT)

@@ -6,6 +6,7 @@ scroll event, where layout is clean."""
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from tests._app_js import frontend_text
 
@@ -28,3 +29,11 @@ def test_the_scroller_records_where_it_sits_in_its_own_scroll_event():
     start = text.index("function settingsScroller(name) {")
     body = text[start : text.index("\n}\n", start)]
     assert 'el.addEventListener("scroll", () => { el._top = el.scrollTop; }, { passive: true });' in body
+
+
+def test_a_jump_to_a_section_cannot_push_the_window_itself():
+    """The owner, 2026-12-25: a press in the quick nav moved the whole Settings window up. `scrollIntoView` scrolls every
+    box that can scroll, and one with `overflow: hidden` can; `clip` cannot. Measured: 200 px off, now 0."""
+    css = Path("frontend/css/settings-controls-lazy.css").read_text(encoding="utf-8")
+    rule = re.search(r"#settings-modal\.modal-overlay,\s*#settings-modal \.modal-card \{([^}]*)\}", css)
+    assert rule and "overflow: clip" in rule[1]

@@ -99,3 +99,30 @@ def test_the_host_takes_a_list_of_frames_in_one_answer() -> None:
     clock = Clock()
     frames = capture.fetch_frames(page, sleep=clock.sleep, clock=clock)
     assert len(frames) == 48 and len(polls) == 7
+
+
+def test_a_frame_is_valid_xml_with_one_namespace() -> None:
+    """The owner, 2026-12-25: a companion of one's own, a saved one and a persona's all fell back to Atlas: the serialiser
+    writes the namespace itself, a second made every frame invalid, and no picture of it ever loaded."""
+    script = (
+        "const DESK_FRAME_BOX = {width: 1, height: 1}; const DESK_FRAME_SCALE = 2; let svg = '';\n"
+        "const el = () => ({style: {setProperty() {}}, appendChild() {}, getContext: () => ({scale() {}, drawImage() {}}), toDataURL: () => 'data:image/png;base64,AA'});\n"
+        "const deskFramesBake = el; const document = {createElementNS: el, createElement: el};\n"
+        "class XMLSerializer { serializeToString() { return '<div xmlns=\"http://www.w3.org/1999/xhtml\"></div>'; } }\n"
+        "class Image { set src(v) { svg = decodeURIComponent(v); setTimeout(() => this.onload()); } }\n"
+        + _fn(SOURCE, "deskFramesShot")
+        + "\ndeskFramesShot({}).catch(() => {}).then(() => console.log(JSON.stringify({times: svg.split('http://www.w3.org/1999/xhtml').length - 1})));"
+    )
+    assert _node(script) == {"times": 1}
+
+
+def test_a_raised_arm_keeps_its_shoulder_between_frames() -> None:
+    """Only what a frame set (always important) is taken off before the next: the arm's own origin went with it, and the
+    waving arm hung beside the body."""
+    script = (
+        "const style = {held: {'transform-origin': '', transform: 'important'}, gone: [], getPropertyPriority(n) { return this.held[n]; }, removeProperty(n) { this.gone.push(n); }};\n"
+        "const clone = {dataset: {}, querySelector: () => null, querySelectorAll: () => [{style}], getAnimations: () => []};\n"
+        + _fn(SOURCE, "deskFramesPose")
+        + "\ntry { deskFramesPose(clone, {classes: [], pose: 'wave'}); } catch {} console.log(JSON.stringify(style.gone));"
+    )
+    assert _node(script) == ["transform"]

@@ -1138,14 +1138,31 @@
     soon();
   }
 
-  function bgArtRetire() {
+  //: **One background fades into the next** (the owner, 2026-12-25: "transitions should hide lag"). The old picture stays
+  //: whole while the new one is built, then the two cross by opacity alone, which the browser carries on with while the
+  //: page is busy. At once with reduced motion or in Performance mode, and when the art is switched off (`now`).
+  const BG_CROSS_MS = 700;
+  const bgArtLeaving = new Set();
+  function bgArtRetire(now = false) {
+    const cross = !now && !reducedMotionWanted() && !perfModeOn();
     for (const [el, url, mounted] of bgArtRetiring) {
-      mounted?.stop();
-      el.remove();
-      if (url) URL.revokeObjectURL(url);
+      const gone = () => {
+        bgArtLeaving.delete(gone);
+        mounted?.stop();
+        el.remove();
+        if (url) URL.revokeObjectURL(url);
+      };
+      bgArtLeaving.add(gone);
+      if (!cross || !el.isConnected) { gone(); continue; }
+      el.classList.add("is-leaving");
+      const fade = el.animate({ opacity: 0 }, { duration: BG_CROSS_MS, easing: "ease-in-out", fill: "forwards" });
+      fade.finished.then(gone, gone);
     }
+    if (now) for (const gone of [...bgArtLeaving]) gone();
     bgArtRetiring = [];
-    window.BgArtKit.words?.(document.querySelector(".bg-art-canvas")); // quiet text a shade stronger over any of them
+    const up = document.querySelectorAll(".bg-art-canvas:not(.is-leaving)");
+    if (cross) for (const el of up) el.animate({ opacity: [0] }, { duration: BG_CROSS_MS, easing: "ease-in-out", direction: "reverse" });
+    window.BgArtKit.words?.(up[0] || null); // quiet text a shade stronger over any of them
   }
 
   // Stops everything. `handingOver`: a new run is about to start, so the
@@ -1189,7 +1206,7 @@
     bgArtMounted = null;
     bgArtLayer = null;
     bgArtStillUrl = "";
-    if (!handingOver) bgArtRetire();
+    if (!handingOver) bgArtRetire(true);
     bgArtSeedUsed = null;
   }
 

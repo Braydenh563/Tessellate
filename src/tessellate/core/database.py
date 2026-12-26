@@ -50,8 +50,8 @@ from tessellate.core import changed
 from tessellate.core.filed import SEALED as FILED, Filed
 from tessellate.core.packed_vector import PackedVector
 from tessellate.core.photo_marks import PhotoMarks
-from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total  # noqa: F401  (re-exported)
-from tessellate.core.database_base import (  # noqa: F401  (re-exported: callers and tests read them here)
+from tessellate.core.write_counts import UNCOUNTED, WRITTEN_MODELS, writes, writes_total
+from tessellate.core.database_base import (  # callers and tests read them here
     Base,
     DateTime,
     LinkReason,
@@ -1801,11 +1801,11 @@ class BoardLibraryMark(Base):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
 
 
-from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun, JobRunLog  # noqa: E402, F401
-from tessellate.core.database_models_promises import PromiseMark  # noqa: E402, F401
-from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402, F401
-from tessellate.core.database_models_review import ReviewCard  # noqa: E402, F401
-from tessellate.core.database_models_more import (  # noqa: E402, F401  (moved whole)
+from tessellate.core.database_models_jobs import ActivityRun, DurableJob, JobRun, JobRunLog  # noqa: E402
+from tessellate.core.database_models_promises import PromiseMark  # noqa: E402
+from tessellate.core.database_models_goals import GoalLink, GoalNote  # noqa: E402
+from tessellate.core.database_models_review import ReviewCard  # noqa: E402
+from tessellate.core.database_models_more import (  # noqa: E402  (moved whole)
     AuditLog,
     BinnedReading,
     Document,
@@ -1826,7 +1826,8 @@ from tessellate.core.database_contacts import Contact, ContactInteraction, Conta
 __all__ = ["ActivityRun", "AuditLog", "BinnedReading", "Contact", "ContactInteraction", "ContactNote", "DocumentLink", "DurableJob", "JobRun", "JobRunLog",
            "PageRead", "PromiseMark", "UserPreference", "WhiteboardNode", "plain_reason",
            # Imported by other modules (some inside functions), so listed here as exports.
-           "ENTITY_KINDS", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS"]  # fmt: skip
+           "DocumentVector", "ENTITY_KINDS", "GoalLink", "LIKE_ESCAPE", "LINK_TYPES", "LINK_TYPE_INVERSES", "NOTE_FIELD_KINDS", "ReviewCard",
+           "UNCATEGORISED", "UNCOUNTED", "WRITTEN_MODELS", "logged_thread", "writes", "writes_total"]  # fmt: skip
 
 
 _SEALED_COLUMNS.update(

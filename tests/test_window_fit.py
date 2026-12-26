@@ -92,12 +92,13 @@ class _Form:
         self.Handle = SimpleNamespace(ToInt64=lambda: 4242)
         self.MinimumSize = _box(Width=minimum[0], Height=minimum[1])
         self.MaximumSize = _box(Width=0, Height=0)
+        x, y, w, h = bounds
+        self.Bounds = _box(X=x, Y=y, Width=w, Height=h)
         self.WindowState = state
         self.FormBorderStyle = "Sizable"
         self.SizeChanged = _Event()
         self.LocationChanged = _Event()
         self.queued = []
-        self.move(*bounds)
 
     def move(self, x, y, w, h):
         self.Bounds = _box(X=x, Y=y, Width=w, Height=h)
@@ -442,9 +443,7 @@ class _StateForm(_Form):
 
     def __init__(self, bounds=NORMAL_BOUNDS, state=0):
         self._state, self.is_fullscreen, self.log = 0, False, []
-        super().__init__(bounds=bounds, minimum=(840, 752))
-        if state:
-            self.WindowState = state
+        super().__init__(bounds=bounds, minimum=(840, 752), state=state)
 
     def move(self, x, y, w, h):
         super().move(x, y, w, h)

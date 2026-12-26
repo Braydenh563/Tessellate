@@ -1,10 +1,13 @@
 """The Guide knows every button the app's own pages have (L-general-3111)."""
 
+import importlib
 import re
 
 import pytest
 
-from tessellate.ai import composer, guide_labels, help_chat  # noqa: F401 (the composer registers its readers)
+from tessellate.ai import guide_labels, help_chat
+
+importlib.import_module("tessellate.ai.composer")  # the composer registers its readers
 
 
 def _ask(question: str, tab: str | None = None) -> str:

@@ -4,12 +4,13 @@ The measured half (driven at 1440, 1024 and 390 on 75, 500 and 2,000 notes) is i
 rules behind it, read from the source or run in node."""
 
 import re
+from pathlib import Path
 
 from tests._app_js import frontend_text
 from tests.test_graph_label_clarity import _function, _run
 
-HTML = open("frontend/surfaces/graph.html", encoding="utf-8").read()
-CSS = open("frontend/css/02-chat-graph.css", encoding="utf-8").read()
+HTML = Path("frontend/surfaces/graph.html").read_text(encoding="utf-8")
+CSS = Path("frontend/css/02-chat-graph.css").read_text(encoding="utf-8")
 BUBBLES = frontend_text("graph-canvas-bubbles.js")
 SELECT = frontend_text("graph-canvas-select.js")
 RENDER = frontend_text("graph-render.js")
@@ -41,7 +42,8 @@ def test_the_map_zooms_out_past_the_scale_its_bubbles_start_at() -> None:
 def test_the_floor_is_measured_when_a_gesture_starts_and_when_the_notes_rest() -> None:
     assert POINTER.count("gcZoomFloor(s)") == 2, "a wheel and a pinch"
     assert "GraphCanvasKit.gcZoomFloor();" in _function(frontend_text("graph.js"), "graphZoomBy")
-    assert "gcZoomFloor(s);" in open("frontend/js/graph-canvas-worker.js", encoding="utf-8").read()
+    worker = Path("frontend/js/graph-canvas-worker.js").read_text(encoding="utf-8")
+    assert "gcZoomFloor(s);" in worker
 
 
 def test_fit_to_screen_brings_in_every_note_on_a_phone_too() -> None:
@@ -84,13 +86,13 @@ def test_the_two_link_actions_do_not_wear_the_same_chain() -> None:
 def test_the_phone_selection_bar_is_one_row() -> None:
     fold = re.search(r"((?:#graph-selection-[a-z-]+,\s*)+#graph-selection-[a-z-]+) \{\s*display: none;", CSS).group(1)
     ids = set(re.findall(r"#graph-selection-([a-z-]+)", fold))
-    popup = open("frontend/js/graph-popup.js", encoding="utf-8").read()
+    popup = Path("frontend/js/graph-popup.js").read_text(encoding="utf-8")
     rows = set(re.findall(r'"([a-z-]+)"', re.search(r"matches \? (\[[^\]]+\])", popup).group(1)))
     assert ids == rows, "what leaves the bar is a row of its menu"
 
 
 def test_a_menu_at_a_point_slides_until_it_fits() -> None:
-    menus = open("frontend/js/menus.js", encoding="utf-8").read()
+    menus = Path("frontend/js/menus.js").read_text(encoding="utf-8")
     assert 'opener.classList.contains("pointer-menu-anchor") && menuFoot() - 2 * margin' in menus
 
 

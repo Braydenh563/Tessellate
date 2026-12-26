@@ -18,7 +18,7 @@ from datetime import datetime
 
 from tessellate.core import ring_times
 from tessellate.core.calendar_words import MONTHS, day_said
-from tessellate.ai import clock_words, phrasing, realise, recognise
+from tessellate.ai import clock_words, composer_shift, phrasing, realise, recognise
 from tessellate.ai import recognise_questions
 
 Reading = tuple[str | None, str | None]
@@ -123,10 +123,20 @@ def _gone(at: datetime, target: datetime, now: datetime) -> str:
     return f"That is {_day(target, now)}, counting back from {_day(at, now)}: {when}.{nearer}"
 
 
+def _moves_the_question(said: str, history: list[dict], now: datetime) -> bool:
+    """Whether "and the day before?" moves the day the last question named ("what did I write yesterday"): asked, not set."""
+    turn = (history or [{}])[-1]
+    previous = composer_shift.asked_plainly(str(turn.get("question") or "").strip())
+    return composer_shift.follow(said, previous, turn, now.date()) is not None
+
+
 def _relative(question: str, history: list[dict], last, now: datetime) -> Reading:  # noqa: ANN001
     """"remind me the day before", "and a week before that"."""
     said = " ".join(question.split())
-    found = _REMIND.match(said) or _AND_SPAN.match(said)
+    found = _REMIND.match(said)
+    if found is None and not (last is not None and last.kind == "reminder") and _moves_the_question(said, history, now):
+        return None, None
+    found = found or _AND_SPAN.match(said)
     rest = found.group("rest") if found else ""
     subject, rest = _about(rest)
     span = recognise_questions.span_apart(rest) if found else None

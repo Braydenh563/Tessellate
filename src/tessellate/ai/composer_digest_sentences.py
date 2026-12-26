@@ -14,9 +14,8 @@ from tessellate.ai import (
     composer, composer_ahead, composer_answer, composer_ask, composer_frame, composer_property, composer_subject, composer_tidy,
     filed_name, realise,
 )
-from tessellate.ai.composer_day_said import (  # noqa: F401  (re-exported: the digest's other modules read them here)
-    _ECHO, _OF_SOMETHING, _PIN, _REGISTER, _SAY_WHEN, _TODAY, _about_ago, _ago, _day, _echoed, _gone_distance, _pin, _pin_spans, _said_from_its_day, _week_first, _when_gone,
-    _AIM_BEFORE, _COPULA_PAST, _DEICTIC, _PLAIN_DOING, _RELATIVE_TIME, _UNDATED, _WEEK_SAID, _in_a_title, _leads, _pin_weekdays, _said_gone, _spans, _spans_at, _was_going,
+from tessellate.ai.composer_day_said import (
+    _ECHO, _REGISTER, _TODAY, _ago, _day, _pin, _when_gone, _pin_weekdays, _spans, _was_going,
 )
 from tessellate.ai.composer_lists import PREFIX as _LIST_PREFIX, clean
 from tessellate.ai.composer_subject import as_you as _as_you, did as _did  # noqa: F401  # `composer_digest_tense` reads both here
@@ -210,7 +209,7 @@ _TURN: ContextVar[int] = ContextVar("digest_turn", default=0)
 #: The question's own number (INBOX 870): picks among a phrase's wordings,
 #: so two questions in a row are not joined the same way.
 _SEED: ContextVar[int] = ContextVar("digest_seed", default=0)
-__all__ = ["CAPITAL_ONLY", "CONTEXT_TAGS", "FACETS", "LINES", "shows_the_lot", "_GAPS", "_ASKED_AS", "_REMINDABLE", "_DAYS_PLURAL", "_RELATIVE", "_PREFIX", "_TIME_LABEL", "_ACTION", "_STILL_TO", "_RATING", "_WORK", "_FEELING_ASK", "_CUES", "_STRONG_CUES", "_FRAME_WORDS", "_ASKING", "_VERBS", "_NAMES", "_ASKS_WORDS", "_SUBJECT_STEMS", "_KNOWN", "_as_you", "_did"]  # read by the digest halves that import them
+__all__ = ["CAPITAL_ONLY", "_ago", "_pin", "_spans", "_was_going", "CONTEXT_TAGS", "FACETS", "LINES", "shows_the_lot", "_GAPS", "_ASKED_AS", "_REMINDABLE", "_DAYS_PLURAL", "_RELATIVE", "_PREFIX", "_TIME_LABEL", "_ACTION", "_STILL_TO", "_RATING", "_WORK", "_FEELING_ASK", "_CUES", "_STRONG_CUES", "_FRAME_WORDS", "_ASKING", "_VERBS", "_NAMES", "_ASKS_WORDS", "_SUBJECT_STEMS", "_KNOWN", "_as_you", "_did"]  # read by the digest halves that import them
 
 #: The gap leads already said in this answer, in order (reset per answer).
 _GAPS: ContextVar[tuple[str, ...]] = ContextVar("digest_gaps", default=())

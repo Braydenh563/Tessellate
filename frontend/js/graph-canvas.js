@@ -988,6 +988,7 @@
     edge._side = edge.lane || (String(a.id) < String(b.id) ? 1 : -1);
     const similar = edge.kind === "similar" && typeof edge.score === "number";
     edge._similar = similar;
+    edge._reasoned = edge.kind === "link" && Boolean(edge.reason);
     let style = similar ? GC_SIMILAR_BANDS[gcSimilarityBand(edge.score, simLo, simHi)] : gcEdgeStyle(edge);
     //: Same colour at both ends: the line wears it (see GC_EDGE_TINTED).
     //: A contacts line wears its way's colour (`graphPeople.prepare`), matching the key.

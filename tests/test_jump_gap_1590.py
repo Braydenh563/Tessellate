@@ -118,3 +118,12 @@ console.log(JSON.stringify(seen));
         [0, False], [120, False], [300, False], [560, False], [598, False], [700, True], [1000, True], [700, True], [598, True], [300, False],
     ]  # 598 on the way down overflows the shrunk pane (555) by 43: it stays, stably
 
+
+
+def test_the_thread_fades_under_the_strip_unless_it_is_at_its_end():
+    """"a line of the answer was cut in half above the box" (the owner's picture, 2026-12-25): a soft edge, and none at the end."""
+    from tests._app_js import frontend_text
+
+    css = frontend_text("css/answer-foot-lazy.css")
+    rule = css[css.index('.chat-transcript.has-jump-gap > #chat-messages[data-stuck="0"]') :]
+    assert "mask-image: linear-gradient(to bottom" in rule[: rule.index("}")]

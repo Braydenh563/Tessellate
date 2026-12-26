@@ -398,7 +398,7 @@ def restore_offer(db_path: Path, data_dir: Path, has_user: bool) -> dict | None:
     with _lock:
         if key in _offers:
             return _offers[key]
-    from tessellate.core import backup
+    from tessellate.core import backup, backup_read
 
     offer = None
     try:
@@ -407,7 +407,7 @@ def restore_offer(db_path: Path, data_dir: Path, has_user: bool) -> dict | None:
         candidates = []
     for row in candidates:
         path = backup.backup_path(row["name"], Path(data_dir))
-        counts = backup.notebook_counts(path) if path is not None else None
+        counts = backup_read.notebook_counts(path) if path is not None else None
         if counts and (counts["notes"] or counts["documents"]):
             with _lock:
                 kept = str(_start.get("damaged_kept_as", ""))

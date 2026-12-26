@@ -1287,10 +1287,17 @@ function appendInlineRun(element, text, terms, compact, options) {
     // into pieces: the rest still is, or filtering would stop marking any
     // word that happened to sit inside emphasis.
     if (code) node.textContent = code;
-    else highlightInto(node, bold || strike || mark || ink || italic, terms);
+    else appendMarkedWords(node, bold || strike || mark || ink || italic, terms, compact, options);
     element.appendChild(node);
   }
   if (cursor < text.length) appendProse(text.slice(cursor));
+}
+
+//: `**[Read ten books](#/notes/goals/1)**`: a link inside a mark is still a link. Its brackets and address were
+//: printed (seen in a chat answer, 2026-12-26), and the same line typed in a note did too.
+function appendMarkedWords(node, words, terms, compact, options) {
+  if (words.includes("](")) appendInlineRun(node, words, terms, compact, options);
+  else highlightInto(node, words, terms);
 }
 
 // Inline formatting: **bold**/__bold__, *italic*/_italic_, `code`, ~~strike~~,

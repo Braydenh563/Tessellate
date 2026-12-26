@@ -39,8 +39,6 @@ from tessellate.core.backup_records import (
     write_record,
 )
 from tessellate.core.backup_read import _DAMAGED_READ, compress_file, open_file, readable
-from tessellate.core.backup_read import is_compressed as is_compressed
-from tessellate.core.backup_read import notebook_counts as notebook_counts
 from tessellate.core.logbuffer import safe_value
 
 KEEP_BACKUPS = 10

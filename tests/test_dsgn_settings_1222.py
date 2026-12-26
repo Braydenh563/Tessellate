@@ -125,7 +125,6 @@ def test_a_worked_out_row_takes_a_verdict_and_gives_it_back(ai_client, fake_olla
 
 
 def _node(script: str):
-    import json
     import subprocess
 
     done = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)

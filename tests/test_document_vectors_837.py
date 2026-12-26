@@ -266,7 +266,7 @@ def test_a_reindex_and_a_model_switch_read_the_documents_again(fake, session, mo
     document = _made(session)
     _pass(fake)
     asked = []
-    monkeypatch.setattr(embeddings_documents, "nudge", lambda: asked.append(1))
+    monkeypatch.setitem(document_rows._above, "nudge", lambda: asked.append(1))
     model_manager._reindex_pass(deps.get_db(), fake, model_manager.Job(kind="reindex"), jobruns.Run("reindex", None))
     session.expire_all()
     assert asked and _rows(session, document.id) == []

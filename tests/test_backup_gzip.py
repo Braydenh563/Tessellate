@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from tessellate.core import backup, deps, selfcheck
+from tessellate.core import backup, backup_read, deps, selfcheck
 from tests._clock import pin_clock
 
 FIXED = datetime(2026, 12, 21, 3, 0, 0, tzinfo=timezone.utc)
@@ -47,7 +47,7 @@ def test_restore_of_a_compressed_backup_brings_back_the_notes(client):
     _save(client, "needle in the compressed backup")
     path = backup.backup_now(config.db_path, config.data_dir, origin="manual")
     assert path.suffix == ".gz"
-    counts = backup.notebook_counts(path)
+    counts = backup_read.notebook_counts(path)
     assert counts and counts["notes"] >= 1
     with sqlite3.connect(config.db_path) as conn:
         conn.execute("DELETE FROM entries")
@@ -62,7 +62,7 @@ def test_restore_of_an_old_uncompressed_backup_still_works(client):
     old = _plain_backup(config)
     assert old.read_bytes()[:6] == b"SQLite"
     assert [b["name"] for b in backup.list_backups(config.data_dir) if b["name"] == old.name]
-    assert backup.notebook_counts(old)["notes"] >= 1
+    assert backup_read.notebook_counts(old)["notes"] >= 1
     backup.verify_copy(old)
     with sqlite3.connect(config.db_path) as conn:
         conn.execute("DELETE FROM entries")
@@ -92,7 +92,7 @@ def test_a_damaged_compressed_backup_is_refused_and_leaves_the_notebook(client):
     path.write_bytes(bytes(data))
     with pytest.raises(OSError):
         backup.verify_copy(path)
-    assert backup.notebook_counts(path) is None
+    assert backup_read.notebook_counts(path) is None
     with pytest.raises(ValueError, match="damaged"):
         backup.restore_backup(path.name, config.db_path, config.data_dir)
     assert config.db_path.read_bytes() == before

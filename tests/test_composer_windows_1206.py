@@ -210,3 +210,26 @@ def test_the_question_box_asks_for_a_follow_up_after_an_answer():
 
     js = app_js_text()
     assert 'box.placeholder = "Ask a follow-up"' in js and "box.dataset.idlePlaceholder" in js
+
+
+@pytest.mark.parametrize(
+    ("typed", "said"),
+    [
+        ("/yesterday", "what did I write yesterday"),
+        ("/made last week", "what did I write last week"),
+        ("/thisweek", "what did I write this week"),
+        ("/backup", "/backup"),
+        ("what did I write today", "what did I write today"),
+    ],
+)
+def test_a_day_command_is_read_as_the_sentence_it_stands_for(typed, said):
+    from tessellate.ai import composer_shift
+
+    assert composer_shift.asked_plainly(typed) == said
+
+
+def test_the_day_before_a_week_is_one_day_at_its_edge():
+    from tessellate.ai import composer_shift
+
+    got = composer_shift._shifted("the day before that", "what did I write from 9 November 2026 to 15 November 2026", TODAY)
+    assert got and " to " not in got and "8" in got, got

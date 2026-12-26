@@ -151,8 +151,8 @@ def test_no_summary_holds_any_other_control_but_the_ratchet():
 
 def test_each_fold_help_sits_beside_its_fold_over_a_slot():
     wraps = re.findall(
-        r'<div class="fold-help-wrap">\s*<button\b([^>]*)>(?:(?!</button>).)*</button>\s*(?:<!--.*?-->\s*)*<details\b[^>]*>\s*(?:<!--.*?-->\s*)*<summary>(.*?)</summary>',
-        INDEX,
+        r'<div class="fold-help-wrap">\s*<button\b([^>]*)>(?:(?!</button>).)*</button>\s*<details\b[^>]*>\s*<summary>(.*?)</summary>',
+        re.sub(r"<!--.*?-->", "", INDEX, flags=re.S),
         re.S,
     )
     #: Counted against the page itself, so a new fold with help needs no number here and one built any other way is still caught.

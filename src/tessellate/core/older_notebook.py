@@ -24,7 +24,7 @@ _found: dict[str, str] = {}
 
 
 def _rows(path: Path, table: str) -> int:
-    """How many it holds. Not `backup.notebook_counts`: an older schema lacks columns that asks for."""
+    """How many it holds. Not `backup_read.notebook_counts`: an older schema lacks columns that asks for."""
     connection = open_file(path)
     try:
         return connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]  # noqa: S608  # two names of ours

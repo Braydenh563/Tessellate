@@ -82,7 +82,8 @@ def test_emptying_the_bin_that_fails_keeps_the_files(client, attached, monkeypat
 def test_a_file_delete_that_fails_keeps_the_file(client, attached, monkeypatch):
     _, file_id = attached
     monkeypatch.setattr(manager_purge, "log_action", _locked)
-    assert _quiet(client).delete(f"/files/{file_id}").status_code == 503
+    refused = _quiet(client).delete(f"/files/{file_id}")
+    assert refused.status_code == 503
     monkeypatch.undo()
     assert client.get(f"/files/{file_id}").content == TEXT
 
@@ -100,7 +101,8 @@ def test_a_picture_delete_that_fails_keeps_the_picture(client, picture, monkeypa
             return real(self, *args, **kwargs)
 
         monkeypatch.setattr(Path, "write_text", full)
-    assert _quiet(client).delete(f"/media/{picture['id']}").status_code >= 500
+    refused = _quiet(client).delete(f"/media/{picture['id']}")
+    assert refused.status_code >= 500
     monkeypatch.undo()
     assert client.get(picture["url"]).content == PNG
 
@@ -115,7 +117,8 @@ def test_a_deleted_picture_is_gone_and_undo_brings_it_back(client, picture):
 
 def test_clearing_unused_pictures_that_fails_keeps_them(client, picture, monkeypatch):
     monkeypatch.setattr(reading_bin, "forget_page_reads", _locked)
-    assert _quiet(client).delete("/media/orphans").status_code >= 500
+    refused = _quiet(client).delete("/media/orphans")
+    assert refused.status_code >= 500
     monkeypatch.undo()
     assert client.get(picture["url"]).content == PNG
 

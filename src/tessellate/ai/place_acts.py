@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.ai import screensaver_asks
+from tessellate.ai import background_asks, screensaver_asks
 from tessellate.core.lazyre import lazy_compile
 
 _LEAD = r"^(?:please\s+)?(?:can you\s+|could you\s+)?"
@@ -97,7 +97,7 @@ def read(text: str) -> dict | None:
     for pattern, surface in ((_TODAY, "todays-note"), (_DICTATE, "dictate"), (_BOARD, "board-create")):
         if pattern.match(said):
             return {"intent": "navigate", "surface": surface}
-    return screensaver_asks.read(said) or _part(said)
+    return screensaver_asks.read(said) or background_asks.read(said) or _part(said)
 
 
 def plan(parsed: dict) -> dict | None:

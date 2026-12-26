@@ -596,7 +596,8 @@ class _Reader:
     def _other_side(self) -> None:
         """One side said: "more than last month" is this month against it; "this week compared" is against the last."""
         if self.follow and self.before and (self.before.period or self.narrow) and (self.periods or self.narrow):
-            return self._beside(self.before)
+            self._beside(self.before)
+            return
         one = self.periods[0] if self.periods else stats_period.named("month", self.today, self.first_day)
         if one.last == self.today:
             back = stats_period.unit_before(one)

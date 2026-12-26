@@ -404,6 +404,11 @@ div.screensaver-fades { position: absolute; inset: 0; }
   animation: shimmer 2s ease-in-out infinite;
 }
 
+/* Settings closed or scrolled on: the preview's CSS loops and the cards' shimmer rest too. Hidden, they still woke the
+   page 60 times a second (150 to 440 ms of every second in the owner's log, 2026-12-25). */
+:is(#screensaver-group, #screensaver-preview).is-resting *,
+:is(#screensaver-group, #screensaver-preview).is-resting *::before,
+:is(#screensaver-group, #screensaver-preview).is-resting *::after { animation-play-state: paused; }
 [data-motion="reduced"] .screensaver-pick-card canvas:not([data-done]) { animation: none; background-position: 200% 0; }
 
 .screensaver-mix {

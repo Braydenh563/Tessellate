@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import re
 
-from tessellate.core.listing import listed, numbered  # noqa: F401  # the composer takes both from here
+from tessellate.core.listing import listed, numbered
 from tessellate.core.lazyre import lazy_compile
 from datetime import date, datetime
 
@@ -769,3 +769,7 @@ def todo_titled(title: str | None) -> bool:
     lines are tasks not yet ticked (bt-compcomp-1109 item 9)."""
     words = [w for w in str(title or "")[:200].lower().split(" ") if w]
     return bool(words) and (words[-1] in _TODO_TITLE or words[-2:] == ["to", "do"])
+
+
+#: Names other modules read through this one (a re-export is not an unused import).
+__all__ = ["VARIETY_FLOOR", "VARIETY_TURNS", "numbered"]

@@ -7,7 +7,10 @@ under it was always the general one (said before a star was laid out), a new not
 
 from __future__ import annotations
 
-from tests.test_constellation_larger_1222 import _run, pytestmark  # noqa: F401  (the same stage and the same need of node)
+from tests import test_constellation_larger_1222 as larger
+
+#: The same stage and the same need of node.
+_run, pytestmark = larger._run, larger.pytestmark
 
 
 def test_the_line_under_the_sky_reads_the_sky_that_is_up():

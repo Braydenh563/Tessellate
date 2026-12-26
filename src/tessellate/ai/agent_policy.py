@@ -153,7 +153,7 @@ TURN_ROW_RUNNING = "Deciding the next step"
 TURN_ROW_ANSWER = "Wrote the answer"
 TURN_ROW_RECHECK = "Rechecked the reply"
 TURN_ROW_WRAP_UP = "Answered from what was found"
-_ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
+ROW_ICON = re.compile(r"^(?:ph:[\w-]+|\u21a9\ufe0e)\s+")
 
 
 def _check_sources(answer: str, messages: list[dict], wanted: bool):

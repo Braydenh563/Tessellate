@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from tessellate.core import aside, backup, deps, selfcheck
+from tessellate.core import aside, backup, backup_read, deps, selfcheck
 
 FIXED = datetime(2026, 11, 3, 9, 30, 0, tzinfo=timezone.utc)
 PASSWORD = "correct horse battery"
@@ -202,7 +202,7 @@ def test_a_clean_quit_folds_the_log_into_the_database(client, app_state):
     deps.get_db().optimize()
     wal = Path(app_state.db_path).with_name("tessellate.db-wal")
     assert not wal.exists() or wal.stat().st_size == 0
-    assert backup.notebook_counts(Path(app_state.db_path))["notes"] == 1
+    assert backup_read.notebook_counts(Path(app_state.db_path))["notes"] == 1
 
 
 def test_the_check_is_cheap_at_two_thousand_notes(app_state, session, monkeypatch):

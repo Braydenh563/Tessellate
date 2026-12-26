@@ -58,3 +58,9 @@ def test_a_press_off_the_drawing_on_the_companion_or_another_button_is_not_taken
     assert run["onBuddy"] is False
     assert run["rightButton"] is False
     assert run["otherPointer"] == 0
+
+
+def test_a_panel_already_being_dragged_keeps_its_pointer(run):
+    """The owner, 2026-12-25: "I can't drag it properly". Measured: the panel's title moved 15px, then the companion
+    standing there was picked up instead."""
+    assert run["held"] == {"mouse": 0, "touch": 1}

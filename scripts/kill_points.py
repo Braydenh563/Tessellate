@@ -255,16 +255,17 @@ def _child(work) -> tuple[int, dict]:  # noqa: ANN001
     out = tempfile.TemporaryFile("w+")
     pid = os.fork()
     if pid == 0:
-        code = 0
+        code = 3
         try:
             json.dump(work(), out)
             out.flush()
-        except BaseException as exc:  # noqa: BLE001  # the parent reads it
+            code = 0
+        except Exception as exc:  # noqa: BLE001  # the parent reads it
             out.seek(0)
             json.dump({"error": f"{type(exc).__name__}: {exc}"[:300]}, out)
             out.flush()
-            code = 3
-        os._exit(code)
+        finally:  # whatever it was, the child never runs the parent's code
+            os._exit(code)
     _, status = os.waitpid(pid, 0)
     out.seek(0)
     text = out.read()
@@ -367,13 +368,15 @@ def _lanes(work) -> list:  # noqa: ANN001
         out = tempfile.TemporaryFile("w+")
         pid = os.fork()
         if pid == 0:
+            code = 3
             try:
                 json.dump(work(n), out)
                 out.flush()
-            except BaseException:  # noqa: BLE001  # said, then the parent sees no answer
+                code = 0
+            except Exception:  # noqa: BLE001  # said, then the parent sees no answer
                 traceback.print_exc()
-                os._exit(3)
-            os._exit(0)
+            finally:
+                os._exit(code)
         pids.append((pid, out))
     answers = []
     for pid, out in pids:

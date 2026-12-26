@@ -430,15 +430,15 @@
 
     // Wander: a broad nib that walks. Each stroke follows a slow turn of its own, and the nib is held at one angle, so the
     // line swells and thins as the heading turns, as lettering does; it comes to a point, lifts, and another begins. The
-    // canvas is never cleared: old marks go by a faint clear every few seconds (`destination-out`, one fillRect), and a
+    // canvas is never cleared: old marks go by a faint clear (`destination-out`), a scattered eighth of the sheet at a time, and a
     // frame is one small filled shape a stroke. Still: a finished sheet (`settle` writes ahead).
     wander(p, ctx) {
-      const MAX = 5, STEPS = 5, NIB = 0.7, BEGUN = 160;
+      const MAX = 5, STEPS = 5, NIB = 0.7, BEGUN = 420;
       const px = new Float32Array(MAX), py = new Float32Array(MAX), ph = new Float32Array(MAX), turn = new Float32Array(MAX);
       const vx = new Float32Array(MAX), vy = new Float32Array(MAX), age = new Float32Array(MAX), life = new Float32Array(MAX), wide = new Float32Array(MAX);
       const EDGE = new Float32Array(4 * (STEPS + 2));
       const inks = [], ox = Math.cos(NIB), oy = -Math.sin(NIB);
-      let W = 0, H = 0, n = 0, rand = Math.random, fadeEvery = 80, clock = 0;
+      let W = 0, H = 0, n = 0, rand = Math.random, fadeEvery = 4, clock = 0, veils = null;
       const respawn = (i, wait) => {
         px[i] = W * (0.12 + 0.76 * rand()); py[i] = H * (0.15 + 0.7 * rand());
         ph[i] = rand() * 6.28; turn[i] = rand() * 200; age[i] = -wait;
@@ -483,13 +483,37 @@
           if (++age[i] > life[i]) respawn(i, 20 + rand() * 80);
         }
       };
-      // Old marks lose a little of their ink.
-      const fade = (g) => {
+      // Old marks lose a little of their ink. The whole sheet at once was a step in the light the eye caught every
+      // second and a half (the owner, 2026-12-25), and a clear small enough not to show is rounded away in eight bits:
+      // so the same clear goes over an eighth of the pixels at a time, scattered, a different eighth each time.
+      const PARTS = 8, TILE = 64;
+      const parts = (g) => {
+        const of = new Uint8Array(TILE * TILE);
+        for (let at = 0; at < of.length; at += PARTS) {
+          const left = [0, 1, 2, 3, 4, 5, 6, 7];
+          for (let k = 0; k < PARTS; k++) of[at + k] = left.splice(Math.floor(rand() * left.length), 1)[0];
+        }
+        return Array.from({ length: PARTS }, (_, part) => {
+          const tile = document.createElement("canvas");
+          tile.width = tile.height = TILE;
+          const ink = tile.getContext("2d"), dots = ink.createImageData(TILE, TILE);
+          for (let i = 0; i < of.length; i++) dots.data[i * 4 + 3] = of[i] === part ? 255 : 0;
+          ink.putImageData(dots, 0, 0);
+          return g.createPattern(tile, "repeat");
+        });
+      };
+      const fade = (g, part) => {
+        g.save();
         g.globalCompositeOperation = "destination-out";
         g.globalAlpha = 0.09;
-        g.fillRect(0, 0, W, H);
-        g.globalAlpha = 1;
-        g.globalCompositeOperation = "source-over";
+        if (part === undefined) g.fillRect(0, 0, W, H);
+        else {
+          veils ||= parts(g);
+          g.setTransform(1, 0, 0, 1, 0, 0); // a dot of the pattern is a pixel of the sheet
+          g.fillStyle = veils[part % PARTS];
+          g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+        }
+        g.restore();
       };
       return {
         background: "keep",
@@ -504,8 +528,12 @@
           inks.length = 0;
           for (const off of [0, 34, -34]) inks.push(bgHsla(ctx.baseHue + off, ctx.dark ? 60 : 52, ctx.dark ? 60 : 46, 1));
           for (let i = 0; i < n; i++) respawn(i, i * 24);
-          fadeEvery = Math.round(Math.min(20, bgArtFrameRate()) * 1.6);
-          for (let i = 0; i < BEGUN; i++) walk(p.drawingContext); // a sheet somebody has begun, not an empty one
+          fadeEvery = Math.max(1, Math.round((Math.min(20, bgArtFrameRate()) * 1.6) / PARTS));
+          // A sheet somebody has begun, not an empty one, already losing its oldest ink: it grew fainter for its first half minute.
+          for (let i = 1; i <= BEGUN; i++) {
+            walk(p.drawingContext);
+            if (i % 32 === 0) fade(p.drawingContext);
+          }
         },
         settle() {
           const g = p.drawingContext;
@@ -517,7 +545,7 @@
         frame() {
           const g = p.drawingContext;
           walk(g);
-          if (p.frameCount % fadeEvery === 0) fade(g);
+          if (p.frameCount % fadeEvery === 0) fade(g, p.frameCount / fadeEvery);
         },
       };
     },

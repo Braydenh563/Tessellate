@@ -283,7 +283,7 @@
   //: One wiring for every link: hover after the mark's wait, focus, and Escape (the panel's own). A note
   //: link passes its own `open` (reply-kit.js); any other address is read here, once, on first show.
   const KIND_PEEK = Object.fromEntries(
-    ["note", "board", "map", "document", "diagram", "code", "image", "file", "recording"].map((kind) => {
+    ["note", "board", "map", "document", "diagram", "code", "image", "file", "recording", "reminder", "goal", "bookmark", "contact"].map((kind) => {
       const word = thingKind(kind).one;
       return [kind, [thingIcon.glyph(kind), word, word.charAt(0).toUpperCase() + word.slice(1)]];
     })
@@ -351,11 +351,52 @@
     return id ? { open: () => openBeside("document", id) } : {};
   }
 
+  //: Every address a card reads (`kindPeekSource`), and what a list without pages of its own holds.
+  const PEEKED = /^#\/(docs|library\/(board|image|file|recording)|(reminders|notes\/goals|library\/links|library\/contacts))\/(\d+)$/;
+  const ROW_KINDS = { reminders: "reminder", "notes/goals": "goal", "library/links": "bookmark", "library/contacts": "contact" };
+
+  const dayWords = (value) => (value ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "");
+  const joined = (mark, ...parts) => parts.filter(Boolean).join(mark);
+
+  //: A reminder, a goal, a saved link and a contact have no page: the card reads the row, and its door opens the list at it.
+  const ROW_READS = {
+    async reminder(id) {
+      const row = await apiJson(`/reminders/${id}`);
+      const due = row.due_at ? `Due ${whenText(new Date(row.due_at))}` : "No date set";
+      return { title: row.text, content: joined("\n\n", joined(" · ", row.done ? "Done" : due, row.repeat_words, row.location), row.description || row.entry_preview), made: row.created_at };
+    },
+    async goal(id) {
+      const row = (await apiJson("/goals?state=all")).goals.find((one) => one.id === id);
+      const steps = row.progress?.total ? `${row.progress.done} of ${row.progress.total} done` : "";
+      const end = row.done_at ? `Finished ${dayWords(row.done_at)}` : row.target_date ? `By ${dayWords(row.target_date)}` : "";
+      const items = (row.items || []).slice(0, 4).map((item) => `${item.done ? "☑" : "☐"} ${item.text}`);
+      return { title: row.title, content: joined("\n", joined(" · ", steps, end), ...items) || "No steps yet", made: row.created_at };
+    },
+    async bookmark(id) {
+      const row = (await apiJson("/bookmarks")).find((one) => one.id === id);
+      return { title: row.title || row.url, content: joined("\n\n", row.url, row.note || row.excerpt), made: row.created_at };
+    },
+    async contact(id) {
+      const row = await apiJson(`/contacts/${id}`);
+      const facts = [...(row.details || []), ...(row.fields || [])].slice(0, 4).map((one) => joined(" · ", one.label || one.kind, one.value));
+      return { title: row.name, content: joined("\n\n", row.description, facts.join("\n"), row.birthday && `Birthday ${row.birthday}`) || "No details yet", made: row.created_at };
+    },
+  };
+
+  async function openOwnRow(kind, id) {
+    await ensureModule("captureAskMore");
+    return flashReminder.one(kind, id);
+  }
+
+  const rowPeekSource = (kind, id, label) =>
+    ROW_READS[kind](id).then((row) => ({ kind, open: () => openOwnRow(kind, id), ...row, title: row.title || label }), () => null);
+
   //: What the card says for one address: its kind, title, opening words, date, picture and door.
   async function kindPeekSource(href, label) {
-    const [, path, word, rawId] = /^#\/(docs|library\/(board|image|file|recording))\/(\d+)$/.exec(href) || [];
+    const [, path, word, list, rawId] = PEEKED.exec(href) || [];
     if (!path) return null;
     const id = Number(rawId);
+    if (list) return rowPeekSource(ROW_KINDS[list], id, label);
     if (path === "docs") {
       const doc = await apiJson(`/documents/${id}`).catch(() => null);
       const type = String(doc?.file_type || "").toLowerCase();
@@ -379,7 +420,7 @@
   function linkPeek(link, open = null) {
     if (link.dataset.peek) return;
     const href = link.getAttribute("href") || "";
-    if (!open && !/^#\/(docs|library\/(board|image|file|recording))\/\d+$/.test(href)) return;
+    if (!open && !PEEKED.test(href)) return;
     link.dataset.peek = open ? "note" : "kind";
     link.setAttribute("aria-haspopup", "dialog");
     const name = () => link.textContent.trim();
@@ -424,14 +465,13 @@
     });
   }
   //: The router's door for an address typed or pressed (`#/library/image/4`): the item opens as its card does.
-  //: A reminder, a goal, a saved link or a contact has no peek: its own list opens at it (`flashReminder.one`).
+  //: A reminder, a goal, a saved link or a contact has no page: its own list opens at it (`flashReminder.one`).
   //: A link just pressed still has the focus, and its words may name a page (`openUpload`).
   const linkPeekOpen = async (href) => {
     const own = /(reminder|goal|bookmark|contact)\/(\d+)$/.exec(href);
     const from = document.activeElement;
     if (!own) return (await kindPeekSource(href, from?.getAttribute("href") === href ? from.textContent.trim() : ""))?.open();
-    await ensureModule("captureAskMore");
-    return flashReminder.one(own[1], own[2]);
+    return openOwnRow(own[1], own[2]);
   };
   //: The page opened at one item's address (a reload, a bookmark; router.js `routerRestore`): the Library list that
   //: holds it goes under it, where the Dashboard was, and the address stays the item's, so a second reload finds it

@@ -29,7 +29,7 @@ from pathlib import Path
 import pytest
 
 from tessellate.api import routes_tasks
-from tessellate.core import extras, jobs
+from tessellate.core import extras, extras_pip, jobs
 from tests._js_scope import unwrapped
 from tests._app_js import frontend_text
 
@@ -368,10 +368,10 @@ def test_offline_is_said_as_offline_on_each_row(client, fake_pip, monkeypatch):
     extras.start_bulk("install", ["voice", "rapidocr"])
     for item in extras.bulk_status()["items"]:
         assert item["outcome"] == "failed"
-        assert item["message"] == extras.PIP_OFFLINE_MESSAGE
+        assert item["message"] == extras_pip.PIP_OFFLINE_MESSAGE
     from tests.test_server_detail_wording import problems
 
-    assert not problems(extras.PIP_OFFLINE_MESSAGE)
+    assert not problems(extras_pip.PIP_OFFLINE_MESSAGE)
 
 
 # --- the screen (source checks: the suite cannot see the DOM) ---------------

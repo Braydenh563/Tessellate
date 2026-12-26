@@ -57,7 +57,7 @@ from tessellate.launcher_tools import (  # noqa: F401  (re-exported: callers and
     _window_class_name,
 )
 from tessellate.core.window_fit import (
-    WINDOW_MEMORY as _WINDOW_MEMORY,  # noqa: F401  (tests read it here)
+    WINDOW_MEMORY as _WINDOW_MEMORY,
     reassert_window_state as _reassert_window_state,
     track_window_state as _track_window_state,
 )
@@ -95,6 +95,7 @@ def restart_app() -> bool:
 #: Re-exported: tests read them as `__main__._LOADING_HTML`.
 __all__ = [
     "_LOADING_HTML",
+    "_WINDOW_MEMORY",
     "_colour_loading_page",
 ]
 
@@ -1843,7 +1844,8 @@ def _run_in_background() -> None:
     if _existing_instance()[0] == "live":
         return
     if start_with.has_tray():
-        return _run_desktop(hidden_relaunch=True, background=True)
+        _run_desktop(hidden_relaunch=True, background=True)
+        return
     _claim_notebook()
     try:
         launcher_background.serve_and_announce(_run_server, _window_url(PORT), _app_icon_path())

@@ -2,6 +2,7 @@
 2026-12-24: going in and out of full screen "is very glitchy and not smooth"."""
 
 import pytest
+from pathlib import Path
 
 from tests._js_run import function, run
 
@@ -36,4 +37,5 @@ def test_motion_off_changes_at_once():
 
 @pytest.mark.parametrize("name", ["graph.js", "wiring.js", "whiteboard-pan.js", "whiteboard.js"])
 def test_a_panel_that_fills_the_page_morphs(name):
-    assert "appFullscreen.morph(" in open(f"frontend/js/{name}", encoding="utf-8").read()
+    source = Path(f"frontend/js/{name}").read_text(encoding="utf-8")
+    assert "appFullscreen.morph(" in source

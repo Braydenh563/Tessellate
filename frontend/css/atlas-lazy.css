@@ -1533,3 +1533,7 @@
   pointer-events: auto;
   cursor: pointer;
 }
+
+/* Standing on the bottom bar the lifted band is cut at the bar's edge (`nameMarkBuddyAloft.rest`), and Atlas's drawn-out
+   legs end 10 of its units under the soles' line the perch is measured by: its feet were missing (the owner, 2026-12-25). */
+#nm-buddy[data-perch="bar"][data-pose="stand"] .atl-figure-box { translate: 0 -10px; }

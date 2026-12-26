@@ -12,7 +12,7 @@ from tessellate.core import crypto, database, deps, recordings, vault
 from tessellate.core.database import Bookmark, Document, MediaUpload, Recording
 from tessellate.entry import private_files, private_once
 from tessellate.repo import documents
-from tests.test_private_sealed_columns import PASSWORD, _attach, _note, signed_in  # noqa: F401  (the fixture)
+from tests.test_private_sealed_columns import PASSWORD, _note, signed_in  # noqa: F401  (the fixture)
 
 
 def _old_key_value(words: str) -> str:

@@ -54,3 +54,17 @@ def test_the_cited_words_are_scrolled_to_not_the_block_round_them():
 
 def test_a_note_that_changes_or_goes_is_followed():
     assert "window.openBeside?.sync?.()" in _read("phone-shell.js").split("function closeNotePageIfGone(")[1][:400]
+
+
+def test_the_panel_is_a_window_and_not_a_phone_page():
+    """The owner, 2026-12-25: no curved corners, and dragged off the edge it filled the window (1000 by 555; now 416 by 492)."""
+    css = (ROOT / "frontend" / "css" / "beside-lazy.css").read_text(encoding="utf-8")
+    rule = css.split("@media (min-width: 600px) {\n  .sheet-modeless > .sheet-card.beside-card {")[1].split("}")[0]
+    assert "border-radius: var(--radius-lg)" in rule and "width: min(26rem" in rule and "height: min(34rem" in rule
+
+
+def test_the_composer_beside_it_keeps_one_row_by_its_own_width():
+    """Beside the panel the message box is 414px in a 1000px window: the window's own rules left Plan and the gear on a second line."""
+    css = (ROOT / "frontend" / "css" / "09-editor.css").read_text(encoding="utf-8")
+    block = css.split("@container chat-dock (width < 30rem) {")[1].split("\n}\n")[0]
+    assert ".chat-dock .chat-tool-group {\n    flex-wrap: nowrap;" in block

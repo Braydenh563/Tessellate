@@ -24,5 +24,6 @@ class Filed:
     properties: Mapped[str] = mapped_column(SealedText(locked="{}"), default="{}", server_default=sql_text("'{}'"))
 
     @declared_attr
-    def category_id(cls) -> Mapped[int | None]:  # noqa: N805
+    @classmethod
+    def category_id(cls) -> Mapped[int | None]:
         return mapped_column(ForeignKey("categories.id"), default=None)

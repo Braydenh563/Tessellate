@@ -169,7 +169,11 @@ function deskFramesPose(clone, frame) {
   clone.dataset.pose = frame.pose;
   clone.dataset.feel = "calm";
   const char = clone.querySelector(".nm-buddy-char");
-  for (const el of clone.querySelectorAll(".nm-buddy-char, .nmb-arm-r")) { el.style.removeProperty("transform"); el.style.removeProperty("transform-origin"); }
+  //: Only what a frame before this one set (always `!important`): an arm's own origin is its shoulder, and without it a
+  //: raised arm hung beside the body.
+  for (const el of clone.querySelectorAll(".nm-buddy-char, .nmb-arm-r")) {
+    for (const name of ["transform", "transform-origin"]) if (el.style.getPropertyPriority(name)) el.style.removeProperty(name);
+  }
   for (const a of clone.getAnimations({ subtree: true })) {
     if (a.transitionProperty) { a.finish(); continue; }
     a.pause();
@@ -192,7 +196,7 @@ function deskFramesPose(clone, frame) {
   if (arm) {
     //: A running animation outranks an inline value, so the arm's own are dropped first.
     for (const a of arm.getAnimations()) a.cancel();
-    arm.style.setProperty("transform-origin", "50% 8%", "important");
+    if (!arm.style.transformOrigin) arm.style.setProperty("transform-origin", "50% 8%", "important");
     arm.style.setProperty("transform", frame.arm, "important");
   }
   //: A value set just now starts a CSS transition from the old one: finished, so the frame shows where it went.
@@ -209,7 +213,8 @@ async function deskFramesShot(clone) {
   wrap.style.setProperty("width", width + "px");
   wrap.style.setProperty("height", height + "px");
   wrap.appendChild(baked);
-  const xhtml = new XMLSerializer().serializeToString(wrap).replace("<div ", '<div xmlns="http://www.w3.org/1999/xhtml" ');
+  //: The serialiser writes the namespace on the outer element itself; a second one makes the picture invalid XML.
+  const xhtml = new XMLSerializer().serializeToString(wrap);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="${width}" height="${height}">${xhtml}</foreignObject></svg>`;
   const image = new Image();
   image.decoding = "sync";

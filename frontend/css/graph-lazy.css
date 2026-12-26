@@ -488,7 +488,20 @@
 }
 /* The kinds follow the base in this one file: from the boot sheet they came before it, so every key line drew grey. */
 .legend-line-reasoned {
+  position: relative;
   border-top-width: 4px;
+}
+/* The diamond the map draws on the line (`gcMarkReasons`). */
+.legend-line-reasoned::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+  outline: 1px solid var(--card);
+  transform: translate(-50%, -50%) rotate(45deg);
 }
 .legend-line-similar {
   border-top-style: dashed;

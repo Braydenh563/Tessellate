@@ -141,7 +141,7 @@ _SLANG_RE = re.compile(r"(?<![\w'])(" + "|".join(re.escape(s) for s in sorted(_S
 
 
 #: Typed shorthand spelt out by the light rewrite (decision 23: "b4" is "before").
-_SHORT = {"b4": "before", "w/o": "without", "w/": "with", "pls": "please", "thx": "thanks"}
+_SHORT = {"b4": "before", "w/o": "without", "w/": "with", "pls": "please", "bg": "background", "thx": "thanks"}
 _SHORT_RE = re.compile(r"(?<![\w/])(" + "|".join(re.escape(k) for k in sorted(_SHORT, key=len, reverse=True)) + r")(?![\w])", re.I)
 
 

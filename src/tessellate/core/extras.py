@@ -51,8 +51,8 @@ from tessellate.core.extras_translate_data import (
 )
 
 from tessellate.core import bundled, bundled_extras, egress, extra_downloads, jobs, ocr, ocr_packs, parse_guard
-from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID, Bundle  # noqa: F401 (read as extras.*)
-from tessellate.core.extras_pip import PIP_OFFLINE_MESSAGE, _pip_reason  # noqa: F401 (read as extras.*)
+from tessellate.core.extras_bundles import BUNDLES, BUNDLES_BY_ID
+from tessellate.core.extras_pip import _pip_reason
 from tessellate.core.subproc import NO_WINDOW
 from tessellate.core.extras_table import (  # noqa: F401  (re-exported: callers and tests read them here)
     EXTRAS,
@@ -1363,7 +1363,8 @@ def _next_queued() -> None:
         if refused:
             _state.running, _state.outcome, _state.step = False, "failed", refused
     if done or refused:
-        return _next_queued()
+        _next_queued()
+        return
     _release_captions_helper(extra)
     worker = _run_download_install if extra.kind == "download" else _run_install
     _dispatch(_run_single, worker, extra, reinstall, name=extra.label)

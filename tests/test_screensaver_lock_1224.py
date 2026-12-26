@@ -1,6 +1,7 @@
 """Source text: the start needs a browser (tests/_screensaver_live.js, `lockFirst`, skipped on CI), so the order is run here
 under node. The owner, 2026-12-24: with "lock when it starts" on, the shortcut "just skips the screensaver and locks"."""
 
+from pathlib import Path
 from tests._js_run import function, run
 
 STANDS = """
@@ -22,6 +23,6 @@ def test_the_scene_is_kept_for_the_page_the_lock_opens_before_it_locks():
 
 
 def test_the_wait_does_not_arm_while_it_locks():
-    text = open("frontend/js/screensaver-control.js", encoding="utf-8").read()
+    text = Path("frontend/js/screensaver-control.js").read_text(encoding="utf-8")
     assert "if (locking) return false;" in text
     assert "if (rec.lock && canLock() && !lockMode()) return lockFirst(scene);" in text
