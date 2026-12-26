@@ -1020,7 +1020,8 @@ function toastYield(target = document.activeElement) {
   target = panelOf(target);
   //: Focus in the toast (a press on its button) leaves it where it is: dropping `is-above` moved it from under the finger.
   const inToast = () => box?.contains(target);
-  if (inToast()) return box.classList.remove("is-yielding");
+  //: Nor is `is-yielding` on touch, where it holds the toast at the top: the first press on Undo there was lost.
+  if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");
   if (!box?.children.length || bare(target)) return box?.classList.remove("is-yielding", "is-above");
   const meets = (b, r) => r.width > 0 && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top;
   const focused = target.getBoundingClientRect();

@@ -554,12 +554,15 @@
   const kit = window.MeetingsKit;
   const { el, load, flush, clockRead, shell, wireNotes, makeDraw, ticker, start, showWrap, finish, listen } = kit.page;
   let current = null;
+  //: True while the page closes for somewhere else: its step in the history stays, for Back.
+  let onward = false;
 
   function build(s, card, close, fresh) {
     const clockRun = ticker(s);
     //: Saved, the page closed, then on to wherever the press leads.
     const leave = async (then) => {
       await flush(s);
+      onward = true;
       close();
       then();
     };
@@ -607,6 +610,7 @@
       //: The note's own form, open behind, is saved and closed first: it would save older words over these.
       if (!(await kit.meetingNoteFormDone(entryId))) throw new Error("This note is open with changes that could not be saved. Save or cancel them first.");
       s = await load(entryId);
+      await ensureModule("quickNote"); // overlayClosed
     } catch (error) {
       toast(error.message || voiceLine("failed", "open that meeting"), true, { retry: () => openMeetingSheet(entryId) });
       return;
@@ -618,7 +622,11 @@
       return;
     }
     if (current?.id === entryId) return;
+    onward = Boolean(current);
     current?.close();
+    //: A place of its own, over the tab it was opened from (router-overlays.js): a reload and Forward come back to it.
+    recordTabVisit("Meeting", `meeting:${entryId}`, noteNamePlain(data.title || "") || "Meeting");
+    onward = false;
     let closed = () => {};
     openSheet({
       label: data.title || "Meeting",
@@ -628,6 +636,8 @@
       onClose: () => {
         current = null;
         closed();
+        overlayClosed("Meeting", { stay: onward });
+        onward = false;
       },
       build: (card, close) => {
         current = { id: entryId, close };
@@ -636,6 +646,6 @@
     });
   }
 
-  Object.assign(kit, { openMeetingSheet });
+  Object.assign(kit, { openMeetingSheet, closeMeeting: () => current?.close() });
   Object.assign(window, { openMeetingSheet });
 })();

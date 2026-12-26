@@ -36,10 +36,11 @@ def test_the_contacts_menu_imports_with_a_preview_and_exports():
 
 
 def test_a_pressed_toast_stays_where_it_is():
-    """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`."""
+    """At 390 a toast's Undo above a sheet jumped to the bottom on press: focus inside it dropped `is-above`. The one
+    held at the top because it yields (touch) jumped the same way."""
     js = frontend_text("status.js")
     assert "const inToast = () => box?.contains(target);" in js
-    assert 'if (inToast()) return box.classList.remove("is-yielding");' in js
+    assert 'if (inToast()) return matchMedia("(hover: none)").matches || box.classList.remove("is-yielding");' in js
 
 
 def test_birthdays_are_read_by_the_calendar_the_dashboard_and_reminders():
