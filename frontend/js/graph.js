@@ -1248,6 +1248,19 @@ async function graphResetToDefaults() {
 
 document.getElementById("graph-options-reset")?.addEventListener("click", graphResetToDefaults);
 
+// A popover closes the three ways every popover in this app closes: its own
+// button, a click outside it, and Escape. It gained the last two when it
+// stopped being a strip in the column and became the gear's menu (INBOX 21):
+// a panel anchored to a button that only that button can dismiss is the one
+// shape a menu never has.
+document.addEventListener("click", (event) => {
+  const panel = document.getElementById("graph-options");
+  if (!panel || panel.classList.contains("hidden")) return;
+  if (panel.contains(event.target) || $("graph-options-toggle").contains(event.target)) return;
+  if (!event.target.isConnected) return;
+  setGraphOptionsOpen(false);
+});
+
 //: (Moved from wiring.js: the helpers it calls live in this lazy bundle.)
 // Direct instruction: "I want to be able to unroot and reset the graph to
 // free float if I want with a button." One request releases every pinned
