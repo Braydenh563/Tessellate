@@ -582,18 +582,21 @@ def months_named(text: str) -> list[int]:
 
 _APART = lazy_compile(
     r"\b(?:(?P<n>\d{1,3}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a couple of|a few)|the)\s+"
-    r"(?P<u>days?|weeks?|fortnights?|months?|years?)\s+(?P<d>before(?:hand)?|ahead|earlier|prior(?: to)?|after(?:wards?)?|later)\b",
+    r"(?P<u>days?|weeks?|fortnights?|months?|years?|(?<=the )(?:night|evening|morning)(?= before))\s+(?P<d>before(?:hand)?|ahead|earlier|prior(?: to)?|after(?:wards?)?|later)\b",
     re.IGNORECASE,
 )
 
 
 def span_apart(text: str) -> tuple[int, str, str] | None:
-    """(how many, "d", "w", "f", "m" or "y", the words) of "a month before": negative for before."""
+    """(how many, "d", "w", "f", "m" or "y", the words) of "a month before": negative for before.
+    "The night before" is one day before."""
     found = _APART.search(text or "")
     amount = found and (1 if found["n"] is None else _amount(found["n"]))
     if not amount:
         return None
-    return amount * (1 if found["d"].lower().startswith(("after", "later")) else -1), found["u"][0].lower(), found.group(0)
+    unit = found["u"].lower()
+    unit = "d" if unit in ("night", "evening", "morning") else unit[0]
+    return amount * (1 if found["d"].lower().startswith(("after", "later")) else -1), unit, found.group(0)
 
 
 def days_apart(text: str) -> int | None:

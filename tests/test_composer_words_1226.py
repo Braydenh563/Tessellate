@@ -95,3 +95,47 @@ def test_a_word_that_is_not_a_slip_is_left_as_typed(word, vocabulary):
     from tessellate.ai import typo_context
 
     assert typo_context.notebook_word(word, frozenset(vocabulary)) is None
+
+
+DATED = [
+    "Car\nThe car's MOT is booked on 18 March 2027 at 10am at Kwik garage.",
+    "Errand tasks\n- [ ] Draft the report\n- [x] Send invoice",
+]
+
+
+@pytest.mark.parametrize(
+    "ask, hour",
+    [
+        ("remind me the night before the MOT", "8pm"),
+        ("remind me about the MOT the night before", "8pm"),
+        ("remind me about the MOT the evening before", "8pm"),
+        ("set a reminder for the night before the car's MOT", "8pm"),
+        ("remind me the morning of the MOT", "9am"),
+        ("remind me the day before the MOT", "9am"),
+    ],
+)
+def test_a_reminder_counted_from_an_event_in_a_note_takes_its_day(client, session, ask, hour):
+    _notes(client, DATED)
+    said = _ask(client, ask)["text"]
+    assert "your Car note" in said and hour in said, said
+    day = "Thursday 18 March" if "morning of" in ask else "Wednesday 17 March"
+    assert f"What time on {day}" in said, said
+
+
+
+@pytest.mark.parametrize(
+    "ask",
+    ["add ring the vet to my errand tasks", "add 'book the venue' to my Errand tasks list", "put 'post the form' on my errand tasks",
+     "add call Ola to errand tasks", "add email Ines to the errand tasks please", "stick 'order ink' on my errand tasks"],
+)
+def test_a_line_for_a_named_task_list_is_offered(client, session, ask):
+    _notes(client, DATED)
+    said = _ask(client, ask)["text"]
+    assert "Errand tasks" in said and "could not tell" not in said, said
+
+
+@pytest.mark.parametrize("ask", ["add bin day to my reminders", "add milk to my open tasks", "what do I add to my errand tasks"])
+def test_not_every_tasks_is_a_note(client, session, ask):
+    _notes(client, DATED)
+    said = _ask(client, ask)["text"]
+    assert "end of “Errand tasks”" not in said, said

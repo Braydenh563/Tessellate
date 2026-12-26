@@ -242,6 +242,12 @@ def _starter_place(found: dict | None, target: str) -> bool:
     return bool(re.fullmatch(r"(?:my )?(?:journal|diary)", target.strip().lower()) or about.startswith(("today", "yesterday", "tomorrow", "daily")))
 
 
+_OWN_TASKS = lazy_compile(
+    r"^(?:my |the |our )?(?P<name>(?!(?:open|new|overdue|upcoming|all|other|next|pending|daily|due|done)\b)[a-z][\w'-]{1,30} (?:tasks|to-?dos|jobs|chores|errands)(?: list)?)[.!]*$",
+    re.I,
+)
+
+
 def _append(text: str) -> dict | None:
     low = text.lower()
     verb, _, body = text.partition(" ")
@@ -258,6 +264,9 @@ def _append(text: str) -> dict | None:
     colon = any(_colon_named(body, lead) for lead in ("to ", "onto ", "on to "))
     named = colon or target.lower().startswith(("my ", "our ")) or target.lower().split(" ")[-1] in _LISTISH
     found = _one_target(target.strip(), bare=named)
+    #: "My work tasks" is the note called that: a list of tasks with a name of its own, not the app's (L-chat-8402).
+    if found is None and (own := _OWN_TASKS.match(target.strip())):
+        found = {"about": own["name"], "single": True, "bare": True}
     if _starter_place(found, target):
         return None
     if needs_list and not (found and (named or target.lower().rstrip().endswith(("note", "entry")))):

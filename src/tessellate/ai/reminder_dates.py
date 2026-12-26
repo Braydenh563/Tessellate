@@ -21,7 +21,8 @@ def ask_line(notes: list[dict], question: str, subject: str, now: datetime) -> s
     """The question that names the day the notes give for `subject`, or None when they give none."""
     today = now.date()
     apart = recognise_questions.span_apart(question)
-    subject = subject.replace(apart[2], " ").strip() if apart else subject
+    eve = re.search(r"\bthe (morning|evening|night)(?: before| of)\b", question, re.I)
+    subject = re.sub(r"\bthe (?:morning|evening|night) of\b", " ", subject.replace(apart[2], " ") if apart else subject, flags=re.I).strip()
     wanted = plan._stems(_NOISE.sub(" ", subject))  # noqa: SLF001
     wanted -= plan._FILLER_STEMS  # noqa: SLF001
     if not wanted:
@@ -37,4 +38,4 @@ def ask_line(notes: list[dict], question: str, subject: str, now: datetime) -> s
     said = plan._long(day)  # noqa: SLF001
     name = subject.strip().rstrip(".") or "It"
     on = "on" if _ENDS_ON_ITS_VERB.search(name) else "is"  # "My passport expires on Sunday", "The exam is Tuesday"
-    return f"{name[:1].upper()}{name[1:]} {on} {plan._long(event.day)}{where}. What time on {said}, for example “{say_day(day, weekday=False)} at 9am”?"  # noqa: SLF001
+    return f"{name[:1].upper()}{name[1:]} {on} {plan._long(event.day)}{where}. What time on {said}, for example “{say_day(day, weekday=False)} at {'8pm' if eve and eve[1].lower() != 'morning' else '9am'}”?"  # noqa: SLF001
