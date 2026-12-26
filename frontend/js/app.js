@@ -477,6 +477,7 @@ function showLockScreen(setupMode) {
     apiJson("/auth/status", { silent: true, cacheMs: 3e3 })
       .then((status) => {
         pinHere = !!status?.pin_here;
+        lockFieldForPin.marked = status?.marked;
         if ($("lock-overlay").dataset.mode === "unlock") lockFieldForPin(pinHere);
         //: Windows Hello's button (hello-unlock.js, in the private spaces' lazy bundle).
         if (status?.hello_here || $("lock-hello")) privateSpaces("hello", "lock", status?.hello_here);
@@ -495,9 +496,9 @@ function lockFieldForPin(pin) {
   $("lock-password").placeholder = label;
   $("lock-password").setAttribute("aria-label", label);
   if ($("lock-overlay").dataset.mode === "unlock") {
-    $("lock-message").textContent = pin
+    $("lock-message").textContent = lockFieldForPin.marked || (pin
       ? "Enter your PIN or password to unlock your notebook."
-      : "Enter your password to unlock your notebook.";
+      : "Enter your password to unlock your notebook.");
   }
 }
 
@@ -599,6 +600,7 @@ async function initAuth() {
   }
   $("lock-btn").classList.remove("hidden");
   pinHere = !!status.pin_here;
+  lockFieldForPin.marked = status.marked; // an ad blocker made this page look like another device: said before anything is typed
   // Sign-in off, on this computer: straight in, no lock screen. A token
   // still live is kept by the server; a stale one is replaced.
   autoSessionOffered = !!status.auto_session;
