@@ -7,6 +7,7 @@ below). Versioning is `0.x` while the app stabilises.
 
 ## [Unreleased]
 
+- Boards: the connector list's two names line up (an icon was squeezed narrower than the other), and on a phone the shape list opens 7px from its button.
 - Menus: a category without an icon lines its name up with the others, and an action that needs a model no longer makes its row taller and set off (Chat's Compress the earlier messages).
 - Search: when a damaged search index and a damaged note are found together, the repair writes nothing at all, and one that a full disk stops leaves search working (it had taken the index away first).
 - Starting up loads about 3 KB less: the "choose from your notebook" window and the memory of what a list looked like come when they are first used.

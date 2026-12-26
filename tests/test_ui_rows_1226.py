@@ -28,3 +28,9 @@ def test_an_unavailable_menu_row_draws_no_dashed_border():
 def test_a_category_dot_takes_the_icon_slot_in_a_menu():
     slot = [body for sel, body in _rules(css_text()) if "i.category-mark:first-child" in sel]
     assert any("width: 1.25em" in body and "font-size: round(1.15em, 2px)" in body for body in slot)
+
+
+def test_a_tool_list_icon_never_shrinks_and_the_phone_list_opens_from_its_button():
+    rules = list(_rules(css_text()))
+    assert any(sel == ".wb-tool-list > .wb-menu-item > svg" and "flex: none" in body for sel, body in rules)
+    assert any(sel.endswith(".wb-rail .wb-shape-menu") and "calc(100% + var(--space-1))" in body for sel, body in rules)
